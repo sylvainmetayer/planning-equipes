@@ -217,18 +217,22 @@ final class ScenarioDomainMapper {
         Creneau.assignerJours(creneauxParId.values());
 
         Map<String, Emplacement> emplacementsParId = new HashMap<>();
+        Map<String, String> codesVus = new HashMap<>();
         if (scenario.emplacements() != null) {
             for (EmplacementDto dto : scenario.emplacements()) {
                 Emplacement emplacement = new Emplacement(dto.id(), dto.nom(), dto.latitude(), dto.longitude());
                 emplacement.setCode(dto.code());
+                refuseDuplicateCode(codesVus, "emplacements", dto.code(), dto.id());
                 emplacementsParId.put(dto.id(), emplacement);
             }
         }
 
+        codesVus.clear();
         Map<String, Stand> standsParId = new HashMap<>();
         List<StandDto> standsDto = required(scenario.stands(), "stands");
         for (int i = 0; i < standsDto.size(); i++) {
             Stand stand = stand(standsDto.get(i), i, emplacementsParId);
+            refuseDuplicateCode(codesVus, "stands", stand.getCode(), stand.getId());
             standsParId.put(stand.getId(), stand);
         }
         // A file that has days unfolds each stand's model on those of them the stand carries no plage
@@ -254,6 +258,22 @@ final class ScenarioDomainMapper {
 
         LocalDate dateDebut = required(required(scenario.festival(), "festival").dateDebut(), "festival.dateDebut");
         return new ReferenceScenario(dateDebut, creneauxParId, standsParId, animateurs);
+    }
+
+    /**
+     * Two rows of one referential sharing a {@code code} would fail on the unique index (one per
+     * edition) at the import or the restore, as an SQL error: refused here instead, by name.
+     * A missing code is not a clash, the database generates one.
+     */
+    private static void refuseDuplicateCode(Map<String, String> seen, String section, String code, String id) {
+        if (code == null || code.isBlank()) {
+            return;
+        }
+        String first = seen.putIfAbsent(code, id);
+        if (first != null) {
+            throw new BusinessError.Invalid("Section " + section + " : le code « " + code
+                    + " » est donné à deux lignes (id " + first + " et id " + id + ") ; un code est unique.");
+        }
     }
 
     private static Stand stand(StandDto dto, int index, Map<String, Emplacement> emplacementsParId) {
@@ -679,6 +699,9 @@ final class ScenarioDomainMapper {
         if (dtos == null) {
             return List.of();
         }
+        Map<String, String> codesVus = new HashMap<>();
+        dtos.forEach(dto ->
+                refuseDuplicateCode(codesVus, "typologies", dto.code() == null ? dto.id() : dto.code(), dto.id()));
         return dtos.stream()
                 .map(dto -> new TypologieItem(
                         dto.id(),

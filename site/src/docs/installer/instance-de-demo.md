@@ -44,7 +44,7 @@ Un seul calcul tourne à la fois sur une instance : c'est le fonctionnement de l
 
 ## Fabriquer le dump de référence
 
-Le script `scripts/demo/generer-dump.sh` du dépôt démarre une pile jetable (PostgreSQL, Mailpit, l'application), importe le scénario de la vitrine, lance un calcul et l'attend, publie le plan, crée les trois comptes locaux puis écrit le dump. Il demande `docker` (avec `docker compose`), `curl` et `jq`, et quelques minutes.
+Le script `scripts/demo/generer-dump.sh` du dépôt démarre une pile jetable (PostgreSQL, Mailpit, l'application), importe le scénario de la vitrine, lance un calcul et l'attend, publie le plan, crée les trois comptes locaux puis écrit le dump. Il demande `docker` (avec `docker compose`), `curl` et `jq`, et quelques minutes. Un scénario sans en-tête d'édition (`SCENARIO=…` pour en choisir un autre) est accepté : le dump garde alors l'édition active, celle où l'import a atterri.
 
 ```bash
 DEMO_PASSWORD='<mot de passe affiché sur /demo>' \
