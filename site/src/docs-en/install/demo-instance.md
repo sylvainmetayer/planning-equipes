@@ -47,7 +47,7 @@ Only one solve runs at a time on an instance: that is how the queue works, with 
 
 ## Build the reference dump
 
-The repository's `scripts/demo/generer-dump.sh` starts a throw-away stack (PostgreSQL, Mailpit, the application), imports the showcase scenario, runs a solve and waits for it, publishes the plan, creates the three local accounts, then writes the dump. It needs `docker` (with `docker compose`), `curl` and `jq`, and a few minutes.
+The repository's `scripts/demo/generer-dump.sh` starts a throw-away stack (PostgreSQL, Mailpit, the application), imports the showcase scenario, runs a solve and waits for it, publishes the plan, creates the three local accounts, then writes the dump. It needs `docker` (with `docker compose`), `curl` and `jq`, and a few minutes. A scenario without an edition header (`SCENARIO=…` picks another one) is accepted: the dump then keeps the active edition, the one the import landed in.
 
 ```bash
 DEMO_PASSWORD='<password shown on /demo>' \

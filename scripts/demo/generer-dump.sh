@@ -76,9 +76,16 @@ for ancienne in $avant; do
   api DELETE "/api/editions/$ancienne" -H "X-Edition-Id: $passage" >/dev/null
 done
 edition=$(api POST /api/reference-data/import-scenario-fichier -H 'Content-Type: text/plain' \
-  -H "X-Edition-Id: $passage" --data-binary "@$scenario" | jq -r .editionId)
-api PUT "/api/editions/$edition/active" -H "X-Edition-Id: $edition" >/dev/null
-api DELETE "/api/editions/$passage" -H "X-Edition-Id: $edition" >/dev/null
+  -H "X-Edition-Id: $passage" --data-binary "@$scenario" | jq -r '.editionId // empty')
+if [[ -n $edition ]]; then
+  api PUT "/api/editions/$edition/active" -H "X-Edition-Id: $edition" >/dev/null
+  api DELETE "/api/editions/$passage" -H "X-Edition-Id: $edition" >/dev/null
+else
+  # A scenario without an edition header (gamme-22…) lands in the edition of the request: the one
+  # that was made active just above, read back from the API.
+  edition=$(api GET /api/editions | jq -r '[.[] | select(.active)][0].id // empty')
+  [[ -n $edition ]] || { echo "l'import ne donne pas d'édition et aucune n'est active" >&2; exit 1; }
+fi
 h=(-H "X-Edition-Id: $edition")
 
 echo "== Calcul"

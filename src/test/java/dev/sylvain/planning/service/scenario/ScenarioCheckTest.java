@@ -81,4 +81,56 @@ class ScenarioCheckTest {
                     .isEmpty();
         }
     }
+
+    /** A code given to two rows of a coded referential used to fail on the unique index: refused by name now. */
+    @Test
+    void aCodeGivenToTwoEmplacementsIsRefused() {
+        assertDuplicateCode("""
+                emplacements:
+                  - {id: E1, nom: Nord, code: PLACE}
+                  - {id: E2, nom: Sud, code: PLACE}
+                """, "PLACE", "E1", "E2");
+    }
+
+    @Test
+    void aCodeGivenToTwoStandsIsRefused() {
+        String stands = MINIMAL.replace("    nom: Stand 1\n", "    nom: Stand 1\n    code: ST\n");
+        String second = """
+                  - id: S2
+                    nom: Stand 2
+                    code: ST
+                    typologiesProposees: [STRATEGIE]
+                    effectifMin: 1
+                    effectifMax: 2
+                animateurs:
+                """;
+        ScenarioCheck.Report report = ScenarioCheck.check(stands.replace("animateurs:\n", second));
+
+        assertThat(report.erreurs()).singleElement().asString().contains("ST", "S1", "S2");
+    }
+
+    @Test
+    void aCodeGivenToTwoTypologiesIsRefused() {
+        assertDuplicateCode("""
+                typologies:
+                  - {id: T1, label: Un, code: CODE}
+                  - {id: T2, label: Deux, code: CODE}
+                """, "CODE", "T1", "T2");
+    }
+
+    private static void assertDuplicateCode(String section, String code, String first, String second) {
+        ScenarioCheck.Report report = ScenarioCheck.check(MINIMAL + section);
+
+        assertThat(report.erreurs()).singleElement().asString().contains(code, first, second);
+    }
+
+    /** A shipped file without its final line break would warn « dernière ligne » once imported as a file. */
+    @Test
+    void everyBundledScenarioEndsWithALineBreak() throws IOException {
+        for (Path scenario : ScenariosLivres.all()) {
+            assertThat(Files.readString(scenario))
+                    .as(scenario.getFileName().toString())
+                    .endsWith("\n");
+        }
+    }
 }
