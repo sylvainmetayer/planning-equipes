@@ -5,6 +5,8 @@ twin: regles/suivre-le-jour-j
 
 You handle the day's unforeseen events from a phone (an absentee to replace, an empty seat to fill), put the day on a television, then measure afterwards the gap between planned and realised.
 
+What these screens change during the event is told in [the event day of a festival](/planning-festival/) and in [the control room of a trade show or fair](/planning-salon-foire/).
+
 ![The wall display](/images/fr/mural.webp "The control room's wall display")
 
 ## Handle the day on the Today screen

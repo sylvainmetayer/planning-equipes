@@ -2,6 +2,8 @@
 
 Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, place vide à combler), vous affichez la journée sur un téléviseur, puis vous mesurez après coup l'écart entre le prévu et le réalisé.
 
+Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d'un festival](/planning-festival/) et dans [la salle de contrôle d'un salon ou d'une foire](/planning-salon-foire/).
+
 ![L'affichage mural](/images/fr/mural.webp "L'affichage mural de la salle de contrôle")
 
 ## Gérer la journée sur l'écran Aujourd'hui

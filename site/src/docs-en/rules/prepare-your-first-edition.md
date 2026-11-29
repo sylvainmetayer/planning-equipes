@@ -5,6 +5,8 @@ twin: regles/preparer-edition
 
 You start from an empty edition and describe it: its stands, their game categories, their locations. Staff and the calendar each have their own guide. The *Prepare* menu entry follows the order in which an edition is built (Stands, Calendar, Staff), and *Files* comes right after.
 
+The type of event changes the priorities: see [a festival schedule](/planning-festival/), [a trade show or fair schedule](/planning-salon-foire/) or [a sports event schedule](/planning-evenement-sportif/).
+
 ## Before you start
 
 - Choose the working edition in the edition bar, above every page. Two browser tabs can work on two editions at once without ever mixing them. To create one: [Chain editions](enchainer-les-editions.md).

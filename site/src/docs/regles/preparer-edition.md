@@ -2,6 +2,8 @@
 
 Vous partez d'une édition vide et vous la décrivez : ses stands, leurs typologies, leurs lieux. Les animateurs et le calendrier ont chacun leur guide. L'entrée *Préparer* du menu suit l'ordre où une édition se construit (Stands, Calendrier, Animateurs), et *Fichiers* vient juste après.
 
+Le type d'événement change les priorités : voir [un planning de festival](/planning-festival/), [un planning de salon ou de foire](/planning-salon-foire/) ou [un planning d'événement sportif](/planning-evenement-sportif/).
+
 ## Avant de commencer
 
 - Choisissez l'édition de travail dans la barre d'édition, au-dessus de chaque page. Deux onglets du navigateur peuvent travailler sur deux éditions à la fois sans jamais les mélanger. Pour en créer une : [Enchaîner les éditions](enchainer-les-editions.md).
