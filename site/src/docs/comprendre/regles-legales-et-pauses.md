@@ -6,13 +6,13 @@ Le cadre expliqué à un organisateur est dans [le Code du travail et les planni
 
 ## La durée des pauses
 
-Une seule durée de pause vaut pour l'édition : `dureePauseMinutes`, réglée dans Paramètres, onglet Légal (la ligne de chaque règle qui la lit, dans Règles du planning, y renvoie) ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). Elle est lue par `travailContinuMax`, `PauseSurPoste`, le filtre d'éligibilité, tous les compteurs d'heures et l'analyse des pauses, donc par les Problèmes du Diagnostic et par la carte « Pause de 18:20 à 18:40 » du PDF animateur. Tous passent par `ParametresLegaux.dureePauseMinutes(mineur)`, seule façon de garantir qu'aucun ne soit plus strict qu'un autre.
+Une seule durée de pause vaut pour l'édition : `dureePauseMinutes`, réglée dans Paramètres, onglet Légal (la ligne de chaque règle qui la lit, dans Règles du planning, y renvoie) ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). Elle est lue par `travailContinuMax`, `PauseSurPoste`, le filtre d'éligibilité, tous les compteurs d'heures et l'analyse des pauses, donc par les Problèmes du Diagnostic et par la carte « Pause de 18:20 à 18:40 » du PDF animateur.
 
 C'est un **plancher**, à l'inverse des deux durées hebdomadaires qui sont des plafonds : 20 minutes (art. [L3121-16]), refusées en dessous par le service, libres au-dessus. Le défaut est de 30 minutes. Donner plus que le Code est un choix d'organisation (une relève de 30 minutes s'organise plus simplement qu'une de 20) ; la seule direction qu'une application ne doit pas laisser prendre est l'autre. Un assistant la règle aussi, avec le même plancher, par l'outil MCP `modifier_parametres_legaux`.
 
 **L'application ne réclame la pause d'un majeur qu'au-delà de six heures de travail continu.** L'art. [L3121-16] la rend due « dès que le temps de travail quotidien atteint six heures » : c'est un écart assumé au texte, que `travailContinuMax` lit comme un dépassement. Choix volontaire : un créneau de six heures exactes (14 h-20 h par exemple) deviendrait sinon un écart dur impossible à couvrir, la pause tombant à sa fin, où personne n'a plus rien à relayer. À reprendre si une lecture contraire était retenue pour l'événement.
 
-**Le plancher du mineur ne se stocke pas, il s'applique à la lecture.** Les 30 minutes de l'art. [L3162-3] sont d'ordre public, mais une édition qui accorde 25 minutes n'est pas illégale : elle donne 25 à ses majeurs et 30 à ses mineurs. `dureePauseMinutes(true)` rend `max(valeur, 30)` au lieu de refuser le réglage, ce qui aurait forcé l'édition à donner 30 à tout le monde. Les constantes `PlafondsLegauxMajeurs.PAUSE_MINIMALE_MINUTES` et `PlafondsLegauxMineurs.PAUSE_MINIMALE_MINUTES` sont les deux planchers.
+**Le plancher du mineur ne se stocke pas, il s'applique à la lecture.** Les 30 minutes de l'art. [L3162-3] sont d'ordre public, mais une édition qui accorde 25 minutes n'est pas illégale : elle donne 25 à ses majeurs et 30 à ses mineurs. `dureePauseMinutes(true)` rend `max(valeur, 30)` au lieu de refuser le réglage, ce qui aurait forcé l'édition à donner 30 à tout le monde.
 
 ### Ce que la pause déduit, ce que l'amplitude compte
 
@@ -27,7 +27,7 @@ La pause est du repos, pas du travail effectif (art. L3121-1) : elle est **dédu
 | KPI (`PlanningKpiService`) | idem, sauf les instantanés anciens |
 | volumétrie (`ProblemScaleService`) | idem pour les sièges tenus ; un siège vide compte son amplitude |
 
-`EffectiveWork` est l'unique endroit où ce calcul vit. Une pause est due **par journée et par animateur** (une séquence ne traverse pas minuit) : tout lecteur hebdomadaire groupe par jour avant de sommer, jamais l'inverse (`LegalConstraints.joursAvecParametres`). Un vrai trou entre deux vacations ne fait rien déduire : aucune séquence n'y dépasse six heures, donc aucune pause n'y est due, le trou est la pause. `HeuresCoherentesTest` verrouille l'égalité des lectures : sommer l'amplitude dans un écran et le travail effectif dans un autre donnait deux versions du même planning, et une demi-heure par jour d'écart, assez petit pour passer pour un arrondi.
+`EffectiveWork` est l'unique endroit où ce calcul vit. Une pause est due **par journée et par animateur** (une séquence ne traverse pas minuit) : tout lecteur hebdomadaire groupe par jour avant de sommer, jamais l'inverse (`LegalConstraints.joursAvecParametres`). Un vrai trou entre deux vacations ne fait rien déduire : aucune séquence n'y dépasse six heures, donc aucune pause n'y est due, le trou est la pause.
 
 **L'amplitude journalière se voit, elle ne se borne pas.** Du premier début à la dernière fin d'une journée, trous et pauses compris, elle s'affiche (maximum, nombre de journées au-delà de 12 h) dans l'onglet Charge du Diagnostic, le CSV des heures, `consulter_charge` et la timeline de la fiche. Le seuil est une constante (`PlanningHoursService.SEUIL_AMPLITUDE_MINUTES`), aucune règle ne le lit : borner l'amplitude attend l'avis d'un juriste.
 
@@ -48,15 +48,13 @@ Une pause due se prend de deux manières, et l'outil n'en connaît pas de troisi
 
 Sans l'un ni l'autre, c'est un **écart dur**, un point par pause non relayable, porté par `travailContinuMax`, plus le forfait d'exclusion d'éligibilité pour un mineur ([les exclusions d'éligibilité](pourquoi-ces-regles.md)). Les pauses dues sortent de `PauseSurPoste`, que le rapport des pauses, le PDF animateur et le flux ICS lisent aussi : aucun des quatre ne diverge sur ce qui est dû ni sur quand.
 
-**Pourquoi dur et non dosé.** Un relais qui n'existe pas n'est pas un confort perdu. Sans personne pour tenir le stand, la personne ne peut pas le quitter, sa « pause » reste du travail effectif (art. L3121-1 et L3121-2 ; rémunérer la pause n'en change pas la qualification, Cass. soc. 22 mai 2019, n° 17-26.914), et les vingt minutes de l'art. L3121-16 ne sont pas données. C'est aussi ce qui autorise la déduction ci-dessus : les deux décisions ne tiennent qu'ensemble. Une case « pause prise sur le poste » qui éteignait `travailContinuMax*` a existé ; elle laissait deux lectures du même planning et éteignait la règle des mineurs alors que les 4 h 30 de l'art. L3162-3 sont d'ordre public.
+**Pourquoi dur et non dosé.** Un relais qui n'existe pas n'est pas un confort perdu. Sans personne pour tenir le stand, la personne ne peut pas le quitter, sa « pause » reste du travail effectif (art. L3121-1 et L3121-2 ; rémunérer la pause n'en change pas la qualification, Cass. soc. 22 mai 2019, n° 17-26.914), et les vingt minutes de l'art. L3121-16 ne sont pas données. C'est aussi ce qui autorise la déduction ci-dessus : les deux décisions ne tiennent qu'ensemble.
 
 Là où la règle mord : un **stand à une seule place tenu plus de six heures d'affilée**. Personne ne peut relayer, aucune affectation n'atteint zéro dur. La réponse est de retailler la grille ou d'ouvrir une place de plus ; il n'y a pas de poids à baisser, la règle n'en admet pas.
 
-**Une pause due dans une séquence déjà écoulée n'est reprochée à personne** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). Ses sièges sont épinglés : un écart dur posé là ne serait réparable par aucun mouvement, et un calcul relancé en cours d'événement n'atteindrait plus jamais zéro. La règle regroupe par animateur et par jour, mais le garde-fou de journée ne suffit pas, car une journée dont la matinée est passée garde un siège le soir. C'est le siège que le relais aurait dû couvrir qui décide.
-
 ## La coupure repas
 
-`coupureRepasObligatoire` (dure) et `coupureRepasPlacementPrefere` (soft) portent la coupure repas. Sans elles, une journée de dix heures d'affilée sortait à zéro dur sans que rien le signale.
+`coupureRepasObligatoire` (dure) et `coupureRepasPlacementPrefere` (soft) portent la coupure repas.
 
 **Ce n'est pas le Code du travail.** La seule pause qu'il impose est celle de l'art. L3121-16, que `travailContinuMax` porte déjà. La coupure repas est la règle d'organisation de l'événement, celle pour laquelle la grille du classeur source taille ses vacations de midi. Elle est tenue en dur par choix, sous la catégorie protégée « Organisation (repas) ».
 
@@ -91,15 +89,13 @@ Le **repos quotidien** de 11 h reste dû entre la fin de soirée et le matin sui
 
 Sur une grille dont **un seul créneau couvre toute la fenêtre** (une vacation 10 h-20 h d'un bloc), son titulaire ne peut pas s'absenter et le siège doit être pourvu : aucune affectation n'atteint zéro dur. La réponse est de retailler la grille, ou d'éteindre la règle depuis Règles du planning.
 
-Un poids fort sur une règle medium se paie sur la phase de faisabilité, qui accepte ses mouvements sur le score entier. La règle d'usage vaut pour toutes les règles medium : atteindre zéro dur au dosage par défaut, puis doser et relancer à chaud, jamais un poids fort dans un départ à froid.
-
 ### Où les autres écrans la lisent
 
-Le rapport des pauses liste la coupure due, le plus grand trou libre et ce qui manque, par le **même `CoupureRepas`** que la règle : il n'y en a qu'un, ils ne peuvent pas diverger. L'écran Besoin compte la coupure dans son plancher (cinquième borne de `StaffingAnalyzer`), mais `StaffingResource` ne lui transmet les fenêtres que si la règle est active : une règle que le solveur n'a pas à honorer ne doit pas relever le nombre d'animateurs à recruter. Cette borne compte un **siège qui couvre toute la fenêtre** comme ne laissant aucun trou pour manger à son titulaire : un siège du soir 20 h-minuit contre une fenêtre 20 h-21 h lui interdit l'après-midi. Un siège qui déborde des deux côtés, lui, ne relève rien : c'est la grille infaisable ci-dessus, qu'aucun effectif ne sauve. L'écran Problèmes n'a rien de spécifique : la règle étant dure, ses écarts remontent par `ConstraintCatalog.NOMS_DURS`.
+Le rapport des pauses liste la coupure due, le plus grand trou libre et ce qui manque, par le **même `CoupureRepas`** que la règle : il n'y en a qu'un, ils ne peuvent pas diverger. L'écran Besoin compte la coupure dans son plancher (cinquième borne de `StaffingAnalyzer`), mais `StaffingResource` ne lui transmet les fenêtres que si la règle est active : une règle que le solveur n'a pas à honorer ne doit pas relever le nombre d'animateurs à recruter. Cette borne compte un **siège qui couvre toute la fenêtre** comme ne laissant aucun trou pour manger à son titulaire : un siège du soir 20 h-minuit contre une fenêtre 20 h-21 h lui interdit l'après-midi. Un siège qui déborde des deux côtés, lui, ne relève rien : c'est la grille infaisable ci-dessus, qu'aucun effectif ne sauve.
 
 ## La convention collective de l'Animation (ÉCLAT, IDCC 1518)
 
-Elle **ne s'applique pas** : l'organisation a confirmé qu'elle n'en relève pas. Tout ce que le code cite est le Code du travail seul. La mention « CCN Animation ÉCLAT art. 5.2 » qui accompagnait le plafond de 48 h a été retirée, car elle était fausse deux fois : l'art. 5.2 traite des jours de repos et la semaine haute figure à l'art. 5.7.2.3. Elle subsiste dans le commentaire de `V7__parametres_legaux.sql` : une migration appliquée ne se modifie pas, son empreinte est gelée (`FlywayMigrationsFrozenTest`).
+Elle **ne s'applique pas** : l'organisation a confirmé qu'elle n'en relève pas. Tout ce que le code cite est le Code du travail seul.
 
 C'est un **fait déclaré, pas une vérification juridique**. Si la convention s'appliquait, l'art. 5.3 imposerait 45 minutes de coupure à toute journée (les 30 minutes retenues sont sous ce plancher) et plafonnerait l'amplitude à 12 h, et l'art. 5.2 donnerait deux jours de repos consécutifs à tout salarié, ce qui interdirait mécaniquement les douze jours d'affilée. Une réserve reste à lever : une page Légifrance rendait ces articles « non en vigueur » alors que les textes consolidés de 2024 les portent « en vigueur, étendu ».
 

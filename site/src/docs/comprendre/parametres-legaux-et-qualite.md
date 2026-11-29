@@ -4,7 +4,7 @@ Vous savez ce qu'est une vacation et ce que la grille contrôle à son sujet, qu
 
 ## Une grille est faite de vacations
 
-Un créneau est une **vacation** : une tranche de travail réelle, sur laquelle on affecte quelqu'un. Il n'y a pas d'autre sorte de créneau. L'**amplitude** (la journée d'ouverture de bout en bout) n'existe plus comme créneau : un événement connaît ses horaires d'ouverture et les projette en vacations par ses [gabarits](modele-des-donnees.md#le-générateur-de-créneaux-et-ses-gabarits), et le découpage automatique qui tranchait une amplitude n'existe plus ([décision 0037](repo:docs/decisions/0037-une-grille-est-toujours-des-vacations.md)). De même, les « familles de relais » (plusieurs variantes décalées de chaque vacation) ont été retirées ([décision 0029](repo:docs/decisions/0029-retrait-des-familles-de-relais.md)) : une grille porte une seule variante de chaque vacation et tout stand se pose sur tout créneau ouvert.
+Un créneau est une **vacation** : une tranche de travail réelle, sur laquelle on affecte quelqu'un, et il n'y a pas d'autre sorte de créneau. L'événement projette ses horaires d'ouverture en vacations par ses [gabarits](modele-des-donnees.md#le-générateur-de-créneaux-et-ses-gabarits) ([décision 0037](repo:docs/decisions/0037-une-grille-est-toujours-des-vacations.md)) ; une grille porte une seule variante de chaque vacation et tout stand se pose sur tout créneau ouvert ([décision 0029](repo:docs/decisions/0029-retrait-des-familles-de-relais.md)).
 
 ### Ce que le contrôle de la grille signale
 
@@ -57,8 +57,6 @@ Le nombre de sièges d'un segment ouvert (au moins un) est `Creneau.siegesSegmen
 
 Les autres seuils légaux sont des constantes du code, déclarées avec leur article dans `LegalConstraints` et `PlafondsLegauxMajeurs` : durée quotidienne (10 h), travail continu (6 h), repos hebdomadaire (35 h), jours travaillés par semaine (6). Ce sont des minima et maxima d'ordre public qu'un administrateur n'a aucune raison légitime d'assouplir.
 
-La convention collective de l'Animation (ÉCLAT, [IDCC 1518]) n'est pas citée comme source : l'organisation a confirmé qu'elle ne relève pas de cette convention, et l'ancienne citation de l'art. 5.2 était erronée (il traite des jours de repos). Le Code seul fonde les valeurs. Le commentaire de la migration `V7__parametres_legaux.sql` porte encore cette citation : une migration appliquée ne se modifie pas, son empreinte est gelée (`FlywayMigrationsFrozenTest`).
-
 Deux conventions de décompte :
 
 - **Rattachement à la semaine.** Un créneau est rattaché entièrement à la semaine ISO de sa date de début (`Creneau.semaineIso`). Un créneau du dimanche 20 h à minuit compte dans la semaine qui s'achève. La convention simplifie le décompte et reste conservatrice tant que les créneaux de nuit sont courts.
@@ -68,12 +66,7 @@ Les deux contraintes hebdomadaires regroupent les `PosteAffectation` par animate
 
 ### La pause légale
 
-Le Code exige que la pause soit **réelle**, pas qu'elle soit planifiée : un organisateur qui relève chaque animateur trente minutes à l'intérieur d'une vacation 13 h-20 h est en règle avec l'art. [L3121-16]. L'application connaît donc deux manières de prendre une pause, et pas de troisième ([décision 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)) :
-
-- **un trou** d'au moins `dureePauseMinutes` entre deux vacations. Il rompt la séquence (`PauseSurPoste.sequences`), donc plus rien n'est dû de part et d'autre ;
-- **un relais** : un autre animateur du **même stand** tenant une place pendant toute la pause (`PauseSurPoste.relayableBy`).
-
-Une pause due qui n'a ni l'un ni l'autre est un **écart dur**, un point par pause, porté par `travailContinuMax`, plus le forfait d'exclusion d'éligibilité pour un mineur. Il n'y a rien à déclarer : un paramètre `pauseSurPoste` a existé et éteignait cette règle, il est retiré.
+Le Code exige que la pause soit **réelle**, pas qu'elle soit planifiée. Une pause due se prend par **un trou** d'au moins `dureePauseMinutes` entre deux vacations, ou par **un relais** d'un autre animateur du **même stand** ; sans l'un ni l'autre, c'est un **écart dur** (un point par pause, porté par `travailContinuMax`, plus le forfait d'exclusion d'éligibilité pour un mineur). Il n'y a rien à déclarer. Le raisonnement est dans [les règles légales et les pauses](regles-legales-et-pauses.md#la-pause-légale-un-trou-ou-un-relais) ([décision 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)).
 
 La durée est **un seul paramètre**, `dureePauseMinutes` (section `parametres.legal` d'un scénario) : 30 minutes par défaut, plancher de 20 (art. L3121-16), relevée à 30 au minimum pour un mineur (art. L3162-3) par `ParametresLegaux.dureePauseMinutes(mineur)`.
 
@@ -87,7 +80,7 @@ La durée est **un seul paramètre**, `dureePauseMinutes` (section `parametres.l
 
 Les valeurs vivent dans `ParametresLegaux` (colonnes `coupure_repas_*`), et `FenetreRepas.from(...)` les projette. La coupure repas n'est pas une obligation légale mais la règle que l'organisation se donne, jugée sur toute grille : elle se règle donc avec les autres règles. Une [consigne](horaires-et-fenetres-des-stands.md#restater-la-coupure-repas-pour-une-date) peut les restater pour sa date.
 
-**Un scénario est jugé sur les fenêtres qu'il déclare**, pas sur celles de la base : `ScenarioYamlReader` les pose sur le planning qu'il construit, et les harnais Java purs en font autant. Sans cela, une grille serait taillée avec un jeu de valeurs et notée avec un autre. En production, `ReferenceDataService` lit la ligne de l'édition.
+**Un scénario est jugé sur les fenêtres qu'il déclare**, pas sur celles de la base : `ScenarioYamlReader` les pose sur le planning qu'il construit, et les harnais Java purs en font autant. En production, `ReferenceDataService` lit la ligne de l'édition.
 
 Une fenêtre est écartée si ses bornes manquent, si elle est vide ou inversée, si la durée est nulle, ou si elle est **plus courte que la coupure qu'elle exige** : personne ne pourrait la satisfaire, et une règle qu'aucune affectation n'atteint sanctionnerait une saisie plutôt qu'un planning.
 

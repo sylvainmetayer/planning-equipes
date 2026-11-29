@@ -4,8 +4,6 @@ Vous remplissez une édition depuis vos tableurs, vous exportez ce que vous voul
 
 Tout se passe dans *Fichiers* (entrée du menu), un écran à trois onglets : *Importer*, *Exporter*, *Archive*. L'écran des animateurs a en plus son bouton « Importer », qui ouvre le même CSV sans quitter la liste. Le cycle complet tient en trois gestes : exporter, corriger, réimporter.
 
-Votre point de départ est un tableur ? [Passer d'un tableur à un logiciel de planning](/tableur-ou-logiciel-de-planning/) dit ce que ce changement apporte, et quand il ne s'impose pas.
-
 ## Importer
 
 L'onglet *Importer* propose quatre cartes :
@@ -39,7 +37,7 @@ Par défaut l'import ajoute et met à jour sans supprimer personne, et complète
 
 Un **fichier scénario** décrit une configuration complète d'événement ; l'import valide le fichier et explique ce qui cloche. Un fichier se vérifie aussi sans rien importer.
 
-Les exemples livrés avec l'application se chargent depuis la carte **Exemples** de l'onglet Importer. Chacun a un nom lisible, sa taille et ce qu'il montre ; ils sont rangés « pour découvrir » et « pour tester un cas ». La gamme d'essais du calcul et les cas extrêmes, livrés mais non listés, se chargent par leur nom.
+Les exemples livrés avec l'application se chargent depuis la carte **Exemples** de l'onglet Importer. Chacun a un nom lisible, sa taille et ce qu'il montre ; ils sont rangés « pour découvrir » et « pour tester un cas ».
 
 Avant de remplacer une édition par un scénario, l'application en garde une copie : voir [Enchaîner les éditions](enchainer-les-editions.md#repartir-de-zéro).
 

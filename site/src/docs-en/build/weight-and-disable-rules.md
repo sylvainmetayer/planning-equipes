@@ -15,30 +15,11 @@ A rule lists **all** the settings it reads, not only its headline threshold. `du
 - a **Labour Code constant** (the daily 10 h, the 11 h of rest, the six days before weekly rest): no form changes it, the description is where it is named;
 - a **piece of reference data** (a game category's cap, a stand's premium flag, a staff member's appraisals): these are rows, not settings, and the screen points to them through the floor when their absence flattens a rule.
 
-The inventory is [`ConstraintParameters`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintParameters.java), next to `ConstraintCatalog` and for the same reason: a hand-written list silently rots as soon as a rule reads one more parameter. `ConstraintParametersStructuralTest` reads the rules' sources, resolves what each one reads through its helper methods and fails on any undeclared read. Two forms escape it and are named with their reason: a parameter that actually arrives from the problem (the meal windows, built by `ReferenceDataService`) and an accessor with an argument read outside the scanned folder (`dureePauseMinutes(mineur)` and `PauseSurPoste.dues`, which the five duration rules all declare).
+The inventory is [`ConstraintParameters`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintParameters.java), next to `ConstraintCatalog` and for the same reason: a hand-written list silently rots as soon as a rule reads one more parameter.
 
 ## When a rule is in breach: the action, not the weight
 
-"554 matches" is a measurement, not a next step. The Problems screen used to offer the same button on twelve rules in breach, lower the weight, while the explanations named the real action without a link: raise a staff member's level, remove the premium flag, raise the cap. A screen that only offers to care less does not help to fix anything.
-
 **The catalogue says the action, the screen renders it** ([ADR 0064](repo:docs/decisions/0064-le-geste-d-une-regle-en-defaut-vient-du-catalogue.md)). For each medium and soft rule (and for hard rules whose lever is specific), `ConstraintCatalog` carries the ordered list of its **levers** (`Lever`, a type, never a sentence), and `BlockerPlaybook` translates each lever into a navigation positioned on the first breach. The rule-by-rule list is in the catalogue and in `GET /api/constraints` (`actions` field): it is checked by a test there, it would rot here.
-
-| Lever | Button | What it opens |
-|---|---|---|
-| `SEAT` | "Qui peut tenir ce siège ?" (who can hold this seat?) | the seat's bench, in Diagnostic, and its "Place" |
-| `SKILL` | "Saisir la compétence" (enter the competence) | the skills grid filtered on the stand's game category |
-| `STAND_PROFILE` | "Ouvrir la fiche du stand" (open the stand's profile) | headcount, premium or exhausting flag, referent |
-| `STAFFING` | "Baisser l'effectif demandé" (lower the required headcount) | the stand's hours, on that day |
-| `CAP` | "Régler le plafond" (set the cap) | the rule's line on Planning rules |
-| `THRESHOLD` | "Régler les seuils" (set the thresholds) | the same line, for a rule that measures against thresholds |
-| `REPAIR` | "Proposer une réparation" (suggest a repair) | the Planning page, on the day and stand of the breach |
-| `GAME_CATEGORY_CAP` | "Régler le plafond de la typologie" (set the game category's cap) | the Categories screen |
-| `ANIMATEUR_PROFILES` | "Revoir les fiches" (review the profiles) | the person's profile: unavailability, wishes |
-| `WORKLOAD` | "Voir la charge par personne" (see the workload per person) | the Diagnostic, Workload tab |
-| `LOCK` | "Verrouiller ce qui doit tenir" (lock what must hold) | the locks |
-| `ADJUSTMENTS` | "Review the adjustment" | the manual adjustments involved |
-| `MEAL_WINDOW`, `SHIFT` | "Régler la fenêtre repas" (set the meal window), "Shorten the shift" | the line of the meal break, the timeslots |
-| `RULE` | "Voir la règle" (view the rule) | the rule's line |
 
 Four invariants hold the whole together, each tested by `BlockerPlaybookTest`:
 
@@ -107,7 +88,7 @@ A weighting is tuned by trial and error, and the trial and error is only worth i
 
 ## The floor: a rule that penalises everything for lack of data
 
-On a real edition measured before the appraisals grid existed, most of the medium score was a constant: two rules matched everything they evaluate because the measured data did not exist in the reference data (no wish declared, no staff member at referent level). The rules were correct; but an organiser reading a large medium score cannot know that a large part of it will never move. The flaw recurs on any edition where some data has not been entered, which is what any edition is on its first day.
+A rule whose measured data does not exist in the reference data (no declared wish, no animateur at referent level) can turn most of the medium score into a constant: an organiser reading that score cannot know that a large part will never move, and any edition is in that case on day one.
 
 Each analysis therefore reads every non-hard rule as a **ratio**: `breaches ÷ elements evaluated`, where the denominator is the rule's grain (filled seats for `souhaitsIncompatibles`, stand × timeslot groups for `standComplexeAvecReferent`, consecutive pairs for `eviterChangementEmplacementEloigne`, published seats for `stabiliteDuPlanPublie`). The table is [`ConstraintFloorRules`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintFloorRules.java), exhaustive by test: a medium or soft rule added without a line makes `ConstraintFloorRulesTest` fail.
 

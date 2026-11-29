@@ -4,7 +4,6 @@ ordre: 120
 
 ### Stand opening hours
 
-- **Before**: a stand stated its hours through **recurring rules** ("every day from 10:00 to 12:00 then from 14:00 to closing", or every Saturday, or a date range, or specific dates), plus dated exceptions. The application folded these rules at every read, and the screen offered to "compact" dated entries into rules.
 - **After**: a stand carries a **list of dated plages**, an opening or a closure per day ([decision 0104](repo:docs/decisions/0104-les-horaires-d-un-stand-sont-une-liste-de-plages-datees.md)), and that is all the resolution reads. A recurrence stays the stand's **model** ("Saturday and Sunday, 10:00-18:00"): while the edition has no dates it waits; as soon as the edition has timeslots, the model is **unfolded** into plages over the days of the event, then on every day the edition gains afterwards. Migration `V159` converts your rules over the days of each edition that has timeslots (from the first to the last, plus the day after a timeslot that runs past midnight), **with the exact reading the application had of them**: a test replays it on each shipped scenario and compares, day by day, the windows obtained with those of 3.x. The YAML moves to version 5 likewise, the `plages` key replacing `ouvertures` and `indisponibilites`, and `horaires` becoming the stand's model.
 - **What you do**:
   - **Export each edition to YAML before upgrading** (Files, "Export the current data as a scenario"). It is your way back, and the only way to recover the detail of your rules: the migration does not go back down.

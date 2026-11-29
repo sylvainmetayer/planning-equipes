@@ -10,7 +10,7 @@ Le calcul affecte les animateurs aux places à pourvoir sous trois niveaux d'exi
 2. la couverture des postes ;
 3. l'équité, les souhaits et le confort.
 
-Il se lance depuis l'onglet *Calculer* de la page *Planning* (entrée du menu), à côté des vues du plan. L'ancienne adresse de la page *Solveur* y mène.
+Il se lance depuis l'onglet *Calculer* de la page *Planning* (entrée du menu), à côté des vues du plan.
 
 Pour savoir ce que ce calcul garantit avant de le lancer, lisez [comment fonctionne le calcul du planning](/comment-marche-le-calcul/), écrit pour un organisateur.
 
@@ -59,10 +59,6 @@ La durée maximale d'un calcul et l'arrêt faute de progrès sont **ceux de l'in
 
 Après un calcul, le résultat se lit en phrases. Voir le planning, relire la première journée pas encore relue et publier sont à un clic.
 
-Le score d'avant s'affiche à côté de celui d'après. Relancer un calcul sur un bon planning peut le dégrader sans qu'aucune règle impérative soit enfreinte ; l'écran le dit alors et propose de revenir au plan précédent.
-
-Pour comprendre pourquoi une place reste vide ou une règle cède, voir [Comprendre un planning qui coince](comprendre-un-planning.md). Pour retoucher le résultat, voir [Relire et retoucher le planning](relire-et-retoucher.md).
-
 ## Garder des versions du plan
 
 *Planning*, onglet *Versions du plan*, réunit dans un seul tableau les résolutions terminées et les versions de l'édition, du plus récent au plus ancien, avec le résultat de chacun en phrases (rien de nominatif).
@@ -70,9 +66,5 @@ Pour comprendre pourquoi une place reste vide ou une règle cède, voir [Compren
 - Une **version** met un planning de côté et le remet en place plus tard. Elle a une origine, écrite sur sa ligne : *manuelle* (« Enregistrer cet état »), *avant calcul* (prise automatiquement avant chaque résolution) ou *publiée* (le plan que les animateurs ont reçu). En remettre une périmée demande une confirmation qui nomme la cause.
 - Deux versions cochées, ou une version et le plan en place, s'ouvrent dans *Comparer deux versions* : score, couverture, équité et écarts aux règles, toutes éditions confondues sur demande. L'adresse garde la paire, pour la partager.
 - Chaque résolution garde le dosage des règles sous lequel elle a été lancée, et le comparateur prévient quand deux plans ont été calculés sous des poids différents.
-- Les mesures des résolutions survivent à la suppression de l'édition.
 
 ## Pour aller plus loin
-
-- Ce que le calcul doit respecter : [Régler les règles du planning](regles-du-planning.md) et [Poser des exceptions et des verrous](ajustements-et-verrous.md).
-- Les règles de pause, de jours d'affilée et de trajet : [Régler les règles du planning](regles-du-planning.md#pauses-jours-daffilée-et-trajets).

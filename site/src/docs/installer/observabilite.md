@@ -10,7 +10,7 @@ Les **sondes de santé** `/q/health/live` et `/q/health/ready` (SmallRye Health)
 
 Les **métriques de fonctionnement**, au format Prometheus, sont servies sur un port à part que la pile de production ne publie pas : voir [Métriques](#métriques).
 
-Le câblage du suivi d'erreurs se lit dans `SentryInitializer`, `GlobalExceptionMapper` et `app/core/observability.ts`. Ce qui suit porte ce que le code ne dit pas.
+Le câblage du suivi d'erreurs se lit dans `SentryInitializer`, `GlobalExceptionMapper` et `app/core/observability.ts`.
 
 ## Le point qui n'est pas négociable : le jeton de l'espace animateur
 
@@ -58,14 +58,7 @@ partent, si la sauvegarde de nuit a tourné. Micrometer, registre Prometheus
 
 ### Où, et pourquoi pas ailleurs
 
-L'endpoint est **`/q/metrics` sur l'interface de management**, port **9000** :
-un second serveur HTTP, distinct du port applicatif. Il n'a **aucune
-authentification** (un scraper Prometheus n'ouvre pas de session) et sa
-seule protection est de n'être joignable que du réseau interne :
-`docker-compose.prod.yml` ne publie que `127.0.0.1:8080`, le reverse proxy ne
-connaît que ce port-là, et l'image ne déclare pas 9000 en `EXPOSE` (un
-`docker run -P` le publierait). Sur le port applicatif, `/q/metrics` répond
-`404` ; `MetricsEndpointTest` tient les deux moitiés.
+L'endpoint est **`/q/metrics` sur l'interface de management**, port **9000** : un second serveur HTTP, distinct du port applicatif. Il n'a **aucune authentification** (un scraper Prometheus n'ouvre pas de session) et sa seule protection est de n'être joignable que du réseau interne : `docker-compose.prod.yml` ne publie que `127.0.0.1:8080`, le reverse proxy ne connaît que ce port-là, et l'image ne déclare pas 9000 en `EXPOSE` (un `docker run -P` le publierait). Sur le port applicatif, `/q/metrics` répond `404` ;
 
 Un Prometheus ajouté à la pile de production le lit sur
 `http://app:9000/q/metrics`. Hors conteneur (`quarkus:dev`), l'interface
@@ -134,11 +127,7 @@ Le nombre de valeurs d'`uri` est donc borné par le nombre de routes (environ
 deux cents). Le plafond de l'extension, 100 par défaut, écarterait sans le dire
 toutes les routes au-delà de la centième : `max-uri-tags` le place à 500.
 
-`MetricsEndpointTest` appelle les deux routes à jeton, le lien d'espace et un
-chemin inconnu avec des jetons factices, puis vérifie qu'aucun n'apparaît dans
-la sortie, que chaque `uri` n'est fait que de segments littéraux et de
-`{gabarits}`, et qu'aucune étiquette interdite n'existe. **Toute nouvelle
-métrique doit préserver cette propriété.**
+**Toute nouvelle métrique doit préserver cette propriété.**
 
 ## Deux pièges de configuration
 
@@ -149,11 +138,7 @@ compte, tout en déclarant un transfert hors UE dans ses propres mentions
 légales. Le défaut est vide depuis ; poser `CLOUDFLARE_WEB_ANALYTICS_TOKEN` est
 maintenant le seul moyen d'allumer la mesure.
 
-**Le SDK Sentry n'est chargé que si un DSN est configuré**, par un `import()`
-dynamique à l'intérieur de la condition. Il pèse 462 ko (130 ko transférés) :
-l'inclure au bundle initial le faisait payer à tous les visiteurs, y compris
-sur `/animateur/:jeton`, page publique souvent consultée depuis un téléphone,
-et y compris sur un déploiement sans DSN.
+**Le SDK Sentry n'est chargé que si un DSN est configuré**, par un `import()` dynamique à l'intérieur de la condition.
 
 **La collecte du SDK est fixée explicitement** (`dataCollection`). Depuis la
 version 11, laisser l'option vide fait joindre aux erreurs l'utilisateur, les
@@ -194,12 +179,3 @@ transfert hors UE. Ajouter une troisième brique suppose donc un troisième
 drapeau, pas un paragraphe de plus en dur.
 
 ## Analytics produit : retirée
-
-PostHog a été déposé. Personne ne consultait les tableaux de bord, et la brique
-coûtait une dépendance JavaScript, deux variables et un traitement de données
-personnelles à justifier. Trois prix payés pour rien.
-
-Si le besoin revient, les candidats regardés étaient PostHog (palier gratuit le
-plus généreux, hébergement EU), Umami et Plausible.
-`app/core/observability.ts` est le seul point d'entrée à reprendre : rien
-d'autre dans le code ne connaissait PostHog.

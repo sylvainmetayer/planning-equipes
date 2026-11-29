@@ -10,7 +10,7 @@ Les deux repos hebdomadaires se lisent sur la **semaine civile**, du lundi 0 h a
 
 **Tous, `reposHebdomadaireMinimal` ([L3132-2]).** Le texte parle de « vingt-quatre heures consécutives auxquelles s'ajoutent les heures consécutives de repos quotidien » : les 24 h sont dans la semaine, seul le repos quotidien qui s'y ajoute peut déborder. `creditReposMinutes` calcule `min(durée réelle, part dans la semaine + 11 h)`. Un repos à cheval est crédité aux deux semaines mais n'atteint le plancher de 35 h que dans celle où il passe au moins 24 h. Un repos du samedi 20 h au lundi 10 h (38 h) satisfait la semaine du samedi et laisse la suivante à 21 h, comme la Cour de cassation le lit (Cass. soc. 13 nov. 2025, n° 24-10.733, aux visas des articles L3132-1 et L3132-2).
 
-**Mineurs, en plus, dans la même règle `reposHebdomadaireMinimal` ([L3164-2]).** « Deux jours de repos consécutifs par semaine » se compte en jours civils à l'intérieur de la semaine. Un dimanche et le lundi suivant sont un jour libre dans chacune de deux semaines, pas deux jours consécutifs de l'une d'elles : aucune des deux n'est satisfaite. Créditer la paire aux deux semaines a été écarté, car cela ramenait un mineur à un seul jour libre par semaine, soit la dérogation à 36 h de l'alinéa 2 sans l'accord qu'elle exige. `mineurAvecDimancheEtLundiLibresAChevalSurDeuxSemainesEstPenaliseSurChacune` (`LegalConstraintsTest`) verrouille ce choix. Les jours que l'événement ne couvre pas restent des jours libres, mais les deux jours doivent se suivre : une semaine ouverte en pointillé (lundi, mercredi, vendredi, dimanche) reste pénalisée si le mineur les tient tous.
+**Mineurs, en plus, dans la même règle `reposHebdomadaireMinimal` ([L3164-2]).** « Deux jours de repos consécutifs par semaine » se compte en jours civils à l'intérieur de la semaine. Un dimanche et le lundi suivant sont un jour libre dans chacune de deux semaines, pas deux jours consécutifs de l'une d'elles : aucune des deux n'est satisfaite. Les jours que l'événement ne couvre pas restent des jours libres, mais les deux jours doivent se suivre : une semaine ouverte en pointillé (lundi, mercredi, vendredi, dimanche) reste pénalisée si le mineur les tient tous.
 
 ## Deux semaines pleines d'affilée
 
@@ -31,7 +31,7 @@ C'est une seule règle, `maxJoursConsecutifsTravailles`, dont l'édition choisit
 | préférence (forte, normale, légère) | chaque jour au-delà du seuil coûte en medium, selon le poids | oui, au poids configuré (5 livré) |
 | obligatoire | chaque jour au-delà du seuil est un écart dur : le plan n'est pas livrable | non |
 
-Jusqu'à la 3.x, le niveau obligatoire était une seconde règle, `maxJoursConsecutifsTravaillesDur`, éteinte par défaut. Son nom est encore lu jusqu'en 5.0, comme un niveau : l'allumer rend la règle obligatoire, l'éteindre la repasse en préférence ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+Son nom est encore lu jusqu'en 5.0, comme un niveau : l'allumer rend la règle obligatoire, l'éteindre la repasse en préférence ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
 
 ### Pourquoi le seuil est de huit jours
 
@@ -54,7 +54,7 @@ La condition est *nécessaire*, pas suffisante : les compétences, les heures, l
 
 L'écran Besoin compte la règle obligatoire exactement : il cherche le plus petit effectif dont les calendriers de repos tiennent ensemble les six jours par semaine et le seuil d'affilée, par un flot maximal sur les jours de repos ([ADR 0071](repo:docs/decisions/0071-le-besoin-en-animateurs-un-minimum-exact-verifie-par-une-equipe-fictive.md)). En préférence, elle ne relève jamais ce chiffre : une règle que le solveur peut enfreindre ne doit pas faire recruter.
 
-Ce qui tranche reste un **plan** : construit à part et importé, l'écran Problèmes le juge, et zéro écart dur prouve que le besoin est tenable. La seconde question est celle du solveur. Sous la règle obligatoire, sa phase de faisabilité cherche par **jours entiers** : la chaîne qui remplit un trou libère un jour de la *série* et non seulement de la semaine ISO, un jour rendu ne va qu'à des collègues déjà présents ce jour-là, et une journée tenue en morceaux se regroupe sur moins de personnes ([ADR 0049](repo:docs/decisions/0049-la-regle-dure-des-jours-d-affilee-se-cherche-par-jours-entiers.md)). La construction, elle, place les sièges par rareté, comme pour toute édition : l'ordre par date que la 3.x appliquait sous Timefold ([ADR 0068](repo:docs/decisions/0068-sous-la-regle-dure-la-construction-suit-le-calendrier.md)) est retiré ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+Ce qui tranche reste un **plan** : construit à part et importé, l'écran Problèmes le juge, et zéro écart dur prouve que le besoin est tenable. La seconde question est celle du solveur. Sous la règle obligatoire, sa phase de faisabilité cherche par **jours entiers** : la chaîne qui remplit un trou libère un jour de la *série* et non seulement de la semaine ISO, un jour rendu ne va qu'à des collègues déjà présents ce jour-là, et une journée tenue en morceaux se regroupe sur moins de personnes ([ADR 0049](repo:docs/decisions/0049-la-regle-dure-des-jours-d-affilee-se-cherche-par-jours-entiers.md)).
 
 ## Fermer tard puis ouvrir tôt
 
@@ -74,7 +74,7 @@ Les bornes se comparent **en instant**, pas en heure d'horloge : une vacation 20
 
 ### Une nuit, une pénalité
 
-La règle raisonne sur des **journées**, pas sur des paires de vacations. Le repos d'une nuit est une quantité unique (dernière fin de J, premier début de J+1), alors qu'une jointure par paires la facture une fois par couple : quelqu'un qui reprend à 8 h puis de nouveau à 10 h payait deux fois la même nuit, et supprimer le siège de 10 h divisait la pénalité par deux sans rendre une minute de sommeil. Le gradient que descend le solveur doit être le déficit lui-même : la journée est agrégée d'abord (`max(fin)`, `min(début)`), puis les deux journées sont jointes sur la clé d'adjacence. Un soir coupé en deux est couvert par le même geste. `reposQuotidienMinimal` peut se permettre la forme par paires : c'est un plancher binaire, pas une magnitude.
+La règle raisonne sur des **journées**, pas sur des paires de vacations. Le repos d'une nuit est une quantité unique (dernière fin de J, premier début de J+1), alors qu'une jointure par paires la facture une fois par couple : quelqu'un qui reprend à 8 h puis de nouveau à 10 h payait deux fois la même nuit, et supprimer le siège de 10 h divisait la pénalité par deux sans rendre une minute de sommeil. Le gradient que descend le solveur doit être le déficit lui-même : la journée est agrégée d'abord (`max(fin)`, `min(début)`), puis les deux journées sont jointes sur la clé d'adjacence. Un soir coupé en deux est couvert par le même geste.
 
 ### Pourquoi 22 h et 10 h
 
@@ -82,8 +82,7 @@ La règle raisonne sur des **journées**, pas sur des paires de vacations. Le re
 
 ### La tension avec la continuité sur stand premium
 
-`eviterRoulementStandsPremium` pousse à garder les mêmes têtes sur un stand premium ; sur un stand qui ouvre et ferme chaque jour, éviter fermeture puis ouverture revient à les faire tourner. Les deux règles sont medium et dosables : l'arbitrage se règle **par édition**, pas dans le code. Sur la grille réelle anonymisée `festival-realiste-canicule`, la règle supprime l'essentiel du clopening pour un prix de quelques dizaines de points chez les autres règles. `scenario-complet` ne peut pas répondre à la question : aucun créneau n'y commence avant 11 h, la règle ne peut pas se déclencher, et un chiffre nul y est un artefact de grille.
-
+`eviterRoulementStandsPremium` pousse à garder les mêmes têtes sur un stand premium ; sur un stand qui ouvre et ferme chaque jour, éviter fermeture puis ouverture revient à les faire tourner. Les deux règles sont medium et dosables : l'arbitrage se règle **par édition**, pas dans le code.
 
 [D4153-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-2
 [L3121-16]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-16

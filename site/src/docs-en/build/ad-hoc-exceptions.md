@@ -21,29 +21,13 @@ These exceptions are set **before** the solve: every solve honours them, includi
 
 ## What the forced assignment and the forced unavailability became
 
-They no longer exist since 4.0 ([decision 0117](repo:docs/decisions/0117-deux-types-d-exception-les-forcees-sont-converties.md)): a lock and a day off on the fiche say the same thing with a gesture the organiser already knows, and the solver has one rule fewer to write twice. What to do instead is in the help, "How to do without a forced assignment", and in [the guide](../regles/ajustements-et-verrous.md).
-
-| Before (3.x) | After (4.0) |
-| --- | --- |
-| `AFFECTATION_FORCEE` on a timeslot | One `ANIMATEUR_CRENEAU` lock for each named staff member who holds a seat of the scope on the saved plan |
-| `INDISPONIBILITE_FORCEE` on a timeslot | The **whole day** added to the unavailable days of the fiche: the fiche knows no timeslot |
-| `INDISPONIBILITE_FORCEE` with no timeslot | Every day carrying a timeslot, added to the unavailable days of the fiche |
-| `INDISPONIBILITE_FORCEE` on a stand | Nothing: "not on this stand" is not an unavailable day |
-
-The migration (V161) and the reading of a 3.x file or copy (`ScenarioMigrations.withRetiredAdHocTypesConverted`) make the same conversion and say so. The saved plan does not change. What cannot be converted (an unavailability aimed at a stand, an assignment nobody holds, an assignment with no timeslot) is reported and kept in the `contrainte_ad_hoc_avant_4_0` archive, which 5.0 drops. The event-day mode marks an absence the same way: the whole day on the fiche (see [the event-day API](api-jour-j-et-animateurs.md)).
+They no longer exist since 4.0 ([decision 0117](repo:docs/decisions/0117-deux-types-d-exception-les-forcees-sont-converties.md)): a lock and a day off on the fiche say the same thing with a gesture the organiser already knows. What to do instead is in the help, "How to do without a forced assignment", and in [the guide](../regles/ajustements-et-verrous.md); the automatic conversion of 3.x data is described in [moving to 4.0](../installer/passer-a-la-4-0.md). The event-day mode marks an absence the same way: the whole day on the fiche (see [the event-day API](api-jour-j-et-animateurs.md)).
 
 ## Grouped arrival and carpool requests
 
 Grouped arrival most often comes from a request. In the Carpool tab of their espace, during the availability collection window, a staff member names up to three teammates ("I'm coming with…"). The request is **independent of the availability declaration**: its own submission, its own decision. It is stored in `declaration_coequipier`, a generic table (`nature` = `COVOITURAGE`, `BINOME` reserved), and applying or refusing a declaration does not touch it. Only one request stays pending per staff member.
 
 The administrator **validates** it (Carpool tab of the Availability page), which creates the adjustment, or **sets it aside**, which deletes the request: the staff member may send another. Only the validation goes out by e-mail, on a best-effort basis, to each member. A validated group can no longer be changed from the espace: the adjustment belongs to the organisation, which can **cancel** it from the same tab. Cancelling deletes the adjustment and, in the same transaction, all the requests validated with it (`contrainte_id`); nobody is notified by e-mail, and a new request follows the ordinary rule (during the collection window only).
-
-| `statut` (`StatutDemandeCoequipier`) | Meaning |
-| --- | --- |
-| `EN_ATTENTE` | Sent from the espace, waiting for the administrator |
-| `VALIDEE` | Turned into an `ARRIVEE_GROUPEE` adjustment (`contrainte_id`) |
-
-A request set aside or cancelled has no state: it is deleted.
 
 As long as a `VALIDEE` request points to a grouped arrival, **no other write modifies or deletes it**: the Manual adjustments page, MCP tools, any call to `ContrainteAdHocService` answers `409` with a single sentence that points to the Carpool tab. A grouped arrival entered by hand stays editable. A scenario import and the reset, which replace the adjustments of the whole edition, are not affected. A grouped arrival has 2 to 4 distinct members, with no timeslot or stand: a badly filled shape is refused on entry as on import.
 
@@ -57,10 +41,6 @@ The incompatibility applies as hard. Nothing would therefore prevent entering on
 | An `ARRIVEE_GROUPEE` where **two members** form an `INCOMPATIBILITE` pair **with no stand or timeslot** | Aligning their days makes the incompatibility nearly impossible to hold: the hard rule would win and the carpool would be penalised every day without anyone knowing why |
 
 The second is the only one that is not *certainly* unsatisfiable: a grouped arrival is soft, and two incompatible members could arrive together and never hold the same timeslot. It is refused anyway, in both directions (the grouped arrival after the incompatibility, or the reverse), because the combination describes nothing an organiser wants: you do not put in the same car two people you refuse to have work together. Only the **general** incompatibility is concerned. An incompatibility limited to one stand or one timeslot leaves the pair free to hold the same hours elsewhere, which is enough for the car: it passes.
-
-### What deliberately passes
-
-The check refuses only what is **certainly** contradictory: an exception refused wrongly costs the user a legitimate entry, with no way round it, where a questionable exception let through costs only a solve. An incompatibility limited to a stand or a timeslot, for instance, passes next to a grouped arrival of the same pair.
 
 ### Where the check applies
 

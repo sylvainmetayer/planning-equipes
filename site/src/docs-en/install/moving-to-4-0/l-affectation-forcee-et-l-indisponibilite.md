@@ -4,7 +4,6 @@ ordre: 220
 
 ### The forced assignment and the forced unavailability are converted
 
-- **Before (3.x)**: an ad hoc exception had five types, among them the **forced unavailability** (a person ruled out of a timeslot, a stand or the whole event) and the **forced assignment** (at least one seat of the scope held by one of the named people).
 - **After (4.0)**: three types ([ADR 0117](repo:docs/decisions/0117-deux-types-d-exception-les-forcees-sont-converties.md)): incompatibility, affinity, grouped arrival. The two rules `indisponibiliteForcee` and `affectationForcee` are removed (the number of rules goes from 42 to 40); their names are read with a warning in a 3.x file or copy. Migration `V161` converts each exception into what replaces it, without touching the saved plan:
 
 | 3.x exception | Becomes |

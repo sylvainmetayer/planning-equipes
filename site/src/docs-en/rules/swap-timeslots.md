@@ -33,8 +33,6 @@ The *Statistics* tab answers "is it working?", over its window: the whole editio
 - Response, arbitration, communication and cancellation delays, as median and 90th percentile.
 - Breakdowns by day and by stand given up, and the most frequent broken rules.
 
-The aggregates name nobody, and each figure opens the list of requests it counts.
-
 ## What the staff member sees
 
 From their espace (see [The staff espace](espace-animateur.md)), the staff member can ask "Who can replace me?" by designating only their timeslot, with nobody in mind. The application looks for the swaps that really hold and sorts them into three families:
@@ -42,5 +40,3 @@ From their espace (see [The staff espace](espace-animateur.md)), the staff membe
 - someone frees you;
 - you switch on the same timeslot;
 - you swap for a timeslot on another day.
-
-The "Swap with" field is searched by typing a name.

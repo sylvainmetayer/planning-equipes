@@ -4,8 +4,6 @@ Vous gérez les imprévus de la journée depuis un téléphone (absent à rempla
 
 ![L'affichage mural](/images/fr/mural.webp "L'affichage mural de la salle de contrôle")
 
-Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d'un festival](/planning-festival/) et dans [la salle de contrôle d'un salon ou d'une foire](/planning-salon-foire/).
-
 ## Gérer la journée sur l'écran Aujourd'hui
 
 *Aujourd'hui* (entrée du menu) est l'écran du jour même, pensé pour un téléphone. En tête, la journée en une ligne : jour, stands ouverts, vacations restantes. Des compteurs mènent là où l'on s'en occupe. Aucun calcul n'est relancé.
@@ -43,7 +41,7 @@ L'**affichage mural** est un écran pour la TV de la salle de contrôle, lisible
 - les stands fermés sur une seule ligne ;
 - en bas, ce qui est nouveau : la vacation qui commence dans la demi-heure avec une place vide, la pause sans relais dans l'heure et la consigne du jour. C'est le même calcul que l'écran Aujourd'hui.
 
-Il se met à jour seul chaque minute, garde son dernier état s'il perd le réseau et tourne ses pages quand tout ne tient pas. Il ne dit « peut différer du planning envoyé » que lorsque c'est le cas, avec le nombre de personnes. Il s'imprime en tableau stands × vacations pour la journée entière.
+Il se met à jour seul chaque minute, garde son dernier état s'il perd le réseau et tourne ses pages quand tout ne tient pas. Il ne dit « peut différer du planning envoyé » que lorsque c'est le cas, avec le nombre de personnes.
 
 Pour le brancher :
 
@@ -74,5 +72,3 @@ Une fois l'événement terminé, la mesure de l'édition est calculée puis fig�
 La vue *Indicateurs des résolutions*, sur le même écran (`?vue=indicateurs`), liste le résultat de chaque résolution terminée, toutes éditions confondues, de quoi comparer une édition à la précédente ; une ligne peut y être supprimée, elle survit sinon à son édition.
 
 ## Après l'événement
-
-Archivez l'édition et préparez la suivante : [Importer et exporter des fichiers](importer-exporter.md#archiver-une-édition-terminée) et [Enchaîner les éditions](enchainer-les-editions.md).

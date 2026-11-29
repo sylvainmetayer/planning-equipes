@@ -8,13 +8,7 @@ As long as you configure nothing, the application reaches only the SMTP relay an
 
 ## Outgoing calls
 
-The application used to talk to the outside world only through SMTP and Sentry. **Webhooks**
-and the **weather alert** make it issue HTTP requests. The
-former target an address **typed by an administrator**: the textbook
-case of SSRF, using the server to reach what only it can reach (PostgreSQL's port, a cloud
-metadata service at `169.254.169.254`, an administration interface
-bound to the loopback). The decision and its reasons:
-[ADR 0074](repo:docs/decisions/0074-deux-jobs-planifies-de-plus-webhooks-et-meteo.md).
+**Webhooks** and the **weather alert** make it issue HTTP requests. The former target an address **typed by an administrator**: the textbook case of SSRF, using the server to reach what only it can reach (PostgreSQL's port, a cloud metadata service at `169.254.169.254`, an administration interface bound to the loopback). [ADR 0074](repo:docs/decisions/0074-deux-jobs-planifies-de-plus-webhooks-et-meteo.md).
 
 ### What the guard refuses
 

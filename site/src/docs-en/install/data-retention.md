@@ -32,8 +32,6 @@ The procedure above does not cover the data of an edition that is **still active
 
 These backups are **never purged automatically** ([decision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)): one per emptying (reset, import, restore), unless the state is identical to the previous one, kept until the edition is deleted, which carries them away in cascade. The annual purge therefore covers them. Each weighs from a few hundred kilobytes to a megabyte; deleting those that are no longer needed is an administrator's action, through the same route.
 
-Automating the purge would not settle this case: it reasons by expired edition.
-
 ### The 3.x carpool archive
 
 The 4.0 migration moves the carpool requests that 3.x had rejected or cancelled, with the free-text reason written for the staff member, into the `declaration_coequipier_avant_4_0` table ([what it holds](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). The application no longer reads it and does not export it. It is **kept until 5.0**, which drops it; until then, it goes with its edition (the annual purge covers it) or with the requester's record.
@@ -48,9 +46,7 @@ The 4.0 migration stores, in the `exclusion_publication_avant_4_0` table, the pe
 
 No scheduled task computes it: the "Edition measures" screen computes it on demand ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md)). The first read made once the edition's last timeslot has ended, when something has been published, writes the measure into `mesure_edition` (nature `REALISE`): absences, replacements, empty seats and lost hours, by game category, with no person at all.
 
-This is what the next edition reads on its Versions screen and on the Need tab: that read first computes the measure of every finished and published edition that has none, and deleting an edition writes its own before erasing it. There is therefore nothing to open by hand. A simulated clock writes nothing.
-
-Removed variables: `REALISE_CRON` and `REALISE_TIMEZONE` are no longer read (the old nightly tasks are deleted). Leaving them in your environment has no effect, but you can remove them.
+This is what the next edition reads on its Versions screen and on the Need tab: that read first computes the measure of every finished and published edition that has none, and deleting an edition writes its own before erasing it.
 
 The measure **is written only once** per edition: a correction made afterwards (an absence entered the next day) does not change it. It is not written, and the application log says so, as long as the frozen past is disabled (`PASSE_FIGE=false`): the realised is no longer guaranteed there. The measure **survives the deletion of the edition**, which is its purpose.
 

@@ -4,7 +4,6 @@ ordre: 220
 
 ### L'affectation forcée et l'indisponibilité forcée sont converties
 
-- **Avant (3.x)** : une exception ad hoc avait cinq types, dont l'**indisponibilité forcée** (une personne écartée d'un créneau, d'un stand ou de tout l'événement) et l'**affectation forcée** (au moins une place du périmètre tenue par l'une des personnes nommées).
 - **Après (4.0)** : trois types ([ADR 0117](repo:docs/decisions/0117-deux-types-d-exception-les-forcees-sont-converties.md)) : incompatibilité, affinité, arrivée groupée. Les deux règles `indisponibiliteForcee` et `affectationForcee` sont retirées (le nombre de règles passe de 42 à 40) ; leurs noms sont lus avec un avertissement dans un fichier ou une copie de la 3.x. La migration `V161` convertit chaque exception en ce qui la remplace, sans toucher au plan enregistré :
 
 | Exception de la 3.x | Devient |

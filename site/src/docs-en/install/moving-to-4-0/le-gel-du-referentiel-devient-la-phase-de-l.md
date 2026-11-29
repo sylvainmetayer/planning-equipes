@@ -4,7 +4,6 @@ ordre: 200
 
 ### The reference data freeze becomes the phase of the edition
 
-- **Before (3.x)**: reference data was frozen family by family (stands, timeslots, game categories and locations, skills), each laid down and lifted on its own in Settings (table `gel_referentiel`). Nothing froze by itself, not even after a publication.
 - **After (4.0)**: an edition has a **phase**, Preparation, Solving, Published or Finished ([ADR 0115](repo:docs/decisions/0115-la-phase-de-l-edition-remplace-le-gel.md)), and the phase is what freezes. In Solving and Finished, the four families are frozen. In Published, the structure (stands, timeslots, game categories and locations) is frozen but the staff fiches, skills included, stay editable; the structure can be **unblocked** for a last-minute change without leaving the phase, and the next publication freezes it again. **The first publication moves the edition to Published**; every other change of phase is an explicit gesture (`PUT /api/editions/courant/phase`). Consignes, availability, adjustments and locks remain free in every phase, and the frozen past (`PASSE_FIGE`) stays an instance setting, unrelated to the phase.
 - **Migration `V155` derives the phase from the state of each edition, and this mapping loses information**:
 

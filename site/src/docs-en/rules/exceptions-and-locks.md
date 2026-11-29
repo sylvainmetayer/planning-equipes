@@ -12,7 +12,7 @@ You forbid two people from working together, you keep someone on a timeslot or r
 
 ## Manual adjustments: forbid or bring together before the solve
 
-An adjustment is a one-off exception, recorded with its reason. It is the opposite of a lock, which freezes after the fact. Only three types are left:
+An adjustment is a one-off exception, recorded with its reason. Only three types are left:
 
 - incompatibility between two people (never the same timeslot);
 - pair to favour;
@@ -31,7 +31,7 @@ The forced assignment and the forced unavailability no longer exist since 4.0. T
 - **Keep someone on a timeslot**: place them on the seat from the *Planning* page ("Place", with "Keep them at the next solve" ticked), or lock their seat. The lock ties that person to that timeslot; the next solve respects it, and the rest of their day stays free.
 - **Rule someone out of a day**: on their fiche, click the day, then "Unavailable that day". They are no longer offered that day, and their seats of the day are freed in the same gesture. The day is always whole: the fiche knows no timeslot. For an unavailability over part of the day, take the person off the seat and lock them elsewhere.
 
-A lock freezes what the saved plan carries, nothing more: after a reset or an import, set it again. The forced exceptions of a 3.x edition were converted the same way at migration, and what could not be is reported ([Moving from 3.x to 4.0](../installer/passer-a-la-4-0.md)).
+A lock freezes what the saved plan carries, nothing more: after a reset or an import, set it again.
 
 ## Locks: freeze part of the plan
 

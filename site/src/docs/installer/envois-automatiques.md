@@ -15,7 +15,7 @@ NOTIFICATIONS_TIMEZONE=Europe/Paris
 
 <sub>Source : [`diagrammes/notifications-planifiees.puml`](repo:docs/diagrammes/notifications-planifiees.puml).</sub>
 
-Le cron est horaire, volontairement. L'heure d'envoi du rappel se décide **par édition**, dans *Paramètres*, onglet *Notifications*, carte *Rappels et relances automatiques* ; une tâche unique ne peut pas partir à quatre heures différentes pour quatre éditions. Elle se réveille donc souvent, et chaque édition envoie quand son heure à elle est passée. C'est sans danger parce que chaque envoi est réservé en base avant de partir : tourner douze fois dans la soirée n'écrit à personne deux fois.
+Le cron est horaire, volontairement. L'heure d'envoi du rappel se décide **par édition**, dans *Paramètres*, onglet *Notifications*, carte *Rappels et relances automatiques* ; une tâche unique ne peut pas partir à quatre heures différentes pour quatre éditions. Elle se réveille donc souvent, et chaque édition envoie quand son heure à elle est passée.
 
 Le fuseau est celui de l'événement, réglé à part (`NOTIFICATIONS_TIMEZONE`), et non celui du conteneur (`TZ`, voir [sauvegarder et restaurer](sauvegarde-et-restauration.md#1-laisser-la-sauvegarde-de-nuit-tourner)) : « 18 h » sur l'écran doit vouloir dire 18 h pour la personne qui lit, quel que soit le fuseau de la machine.
 
@@ -23,7 +23,7 @@ Le fuseau est celui de l'événement, réglé à part (`NOTIFICATIONS_TIMEZONE`)
 
 ## 2. Activer l'édition qui doit écrire
 
-**Rien ne part que de l'édition active** ([ADR 0072](repo:docs/decisions/0072-une-seule-edition-active.md)). La page *Éditions* porte le geste « Activer » ; au plus une édition est active, et aucune entre deux événements. C'est le seul garde-fou : une édition ne porte ni dates ni drapeau « en cours », donc sans lui la première nuit après une mise en production rappellerait aux bénévoles de l'an dernier qu'ils sont attendus demain. Toute édition naît inactive (création, duplication, import) : quelqu'un doit décider de l'activer.
+**Rien ne part que de l'édition active** ([ADR 0072](repo:docs/decisions/0072-une-seule-edition-active.md)). La page *Éditions* porte le geste « Activer » ; au plus une édition est active, et aucune entre deux événements. Toute édition naît inactive (création, duplication, import) : quelqu'un doit décider de l'activer.
 
 **À la mise à jour vers `V118`**, l'édition active est choisie ainsi : la seule édition armée s'il y en avait exactement une, sinon l'édition par défaut, sinon la plus ancienne. Le choix est écrit dans le journal de démarrage (un `NOTICE` de Flyway) : vérifiez-le sur la page *Éditions* avant la première nuit.
 

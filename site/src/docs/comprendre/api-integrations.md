@@ -14,7 +14,7 @@ Vous saurez lire le journal des actions et ce qu'il refuse de contenir, régler 
 | `depuis`, `jusqua` | bornent une période (deux instants ISO-8601), **`depuis` exclu, `jusqua` inclus** |
 | `avant` | curseur : l'id de la dernière ligne affichée, pour la page suivante |
 
-La recherche par `nature` est **choisie par la base** et porte sur toute la rétention, non sur la dernière page toutes actions confondues : un export enfoui sous deux cents modifications plus récentes est retrouvé. Les bornes de période sont celles de `GET /api/historique/changements`, si bien que `nature=donnees&depuis=<fin de la résolution>` rend exactement les lignes que l'onglet Calculer a comptées (abouties seulement : une écriture refusée n'a rien changé). Une période n'est pas plafonnée. L'écran sait qu'une page suivante existe en demandant une ligne de plus qu'il n'en montre. Un curseur dont la ligne a disparu rend une page vide plutôt qu'un refus : seule la purge de nuit retire une ligne, et elle emporte avec elle toutes les plus anciennes.
+La recherche par `nature` est **choisie par la base** et porte sur toute la rétention, non sur la dernière page toutes actions confondues : un export enfoui sous deux cents modifications plus récentes est retrouvé. Les bornes de période sont celles de `GET /api/historique/changements`, si bien que `nature=donnees&depuis=<fin de la résolution>` rend exactement les lignes que l'onglet Calculer a comptées (abouties seulement : une écriture refusée n'a rien changé). Un curseur dont la ligne a disparu rend une page vide plutôt qu'un refus : seule la purge de nuit retire une ligne, et elle emporte avec elle toutes les plus anciennes.
 
 `GET /api/historique/actions` rend l'inventaire des actions que l'application sait décrire, pour que l'écran propose un filtre qu'il n'a pas inventé. Son drapeau `export` est la classification que `nature` applique, tenue par `CatalogueActions` et non devinée d'après l'orthographe du code.
 
@@ -45,7 +45,7 @@ Les écritures et les sorties de données (exports PDF, ICS, CSV, archive des r�
 
 Un téléchargement est un `GET` et il est tracé quand même : il emporte des données de personnes. Les actions `EXPORT_*` (administration) et `TELECHARGEMENT_ESPACE_*` (planning téléchargé par l'animateur depuis son espace, attribué à l'animateur) ne comptent **pas** dans `/api/historique/changements` : sortir une copie ne périme aucune résolution.
 
-Un téléchargement d'espace n'est tracé **qu'une fois l'identité prouvée**. Refusé avant (jeton inconnu en 404, session absente en 401), il n'écrit rien : c'est une lecture gratuite que n'importe qui peut répéter, et une ligne par tentative livrerait la table au premier venu. Ses réussites, et les refus rencontrés par un animateur authentifié, restent tracés. Deux familles de `GET` restent sans trace, avec leur motif : les fichiers d'exemple, qui ne portent personne, et `/api/abonnements/{token}/planning.ics`, relu seul par l'agenda toutes les quelques heures.
+Un téléchargement d'espace n'est tracé **qu'une fois l'identité prouvée**. Refusé avant (jeton inconnu en 404, session absente en 401), il n'écrit rien : c'est une lecture gratuite que n'importe qui peut répéter, et une ligne par tentative livrerait la table au premier venu. Deux familles de `GET` restent sans trace, avec leur motif : les fichiers d'exemple, qui ne portent personne, et `/api/abonnements/{token}/planning.ics`, relu seul par l'agenda toutes les quelques heures.
 
 ## Notifications planifiées
 
@@ -57,7 +57,7 @@ Un téléchargement d'espace n'est tracé **qu'une fois l'identité prouvée**. 
 | `delaiRelanceHeures` | silence toléré après la publication avant une relance (1 à 720) |
 | `ancienneteEchangeJours` | attente d'une demande d'échange avant alerte (1 à 60) |
 
-L'activation est explicite parce qu'une `Edition` ne porte **ni dates ni drapeau « en cours »** : aucune tâche ne peut deviner que les animateurs de l'édition 2025 ne sont pas ceux à prévenir pour demain. Une édition neuve, dupliquée ou importée naît inactive. Le rythme de la machine n'est pas dans l'API : `NOTIFICATIONS_CRON` et `NOTIFICATIONS_TIMEZONE`, voir [l'exploitation](../installer/exploitation.md). Le mécanisme des tâches est décrit dans [tâches de fond et notifications](taches-de-fond-et-notifications.md).
+Une édition neuve, dupliquée ou importée naît inactive. Le rythme de la machine n'est pas dans l'API : `NOTIFICATIONS_CRON` et `NOTIFICATIONS_TIMEZONE`, voir [l'exploitation](../installer/exploitation.md). Le mécanisme des tâches est décrit dans [tâches de fond et notifications](taches-de-fond-et-notifications.md).
 
 `GET /api/alertes` rend ce que ces tâches ont laissé sur le bureau, plus récent d'abord. `limite` s'applique **par type** (50 par défaut, 500 au maximum) : une fiche sans adresse produit une alerte chaque soir, et un plafond global laisserait une poignée d'injoignables enterrer les `ALERTE_ECHANGE`, les seules qui appellent une **décision** et dont cet écran est l'unique point de sortie. La lecture est seule : une alerte se referme en traitant ce qu'elle signale. Le journal ne stocke qu'un `animateurId` ; `nomAffiche` est résolu à la lecture.
 
@@ -126,22 +126,6 @@ def verifier(secret: str, horodatage: str, signature: str, corps: bytes) -> bool
     return hmac.compare_digest("sha256=" + attendu, signature)
 ```
 
-Dans n8n, le nœud *Webhook* doit garder le corps brut (option *Raw Body*), puis un nœud *Code* ; le module `crypto` y demande `NODE_FUNCTION_ALLOW_BUILTIN=crypto` dans l'environnement de n8n :
-
-```javascript
-const crypto = require('crypto');
-const horodatage = $input.first().json.headers['x-planning-horodatage'];
-const signature = $input.first().json.headers['x-planning-signature'];
-const corps = Buffer.from($input.first().binary.data.data, 'base64');
-const attendu = 'sha256=' + crypto.createHmac('sha256', $env.PLANNING_SECRET)
-  .update(horodatage + '.').update(corps).digest('hex');
-const frais = Math.abs(Date.now() / 1000 - Number(horodatage)) <= 300;
-if (!frais || !crypto.timingSafeEqual(Buffer.from(attendu), Buffer.from(signature))) {
-  throw new Error('Signature invalide');
-}
-return [{ json: JSON.parse(corps.toString('utf8')) }];
-```
-
 ### Livraison et journal
 
 Chaque événement crée une livraison par webhook actif abonné. Un premier essai part aussitôt, hors du fil de l'opération. Ensuite, une erreur réseau, un `408`, un `429` (dont le `Retry-After` est respecté, plafonné à 12 h) ou un `5xx` sont réessayés après 1 min, 5 min, 30 min, 2 h et 12 h : six tentatives au plus, puis `FAILED`. Un nom qui ne se résout pas (DNS) est réessayé de même.
@@ -162,10 +146,10 @@ Les secrets ne se relisent jamais. Le secret HMAC est dans la réponse de l'appe
 `GET /api/branding` et `GET /api/mentions-legales` sont **publics**, comme `/api/config` : une application qui ne sait pas dire son nom avant connexion accueille ses visiteurs avec une barre vide, et une mention légale réservée aux connectés manque ses lecteurs (celui qui décide s'il fait confiance au site, l'animateur dont le lien a expiré). Le frontend lit la marque **une fois, avant son démarrage**.
 
 - `productName` n'est jamais vide.
-- **`logoUrl` vide signifie « aucun logo »**, jamais « le logo par défaut » : une instance par client, et aucun client n'hérite de la marque d'un autre.
-- Les champs légaux valent la chaîne vide quand la clé correspondante de `LEGAL_MENTIONS` manque, et la page affiche alors **ce qui manque** plutôt qu'un éditeur inventé. Ils vivent en configuration et non dans le code : le dépôt est public, et pour un éditeur personne physique l'adresse et le numéro d'immatriculation sont des données personnelles.
-- `mesureAudience` et `suiviErreurs` sont vrais quand le token Cloudflare et le DSN Sentry ont une valeur, celle que lisent vraiment le beacon et le SDK, non le fait d'avoir posé la variable d'environnement. La politique de confidentialité y accroche les paragraphes qui nomment Cloudflare et Bugsink : sans eux, un déploiement qui laisse les deux vides annoncerait deux traitements qui n'ont pas lieu. Ces drapeaux passent par cet endpoint et non par `/api/config`, qui porte pourtant les mêmes clés : sa lecture échoue en silence vers une configuration désactivée, ce qui **masquerait** ces paragraphes là où les outils tournent vraiment. Ici, un échec affiche une erreur au lieu d'une page silencieusement fausse.
-- `demoInstance` dit si l'instance s'est déclarée de démonstration (`LEGAL_DEMO_INSTANCE`). La page ne l'affiche pas : `scripts/verifier-deploiement.sh` le lit pour savoir si des mentions obligatoires vides sont un défaut. Il le demande à l'instance plutôt qu'au `.env.prod`, qui ne voit ni une valeur posée ailleurs ni les graphies (`True`, guillemets) que l'application accepte.
+- **`logoUrl` vide signifie « aucun logo »**, jamais « le logo par défaut » : aucun client n'hérite de la marque d'un autre.
+- Les champs légaux valent la chaîne vide quand la clé correspondante de `LEGAL_MENTIONS` manque, et la page affiche alors **ce qui manque** plutôt qu'un éditeur inventé. Ils vivent en configuration, non dans le code : le dépôt est public, et l'adresse d'un éditeur personne physique est une donnée personnelle.
+- `mesureAudience` et `suiviErreurs` sont vrais quand le token Cloudflare et le DSN Sentry ont une valeur, celle que lisent vraiment le beacon et le SDK. La politique de confidentialité y accroche les paragraphes qui nomment Cloudflare et Bugsink. Ils passent par cet endpoint et non par `/api/config`, dont la lecture échoue en silence vers une configuration désactivée et **masquerait** ces paragraphes là où les outils tournent vraiment.
+- `demoInstance` dit si l'instance s'est déclarée de démonstration (`LEGAL_DEMO_INSTANCE`) : `scripts/verifier-deploiement.sh` le demande à l'instance, pas au `.env.prod`, pour savoir si des mentions obligatoires vides sont un défaut.
 
 ## Exports
 
@@ -179,11 +163,7 @@ La sauvegarde de nuit est réglée par l'hébergeur, pas par l'API ; deux routes
 
 `GET /api/backups` rend l'état complet : emplacement et rétention (variables d'environnement), interrupteur, prochaine exécution, compte rendu de la dernière tentative et liste des dumps présents (nom, taille, date). `PUT /api/backups/active` avec `{ "active": false }` **suspend** la sauvegarde de nuit, `true` la reprend. C'est la seule valeur que l'écran écrit.
 
-Trois absences sont voulues et durables :
-
-- **Pas de téléchargement d'un dump.** Il porte les noms, dates de naissance et adresses de tous les animateurs, mineurs compris : le navigateur n'est pas un canal de diffusion pour cela.
-- **Pas de restauration.** C'est une opération sur la base PostgreSQL, faite par l'exploitant avec `pg_restore` ; voir [la sauvegarde et la restauration](../installer/sauvegarde-et-restauration.md).
-- **Pas d'écriture de l'emplacement ni de la rétention.** Un chemin de disque et le nombre de copies qu'un volume porte se décident avec ce volume (`BACKUP_DIR`, `BACKUP_RETENTION`), pas depuis un écran.
+Trois absences sont voulues et durables ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)) : pas de téléchargement d'un dump (il porte les noms, dates de naissance et adresses de tous les animateurs, mineurs compris), pas de restauration ([la sauvegarde et la restauration](../installer/sauvegarde-et-restauration.md)), pas d'écriture de l'emplacement ni de la rétention (`BACKUP_DIR`, `BACKUP_RETENTION`).
 
 Comme le dump SQL, ces routes ignorent `X-Edition-Id` : une sauvegarde prend l'instance entière.
 
@@ -197,6 +177,6 @@ Le validateur, `POST /api/reference-data/valider-scenario-fichier`, joue tout ce
 
 ## Deux pièges
 
-**Un dump pris avant la migration `V52` ne se réimporte plus.** Le dump nomme ses colonnes une à une, et `V52` a renommé `animateur.jeton_acces` en `access_token` : l'import refuse avec `column "jeton_acces" ... does not exist`. Faire vivre les deux noms rendrait permanent le décalage que `V52` supprime. Pour récupérer un tel fichier, remplacez cette chaîne avant de le charger : c'est sa seule occurrence.
+**Un dump pris avant la migration `V52` ne se réimporte plus.** Le dump nomme ses colonnes une à une, et `V52` a renommé `animateur.jeton_acces` en `access_token` : l'import refuse avec `column "jeton_acces" ... does not exist`. Pour récupérer un tel fichier, remplacez cette chaîne avant de le charger : c'est sa seule occurrence.
 
 **`POST /api/planning/reset` vide l'édition courante**, pas la base. Les autres éditions ne sont pas touchées.

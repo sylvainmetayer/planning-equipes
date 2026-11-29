@@ -1,6 +1,6 @@
 # Régler les en-têtes de sécurité du navigateur et la CSP
 
-L'application envoie d'elle-même des en-têtes de sécurité sur toute réponse, sans rien à poser de votre côté. Vous savez lesquels partent, lesquels se règlent (`CSP`, `HSTS`) et pourquoi la politique de contenu refuse tout gestionnaire `on*` : de quoi resserrer la politique, ajouter `preload` ou comprendre un blocage constaté dans un vrai navigateur.
+L'application envoie d'elle-même des en-têtes de sécurité sur toute réponse, sans rien à poser de votre côté.
 
 ## En-têtes de sécurité navigateur
 
@@ -40,16 +40,9 @@ Pas d'`'unsafe-inline'`, pas d'`'unsafe-hashes'` : le navigateur refuse **tout
 attribut `on*=""`**. C'est la posture voulue, mais une optimisation
 d'Angular devient alors silencieusement destructrice.
 
-L'*inlining du CSS critique* sert la vraie feuille de style en
-`media="print" onload="this.media='all'"`. Quand la CSP bloque ce gestionnaire,
-**la feuille reste en `print`** : rien ne lève d'erreur, et tout ce que
-l'extraction n'a pas retenu disparaît (une police d'icônes, par exemple).
+Quand la CSP bloque ce gestionnaire, **la feuille reste en `print`** : rien ne lève d'erreur, et tout ce que l'extraction n'a pas retenu disparaît (une police d'icônes, par exemple).
 
-`inlineCritical` est donc **désactivé**, et `scripts/check-csp-index.js` échoue
-le build si l'`index.html` produit contient le moindre gestionnaire inline. Ni
-le build (le HTML est valide) ni les tests (ils ne chargent jamais
-`index.html`) ne peuvent voir le problème : un manquement à la CSP n'apparaît que
-dans un vrai navigateur. Elle est donc vérifiée sur l'artefact.
+`inlineCritical` est donc **désactivé**, et `scripts/check-csp-index.js` échoue le build si l'`index.html` produit contient le moindre gestionnaire inline. Elle est donc vérifiée sur l'artefact.
 
 Trois exceptions volontaires :
 

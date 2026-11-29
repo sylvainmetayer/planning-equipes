@@ -29,8 +29,6 @@ La procédure ci-dessus ne couvre pas les données d'une édition **encore activ
 
 Ces sauvegardes ne sont **jamais purgées automatiquement** ([décision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) : une par vidage (réinitialisation, import, restauration), hors état identique au précédent, conservée jusqu'à la suppression de l'édition, qui les emporte en cascade. La purge annuelle les couvre donc. Chacune pèse de quelques centaines de kilooctets à un mégaoctet ; supprimer celles qui ne servent plus est un geste d'administrateur, par la même route.
 
-Automatiser la purge ne réglerait pas ce cas : elle raisonne par édition échue.
-
 ### L'archive du covoiturage 3.x
 
 La migration de la 4.0 range les demandes de covoiturage que la 3.x avait écartées ou annulées, avec le motif libre écrit pour l'animateur, dans la table `declaration_coequipier_avant_4_0` ([ce qu'elle contient](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). L'application ne la lit plus et ne l'exporte pas. Elle est **gardée jusqu'à la 5.0**, qui la supprime ; d'ici là, elle part avec son édition (la purge annuelle la couvre) ou avec la fiche du demandeur.
@@ -45,9 +43,7 @@ La migration de la 4.0 range, dans la table `exclusion_publication_avant_4_0`, l
 
 Aucune tâche planifiée ne la calcule : l'écran « Mesures d'édition » la calcule à la demande ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md)). La première lecture faite une fois le dernier créneau de l'édition terminé, quand quelque chose a été publié, écrit la mesure dans `mesure_edition` (nature `REALISE`) : absences, remplacements, sièges vides et heures perdues, par typologie, sans aucune personne.
 
-C'est ce que l'édition suivante lit sur son écran Versions et sur l'onglet Besoin : cette lecture calcule d'abord la mesure de chaque édition terminée et publiée qui n'en a pas, et la suppression d'une édition écrit la sienne avant de l'effacer. Il n'y a donc rien à ouvrir à la main. Une horloge simulée n'écrit rien.
-
-Variables retirées : `REALISE_CRON` et `REALISE_TIMEZONE` ne sont plus lues (les anciennes tâches de nuit sont supprimées). Les laisser dans votre environnement est sans effet, mais vous pouvez les enlever.
+C'est ce que l'édition suivante lit sur son écran Versions et sur l'onglet Besoin : cette lecture calcule d'abord la mesure de chaque édition terminée et publiée qui n'en a pas, et la suppression d'une édition écrit la sienne avant de l'effacer.
 
 La mesure **n'est écrite qu'une fois** par édition : une correction faite après coup (une absence saisie le lendemain) ne la modifie pas. Elle n'est pas écrite, et le journal applicatif le dit, tant que le passé figé est désactivé (`PASSE_FIGE=false`) : le réalisé n'y est plus garanti. La mesure **survit à la suppression de l'édition**, c'est son objet.
 

@@ -4,7 +4,6 @@ ordre: 180
 
 ### The lock has only three types
 
-- **Before (3.x)**: a lock could target a staff member over the whole event (`ANIMATEUR`), a stand over the whole event (`STAND`), a day (`JOUR`), a timeslot for every stand (`CRENEAU`) or a staff member on a timeslot (`ANIMATEUR_CRENEAU`, also laid by an accepted swap).
 - **After (4.0)**: three types ([ADR 0109](repo:docs/decisions/0109-trois-types-de-verrou.md)): staff member + timeslot (`ANIMATEUR_CRENEAU`), stand + day (`STAND_JOUR`), day (`JOUR`). Migration `V151` converts each old lock into what it froze on the saved plan, so that plan does not move at the next solve:
 
 | Old lock | Becomes |

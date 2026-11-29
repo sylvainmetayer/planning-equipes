@@ -76,7 +76,7 @@ Le plafond ne limite pas le devinage : 120 requêtes par minute font plus de sep
 | `PLANNING_MCP_LOCKOUT_DURATION` | `PT10M` | Durée du blocage |
 
 - **Configurer un client ne verrouille pas.** Une requête sans aucune clé reçoit son `401` sans rien compter, et une requête qui s'authentifie efface la série. Seule une clé présentée et refusée compte, ce qui inclut la bonne clé privée d'un en-tête exigé par `PLANNING_MCP_REQUIRED_HEADERS`.
-- **Une tentative se compte avant d'être faite.** Une requête qui présente une clé réserve sa place d'échec avant l'authentification et la rend dès que le statut est écrit. Une rafale de clés en parallèle ne dépasse donc jamais `PLANNING_MCP_MAX_FAILURES` tentatives, alors que compter le `401` après coup en laissait passer autant que la rafale en contenait. Tant que ces places sont prises, la requête suivante reçoit `429` avec un `Retry-After` d'une seconde.
+- **Une tentative se compte avant d'être faite.** Une requête qui présente une clé réserve sa place d'échec avant l'authentification et la rend dès que le statut est écrit. Tant que ces places sont prises, la requête suivante reçoit `429` avec un `Retry-After` d'une seconde.
 
 ## Passer un proxy d'accès
 
@@ -91,15 +91,7 @@ La page MCP de l'interface détecte le proxy par l'en-tête de réponse `X-Pango
 
 ## Se connecter depuis une offre gratuite
 
-Le connecteur MCP est payant chez la plupart des assistants grand public. Ce qui départage les offres gratuites est **ce que le client sait présenter comme authentification** : un client qui n'envoie ni un en-tête libre ni `Authorization: Bearer` ne peut pas porter la clé. Ces offres bougent vite, relisez ce tableau avant de vous y fier (état de septembre 2026).
-
-| Client | Connecteur MCP en gratuit | Ce qu'il présente | Utilisable avec la clé |
-| --- | --- | --- | --- |
-| Le Chat (Mistral) | oui | en-tête libre, Bearer, Basic, OAuth 2.1 | oui, dans l'en-tête dédié |
-| Claude sur le web | oui, un seul connecteur | OAuth ou rien, pas d'en-tête libre | non, sans OAuth configuré |
-| Claude Desktop | oui | en-tête libre, via le pont `mcp-remote` | oui, avec la configuration que la page MCP affiche |
-| VS Code avec Copilot Free | oui | en-tête libre | oui |
-| ChatGPT | non | | non |
+Le connecteur MCP est payant chez la plupart des assistants grand public. Ce qui départage les offres gratuites est **ce que le client sait présenter comme authentification** : un client qui n'envoie ni un en-tête libre ni `Authorization: Bearer` ne peut pas porter la clé, et ne peut se connecter que par OAuth. Ces offres évoluent vite : vérifiez ce que votre client présente avant de vous y fier.
 
 Un **client hébergé** (Le Chat, Claude sur le web) ouvre la connexion depuis ses serveurs : l'instance doit être joignable depuis l'Internet public, la situation que `PLANNING_MCP_REQUIRED_HEADERS` durcit. Il n'a pas d'adresse stable, donc un proxy qui filtre par pays, par plage ou par SSO le bloque : ouvrez `/mcp` par une règle sur le chemin, pas sur l'appelant, et laissez la clé faire la garde. Un **client local** (Claude Desktop avec `mcp-remote`, VS Code) appelle depuis le poste : une instance ouverte sur le seul réseau de l'organisation reste joignable, au prix d'une installation par personne et d'un Node pour le pont. Une clé d'API facturée à l'usage, posée dans un client libre, est une troisième voie qu'on écarte souvent en la confondant avec un abonnement : une clé d'organisation sert tout le monde.
 
@@ -109,11 +101,10 @@ Un **client hébergé** (Le Chat, Claude sur le web) ouvre la connexion depuis s
 
 L'id ne dit rien de la personne, structurellement : l'application l'attribue (`A1`, `A2`… dans chaque édition, [ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)), jamais un appelant ni un import à partir du nom, faute de quoi `marie.dupont` ferait ressortir la personne dans chaque réponse. Les outils de création (`creer_animateur`, `creer_stand`, `creer_emplacement`, `creer_typologie`, `creer_contrainte_ad_hoc`, `creer_edition`, avec ou sans `source`) ne prennent donc aucun id et rendent celui qu'ils ont attribué. Un stand, une typologie ou un emplacement se crée avec un `code` lisible facultatif, et les outils qui citent une typologie ou un emplacement acceptent l'id comme le code.
 
-Quatre mécanismes tiennent la règle :
+Trois mécanismes tiennent la règle, et `McpConfidentialiteStructurelleTest` fait échouer le build si un outil expose `Animateur` ou un champ personnel :
 
 1. **Des vues, jamais les objets du domaine.** Chaque outil renvoie un `record` dédié sans accesseur vers un champ personnel.
 2. **Des messages d'écart anonymisés.** `ViolationFormatter` écrit « Prénom Nom (id) » pour l'interface web, `AnonymisationViolations` le réécrit en « animateur id » et retire la raison d'une contrainte ad hoc avant toute sortie MCP. Elle part des fiches de l'édition : le libellé exact de chaque animateur connu est remplacé, quelle que soit la forme du nom (un mot, une initiale, un chiffre). Une reconnaissance par la forme ne vient qu'ensuite, pour ce que le référentiel ne connaît plus, car une ligne enregistrée peut survivre à la fiche qu'elle nomme. Son pire cas est un libellé abîmé, jamais un nom qui sort ; un stand connu dont le nom a cette forme est épargné.
 3. **Les textes libres sortent en « renseigné ou non ».** Le motif d'une demande d'échange, le commentaire d'une déclaration, la réponse de l'organisation, la raison d'un verrouillage ou d'une contrainte ad hoc : c'est là qu'un nom ou un rendez-vous médical revient (« je remplace Marie D. »), et aucun filtre ne le distingue d'une phrase anodine. Les vues portent `motifRenseigne`, `commentaireRenseigne`, `raisonRenseignee`. L'écriture reste ouverte : refuser une demande ou une déclaration prend toujours le commentaire que l'animateur lira. Le motif de fermeture d'un stand sort tel quel, il décrit un stand.
-4. **Un test structurel.** `McpConfidentialiteStructurelleTest` parcourt par réflexion tous les `@Tool` et échoue si l'un expose `Animateur` ou un champ `prenom`, `dateNaissance`, `email`, `accessToken`, `commentaire`, `urgenceNom`, `urgenceTelephone`, `representantNom`, `representantTelephone`, `commentaireAdmin` ou `raison`, y compris à travers les génériques.
 
 Deux conséquences côté écriture. `modifier_animateur` **fusionne** au lieu de remplacer, contrairement au `PUT` REST : un assistant qui ne peut pas lire nom, prénom et date de naissance ne peut pas les renvoyer, et un remplacement complet les effacerait. Et tous les outils qui créent ou modifient un animateur, un stand ou un créneau passent par le même `write*` de `ReferenceDataService` que les ressources REST : il relit la fiche avant d'écrire, note les champs qui ont bougé pour le journal et rend les avertissements de cohérence. Ces avertissements traversent en **codes** (`INDISPONIBILITE_HORS_EVENEMENT`, `MINEUR_PENDANT_EVENEMENT`…), jamais en phrases, parce que le message d'un avertissement sur un mineur date sa majorité, donc sa date de naissance décalée de dix-huit ans. `LayeringStructuralTest` interdit un `create*` ou `update*` nu hors de la façade.

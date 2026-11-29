@@ -33,8 +33,6 @@ Making a rule mandatory that the edition cannot hold gives an impossible plan: t
 
 Two rules are listed under one shared title, *Spread over the day* (far location changes and the number of locations visited in a day), each keeping its own line, level and switch. It is only a grouping on screen: no rule is merged, and "Trajets trop courts entre deux postes" (journeys too short between two shifts) stays apart under its own title. Load balance and the balance of hard timeslots are not grouped: one is an organisation rule, the other a preference of the Advanced block, and a title never spans two blocks.
 
-"Baisser l'importance" (lower the importance) is never the first gesture offered for an organisation rule: the Diagnostic always puts it last, and it disappears when the weight is already at its lowest.
-
 ## Advanced
 
 The rest, folded by default: assignment, adjustments, locks, comfort preferences. Open it with "Advanced settings". A rule there is dosed in three positions (low, normal, high) and can be switched off. A link to a rule of this block opens it by itself.
@@ -46,13 +44,11 @@ The rest, folded by default: assignment, adjustments, locks, comfort preferences
 - *Legal* and *Organisation* list, on a single form, every threshold the rules read: weekly ceilings, break, meal break, consecutive days, travel, late services. They are the only places where these are written; each row of *Planning rules* points to them. Nothing is written before "Save".
 - *Solve* shows the length of the solve and the stop when nothing progresses any more, without being editable: they are set for the whole instance (see [Solve the schedule](calculer-planning.md#régler-la-durée-du-calcul)). It also holds the end-of-solve e-mail, the start of the evening, the application's only evening, and the all-rounder game category.
 
-The former *Legal* and *Quality* tabs of *Planning rules* lead to the *Rule list* tab, and the former *Solve* tab (`/regles?onglet=calcul`) to *Settings › Solve*.
-
 ## When a rule cannot improve: the floor
 
 A rule that penalises nearly everything it evaluates is in fact measuring data missing from the reference data: no wish declared, no referent. Its points are a **floor** that no solve will move.
 
-The Planning rules page flags it, names the data and leads to where it is entered. The score without the floor is displayed next to the raw score in the summary of the *Calculate* tab and in the Plan versions.
+The Planning rules page flags it, names the data and leads to where it is entered.
 
 ## Find who changed a weight
 
@@ -83,7 +79,7 @@ The threshold beats weighting: on a grid that calls for nearly everyone every da
 
 Two seats of the same person on two distant locations must leave the time to walk from one to the other. The walking time is computed from the distance, a detour factor and a walking speed, **adjustable in *Settings › Organisation***, with a tolerance. The solve penalises each minute missing from the buffer.
 
-The Rail and the timeline mark with a red chevron a sequence that is too tight ("20 min on foot, 10 min buffer"), or a trip taken out of the break. The Problems page lists them, with the link to the day's Rail. A location's fiche gives the walking time to each of the others.
+The Rail and the timeline mark with a red chevron a sequence that is too tight ("20 min on foot, 10 min buffer"), or a trip taken out of the break. The Problems page lists them, with the link to the day's Rail.
 
 ## The already published schedule moves as little as possible
 

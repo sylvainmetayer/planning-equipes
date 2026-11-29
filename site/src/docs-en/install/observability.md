@@ -14,7 +14,7 @@ The **health probes** `/q/health/live` and `/q/health/ready` (SmallRye Health) a
 
 The **operating metrics**, in Prometheus format, are served on a separate port that the production stack does not publish: see [Metrics](#métriques).
 
-The error-tracking wiring can be read in `SentryInitializer`, `GlobalExceptionMapper` and `app/core/observability.ts`. What follows covers what the code does not say.
+The error-tracking wiring can be read in `SentryInitializer`, `GlobalExceptionMapper` and `app/core/observability.ts`.
 
 ## The non-negotiable point: the staff espace token
 
@@ -61,14 +61,7 @@ go out, whether the nightly backup ran. Micrometer, Prometheus registry
 
 ### Where, and why not elsewhere
 
-The endpoint is **`/q/metrics` on the management interface**, port **9000**:
-a second HTTP server, separate from the application port. It has **no
-authentication** (a Prometheus scraper does not open a session) and its
-only protection is being reachable only from the internal network:
-`docker-compose.prod.yml` publishes only `127.0.0.1:8080`, the reverse proxy
-knows only that port, and the image does not declare 9000 with `EXPOSE` (a
-`docker run -P` would publish it). On the application port, `/q/metrics` answers
-`404`; `MetricsEndpointTest` holds both halves.
+The endpoint is **`/q/metrics` on the management interface**, port **9000**: a second HTTP server, separate from the application port. It has **no authentication** (a Prometheus scraper does not open a session) and its only protection is being reachable only from the internal network: `docker-compose.prod.yml` publishes only `127.0.0.1:8080`, the reverse proxy knows only that port, and the image does not declare 9000 with `EXPOSE` (a `docker run -P` would publish it). On the application port, `/q/metrics` answers `404`;
 
 A Prometheus added to the production stack reads it at
 `http://app:9000/q/metrics`. Outside a container (`quarkus:dev`), the interface
@@ -137,11 +130,7 @@ The number of `uri` values is therefore bounded by the number of routes (about
 two hundred). The extension's ceiling, 100 by default, would silently drop
 all routes beyond the hundredth: `max-uri-tags` sets it to 500.
 
-`MetricsEndpointTest` calls the two token routes, the espace link and an
-unknown path with dummy tokens, then checks that none appears in
-the output, that every `uri` is made only of literal segments and
-`{gabarits}`, and that no forbidden label exists. **Any new
-metric must preserve this property.**
+**Any new metric must preserve this property.**
 
 ## Two configuration traps
 
@@ -152,11 +141,7 @@ account, while declaring a transfer outside the EU in its own legal
 notice. The default has been empty since; setting `CLOUDFLARE_WEB_ANALYTICS_TOKEN` is
 now the only way to switch measurement on.
 
-**The Sentry SDK is loaded only if a DSN is configured**, by a dynamic
-`import()` inside the condition. It weighs 462 kB (130 kB transferred):
-including it in the initial bundle made every visitor pay for it, including
-on `/animateur/:jeton`, a public page often opened from a phone,
-and including on a deployment with no DSN.
+**The Sentry SDK is loaded only if a DSN is configured**, by a dynamic `import()` inside the condition.
 
 **The SDK's data collection is set explicitly** (`dataCollection`). Since
 version 11, leaving the option empty attaches the user, cookies, headers
@@ -197,12 +182,3 @@ transfer outside the EU. Adding a third component therefore means a third
 flag, not one more hard-coded paragraph.
 
 ## Product analytics: removed
-
-PostHog has been dropped. Nobody looked at the dashboards, and the component
-cost a JavaScript dependency, two variables and a personal-data processing
-to justify. Three prices paid for nothing.
-
-If the need comes back, the candidates considered were PostHog (most generous free
-tier, EU hosting), Umami and Plausible.
-`app/core/observability.ts` is the only entry point to pick up: nothing
-else in the code knew about PostHog.

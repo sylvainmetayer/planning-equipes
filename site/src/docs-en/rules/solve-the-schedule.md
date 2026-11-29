@@ -13,7 +13,7 @@ The solve assigns staff to the seats to fill under three levels of requirement, 
 2. seat coverage;
 3. fairness, wishes and comfort.
 
-It is started from the *Calculate* tab of the *Planning* page (menu entry), next to the views of the plan. The former address of the *Solver* page leads there.
+It is started from the *Calculate* tab of the *Planning* page (menu entry), next to the views of the plan.
 
 To know what this solve guarantees before starting it, read [how the schedule solve works](/comment-marche-le-calcul/), written for an organiser.
 
@@ -62,10 +62,6 @@ The maximum duration of a solve and the stop for lack of progress are **the inst
 
 After a solve, the result is read in sentences. Viewing the schedule, reviewing the first day not yet reviewed and publishing are one click away.
 
-The previous score is shown next to the new one. Re-running a solve on a good schedule can degrade it without any mandatory rule being broken; the screen then says so and offers to go back to the previous plan.
-
-To understand why a seat stays empty or a rule gives way, see [Understand a stuck schedule](comprendre-un-planning.md). To touch up the result, see [Review and adjust the schedule](relire-et-retoucher.md).
-
 ## Keep versions of the plan
 
 *Planning*, *Plan versions* tab, gathers in a single table the finished solves and the versions of the edition, newest first, with the result of each in sentences (nothing nominative).
@@ -73,9 +69,5 @@ To understand why a seat stays empty or a rule gives way, see [Understand a stuc
 - A **version** sets a schedule aside and puts it back later. It has an origin, written on its row: *manual* ("Save this state"), *before a solve* (taken automatically before each solve) or *published* (the plan the staff received). Putting back an outdated one asks for a confirmation that names the cause.
 - Two ticked versions, or one version and the plan in place, open in *Compare two versions*: score, coverage, fairness and rule breaches, across all editions on request. The address keeps the pair, to share it.
 - Each solve keeps the weighting of the rules under which it was started, and the comparator warns when two plans were solved under different weights.
-- The solve measurements survive the deletion of the edition.
 
 ## Going further
-
-- What the solve must respect: [Tune the schedule rules](regles-du-planning.md) and [Set exceptions and locks](ajustements-et-verrous.md).
-- The rules on breaks, consecutive days and travel: [Tune the planning rules](regles-du-planning.md#pauses-jours-daffilée-et-trajets).

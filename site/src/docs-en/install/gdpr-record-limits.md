@@ -4,19 +4,11 @@ twin: installer/rgpd-limites-a-consigner
 
 # Record in the register what the instance keeps
 
-Your register must describe the measures as they are, without claiming they are complete. This page goes through each processing in turn: what the application keeps, what bounds each retention and what does not. Carry each point over to your register in that form. The known limits are recorded first, then the broader processings (remote solve, compliance report, emergency contacts).
+Your register must describe the measures as they are, without claiming they are complete. Carry each point over to your register in that form. The known limits are recorded first, then the broader processings (remote solve, compliance report, emergency contacts).
 
 ## No automatic purge
 
-There is no automatic purge: the announced retention period is enforced by hand,
-on a fixed date (see the purge procedure in [`exploitation.md`](exploitation.md)). This is the most exposed gap, because
-it concerns a public commitment. The choice is deliberate and its deadline
-is known (see
-[decision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)): the
-scheduled task, its log and the cascade test come when several
-instances run in parallel. What goes in the register is therefore not
-"automatic purge: no", but "manual purge, on a fixed date, recorded in the
-[purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations)".
+There is no automatic purge: the announced retention period is enforced by hand, on a fixed date (see the purge procedure in [`exploitation.md`](exploitation.md)). The choice is deliberate and its deadline is known (see [decision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)): the scheduled task, its log and the cascade test come when several instances run in parallel. What goes in the register is therefore not "automatic purge: no", but "manual purge, on a fixed date, recorded in the [purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations)".
 
 ## Access tokens in the proxy logs
 
@@ -26,10 +18,7 @@ purged or written without those paths (see [what remains the reverse proxy's res
 
 ## The calendar subscription
 
-The calendar subscription exposes a named schedule durably and
-without a second factor, and it is the most exposed point of this document
-after the manual purge. It goes in the register as it is, with what
-bounds it and what does not.
+The calendar subscription exposes a named schedule durably and without a second factor, and it is the most exposed point of this document after the manual purge.
 
 What it is: a permanent address that, on its own, serves the published schedule
 of a named person (their shifts, their stands, their teammates)
@@ -61,9 +50,7 @@ explain to them.
 
 ## The wall display
 
-The wall display shows names to anyone walking past the screen: who
-runs which stand, now and next, for the current day. That is its
-purpose, and it is recorded as such.
+The wall display shows names to anyone walking past the screen: who runs which stand, now and next, for the current day.
 
 What bounds it: by default, the **first name and the initial of the surname** (the
 full name is an option the organisation chooses link by link); no
@@ -83,16 +70,7 @@ privacy policy must mention it.
 
 ## The phone number
 
-The phone number is organisation data, not a channel:
-optional, entered on the record or imported from a column of the staff
-file, it serves one purpose: calling a replacement on the event day. It is
-shown on the record and on the Today screen (admin session),
-and **nowhere else**: not on the wall display, not in a PDF schedule,
-an ICS feed or a CSV export of reference data, not through MCP: the MCP
-confidentiality test refuses any view that would carry it. It does travel,
-however, with the record wherever the record travels whole: the SQL export, the backups
-and the edition's YAML scenario, which are already handled with the care due to a dump.
-The application sends no SMS.
+The phone number is organisation data, not a channel: optional, entered on the record or imported from a column of the staff file, it serves one purpose: calling a replacement on the event day. It is shown on the record and on the Today screen (admin session), and **nowhere else**: not on the wall display, not in a PDF schedule, an ICS feed or a CSV export of reference data, not through MCP: the MCP confidentiality test refuses any view that would carry it. It does travel, however, with the record wherever the record travels whole: the SQL export, the backups and the edition's YAML scenario, which are already handled with the care due to a dump.
 
 ## Backups
 
@@ -107,24 +85,7 @@ exists.
 
 ## The end-of-event archive
 
-The end-of-event archive takes a whole edition out in one gesture:
-from the Files screen (Archive tab), a single ZIP can gather the global schedule, the
-Equity and Hours CSVs, the six sets of reference data (staff included, with their dates
-of birth and addresses), the edition's YAML scenario, the publication
-review and the individual schedules, minors included. Once
-downloaded, it **escapes all retention by the application**: neither
-`JOURNAL_RETENTION` nor the [annual purge](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) reaches it, and keeping or
-deleting it falls to whoever holds it. Three bounds are recorded
-as they are: it covers **only the edition** of the tab (never the SQL dump,
-which carries all editions and stays on the Settings screen); it
-contains **no token**: neither the espace token, which the archive's individual
-schedules do not print (no link, no QR code), nor the calendar
-subscription token, which a test verifies; and its manifest
-`LISEZMOI.txt` recalls what it contains, the data controller and the
-retention period declared (`responsable-traitement` and
-`conservation` keys of `LEGAL_MENTIONS`). It is the natural step before the annual purge of a finished
-edition; the register mentions it as a **data output**,
-logged like the others.
+The end-of-event archive takes a whole edition out in one gesture: from the Files screen (Archive tab), a single ZIP can gather the global schedule, the Equity and Hours CSVs, the six sets of reference data (staff included, with their dates of birth and addresses), the edition's YAML scenario, the publication review and the individual schedules, minors included. Once downloaded, it **escapes all retention by the application**: neither `JOURNAL_RETENTION` nor the [annual purge](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) reaches it, and keeping or deleting it falls to whoever holds it. Three bounds are recorded as they are: it covers **only the edition** of the tab (never the SQL dump, which carries all editions and stays on the Settings screen); it contains **no token**: neither the espace token, which the archive's individual schedules do not print (no link, no QR code), nor the calendar subscription token, which a test verifies; and its manifest `LISEZMOI.txt` recalls what it contains, the data controller and the retention period declared (`responsable-traitement` and `conservation` keys of `LEGAL_MENTIONS`).
 
 ## Carpool requests
 
@@ -150,30 +111,7 @@ Record it in the register with that retention.
 
 ## Availability declarations
 
-A processed availability declaration survives its decision: applied
-or refused, it stays in the database so the organisation can say *why*
-someone's record states what it states, and so the staff member
-can read again in their espace what they were answered. It has **no
-purge of its own**: it disappears with its edition, in cascade on `edition_id`,
-that is, at the [annual purge](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). The proposed retention period is
-therefore **that of the edition, no longer**, and it is recorded as such
-in the register. Two things make it less exposed than the rest: the table
-carries **no new data** (dates, game category ids and
-a free word, the same categories as the staff record), and only one
-pending proposal exists per person. The free word remains the sensitive point:
-it is the only field where someone can write a health or family reason
-nobody asked them for, and it goes as is into the nightly dump
-**and, since the application's SQL export carries
-`declaration_disponibilite`, into the file an administrator downloads
-from the Settings screen**. It is the same data, for the same purpose,
-but by a second route and in a form that leaves the machine by hand: the
-register records it as such, and the rule in the backup section of [`exploitation.md`](exploitation.md) on how to
-handle a dump applies word for word to this one. The choice was made to keep it rather than delete it or
-bound its content: a staff member who explains their unavailability helps
-the organisation decide, and a constrained field would push them to write the same
-thing elsewhere. It is therefore recorded in the register **as free-text data**,
-and handled as such: nothing in it is
-requested, required or used beyond the decision it informs.
+A processed availability declaration survives its decision: applied or refused, it stays in the database so the organisation can say *why* someone's record states what it states, and so the staff member can read again in their espace what they were answered. It has **no purge of its own**: it disappears with its edition, in cascade on `edition_id`, that is, at the [annual purge](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). The proposed retention period is therefore **that of the edition, no longer**, and it is recorded as such in the register. Two things make it less exposed than the rest: the table carries **no new data** (dates, game category ids and a free word, the same categories as the staff record), and only one pending proposal exists per person. The free word remains the sensitive point: it is the only field where someone can write a health or family reason nobody asked them for, and it goes as is into the nightly dump **and, since the application's SQL export carries `declaration_disponibilite`, into the file an administrator downloads from the Settings screen**. It is the same data, for the same purpose, but by a second route and in a form that leaves the machine by hand: the register records it as such, and the rule in the backup section of [`exploitation.md`](exploitation.md) on how to handle a dump applies word for word to this one. It is therefore recorded in the register **as free-text data**, and handled as such: nothing in it is requested, required or used beyond the decision it informs.
 
 ## Automatic night sends
 
@@ -209,64 +147,15 @@ the edition.
 
 ## The status of each schedule send
 
-The status of each schedule send is kept (`envoi_planning`):
-for each publication and each resend, one row per person saying whether
-the e-mail left, failed, could not leave for lack of an address or was
-deferred. **Dates and statuses only**: neither the content of the message
-(which already lives in `publication_destinataire`), nor the address, nor the
-mail server's error message (it readily quotes the refused address),
-replaced by a short cause (address refused, mailbox full, server
-unreachable, other). Like the publication trace, the row survives the
-record it concerns, because it is proof of sending, and cascades with its snapshot
-and its edition, so it disappears at the latest at the annual purge.
+The status of each schedule send is kept (`envoi_planning`): for each publication and each resend, one row per person saying whether the e-mail left, failed, could not leave for lack of an address or was deferred. **Dates and statuses only**: neither the content of the message (which already lives in `publication_destinataire`), nor the address, nor the mail server's error message (it readily quotes the refused address), replaced by a short cause (address refused, mailbox full, server unreachable, other).
 
 ## The result of each e-mail
 
-The result of each e-mail sent to a staff member is kept
-(`envoi_mail`), not only the schedule: access code, invitation to
-declare, reminders, day-before reminder, swaps, carpooling, absences.
-This is what tells, on the Staff page, a send failure from
-silence, and what stops reminders from writing again to an address that the
-relay has refused. The row carries **a staff member id, the name of the
-e-mail template, "sent" or "failed", a short failure category and
-a date**, with no address, no content and no answer from the mail server. It is
-**not read tracking**: no pixel, no tracked link, "sent"
-means handed to the relay; confirmation remains the staff member's own act. What
-lifts the ban on reminding a refused address is an edit
-of the record, any edit: no fingerprint of the address is stored
-to know whether it is the one that changed. Minors gain no more data
-there than an adult. The row has **the purge of the action history**
-(`JOURNAL_RETENTION`, applied every night) and cascades with its edition;
-it survives the record until then, like `notification_planifiee`, and then
-names nobody.
+The result of each e-mail sent to a staff member is kept (`envoi_mail`), not only the schedule: access code, invitation to declare, reminders, day-before reminder, swaps, carpooling, absences. The row carries **a staff member id, the name of the e-mail template, "sent" or "failed", a short failure category and a date**, with no address, no content and no answer from the mail server. It is **not read tracking**: no pixel, no tracked link, "sent" means handed to the relay; confirmation remains the staff member's own act. What lifts the ban on reminding a refused address is an edit of the record, any edit: no fingerprint of the address is stored to know whether it is the one that changed. The row has **the purge of the action history** (`JOURNAL_RETENTION`, applied every night) and cascades with its edition; it survives the record until then, like `notification_planifiee`, and then names nobody.
 
 ## The stand manager
 
-The stand manager (the `RESPONSABLE_STAND` right) is one more category of
-recipients of the published schedule, and it is its **minimisation** that
-makes it tenable. By default they read **the hours and the seats to fill**
-of their stands, **with no name at all**. An administrator can add the
-**first and last name** of the staff members scheduled (a default setting of the edition,
-overridable stand by stand in both directions, each with an optional
-opening date before which only the hours are shown),
-once the schedule is stable and the manager needs to know whom
-to welcome. **Never** an address, phone number, date of birth, age or
-minor status, whatever the setting. The scope is bounded three times:
-the stands of their right, the **active edition** only (no read of
-a past or future edition), the **published** plan. The printable sheet follows
-exactly the same setting; once printed it leaves the application's scope,
-like any paper. The settings (`reglage_noms_responsable`,
-`reglage_noms_stand`) carry no personal data; they return
-to the safe default (hours only) when the edition is wiped and in a
-duplicated edition. The scope of a right (`habilitation_stand`) follows `habilitation`,
-outside the edition, outside the SQL export; wiping or deleting the edition
-removes the rights of its managers, and a deleted stand leaves only a
-right that opens nothing. The plan read is the **whole publication** in force: a
-deferred (or partial) publication is not split by stand, so the manager sees
-what the team received, not an intermediate state of the working plan. A name
-is never returned to a manager for a stand outside their right, including that of a person who also works there
-elsewhere. To mention in the register: one more category of recipients,
-internal to the organisation, designated by the organiser.
+The stand manager (the `RESPONSABLE_STAND` right) is one more category of recipients of the published schedule, and it is its **minimisation** that makes it tenable. By default they read **the hours and the seats to fill** of their stands, **with no name at all**. An administrator can add the **first and last name** of the staff members scheduled (a default setting of the edition, overridable stand by stand in both directions, each with an optional opening date before which only the hours are shown), once the schedule is stable and the manager needs to know whom to welcome. **Never** an address, phone number, date of birth, age or minor status, whatever the setting. The scope is bounded three times: the stands of their right, the **active edition** only (no read of a past or future edition), the **published** plan. The settings (`reglage_noms_responsable`, `reglage_noms_stand`) carry no personal data; they return to the safe default (hours only) when the edition is wiped and in a duplicated edition. The scope of a right (`habilitation_stand`) follows `habilitation`, outside the edition, outside the SQL export; wiping or deleting the edition removes the rights of its managers, and a deleted stand leaves only a right that opens nothing. The plan read is the **whole publication** in force: a deferred (or partial) publication is not split by stand, so the manager sees what the team received, not an intermediate state of the working plan. A name is never returned to a manager for a stand outside their right, including that of a person who also works there elsewhere. To mention in the register: one more category of recipients, internal to the organisation, designated by the organiser.
 
 ## Organisers' accounts
 
@@ -301,28 +190,11 @@ by address or name.
 
 ## The admin login log
 
-The admin login log (`journal_connexion`) keeps,
-for each attempt on the login form (successful, failed, or
-the lockout it triggers), **the timestamp and the IP address of the
-client**, and nothing else: neither the password nor the identifier entered. It
-serves the security of access to staff data ("did someone
-brute-force the password?"). It is an instance table, outside the edition; it has **the
-purge of the action history** (`JOURNAL_RETENTION`) and does not travel
-in the SQL export.
+The admin login log (`journal_connexion`) keeps, for each attempt on the login form (successful, failed, or the lockout it triggers), **the timestamp and the IP address of the client**, and nothing else: neither the password nor the identifier entered. It is an instance table, outside the edition; it has **the purge of the action history** (`JOURNAL_RETENTION`) and does not travel in the SQL export.
 
 ## The action history
 
-The action history (`journal_action`) records who did what, and
-it is a processing to record as such. It follows the same rule as the log
-above, and two more. It stores **no name, address or
-date of birth**: a staff member id at most, the identity being
-joined at read time. It stores **no field value**: an
-edit leaves in it the *names* of the fields that moved ("nom, email"),
-never what they became, which is enough to retrace an action without
-copying the data. And it has **a purge of its own**:
-`JOURNAL_RETENTION`, ninety days by default, applied every night,
-because a log nobody rereads would otherwise become one more storage, kept without limit and included in every backup. It also cascades
-with its edition, so it disappears at the latest at the annual purge.
+The action history (`journal_action`) records who did what, and it is a processing to record as such. It stores **no name, address or date of birth**: a staff member id at most, the identity being joined at read time. It stores **no field value**: an edit leaves in it the *names* of the fields that moved ("nom, email"), never what they became, which is enough to retrace an action without copying the data. And it has **a purge of its own**: `JOURNAL_RETENTION`, ninety days by default, applied every night, because a log nobody rereads would otherwise become one more storage, kept without limit and included in every backup. It also cascades with its edition, so it disappears at the latest at the annual purge.
 
 It also records **data outputs**, and that is what makes it possible to answer,
 throughout the retention period, "who took out the list of staff members, minors
@@ -370,56 +242,11 @@ the rule to delete it after import.
 
 ## The browser log
 
-The organiser's browser keeps a log of what it was
-shown, and it is one more storage location, outside the database and outside the
-backups. Every info bubble is copied into a log of 200
-entries kept in the profile's `localStorage`, partitioned by edition but
-**not cleared at logout** and readable from the feed of alerts and messages of the home page
-by anyone who reopens that profile, typically a shared control-room computer. Two
-bounds are set and recorded as they are: input warning messages
-**name a staff member by id only**,
-never by first and last name or date of birth; and the sentence
-saying a person is a **minor** (the only one that, by naming the day they turn
-18, would let someone recompute their date of birth) is **displayed without being
-logged**. What does not bound it: the log does not expire on its own,
-it is emptied with the button from the feed of alerts and messages of the home page, and nothing stops
-another message of the application from writing a name in it. The operating rule
-that goes with it is that of a shared computer: empty the log, or close the
-browser session, when leaving the computer.
+The organiser's browser keeps a log of what it was shown, and it is one more storage location, outside the database and outside the backups. Every info bubble is copied into a log of 200 entries kept in the profile's `localStorage`, partitioned by edition but **not cleared at logout** and readable from the feed of alerts and messages of the home page by anyone who reopens that profile, typically a shared control-room computer. Two bounds are set and recorded as they are: input warning messages **name a staff member by id only**, never by first and last name or date of birth; and the sentence saying a person is a **minor** (the only one that, by naming the day they turn 18, would let someone recompute their date of birth) is **displayed without being logged**. What does not bound it: the log does not expire on its own, it is emptied with the button from the feed of alerts and messages of the home page, and nothing stops another message of the application from writing a name in it.
 
 ## Form drafts
 
-Long forms keep a draft of the entry under way in the
-browser, and it is another storage location outside the database: the staff
-record, the stand record and the consigne save, one second after the
-last keystroke, what has not yet been saved, to offer it on
-reopening after a reload, an expired session or a closed tab.
-The bounds set are recorded as they are: the draft of a **staff
-record** (identity, date of birth, hence minor status, e-mail
-address) is written only to **`sessionStorage`**, which dies with
-the tab, never to `localStorage`; those of the stand and the consigne,
-which carry no personal data, go to `localStorage`. Each
-draft is partitioned by edition and by record (one at most), **erased** on
-save, on "Ignore", on confirmed abandonment of the form and on the
-*Log out* button (all drafts, all editions), and purged
-**after 24 h** when the interface opens; that of a record
-deleted in the meantime is erased without being offered again, with a message that
-designates it by its id. Since a tab's `sessionStorage` is
-readable only by that tab, the logout is **announced to the other tabs** of the
-browser (broadcast channel, or failing that a storage event on a
-key that carries no data): each then erases its staff-record drafts.
-The purge takes precedence: a form opened before it
-writes no more drafts, not even the pending save that
-navigating to the login page would trigger by closing it. An **expired**
-session does not erase them, and that is intended: resuming an entry after
-expiry is the very purpose of the draft, and that of a staff
-record stays in the tab's `sessionStorage`, which no other tab reads.
-No draft is sent to the server, logged, exported or exposed to
-MCP. What does not bound it: a tab closed without logging out takes its
-`sessionStorage` with it, but a tab left open, expired session included,
-keeps the record in progress until the next logout or the 24 h purge; and a
-browser that refuses both broadcast mechanisms purges only the tab
-that logs out.
+Long forms keep a draft of the entry under way in the browser, and it is another storage location outside the database: the staff record, the stand record and the consigne save, one second after the last keystroke, what has not yet been saved, to offer it on reopening after a reload, an expired session or a closed tab. The bounds set are recorded as they are: the draft of a **staff record** (identity, date of birth, hence minor status, e-mail address) is written only to **`sessionStorage`**, which dies with the tab, never to `localStorage`; those of the stand and the consigne, which carry no personal data, go to `localStorage`. Each draft is partitioned by edition and by record (one at most), **erased** on save, on "Ignore", on confirmed abandonment of the form and on the *Log out* button (all drafts, all editions), and purged **after 24 h** when the interface opens; that of a record deleted in the meantime is erased without being offered again, with a message that designates it by its id. Since a tab's `sessionStorage` is readable only by that tab, the logout is **announced to the other tabs** of the browser (broadcast channel, or failing that a storage event on a key that carries no data): each then erases its staff-record drafts. No draft is sent to the server, logged, exported or exposed to MCP. What does not bound it: a tab closed without logging out takes its `sessionStorage` with it, but a tab left open, expired session included, keeps the record in progress until the next logout or the 24 h purge; and a browser that refuses both broadcast mechanisms purges only the tab that logs out.
 
 ## Copies before a wipe
 

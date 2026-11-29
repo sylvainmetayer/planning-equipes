@@ -4,7 +4,7 @@ twin: installer/securite-jetons-publics
 
 # Opening a calendar or a screen without opening the administration
 
-Two links open from a URL alone, with no session: a staff member's calendar feed and the wall display of the control room. You will know exactly what each one allows, how to revoke it, and which authentication exception to declare on an access proxy without opening more than necessary. Both carry their token in the path, and each one's scope is deliberately a single route: it must not widen.
+Two links open from a URL alone, with no session: a staff member's calendar feed and the wall display of the control room. Both carry their token in the path, and each one's scope is deliberately a single route: it must not widen.
 
 ## The calendar subscription (ICS): a second token, scoped to a single document
 
@@ -19,11 +19,6 @@ it, the subscription would be a `401` at the first resync.
 
 ### Why one more token rather than the espace token
 
-On its own, the espace token is good for nothing today: it lets you *request*
-a code by e-mail, and that is all. Reusing it here would have made it, on this
-route, a complete and lasting proof of access to the named schedule with no
-second factor, and a link printed on a PDF gets passed around.
-
 The subscription token is therefore a separate key (`animateur.abonnement_token`),
 generated the same way as the other (`gen_random_uuid()`, 122 bits of randomness,
 globally unique) and with an independent life cycle. See
@@ -37,11 +32,7 @@ their stands and the teammates their individual PDF already prints. This is
 named data, and it must be read as such: this token says *who works where and
 when*, for one person.
 
-It allows **nothing** else. It does not open the staff espace, does not read swap
-requests, availabilities or the photo directory, does not download the PDF, and
-writes nowhere. The guard that resolves it is bound to a single route
-(`@AbonnementTokenRequired`), and the espace token does not work on that
-route, nor the reverse. `AbonnementIcsTest` checks both directions.
+It allows **nothing** else. It does not open the staff espace, does not read swap requests, availabilities or the photo directory, does not download the PDF, and writes nowhere. The guard that resolves it is bound to a single route (`@AbonnementTokenRequired`), and the espace token does not work on that route, nor the reverse.
 
 ### Revocation
 
@@ -56,10 +47,7 @@ A deleted record or a deleted edition takes its token with it: the address simpl
 ceases to exist (`404`). There is no "subscribed / not subscribed" state: the
 token always exists, and is only useful if someone has used it.
 
-What is missing, knowingly, is an admin-side action to revoke somebody else's
-subscription. An operator who must cut off a person who has left deletes their
-record, which cuts everything. Adding the button to the Staff screen is a screen
-addition, not a model change.
+What is missing, knowingly, is an admin-side action to revoke somebody else's subscription. An operator who must cut off a person who has left deletes their record, which cuts everything.
 
 ### The token in the path, and the logs
 
@@ -77,11 +65,7 @@ last one, the use of a shared key that opens everything, plus the attempts to gu
 it. This route does none of that: it
 reads, with no side effect, on a token that opens only one document.
 
-A cap per staff member would be **counter-productive** here: a subscription
-resyncs by itself, from a phone, a computer and a tablet at
-once, at a pace the application does not choose. The cap would not
-tell abuse from use, and a feed cut at the wrong moment shows up as a calendar
-silently frozen, exactly the symptom this feature removes.
+A cap per staff member would be **counter-productive** here: a subscription resyncs by itself, from a phone, a computer and a tablet at once, at a pace the application does not choose.
 
 That leaves enumeration: it is not practicable on 122 bits of randomness, an
 unknown token gets only a `404` carrying a fixed sentence ("Unknown or revoked
@@ -114,29 +98,11 @@ checks both that it applies and that it **does not spill over** the prefix.
 
 ## The wall display: a third token, for an unattended screen
 
-`GET /api/mural/{jeton}` is the route the control room TV reads, and
-the **only** one under the `/api/mural/` prefix, exempt from admin authentication
-as `/api/abonnements/` is. The reasoning is that of the ICS subscription,
-applied to a screen: a TV stays on for days in a room where volunteers
-pass through, and an admin session left on it, extended by the screen's own
-refresh, would give write access to the whole schedule. See
-[decision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md).
+`GET /api/mural/{jeton}` is the route the control room TV reads, and the **only** one under the `/api/mural/` prefix, exempt from admin authentication as `/api/abonnements/` is. See [decision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md).
 
 ### What it allows, exactly
 
-A read, for **one** edition: the stands open today, who staffs them
-(first name and initial of the surname, or full name if the link was created that way), the free
-seats, the breaks with no relay and the day's consigne (an official order relayed to the whole event). Nothing else: not
-the reference data, not the exports, not the staff espace, no write. No
-phone number, no e-mail, no age, no reason for absence. The phone number that
-the record now carries goes out only to an administration session (record,
-Today screen): the wall view has no field that could receive it, and
-the number of "unpublished changes" it displays is a count, never
-a list of names. Creating a link from Today ("Show on the
-TV"): the same link as from Settings, whole edition, initials. The token works on
-no other route, and an espace or subscription token does not work on
-this one: `AffichageMuralSecurityTest` checks it under the real
-authentication policy.
+A read, for **one** edition: the stands open today, who staffs them (first name and initial of the surname, or full name if the link was created that way), the free seats, the breaks with no relay and the day's consigne (an official order relayed to the whole event). Nothing else: not the reference data, not the exports, not the staff espace, no write. No phone number, no e-mail, no age, no reason for absence. The phone number that the record now carries goes out only to an administration session (record, Today screen): the wall view has no field that could receive it, and the number of "unpublished changes" it displays is a count, never a list of names. Creating a link from Today ("Show on the TV"): the same link as from Settings, whole edition, initials. The token works on no other route, and an espace or subscription token does not work on this one:
 
 ### Creation, storage, revocation
 
@@ -153,12 +119,7 @@ not: one per minute and per screen is not a trace.
 
 ### Printing a day as the administrator
 
-"Print this day", on the Planning page, opens the same layout
-(`/impression/:date`) with no token at all: it reads
-`GET /api/affichage-mural/apercu`, **under the admin session**, like the
-link management. Nothing is therefore added under `/api/mural/`, and the token's scope
-remains a single route; `AffichageMuralSecurityTest` checks that the preview refuses
-a request with no session, token in a header or in a parameter included.
+"Print this day", on the Planning page, opens the same layout (`/impression/:date`) with no token at all: it reads `GET /api/affichage-mural/apercu`, **under the admin session**, like the link management. Nothing is therefore added under `/api/mural/`, and the token's scope remains a single route;
 
 The links travel neither in the SQL export nor in an edition's duplication:
 they are accesses of this instance, not data of the dataset. Expected downside:

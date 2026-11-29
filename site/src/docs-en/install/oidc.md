@@ -4,7 +4,7 @@ twin: installer/oidc
 
 # Connect your corporate directory (OIDC)
 
-So that your organisers sign in with their corporate account and the second factor of your identity provider (Keycloak, Zitadel, ADFS 2016 or later, any OpenID Connect provider), you declare the application with the provider, fill in a few variables, then create the accounts. It is optional: with no configuration, the `admin` account from the configuration opens the administration, as before. The reasoning behind the choice is in [ADR 0093](repo:docs/decisions/0093-connexion-par-un-fournisseur-oidc-et-secours-ferme.md).
+So that your organisers sign in with their corporate account and the second factor of your identity provider (Keycloak, Zitadel, ADFS 2016 or later, any OpenID Connect provider), you declare the application with the provider, fill in a few variables, then create the accounts. It is optional: with no configuration, the `admin` account from the configuration opens the administration, as before.
 
 ## What the provider does, what the application does
 
@@ -55,7 +55,7 @@ Do this before leaving the emergency account closed: otherwise nobody gets in th
 
 For the following people, an administrator creates the **account** (address, name) and grants a right; the person links up at their first sign-in in the same way. **Deactivating** an account cuts its access at the next request, without touching the provider.
 
-The Settings › **Accounts** screen, visible to administrators only, lists the accounts; it lets you add them, deactivate and reactivate them, and grant and withdraw a right by role and by edition. The refusal to deactivate the last administrator, or to deactivate yourself, is displayed as the server states it. An organiser sees neither this tab nor the instance ones, and the server refuses them anyway (403). The history, the validation of a day and the event-day mode name the author by name (or failing that their address), resolved at read time. What each role opens is detailed in [Knowing what each role can call](securite-roles-et-droits.md).
+The Settings › **Accounts** screen, visible to administrators only, lists the accounts; it lets you add them, deactivate and reactivate them, and grant and withdraw a right by role and by edition. The refusal to deactivate the last administrator, or to deactivate yourself, is displayed as the server states it. An organiser sees neither this tab nor the instance ones, and the server refuses them anyway (403). What each role opens is detailed in [Knowing what each role can call](securite-roles-et-droits.md).
 
 ## Change the provider's URL
 

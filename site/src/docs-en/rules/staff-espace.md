@@ -7,8 +7,6 @@ You know what each staff member sees and can do in their personal espace, with n
 
 A staff member has no account. They receive a personal link to their **espace** and identify themselves with a code received by e-mail. The espace is open only for **the active edition** (see [Chain editions](enchainer-les-editions.md#activer-une-édition)). You copy this link from the person's profile or send it to them with their schedule (see [Publish the schedule](publier-planning.md)).
 
-On the organiser's side, [what each team member receives](/organiser-son-equipe/) summarises the same journey.
-
 ## What they find there
 
 - their schedule, their rest days;
@@ -39,7 +37,7 @@ Each seat, and each break, names the location of its stand when it has one, and 
 
 ## What changed for you
 
-Above their days, the staff member rereads the exact sentences of the last publication that moved their schedule: the same as their e-mail, folded behind a title that gives their number. A lost message or one filed as spam therefore does not erase the trace of what moved. A first distribution announces a schedule and not a list of corrections, and the banner goes to the background once presence is confirmed. Swap requests stay on their tab, with their status of the moment.
+Above their days, the staff member rereads the exact sentences of the last publication that moved their schedule: the same as their e-mail, folded behind a title that gives their number. A first distribution announces a schedule and not a list of corrections, and the banner goes to the background once presence is confirmed.
 
 ## "I will not be able to come"
 

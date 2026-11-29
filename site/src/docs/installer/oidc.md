@@ -1,6 +1,6 @@
 # Brancher votre annuaire d'entreprise (OIDC)
 
-Pour que vos organisateurs se connectent avec leur compte d'entreprise et le second facteur de votre fournisseur d'identité (Keycloak, Zitadel, ADFS 2016 ou plus récent, tout fournisseur OpenID Connect), déclarez l'application chez lui, renseignez quelques variables, puis créez les comptes. C'est facultatif : sans configuration, le compte `admin` de la configuration ouvre l'administration, comme avant. Le raisonnement du choix est dans l'[ADR 0093](repo:docs/decisions/0093-connexion-par-un-fournisseur-oidc-et-secours-ferme.md).
+Pour que vos organisateurs se connectent avec leur compte d'entreprise et le second facteur de votre fournisseur d'identité (Keycloak, Zitadel, ADFS 2016 ou plus récent, tout fournisseur OpenID Connect), déclarez l'application chez lui, renseignez quelques variables, puis créez les comptes. C'est facultatif : sans configuration, le compte `admin` de la configuration ouvre l'administration, comme avant.
 
 ## Ce que fait le fournisseur, ce que fait l'application
 
@@ -51,7 +51,7 @@ Faites-le avant de laisser le compte de secours fermé : sinon plus personne n'e
 
 Pour les personnes suivantes, un administrateur crée le **compte** (adresse, nom) et accorde un droit ; la personne se rattache à sa première connexion de la même façon. **Désactiver** un compte coupe son accès à la requête suivante, sans toucher au fournisseur.
 
-L'écran Paramètres › **Comptes**, visible des seuls administrateurs, liste les comptes ; il permet d'en ajouter, de les désactiver et de les réactiver, d'accorder et de retirer un droit par rôle et par édition. Le refus de désactiver le dernier administrateur, ou de se désactiver soi-même, s'affiche tel que le serveur le dit. Un organisateur ne voit ni cet onglet ni ceux de l'instance, et le serveur les lui refuse de toute façon (403). L'historique, la validation d'une journée et le mode jour J nomment l'auteur par son nom (à défaut son adresse), résolu à la lecture. Ce que chaque rôle ouvre est détaillé dans [Savoir ce que chaque rôle peut appeler](securite-roles-et-droits.md).
+L'écran Paramètres › **Comptes**, visible des seuls administrateurs, liste les comptes ; il permet d'en ajouter, de les désactiver et de les réactiver, d'accorder et de retirer un droit par rôle et par édition. Le refus de désactiver le dernier administrateur, ou de se désactiver soi-même, s'affiche tel que le serveur le dit. Un organisateur ne voit ni cet onglet ni ceux de l'instance, et le serveur les lui refuse de toute façon (403). Ce que chaque rôle ouvre est détaillé dans [Savoir ce que chaque rôle peut appeler](securite-roles-et-droits.md).
 
 ## Changer l'URL du fournisseur
 

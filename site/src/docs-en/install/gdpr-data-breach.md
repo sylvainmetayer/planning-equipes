@@ -4,7 +4,7 @@ twin: installer/rgpd-atteinte-aux-donnees
 
 # Prepare the response to a data breach
 
-Decide now who you call and within what time: it costs ten minutes, and improvising it on a festival Sunday costs the relationship. This is the procedure to follow when you host a client's instance: what counts as a breach, the deadline to meet, the person to call, the content of the alert and the log to keep, including for breaches that are not notified (art. 33).
+Decide now who you call and within what time: it costs ten minutes, and improvising it on a festival Sunday costs the relationship.
 
 The processor **never notifies the CNIL** (the French data protection authority): it alerts the data
 controller, **without undue delay**, and it is the controller who decides whether to
@@ -85,9 +85,4 @@ qualified. It lives with the register of processing activities and the purge log
 
 ## What is missing to keep this commitment
 
-A 24-hour deadline assumes that you **know** something happened.
-The "Know it's running" section of [`exploitation.md`](exploitation.md) already says so for outages, and the
-dependency is the same here: with neither `SENTRY_DSN` set nor an external probe, an
-instance can have gone down, or worse, without anyone learning of it before
-Monday. Committing to a notification deadline without these two components amounts to
-signing an obligation that will not be met.
+A 24-hour deadline assumes that you **know** something happened. The "Know it's running" section of [`exploitation.md`](exploitation.md) already says so for outages, and the dependency is the same here: with neither `SENTRY_DSN` set nor an external probe, an instance can have gone down, or worse, without anyone learning of it before Monday.

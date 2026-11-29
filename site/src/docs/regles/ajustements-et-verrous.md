@@ -9,7 +9,7 @@ Les **ajustements manuels**, les **verrouillages** et les **consignes** sont les
 
 ## Ajustements manuels : interdire ou rapprocher avant le calcul
 
-Un ajustement est une exception ponctuelle, tracée avec sa raison. C'est l'inverse d'un verrou, qui fige après coup. Il n'en reste que trois types :
+Un ajustement est une exception ponctuelle, tracée avec sa raison. Il n'en reste que trois types :
 
 - incompatibilité entre deux personnes (jamais le même créneau) ;
 - paire à privilégier ;
@@ -28,7 +28,7 @@ L'affectation forcée et l'indisponibilité forcée n'existent plus depuis la 4.
 - **Garder quelqu'un sur un créneau** : placez-le sur le siège depuis la page *Planning* (« Placer », avec « La garder au prochain calcul » cochée), ou verrouillez son siège. Le verrou lie cette personne à ce créneau ; le prochain calcul le respecte, et le reste de sa journée reste libre.
 - **Écarter quelqu'un d'un jour** : sur sa fiche, un clic sur le jour, puis « Indisponible ce jour ». Elle ou il n'est plus proposé ce jour-là, et ses sièges du jour sont libérés dans le même geste. Le jour est toujours entier : la fiche ne connaît pas le créneau. Pour une indisponibilité sur une plage de la journée, retirez la personne du siège et verrouillez-la ailleurs.
 
-Un verrou fige ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau. Les exceptions forcées d'une édition de la 3.x ont été converties à la migration de la même façon, et ce qui ne pouvait pas l'être est signalé ([Passer de la 3.x à la 4.0](../installer/passer-a-la-4-0.md)).
+Un verrou fige ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau.
 
 ## Verrouillages : geler une partie du plan
 

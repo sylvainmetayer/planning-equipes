@@ -26,7 +26,7 @@ Whatever the source, the gesture is the same: a figures **preview** that writes 
 
 Removing a date from a template's calendar does not delete its timeslots: they stay, the date is simply no longer governed. Templates can also be recognised in a grid that is already written (*Generate timeslots* menu). A single timeslot is added or edited by hand, in the list, as before.
 
-The page describes the grid in place and shows its consistency check as a banner, re-read on its own at each visit and after each write. Each timeslot counts the open stands and the seats it carries, with a link to the list of stands. Public holidays are marked on entry, and the check reminds you that a minor does not work on one when the edition has one that day.
+The page describes the grid in place and shows its consistency check as a banner, re-read on its own at each visit and after each write. Each timeslot counts the open stands and the seats it carries, with a link to the list of stands.
 
 ## Set the stand opening hours
 
@@ -37,12 +37,8 @@ A stand's hours are set on its fiche (*Stands*, then the stand's name), and nowh
 - A day with no window, the stand is open all day.
 - The fiche says how many open days and seats the stand carries, before any solve. A stand never open or a window outside every timeslot is counted on the home page and in the calendar check.
 
-An organiser's workbook grid is no longer imported as CSV: it is rewritten in the edition's YAML file, see [Moving from 3.x to 4.0](../installer/passer-a-la-4-0.md#les-imports-csv-des-référentiels-et-de-la-grille-des-stands-sont-retirés).
-
 ## When a consigne from the authority changes the hours
 
 An arrêté or a heatwave that closes stands is set by a consigne, not by editing the grid: see [Apply a consigne from the authority](appliquer-une-consigne.md).
 
 ## Next
-
-Check [how many people you need](dimensionner-l-equipe.md), then [solve the schedule](calculer-planning.md).

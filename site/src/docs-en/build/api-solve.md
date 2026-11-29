@@ -8,9 +8,9 @@ You will learn how to start a solve (full, queued or incremental), predict what 
 
 ## Four ways to start, one path
 
-The synchronous solve, the asynchronous one from a submitted problem, the asynchronous one from the reference data and the incremental one all go through [`SolvePipeline`](repo:src/main/java/dev/sylvain/planning/service/solve/SolvePipeline.java) and therefore do the same thing: capture the plan about to be overwritten, build the problem, solve, persist, diagnose, feed the Planning rules screen, write the KPI row, announce the end if the edition asked for it. A path that stopped before the end would leave that screen on the analysis of the previous solve without raising any error. `SolveSynchronePipelineTest` holds both ends.
+The synchronous solve, the asynchronous one from a submitted problem, the asynchronous one from the reference data and the incremental one all go through [`SolvePipeline`](repo:src/main/java/dev/sylvain/planning/service/solve/SolvePipeline.java) and therefore do the same thing: capture the plan about to be overwritten, build the problem, solve, persist, diagnose, feed the Planning rules screen, write the KPI row, announce the end if the edition asked for it. A path that stopped before the end would leave that screen on the analysis of the previous solve without raising any error.
 
-**The past is frozen** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). During the event, each problem built from the reference data takes from the saved plan the seats of the timeslots that have already started (a past date, or today with a start already reached) and pins them: the holder is kept even if they became unavailable, an empty seat stays empty. "Today" is the one on the event-day clock ([event day and staff](api-jour-j-et-animateurs.md)). These seats count in the rules without ever being blamed, so the score reads on what is left to play. A problem sent in the request body also has its past seats pinned, without a warm start: the server does not know the caller's starting point. A solve whose seats are all past is refused rather than producing an empty plan: the job ends `FAILED` with "Rien à planifier : tous les créneaux sont déjà commencés…" (nothing to plan: all the timeslots have already started) in `error`, with no outage alert. `PASSE_FIGE=false` turns the rule off.
+**The past is frozen** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). The seats of the timeslots that have already started are taken from the saved plan and pinned; they count in the rules without ever being blamed ([details](horaires-et-fenetres-des-stands.md#le-passé-est-figé)). A problem sent in the request body also has its past seats pinned, without a warm start. A solve whose seats are all past is refused: the job ends `FAILED` with "Rien à planifier : tous les créneaux sont déjà commencés…" (nothing to plan: all the timeslots have already started) in `error`, with no outage alert. `PASSE_FIGE=false` turns the rule off.
 
 ### One solve at a time
 
@@ -73,13 +73,13 @@ The result gives back what was done:
 
 ## Following a solve live
 
-`GET /api/jobs/stream` pushes the `{ active, file }` aggregate as server-sent events. The first event arrives at connection, without waiting for a transition (an idle solver would produce none), and each event is a complete snapshot. A `heartbeat` every 20 s (`JOBS_STREAM_HEARTBEAT`) also carries the `:keep-alive` line, without which a proxy closes a silent connection; the comment alone would not be enough, `EventSource` not exposing it to JavaScript. The stream doubles the polling instead of replacing it: SSE fails silently (a buffering proxy, a cut that is not reconnected) and the interface would stay frozen on an outdated state. The browser keeps a slow poll and takes over after a silence of about two heartbeats.
+`GET /api/jobs/stream` pushes the `{ active, file }` aggregate as server-sent events. The first event arrives at connection, without waiting for a transition (an idle solver would produce none), and each event is a complete snapshot. A `heartbeat` every 20 s (`JOBS_STREAM_HEARTBEAT`) also carries the `:keep-alive` line, without which a proxy closes a silent connection; the comment alone would not be enough, `EventSource` not exposing it to JavaScript. The browser keeps a slow poll and takes over after a silence of about two heartbeats.
 
 ### The score curve
 
 The same stream carries the `score` event: the points (elapsed time, hard, medium, soft) that Timefold announces through `bestSolutionChanged`. `GET /api/jobs/score` returns the same curve in one block. What is plotted is the solve in progress, or the last one until the next; nothing is persisted.
 
-Timefold announces a best solution only when the score strictly improves: a solve that plateaus stops producing points, which is exactly the state the screen must show. A curve normalised on its points alone would always touch the right edge. The **duration therefore travels separately** (`dureeMs`, by the clock): it is the right edge, the browser extends the last value flat to it and that segment is the plateau. `dureeMs` is frozen at the end of the run. A solve in progress therefore emits an event at every tick, even with no new point (`points: []`); a finished curve goes quiet.
+Timefold announces a best solution only when the score strictly improves: a solve that plateaus stops producing points, which is exactly the state the screen must show. The **duration therefore travels separately** (`dureeMs`, by the clock): it is the right edge, the browser extends the last value flat to it and that segment is the plateau. A solve in progress therefore emits an event at every tick, even with no new point (`points: []`); a finished curve goes quiet.
 
 Two sampling bounds, server side:
 
@@ -88,7 +88,7 @@ Two sampling bounds, server side:
 | at most one point per second | the most recent of the window is kept, never the first |
 | at most 400 points | beyond that, the series is halved and the interval doubles |
 
-A 15-minute solve and a 4-hour one therefore cost the same memory. Announcements carrying an uninitialised solution are ignored: their score describes a partial assignment, with almost no breach, and plotting them would draw a cliff at the moment the plan becomes complete. The rate is set by `JOBS_STREAM_SCORE` (1 s).
+Announcements carrying an uninitialised solution are ignored: their score describes a partial assignment, with almost no breach, and plotting them would draw a cliff at the moment the plan becomes complete. The rate is set by `JOBS_STREAM_SCORE` (1 s).
 
 The `score` events are **deltas**: `depuis` is the index of the first point sent (`0` replaces everything, a new connection, a new solve or a halved series; otherwise you append at that index), and `generation` changes as soon as the series stops being an extension of itself. Three clarifications:
 
@@ -108,7 +108,7 @@ The first feasible plan (zero hard) often arrives well before the end, and it is
 
 Only one plan is persisted per edition; **versions** are the only persistence able to keep several ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). A version has three origins, given by `origine`: `MANUELLE` (asked for by a person), `AVANT_CALCUL` (taken automatically) and `PUBLIEE` (what the staff members were sent). The routes are `/api/planning/versions`; the 3.x roots `/api/planning/snapshots` are deprecated aliases of them, removed in 5.0, and `automatique` is still served (true for `AVANT_CALCUL`) for as long. A version is **taken automatically before each solve**: it is the anti-overwrite safety net for whoever did not think to save. The automatic ones are purged beyond the last N (`planning.snapshots.automatiques-conservees`, 5), those created by hand never.
 
-A solve's result names this snapshot and its score: `previousPlan : { snapshotId, score, degraded }`. `degraded` compares the two scores in Timefold's order (hard, medium, soft) and is `false` as soon as one of them is missing or unreadable, because it is better to claim nothing than to raise a false alarm. `previousPlan` is `null` at an edition's first solve. A snapshot's score is copied at capture from the last analysis, which lives in memory: after a restart, the first read recomputes it from the saved plan, and the next solve restores this score before replacing the plan if it is still missing.
+A solve's result names this snapshot and its score: `previousPlan : { snapshotId, score, degraded }`. `degraded` compares the two scores in Timefold's order (hard, medium, soft) and is `false` as soon as one of them is missing or unreadable, because it is better to claim nothing than to raise a false alarm. `previousPlan` is `null` at an edition's first solve.
 
 ### Freshness and restoring
 

@@ -62,8 +62,6 @@ The three stand warnings about hours (`STAND_FENETRE_SANS_EFFET`, `STAND_EXCEPTI
 
 An `Edition` carries neither dates nor an "ongoing" flag: the event runs from the first to the last timeslot, the same derivation as the availability collection. An edition with no timeslot at all therefore has no bounds and emits no warning: inventing one would produce a false positive on the very screen where a new edition begins.
 
-Stand hours are read with recurrences expanded, and expanded against the timeslot being written. Without that, a timeslot created on a new date would see every stand scheduled by rule as closed, and the warning would cry wolf on the most ordinary entry.
-
 ## What the messages do not say
 
 A warning names a staff member by their id alone, never by last name and first name or birth date. The browser copies every message into a `localStorage` log that survives the sign-out, and a minor's identity has no business there (see [data protection](../installer/rgpd.md)). The UI goes further on a single type: the `MINEUR_PENDANT_EVENEMENT` sentence is displayed but not logged, because by naming the day of their 18th birthday it would let someone recompute the birth date.

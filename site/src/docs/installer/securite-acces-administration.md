@@ -1,6 +1,6 @@
 # Choisir et protéger la connexion à l'administration
 
-Avant d'ouvrir l'instance à d'autres personnes que vous, choisissez par quelle porte entrent vos administrateurs (annuaire OIDC, compte local ou compte `admin` de la configuration), gardez le compte de secours fermé sans vous enfermer dehors, et réglez le verrou de connexion derrière votre reverse proxy ou votre tunnel. Cette page décrit ces trois choix, puis ce qui protège l'instance quand un proxy d'accès est placé devant.
+Avant d'ouvrir l'instance à d'autres personnes que vous, choisissez par quelle porte entrent vos administrateurs (annuaire OIDC, compte local ou compte `admin` de la configuration), gardez le compte de secours fermé sans vous enfermer dehors, et réglez le verrou de connexion derrière votre reverse proxy ou votre tunnel.
 
 ## Les quatre portes de l'administration
 
@@ -12,40 +12,7 @@ Quatre portes, de la plus forte à la plus faible :
    et `/api/*` répond `403` (la page de connexion l'explique) ; seul un droit
    `ADMIN` en vigueur donne le rôle `admin`. Les pages `/q/openapi` et
    `/q/swagger-ui` suivent la même règle.
-2. **Un compte local** ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md)) : adresse et mot de passe choisi par son
-   propriétaire seul, par un lien à usage unique reçu par mail (72 h à
-   l'invitation, une heure à la réinitialisation ou à « mot de passe oublié »),
-   puis un **code à six chiffres reçu par mail**, activé par défaut
-   (`AUTH_LOCAL_SECONDE_ETAPE=false` le coupe). Le mot de passe est un hachage
-   bcrypt de douze caractères au moins ; lien, défi et code ne sont stockés que
-   hachés, en tables globales (`compte_jeton`, `compte_defi`), hors de l'export
-   SQL. Le formulaire est verrouillé par adresse comme celui de `admin`
-   (`CONNEXION_MAX_ECHECS`), les demandes de code et de lien sont limitées par
-   compte, et une réponse ne dit jamais si une adresse a un compte. Ouvert **même
-   derrière un fournisseur OIDC** : seul le secours est fermé. Désactiver un
-   compte coupe sa session à la requête suivante, et **choisir un nouveau mot
-   de passe ferme toutes les sessions ouvertes avec l'ancien** (le cookie porte
-   l'adresse et la date du dernier mot de passe) ; le titulaire en est prévenu
-   par mail. Le verrou du compte local compte par **paire (adresse IP, compte)** au
-   seuil du formulaire (`CONNEXION_MAX_ECHECS`), par **adresse seule à dix fois
-   ce seuil**, et par **compte** toutes adresses confondues, **à dix fois ce
-   seuil lui aussi** : derrière une
-   adresse partagée (le wifi d'un festival), les fautes de frappe de plusieurs
-   personnes ne bloquent pas tout le monde, mais un mot de passe essayé sur
-   beaucoup de comptes, ou beaucoup de mots de passe sur un compte, rencontrent
-   un mur. Une connexion réussie ne remet à zéro que les échecs de sa propre
-   paire. Cinq mauvais mots de passe ne verrouillent que l'adresse qui les a
-   tapés : le titulaire du compte se connecte toujours depuis la sienne. Une
-   adresse n'apporte au compteur du compte que les échecs de sa paire, même
-   en rafale (chaque essai réserve sa place avant d'être jugé) ; il faut donc
-   dix adresses dans la même fenêtre pour verrouiller un compte, ce qui est la
-   devinette distribuée que ce verrou arrête, tenue à cinquante essais par
-   `CONNEXION_DUREE_BLOCAGE` avec les réglages par défaut. Pendant ce blocage, le titulaire est refusé lui aussi, même avec le bon mot de passe : c'est le prix assumé de cette protection, et il se lève seul à la fin de la durée de blocage. Une session dont le mot de passe a changé, ou dont le
-   compte a été désactivé puis réactivé, est anonyme (`401`) : l'époque des
-   sessions (`sessions_depuis`) avance à chacun de ces événements. Réponses `429` et `409` après un
-   bon mot de passe (verrou, code non envoyé) le confirment : risque faible,
-   accepté. Hors développement, un lien n'est jamais écrit vers `localhost`
-   (`PUBLIC_URL` à renseigner, avertissement au démarrage).
+2. **Un compte local** ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md)) : adresse et mot de passe choisi par son propriétaire seul, par un lien à usage unique reçu par mail (72 h à l'invitation, une heure à la réinitialisation ou à « mot de passe oublié »), puis un **code à six chiffres reçu par mail**, activé par défaut (`AUTH_LOCAL_SECONDE_ETAPE=false` le coupe). Le mot de passe est un hachage bcrypt de douze caractères au moins ; lien, défi et code ne sont stockés que hachés, en tables globales (`compte_jeton`, `compte_defi`), hors de l'export SQL. Le formulaire est verrouillé par adresse comme celui de `admin` (`CONNEXION_MAX_ECHECS`), les demandes de code et de lien sont limitées par compte, et une réponse ne dit jamais si une adresse a un compte. Ouvert **même derrière un fournisseur OIDC** : seul le secours est fermé. Désactiver un compte coupe sa session à la requête suivante, et **choisir un nouveau mot de passe ferme toutes les sessions ouvertes avec l'ancien** (le cookie porte l'adresse et la date du dernier mot de passe) ; le titulaire en est prévenu par mail. Le verrou du compte local compte par **paire (adresse IP, compte)** au seuil du formulaire (`CONNEXION_MAX_ECHECS`), par **adresse seule à dix fois ce seuil**, et par **compte** toutes adresses confondues, **à dix fois ce seuil lui aussi** : derrière une adresse partagée (le wifi d'un festival), les fautes de frappe de plusieurs personnes ne bloquent pas tout le monde, mais un mot de passe essayé sur beaucoup de comptes, ou beaucoup de mots de passe sur un compte, rencontrent un mur. Une connexion réussie ne remet à zéro que les échecs de sa propre paire. Cinq mauvais mots de passe ne verrouillent que l'adresse qui les a tapés : le titulaire du compte se connecte toujours depuis la sienne. Une adresse n'apporte au compteur du compte que les échecs de sa paire, même en rafale (chaque essai réserve sa place avant d'être jugé) ; il faut donc dix adresses dans la même fenêtre pour verrouiller un compte, ce qui est la devinette distribuée que ce verrou arrête, tenue à cinquante essais par `CONNEXION_DUREE_BLOCAGE` avec les réglages par défaut. Pendant ce blocage, le titulaire est refusé lui aussi, même avec le bon mot de passe : c'est le prix assumé de cette protection, et il se lève seul à la fin de la durée de blocage. Une session dont le mot de passe a changé, ou dont le compte a été désactivé puis réactivé, est anonyme (`401`) : l'époque des sessions (`sessions_depuis`) avance à chacun de ces événements. Hors développement, un lien n'est jamais écrit vers `localhost` (`PUBLIC_URL` à renseigner, avertissement au démarrage).
 3. **Le compte `admin` de la configuration**, un mot de passe partagé sans
    second facteur et sans nom dans le journal des actions (l'acteur y est `admin`).
    Sans fournisseur, c'est la porte ordinaire. Derrière un fournisseur, il est le
@@ -119,11 +86,7 @@ paragraphe à portée de l'opérateur.
 
 ## Verrouiller le formulaire de connexion de l'admin
 
-L'application n'a qu'un compte, `admin`, sans second facteur : une seule paire
-d'identifiants ouvre les données personnelles de ~150 personnes, mineurs
-compris. `/j_security_check` acceptait pourtant les tentatives au rythme du
-réseau, alors que la révélation de la clé MCP se verrouillait déjà au bout de
-cinq essais.
+L'application n'a qu'un compte, `admin`, sans second facteur : une seule paire d'identifiants ouvre les données personnelles de ~150 personnes, mineurs compris.
 
 Au-delà de `CONNEXION_MAX_ECHECS` échecs consécutifs, l'adresse reçoit `429`
 + `Retry-After` pendant `CONNEXION_DUREE_BLOCAGE`, **y compris avec le bon mot
@@ -148,16 +111,7 @@ vient d'un proxy déclaré dans `CONNEXION_PROXYS_FIABLES`. Sans cette liste
 (le défaut), l'en-tête est entièrement ignoré et c'est l'adresse de connexion qui
 compte : sûr par construction, et correct pour un déploiement sans proxy.
 
-Lire l'en-tête **par la gauche** est ce qui rendait le verrou inopérant. Un proxy
-*ajoute* son entrée plutôt que de remplacer l'en-tête, donc le premier élément
-est celui que le client a écrit : un `X-Forwarded-For` forgé par tentative
-achetait un compteur neuf.
-
-`QUARKUS_HTTP_PROXY_TRUSTED_PROXIES` **ne ferme pas ce trou**, et il ne faut pas
-compter dessus pour cela : il décide si Quarkus lit l'en-tête, jamais quel
-élément il retient (`ForwardedParser` prend toujours le premier). Passer par
-`remoteAddress()` ne corrigeait donc rien non plus. C'est la raison pour laquelle
-le verrou lit l'en-tête lui-même, par la droite, avec sa propre liste de proxys.
+C'est la raison pour laquelle le verrou lit l'en-tête lui-même, par la droite, avec sa propre liste de proxys.
 
 **Renseignez `CONNEXION_PROXYS_FIABLES`** avec les adresses de vos proxys inverses,
 telles qu'elles apparaissent côté application. Sans elle, tous les visiteurs
@@ -205,13 +159,7 @@ droite derrière un proxy déclaré). **Ni le mot de passe ni l'identifiant
 saisis** n'y entrent : un identifiant faux est souvent un mot de passe tapé
 dans le mauvais champ.
 
-Une tentative refusée en `429` pendant le verrou n'écrit rien : elle n'a essayé
-aucun identifiant, et une ligne par refus livrerait la table à quiconque
-martèle le formulaire. L'écriture quitte la boucle d'événements pour un
-travailleur ; si elle échoue, la tentative est tranchée quand même et l'échec
-part au journal applicatif, en une ligne, sans pile d'appels. Les lignes suivent
-la rétention de l'historique (`JOURNAL_RETENTION`, purge de nuit) et ne
-voyagent pas dans l'export SQL.
+Une tentative refusée en `429` pendant le verrou n'écrit rien : elle n'a essayé aucun identifiant, et une ligne par refus livrerait la table à quiconque martèle le formulaire. Les lignes suivent la rétention de l'historique (`JOURNAL_RETENTION`, purge de nuit) et ne voyagent pas dans l'export SQL.
 
 Le verrou est par adresse : une attaque menée depuis beaucoup d'adresses n'est
 jamais bloquée longtemps, et chacun de ses échecs serait une ligne de plus. La

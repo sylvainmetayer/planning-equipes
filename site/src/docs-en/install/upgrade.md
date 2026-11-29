@@ -6,13 +6,11 @@ twin: installer/mettre-a-jour
 
 You move the instance to a newer version without breaking open browsers or the database, and you know how to roll back or unblock an interrupted migration. Before you start, make a [backup](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main): the database schema only moves forward, and going back to the previous image is not enough to go back.
 
-The version policy, in short, is in [self-hosting](/heberger/): you deploy a specific number, never `latest`.
-
 ## Finding out that a newer version exists
 
 You do not have to watch the repository: on a build **sitting on a tag**, the administration toolbar shows, next to the notification bell, an icon whose tooltip names the latest published release when it is newer than the one running. Clicking it opens its release notes.
 
-It is the administrator's browser that queries GitHub's public API (`/releases/latest`, once per page load), never the server, which may well be deployed with no outbound network access. **Only the browser of a signed-in administrator** does it: the administration shell has no route guard, it renders and then redirects on the first 401, so any visitor would have reached GitHub before that redirect. The IP address of a staff member, often a minor, would have been handed over for nothing, and GitHub's anonymous per-IP quota used up to the detriment of the real administrators. The session is therefore confirmed on `/api/auth/me` before any outbound call.
+It is the administrator's browser that queries GitHub's public API (`/releases/latest`, once per page load), never the server, which may well be deployed with no outbound network access. **Only the browser of a signed-in administrator** does it: the administration shell has no route guard, it renders and then redirects on the first 401, so any visitor would have reached GitHub before that redirect. The session is therefore confirmed on `/api/auth/me` before any outbound call.
 
 A build on a SHA queries nothing: "a newer version exists" is true every day there and teaches nothing. GitHub unreachable, API quota exhausted, unexpected response: the icon stays absent, with no message, since it is a courtesy and not an alert. If you list endpoints in `CSP` ([the browser headers](securite-navigateur.md)), keep `https://api.github.com` in it to preserve the icon, or leave it out to disable it.
 
@@ -20,7 +18,7 @@ What each number promises, and how to read the release notes, is in [version num
 
 ## 1. Choose the version to deploy
 
-A production deployment references a **named version** (`1.2.0`), never `:main` or `:latest`. The workflow also publishes a `:main` image on every merge and rebuilds it without cache every Sunday for Ubuntu fixes: this is the **acceptance-test image**, used to validate what will ship, not to run at a client's. `:main` points to a different commit every day; `:latest` points to whatever the registry decides; neither answers "what were you running?".
+A production deployment references a **named version** (`1.2.0`), never `:main` or `:latest`.
 
 `docker-compose.prod.yml` takes the version from the `APP_VERSION` variable of `.env.prod`. The version can also be read **in the application's responses**: `GET /api/config` carries a `version` field (`X.Y.Z` on a release image, the short SHA on an acceptance-test image, `999-SNAPSHOT` locally), the same as the startup line.
 
@@ -37,7 +35,7 @@ Read the release notes before upgrading: the "⚠️ Attention" entry flags what
 
 3. Check: `scripts/verifier-deploiement.sh https://<domaine>` compares the exposed version with `APP_VERSION`, along with availability and the legal notice ([the script](installation.md#mettre-la-pile-en-route)).
 
-Every successful startup of a version **different** from the previous one is recorded in the database (`version_applicative` table: version, first startup, last migration at that moment). On a startup forced by `ALLOW_SCHEMA_AHEAD`, what is recorded is the last migration that version knows, so that it does not afterwards pass for the one that migrated the database. The *Debug* page shows it: enough to write in an incident report "database migrated by 1.3.0, then opened by 1.2.4".
+Every successful startup of a version **different** from the previous one is recorded in the database (`version_applicative` table: version, first startup, last migration at that moment). On a startup forced by `ALLOW_SCHEMA_AHEAD`, what is recorded is the last migration that version knows, so that it does not afterwards pass for the one that migrated the database.
 
 ## 3. Redeploy without breaking open browsers
 

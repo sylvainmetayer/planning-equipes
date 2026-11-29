@@ -15,7 +15,7 @@ Sign-in works through one of:
 
 ![Settings, Accounts tab: the list of accounts and their rights](/images/fr/docs/comptes.webp "The administration accounts and their rights")
 
-Staff espaces remain reachable through their link: see [The staff espace](espace-animateur.md). Setting up delegated sign-in and break-glass accounts is the host's job: see [Install it yourself](../installer/index.md).
+Staff espaces remain reachable through their link: see [The staff espace](espace-animateur.md).
 
 Accounts are managed in Settings, *Accounts* tab.
 
@@ -54,13 +54,6 @@ It changes no schedule rule. Emergency contacts and legal representatives entere
 The **history** (Settings, *History* tab, under "Advanced settings") keeps what was done in the edition and by whom: every write, every export, every send, whether it comes from a screen, an assistant or a night task, with the fields a change really altered.
 
 ![The action history, filtered by author](/images/fr/docs/historique-auteur.webp "The history filtered on one author")
-
-A few filters:
-
-- "Exports": who exported which file and when, including a schedule downloaded by a staff member from their espace, over the whole retention period.
-- "Data": the changes the next solve will see. A period is chosen down to the minute, and the *Calculate* tab leads there on exactly the changes it counts since the last solve.
-- "Rules": the changes of a rule's activation, weight or level, with its name, the date and the author, without the value. The Planning rules page links there from a rule's panel.
-- The staffing-need checks appear there with their team, their duration and their result, and a filter isolates them.
 
 No name is kept there: identities are looked up at display time, and rows that are too old drop out by themselves.
 

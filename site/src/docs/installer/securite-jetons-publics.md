@@ -1,6 +1,6 @@
 # Ouvrir un agenda ou un écran sans ouvrir l'administration
 
-Deux liens s'ouvrent par une URL seule, sans session : le flux d'agenda d'un animateur et l'écran mural de la salle de contrôle. Vous savez ce que permet exactement chacun, comment le révoquer, et quelle exception d'authentification déclarer sur un proxy d'accès sans ouvrir plus que nécessaire. Tous deux portent leur jeton dans le chemin, et leur périmètre est volontairement d'une seule route chacun : il ne doit pas s'élargir.
+Deux liens s'ouvrent par une URL seule, sans session : le flux d'agenda d'un animateur et l'écran mural de la salle de contrôle. Tous deux portent leur jeton dans le chemin, et leur périmètre est volontairement d'une seule route chacun : il ne doit pas s'élargir.
 
 ## L'abonnement à l'agenda (ICS) : un second jeton, au périmètre d'un seul document
 
@@ -16,11 +16,6 @@ resynchronisation.
 
 ### Pourquoi un jeton de plus plutôt que le jeton d'espace
 
-Le jeton d'espace ne suffit à rien seul aujourd'hui : il permet de *demander*
-un code par e-mail, et c'est tout. Le réutiliser ici en aurait fait, sur cette
-route, une preuve d'accès complète et durable au planning nominatif sans second
-facteur, et un lien imprimé sur un PDF circule.
-
 Le jeton d'abonnement est donc une clé séparée (`animateur.abonnement_token`),
 avec la même génération que l'autre (`gen_random_uuid()`, 122 bits d'aléa,
 unicité globale) et un cycle de vie indépendant. Voir
@@ -34,11 +29,7 @@ ses stands et les coéquipiers que son PDF individuel imprime déjà. C'est une
 donnée nominative, et il faut le lire ainsi : ce jeton dit *qui travaille où et
 quand*, pour une personne.
 
-Il ne permet **rien** d'autre. Il n'ouvre pas l'espace animateur, ne lit ni les
-demandes d'échange, ni les disponibilités, ni le trombinoscope, ne télécharge
-pas le PDF, et n'écrit nulle part. Le garde qui le résout est lié à une seule
-route (`@AbonnementTokenRequired`), et le jeton d'espace ne fonctionne pas sur
-cette route, ni l'inverse. `AbonnementIcsTest` vérifie les deux sens.
+Il ne permet **rien** d'autre. Il n'ouvre pas l'espace animateur, ne lit ni les demandes d'échange, ni les disponibilités, ni le trombinoscope, ne télécharge pas le PDF, et n'écrit nulle part. Le garde qui le résout est lié à une seule route (`@AbonnementTokenRequired`), et le jeton d'espace ne fonctionne pas sur cette route, ni l'inverse.
 
 ### Révocation
 
@@ -55,10 +46,7 @@ l'adresse cesse simplement d'exister (`404`). Il n'existe pas d'état « abonné
 non abonné » : le jeton existe toujours, et ne sert que si quelqu'un s'en est
 servi.
 
-Il manque, et c'est assumé, un geste côté admin pour
-révoquer l'abonnement de quelqu'un d'autre. Un exploitant qui doit couper
-l'accès d'une personne partie supprime sa fiche, ce qui coupe tout. Ajouter le
-bouton à l'écran Animateurs est un ajout d'écran, pas de modèle.
+Il manque, et c'est assumé, un geste côté admin pour révoquer l'abonnement de quelqu'un d'autre. Un exploitant qui doit couper l'accès d'une personne partie supprime sa fiche, ce qui coupe tout.
 
 ### Le jeton dans le chemin, et les journaux
 
@@ -77,12 +65,7 @@ dernier, l'usage d'une clé partagée qui ouvre tout, plus les essais pour la
 deviner. Cette route ne fait rien de tout cela : elle
 lit, sans effet de bord, sur un jeton qui n'ouvre qu'un document.
 
-Un plafond par animateur y serait **contre-productif** : un abonnement se
-resynchronise tout seul, depuis un téléphone, un ordinateur et une tablette à
-la fois, à un rythme que l'application ne choisit pas. Le plafond ne
-distinguerait pas l'abus de l'usage, et un flux coupé au mauvais moment se
-manifeste par un agenda silencieusement figé, exactement le symptôme que cette
-fonctionnalité supprime.
+Un plafond par animateur y serait **contre-productif** : un abonnement se resynchronise tout seul, depuis un téléphone, un ordinateur et une tablette à la fois, à un rythme que l'application ne choisit pas.
 
 Reste l'énumération : elle n'est pas praticable sur 122 bits d'aléa, un jeton
 inconnu ne répond qu'un `404` portant une phrase fixe (« Abonnement inconnu ou
@@ -115,30 +98,11 @@ vérifie à la fois qu'elle s'applique et qu'elle **ne déborde pas** du préfix
 
 ## L'affichage mural : un troisième jeton, pour un écran sans surveillance
 
-`GET /api/mural/{jeton}` est la route que lit la TV de la salle de contrôle, et
-la **seule** sous le préfixe `/api/mural/`, exempté de l'authentification admin
-comme l'est `/api/abonnements/`. Le raisonnement est celui de l'abonnement ICS,
-appliqué à un écran : une TV reste allumée des jours dans une pièce où passent
-des bénévoles, et une session admin laissée dessus, prolongée par le
-rafraîchissement de l'écran lui-même, y donnerait l'écriture sur tout le
-planning. Voir la
-[décision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md).
+`GET /api/mural/{jeton}` est la route que lit la TV de la salle de contrôle, et la **seule** sous le préfixe `/api/mural/`, exempté de l'authentification admin comme l'est `/api/abonnements/`. Voir la [décision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md).
 
 ### Ce qu'il permet, exactement
 
-Une lecture, pour **une** édition : les stands ouverts du jour, qui les tient
-(prénom et initiale du nom, ou nom complet si le lien a été créé ainsi), les
-places libres, les pauses sans relais et la consigne du jour. Rien d'autre : pas
-le référentiel, pas les exports, pas l'espace animateur, aucune écriture. Ni
-téléphone, ni e-mail, ni âge, ni motif d'absence. Le numéro de téléphone que
-la fiche porte désormais ne sort que vers une session d'administration (fiche,
-écran Aujourd'hui) : la vue murale n'a aucun champ qui puisse le recevoir, et
-le nombre de « changements non publiés » qu'elle affiche est un compte, jamais
-une liste de noms. Création d'un lien depuis Aujourd'hui (« Afficher sur la
-TV ») : le même lien que depuis les Paramètres, toute l'édition, initiales. Le jeton ne fonctionne sur
-aucune autre route, et un jeton d'espace ou d'abonnement ne fonctionne pas sur
-celle-ci : `AffichageMuralSecurityTest` le vérifie sous la vraie politique
-d'authentification.
+Une lecture, pour **une** édition : les stands ouverts du jour, qui les tient (prénom et initiale du nom, ou nom complet si le lien a été créé ainsi), les places libres, les pauses sans relais et la consigne du jour. Rien d'autre : pas le référentiel, pas les exports, pas l'espace animateur, aucune écriture. Ni téléphone, ni e-mail, ni âge, ni motif d'absence. Le numéro de téléphone que la fiche porte désormais ne sort que vers une session d'administration (fiche, écran Aujourd'hui) : la vue murale n'a aucun champ qui puisse le recevoir, et le nombre de « changements non publiés » qu'elle affiche est un compte, jamais une liste de noms. Création d'un lien depuis Aujourd'hui (« Afficher sur la TV ») : le même lien que depuis les Paramètres, toute l'édition, initiales. Le jeton ne fonctionne sur aucune autre route, et un jeton d'espace ou d'abonnement ne fonctionne pas sur celle-ci :
 
 ### Création, stockage, révocation
 
@@ -155,12 +119,7 @@ le sont pas : une par minute et par écran n'est pas une trace.
 
 ### L'impression d'une journée par l'administrateur
 
-« Imprimer cette journée », sur la page Planning, ouvre la même mise en page
-(`/impression/:date`) sans aucun jeton : elle lit
-`GET /api/affichage-mural/apercu`, **sous la session admin**, comme la gestion
-des liens. Rien ne s'ajoute donc sous `/api/mural/`, et le périmètre du jeton
-reste une seule route ; `AffichageMuralSecurityTest` vérifie que l'aperçu refuse
-une requête sans session, jeton en en-tête ou en paramètre compris.
+« Imprimer cette journée », sur la page Planning, ouvre la même mise en page (`/impression/:date`) sans aucun jeton : elle lit `GET /api/affichage-mural/apercu`, **sous la session admin**, comme la gestion des liens. Rien ne s'ajoute donc sous `/api/mural/`, et le périmètre du jeton reste une seule route ;
 
 Les liens ne voyagent ni dans l'export SQL ni dans la duplication d'une édition :
 ce sont des accès de cette instance, pas des données du jeu. Revers attendu :

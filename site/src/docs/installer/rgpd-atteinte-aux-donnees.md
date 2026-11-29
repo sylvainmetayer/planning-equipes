@@ -1,6 +1,6 @@
 # Préparer la réponse à une atteinte aux données
 
-Décidez maintenant qui vous appelez et sous quel délai : cela coûte dix minutes, et l'improviser un dimanche de festival coûte la relation. Voici la marche à suivre quand vous hébergez l'instance d'un client : ce qui compte comme atteinte, le délai à tenir, la personne à appeler, le contenu de l'alerte et le journal à tenir, y compris pour les atteintes qu'on ne notifie pas (art. 33).
+Décidez maintenant qui vous appelez et sous quel délai : cela coûte dix minutes, et l'improviser un dimanche de festival coûte la relation.
 
 Le sous-traitant ne notifie **jamais la CNIL** : il alerte le responsable de
 traitement, **sans délai injustifié**, et c'est le responsable qui décide de
@@ -81,9 +81,4 @@ les faits. Il vit avec le registre des traitements et le journal des purges
 
 ## Ce qui manque pour tenir cet engagement
 
-Un délai de 24 heures suppose de **savoir** qu'il s'est passé quelque chose.
-La rubrique « Savoir que ça tourne » de [`exploitation.md`](exploitation.md) le dit déjà pour les pannes, et la
-dépendance est la même ici : sans `SENTRY_DSN` renseigné ni sonde externe, une
-instance peut être tombée, ou pire, sans que personne ne l'apprenne avant le
-lundi. S'engager sur un délai de notification sans ces deux briques revient à
-signer une obligation qu'on ne tiendra pas.
+Un délai de 24 heures suppose de **savoir** qu'il s'est passé quelque chose. La rubrique « Savoir que ça tourne » de [`exploitation.md`](exploitation.md) le dit déjà pour les pannes, et la dépendance est la même ici : sans `SENTRY_DSN` renseigné ni sonde externe, une instance peut être tombée, ou pire, sans que personne ne l'apprenne avant le lundi.

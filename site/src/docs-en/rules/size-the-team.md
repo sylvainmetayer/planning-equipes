@@ -7,8 +7,6 @@ You know the minimum headcount your stands require, even before entering a staff
 
 Everything is read in *Diagnostic*, *Staffing need* tab, computed from the stands, timeslots and hours alone.
 
-To place this need in the life of a team, see [organising your team of employees and volunteers](/organiser-son-equipe/).
-
 ## Read the recruitment sheet
 
 The minimum headcount is **proven**: no smaller team can hold the seats, even when consecutive days are a mandatory rule. The sheet gives:
@@ -27,7 +25,7 @@ Each figure leads to the screen that changes it: a bound leads to the stands lis
 2. Choose the number of adults and minors of the fictitious team. In the *Advanced settings*, "Confirm by a computation" is ticked: unticked, only the exact bound answers, immediately, with "at least N"; the solve duration is set in the same place.
 3. Read the result. The edition's schedule is not touched.
 
-Each trial is recorded in the history with its team, its duration and its result, so you can compare the sizes tried. A history filter isolates them. The solve runs outside the queue: it gives way to any solve that starts.
+Each trial is recorded in the history with its team, its duration and its result, so you can compare the sizes tried.
 
 ## Know who to train
 

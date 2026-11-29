@@ -18,9 +18,7 @@ Le lien ne suffit pas : l'espace sert le planning en téléchargement, donc tout
 
 L'espace montre le plan publié, pas le plan de travail : l'animateur voit ce qu'on lui a envoyé. Un échange validé, une réparation appliquée ou un solve ne déplacent pas son espace sans publication. `publieLe` nul signifie que rien n'a été communiqué : les postes sont vides et l'interface le dit. Les suggestions d'échange se calculent sur ce même plan, on ne troque que ce qu'on nous a annoncé.
 
-Une décision prise et pas encore publiée doit pouvoir se nommer. `communiqueeLe` est nul tant que la publication qui l'annonce n'est pas partie. L'espace ne le dit que d'une acceptation, le seul cas où le statut contredit ce que la personne voit ; l'écran d'administration le dit de toute décision, c'est son reste à publier. Sans cet état, « Acceptée » surmonte un planning inchangé, et l'animateur croit à une panne, redemande un échange accordé ou se présente au mauvais stand.
-
-Le lieu voyage avec le poste : `emplacementNom`, `emplacementLatitude` et `emplacementLongitude` accompagnent chaque poste et chaque pause, lus sur le référentiel au moment de la lecture (un hall renommé se lit renommé). Ils sont nuls quand le stand n'a pas d'emplacement, et les coordonnées ne sortent que complètes (`Emplacement.isGeocoded()`, la question que se posent déjà la ligne `GEO` de l'ICS et l'épingle du PDF) : une latitude seule n'est pas une position.
+Une décision prise et pas encore publiée doit pouvoir se nommer. `communiqueeLe` est nul tant que la publication qui l'annonce n'est pas partie. L'espace ne le dit que d'une acceptation, le seul cas où le statut contredit ce que la personne voit ; l'écran d'administration le dit de toute décision, c'est son reste à publier.
 
 Foire fermée, soumissions et annulations sont refusées côté serveur (`400`) ; `foireOuverte` ne sert qu'à l'afficher, et une borne datée est appliquée de la même façon. `foireOuvreLe` distingue « pas encore ouverte » de « fermée » (même booléen côté serveur, sens inverse pour qui lit) ; il est nul quand la foire est ouverte et quand la fenêtre est passée. Le planning reste visible et téléchargeable.
 
@@ -78,7 +76,7 @@ L'acceptation applique l'échange comme simulé, pose deux verrous `ANIMATEUR_CR
 | `CROISE` | Le collègue travaille ce même créneau : les sièges permutent, le demandeur change de stand |
 | `DIRIGE` | Un siège d'un autre créneau revient ; la suggestion porte `creneauCibleId`, sa date, ses horaires et son stand, de quoi construire la demande dirigée telle quelle |
 
-Les familles sont évaluées en alternance : avec 150 collègues libres, le plafond partirait entier en « on vous libère » sans jamais demander si un mardi s'échange contre un lundi. Au plus deux sièges par collègue sont proposés, pour que le choix porte sur des jours et pas sur une personne. `listeTronquee` dit que la recherche s'est arrêtée au plafond. La réponse ne porte aucun score : un `HardMediumSoftScore` ne dit rien à un animateur, et la santé globale du plan ne doit pas sortir par un jeton. La route est en lecture seule, ne cherche que pour ses propres sièges (`400` sinon) et seulement foire ouverte.
+Au plus deux sièges par collègue sont proposés, pour que le choix porte sur des jours et pas sur une personne. `listeTronquee` dit que la recherche s'est arrêtée au plafond. La route est en lecture seule, ne cherche que pour ses propres sièges (`400` sinon) et seulement foire ouverte.
 
 ## Déclaration de disponibilités
 

@@ -3,7 +3,7 @@ twin: installer/accessibilite
 ---
 # Publish your accessibility statement
 
-If your organisation is subject to the digital accessibility obligation, fill in the four keys of `LEGAL_ACCESSIBILITE`: the application then publishes its statement at `/declaration-accessibilite`, linked from the footer, the drawer and the legal menu of the staff espace. This page also says where the application stands (RGAA 4.1 standard, audit carried out, automated checks, open points), which is what you can base your declaration on; the writing conventions for developers are in [`developpement.md`](../comprendre/demarrer.md#accessibilité).
+If your organisation is subject to the digital accessibility obligation, fill in the four keys of `LEGAL_ACCESSIBILITE`: the application then publishes its statement at `/declaration-accessibilite`, linked from the footer, the drawer and the legal menu of the staff espace.
 
 ## Fill in the statement
 
@@ -60,10 +60,6 @@ elements** (`<html lang>` rewritten with the catalogue, one
 (none imposed).
 
 ## What keeps the gaps from coming back
-
-Each family of corrected gaps has its CI check, modelled on the repository's
-structural tests: it says which line to write, and every exception is
-argued.
 
 | Check | Where | What it refuses |
 | --- | --- | --- |

@@ -103,6 +103,3 @@ the period announced by the `conservation` key of `LEGAL_MENTIONS` tenable.
 | At each breach, notified or not | One row in the breach log (see [whom to call](rgpd-atteinte-aux-donnees.md#qui-on-appelle)); art. 33.5 makes no distinction |
 | Once a year, after the event | Review of all entries, at the same time as the purge |
 | At the end of hosting | Fate of the data settled and carried out, date entered in the register |
-
-This register costs little if it starts with the first client, a lot if it
-starts with the fifth.

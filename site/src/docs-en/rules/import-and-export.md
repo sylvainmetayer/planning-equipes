@@ -7,8 +7,6 @@ You fill an edition from your spreadsheets, export what you want to correct or s
 
 It all happens in *Files* (menu entry), a screen with three tabs: *Import*, *Export*, *Archive*. The staff screen also has its own "Import" button, which opens the same CSV card without leaving the list. The full cycle comes down to three gestures: export, correct, re-import.
 
-Is a spreadsheet your starting point? [Moving from a spreadsheet to scheduling software](/tableur-ou-logiciel-de-planning/) says what this change brings, and when it is not necessary.
-
 ## Import
 
 The *Import* tab offers four cards:
@@ -42,7 +40,7 @@ By default the import adds and updates without deleting anyone, and completes th
 
 A **scenario file** describes a complete event configuration; the import validates the file and explains what is wrong. A file can also be checked without importing anything.
 
-The examples shipped with the application are loaded from the **Examples** card of the Import tab. Each has a readable name, its size and what it shows; they are sorted "to discover" and "to test a case". The solve trial ladder and the extreme cases, shipped but not listed, are loaded by name.
+The examples shipped with the application are loaded from the **Examples** card of the Import tab. Each has a readable name, its size and what it shows; they are sorted "to discover" and "to test a case".
 
 Before replacing an edition with a scenario, the application keeps a copy of it: see [Chain editions](enchainer-les-editions.md#repartir-de-zéro).
 

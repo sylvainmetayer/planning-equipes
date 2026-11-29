@@ -4,8 +4,6 @@ Vous connaissez l'effectif minimum que vos stands exigent, avant même d'avoir s
 
 Tout se lit dans *Diagnostic*, onglet *Besoin en animateurs*, calculé à partir des seuls stands, créneaux et horaires.
 
-Pour situer ce besoin dans la vie d'une équipe, voir [organiser son équipe de salariés et de bénévoles](/organiser-son-equipe/).
-
 ## Lire la fiche de recrutement
 
 L'effectif minimum est **prouvé** : aucune équipe plus petite ne tient les sièges, y compris quand les jours d'affilée sont une règle impérative. La fiche donne :
@@ -24,7 +22,7 @@ Chaque chiffre mène à l'écran qui le change : une borne mène à la liste des
 2. Choisissez le nombre de majeurs et de mineurs de l'équipe fictive. Dans les *Réglages avancés*, « Confirmer par un calcul » est coché : décochée, seule la borne exacte répond, tout de suite, par « au moins N » ; la durée du calcul se règle au même endroit.
 3. Lisez le résultat. Le planning de l'édition n'est pas touché.
 
-Chaque essai est consigné dans l'historique avec son équipe, sa durée et son résultat, pour comparer les tailles essayées. Un filtre de l'historique les isole. Le calcul se fait en dehors de la file : il cède la place à toute résolution qui démarre.
+Chaque essai est consigné dans l'historique avec son équipe, sa durée et son résultat, pour comparer les tailles essayées.
 
 ## Savoir qui former
 

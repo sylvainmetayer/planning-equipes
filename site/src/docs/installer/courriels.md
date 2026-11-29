@@ -1,6 +1,6 @@
 # Faire arriver vos e-mails
 
-Vous réglez le relais SMTP et le domaine d'envoi de façon que les codes d'accès, les plannings et les relances arrivent en boîte de réception, puis vous apprenez à lire ce que l'application garde de chaque envoi. C'est le point le plus facile à rater, parce qu'il échoue en silence : un lien d'espace classé en indésirable ne produit ni erreur ni alerte, seulement un animateur qui « n'a rien reçu » la veille de l'événement.
+Vous réglez le relais SMTP et le domaine d'envoi de façon que les codes d'accès, les plannings et les relances arrivent en boîte de réception, puis vous apprenez à lire ce que l'application garde de chaque envoi.
 
 ## 1. Brancher le relais SMTP
 
@@ -47,13 +47,13 @@ C'est ce que lit la colonne *Accusé de réception* de la page Animateurs pour a
 | Refus temporaire | tout 4xx, et la boîte pleine (552, 5.2.2) | rien : l'envoi suivant est autorisé |
 | Autre | le reste : expéditeur ou relais refusés (550 ou 553 5.7.1), rejet pour spam, erreur avant l'envoi… | lire le journal du serveur, vérifier `MAIL_FROM` |
 
-Un 550 ou un 553 ne veut donc pas toujours dire « adresse refusée » : quand le relais précise un code étendu, seul un `5.1.x` vise le destinataire. Un `553 5.7.1 Sender address rejected` ou un `550 5.7.1 Relaying denied` vise l'application (un `MAIL_FROM` que le relais n'accepte pas, un relais qui n'autorise pas l'envoi). Classer toute la liste en « adresse refusée » bloquerait les relances de tout le monde pour une erreur de configuration.
+Un 550 ou un 553 ne veut donc pas toujours dire « adresse refusée » : quand le relais précise un code étendu, seul un `5.1.x` vise le destinataire. Un `553 5.7.1 Sender address rejected` ou un `550 5.7.1 Relaying denied` vise l'application (un `MAIL_FROM` que le relais n'accepte pas, un relais qui n'autorise pas l'envoi).
 
 **Une adresse refusée n'est plus relancée**, ni à la main ni la nuit, tant que la fiche n'a pas été modifiée depuis l'échec : le même courriel rencontrerait le même refus. N'importe quelle modification de la fiche lève la consigne, et le signal avec ; aucune empreinte de l'adresse n'est gardée pour savoir si c'est elle qui a changé. Une fois la fiche modifiée, le passage suivant des envois automatiques relance la personne, et « Relancer maintenant » le peut aussitôt.
 
 ### Ce que « parti » veut dire
 
-« Parti » signifie « remis au relais », pas « reçu » ni « lu ». Un relais authentifié accepte presque toujours le destinataire et renvoie le refus **plus tard**, par un avis de non-remise adressé à `MAIL_FROM` ; personne ne le relève aujourd'hui. Ces rejets différés attendent le choix d'un relais de production ([décision 0073](repo:docs/decisions/0073-rejets-differes-imap-ou-webhook-du-relais.md)). En pratique, la catégorie « adresse refusée » se verra rarement : ce que l'écran montre surtout, ce sont les pannes du relais.
+« Parti » signifie « remis au relais », pas « reçu » ni « lu ». Un relais authentifié accepte presque toujours le destinataire et renvoie le refus **plus tard**, par un avis de non-remise adressé à `MAIL_FROM` ; personne ne le relève aujourd'hui. En pratique, la catégorie « adresse refusée » se verra rarement : ce que l'écran montre surtout, ce sont les pannes du relais.
 
 ### Combien de temps les lignes restent
 

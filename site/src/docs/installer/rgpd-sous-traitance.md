@@ -1,6 +1,6 @@
 # Signer la convention de sous-traitance avec votre client
 
-Avant la première mise en production, y compris pour un hébergement gratuit, vous devez avoir signé avec votre client un écrit à contenu imposé par l'article 28 du RGPD ; pour un intégrateur seul et une association, il tient en deux pages. Cette page donne les six points à y mettre, leur contenu pour cette application et ce qu'il ne faut pas signer. Ce n'est pas un avis juridique : la qualification exacte du responsable de traitement dans une association et la portée de l'engagement d'assistance méritent un regard de juriste.
+Avant la première mise en production, y compris pour un hébergement gratuit, vous devez avoir signé avec votre client un écrit à contenu imposé par l'article 28 du RGPD ; pour un intégrateur seul et une association, il tient en deux pages. Cette page donne les six points à y mettre, leur contenu pour cette application et ce qu'il ne faut pas signer.
 
 L'échéance est la première mise en production, y compris pour un hébergement
 gratuit. L'article 28 n'exige pas un contrat commercial : il exige un écrit

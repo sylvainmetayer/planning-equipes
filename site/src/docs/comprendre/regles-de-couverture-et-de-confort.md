@@ -12,8 +12,6 @@ Au plus une typologie porte le drapeau `polyvalent` (index unique partiel). Un a
 
 Cette dernière règle est **volontairement en tension** avec `equilibrerCharge` : un polyvalent laissé en réserve déséquilibre mécaniquement la charge. L'arbitrage est porté par les niveaux : soft contre medium, l'équilibrage l'emporte sauf à égalité. Tant qu'aucune typologie n'est polyvalente, personne n'est polyvalent et la règle ne coûte rien. Le polyvalent est un renfort, pas un spécialiste ([ADR 0017](repo:docs/decisions/0017-fragilite-le-ninja-est-un-renfort-pas-un-specialiste.md)).
 
-Aucune règle n'exprime aujourd'hui de préférence pour la variété des stands : celle qui pénalisait deux postes du même animateur sur le même stand entrait en conflit avec `eviterRoulementStandsPremium` et `limiterTypologiesDistinctesParAnimateur`, qui poussent à la stabilité. Rétablir ce besoin suppose d'abord de l'arbitrer contre ces deux règles.
-
 ## Un quota par typologie
 
 Une typologie peut porter un plafond, `maxCreneauxParAnimateur`, saisi sur sa fiche. Vide, il signifie « pas de plafond » et une édition qui n'y touche pas ne change pas de comportement. La règle dure `plafondCreneauxParTypologie` le fait respecter ([ADR 0042](repo:docs/decisions/0042-quota-par-typologie-sur-la-typologie.md)). Deux choix à connaître avant de s'en servir :
@@ -25,7 +23,7 @@ La portée est l'**édition entière**, jamais la journée ni la semaine. La rè
 
 ## Le temps de trajet entre deux postes
 
-`eviterChangementEmplacementEloigne` ne regarde que deux postes qui se touchent (fin de l'un égale début de l'autre) et juge 300 m à vol d'oiseau sans notion de temps. Quelqu'un qui finit à 14 h 00 au stand A et reprend à 14 h 10 au stand B, à un kilomètre, n'était jamais examiné ; `limiterEmplacementsParJour` compte les zones d'une journée sans regarder ni l'ordre ni la distance.
+`eviterChangementEmplacementEloigne` ne regarde que deux postes qui se touchent (fin de l'un égale début de l'autre) et juge 300 m à vol d'oiseau sans notion de temps. `limiterEmplacementsParJour` compte les zones d'une journée sans regarder ni l'ordre ni la distance.
 
 `trajetInsuffisantEntrePostes` comble ce trou. Le temps de marche entre deux emplacements géolocalisés vaut **distance à vol d'oiseau × facteur de détour ÷ vitesse de marche**, arrondi à la minute supérieure : 1 000 m à 4 km/h avec un facteur 1,3 font 20 min. Pour deux postes consécutifs d'un même animateur le même jour, sur deux emplacements différents, séparés par un battement **strictement positif**, chaque minute qui manque au battement au-delà de la tolérance coûte un point medium. 10 min de battement pour 20 min de trajet et 5 min de tolérance coûtent 5 : le solveur a une pente à descendre, élargir le battement ou garder la personne au même endroit.
 
@@ -69,7 +67,7 @@ Les règles de « Qualité d'organisation » lisent leurs seuils dans `Parametre
 | Tolérance de trajet | 5 min | idem |
 | Tolérance d'une arrivée groupée | 30 min | `arriveeGroupee`, lecture des arrivées groupées |
 
-Aucun n'a de plancher d'ordre public : ce sont des conforts que l'organisateur arbitre. Laisser les deux heures de service vides est une réponse légitime, c'est ainsi qu'`eviterFermeturePuisOuverture` se tait ([ADR 0031](repo:docs/decisions/0031-signaler-le-plancher-sans-le-decider.md)). La portée du plafond de typologies est l'édition : le `groupBy` de la règle ne porte que l'animateur, sans clé de date, et un test le verrouille pour qu'un refactor ne le fasse pas glisser en silence. Le raisonnement sur 22 h et 10 h est dans [Repos et jours d'affilée](repos-et-jours-d-affilee.md).
+Aucun n'a de plancher d'ordre public : ce sont des conforts que l'organisateur arbitre. Laisser les deux heures de service vides est une réponse légitime, c'est ainsi qu'`eviterFermeturePuisOuverture` se tait ([ADR 0031](repo:docs/decisions/0031-signaler-le-plancher-sans-le-decider.md)). Le raisonnement sur 22 h et 10 h est dans [Repos et jours d'affilée](repos-et-jours-d-affilee.md).
 
 ## Stabilité du plan publié
 
@@ -105,7 +103,5 @@ Pendant l'événement, une résolution reçoit les places des créneaux déjà c
 
 - une place passée **compte** : elle reste dans chaque flux, groupe et jointure. Ce que quelqu'un a travaillé hier conditionne le repos qui lui est dû cette nuit, les heures qui lui restent dans la semaine, les jours d'affilée qu'il atteint ;
 - une place passée n'est **jamais reprochée** : une correspondance dont toutes les places sont passées (un trou d'hier, un mineur la nuit hier, une coupure repas manquée hier) est de l'histoire que le solveur ne peut pas réparer, et la facturer empêcherait un avenir faisable d'atteindre zéro dur. Une correspondance n'est facturée que si au moins une des places qu'elle implique n'est pas passée.
-
-Concrètement : une règle par place ignore la place passée ; une règle par paire ne facture pas une paire dont les deux places sont passées ; une règle groupée par animateur et jour ou semaine compte tout mais ne facture le groupe que s'il tient encore une place à venir ; la récompense d'affinité suit la même lecture. Les diagnostics qui rejouent le score sur le plan enregistré (Règles du planning, `diagnostiquer_plan`, planchers, simulations) passent par le même fournisseur de contraintes et lisent donc la même chose. Les analyses qui comptent hors du solveur (Pauses, Besoin, contrôle de grille, Heures) **décrivent** toujours le passé, y compris ce qui s'y est mal passé : elles disent ce qui a été fait sans le reprocher non plus.
 
 **Un plancher medium pendant l'événement, assumé.** `equilibrerCharge` et `equilibrerCreneauxPenibles` mesurent l'édition entière, places passées comprises (ce que chacun a déjà travaillé rend l'équité lisible), et ne sont facturées que tant qu'une place est à venir. Mais la résolution ne peut plus bouger que l'avenir : un écart déjà creusé avant aujourd'hui ne se rattrape pas, et le score medium garde un plancher qu'aucune relance ne ramène à zéro. Il n'est ni signalé comme les [planchers par règle](doser-et-desactiver-les-regles.md) ni soustrait : le score d'un solve pendant l'événement se compare au précédent, pas au zéro. Le lever demanderait de ne mesurer l'équilibre que sur l'avenir, ce qui inverserait la règle : l'animateur déjà chargé hier redeviendrait « à charger » demain.

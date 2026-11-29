@@ -37,8 +37,6 @@ Apply and free only touch the seat if it is still held by the person displayed.
 
 A change applied (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if the gesture breaks a hard rule, naming it, on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired.
 
-A read-only user simulates and asks for explanations like everybody else, but has no button to apply.
-
 ### After the gesture
 
 The panel offers to notify the people concerned (the change is not published) and, if a seat has been left empty, to fix the rest with a partial re-solve.
@@ -55,7 +53,7 @@ In the *Table* view, each name and each empty seat opens the seat panel. "Simula
 
 A read-only user sees the state of the day, with no button to change it. During a solve, the state of a day cannot be changed: the solve rewrites its seats as it ends, so wait for it to finish or stop it.
 
-Progress is read in the *Calculate* tab of the Planning page, as soon as a plan exists ("3 days out of 12"), and by a tick on each reviewed day of the Planning page's mini-month. The state always covers the whole day, whatever the filter displayed.
+Progress is read in the *Calculate* tab of the Planning page, as soon as a plan exists ("3 days out of 12"), and by a tick on each reviewed day of the Planning page's mini-month.
 
 Reviewing freezes nothing: only the "Frozen" value lays the whole-day lock (see [Set exceptions and locks](ajustements-et-verrous.md)).
 
@@ -79,8 +77,4 @@ A review survives a solve only if its day was not recomputed.
 - A solve started from the plan in place removes the review of the days where it moved a seat, or removed a reviewed seat.
 - "Start over from scratch" removes that of every recomputed day, even if it landed on the same crew.
 
-The summary says how many reviews are removed and how many are kept, with their reason (already worked, locked, unchanged). The confirmation of "Start over from scratch" lists in advance those that will survive, and the publication panel says how many unreviewed days would go out.
-
 ## Go back
-
-A version of the plan is taken automatically before each solve, and you can save others: see [Solve the schedule](calculer-planning.md#garder-des-versions-du-plan).

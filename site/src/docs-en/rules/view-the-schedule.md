@@ -58,6 +58,3 @@ The day on the map of locations, with a time slider. Each place is coloured acco
 - **Summary by person**: the hours, fairness and the two CSV exports are the Diagnostic's *Workload* tab.
 - **Breaks and meals**: the breaks, the catering of the meals and the tight walks are the Diagnostic's *Meals and breaks* tab.
 - **Changes**: what moved since the last publication is read in *Publish*, *Send* tab, one row per person, and what the last solve rewrote in the result of the *Calculate* tab.
-- **Compare two days**: removed.
-
-The old addresses of these views lead to the screen that replaces them.

@@ -43,5 +43,3 @@ Every morning, the application reads the Open-Meteo forecast for the event's pla
 - The alert is switched on and set per edition, in Settings, *Edition* tab (thresholds per phenomenon, suggested preset). It assumes the host has not turned it off for the instance (see [Allow webhooks and the weather alert](../installer/appels-sortants.md)).
 
 ## A same-day fallback plan without a consigne
-
-To try a real variant (another grid, another team), duplicate the edition rather than setting a consigne: see [Chain editions](enchainer-les-editions.md#essayer-une-variante).

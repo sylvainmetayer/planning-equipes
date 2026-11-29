@@ -1,18 +1,10 @@
 # Consigner au registre ce que l'instance conserve
 
-Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre qu'elles sont complètes. Cette page passe en revue, traitement par traitement, ce que l'application conserve, ce qui borne chaque conservation et ce qui ne la borne pas ; reportez chaque point à votre registre sous cette forme. Les limites connues se consignent d'abord, les traitements plus larges (calcul déporté, rapport de conformité, contacts d'urgence) suivent.
+Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre qu'elles sont complètes. Les limites connues se consignent d'abord, les traitements plus larges (calcul déporté, rapport de conformité, contacts d'urgence) suivent.
 
 ## Aucune purge automatique
 
-Aucune purge automatique n'existe : la durée annoncée est tenue à la main,
-à date fixe (voir la procédure de purge de [`exploitation.md`](exploitation.md)). C'est l'écart le plus exposant, parce
-qu'il porte sur un engagement public. Le choix est délibéré et son échéance
-est connue (voir
-[décision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)) : la
-tâche planifiée, son journal et le test de cascade viennent quand plusieurs
-instances tournent en parallèle. Ce qui se consigne au registre n'est donc pas
-« purge automatique : non », mais « purge manuelle, à date fixe, tracée au
-[journal des purges](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ».
+Aucune purge automatique n'existe : la durée annoncée est tenue à la main, à date fixe (voir la procédure de purge de [`exploitation.md`](exploitation.md)). Le choix est délibéré et son échéance est connue (voir [décision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)) : la tâche planifiée, son journal et le test de cascade viennent quand plusieurs instances tournent en parallèle. Ce qui se consigne au registre n'est donc pas « purge automatique : non », mais « purge manuelle, à date fixe, tracée au [journal des purges](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ».
 
 ## Les jetons d'accès dans les journaux du proxy
 
@@ -22,10 +14,7 @@ purgés ou écrits sans ces chemins (voir [ce qui reste à la charge du reverse 
 
 ## L'abonnement à l'agenda
 
-L'abonnement au calendrier expose un planning nominatif de façon durable et
-sans second facteur, et c'est le point le plus exposant de ce document
-après la purge manuelle. Il se consigne au registre tel quel, avec ce qui le
-borne et ce qui ne le borne pas.
+L'abonnement au calendrier expose un planning nominatif de façon durable et sans second facteur, et c'est le point le plus exposant de ce document après la purge manuelle.
 
 Ce qu'il est : une adresse permanente qui, à elle seule, sert le planning
 publié d'une personne nommée (ses vacations, ses stands, ses coéquipiers)
@@ -57,9 +46,7 @@ explique aux animateurs.
 
 ## L'affichage mural
 
-L'affichage mural montre des noms à quiconque passe devant l'écran : qui
-tient quel stand, maintenant et ensuite, pour la journée du jour. C'est son
-objet, et il se consigne comme tel.
+L'affichage mural montre des noms à quiconque passe devant l'écran : qui tient quel stand, maintenant et ensuite, pour la journée du jour.
 
 Ce qui le borne : par défaut, le **prénom et l'initiale du nom** (le nom
 complet est une option choisie par l'organisation lien par lien) ; ni
@@ -79,16 +66,7 @@ confidentialité de l'instance doit le mentionner.
 
 ## Le numéro de téléphone
 
-Le numéro de téléphone est une donnée de l'organisation, pas un canal :
-facultatif, saisi sur la fiche ou importé d'une colonne du fichier
-d'animateurs, il sert à une chose : appeler un remplaçant le jour J. Il est
-affiché sur la fiche et sur l'écran Aujourd'hui (session d'administration),
-et **nulle part ailleurs** : ni sur l'affichage mural, ni dans un planning
-PDF, un flux ICS ou un export CSV de référentiel, ni par MCP : le test de
-confidentialité MCP refuse toute vue qui le porterait. Il voyage en revanche
-avec la fiche là où la fiche voyage entière : l'export SQL, les sauvegardes
-et le scénario YAML de l'édition, qui se traitent déjà avec les égards d'un
-dump. Aucun SMS n'est envoyé par l'application.
+Le numéro de téléphone est une donnée de l'organisation, pas un canal : facultatif, saisi sur la fiche ou importé d'une colonne du fichier d'animateurs, il sert à une chose : appeler un remplaçant le jour J. Il est affiché sur la fiche et sur l'écran Aujourd'hui (session d'administration), et **nulle part ailleurs** : ni sur l'affichage mural, ni dans un planning PDF, un flux ICS ou un export CSV de référentiel, ni par MCP : le test de confidentialité MCP refuse toute vue qui le porterait. Il voyage en revanche avec la fiche là où la fiche voyage entière : l'export SQL, les sauvegardes et le scénario YAML de l'édition, qui se traitent déjà avec les égards d'un dump.
 
 ## Les sauvegardes
 
@@ -103,24 +81,7 @@ réellement.
 
 ## L'archive de fin d'événement
 
-L'archive de fin d'événement sort une édition entière en un geste :
-depuis l'écran Fichiers (onglet Archive), un seul ZIP peut réunir le planning global, les CSV
-Équité et Heures, les six référentiels (animateurs compris, avec leurs dates
-de naissance et leurs adresses), le scénario YAML de l'édition, la relecture
-de publication et les plannings individuels, mineurs compris. Une fois
-téléchargée, elle **échappe à toute conservation de l'application** : ni
-`JOURNAL_RETENTION`, ni la [purge annuelle](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ne l'atteignent, et sa garde
-comme sa suppression reviennent à qui la détient. Trois bornes se consignent
-telles quelles : elle ne couvre **que l'édition** de l'onglet (jamais le dump
-SQL, qui emporte toutes les éditions et reste sur l'écran Paramètres) ; elle
-ne contient **aucun jeton** : ni celui de l'espace, que les plannings
-individuels de l'archive n'impriment pas (ni lien ni QR code), ni celui de
-l'abonnement au calendrier, ce qu'un test vérifie ; et son manifeste
-`LISEZMOI.txt` rappelle ce qu'elle contient, le responsable de traitement et
-la durée de conservation déclarés (clés `responsable-traitement` et
-`conservation` de `LEGAL_MENTIONS`). C'est le geste naturel avant la purge annuelle d'une
-édition terminée ; le registre le mentionne comme une **sortie de données**,
-journalisée comme les autres.
+L'archive de fin d'événement sort une édition entière en un geste : depuis l'écran Fichiers (onglet Archive), un seul ZIP peut réunir le planning global, les CSV Équité et Heures, les six référentiels (animateurs compris, avec leurs dates de naissance et leurs adresses), le scénario YAML de l'édition, la relecture de publication et les plannings individuels, mineurs compris. Une fois téléchargée, elle **échappe à toute conservation de l'application** : ni `JOURNAL_RETENTION`, ni la [purge annuelle](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ne l'atteignent, et sa garde comme sa suppression reviennent à qui la détient. Trois bornes se consignent telles quelles : elle ne couvre **que l'édition** de l'onglet (jamais le dump SQL, qui emporte toutes les éditions et reste sur l'écran Paramètres) ; elle ne contient **aucun jeton** : ni celui de l'espace, que les plannings individuels de l'archive n'impriment pas (ni lien ni QR code), ni celui de l'abonnement au calendrier, ce qu'un test vérifie ; et son manifeste `LISEZMOI.txt` rappelle ce qu'elle contient, le responsable de traitement et la durée de conservation déclarés (clés `responsable-traitement` et `conservation` de `LEGAL_MENTIONS`).
 
 ## Les demandes de covoiturage
 
@@ -147,30 +108,7 @@ Consignez-la au registre avec cette durée.
 
 ## Les déclarations de disponibilités
 
-Une déclaration de disponibilités traitée survit à sa décision : appliquée
-ou refusée, elle reste en base pour que l'organisation puisse dire *pourquoi*
-la fiche de quelqu'un affirme ce qu'elle affirme, et pour que l'animateur
-relise dans son espace ce qui lui a été répondu. Elle n'a **aucune purge
-propre** : elle disparaît avec son édition, en cascade sur `edition_id`,
-c'est-à-dire à la [purge annuelle](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). La durée de conservation proposée est
-donc **celle de l'édition, pas davantage**, et elle se consigne telle quelle
-au registre. Deux choses la rendent moins exposante que le reste : la table ne
-porte **aucune donnée nouvelle** (des dates, des identifiants de typologie et
-un mot libre, soit les mêmes catégories que la fiche animateur), et une seule
-proposition en attente existe par personne. Le mot libre reste le point
-sensible : c'est le seul champ où quelqu'un peut écrire une raison de santé
-ou de famille que personne ne lui a demandée, et il part tel quel dans le dump
-nocturne **et, depuis que l'export SQL de l'application emporte
-`declaration_disponibilite`, dans le fichier qu'un administrateur télécharge
-depuis l'écran Paramètres**. C'est la même donnée, dans la même finalité, mais
-par une seconde voie et sous une forme qui quitte la machine à la main : le
-registre la consigne comme telle, et la consigne de la rubrique sauvegarde de [`exploitation.md`](exploitation.md) sur le
-traitement d'un dump vaut mot pour mot pour celui-ci. Le choix est fait de le conserver plutôt que de le supprimer ou
-d'en borner le contenu : un animateur qui explique son indisponibilité aide
-l'organisation à décider, et un champ contraint le pousserait à écrire la même
-chose ailleurs. Il est donc consigné au registre **comme donnée en champ
-libre**, et c'est à ce titre qu'il est traité : rien n'y est
-demandé, exigé ni exploité au-delà de la décision qu'il éclaire.
+Une déclaration de disponibilités traitée survit à sa décision : appliquée ou refusée, elle reste en base pour que l'organisation puisse dire *pourquoi* la fiche de quelqu'un affirme ce qu'elle affirme, et pour que l'animateur relise dans son espace ce qui lui a été répondu. Elle n'a **aucune purge propre** : elle disparaît avec son édition, en cascade sur `edition_id`, c'est-à-dire à la [purge annuelle](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). La durée de conservation proposée est donc **celle de l'édition, pas davantage**, et elle se consigne telle quelle au registre. Deux choses la rendent moins exposante que le reste : la table ne porte **aucune donnée nouvelle** (des dates, des identifiants de typologie et un mot libre, soit les mêmes catégories que la fiche animateur), et une seule proposition en attente existe par personne. Le mot libre reste le point sensible : c'est le seul champ où quelqu'un peut écrire une raison de santé ou de famille que personne ne lui a demandée, et il part tel quel dans le dump nocturne **et, depuis que l'export SQL de l'application emporte `declaration_disponibilite`, dans le fichier qu'un administrateur télécharge depuis l'écran Paramètres**. C'est la même donnée, dans la même finalité, mais par une seconde voie et sous une forme qui quitte la machine à la main : le registre la consigne comme telle, et la consigne de la rubrique sauvegarde de [`exploitation.md`](exploitation.md) sur le traitement d'un dump vaut mot pour mot pour celui-ci. Il est donc consigné au registre **comme donnée en champ libre**, et c'est à ce titre qu'il est traité : rien n'y est demandé, exigé ni exploité au-delà de la décision qu'il éclaire.
 
 ## Les envois automatiques de nuit
 
@@ -206,64 +144,15 @@ l'édition.
 
 ## L'état de chaque envoi du planning
 
-L'état de chaque envoi du planning est conservé (`envoi_planning`) :
-pour chaque publication et chaque renvoi, une ligne par personne qui dit si
-le courriel est parti, a échoué, n'a pas pu partir faute d'adresse ou a été
-différé. Des **dates et des états seulement** : ni le contenu du message
-(qui vit déjà dans `publication_destinataire`), ni l'adresse, ni le message
-d'erreur du serveur de messagerie (il cite volontiers l'adresse refusée),
-remplacé par une cause courte (adresse refusée, boîte pleine, serveur
-injoignable, autre). Comme la trace des publications, la ligne survit à la
-fiche qu'elle concerne, car c'est une preuve d'envoi, et cascade avec son
-instantané et son édition, donc disparaît au plus tard à la purge annuelle.
+L'état de chaque envoi du planning est conservé (`envoi_planning`) : pour chaque publication et chaque renvoi, une ligne par personne qui dit si le courriel est parti, a échoué, n'a pas pu partir faute d'adresse ou a été différé. Des **dates et des états seulement** : ni le contenu du message (qui vit déjà dans `publication_destinataire`), ni l'adresse, ni le message d'erreur du serveur de messagerie (il cite volontiers l'adresse refusée), remplacé par une cause courte (adresse refusée, boîte pleine, serveur injoignable, autre).
 
 ## Le résultat de chaque courriel
 
-Le résultat de chaque courriel adressé à un animateur est conservé
-(`envoi_mail`), pas seulement le planning : code d'accès, invitation à
-déclarer, relances, rappel de la veille, échanges, covoiturage, absences.
-C'est ce qui distingue, sur la page Animateurs, un échec d'envoi d'un
-silence, et ce qui empêche les relances de réécrire à une adresse que le
-relais a refusée. La ligne porte **un identifiant d'animateur, le nom du
-modèle de courriel, « parti » ou « en échec », une catégorie d'échec courte et
-une date**, sans adresse, ni contenu, ni réponse du serveur de messagerie. Ce
-n'est **pas un suivi de lecture** : aucun pixel, aucun lien traqué, « parti »
-veut dire remis au relais ; la confirmation reste le geste de l'animateur. Ce
-qui lève l'interdiction de relancer une adresse refusée est une modification
-de la fiche, n'importe laquelle : aucune empreinte de l'adresse n'est stockée
-pour savoir si c'est elle qui a changé. Les mineurs n'y gagnent aucune donnée
-de plus qu'un majeur. La ligne a **la purge de l'historique des actions**
-(`JOURNAL_RETENTION`, appliquée chaque nuit) et cascade avec son édition ;
-elle survit à la fiche jusque-là, comme `notification_planifiee`, et ne
-nomme alors plus personne.
+Le résultat de chaque courriel adressé à un animateur est conservé (`envoi_mail`), pas seulement le planning : code d'accès, invitation à déclarer, relances, rappel de la veille, échanges, covoiturage, absences. La ligne porte **un identifiant d'animateur, le nom du modèle de courriel, « parti » ou « en échec », une catégorie d'échec courte et une date**, sans adresse, ni contenu, ni réponse du serveur de messagerie. Ce n'est **pas un suivi de lecture** : aucun pixel, aucun lien traqué, « parti » veut dire remis au relais ; la confirmation reste le geste de l'animateur. Ce qui lève l'interdiction de relancer une adresse refusée est une modification de la fiche, n'importe laquelle : aucune empreinte de l'adresse n'est stockée pour savoir si c'est elle qui a changé. La ligne a **la purge de l'historique des actions** (`JOURNAL_RETENTION`, appliquée chaque nuit) et cascade avec son édition ; elle survit à la fiche jusque-là, comme `notification_planifiee`, et ne nomme alors plus personne.
 
 ## Le responsable de stand
 
-Le responsable de stand (droit `RESPONSABLE_STAND`) est une catégorie de
-destinataires de plus du planning publié, et c'est sa **minimisation** qui
-la rend tenable. Par défaut il lit **les horaires et les places à pourvoir**
-de ses stands, **sans aucun nom**. Un administrateur peut y ajouter le
-**prénom et le nom** des animateurs prévus (réglage par défaut de l'édition,
-surchargeable stand par stand dans les deux sens, chacun avec une date
-d'ouverture facultative avant laquelle seuls les horaires s'affichent),
-quand le planning est stabilisé et qu'il faut que le responsable sache qui
-accueillir. **Jamais** d'adresse, de téléphone, de date de naissance, d'âge ni
-de statut mineur, quel que soit le réglage. Le périmètre est borné trois fois :
-les stands de son droit, l'**édition active** seulement (aucune lecture d'une
-édition passée ou à venir), le plan **publié**. L'affichette imprimable suit
-exactement le même réglage ; une fois imprimée elle sort du périmètre de
-l'application, comme tout papier. Les réglages (`reglage_noms_responsable`,
-`reglage_noms_stand`) ne portent aucune donnée personnelle ; ils reviennent
-au défaut sûr (horaires seuls) au vidage de l'édition et dans une édition
-dupliquée. Le périmètre d'un droit (`habilitation_stand`) suit `habilitation`,
-hors édition, hors export SQL ; le vidage ou la suppression de l'édition
-retire les droits de ses responsables, et un stand supprimé ne laisse qu'un
-droit qui n'ouvre plus rien. Le plan lu est la **publication entière** en vigueur : une publication
-différée (ou partielle) ne se découpe pas par stand, le responsable voit donc
-ce que l'équipe a reçu, pas un état intermédiaire du plan de travail. Un nom
-n'est jamais rendu à un responsable pour un stand hors de son droit, y compris celui d'une personne qui y travaille aussi
-par ailleurs. À mentionner au registre : une catégorie de destinataires de plus,
-internes à l'organisation, désignés par l'organisateur.
+Le responsable de stand (droit `RESPONSABLE_STAND`) est une catégorie de destinataires de plus du planning publié, et c'est sa **minimisation** qui la rend tenable. Par défaut il lit **les horaires et les places à pourvoir** de ses stands, **sans aucun nom**. Un administrateur peut y ajouter le **prénom et le nom** des animateurs prévus (réglage par défaut de l'édition, surchargeable stand par stand dans les deux sens, chacun avec une date d'ouverture facultative avant laquelle seuls les horaires s'affichent), quand le planning est stabilisé et qu'il faut que le responsable sache qui accueillir. **Jamais** d'adresse, de téléphone, de date de naissance, d'âge ni de statut mineur, quel que soit le réglage. Le périmètre est borné trois fois : les stands de son droit, l'**édition active** seulement (aucune lecture d'une édition passée ou à venir), le plan **publié**. Les réglages (`reglage_noms_responsable`, `reglage_noms_stand`) ne portent aucune donnée personnelle ; ils reviennent au défaut sûr (horaires seuls) au vidage de l'édition et dans une édition dupliquée. Le périmètre d'un droit (`habilitation_stand`) suit `habilitation`, hors édition, hors export SQL ; le vidage ou la suppression de l'édition retire les droits de ses responsables, et un stand supprimé ne laisse qu'un droit qui n'ouvre plus rien. Le plan lu est la **publication entière** en vigueur : une publication différée (ou partielle) ne se découpe pas par stand, le responsable voit donc ce que l'équipe a reçu, pas un état intermédiaire du plan de travail. Un nom n'est jamais rendu à un responsable pour un stand hors de son droit, y compris celui d'une personne qui y travaille aussi par ailleurs. À mentionner au registre : une catégorie de destinataires de plus, internes à l'organisation, désignés par l'organisateur.
 
 ## Les comptes des organisateurs
 
@@ -298,29 +187,11 @@ par adresse ni par nom.
 
 ## Le journal des connexions administrateur
 
-Le journal des connexions administrateur (`journal_connexion`) garde,
-pour chaque tentative sur le formulaire de connexion (réussie, échouée, ou
-le verrouillage qu'elle déclenche), **l'horodatage et l'adresse IP du
-client**, et rien d'autre : ni le mot de passe, ni l'identifiant saisis. Il
-vise la sécurité de l'accès aux données des animateurs (« quelqu'un a-t-il
-forcé le mot de passe ? »). Table de l'instance, hors édition ; elle a **la
-purge de l'historique des actions** (`JOURNAL_RETENTION`) et ne voyage pas
-dans l'export SQL.
+Le journal des connexions administrateur (`journal_connexion`) garde, pour chaque tentative sur le formulaire de connexion (réussie, échouée, ou le verrouillage qu'elle déclenche), **l'horodatage et l'adresse IP du client**, et rien d'autre : ni le mot de passe, ni l'identifiant saisis. Table de l'instance, hors édition ; elle a **la purge de l'historique des actions** (`JOURNAL_RETENTION`) et ne voyage pas dans l'export SQL.
 
 ## L'historique des actions
 
-L'historique des actions (`journal_action`) trace qui a fait quoi, et
-c'est un traitement à consigner comme tel. Il suit la même règle que le
-journal ci-dessus, et deux de plus. Il ne stocke **ni nom, ni adresse, ni
-date de naissance** : un identifiant d'animateur au plus, l'identité étant
-jointe à la lecture. Il ne stocke **aucune valeur de champ** : une
-modification y laisse les *noms* des champs qui ont bougé (« nom, email »),
-jamais ce qu'ils sont devenus, ce qui suffit à retracer un geste sans
-recopier la donnée. Et il porte, lui, **une purge propre** :
-`JOURNAL_RETENTION`, quatre-vingt-dix jours par défaut, appliquée chaque nuit,
-parce qu'un journal que personne ne relit deviendrait sinon un stockage de
-plus, conservé sans limite et repris dans chaque sauvegarde. Il cascade en
-outre avec son édition, donc disparaît au plus tard à la purge annuelle.
+L'historique des actions (`journal_action`) trace qui a fait quoi, et c'est un traitement à consigner comme tel. Il ne stocke **ni nom, ni adresse, ni date de naissance** : un identifiant d'animateur au plus, l'identité étant jointe à la lecture. Il ne stocke **aucune valeur de champ** : une modification y laisse les *noms* des champs qui ont bougé (« nom, email »), jamais ce qu'ils sont devenus, ce qui suffit à retracer un geste sans recopier la donnée. Et il porte, lui, **une purge propre** : `JOURNAL_RETENTION`, quatre-vingt-dix jours par défaut, appliquée chaque nuit, parce qu'un journal que personne ne relit deviendrait sinon un stockage de plus, conservé sans limite et repris dans chaque sauvegarde. Il cascade en outre avec son édition, donc disparaît au plus tard à la purge annuelle.
 
 Il trace aussi **les sorties de données**, et c'est ce qui permet de répondre,
 pendant toute la rétention, à « qui a sorti la liste des animateurs, mineurs
@@ -368,57 +239,11 @@ la consigne de la supprimer après import.
 
 ## Le journal du navigateur
 
-Le navigateur de l'organisateur garde un journal de ce qu'on lui a
-affiché, et c'est un lieu de stockage de plus, hors de la base et hors des
-sauvegardes. Chaque bulle d'information est recopiée dans un journal de 200
-entrées tenu dans le `localStorage` du profil, cloisonné par édition mais
-**non effacé à la déconnexion** et relisible depuis le fil d'alertes et de messages de l'accueil
-par quiconque rouvre ce profil, typiquement un poste partagé de régie. Deux
-bornes sont posées et se consignent telles quelles : les messages
-d'avertissement de saisie **nomment un animateur par son identifiant seul**,
-jamais par ses nom et prénom ni par sa date de naissance ; et la phrase qui
-dit qu'une personne est **mineure** (la seule qui, en nommant le jour de ses
-18 ans, laisserait recalculer sa date de naissance) est **affichée sans être
-journalisée**. Ce qui ne le borne pas : le journal n'expire pas de lui-même,
-il se vide au bouton depuis le fil d'alertes et de messages de l'accueil, et rien n'empêche un
-autre message de l'application d'y écrire un nom. La consigne d'exploitation
-qui va avec est celle d'un poste partagé : vider le journal, ou fermer la
-session du navigateur, en quittant le poste.
+Le navigateur de l'organisateur garde un journal de ce qu'on lui a affiché, et c'est un lieu de stockage de plus, hors de la base et hors des sauvegardes. Chaque bulle d'information est recopiée dans un journal de 200 entrées tenu dans le `localStorage` du profil, cloisonné par édition mais **non effacé à la déconnexion** et relisible depuis le fil d'alertes et de messages de l'accueil par quiconque rouvre ce profil, typiquement un poste partagé de régie. Deux bornes sont posées et se consignent telles quelles : les messages d'avertissement de saisie **nomment un animateur par son identifiant seul**, jamais par ses nom et prénom ni par sa date de naissance ; et la phrase qui dit qu'une personne est **mineure** (la seule qui, en nommant le jour de ses 18 ans, laisserait recalculer sa date de naissance) est **affichée sans être journalisée**. Ce qui ne le borne pas : le journal n'expire pas de lui-même, il se vide au bouton depuis le fil d'alertes et de messages de l'accueil, et rien n'empêche un autre message de l'application d'y écrire un nom.
 
 ## Les brouillons de formulaires
 
-Les formulaires longs gardent un brouillon de la saisie en cours dans le
-navigateur, et c'est un autre lieu de stockage hors de la base : la fiche
-animateur, la fiche stand et la consigne enregistrent, une seconde après la
-dernière frappe, ce qui n'a pas encore été enregistré, pour le proposer à la
-réouverture après un rechargement, une session expirée ou un onglet fermé.
-Les bornes posées se consignent telles quelles : le brouillon d'une **fiche
-animateur** (identité, date de naissance, donc statut de mineur, adresse
-électronique) n'est écrit que dans le **`sessionStorage`**, qui meurt avec
-l'onglet, jamais dans le `localStorage` ; ceux du stand et de la consigne,
-qui ne portent aucune donnée personnelle, vont dans le `localStorage`. Chaque
-brouillon est cloisonné par édition et par fiche (un au plus), **effacé** à
-l'enregistrement, à « Ignorer », à l'abandon confirmé du formulaire et au
-bouton *Se déconnecter* (tous les brouillons, toutes éditions), et purgé
-**au-delà de 24 h** à l'ouverture de l'interface ; celui d'une fiche
-supprimée entre-temps est effacé sans être reproposé, avec un message qui
-la désigne par son identifiant. Le `sessionStorage` d'un onglet n'étant
-lisible que par lui, la déconnexion est **annoncée aux autres onglets** du
-navigateur (canal de diffusion, ou à défaut un événement de stockage sur une
-clé qui ne porte aucune donnée) : chacun efface alors ses brouillons de
-fiche animateur. La purge fait foi : un formulaire ouvert avant elle
-n'écrit plus aucun brouillon, pas même la sauvegarde en attente que la
-navigation vers la page de connexion déclencherait en le fermant. Une
-session **expirée** ne les efface pas, et c'est voulu : reprendre une saisie
-après l'expiration est la raison d'être du brouillon, et celui d'une fiche
-animateur reste dans le `sessionStorage` de l'onglet, que nul autre ne lit.
-Aucun brouillon n'est envoyé au serveur, journalisé, exporté ni exposé au
-MCP. Ce qui ne le borne pas : un onglet fermé sans déconnexion emporte son
-`sessionStorage`, mais un onglet resté ouvert, session expirée comprise,
-garde la fiche en cours jusqu'à la prochaine déconnexion ou purge des
-24 h ; et un
-navigateur qui refuse les deux mécanismes de diffusion ne purge que l'onglet
-qui se déconnecte.
+Les formulaires longs gardent un brouillon de la saisie en cours dans le navigateur, et c'est un autre lieu de stockage hors de la base : la fiche animateur, la fiche stand et la consigne enregistrent, une seconde après la dernière frappe, ce qui n'a pas encore été enregistré, pour le proposer à la réouverture après un rechargement, une session expirée ou un onglet fermé. Les bornes posées se consignent telles quelles : le brouillon d'une **fiche animateur** (identité, date de naissance, donc statut de mineur, adresse électronique) n'est écrit que dans le **`sessionStorage`**, qui meurt avec l'onglet, jamais dans le `localStorage` ; ceux du stand et de la consigne, qui ne portent aucune donnée personnelle, vont dans le `localStorage`. Chaque brouillon est cloisonné par édition et par fiche (un au plus), **effacé** à l'enregistrement, à « Ignorer », à l'abandon confirmé du formulaire et au bouton *Se déconnecter* (tous les brouillons, toutes éditions), et purgé **au-delà de 24 h** à l'ouverture de l'interface ; celui d'une fiche supprimée entre-temps est effacé sans être reproposé, avec un message qui la désigne par son identifiant. Le `sessionStorage` d'un onglet n'étant lisible que par lui, la déconnexion est **annoncée aux autres onglets** du navigateur (canal de diffusion, ou à défaut un événement de stockage sur une clé qui ne porte aucune donnée) : chacun efface alors ses brouillons de fiche animateur. Aucun brouillon n'est envoyé au serveur, journalisé, exporté ni exposé au MCP. Ce qui ne le borne pas : un onglet fermé sans déconnexion emporte son `sessionStorage`, mais un onglet resté ouvert, session expirée comprise, garde la fiche en cours jusqu'à la prochaine déconnexion ou purge des 24 h ; et un navigateur qui refuse les deux mécanismes de diffusion ne purge que l'onglet qui se déconnecte.
 
 ## Les copies avant vidage
 

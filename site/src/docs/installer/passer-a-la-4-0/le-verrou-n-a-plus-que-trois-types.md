@@ -4,7 +4,6 @@ ordre: 180
 
 ### Le verrou n'a plus que trois types
 
-- **Avant (3.x)** : un verrou pouvait cibler un animateur sur tout l'événement (`ANIMATEUR`), un stand sur tout l'événement (`STAND`), une journée (`JOUR`), un créneau pour tous les stands (`CRENEAU`) ou un animateur sur un créneau (`ANIMATEUR_CRENEAU`, posé aussi par un échange accepté).
 - **Après (4.0)** : trois types ([ADR 0109](repo:docs/decisions/0109-trois-types-de-verrou.md)) : animateur + créneau (`ANIMATEUR_CRENEAU`), stand + journée (`STAND_JOUR`), journée (`JOUR`). La migration `V151` convertit chaque ancien verrou en ce qu'il figeait sur le plan enregistré, pour que ce plan ne bouge pas à la prochaine résolution :
 
 | Ancien verrou | Devient |

@@ -2,13 +2,11 @@
 
 Vous passez l'instance à une version plus récente sans casser les navigateurs ouverts ni la base, et vous savez revenir en arrière ou débloquer une migration interrompue. Avant de commencer, faites une [sauvegarde](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main) : le schéma de la base ne va que vers l'avant, et revenir à l'image précédente ne suffit pas à revenir en arrière.
 
-La politique de versions, en deux mots, est dans [héberger soi-même](/heberger/) : on déploie un numéro précis, jamais `latest`.
-
 ## Savoir qu'une version plus récente existe
 
 Vous n'avez pas à surveiller le dépôt : sur un build **posé sur un tag**, la barre d'outils de l'administration affiche, à côté de la cloche des notifications, une icône dont l'infobulle nomme la dernière release publiée quand elle est plus récente que celle qui tourne. Le clic ouvre ses notes de version.
 
-C'est le navigateur de l'administrateur qui interroge l'API publique de GitHub (`/releases/latest`, une fois par chargement de page), jamais le serveur, qui peut très bien être déployé sans sortie réseau. **Seul celui d'un administrateur connecté** le fait : la coquille d'administration n'a pas de garde de route, elle s'affiche puis redirige sur le premier 401, si bien qu'un visiteur quelconque aurait joint GitHub avant cette redirection. L'adresse IP d'un animateur, souvent mineur, aurait été livrée pour rien, et le quota anonyme par IP de GitHub épuisé au détriment des vrais administrateurs. La session est donc confirmée sur `/api/auth/me` avant le moindre appel sortant.
+C'est le navigateur de l'administrateur qui interroge l'API publique de GitHub (`/releases/latest`, une fois par chargement de page), jamais le serveur, qui peut très bien être déployé sans sortie réseau. **Seul celui d'un administrateur connecté** le fait : la coquille d'administration n'a pas de garde de route, elle s'affiche puis redirige sur le premier 401, si bien qu'un visiteur quelconque aurait joint GitHub avant cette redirection. La session est donc confirmée sur `/api/auth/me` avant le moindre appel sortant.
 
 Un build sur un SHA n'interroge rien : « une version plus récente existe » y est vrai tous les jours et n'apprend rien. GitHub injoignable, quota d'API épuisé, réponse inattendue : l'icône reste absente, sans message, c'est une courtoisie et non une alerte. Si vous nommez des endpoints dans `CSP` ([les en-têtes du navigateur](securite-navigateur.md)), laissez-y `https://api.github.com` pour la conserver, ou omettez-le pour la désactiver.
 
@@ -16,7 +14,7 @@ Ce que promet chaque numéro, et comment lire les notes de version, est dans [le
 
 ## 1. Choisir la version à déployer
 
-Un déploiement de production référence une **version nommée** (`1.2.0`), jamais `:main` ni `:latest`. Le workflow publie aussi une image `:main` à chaque fusion et la reconstruit sans cache chaque dimanche pour les correctifs Ubuntu : c'est l'**image de recette**, qui sert à valider ce qui sortira, pas à tourner chez un client. `:main` désigne un commit différent chaque jour ; `:latest` désigne ce que le registre veut bien ; ni l'un ni l'autre n'est une réponse à « vous tourniez sur quoi ? ».
+Un déploiement de production référence une **version nommée** (`1.2.0`), jamais `:main` ni `:latest`.
 
 `docker-compose.prod.yml` prend la version par la variable `APP_VERSION` du `.env.prod`. La version se lit aussi **dans les réponses** de l'application : `GET /api/config` porte un champ `version` (`X.Y.Z` sur une image de release, le SHA court sur une image de recette, `999-SNAPSHOT` en local), le même que la ligne de démarrage.
 
@@ -33,7 +31,7 @@ Lisez les notes de la release avant de monter : l'entrée « ⚠️ Attention »
 
 3. Vérifiez : `scripts/verifier-deploiement.sh https://<domaine>` compare la version exposée à `APP_VERSION`, avec la disponibilité et les mentions légales ([le script](installation.md#mettre-la-pile-en-route)).
 
-Chaque démarrage réussi d'une **autre** version que la précédente est noté en base (table `version_applicative` : version, premier démarrage, dernière migration à ce moment). Sur un démarrage forcé par `ALLOW_SCHEMA_AHEAD`, c'est la dernière migration que cette version connaît qui est notée, pour qu'elle ne passe pas ensuite pour celle qui a migré la base. La page *Débogage* l'affiche : de quoi écrire dans un rapport d'incident « base migrée par la 1.3.0, puis ouverte par la 1.2.4 ».
+Chaque démarrage réussi d'une **autre** version que la précédente est noté en base (table `version_applicative` : version, premier démarrage, dernière migration à ce moment). Sur un démarrage forcé par `ALLOW_SCHEMA_AHEAD`, c'est la dernière migration que cette version connaît qui est notée, pour qu'elle ne passe pas ensuite pour celle qui a migré la base.
 
 ## 3. Redéployer sans casser les navigateurs ouverts
 

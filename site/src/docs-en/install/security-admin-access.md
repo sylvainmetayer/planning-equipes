@@ -4,7 +4,7 @@ twin: installer/securite-acces-administration
 
 # Choose and protect the admin login
 
-Before opening the instance to people other than yourself, choose which door your administrators come in by (OIDC directory, local account or the `admin` account from the configuration), keep the emergency account closed without locking yourself out, and set the login lock behind your reverse proxy or tunnel. This page describes those three choices, then what protects the instance when an access proxy sits in front.
+Before opening the instance to people other than yourself, choose which door your administrators come in by (OIDC directory, local account or the `admin` account from the configuration), keep the emergency account closed without locking yourself out, and set the login lock behind your reverse proxy or tunnel.
 
 ## The four doors to administration
 
@@ -16,40 +16,7 @@ Four doors, from strongest to weakest:
    and `/api/*` answers `403` (the login page explains it); only an `ADMIN`
    right in force gives the `admin` role. The `/q/openapi` and
    `/q/swagger-ui` pages follow the same rule.
-2. **A local account** ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md)): an address and a password chosen by its
-   owner alone, through a single-use link received by e-mail (72 h at
-   invitation, one hour for a reset or "Forgot my password"),
-   then a **six-digit code received by e-mail**, on by default
-   (`AUTH_LOCAL_SECONDE_ETAPE=false` turns it off). The password is a bcrypt
-   hash of at least twelve characters; link, challenge and code are stored only
-   hashed, in global tables (`compte_jeton`, `compte_defi`), outside the SQL
-   export. The form is locked per address like that of `admin`
-   (`CONNEXION_MAX_ECHECS`), requests for a code and a link are limited per
-   account, and a response never says whether an address has an account. Open **even
-   behind an OIDC provider**: only the emergency account is closed. Deactivating an
-   account cuts its session at the next request, and **choosing a new
-   password closes all sessions opened with the old one** (the cookie carries
-   the address and the date of the last password); the owner is notified
-   by e-mail. The local account's lock counts per **(IP address, account) pair** at
-   the form's threshold (`CONNEXION_MAX_ECHECS`), per **address alone at ten times
-   that threshold**, and per **account** across all addresses, **also at ten
-   times that threshold**: behind a
-   shared address (a festival's wifi), several people's typos
-   do not block everyone, but one password tried on
-   many accounts, or many passwords on one account, hit
-   a wall. A successful login resets only the failures of its own
-   pair. Five wrong passwords lock out only the address that typed them:
-   the account's owner still signs in from their own. An address feeds the
-   account's counter no more than its pair's failures, even in a burst (each
-   attempt reserves its slot before it is judged), so locking an account takes
-   ten addresses within one window, which is the distributed guessing this
-   lock stops, held to fifty attempts per `CONNEXION_DUREE_BLOCAGE` with the
-   default settings. During that lockout the account holder is refused too, even with the right password: that is the accepted price of this protection, and it lifts by itself once the lockout duration is over. A session whose password has changed, or whose
-   account was deactivated then reactivated, is anonymous (`401`): the session
-   epoch (`sessions_depuis`) moves forward at each of these events. `429` and `409` responses after a
-   correct password (lock, code not sent) confirm it: low risk,
-   accepted. Outside development, a link is never written to `localhost`
-   (`PUBLIC_URL` must be set, warning at startup).
+2. **A local account** ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md)): an address and a password chosen by its owner alone, through a single-use link received by e-mail (72 h at invitation, one hour for a reset or "Forgot my password"), then a **six-digit code received by e-mail**, on by default (`AUTH_LOCAL_SECONDE_ETAPE=false` turns it off). The password is a bcrypt hash of at least twelve characters; link, challenge and code are stored only hashed, in global tables (`compte_jeton`, `compte_defi`), outside the SQL export. The form is locked per address like that of `admin` (`CONNEXION_MAX_ECHECS`), requests for a code and a link are limited per account, and a response never says whether an address has an account. Open **even behind an OIDC provider**: only the emergency account is closed. Deactivating an account cuts its session at the next request, and **choosing a new password closes all sessions opened with the old one** (the cookie carries the address and the date of the last password); the owner is notified by e-mail. The local account's lock counts per **(IP address, account) pair** at the form's threshold (`CONNEXION_MAX_ECHECS`), per **address alone at ten times that threshold**, and per **account** across all addresses, **also at ten times that threshold**: behind a shared address (a festival's wifi), several people's typos do not block everyone, but one password tried on many accounts, or many passwords on one account, hit a wall. A successful login resets only the failures of its own pair. Five wrong passwords lock out only the address that typed them: the account's owner still signs in from their own. An address feeds the account's counter no more than its pair's failures, even in a burst (each attempt reserves its slot before it is judged), so locking an account takes ten addresses within one window, which is the distributed guessing this lock stops, held to fifty attempts per `CONNEXION_DUREE_BLOCAGE` with the default settings. During that lockout the account holder is refused too, even with the right password: that is the accepted price of this protection, and it lifts by itself once the lockout duration is over. A session whose password has changed, or whose account was deactivated then reactivated, is anonymous (`401`): the session epoch (`sessions_depuis`) moves forward at each of these events. Outside development, a link is never written to `localhost` (`PUBLIC_URL` must be set, warning at startup).
 3. **The `admin` account of the configuration**, a shared password with no
    second factor and no name in the action log (the actor there is `admin`).
    With no provider, it is the ordinary door. Behind a provider, it is the
@@ -122,11 +89,7 @@ paragraph within the operator's reach.
 
 ## Lock the admin login form
 
-The application has only one account, `admin`, with no second factor: a single pair
-of credentials opens the personal data of ~150 people, minors
-included. Yet `/j_security_check` accepted attempts at network
-speed, while revealing the MCP key was already locked after
-five tries.
+The application has only one account, `admin`, with no second factor: a single pair of credentials opens the personal data of ~150 people, minors included.
 
 Beyond `CONNEXION_MAX_ECHECS` consecutive failures, the address gets `429`
 + `Retry-After` for `CONNEXION_DUREE_BLOCAGE`, **even with the right
@@ -150,16 +113,7 @@ comes from a proxy declared in `CONNEXION_PROXYS_FIABLES`. Without this list
 (the default), the header is entirely ignored and the connection address
 counts: safe by construction, and correct for a deployment with no proxy.
 
-Reading the header **from the left** is what made the lock ineffective. A proxy
-*appends* its entry rather than replacing the header, so the first element
-is the one the client wrote: a forged `X-Forwarded-For` per attempt
-bought a fresh counter.
-
-`QUARKUS_HTTP_PROXY_TRUSTED_PROXIES` **does not close this hole**, and you must not
-count on it for that: it decides whether Quarkus reads the header, never which
-element it retains (`ForwardedParser` always takes the first). Going through
-`remoteAddress()` fixed nothing either. That is why
-the lock reads the header itself, from the right, with its own list of proxies.
+That is why the lock reads the header itself, from the right, with its own list of proxies.
 
 **Set `CONNEXION_PROXYS_FIABLES`** to the addresses of your reverse proxies,
 as they appear on the application side. Without it, all visitors
@@ -207,13 +161,7 @@ right behind a declared proxy). **Neither the password nor the identifier
 entered** go in: a wrong identifier is often a password typed
 in the wrong field.
 
-An attempt refused with `429` during the lock writes nothing: it tried
-no identifier, and a row per refusal would hand the table to anyone
-hammering the form. The write leaves the event loop for a
-worker; if it fails, the attempt is decided anyway and the failure
-goes to the application log, in one line, with no stack trace. The rows follow
-the history retention (`JOURNAL_RETENTION`, nightly purge) and do not
-travel in the SQL export.
+An attempt refused with `429` during the lock writes nothing: it tried no identifier, and a row per refusal would hand the table to anyone hammering the form. The rows follow the history retention (`JOURNAL_RETENTION`, nightly purge) and do not travel in the SQL export.
 
 The lock is per address: an attack run from many addresses is
 never blocked for long, and each of its failures would be one more row. The

@@ -36,7 +36,7 @@ On the Share screen, a permanent table covers the whole edition. It shows, for e
 - the sending state: sent, failure with its cause, no e-mail, deferred;
 - the day-before reminder, the reminder and the acknowledgement.
 
-Each row offers "Resend their planning" and "Remind". Filters exist by state and by day ("what changes on 06/09", counted as in the day view). A failed sending is visible and prevents the home screen from saying "up to date". Each printable document says who it is for.
+Each row offers "Resend their planning" and "Remind". Filters exist by state and by day ("what changes on 06/09", counted as in the day view). A failed sending is visible and prevents the home screen from saying "up to date".
 
 ### When a sending fails
 
@@ -68,8 +68,6 @@ Nothing leaves an edition that has not explicitly asked for it, and nobody recei
 
 ## Send the documents
 
-The *Documents* tab groups what is printed or downloaded. Each document says who it is for.
-
 | Document | Content |
 | --- | --- |
 | Overall PDF | All the assignments in a single document: a clickable table of contents, the "who runs which stand each day" grid, then the same assignments day by day, stand by stand and staff member by staff member, empty seats flagged |
@@ -84,6 +82,3 @@ The *Documents* tab groups what is printed or downloaded. Each document says who
 The wall display is created and revoked in Settings: see [Follow the event day](suivre-le-jour-j.md#afficher-la-journée-sur-un-téléviseur).
 
 ## What others read of this schedule
-
-- Staff read their schedule in their espace: [The staff espace](espace-animateur.md).
-- A stand manager or a human resources person reads the published plan from a limited account: [Manage accounts and rights](comptes-et-droits.md).

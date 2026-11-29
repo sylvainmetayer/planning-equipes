@@ -23,7 +23,7 @@ Quelle que soit la source, le geste est le même : un **aperçu** chiffré qui n
 
 Retirer une date du calendrier d'un gabarit ne supprime pas ses créneaux : ils restent, la date n'est plus gouvernée. Les gabarits peuvent aussi se reconnaître dans une grille déjà écrite (menu *Générer des créneaux*). Un créneau isolé s'ajoute ou se modifie à la main, dans la liste, comme avant.
 
-La page décrit la grille en place et en affiche le contrôle de cohérence en bandeau, relu seul à chaque visite et après chaque écriture. Chaque créneau compte les stands ouverts et les postes qu'il porte, avec un lien vers la liste des stands. Les jours fériés sont marqués à la saisie, et le contrôle rappelle qu'un mineur n'y travaille pas quand l'édition en compte un ce jour-là.
+La page décrit la grille en place et en affiche le contrôle de cohérence en bandeau, relu seul à chaque visite et après chaque écriture. Chaque créneau compte les stands ouverts et les postes qu'il porte, avec un lien vers la liste des stands.
 
 ## Régler les horaires d'ouverture des stands
 
@@ -34,12 +34,8 @@ Les horaires d'un stand se règlent sur sa fiche (*Stands*, puis le nom du stand
 - Un jour sans plage, le stand est ouvert toute la journée.
 - La fiche dit combien de jours ouverts et de postes le stand porte, avant tout calcul. Un stand jamais ouvert ou une fenêtre hors de tout créneau se compte sur l'accueil et dans le contrôle du calendrier.
 
-La grille du classeur d'un organisateur ne s'importe plus en CSV : elle se réécrit dans le fichier YAML de l'édition, voir [Passer de la 3.x à la 4.0](../installer/passer-a-la-4-0.md#les-imports-csv-des-référentiels-et-de-la-grille-des-stands-sont-retirés).
-
 ## Quand une consigne de l'autorité change les horaires
 
 Un arrêté ou une canicule qui ferme des stands se pose par une consigne, pas en retouchant la grille : voir [Appliquer une consigne de l'autorité](appliquer-une-consigne.md).
 
 ## Ensuite
-
-Vérifiez [combien de personnes il vous faut](dimensionner-l-equipe.md), puis [calculez le planning](calculer-planning.md).

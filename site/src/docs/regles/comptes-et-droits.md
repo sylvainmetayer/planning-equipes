@@ -12,7 +12,7 @@ La connexion se fait au choix par :
 
 ![Paramètres, onglet Comptes : la liste des comptes et de leurs droits](/images/fr/docs/comptes.webp "Les comptes de l'administration et leurs droits")
 
-Les espaces animateurs restent joignables par leur lien : voir [L'espace des animateurs](espace-animateur.md). La mise en place de la connexion déléguée et des comptes de secours incombe à l'hébergeur : voir [Installer chez vous](../installer/index.md).
+Les espaces animateurs restent joignables par leur lien : voir [L'espace des animateurs](espace-animateur.md).
 
 Les comptes se gèrent dans Paramètres, onglet *Comptes*.
 
@@ -51,13 +51,6 @@ Il ne change aucune règle du planning. Les contacts d'urgence et représentants
 L'**historique** (Paramètres, onglet *Historique*, derrière « Réglages avancés ») garde ce qui a été fait dans l'édition et par qui : chaque écriture, chaque export, chaque envoi, qu'il vienne d'un écran, d'un assistant ou d'une tâche de nuit, avec les champs qu'une modification a réellement changés.
 
 ![L'historique des actions, filtré par auteur](/images/fr/docs/historique-auteur.webp "L'historique filtré sur un auteur")
-
-Quelques filtres :
-
-- « Exports » : qui a sorti quel fichier et quand, planning téléchargé par un animateur depuis son espace compris, sur toute la durée conservée.
-- « Données » : les modifications que le prochain calcul verra. Une période se choisit à la minute près, et l'onglet *Calculer* y mène sur exactement les modifications qu'il compte depuis la dernière résolution.
-- « Règles » : les changements d'activation, de poids ou de niveau d'une règle, avec son nom, la date et l'auteur, sans la valeur. La page Règles du planning y renvoie depuis le panneau d'une règle.
-- Les vérifications du besoin en animateurs y figurent avec leur équipe, leur durée et leur résultat, et un filtre les isole.
 
 Aucun nom n'y est conservé : les identités sont retrouvées à l'affichage, et les lignes trop anciennes sortent d'elles-mêmes.
 

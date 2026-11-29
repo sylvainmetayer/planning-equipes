@@ -22,7 +22,7 @@ There is no fallback to a "default edition": the frontend answers the refusal by
 
 The "one solver at a time" lock stays **global to the instance**, whatever the edition ([the solve](api-calcul.md)).
 
-The SQL dump is not a database backup. It restores the tables that describe the dataset, and nine tables deliberately stay out: the clock, the backup settings, espace access and sessions, the job queue, the action journal, among others. They describe the machine, who is entitled to what at the moment or what it was asked to do next. The journal is excluded for a reason of its own: a dump deletes what it carries, and including it would wipe the local journal at every import. The copy that covers everything is the nightly `pg_dump` ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
+The SQL dump is not a database backup. It restores the tables that describe the dataset, and nine tables deliberately stay out: the clock, the backup settings, espace access and sessions, the job queue, the action journal, among others. The journal is excluded for a reason of its own: a dump deletes what it carries, and including it would wipe the local journal at every import. The copy that covers everything is the nightly `pg_dump` ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
 
 ## Reading a refusal
 
@@ -44,10 +44,6 @@ Three consequences for a client:
 - **the status is not enough for a `409`**. You must read `code` (`MODIFICATION_CONCURRENTE` calls for "reload or overwrite", `REFERENTIEL_FIGE` calls for "change the phase or unblock the structure"), and, for a refusal to start a solve, the shape of the body ([the solve](api-calcul.md#un-seul-calcul-à-la-fois));
 - **the variant is chosen by where the identifier came from**: a path segment that designates nothing is a `404`, a body field that designates nothing is a `400`;
 - **a write that a running solve would undo is refused with `409`** with the job at issue in the body, by the service itself: a REST route and an MCP tool meet the same refusal.
-
-The concurrency and write-warning routes are detailed in [the reference data](api-referentiels.md).
-
-## Authentication
 
 Almost the whole API requires a session; an unauthenticated call answers **`401`, never an HTML redirect**. The scope depends on the session's role:
 
@@ -75,8 +71,6 @@ The `/j_security_check` form answers `429` after five failures from the same add
 `POST /api/mcp/cle` reveals the configured key and `POST /api/mcp/cle/rotation` generates a new one, shown only once, the old one remaining valid for `recouvrementMinutes` (zero: it stops at once). Both require a recent sign-in (`AUTH_RECENT_WINDOW`, ten minutes by default): a key gives full write access and outlives the session it was copied from, so revealing it must be tied to someone present at the keyboard. A session that is too old receives the `409 RECONNEXION_REQUISE_<mode>` of the table, where `mode` says by which route to sign in again. A generated key is never read back: only its fingerprint is kept, and `POST /api/mcp/cle` then answers `409`. The context is in [ADR 0097](repo:docs/decisions/0097-mcp-par-oauth-et-rotation-de-la-cle.md).
 
 `GET /api/mcp/prompts` serves the prompts the MCP server announces (name, description, text), so that the MCP screen can offer them to clients that cannot fetch them. It reads them instead of copying them.
-
-## Behind a reverse proxy that terminates TLS
 
 Quarkus builds the sign-in redirect as an absolute URL, from the scheme of the request received. Behind a proxy that terminates TLS, that request arrives in clear: without precautions, the redirect goes out as `http://`, which the browser refuses from an `https` page, and signing in is impossible.
 

@@ -2,8 +2,6 @@
 
 Vous vous assurez qu'une copie récente de la base existe chaque nuit, vous savez en faire une à la main, et vous savez restaurer sans aggraver les choses. Tout l'état de l'application vit dans PostgreSQL : référentiel, planning résolu, instantanés, jetons d'espace animateur, sessions. Il n'y a **rien à sauvegarder d'autre**, et rien qui se reconstruise sans la base.
 
-Pour un hébergeur qui décide encore, [la page sur l'hébergement](/heberger/) résume la sauvegarde de nuit en quelques lignes.
-
 ![Sauvegarde automatique et restauration hors application](repo:docs/diagrammes/sauvegarde.svg)
 
 <sub>Source : [`diagrammes/sauvegarde.puml`](repo:docs/diagrammes/sauvegarde.puml).</sub>
@@ -80,7 +78,7 @@ Rythme conseillé : **quotidien hors événement, horaire pendant**. Le volume e
 
 ## 3. Restaurer
 
-**La restauration n'est pas une fonctionnalité de l'application, et c'est délibéré** : elle se fait sur la base PostgreSQL, par vous, sur l'hôte. Un bouton « restaurer » dans une interface web serait précisément le geste que la sauvegarde automatique existe pour rattraper ([décision 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)). L'ancien export et import de dump SQL de l'écran Paramètres n'est plus proposé : sauvegarder, c'est le `pg_dump` de nuit ; échanger un jeu de données, c'est le scénario YAML.
+**La restauration n'est pas une fonctionnalité de l'application, et c'est délibéré** : elle se fait sur la base PostgreSQL, par vous, sur l'hôte. L'ancien export et import de dump SQL de l'écran Paramètres n'est plus proposé : sauvegarder, c'est le `pg_dump` de nuit ; échanger un jeu de données, c'est le scénario YAML.
 
 Le dépôt livre un **script guidé**, `scripts/restaurer.sh`, à lancer depuis le répertoire de `docker-compose.prod.yml` (bash et `docker compose`, rien d'autre) :
 
@@ -104,7 +102,7 @@ Le script enchaîne :
 | Restauration | arrêt de `app`, base supprimée puis recréée, `pg_restore` en **une seule transaction** qui s'arrête à la première erreur, relance de `app`. Échec ou interruption (Ctrl-C, session SSH coupée) : le dump de précaution est restauré à la place avant la relance, si bien que l'application ne redémarre jamais sur une base vide ou à moitié restaurée |
 | Vérification | attente que `app` redevienne `healthy` (`/q/health/ready`), durée de l'interruption affichée |
 
-> **Lancez le script dans `tmux`** (ou `screen`, ou sous `nohup … > restauration.log 2>&1 &`) quand vous êtes connecté en SSH. Une session qui tombe pendant la restauration ne laisse pas la base à moitié restaurée : le script remet le dump de précaution en place et relance l'application même sans terminal. Mais ce retour arrière se fait alors sans témoin, et vous vous reconnectez sans savoir s'il a abouti. Sous `tmux`, rien n'est interrompu, et `tmux attach -t restauration` retrouve l'écran là où il en était.
+> **Lancez le script dans `tmux`** (ou `screen`, ou sous `nohup … > restauration.log 2>&1 &`) quand vous êtes connecté en SSH. Une session qui tombe pendant la restauration ne laisse pas la base à moitié restaurée : le script remet le dump de précaution en place et relance l'application même sans terminal.
 
 La base est **recréée** plutôt que nettoyée (`--clean`) : `--clean` ne supprime que les objets présents dans le dump, et restaurer un dump plus ancien que le schéma (le cas d'un retour arrière) laisserait les tables des migrations suivantes, que Flyway rejouerait au démarrage pour échouer.
 
@@ -119,4 +117,3 @@ Un dump plus récent que l'image déployée (retour arrière d'image, dump venu 
 Restaurer pendant l'événement perd toutes les écritures postérieures au dump : c'est ce qui justifie le rythme horaire conseillé plus haut.
 
 Les **sauvegardes avant vidage** d'une édition (`sauvegarde_avant_vidage`, [décision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) suivent le geste choisi. Restaurer un dump `pg_dump` les ramène telles qu'elles étaient à son heure. Rejouer un **export SQL de l'application** (outillage de test, plus proposé à l'opérateur) les **efface toutes**, pour toutes les éditions : l'export ne les porte pas, et l'import supprime chaque édition avant de la réécrire. C'est un geste global d'exploitation, pas un vidage d'édition ; rien n'est sauvegardé avant lui.
-

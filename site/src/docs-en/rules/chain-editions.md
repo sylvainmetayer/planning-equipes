@@ -45,8 +45,6 @@ The *Editions* view of the *Compare two versions* screen ("Compare two editions"
 - Each row says what it was matched on (code, name to check, e-mail, identity), never on the identifier, and opens its profile in the edition that holds it.
 - A duplication without the people is stated at the top rather than listing the whole team as departed.
 
-The page is read-only, and the CSV export names no staff member.
-
 ## Start from scratch
 
 "Empty this edition" starts again from an empty edition without touching the others or the instance settings. Before emptying it, as before importing a scenario into it, the application keeps a copy, schedule and locks included. No screen lists these copies: they are found and put back through the application's API, a technical operation. The procedure is in [Start from an edition, go back](../comprendre/restaurer-une-edition.md#les-sauvegardes-avant-vidage).
@@ -56,7 +54,3 @@ The page is read-only, and the CSV export names no staff member.
 On the edition's row, "Delete" asks you to type the edition's name to confirm. An incorrect name erases nothing.
 
 ## After the event
-
-- Compare planned and realised: [Follow the event day](suivre-le-jour-j.md#mesurer-le-réalisé-contre-le-prévu).
-- Archive the edition: [Import and export files](importer-exporter.md#archiver-une-édition-terminée).
-- Start from this edition for the next one, with "Copy from".

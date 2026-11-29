@@ -34,8 +34,6 @@ Appliquer et libérer ne touchent le siège que s'il est encore tenu par la pers
 
 Un changement appliqué (depuis le panneau, l'écran Aujourd'hui ou un assistant) est **simulé à nouveau avant d'écrire**. Il est refusé si le geste casse une règle impérative, en la nommant, sur un créneau déjà commencé, sur un siège verrouillé et pendant un calcul ; s'il coûte en qualité, l'application le dit. *Libérer* passe toujours : marquer une absence le jour J ne doit jamais être bloqué par le plan qu'on répare.
 
-Un lecteur simule et fait expliquer comme tout le monde, mais n'a pas de bouton pour appliquer.
-
 ### Après le geste
 
 Le panneau propose de prévenir les personnes concernées (le changement n'est pas publié) et, si une place est restée vide, de corriger le reste par un recalcul partiel.
@@ -52,7 +50,7 @@ Dans la vue *Tableau*, chaque nom et chaque siège vide ouvrent le panneau du si
 
 Un lecteur voit l'état de la journée, sans bouton pour le changer. Pendant un calcul, l'état d'une journée ne se change pas : le calcul réécrit ses sièges en se terminant, attendez sa fin ou arrêtez-le.
 
-L'avancement se lit dans l'onglet *Calculer* de la page Planning, dès qu'un plan existe (« 3 journées sur 12 »), et par une coche sur chaque journée relue du mini-mois de la page Planning. L'état porte toujours sur la journée entière, quel que soit le filtre affiché.
+L'avancement se lit dans l'onglet *Calculer* de la page Planning, dès qu'un plan existe (« 3 journées sur 12 »), et par une coche sur chaque journée relue du mini-mois de la page Planning.
 
 Relire ne fige rien : seule la valeur « Figée » pose le verrouillage de journée (voir [Poser des exceptions et des verrous](ajustements-et-verrous.md)).
 
@@ -76,8 +74,4 @@ Une relecture ne survit à une résolution que si sa journée n'a pas été reca
 - Une résolution partie du plan en place retire la relecture des journées où elle a déplacé un siège, ou retiré une place relue.
 - « Recommencer de zéro » retire celle de toute journée recalculée, même retombée sur le même équipage.
 
-Le récapitulatif dit combien de relectures sont retirées et combien sont gardées, avec leur motif (déjà travaillées, verrouillées, inchangées). La confirmation de « Recommencer de zéro » liste d'avance celles qui survivront, et le panneau de publication dit combien de journées non relues partiraient.
-
 ## Revenir en arrière
-
-Une version du plan est prise automatiquement avant chaque résolution, et vous pouvez en enregistrer d'autres : voir [Calculer le planning](calculer-planning.md#garder-des-versions-du-plan).

@@ -1,14 +1,10 @@
 # Les contrôles de sécurité qui tournent à chaque version
 
-Des analyses automatiques protègent le code et l'image que vous déployez, à chaque poussée. Vous savez ce qu'elles voient, ce qui bloque une publication et comment une exception se justifie : de quoi répondre à un auditeur ou à un relecteur, plus qu'un geste d'exploitation.
+Des analyses automatiques protègent le code et l'image que vous déployez, à chaque poussée.
 
 ## Analyses automatiques
 
-Ce qu'un outil trouve seul est vérifié à chaque poussée, pas découvert par un
-audit. Chaque analyse **échoue dans le log** de la PR ; celles qui savent
-produire un SARIF le publient en plus dans l'onglet *Security* du dépôt, où une
-alerte se trie (corrigée, faux positif, risque accepté) avec sa raison. Le
-dépôt étant public, cet onglet ne coûte rien.
+Ce qu'un outil trouve seul est vérifié à chaque poussée, pas découvert par un audit. Chaque analyse **échoue dans le log** de la PR ; celles qui savent produire un SARIF le publient en plus dans l'onglet *Security* du dépôt, où une alerte se trie (corrigée, faux positif, risque accepté) avec sa raison.
 
 | Analyse | Où | Ce qu'elle voit | Ses exceptions |
 | --- | --- | --- | --- |
@@ -74,7 +70,4 @@ entrée utilisateur ; l'import de dump vérifie même la sienne contre
 `ALLOWED_TABLES`. Les **valeurs**, elles, voyagent toutes en paramètres liés
 (`ps.setString`, `ps.setLong`, `ps.setObject`).
 
-**Avant d'ajouter un `nosemgrep`**, vérifier les appelants : si un identifiant
-peut venir d'une requête HTTP, c'est une injection SQL et non un faux positif.
-C'est ce qui a été fait pour ces neuf-là : chaque site d'appel passe une chaîne
-littérale.
+**Avant d'ajouter un `nosemgrep`**, vérifier les appelants : si un identifiant peut venir d'une requête HTTP, c'est une injection SQL et non un faux positif.

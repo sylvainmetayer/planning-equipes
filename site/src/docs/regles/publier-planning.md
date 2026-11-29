@@ -33,7 +33,7 @@ Sur l'écran Diffuser, une table permanente couvre toute l'édition. Elle montre
 - l'état de l'envoi : envoyé, échec avec sa cause, sans e-mail, différé ;
 - le rappel de la veille, la relance et l'accusé de réception.
 
-Chaque ligne offre « Renvoyer son planning » et « Relancer ». Des filtres existent par état et par jour (« ce qui change le 06/09 », compté comme dans la Journée). Un envoi en échec se voit et empêche l'accueil de dire « à jour ». Les documents à imprimer disent chacun pour qui ils sont.
+Chaque ligne offre « Renvoyer son planning » et « Relancer ». Des filtres existent par état et par jour (« ce qui change le 06/09 », compté comme dans la Journée). Un envoi en échec se voit et empêche l'accueil de dire « à jour ».
 
 ### Quand un envoi échoue
 
@@ -65,8 +65,6 @@ Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne n
 
 ## Envoyer les documents
 
-L'onglet *Documents* regroupe ce qui s'imprime ou se télécharge. Chaque document dit pour qui il est.
-
 | Document | Contenu |
 | --- | --- |
 | PDF global | Toutes les affectations dans un seul document : un sommaire cliquable, la grille « qui tient quel stand chaque jour », puis les mêmes affectations journée par journée, stand par stand et animateur par animateur, places vides signalées |
@@ -81,6 +79,3 @@ L'onglet *Documents* regroupe ce qui s'imprime ou se télécharge. Chaque docume
 L'affichage mural se crée et se révoque dans Paramètres : voir [Suivre le jour J](suivre-le-jour-j.md#afficher-la-journée-sur-un-téléviseur).
 
 ## Ce que les autres lisent de ce planning
-
-- Les animateurs lisent leur planning dans leur espace : [L'espace des animateurs](espace-animateur.md).
-- Un responsable de stand ou une personne des ressources humaines lit le plan publié depuis un compte limité : [Gérer les comptes et les droits](comptes-et-droits.md).

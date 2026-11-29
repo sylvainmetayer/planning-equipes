@@ -4,7 +4,7 @@ twin: installer/securite
 
 # Exposing the instance to the Internet without surprises
 
-Before opening the instance to the public, go through the short list below, start the production stack and set up your reverse proxy: these three steps cover what the application cannot do for you. It applies the rest by itself (security headers, rate caps, login lockouts), and the neighbouring pages detail it so that you know what to set and why.
+Before opening the instance to the public, go through the short list below, start the production stack and set up your reverse proxy: these three steps cover what the application cannot do for you.
 
 For an overview of what is expected of a host, before the details, see [self-hosting Planning Équipes](/heberger/).
 
@@ -108,9 +108,7 @@ The application cannot take care of these in its place, and these points are
 | `MAX_CONNECTIONS` | `500` | Simultaneous connections accepted |
 | `HTTP_IDLE_TIMEOUT` | `PT16M` | Delay after which a connection that has stayed silent is closed, which frees its place in `MAX_CONNECTIONS` |
 
-The connection cap is what prevents exhausting the server by opening
-connections without ever sending anything. `500` is wide compared with real use,
-so it has no effect on legitimate traffic.
+The connection cap is what prevents exhausting the server by opening connections without ever sending anything.
 
 The two settings go together: an idle connection counts toward the cap
 until the idle timeout closes it. Quarkus's (30 min) is
@@ -140,13 +138,7 @@ These caps do not replace those of the reverse proxy, which must remain the
 first line (per-IP rate limiting, per-client connection cap,
 timeouts).
 
-The application **compresses** its JSON responses and the interface files
-itself (gzip), for any client that announces it: a 4.5 MB JSON plan weighs
-about a hundred kilobytes on the network. The solve
-progress stream is never compressed, as it must leave event by event. A proxy
-that also compresses does no harm: it lets an already compressed response
-through. This setting is fixed in the image, and no environment variable
-changes it.
+The application **compresses** its JSON responses and the interface files itself (gzip), for any client that announces it: a 4.5 MB JSON plan weighs about a hundred kilobytes on the network. The solve progress stream is never compressed, as it must leave event by event.
 
 ## Going further
 

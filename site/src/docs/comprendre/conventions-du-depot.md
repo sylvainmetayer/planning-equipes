@@ -13,19 +13,11 @@ Aucune relecture ne discute du formatage : un outil décide, on obéit.
 
 Les gabarits HTML Angular sont exclus à dessein : dans un gabarit, un blanc entre deux éléments inline est du rendu, et le reflux de prettier en changeait un. Les gabarits `template:` écrits en littéral dans un composant sont protégés de la même façon par `embeddedLanguageFormatting: off`.
 
-Les deux commits qui ont reformaté l'existant sont listés dans `.git-blame-ignore-revs` ; `git config blame.ignoreRevsFile .git-blame-ignore-revs` fait que `git blame` les saute. Le dépôt fusionne en rebase : ce sont les SHA que `main` a reçus qui doivent y figurer, pas ceux de la branche. `.github/scripts/check-blame-ignore-revs.sh` vérifie que chaque révision listée est un ancêtre de `HEAD`.
+Les deux commits qui ont reformaté l'existant sont listés dans `.git-blame-ignore-revs` ; `git config blame.ignoreRevsFile .git-blame-ignore-revs` fait que `git blame` les saute.
 
 ## La langue du code et les commits
 
 Les conventions de code vivent dans [`AGENTS.md`](repo:AGENTS.md), le fichier que lisent les assistants de code et, avant eux, les contributeurs. Les mémoires d'agents (`.claude/agents/`, `.github/chatmodes/`) en dérivent : on modifie la source, jamais les copies.
-
-- **Les commentaires et les identifiants non métier sont en anglais**, les noms du domaine en français (`Animateur`, `Creneau`, `PosteAffectation`). Un verbe ou un nom commun est toujours anglais, l'ordre des mots aussi. `LanguagePolicyStructuralTest` lit les sources du backend et refuse un bloc de commentaire en français ou un nom déclaré français. Le glossaire d'`AGENTS.md` fixe le vocabulaire de la prose anglaise : *timeslot* pour `Creneau`, *seat* pour `PosteAffectation`, *shift* pour `Vacation`, *opening span* pour `Amplitude` (deux faux amis : *vacation* et *amplitude* veulent dire autre chose en anglais).
-- **Une clé JSON est un contrat.** `JsonContractTest` fige les clés de chaque type exposé dans `src/test/resources/json-contract.txt` : renommer un accesseur ou une composante de record déplace une clé publique, et ce test le rend bruyant.
-- **Un test touché prend un nom de méthode anglais.** Les anciens noms français sont laissés tels quels, la dette se paie là où le travail se fait.
-- **Les liens publics passent par `ApplicationLinks`**, jamais par concaténation : une URL imprimée dans un mail ou un PDF vise une route de la SPA Angular, pas un chemin JAX-RS.
-- **Un refus lève `BusinessError`**, et une ressource n'écrit jamais de `try/catch` pour lui : la hiérarchie scellée porte le statut HTTP et `BusinessErrorMapper` la traduit.
-- **L'`ObjectMapper` s'injecte**, jamais `new ObjectMapper()` : un mapper nu n'a pas les modules que Quarkus enregistre (JSR-310).
-- **Un message de commit est court.** Sujet sous 72 caractères, préfixe conventionnel, point final absent ; un corps seulement s'il porte ce que le diff ne dit pas. Les sujets deviennent le corps de la release (git-cliff, `cliff.toml`) et le préfixe décide de la version, voir [les versions et releases](../installer/versioning.md). Deux trailers sont admis, `Signed-off-by` et `Co-Authored-By`, aucun autre : `.github/scripts/check-commits.sh` tient ces règles sur chaque PR.
 
 ## Les diagrammes PlantUML
 
@@ -43,7 +35,7 @@ Après avoir modifié ou ajouté un `.puml`, régénérez les SVG et commitez le
 ./mvnw validate -Pgenerate-diagrams
 ```
 
-Le profil n'appelle que PlantUML (build MIT, dépendance de test : ni l'image ni l'inventaire des licences ne le voient). Les diagrammes d'états et de classes déclarent `!pragma layout smetana`, le portage Java de Graphviz, si bien qu'aucun outil n'est à installer à côté de la JVM.
+Le profil n'appelle que PlantUML (build MIT, dépendance de test : ni l'image ni l'inventaire des licences ne le voient).
 
 [`DiagramsStructuralTest`](repo:src/test/java/dev/sylvain/planning/DiagramsStructuralTest.java) tient les diagrammes au code, dans le même sens que `DocumentationStructuralTest` pour la prose : ce qu'un diagramme nomme doit exister.
 
@@ -70,7 +62,7 @@ Une classe que plusieurs pages utilisent va dans `pages.css`. `npm run css-scope
 
 La page de présentation, qui porte aussi cette documentation, est un site Eleventy à part, dans `site/`. Elle a ses dépendances (`site/package.json`, aucune n'entre dans l'application), son workflow `.github/workflows/site.yml` et sa publication par Cloudflare Pages. Le workflow est filtré sur `site/**`, sur `docs/**` (le site publie les diagrammes et l'inventaire des licences) et sur `ConstraintCatalog.java`, dont les articles du Code du travail sont relus par `site/test/articles.test.mjs`. Les textes s'éditent dans Pages CMS, configuré par `.pages.yml` à la racine du dépôt.
 
-`mise run site`, depuis la racine, installe les dépendances et lance le serveur Eleventy. Les commandes, les tests, le tournage des captures et les réglages Cloudflare sont dans [`site/README.md`](repo:site/README.md), et la charte (jetons, polices, règles, la partie « Documentation ») dans [`site/design.md`](repo:site/design.md), à lire avant tout changement de `site/`. Le scénario `vitrine-fete-du-jeu-de-pierrefeuille.yaml`, livré avec les autres, est le décor des captures : il ne change pas sans qu'on les refasse.
+`mise run site`, depuis la racine, installe les dépendances et lance le serveur Eleventy. Les commandes, les tests, le tournage des captures et les réglages Cloudflare sont dans [`site/README.md`](repo:site/README.md), et la charte (jetons, polices, règles, la partie « Documentation ») dans [`site/design.md`](repo:site/design.md), à lire avant tout changement de `site/`.
 
 ## Les fichiers que plusieurs branches modifient
 
@@ -88,7 +80,7 @@ Plusieurs PR ouvertes en même temps touchent les mêmes fichiers, et chaque con
 
 Le site compte `{{ regles.total }}` sur la table du catalogue de [Pourquoi ces règles](pourquoi-ces-regles.md), que `DocumentationStructuralTest` tient égale à `ConstraintCatalog`.
 
-Les quatre listes à une ligne par entrée sont fusionnées en union de lignes (`merge=union` dans `.gitattributes`) : deux branches qui ajoutent chacune une ligne ne se gênent plus. Une union peut laisser des lignes hors d'ordre, ou deux lignes pour une même entrée quand les deux côtés l'ont modifiée : le test de chaque fichier le refuse, et la correction se fait à la main. Le catalogue anglais reste hors de l'union, à cause des virgules du JSON ; un conflit s'y résout en gardant les deux côtés, puis `npm run i18n-check` signale les orphelins :
+Les quatre listes à une ligne par entrée sont fusionnées en union de lignes (`merge=union` dans `.gitattributes`) : deux branches qui ajoutent chacune une ligne ne se gênent plus. Le catalogue anglais reste hors de l'union, à cause des virgules du JSON ; un conflit s'y résout en gardant les deux côtés, puis `npm run i18n-check` signale les orphelins :
 
 ```bash
 jq -S -s '.[0] * .[1]' <(git show MERGE_HEAD:src/main/webui/public/i18n/messages.en.json) <(git show HEAD:src/main/webui/public/i18n/messages.en.json) > src/main/webui/public/i18n/messages.en.json
@@ -123,7 +115,7 @@ git fetch origin
 python3 .github/scripts/renumeroter-migration.py origin/main
 ```
 
-Quand la plus basse migration ajoutée par la branche ne dépasse plus la plus haute de `main`, le script les renomme toutes, dans leur ordre, aux numéros qui suivent. Il reporte le changement **dans les seules lignes que la branche a ajoutées** : le nom du fichier et chaque `Vnnn`, les cibles Flyway des tests (`target("…")`, `fromVersion("…")`), l'empreinte, recalculée, et le tri du fichier d'empreintes. Une ligne de `main` qui parle de sa propre migration du même numéro n'est pas touchée. Il affiche chaque changement et laisse le tout à committer. Il refuse, sans rien écrire, un arbre modifié, deux migrations ajoutées sous un même numéro et une ligne ajoutée qui nomme le fichier de `main` de ce numéro. Son test, `.github/scripts/test_renumeroter_migration.py`, le joue sur un dépôt temporaire dans le job `frontend`.
+Quand la plus basse migration ajoutée par la branche ne dépasse plus la plus haute de `main`, le script les renomme toutes, dans leur ordre, aux numéros qui suivent. Il reporte le changement **dans les seules lignes que la branche a ajoutées** : le nom du fichier et chaque `Vnnn`, les cibles Flyway des tests (`target("…")`, `fromVersion("…")`), l'empreinte, recalculée, et le tri du fichier d'empreintes. Une ligne de `main` qui parle de sa propre migration du même numéro n'est pas touchée. Il refuse, sans rien écrire, un arbre modifié, deux migrations ajoutées sous un même numéro et une ligne ajoutée qui nomme le fichier de `main` de ce numéro.
 
 ## Où vivent les sources de la documentation
 
@@ -136,13 +128,3 @@ Les pages du site sont des fichiers Markdown rangés par partie dans `site/src/d
 | `comprendre/` | qui développe ou audite | architecture, modèle, règles du solveur, API, MCP, import et export, construction |
 
 Le `index.md` de chaque dossier est l'accueil de la partie. Son front matter (`titre`, `pour`, `docs:`) la nomme, dit à qui elle s'adresse et liste ses pages dans l'ordre de lecture : une page absente de la liste fait échouer le build du site et `DocumentationStructuralTest`. Ajouter un sujet, c'est ajouter une page à la bonne partie et son slug à cet index, pas un fichier à la racine ni une section de README.
-
-Quelques règles d'écriture, tenues par le site et ses tests :
-
-- **Une page parle à son lecteur** (« vous »), porte le nom de ce qu'il veut faire et ne dit rien de la documentation elle-même.
-- **Un lien entre pages est relatif** (`../installer/oidc.md`). Un lien vers tout ce qui est hors du site (code, ADR, contrat OpenAPI, `AGENTS.md`) s'écrit avec le préfixe `repo:` suivi du chemin depuis la racine (`repo:AGENTS.md`) et devient un lien GitHub. Un lien vers une page inexistante fait échouer le build, une ancre introuvable aussi.
-- **Une capture** est `![alt](/images/fr/x.webp "légende")`, dans `site/src/images/`, et **un diagramme** s'écrit de la même façon, avec `repo:docs/diagrammes/` devant le nom du fichier `.svg`.
-- **Le contrat de l'API est l'OpenAPI publié**, rafraîchi par `npm run api-schema`, et `npm run api-types-check` échoue quand les modèles du frontend dérivent. Une nouvelle contrainte s'écrit dans `ConstraintCatalog`, que `GET /api/constraints` sert : les pages expliquent pourquoi une règle existe et ce qu'elle coûte, jamais la liste.
-- **Les décisions d'architecture** sont une par fichier dans [`docs/decisions/`](repo:docs/decisions/README.md), nommées `NNNN-titre-court.md` et listées dans son index. Une décision répond au pourquoi, jamais ne se réécrit : révisée, elle reçoit un statut et un lien vers celle qui la remplace. Deux garde-fous la rendent publiable : aucune référence d'issue, et aucune donnée d'exploitation d'un client (des chiffres seulement s'ils se reproduisent sur un scénario versionné de `src/main/resources/scenarios/`).
-
-Le dossier `docs/` à la racine ne garde que ce qui sert aux contributeurs et aux outils : `decisions/` (jamais publiées sur le site), `schema/` (le contrat OpenAPI et le schéma de scénario, générés), `diagrammes/` (sources PlantUML et SVG), `licences-tierces.md` (généré, [publié dans la partie d'installation](../installer/licences-tierces.md)) et [`memoire-du-projet.md`](repo:docs/memoire-du-projet.md), qui garde ce que l'historique portait : les mesures qui ont tranché un réglage du solveur, les pistes abandonnées et l'incident derrière chaque garde-fou.

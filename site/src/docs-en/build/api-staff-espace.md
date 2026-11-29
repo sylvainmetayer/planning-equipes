@@ -22,9 +22,7 @@ The link is not enough: the espace serves the schedule as a download, so every r
 
 The espace shows the published plan, not the working plan: the staff member sees what they have been sent. A validated swap, an applied repair or a solve does not move their espace without a publication. A null `publieLe` means nothing has been communicated: the seats are empty and the interface says so. Swap suggestions are computed on that same plan, you swap only what you have been told.
 
-A decision taken and not yet published must be nameable. `communiqueeLe` is null until the publication that announces it has gone out. The espace says it only for an acceptance, the one case where the status contradicts what the person sees; the administration screen says it of every decision, it is its remaining-to-publish. Without this state, "Accepted" sits above an unchanged schedule, and the staff member believes in an outage, asks again for a swap already granted or turns up at the wrong stand.
-
-The place travels with the seat: `emplacementNom`, `emplacementLatitude` and `emplacementLongitude` accompany every seat and every break, read from the reference data at the time of reading (a hall that was renamed reads as renamed). They are null when the stand has no location, and the coordinates leave only complete (`Emplacement.isGeocoded()`, the question that the `GEO` line of the ICS and the PDF pin already ask): a latitude alone is not a position.
+A decision taken and not yet published must be nameable. `communiqueeLe` is null until the publication that announces it has gone out. The espace says it only for an acceptance, the one case where the status contradicts what the person sees; the administration screen says it of every decision, it is its remaining-to-publish.
 
 With the fair closed, submissions and cancellations are refused server side (`400`); `foireOuverte` serves only to display it, and a dated bound is applied the same way. `foireOuvreLe` distinguishes "not yet open" from "closed" (same boolean on the server side, opposite meaning for the reader); it is null when the fair is open and when the window has passed. The schedule stays visible and downloadable.
 
@@ -82,7 +80,7 @@ Acceptance applies the swap as simulated, lays two `ANIMATEUR_CRENEAU` locks on 
 | `CROISE` | The colleague works that same timeslot: the seats swap, the requester changes stand |
 | `DIRIGE` | A seat of another timeslot comes back; the suggestion carries `creneauCibleId`, its date, its hours and its stand, enough to build the directed request as is |
 
-The families are evaluated in alternation: with 150 free colleagues, the ceiling would go entirely to "we free you" without ever asking whether a Tuesday swaps for a Monday. At most two seats per colleague are proposed, so that the choice is about days and not about a person. `listeTronquee` says the search stopped at the ceiling. The response carries no score: a `HardMediumSoftScore` says nothing to a staff member, and the overall health of the plan must not leave through a token. The route is read-only, searches only for the caller's own seats (`400` otherwise) and only with the fair open.
+At most two seats per colleague are proposed, so that the choice is about days and not about a person. `listeTronquee` says the search stopped at the ceiling. The route is read-only, searches only for the caller's own seats (`400` otherwise) and only with the fair open.
 
 ## Availability declaration
 

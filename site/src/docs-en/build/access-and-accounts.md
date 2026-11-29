@@ -1,7 +1,6 @@
 ---
 twin: comprendre/acces-et-comptes
 ---
-
 # Accounts, roles and access
 
 Several people administer the same instance, and the history has to say who did what. You will learn how an account, its rights and its role are derived, what each of the four roles opens, and which tests keep the repository from opening a new route to a role without someone having decided it.
@@ -20,7 +19,7 @@ Two global tables, outside any edition: one person serves every edition.
 Five rules hold the model together:
 
 - Nothing is deleted. An account is deactivated (`desactive_le`), a right is withdrawn (`retiree_le`): the history can then say who held which right on which date. Deleting an edition withdraws, in the name of `systeme`, the rights that were specific to it.
-- The role is code, the scope is data. `RoleHabilitation` is an enumeration, with no configurable permission matrix: each role has its own tests, and a matrix would open combinations nobody tests. A new role comes with a migration that widens the `CHECK` on `habilitation.role` and with the routes it opens.
+- The role is code, the scope is data.
 - There is always one active administrator. Withdrawing the last `ADMIN` right in force, or deactivating the last account that holds it, answers `409`, atomically. You cannot deactivate your own account either.
 - A right is not granted twice while the first one is in force.
 - The history names the actor by account id, never by address or name; the screen joins the name at read time, as for a staff member. `habilitation.cree_par` follows the same rule.
@@ -41,7 +40,7 @@ A session opens through an OIDC provider, through a local account (address and p
 Three consequences to know:
 
 - Attachment. An account without a subject is claimed by the first session whose address matches and which the provider declares verified (`email_verified`). After that it belongs to that subject: the same address taken over by someone else at the provider opens nothing, and a change of address does not lock its holder out. `OIDC_REQUIRE_EMAIL_VERIFIED=false` is the exception for directories whose addresses are the organisation's own. ([ADR 0093](repo:docs/decisions/0093-connexion-par-un-fournisseur-oidc-et-secours-ferme.md))
-- The `admin` account of the configuration is not a row. It is an implicit account that the history names as long as no account is linked to the session. Behind a provider, its form is closed by default (`409` on `/j_security_check`), and `ADMIN_LOCAL_SECOURS=true` reopens it. Local accounts, for their part, stay open: what is dangerous is a shared, anonymous password, not a password that belongs to one person. Entering `admin` on the local-account path opens a session with no role at all. ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md))
+- The `admin` account of the configuration is not a row. It is an implicit account that the history names as long as no account is linked to the session. Behind a provider, its form is closed by default (`409` on `/j_security_check`), and `ADMIN_LOCAL_SECOURS=true` reopens it. Entering `admin` on the local-account path opens a session with no role at all. ([ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md))
 
 The price of rereading on every request (two short reads) is a deactivation that takes effect at once, with no cache.
 
@@ -54,7 +53,7 @@ The price of rereading on every request (two short reads) is a deactivation that
 | `responsable_stand` | `/api/responsable/*` and nothing else |
 | `rh` | `/api/rh/*` and nothing else; added to the account's other rights |
 
-An edition outside an organiser's rights is refused like a nonexistent edition (`EDITION_INCONNUE`, `400`) and is absent from the list of editions. Scenario import stays open to them, in their current edition only: an `edition:` section that designates another one, or one to be created, is refused.
+An edition outside an organiser's rights is refused like a nonexistent edition (`EDITION_INCONNUE`, `400`) and is absent from the list of editions.
 
 On the configuration side there are four HTTP policies (`role-admin`, `role-gestion` for `admin` and `organisateur`, `role-responsable`, `role-rh` for `rh` and `admin`), of which the stand manager's and the HR one are doubled by `@RolesAllowed` on every method. MCP also accepts an OAuth token from the provider, under the same rights as the account ([MCP connection](mcp-connexion.md)).
 
@@ -69,7 +68,7 @@ In a resource open to the organiser, a new method is open to them too until some
 | `routes-organisateur.txt` | Every route of a "per edition" resource that is not `@InstanceOnly` |
 | `routes-responsable.txt` | The routes of `ResponsableResource` |
 
-A route missing from both fails the test, which prints the line to add; a line that no longer designates any route fails too. Adding the line says "open to the organiser, on purpose"; otherwise you annotate the method `@InstanceOnly` and add it to `INSTANCE_ROUTES` in the first test. A sub-resource or an inherited route that the inventory would not see also fails the test.
+A route missing from both fails the test, which prints the line to add; a line that no longer designates any route fails too. Adding the line says "open to the organiser, on purpose"; otherwise you annotate the method `@InstanceOnly` and add it to `INSTANCE_ROUTES` in the first test.
 
 ## The stand manager: a read right
 
@@ -79,9 +78,9 @@ The role opens only `/api/responsable/*`. The rest of `/api/*` answers `403`, as
 
 - Read-only. Both routes are `GET`s (`ResponsableProjectionStructurelleTest` refuses any other method) and answer `Cache-Control: no-store`.
 - Active edition, published plan. The request names neither an edition nor a stand: `ResponsableService`, the only door to the seats, reads the active edition and the stands of the rights in force. An expired or withdrawn right, a deactivated account, an inactive edition all give the same empty view, which does not tell "not yours" from "does not exist".
-- A projection, never the domain. `ResponsableView` carries the hours, the filled and empty seats, and a name only if `ReglagesResponsables` says so at that moment: the edition's default, a per-stand exception in either direction, each with an optional opening date. Never an address, a phone number, an age or a minor status; the test reads the record's types. The PDF sheet is built from the same view, never from a second read.
+- A projection, never the domain. `ResponsableView` carries the hours, the filled and empty seats, and a name only if `ReglagesResponsables` says so at that moment: the edition's default, a per-stand exception in either direction, each with an optional opening date.
 - Names are set on the administrator side (`@InstanceOnly`); the setting request deletes only the exceptions it names. An edition duplication copies these settings closed ("Shifts only").
-- No foreign key to `stand`. The scope of a right lives in `habilitation_stand`, with no key to `stand` (as `habilitation.edition_id` has none to `edition`): importing a dump deletes then recreates the stands, and a cascade would erase the rights of the receiving instance. Wiping an edition therefore withdraws them explicitly.
+- No foreign key to `stand`. The scope of a right lives in `habilitation_stand`, with no key to `stand` (as `habilitation.edition_id` has none to `edition`): importing a dump deletes then recreates the stands, and a cascade would erase the rights of the receiving instance.
 
 `ResponsableResourceTest` sweeps every `GET` route without a path parameter of the published contract with a stand manager's token: none answers `403` wrongly, and no body contains the name of a staff member of another stand, the name of another stand, or, in "Shifts only" mode, any name at all.
 
@@ -93,4 +92,4 @@ An `RH` right is granted for a single edition (the database refuses an HR right 
 - The report reads the published plan (`409` with no publication) and applies the legal ceilings as the rules read them, whether or not the organiser switched the rule off. No birth date and no address: a name and the minor status.
 - Consultations and exports are journalled by `RhService`, in the report's edition, and not by the response filter, which files under the edition of the header that these routes do not send; the two file routes are in `CatalogueActions`'s argued list for that reason.
 - Never through MCP: the report is nominative.
-- The contacts live in `animateur_contact`, not in `Animateur`: that class is a fact of the solver problem, serialised by the scenario, the exports, MCP and the colleagues' espace. A third party's data that must leave through none of them does not belong in the type they all read. The staff member reads and writes their own in their espace, never another's; a concurrent write answers `409 MODIFICATION_CONCURRENTE`; an edition duplication does not copy them. `ContactsEspaceTest` searches for the number entered in a colleague's espace, the profiles and the exported scenario, and finds it nowhere.
+- The contacts live in `animateur_contact`, not in `Animateur`: that class is a fact of the solver problem, serialised by the scenario, the exports, MCP and the colleagues' espace. The staff member reads and writes their own in their espace, never another's; a concurrent write answers `409 MODIFICATION_CONCURRENTE`; an edition duplication does not copy them.

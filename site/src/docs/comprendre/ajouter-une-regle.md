@@ -18,7 +18,7 @@ Les règles sont rangées par famille dans `solver/constraints/`, une méthode p
 | `QualiteConstraints` | qualité d'organisation (medium) |
 | `PreferenceConstraints` | préférences (soft) |
 
-Décidez aussi le niveau. Le type prescriptif d'exception ad hoc, `INCOMPATIBILITE`, est un écart dur, au même rang que le légal et les mineurs : ne le rétrogradez jamais. `AFFINITE` est la seule exception voulue, une récompense soft : ne la promouvez jamais en dure, ce serait une affectation forcée déguisée. Un poids ne change jamais le niveau d'une règle : si le même contrôle doit pouvoir être dosé *et* tenu en dur, ce sont deux règles, comme pour les [jours d'affilée](repos-et-jours-d-affilee.md).
+Décidez aussi le niveau. Un poids ne change jamais le niveau d'une règle : si le même contrôle doit pouvoir être dosé *et* tenu en dur, ce sont deux règles, comme pour les [jours d'affilée](repos-et-jours-d-affilee.md).
 
 ## 2. Écrire la méthode de contrainte
 
@@ -65,8 +65,6 @@ Dans [`handsearch`](repo:src/main/java/dev/sylvain/planning/solver/handsearch/Ru
 | le coût d'un animateur qui lit les sièges d'un autre (un relais, le majeur dont un mineur a besoin, une paire ad hoc) | `set` relit alors quiconque dépend du siège qui a bougé |
 
 3. Respectez ce que le flux respecte : les sièges passés (`PastSeats`) sont à votre charge, l'interrupteur et le poids viennent de `cost`.
-
-Rien dans ce paquet n'importe `ai.timefold.solver.core.impl`, n'injecte de bean ni ne lit de configuration : il tourne tel quel dans le worker de calcul déporté.
 
 Deux tests disent si la seconde écriture est juste. `HandSearchCoverageStructuralTest` échoue, par son nom, sur une règle que le catalogue connaît et que le score ignore, ou sur une constante que rien ne charge. `HandSearchDifferentialTest` compare les deux moteurs règle par règle, et exige que chaque règle ait été comparée au moins une fois sur un score non nul : si aucun cas ne la fait mordre, donnez à `HandSearchFixtures.fabricateBranches` de quoi le faire.
 

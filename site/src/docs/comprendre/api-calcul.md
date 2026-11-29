@@ -4,9 +4,9 @@ Vous saurez lancer un calcul (complet, en file ou incrémental), prévoir ce qu'
 
 ## Quatre lancements, un seul parcours
 
-Le calcul synchrone, l'asynchrone depuis un problème envoyé, l'asynchrone depuis le référentiel et l'incrémental passent tous par [`SolvePipeline`](repo:src/main/java/dev/sylvain/planning/service/solve/SolvePipeline.java) et font donc la même chose : capturer le plan sur le point d'être écrasé, construire le problème, résoudre, persister, diagnostiquer, alimenter l'écran Règles du planning, écrire la ligne de KPI, annoncer la fin si l'édition l'a demandé. Un chemin qui s'arrêterait avant la fin laisserait cet écran sur l'analyse du calcul précédent sans lever d'erreur. `SolveSynchronePipelineTest` tient les deux bouts.
+Le calcul synchrone, l'asynchrone depuis un problème envoyé, l'asynchrone depuis le référentiel et l'incrémental passent tous par [`SolvePipeline`](repo:src/main/java/dev/sylvain/planning/service/solve/SolvePipeline.java) et font donc la même chose : capturer le plan sur le point d'être écrasé, construire le problème, résoudre, persister, diagnostiquer, alimenter l'écran Règles du planning, écrire la ligne de KPI, annoncer la fin si l'édition l'a demandé. Un chemin qui s'arrêterait avant la fin laisserait cet écran sur l'analyse du calcul précédent sans lever d'erreur.
 
-**Le passé est figé** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). Pendant l'événement, chaque problème construit depuis le référentiel reprend du plan enregistré les places des créneaux déjà commencés (date passée, ou aujourd'hui avec un début atteint) et les épingle : titulaire gardé même devenu indisponible, place vide restée vide. « Aujourd'hui » est celui de l'horloge du jour J ([jour J et animateurs](api-jour-j-et-animateurs.md)). Ces places comptent dans les règles sans jamais être reprochées, donc le score se lit sur ce qui reste à jouer. Un problème envoyé dans le corps de la requête voit aussi ses places passées épinglées, sans réamorçage : le serveur ne connaît pas le point de départ de l'appelant. Un calcul dont toutes les places sont passées est refusé plutôt que de produire un plan vide : le job finit `FAILED` avec « Rien à planifier : tous les créneaux sont déjà commencés… » dans `error`, sans alerte de panne. `PASSE_FIGE=false` coupe la règle.
+**Le passé est figé** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). Les places des créneaux déjà commencés sont reprises du plan enregistré et épinglées, et comptent dans les règles sans jamais être reprochées ([le détail](horaires-et-fenetres-des-stands.md#le-passé-est-figé)). Un problème envoyé dans le corps de la requête voit aussi ses places passées épinglées, sans réamorçage. Un calcul dont toutes les places sont passées est refusé : le job finit `FAILED` avec « Rien à planifier : tous les créneaux sont déjà commencés… » dans `error`, sans alerte de panne. `PASSE_FIGE=false` coupe la règle.
 
 ### Un seul calcul à la fois
 
@@ -69,13 +69,13 @@ Le résultat restitue ce qui a été fait :
 
 ## Suivre un calcul en direct
 
-`GET /api/jobs/stream` pousse en server-sent events l'agrégat `{ active, file }`. Le premier événement arrive à la connexion, sans attendre une transition (un solveur au repos n'en produirait aucune), et chaque événement est un instantané entier. Un `heartbeat` toutes les 20 s (`JOBS_STREAM_HEARTBEAT`) porte aussi la ligne `:keep-alive`, sans laquelle un proxy ferme une connexion silencieuse ; le commentaire seul ne suffirait pas, `EventSource` ne l'exposant pas au JavaScript. Le flux double le polling au lieu de le remplacer : SSE échoue en silence (proxy qui bufferise, coupure non reconnectée) et l'interface resterait figée sur un état périmé. Le navigateur garde un poll lent et reprend la main après un silence d'environ deux heartbeats.
+`GET /api/jobs/stream` pousse en server-sent events l'agrégat `{ active, file }`. Le premier événement arrive à la connexion, sans attendre une transition (un solveur au repos n'en produirait aucune), et chaque événement est un instantané entier. Un `heartbeat` toutes les 20 s (`JOBS_STREAM_HEARTBEAT`) porte aussi la ligne `:keep-alive`, sans laquelle un proxy ferme une connexion silencieuse ; le commentaire seul ne suffirait pas, `EventSource` ne l'exposant pas au JavaScript. Le navigateur garde un poll lent et reprend la main après un silence d'environ deux heartbeats.
 
 ### La courbe de score
 
 Le même flux porte l'événement `score` : les points (temps écoulé, hard, medium, soft) que Timefold annonce par `bestSolutionChanged`. `GET /api/jobs/score` rend la même courbe d'un bloc. Ce qui est tracé est le calcul en cours, ou le dernier jusqu'au suivant ; rien n'est persisté.
 
-Timefold n'annonce une meilleure solution que lorsque le score s'améliore strictement : un calcul qui plafonne cesse de produire des points, justement l'état que l'écran doit montrer. Une courbe normalisée sur ses seuls points toucherait toujours le bord droit. La **durée voyage donc à part** (`dureeMs`, à l'horloge) : c'est le bord droit, le navigateur y prolonge la dernière valeur à plat et ce segment est le plateau. `dureeMs` est figé à la fin du run. Un calcul en cours émet par conséquent un événement à chaque tick, même sans nouveau point (`points: []`) ; une courbe terminée se tait.
+Timefold n'annonce une meilleure solution que lorsque le score s'améliore strictement : un calcul qui plafonne cesse de produire des points, justement l'état que l'écran doit montrer. La **durée voyage donc à part** (`dureeMs`, à l'horloge) : c'est le bord droit, le navigateur y prolonge la dernière valeur à plat et ce segment est le plateau. Un calcul en cours émet par conséquent un événement à chaque tick, même sans nouveau point (`points: []`) ; une courbe terminée se tait.
 
 Deux bornes d'échantillonnage, côté serveur :
 
@@ -84,7 +84,7 @@ Deux bornes d'échantillonnage, côté serveur :
 | un point par seconde au plus | le plus récent de la fenêtre est retenu, jamais le premier |
 | 400 points au plus | au-delà, la série est divisée par deux et l'intervalle double |
 
-Un calcul de 15 min et un de 4 h coûtent donc la même mémoire. Les annonces portant une solution non initialisée sont ignorées : leur score décrit une affectation partielle, presque sans écart, et les tracer dessinerait une falaise au moment où le plan devient complet. Le rythme se règle par `JOBS_STREAM_SCORE` (1 s).
+Les annonces portant une solution non initialisée sont ignorées : leur score décrit une affectation partielle, presque sans écart, et les tracer dessinerait une falaise au moment où le plan devient complet. Le rythme se règle par `JOBS_STREAM_SCORE` (1 s).
 
 Les événements `score` sont des **deltas** : `depuis` est l'indice du premier point envoyé (`0` remplace tout, connexion neuve, nouveau calcul ou série divisée ; sinon on ajoute à cet indice), et `generation` change dès que la série cesse d'être une extension d'elle-même. Trois précisions :
 
@@ -104,7 +104,7 @@ Le premier plan faisable (zéro dur) arrive souvent bien avant la fin, et c'est 
 
 Un seul plan est persisté par édition ; les **versions** sont la seule persistance capable d'en garder plusieurs ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). Une version a trois origines, dites par `origine` : `MANUELLE` (demandée par une personne), `AVANT_CALCUL` (prise d'office) et `PUBLIEE` (ce que les animateurs ont reçu). Les routes sont `/api/planning/versions` ; les racines 3.x `/api/planning/snapshots` en sont des alias dépréciés, retirés en 5.0, et `automatique` reste servi (vrai pour `AVANT_CALCUL`) pour le même temps. Une version est **prise automatiquement avant chaque calcul** : c'est le filet anti-écrasement de qui n'a pas pensé à enregistrer. Les automatiques sont purgés au-delà des N derniers (`planning.snapshots.automatiques-conservees`, 5), ceux créés à la main jamais.
 
-Le résultat d'un calcul nomme cet instantané et son score : `previousPlan : { snapshotId, score, degraded }`. `degraded` compare les deux scores dans l'ordre de Timefold (dur, medium, soft) et vaut `false` dès qu'un des deux manque ou est illisible, car mieux vaut ne rien affirmer qu'une fausse alerte. `previousPlan` est `null` au premier calcul d'une édition. Le score d'un instantané est copié à la capture depuis la dernière analyse, qui vit en mémoire : après un redémarrage, la première lecture la recalcule depuis le plan enregistré, et le calcul suivant rétablit ce score avant de remplacer le plan s'il manque encore.
+Le résultat d'un calcul nomme cet instantané et son score : `previousPlan : { snapshotId, score, degraded }`. `degraded` compare les deux scores dans l'ordre de Timefold (dur, medium, soft) et vaut `false` dès qu'un des deux manque ou est illisible, car mieux vaut ne rien affirmer qu'une fausse alerte. `previousPlan` est `null` au premier calcul d'une édition.
 
 ### Fraîcheur et restauration
 

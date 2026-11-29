@@ -7,8 +7,6 @@ You handle the day's unforeseen events from a phone (an absentee to replace, an 
 
 ![The wall display](/images/fr/mural.webp "The control room's wall display")
 
-What these screens change during the event is told in [the event day of a festival](/planning-festival/) and in [the control room of a trade show or fair](/planning-salon-foire/).
-
 ## Handle the day on the Today screen
 
 *Today* (menu entry) is the screen for the day itself, designed for a phone. At the top, the day in one line: day, open stands, remaining shifts. Counters lead to where you deal with things. No solve is started again.
@@ -46,7 +44,7 @@ The **wall display** is a screen for the control room TV, readable from three me
 - the closed stands on a single line;
 - at the bottom, what is new: the shift starting within half an hour with an empty seat, the break with no relay within the hour and the day's consigne (an official order relayed to the whole event). It is the same computation as the Today screen.
 
-It updates itself every minute, keeps its last state if it loses the network and rotates its pages when everything does not fit. It only says "may differ from the schedule sent" when that is the case, with the number of people. It prints as a stands × shifts table for the whole day.
+It updates itself every minute, keeps its last state if it loses the network and rotates its pages when everything does not fit. It only says "may differ from the schedule sent" when that is the case, with the number of people.
 
 To connect it:
 
@@ -77,5 +75,3 @@ Once the event is over, the edition's measure is computed then frozen once and f
 The *Solve indicators* view, on the same screen (`?vue=indicateurs`), lists the result of every finished solve, every edition together, so that an edition can be compared with the previous one; a row can be deleted there, and otherwise outlives its edition.
 
 ## After the event
-
-Archive the edition and prepare the next one: [Import and export files](importer-exporter.md#archiver-une-édition-terminée) and [Chain editions](enchainer-les-editions.md).

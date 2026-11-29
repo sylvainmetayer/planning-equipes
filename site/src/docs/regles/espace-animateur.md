@@ -4,8 +4,6 @@ Vous savez ce que chaque animateur voit et peut faire dans son espace personnel,
 
 Un animateur n'a pas de compte. Il reçoit un lien nominatif vers son **espace** et s'identifie par un code reçu par e-mail. L'espace n'est ouvert que pour **l'édition active** (voir [Enchaîner les éditions](enchainer-les-editions.md#activer-une-édition)). Vous copiez ce lien depuis la fiche de la personne ou vous le lui envoyez avec son planning (voir [Publier le planning](publier-planning.md)).
 
-Côté organisateur, [ce que chaque membre de l'équipe reçoit](/organiser-son-equipe/) résume le même parcours.
-
 ## Ce qu'il y trouve
 
 - son planning, ses jours de repos ;
@@ -36,7 +34,7 @@ Chaque poste, et chaque pause, nomme l'emplacement de son stand quand il en a un
 
 ## Ce qui a changé pour vous
 
-Au-dessus de ses journées, l'animateur relit les phrases exactes de la dernière publication qui a déplacé son emploi du temps : les mêmes que son e-mail, repliées derrière un titre qui en donne le nombre. Un message perdu ou classé en indésirable n'efface donc pas la trace de ce qui a bougé. Une première diffusion annonce un planning et non une liste de corrections, et le bandeau passe en arrière-plan une fois la présence confirmée. Les demandes d'échange restent sur leur onglet, avec leur statut du moment.
+Au-dessus de ses journées, l'animateur relit les phrases exactes de la dernière publication qui a déplacé son emploi du temps : les mêmes que son e-mail, repliées derrière un titre qui en donne le nombre. Une première diffusion annonce un planning et non une liste de corrections, et le bandeau passe en arrière-plan une fois la présence confirmée.
 
 ## « Je ne pourrai pas venir »
 

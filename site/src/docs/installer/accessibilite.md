@@ -1,6 +1,6 @@
 # Publier votre déclaration d'accessibilité
 
-Si votre organisation est soumise à l'obligation d'accessibilité numérique, renseignez les quatre clés de `LEGAL_ACCESSIBILITE` : l'application publie alors sa déclaration à l'adresse `/declaration-accessibilite`, liée depuis le pied de page, le tiroir et le menu légal de l'espace animateur. Cette page dit aussi où en est l'application (référentiel RGAA 4.1, audit mené, contrôles automatiques, points ouverts), de quoi fonder ce que vous déclarez ; les conventions d'écriture pour qui développe sont dans [`developpement.md`](../comprendre/demarrer.md#accessibilité).
+Si votre organisation est soumise à l'obligation d'accessibilité numérique, renseignez les quatre clés de `LEGAL_ACCESSIBILITE` : l'application publie alors sa déclaration à l'adresse `/declaration-accessibilite`, liée depuis le pied de page, le tiroir et le menu légal de l'espace animateur.
 
 ## Renseigner la déclaration
 
@@ -57,10 +57,6 @@ l'utilisateur lui-même), l'absence de **cadres** et de **multimédia**, les
 (aucune imposée).
 
 ## Ce qui empêche les écarts de revenir
-
-Chaque famille d'écart corrigée a son contrôle en CI, sur le modèle des tests
-structurels du dépôt : il dit quelle ligne écrire, et chaque exception est
-argumentée.
 
 | Contrôle | Où | Ce qu'il refuse |
 | --- | --- | --- |

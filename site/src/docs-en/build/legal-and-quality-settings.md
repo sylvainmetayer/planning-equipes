@@ -7,7 +7,7 @@ You will know what a shift is and what the grid checks about it, which settings 
 
 ## A grid is made of shifts
 
-A timeslot is a **shift**: a slice of real work on which someone is assigned. There is no other kind of timeslot. The **opening span** (the opening day from end to end) no longer exists as a timeslot: an event knows its opening hours and projects them into shifts through its [templates](modele-des-donnees.md#le-générateur-de-créneaux-et-ses-gabarits), and the automatic splitting that used to slice an opening span is gone ([decision 0037](repo:docs/decisions/0037-une-grille-est-toujours-des-vacations.md)). Likewise, the "relay families" (several staggered variants of each shift) have been removed ([decision 0029](repo:docs/decisions/0029-retrait-des-familles-de-relais.md)): a grid carries a single variant of each shift and any stand sits on any open timeslot.
+A timeslot is a **shift**: a slice of real work on which someone is assigned, and there is no other kind of timeslot. The event projects its opening hours into shifts through its [templates](modele-des-donnees.md#le-générateur-de-créneaux-et-ses-gabarits) ([decision 0037](repo:docs/decisions/0037-une-grille-est-toujours-des-vacations.md)); a grid carries a single variant of each shift and any stand sits on any open timeslot ([decision 0029](repo:docs/decisions/0029-retrait-des-familles-de-relais.md)).
 
 ### What the grid check reports
 
@@ -60,8 +60,6 @@ The number of seats of an open segment (at least one) is `Creneau.siegesSegment`
 
 The other legal thresholds are constants in the code, declared with their article in `LegalConstraints` and `PlafondsLegauxMajeurs`: daily duration (10 h), continuous work (6 h), weekly rest (35 h), days worked per week (6). These are public-policy minima and maxima that an administrator has no legitimate reason to relax.
 
-The collective agreement for Animation (ÉCLAT, [IDCC 1518]) is not cited as a source: the organisation confirmed that it does not fall under this agreement, and the former citation of art. 5.2 was wrong (it deals with rest days). The Code alone grounds the values. The comment of the migration `V7__parametres_legaux.sql` still carries that citation: an applied migration is not modified, its fingerprint is frozen (`FlywayMigrationsFrozenTest`).
-
 Two counting conventions:
 
 - **Attachment to the week.** A timeslot is attached entirely to the ISO week of its start date (`Creneau.semaineIso`). A timeslot on Sunday from 20:00 to midnight counts in the week that is ending. The convention simplifies counting and stays conservative as long as night timeslots are short.
@@ -71,12 +69,7 @@ The two weekly constraints group the `PosteAffectation` by staff member and by *
 
 ### The legal break
 
-The Code requires the break to be **real**, not to be scheduled: an organiser who relieves each staff member for thirty minutes inside a 13:00-20:00 shift complies with art. [L3121-16]. The application therefore knows two ways of taking a break, and no third ([decision 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)):
-
-- **a gap** of at least `dureePauseMinutes` between two shifts. It breaks the sequence (`PauseSurPoste.sequences`), so nothing more is due on either side;
-- **a relay**: another staff member at the **same stand** holding a seat for the whole break (`PauseSurPoste.relayableBy`).
-
-A break that is due and has neither is a **hard breach**, one point per break, carried by `travailContinuMax`, plus the eligibility-exclusion flat penalty for a minor. There is nothing to declare: a `pauseSurPoste` parameter used to exist and switched these two rules off, and it has been removed.
+The Code requires the break to be **real**, not planned. A due break is taken as **a gap** of at least `dureePauseMinutes` between two shifts, or as **a relay** by another animateur of the **same stand**; with neither, it is a **hard breach** (one point per break, carried by `travailContinuMax`, plus the eligibility-exclusion penalty for a minor). There is nothing to declare. The reasoning is in [legal rules and breaks](regles-legales-et-pauses.md#la-pause-légale-un-trou-ou-un-relais) ([decision 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)).
 
 The duration is **a single setting**, `dureePauseMinutes` (section `parametres.legal` of a scenario): 30 minutes by default, floor of 20 (art. L3121-16), raised to at least 30 for a minor (art. L3162-3) by `ParametresLegaux.dureePauseMinutes(mineur)`.
 
@@ -90,7 +83,7 @@ The duration is **a single setting**, `dureePauseMinutes` (section `parametres.l
 
 The values live in `ParametresLegaux` (`coupure_repas_*` columns), and `FenetreRepas.from(...)` projects them. The meal break is not a legal obligation but the rule the organisation sets for itself, judged on every grid: it is therefore set with the other rules. A [consigne](horaires-et-fenetres-des-stands.md#restater-la-coupure-repas-pour-une-date) (an official order, such as an arrêté, relayed to the whole event) can restate them for its date.
 
-**A scenario is judged on the windows it declares**, not on those in the database: `ScenarioYamlReader` places them on the plan it builds, and the pure Java harnesses do the same. Without that, a grid would be cut with one set of values and scored with another. In production, `ReferenceDataService` reads the edition's row.
+**A scenario is judged on the windows it declares**, not on those in the database: `ScenarioYamlReader` places them on the plan it builds, and the pure Java harnesses do the same. In production, `ReferenceDataService` reads the edition's row.
 
 A window is discarded if its bounds are missing, if it is empty or inverted, if the duration is zero, or if it is **shorter than the break it requires**: nobody could satisfy it, and a rule that no assignment can reach would sanction an entry rather than a schedule.
 

@@ -3,11 +3,9 @@ twin: installer/calcul-sur-une-autre-machine
 ---
 # Solve on another machine
 
-You entrust full solves to a machine faster than your server, a workstation on the network or a machine you rent and leave switched on, without moving the application. The solver uses only **one core**: what sets the duration of a solve is the speed of that core, whatever the size of the machine.
+You entrust full solves to a machine faster than your server, a workstation on the network or a machine you rent and leave switched on, without moving the application.
 
 None of what follows is mandatory: **without these variables, everything is solved locally, as always**. The decision is in [ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), from which [ADR 0103](repo:docs/decisions/0103-retrait-du-lanceur-de-machine-a-la-demande.md) removes the machine started on demand.
-
-For the jargon-free version, with what the solve does and how long it takes, see [how the schedule solve works](/comment-marche-le-calcul/).
 
 ## 1. Choose the option
 
@@ -72,6 +70,6 @@ Once configured, the *Calculate* tab of the Planning page offers "On this server
 
 ## 5. Rent a machine by the hour
 
-The application no longer creates a machine on demand (removed in 4.0). Rent the machine on your side, switch it on when you need it with your host's tools, start the worker on it as in § 2 and enter its address: it remains a permanent worker for the application. If it is switched off, a solve launched "On the compute machine" fails with its reason, and "On this server" remains available.
+Rent the machine on your side, switch it on when you need it with your host's tools, start the worker on it as in § 2 and enter its address: it remains a permanent worker for the application. If it is switched off, a solve launched "On the compute machine" fails with its reason, and "On this server" remains available.
 
 What leaves your server in this mode, and towards whom, is detailed in [the remote solve](securite-appels-sortants.md#calcul-déporté--ce-qui-sort-et-vers-qui).

@@ -4,14 +4,11 @@ twin: installer/securite-limites-de-debit
 
 # Limiting abuse: rate, lockouts and solve quota
 
-Every route open to the Internet carries a cap set by the application: access codes, declarations, looking up colleagues, the MCP server, plus a solve quota that you set if the machine is shared. This page says what each one counts, what can be configured and why each one counts in its own way. The counters live in memory (a single instance of the application); behind a reverse proxy, those that count per address assume you have set `CONNEXION_PROXYS_FIABLES`, which [the administration login](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin) describes, where the form lockout is also covered. The wall display's is in [the public tokens](securite-jetons-publics.md#débit-cache-et-journaux).
+Every route open to the Internet carries a cap set by the application: access codes, declarations, looking up colleagues, the MCP server, plus a solve quota that you set if the machine is shared. The counters live in memory (a single instance of the application); behind a reverse proxy, those that count per address assume you have set `CONNEXION_PROXYS_FIABLES`, which [the administration login](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin) describes, where the form lockout is also covered. The wall display's is in [the public tokens](securite-jetons-publics.md#débit-cache-et-journaux).
 
 ## Access code requests in the staff espace
 
-`POST /api/espace-animateur/{jeton}/code` is the only public endpoint that
-**triggers a mail send**. Without a cap, anyone holding a staff member's link
-floods their mailbox with codes, exhausts the SMTP server's quota, and
-resets the code's attempt counter to five on each request.
+`POST /api/espace-animateur/{jeton}/code` is the only public endpoint that **triggers a mail send**.
 
 What is counted is the codes **never used**: opening the session
 with the code received clears the counter. A staff member who logs in
@@ -24,9 +21,6 @@ Beyond it, the response is `429` with a `Retry-After`.
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Unused codes tolerated per staff member and per window |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Length of the window, set to a code's validity |
 
-The counter lives in memory (single-instance application), like the lockout
-on revealing the MCP key.
-
 ## Rate of availability declarations
 
 `POST /api/espace-animateur/{jeton}/disponibilites` is the
@@ -38,9 +32,7 @@ other:
   staff member, guaranteed by a partial unique index (`V59`): sending a thousand times
   leaves one row, and the admin never has two contradictory versions of the
   same person to arbitrate;
-- the **rate** is bounded here. Without a cap, an open session writes and
-  notifies at network speed. Nobody declares their availabilities twenty
-  times in ten minutes; someone correcting themselves never reaches the cap.
+- the **rate** is bounded here. Without a cap, an open session writes and notifies at network speed.
 
 | Variable | Default | Use |
 | --- | --- | --- |
@@ -62,11 +54,7 @@ too. Its volume is bounded by a single open report per person and per
 subject (partial unique index, `V111`). It writes nothing to the schedule: cancelling it,
 acknowledging it or filing it are the only actions that follow.
 
-Beyond that, `429` with a `Retry-After`, as for the codes. The count is kept
-**per staff member** and not per IP address: the session already names the staff member, and
-an IP is what a phone changes between two cells. The two counters
-share the same arithmetic (`SlidingWindowCounter`) so that they do not drift
-from each other.
+Beyond that, `429` with a `Retry-After`, as for the codes. The count is kept **per staff member** and not per IP address: the session already names the staff member, and an IP is what a phone changes between two cells.
 
 Two more safeguards, on the content side: a day outside the event's dates
 and an unknown game category are refused, and the declaration **writes nothing to the
@@ -115,18 +103,11 @@ Two more guards, which count nothing but close the route:
   would let someone probe the existing identifiers, and an error body would
   only be readable by the one probing.
 
-**Still open**: replacing the whole photo directory with a search as you
-type. It is the only tightening that would attack the **aggregate** itself:
-a session being able, within the cap, to rebuild part of the event's
-named schedule, minors included.
+**Still open**: replacing the whole photo directory with a search as you type.
 
 ## Rate of the MCP server
 
-`/mcp` is the only authenticated surface whose credential is a **long-lived
-shared key**, in a header, with no session or second
-factor. Nothing bounded the rate at which it could be tried, nor the one at which
-its holder could call, and the MCP tools launch a solve,
-rewrite the reference data and read everyone's schedule.
+`/mcp` is the only authenticated surface whose credential is a **long-lived shared key**, in a header, with no session or second factor.
 
 `McpRateLimiter` counts **all** requests under `/mcp`, authenticated or
 not, per address. Beyond the cap: `429` + `Retry-After`, **even with
@@ -185,22 +166,9 @@ Two safeguards keep it from turning against a legitimate client:
 A `403` (the admin session of a browser, which does not carry the `mcp` role) neither
 counts nor clears: no key was tried there.
 
-> **Success is read from the status, never from `context.user()`.** Quarkus
-> sets an identity on the routing context even for a request it is about
-> to refuse, so `user() != null` is true on `401`s too. The first
-> version of this lockout used it as the success test: it cleared the series
-> on every attempt and counted nothing at all.
+> **Success is read from the status, never from `context.user()`.** Quarkus > sets an identity on the routing context even for a request it is about > to refuse, so `user() != null` is true on `401`s too.
 
-The address used is the one that [the administration login lockout](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin) describes, word for word, and
-the same code (`ClientAddress`) computes it: reading
-`X-Forwarded-For` **from the right**, and only if the connection itself comes
-from a declared proxy. `PLANNING_MCP_TRUSTED_PROXIES` takes by default the value
-of `CONNEXION_PROXYS_FIABLES` (proxies are a fact of the deployment, not of an
-endpoint), and an **empty** value counts as absent: a compose file that
-passes the variable through unset sets it to the empty string, which the configuration's
-`${A:${B:}}` fallback does not consider missing. Without this fallback in
-Java, every call to `/mcp` arriving through the proxy landed on a single counter. See [`mcp-connexion.md`](../comprendre/mcp-connexion.md#borner-le-rythme) for setting the
-cap according to use.
+The address used is the one that [the administration login lockout](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin) describes, word for word, and the same code (`ClientAddress`) computes it: reading `X-Forwarded-For` **from the right**, and only if the connection itself comes from a declared proxy. `PLANNING_MCP_TRUSTED_PROXIES` takes by default the value of `CONNEXION_PROXYS_FIABLES` (proxies are a fact of the deployment, not of an endpoint), and an **empty** value counts as absent: a compose file that passes the variable through unset sets it to the empty string, which the configuration's `${A:${B:}}` fallback does not consider missing. See [`mcp-connexion.md`](../comprendre/mcp-connexion.md#borner-le-rythme) for setting the cap according to use.
 
 > **Behind a proxy, this list is not optional here.** The login lockout
 > counts only failures, and a deployment that declared nothing

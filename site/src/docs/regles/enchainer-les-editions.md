@@ -42,8 +42,6 @@ La vue *Éditions* de l'écran *Comparer deux versions* (bouton « Comparer deux
 - Chaque ligne dit sur quoi elle a été rapprochée (code, nom à vérifier, e-mail, identité), jamais sur l'identifiant, et ouvre sa fiche dans l'édition qui la porte.
 - Une duplication sans les personnes est dite en tête plutôt que de lister toute l'équipe comme partie.
 
-La page est en lecture seule, et l'export CSV ne nomme aucun animateur.
-
 ## Repartir de zéro
 
 « Vider cette édition » repart d'une édition vide sans toucher aux autres ni aux réglages de l'instance. Avant de la vider, comme avant d'y importer un scénario, l'application en garde une copie, planning et verrous compris. Aucun écran ne liste ces copies : elles se retrouvent et se remettent en place par l'API de l'application, une opération technique. La procédure est dans [Repartir d'une édition, revenir en arrière](../comprendre/restaurer-une-edition.md#les-sauvegardes-avant-vidage).
@@ -53,7 +51,3 @@ La page est en lecture seule, et l'export CSV ne nomme aucun animateur.
 Sur la ligne de l'édition, « Supprimer » demande de saisir le nom de l'édition pour confirmer. Un nom incorrect n'efface rien.
 
 ## Après l'événement
-
-- Comparez le prévu et le réalisé : [Suivre le jour J](suivre-le-jour-j.md#mesurer-le-réalisé-contre-le-prévu).
-- Archivez l'édition : [Importer et exporter des fichiers](importer-exporter.md#archiver-une-édition-terminée).
-- Repartez de cette édition pour la suivante, avec « Copier depuis ».

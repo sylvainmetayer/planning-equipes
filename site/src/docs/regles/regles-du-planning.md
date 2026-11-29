@@ -30,8 +30,6 @@ Rendre obligatoire une règle que l'édition ne peut pas tenir donne un plan imp
 
 Deux règles sont rangées sous un même titre, *Dispersion sur la journée* (les changements d'emplacement éloignés et le nombre d'emplacements visités dans la journée), chacune gardant sa ligne, son niveau et son interrupteur. Ce n'est qu'un regroupement à l'écran : aucune règle n'est fusionnée, et « Trajets trop courts entre deux postes » reste à part, sous son propre titre. L'équilibre de la charge et celui des créneaux pénibles ne sont pas regroupés : l'un est une règle d'organisation, l'autre une préférence du bloc Avancé, et un titre ne traverse pas deux blocs.
 
-« Baisser l'importance » n'est jamais le premier geste proposé pour une règle d'organisation : le Diagnostic le met toujours en dernier, et il disparaît quand le poids est déjà au plus bas.
-
 ## Avancé
 
 Le reste, replié par défaut : l'affectation, les ajustements, les verrouillages, les préférences d'agrément. Ouvrez-le par « Réglages avancés ». Une règle y est dosée en trois positions (faible, normale, forte) et peut être éteinte. Un lien vers une règle de ce bloc l'ouvre tout seul.
@@ -43,13 +41,11 @@ Le reste, replié par défaut : l'affectation, les ajustements, les verrouillage
 - *Légal* et *Organisation* listent, sur un seul formulaire, tous les seuils que les règles lisent : plafonds hebdomadaires, pause, coupure repas, jours d'affilée, trajets, services tardifs. Ce sont les seuls endroits où ils s'écrivent ; chaque ligne de *Règles du planning* y renvoie. Rien ne s'écrit avant « Enregistrer ».
 - *Calcul* affiche la durée du calcul et l'arrêt quand plus rien ne progresse, sans pouvoir les modifier : ils sont réglés pour toute l'instance (voir [Calculer le planning](calculer-planning.md#régler-la-durée-du-calcul)). Il porte aussi l'e-mail de fin de résolution, le début de la soirée, la seule soirée de l'application, et la typologie polyvalente.
 
-Les anciens onglets *Légal* et *Qualité* de *Règles du planning* mènent à l'onglet *Liste des règles*, l'ancien onglet *Calcul* (`/regles?onglet=calcul`) à *Paramètres › Calcul*.
-
 ## Quand une règle ne peut pas s'améliorer : le plancher
 
 Une règle qui pénalise la quasi-totalité de ce qu'elle évalue mesure en réalité une donnée absente du référentiel : aucun souhait déclaré, aucun référent. Ses points sont un **plancher** qu'aucune résolution ne fera bouger.
 
-La page Règles du planning le signale, nomme la donnée et mène à sa saisie. Le score hors plancher s'affiche à côté du score brut dans le récapitulatif de l'onglet *Calculer* et dans les Versions du plan.
+La page Règles du planning le signale, nomme la donnée et mène à sa saisie.
 
 ## Retrouver qui a changé un poids
 
@@ -80,7 +76,7 @@ Le seuil vaut mieux que le dosage : sur une grille qui réclame presque tout le 
 
 Deux postes d'une même personne sur deux emplacements éloignés doivent laisser le temps d'aller de l'un à l'autre à pied. Le temps de marche se calcule à partir de la distance, d'un facteur de détour et d'une vitesse de marche, **réglables dans *Paramètres › Organisation***, avec une tolérance. Le calcul pénalise chaque minute qui manque au battement.
 
-Le Rail et la timeline marquent d'un chevron rouge un enchaînement trop serré (« 20 min à pied, 10 min de battement »), ou un trajet pris sur la pause. La page Problèmes les liste, avec le lien vers le Rail du jour. La fiche d'un emplacement donne le temps de marche vers chacun des autres.
+Le Rail et la timeline marquent d'un chevron rouge un enchaînement trop serré (« 20 min à pied, 10 min de battement »), ou un trajet pris sur la pause. La page Problèmes les liste, avec le lien vers le Rail du jour.
 
 ## Le planning déjà publié bouge le moins possible
 

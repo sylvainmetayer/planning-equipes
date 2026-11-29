@@ -1,12 +1,11 @@
 ---
 twin: comprendre/scenario-yaml
 ---
-
 # The YAML scenario file
 
 You will know what a scenario file describes, what its import replaces in the edition, what the export guarantees on re-import, and what to touch when the format evolves.
 
-A scenario describes a whole event: reference data, grid, team, settings. It is the file you exchange, version and replay in tests. Its structure is the [JSON schema](repo:docs/schema/scenario-schema.json), generated from the DTOs of the `dev.sylvain.planning.scenario.dto` package. It therefore cannot diverge from what the code accepts. What follows covers the rules the schema does not express. Everything is read and written in the edition designated by `X-Edition-Id` (see [One edition, one partition of the data](cloisonnement-par-edition.md)).
+A scenario describes a whole event: reference data, grid, team, settings. It is the file you exchange, version and replay in tests. Its structure is the [JSON schema](repo:docs/schema/scenario-schema.json), generated from the DTOs of the `dev.sylvain.planning.scenario.dto` package. What follows covers the rules the schema does not express. Everything is read and written in the edition designated by `X-Edition-Id` (see [One edition, one partition of the data](cloisonnement-par-edition.md)).
 
 ## Where each action takes place
 
@@ -19,7 +18,7 @@ Everything goes through the Files screen (`/fichiers`), which brings together ex
 | Load a shipped example | `/fichiers?cible=exemples` |
 | Export the edition as a scenario | `/fichiers?onglet=exporter` |
 
-The examples are filed under "To discover" or "To test a case", with a readable name and a sentence. The `gamme-*` and `extreme-*` files are shipped and load by name, but neither the screen nor the MCP tool `lister_scenarios` lists them. On the API side: `POST /api/reference-data/import-scenario-fichier`, `POST /api/reference-data/valider-scenario-fichier` and `GET /api/planning/export-scenario`.
+The examples are filed under "To discover" or "To test a case", with a readable name and a sentence. The `gamme-*` and `extreme-*` files are shipped and load by name, but neither the screen nor the MCP tool `lister_scenarios` lists them.
 
 ## What the import replaces
 
@@ -31,7 +30,7 @@ The examples are filed under "To discover" or "To test a case", with a readable 
 - Staff members and stands are replaced in full: those the file designates are updated in place, the others are deleted.
 - Timeslots receive new ids in the database. The ad hoc constraints that cited them by their file id are re-associated.
 - The edition's assignments and ad hoc constraints are deleted. The latter are rewritten only if the file carries the `contraintesAdHoc` section.
-- Consignes and consigne presets are replaced if the file carries the corresponding section, and left in place otherwise. This is the rule for all the file's reference data: a present section replaces, an absent section touches nothing.
+- Consignes and consigne presets are replaced if the file carries the corresponding section, and left in place otherwise.
 
 Before writing, the import stores the state of the edition in a backup that [Restore an edition](restaurer-une-edition.md) lets you replay.
 
@@ -53,13 +52,13 @@ Rule 1 means that a scenario exported then re-imported in the same edition updat
 
 "Export current data as a scenario" writes all the sections the import can read back: the entities, but also `typologies`, `emplacements`, `parametres` (legal, organisation, instance), `gabarits`, `contraintes`, `contraintesAdHoc`, `prereglagesConsigne` and `consignes`. Re-importing the file reproduces exactly the same problem. That is the reason for the export to exist.
 
-A field forgotten in a section is not "not overridable": the import writes a fresh object and the field falls back to the default. `heureDebutSoiree`, absent from the DTO at the start, thus brought an edition set to 22:00 back to 20:00 and shifted the fairness evening hours without a word. A file without these sections likewise falls back on the settings of the instance that imports it and replays a different problem. For whoever touches the format: every field read must also be written.
+A field forgotten in a section is not "not overridable": the import writes a fresh object and the field falls back to the default. A file without these sections likewise falls back on the settings of the instance that imports it and replays a different problem. For whoever touches the format: every field read must also be written.
 
 Timeslots always come out as they are. The seat list `postes`, on the other hand, does not come out (see below).
 
 ## `schemaVersion`
 
-A file written by the application starts with `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). On reading, the key is optional and is 1 when missing. A file older than the current version goes through a **chain of conversions** (`ScenarioMigrations`) before being bound: each link is a pure function from version *n* to *n + 1*, with its test, and each model change adds its own. What a link cannot convert is ignored **with a warning in the import report** (`avertissements`), never silently. The shipped scenarios, the end-of-event archives and the copies made before a wipe thus remain readable. The v1 reader is kept throughout 4.x and removed in 5.0 ([ADR 0101](repo:docs/decisions/0101-schema-yaml-2-et-chaine-de-conversions.md)). A number higher than the one the version reads is refused with a clear sentence ("produced by a more recent version") rather than with an "unknown field" on the first new key. A version of the application older than the key refuses any file that carries it, like any unknown key.
+A file written by the application starts with `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). On reading, the key is optional and is 1 when missing. A file older than the current version goes through a **chain of conversions** (`ScenarioMigrations`) before being bound: each link is a pure function from version *n* to *n + 1*, with its test, and each model change adds its own. What a link cannot convert is ignored **with a warning in the import report** (`avertissements`), never silently. The shipped scenarios, the end-of-event archives and the copies made before a wipe thus remain readable. A number higher than the one the version reads is refused with a clear sentence ("produced by a more recent version") rather than with an "unknown field" on the first new key.
 
 ## `contraintes.niveaux`: the level chosen per rule
 
@@ -111,18 +110,18 @@ stands:
 
 - `depliee: true` marks a plage the application unfolded from the stand's model (`horaires`): its normal regime, as opposed to a typed exception. Absent, the plage is hand-typed; a file of a dated edition writes it on the plages the model produced, and the 4 → 5 step sets it on those it unfolds.
 - An omitted `heureFin` means "until closing": the window runs to the end of the evaluated timeslot. A window cannot straddle midnight: the night is written as two plages, one per day.
-- An omitted `effectif` means "inherit from `effectifMin`", the most common case. Filling it in on an opening lets a stand whose load varies during the day (4 people in the morning, 5 in the evening) remain a single stand. A closure carries none.
+- An omitted `effectif` means "inherit from `effectifMin`", the most common case.
 - A day with no plage is open all day; a day never carries both an opening and a closure. The full arbitration is in [Hours, consignes and effective windows](horaires-et-fenetres-des-stands.md).
 
-A version 1 to 4 file still carries `horaires` (recurring rules), `ouvertures` and `indisponibilites`: link 4 → 5 converts them into plages over the days of the file's `creneaux`, with the reading the application gave them. A stand whose rules have no day to land on (the file has no timeslot) keeps them under `horaires`, as its model: nothing is lost, nothing is said. A file that has timeslots keeps its rules under `horaires` too, with the plages they gave.
+A version 1 to 4 file still carries `horaires` (recurring rules), `ouvertures` and `indisponibilites`: link 4 → 5 converts them into plages over the days of the file's `creneaux`, with the reading the application gave them. A stand whose rules have no day to land on (the file has no timeslot) keeps them under `horaires`, as its model: nothing is lost, nothing is said.
 
 ## Game categories, typical days and removed keys
 
-Each stand in the file proposes at least one game category: `typologiesProposees: []` is refused by the validator as by the import, which names the entry and its id. A game category that is cited without being declared is created with a label and a code equal to the cited value; the `typologies` section, applied after the import so as not to be overwritten by this creation, sets a real label and a `code`. At most one game category carries `polyvalent: true` (declaring one removes the flag from the previous one). Each entry may carry `maxCreneauxParAnimateur`, the ceiling of timeslots over the whole edition, and `description`, the note displayed on the Categories screen.
+Each stand in the file proposes at least one game category: `typologiesProposees: []` is refused by the validator as by the import, which names the entry and its id. A game category that is cited without being declared is created with a label and a code equal to the cited value; the `typologies` section, applied after the import so as not to be overwritten by this creation, sets a real label and a `code`. At most one game category carries `polyvalent: true` (declaring one removes the flag from the previous one).
 
-`gabarits` is optional: name, shifts and the dates that each template governs; it is the `journeesTypes` section of before version 6, renamed by the 5 → 6 link, whose shifts lose the `couverturePause` key at the 6 → 7 link ([ADR 0126](repo:docs/decisions/0126-un-generateur-de-creneaux-unique.md)). Applied after the timeslots, it replaces templates and calendar but writes no timeslot: a consistent file lists under `creneaux` what its templates say. When absent, the import recognises the templates that the timeslots imply ([ADR 0032](repo:docs/decisions/0032-journees-types-nommees-vacations-fixes.md)).
+`gabarits` is optional: name, shifts and the dates that each template governs; it is the `journeesTypes` section of before version 6, renamed by the 5 → 6 link, whose shifts lose the `couverturePause` key at the 6 → 7 link ([ADR 0126](repo:docs/decisions/0126-un-generateur-de-creneaux-unique.md)). Applied after the timeslots, it replaces templates and calendar but writes no timeslot: a consistent file lists under `creneaux` what its templates say.
 
-Some keys are refused by name, with a message that says what to write instead. Accepting them by ignoring them would be worse: an opening-span grid would be imported as fourteen-hour shifts without a word, and a file verified under one break mode would be judged under a rule that is no longer its own.
+Some keys are refused by name, with a message that says what to write instead.
 
 | Refused key | Replacement |
 | --- | --- |
@@ -169,15 +168,15 @@ consignes:
 
 The file is held to the rules of the screen: the `repas` block is written only when it overrides something and its `justification` is then mandatory, a meal window carries both its bounds or neither. An end written `'00:00'` means "until midnight" and is read back as an absent end. The `effectif` of an opening is that of its window: a stand reopened on two windows at different staffing levels is written as two entries. A hand-written preset may omit its `id`.
 
-The added timeslots travel by natural key, because the ids of `creneaux` do not survive an export (the import renumbers the section). The timeslot comes out as is under `creneaux`, and `creneauxAjoutes` designates it by date, start time and end time. A key that designates no timeslot in the file is refused, like an opening on a stand that the file does not declare. A timeslot that no stand nominally opens (an evening that only the consigne opens) would have no seat: the consigne recreates it.
+The added timeslots travel by natural key, because the ids of `creneaux` do not survive an export (the import renumbers the section). The timeslot comes out as is under `creneaux`, and `creneauxAjoutes` designates it by date, start time and end time. A key that designates no timeslot in the file is refused, like an opening on a stand that the file does not declare.
 
-The import writes directly into the reference data, after the stands and timeslots, and never through the action of the Consignes screen. The latter refuses a past or current date and itself adds the timeslots that its windows require: two things a file has already settled. A consigne on a past date can therefore be imported, and the statistics of that day are those of what was done.
+The import writes directly into the reference data, after the stands and timeslots, and never through the action of the Consignes screen. The latter refuses a past or current date and itself adds the timeslots that its windows require: two things a file has already settled.
 
-A scenario solved directly from `src/main/resources/scenarios/` (`PlanningService.buildExample`) does not apply them: a consigne's plages are written on the stands when the file is imported, and this scenario is solved on its nominal grid. They take effect once the file is imported; the file itself never carries those plages.
+A scenario solved directly from `src/main/resources/scenarios/` (`PlanningService.buildExample`) does not apply them: a consigne's plages are written on the stands when the file is imported, and this scenario is solved on its nominal grid.
 
 ## The shipped files
 
-Each scenario lives flat in `src/main/resources/scenarios/`: the examples of the Files screen list this folder and `ScenarioYamlReader.scenarioPath` refuses any path component, so a scenario filed in a subfolder, or in a second `scenarios/` folder that `getResource` would hide, is chosen by nobody. The tests read them through `ScenariosLivres`.
+Each scenario lives flat in `src/main/resources/scenarios/`: the examples of the Files screen list this folder and `ScenarioYamlReader.scenarioPath` refuses any path component, so a scenario filed in a subfolder, or in a second `scenarios/` folder that `getResource` would hide, is chosen by nobody.
 
 | Files | Role |
 | --- | --- |
@@ -191,13 +190,9 @@ Each scenario lives flat in `src/main/resources/scenarios/`: the examples of the
 
 ### Anonymised realistic fixtures
 
-`festival-realiste-canicule.yaml` is derived from a real edition. It serves a full-scale demonstration and the convergence regression of `PlanningServiceScenarioFestivalRealisteTest`. The anonymisation rewrites first names, last names, ids, names of locations and stands, and the edition name. Hours, staffing, skills, opening hours, game categories and parameters do not move: a fixture that does not converge like its source does not test what it claims to test.
+`festival-realiste-canicule.yaml` is derived from a real edition. It serves a full-scale demonstration and the convergence regression of `PlanningServiceScenarioFestivalRealisteTest`. Hours, staffing, skills, opening hours, game categories and parameters do not move: a fixture that does not converge like its source does not test what it claims to test.
 
-The calendar is the only exception. `--date-debut` shifts the event as a block to detach it from the real dates (these fixtures open on 01/09/2026). Birth dates never move, because shifting them would change who is a minor and so the problem. A shift that is a multiple of 7 would preserve the days of the week and the ISO week anchor; this one is not, so it moves the week boundaries and the public holidays crossed. Convergence must be rechecked after any change of this option.
-
-- Coordinates are translated in longitude at constant latitude, not removed: a quality constraint penalises two distant locations.
-- Anonymous ids are numbered in order of appearance and the order of sections is preserved, because a sort or a hash relying on ids would make the search trajectory diverge (`randomSeed=0`).
-- The calendar shift is remembered only by the header the script writes: regenerating without passing `--date-debut` again brings back the source's dates.
+The calendar is the only exception. `--date-debut` shifts the event as a block to detach it from the real dates (these fixtures open on 01/09/2026). Birth dates never move, because shifting them would change who is a minor and so the problem.
 
 ```bash
 python3 src/main/resources/anonymiser-scenario.py \
@@ -208,7 +203,7 @@ python3 src/main/resources/anonymiser-scenario.py \
 
 The sources stay out of the repository: `docs/reel-*.yaml` and `scenarios/reel-*.yaml` are in `.gitignore`, because they carry real personal data. The `reel-` prefix is what makes them invisible to git, hence the name `festival-realiste-…` for the versioned fixture.
 
-`festival-hivernal.yaml` is derived from an edition entered in shifts (midday rotation, evening reliefs carried by the opening windows) and played by `PlanningServiceScenarioFestivalHivernalTest`. It pins no constraint weight, deliberately. Its anonymisation goes further: staff members renumbered at random ("Animateur NNN", on `example.org`, adults with randomly drawn birth dates, the source having no minors), places translated to a randomly drawn municipality with longitudes rescaled by the cosine of the latitude, calendar advanced by thirty weeks (days of the week and ISO anchor preserved), stands and game categories renamed consistently. Convergence is read from the test, not from the source, whose search trajectory is no longer that one.
+`festival-hivernal.yaml` is derived from an edition entered in shifts (midday rotation, evening reliefs carried by the opening windows) and played by `PlanningServiceScenarioFestivalHivernalTest`. It pins no constraint weight, deliberately.
 
 ### The unsolvable fixture
 

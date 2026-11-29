@@ -31,12 +31,10 @@ The list shows age and regime, skills as badges, unavailability and, once a sche
 - A cell changes on click or with the 0 to 3 keys.
 - The arrows move around as in a spreadsheet. A row can copy the one above, and a cell can be applied to its whole column.
 - The wish is set or removed in the same cell, by clicking the heart or pressing S, and is saved with the rest.
-- A block copied from a spreadsheet is pasted from the current cell, after a preview.
-- Nothing is written before "Save". Each profile keeps its protection against simultaneous edits.
 
 ## A staff member's profile
 
-The profile gathers everything known about a person, and what is done for them. Every staff member name in the application leads to it. Previous and next move through the staff list as you filtered it.
+The profile gathers everything known about a person, and what is done for them.
 
 From the profile, you can:
 

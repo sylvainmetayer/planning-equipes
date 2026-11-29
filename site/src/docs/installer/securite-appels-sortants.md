@@ -4,13 +4,7 @@ Tant que vous ne configurez rien, l'application ne joint que le relais SMTP et l
 
 ## Appels sortants
 
-L'application ne parlait au monde extérieur que par SMTP et Sentry. Les
-**webhooks** et l'**alerte météo** lui font émettre des requêtes HTTP. Les
-premiers visent une adresse **tapée par un administrateur** : c'est le cas
-d'école du SSRF : se servir du serveur pour joindre ce que lui seul peut joindre (le port de PostgreSQL, le service de
-métadonnées d'un cloud en `169.254.169.254`, une interface d'administration
-liée à la boucle locale). La décision et ses raisons :
-[ADR 0074](repo:docs/decisions/0074-deux-jobs-planifies-de-plus-webhooks-et-meteo.md).
+Les **webhooks** et l'**alerte météo** lui font émettre des requêtes HTTP. Les premiers visent une adresse **tapée par un administrateur** : c'est le cas d'école du SSRF : se servir du serveur pour joindre ce que lui seul peut joindre (le port de PostgreSQL, le service de métadonnées d'un cloud en `169.254.169.254`, une interface d'administration liée à la boucle locale). [ADR 0074](repo:docs/decisions/0074-deux-jobs-planifies-de-plus-webhooks-et-meteo.md).
 
 ### Ce que la garde refuse
 

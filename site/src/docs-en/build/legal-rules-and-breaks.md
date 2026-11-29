@@ -10,13 +10,13 @@ The framework as explained to an organiser is in [the Labour Code and schedules]
 
 ## Break length
 
-A single break length applies to the edition: `dureePauseMinutes`, set in Settings, Legal tab (the row of each rule that reads it, in Planning rules, points there) ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). It is read by `travailContinuMax`, `PauseSurPoste`, the eligibility filter, all the hour counters and the break analysis, and so by the Diagnostic's Problems and by the "Break from 18:20 to 18:40" card of the staff PDF. All of them go through `ParametresLegaux.dureePauseMinutes(mineur)`, the only way to guarantee that none is stricter than another.
+A single break length applies to the edition: `dureePauseMinutes`, set in Settings, Legal tab (the row of each rule that reads it, in Planning rules, points there) ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). It is read by `travailContinuMax`, `PauseSurPoste`, the eligibility filter, all the hour counters and the break analysis, and so by the Diagnostic's Problems and by the "Break from 18:20 to 18:40" card of the staff PDF.
 
 It is a **floor**, unlike the two weekly durations, which are ceilings: 20 minutes (art. [L3121-16]), refused below that by the service, free above it. The default is 30 minutes. Giving more than the Code requires is an organisational choice (a 30-minute relief is easier to organise than a 20-minute one); the only direction an application must not allow is the other one. An assistant also sets it, with the same floor, through the MCP tool `modifier_parametres_legaux`.
 
 **The application only asks for an adult's break beyond six hours of continuous work.** Art. [L3121-16] makes it due "as soon as the daily working time reaches six hours": this is a knowing departure from the text, `travailContinuMax` reading the threshold as an excess. It is deliberate: a timeslot of exactly six hours (14:00-20:00, for instance) would otherwise become a hard breach nobody can cover, the break falling at its very end, where nobody has anything left to relay. To be revisited if a contrary legal reading were adopted for the event.
 
-**The minor's floor is not stored, it is applied on read.** The 30 minutes of art. [L3162-3] are a matter of public policy, but an edition that grants 25 minutes is not unlawful: it gives 25 to its adults and 30 to its minors. `dureePauseMinutes(true)` returns `max(valeur, 30)` instead of refusing the setting, which would have forced the edition to give 30 to everyone. The constants `PlafondsLegauxMajeurs.PAUSE_MINIMALE_MINUTES` and `PlafondsLegauxMineurs.PAUSE_MINIMALE_MINUTES` are the two floors.
+**The minor's floor is not stored, it is applied on read.** The 30 minutes of art. [L3162-3] are a matter of public policy, but an edition that grants 25 minutes is not unlawful: it gives 25 to its adults and 30 to its minors. `dureePauseMinutes(true)` returns `max(valeur, 30)` instead of refusing the setting, which would have forced the edition to give 30 to everyone.
 
 ### What the break deducts, what the opening span counts
 
@@ -31,7 +31,7 @@ The break is rest, not actual work (art. L3121-1): it is **deducted**, paid or n
 | KPIs (`PlanningKpiService`) | same, except old snapshots |
 | volumes (`ProblemScaleService`) | same for held seats; an empty seat counts its opening span |
 
-`EffectiveWork` is the only place where this calculation lives. A break is due **per day and per staff member** (a sequence does not cross midnight): every weekly reader groups by day before summing, never the reverse (`LegalConstraints.joursAvecParametres`). A real gap between two shifts deducts nothing: no sequence in it exceeds six hours, so no break is due there, the gap is the break. `HeuresCoherentesTest` locks the readings to the same value: summing the opening span on one screen and the actual work on another gave two versions of the same schedule, half an hour a day apart, small enough to pass for rounding.
+`EffectiveWork` is the only place where this calculation lives. A break is due **per day and per staff member** (a sequence does not cross midnight): every weekly reader groups by day before summing, never the reverse (`LegalConstraints.joursAvecParametres`). A real gap between two shifts deducts nothing: no sequence in it exceeds six hours, so no break is due there, the gap is the break.
 
 **The daily opening span is shown, not capped.** From the first start to the last end of a day, gaps and breaks included, it is displayed (maximum, number of days beyond 12 h) in the Diagnostic's Workload tab, the hours CSV, `consulter_charge` and the timeline of the staff member's sheet. The threshold is a constant (`PlanningHoursService.SEUIL_AMPLITUDE_MINUTES`) that no rule reads: capping the opening span awaits a lawyer's opinion.
 
@@ -52,15 +52,13 @@ A break that is due is taken in one of two ways, and the tool knows no third:
 
 With neither, it is a **hard breach**, one point per break that cannot be relayed, carried by `travailContinuMax`, plus the eligibility exclusion flat penalty for a minor ([the eligibility exclusions](pourquoi-ces-regles.md)). The breaks due come from `PauseSurPoste`, which the breaks report, the staff PDF and the ICS feed also read: none of the four diverges on what is due or when.
 
-**Why hard and not weighted.** A relay that does not exist is not a lost comfort. With nobody to hold the stand, the person cannot leave it, their "break" remains actual work (art. L3121-1 and L3121-2; paying the break does not change its legal characterisation, Cass. soc. 22 May 2019, no. 17-26.914), and the twenty minutes of art. L3121-16 are not given. That is also what justifies the deduction above: the two decisions only hold together. A "break taken on the post" checkbox that switched off `travailContinuMax*` once existed; it left two readings of the same schedule and switched off the minors' rule although the 4 h 30 of art. L3162-3 are a matter of public policy.
+**Why hard and not weighted.** A relay that does not exist is not a lost comfort. With nobody to hold the stand, the person cannot leave it, their "break" remains actual work (art. L3121-1 and L3121-2; paying the break does not change its legal characterisation, Cass. soc. 22 May 2019, no. 17-26.914), and the twenty minutes of art. L3121-16 are not given. That is also what justifies the deduction above: the two decisions only hold together.
 
 Where the rule bites: a **single-seat stand held for more than six hours in a row**. Nobody can relay, and no assignment reaches zero hard. The answer is to recut the grid or open one more seat; there is no weight to lower, the rule admits none.
 
-**A break due in a sequence that has already elapsed is held against nobody** ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). Its seats are pinned: a hard breach placed there could not be repaired by any move, and a solve restarted in the middle of an event would never reach zero again. The rule groups by staff member and by day, but the day guard is not enough, because a day whose morning is over still has an evening seat. It is the seat the relay should have covered that decides.
-
 ## The meal break
 
-`coupureRepasObligatoire` (hard) and `coupureRepasPlacementPrefere` (soft) carry the meal break. Without them, a ten-hour day with no break came out at zero hard with nothing to flag it.
+`coupureRepasObligatoire` (hard) and `coupureRepasPlacementPrefere` (soft) carry the meal break.
 
 **This is not the Labour Code.** The only break it imposes is the one in art. L3121-16, which `travailContinuMax` already carries. The meal break is the event's own organisational rule, the one for which the grid of the source workbook cuts its midday shifts. It is held hard by choice, under the protected category "Organisation (repas)" (organisation, meals).
 
@@ -95,15 +93,13 @@ The 11-hour **daily rest** is still due between the end of an evening and the ne
 
 On a grid where **a single timeslot covers the whole window** (a 10:00-20:00 shift in one block), its holder cannot leave and the seat must be filled: no assignment reaches zero hard. The answer is to recut the grid, or to switch the rule off from Planning rules.
 
-A heavy weight on a medium rule is paid for in the feasibility phase, which accepts its moves on the whole score. The usage rule holds for all medium rules: reach zero hard at the default weighting, then weight and re-solve warm, never a heavy weight in a cold start.
-
 ### Where the other screens read it
 
-The breaks report lists the break due, the largest free gap and what is missing, through the **same `CoupureRepas`** as the rule: there is only one, so they cannot diverge. The Staffing need screen counts the break in its floor (fifth bound of `StaffingAnalyzer`), but `StaffingResource` passes it the windows only if the rule is active: a rule the solver does not have to honour must not raise the number of staff members to recruit. This bound counts a **seat that covers the whole window** as leaving no gap to eat for its holder: an evening seat 20:00-midnight against a 20:00-21:00 window forbids them the afternoon. A seat that overflows on both sides, on the other hand, raises nothing: it is the infeasible grid above, which no workforce can save. The Problems screen has nothing specific: the rule being hard, its breaches come up through `ConstraintCatalog.NOMS_DURS`.
+The breaks report lists the break due, the largest free gap and what is missing, through the **same `CoupureRepas`** as the rule: there is only one, so they cannot diverge. The Staffing need screen counts the break in its floor (fifth bound of `StaffingAnalyzer`), but `StaffingResource` passes it the windows only if the rule is active: a rule the solver does not have to honour must not raise the number of staff members to recruit. This bound counts a **seat that covers the whole window** as leaving no gap to eat for its holder: an evening seat 20:00-midnight against a 20:00-21:00 window forbids them the afternoon. A seat that overflows on both sides, on the other hand, raises nothing: it is the infeasible grid above, which no workforce can save.
 
 ## The Animation collective agreement (ÉCLAT, IDCC 1518)
 
-It **does not apply**: the organisation confirmed that it does not fall under it. Everything the code cites is the Labour Code alone. The mention "CCN Animation ÉCLAT art. 5.2" that accompanied the 48 h ceiling was removed, because it was wrong twice: art. 5.2 deals with rest days and the high week appears in art. 5.7.2.3. It survives in the comment of `V7__parametres_legaux.sql`: an applied migration is not modified, its fingerprint is frozen (`FlywayMigrationsFrozenTest`).
+It **does not apply**: the organisation confirmed that it does not fall under it. Everything the code cites is the Labour Code alone.
 
 This is a **declared fact, not a legal verification**. If the agreement applied, art. 5.3 would impose a 45-minute break on every day (the 30 minutes retained are below that floor) and would cap the opening span at 12 h, and art. 5.2 would give two consecutive rest days to every employee, which would mechanically forbid the twelve days in a row. One reservation remains to be lifted: a Légifrance page showed these articles as "not in force" whereas the 2024 consolidated texts carry them as "in force, extended".
 

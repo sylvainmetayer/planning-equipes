@@ -99,6 +99,3 @@ la durée annoncée par la clé `conservation` de `LEGAL_MENTIONS`.
 | À chaque atteinte, notifiée ou non | Une ligne dans le journal des atteintes (voir [qui on appelle](rgpd-atteinte-aux-donnees.md#qui-on-appelle)) ; l'art. 33.5 ne distingue pas |
 | Une fois par an, après l'événement | Relecture de toutes les entrées, en même temps que la purge |
 | En fin d'hébergement | Sort des données tranché et exécuté, date portée au registre |
-
-Ce registre coûte peu s'il démarre au premier client, beaucoup s'il
-démarre au cinquième.

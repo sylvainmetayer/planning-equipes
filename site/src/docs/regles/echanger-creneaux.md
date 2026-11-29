@@ -30,8 +30,6 @@ L'onglet *Statistiques* répond à « est-ce que ça marche ? », sur sa fenêtr
 - Délais de réponse, d'arbitrage, de communication et d'annulation, en médiane et en 90e centile.
 - Répartitions par jour et par stand cédé, et règles cassées les plus fréquentes.
 
-Les agrégats ne nomment personne, et chaque chiffre ouvre la liste des demandes qu'il compte.
-
 ## Ce que voit l'animateur
 
 Depuis son espace (voir [L'espace des animateurs](espace-animateur.md)), l'animateur peut demander « Qui peut me remplacer ? » en ne désignant que son créneau, sans personne en tête. L'application cherche les échanges qui tiennent vraiment et les range en trois familles :
@@ -39,5 +37,3 @@ Depuis son espace (voir [L'espace des animateurs](espace-animateur.md)), l'anima
 - on vous libère ;
 - vous permutez sur le même créneau ;
 - vous échangez contre un créneau d'un autre jour.
-
-Le champ « Échanger avec » se cherche en tapant un nom.

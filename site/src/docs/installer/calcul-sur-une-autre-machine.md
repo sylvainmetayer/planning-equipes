@@ -1,10 +1,8 @@
 # Résoudre sur une autre machine
 
-Vous confiez les résolutions complètes à une machine plus rapide que votre serveur, un poste du réseau ou une machine que vous louez et laissez allumée, sans déménager l'application. Le solveur ne se sert que d'**un cœur** : ce qui fait la durée d'une résolution est la vitesse de ce cœur, quelle que soit la taille de la machine.
+Vous confiez les résolutions complètes à une machine plus rapide que votre serveur, un poste du réseau ou une machine que vous louez et laissez allumée, sans déménager l'application.
 
 Rien de ce qui suit n'est obligatoire : **sans ces variables, tout se résout sur place, comme toujours**. La décision est dans l'[ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), dont l'[ADR 0103](repo:docs/decisions/0103-retrait-du-lanceur-de-machine-a-la-demande.md) retire la machine démarrée à la demande.
-
-Pour la version sans jargon, avec ce que le calcul fait et le temps qu'il prend, voir [comment fonctionne le calcul du planning](/comment-marche-le-calcul/).
 
 ## 1. Choisir la formule
 
@@ -69,6 +67,6 @@ Une fois configuré, l'onglet *Calculer* de la page Planning propose « Sur plac
 
 ## 5. Louer une machine à l'heure
 
-L'application ne crée plus de machine à la demande (retiré en 4.0). Louez la machine de votre côté, allumez-la quand vous en avez besoin avec les outils de votre hébergeur, lancez-y le worker comme au § 2 et renseignez son adresse : elle reste un worker permanent pour l'application. Si elle est éteinte, une résolution lancée « sur la machine de calcul » échoue avec son motif, et « Sur place » reste disponible.
+Louez la machine de votre côté, allumez-la quand vous en avez besoin avec les outils de votre hébergeur, lancez-y le worker comme au § 2 et renseignez son adresse : elle reste un worker permanent pour l'application. Si elle est éteinte, une résolution lancée « sur la machine de calcul » échoue avec son motif, et « Sur place » reste disponible.
 
 Ce qui sort de votre serveur dans ce mode, et vers qui, est détaillé dans [le calcul déporté](securite-appels-sortants.md#calcul-déporté--ce-qui-sort-et-vers-qui).

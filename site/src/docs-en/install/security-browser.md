@@ -4,7 +4,7 @@ twin: installer/securite-navigateur
 
 # Setting the browser security headers and the CSP
 
-The application sends security headers by itself on every response, with nothing for you to set up. You will know which ones go out, which can be configured (`CSP`, `HSTS`) and why the content policy refuses every `on*` handler: enough to tighten the policy, add `preload` or understand a block seen in a real browser.
+The application sends security headers by itself on every response, with nothing for you to set up.
 
 ## Browser security headers
 
@@ -44,16 +44,9 @@ No `'unsafe-inline'`, no `'unsafe-hashes'`: the browser refuses **every
 `on*=""` attribute**. This is the intended stance, but an Angular
 optimisation then becomes silently destructive.
 
-*Critical CSS inlining* serves the real stylesheet as
-`media="print" onload="this.media='all'"`. When the CSP blocks that handler,
-**the stylesheet stays on `print`**: nothing raises an error, and everything the
-extraction did not keep disappears (an icon font, for example).
+When the CSP blocks that handler, **the stylesheet stays on `print`**: nothing raises an error, and everything the extraction did not keep disappears (an icon font, for example).
 
-`inlineCritical` is therefore **turned off**, and `scripts/check-csp-index.js` fails
-the build if the produced `index.html` contains any inline handler. Neither
-the build (the HTML is valid) nor the tests (they never load
-`index.html`) can see the problem: a CSP violation appears only in a
-real browser. It is therefore checked on the artefact.
+`inlineCritical` is therefore **turned off**, and `scripts/check-csp-index.js` fails the build if the produced `index.html` contains any inline handler. It is therefore checked on the artefact.
 
 Three deliberate exceptions:
 

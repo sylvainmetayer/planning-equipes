@@ -1,13 +1,10 @@
 # Limiter les abus : débit, verrous et quota de calcul
 
-Chaque route ouverte à Internet porte un plafond posé par l'application : codes d'accès, déclarations, consultation des collègues, serveur MCP, plus un quota de calcul que vous réglez si la machine est partagée. Cette page dit ce que chacun compte, ce qui se règle et pourquoi chacun compte à sa manière. Les compteurs vivent en mémoire (une seule instance de l'application) ; derrière un reverse proxy, ceux qui comptent par adresse supposent que vous avez renseigné `CONNEXION_PROXYS_FIABLES`, ce que décrit [la connexion à l'administration](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), où figure aussi le verrou du formulaire. Celui de l'affichage mural est dans [les jetons publics](securite-jetons-publics.md#débit-cache-et-journaux).
+Chaque route ouverte à Internet porte un plafond posé par l'application : codes d'accès, déclarations, consultation des collègues, serveur MCP, plus un quota de calcul que vous réglez si la machine est partagée. Les compteurs vivent en mémoire (une seule instance de l'application) ; derrière un reverse proxy, ceux qui comptent par adresse supposent que vous avez renseigné `CONNEXION_PROXYS_FIABLES`, ce que décrit [la connexion à l'administration](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), où figure aussi le verrou du formulaire. Celui de l'affichage mural est dans [les jetons publics](securite-jetons-publics.md#débit-cache-et-journaux).
 
 ## Les demandes de code de l'espace animateur
 
-`POST /api/espace-animateur/{jeton}/code` est le seul endpoint public qui
-**déclenche un envoi de mail**. Sans plafond, quiconque tient le lien d'un
-animateur noie sa boîte sous les codes, épuise le quota du serveur SMTP, et
-remet à cinq le compteur d'essais du code à chaque demande.
+`POST /api/espace-animateur/{jeton}/code` est le seul endpoint public qui **déclenche un envoi de mail**.
 
 Ce qui est compté, ce sont les codes **jamais utilisés** : ouvrir la session
 avec le code reçu efface le compteur. Un animateur qui se connecte
@@ -20,9 +17,6 @@ delà, la réponse est `429` avec un `Retry-After`.
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Codes non utilisés tolérés par animateur et par fenêtre |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Durée de la fenêtre, calée sur la validité d'un code |
 
-Le compteur vit en mémoire (application mono-instance), comme le verrouillage
-de la révélation de clé MCP.
-
 ## Débit des déclarations de disponibilités
 
 `POST /api/espace-animateur/{jeton}/disponibilites` est la
@@ -34,9 +28,7 @@ pas :
   animateur, garantie par un index unique partiel (`V59`) : renvoyer mille fois
   laisse une ligne, et l'admin n'a jamais deux versions contradictoires de la
   même personne à arbitrer ;
-- le **rythme** est borné ici. Sans plafond, une session ouverte écrit et
-  notifie à la vitesse du réseau. Personne ne déclare ses disponibilités vingt
-  fois en dix minutes ; celui qui se corrige n'atteint jamais le plafond.
+- le **rythme** est borné ici. Sans plafond, une session ouverte écrit et notifie à la vitesse du réseau.
 
 | Variable | Défaut | Usage |
 | --- | --- | --- |
@@ -58,11 +50,7 @@ aussi. Son volume est borné par un seul signalement ouvert par personne et par
 objet (index unique partiel, `V111`). Il n'écrit rien au planning : l'annuler,
 le constater ou le classer sont les seuls gestes qui le suivent.
 
-Au-delà, `429` avec un `Retry-After`, comme pour les codes. Le compte est tenu
-**par animateur** et non par adresse IP : la session nomme déjà l'animateur, et
-une IP est ce qu'un téléphone change entre deux cellules. Les deux compteurs
-partagent la même arithmétique (`SlidingWindowCounter`) pour qu'ils ne dérivent
-pas l'un de l'autre.
+Au-delà, `429` avec un `Retry-After`, comme pour les codes. Le compte est tenu **par animateur** et non par adresse IP : la session nomme déjà l'animateur, et une IP est ce qu'un téléphone change entre deux cellules.
 
 Deux garde-fous de plus, côté contenu : un jour hors des dates de l'événement
 et une typologie inconnue sont refusés, et la déclaration **n'écrit rien dans
@@ -111,18 +99,11 @@ Deux gardes de plus, qui ne comptent rien mais ferment la route :
   laisserait sonder les identifiants existants, et un corps d'erreur ne
   donnerait à lire qu'à celui qui sonde.
 
-**Reste ouvert** : remplacer le trombinoscope entier par une recherche à la
-frappe. C'est le seul resserrement qui s'attaquerait à l'**agrégat** lui-même :
-une session pouvant, dans les limites du plafond, reconstituer une part du
-planning nominatif de l'événement, mineurs compris.
+**Reste ouvert** : remplacer le trombinoscope entier par une recherche à la frappe.
 
 ## Débit du serveur MCP
 
-`/mcp` est la seule surface authentifiée dont l'identifiant est une **clé
-partagée à longue durée de vie**, dans un en-tête, sans session ni second
-facteur. Rien ne bornait le rythme auquel on pouvait l'essayer, ni celui auquel
-son porteur pouvait appeler, et les outils MCP lancent une résolution,
-réécrivent les référentiels et lisent le planning de chacun.
+`/mcp` est la seule surface authentifiée dont l'identifiant est une **clé partagée à longue durée de vie**, dans un en-tête, sans session ni second facteur.
 
 `McpRateLimiter` compte **toutes** les requêtes sous `/mcp`, authentifiées ou
 non, par adresse. Au-delà du plafond : `429` + `Retry-After`, **y compris avec
@@ -180,22 +161,9 @@ Deux garde-fous qui évitent qu'il se retourne contre un client légitime :
 Un `403` (la session admin d'un navigateur, qui ne porte pas le rôle `mcp`) ne
 compte ni n'efface : aucune clé n'y a été essayée.
 
-> **Le succès se lit sur le statut, jamais sur `context.user()`.** Quarkus pose
-> une identité sur le contexte de routage même pour une requête qu'il s'apprête
-> à refuser, donc `user() != null` est vrai sur les `401` aussi. La première
-> version de ce verrou s'en servait comme test de succès : elle effaçait la série
-> à chaque tentative et ne comptait rien du tout.
+> **Le succès se lit sur le statut, jamais sur `context.user()`.** Quarkus pose > une identité sur le contexte de routage même pour une requête qu'il s'apprête > à refuser, donc `user() != null` est vrai sur les `401` aussi.
 
-L'adresse retenue est celle que décrit [le verrou de la connexion à l'administration](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), au mot près, et
-c'est le même code (`ClientAddress`) qui la calcule : lecture de
-`X-Forwarded-For` **par la droite**, et seulement si la connexion elle-même vient
-d'un proxy déclaré. `PLANNING_MCP_TRUSTED_PROXIES` reprend par défaut la valeur
-de `CONNEXION_PROXYS_FIABLES` (les proxys sont un fait du déploiement, pas d'un
-endpoint), et une valeur **vide** compte comme absente : un fichier compose qui
-transmet la variable non renseignée la pose à la chaîne vide, que le repli
-`${A:${B:}}` de la configuration ne tient pas pour manquante. Sans ce repli en
-Java, tout appel à `/mcp` arrivant par le proxy tombait sur un seul compteur. Voir [`mcp-connexion.md`](../comprendre/mcp-connexion.md#borner-le-rythme) pour le réglage du
-plafond selon l'usage.
+L'adresse retenue est celle que décrit [le verrou de la connexion à l'administration](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), au mot près, et c'est le même code (`ClientAddress`) qui la calcule : lecture de `X-Forwarded-For` **par la droite**, et seulement si la connexion elle-même vient d'un proxy déclaré. `PLANNING_MCP_TRUSTED_PROXIES` reprend par défaut la valeur de `CONNEXION_PROXYS_FIABLES` (les proxys sont un fait du déploiement, pas d'un endpoint), et une valeur **vide** compte comme absente : un fichier compose qui transmet la variable non renseignée la pose à la chaîne vide, que le repli `${A:${B:}}` de la configuration ne tient pas pour manquante. Voir [`mcp-connexion.md`](../comprendre/mcp-connexion.md#borner-le-rythme) pour le réglage du plafond selon l'usage.
 
 > **Derrière un proxy, cette liste n'est pas facultative ici.** Le verrou de
 > connexion ne compte que des échecs, et un déploiement qui n'a rien déclaré

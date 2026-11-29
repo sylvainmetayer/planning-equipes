@@ -18,7 +18,7 @@ NOTIFICATIONS_TIMEZONE=Europe/Paris
 
 <sub>Source: [`diagrammes/notifications-planifiees.puml`](repo:docs/diagrammes/notifications-planifiees.puml).</sub>
 
-The cron is hourly, on purpose. The time the reminder goes out is decided **per edition**, in *Settings*, *Notifications* tab, *Automatic reminders and follow-ups* card; a single task cannot leave at four different times for four editions. It therefore wakes up often, and each edition sends once its own time has passed. This is harmless because every send is reserved in the database before it leaves: running twelve times in the evening writes to nobody twice.
+The cron is hourly, on purpose. The time the reminder goes out is decided **per edition**, in *Settings*, *Notifications* tab, *Automatic reminders and follow-ups* card; a single task cannot leave at four different times for four editions. It therefore wakes up often, and each edition sends once its own time has passed.
 
 The time zone is that of the event, set separately (`NOTIFICATIONS_TIMEZONE`), and not that of the container (`TZ`, see [back up and restore](sauvegarde-et-restauration.md#1-laisser-la-sauvegarde-de-nuit-tourner)): "18:00" on the screen must mean 18:00 for the person reading it, whatever the time zone of the machine.
 
@@ -26,7 +26,7 @@ The time zone is that of the event, set separately (`NOTIFICATIONS_TIMEZONE`), a
 
 ## 2. Activate the edition that must write
 
-**Nothing leaves except from the active edition** ([ADR 0072](repo:docs/decisions/0072-une-seule-edition-active.md)). The *Editions* page carries the "Activate" action; at most one edition is active, and none between two events. It is the only safeguard: an edition carries neither dates nor an "ongoing" flag, so without it the first night after going into production would remind last year's staff that they are expected tomorrow. Every edition is born inactive (creation, duplication, import): someone must decide to activate it.
+**Nothing leaves except from the active edition** ([ADR 0072](repo:docs/decisions/0072-une-seule-edition-active.md)). The *Editions* page carries the "Activate" action; at most one edition is active, and none between two events. Every edition is born inactive (creation, duplication, import): someone must decide to activate it.
 
 **On updating to `V118`**, the active edition is chosen as follows: the only armed edition if there was exactly one, otherwise the default edition, otherwise the oldest. The choice is written in the startup log (a Flyway `NOTICE`): check it on the *Editions* page before the first night.
 

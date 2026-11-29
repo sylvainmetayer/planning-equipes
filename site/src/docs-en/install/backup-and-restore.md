@@ -6,8 +6,6 @@ twin: installer/sauvegarde-et-restauration
 
 You make sure a recent copy of the database exists every night, you know how to make one by hand, and you know how to restore without making things worse. All the application's state lives in PostgreSQL: reference data, solved schedule, snapshots, staff espace tokens, sessions. There is **nothing else to back up**, and nothing that can be rebuilt without the database.
 
-For a host who is still deciding, [the hosting page](/heberger/) sums up the nightly backup in a few lines.
-
 ![Automatic backup and restore outside the application](repo:docs/diagrammes/sauvegarde.svg)
 
 <sub>Source: [`diagrammes/sauvegarde.puml`](repo:docs/diagrammes/sauvegarde.puml).</sub>
@@ -84,7 +82,7 @@ Recommended rhythm: **daily outside the event, hourly during it**. The volume is
 
 ## 3. Restore
 
-**Restoring is not a feature of the application, and that is deliberate**: it is done on the PostgreSQL database, by you, on the host. A "restore" button in a web interface would be precisely the gesture the automatic backup exists to make up for ([decision 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)). The former SQL dump export and import of the Settings screen is no longer offered: backing up is the nightly `pg_dump`; exchanging a dataset is the YAML scenario.
+**Restoring is not a feature of the application, and that is deliberate**: it is done on the PostgreSQL database, by you, on the host. The former SQL dump export and import of the Settings screen is no longer offered: backing up is the nightly `pg_dump`; exchanging a dataset is the YAML scenario.
 
 The repository ships a **guided script**, `scripts/restaurer.sh`, to run from the directory of `docker-compose.prod.yml` (bash and `docker compose`, nothing else):
 
@@ -108,7 +106,7 @@ The script chains:
 | Restore | `app` is stopped, the database dropped then recreated, `pg_restore` runs in **a single transaction** that stops at the first error, `app` is restarted. Failure or interruption (Ctrl-C, dropped SSH session): the safety dump is restored instead before the restart, so the application never restarts on an empty or half-restored database |
 | Verification | wait for `app` to become `healthy` again (`/q/health/ready`), duration of the interruption displayed |
 
-> **Run the script in `tmux`** (or `screen`, or under `nohup … > restauration.log 2>&1 &`) when you are connected over SSH. A session that drops during the restore does not leave the database half-restored: the script puts the safety dump back and restarts the application even without a terminal. But that rollback then happens unwitnessed, and you reconnect without knowing whether it succeeded. Under `tmux`, nothing is interrupted, and `tmux attach -t restauration` brings back the screen where it was.
+> **Run the script in `tmux`** (or `screen`, or under `nohup … > restauration.log 2>&1 &`) when you are connected over SSH. A session that drops during the restore does not leave the database half-restored: the script puts the safety dump back and restarts the application even without a terminal.
 
 The database is **recreated** rather than cleaned (`--clean`): `--clean` only drops the objects present in the dump, and restoring a dump older than the schema (the case of a rollback) would leave the tables of the later migrations, which Flyway would replay at startup and fail.
 

@@ -12,30 +12,11 @@ Une règle liste **tous** les réglages qu'elle lit, pas seulement son seuil ved
 - une **constante du Code du travail** (les 10 h quotidiennes, les 11 h de repos, les six jours de repos hebdomadaire) : aucun formulaire ne la change, la description est l'endroit où elle est nommée ;
 - une **donnée de référentiel** (le plafond d'une typologie, le caractère premium d'un stand, les appréciations d'un animateur) : ce sont des lignes, pas des réglages, et l'écran y renvoie par le plancher quand leur absence aplatit une règle.
 
-L'inventaire est [`ConstraintParameters`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintParameters.java), à côté de `ConstraintCatalog` et pour la même raison : une liste écrite à la main pourrit en silence dès qu'une règle lit un paramètre de plus. `ConstraintParametersStructuralTest` lit les sources des règles, résout ce que chacune lit à travers ses méthodes d'appui et échoue sur toute lecture non déclarée. Deux formes lui échappent et sont nommées avec leur raison : un paramètre qui arrive en fait du problème (les fenêtres de repas, montées par `ReferenceDataService`) et un accesseur à argument lu hors du dossier balayé (`dureePauseMinutes(mineur)` et `PauseSurPoste.dues`, que les cinq règles de durée déclarent toutes).
+L'inventaire est [`ConstraintParameters`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintParameters.java), à côté de `ConstraintCatalog` et pour la même raison : une liste écrite à la main pourrit en silence dès qu'une règle lit un paramètre de plus.
 
 ## Quand une règle est en défaut : le geste, pas le poids
 
-« 554 correspondances » est une mesure, pas une suite. L'écran Problèmes proposait sur douze règles en défaut douze fois le même bouton, baisser le poids, alors que les explications nommaient le vrai geste sans lien : monter le niveau d'un animateur, retirer le drapeau premium, relever le plafond. Un écran qui ne propose que de s'en soucier moins n'aide pas à corriger.
-
 **Le catalogue dit le geste, l'écran le rend** ([ADR 0064](repo:docs/decisions/0064-le-geste-d-une-regle-en-defaut-vient-du-catalogue.md)). `ConstraintCatalog` porte, pour chaque règle medium et soft (et pour les règles dures dont le levier est précis), la liste ordonnée de ses **leviers** (`Lever`, un type, jamais une phrase), et `BlockerPlaybook` traduit chaque levier en une navigation positionnée sur le premier écart. La liste règle par règle est dans le catalogue et dans `GET /api/constraints` (champ `actions`) : elle y est vérifiée par test, elle pourrirait ici.
-
-| Levier | Bouton | Ce qu'il ouvre |
-|---|---|---|
-| `SEAT` | « Qui peut tenir ce siège ? » | le banc du siège, dans le Diagnostic, et son « Placer » |
-| `SKILL` | « Saisir la compétence » | la grille des compétences filtrée sur la typologie du stand |
-| `STAND_PROFILE` | « Ouvrir la fiche du stand » | effectif, drapeau premium ou épuisant, référent |
-| `STAFFING` | « Baisser l'effectif demandé » | les horaires du stand, ce jour-là |
-| `CAP` | « Régler le plafond » | la ligne de la règle sur Règles du planning |
-| `THRESHOLD` | « Régler les seuils » | la même ligne, pour une règle qui mesure contre des seuils |
-| `REPAIR` | « Proposer une réparation » | la page Planning, sur le jour et le stand de l'écart |
-| `GAME_CATEGORY_CAP` | « Régler le plafond de la typologie » | l'écran Typologies |
-| `ANIMATEUR_PROFILES` | « Revoir les fiches » | la fiche de la personne : indisponibilités, souhaits |
-| `WORKLOAD` | « Voir la charge par personne » | le Diagnostic, onglet Charge |
-| `LOCK` | « Verrouiller ce qui doit tenir » | les verrouillages |
-| `ADJUSTMENTS` | « Revoir l'ajustement » | les ajustements manuels en cause |
-| `MEAL_WINDOW`, `SHIFT` | « Régler la fenêtre repas », « Raccourcir la vacation » | la ligne de la coupure repas, les créneaux |
-| `RULE` | « Voir la règle » | la ligne de la règle |
 
 Quatre invariants tiennent l'ensemble, chacun testé par `BlockerPlaybookTest` :
 
@@ -104,7 +85,7 @@ Un dosage se règle à tâtons, et le tâtonnement ne vaut que si l'on peut reli
 
 ## Le plancher : une règle qui pénalise tout faute de donnée
 
-Sur une édition réelle mesurée avant la grille d'appréciations, la majeure partie du score medium était une constante : deux règles matchaient l'intégralité de ce qu'elles évaluent parce que la donnée mesurée n'existait pas au référentiel (aucun souhait déclaré, aucun animateur au niveau référent). Les règles étaient correctes ; mais un organisateur qui lit un gros score medium ne peut pas savoir qu'une grande part ne bougera jamais. Le défaut se reproduit sur toute édition dont une donnée n'est pas saisie, ce qu'est n'importe quelle édition au premier jour.
+Une règle dont la donnée mesurée n'existe pas au référentiel (aucun souhait déclaré, aucun animateur au niveau référent) peut faire de la majeure partie du score medium une constante : un organisateur qui lit ce score ne peut pas savoir qu'une grande part ne bougera jamais, et n'importe quelle édition est dans ce cas au premier jour.
 
 Chaque analyse lit donc chaque règle non dure comme un **ratio** : `écarts ÷ éléments évalués`, où le dénominateur est le grain de la règle (sièges pourvus pour `souhaitsIncompatibles`, groupes stand × créneau pour `standComplexeAvecReferent`, paires consécutives pour `eviterChangementEmplacementEloigne`, sièges publiés pour `stabiliteDuPlanPublie`). La table est [`ConstraintFloorRules`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintFloorRules.java), exhaustive par test : une règle medium ou soft ajoutée sans ligne fait échouer `ConstraintFloorRulesTest`.
 

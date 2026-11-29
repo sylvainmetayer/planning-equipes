@@ -28,12 +28,10 @@ La liste montre l'âge et le régime, les compétences en pastilles, les indispo
 - Une case se change au clic ou aux touches 0 à 3.
 - Les flèches se déplacent comme dans un tableur. Une ligne reprend celle du dessus, et une case s'applique à toute sa colonne.
 - Le souhait se pose ou se retire dans la même case, d'un clic sur le cœur ou de la touche S, et s'enregistre avec le reste.
-- Un bloc copié d'un tableur se colle depuis la case courante, après un aperçu.
-- Rien n'est écrit avant « Enregistrer ». Chaque fiche garde sa protection contre la modification simultanée.
 
 ## La fiche d'un animateur
 
-La fiche réunit tout ce qu'on sait d'une personne, et ce qu'on fait pour elle. Tout nom d'animateur de l'application y mène. Précédent et suivant parcourent la liste des animateurs telle que vous l'avez filtrée.
+La fiche réunit tout ce qu'on sait d'une personne, et ce qu'on fait pour elle.
 
 Depuis la fiche, vous pouvez :
 

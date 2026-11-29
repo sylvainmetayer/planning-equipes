@@ -4,7 +4,6 @@ ordre: 200
 
 ### Le gel du référentiel devient la phase de l'édition
 
-- **Avant (3.x)** : le référentiel se figeait famille par famille (stands, créneaux, typologies et emplacements, compétences), chacune posée et levée à part dans Paramètres (table `gel_referentiel`). Rien ne se figeait de lui-même, pas même après une publication.
 - **Après (4.0)** : une édition a une **phase**, Préparation, Calcul, Publiée ou Terminée ([ADR 0115](repo:docs/decisions/0115-la-phase-de-l-edition-remplace-le-gel.md)), et c'est elle qui fige. En Calcul et en Terminée, les quatre familles sont figées. En Publiée, la structure (stands, créneaux, typologies et emplacements) est figée mais les fiches des animateurs, compétences comprises, restent modifiables ; la structure peut être **débloquée** pour un changement de dernière minute, sans quitter la phase, et la publication suivante la refige. **La première publication fait passer l'édition en Publiée** ; les autres changements de phase sont des gestes explicites (`PUT /api/editions/courant/phase`). Les consignes, les disponibilités, les ajustements et les verrous restent libres dans toutes les phases, et le passé figé (`PASSE_FIGE`) reste un réglage d'instance, sans lien avec la phase.
 - **La migration `V155` déduit la phase de l'état de chaque édition, et cette correspondance perd de l'information** :
 

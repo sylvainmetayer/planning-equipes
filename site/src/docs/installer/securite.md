@@ -1,6 +1,6 @@
 # Exposer l'instance sur Internet sans mauvaise surprise
 
-Avant d'ouvrir l'instance au public, parcourez la liste courte ci-dessous, démarrez la pile de production et réglez votre reverse proxy : ces trois gestes couvrent ce que l'application ne peut pas faire à votre place. Le reste, elle l'applique d'elle-même (en-têtes de sécurité, plafonds de débit, verrous de connexion), et les pages voisines le détaillent pour que vous sachiez quoi régler et pourquoi.
+Avant d'ouvrir l'instance au public, parcourez la liste courte ci-dessous, démarrez la pile de production et réglez votre reverse proxy : ces trois gestes couvrent ce que l'application ne peut pas faire à votre place.
 
 Pour un aperçu de ce qu'on attend d'un hébergeur, avant les détails, voir [héberger Planning Équipes soi-même](/heberger/).
 
@@ -105,9 +105,7 @@ L'application ne peut pas s'en occuper à sa place, et ces points sont des
 | `MAX_CONNECTIONS` | `500` | Connexions simultanées acceptées |
 | `HTTP_IDLE_TIMEOUT` | `PT16M` | Délai au bout duquel une connexion restée muette est fermée, ce qui libère sa place dans `MAX_CONNECTIONS` |
 
-Le plafond de connexions est ce qui empêche d'épuiser le serveur en ouvrant des
-connexions sans jamais rien envoyer. `500` est large au regard de l'usage réel,
-donc sans effet sur le trafic légitime.
+Le plafond de connexions est ce qui empêche d'épuiser le serveur en ouvrant des connexions sans jamais rien envoyer.
 
 Les deux réglages vont ensemble : une connexion inactive compte dans le plafond
 jusqu'à ce que le délai d'inactivité la ferme. Celui de Quarkus (30 min) est
@@ -137,13 +135,7 @@ Ces plafonds ne remplacent pas ceux du reverse proxy, qui doit rester la
 première ligne (limitation de débit par IP, plafond de connexions par client,
 délais d'attente).
 
-L'application **compresse elle-même** ses réponses JSON et les fichiers de
-l'interface (gzip), pour tout client qui l'annonce : un plan de 4,5 Mo de JSON
-n'en pèse plus qu'une centaine de kilo-octets sur le réseau.
-Le flux de progression du calcul n'est jamais compressé, il doit partir
-événement par événement. Un proxy qui compresse aussi ne gêne pas : il laisse
-passer une réponse déjà compressée. Ce réglage est fixé dans l'image, aucune
-variable d'environnement ne le change.
+L'application **compresse elle-même** ses réponses JSON et les fichiers de l'interface (gzip), pour tout client qui l'annonce : un plan de 4,5 Mo de JSON n'en pèse plus qu'une centaine de kilo-octets sur le réseau. Le flux de progression du calcul n'est jamais compressé, il doit partir événement par événement.
 
 ## Aller plus loin
 

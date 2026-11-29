@@ -33,20 +33,9 @@ Un cas où une règle n'est pas satisfaite se nomme un **écart** partout où l'
 
 Le code garde `violation` : identifiants Java et TypeScript, clés JSON (`violations`, `violationsParContrainte`, `violationsIntroduites`), `ViolationFormatter`. Le renommer romprait le contrat JSON et donc tout client MCP, pour un gain de lecture seulement. Le décalage est délibéré : ne « corrigez » ni un libellé vers `violation` ni un identifiant vers `écart`.
 
-## `effectifMax` et `manager` : deux champs que le solveur ne lit pas
-
-Ces deux champs ressemblent à des leviers de règle et n'en sont pas.
-
-- `effectifMax` d'un stand borne la saisie ([modèle des données](modele-des-donnees.md)). Il ne fixe ni le nombre de sièges, qui vient de l'effectif de la fenêtre ou à défaut de `effectifMin`, ni un plafond que le solveur vérifierait.
-- `manager` d'un animateur est une étiquette. Aucune règle ne la lit : un manager planifié subit les mêmes plafonds, `dureeHebdomadaireMax` comprise, et `mineurNecessiteEncadrementMajeur` compte tout majeur présent, manager ou non.
-
-Si une règle doit un jour en dépendre, elle s'ajoute au catalogue avec son test. Elle ne se déduit pas du champ.
-
 ## La fenêtre effective : qui la lit, qui l'ignore
 
-Un stand fermé pour une partie d'un créneau, ou normalement fermé et ouvert sur des fenêtres précises, génère un poste par segment encore ouvert. Chacun porte une fenêtre horaire *effective* plus étroite que le créneau, et `posteDoitEtrePourvu` s'applique à ces postes réduits : personne n'est exigé sur la plage fermée. Le mécanisme ne crée jamais de créneau supplémentaire : la clé étrangère reste le créneau réel, la fenêtre vit sur le poste.
-
-Une consigne d'édition (la bande qu'un arrêté ferme pour tous les stands, et les fenêtres rouvertes en compensation, voir [horaires et fenêtres des stands](horaires-et-fenetres-des-stands.md)) se lit par ces mêmes fenêtres. Aucune règle n'a à la connaître : ce qui suit vaut tel quel pour une journée sous consigne, la règle de nuit des mineurs comprise.
+Un poste issu d'un segment partiel porte une fenêtre horaire *effective* plus étroite que le créneau, sans créer de créneau : la clé étrangère reste le créneau réel ([le détail](horaires-et-fenetres-des-stands.md#fenêtre-effective)). Une journée sous consigne se lit par les mêmes fenêtres : aucune règle n'a à connaître la consigne, la règle de nuit des mineurs comprise.
 
 | Règle ou calcul qui lit la fenêtre effective | Pourquoi |
 |---|---|
@@ -59,22 +48,20 @@ Une consigne d'édition (la bande qu'un arrêté ferme pour tous les stands, et 
 
 Six règles disent qui ne peut **jamais** tenir un siège : `animateurDisponible`, `standReserveAuxMajeurs`, `travailDeNuitInterditPourMineur`, `travailInterditJourFerieMineur`, `dureeQuotidienneMax` et `travailContinuMax` (pour un mineur ; un majeur n'y est pas exclu mais seulement pénalisé à la minute). Ce sont les motifs de `EligibleAnimateurMoveFilter`. Une septième porte le même forfait sans être un motif du filtre, parce qu'elle dépend de qui d'autre tient le stand : `mineurNecessiteEncadrementMajeur`. Un mineur seul coûtait sinon exactement un siège vide, et sur une équipe de mineurs seul l'ordre de la recherche départageait ([ADR 0035](repo:docs/decisions/0035-mineur-seul-au-forfait.md)). Cette septième règle est éteinte par défaut ([ADR 0041](repo:docs/decisions/0041-encadrement-des-mineurs-eteint-par-defaut.md)) : le forfait n'est dû que si l'organisation l'a allumée.
 
-Le filtre écarte ces animateurs de la recherche, mais la reconstruction du *ruin and recreate* ne le lit pas, et ces règles ne pesaient qu'un point dur : autant qu'un siège vide, moins que quelques minutes de repos. Un plan qui ne pouvait pas tout tenir plaçait alors un mineur de 15 ans la nuit plutôt que de laisser un siège vide, ou une animatrice le jour de son indisponibilité plutôt que de laisser un siège vide.
-
 Chaque écart coûte donc un forfait de **10 000 points durs** (`ExclusionEligibilite.FORFAIT`), plus les minutes de dépassement pour les deux plafonds comptés à la minute. Un siège vide ou une exception non tenue se lit sur la page Problèmes et se traite ; un siège illégal ne doit pas sortir d'un solve quand une alternative existe. Le forfait est dans la pondération des correspondances : un poids d'édition le multiplie au lieu de le remplacer. Les options écartées sont dans l'[ADR 0034](repo:docs/decisions/0034-exclusions-eligibilite-plus-lourdes-que-tout.md).
 
 ## Une règle par plafond, le plafond lu selon l'âge
 
-Le plafond de travail d'une journée et celui d'une période de travail ininterrompue existaient chacun en deux règles, une pour les majeurs, une pour les mineurs : deux lignes à l'écran, deux interrupteurs, deux poids, pour un seul sujet. Elles sont maintenant **une règle chacune**, `dureeQuotidienneMax` et `travailContinuMax`, et le plafond se lit sur l'âge de l'animateur **à la date du créneau** (jamais un drapeau stocké), dans `PlafondsLegauxMajeurs` et `PlafondsLegauxMineurs`, qui restent les seuls endroits où ces chiffres sont écrits :
+Le plafond d'une journée de travail et celui d'une période ininterrompue sont **une règle chacun**, `dureeQuotidienneMax` et `travailContinuMax` ; le plafond se lit sur l'âge de l'animateur **à la date du créneau** (jamais un drapeau stocké), dans `PlafondsLegauxMajeurs` et `PlafondsLegauxMineurs`, seuls endroits où ces chiffres sont écrits :
 
 | Règle | Majeur | Mineur de 16 à moins de 18 ans | Mineur de moins de 16 ans |
 |---|---|---|---|
 | `dureeQuotidienneMax` | 10 h (art. L3121-18) | 8 h (art. L3162-1) | 7 h (art. D4153-3) |
 | `travailContinuMax` | 6 h, pause d'au moins 20 min (art. L3121-16) | 4 h 30, pause d'au moins 30 min (art. L3162-3) | 4 h 30, pause d'au moins 30 min (art. L3162-3) |
 
-La fusion ne change **aucun score** : mêmes violations, mêmes minutes de dépassement, même forfait d'exclusion pour un mineur. Le test `AgeCapMergeEquivalenceTest` le tient, plan par plan, sur les scénarios livrés. Ce qui change, c'est qu'un réglage porte désormais sur les deux âges à la fois : on ne peut plus éteindre le plafond des majeurs en laissant celui des mineurs, ni inversement. La migration d'une édition qui avait réglé les deux différemment prend la lecture la plus protectrice ([ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)).
+Un réglage porte sur les deux âges à la fois : on ne peut pas éteindre le plafond des majeurs en laissant celui des mineurs. Une édition qui avait réglé les deux différemment est migrée sur la lecture la plus protectrice ([ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)).
 
-Le plafond hebdomadaire et le repos hebdomadaire ont suivi, sur le même procédé ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)) : `dureeHebdomadaireMax` (48 h pour un majeur, 35 h pour un mineur, les deux durées de Paramètres › Légal) et `reposHebdomadaireMinimal` (35 h consécutives pour tous, et pour un mineur, en plus, deux jours de repos consécutifs dans chaque semaine civile, art. L3164-2). Ces deux règles **gardent leur nom** ; les règles `dureeHebdomadaireMaxMineur` et `reposHebdomadaireMineur` sont retirées. Même équivalence au score près, tenue par le même test ; une semaine à cheval sur un dix-huitième anniversaire reste jugée âge par âge, sur ses propres jours.
+Le plafond hebdomadaire et le repos hebdomadaire suivent le même procédé ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)) : `dureeHebdomadaireMax` (48 h pour un majeur, 35 h pour un mineur, les deux durées de Paramètres › Légal) et `reposHebdomadaireMinimal` (35 h consécutives pour tous, et pour un mineur, en plus, deux jours de repos consécutifs dans chaque semaine civile, art. L3164-2). Une semaine à cheval sur un dix-huitième anniversaire reste jugée âge par âge, sur ses propres jours.
 
 ## Les contraintes, telles que le catalogue les déclare
 

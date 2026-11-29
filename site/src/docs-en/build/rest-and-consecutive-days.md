@@ -14,7 +14,7 @@ The two weekly rests are read on the **calendar week**, from Monday 0:00 to Sund
 
 **Everyone, `reposHebdomadaireMinimal` ([L3132-2]).** The text speaks of "twenty-four consecutive hours to which are added the consecutive hours of daily rest": the 24 h are within the week, only the daily rest added to them may overflow. `creditReposMinutes` computes `min(durée réelle, part dans la semaine + 11 h)`. A rest that straddles is credited to both weeks but reaches the 35 h floor only in the one where it spends at least 24 h. A rest from Saturday 20:00 to Monday 10:00 (38 h) satisfies Saturday's week and leaves the next one at 21 h, as the Court of Cassation reads it (Cass. soc. 13 Nov. 2025, no. 24-10.733, citing articles L3132-1 and L3132-2).
 
-**Minors, on top, in the same `reposHebdomadaireMinimal` rule ([L3164-2]).** "Two consecutive days of rest per week" is counted in calendar days inside the week. A Sunday and the following Monday are one free day in each of two weeks, not two consecutive days of either: neither week is satisfied. Crediting the pair to both weeks was rejected, because it brought a minor down to a single free day per week, which is the 36 h derogation of paragraph 2 without the agreement it requires. `mineurAvecDimancheEtLundiLibresAChevalSurDeuxSemainesEstPenaliseSurChacune` (`LegalConstraintsTest`) locks this choice. Days the event does not cover remain free days, but the two days must follow each other: a week opened in dotted form (Monday, Wednesday, Friday, Sunday) is still penalised if the minor holds them all.
+**Minors, on top, in the same `reposHebdomadaireMinimal` rule ([L3164-2]).** "Two consecutive days of rest per week" is counted in calendar days inside the week. A Sunday and the following Monday are one free day in each of two weeks, not two consecutive days of either: neither week is satisfied. Days the event does not cover remain free days, but the two days must follow each other: a week opened in dotted form (Monday, Wednesday, Friday, Sunday) is still penalised if the minor holds them all.
 
 ## Two full weeks in a row
 
@@ -35,7 +35,7 @@ It is a single rule, `maxJoursConsecutifsTravailles`, whose level the edition ch
 | preference (strong, normal, light) | every day beyond the threshold costs medium points, according to the weight | yes, at the configured weight (5 shipped) |
 | mandatory | every day beyond the threshold is a hard breach: the plan cannot be delivered | no |
 
-Up to 3.x, the mandatory level was a second rule, `maxJoursConsecutifsTravaillesDur`, off by default. Its name is still read until 5.0, as a level: switching it on makes the rule mandatory, switching it off makes it a preference again ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+Its name is still read until 5.0, as a level: switching it on makes the rule mandatory, switching it off makes it a preference again ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
 
 ### Why the threshold is eight days
 
@@ -58,7 +58,7 @@ The condition is *necessary*, not sufficient: skills, hours, legal rules and a d
 
 The Staffing need screen counts the mandatory rule exactly: it looks for the smallest workforce whose rest calendars together hold the six days per week and the consecutive-days threshold, by a maximum flow over the rest days ([ADR 0071](repo:docs/decisions/0071-le-besoin-en-animateurs-un-minimum-exact-verifie-par-une-equipe-fictive.md)). As a preference, it never raises this figure: a rule the solver may break must not make anyone recruit.
 
-What decides remains a **plan**: built separately and imported, the Problems screen judges it, and zero hard breaches proves that the need is achievable. The second question is the solver's. With the rule mandatory, its feasibility phase searches by **whole days**: the chain that fills a hole frees a day of the *streak* and not only of the ISO week, a day given back goes only to colleagues already present that day, and a day held in pieces is regrouped on fewer people ([ADR 0049](repo:docs/decisions/0049-la-regle-dure-des-jours-d-affilee-se-cherche-par-jours-entiers.md)). Construction places seats by scarcity, as for any edition: the date order 3.x applied under Timefold ([ADR 0068](repo:docs/decisions/0068-sous-la-regle-dure-la-construction-suit-le-calendrier.md)) is withdrawn ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+What decides remains a **plan**: built separately and imported, the Problems screen judges it, and zero hard breaches proves that the need is achievable. The second question is the solver's. With the rule mandatory, its feasibility phase searches by **whole days**: the chain that fills a hole frees a day of the *streak* and not only of the ISO week, a day given back goes only to colleagues already present that day, and a day held in pieces is regrouped on fewer people ([ADR 0049](repo:docs/decisions/0049-la-regle-dure-des-jours-d-affilee-se-cherche-par-jours-entiers.md)).
 
 ## Closing late then opening early
 
@@ -78,7 +78,7 @@ The bounds are compared **as instants**, not as clock times: a 20:00-0:00 shift 
 
 ### One night, one penalty
 
-The rule reasons on **days**, not on pairs of shifts. The rest of a night is a single quantity (last end of D, first start of D+1), whereas a join by pairs bills it once per pair: someone who resumes at 8:00 then again at 10:00 paid twice for the same night, and removing the 10:00 seat halved the penalty without giving back a minute of sleep. The gradient the solver descends must be the deficit itself: the day is aggregated first (`max(fin)`, `min(début)`), then the two days are joined on the adjacency key. An evening cut in two is covered by the same move. `reposQuotidienMinimal` can afford the pairwise form: it is a binary floor, not a magnitude.
+The rule reasons on **days**, not on pairs of shifts. The rest of a night is a single quantity (last end of D, first start of D+1), whereas a join by pairs bills it once per pair: someone who resumes at 8:00 then again at 10:00 paid twice for the same night, and removing the 10:00 seat halved the penalty without giving back a minute of sleep. The gradient the solver descends must be the deficit itself: the day is aggregated first (`max(fin)`, `min(début)`), then the two days are joined on the adjacency key. An evening cut in two is covered by the same move.
 
 ### Why 22:00 and 10:00
 
@@ -86,7 +86,7 @@ The rule reasons on **days**, not on pairs of shifts. The rest of a night is a s
 
 ### The tension with continuity on a premium stand
 
-`eviterRoulementStandsPremium` pushes to keep the same faces on a premium stand; on a stand that opens and closes every day, avoiding closing then opening amounts to rotating them. Both rules are medium and weighted: the trade-off is set **per edition**, not in the code. On the anonymised real grid `festival-realiste-canicule`, the rule removes most of the clopening for a price of a few dozen points on the other rules. `scenario-complet` cannot answer the question: no timeslot there starts before 11:00, the rule cannot trigger, and a zero figure there is a grid artefact.
+`eviterRoulementStandsPremium` pushes to keep the same faces on a premium stand; on a stand that opens and closes every day, avoiding closing then opening amounts to rotating them. Both rules are medium and weighted: the trade-off is set **per edition**, not in the code.
 
 [D4153-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-2
 [L3121-16]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-16

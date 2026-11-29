@@ -4,15 +4,11 @@ twin: installer/securite-analyses-automatiques
 
 # The security checks that run on every version
 
-Automated scans protect the code and the image you deploy, on every push. You know what they see, what blocks a release and how an exception is justified: enough to answer an auditor or a reviewer, more than an operating task.
+Automated scans protect the code and the image you deploy, on every push.
 
 ## Automated scans
 
-What a tool finds on its own is checked on every push, not discovered by an
-audit. Each scan **fails in the PR's log**; those that can
-produce SARIF also publish it in the repository's *Security* tab, where an
-alert is triaged (fixed, false positive, accepted risk) with its reason. As the
-repository is public, this tab costs nothing.
+What a tool finds on its own is checked on every push, not discovered by an audit. Each scan **fails in the PR's log**; those that can produce SARIF also publish it in the repository's *Security* tab, where an alert is triaged (fixed, false positive, accepted risk) with its reason.
 
 | Scan | Where | What it sees | Its exceptions |
 | --- | --- | --- | --- |
@@ -76,7 +72,4 @@ input; the dump import even checks its own against
 `ALLOWED_TABLES`. The **values**, for their part, all travel as bound parameters
 (`ps.setString`, `ps.setLong`, `ps.setObject`).
 
-**Before adding a `nosemgrep`**, check the callers: if an identifier
-can come from an HTTP request, it is an SQL injection and not a false positive.
-That is what was done for these nine: every call site passes a literal
-string.
+**Before adding a `nosemgrep`**, check the callers: if an identifier can come from an HTTP request, it is an SQL injection and not a false positive.

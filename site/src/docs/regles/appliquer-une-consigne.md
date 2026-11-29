@@ -40,5 +40,3 @@ Chaque matin, l'application lit la prévision d'Open-Meteo pour les lieux de l'�
 - L'alerte s'allume et se règle par édition, dans Paramètres, onglet *Édition* (seuils par phénomène, préréglage suggéré). Elle suppose que l'hébergeur ne l'a pas coupée pour l'instance (voir [Autoriser les webhooks et l'alerte météo](../installer/appels-sortants.md)).
 
 ## Un plan de repli du jour sans consigne
-
-Pour essayer une vraie variante (autre grille, autre équipe), dupliquez l'édition plutôt que de poser une consigne : voir [Enchaîner les éditions](enchainer-les-editions.md#essayer-une-variante).

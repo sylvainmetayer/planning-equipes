@@ -15,8 +15,6 @@ At most one game category carries the `polyvalent` flag (partial unique index). 
 
 This last rule is **deliberately in tension** with `equilibrerCharge`: an all-rounder kept in reserve mechanically unbalances the load. The trade-off is carried by the levels: soft against medium, balancing wins except on a tie. As long as no game category is an all-rounder one, nobody is an all-rounder and the rule costs nothing. The all-rounder is reinforcement, not a specialist ([ADR 0017](repo:docs/decisions/0017-fragilite-le-ninja-est-un-renfort-pas-un-specialiste.md)).
 
-No rule currently expresses a preference for variety of stands: the one that penalised two seats of the same staff member on the same stand conflicted with `eviterRoulementStandsPremium` and `limiterTypologiesDistinctesParAnimateur`, which push towards stability. Restoring that need first means arbitrating it against those two rules.
-
 ## A quota per game category
 
 A game category can carry a cap, `maxCreneauxParAnimateur`, entered on its record. Empty, it means "no cap" and an edition that does not touch it does not change behaviour. The hard rule `plafondCreneauxParTypologie` enforces it ([ADR 0042](repo:docs/decisions/0042-quota-par-typologie-sur-la-typologie.md)). Two choices to know before using it:
@@ -28,7 +26,7 @@ The scope is the **whole edition**, never the day or the week. Since the rule is
 
 ## Travel time between two seats
 
-`eviterChangementEmplacementEloigne` looks only at two seats that touch (the end of one equals the start of the other) and judges 300 m as the crow flies with no notion of time. Someone who finishes at 14:00 at stand A and resumes at 14:10 at stand B, one kilometre away, was never examined; `limiterEmplacementsParJour` counts the zones of a day without looking at either order or distance.
+`eviterChangementEmplacementEloigne` looks only at two seats that touch (the end of one equals the start of the other) and judges 300 m as the crow flies with no notion of time. `limiterEmplacementsParJour` counts the zones of a day without looking at either order or distance.
 
 `trajetInsuffisantEntrePostes` fills that gap. The walking time between two geolocated locations is **crow-fly distance × detour factor ÷ walking speed**, rounded up to the minute: 1,000 m at 4 km/h with a factor of 1.3 makes 20 min. For two consecutive seats of the same staff member on the same day, at two different locations, separated by a **strictly positive** gap, each minute the gap is short by beyond the tolerance costs one medium point. A 10 min gap for a 20 min trip and 5 min of tolerance costs 5: the solver has a slope to descend, widen the gap or keep the person in the same place.
 
@@ -72,7 +70,7 @@ The "Qualité d'organisation" (organisation quality) rules read their thresholds
 | Trip tolerance | 5 min | same |
 | Grouped-arrival tolerance | 30 min | `arriveeGroupee`, reading of the grouped arrivals |
 
-None has a public-policy floor: they are comforts that the organiser arbitrates. Leaving both shift hours empty is a legitimate answer, which is how `eviterFermeturePuisOuverture` goes quiet ([ADR 0031](repo:docs/decisions/0031-signaler-le-plancher-sans-le-decider.md)). The scope of the game-category cap is the edition: the rule's `groupBy` carries only the staff member, with no date key, and a test locks it so that a refactor does not let it slide silently. The reasoning about 22:00 and 10:00 is in [Rest and consecutive days](repos-et-jours-d-affilee.md).
+None has a public-policy floor: they are comforts that the organiser arbitrates. Leaving both shift hours empty is a legitimate answer, which is how `eviterFermeturePuisOuverture` goes quiet ([ADR 0031](repo:docs/decisions/0031-signaler-le-plancher-sans-le-decider.md)). The reasoning about 22:00 and 10:00 is in [Rest and consecutive days](repos-et-jours-d-affilee.md).
 
 ## Stability of the published plan
 
@@ -108,7 +106,5 @@ During the event, a solve receives the seats of timeslots already started **take
 
 - a past seat **counts**: it stays in every stream, group and join. What someone worked yesterday conditions the rest they are owed tonight, the hours they have left in the week, the consecutive days they reach;
 - a past seat is **never blamed**: a match whose seats are all past (a hole from yesterday, a minor at night yesterday, a meal break missed yesterday) is history the solver cannot repair, and charging it would stop a feasible future from reaching zero hard. A match is charged only if at least one of the seats it involves is not past.
-
-Concretely: a per-seat rule ignores the past seat; a per-pair rule does not charge a pair whose two seats are past; a rule grouped by staff member and day or week counts everything but charges the group only if it still holds an upcoming seat; the affinity reward follows the same reading. The diagnostics that replay the score on the saved plan (Planning rules, `diagnostiquer_plan`, floors, simulations) go through the same constraint provider and therefore read the same thing. The analyses that count outside the solver (Breaks, Staffing need, grid check, Hours) always **describe** the past, including what went wrong in it: they say what was done without blaming it either.
 
 **A medium floor during the event, accepted.** `equilibrerCharge` and `equilibrerCreneauxPenibles` measure the whole edition, past seats included (what each person has already worked makes fairness readable), and are charged only as long as a seat is upcoming. But the solve can now move only the future: a gap already dug before today cannot be made up, and the medium score keeps a floor that no rerun brings back to zero. It is neither flagged like the [per-rule floors](doser-et-desactiver-les-regles.md) nor subtracted: the score of a solve during the event is compared with the previous one, not with zero. Lifting it would require measuring balance only on the future, which would invert the rule: the staff member already loaded yesterday would become "to be loaded" again tomorrow.

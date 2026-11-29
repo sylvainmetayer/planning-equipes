@@ -41,7 +41,7 @@ The time is given in the `NOTIFICATIONS_TIMEZONE` time zone, that of the event. 
 
 On an instance that is **not** public, both guards do nothing, and the application says at boot that they are ignored if you set them: your team's own instance has no reason to refuse its organiser.
 
-The counter lives **in memory**: a restart resets it to zero, which is enough against the abuse in view. So does the queue: see below. For a demo, an order of magnitude: a quota of a dozen per hour and a queue of two, with `SOLVER_SECONDS_LIMIT_MAX` lowered to what a visitor is patient enough to wait for. The choice to limit here rather than at the reverse proxy is [ADR 0075](repo:docs/decisions/0075-quota-de-calcul-de-l-instance-dans-l-application.md), limited to public instances by [ADR 0110](repo:docs/decisions/0110-budget-de-calcul-d-instance-file-en-memoire-quota-public.md).
+The counter lives **in memory**: a restart resets it to zero, which is enough against the abuse in view. So does the queue: see below. For a demo, an order of magnitude: a quota of a dozen per hour and a queue of two, with `SOLVER_SECONDS_LIMIT_MAX` lowered to what a visitor is patient enough to wait for.
 
 ## The queue is in memory
 
@@ -58,7 +58,7 @@ The image sets up the JVM accordingly, through `JDK_JAVA_OPTIONS`:
 | `-XX:MaxRAMPercentage=75` | 25% of the container limit | With 25%, the heap tops out at 512 MB under 2 GB (256 MB under 1 GB) and the solver spends its time collecting. Three quarters leave the rest (metaspace, compiled code, stacks, buffers, about 200 MB measured during a solve) outside the heap |
 | `-XX:+UseParallelGC` | G1, or Serial in a container with fewer than two cores or about 1.8 GB | The collector built for throughput, where G1 aims for short pauses: a solve that allocates a lot gains from it, for pauses of the order of a tenth of a second, with no effect on the screens |
 
-On a small machine (a Raspberry Pi 4, three cores allocated, with an image built locally for arm64: the registry's one targets only `linux/amd64`), these two options together make the local search evaluate **more than twice as many moves per second** as the defaults under 1 GB (a 256 MB heap and Serial). On a workstation, the difference is barely visible. The same data follows the same trajectory, only faster: in the same solve time, the solver therefore goes further, and the plan obtained may differ, for the better, from the previous one.
+On a small machine (a Raspberry Pi 4, three cores allocated, with an image built locally for arm64: the registry's one targets only `linux/amd64`), these two options together make the local search evaluate **more than twice as many moves per second** as the defaults under 1 GB (a 256 MB heap and Serial).
 
 Three consequences for you:
 
@@ -88,9 +88,6 @@ The direct engine ([decision 0087](repo:docs/decisions/0087-un-second-moteur-de-
   | "… carries two states", "… carries two ceilings", "not exactly one set of parameters" | A duplicated fact, which no table allows |
   | "… seat × staff member pairs" | More than 15 million pairs (15,000 seats for 1,000 staff members, for example): the engine's table no longer fits in a small machine. A current edition has fewer than a million; `extreme-09-120j-400stands-1000animateurs-cumul` (41,370 seats, 1,000 staff members) has 41 million. Under the `hand` default, the job **fails**, with no fallback to Timefold: an instance of that size sets `SOLVER_ENGINE=timefold` before launching a solve |
   | "the score … is outside what the engine can order" | More than 500 million soft points, or a medium of the same order: excessive weights |
-
-- "Le moteur direct s'est contredit dans son propre score" (the direct engine contradicted itself in its own score) and "a échoué sur une erreur inattendue" (failed on an unexpected error) are not refusals but engine defects: report them, with the application log.
-- The log says which engine searched: every solve starts with "Solve with the HAND engine" (or `TIMEFOLD`), and a direct-engine plan accepted by the referee leaves "The direct engine's plan is refereed by Timefold at the same score", followed by the score.
 
 On a small machine, the direct engine asks for no more than Timefold's search. Measurement on `festival-hivernal` (3,438 seats, 153 staff members), two shared cores, the JVM bounded like the production container (1.5 GB heap, `ParallelGC`), 300 s, seed 0, one solve at a time:
 

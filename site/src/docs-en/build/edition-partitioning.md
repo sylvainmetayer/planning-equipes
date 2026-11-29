@@ -22,7 +22,7 @@ The client designates its edition with the `X-Edition-Id` header, request by req
 3. the `X-Edition-Id` header, which must designate a known edition, otherwise `400 EDITION_INCONNUE`;
 4. nothing else: without a header, `400 EDITION_REQUISE`.
 
-There is no fallback to a "default edition". Answering "the first one" is exactly how one edition's data ends up in another: a tab left on a deleted edition, an assistant that forgot its argument. The frontend chooses its edition before any screen (`editionChosenGuard`).
+There is no fallback to a "default edition". The frontend chooses its edition before any screen (`editionChosenGuard`).
 
 Outside a request, `EditionContext` throws instead of guessing. Work that outlives its request, such as a solve or the notification scheduler, must name its edition through `executeIn`. Only a request context that no client opened (the MCP transport around a tool not targeted at an edition, the test harness) resolves to the active edition; a targeted MCP tool first refuses the call that lacks its `edition` argument.
 
@@ -34,7 +34,7 @@ Outside a request, `EditionContext` throws instead of guessing. Work that outliv
 
 `JdbcEditionScope` prepares each query with the current edition already bound to its first parameter (`prepareScoped`): the `edition_id = ?` predicate is written first and the other parameters count from 2. It also opens transactions (see below).
 
-It is not the helper that guarantees the predicate, it is `IsolationEditionStructurelleTest`. It reads the SQL of the whole backend and fails on any query aimed at a business table without `edition_id`. It follows indirection: `static final` constant, local variable, concatenation, parameter of a private helper. Writing the query in a variable before preparing it therefore does not hide it from the test.
+It is not the helper that guarantees the predicate, it is `IsolationEditionStructurelleTest`. It reads the SQL of the whole backend and fails on any query aimed at a business table without `edition_id`. It follows indirection: `static final` constant, local variable, concatenation, parameter of a private helper.
 
 A form it cannot follow (`StringBuilder`, `String.join`, a constant of another class, a variable reassigned after its declaration) makes the test fail, unless it is listed in `INDIRECTIONS_ASSUMEES` with a written reason. Every table named by a prepared query that it resolves must be declared either partitioned (`TABLES_METIER`) or global with its motive (`TABLES_HORS_EDITION`).
 
@@ -50,13 +50,11 @@ There is no transaction manager. Each `JdbcEditionScope.write` or `writeAndRetur
 
 A unit of work that must write everything or nothing (a stand with the game categories and the location it names, an import) does its writes under a single `write` and passes its `Connection` to the repositories and services that take one. A method that takes a `Connection` joins the caller's transaction; one that does not commits on its own. The rule is in the signature, and that is why `@Transactional` was not chosen: an interceptor would give the same call one meaning or the other depending on an annotation placed several frames up, and the scope's manual `commit()` would throw under JTA.
 
-Narayana is nevertheless already on the classpath, and a prototype showed that six lines in the scope would make it a JTA participant. The study is closed without adoption, with its quantified safeguards, in [ADR 0028](repo:docs/decisions/0028-transactions-declaratives-narayana.md).
-
 ## Comparing two editions without mixing them
 
 Comparing two snapshots, or the reference data of two editions (`EditionDeltaService`), requires no cross-edition query. Each side is read in its own edition, through `EditionContext.executeIn` and the ordinary services, then the comparison is done in memory.
 
-It never matches two rows by their identifier: two editions number their records from the same counter, so that `A151` can designate two people ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). For the same reason, no date is compared as is: the grid, and the dated windows or date-based rules of a stand, are aligned on the rank of the opening day. Constraint settings are compared by their effective value: a weight entered equal to the default is not a difference.
+It never matches two rows by their identifier: two editions number their records from the same counter, so that `A151` can designate two people ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). For the same reason, no date is compared as is: the grid, and the dated windows or date-based rules of a stand, are aligned on the rank of the opening day.
 
 ## Only one edition speaks to the outside
 

@@ -22,7 +22,7 @@ Rules are grouped by family in `solver/constraints/`, one private method per rul
 | `QualiteConstraints` | organisational quality (medium) |
 | `PreferenceConstraints` | preferences (soft) |
 
-Decide the level too. The prescriptive type of ad hoc exception, `INCOMPATIBILITE`, is a hard breach, at the same rank as the legal rules and the minors: never demote it. `AFFINITE` is the only deliberate exception, a soft reward: never promote it to hard, it would be a forced assignment in disguise. A weight never changes the level of a rule: if the same check must be both weighted *and* held hard, that is two rules, as for [days in a row](repos-et-jours-d-affilee.md).
+Decide the level too. A weight never changes the level of a rule: if the same check must be both weighted *and* held hard, that is two rules, as for [days in a row](repos-et-jours-d-affilee.md).
 
 ## 2. Write the constraint method
 
@@ -69,8 +69,6 @@ In [`handsearch`](repo:src/main/java/dev/sylvain/planning/solver/handsearch/Rule
 | the cost of a staff member that reads another's seats (a relay, the adult a minor needs, an ad hoc pair) | `set` then rereads whoever depends on the seat that moved |
 
 3. Respect what the stream respects: past seats (`PastSeats`) are your responsibility, the switch and the weight come from `cost`.
-
-Nothing in this package imports `ai.timefold.solver.core.impl`, injects a bean or reads a configuration: it runs as is in the remote solve worker.
 
 Two tests say whether the second writing is right. `HandSearchCoverageStructuralTest` fails, by name, on a rule the catalogue knows and the score ignores, or on a constant nothing loads. `HandSearchDifferentialTest` compares the two engines rule by rule, and requires every rule to have been compared at least once on a non-zero score: if no case makes it bite, give `HandSearchFixtures.fabricateBranches` something to do so.
 

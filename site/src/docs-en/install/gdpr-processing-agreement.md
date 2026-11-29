@@ -4,7 +4,7 @@ twin: installer/rgpd-sous-traitance
 
 # Sign the processing agreement with your client
 
-Before the first production release, even for free hosting, you must have signed with your client a written agreement whose content is set by article 28 of the GDPR; for a solo integrator and an association, it fits on two pages. This page gives the six points to put in it, what each contains for this application and what not to sign. It is not legal advice: the exact classification of the data controller in an association and the scope of the assistance commitment deserve a lawyer's look.
+Before the first production release, even for free hosting, you must have signed with your client a written agreement whose content is set by article 28 of the GDPR; for a solo integrator and an association, it fits on two pages. This page gives the six points to put in it, what each contains for this application and what not to sign.
 
 The deadline is the first production release, even for free
 hosting. Article 28 does not require a commercial contract: it requires a written document

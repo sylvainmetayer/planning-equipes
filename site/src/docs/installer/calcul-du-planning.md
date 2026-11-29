@@ -38,7 +38,7 @@ L'heure est donnée dans le fuseau de `NOTIFICATIONS_TIMEZONE`, celui de l'évé
 
 Sur une instance qui n'est **pas** publique, les deux gardes ne font rien, et l'application dit au démarrage qu'elles sont ignorées si vous les avez posées : l'instance de votre équipe n'a aucune raison de refuser son organisateur.
 
-Le compteur vit **en mémoire** : un redémarrage le remet à zéro, ce qui suffit contre l'abus visé. La file d'attente elle aussi : voir plus bas. Pour une démonstration, un ordre de grandeur : un quota d'une douzaine par heure et une file de deux, avec `SOLVER_SECONDS_LIMIT_MAX` abaissé à ce qu'un visiteur a la patience d'attendre. Le choix de borner ici plutôt qu'au reverse proxy est [l'ADR 0075](repo:docs/decisions/0075-quota-de-calcul-de-l-instance-dans-l-application.md), limité aux instances publiques par [l'ADR 0110](repo:docs/decisions/0110-budget-de-calcul-d-instance-file-en-memoire-quota-public.md).
+Le compteur vit **en mémoire** : un redémarrage le remet à zéro, ce qui suffit contre l'abus visé. La file d'attente elle aussi : voir plus bas. Pour une démonstration, un ordre de grandeur : un quota d'une douzaine par heure et une file de deux, avec `SOLVER_SECONDS_LIMIT_MAX` abaissé à ce qu'un visiteur a la patience d'attendre.
 
 ## La file d'attente est en mémoire
 
@@ -55,7 +55,7 @@ L'image règle la JVM en conséquence, par `JDK_JAVA_OPTIONS` :
 | `-XX:MaxRAMPercentage=75` | 25 % de la limite du conteneur | Avec 25 %, le tas plafonne à 512 Mo sous 2 Go (256 Mo sous 1 Go) et le solveur passe son temps à collecter. Trois quarts laissent le reste (métaspace, code compilé, piles, tampons, environ 200 Mo mesurés pendant un calcul) hors du tas |
 | `-XX:+UseParallelGC` | G1, ou Serial dans un conteneur de moins de deux cœurs ou d'environ 1,8 Go | Le collecteur fait pour le débit, là où G1 vise des pauses courtes : un calcul qui alloue beaucoup y gagne, pour des pauses de l'ordre du dixième de seconde, sans effet sur les écrans |
 
-Sur une petite machine (un Raspberry Pi 4, trois cœurs alloués, avec une image construite sur place pour arm64 : celle du registre ne vise que `linux/amd64`), ces deux options ensemble font évaluer à la recherche locale **plus de deux fois plus de coups par seconde** que les défauts sous 1 Go (un tas de 256 Mo et Serial). Sur un poste de travail, la différence se voit à peine. Les mêmes données suivent la même trajectoire, seulement plus vite : dans le même temps de calcul, le solveur va donc plus loin, et le plan obtenu peut différer, en mieux, de celui d'avant.
+Sur une petite machine (un Raspberry Pi 4, trois cœurs alloués, avec une image construite sur place pour arm64 : celle du registre ne vise que `linux/amd64`), ces deux options ensemble font évaluer à la recherche locale **plus de deux fois plus de coups par seconde** que les défauts sous 1 Go (un tas de 256 Mo et Serial).
 
 Trois conséquences pour vous :
 
@@ -85,9 +85,6 @@ Le moteur direct ([décision 0087](repo:docs/decisions/0087-un-second-moteur-de-
   | « … porte deux états », « … porte deux plafonds », « pas exactement un jeu de paramètres » | Un fait en double, qu'aucune table ne permet |
   | « … couples siège × animateur » | Plus de 15 millions de couples (15 000 sièges pour 1 000 animateurs, par exemple) : la table du moteur n'y tient plus dans une petite machine. Une édition courante en compte moins d'un million ; `extreme-09-120j-400stands-1000animateurs-cumul` (41 370 sièges, 1 000 animateurs) en compte 41 millions. Sous le défaut `hand`, la tâche **échoue**, sans repli sur Timefold : une instance de cette taille règle `SOLVER_ENGINE=timefold` avant de lancer un calcul |
   | « le score … sort de ce que le moteur sait ordonner » | Plus de 500 millions de points soft, ou un medium du même ordre : des poids démesurés |
-
-- « Le moteur direct s'est contredit dans son propre score » et « a échoué sur une erreur inattendue » ne sont pas des refus mais des défauts du moteur : signalez-les, avec le journal de l'application.
-- Le journal dit quel moteur a cherché : chaque calcul commence par « Solve with the HAND engine » (ou `TIMEFOLD`), et un plan du moteur direct accepté par l'arbitre laisse « The direct engine's plan is refereed by Timefold at the same score », suivi du score.
 
 Sur une petite machine, le moteur direct ne demande pas plus que la recherche de Timefold. Mesure sur `festival-hivernal` (3 438 sièges, 153 animateurs), deux cœurs partagés, la JVM bornée comme le conteneur de production (tas de 1,5 Go, `ParallelGC`), 300 s, graine 0, une résolution à la fois :
 

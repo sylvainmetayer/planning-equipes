@@ -4,49 +4,18 @@ twin: installer/securite-roles-et-droits
 
 # Knowing what each role can call
 
-Each role of the application (administrator, organiser, stand manager, HR right) opens a precise scope of routes. You will know which, how far an organiser's right goes, and how the repository prevents a new route from opening to a role without someone having decided it. Rights are granted in Settings › Accounts; the accounts themselves come from [the OIDC directory](oidc.md) or from [local accounts](securite-acces-administration.md#les-quatre-portes-de-ladministration).
+Each role of the application (administrator, organiser, stand manager, HR right) opens a precise scope of routes. Rights are granted in Settings › Accounts; the accounts themselves come from [the OIDC directory](oidc.md) or from [local accounts](securite-acces-administration.md#les-quatre-portes-de-ladministration).
 
 ## What the organiser role does not open
 
-The `organisateur` role opens `/api` only in the editions that its rights in
-force name (an "all editions" right covers them all): an edition
-outside its rights is refused like a nonexistent edition
-(`EDITION_INCONNUE`, 400) and absent from the list of editions. It does not open
-the instance routes, reserved to `admin` (403): accounts, webhooks, MCP key,
-backups, export and import of the whole database, Debug screen, solve
-machine, login journal, simulated clock, creation, renaming,
-duplication, activation and deletion of an edition, comparison of two
-editions. Scenario import remains open to the organiser, in their current edition
-only: an `edition:` section that designates another one, or one to
-create, is refused (400). The inventory is kept by `InstanceRoutesStructuralTest` (resources) and by `RoutesOuvertesStructuralTest` (route by route, described above); a new unclassified resource or route fails the build. The `responsable_stand` role opens only `/api/responsable/*`
-([ADR 0095](repo:docs/decisions/0095-le-responsable-de-stand-lit-son-stand.md), detailed below). The `lecteur` role (one edition) sees like an organiser, without the staff espace token, but the server refuses any write, any solve and any export of raw data; only PDFs and ICS go through ([ADR 0099](repo:docs/decisions/0099-le-lecteur-voit-sans-rien-ecrire.md), inventory: `RoutesLecteurStructuralTest`). `/mcp`
-also accepts an OAuth token from the provider, under the same rights (see
-[`mcp-connexion.md`](../comprendre/mcp-connexion.md)); its API key remains. Local accounts with a password, open
-even behind a provider, are described in
-[local accounts](comptes-locaux.md) and
-[administration login](securite-acces-administration.md#les-quatre-portes-de-ladministration).
+The `organisateur` role opens `/api` only in the editions that its rights in force name (an "all editions" right covers them all): an edition outside its rights is refused like a nonexistent edition (`EDITION_INCONNUE`, 400) and absent from the list of editions. It does not open the instance routes, reserved to `admin` (403): accounts, webhooks, MCP key, backups, export and import of the whole database, Debug screen, solve machine, login journal, simulated clock, creation, renaming, duplication, activation and deletion of an edition, comparison of two editions. Scenario import remains open to the organiser, in their current edition only: an `edition:` section that designates another one, or one to create, is refused (400). The `responsable_stand` role opens only `/api/responsable/*` ([ADR 0095](repo:docs/decisions/0095-le-responsable-de-stand-lit-son-stand.md), detailed below). The `lecteur` role (one edition) sees like an organiser, without the staff espace token, but the server refuses any write, any solve and any export of raw data; only PDFs and ICS go through ([ADR 0099](repo:docs/decisions/0099-le-lecteur-voit-sans-rien-ecrire.md), inventory: `RoutesLecteurStructuralTest`). `/mcp` also accepts an OAuth token from the provider, under the same rights (see [`mcp-connexion.md`](../comprendre/mcp-connexion.md)); its API key remains. Local accounts with a password, open even behind a provider, are described in [local accounts](comptes-locaux.md) and [administration login](securite-acces-administration.md#les-quatre-portes-de-ladministration).
 
 ## Classifying routes by role
-
-`InstanceRoutesStructuralTest` classifies whole resources: to the organiser
-(per edition), to the public, to administrators (`@InstanceOnly`) or to the
-stand manager. In a resource open to the organiser, a
-**new method is open to them too** as long as nobody marks it
-`@InstanceOnly`: this is the blind spot that `RoutesOuvertesStructuralTest` closes.
-It holds two versioned inventories, one route per line
-(`Class#method VERB /path`, the verb and path telling two
-overloads apart); a sub-resource or an inherited route, which the inventory would not
-see, fails the test:
 
 | File (`src/test/resources/`) | What it lists |
 | --- | --- |
 | `routes-organisateur.txt` | Every route of a "per edition" resource that is not `@InstanceOnly` |
 | `routes-responsable.txt` | The routes of `ResponsableResource` (read-only) |
-
-A route absent from both fails the test, **which prints the line to add**;
-a line that no longer designates any route fails too. Adding the line says
-"open to the organiser, on purpose"; otherwise, annotate the method `@InstanceOnly`
-(and add it to `INSTANCE_ROUTES` of the first test).
 
 ## The stand manager: a read right, not one more door
 
@@ -65,18 +34,11 @@ contain it), and `@RolesAllowed` doubles the HTTP rule on each method.
   stands of the account's rights in force, and returns an empty view when nothing
   opens (right expired, withdrawn, account disabled, edition inactive): the
   response does not tell "not yours" from "does not exist".
-- **A projection, never the domain**: hours, filled and empty seats
-  and, depending on the setting, first name and surname. No address, phone, age or
-  minor status; `ResponsableProjectionStructurelleTest` reads the types of the
-  record. The plan read is the **published** plan, never the working plan.
+- **A projection, never the domain**: hours, filled and empty seats and, depending on the setting, first name and surname. No address, phone, age or minor status; The plan read is the **published** plan, never the working plan.
 - **Nothing is cached**: both routes answer `Cache-Control: no-store`.
 - **Only administrators set the visibility of names** (`@InstanceOnly`).
 - **The sheet follows the same setting**: it is built from the
   same view, not from a second read.
-- `ResponsableResourceTest` sweeps all the `GET` routes **with no path
-  parameter** of the published contract with the token of a manager of stand S: none answers `403` wrongly, and
-  no body contains the name of a staff member of another stand, the name of another
-  stand or, when the setting says "Shifts only", any name at all.
 
 ## The HR right: the compliance report, one edition at a time
 
@@ -106,6 +68,3 @@ organiser with no HR right reads none of this.
   session required), never another's. The data lives in `animateur_contact`, not in
   `Animateur`: `ContactsEspaceTest` looks for the number entered in the espace in a colleague's espace,
   the records and the exported scenario and finds it nowhere.
-- `RhResourceTest` covers: the organiser with no HR right (`403`), the HR person of another
-  edition (`404`), the administrator (all editions), the absence of
-  the edition header and the trace in the journal.

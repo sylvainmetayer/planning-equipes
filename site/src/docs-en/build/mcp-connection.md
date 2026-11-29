@@ -79,7 +79,7 @@ The ceiling does not limit guessing: 120 requests per minute make more than seve
 | `PLANNING_MCP_LOCKOUT_DURATION` | `PT10M` | Duration of the block |
 
 - **Configuring a client does not lock.** A request with no key at all receives its `401` without counting anything, and a request that authenticates clears the series. Only a key presented and refused counts, which includes the right key of a header required by `PLANNING_MCP_REQUIRED_HEADERS`.
-- **An attempt is counted before it is made.** A request that presents a key reserves its failure slot before authentication and gives it back as soon as the status is written. A burst of keys in parallel therefore never exceeds `PLANNING_MCP_MAX_FAILURES` attempts, whereas counting the `401` afterwards let through as many as the burst contained. As long as these slots are taken, the next request receives `429` with a `Retry-After` of one second.
+- **An attempt is counted before it is made.** A request that presents a key reserves its failure slot before authentication and gives it back as soon as the status is written. As long as these slots are taken, the next request receives `429` with a `Retry-After` of one second.
 
 ## Getting past an access proxy
 
@@ -94,15 +94,7 @@ The interface's MCP page detects the proxy through the `X-Pangolin` response hea
 
 ## Connecting from a free plan
 
-The MCP connector is paid at most consumer assistants. What sets free plans apart is **what the client can present as authentication**: a client that sends neither a free header nor `Authorization: Bearer` cannot carry the key. These plans change fast, so re-read this table before relying on it (state as of September 2026).
-
-| Client | MCP connector on the free plan | What it presents | Usable with the key |
-| --- | --- | --- | --- |
-| Le Chat (Mistral) | yes | free header, Bearer, Basic, OAuth 2.1 | yes, in the dedicated header |
-| Claude on the web | yes, a single connector | OAuth or nothing, no free header | no, without OAuth configured |
-| Claude Desktop | yes | free header, through the `mcp-remote` bridge | yes, with the configuration the MCP page displays |
-| VS Code with Copilot Free | yes | free header | yes |
-| ChatGPT | no | | no |
+The MCP connector is paid with most mainstream assistants. What separates the free tiers is **what the client can present as authentication**: a client that sends neither a free header nor `Authorization: Bearer` cannot carry the key, and can connect only through OAuth. These tiers change fast: check what your client presents before relying on it.
 
 A **hosted client** (Le Chat, Claude on the web) opens the connection from its servers: the instance must be reachable from the public Internet, the situation that `PLANNING_MCP_REQUIRED_HEADERS` hardens. It has no stable address, so a proxy that filters by country, by range or by SSO blocks it: open `/mcp` with a rule on the path, not on the caller, and let the key stand guard. A **local client** (Claude Desktop with `mcp-remote`, VS Code) calls from the workstation: an instance open only on the organisation's network remains reachable, at the price of one installation per person and a Node for the bridge. A usage-billed API key, put in a free client, is a third route that is often dismissed by confusing it with a subscription: an organisation key serves everyone.
 
@@ -112,11 +104,10 @@ A **hosted client** (Le Chat, Claude on the web) opens the connection from its s
 
 The id says nothing about the person, structurally: the application assigns it (`A1`, `A2`… within each edition, [ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)), never a caller or an import from the name, otherwise `marie.dupont` would make the person stand out in every response. The creation tools (`creer_animateur`, `creer_stand`, `creer_emplacement`, `creer_typologie`, `creer_contrainte_ad_hoc`, `creer_edition`, with or without `source`) therefore take no id and return the one they assigned. A stand, a game category or a location is created with an optional readable `code`, and the tools that cite a game category or a location accept the id as well as the code.
 
-Four mechanisms hold the rule:
+Three mechanisms hold the rule, and `McpConfidentialiteStructurelleTest` fails the build if a tool exposes `Animateur` or a personal field:
 
 1. **Views, never the domain objects.** Each tool returns a dedicated `record` with no accessor to a personal field.
 2. **Anonymised breach messages.** `ViolationFormatter` writes "First name Last name (id)" for the web interface, `AnonymisationViolations` rewrites it as "animateur id" and removes the reason of an ad hoc constraint before any MCP output. It starts from the edition's records: the exact label of each known staff member is replaced, whatever the shape of the name (one word, an initial, a digit). Recognition by shape comes only afterwards, for what the reference data no longer knows, because a saved row can outlive the record it names. Its worst case is a damaged label, never a name that leaks; a known stand whose name has this shape is spared.
 3. **Free texts leave as "filled in or not".** The reason for a swap request, the comment of a declaration, the organisation's answer, the reason for a lock or an ad hoc constraint: this is where a name or a medical appointment comes back ("I'm covering for Marie D."), and no filter tells it apart from a harmless sentence. The views carry `motifRenseigne`, `commentaireRenseigne`, `raisonRenseignee`. Writing stays open: refusing a request or a declaration always takes the comment that the staff member will read. The closing reason of a stand leaves as is, it describes a stand.
-4. **A structural test.** `McpConfidentialiteStructurelleTest` walks through all the `@Tool` by reflection and fails if one exposes `Animateur` or a field `prenom`, `dateNaissance`, `email`, `accessToken`, `commentaire`, `urgenceNom`, `urgenceTelephone`, `representantNom`, `representantTelephone`, `commentaireAdmin` or `raison`, including through generics.
 
 Two consequences on the write side. `modifier_animateur` **merges** instead of replacing, unlike the REST `PUT`: an assistant that cannot read last name, first name and date of birth cannot send them back, and a full replacement would erase them. And all the tools that create or modify a staff member, a stand or a timeslot go through the same `write*` of `ReferenceDataService` as the REST resources: it re-reads the record before writing, notes the fields that moved for the journal and returns the consistency warnings. These warnings cross as **codes** (`INDISPONIBILITE_HORS_EVENEMENT`, `MINEUR_PENDANT_EVENEMENT`…), never as sentences, because the message of a warning about a minor dates their coming of age, hence their date of birth shifted by eighteen years. `LayeringStructuralTest` forbids a bare `create*` or `update*` outside the facade.

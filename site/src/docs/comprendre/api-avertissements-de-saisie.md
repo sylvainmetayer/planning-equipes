@@ -58,8 +58,6 @@ Les trois avertissements de stand sur l'horaire (`STAND_FENETRE_SANS_EFFET`, `ST
 
 Une `Edition` ne porte ni dates ni drapeau « en cours » : l'événement court du premier au dernier créneau, la même dérivation que la collecte des disponibilités. Une édition sans aucun créneau n'a donc aucune borne et n'émet aucun avertissement : en inventer une produirait un faux positif sur l'écran même par lequel une nouvelle édition commence.
 
-Les horaires des stands sont lus récurrences développées, et développées contre le créneau en cours d'écriture. Sans cela, un créneau créé sur une date neuve verrait fermés tous les stands programmés par règle, et l'avertissement crierait au loup sur la saisie la plus banale.
-
 ## Ce que les messages ne disent pas
 
 Un avertissement nomme un animateur par son identifiant seul, jamais par ses nom et prénom ni sa date de naissance. Le navigateur recopie chaque message dans un journal `localStorage` qui survit à la déconnexion, et l'identité d'un mineur n'a rien à y faire (voir [la protection des données](../installer/rgpd.md)). L'IHM va plus loin sur un seul type : la phrase `MINEUR_PENDANT_EVENEMENT` est affichée mais pas journalisée, parce qu'en nommant le jour des 18 ans elle permettrait de recalculer la date de naissance.

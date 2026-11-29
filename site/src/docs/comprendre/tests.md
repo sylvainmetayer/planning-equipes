@@ -14,13 +14,11 @@ Vous saurez quelle famille de tests lancer selon ce que vous modifiez, comment b
 | Frontend | Vitest, jsdom | l'orchestration des pages ; job CI dédié, pas branché sur la phase Maven |
 | Bout en bout | Playwright | ce qu'un navigateur fait vraiment, voir [plus bas](#les-tests-de-bout-en-bout) |
 
-Un test de service neuf naît unitaire : les services se construisent sans conteneur (`new PlanningService(…)` avec `EmptyReferenceData`, comme dans `PlanningServicePlainTest`, `PlanningHardConstraintsTest` ou le harnais `ScenarioLadder`), et le lecteur de scénarios est pur et statique. Un `@QuarkusTest` reste la bonne réponse quand le test porte sur le transport (une route, un code HTTP, un en-tête), sur une migration ou sur le câblage. Pour une règle métier que l'on peut appeler directement, il ne l'est pas.
+Un test de service neuf naît unitaire : les services se construisent sans conteneur (`new PlanningService(…)` avec `EmptyReferenceData`, comme dans `PlanningServicePlainTest`, `PlanningHardConstraintsTest` ou le harnais `ScenarioLadder`), et le lecteur de scénarios est pur et statique. Un `@QuarkusTest` reste la bonne réponse quand le test porte sur le transport (une route, un code HTTP, un en-tête), sur une migration ou sur le câblage.
 
 Un test qui attend un traitement asynchrone (une résolution qui aboutit, un job qui quitte la file, le solveur qui se libère) passe par Awaitility (`await().atMost(…).until(…)`, dépendance de test gérée par le BOM Quarkus) sur la condition réellement attendue, jamais par `Thread.sleep` : l'attente s'arrête dès que la condition tient, et son échec dit ce qui manquait. Quand seul le temps doit passer (une fenêtre de limitation qui lit l'horloge murale), `await().pollDelay(…)` le dit explicitement.
 
 ## Lancer chaque ensemble
-
-Toute commande qui dure une minute ou plus se lance en tâche de fond depuis une session d'agent, pour ne pas bloquer le tour ni boucler sur un `sleep`.
 
 | Commande | Ce qu'elle joue |
 | --- | --- |
@@ -41,7 +39,7 @@ Un conteneur neuf joue la suite entière avec JDK 25 et PostgreSQL pris dans `ap
 
 ## La boucle sans conteneur
 
-`./mvnw test -Punit` joue environ quatorze cents tests en une minute et demie, sans Docker, sans PostgreSQL et sans dev services. C'est la boucle de travail, jamais la preuve : la CI joue la suite entière et c'est elle qu'il faut avoir vue verte avant de pousser. Les classes qui démarrent l'application coûtent l'essentiel du temps de la suite, et le profil existe pour les mettre à part.
+`./mvnw test -Punit` joue environ quatorze cents tests en une minute et demie, sans Docker, sans PostgreSQL et sans dev services. C'est la boucle de travail, jamais la preuve : la CI joue la suite entière et c'est elle qu'il faut avoir vue verte avant de pousser.
 
 Ce que le profil écarte est écrit dans `src/test/container-tests.txt`, un chemin par ligne, que le profil passe à surefire comme `excludesFile`. C'est une exclusion à la sélection et non une étiquette JUnit : un `@Tag` est filtré après la découverte, or charger une classe `@QuarkusTest` construit l'application, dev services compris, avant que le moindre filtre ne soit consulté.
 
@@ -61,21 +59,13 @@ Un test structurel ne joue aucun scénario : il relit le code (sources, annotati
 | --- | --- |
 | Le prédicat `edition_id` sur toute requête métier, y compris à travers variables et constantes | `IsolationEditionStructurelleTest` ([cloisonnement](cloisonnement-par-edition.md)) |
 | Aucun nom d'animateur ne sort par MCP ; chaque outil nomme son édition, déclare ses quatre indices, traduit les refus métier, dit ce qui se passe pendant un calcul | `McpConfidentialiteStructurelleTest`, `McpEditionStructurelleTest`, `McpAnnotationsStructurelleTest`, `McpRefusMetierStructurelleTest`, `McpWarnsWhileSolvingStructuralTest` ([outils MCP](mcp-outils.md)) |
-| Les trois écritures du nom d'une contrainte : `actif(stream, "X")`, `.asConstraint("X")` et le catalogue | `ConstraintToggleStructurelleTest` et `ConstraintCatalogTest` |
 | Les deux moteurs scorent les mêmes règles | `HandSearchCoverageStructuralTest`, `HandSearchDifferentialTest` ([tests du solveur](tests-de-scenarios.md)) |
 | Un référentiel figé par la phase de l'édition refuse toute écriture ; une écriture qu'un calcul annulerait est refusée | `GelReferentielStructuralTest`, `RefusedWhileSolvingStructuralTest` |
 | Seule l'édition active publie et envoie des mails | `ActiveEditionEmissionStructuralTest` |
 | Toute route d'écriture et tout outil d'écriture sont au catalogue des actions journalisées | `JournalCoverageStructurelleTest` |
 | Chaque table de référentiel porte `modifie_le` et sa précondition d'écriture | `WriteStampStructurelleTest` |
 | Une migration appliquée ne change pas ; une nouvelle a sa ligne d'empreinte | `FlywayMigrationsFrozenTest` (`migrations-empreintes.txt`) |
-| Les clés JSON exposées ne bougent pas en silence | `JsonContractTest` (`json-contract.txt`) |
-| Les couches (un outil MCP appelle un service, jamais une ressource) | `LayeringStructuralTest` |
-| Le dépôt n'importe `ai.timefold.solver.core.impl` qu'aux endroits recensés | `TimefoldInternalApiStructuralTest` |
-| Toute lecture des plages d'un stand passe par `StandService.resolve` (les plages d'une consigne y sont lues au-dessus des siennes) | `ConsigneCoucheStructurelleTest` |
-| Le responsable de stand ne voit que des projections, jamais un type de domaine | `ResponsableProjectionStructurelleTest` |
 | Les routes ouvertes à l'organisateur et au responsable, une à une | `InstanceRoutesStructuralTest`, `RoutesOuvertesStructuralTest` |
-| La liste des tests qui démarrent l'application | `ContainerTestsInventoryTest` |
-| Les diagrammes, les pages de la documentation | `DiagramsStructuralTest`, `DocumentationStructuralTest` |
 | La politique de langue du code | `LanguagePolicyStructuralTest` |
 
 ### Les routes ouvertes, une à une
@@ -102,15 +92,13 @@ cd src/main/webui && npm run e2e         # + --headed, --ui, --project=mobile, u
 
 Réglages par variable d'environnement, tous facultatifs : `E2E_BASE_URL` (`http://localhost:8080`), `E2E_ADMIN_PASSWORD`, `E2E_MAILPIT_URL` (`http://localhost:8025`), `E2E_CHROMIUM`, `E2E_VIDEO`.
 
-Le PostgreSQL local est en version 19 (`postgres:19` dans `docker-compose.yml`). Les dev services de `quarkus:dev` et des tests ont leur propre base, jetable.
-
 ### Chaque spec repart d'un état de référence
 
 Avant la première spec, la suite photographie la base par `/api/database/export`, un script qui commence par un `DELETE FROM` de chaque table et constitue donc une restauration autonome. Chaque spec y revient dans son `beforeAll` : elles ne se contaminent pas, et la suite se relance sans recréer la base. La référence est mise en cache dans `node_modules/.cache/` et rejouée au démarrage, pour environ 40 ms par spec. La première capture exige une base vierge de données de test, sinon elle figerait l'état d'une exécution précédente, et la suite le refuse en le disant. Si le schéma a changé, supprimez le cache et recréez le conteneur PostgreSQL.
 
 ### Les amorces sont datées depuis l'horloge réelle
 
-La pile e2e laisse « le passé est figé » ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)) allumé, comme la production, et l'application empaquetée ne fige aucune date : un créneau derrière l'horloge serait repris du plan enregistré par chaque résolution et refuserait tout geste. Une spec écrit donc ses dates comme si l'événement tombait à l'été 2026 et les passe par `shiftDate()` (`e2e/support.ts`), qui les avance du plus petit nombre de semaines entières plaçant le lundi 6 juillet 2026 au moins huit semaines après aujourd'hui. Les jours de semaine sont gardés. La date de naissance d'un mineur passe par la même fonction, pour que son âge au créneau reste celui que l'assertion suppose. Une date écrite en dur dans une amorce est une spec qui cessera de tester quoi que ce soit le jour où l'horloge la dépassera.
+La pile e2e laisse « le passé est figé » ([ADR 0044](repo:docs/decisions/0044-le-passe-est-fige.md)) allumé, comme la production, et l'application empaquetée ne fige aucune date : un créneau derrière l'horloge serait repris du plan enregistré par chaque résolution et refuserait tout geste. Une spec écrit donc ses dates comme si l'événement tombait à l'été 2026 et les passe par `shiftDate()` (`e2e/support.ts`), qui les avance du plus petit nombre de semaines entières plaçant le lundi 6 juillet 2026 au moins huit semaines après aujourd'hui. Une date écrite en dur dans une amorce est une spec qui cessera de tester quoi que ce soit le jour où l'horloge la dépassera.
 
 ### Les specs lourdes
 
@@ -120,15 +108,13 @@ Une spec `@lourd` ne tourne pas à chaque poussée. La semaine canicule sur `fes
 - sur `main`, à chaque fusion qui touche le solveur, les consignes, la publication, le `pom.xml` ou ses propres fichiers (sa liste `paths`, à tenir à jour comme celle des scénarios) ;
 - chaque nuit, pour que ce qu'une PR non étiquetée a cassé se voie au plus tard le lendemain.
 
-Marquer une spec `@lourd` dit qu'elle résout une fixture réelle ou qu'il lui faut la pile de `e2e-lourd.yml` ; ce n'est pas l'endroit où ranger un test lent. `npm run e2e -- --grep @lourd` la joue seule en local.
-
 `passe-fige.spec.ts` est lourde pour une autre raison : elle rejoue `FrozenPastAcceptanceTest` depuis l'écran et exige une pile qui accepte l'horloge simulée. `e2e-lourd.yml` passe `horloge-simulee: true` à `e2e-suite.yml`, qui monte l'application avec `HORLOGE_SIMULEE_AUTORISEE=true` ; le job `e2e` ordinaire non, et `jour-j.spec.ts` y vérifie que figer la date est refusé. En local, jouez donc `passe-fige.spec.ts` seule sur une application lancée avec cette variable : sur cette pile, le refus que vérifie `jour-j.spec.ts` n'a plus lieu et la suite entière échouerait. La spec rend l'horloge réelle en partant, car la table qui la porte survit à la restauration de la référence.
 
 ### Le compte local et l'essai OIDC
 
 `organisateur-compte-local.spec.ts` (suite ordinaire) fait démarrer l'organisateur sur un compte local : création par l'API d'administration, lien d'invitation lu dans Mailpit, mot de passe généré (jamais écrit dans la spec), code reçu par mail. Il doit atteindre l'application sans boucle vers `/login`, ne voir ni l'onglet Comptes ni l'onglet Instance et recevoir `403` sur une route d'instance. La pile monte l'application avec `PUBLIC_URL=http://e2e.example.org:8080` et non `localhost`, car un lien d'invitation vers la machine elle-même est refusé hors dev et test.
 
-L'essai OIDC (`oidc-keycloak.yml`, `npm run e2e-oidc`) joue le code d'autorisation avec PKCE contre un vrai Keycloak : connexion, `/api/auth/me`, refus d'un compte inconnu (`403`), déconnexion qui clôt aussi la session du fournisseur. `OidcSignInTest` reste la preuve des règles ; l'essai prouve qu'elles tiennent face à un fournisseur qui redirige et signe vraiment. Il se déclenche comme `e2e-lourd.yml` et jamais sur chaque PR. Keycloak et PostgreSQL sont lancés par `docker run`. Le realm est `src/main/webui/e2e/keycloak/realm-planning.json`, dont le secret du client, le mot de passe des utilisateurs et l'adresse de l'application sont des `${…}` remplis par l'environnement : aucun secret dans le dépôt. Le compte de secours reste ouvert (`ADMIN_LOCAL_SECOURS=true`) pour créer le premier compte, une connexion OIDC n'en créant jamais. La spec porte le suffixe `.oidc.ts` et sa propre config (`playwright.oidc.config.ts`), que la suite ordinaire ne ramasse pas. En local, pointez `E2E_BASE_URL`, `E2E_KEYCLOAK_URL` et `E2E_OIDC_USER_PASSWORD` vers une pile jetable.
+L'essai OIDC (`oidc-keycloak.yml`, `npm run e2e-oidc`) joue le code d'autorisation avec PKCE contre un vrai Keycloak : connexion, `/api/auth/me`, refus d'un compte inconnu (`403`), déconnexion qui clôt aussi la session du fournisseur. Il se déclenche comme `e2e-lourd.yml` et jamais sur chaque PR. Le realm est `src/main/webui/e2e/keycloak/realm-planning.json`, dont le secret du client, le mot de passe des utilisateurs et l'adresse de l'application sont des `${…}` remplis par l'environnement : aucun secret dans le dépôt. Le compte de secours reste ouvert (`ADMIN_LOCAL_SECOURS=true`) pour créer le premier compte, une connexion OIDC n'en créant jamais. En local, pointez `E2E_BASE_URL`, `E2E_KEYCLOAK_URL` et `E2E_OIDC_USER_PASSWORD` vers une pile jetable.
 
 ### Diagnostiquer un échec
 
@@ -139,10 +125,4 @@ La trace d'abord : `trace: 'retain-on-failure'` laisse après un échec une trac
 ```bash
 npm run e2e -- --trace on
 npx playwright show-trace test-results/<dossier-du-test>/trace.zip
-```
-
-La vidéo ensuite, par `E2E_VIDEO` (absente, rien n'est enregistré). Elle sert à montrer un parcours plus qu'à diagnostiquer.
-
-```bash
-E2E_VIDEO=retain-on-failure npm run e2e   # ou 'on' ; .webm dans test-results/<test>/
 ```

@@ -15,7 +15,7 @@ Une sonde externe sur **`/q/health/ready`** (sans authentification) suffit à sa
 | `/q/health/live` | le processus répond | redémarrer un conteneur figé ; ne dépend **pas** de la base, qu'un redémarrage ne réparerait pas |
 | `/q/health/ready` | base joignable **et** historique Flyway à jour (aucune migration en attente ni en échec) : un seul contrôle, qui lit l'historique et échoue donc d'abord quand la base ne répond pas | sonde externe, `healthcheck` du service `app` (`docker compose ps` l'affiche `healthy`) |
 
-Ce que la disponibilité signale avant tout, c'est **la base injoignable**. Une migration interrompue, elle, ne produit pas d'instance `DOWN` : l'application migre au démarrage et **refuse de démarrer** sur une migration en échec ou en attente, `FLYWAY_REPAIR_AT_START` la débloquant ; elle fait de même sur une base en avance sur l'image, `ALLOW_SCHEMA_AHEAD` forçant le démarrage ([ces deux cas](mettre-a-jour.md#débloquer-une-migration-interrompue)). La lecture de l'historique est une défense en profondeur contre un historique qui change sous une instance en marche (une autre instance, ou vous, qui migrez la même base avec un binaire plus récent). Une fois l'historique lu à jour, le verdict est gardé jusqu'au redémarrage : la sonde ne rouvre plus Flyway, elle fait un `SELECT 1` à chaque appel et passe `DOWN` si la base ne répond plus (sans message du pilote, le détail est dans le journal). Tant qu'il est `DOWN`, il est relu au plus toutes les 5 s.
+Ce que la disponibilité signale avant tout, c'est **la base injoignable**. Une migration interrompue, elle, ne produit pas d'instance `DOWN` : l'application migre au démarrage et **refuse de démarrer** sur une migration en échec ou en attente, `FLYWAY_REPAIR_AT_START` la débloquant ; elle fait de même sur une base en avance sur l'image, `ALLOW_SCHEMA_AHEAD` forçant le démarrage ([ces deux cas](mettre-a-jour.md#débloquer-une-migration-interrompue)).
 
 L'image n'embarque pas `curl` : le `healthcheck` du compose écrit la requête en bash sur `/dev/tcp`.
 
@@ -25,7 +25,7 @@ Un échec de la sauvegarde de nuit part par e-mail à `MAIL_ADMIN` ([le détail]
 
 ## Lire les métriques
 
-`/q/metrics` au format Prometheus, sur le **port 9000** (interface de management), que `docker-compose.prod.yml` ne publie pas. Un Prometheus ajouté à la pile le lit sur `http://app:9000/q/metrics`. Sans authentification, donc **jamais** publié sur l'hôte ni routé par le reverse proxy ; le port applicatif, lui, répond `404` sur ce chemin.
+`/q/metrics` au format Prometheus, sur le **port 9000** (interface de management), que `docker-compose.prod.yml` ne publie pas. Sans authentification, donc **jamais** publié sur l'hôte ni routé par le reverse proxy ; le port applicatif, lui, répond `404` sur ce chemin.
 
 On y lit la durée des résolutions et la file du solveur, la latence de l'API, les mails refusés par le SMTP et l'âge de la dernière sauvegarde réussie (`planning_backup_last_success_timestamp_seconds`), de quoi alerter sur une sauvegarde qui n'a pas tourné même quand le mail d'échec n'est pas parti. La liste complète et les règles de cardinalité sont dans [les métriques](observabilite.md#métriques).
 
