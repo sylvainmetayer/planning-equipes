@@ -595,6 +595,53 @@ class ConsigneResourceTest {
                 .statusCode(409);
     }
 
+    /**
+     * « Écraser quand même » sends the stale form again without its stamp: the consigne laid meanwhile keeps
+     * its plages on the stand, and the ones of a consigne lifted meanwhile do not come back as typed by hand.
+     */
+    @Test
+    void aBlindStandWriteLeavesTheConsignePlagesAsStored() {
+        Map<String, Object> avant = new HashMap<>(stand(standStrat));
+        avant.put("modifieLe", null);
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(demande(List.of(ouverture(standStrat))))
+                .when()
+                .post("/api/consignes")
+                .then()
+                .statusCode(200);
+        Map<String, Object> sous = new HashMap<>(stand(standStrat));
+        sous.put("modifieLe", null);
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(avant)
+                .when()
+                .put("/api/stands/" + standStrat)
+                .then()
+                .statusCode(200);
+        assertThat(plages(stand(standStrat), "indisponibilites"))
+                .containsExactlyInAnyOrder(JOUR + " 12:00:00-16:00:00 true", JOUR + " 18:00:00-20:00:00 true");
+        assertThat(plages(stand(standStrat), "ouvertures")).containsExactly(JOUR + " 18:00:00-20:00:00 true");
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of(JOUR)))
+                .when()
+                .post("/api/consignes/levee")
+                .then()
+                .statusCode(204);
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(sous)
+                .when()
+                .put("/api/stands/" + standStrat)
+                .then()
+                .statusCode(200);
+        assertThat(plages(stand(standStrat), "indisponibilites")).isEmpty();
+        assertThat(plages(stand(standStrat), "ouvertures")).isEmpty();
+    }
+
     @Test
     void liftingUnderAWeekLockedFullCountsWhoIsOutOfDaysAndNamesTheDayToReopen() {
         // Somebody seated on the six other days of the ISO week (Mon 6 to Sun 12 July), every one JOUR-locked.
@@ -1031,6 +1078,11 @@ class ConsigneResourceTest {
         @Override
         public boolean delete(LocalDate date) {
             return real.delete(date);
+        }
+
+        @Override
+        public boolean delete(Connection connection, LocalDate date) throws SQLException {
+            return real.delete(connection, date);
         }
 
         @Override

@@ -290,10 +290,18 @@ public class StandService {
             throw new BusinessError.NotFound("Stand inconnu : " + id);
         }
         stand.setId(id);
+        // A write without a stamp has not read the stand it replaces: an overwrite after a 409, a client
+        // that knows nothing of plages.
+        boolean blind = stand.getModifieLe() == null;
         Stand stored =
-                stand.carriesBothScheduleForms() || !stand.getPlages().isEmpty() ? repository.findStand(id) : null;
+                blind || stand.carriesBothScheduleForms() || !stand.getPlages().isEmpty()
+                        ? repository.findStand(id)
+                        : null;
         if (stand.carriesBothScheduleForms()) {
             settleScheduleForms(stand, stored.getPlages());
+        }
+        if (blind) {
+            keepConsignePlages(stand, stored.getPlages());
         }
         if (!stand.getPlages().isEmpty()) {
             markOrigins(stand, stored);
@@ -446,6 +454,23 @@ public class StandService {
      * The origin of a plage is the server's to say, never the client's: a plage sent back as it was
      * stored keeps its mark, one the editor changed, or a client wrote, is typed by hand.
      */
+    /**
+     * A blind write leaves the consigne's plages as they are stored (ADR 0125): the ones it does not carry
+     * stay — the consigne is still laid — and the ones it carries that no consigne holds any more are not
+     * written back as typed by hand, where no lift would ever remove them. Removing or editing a consigne's
+     * plage by hand takes a write that read it, its stamp with it.
+     */
+    static void keepConsignePlages(Stand sent, List<PlageStand> stored) {
+        List<PlageStand> laid = stored.stream().filter(PlageStand::isConsigne).toList();
+        Set<String> laidKeys = laid.stream().map(PlageStand::contentKey).collect(Collectors.toSet());
+        sent.getPlages().removeIf(plage -> plage.isConsigne() && !laidKeys.contains(plage.contentKey()));
+        Set<String> sentKeys =
+                sent.getPlages().stream().map(PlageStand::contentKey).collect(Collectors.toSet());
+        laid.stream()
+                .filter(plage -> !sentKeys.contains(plage.contentKey()))
+                .forEach(plage -> sent.getPlages().add(plage));
+    }
+
     private static void markOrigins(Stand sent, Stand stored) {
         PlageStand.carryOrigins(stored != null ? stored.getPlages() : List.of(), sent.getPlages());
     }
