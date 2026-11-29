@@ -42,11 +42,11 @@ A tool's name is `<verb>_<object>`, the verb taken from a closed set: `lister`, 
 
 ## Writing while a solve holds the edition
 
-A solve's landing rewrites the seats and takes back its problem's stands, timeslots and animateurs: a write made in between would be undone. Each write tool therefore has an answer to "what if a solve holds the edition?", and `McpWarnsWhileSolvingStructuralTest` fails the build on a tool without one (it also checks that a refused tool's service method carries `@RefusedWhileSolving`). The three lists are disjoint and exhaustive.
+A solve's landing rewrites the seats and takes back its problem's stands, timeslots and staff members: a write made in between would be undone. Each write tool therefore has an answer to "what if a solve holds the edition?", and `McpWarnsWhileSolvingStructuralTest` fails the build on a tool without one (it also checks that a refused tool's service method carries `@RefusedWhileSolving`). The three lists are disjoint and exhaustive.
 
 | During a solve of the edition | Tools | What the assistant gets |
 | --- | --- | --- |
-| **Refused** | animateurs, stands, hours, timeslots (edit, delete, recurring, derived), template materialisation, consignes, `modifier_affectation`, `modifier_demande_echange`, `modifier_etat_journee`, restore, imports, reset | the refusal (`409` on REST) naming the job |
+| **Refused** | staff members, stands, hours, timeslots (edit, delete, recurring, derived), template materialisation, consignes, `modifier_affectation`, `modifier_demande_echange`, `modifier_etat_journee`, restore, imports, reset | the refusal (`409` on REST) naming the job |
 | **Accepted, warned** (`@WarnsWhileSolving`) | game categories, locations, ad hoc constraints, legal parameters, locks, rule activation and weights, creating a stand, animateur or timeslot | the usual answer, with **`RESOLUTION_EN_COURS`** in `avertissements` |
 | **Unrelated** | solver, editions, phase, publications and sends, consigne presets, snapshots, notification and backup settings | the usual answer; each exclusion carries its reason in the test |
 
@@ -60,7 +60,7 @@ The refusal of a frozen write sits on the services: `modifier_stand` changing a 
 
 ## Flagging an outgoing e-mail
 
-Four tools send mail and are the only ones announcing `openWorldHint = true`: `publier_planning` (the whole list), `envoyer_planning_animateur` (one person), `envoyer_relance_animateurs` (the named silent ones; `relancer_animateurs` until 5.0) and `modifier_collecte_disponibilites` (`configurer_collecte_disponibilites` until 5.0) when it notifies animateurs. Each has its own verb: a send is never a `mode` of another tool, so a forgotten argument cannot write to the whole team. They are refused on an inactive edition (`409 EDITION_INACTIVE`), and `ActiveEditionEmissionStructuralTest` fails on an outgoing tool neither guarded nor argued.
+Four tools send mail and are the only ones announcing `openWorldHint = true`: `publier_planning` (the whole list), `envoyer_planning_animateur` (one person), `envoyer_relance_animateurs` (the named silent ones; `relancer_animateurs` until 5.0) and `modifier_collecte_disponibilites` (`configurer_collecte_disponibilites` until 5.0) when it notifies staff members. Each has its own verb: a send is never a `mode` of another tool, so a forgotten argument cannot write to the whole team. They are refused on an inactive edition (`409 EDITION_INACTIVE`), and `ActiveEditionEmissionStructuralTest` fails on an outgoing tool neither guarded nor argued.
 
 `publier_planning` first captures the published snapshot, then writes to people: a send failing midway leaves a coherent published plan and the trace of who was missed (`consulter_publication`, `destinataires` view, by id). `envoyer_relance_animateurs` follows the night reminder's rule: **one reminder per person and per publication**.
 

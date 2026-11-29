@@ -15,7 +15,7 @@ A timeslot is a **shift**: a real slice of work on which someone is assigned, th
 
 ### Overlap is a demand peak
 
-Two consecutive shifts may overlap for a handover: two seats then exist on the same stand, and two overlapping shifts of the same day are never an anomaly. It is also the main source of peaks: **if all stands hand over at the same instant, the number of seats to fill doubles at that precise moment**, which may exceed the available headcount: the problem is infeasible by construction, with no shortage of animateurs at all. The lever is to stagger handovers. The feasibility analysis (`GET /api/feasibility`) **does not see this peak**: an optimistic estimate aggregated per day, without competences, counting a minor only where they can sit; it may answer "feasible" while the solver does not bring the hard score to zero. After a solve, the reliable signal is the **actual hard score**, not `feasible` alone.
+Two consecutive shifts may overlap for a handover: two seats then exist on the same stand, and two overlapping shifts of the same day are never an anomaly. It is also the main source of peaks: **if all stands hand over at the same instant, the number of seats to fill doubles at that precise moment**, which may exceed the available headcount: the problem is infeasible by construction, with no shortage of staff members at all. The lever is to stagger handovers. The feasibility analysis (`GET /api/feasibility`) **does not see this peak**: an optimistic estimate aggregated per day, without competences, counting a minor only where they can sit; it may answer "feasible" while the solver does not bring the hard score to zero. After a solve, the reliable signal is the **actual hard score**, not `feasible` alone.
 
 ### Covering a stand during the meal
 
@@ -70,7 +70,7 @@ A due break is taken as **a gap** of at least `dureePauseMinutes` or **a relay**
 A few notes on reading it:
 
 - an hour left **empty** reads as absent, not as midnight: that is how a deployment neutralises `eviterFermeturePuisOuverture`; a zero desired rest, or at most the legal floor, makes the rule inert (only what it asks beyond the legal rest is penalised);
-- `typologiesDistinctesMax` counts over the whole edition, not the day, and polyvalents are exempt;
+- `typologiesDistinctesMax` counts over the whole edition, not the day, and polyvalent staff are exempt;
 - `joursConsecutifsMax` is 8 because it is a feasibility condition more than a comfort: the rule requires a rest day in each window of `max + 1` days; too tight a ceiling with the hard form leaves empty seats, and no weight buys what arithmetic forbids ([decision 0045](repo:docs/decisions/0045-le-niveau-de-la-regle-des-jours-d-affilee.md));
 - `ParametresValidator` refuses what would mean nothing: a ceiling below 1, a negative desired rest, a non-positive walking speed, a group-arrival tolerance outside 0 to 240 minutes.
 

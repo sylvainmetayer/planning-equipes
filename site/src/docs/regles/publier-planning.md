@@ -28,7 +28,7 @@ Sur le planning publié, l'animateur dispose d'un bouton « J'ai lu et je serai 
 
 ### Relancer ceux qui n'ont pas confirmé
 
-1. Ouvrez *Animateurs* et appliquez un des deux filtres (portés par l'adresse) : « jamais confirmés » ou « silencieux depuis N jours », restreignables aux jamais relancés.
+1. Ouvrez *Animateurs* et appliquez un des deux filtres (portés par l'adresse) : « jamais confirmés » ou « silencieux depuis N jours », que l'on peut restreindre aux jamais relancés.
 2. Lancez l'action groupée « Relancer maintenant » : le même rappel que la nuit, sans l'attendre.
 3. Lisez le compte rendu : il nomme ceux qui n'ont pas été écrits et pourquoi.
 

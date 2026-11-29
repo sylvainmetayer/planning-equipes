@@ -21,7 +21,7 @@ POST /api/animateurs  →  200
 }
 ```
 
-Five resources answer this way: animateurs, timeslots and stands (`POST` and `PUT`), ad hoc constraints and locks (`POST`), as `{ <entity>, avertissements }`. The other referentials answer the bare entity: an absent key means nothing to report. The scenario import emits none (its impact report says what it changes), and MCP tools answer the entity alone, apart from `RESOLUTION_EN_COURS` ([writing during a solve](api-referentiels.md#écrire-pendant-un-calcul)). Bulk edit emits one `PUT` per row and groups the warnings into a single message.
+Five resources answer this way: staff members, timeslots and stands (`POST` and `PUT`), ad hoc constraints and locks (`POST`), as `{ <entity>, avertissements }`. The other referentials answer the bare entity: an absent key means nothing to report. The scenario import emits none (its impact report says what it changes), and MCP tools answer the entity alone, apart from `RESOLUTION_EN_COURS` ([writing during a solve](api-referentiels.md#écrire-pendant-un-calcul)). Bulk edit emits one `PUT` per row and groups the warnings into a single message.
 
 ## The types
 

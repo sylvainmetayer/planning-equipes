@@ -15,7 +15,7 @@ What a tool finds by itself is checked at every push, not discovered by an audit
 | Trivy, dependencies | `securite.yml`, job `dependances` | Fixable HIGH/CRITICAL CVEs of `pom.xml` and `package-lock.json` | `.trivyignore` |
 | Dependency review | `securite.yml`, job `revue-dependances` (PRs only) | What a PR **adds**: vulnerable dependency (HIGH and above, development included), non-free licence | in the job |
 | Semgrep OSS | `securite.yml`, job `code` | Java, TypeScript, OWASP, Dockerfile, workflow and agent-configuration patterns | `nosemgrep` site by site, see below |
-| actionlint, zizmor | `securite.yml`, job `workflows` | Workflow validity; their security: template injection, credentials left by checkout, poisonable cache, permissions | `.github/zizmor.yml`, each rule with its reason |
+| actionlint, zizmor | `securite.yml`, job `workflows` | Workflow validity; their security: template injection, credentials left by checkout, a cache that can be poisoned, permissions | `.github/zizmor.yml`, each rule with its reason |
 | hadolint | `securite.yml`, job `workflows` | The `Dockerfile` and the shell of its `RUN`s | `# hadolint ignore=…` on the line, reason above |
 | Trivy, image | `docker-ghcr.yml` before signing; `securite.yml`, job `image`, weekly | System packages of the image: Ubuntu layer, JRE, `postgresql-client` | `.trivyignore` |
 | CodeQL | the repository settings' "default" configuration | Data flows from one class to another (Java, TypeScript, Python, workflows) | in the *Security* tab |

@@ -207,7 +207,7 @@ La 4.0 renomme, regroupe ou retire des outils de la 3.x ([ADR 0100](repo:docs/de
 
 | Ce qui reste dehors | Pourquoi |
 | --- | --- |
-| Export de scénario YAML, sauvegardes avant vidage | prénom, nom et date de naissance, puisqu'ils doivent être réimportables ; seul un administrateur les lit, les restaure ou les supprime, par l'API ([ADR 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) |
+| Export de scénario YAML, sauvegardes avant vidage | prénom, nom et date de naissance, puisqu'il faut pouvoir les importer à nouveau ; seul un administrateur les lit, les restaure ou les supprime, par l'API ([ADR 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) |
 | Dump SQL, exports PDF, ICS et CSV, import CSV des bénévoles | toutes les données personnelles, ou des binaires faits pour le téléchargement |
 | `/api/planning/sample`, `/persisted` | tout le plan, avec les données personnelles ; `consulter_planning` (vue `affectations`) couvre le besoin en restant filtré |
 | Espace animateur, abonnement ICS, rotation du jeton d'un animateur | le côté animateur, derrière un jeton personnel ; la rotation invalide un lien déjà imprimé, ce qu'on ne peut pas annuler depuis une conversation |

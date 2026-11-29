@@ -5,7 +5,7 @@ twin: comprendre/pourquoi-ces-regles
 
 You know where to read the list of the {{ regles.total }} rules, how they are ranked by level, why the screen and the code do not use the same word for a breach, and what two record fields do not drive. The table at the end of the page is the full list, kept up to date by a test.
 
-A planning is valid when no hard rule is violated, and good when quality rules are little penalised. Rules are ranked on the three levels of Timefold's `HardMediumSoftScore`: **hard** (blocking), **medium** (heavily penalised, flagged to the organiser) and **soft** (a preference that separates two valid plannings). Each rule is written twice: in Timefold's constraint streams, which define it, and in the direct engine (`solver/handsearch`), which must score it identically ([how the planning is computed](comment-le-planning-est-calcule.md), [adding a rule](ajouter-une-regle.md)).
+A planning is valid when no hard rule is violated, and good when quality rules are little penalised. Rules are ranked on the three levels of Timefold's `HardMediumSoftScore`: **hard** (blocking), **medium** (heavily penalised, flagged to the organiser) and **soft** (a preference that separates two valid schedules). Each rule is written twice: in Timefold's constraint streams, which define it, and in the direct engine (`solver/handsearch`), which must score it identically ([how the planning is computed](comment-le-planning-est-calcule.md), [adding a rule](ajouter-une-regle.md)).
 
 > **Never reclassify a hard rule as medium or soft without explicit sign-off**, in particular anything touching the legal framework for minors.
 

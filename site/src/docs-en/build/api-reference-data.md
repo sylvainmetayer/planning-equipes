@@ -3,7 +3,7 @@ twin: comprendre/api-referentiels
 ---
 # Writing the reference data through the API
 
-The referentials (stands, animateurs, timeslots, game categories, locations, adjustments) follow the same CRUD scheme, partitioned by edition. You will know how identifiers are assigned, what a refused write returns (concurrent edit, solve under way), how to check and derive the timeslot grid, and how to import a file. [Stand hours](api-horaires-des-stands.md) and [input warnings](api-avertissements-de-saisie.md) have their own pages.
+The referentials (stands, staff members, timeslots, game categories, locations, adjustments) follow the same CRUD scheme, partitioned by edition. You will know how identifiers are assigned, what a refused write returns (concurrent edit, solve under way), how to check and derive the timeslot grid, and how to import a file. [Stand hours](api-horaires-des-stands.md) and [input warnings](api-avertissements-de-saisie.md) have their own pages.
 
 ## Identifiers and codes
 
@@ -15,7 +15,7 @@ Game categories are referenced by foreign key: an unknown `id` answers `400`, an
 
 - A stand carries at least one game category: an empty `typologiesProposees` answers `400` naming the stand (the check applies only at write time: an old row without a category is still read and solved).
 - A timeslot requires a date, a start and an end (`400` otherwise). An end before or equal to the start is accepted: that is how a timeslot crossing midnight is written (20:00 to 00:00 lasts four hours), and it alone reads a stand window dated the next day.
-- Ad hoc constraints and locks are states: delete and recreate them. A pair of animateurs cannot be both incompatible and affine (`400`); an already locked target returns `200` without a duplicate ([ad hoc exceptions](exceptions-ad-hoc.md), [locks](plan-verrous-et-publication.md)).
+- Ad hoc constraints and locks are states: delete and recreate them. A pair of staff members cannot be both incompatible and affine (`400`); an already locked target returns `200` without a duplicate ([ad hoc exceptions](exceptions-ad-hoc.md), [locks](plan-verrous-et-publication.md)).
 
 ## Concurrent modification
 
@@ -47,7 +47,7 @@ Deleting a timeslot or a stand takes away the seats that were on it and only tho
 
 ## Writing during a solve
 
-While a solve holds the edition's solver, writing is refused (`409`, the body carrying the job and a `message` readable as is) for: deleting and modifying a stand, an animateur or a timeslot, resetting the edition, importing a scenario, reassigning a seat (repair, day-of, `modifier_affectation`) and accepting a swap. The solve's landing deletes and reinserts all seats, rewrites timeslot dates and hours, and re-saves stands and animateurs from the objects captured at start; creations go through, an entity absent at start being named by no seat of the result.
+While a solve holds the edition's solver, writing is refused (`409`, the body carrying the job and a `message` readable as is) for: deleting and modifying a stand, an animateur or a timeslot, resetting the edition, importing a scenario, reassigning a seat (repair, day-of, `modifier_affectation`) and accepting a swap. The solve's landing deletes and reinserts all seats, rewrites timeslot dates and hours, and re-saves stands and staff members from the objects captured at start; creations go through, an entity absent at start being named by no seat of the result.
 
 The landing of the solve deletes and reinserts all the seats from the starting plan, rewrites the date and hours of the timeslots, and saves the stands and staff again from the objects captured at the start. Creations go through: an entity absent at the start is named by no seat of the result.
 
@@ -94,6 +94,6 @@ Imports are partial and previewed: `…/analyse` returns a report without openin
 | --- | --- | --- |
 | Staff | `POST /api/animateurs/import-csv/analyse`, `POST /api/animateurs/import-csv`, `GET /api/animateurs/import-csv/exemple` | `{ fileName, content, mapping, replaceAnimateurs, replaceJoursIndisponibles }` |
 
-For animateurs, `mapping` associates a field with a column index (`null`: field absent, never overwritten); an absent `mapping` asks for the correspondence proposed from the headers, a supplied but empty mapping is taken as is. The report is the same for preview and write (`applied` tells them apart): `rows[]` carries per row its physical number, its verdict (`CREATED`, `UPDATED`, `REJECTED`), its refusal reasons and its warnings.
+For staff members, `mapping` associates a field with a column index (`null`: field absent, never overwritten); an absent `mapping` asks for the correspondence proposed from the headers, a supplied but empty mapping is taken as is. The report is the same for preview and write (`applied` tells them apart): `rows[]` carries per row its physical number, its verdict (`CREATED`, `UPDATED`, `REJECTED`), its refusal reasons and its warnings.
 
 Refusals on the whole file, before any write: `400` for an empty, `.xlsx`, `.xls`, `.ods` or binary file, one over 1,000,000 characters or 5,000 lines, non-UTF-8, for a mapping designating neither identifier, first name nor last name, and for a full replacement requested while a row is rejected; `409` without any timeslot in the edition or during a solve. File formats are in [the CSV imports](imports-csv.md).

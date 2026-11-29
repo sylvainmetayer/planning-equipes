@@ -22,7 +22,7 @@ A game category may carry a ceiling, `maxCreneauxParAnimateur`, entered on its r
 - **The unit is the timeslot**, not the hour: four one-hour timeslots and four six-hour timeslots weigh the same.
 - **A seat counts for every game category its stand offers**, not for those its staff member masters. You hold the game you sit at, whether the record mentions it or not. This is the opposite choice from `limiterTypologiesDistinctesParAnimateur`, which reads the intersection: that one is about what a person must learn, this one about what a game consumes.
 
-The scope is the **whole edition**, never the day or week. The rule being hard, a ceiling set too low makes the edition infeasible rather than exceeded: the diagnostic then names who, which category, how many timeslots for which ceiling. The Game categories page carries the matching reading (animateurs actually assigned, seats, hours, gap with those the referential appreciates).
+The scope is the **whole edition**, never the day or week. The rule being hard, a ceiling set too low makes the edition infeasible rather than exceeded: the diagnostic then names who, which category, how many timeslots for which ceiling. The Game categories page carries the matching reading (staff members actually assigned, seats, hours, gap with those the referential appreciates).
 
 ## Travel time between two seats
 
@@ -30,7 +30,7 @@ The scope is the **whole edition**, never the day or week. The rule being hard, 
 
 - **No double counting**: a pair with zero gap stays the business of `eviterChangementEmplacementEloigne`, a pair is judged by one or the other; only two consecutive shifts form a pair.
 - **No routing service** (neither OSRM nor Google): no network dependency, no data sent to a third party, a deterministic computation. The detour factor is the lever for a site where one goes around.
-- **Medium and dosable, not hard**: a tight trip is a discomfort, the speed an estimate, no legal basis.
+- **Medium and adjustable, not hard**: a tight trip is a discomfort, the speed an estimate, no legal basis.
 - A stand without a location, or a location without coordinates, makes the rule inert: an unknown trip is neither short nor long.
 
 The connection check (`GET /api/planning/enchainements`, `consulter_repas_pauses`, `enchainements` section) reads the persisted plan with the same computation but a wider net: all consecutive pairs, zero gap and past included; it also flags a gap that is the legal break when the trip eats part of it ("trip taken from the break").
@@ -52,7 +52,7 @@ The "Organisation quality" rules read their thresholds in `ParametresQualite`, *
 
 ## Stability of the published plan
 
-`stabiliteDuPlanPublie` (medium, "Organisation quality", dosable) answers an observation: a solve relaunched after publication moved dozens of already notified people for a marginal fairness gain ([ADR 0025](repo:docs/decisions/0025-stabilite-du-plan-publie.md)). **What it counts**: one medium point per seat whose holder is not the one the published plan had on that stand and timeslot, one point per person to whom the publication would say "your schedule changed". The facts are the seats of the last published snapshot (`AffectationPubliee`), loaded by `SolveRunner.prepareProblem` before each solve and diagnostic, never sent by a client. A published seat left empty costs as much as a replacement: it is what stops the solver from freely drawing a holder to a new line while leaving a hole behind.
+`stabiliteDuPlanPublie` (medium, "Organisation quality", adjustable) answers an observation: a solve relaunched after publication moved dozens of already notified people for a marginal fairness gain ([ADR 0025](repo:docs/decisions/0025-stabilite-du-plan-publie.md)). **What it counts**: one medium point per seat whose holder is not the one the published plan had on that stand and timeslot, one point per person to whom the publication would say "your schedule changed". The facts are the seats of the last published snapshot (`AffectationPubliee`), loaded by `SolveRunner.prepareProblem` before each solve and diagnostic, never sent by a client. A published seat left empty costs as much as a replacement: it is what stops the solver from freely drawing a holder to a new line while leaving a hole behind.
 
 **What it deliberately does not count**: anything while nothing has been published (the rule is silent); a stand or timeslot created after publication (nobody was notified of anything there); a seat added on a published line counts its new occupant, a person to notify. **What it cannot do**: it is medium, a hard rule or an unavailability always wins (`PlanningHardConstraintsTest.publishedSeatsNeverOutweighAHardRule`), and it freezes nothing (to freeze, there are locks and incremental replanning). **Its default weight is the strong importance (25)** (`planning.constraint-weights.stabiliteDuPlanPublie`): `equilibrerCharge` produces thousands of points, so at equal weight stability would weigh little; it is dosed per edition and switched off by the switch.
 

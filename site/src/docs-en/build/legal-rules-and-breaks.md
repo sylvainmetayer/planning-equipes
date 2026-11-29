@@ -4,7 +4,7 @@ twin: comprendre/regles-legales-et-pauses
 
 # Legal rules, breaks and meals
 
-You know why the break, the meal break and their deductions are written as they are, what they cost, what the solver deliberately does not do, and which legal framework applies. Weekly rest, consecutive days and rest after a late closing are in [Rest and consecutive days](repos-et-jours-d-affilee.md); the organiser-side framework in [the Labour Code and plannings](/code-du-travail/) and [minor animateurs](/animateurs-mineurs/).
+You know why the break, the meal break and their deductions are written as they are, what they cost, what the solver deliberately does not do, and which legal framework applies. Weekly rest, consecutive days and rest after a late closing are in [Rest and consecutive days](repos-et-jours-d-affilee.md); the organiser-side framework in [the Labour Code and schedules](/code-du-travail/) and [minor staff members](/staff members-mineurs/).
 
 ## Break length
 
@@ -28,7 +28,7 @@ The opening span remains the measure in three cases: the three payroll premium c
 
 ## The legal break: a gap or a relay
 
-A due break is taken in two ways, and the tool knows no third: **a gap** of at least `dureePauseMinutes` in the grid (it breaks the sequence, nothing is due on either side) or **a relay**, a colleague of the **same stand** holding a seat throughout the break. With neither, it is a **hard breach**, one point per unrelayable break, carried by `travailContinuMax`, plus the eligibility-exclusion flat penalty for a minor ([the exclusions](pourquoi-ces-regles.md)). Due breaks come from `PauseSurPoste`, which the break report, the animateur PDF and the ICS feed also read: none diverges on what is due or when.
+A due break is taken in two ways, and the tool knows no third: **a gap** of at least `dureePauseMinutes` in the grid (it breaks the sequence, nothing is due on either side) or **a relay**, a colleague of the **same stand** holding a seat throughout the break. With neither, it is a **hard breach**, one point per break that nobody can relay, carried by `travailContinuMax`, plus the eligibility-exclusion flat penalty for a minor ([the exclusions](pourquoi-ces-regles.md)). Due breaks come from `PauseSurPoste`, which the break report, the animateur PDF and the ICS feed also read: none diverges on what is due or when.
 
 **Why hard and not dosed.** A relay that does not exist is not a lost comfort: with nobody to hold the stand, the person cannot leave it, their "break" remains effective work (art. L3121-1 and L3121-2; paying it does not change its qualification, Cass. soc. 22 May 2019, no. 17-26.914), and the twenty minutes of art. L3121-16 are not given. This is also what allows the deduction above: the two decisions hold only together. The rule bites on a **single-seat stand held more than six hours in a row**: no assignment reaches zero hard; recut the grid or open one more seat, there is no weight to lower.
 
@@ -59,7 +59,7 @@ Offering the choice between 12-13 and 13-14 assumes two distinct timeslots at mi
 
 ### Where the other screens read it
 
-The break report lists the due break, the largest free gap and what is missing, through the **same `CoupureRepas`** as the rule. The Needs screen counts the break in its floor (fifth bound of `StaffingAnalyzer`), but `StaffingResource` passes it the windows only if the rule is active: a rule the solver need not honour must not raise the number of animateurs to recruit. A **seat covering the whole window** leaves its holder no gap to eat; a seat overflowing on both sides raises nothing: that is the infeasible grid above.
+The break report lists the due break, the largest free gap and what is missing, through the **same `CoupureRepas`** as the rule. The Needs screen counts the break in its floor (fifth bound of `StaffingAnalyzer`), but `StaffingResource` passes it the windows only if the rule is active: a rule the solver need not honour must not raise the number of staff members to recruit. A **seat covering the whole window** leaves its holder no gap to eat; a seat overflowing on both sides raises nothing: that is the infeasible grid above.
 
 ## The Animation collective agreement (ÉCLAT, IDCC 1518)
 

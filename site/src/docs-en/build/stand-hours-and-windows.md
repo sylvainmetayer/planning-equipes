@@ -27,7 +27,7 @@ A timeslot straddling two windows of different headcounts produces **two groups 
 
 ### Two fields the solver does not read
 
-`effectifMax` bounds entry (stand validator, a consigne's opening, derivation from the grid) and nothing else: a timeslot's seat count is its window's headcount, failing that `effectifMin`, and no rule caps the number of animateurs on a stand. `manager` is a record label (filter, CSV import column, comparison between editions) that no rule reads: a manager is scheduled like the others and counts in the ceilings, legal ones included. `mineurNecessiteEncadrementMajeur` is off by default; on, it requires a scheduled adult on the same stand and timeslot, manager or not.
+`effectifMax` bounds entry (stand validator, a consigne's opening, derivation from the grid) and nothing else: a timeslot's seat count is its window's headcount, failing that `effectifMin`, and no rule caps the number of staff members on a stand. `manager` is a record label (filter, CSV import column, comparison between editions) that no rule reads: a manager is scheduled like the others and counts in the ceilings, legal ones included. `mineurNecessiteEncadrementMajeur` is off by default; on, it requires a scheduled adult on the same stand and timeslot, manager or not.
 
 ## Opening hours are a list of dated plages
 

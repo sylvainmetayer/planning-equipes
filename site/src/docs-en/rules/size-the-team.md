@@ -7,7 +7,7 @@ You know the minimum headcount your stands require, even before entering a staff
 
 ## Read the recruitment sheet
 
-The minimum headcount is **proven**: no smaller team holds the seats, even when days in a row is a hard rule. The sheet gives the minimum of each game category (the per-person timeslot ceiling included, and what it would take if nobody held two), how many adults are needed at least (the whole headcount on a public holiday, the evenings) and how many minors at most, and the unavailabilities the team absorbs each day and each week. Each day carries its **margin before solving**: people available minus seats, on its tightest band, unfoldable band by band, with no solve at all. Each figure leads to the screen that changes it: the stand list, the rule's row in Planning rules, the skills grid for a bottleneck.
+The minimum headcount is **proven**: no smaller team holds the seats, even when days in a row is a hard rule. The sheet gives the minimum of each game category (the per-person timeslot ceiling included, and what it would take if nobody held two), how many adults are needed at least (the whole headcount on a public holiday, the evenings) and how many minors at most, and the unavailabilities the team absorbs each day and each week. Each day carries its **margin before solving**: people available minus seats, on its tightest band, which unfolds band by band, with no solve at all. Each figure leads to the screen that changes it: the stand list, the rule's row in Planning rules, the skills grid for a bottleneck.
 
 ## Check the minimum with a real solve
 

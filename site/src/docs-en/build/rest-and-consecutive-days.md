@@ -4,13 +4,13 @@ twin: comprendre/repos-et-jours-d-affilee
 
 # Rest and consecutive days
 
-You know how the solver reads a rest straddling two weeks, why two full weeks in a row are forbidden, why the consecutive-days ceiling is a preference an edition can make mandatory and is set to eight days, and what a late closing followed by an early opening costs. The articles cited are the Labour Code's; breaks and the meal break are in [Legal rules, breaks and meals](regles-legales-et-pauses.md), minors' rests also in [the questions on minor animateurs](/animateurs-mineurs/).
+You know how the solver reads a rest straddling two weeks, why two full weeks in a row are forbidden, why the consecutive-days ceiling is a preference an edition can make mandatory and is set to eight days, and what a late closing followed by an early opening costs. The articles cited are the Labour Code's; breaks and the meal break are in [Legal rules, breaks and meals](regles-legales-et-pauses.md), minors' rests also in [the questions on minor staff members](/staff members-mineurs/).
 
 ## The week boundary
 
 The two weekly rests are read on the **calendar week**, from Monday 0:00 to Sunday 24:00 ([L3121-35], a default definition that a company agreement may move, a fact the application does not hold), the same window as `Creneau.semaineIso()` and the weekly ceilings. What remains is the question of a rest that straddles Monday.
 
-**Everyone, `reposHebdomadaireMinimal` ([L3132-2]).** The text speaks of "twenty-four consecutive hours to which the consecutive hours of daily rest are added": the 24 h are within the week, only the daily rest added to them may spill over. `creditReposMinutes` computes `min(actual duration, share in the week + 11 h)`: a straddling rest is credited to both weeks but reaches the 35 h floor only in the one where it spends at least 24 h. A rest from Saturday 20:00 to Monday 10:00 (38 h) satisfies Saturday's week and leaves the next at 21 h, as the Cour de cassation reads it (Cass. soc. 13 Nov. 2025, no. 24-10.733).
+**Everyone, `reposHebdomadaireMinimal` ([L3132-2]).** The text speaks of "twenty-four consecutive hours to which the consecutive hours of daily rest are added": the 24 h are within the week, only the daily rest added to them may spill over. `creditReposMinutes` computes `min(actual duration, share in the week + 11 h)`: a straddling rest is credited to both weeks but reaches the 35 h floor only in the one where it spends at least 24 h. A rest from Saturday 20:00 to Monday 10:00 (38 h) satisfies Saturday's week and leaves the next at 21 h, as the French supreme court reads it (Cass. soc. 13 Nov. 2025, no. 24-10.733).
 
 **Minors, on top, in the same `reposHebdomadaireMinimal` rule ([L3164-2]).** "Two consecutive days of rest per week" is counted in calendar days inside the week. A Sunday and the following Monday are one free day in each of two weeks, not two consecutive days of either: neither week is satisfied. Days the event does not cover remain free days, but the two days must follow each other: a week opened in dotted form (Monday, Wednesday, Friday, Sunday) is still penalised if the minor holds them all.
 
@@ -20,7 +20,7 @@ The two weekly rests are read on the **calendar week**, from Monday 0:00 to Sund
 
 ## Consecutive days
 
-`maxJoursTravaillesParSemaine` (L3132-1) and `reposHebdomadaireMinimal` (L3132-2, 35 h) guarantee a free day per calendar week, but let Tuesday-Sunday then Monday-Saturday through: twelve days in a row at zero hard breach. A ceiling on **sliding** days is therefore a rule of its own, and an **organiser policy**, not an obligation: L3132-1 reads on the calendar week, and the Cour de cassation holds that weekly rest need not fall after six consecutive days at the latest (Cass. soc. 13 Nov. 2025, no. 24-10.733; same CJEU reading C-306/16). It is a single rule, `maxJoursConsecutifsTravailles`, whose level the edition chooses ([ADR 0111](repo:docs/decisions/0111-le-niveau-d-une-regle-est-le-niveau-de-son-poids.md)):
+`maxJoursTravaillesParSemaine` (L3132-1) and `reposHebdomadaireMinimal` (L3132-2, 35 h) guarantee a free day per calendar week, but let Tuesday-Sunday then Monday-Saturday through: twelve days in a row at zero hard breach. A ceiling on **sliding** days is therefore a rule of its own, and an **organiser policy**, not an obligation: L3132-1 reads on the calendar week, and the French supreme court holds that weekly rest need not fall after six consecutive days at the latest (Cass. soc. 13 Nov. 2025, no. 24-10.733; same CJEU reading C-306/16). It is a single rule, `maxJoursConsecutifsTravailles`, whose level the edition chooses ([ADR 0111](repo:docs/decisions/0111-le-niveau-d-une-regle-est-le-niveau-de-son-poids.md)):
 
 | Level | What it says | Default |
 |---|---|---|
