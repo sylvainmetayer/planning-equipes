@@ -22,5 +22,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                    when the caller carried no identity — never an address
  * @param commentaire free text the reviewer left, kept as-is
  */
-@Schema(requiredProperties = {"id", "jour", "valideLe"})
-public record ValidationJournee(String id, LocalDate jour, Instant valideLe, String validePar, String commentaire) {}
+public record ValidationJournee(
+        String id,
+        LocalDate jour,
+        @Schema(nullable = true) Instant valideLe,
+        @Schema(nullable = true) String validePar,
+        @Schema(nullable = true) String commentaire) {}

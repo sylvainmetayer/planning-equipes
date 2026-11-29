@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * « Relancer maintenant » (issue #504): the organiser's own hand on the
@@ -122,16 +121,6 @@ public class RelanceManuelleService {
      *                                         has not been edited since:
      *                                         nothing was attempted
      */
-    @Schema(
-            requiredProperties = {
-                "envoyes",
-                "dejaConfirmes",
-                "sansEmail",
-                "dejaRelancesPourCettePublication",
-                "echecs",
-                "sansPoste",
-                "adresseRefusee"
-            })
     public record RapportRelance(
             List<String> envoyes,
             List<String> dejaConfirmes,

@@ -127,10 +127,11 @@ public class CompteAccesService {
     }
 
     /** What the password step answers: whether a code is now waited for, and where it went. */
-    @Schema(
-            name = "SignInChallenge",
-            requiredProperties = {"codeRequired", "challenge"})
-    public record Challenge(boolean codeRequired, String challenge, String maskedEmail) {}
+    @Schema(name = "SignInChallenge")
+    public record Challenge(
+            boolean codeRequired,
+            String challenge,
+            @Schema(nullable = true) String maskedEmail) {}
 
     /** Too many codes asked without using one. */
     public static class TooManyRequests extends RuntimeException {

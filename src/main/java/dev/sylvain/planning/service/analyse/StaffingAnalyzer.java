@@ -306,20 +306,6 @@ public class StaffingAnalyzer {
      * stand reserved to adults, and those reaching into the night of a 16-17
      * year old (art. L3163-1).</p>
      */
-    @Schema(
-            requiredProperties = {
-                "disponibles",
-                "heures",
-                "jour",
-                "minimumJour",
-                "picAvecPause",
-                "picRepas",
-                "picSimultane",
-                "sieges",
-                "standsOuverts",
-                "absentsMax",
-                "majeursRequis"
-            })
     public record JourStaffing(
             LocalDate date,
             int jour,
@@ -367,18 +353,6 @@ public class StaffingAnalyzer {
      *                      unavailable that week beyond that free rest day, to
      *                      compare with the budget — {@code 0} with nobody known
      */
-    @Schema(
-            requiredProperties = {
-                "capaciteHeuresParAnimateur",
-                "chargeTotal",
-                "heures",
-                "jours",
-                "joursPersonne",
-                "joursTravaillables",
-                "rotationTotal",
-                "budgetIndisponibilites",
-                "indisponibilitesAuDela"
-            })
     public record SemaineStaffing(
             String semaine,
             LocalDate debut,
@@ -409,36 +383,14 @@ public class StaffingAnalyzer {
         }
     }
 
-    @Schema(
-            requiredProperties = {
-                "capaciteHeuresParAnimateur",
-                "chargeTotal",
-                "dureeHebdomadaireMaxMinutes",
-                "dureeQuotidienneMaxMinutes",
-                "indisponibilitesDeclarees",
-                "joursTravaillesMaxParSemaine",
-                "minimumAvecIndisponibilites",
-                "enchainementTotal",
-                "effectifReference",
-                "majeursMin",
-                "mineursMax",
-                "minimumTotal",
-                "nombreSemaines",
-                "picAvecPause",
-                "picRepas",
-                "picSimultane",
-                "referentielsManquants",
-                "rotationTotal",
-                "totalDemandeHeures"
-            })
     public record StaffingSummary(
             List<JourStaffing> parJour,
             List<SemaineStaffing> parSemaine,
-            SemaineStaffing semaineCritique,
+            @Schema(nullable = true) SemaineStaffing semaineCritique,
             int picSimultane,
             int picAvecPause,
             int picRepas,
-            JourStaffing jourCritique,
+            @Schema(nullable = true) JourStaffing jourCritique,
             double totalDemandeHeures,
             int nombreSemaines,
             double capaciteHeuresParAnimateur,
@@ -449,7 +401,7 @@ public class StaffingAnalyzer {
             int minimumAvecIndisponibilites,
             boolean indisponibilitesDeclarees,
             int enchainementTotal,
-            Integer joursConsecutifsMax,
+            @Schema(nullable = true) Integer joursConsecutifsMax,
             int effectifReference,
             int majeursMin,
             int mineursMax,
@@ -470,23 +422,6 @@ public class StaffingAnalyzer {
      * {@code null} when it carries none, and {@code minimumPlafond} what it
      * forces on its own: {@code ⌈sieges ÷ plafondCreneaux⌉} distinct people.</p>
      */
-    @Schema(
-            requiredProperties = {
-                "chargeTotal",
-                "heures",
-                "manque",
-                "minimumTotal",
-                "polyvalent",
-                "nombreSemaines",
-                "picAvecPause",
-                "picRepas",
-                "picSimultane",
-                "rotationTotal",
-                "sieges",
-                "specialistes",
-                "enchainementTotal",
-                "minimumPlafond"
-            })
     public record TypologieStaffing(
             String typologie,
             String label,
@@ -500,7 +435,7 @@ public class StaffingAnalyzer {
             int chargeTotal,
             int rotationTotal,
             int enchainementTotal,
-            Integer plafondCreneaux,
+            @Schema(nullable = true) Integer plafondCreneaux,
             int minimumPlafond,
             int minimumTotal,
             BorneRetenue borneRetenue,
@@ -539,17 +474,6 @@ public class StaffingAnalyzer {
      *                          categories each recruit must carry on average for
      *                          the global floor to be reachable at all
      */
-    @Schema(
-            requiredProperties = {
-                "animateursTotal",
-                "manquePolyvalents",
-                "manqueTotal",
-                "polyvalents",
-                "siegesNonAttribues",
-                "siegesReservesAuxPolyvalents",
-                "typologiePolyvalenteDefinie",
-                "planchersCumules"
-            })
     public record CompetenceStaffing(
             List<TypologieStaffing> parTypologie,
             int polyvalents,

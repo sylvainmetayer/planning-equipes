@@ -141,11 +141,11 @@ public class DeclarationDisponibiliteResource {
     @Schema(requiredProperties = {"collecteOuverte", "prevenirAnimateurs"})
     public record ConfigurationCollecte(
             boolean collecteOuverte,
-            LocalDate debut,
-            LocalDate fin,
+            @Schema(nullable = true) LocalDate debut,
+            @Schema(nullable = true) LocalDate fin,
             Boolean relanceAutomatique,
             boolean prevenirAnimateurs,
-            InvitationReport invitation,
+            @Schema(nullable = true) InvitationReport invitation,
             boolean ouverteAujourdhui) {
 
         static ConfigurationCollecte of(

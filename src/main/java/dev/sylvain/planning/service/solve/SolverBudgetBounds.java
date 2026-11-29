@@ -1,7 +1,5 @@
 package dev.sylvain.planning.service.solve;
 
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
-
 /**
  * The solve budget of this instance, read-only from the application: what
  * every solve runs under, and the ceiling a duration asked for at launch may
@@ -15,5 +13,4 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param maxSecondsLimit       {@code planning.solver.seconds-limit-max} ({@code SOLVER_SECONDS_LIMIT_MAX}):
  *                              the most a launch may ask for
  */
-@Schema(requiredProperties = {"defaultSecondsLimit", "defaultPlateauSeconds", "maxSecondsLimit"})
 public record SolverBudgetBounds(long defaultSecondsLimit, long defaultPlateauSeconds, long maxSecondsLimit) {}

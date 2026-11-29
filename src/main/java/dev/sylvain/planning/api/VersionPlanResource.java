@@ -20,6 +20,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.time.Instant;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Plan versions (issue #138, ADR 0108): the only persistence able to hold more
@@ -178,5 +179,8 @@ public class VersionPlanResource {
      *                             than just <i>no</i>
      */
     public record ErreurRestauration(
-            String message, List<String> referencesManquantes, boolean perime, Instant referenceModifieLe) {}
+            String message,
+            List<String> referencesManquantes,
+            boolean perime,
+            @Schema(nullable = true) Instant referenceModifieLe) {}
 }

@@ -174,16 +174,15 @@ public class HistoriqueResource {
      *                     {@code admin} whoever acted, and are not rewritten.
      * @param auteurs      who wrote at least one line of the edition
      */
-    @Schema(requiredProperties = {"auteurs"})
-    public record AuteursView(Instant fiableDepuis, List<AuteurView> auteurs) {}
+    public record AuteursView(@Schema(nullable = true) Instant fiableDepuis, List<AuteurView> auteurs) {}
 
     /**
      * @param valeur the value {@code auteur} takes to select this author
      * @param nom    the account's or animateur's name, {@code null} for the
      *               fixed identities and for a fiche deleted since
      */
-    @Schema(requiredProperties = {"valeur"})
-    public record AuteurView(String valeur, String nom) {}
+    public record AuteurView(
+            String valeur, @Schema(nullable = true) String nom) {}
 
     private static HistoryNature nature(String nature) {
         if (nature == null || nature.isBlank()) {
@@ -267,11 +266,9 @@ public class HistoriqueResource {
      * @param parEntite one entry per referential family touched
      * @param dernieres the most recent lines, newest first
      */
-    @Schema(requiredProperties = {"total", "parEntite", "dernieres"})
     public record ChangementsView(int total, List<CompteEntiteView> parEntite, List<EntreeHistoriqueView> dernieres) {}
 
     /** How many times one family moved; the screen writes « 3 animateurs » from it. */
-    @Schema(requiredProperties = {"entite", "nombre"})
     public record CompteEntiteView(String entite, int nombre) {}
 
     /**
@@ -301,7 +298,6 @@ public class HistoriqueResource {
      *                  or {@code CONNEXION_SECOURS}
      * @param adresse   the client address the login lock counts against
      */
-    @Schema(requiredProperties = {"id", "survenuLe", "evenement", "adresse"})
     public record AdminLoginView(
             long id,
             Instant survenuLe,
@@ -368,22 +364,21 @@ public class HistoriqueResource {
      *                   on every other line, and on a check since deleted with
      *                   its edition
      */
-    @Schema(requiredProperties = {"id"})
     public record EntreeHistoriqueView(
             long id,
             Instant survenuLe,
             String acteur,
-            String acteurId,
-            String acteurNom,
+            @Schema(nullable = true) String acteurId,
+            @Schema(nullable = true) String acteurNom,
             String action,
             String libelle,
-            String entite,
-            String entiteId,
-            String entiteNom,
+            @Schema(nullable = true) String entite,
+            @Schema(nullable = true) String entiteId,
+            @Schema(nullable = true) String entiteNom,
             List<String> champs,
             String resultat,
-            Integer statut,
-            StaffingVerification verification) {}
+            @Schema(nullable = true) Integer statut,
+            @Schema(nullable = true) StaffingVerification verification) {}
 
     /**
      * One entry of the action inventory, for the screen's filter.
@@ -392,6 +387,9 @@ public class HistoriqueResource {
      *               the catalogue's classification, which the screen reads
      *               rather than guessing from the code
      */
-    @Schema(requiredProperties = {"code", "libelle", "export"})
-    public record ActionView(String code, String libelle, String entite, boolean export) {}
+    public record ActionView(
+            String code,
+            String libelle,
+            @Schema(nullable = true) String entite,
+            boolean export) {}
 }

@@ -153,7 +153,10 @@ public class DeclarationDisponibiliteService {
      * submission and its own decision ({@link TeammateRequestService}), so
      * applying or refusing a declaration never touches it.
      */
-    public record NouvelleDeclaration(List<LocalDate> joursIndisponibles, List<String> souhaits, String commentaire) {}
+    public record NouvelleDeclaration(
+            List<LocalDate> joursIndisponibles,
+            List<String> souhaits,
+            @Schema(nullable = true) String commentaire) {}
 
     /* --------------------------- Collection window --------------------------- */
 

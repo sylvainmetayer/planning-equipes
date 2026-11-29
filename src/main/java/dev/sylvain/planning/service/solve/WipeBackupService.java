@@ -44,6 +44,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The safety net under the two gestures that empty an edition — the reset and
@@ -85,7 +86,12 @@ public class WipeBackupService {
      *                            through, {@code false} when it did not or its outcome could not be recorded —
      *                            this backup is then the state right before that attempt
      */
-    public record WipeBackup(long id, Trigger origine, Instant creeLe, Long restaureId, Boolean restaurationAboutie) {}
+    public record WipeBackup(
+            long id,
+            Trigger origine,
+            Instant creeLe,
+            @Schema(nullable = true) Long restaureId,
+            @Schema(nullable = true) Boolean restaurationAboutie) {}
 
     /**
      * What {@link #restore} put back, and what it could not, one sentence each,
@@ -99,7 +105,7 @@ public class WipeBackupService {
      *                         analysed
      */
     public record Restoration(
-            Long sauvegardeAvant,
+            @Schema(nullable = true) Long sauvegardeAvant,
             int affectationsRestaurees,
             List<String> affectationsNonRestaurees,
             int verrouillagesRestaures,
@@ -107,7 +113,7 @@ public class WipeBackupService {
             List<String> verrouillagesNonRestaures,
             List<String> referentielNonRestaure,
             List<String> avertissements,
-            String score) {}
+            @Schema(nullable = true) String score) {}
 
     /** Seats and locks, under the ids the edition had when the backup was taken. */
     record PlanBackup(List<AffectationSnapshot> affectations, List<LockBackup> verrouillages) {}

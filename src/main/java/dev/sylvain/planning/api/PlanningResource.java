@@ -158,7 +158,6 @@ public class PlanningResource {
         return new ResetSummary(0, 0, 0, 0);
     }
 
-    @Schema(requiredProperties = {"animateurs", "creneaux", "postes", "stands"})
     public record ResetSummary(int animateurs, int stands, int creneaux, int postes) {}
 
     /** The scenarios saved before this edition was last emptied (ADR 0084), most recent first. */
@@ -261,34 +260,31 @@ public class PlanningResource {
                 referenceDataService.getParametresQualite());
     }
 
-    @Schema(requiredProperties = {"assignments"})
     public record PersistenceStatus(int assignments) {}
 
     /**
      * A seat of {@link CompactPlanning}: what {@link PosteAffectation} says,
      * with its stand, timeslot and animateur by id.
      */
-    @Schema(requiredProperties = {"id", "verrouille", "dureeEffectiveMinutes"})
     public record CompactSeat(
             String id,
-            String standId,
-            Long creneauId,
-            String animateurId,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) String animateurId,
             boolean verrouille,
             int dureeEffectiveMinutes,
-            LocalTime heureDebutEffective,
-            LocalTime heureFinEffective,
-            String suiteDe) {}
+            @Schema(nullable = true) LocalTime heureDebutEffective,
+            @Schema(nullable = true) LocalTime heureFinEffective,
+            @Schema(nullable = true) String suiteDe) {}
 
     /**
      * {@link PlanningEvenement} with its seats flattened: {@code stands} and
      * {@code creneaux} are the ones the seats stand on, each once, and
      * {@code animateurs} is the plan's own list, which every held seat names.
      */
-    @Schema(requiredProperties = {"animateurs", "stands", "creneaux", "postes"})
     public record CompactPlanning(
-            LocalDate dateDebutFestival,
-            HardMediumSoftScore score,
+            @Schema(nullable = true) LocalDate dateDebutFestival,
+            @Schema(nullable = true) HardMediumSoftScore score,
             List<Animateur> animateurs,
             List<Stand> stands,
             List<Creneau> creneaux,
@@ -362,6 +358,8 @@ public class PlanningResource {
         return new PlanningResolutionView(true, resolution.resoluLe(), derniereModificationDonnees);
     }
 
-    @Schema(requiredProperties = {"solved"})
-    public record PlanningResolutionView(boolean solved, Instant resoluLe, Instant derniereModificationDonnees) {}
+    public record PlanningResolutionView(
+            boolean solved,
+            @Schema(nullable = true) Instant resoluLe,
+            @Schema(nullable = true) Instant derniereModificationDonnees) {}
 }

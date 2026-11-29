@@ -190,10 +190,9 @@ public class PlanningHoursReader {
      *                              so a screen can offer the other plan or not
      * @param report                the hours themselves
      */
-    @Schema(requiredProperties = {"source", "publicationAvailable", "report"})
     public record HoursReading(
             @Schema(enumeration = {"persiste", "publie"}) String source,
-            Instant planDate,
+            @Schema(nullable = true) Instant planDate,
             boolean publicationAvailable,
             HeuresRapport report) {}
 }

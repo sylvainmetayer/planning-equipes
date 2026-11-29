@@ -79,9 +79,11 @@ public class ReferenceDataResource {
      * section, the import would write to the caller's current edition; an
      * edition to create has no id yet, only its name.
      */
-    @Schema(requiredProperties = {"existe"})
     public record ImportTargetView(
-            String editionId, String editionNomFichier, boolean existe, String editionNomExistant) {}
+            @Schema(nullable = true) String editionId,
+            @Schema(nullable = true) String editionNomFichier,
+            boolean existe,
+            @Schema(nullable = true) String editionNomExistant) {}
 
     private ImportTargetView toTargetView(Optional<EditionCibleDto> target) {
         scenarioImportService.refuseForeignTarget(target);
@@ -169,7 +171,10 @@ public class ReferenceDataResource {
      * where the data landed, and whether the import had to create that edition.
      */
     public record ImportScenarioResult(
-            String editionId, String editionNom, Boolean editionCreee, List<String> avertissements) {}
+            String editionId,
+            String editionNom,
+            @Schema(nullable = true) Boolean editionCreee,
+            List<String> avertissements) {}
 
     /**
      * Checks a scenario YAML file without importing anything: the "Validateur
@@ -188,7 +193,6 @@ public class ReferenceDataResource {
         return new ScenarioValidationResult(report.erreurs().isEmpty(), report.erreurs(), report.avertissements());
     }
 
-    @Schema(requiredProperties = {"valide"})
     public record ScenarioValidationResult(boolean valide, List<String> erreurs, List<String> avertissements) {}
 
     /* ---------------------------- Export CSV ---------------------------- */

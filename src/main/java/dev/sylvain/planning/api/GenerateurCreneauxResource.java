@@ -95,8 +95,8 @@ public class GenerateurCreneauxResource {
      */
     public record RecurrenceRequest(
             TypeJoursHoraire jours,
-            LocalDate dateDebut,
-            LocalDate dateFin,
+            @Schema(nullable = true) LocalDate dateDebut,
+            @Schema(nullable = true) LocalDate dateFin,
             Set<DayOfWeek> joursSemaine,
             Set<LocalDate> dates,
             Set<LocalDate> exclusions,
@@ -120,7 +120,7 @@ public class GenerateurCreneauxResource {
             LocalDate dateDebut,
             LocalDate dateFin,
             LocalTime heureFermeture,
-            Integer dureeMinimaleMinutes,
+            @Schema(nullable = true) Integer dureeMinimaleMinutes,
             boolean remplacer) {
 
         GrilleDepuisFenetres.Parametres parametres() {

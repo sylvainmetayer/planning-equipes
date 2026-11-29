@@ -20,8 +20,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                   every stand then shows no shift at all, which the screen says rather than « personne »
  * @param stands     the stands of the caller's rights, by location then name; empty when nothing is open now
  */
-@Schema(requiredProperties = {"stands"})
-public record ResponsableView(String editionNom, Instant publieLe, List<StandResponsable> stands) {
+public record ResponsableView(
+        @Schema(nullable = true) String editionNom,
+        @Schema(nullable = true) Instant publieLe,
+        List<StandResponsable> stands) {
 
     /**
      * One stand of the scope.
@@ -30,13 +32,12 @@ public record ResponsableView(String editionNom, Instant publieLe, List<StandRes
      * @param nomsAttendus when names are set to show but not yet: the instant they will; {@code null} otherwise
      * @param vacations    its published shifts, in start order
      */
-    @Schema(requiredProperties = {"standId", "standNom", "nominatif", "vacations"})
     public record StandResponsable(
             String standId,
             String standNom,
-            String emplacementNom,
+            @Schema(nullable = true) String emplacementNom,
             boolean nominatif,
-            Instant nomsAttendus,
+            @Schema(nullable = true) Instant nomsAttendus,
             List<VacationResponsable> vacations) {}
 
     /**
@@ -48,11 +49,9 @@ public record ResponsableView(String editionNom, Instant publieLe, List<StandRes
      * @param vides     seats nobody holds
      * @param personnes who holds them, first and last name, when the stand is shown by name; always empty otherwise
      */
-    @Schema(requiredProperties = {"debut", "fin", "pourvus", "vides", "personnes"})
     public record VacationResponsable(
             LocalDateTime debut, LocalDateTime fin, int pourvus, int vides, List<PersonneVacation> personnes) {}
 
     /** A name, and nothing else — no address, no phone, no date of birth. */
-    @Schema(requiredProperties = {"prenom", "nom"})
     public record PersonneVacation(String prenom, String nom) {}
 }

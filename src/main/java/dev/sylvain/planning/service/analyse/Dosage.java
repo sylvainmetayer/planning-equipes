@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The weighting a solve ran under, taken when it was <b>launched</b> — what
@@ -28,7 +27,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                        {@code PREFERENCE}: the weight of such a rule is the
  *                        one of its level, and is not repeated in {@code weights}
  */
-@Schema(requiredProperties = {"weights", "instanceWeights", "disabled", "enabled", "levels"})
 public record Dosage(
         Map<String, Integer> weights,
         Map<String, Integer> instanceWeights,

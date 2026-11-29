@@ -12,10 +12,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @PlanningSolution
 public class PlanningEvenement {
 
+    @Schema(nullable = true)
     private LocalDate dateDebutFestival;
 
     @ValueRangeProvider(id = "animateurRange")
@@ -113,6 +115,7 @@ public class PlanningEvenement {
     private PastHorizon pastHorizon;
 
     @PlanningScore
+    @Schema(nullable = true)
     private HardMediumSoftScore score;
 
     public PlanningEvenement() {}

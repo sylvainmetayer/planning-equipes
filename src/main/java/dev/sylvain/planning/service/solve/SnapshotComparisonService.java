@@ -76,23 +76,25 @@ public class SnapshotComparisonService {
      *                      be recomputed in degraded mode: coverage and
      *                      volumetry are exact, violations are not measured
      */
-    @Schema(requiredProperties = {"kpiRecalcule"})
     public record CoteComparaison(
-            Long snapshotId,
-            String libelle,
+            @Schema(nullable = true) Long snapshotId,
+            @Schema(nullable = true) String libelle,
             String editionId,
-            String editionNom,
-            Instant creeLe,
+            @Schema(nullable = true) String editionNom,
+            @Schema(nullable = true) Instant creeLe,
             PlanningKpi kpi,
             boolean kpiRecalcule,
-            List<PlanSnapshotService.ConsigneSnapshot> consignes) {}
+            @Schema(nullable = true) List<PlanSnapshotService.ConsigneSnapshot> consignes) {}
 
     /**
      * Violation counts of one constraint on each side. {@code null} on a side
      * that never measured it — absence and zero are not the same fact, and
      * only one of the two is good news.
      */
-    public record DiffContrainte(String contrainte, Integer base, Integer variante) {}
+    public record DiffContrainte(
+            String contrainte,
+            @Schema(nullable = true) Integer base,
+            @Schema(nullable = true) Integer variante) {}
 
     /**
      * @param editionsDifferentes    the two sides belong to different editions,
@@ -114,13 +116,6 @@ public class SnapshotComparisonService {
      *                             differs from the two {@code kpi.dosage}.
      *                             False when either dosage is unknown
      */
-    @Schema(
-            requiredProperties = {
-                "editionsDifferentes",
-                "volumetriesDifferentes",
-                "consignesDifferentes",
-                "dosagesDifferents"
-            })
     public record ComparaisonSnapshots(
             CoteComparaison base,
             CoteComparaison variante,

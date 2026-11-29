@@ -749,16 +749,6 @@ public class JourJService {
      *                        to them and to nobody else
      * @param echangesAArbitrer swap requests waiting for a decision
      */
-    @Schema(
-            requiredProperties = {
-                "creneauxDuJour",
-                "signalements",
-                "jourNumero",
-                "standsOuverts",
-                "alertes",
-                "aPrevenir",
-                "echangesAArbitrer"
-            })
     public record EtatJourJ(
             LocalDate date,
             LocalDateTime maintenant,
@@ -768,7 +758,7 @@ public class JourJService {
             List<PosteAPourvoir> postesAPourvoir,
             List<AbsenceJourJ> absences,
             List<AnimateurNomme> animateurs,
-            ConsigneJourJ consigne,
+            @Schema(nullable = true) ConsigneJourJ consigne,
             List<SignalementJourJ> signalements,
             int jourNumero,
             int standsOuverts,
@@ -783,40 +773,42 @@ public class JourJService {
      * @param creneauId with {@code standId}, the seat reported; {@code null}
      *                  for a whole day
      */
-    @Schema(requiredProperties = {"id", "portee", "date", "signaleLe"})
     public record SignalementJourJ(
             long id,
             String animateurId,
             String nomAffiche,
             dev.sylvain.planning.domain.SignalementAbsence.Portee portee,
             LocalDate date,
-            Long creneauId,
-            String standId,
-            String standNom,
-            LocalTime heureDebut,
-            LocalTime heureFin,
-            dev.sylvain.planning.domain.SignalementAbsence.Motif motif,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) String standNom,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            @Schema(nullable = true) dev.sylvain.planning.domain.SignalementAbsence.Motif motif,
             Instant signaleLe) {}
 
     /** The consigne governing the day (issue #4), {@code null} on an ordinary day. */
-    @Schema(requiredProperties = {"fermetureDebut", "motif"})
-    public record ConsigneJourJ(java.time.LocalTime fermetureDebut, java.time.LocalTime fermetureFin, String motif) {}
+    public record ConsigneJourJ(
+            java.time.LocalTime fermetureDebut,
+            @Schema(nullable = true) java.time.LocalTime fermetureFin,
+            String motif) {}
 
     /**
      * An animateur of the edition, named, with the phone number to call them
      * on when the fiche has one — an admin screen only, never over MCP.
      */
-    public record AnimateurNomme(String animateurId, String nomAffiche, String telephone) {}
+    public record AnimateurNomme(
+            String animateurId,
+            String nomAffiche,
+            @Schema(nullable = true) String telephone) {}
 
     /** One timeslot still ahead. */
-    @Schema(requiredProperties = {"enCours", "id"})
     public record CreneauJourJ(long id, LocalDate date, LocalTime heureDebut, LocalTime heureFin, boolean enCours) {}
 
     /**
      * Somebody holding at least one seat over the remaining timeslots — the
      * list the operator picks the missing person from.
      */
-    @Schema(requiredProperties = {"absent", "postesRestants"})
     public record AnimateurAffecte(String animateurId, String nomAffiche, int postesRestants, boolean absent) {}
 
     /**
@@ -831,7 +823,6 @@ public class JourJService {
      * @param resteDuCreneau the rest of a seat split at « now » (ADR 0066):
      *                   repairing it covers what is left of the timeslot
      */
-    @Schema(requiredProperties = {"creneauId", "verrouille", "nouveau", "resteDuCreneau"})
     public record PosteAPourvoir(
             String posteId,
             String standId,
@@ -855,16 +846,15 @@ public class JourJService {
      * @param contrainteId a key of the entry for the screen's list, no longer an exception's id
      * @param annulable always true: the day off leaves the fiche
      */
-    @Schema(requiredProperties = {"annulable", "creneauId"})
     public record EntreeAbsence(
             String contrainteId,
             long creneauId,
-            LocalTime heureDebut,
-            LocalTime heureFin,
-            String raison,
-            String creeParUtilisateurId,
-            String creeParNom,
-            Instant creeLe,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            @Schema(nullable = true) String raison,
+            @Schema(nullable = true) String creeParUtilisateurId,
+            @Schema(nullable = true) String creeParNom,
+            @Schema(nullable = true) Instant creeLe,
             boolean annulable) {}
 
     /** What one "marquer absent" wrote, so the screen can go straight to the holes it opened. */

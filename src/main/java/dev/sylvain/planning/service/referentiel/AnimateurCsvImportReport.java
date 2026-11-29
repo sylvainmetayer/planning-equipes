@@ -33,17 +33,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param rows       one entry per data row, in file order
  * @param warnings   what concerns the import as a whole rather than one row
  */
-@Schema(
-        requiredProperties = {
-            "accepted",
-            "applied",
-            "created",
-            "deleted",
-            "doublonsProbables",
-            "rejected",
-            "total",
-            "updated"
-        })
 public record AnimateurCsvImportReport(
         boolean applied,
         List<String> columns,
@@ -90,7 +79,7 @@ public record AnimateurCsvImportReport(
     public record ImportedRow(
             int line,
             String label,
-            String animateurId,
+            @Schema(nullable = true) String animateurId,
             ImportAction action,
             List<String> reasons,
             List<String> warnings,
@@ -124,8 +113,10 @@ public record AnimateurCsvImportReport(
      * Never a name nor a birth date: the reference is what the screen needs to
      * draw a link, and the sentence beside it says the rest.
      */
-    @Schema(requiredProperties = {"kind"})
-    public record ProbableDuplicate(DuplicateKind kind, Integer line, String animateurId) {
+    public record ProbableDuplicate(
+            DuplicateKind kind,
+            @Schema(nullable = true) Integer line,
+            @Schema(nullable = true) String animateurId) {
 
         static ProbableDuplicate row(int line) {
             return new ProbableDuplicate(DuplicateKind.ROW, line, null);

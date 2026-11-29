@@ -223,13 +223,12 @@ public class TypologieAnalyzer {
      * @param heuresParJour            the same hours, ISO day by ISO day; a day
      *                                 the typologie was not held has no entry
      */
-    @Schema(requiredProperties = {"polyvalent", "heures", "postes"})
     public record LigneTypologie(
             String typologie,
             String label,
             boolean polyvalent,
-            Integer maxCreneauxParAnimateur,
-            String description,
+            @Schema(nullable = true) Integer maxCreneauxParAnimateur,
+            @Schema(nullable = true) String description,
             List<AnimateurTypologie> animateursAffectes,
             List<AnimateurTypologie> animateursCompetents,
             List<AnimateurTypologie> competentsJamaisAffectes,

@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * What the RH right opens: the compliance report of an edition, on screen, as a
@@ -36,7 +35,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public class RhService {
 
     /** One edition an account may read, for the picker of a screen with no edition chosen. */
-    @Schema(requiredProperties = {"id", "nom"})
     public record EditionAccessible(String id, String nom) {}
 
     private final EditionService editions;

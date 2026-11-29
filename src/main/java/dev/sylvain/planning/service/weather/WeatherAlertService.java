@@ -131,16 +131,14 @@ public class WeatherAlertService {
     }
 
     /** The settings and what the last run saw, as the Paramètres block reads them. */
-    @Schema(requiredProperties = {"settings", "state", "serviceEnabled", "editionMayEmit"})
     public record WeatherSettingsView(
             ParametresMeteo settings, WeatherState state, boolean serviceEnabled, boolean editionMayEmit) {}
 
     /** One date of « Tester maintenant »: the maxima over its places, and what crosses a threshold. */
-    @Schema(requiredProperties = {"date", "places", "storm", "exceeded"})
     public record WeatherDaySummary(
             LocalDate date,
-            Integer maxTemperature,
-            Integer maxGust,
+            @Schema(nullable = true) Integer maxTemperature,
+            @Schema(nullable = true) Integer maxGust,
             boolean storm,
             int places,
             List<String> exceeded) {}
@@ -149,17 +147,21 @@ public class WeatherAlertService {
      * What « Tester maintenant » answers: the forecast summed up per date, or
      * why there is none. It raises no alert and writes nothing.
      */
-    @Schema(requiredProperties = {"outOfForecast", "noPlace", "days"})
     public record WeatherTestReport(
-            boolean outOfForecast, boolean noPlace, String error, List<WeatherDaySummary> days) {}
+            boolean outOfForecast,
+            boolean noPlace,
+            @Schema(nullable = true) String error,
+            List<WeatherDaySummary> days) {}
 
     /** An alert already raised, as the home screen keeps it. */
-    @Schema(requiredProperties = {"date", "phenomenon", "level", "label"})
+    // Named for the contract alone: its route answers a bare Response, which describes nothing.
+    @Schema(name = "RaisedAlert")
     public record RaisedAlert(
             LocalDate date, String phenomenon, int level, String label, Instant raisedAt, String suggestedPreset) {}
 
     /** What the MCP tool answers: whether the alert runs, what it last saw, and what it raised. */
-    @Schema(requiredProperties = {"active", "state", "alerts"})
+    // Named for the contract alone: its route answers a bare Response, which describes nothing.
+    @Schema(name = "WeatherAlertsView")
     public record WeatherAlertsView(boolean active, WeatherState state, List<RaisedAlert> alerts) {}
 
     /** How one run ended; {@code outcome} is {@code null} when the alert is off for the edition. */

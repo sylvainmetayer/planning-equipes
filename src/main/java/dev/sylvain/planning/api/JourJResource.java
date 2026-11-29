@@ -197,9 +197,11 @@ public class JourJResource {
      * exception's trace; {@code creneauId} narrows the absence to one timeslot
      * — the Siège panel's shift — where its absence covers the rest of the day.
      */
-    public record DemandeAbsence(String animateurId, String raison, Long creneauId) {}
+    public record DemandeAbsence(
+            String animateurId,
+            String raison,
+            @Schema(nullable = true) Long creneauId) {}
 
     /** How many exceptions a cancellation removed. */
-    @Schema(requiredProperties = {"supprimees"})
     public record AnnulationAbsence(int supprimees) {}
 }

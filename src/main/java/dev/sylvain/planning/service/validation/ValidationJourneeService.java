@@ -85,14 +85,13 @@ public class ValidationJourneeService {
      *
      * @param validationId the reading, {@code null} when the day carries none
      */
-    @Schema(requiredProperties = {"jour", "etat"})
     public record DayStateView(
             LocalDate jour,
             DayState etat,
-            String validationId,
-            Instant valideLe,
-            String validePar,
-            String commentaire) {}
+            @Schema(nullable = true) String validationId,
+            @Schema(nullable = true) Instant valideLe,
+            @Schema(nullable = true) String validePar,
+            @Schema(nullable = true) String commentaire) {}
 
     /** Every day of the edition's grid and its state, in calendar order. */
     public List<DayStateView> states() {
@@ -213,7 +212,6 @@ public class ValidationJourneeService {
     }
 
     /** A reading a cold start would keep, and why — what its confirmation lists. */
-    @Schema(requiredProperties = {"jour", "motif"})
     public record KeptReading(LocalDate jour, KeepReason motif) {}
 
     /**

@@ -3,6 +3,7 @@ package dev.sylvain.planning.domain;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * A named day template — « Jour normal », « Nocturne », « Montage » — the
@@ -13,10 +14,13 @@ import java.util.List;
  */
 public class Gabarit {
 
+    @Schema(nullable = true)
     private Long id;
+
     private String nom;
     private List<VacationType> vacations = new ArrayList<>();
     /** Write stamp read back by the form and sent as the write's precondition (issue #362). */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public Gabarit() {}

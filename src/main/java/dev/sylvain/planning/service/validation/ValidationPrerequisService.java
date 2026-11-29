@@ -92,7 +92,6 @@ public class ValidationPrerequisService {
      *                 never « satisfait »
      * @param nombre   how many times the prerequisite is missed that day
      */
-    @Schema(requiredProperties = {"code", "connu", "nombre", "satisfait"})
     public record Prerequis(String code, boolean connu, boolean satisfait, int nombre) {}
 
     /**
@@ -110,15 +109,14 @@ public class ValidationPrerequisService {
      *                      accepted it, resolved at read time; {@code null}
      *                      when that is no account
      */
-    @Schema(requiredProperties = {"jour", "prerequis", "tousSatisfaits", "validee", "etat"})
     public record PrerequisJournee(
             LocalDate jour,
             boolean validee,
-            String validationId,
-            Instant valideeLe,
-            String validePar,
-            String valideParNom,
-            String commentaire,
+            @Schema(nullable = true) String validationId,
+            @Schema(nullable = true) Instant valideeLe,
+            @Schema(nullable = true) String validePar,
+            @Schema(nullable = true) String valideParNom,
+            @Schema(nullable = true) String commentaire,
             List<Prerequis> prerequis,
             boolean tousSatisfaits,
             DayState etat) {}
@@ -130,7 +128,6 @@ public class ValidationPrerequisService {
      * @param journees days the edition's timeslots span; zero before the grid
      *                 exists, and the banner then says nothing
      */
-    @Schema(requiredProperties = {"journees", "journeesValidees", "joursValides"})
     public record ProgressionValidations(int journees, int journeesValidees, List<LocalDate> joursValides) {}
 
     /** How far the reading of the current edition has got. */

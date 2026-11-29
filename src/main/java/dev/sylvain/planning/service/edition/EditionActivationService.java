@@ -91,16 +91,8 @@ public class EditionActivationService {
      * @param liensAnimateurs     animateurs of the outgoing edition whose espace link or calendar subscription stops working
      * @param liensMuraux         wall-display links of the outgoing edition that stop working
      */
-    @Schema(
-            requiredProperties = {
-                "jobsEnFile",
-                "resolutionEnCours",
-                "demandesOuvertes",
-                "liensAnimateurs",
-                "liensMuraux"
-            })
     public record ActivationPreview(
-            Edition sortante,
+            @Schema(nullable = true) Edition sortante,
             int jobsEnFile,
             boolean resolutionEnCours,
             int demandesOuvertes,
@@ -197,8 +189,11 @@ public class EditionActivationService {
      * @param premierJour its first day, {@code null} when it has no timeslot
      * @param dernierJour its last day, {@code null} when it has no timeslot
      */
-    @Schema(requiredProperties = {"type", "edition"})
-    public record Situation(SituationKind type, Edition edition, LocalDate premierJour, LocalDate dernierJour) {}
+    public record Situation(
+            SituationKind type,
+            Edition edition,
+            @Schema(nullable = true) LocalDate premierJour,
+            @Schema(nullable = true) LocalDate dernierJour) {}
 
     /**
      * What the editions' state asks of the organiser, today (the simulated

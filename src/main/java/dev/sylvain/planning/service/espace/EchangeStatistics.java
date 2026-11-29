@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.espace;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Whether the foire au planning works, over one period: how many swap requests,
@@ -42,8 +43,8 @@ import java.util.List;
  * @param contraintesViolees    the hard constraints the non-prevalidated requests broke, most frequent first
  */
 public record EchangeStatistics(
-        LocalDate du,
-        LocalDate au,
+        @Schema(nullable = true) LocalDate du,
+        @Schema(nullable = true) LocalDate au,
         boolean fenetreFoire,
         String fuseau,
         int creees,
@@ -115,13 +116,18 @@ public record EchangeStatistics(
      * @param moyenneSecondes the mean, which a few forgotten requests drag up; {@code null} likewise
      */
     public record EchangeDelay(
-            int mesurees, int sansHorodatage, Long medianeSecondes, Long centile90Secondes, Long moyenneSecondes) {}
+            int mesurees,
+            int sansHorodatage,
+            @Schema(nullable = true) Long medianeSecondes,
+            @Schema(nullable = true) Long centile90Secondes,
+            @Schema(nullable = true) Long moyenneSecondes) {}
 
     /** How many requests fall on one day. */
     public record EchangeDayCount(LocalDate jour, int nombre) {}
 
     /** How many requests give up a seat of one stand; {@code standNom} is {@code null} for a stand since deleted. */
-    public record EchangeStandCount(String standId, String standNom, int nombre) {}
+    public record EchangeStandCount(
+            String standId, @Schema(nullable = true) String standNom, int nombre) {}
 
     /** How many non-prevalidated requests broke one hard constraint, by its business description. */
     public record EchangeConstraintCount(String contrainte, int nombre) {}

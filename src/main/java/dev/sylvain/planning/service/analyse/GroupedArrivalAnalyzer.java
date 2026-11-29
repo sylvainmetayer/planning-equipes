@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Day by day, whether each {@code ARRIVEE_GROUPEE} group of a plan arrives and
@@ -54,7 +53,6 @@ public class GroupedArrivalAnalyzer {
      *                               work
      * @param departureSpreadMinutes spread of the last ends
      */
-    @Schema(requiredProperties = {"aligned", "arrivalSpreadMinutes", "departureSpreadMinutes"})
     public record GroupDayView(
             LocalDate date,
             boolean aligned,
@@ -65,11 +63,9 @@ public class GroupedArrivalAnalyzer {
             List<MemberHoursView> hours) {}
 
     /** One group: the exception that declares it, its members, and its days. */
-    @Schema(requiredProperties = {"misalignedDays"})
     public record GroupView(
             String contrainteId, List<String> animateurIds, int misalignedDays, List<GroupDayView> days) {}
 
-    @Schema(requiredProperties = {"toleranceMinutes", "groups"})
     public record GroupedArrivalReport(int toleranceMinutes, List<GroupView> groups) {}
 
     public GroupedArrivalReport analyze(

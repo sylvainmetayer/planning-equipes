@@ -53,12 +53,12 @@ public final class HorairesRecurrents {
             ModeHoraire mode,
             TypeJoursHoraire jours,
             Set<DayOfWeek> joursSemaine,
-            LocalDate dateDebut,
-            LocalDate dateFin,
+            @Schema(nullable = true) LocalDate dateDebut,
+            @Schema(nullable = true) LocalDate dateFin,
             Set<LocalDate> dates,
             List<FenetreHoraire> fenetres,
-            String motif,
-            Long id) {
+            @Schema(nullable = true) String motif,
+            @Schema(nullable = true) Long id) {
 
         /** A rule not stored yet. */
         public Regle(

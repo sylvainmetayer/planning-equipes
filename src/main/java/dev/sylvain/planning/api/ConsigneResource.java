@@ -52,7 +52,10 @@ public class ConsigneResource {
 
     /** A date and a band, to read the stands against. */
     @Schema(requiredProperties = {"date", "fermetureDebut"})
-    public record DemandePreselection(LocalDate date, LocalTime fermetureDebut, LocalTime fermetureFin) {}
+    public record DemandePreselection(
+            LocalDate date,
+            LocalTime fermetureDebut,
+            @Schema(nullable = true) LocalTime fermetureFin) {}
 
     /** What the band takes from each stand of one date, and which are proposed ticked. Writes nothing. */
     @POST

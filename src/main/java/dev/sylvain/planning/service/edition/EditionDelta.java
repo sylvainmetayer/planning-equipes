@@ -35,23 +35,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                           counts differ; locks belong to a plan and are not
  *                           compared
  */
-@Schema(
-        requiredProperties = {
-            "reference",
-            "target",
-            "summary",
-            "noAnimateurMatched",
-            "typologies",
-            "emplacements",
-            "stands",
-            "animateurs",
-            "journeesTypes",
-            "creneaux",
-            "parametres",
-            "ajustements",
-            "referenceVolumes",
-            "targetVolumes"
-        })
 public record EditionDelta(
         DeltaSide reference,
         DeltaSide target,
@@ -105,7 +88,6 @@ public record EditionDelta(
     }
 
     /** An edition as the delta names it. */
-    @Schema(requiredProperties = {"id", "nom"})
     public record DeltaSide(String id, String nom) {}
 
     /** What became of a row from one edition to the other. */
@@ -156,7 +138,6 @@ public record EditionDelta(
      * @param seatDifference        seats to fill, target minus reference
      * @param hoursToFillDifference hours to fill, target minus reference
      */
-    @Schema(requiredProperties = {"families", "referenceDays", "targetDays", "seatDifference", "hoursToFillDifference"})
     public record DeltaSummary(
             List<DeltaFamilyCount> families,
             int referenceDays,
@@ -171,7 +152,6 @@ public record EditionDelta(
      *                      else changed on, so an unchanged pair is still
      *                      known to rest on a name
      */
-    @Schema(requiredProperties = {"family", "added", "removed", "modified", "matchedByName"})
     public record DeltaFamilyCount(DeltaFamily family, int added, int removed, int modified, int matchedByName) {}
 
     /**
@@ -187,14 +167,13 @@ public record EditionDelta(
      *                    on the administrator's screen only
      * @param fields      the fields that differ, by name, never their values
      */
-    @Schema(requiredProperties = {"change", "fields"})
     public record DeltaLine(
             DeltaChange change,
-            DeltaMatch matching,
-            String referenceId,
-            String targetId,
-            String code,
-            String label,
+            @Schema(nullable = true) DeltaMatch matching,
+            @Schema(nullable = true) String referenceId,
+            @Schema(nullable = true) String targetId,
+            @Schema(nullable = true) String code,
+            @Schema(nullable = true) String label,
             List<String> fields) {
 
         DeltaLine withoutLabel() {
@@ -211,16 +190,15 @@ public record EditionDelta(
      * @param targetDate    same, in the target
      * @param fields        the fields of the shift that differ ({@code heureFin})
      */
-    @Schema(requiredProperties = {"change", "day", "fields"})
     public record DeltaTimeslotLine(
             DeltaChange change,
-            DeltaMatch matching,
+            @Schema(nullable = true) DeltaMatch matching,
             int day,
-            LocalTime start,
-            LocalDate referenceDate,
-            LocalDate targetDate,
-            String referenceId,
-            String targetId,
+            @Schema(nullable = true) LocalTime start,
+            @Schema(nullable = true) LocalDate referenceDate,
+            @Schema(nullable = true) LocalDate targetDate,
+            @Schema(nullable = true) String referenceId,
+            @Schema(nullable = true) String targetId,
             List<String> fields) {}
 
     /**
@@ -232,9 +210,12 @@ public record EditionDelta(
      *                       effective one, its default when the edition set none
      * @param targetValue    same, in the target
      */
-    @Schema(requiredProperties = {"group", "key"})
     public record DeltaValueLine(
-            DeltaValueGroup group, String key, String label, String referenceValue, String targetValue) {}
+            DeltaValueGroup group,
+            String key,
+            @Schema(nullable = true) String label,
+            @Schema(nullable = true) String referenceValue,
+            @Schema(nullable = true) String targetValue) {}
 
     /**
      * The volumetry of one edition — the figures of the Solveur's card — and
@@ -244,7 +225,10 @@ public record EditionDelta(
      * @param fillRatio hours to fill over hours available; {@code null} when
      *                  nobody is available
      */
-    @Schema(requiredProperties = {"animateurCount", "posteCount", "hoursToFill", "hoursAvailable"})
     public record DeltaVolumes(
-            int animateurCount, int posteCount, double hoursToFill, double hoursAvailable, Double fillRatio) {}
+            int animateurCount,
+            int posteCount,
+            double hoursToFill,
+            double hoursAvailable,
+            @Schema(nullable = true) Double fillRatio) {}
 }

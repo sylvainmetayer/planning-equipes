@@ -1,7 +1,5 @@
 package dev.sylvain.planning.service.referentiel;
 
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
-
 /**
  * What a referential entity — a stand, an animateur, a timeslot — is referenced
  * by, counted before it is deleted so the confirmation can say what goes with
@@ -18,7 +16,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                  consigne » marker away in silence otherwise. Always zero
  *                  for an animateur, whom a consigne never names
  */
-@Schema(requiredProperties = {"affectations", "contraintesAdHoc", "verrouillages", "consignes"})
 public record ReferenceUsage(int affectations, int contraintesAdHoc, int verrouillages, int consignes) {
 
     public static final ReferenceUsage AUCUN = new ReferenceUsage(0, 0, 0, 0);

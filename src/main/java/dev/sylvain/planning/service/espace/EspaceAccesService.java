@@ -24,6 +24,8 @@ import java.time.Instant;
 import java.util.Base64;
 import javax.sql.DataSource;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.openapi.annotations.extensions.Extension;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Passwordless authentication of the espace animateur (issue #165 follow-up):
@@ -91,8 +93,12 @@ public class EspaceAccesService {
      *     went in never leaves: the URL token stays the one key, as it is the one
      *     key that asks for a code anywhere else
      */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record CodeEnvoye(String emailMasque, String codeDemo) {}
+    public record CodeEnvoye(
+            String emailMasque,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Schema(extensions = @Extension(name = "x-absent-when-null", value = "true", parseValue = true))
+            String codeDemo) {}
 
     /** Too many codes asked for without using any: carries the delay before the next try. */
     public static class TooManyRequests extends RuntimeException {

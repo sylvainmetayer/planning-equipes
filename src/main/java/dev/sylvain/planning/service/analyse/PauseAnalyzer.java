@@ -91,7 +91,7 @@ public class PauseAnalyzer {
             int dureeMinutes,
             String standId,
             String standNom,
-            Long creneauId,
+            @Schema(nullable = true) Long creneauId,
             List<RelaisView> relais,
             boolean relaisDisponible,
             boolean simultanee) {}
@@ -112,30 +112,26 @@ public class PauseAnalyzer {
      *                            missing minutes are what the solver is
      *                            penalising
      */
-    @Schema(requiredProperties = {"dureeRequiseMinutes", "plusGrandTrouMinutes", "satisfaite"})
     public record CoupureRepasView(
             String libelle,
             LocalTime fenetreDebut,
             LocalTime fenetreFin,
             int dureeRequiseMinutes,
-            LocalTime debut,
-            LocalTime fin,
+            @Schema(nullable = true) LocalTime debut,
+            @Schema(nullable = true) LocalTime fin,
             int plusGrandTrouMinutes,
             boolean satisfaite) {}
 
     /** An uninterrupted working stretch of the day, with the breaks it owes inside. */
-    @Schema(requiredProperties = {"minutes"})
     public record SequenceView(LocalTime debut, LocalTime fin, int minutes, List<PauseDueView> pausesDues) {}
 
     /** A break the grid already schedules: the gap between two stretches. */
-    @Schema(requiredProperties = {"minutes"})
     public record PausePlanifieeView(LocalTime debut, LocalTime fin, int minutes) {}
 
     /**
      * One animateur on one day: their stretches, the breaks between them, and
      * the meal breaks the day owes.
      */
-    @Schema(requiredProperties = {"jour", "mineur"})
     public record JourneeAnimateurView(
             String animateurId,
             String nomComplet,
@@ -162,14 +158,6 @@ public class PauseAnalyzer {
      *                          a scheduled one, or owe a meal break; a day of
      *                          short stretches with no gap has nothing to show
      */
-    @Schema(
-            requiredProperties = {
-                "coupuresRepasDues",
-                "coupuresRepasManquantes",
-                "journeesAnalysees",
-                "pausesDues",
-                "relaisManquants"
-            })
     public record RapportPauses(
             int journeesAnalysees,
             int pausesDues,
@@ -432,7 +420,6 @@ public class PauseAnalyzer {
      *                       geocoded — both coordinates, or no map link at all
      * @param emplacementLongitude see {@code emplacementLatitude}
      */
-    @Schema(requiredProperties = {"dureeMinutes", "relaisDisponible"})
     public record PauseAnimateurView(
             LocalDate date,
             LocalTime debut,
@@ -442,9 +429,9 @@ public class PauseAnalyzer {
             String standId,
             String standNom,
             boolean relaisDisponible,
-            String emplacementNom,
-            Double emplacementLatitude,
-            Double emplacementLongitude) {
+            @Schema(nullable = true) String emplacementNom,
+            @Schema(nullable = true) Double emplacementLatitude,
+            @Schema(nullable = true) Double emplacementLongitude) {
 
         /**
          * Whether this break falls inside that seat — what the PDF and the
@@ -486,7 +473,8 @@ public class PauseAnalyzer {
      * @param debut {@code null} never happens here: a window the day leaves no
      *              room for is dropped rather than printed as a promise
      */
-    @Schema(requiredProperties = {"dureeMinutes"})
+    // Named for the contract alone: its route answers a bare Response, which describes nothing.
+    @Schema(name = "CoupureAnimateurView")
     public record CoupureAnimateurView(
             String libelle, LocalDate date, LocalTime debut, LocalTime fin, int dureeMinutes) {
 

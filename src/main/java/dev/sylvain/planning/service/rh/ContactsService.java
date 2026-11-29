@@ -35,15 +35,11 @@ public class ContactsService {
     private static final Pattern TELEPHONE = Pattern.compile("\\+?[0-9 .()\\-]+");
 
     /** One line of the contacts screen. */
-    @Schema(
-            name = "ContactAnimateurView",
-            requiredProperties = {"animateurId", "nom", "mineur", "contacts"})
+    @Schema(name = "ContactAnimateurView")
     public record ContactView(String animateurId, String nom, boolean mineur, ContactsAnimateur contacts) {}
 
     /** What a save answers: the contacts as stored and what it is worth telling. */
-    @Schema(
-            name = "ContactsEnregistres",
-            requiredProperties = {"contacts", "avertissements"})
+    @Schema(name = "ContactsEnregistres")
     public record Saved(ContactsAnimateur contacts, List<Avertissement> avertissements) {}
 
     private final ContactsRepository repository;

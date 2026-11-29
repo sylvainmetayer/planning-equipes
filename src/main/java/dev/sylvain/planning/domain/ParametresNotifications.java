@@ -25,7 +25,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 @Schema(requiredProperties = {"ancienneteEchangeJours", "delaiRelanceHeures"})
 public record ParametresNotifications(
-        LocalTime heureRappelVeille, int delaiRelanceHeures, int ancienneteEchangeJours, Instant modifieLe) {
+        LocalTime heureRappelVeille,
+        int delaiRelanceHeures,
+        int ancienneteEchangeJours,
+        @Schema(nullable = true) Instant modifieLe) {
 
     public ParametresNotifications(LocalTime heureRappelVeille, int delaiRelanceHeures, int ancienneteEchangeJours) {
         this(heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, null);

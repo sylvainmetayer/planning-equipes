@@ -12,6 +12,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.openapi.annotations.extensions.Extension;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -126,15 +127,31 @@ public class ConfigResource {
      * @param demoInstance       a public demonstration with fictitious data, reset every half hour:
      *                           every page says so
      */
-    @Schema(requiredProperties = {"version", "authOidc", "authSecours", "demoInstance"})
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ConfigView(
             String sentryDsn,
             String sentryEnvironment,
             String cloudflareWebAnalyticsToken,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Schema(
+                    extensions =
+                            @Extension(
+                                    name = PresentUnlessDeclared.ABSENT_WHEN_NULL,
+                                    value = "true",
+                                    parseValue = true))
             Boolean devMode,
+
             String version,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Schema(
+                    extensions =
+                            @Extension(
+                                    name = PresentUnlessDeclared.ABSENT_WHEN_NULL,
+                                    value = "true",
+                                    parseValue = true))
             Boolean mailMock,
+
             boolean authOidc,
             boolean authSecours,
             boolean demoInstance) {}

@@ -249,9 +249,12 @@ public class AuthResource {
      *                    {@code null} for the break-glass account: what the interface compares
      *                    with, never the address
      */
-    @Schema(requiredProperties = {"authentifie", "roles"})
-    public record StatutSession(boolean authentifie, String nom, List<String> roles, String compteId) {}
+    public record StatutSession(
+            boolean authentifie,
+            @Schema(nullable = true) String nom,
+            List<String> roles,
+            @Schema(nullable = true) String compteId) {}
 
     /** @param urlDeconnexion route ending the provider's session, {@code null} when there is none */
-    public record Deconnexion(String urlDeconnexion) {}
+    public record Deconnexion(@Schema(nullable = true) String urlDeconnexion) {}
 }

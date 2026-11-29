@@ -237,7 +237,6 @@ public class GenerateurCreneaux {
      *                          « en écart », since the créneaux the consigne
      *                          added are not a drift from the template
      */
-    @Schema(requiredProperties = {"gabarits", "calendrier", "datesEnEcart", "datesSousConsigne"})
     public record EtatGenerateur(
             List<Gabarit> gabarits,
             List<Affectation> calendrier,
@@ -284,7 +283,6 @@ public class GenerateurCreneaux {
      * @param supprimesAvecPostes among {@code aSupprimer}, those carrying seats of the persisted plan
      * @param postesSupprimes     how many seats those deletions take away
      */
-    @Schema(requiredProperties = {"conserves", "crees", "supprimes", "postesSupprimes", "aucunChangement"})
     public record RapportApplication(
             int conserves,
             int crees,
@@ -366,12 +364,11 @@ public class GenerateurCreneaux {
      * @param joursSansFenetre for the stands: the days no stand said anything about
      * @param controle         the verdict on the grid that results
      */
-    @Schema(requiredProperties = {"source", "nombreGeneres"})
     public record Generation(
             Source source,
             int nombreGeneres,
             List<Creneau> creneaux,
-            RapportApplication application,
+            @Schema(nullable = true) RapportApplication application,
             List<GrilleDepuisFenetres.Coupure> coupures,
             List<LocalDate> joursSansFenetre,
             RapportGrille controle) {

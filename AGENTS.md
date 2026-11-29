@@ -1121,3 +1121,27 @@ A JSON key is a contract, not an identifier: `JsonContractTest` freezes the
 keys of every exposed type in `src/test/resources/json-contract.txt`. Renaming
 an accessor or a record component moves a key on the wire, and that test is
 what makes it loud instead of silent.
+
+**A response key is present and holds a value, unless its field says
+otherwise** — the contract declares it so, by one rule and two spellings.
+`api/PresentUnlessDeclared` (an OpenAPI build filter) makes every property of
+a schema that is only ever a response `required`: never write
+`requiredProperties` on such a type. A field that may be `null` on the wire
+carries `@Schema(nullable = true)` on its record component or field; a key its
+type drops instead (`@JsonInclude(NON_NULL)`) carries the `x-absent-when-null`
+extension. A schema a request body reaches — alone or also returned — keeps
+`required` as "the server refuses the request without it", which only its
+`@Schema(requiredProperties = …)` can say; never put `@NotNull` there, the
+description must not start refusing requests. `NullabilityContractStructuralTest`
+holds what the Java type gives away (a boxed value or an `Optional` is declared
+nullable or argued never null, a primitive never is, a dropped key carries the
+extension), and `testing/ContractNullabilityCheck` — a RestAssured filter on
+every `@QuarkusTest` — fails the very call whose response holds a `null`, or
+misses a key, the published contract forbids: that is the net for what no type
+can tell, so a nullable field needs a test that receives it null.
+`npm run api-types-check` then holds `models.ts` to the same two facts, on the
+schemas a response reaches; a field the frontend knowingly types without
+`null` is argued in `nullAssume` of `scripts/api-types-mapping.json`.
+A row another row carries emptied of all but its id (the animateurs and the
+stand of a `ContrainteAdHoc`) is described as `ContrainteAdHoc.IdReference`
+(`@Schema(implementation = …)`), not by making the keys of `Animateur` nullable.

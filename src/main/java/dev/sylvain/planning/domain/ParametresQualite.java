@@ -80,8 +80,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
         })
 public record ParametresQualite(
         int maxEmplacementsDistinctsParJour,
-        LocalTime heureServiceTardif,
-        LocalTime heureServiceMatinal,
+        @Schema(nullable = true) LocalTime heureServiceTardif,
+        @Schema(nullable = true) LocalTime heureServiceMatinal,
         int reposSouhaiteApresServiceTardifMinutes,
         int typologiesDistinctesMax,
         int joursConsecutifsMax,
@@ -90,7 +90,7 @@ public record ParametresQualite(
         int toleranceTrajetMinutes,
         int toleranceArriveeGroupeeMinutes,
         PlacementRepas placementRepas,
-        Instant modifieLe) {
+        @Schema(nullable = true) Instant modifieLe) {
 
     public ParametresQualite {
         placementRepas = placementRepas == null ? PlacementRepas.FIN_MIDI_DEBUT_SOIR : placementRepas;

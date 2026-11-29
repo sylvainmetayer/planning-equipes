@@ -92,7 +92,6 @@ public final class OuvertureStandsAnalyzer {
      *
      * @param tranche the column's rank inside its créneau, from 0
      */
-    @Schema(requiredProperties = {"tranche"})
     public record ColonneCreneau(Long id, int tranche, LocalTime heureDebut, LocalTime heureFin) {
 
         /** A créneau in one piece. */
@@ -107,7 +106,6 @@ public final class OuvertureStandsAnalyzer {
      * @param ferie the name of the public holiday falling that day ({@link JoursFeries}), {@code null} on
      *              an ordinary day — so a screen marks it without computing Easter itself
      */
-    @Schema(requiredProperties = {"jour", "minutes", "nombreCreneaux"})
     public record JourAmplitude(
             LocalDate date,
             int jour,
@@ -116,10 +114,9 @@ public final class OuvertureStandsAnalyzer {
             int minutes,
             int nombreCreneaux,
             List<ColonneCreneau> creneaux,
-            String ferie) {}
+            @Schema(nullable = true) String ferie) {}
 
     /** One open stretch of a cell, in wall-clock hours, with the headcount it asks for. */
-    @Schema(requiredProperties = {"effectif", "heureDebut", "heureFin"})
     public record SegmentCellule(LocalTime heureDebut, LocalTime heureFin, int effectif) {}
 
     /**
@@ -137,9 +134,12 @@ public final class OuvertureStandsAnalyzer {
      *                    one stretch spanning the column when the cell is not
      *                    partial
      */
-    @Schema(requiredProperties = {"partiel", "segments", "tranche"})
     public record CelluleCreneau(
-            Long creneauId, int tranche, Integer effectif, boolean partiel, List<SegmentCellule> segments) {
+            Long creneauId,
+            int tranche,
+            @Schema(nullable = true) Integer effectif,
+            boolean partiel,
+            List<SegmentCellule> segments) {
 
         /** A cell of a créneau in one piece, without its stretches. */
         public CelluleCreneau(Long creneauId, Integer effectif, boolean partiel) {
@@ -150,7 +150,6 @@ public final class OuvertureStandsAnalyzer {
     /** An open stretch, in wall-clock hours, after clamping to the créneaux. */
     public record FenetreEffective(LocalTime heureDebut, LocalTime heureFin) {}
 
-    @Schema(requiredProperties = {"minutesAmplitude", "minutesOuvertes", "postes"})
     public record CelluleJour(
             LocalDate date,
             EtatOuverture etat,
@@ -165,7 +164,6 @@ public final class OuvertureStandsAnalyzer {
      * @param modifieLe the stand's stamp as this grid read it, echoed back by
      *                  the save as its precondition (issue #362)
      */
-    @Schema(requiredProperties = {"effectifMin", "minutesOuvertes", "postes"})
     public record LigneStand(
             String standId,
             String nom,
@@ -173,7 +171,7 @@ public final class OuvertureStandsAnalyzer {
             List<CelluleJour> jours,
             int minutesOuvertes,
             int postes,
-            Instant modifieLe) {}
+            @Schema(nullable = true) Instant modifieLe) {}
 
     /**
      * @param heureDebut with {@code heureFin}, the window a {@link AnomalyType#FENETRE_SANS_EFFET} names —
@@ -184,9 +182,9 @@ public final class OuvertureStandsAnalyzer {
             AnomalyType type,
             String standId,
             String standNom,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
             String message) {
 
         public Anomaly(AnomalyType type, String standId, String standNom, LocalDate date, String message) {
@@ -194,7 +192,6 @@ public final class OuvertureStandsAnalyzer {
         }
     }
 
-    @Schema(requiredProperties = {"postesTotal", "standsJamaisOuverts"})
     public record RapportOuvertures(
             List<JourAmplitude> jours,
             List<LigneStand> stands,

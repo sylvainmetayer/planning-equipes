@@ -42,19 +42,18 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                         govern this date only and leave with the consigne,
  *                         so nobody has to remember to put a parameter back
  */
-@Schema(requiredProperties = {"date", "fermetureDebut", "motif", "fenetres", "ouvertures", "creneauxAjoutes"})
 public record ConsigneEdition(
         LocalDate date,
         LocalTime fermetureDebut,
-        LocalTime fermetureFin,
-        String motif,
-        String prereglage,
+        @Schema(nullable = true) LocalTime fermetureFin,
+        @Schema(nullable = true) String motif,
+        @Schema(nullable = true) String prereglage,
         List<Fenetre> fenetres,
         List<Ouverture> ouvertures,
         List<Long> creneauxAjoutes,
-        Instant creeLe,
-        Instant modifieLe,
-        RepasConsigne repas) {
+        @Schema(nullable = true) Instant creeLe,
+        @Schema(nullable = true) Instant modifieLe,
+        @Schema(nullable = true) RepasConsigne repas) {
 
     /**
      * The meal windows a consigne states for its date, each field
@@ -70,11 +69,11 @@ public record ConsigneEdition(
      */
     @Schema(requiredProperties = {"justification"})
     public record RepasConsigne(
-            LocalTime midiDebut,
-            LocalTime midiFin,
-            LocalTime soirDebut,
-            LocalTime soirFin,
-            Integer coupureMinutes,
+            @Schema(nullable = true) LocalTime midiDebut,
+            @Schema(nullable = true) LocalTime midiFin,
+            @Schema(nullable = true) LocalTime soirDebut,
+            @Schema(nullable = true) LocalTime soirFin,
+            @Schema(nullable = true) Integer coupureMinutes,
             String justification) {
 
         /** True when at least one field departs from the edition's parameters. */
@@ -94,7 +93,8 @@ public record ConsigneEdition(
      * {@link #normalised()} — the database only knows the {@code null} form.
      */
     @Schema(requiredProperties = {"debut"})
-    public record Fenetre(LocalTime debut, LocalTime fin) {
+    public record Fenetre(
+            LocalTime debut, @Schema(nullable = true) LocalTime fin) {
 
         /** The same window with a midnight end written as an open end. */
         public Fenetre normalised() {
@@ -110,7 +110,11 @@ public record ConsigneEdition(
      *                 minimum when nothing was lost
      */
     @Schema(requiredProperties = {"standId", "debut"})
-    public record Ouverture(String standId, LocalTime debut, LocalTime fin, Integer effectif) {
+    public record Ouverture(
+            String standId,
+            LocalTime debut,
+            @Schema(nullable = true) LocalTime fin,
+            @Schema(nullable = true) Integer effectif) {
 
         public Fenetre fenetre() {
             return new Fenetre(debut, fin);

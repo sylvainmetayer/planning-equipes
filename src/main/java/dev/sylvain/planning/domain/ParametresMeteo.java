@@ -31,10 +31,10 @@ public record ParametresMeteo(
         int seuilTemperature,
         int seuilRafales,
         boolean orage,
-        String prereglageChaleur,
-        String prereglageVent,
-        String prereglageOrage,
-        Instant modifieLe) {
+        @Schema(nullable = true) String prereglageChaleur,
+        @Schema(nullable = true) String prereglageVent,
+        @Schema(nullable = true) String prereglageOrage,
+        @Schema(nullable = true) Instant modifieLe) {
 
     public static final int HORIZON_PAR_DEFAUT = 5;
 

@@ -25,16 +25,15 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                       empty: a failed night alerts nobody, only this
  *                       screen shows it
  */
-@Schema(requiredProperties = {"active", "configured", "retention", "alertRecipientMissing"})
 public record BackupState(
         boolean configured,
-        String directory,
+        @Schema(nullable = true) String directory,
         boolean active,
         int retention,
         String cron,
         String zone,
-        Instant nextRun,
+        @Schema(nullable = true) Instant nextRun,
         BackupRun lastRun,
         List<BackupFile> files,
-        String directoryError,
+        @Schema(nullable = true) String directoryError,
         boolean alertRecipientMissing) {}

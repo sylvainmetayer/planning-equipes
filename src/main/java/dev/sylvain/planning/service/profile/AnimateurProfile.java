@@ -47,41 +47,28 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param verrous               the locks naming this person
  * @param declarationEnAttente  their pending availability declaration, if any
  */
-@Schema(
-        requiredProperties = {
-            "animateur",
-            "joursEvenement",
-            "planCalcule",
-            "equite",
-            "competencesRares",
-            "affectations",
-            "echangesEnCours",
-            "ajustements",
-            "verrous"
-        })
 public record AnimateurProfile(
         Animateur animateur,
         List<LocalDate> joursEvenement,
-        LegalRegime regimeDebut,
-        LegalRegime regimeFin,
+        @Schema(nullable = true) LegalRegime regimeDebut,
+        @Schema(nullable = true) LegalRegime regimeFin,
         boolean planCalcule,
         RapportEquite equite,
-        AnimateurFragilite fragilite,
+        @Schema(nullable = true) AnimateurFragilite fragilite,
         List<CompetenceRare> competencesRares,
         List<ProfileSeat> affectations,
-        ConfirmationView confirmation,
-        Instant dernierePublicationLe,
+        @Schema(nullable = true) ConfirmationView confirmation,
+        @Schema(nullable = true) Instant dernierePublicationLe,
         List<DemandeEchangeView> echangesEnCours,
         List<ProfileAdjustment> ajustements,
         List<VerrouillagePlanning> verrous,
-        DeclarationAdminView declarationEnAttente) {
+        @Schema(nullable = true) DeclarationAdminView declarationEnAttente) {
 
     /**
      * The legal regime on one date, derived from the birth date — never stored.
      *
      * @param regime {@code MOINS_DE_16}, {@code MINEUR} (16 to 18) or {@code MAJEUR}
      */
-    @Schema(requiredProperties = {"date", "age", "regime"})
     public record LegalRegime(LocalDate date, int age, String regime) {}
 
     /**
@@ -91,17 +78,16 @@ public record AnimateurProfile(
      *                    solve no longer moves
      * @param verrouille  a lock of the edition covers it
      */
-    @Schema(requiredProperties = {"posteId", "standId", "creneauId", "passe", "verrouille"})
     public record ProfileSeat(
             String posteId,
-            String standId,
-            String standNom,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) String standNom,
             long creneauId,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
-            String emplacementId,
-            String emplacementNom,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            @Schema(nullable = true) String emplacementId,
+            @Schema(nullable = true) String emplacementNom,
             boolean passe,
             boolean verrouille) {}
 
@@ -111,20 +97,18 @@ public record AnimateurProfile(
      * @param autres the other animateurs it names — the other half of an
      *               incompatibility or an affinity
      */
-    @Schema(requiredProperties = {"id", "type", "autres"})
     public record ProfileAdjustment(
             String id,
             String type,
-            Long creneauId,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
-            String standId,
-            String standNom,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) String standNom,
             List<ProfileColleague> autres,
-            String raison) {}
+            @Schema(nullable = true) String raison) {}
 
     /** Another animateur named by an ad hoc constraint: the id to link to, the name to read. */
-    @Schema(requiredProperties = {"id", "nom"})
     public record ProfileColleague(String id, String nom) {}
 }

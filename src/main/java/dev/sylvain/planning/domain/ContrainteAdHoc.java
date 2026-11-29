@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * A made-to-measure rule an organiser adds to their own data, next to the
@@ -24,9 +26,21 @@ public class ContrainteAdHoc {
 
     private String id;
     private TypeContrainteAdHoc type;
+    /**
+     * The people the exception names — each one by its id alone: what is stored is the
+     * membership, so every other key of these animateurs is {@code null} on the wire, and the
+     * contract describes the list as references rather than as fiches.
+     */
+    @Schema(type = SchemaType.ARRAY, implementation = IdReference.class)
     private List<Animateur> animateursConcernes = new ArrayList<>();
+
+    @Schema(nullable = true)
     private Creneau creneau;
+    /** A stand named by its id alone, like the people above. */
+    @Schema(implementation = IdReference.class, nullable = true)
     private Stand stand;
+
+    @Schema(nullable = true)
     private String raison;
 
     /**
@@ -38,6 +52,7 @@ public class ContrainteAdHoc {
      * then overwrote the real author on each edit.
      */
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(nullable = true)
     private String creeParUtilisateurId;
 
     private Instant creeLe;
@@ -50,6 +65,7 @@ public class ContrainteAdHoc {
      * deliberately carries no precondition (import, MCP merge, a client that
      * chose to overwrite).
      */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     /**
@@ -146,4 +162,11 @@ public class ContrainteAdHoc {
     public void setCreeLe(Instant creeLe) {
         this.creeLe = creeLe;
     }
+
+    /**
+     * How the contract describes a row another row names: its id, and nothing it can count on
+     * besides. Never instantiated — the wire carries the domain object, emptied of all but that.
+     */
+    @Schema(requiredProperties = {"id"})
+    public record IdReference(String id) {}
 }

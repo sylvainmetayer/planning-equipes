@@ -22,21 +22,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param personnes every animateur holding at least one seat, by name
  * @param mineursSansRepresentant the minors among them whose legal representative is not recorded
  */
-@Schema(
-        requiredProperties = {
-            "editionId",
-            "publieLe",
-            "genereLe",
-            "plafonds",
-            "synthese",
-            "semaines",
-            "regles",
-            "personnes",
-            "mineursSansRepresentant"
-        })
 public record RapportConformite(
         String editionId,
-        String editionNom,
+        @Schema(nullable = true) String editionNom,
         Instant publieLe,
         Instant genereLe,
         Plafonds plafonds,
@@ -53,9 +41,7 @@ public record RapportConformite(
     }
 
     /** A minor of the plan with no legal representative recorded: an id and a name, nothing of the contact itself. */
-    @Schema(
-            name = "MinorWithoutRepresentative",
-            requiredProperties = {"animateurId", "nom"})
+    @Schema(name = "MinorWithoutRepresentative")
     public record MinorWithoutRepresentative(String animateurId, String nom) {}
 
     /** A ceiling as a reader writes it: « 44 h », « 10,5 h » — never « 44.0 h ». */
@@ -70,15 +56,7 @@ public record RapportConformite(
      *
      * @param ecartsAuxDefauts what differs from the legal default, one sentence each; empty when nothing does
      */
-    @Schema(
-            name = "PlafondsConformite",
-            requiredProperties = {
-                "hebdomadaireMajeurHeures",
-                "hebdomadaireMineurHeures",
-                "vacationHeures",
-                "reposQuotidienHeures",
-                "ecartsAuxDefauts"
-            })
+    @Schema(name = "PlafondsConformite")
     public record Plafonds(
             double hebdomadaireMajeurHeures,
             double hebdomadaireMineurHeures,
@@ -94,18 +72,7 @@ public record RapportConformite(
      * @param heuresFerie           opening span on public holidays
      * @param heuresNuit            opening span after 22:00
      */
-    @Schema(
-            name = "SyntheseConformite",
-            requiredProperties = {
-                "personnes",
-                "mineurs",
-                "ecarts",
-                "semainesEnDepassement",
-                "heuresTravail",
-                "heuresDimanche",
-                "heuresFerie",
-                "heuresNuit"
-            })
+    @Schema(name = "SyntheseConformite")
     public record Synthese(
             int personnes,
             int mineurs,
@@ -117,9 +84,7 @@ public record RapportConformite(
             double heuresNuit) {}
 
     /** One legal rule: its name (the catalogue's), how it reads, and how many times the plan breaks it. */
-    @Schema(
-            name = "RegleConformite",
-            requiredProperties = {"nom", "libelle", "mineurs", "ecarts"})
+    @Schema(name = "RegleConformite")
     public record Regle(String nom, String libelle, boolean mineurs, int ecarts) {}
 
     /**
@@ -132,21 +97,7 @@ public record RapportConformite(
      * @param reposQuotidienMinHeures the shortest rest observed between two worked days, {@code null} under two days
      * @param ecartsDetail            one line per breach of a legal rule naming them
      */
-    @Schema(
-            name = "PersonneConformite",
-            requiredProperties = {
-                "animateurId",
-                "nom",
-                "mineur",
-                "heuresParSemaine",
-                "heuresTotal",
-                "plafondHebdomadaire",
-                "semainesEnDepassement",
-                "heuresDimanche",
-                "heuresFerie",
-                "heuresNuit",
-                "ecartsDetail"
-            })
+    @Schema(name = "PersonneConformite")
     public record Personne(
             String animateurId,
             String nom,
@@ -158,12 +109,10 @@ public record RapportConformite(
             double heuresDimanche,
             double heuresFerie,
             double heuresNuit,
-            Double reposQuotidienMinHeures,
+            @Schema(nullable = true) Double reposQuotidienMinHeures,
             List<Breach> ecartsDetail) {}
 
     /** One breach of a legal rule, as a sentence. */
-    @Schema(
-            name = "BreachConformite",
-            requiredProperties = {"regle", "libelle", "texte"})
+    @Schema(name = "BreachConformite")
     public record Breach(String regle, String libelle, String texte) {}
 }

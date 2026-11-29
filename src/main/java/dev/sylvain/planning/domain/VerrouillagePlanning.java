@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * A part of the planning the user has validated and does not want the solver to
@@ -30,14 +31,31 @@ public class VerrouillagePlanning {
 
     private String id;
     private TypeVerrouillage type;
+
+    @Schema(nullable = true)
     private String animateurId;
+
+    @Schema(nullable = true)
     private String standId;
+
+    @Schema(nullable = true)
     private Long creneauId;
+
+    @Schema(nullable = true)
     private LocalDate creneauDate;
+
+    @Schema(nullable = true)
     private LocalTime creneauHeureDebut;
+
+    @Schema(nullable = true)
     private LocalTime creneauHeureFin;
+
+    @Schema(nullable = true)
     private LocalDate jour;
+
+    @Schema(nullable = true)
     private String raison;
+
     private Instant creeLe;
 
     public VerrouillagePlanning() {}

@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The simulated clock: the date — and optionally the time of day — that the
@@ -48,7 +49,10 @@ public class HorlogeResource {
      * @param heureDuJour {@code HH:mm}, {@code null} while the wall clock gives
      *                    the time — always {@code null} without a date
      */
-    public record DateJourJView(String dateDuJour, String heureDuJour, boolean modifiable) {}
+    public record DateJourJView(
+            @Schema(nullable = true) String dateDuJour,
+            @Schema(nullable = true) String heureDuJour,
+            boolean modifiable) {}
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)

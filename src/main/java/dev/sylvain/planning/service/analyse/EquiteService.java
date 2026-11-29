@@ -33,7 +33,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The equity table (issue #497): one line per animateur holding at least one
@@ -581,24 +580,6 @@ public class EquiteService {
      * view drops it. Rates are ratios in {@code [0, 1]}: seats on a wished
      * (resp. appreciated) game category over all seats.
      */
-    @Schema(
-            requiredProperties = {
-                "animateurId",
-                "heuresTotal",
-                "heuresSoiree",
-                "heuresWeekEnd",
-                "heuresJourFerie",
-                "postes",
-                "postesPenibles",
-                "standsDistincts",
-                "typologiesDistinctes",
-                "emplacementsDistinctsParJourMax",
-                "tauxSouhaits",
-                "tauxAppreciation",
-                "joursTravailles",
-                "joursRepos",
-                "plusLongueSerie"
-            })
     public record LigneEquite(
             String animateurId,
             String nom,
@@ -619,14 +600,12 @@ public class EquiteService {
             int plusLongueSerie) {}
 
     /** Median, min, max and standard deviation of one column over the lines. */
-    @Schema(requiredProperties = {"mediane", "min", "max", "ecartType"})
     public record SyntheseColonne(double mediane, double min, double max, double ecartType) {}
 
     /**
      * A column the solver measures: the line's field, the rule's name, and
      * whether that rule is switched on for this edition.
      */
-    @Schema(requiredProperties = {"colonne", "contrainte", "active"})
     public record ColonneSolveur(String colonne, String contrainte, boolean active) {}
 
     /**
@@ -634,7 +613,6 @@ public class EquiteService {
      * carry hours in, the lines, one synthesis per numeric column (the weeks
      * keyed by their name), and the columns a solver rule measures.
      */
-    @Schema(requiredProperties = {"heureDebutSoiree", "semaines", "lignes", "syntheses", "colonnesSolveur"})
     public record RapportEquite(
             LocalTime heureDebutSoiree,
             List<String> semaines,

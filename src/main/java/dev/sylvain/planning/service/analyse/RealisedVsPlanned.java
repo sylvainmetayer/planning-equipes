@@ -39,19 +39,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                           each, so these do not add up to {@code event}
  * @param event              every cell of the counted days summed
  */
-@Schema(
-        requiredProperties = {
-            "byDay",
-            "byStand",
-            "byTypologie",
-            "cells",
-            "days",
-            "event",
-            "frozenPast",
-            "nature",
-            "referenceAvailable",
-            "today"
-        })
 public record RealisedVsPlanned(
         boolean referenceAvailable,
         RealisedNature nature,
@@ -80,11 +67,13 @@ public record RealisedVsPlanned(
      *                             before it, which would read as held: the day
      *                             is drawn, flagged, and never counted
      */
-    @Schema(requiredProperties = {"counted", "date", "lateReference"})
-    public record RealisedDay(LocalDate date, boolean counted, Instant referencePublishedAt, boolean lateReference) {}
+    public record RealisedDay(
+            LocalDate date,
+            boolean counted,
+            @Schema(nullable = true) Instant referencePublishedAt,
+            boolean lateReference) {}
 
     /** The gap of one stand on one day. */
-    @Schema(requiredProperties = {"counts", "date", "standId", "standNom"})
     public record RealisedCell(String standId, String standNom, LocalDate date, GapCounts counts) {}
 
     /**
@@ -93,7 +82,6 @@ public record RealisedVsPlanned(
      * @param key   the stand id, the date, or the game category id
      * @param label what the screen prints for it
      */
-    @Schema(requiredProperties = {"counts", "key", "label"})
     public record GapTotal(String key, String label, GapCounts counts) {}
 
     /**
@@ -123,19 +111,6 @@ public record RealisedVsPlanned(
      * @param replacementRate  {@code replacements / publishedSeats}, {@code
      *                         null} without a published seat
      */
-    @Schema(
-            requiredProperties = {
-                "absences",
-                "addedSeats",
-                "emptySeats",
-                "keptSeats",
-                "lostMinutes",
-                "publishedMinutes",
-                "publishedSeats",
-                "realisedMinutes",
-                "removedSeats",
-                "replacements"
-            })
     public record GapCounts(
             int publishedSeats,
             int keptSeats,
@@ -147,8 +122,8 @@ public record RealisedVsPlanned(
             int publishedMinutes,
             int realisedMinutes,
             int lostMinutes,
-            Double absenceRate,
-            Double replacementRate) {
+            @Schema(nullable = true) Double absenceRate,
+            @Schema(nullable = true) Double replacementRate) {
 
         public static final GapCounts ZERO = of(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
@@ -205,22 +180,12 @@ public record RealisedVsPlanned(
      *                           elapsed: nothing to compare, {@code lines}
      *                           empty
      */
-    @Schema(
-            requiredProperties = {
-                "counts",
-                "date",
-                "lateReference",
-                "lines",
-                "referenceAvailable",
-                "standId",
-                "standNom"
-            })
     public record CellDetail(
             LocalDate date,
             String standId,
             String standNom,
             boolean referenceAvailable,
-            Instant referencePublishedAt,
+            @Schema(nullable = true) Instant referencePublishedAt,
             boolean lateReference,
             GapCounts counts,
             List<RealisedLine> lines) {}
@@ -231,7 +196,6 @@ public record RealisedVsPlanned(
      *
      * @param absence true when its published holder was recorded missing on it
      */
-    @Schema(requiredProperties = {"absence", "outcome", "seat"})
     public record RealisedLine(SeatLine seat, RealisedOutcome outcome, boolean absence) {}
 
     /** What became of a published seat — or where an unannounced one came from. */
@@ -275,16 +239,15 @@ public record RealisedVsPlanned(
      *                    being a per-edition counter that may name another
      *                    category there
      */
-    @Schema(requiredProperties = {"available", "byTypologie"})
     public record PreviousEdition(
             boolean available,
-            String editionId,
-            String editionNom,
-            LocalDate firstDay,
-            LocalDate lastDay,
-            Integer countedDays,
-            Instant frozenAt,
-            GapCounts event,
+            @Schema(nullable = true) String editionId,
+            @Schema(nullable = true) String editionNom,
+            @Schema(nullable = true) LocalDate firstDay,
+            @Schema(nullable = true) LocalDate lastDay,
+            @Schema(nullable = true) Integer countedDays,
+            @Schema(nullable = true) Instant frozenAt,
+            @Schema(nullable = true) GapCounts event,
             List<GapTotal> byTypologie) {
 
         public static final PreviousEdition NONE =

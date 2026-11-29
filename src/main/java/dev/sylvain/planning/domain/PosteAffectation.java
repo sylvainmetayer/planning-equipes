@@ -7,6 +7,7 @@ import ai.timefold.solver.core.api.domain.variable.PlanningVariable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import dev.sylvain.planning.solver.PosteAffectationDifficultyComparatorFactory;
 import java.time.LocalTime;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @PlanningEntity(comparatorFactoryClass = PosteAffectationDifficultyComparatorFactory.class)
 public class PosteAffectation {
@@ -14,7 +15,10 @@ public class PosteAffectation {
     @PlanningId
     private String id;
 
+    @Schema(nullable = true)
     private Stand stand;
+
+    @Schema(nullable = true)
     private Creneau creneau;
     /**
      * Narrower time window this poste actually covers within {@link #creneau},
@@ -25,8 +29,10 @@ public class PosteAffectation {
      * {@code poste_affectation.creneau_id} is a foreign key to a real,
      * pre-existing créneau, so it lives here instead.
      */
+    @Schema(nullable = true)
     private LocalTime heureDebutEffective;
 
+    @Schema(nullable = true)
     private LocalTime heureFinEffective;
 
     /**
@@ -39,6 +45,7 @@ public class PosteAffectation {
      * the staffing counts, which must not count one place twice because two
      * people held it one after the other.
      */
+    @Schema(nullable = true)
     private String suiteDe;
 
     /**
@@ -46,6 +53,7 @@ public class PosteAffectation {
      * {@code posteDoitEtrePourvu} is what makes filling it a hard requirement.
      */
     @PlanningVariable(valueRangeProviderRefs = "animateurRange", allowsUnassigned = true)
+    @Schema(nullable = true)
     private Animateur animateur;
 
     /**

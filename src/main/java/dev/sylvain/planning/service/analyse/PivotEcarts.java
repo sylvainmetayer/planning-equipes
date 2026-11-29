@@ -14,7 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Where the breaches of a rule <b>concentrate</b> (issue #496): one count per
@@ -57,7 +56,6 @@ public final class PivotEcarts {
      * @param cle ISO date on {@link Axe#JOUR}, stand id or animateur id
      *            otherwise
      */
-    @Schema(requiredProperties = {"ecarts"})
     public record Cellule(String contrainte, Axe axe, String cle, int ecarts) {}
 
     /**

@@ -177,17 +177,16 @@ public class McpResource {
      * @param ancienneExpireLe when the key being retired stops working, {@code null} when none is
      * @param oauth whether a sign-in provider lets an MCP client connect by OAuth
      */
-    @Schema(requiredProperties = {"configuree", "origine", "oauth"})
     public record StatutMcp(
             boolean configuree,
             String header,
             String origine,
-            Instant genereeLe,
-            Instant ancienneExpireLe,
+            @Schema(nullable = true) Instant genereeLe,
+            @Schema(nullable = true) Instant ancienneExpireLe,
             boolean oauth) {}
 
     /** @param recouvrementMinutes how long the old key keeps working; absent or zero: it stops at once */
-    public record DemandeRotation(Long recouvrementMinutes) {}
+    public record DemandeRotation(@Schema(nullable = true) Long recouvrementMinutes) {}
 
     /** The refusal of a sign-in that is too old; {@code mode} says which way back the page offers. */
     public record ReauthenticationRequired(String code, String mode, String message) {}
@@ -200,5 +199,8 @@ public class McpResource {
      * @param pangolinAccessTokenId {@code null} unless {@code planning.mcp.pangolin.access-token-id} is set
      * @param pangolinAccessToken   {@code null} unless {@code planning.mcp.pangolin.access-token} is set
      */
-    public record McpKey(String cle, String pangolinAccessTokenId, String pangolinAccessToken) {}
+    public record McpKey(
+            String cle,
+            @Schema(nullable = true) String pangolinAccessTokenId,
+            @Schema(nullable = true) String pangolinAccessToken) {}
 }

@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Supplier;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Hours planned per animateur, grouped by ISO calendar week (from
@@ -368,17 +367,6 @@ public class PlanningHoursService {
      *                            last end, gaps included), in hours
      * @param joursAmplitudeElevee days whose span passes {@link #SEUIL_AMPLITUDE_MINUTES}
      */
-    @Schema(
-            requiredProperties = {
-                "total",
-                "heuresDimanche",
-                "heuresJourFerie",
-                "heuresDimancheFerie",
-                "heuresNuit",
-                "heuresSoiree",
-                "amplitudeMaxHeures",
-                "joursAmplitudeElevee"
-            })
     public record HeuresAnimateur(
             String animateurId,
             String nom,
@@ -396,6 +384,5 @@ public class PlanningHoursService {
      * @param heureDebutSoiree the evening the {@code heuresSoiree} of every line
      *                         was read under — the edition's one setting
      */
-    @Schema(requiredProperties = {"heureDebutSoiree", "semaines", "animateurs"})
     public record HeuresRapport(LocalTime heureDebutSoiree, List<String> semaines, List<HeuresAnimateur> animateurs) {}
 }

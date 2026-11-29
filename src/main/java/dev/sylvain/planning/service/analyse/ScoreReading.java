@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The score read out in a few French sentences — what a « 0hard/-1234medium »
@@ -76,7 +77,11 @@ public final class ScoreReading {
      * @param parametres query parameters positioning that screen
      * @param fragment   anchor on that screen, {@code null} when none
      */
-    public record ReadingLink(String texte, String route, Map<String, String> parametres, String fragment) {}
+    public record ReadingLink(
+            String texte,
+            String route,
+            Map<String, String> parametres,
+            @Schema(nullable = true) String fragment) {}
 
     /**
      * One sentence of the reading.

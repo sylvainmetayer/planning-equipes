@@ -272,7 +272,6 @@ public class TeammateRequestService {
      * @param contrainteId   the {@code ARRIVEE_GROUPEE} exception the
      *                       validation created or joined
      */
-    @Schema(requiredProperties = {"confirmedByAll", "divergentDayCount"})
     public record TeammateRequestView(
             String id,
             String animateurId,
@@ -282,9 +281,9 @@ public class TeammateRequestService {
             boolean confirmedByAll,
             int divergentDayCount,
             List<LocalDate> divergentDays,
-            String contrainteId,
+            @Schema(nullable = true) String contrainteId,
             Instant createdAt,
-            Instant decidedAt) {}
+            @Schema(nullable = true) Instant decidedAt) {}
 
     /** Every covoiturage demand of the edition, most recent first. */
     public List<TeammateRequestView> list() {

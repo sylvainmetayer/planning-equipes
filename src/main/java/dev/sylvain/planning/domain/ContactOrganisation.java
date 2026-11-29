@@ -1,5 +1,7 @@
 package dev.sylvain.planning.domain;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
 /**
  * Who an animateur calls or writes to about this edition: the organisation's
  * phone number and e-mail address, shown in the espace animateur.
@@ -13,7 +15,9 @@ package dev.sylvain.planning.domain;
  * @param telephone the number as the organisation writes it, {@code null} when none
  * @param email     the address, {@code null} when none
  */
-public record ContactOrganisation(String telephone, String email) {
+public record ContactOrganisation(
+        @Schema(nullable = true) String telephone,
+        @Schema(nullable = true) String email) {
 
     /** Longest phone number accepted: an international number with spaces and an extension. */
     public static final int TELEPHONE_MAX = 40;

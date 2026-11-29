@@ -61,6 +61,14 @@ The contract is the OpenAPI the application publishes, not a Markdown table:
 refresh the committed schema with `npm run api-schema` from `src/main/webui`,
 and check the frontend still matches with `npm run api-types-check`.
 
+A response record declares nothing for a key that is always written with a
+value: `PresentUnlessDeclared` makes it `required`. A component that may be
+`null` on the wire carries `@Schema(nullable = true)`, and a test must receive
+it null — `ContractNullabilityCheck` fails the call otherwise the day it
+happens. A request record lists what the server refuses to do without in
+`@Schema(requiredProperties = …)`. See *A response key is present and holds a
+value* in `AGENTS.md`.
+
 The `site/src/docs/comprendre/api-*.md` pages do **not** list endpoints and must not start — they carry what a
 schema cannot express (cross-cutting invariants, business trade-offs, traps).
 Add a paragraph there only if this endpoint brings such a thing. If it changes

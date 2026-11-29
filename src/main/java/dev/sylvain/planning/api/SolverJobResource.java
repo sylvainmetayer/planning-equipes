@@ -35,6 +35,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import org.eclipse.microprofile.openapi.annotations.extensions.Extension;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Non-blocking counterpart of {@link PlanningResource}: submits a solve or an
@@ -515,7 +517,10 @@ public class SolverJobResource {
      *                     when none runs — not a job, but it shares the solver,
      *                     and a solve that starts interrupts it
      */
-    public record JobsState(JobView active, List<JobView> file, RunningCheck verification) {}
+    public record JobsState(
+            JobView active,
+            List<JobView> file,
+            @Schema(nullable = true) RunningCheck verification) {}
 
     /** Payload of a heartbeat: a timestamp, so the event is never empty. */
     public record Heartbeat(Instant at) {}
@@ -537,8 +542,8 @@ public class SolverJobResource {
      * @param termine      whether the run is over and the curve final
      */
     public record ScoreDelta(
-            String jobId,
-            String editionId,
+            @Schema(nullable = true) String jobId,
+            @Schema(nullable = true) String editionId,
             int generation,
             int depuis,
             long intervalleMs,
@@ -554,20 +559,28 @@ public class SolverJobResource {
              * {@code body.message} and nothing else, so a conflict without it
              * reaches the screen as "Échec de la requête (code 409)".
              */
-            @JsonInclude(JsonInclude.Include.NON_NULL) String message,
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Schema(
+                    extensions =
+                            @Extension(
+                                    name = PresentUnlessDeclared.ABSENT_WHEN_NULL,
+                                    value = "true",
+                                    parseValue = true))
+            String message,
+
             String id,
             String type,
             String status,
-            String editionId,
-            String editionNom,
-            Long secondsLimit,
+            @Schema(nullable = true) String editionId,
+            @Schema(nullable = true) String editionNom,
+            @Schema(nullable = true) Long secondsLimit,
             /** The feasible-plateau bailout the job runs under, 0 for none; null on a job queued before it was stored. */
-            Long plateauSeconds,
+            @Schema(nullable = true) Long plateauSeconds,
             /** Where a full solve was asked to start from (issue #174); null for an incremental job. */
-            Reamorcage reamorcage,
+            @Schema(nullable = true) Reamorcage reamorcage,
             Instant submittedAt,
-            Instant startedAt,
-            Instant finishedAt,
+            @Schema(nullable = true) Instant startedAt,
+            @Schema(nullable = true) Instant finishedAt,
             long elapsedSeconds,
             /**
              * Seconds into the run at which the best plan first became
@@ -575,7 +588,7 @@ public class SolverJobResource {
              * What the screen's « plan faisable depuis » reads; from there the
              * solver only improves quality, and stopping keeps that plan.
              */
-            Long feasibleAtSeconds,
+            @Schema(nullable = true) Long feasibleAtSeconds,
             /** Whether the search runs on the instance's worker rather than here (ADR 0086). */
             boolean remote,
             /**
@@ -583,9 +596,9 @@ public class SolverJobResource {
              * the worker has taken the problem, {@code SOLVING} once the worker has the
              * problem; null for a solve run here, and once the job is over.
              */
-            String remoteStage,
-            String error,
-            Object result) {
+            @Schema(nullable = true) String remoteStage,
+            @Schema(nullable = true) String error,
+            @Schema(nullable = true) Object result) {
 
         public static JobView withoutResult(SolverJob job) {
             return build(job, null, null);

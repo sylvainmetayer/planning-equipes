@@ -19,11 +19,11 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 @Schema(name = "ContactsAnimateur")
 public record ContactsAnimateur(
-        String urgenceNom,
-        String urgenceTelephone,
-        String representantNom,
-        String representantTelephone,
-        Instant modifieLe) {
+        @Schema(nullable = true) String urgenceNom,
+        @Schema(nullable = true) String urgenceTelephone,
+        @Schema(nullable = true) String representantNom,
+        @Schema(nullable = true) String representantTelephone,
+        @Schema(nullable = true) Instant modifieLe) {
 
     public static final ContactsAnimateur VIDE = new ContactsAnimateur(null, null, null, null, null);
 

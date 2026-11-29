@@ -8,7 +8,10 @@
     "",
     "« renommes » : le front nomme en français ce que le serveur nomme autrement.",
     "« horsContrat » : types qui ne traversent pas le fil, ou dont le serveur",
-    "expose une autre forme — chacun avec sa raison."
+    "expose une autre forme — chacun avec sa raison.",
+    "« nullAssume » : « Type.champ » que le contrat dit nullable et que le front",
+    "type sans « | null », avec la raison pour laquelle ses lecteurs ne le",
+    "reçoivent jamais ainsi. Une entrée qui ne sert plus fait échouer le contrôle."
   ],
   "renommes": {
     "MachineCalcul": "ComputeMachine",
@@ -101,5 +104,8 @@
     "GeneratedMcpKey": "Réponse de la rotation de la clé : la clé en clair, une fois ; la route répond par une Response sans schéma.",
     "EchangeSimulation": "Simulation d'échange, réemballée par la resource.",
     "ImpactValidations": "Charge utile d'un job de résolution, jamais exposée comme schéma REST — comme ImpactPublication juste au-dessus."
+  },
+  "nullAssume": {
+    "Creneau.id": "Le serveur rend un créneau sans id dans les aperçus (dérivation, récurrence, générateur) et sous une exception dont le créneau n'existe plus : il n'est pas encore, ou plus, stocké. Tous les écrans qui lisent `id` lisent la grille enregistrée, où il est toujours renseigné ; le typer `number | null` ferait garder une quarantaine d'accès contre un cas qui n'y arrive pas."
   }
 }

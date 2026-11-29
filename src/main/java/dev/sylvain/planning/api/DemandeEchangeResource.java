@@ -143,7 +143,11 @@ public class DemandeEchangeResource {
      *                     is accepted
      */
     @Schema(requiredProperties = {"foireOuverte"})
-    public record ConfigurationFoire(boolean foireOuverte, LocalDate debut, LocalDate fin, boolean ouverteAujourdhui) {}
+    public record ConfigurationFoire(
+            boolean foireOuverte,
+            @Schema(nullable = true) LocalDate debut,
+            @Schema(nullable = true) LocalDate fin,
+            boolean ouverteAujourdhui) {}
 
     /**
      * Fresh impact of one demande against the current persisted planning:
