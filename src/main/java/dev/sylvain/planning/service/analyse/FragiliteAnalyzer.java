@@ -112,17 +112,6 @@ public class FragiliteAnalyzer {
      * @param remplacants      animateurs who could take one of them over
      * @param irremplacable    true when {@code remplacants} is zero
      */
-    @Schema(
-            requiredProperties = {
-                "creneauId",
-                "effectifMin",
-                "irremplacable",
-                "jour",
-                "remplacants",
-                "siegesLiberes",
-                "siegesPourvus",
-                "siegesRequis"
-            })
     public record PosteFragile(
             String standId,
             String standNom,
@@ -142,15 +131,6 @@ public class FragiliteAnalyzer {
      * One animateur of the persisted plan, and what leaves with them. Animateurs
      * holding no seat are not listed: they cannot be a point of failure.
      */
-    @Schema(
-            requiredProperties = {
-                "affectations",
-                "competencesRares",
-                "polyvalent",
-                "postesEffondres",
-                "postesIrremplacables",
-                "postesNonDetailles"
-            })
     public record AnimateurFragilite(
             String animateurId,
             String nom,
@@ -172,7 +152,6 @@ public class FragiliteAnalyzer {
      * @param renforts     polyvalents free that day, who could stand in
      * @param pourvu       true when the plan already staffs the group in full
      */
-    @Schema(requiredProperties = {"creneauId", "jour", "pourvu", "renforts", "specialistes"})
     public record CompetenceRare(
             String standId,
             String standNom,
@@ -183,8 +162,8 @@ public class FragiliteAnalyzer {
             LocalTime heureFin,
             List<String> typologies,
             int specialistes,
-            String animateurId,
-            String nom,
+            @Schema(nullable = true) String animateurId,
+            @Schema(nullable = true) String nom,
             int renforts,
             boolean pourvu,
             SeveriteFragilite severite) {}
@@ -203,16 +182,6 @@ public class FragiliteAnalyzer {
      *                               would otherwise read as « nothing to worry
      *                               about ». {@code message} says so.
      */
-    @Schema(
-            requiredProperties = {
-                "animateursIrremplacables",
-                "aucunAnimateur",
-                "groupesAnalyses",
-                "groupesDejaSousEffectif",
-                "groupesSansSpecialiste",
-                "polyvalentConfigure",
-                "totalCompetencesRares"
-            })
     public record RapportFragilite(
             List<AnimateurFragilite> animateurs,
             List<CompetenceRare> competencesRares,

@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The créneaux grid derived from what the stands already say: every hour at
@@ -73,7 +72,6 @@ public final class GrilleDepuisFenetres {
     }
 
     /** One cut of one day, and the stands whose windows start or end there — the first few, by id. */
-    @Schema(requiredProperties = {"nombreStands"})
     public record Coupure(LocalDate date, LocalTime heure, List<String> standIds, int nombreStands) {}
 
     /** What the derivation produced: the créneaux, why each cut is there, and the days nothing said anything about. */

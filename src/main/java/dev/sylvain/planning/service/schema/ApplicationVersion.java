@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.schema;
 
 import java.time.Instant;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * One line of {@code version_applicative}: an application version that opened
@@ -11,4 +12,7 @@ import java.time.Instant;
  * @param latestMigration {@code null} on a history Flyway had not started yet,
  *                        which never happens once a boot got this far
  */
-public record ApplicationVersion(String version, Instant firstStartedAt, String latestMigration) {}
+public record ApplicationVersion(
+        String version,
+        Instant firstStartedAt,
+        @Schema(nullable = true) String latestMigration) {}

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * One meal window of the event day, as a problem fact: the hours during which
@@ -68,7 +69,7 @@ public record FenetreRepas(
         int dureeMinutes,
         boolean auPlusTard,
         boolean sansPlacement,
-        LocalDate date,
+        @Schema(nullable = true) LocalDate date,
         Set<LocalDate> datesExclues) {
 
     public static final String MIDI = "midi";

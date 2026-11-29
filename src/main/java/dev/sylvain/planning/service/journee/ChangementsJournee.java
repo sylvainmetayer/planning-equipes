@@ -36,24 +36,11 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                            a créneau a consigne trimmed, typically
  * @param animateursConcernes how many people {@code parAnimateur} lists
  */
-@Schema(
-        requiredProperties = {
-            "animateursConcernes",
-            "horairesModifies",
-            "jour",
-            "nouveaux",
-            "parAnimateur",
-            "parVacation",
-            "reference",
-            "referenceDisponible",
-            "remplaces",
-            "retires"
-        })
 public record ChangementsJournee(
         LocalDate jour,
         ReferenceChangements reference,
         boolean referenceDisponible,
-        Instant referenceLe,
+        @Schema(nullable = true) Instant referenceLe,
         int nouveaux,
         int retires,
         int remplaces,
@@ -114,7 +101,6 @@ public record ChangementsJournee(
     }
 
     /** Somebody holding a seat — the id the screen links, the name it prints. */
-    @Schema(requiredProperties = {"animateurId", "nomAffiche"})
     public record Holder(String animateurId, String nomAffiche) {}
 
     /**
@@ -134,25 +120,22 @@ public record ChangementsJournee(
      * @param apres           who holds it now, {@code null} for an empty seat
      *                        or one the plan no longer holds
      */
-    @Schema(requiredProperties = {"date", "heureDebut", "heureFin", "standId", "standNom", "type"})
     public record SeatLine(
             String standId,
             String standNom,
             LocalDate date,
             LocalTime heureDebut,
             LocalTime heureFin,
-            LocalTime heureDebutAvant,
-            LocalTime heureFinAvant,
-            Holder avant,
-            Holder apres,
+            @Schema(nullable = true) LocalTime heureDebutAvant,
+            @Schema(nullable = true) LocalTime heureFinAvant,
+            @Schema(nullable = true) Holder avant,
+            @Schema(nullable = true) Holder apres,
             SeatChangeType type) {}
 
     /** One change of one person's day, worded as their mail would word it. */
-    @Schema(requiredProperties = {"libelle", "type"})
     public record AnimateurChange(TypeChangement type, String libelle) {}
 
     /** One person whose day differs from the reference, and every line they would read. */
-    @Schema(requiredProperties = {"animateurId", "changements", "nomAffiche"})
     public record AnimateurLine(String animateurId, String nomAffiche, List<AnimateurChange> changements) {}
 
     /** The answer when the reference does not exist: nothing to compare, and said so. */

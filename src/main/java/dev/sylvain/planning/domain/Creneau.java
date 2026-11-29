@@ -10,10 +10,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 public class Creneau {
 
+    @Schema(nullable = true)
     private Long id;
+
     private int jour;
     private LocalDate date;
     private LocalTime heureDebut;
@@ -26,6 +29,7 @@ public class Creneau {
      * deliberately carries no precondition (import, MCP merge, a client that
      * chose to overwrite).
      */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public Creneau() {}

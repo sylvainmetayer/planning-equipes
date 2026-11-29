@@ -66,9 +66,12 @@ public final class FormationAnalyzer {
      * @param joursTensionDisponibles  tension days of the category the candidate
      *                                 has not declared off
      */
-    @Schema(requiredProperties = {"animateurId", "joursTensionDisponibles", "niveau", "souhait"})
     public record CandidatFormation(
-            String animateurId, String nom, NiveauCompetence niveau, boolean souhait, int joursTensionDisponibles) {}
+            String animateurId,
+            @Schema(nullable = true) String nom,
+            NiveauCompetence niveau,
+            boolean souhait,
+            int joursTensionDisponibles) {}
 
     /**
      * One category in shortage, with the two reports' figures and its candidates.
@@ -84,20 +87,9 @@ public final class FormationAnalyzer {
      * @param joursTension           the dates of those scarce groups
      * @param candidats              ranked; empty means « recrutement »
      */
-    @Schema(
-            requiredProperties = {
-                "candidats",
-                "competencesRares",
-                "groupesSansSpecialiste",
-                "joursTension",
-                "manque",
-                "polyvalent",
-                "postesIrremplacables",
-                "specialistes"
-            })
     public record TypologieAFormer(
             String typologie,
-            String label,
+            @Schema(nullable = true) String label,
             boolean polyvalent,
             int manque,
             int specialistes,
@@ -114,7 +106,6 @@ public final class FormationAnalyzer {
      *                         to the Compétences grid rather than listing nothing
      * @param aucunAnimateur   the edition has no animateur at all
      */
-    @Schema(requiredProperties = {"aucunAnimateur", "aucuneCompetence", "planPersiste", "typologies"})
     public record PlanFormation(
             List<TypologieAFormer> typologies,
             boolean planPersiste,

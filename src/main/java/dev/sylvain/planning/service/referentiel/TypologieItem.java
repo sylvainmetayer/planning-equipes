@@ -27,12 +27,12 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Schema(requiredProperties = {"polyvalent"})
 public record TypologieItem(
         String id,
-        String code,
+        @Schema(nullable = true) String code,
         String label,
         boolean polyvalent,
-        Integer maxCreneauxParAnimateur,
-        String description,
-        Instant modifieLe) {
+        @Schema(nullable = true) Integer maxCreneauxParAnimateur,
+        @Schema(nullable = true) String description,
+        @Schema(nullable = true) Instant modifieLe) {
 
     public TypologieItem {
         if (code != null && code.isBlank()) {

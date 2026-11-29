@@ -31,7 +31,10 @@ public final class GrilleCompetences {
      *                  means "no precondition", the way a knowing overwrite says it
      */
     @Schema(requiredProperties = {"animateurId", "competences"})
-    public record SaisieCompetences(String animateurId, Instant modifieLe, Map<String, NiveauCompetence> competences) {}
+    public record SaisieCompetences(
+            String animateurId,
+            @Schema(nullable = true) Instant modifieLe,
+            Map<String, NiveauCompetence> competences) {}
 
     /** How one submitted row ended. */
     public enum ResultatLigne {
@@ -52,8 +55,11 @@ public final class GrilleCompetences {
      *                  {@link ResultatLigne#STALE} the row's current stamp, so
      *                  the client can overwrite knowingly by sending it back
      */
-    @Schema(requiredProperties = {"animateurId", "resultat"})
-    public record LigneCompetences(String animateurId, ResultatLigne resultat, String message, Instant modifieLe) {}
+    public record LigneCompetences(
+            String animateurId,
+            ResultatLigne resultat,
+            @Schema(nullable = true) String message,
+            @Schema(nullable = true) Instant modifieLe) {}
 
     /**
      * The fiche as it stands, with its appreciations replaced by

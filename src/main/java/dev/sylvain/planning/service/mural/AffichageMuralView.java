@@ -34,22 +34,24 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                     plan: the screen says « peut différer de celui envoyé »
  *                     only when this is not zero, with the number
  */
-@Schema(requiredProperties = {"edition", "jour", "now", "stands", "alerts", "unpublishedChanges"})
 public record AffichageMuralView(
         String edition,
-        String libelle,
+        @Schema(nullable = true) String libelle,
         LocalDate jour,
         LocalDateTime now,
-        LocalDate nextDay,
+        @Schema(nullable = true) LocalDate nextDay,
         List<MuralStand> stands,
         List<MuralAlert> alerts,
-        MuralConsigne consigne,
+        @Schema(nullable = true) MuralConsigne consigne,
         int unpublishedChanges) {
 
     /** One stand of the day, and its shifts in start order. */
-    @Schema(requiredProperties = {"standId", "standNom", "vacations"})
     public record MuralStand(
-            String standId, String standNom, String emplacementId, String emplacementNom, List<MuralShift> vacations) {}
+            String standId,
+            String standNom,
+            @Schema(nullable = true) String emplacementId,
+            @Schema(nullable = true) String emplacementNom,
+            List<MuralShift> vacations) {}
 
     /**
      * One shift of a stand: the seats sharing the same window.
@@ -64,7 +66,6 @@ public record AffichageMuralView(
      *                   somebody on — opened since, by an absence: « nouveau »,
      *                   where the others are the holes everybody already knew
      */
-    @Schema(requiredProperties = {"start", "end", "noms", "emptySeats", "newEmptySeats"})
     public record MuralShift(
             LocalDateTime start, LocalDateTime end, List<String> noms, int emptySeats, int newEmptySeats) {}
 
@@ -85,9 +86,13 @@ public record AffichageMuralView(
      *              {@link MuralAlertType#STARTING_SOON}
      * @param nom   who takes the break, for {@link MuralAlertType#BREAK_WITHOUT_RELAY}
      */
-    @Schema(requiredProperties = {"type", "standNom", "start", "end", "count"})
     public record MuralAlert(
-            MuralAlertType type, String standNom, LocalDateTime start, LocalDateTime end, int count, String nom) {}
+            MuralAlertType type,
+            String standNom,
+            LocalDateTime start,
+            LocalDateTime end,
+            int count,
+            @Schema(nullable = true) String nom) {}
 
     /**
      * The band an authority closed that day, as the consigne states it.
@@ -95,6 +100,8 @@ public record AffichageMuralView(
      * @param closedUntil end of the band, {@code null} for « until midnight » —
      *                    the consigne's own way of saying it
      */
-    @Schema(requiredProperties = {"closedFrom"})
-    public record MuralConsigne(LocalTime closedFrom, LocalTime closedUntil, String motif) {}
+    public record MuralConsigne(
+            LocalTime closedFrom,
+            @Schema(nullable = true) LocalTime closedUntil,
+            @Schema(nullable = true) String motif) {}
 }

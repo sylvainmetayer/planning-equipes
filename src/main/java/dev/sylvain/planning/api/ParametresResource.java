@@ -84,7 +84,6 @@ public class ParametresResource {
      * The sections as one answer; {@code calcul} is the end-of-solve mail with
      * the instance's solve budget, as {@link #getCalcul()} gives it.
      */
-    @Schema(requiredProperties = {"legal", "organisation", "notifications", "calcul"})
     public record ParametresView(
             ParametresLegaux legal,
             ParametresQualite organisation,
@@ -206,8 +205,10 @@ public class ParametresResource {
      * Read-only: a {@code PUT} sends {@link ParametresSolveur} and nothing of
      * {@code instance}. {@code modifieLe} is the stamp to send back with the write.
      */
-    @Schema(requiredProperties = {"mailFinResolution", "instance"})
-    public record SolverSettingsView(boolean mailFinResolution, SolverBudgetBounds instance, Instant modifieLe) {
+    public record SolverSettingsView(
+            boolean mailFinResolution,
+            SolverBudgetBounds instance,
+            @Schema(nullable = true) Instant modifieLe) {
 
         static SolverSettingsView of(ParametresSolveur parametres, SolverBudgetBounds bounds) {
             return new SolverSettingsView(parametres.mailFinResolution(), bounds, parametres.modifieLe());

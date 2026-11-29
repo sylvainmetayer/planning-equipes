@@ -85,14 +85,13 @@ public record EtatEditionView(
      * @param jour       the day under way, only while the event runs — {@code null}
      *                   otherwise
      */
-    @Schema(requiredProperties = {"aujourdhui", "phase", "termine"})
     public record EtatEvenement(
-            LocalDate premierJour,
-            LocalDate dernierJour,
+            @Schema(nullable = true) LocalDate premierJour,
+            @Schema(nullable = true) LocalDate dernierJour,
             boolean termine,
             LocalDate aujourdhui,
             Phase phase,
-            EtatJour jour) {}
+            @Schema(nullable = true) EtatJour jour) {}
 
     /**
      * The day under way, in the figures the home screen's first line reads
@@ -109,7 +108,6 @@ public record EtatEditionView(
      * @param absents           animateurs marked absent on one of its timeslots
      * @param echangesAArbitrer swap requests waiting for the organisation's decision
      */
-    @Schema(requiredProperties = {"absents", "date", "echangesAArbitrer", "numero", "placesVides", "standsOuverts"})
     public record EtatJour(
             LocalDate date, int numero, int standsOuverts, int placesVides, int absents, int echangesAArbitrer) {}
 
@@ -121,7 +119,6 @@ public record EtatEditionView(
      *                             step « à vérifier », since only a polyvalent can
      *                             then take those stands
      */
-    @Schema(requiredProperties = {"animateurs", "creneaux", "stands", "statut", "typologiesOrphelines"})
     public record EtatReferentiels(int stands, int animateurs, int creneaux, int typologiesOrphelines, Statut statut) {}
 
     /**
@@ -135,7 +132,6 @@ public record EtatEditionView(
      *
      * @param familles the four families, frozen or not, in declaration order
      */
-    @Schema(requiredProperties = {"familles", "statut"})
     public record EtatGelReferentiel(List<GelReferentielService.EtatGel> familles, Statut statut) {}
 
     /**
@@ -147,7 +143,6 @@ public record EtatEditionView(
      * @param aVerifier    write-time warnings replayed, opening anomalies, the staffing bound
      * @param informations what is said for information only — a minor, rules that overlap
      */
-    @Schema(requiredProperties = {"aVerifier", "bloquants", "informations", "statut"})
     public record EtatCoherence(int bloquants, int aVerifier, int informations, Statut statut) {}
 
     /**
@@ -155,7 +150,6 @@ public record EtatEditionView(
      * @param declarationsEnAttente declarations nobody has applied or refused yet
      * @param declarationsTraitees  declarations already applied or refused
      */
-    @Schema(requiredProperties = {"declarationsEnAttente", "declarationsTraitees", "ouverte", "statut"})
     public record EtatCollecte(boolean ouverte, int declarationsEnAttente, int declarationsTraitees, Statut statut) {}
 
     /**
@@ -165,7 +159,6 @@ public record EtatEditionView(
      *                          a stand said open at an hour the grid does not have, which produces
      *                          nothing and is worth its own sentence on the home page
      */
-    @Schema(requiredProperties = {"anomalies", "fenetresSansEffet", "standsJamaisOuverts", "statut"})
     public record EtatOuvertures(int anomalies, int fenetresSansEffet, int standsJamaisOuverts, Statut statut) {}
 
     /**
@@ -173,7 +166,6 @@ public record EtatEditionView(
      * @param minimum    the bound the staffing analysis retains
      * @param manque     {@code minimum - animateurs}, zero when the roster is large enough
      */
-    @Schema(requiredProperties = {"animateurs", "manque", "minimum", "statut"})
     public record EtatBesoin(int animateurs, int minimum, int manque, Statut statut) {}
 
     /**
@@ -188,13 +180,12 @@ public record EtatEditionView(
      *                         score »), what the home screen shows in place of the
      *                         raw score; empty without an analysis
      */
-    @Schema(requiredProperties = {"dataStale", "lecture", "resolue", "solveEnCours", "statut"})
     public record EtatResolution(
             boolean resolue,
-            Instant resoluLe,
-            String score,
-            String scoreHorsPlancher,
-            Boolean faisable,
+            @Schema(nullable = true) Instant resoluLe,
+            @Schema(nullable = true) String score,
+            @Schema(nullable = true) String scoreHorsPlancher,
+            @Schema(nullable = true) Boolean faisable,
             boolean dataStale,
             boolean solveEnCours,
             Statut statut,
@@ -211,7 +202,6 @@ public record EtatEditionView(
      *                         never happened; the capacity causes, recomputed
      *                         on every call, are counted either way.
      */
-    @Schema(requiredProperties = {"avertissements", "bloquants", "reglesAnalysees", "statut"})
     public record EtatProblemes(int bloquants, int avertissements, boolean reglesAnalysees, Statut statut) {}
 
     /**
@@ -221,7 +211,6 @@ public record EtatEditionView(
      * @param journees         days the timeslots span; zero before the grid exists
      * @param journeesValidees how many of them are accepted
      */
-    @Schema(requiredProperties = {"journees", "journeesValidees", "statut"})
     public record EtatRelecture(int journees, int journeesValidees, Statut statut) {}
 
     /**
@@ -229,10 +218,9 @@ public record EtatEditionView(
      * @param envoisEnEchec      people whose latest planning mail failed: the
      *                           line is never « à jour » while one is left
      */
-    @Schema(requiredProperties = {"jamaisPublie", "personnesAPrevenir", "statut", "envoisEnEchec"})
     public record EtatPublication(
             boolean jamaisPublie,
-            Instant dernierePublicationLe,
+            @Schema(nullable = true) Instant dernierePublicationLe,
             int personnesAPrevenir,
             Statut statut,
             int envoisEnEchec) {}
@@ -250,16 +238,6 @@ public record EtatEditionView(
      *                             edited since — « à vérifier » at once, since
      *                             waiting changes nothing
      */
-    @Schema(
-            requiredProperties = {
-                "confirmes",
-                "delaiRelanceHeures",
-                "echecsEnvoi",
-                "relances",
-                "relancesAutomatiques",
-                "silencieux",
-                "statut"
-            })
     public record EtatConfirmations(
             int confirmes,
             int relances,
@@ -273,7 +251,6 @@ public record EtatEditionView(
      * @param ouverte           the switch, as the admin set it
      * @param demandesEnAttente swap requests waiting for a colleague or for an admin decision
      */
-    @Schema(requiredProperties = {"demandesEnAttente", "ouverte", "statut"})
     public record EtatFoire(boolean ouverte, int demandesEnAttente, Statut statut) {}
 
     /**
@@ -317,32 +294,14 @@ public record EtatEditionView(
      * @param sauvegardeEnEchec        the last nightly backup failed
      * @param sauvegardeEchecLe        when that attempt ran, {@code null} without a failure
      */
-    @Schema(
-            requiredProperties = {
-                "aujourdhui",
-                "declarationsEnAttente",
-                "donneesModifiees",
-                "echangesAArbitrer",
-                "echangesEnAlerte",
-                "envoisEnEchec",
-                "horizonJours",
-                "journeesNonRelues",
-                "personnesAPrevenir",
-                "rappelsNonEnvoyes",
-                "relancesNonEnvoyees",
-                "sauvegardeEnEchec",
-                "seuilAncienneteJours",
-                "silenceJours",
-                "silencieuxARelancer"
-            })
     public record EtatATraiter(
             LocalDate aujourdhui,
             int declarationsEnAttente,
-            Instant plusAncienneDeclaration,
+            @Schema(nullable = true) Instant plusAncienneDeclaration,
             int echangesAArbitrer,
             int echangesEnAlerte,
             int seuilAncienneteJours,
-            Instant plusAncienEchange,
+            @Schema(nullable = true) Instant plusAncienEchange,
             int horizonJours,
             List<LocalDate> journeesNonRelues,
             int silencieuxARelancer,
@@ -353,5 +312,5 @@ public record EtatEditionView(
             int relancesNonEnvoyees,
             int envoisEnEchec,
             boolean sauvegardeEnEchec,
-            Instant sauvegardeEchecLe) {}
+            @Schema(nullable = true) Instant sauvegardeEchecLe) {}
 }

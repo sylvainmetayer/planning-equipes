@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Which column of the uploaded file feeds which field of an {@link
@@ -38,15 +39,15 @@ import java.util.Map;
  * @param telephone          phone number, to call a replacement on the day
  */
 public record AnimateurCsvMapping(
-        Integer prenom,
-        Integer nom,
-        Integer dateNaissance,
-        Integer email,
-        Integer manager,
-        Integer competences,
-        Integer souhaits,
-        Integer joursIndisponibles,
-        Integer telephone) {
+        @Schema(nullable = true) Integer prenom,
+        @Schema(nullable = true) Integer nom,
+        @Schema(nullable = true) Integer dateNaissance,
+        @Schema(nullable = true) Integer email,
+        @Schema(nullable = true) Integer manager,
+        @Schema(nullable = true) Integer competences,
+        @Schema(nullable = true) Integer souhaits,
+        @Schema(nullable = true) Integer joursIndisponibles,
+        @Schema(nullable = true) Integer telephone) {
 
     // The field keys of ALIASES, as match() is asked for them.
     private static final String FIELD_PRENOM = "prenom";

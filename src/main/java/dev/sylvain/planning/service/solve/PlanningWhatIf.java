@@ -1754,14 +1754,18 @@ public final class PlanningWhatIf {
      *
      * @param details one human-readable line per match (see {@link ViolationFormatter}), empty when not violated
      */
-    @Schema(requiredProperties = {"matchCount"})
     public record ContrainteImpact(
-            String name, String niveau, String categorie, String description, int matchCount, List<String> details) {}
+            String name,
+            @Schema(nullable = true) String niveau,
+            @Schema(nullable = true) String categorie,
+            @Schema(nullable = true) String description,
+            int matchCount,
+            List<String> details) {}
 
     /** @param animateurId the poste's current occupant, {@code null} when unassigned */
     public record AffectationExplanation(
             String posteId,
-            String animateurId,
+            @Schema(nullable = true) String animateurId,
             HardMediumSoftScore score,
             List<ContrainteImpact> contraintesViolees,
             List<ContrainteImpact> contraintesRespectees) {}
@@ -1813,10 +1817,9 @@ public final class PlanningWhatIf {
      *                          {@code candidatsEligibles}
      * @param candidatsEvalues  how many this call simulated
      */
-    @Schema(requiredProperties = {"candidatsEligibles", "depuis", "candidatsEvalues", "plafond"})
     public record SuggestionsReparation(
             String posteId,
-            String animateurActuelId,
+            @Schema(nullable = true) String animateurActuelId,
             HardMediumSoftScore scoreAvant,
             List<ContrainteImpact> contraintesVioleesAvant,
             int candidatsEligibles,
@@ -1834,7 +1837,11 @@ public final class PlanningWhatIf {
      * one round trip instead of two. A reason with no catalogue entry keeps
      * its name and nulls the rest rather than inventing wording.</p>
      */
-    public record MotifExclusion(String contrainte, String niveau, String categorie, String description) {}
+    public record MotifExclusion(
+            String contrainte,
+            @Schema(nullable = true) String niveau,
+            @Schema(nullable = true) String categorie,
+            @Schema(nullable = true) String description) {}
 
     /**
      * One line of the banc de touche, with <b>two</b> verdicts, because there
@@ -1868,12 +1875,11 @@ public final class PlanningWhatIf {
      *               point of the screen is to tell « lever l'indisponibilité
      *               suffirait » apart from « il en resterait trois »
      */
-    @Schema(requiredProperties = {"degradeLePlan", "disponible"})
     public record AnimateurAvailability(
             String animateurId,
             boolean disponible,
             boolean degradeLePlan,
-            HardMediumSoftScore delta,
+            @Schema(nullable = true) HardMediumSoftScore delta,
             List<MotifExclusion> motifs) {}
 
     /**
@@ -1928,13 +1934,12 @@ public final class PlanningWhatIf {
      *                           here means nothing is staffed at all, which is
      *                           exactly {@link SeatStatus#NO_PLAN}
      */
-    @Schema(requiredProperties = {"disponibles", "seatStarted", "total"})
     public record CreneauAvailability(
-            Long creneauId,
+            @Schema(nullable = true) Long creneauId,
             SeatStatus statut,
-            String posteCibleId,
-            String standCibleId,
-            String animateurCibleId,
+            @Schema(nullable = true) String posteCibleId,
+            @Schema(nullable = true) String standCibleId,
+            @Schema(nullable = true) String animateurCibleId,
             boolean seatStarted,
             int total,
             int disponibles,
@@ -1945,7 +1950,6 @@ public final class PlanningWhatIf {
      * One créneau of the saved plan, with what it takes to label it in a
      * selector and nothing more.
      */
-    @Schema(requiredProperties = {"jour"})
     public record CreneauSiege(Long id, int jour, LocalDate date, LocalTime heureDebut, LocalTime heureFin) {}
 
     /**
@@ -2043,9 +2047,9 @@ public final class PlanningWhatIf {
      */
     public record DeplacementSimulation(
             String posteSourceId,
-            String posteCibleId,
-            String animateurSourceId,
-            String animateurCibleId,
+            @Schema(nullable = true) String posteCibleId,
+            @Schema(nullable = true) String animateurSourceId,
+            @Schema(nullable = true) String animateurCibleId,
             HardMediumSoftScore scoreAvant,
             HardMediumSoftScore scoreApres,
             HardMediumSoftScore delta,

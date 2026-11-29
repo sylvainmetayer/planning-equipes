@@ -765,15 +765,14 @@ public class FeasibilityAnalyzer {
      *                      navigations positioned on what the cause names,
      *                      never a write (see {@link BlockerPlaybook})
      */
-    @Schema(requiredProperties = {"capacite", "demande", "manque"})
     public record CauseInfaisabilite(
             TypeCauseInfaisabilite type,
             SeveriteInfaisabilite severite,
             String message,
-            Long creneauId,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
             List<String> standIds,
             List<String> contrainteIds,
             int demande,
@@ -870,7 +869,6 @@ public class FeasibilityAnalyzer {
      * @param totalCauses      number of causes found <em>before</em> capping,
      *                         so the UI can say "+N autres"
      */
-    @Schema(requiredProperties = {"feasible", "manqueAnimateurs", "totalCauses"})
     /**
      * @param causes           the first {@value #MAX_CAUSES}, sorted worst
      *                         first: enough to read, never the whole list

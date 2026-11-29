@@ -184,17 +184,17 @@ public class EspaceAnimateurService {
      */
     public record PosteAnimateurView(
             Long creneauId,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
             String standId,
             String standNom,
             List<String> coequipiers,
-            String emplacementNom,
-            Double emplacementLatitude,
-            Double emplacementLongitude,
-            String typologieId,
-            String typologieLibelle) {}
+            @Schema(nullable = true) String emplacementNom,
+            @Schema(nullable = true) Double emplacementLatitude,
+            @Schema(nullable = true) Double emplacementLongitude,
+            @Schema(nullable = true) String typologieId,
+            @Schema(nullable = true) String typologieLibelle) {}
 
     /** A colleague an échange can target. First name + name: what a PDF already prints. */
     public record ColleagueView(String id, String nomComplet) {}
@@ -291,37 +291,36 @@ public class EspaceAnimateurService {
      *                 le … » can only claim when the mail actually left;
      *                 {@code null} when nothing was ever sent
      */
-    @Schema(requiredProperties = {"foireOuverte", "contact", "signalements", "collecteOuverte", "signalementsActifs"})
     public record EspaceAnimateurView(
             String animateurId,
             String prenom,
             String nom,
-            Instant publieLe,
+            @Schema(nullable = true) Instant publieLe,
             boolean foireOuverte,
             List<PosteAnimateurView> postes,
             List<LocalDate> joursRepos,
             List<ColleagueView> collegues,
             String statutConfirmation,
-            Instant confirmeLe,
-            LocalDate foireOuvreLe,
-            LocalDate foireFermeLe,
+            @Schema(nullable = true) Instant confirmeLe,
+            @Schema(nullable = true) LocalDate foireOuvreLe,
+            @Schema(nullable = true) LocalDate foireFermeLe,
             String abonnementToken,
             List<PauseAnalyzer.PauseAnimateurView> pauses,
             List<String> changements,
-            Instant changementsLe,
-            LocalDate dateDuJourFigee,
-            LocalTime heureDuJourFigee,
+            @Schema(nullable = true) Instant changementsLe,
+            @Schema(nullable = true) LocalDate dateDuJourFigee,
+            @Schema(nullable = true) LocalTime heureDuJourFigee,
             List<ConsigneEspaceView> consignes,
-            String editionNom,
-            LocalDate editionDebut,
-            LocalDate editionFin,
+            @Schema(nullable = true) String editionNom,
+            @Schema(nullable = true) LocalDate editionDebut,
+            @Schema(nullable = true) LocalDate editionFin,
             List<CarpoolDayView> covoiturage,
             ContactOrganisation contact,
             List<SignalementAbsenceService.SignalementView> signalements,
             boolean signalementsActifs,
             boolean collecteOuverte,
-            LocalDate collecteFermeLe,
-            EnvoiEspaceView dernierEnvoi) {}
+            @Schema(nullable = true) LocalDate collecteFermeLe,
+            @Schema(nullable = true) EnvoiEspaceView dernierEnvoi) {}
 
     /**
      * The last delivery of my planning, as the Diffuser screen records it:
@@ -329,7 +328,6 @@ public class EspaceAnimateurService {
      * the cause of a failure, which names the mail server's answer and is the
      * organisation's to read.
      */
-    @Schema(requiredProperties = {"statut", "le"})
     public record EnvoiEspaceView(String statut, Instant le) {}
 
     /**
@@ -337,7 +335,6 @@ public class EspaceAnimateurService {
      * holds that day — « même horaire que votre covoiturage » or « horaires
      * différents ce jour » — and nothing of the others' seats.
      */
-    @Schema(requiredProperties = {"aligned"})
     public record CarpoolDayView(LocalDate date, boolean aligned) {}
 
     /**
@@ -345,8 +342,11 @@ public class EspaceAnimateurService {
      * says why the hours of that day are not the usual ones, in the
      * organiser's own words.
      */
-    @Schema(requiredProperties = {"date", "fermetureDebut", "motif"})
-    public record ConsigneEspaceView(LocalDate date, LocalTime fermetureDebut, LocalTime fermetureFin, String motif) {}
+    public record ConsigneEspaceView(
+            LocalDate date,
+            LocalTime fermetureDebut,
+            @Schema(nullable = true) LocalTime fermetureFin,
+            String motif) {}
 
     /**
      * One demande with every label resolved, shared by the espace and the
@@ -365,9 +365,9 @@ public class EspaceAnimateurService {
     public record DemandeEchangeView(
             String id,
             Long creneauId,
-            LocalDate date,
-            LocalTime heureDebut,
-            LocalTime heureFin,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
             String standId,
             String standNom,
             String demandeurId,
@@ -375,21 +375,21 @@ public class EspaceAnimateurService {
             String cibleId,
             String cibleNom,
             // Directed exchange only — the colleague's seat wanted in return; null otherwise.
-            Long creneauCibleId,
-            LocalDate dateCible,
-            LocalTime heureDebutCible,
-            LocalTime heureFinCible,
-            String standCibleId,
-            String standCibleNom,
-            String motif,
+            @Schema(nullable = true) Long creneauCibleId,
+            @Schema(nullable = true) LocalDate dateCible,
+            @Schema(nullable = true) LocalTime heureDebutCible,
+            @Schema(nullable = true) LocalTime heureFinCible,
+            @Schema(nullable = true) String standCibleId,
+            @Schema(nullable = true) String standCibleNom,
+            @Schema(nullable = true) String motif,
             String statut,
-            Boolean prevalidationOk,
+            @Schema(nullable = true) Boolean prevalidationOk,
             List<String> contraintesViolees,
-            String commentaireAdmin,
+            @Schema(nullable = true) String commentaireAdmin,
             Instant creeLe,
-            Instant cibleDecideLe,
-            Instant decideLe,
-            Instant communiqueeLe) {}
+            @Schema(nullable = true) Instant cibleDecideLe,
+            @Schema(nullable = true) Instant decideLe,
+            @Schema(nullable = true) Instant communiqueeLe) {}
 
     /**
      * The days of my grouped arrivals on the plan I am shown, one line per day
@@ -634,12 +634,12 @@ public class EspaceAnimateurService {
             String animateurId,
             String nomComplet,
             String nature,
-            Long creneauCibleId,
-            LocalDate dateCible,
-            LocalTime heureDebutCible,
-            LocalTime heureFinCible,
-            String standCibleId,
-            String standCibleNom) {}
+            @Schema(nullable = true) Long creneauCibleId,
+            @Schema(nullable = true) LocalDate dateCible,
+            @Schema(nullable = true) LocalTime heureDebutCible,
+            @Schema(nullable = true) LocalTime heureFinCible,
+            @Schema(nullable = true) String standCibleId,
+            @Schema(nullable = true) String standCibleNom) {}
 
     /**
      * Answer of « qui peut me remplacer ? ».
@@ -648,7 +648,6 @@ public class EspaceAnimateurService {
      *                      best of what was tried, and the interface must say so
      *                      rather than let « personne d'autre » be read into it
      */
-    @Schema(requiredProperties = {"listeTronquee", "optionsEligibles", "optionsEvaluees"})
     public record SuggestionsEchangeView(
             Long creneauId,
             String standId,
@@ -796,10 +795,10 @@ public class EspaceAnimateurService {
             List<LocalDate> joursIndisponibles,
             List<String> souhaits,
             List<String> souhaitsLabels,
-            String commentaire,
-            String commentaireAdmin,
+            @Schema(nullable = true) String commentaire,
+            @Schema(nullable = true) String commentaireAdmin,
             Instant creeLe,
-            Instant decideLe) {}
+            @Schema(nullable = true) Instant decideLe) {}
 
     /**
      * Everything the declaration tab needs in one read: whether the window is
@@ -815,16 +814,15 @@ public class EspaceAnimateurService {
      * @param enAttente       my single pending proposal, {@code null} when I
      *                        have none: submitting again replaces it
      */
-    @Schema(requiredProperties = {"collecteOuverte"})
     public record DeclarationEspaceView(
             boolean collecteOuverte,
-            LocalDate collecteDebut,
-            LocalDate collecteFin,
+            @Schema(nullable = true) LocalDate collecteDebut,
+            @Schema(nullable = true) LocalDate collecteFin,
             List<LocalDate> joursEvenement,
             List<TypologieChoixView> typologies,
             List<LocalDate> joursActuels,
             List<String> souhaitsActuels,
-            DeclarationView enAttente,
+            @Schema(nullable = true) DeclarationView enAttente,
             List<DeclarationView> historique) {}
 
     public DeclarationEspaceView buildDeclarationView(String animateurId) {
@@ -879,15 +877,14 @@ public class EspaceAnimateurService {
      *                       request is then refused — or {@code EN_ATTENTE};
      *                       {@code null} when there is no car
      */
-    @Schema(requiredProperties = {"collectionOpen", "colleagues", "teammateIds"})
     public record CarpoolEspaceView(
             boolean collectionOpen,
-            LocalDate collectionStart,
-            LocalDate collectionEnd,
+            @Schema(nullable = true) LocalDate collectionStart,
+            @Schema(nullable = true) LocalDate collectionEnd,
             List<ColleagueView> colleagues,
             List<String> teammateIds,
-            String status,
-            Instant decidedAt) {}
+            @Schema(nullable = true) String status,
+            @Schema(nullable = true) Instant decidedAt) {}
 
     public CarpoolEspaceView buildCarpoolView(String animateurId) {
         List<ColleagueView> colleagues = referenceDataService.listAnimateurs().stream()
@@ -923,10 +920,10 @@ public class EspaceAnimateurService {
             List<LocalDate> joursIndisponibles,
             List<String> souhaits,
             List<String> souhaitsLabels,
-            String commentaire,
-            String commentaireAdmin,
+            @Schema(nullable = true) String commentaire,
+            @Schema(nullable = true) String commentaireAdmin,
             Instant creeLe,
-            Instant decideLe,
+            @Schema(nullable = true) Instant decideLe,
             List<LocalDate> joursActuels,
             List<String> souhaitsActuelsLabels) {}
 

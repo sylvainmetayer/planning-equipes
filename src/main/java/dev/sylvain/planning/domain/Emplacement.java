@@ -3,6 +3,7 @@ package dev.sylvain.planning.domain;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.Instant;
 import java.util.Objects;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Physical location a stand is set up at (kiosque, mairie, château, ...),
@@ -20,10 +21,15 @@ public class Emplacement {
      * was given. The id is generated and means nothing (ADR 0050); the code is
      * what a file matches on.
      */
+    @Schema(nullable = true)
     private String code;
 
     private String nom;
+
+    @Schema(nullable = true)
     private Double latitude;
+
+    @Schema(nullable = true)
     private Double longitude;
 
     /**
@@ -34,6 +40,7 @@ public class Emplacement {
      * deliberately carries no precondition (import, MCP merge, a client that
      * chose to overwrite).
      */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public Emplacement() {}

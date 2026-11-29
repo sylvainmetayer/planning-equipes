@@ -34,7 +34,6 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The end-of-event archive: the files an edition leaves behind, chosen part by
@@ -158,7 +157,6 @@ public class ArchiveEvenementService {
      * @param resolutionEnCours  a solve holds this edition: the archive will
      *                           carry the last persisted plan, not the one on its way
      */
-    @Schema(requiredProperties = {"planResolu", "publie", "resolutionEnCours"})
     public record ArchiveAvailability(boolean planResolu, boolean publie, boolean resolutionEnCours) {}
 
     private final EditionContext editionContext;

@@ -74,8 +74,12 @@ public class KpiHistoriqueService {
     }
 
     /** One history row: where it came from (labels survive deletions) and the KPI. */
-    @Schema(requiredProperties = {"id"})
-    public record KpiHistoriqueEntry(long id, String editionId, String editionNom, PlanningKpi kpi, Instant creeLe) {}
+    public record KpiHistoriqueEntry(
+            long id,
+            String editionId,
+            @Schema(nullable = true) String editionNom,
+            PlanningKpi kpi,
+            @Schema(nullable = true) Instant creeLe) {}
 
     /**
      * Records the KPI of the plan just persisted by a solve. Never fails the

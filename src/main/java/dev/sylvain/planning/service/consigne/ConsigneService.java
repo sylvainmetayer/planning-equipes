@@ -158,7 +158,6 @@ public class ConsigneService {
     }
 
     /** Everything the screen reads in one call. */
-    @Schema(requiredProperties = {"consignes", "prereglages", "aujourdhui", "indicateurs"})
     public record EtatConsignes(
             List<ConsigneEdition> consignes,
             List<PrereglageConsigne> prereglages,
@@ -182,16 +181,6 @@ public class ConsigneService {
      * @param minutesRouvertes     seat-minutes the openings give back
      * @param animateursConcernes  people of the persisted plan holding a seat that day
      */
-    @Schema(
-            requiredProperties = {
-                "date",
-                "motif",
-                "siegesNominaux",
-                "siegesSousConsigne",
-                "minutesFermees",
-                "minutesRouvertes",
-                "animateursConcernes"
-            })
     public record Indicateur(
             LocalDate date,
             String motif,
@@ -296,28 +285,17 @@ public class ConsigneService {
      * @param ouvertures       what the date's existing consigne already opens
      *                         on it, empty when there is none
      */
-    @Schema(
-            requiredProperties = {
-                "standId",
-                "standNom",
-                "minutesPerdues",
-                "effectifHerite",
-                "exceptionDatee",
-                "preCoche",
-                "ouvertures"
-            })
     public record LigneStandConsigne(
             String standId,
             String standNom,
             int minutesPerdues,
             int effectifHerite,
             boolean exceptionDatee,
-            String motif,
+            @Schema(nullable = true) String motif,
             boolean preCoche,
             List<Ouverture> ouvertures) {}
 
     /** The stands of the edition read against one date and one band. */
-    @Schema(requiredProperties = {"date", "creneauxDuJour", "stands"})
     public record Preselection(LocalDate date, int creneauxDuJour, List<LigneStandConsigne> stands) {}
 
     /**
@@ -447,8 +425,10 @@ public class ConsigneService {
     }
 
     /** A vacation of the grid named by its day and hours, the way the publication names one. */
-    @Schema(requiredProperties = {"date", "heureDebut"})
-    public record VacationRef(LocalDate date, LocalTime heureDebut, LocalTime heureFin) {}
+    public record VacationRef(
+            LocalDate date,
+            LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin) {}
 
     /**
      * What one day of consigne costs, before writing it.
@@ -474,29 +454,6 @@ public class ConsigneService {
      * @param animateursDansLaBande  people of the persisted plan seated in the band: an order of magnitude
      *                               of what the publication will announce
      */
-    @Schema(
-            requiredProperties = {
-                "date",
-                "dejaSousConsigne",
-                "creneauxDuJour",
-                "siegesAvant",
-                "siegesApres",
-                "minutesAvant",
-                "minutesApres",
-                "creneauxAAjouter",
-                "creneauxARetirer",
-                "vacationsSansSiege",
-                "standsOuverts",
-                "standsEntrants",
-                "standsSortants",
-                "standsExceptionCoches",
-                "mineursConcernes",
-                "majeursDisponibles",
-                "validationRetiree",
-                "verrousTouches",
-                "contraintesTouchees",
-                "animateursDansLaBande"
-            })
     public record ApercuJour(
             LocalDate date,
             boolean dejaSousConsigne,
@@ -850,17 +807,6 @@ public class ConsigneService {
      *                                are held by the past or by a lock other than a day's
      * @param joursADeverrouiller     the JOUR-locked days to reopen
      */
-    @Schema(
-            requiredProperties = {
-                "date",
-                "sousConsigne",
-                "creneauxARetirer",
-                "validationRetiree",
-                "animateursSurLesCreneauxRetires",
-                "animateursSansJourLibre",
-                "animateursLiberes",
-                "joursADeverrouiller"
-            })
     public record ApercuLevee(
             LocalDate date,
             boolean sousConsigne,

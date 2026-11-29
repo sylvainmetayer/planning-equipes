@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The demande d'échange lifecycle (issue #165): submission with hard-constraint
@@ -95,7 +96,12 @@ public class DemandeEchangeService {
      * in return ("I give you my Monday, I take your Tuesday").
      */
     public record NouvelleDemande(
-            Long creneauId, String standId, String cibleId, String motif, Long creneauCibleId, String standCibleId) {}
+            @Schema(nullable = true) Long creneauId,
+            String standId,
+            String cibleId,
+            @Schema(nullable = true) String motif,
+            @Schema(nullable = true) Long creneauCibleId,
+            @Schema(nullable = true) String standCibleId) {}
 
     /**
      * The single wording of a closed-foire refusal, shared with

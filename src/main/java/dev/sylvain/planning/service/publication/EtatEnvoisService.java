@@ -78,8 +78,10 @@ public class EtatEnvoisService {
      * One published version: its snapshot, its rank among the edition's
      * publications (« v3 ») and when it left.
      */
-    @Schema(requiredProperties = {"snapshotId", "numero"})
-    public record VersionPubliee(long snapshotId, int numero, Instant publieLe) {}
+    public record VersionPubliee(
+            long snapshotId,
+            int numero,
+            @Schema(nullable = true) Instant publieLe) {}
 
     /**
      * One person.
@@ -100,40 +102,30 @@ public class EtatEnvoisService {
      * @param differe        a publication deferred them and nothing has reached them since
      * @param joursAPrevenir the days their pending changes belong to
      */
-    @Schema(
-            requiredProperties = {
-                "animateurId",
-                "nomAffiche",
-                "email",
-                "affecte",
-                "rappelVeilleEchec",
-                "relanceEchec",
-                "confirmation",
-                "aPrevenir",
-                "differe",
-                "joursAPrevenir"
-            })
     public record LigneEnvoi(
             String animateurId,
             String nomAffiche,
             boolean email,
             boolean affecte,
-            VersionPubliee version,
-            DernierEnvoi envoi,
-            Instant rappelVeilleLe,
+            @Schema(nullable = true) VersionPubliee version,
+            @Schema(nullable = true) DernierEnvoi envoi,
+            @Schema(nullable = true) Instant rappelVeilleLe,
             boolean rappelVeilleEchec,
-            Instant relanceLe,
+            @Schema(nullable = true) Instant relanceLe,
             boolean relanceEchec,
             String confirmation,
-            Instant confirmeLe,
+            @Schema(nullable = true) Instant confirmeLe,
             boolean aPrevenir,
             boolean differe,
             List<LocalDate> joursAPrevenir) {}
 
     /** The latest planning mail of one person: what it was, how it went, and when. */
-    @Schema(requiredProperties = {"nature", "statut", "envoyeLe"})
     public record DernierEnvoi(
-            NatureEnvoi nature, StatutEnvoi statut, CauseEchec cause, Instant envoyeLe, Integer numero) {}
+            NatureEnvoi nature,
+            StatutEnvoi statut,
+            @Schema(nullable = true) CauseEchec cause,
+            Instant envoyeLe,
+            @Schema(nullable = true) Integer numero) {}
 
     /**
      * The whole table.
@@ -144,9 +136,8 @@ public class EtatEnvoisService {
      *                             the screen says with the way to activate it
      * @param nombreConcernes      how many people the next publication would write to
      */
-    @Schema(requiredProperties = {"relancesAutomatiques", "nombreConcernes", "personnes"})
     public record EtatEnvois(
-            VersionPubliee derniereVersion,
+            @Schema(nullable = true) VersionPubliee derniereVersion,
             boolean relancesAutomatiques,
             int nombreConcernes,
             List<LigneEnvoi> personnes) {}

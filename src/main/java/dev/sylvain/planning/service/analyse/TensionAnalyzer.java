@@ -97,25 +97,8 @@ public final class TensionAnalyzer {
      *                                          there is actionable, and {@code gravite} is
      *                                          {@code null}
      */
-    @Schema(
-            requiredProperties = {
-                "animateursIrremplacables",
-                "competencesRaresSansSpecialiste",
-                "creneauId",
-                "debut",
-                "fin",
-                "jour",
-                "marge",
-                "motifs",
-                "passee",
-                "siegesFragiles",
-                "siegesIrremplacables",
-                "siegesVides",
-                "standsSansSpecialiste",
-                "standsSpecialisteUnique"
-            })
     public record CelluleTension(
-            LocalDate date,
+            @Schema(nullable = true) LocalDate date,
             int jour,
             LocalTime debut,
             LocalTime fin,
@@ -129,15 +112,18 @@ public final class TensionAnalyzer {
             List<String> standsSpecialisteUnique,
             List<String> standsSansSpecialiste,
             boolean passee,
-            GraviteTension gravite,
+            @Schema(nullable = true) GraviteTension gravite,
             List<MotifTension> motifs) {}
 
     /**
      * @param pireCellule the worst cell of the day still ahead, {@code null}
      *                    when every cell of it is past
      */
-    @Schema(requiredProperties = {"cellules", "jour"})
-    public record JourTension(LocalDate date, int jour, List<CelluleTension> cellules, CelluleTension pireCellule) {}
+    public record JourTension(
+            @Schema(nullable = true) LocalDate date,
+            int jour,
+            List<CelluleTension> cellules,
+            @Schema(nullable = true) CelluleTension pireCellule) {}
 
     /**
      * @param polyvalentConfigure  the referential marks a polyvalent category: without
@@ -145,20 +131,10 @@ public final class TensionAnalyzer {
      *                        finding, and the screen says so
      * @param cellulesCritiques cells rated {@code CRITIQUE}
      */
-    @Schema(
-            requiredProperties = {
-                "animateursTotal",
-                "cellulesCritiques",
-                "jours",
-                "message",
-                "polyvalentConfigure",
-                "referentielsManquants",
-                "tranches"
-            })
     public record RapportTension(
             List<TrancheMarge> tranches,
             List<JourTension> jours,
-            CelluleTension pireCellule,
+            @Schema(nullable = true) CelluleTension pireCellule,
             int animateursTotal,
             int cellulesCritiques,
             boolean polyvalentConfigure,

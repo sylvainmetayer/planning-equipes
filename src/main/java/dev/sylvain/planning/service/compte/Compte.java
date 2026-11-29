@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.compte;
 
 import java.time.Instant;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * One person able to administer the instance, whatever the edition. Never
@@ -17,11 +18,11 @@ import java.util.List;
 public record Compte(
         String id,
         String email,
-        String nom,
+        @Schema(nullable = true) String nom,
         Instant creeLe,
-        Instant derniereConnexionLe,
-        Instant desactiveLe,
-        String desactivePar,
+        @Schema(nullable = true) Instant derniereConnexionLe,
+        @Schema(nullable = true) Instant desactiveLe,
+        @Schema(nullable = true) String desactivePar,
         List<Habilitation> habilitations,
         boolean passwordSet) {
 

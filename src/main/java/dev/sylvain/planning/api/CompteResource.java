@@ -17,6 +17,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.time.Instant;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Named accounts and the rights delegated to them. Administrators only, like
@@ -116,7 +117,10 @@ public class CompteResource {
         return comptes.withdraw(id, habilitationId);
     }
 
-    public record NouveauCompte(String email, String nom, Boolean invite) {}
+    public record NouveauCompte(
+            String email,
+            @Schema(nullable = true) String nom,
+            @Schema(nullable = true) Boolean invite) {}
 
     /**
      * @param editionId {@code null} for every edition
@@ -124,5 +128,8 @@ public class CompteResource {
      * @param standIds  the stands of a responsable de stand's right, absent for the other roles
      */
     public record NouvelleHabilitation(
-            RoleHabilitation role, String editionId, Instant expireLe, List<String> standIds) {}
+            RoleHabilitation role,
+            @Schema(nullable = true) String editionId,
+            @Schema(nullable = true) Instant expireLe,
+            List<String> standIds) {}
 }

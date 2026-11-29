@@ -141,26 +141,30 @@ public class SignalementAbsenceService {
      * @param creneauId with {@code standId}, the seat — for {@link Portee#POSTE} only
      * @param motif     optional
      */
-    public record NouveauSignalement(Portee portee, LocalDate date, Long creneauId, String standId, Motif motif) {}
+    public record NouveauSignalement(
+            Portee portee,
+            LocalDate date,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) Motif motif) {}
 
     /**
      * One report as the espace shows it back: what, when, why, and where it
      * stands.
      */
-    @Schema(requiredProperties = {"id", "portee", "date", "statut", "signaleLe"})
     public record SignalementView(
             long id,
             Portee portee,
             LocalDate date,
-            Long creneauId,
-            String standId,
-            String standNom,
-            LocalTime heureDebut,
-            LocalTime heureFin,
-            Motif motif,
+            @Schema(nullable = true) Long creneauId,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) String standNom,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            @Schema(nullable = true) Motif motif,
             Statut statut,
             Instant signaleLe,
-            Instant traiteLe) {}
+            @Schema(nullable = true) Instant traiteLe) {}
 
     /* ------------------------------ Espace side ----------------------------- */
 

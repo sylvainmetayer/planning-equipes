@@ -2,6 +2,7 @@ package dev.sylvain.planning.domain;
 
 import java.time.Instant;
 import java.util.Objects;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * A whole edition of the event — "Année 2025", "Année 2026" — and the scope
@@ -28,7 +29,10 @@ public class Edition {
     private String id;
     private String nom;
     private boolean active;
+
+    @Schema(nullable = true)
     private Instant creeLe;
+
     private EditionPhase phase = EditionPhase.PREPARATION;
     private Instant phaseDepuis;
     private boolean structureDebloquee;

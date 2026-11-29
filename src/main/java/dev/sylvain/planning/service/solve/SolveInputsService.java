@@ -63,7 +63,6 @@ public class SolveInputsService {
      * One consigne as the summary names it: its date and its motif — the
      * words the organiser gave it, printed wherever the day is.
      */
-    @Schema(requiredProperties = {"date", "motif"})
     public record ConsigneInput(LocalDate date, String motif) {}
 
     /**
@@ -78,15 +77,6 @@ public class SolveInputsService {
      *                            was written; 0 without a plan
      * @param solvedAt            when that plan was written, {@code null} without one
      */
-    @Schema(
-            requiredProperties = {
-                "locks",
-                "adjustments",
-                "consignes",
-                "pendingDeclarations",
-                "disabledRules",
-                "changesSinceSolve"
-            })
     public record SolveInputs(
             int locks,
             int adjustments,
@@ -94,7 +84,7 @@ public class SolveInputsService {
             int pendingDeclarations,
             int disabledRules,
             int changesSinceSolve,
-            Instant solvedAt) {}
+            @Schema(nullable = true) Instant solvedAt) {}
 
     public SolveInputs current() {
         List<ConsigneInput> dated = consignes.byDate().values().stream()

@@ -22,6 +22,7 @@ public class Stand {
      * was given. The id is generated and means nothing (ADR 0050); the code is
      * what a file matches on.
      */
+    @Schema(nullable = true)
     private String code;
 
     private String nom;
@@ -35,6 +36,7 @@ public class Stand {
     /** Physical-effort tier; drives rest-after-effort and pénibilité-fairness constraints in QualiteConstraints/PreferenceConstraints. */
     private NiveauEffort niveauEffort = NiveauEffort.NORMAL;
     /** Physical location the stand is set up at; nullable (not every stand is geocoded). */
+    @Schema(nullable = true)
     private Emplacement emplacement;
     /**
      * The stand's schedule: dated opening and closing windows, nothing else
@@ -78,6 +80,7 @@ public class Stand {
      * deliberately carries no precondition (import, MCP merge, a client that
      * chose to overwrite).
      */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public Stand() {}

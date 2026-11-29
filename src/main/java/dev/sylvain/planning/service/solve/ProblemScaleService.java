@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Real scale of the problem the next solve will build — the figures of the
@@ -67,14 +66,6 @@ public class ProblemScaleService {
      *                             breaks the days of each holder owe
      * @param hoursAvailable       legal ceiling of what the animateurs may work
      */
-    @Schema(
-            requiredProperties = {
-                "animateurCount",
-                "contrainteAdHocCount",
-                "hoursAvailable",
-                "hoursToFill",
-                "posteCount"
-            })
     public record ProblemScale(
             int animateurCount, int posteCount, int contrainteAdHocCount, double hoursToFill, double hoursAvailable) {
 

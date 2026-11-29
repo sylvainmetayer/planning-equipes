@@ -134,18 +134,16 @@ public class CoherenceReferentielService {
      *                 as a whole
      * @param date     the day concerned, when the source names one
      */
-    @Schema(requiredProperties = {"code", "famille", "gravite", "message", "objet"})
     public record CoherenceIssue(
             CoherenceFamily famille,
             CoherenceSeverity gravite,
             String code,
             String message,
             CoherenceSubject objet,
-            String objetId,
-            LocalDate date) {}
+            @Schema(nullable = true) String objetId,
+            @Schema(nullable = true) LocalDate date) {}
 
     /** The counts of one family, the header of its group. */
-    @Schema(requiredProperties = {"aVerifier", "bloquants", "famille", "informations"})
     public record FamilyCount(CoherenceFamily famille, int bloquants, int aVerifier, int informations) {}
 
     /**
@@ -154,7 +152,6 @@ public class CoherenceReferentielService {
      * @param familles one count per family, every family listed even at zero
      * @param anomalies every line, by family, then severity, then code
      */
-    @Schema(requiredProperties = {"aVerifier", "anomalies", "bloquants", "familles", "informations"})
     public record CoherenceReport(
             int bloquants,
             int aVerifier,

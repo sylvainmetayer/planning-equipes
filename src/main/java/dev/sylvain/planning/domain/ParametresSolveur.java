@@ -22,7 +22,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                          configured
  */
 @Schema(requiredProperties = {"mailFinResolution"})
-public record ParametresSolveur(boolean mailFinResolution, Instant modifieLe) {
+public record ParametresSolveur(
+        boolean mailFinResolution, @Schema(nullable = true) Instant modifieLe) {
 
     /** Nothing set: no mail. */
     public ParametresSolveur() {

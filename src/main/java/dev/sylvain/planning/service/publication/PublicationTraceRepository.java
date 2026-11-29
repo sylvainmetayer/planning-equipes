@@ -70,14 +70,13 @@ public class PublicationTraceRepository {
      *                          derived — nothing in the sentences themselves
      *                          tells the two apart afterwards
      */
-    @Schema(requiredProperties = {"snapshotId", "premiereDiffusion"})
     public record Destinataire(
             long snapshotId,
             String animateurId,
             String nomAffiche,
-            String email,
+            @Schema(nullable = true) String email,
             StatutEnvoi statut,
-            Instant envoyeLe,
+            @Schema(nullable = true) Instant envoyeLe,
             List<String> changements,
             List<String> demandes,
             boolean premiereDiffusion) {

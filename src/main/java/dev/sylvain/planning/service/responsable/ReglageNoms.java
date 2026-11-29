@@ -17,7 +17,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param ouvertureLe  {@code null} for no waiting
  */
 @Schema(requiredProperties = {"nomsVisibles"})
-public record ReglageNoms(boolean nomsVisibles, Instant ouvertureLe) {
+public record ReglageNoms(
+        boolean nomsVisibles, @Schema(nullable = true) Instant ouvertureLe) {
 
     /** What an edition that never chose answers: shifts only. */
     public static final ReglageNoms HORAIRES_SEULS = new ReglageNoms(false, null);

@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.compte;
 
 import java.time.Instant;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * What one account may do, and where. Withdrawn by {@code retireeLe}, never
@@ -16,10 +17,10 @@ import java.util.List;
 public record Habilitation(
         String id,
         RoleHabilitation role,
-        String editionId,
-        Instant expireLe,
-        String creePar,
-        Instant creeLe,
-        Instant retireeLe,
-        String retireePar,
+        @Schema(nullable = true) String editionId,
+        @Schema(nullable = true) Instant expireLe,
+        @Schema(nullable = true) String creePar,
+        @Schema(nullable = true) Instant creeLe,
+        @Schema(nullable = true) Instant retireeLe,
+        @Schema(nullable = true) String retireePar,
         List<String> standIds) {}

@@ -181,7 +181,6 @@ public class DayOffService {
      * @param startedSeatsKept the seats of that day already started, kept
      *                         as they are (ADR 0044)
      */
-    @Schema(requiredProperties = {"date", "unavailable", "freedSeats", "lockedSeatsKept", "startedSeatsKept"})
     public record DayOff(
             LocalDate date,
             boolean unavailable,
@@ -190,11 +189,10 @@ public class DayOffService {
             int startedSeatsKept) {}
 
     /** One seat of the day named: enough to name it and to open it in the Siège panel. */
-    @Schema(requiredProperties = {"posteId", "creneauId", "date", "heureDebut", "heureFin"})
     public record DaySeat(
             String posteId,
-            String standId,
-            String standNom,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) String standNom,
             long creneauId,
             LocalDate date,
             LocalTime heureDebut,

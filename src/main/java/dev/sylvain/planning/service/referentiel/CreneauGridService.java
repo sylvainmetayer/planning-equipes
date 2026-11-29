@@ -469,7 +469,11 @@ public class CreneauGridService {
         VACATION_JOUR_FERIE
     }
 
-    public record GridAnomaly(SeveriteGrille severite, GridAnomalyType type, LocalDate date, String message) {}
+    public record GridAnomaly(
+            SeveriteGrille severite,
+            GridAnomalyType type,
+            @Schema(nullable = true) LocalDate date,
+            String message) {}
 
     /**
      * @param anomalies      the grid's own inconsistencies
@@ -477,9 +481,11 @@ public class CreneauGridService {
      * @param faisabilite    {@link FeasibilityAnalyzer}'s headcount verdict, {@code null} when
      *                       there is nothing to judge (no stand, or no créneau)
      */
-    @Schema(requiredProperties = {"nombreCreneaux"})
     public record RapportGrille(
-            int nombreCreneaux, List<GridAnomaly> anomalies, List<Anomaly> ouvertures, FeasibilityReport faisabilite) {
+            int nombreCreneaux,
+            List<GridAnomaly> anomalies,
+            List<Anomaly> ouvertures,
+            @Schema(nullable = true) FeasibilityReport faisabilite) {
 
         /** True when nothing blocking was found — warnings alone do not make a grid invalid. */
         public boolean hasNoBlockingAnomaly() {
@@ -492,11 +498,10 @@ public class CreneauGridService {
      *                    grid check turns them into {@link GridAnomalyType#VACATION_JOUR_FERIE}
      *                    when a minor is on the team that day
      */
-    @Schema(requiredProperties = {"joursFeries", "nombreCreneaux"})
     public record DiagnosticGrille(
             int nombreCreneaux,
-            LocalDate premiereDate,
-            LocalDate derniereDate,
+            @Schema(nullable = true) LocalDate premiereDate,
+            @Schema(nullable = true) LocalDate derniereDate,
             String explication,
             List<JoursFeries.PublicHoliday> joursFeries) {}
 

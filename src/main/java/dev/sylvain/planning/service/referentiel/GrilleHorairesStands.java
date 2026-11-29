@@ -70,7 +70,11 @@ public final class GrilleHorairesStands {
      *                  gesture. Absent or {@code false}, a partial cell saved
      *                  unchanged keeps its segments.
      */
-    public record SaisieStand(String standId, Instant modifieLe, List<SaisieCellule> cellules, boolean aplatir) {}
+    public record SaisieStand(
+            String standId,
+            @Schema(nullable = true) Instant modifieLe,
+            List<SaisieCellule> cellules,
+            boolean aplatir) {}
 
     /**
      * The headcount typed under one column; {@code null} or absent means
@@ -80,7 +84,11 @@ public final class GrilleHorairesStands {
      * stand covers keep what the stand already had there.
      */
     @Schema(requiredProperties = {"creneauId"})
-    public record SaisieCellule(long creneauId, LocalTime heureDebut, LocalTime heureFin, Integer effectif) {
+    public record SaisieCellule(
+            long creneauId,
+            LocalTime heureDebut,
+            LocalTime heureFin,
+            @Schema(nullable = true) Integer effectif) {
 
         /** The créneau in one piece. */
         public SaisieCellule(long creneauId, Integer effectif) {
@@ -89,7 +97,6 @@ public final class GrilleHorairesStands {
     }
 
     /** What the conversion did to one stand: the plages it wrote and the bounds it derived. {@code regles} and {@code compacte} are always zero and false since 4.0. */
-    @Schema(requiredProperties = {"compacte", "effectifMax", "effectifMin", "exceptions", "regles"})
     public record LigneGrille(
             String standId,
             int regles,
@@ -97,7 +104,7 @@ public final class GrilleHorairesStands {
             int effectifMin,
             int effectifMax,
             boolean compacte,
-            String raison) {}
+            @Schema(nullable = true) String raison) {}
 
     /**
      * Rewrites {@code stand}'s schedule from {@code cellules}, in place, a

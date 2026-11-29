@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.weather;
 
 import java.time.Instant;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * What the last query of an edition saw — the line under the settings:
@@ -15,7 +16,11 @@ import java.time.Instant;
  * @param error            the sentence of the last failure, for the screen
  */
 public record WeatherState(
-        Outcome outcome, Instant lastAttemptAt, Instant lastReadAt, Instant unreachableSince, String error) {
+        @Schema(nullable = true) Outcome outcome,
+        @Schema(nullable = true) Instant lastAttemptAt,
+        @Schema(nullable = true) Instant lastReadAt,
+        @Schema(nullable = true) Instant unreachableSince,
+        @Schema(nullable = true) String error) {
 
     /** How a run ended. */
     public enum Outcome {

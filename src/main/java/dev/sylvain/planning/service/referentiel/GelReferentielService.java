@@ -95,8 +95,11 @@ public class GelReferentielService {
      * @param libelle how the screens name the family
      * @param figeLe  since when the phase freezing it holds, {@code null} while it is open
      */
-    @Schema(requiredProperties = {"famille", "fige", "libelle"})
-    public record EtatGel(ReferentialFamily famille, String libelle, boolean fige, Instant figeLe) {
+    public record EtatGel(
+            ReferentialFamily famille,
+            String libelle,
+            boolean fige,
+            @Schema(nullable = true) Instant figeLe) {
 
         static EtatGel of(ReferentialFamily famille, Edition edition) {
             boolean fige = frozenFamilies(edition).contains(famille);

@@ -24,6 +24,26 @@ The "one solver at a time" lock stays **global to the instance**, whatever the e
 
 The SQL dump is not a database backup. It restores the tables that describe the dataset, and nine tables deliberately stay out: the clock, the backup settings, espace access and sessions, the job queue, the action journal, among others. The journal is excluded for a reason of its own: a dump deletes what it carries, and including it would wipe the local journal at every import. The copy that covers everything is the nightly `pg_dump` ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
 
+## What the contract says about a field: present, null, absent
+
+The contract says two things about each field, and a generated client relies on them: whether it is always there, and whether it may hold `null`. Jackson writes every property of a type, `null` included, so a response field is present by construction. The rule is written once, in [`PresentUnlessDeclared`](repo:src/main/java/dev/sylvain/planning/api/PresentUnlessDeclared.java), a filter applied to the contract when the build produces it: every property of a schema that is only ever a response is `required`. What is left to the Java type is what no rule can know.
+
+| What the server does | What the field carries | What the contract says |
+| --- | --- | --- |
+| Always writes a value | Nothing | `required`, plain type |
+| Sometimes writes `null` | `@Schema(nullable = true)` | `required`, type that admits `null` |
+| Leaves the key out when it has no value (`@JsonInclude(NON_NULL)`) | The `x-absent-when-null` extension | Optional, never `null` |
+
+A schema a request body reaches, alone or also returned, keeps `required` as "the server refuses the request without this field", which only its `@Schema(requiredProperties = …)` can say. A type read and written under one schema (`Animateur`, `Stand`) therefore declares less than what a response always carries: loose, never false. A row another row carries reduced to its id (the staff members and the stand of an exception) is described as a reference, `IdReference`, instead of making the fields of `Animateur` nullable. No `@NotNull` is added for the sake of the description: it must not start refusing requests.
+
+Three nets hold the rule:
+
+- [`NullabilityContractStructuralTest`](repo:src/test/java/dev/sylvain/planning/api/NullabilityContractStructuralTest.java) reads what the Java type gives away, without starting the application: a boxed value (`Long`, `Boolean`) or an `Optional` is declared nullable or argued never null, a primitive never is, a key left out carries the extension;
+- [`ContractNullabilityCheck`](repo:src/test/java/dev/sylvain/planning/testing/ContractNullabilityCheck.java) confronts every JSON response of every test that starts the application with the contract: a forbidden `null` or a missing key fails the call that received it, with the place in the body. It is the net for what no type tells, a string or a date that is sometimes missing: a nullable field therefore needs a test that receives it as `null`;
+- `npm run api-types-check` holds `models.ts` to the same two facts: a field the contract calls nullable admits `null` on the frontend side, a field left out is optional there.
+
+`-Dcontract.nullability.report=<file>` replaces the failure with a line appended to the file, to survey every breach of a run instead of stopping at the first one of each test.
+
 ## Reading a refusal
 
 A deliberate refusal is a `BusinessError` (a sealed hierarchy) that [`BusinessErrorMapper`](repo:src/main/java/dev/sylvain/planning/api/BusinessErrorMapper.java) turns into a response, once for all routes. The body is `{ "message": "…" }`, a sentence written for the person, which the frontend displays as is. An ordinary exception (an `IllegalArgumentException` thrown by a library, or by accident) does not go through there: it stays a `500` and triggers the alert. That is what distinguishes "refused on purpose" from "broken".

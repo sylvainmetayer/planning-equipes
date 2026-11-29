@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Turns the raw justification facts of one constraint match (an
@@ -83,7 +84,11 @@ public final class ViolationFormatter {
     }
 
     /** One match, as a sentence and as the ids the sentence names; any id may be null. */
-    public record ViolationReference(String texte, String animateurId, String standId, Long creneauId) {}
+    public record ViolationReference(
+            String texte,
+            @Schema(nullable = true) String animateurId,
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) Long creneauId) {}
 
     private static List<Object> flatten(List<Object> facts) {
         List<Object> flat = new java.util.ArrayList<>();

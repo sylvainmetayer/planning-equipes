@@ -2,6 +2,7 @@ package dev.sylvain.planning.domain;
 
 import java.time.Instant;
 import java.time.LocalTime;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Global, admin-configurable legal parameters, loaded as a problem fact into
@@ -127,6 +128,7 @@ public class ParametresLegaux {
     private LocalTime heureDebutSoiree = HEURE_DEBUT_SOIREE_PAR_DEFAUT;
 
     /** When the stored row was last written; sent back by a write as its precondition, {@code null} checks nothing. */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public ParametresLegaux() {}

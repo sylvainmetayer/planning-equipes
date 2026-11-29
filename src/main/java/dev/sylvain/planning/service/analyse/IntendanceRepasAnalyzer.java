@@ -18,7 +18,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * How many people are on a meal break, when, and where — the number only the
@@ -89,7 +88,6 @@ public class IntendanceRepasAnalyzer {
      *                  whole window: never the sum of {@code personnes}, which
      *                  counts somebody once per hour their break spans
      */
-    @Schema(requiredProperties = {"total", "totalMineurs"})
     public record LigneEmplacement(
             String emplacementId,
             String emplacementNom,
@@ -104,7 +102,6 @@ public class IntendanceRepasAnalyzer {
      * @param tranches the start of each hourly band, anchored on the hour — a
      *                 band runs from there to {@code pasMinutes} later
      */
-    @Schema(requiredProperties = {"total", "totalMineurs"})
     public record FenetreIntendance(
             String libelle,
             LocalTime debut,
@@ -123,7 +120,6 @@ public class IntendanceRepasAnalyzer {
      *                   « 0 » and a screen saying « rien n'est résolu » are not
      *                   the same screen
      */
-    @Schema(requiredProperties = {"pasMinutes"})
     public record RapportIntendance(int pasMinutes, List<JourneeIntendance> journees, String message) {}
 
     public RapportIntendance analyze(

@@ -190,20 +190,10 @@ public class PlanPublicationService {
      *                    screen's day filter reads, on the very rule the
      *                    Journée's « Changements » applies
      */
-    @Schema(
-            requiredProperties = {
-                "premiereDiffusion",
-                "ajouts",
-                "retraits",
-                "deplacements",
-                "mineur",
-                "reporte",
-                "jours"
-            })
     public record DestinatairePublication(
             String animateurId,
             String nomAffiche,
-            String email,
+            @Schema(nullable = true) String email,
             boolean premiereDiffusion,
             List<String> changements,
             List<String> demandes,
@@ -212,8 +202,8 @@ public class PlanPublicationService {
             int deplacements,
             boolean mineur,
             boolean reporte,
-            String confirmation,
-            Instant confirmeLe,
+            @Schema(nullable = true) String confirmation,
+            @Schema(nullable = true) Instant confirmeLe,
             List<java.time.LocalDate> jours) {}
 
     /**
@@ -236,20 +226,11 @@ public class PlanPublicationService {
      *                          them, they simply never received it, and the
      *                          way back is the resend of the Diffuser table
      */
-    @Schema(
-            requiredProperties = {
-                "jamaisPublie",
-                "journeesNonValidees",
-                "nombreConcernes",
-                "planVide",
-                "solveEnCours",
-                "envoisEnEchec"
-            })
     public record ApercuPublication(
             boolean jamaisPublie,
             boolean planVide,
             boolean solveEnCours,
-            Instant dernierePublicationLe,
+            @Schema(nullable = true) Instant dernierePublicationLe,
             int nombreConcernes,
             int journeesNonValidees,
             List<DestinatairePublication> destinataires,
@@ -265,7 +246,6 @@ public class PlanPublicationService {
      *                  come back in the next count with the écart accumulated
      *                  since — nothing is lost by deferring somebody
      */
-    @Schema(requiredProperties = {"envoyes", "snapshotId"})
     public record RapportPublication(
             long snapshotId,
             Instant publieLe,

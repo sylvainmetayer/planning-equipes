@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The alerts left by the scheduled jobs, resolved for the recent messages of the home screen.
@@ -69,9 +70,9 @@ public class AlerteService {
             Instant declencheLe,
             String libelle,
             String severite,
-            String animateurId,
-            String nomAffiche,
-            String lien) {}
+            @Schema(nullable = true) String animateurId,
+            @Schema(nullable = true) String nomAffiche,
+            @Schema(nullable = true) String lien) {}
 
     /**
      * @param limite how many alerts to bring back <b>of each type</b>; clamped,

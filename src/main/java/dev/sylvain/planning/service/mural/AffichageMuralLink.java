@@ -18,7 +18,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param lastAccessAt the last read by a screen, to the minute; {@code null}
  *                     while no screen has opened it
  */
-@Schema(requiredProperties = {"id", "libelle", "fullNames", "restricted", "emplacements", "createdAt"})
 public record AffichageMuralLink(
         long id,
         String libelle,
@@ -26,4 +25,4 @@ public record AffichageMuralLink(
         boolean restricted,
         List<String> emplacements,
         Instant createdAt,
-        Instant lastAccessAt) {}
+        @Schema(nullable = true) Instant lastAccessAt) {}

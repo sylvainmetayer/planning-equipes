@@ -27,6 +27,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public record AnimateurCsvImportRequest(
         String fileName,
         String content,
-        AnimateurCsvMapping mapping,
+        @Schema(nullable = true) AnimateurCsvMapping mapping,
         boolean replaceAnimateurs,
         boolean replaceJoursIndisponibles) {}

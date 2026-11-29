@@ -13,6 +13,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Minimum staffing need computed on the current reference data, with no solve
@@ -59,7 +60,11 @@ public class StaffingResource {
      *                      option), {@code false} for the exact bound; absent for
      *                      the instance's default, the solve until ADR 0098's switch
      */
-    public record VerificationRequest(Integer majeurs, Integer mineurs, Long dureeSecondes, Boolean calcul) {}
+    public record VerificationRequest(
+            @Schema(nullable = true) Integer majeurs,
+            @Schema(nullable = true) Integer mineurs,
+            @Schema(nullable = true) Long dureeSecondes,
+            @Schema(nullable = true) Boolean calcul) {}
 
     /**
      * Never an error on an empty edition: this only feeds a read-only screen,

@@ -8,7 +8,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.util.Optional;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Deployment-specific facts of the legal notice — who publishes the site, who
@@ -130,7 +129,6 @@ public class MentionsLegalesResource {
      *                             so the check asks the running instance instead of an env file
      * @param accessibilite        the accessibility statement of this deployment
      */
-    @Schema(requiredProperties = {"mesureAudience", "suiviErreurs", "demoInstance", "accessibilite"})
     public record MentionsLegalesView(
             String editeur,
             String directeurPublication,

@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * A <b>dated window</b> of a {@link Stand}: on {@code date}, between
@@ -41,15 +42,20 @@ import java.util.Set;
  */
 public class PlageStand {
 
+    @Schema(nullable = true)
     private Long id;
+
     private ModeHoraire mode = ModeHoraire.OUVERTURE;
     private LocalDate date;
     private LocalTime heureDebut;
     /** {@code null} = until the end of the evaluated créneau ("fin de journée"). */
+    @Schema(nullable = true)
     private LocalTime heureFin;
     /** Free-text reason, nullable — purely informative, never read by the solver. */
+    @Schema(nullable = true)
     private String motif;
     /** Seats to fill on an opening; {@code null} = inherit {@link Stand#getEffectifMin()}. */
+    @Schema(nullable = true)
     private Integer effectif;
     /**
      * Where the plage comes from: {@code true} when the application unfolded it from the stand's model

@@ -147,19 +147,6 @@ public class StaffingVerificationService {
      * @param minimum          the exact minimum the team was compared to, {@code null}
      *                         for a check written before the bound answered
      */
-    @Schema(
-            requiredProperties = {
-                "id",
-                "effectif",
-                "majeurs",
-                "mineurs",
-                "etat",
-                "lanceeLe",
-                "plafondSecondes",
-                "reglesEnDefaut",
-                "sieges",
-                "methode"
-            })
     public record StaffingVerification(
             long id,
             VerificationState etat,
@@ -168,16 +155,16 @@ public class StaffingVerificationService {
             int mineurs,
             int sieges,
             Instant lanceeLe,
-            Instant termineeLe,
-            Long dureeSecondes,
+            @Schema(nullable = true) Instant termineeLe,
+            @Schema(nullable = true) Long dureeSecondes,
             long plafondSecondes,
-            Boolean realisable,
-            Integer siegesNonPourvus,
-            Long scoreDur,
+            @Schema(nullable = true) Boolean realisable,
+            @Schema(nullable = true) Integer siegesNonPourvus,
+            @Schema(nullable = true) Long scoreDur,
             List<String> reglesEnDefaut,
-            String erreur,
+            @Schema(nullable = true) String erreur,
             VerificationMethod methode,
-            Integer minimum) {
+            @Schema(nullable = true) Integer minimum) {
 
         public StaffingVerification {
             reglesEnDefaut = reglesEnDefaut == null ? List.of() : List.copyOf(reglesEnDefaut);
@@ -490,7 +477,8 @@ public class StaffingVerificationService {
      * @param editionId the edition it was started from
      * @param id        its row of {@code verification_besoin}
      */
-    @Schema(requiredProperties = {"editionId", "id", "effectif", "lanceeLe", "plafondSecondes"})
+    // Named for the contract alone: its route answers a bare Response, which describes nothing.
+    @Schema(name = "RunningCheck")
     public record RunningCheck(String editionId, long id, int effectif, Instant lanceeLe, long plafondSecondes) {}
 
     /** The check running on this instance, in any edition. */

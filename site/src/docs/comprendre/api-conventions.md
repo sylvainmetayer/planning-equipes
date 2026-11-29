@@ -20,6 +20,26 @@ Le verrou « un solveur à la fois » reste **global à l'instance**, quelle que
 
 Le dump SQL n'est pas une sauvegarde de la base. Il restaure les tables qui décrivent le jeu de données, et neuf tables restent volontairement dehors : l'horloge, les paramètres de sauvegarde, les accès et sessions d'espace, la file de jobs, le journal d'actions, entre autres. Le journal est exclu pour une raison propre : un dump supprime ce qu'il emporte, et l'inclure ferait effacer le journal local à chaque import. La copie qui couvre tout est le `pg_dump` de nuit ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
 
+## Ce que le contrat dit d'un champ : présent, nul, absent
+
+Le contrat dit deux choses de chaque champ, et un client généré s'y fie : s'il est toujours là, et s'il peut valoir `null`. Jackson écrit toutes les propriétés d'un type, `null` compris, donc un champ de réponse est présent par construction. La règle est écrite une fois, dans [`PresentUnlessDeclared`](repo:src/main/java/dev/sylvain/planning/api/PresentUnlessDeclared.java), un filtre appliqué au contrat quand le build le produit : toute propriété d'un schéma qui n'est jamais qu'une réponse est `required`. Il reste au type Java à dire ce qu'aucune règle ne peut savoir.
+
+| Ce que fait le serveur | Ce que porte le champ | Ce que dit le contrat |
+| --- | --- | --- |
+| Écrit toujours une valeur | Rien | `required`, type simple |
+| Écrit parfois `null` | `@Schema(nullable = true)` | `required`, type qui admet `null` |
+| Omet la clé quand elle n'a pas de valeur (`@JsonInclude(NON_NULL)`) | L'extension `x-absent-when-null` | Facultatif, jamais `null` |
+
+Un schéma qu'un corps de requête atteint, seul ou aussi renvoyé, garde `required` au sens « le serveur refuse la requête sans ce champ », que seul son `@Schema(requiredProperties = …)` sait dire. Un type lu et écrit sous un même schéma (`Animateur`, `Stand`) déclare donc moins que ce qu'une réponse porte toujours : c'est lâche, jamais faux. Une ligne qu'une autre porte réduite à son identifiant (les animateurs et le stand d'une exception) est décrite comme une référence, `IdReference`, plutôt qu'en rendant nullables les champs d'`Animateur`. Aucun `@NotNull` n'est posé pour la description : elle ne doit pas se mettre à refuser des requêtes.
+
+Trois filets tiennent la règle :
+
+- [`NullabilityContractStructuralTest`](repo:src/test/java/dev/sylvain/planning/api/NullabilityContractStructuralTest.java) lit ce que le type Java trahit, sans démarrer l'application : une valeur emballée (`Long`, `Boolean`) ou un `Optional` est déclaré nullable ou argumenté jamais nul, un primitif ne l'est jamais, une clé omise porte l'extension ;
+- [`ContractNullabilityCheck`](repo:src/test/java/dev/sylvain/planning/testing/ContractNullabilityCheck.java) confronte au contrat chaque réponse JSON de chaque test qui démarre l'application : un `null` interdit ou une clé manquante fait échouer l'appel qui l'a reçu, avec l'endroit dans le corps. C'est le filet de ce qu'aucun type ne dit, une chaîne ou une date parfois absente : un champ nullable demande donc un test qui le reçoit à `null` ;
+- `npm run api-types-check` tient `models.ts` aux deux mêmes faits : un champ que le contrat dit nullable admet `null` côté frontend, un champ omis y est facultatif.
+
+`-Dcontract.nullability.report=<file>` remplace l'échec par une ligne ajoutée au fichier, pour relever tous les écarts d'une passe au lieu de s'arrêter au premier de chaque test.
+
 ## Lire un refus
 
 Un refus voulu est un `BusinessError` (une hiérarchie scellée) que [`BusinessErrorMapper`](repo:src/main/java/dev/sylvain/planning/api/BusinessErrorMapper.java) transforme en réponse, une fois pour toutes les routes. Le corps est `{ "message": "…" }`, une phrase écrite pour la personne, que le frontend affiche telle quelle. Une exception ordinaire (`IllegalArgumentException` lancée par une bibliothèque, ou par accident) ne passe pas par là : elle reste un `500` et déclenche l'alerte. C'est ce qui distingue « refusé exprès » de « cassé ».

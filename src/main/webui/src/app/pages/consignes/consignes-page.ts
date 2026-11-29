@@ -148,7 +148,7 @@ export class ConsignesPage implements OnInit {
         date: consigne.date,
         libelleDate: libelleDate(consigne.date),
         bande: bandeLabel(consigne.fermetureDebut, consigne.fermetureFin),
-        motif: consigne.motif,
+        motif: consigne.motif ?? '',
         prereglage: consigne.prereglage ?? '',
         standsOuverts: openedStandsCount(consigne),
         fenetres: consigne.fenetres.map(fenetreLabel).join(', '),

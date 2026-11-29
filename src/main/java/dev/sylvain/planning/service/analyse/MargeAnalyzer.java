@@ -90,7 +90,6 @@ public class MargeAnalyzer {
      * hours rather than by a créneau id, since the same hours recur day after
      * day and a column has to line them up.
      */
-    @Schema(requiredProperties = {"debut", "fin"})
     public record TrancheMarge(LocalTime debut, LocalTime fin) {}
 
     /**
@@ -109,18 +108,6 @@ public class MargeAnalyzer {
      * @param disponibles animateurs counted as available, see the class javadoc
      * @param marge      {@code disponibles - besoin}
      */
-    @Schema(
-            requiredProperties = {
-                "besoin",
-                "creneauId",
-                "debut",
-                "disponibles",
-                "fin",
-                "jour",
-                "marge",
-                "sieges",
-                "siegesPourvus"
-            })
     public record CelluleMarge(
             LocalDate date,
             int jour,
@@ -141,8 +128,11 @@ public class MargeAnalyzer {
      *                    on a tie the earliest. Never {@code null}: a day with
      *                    no cell is not emitted at all
      */
-    @Schema(requiredProperties = {"cellules", "jour"})
-    public record JourMarge(LocalDate date, int jour, List<CelluleMarge> cellules, CelluleMarge pireCellule) {}
+    public record JourMarge(
+            LocalDate date,
+            int jour,
+            List<CelluleMarge> cellules,
+            @Schema(nullable = true) CelluleMarge pireCellule) {}
 
     /**
      * @param tranches             the columns, earliest start first
@@ -155,23 +145,13 @@ public class MargeAnalyzer {
      * @param referentielsManquants what the edition has not filled in yet, named
      *                             rather than shown as a zero (issue #416)
      */
-    @Schema(
-            requiredProperties = {
-                "animateursTotal",
-                "cellulesDeficitaires",
-                "jours",
-                "message",
-                "mode",
-                "referentielsManquants",
-                "tranches"
-            })
     public record RapportMarge(
             Mode mode,
             List<TrancheMarge> tranches,
             List<JourMarge> jours,
             int animateursTotal,
             int cellulesDeficitaires,
-            CelluleMarge pireCellule,
+            @Schema(nullable = true) CelluleMarge pireCellule,
             List<ReferentielManquant> referentielsManquants,
             String message)
             implements MarginReading {}

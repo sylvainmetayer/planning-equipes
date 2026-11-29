@@ -25,12 +25,14 @@ public class Animateur {
     private LocalDate dateNaissance;
     private boolean manager;
     /** Contact address for échange notifications (issue #165); optional. */
+    @Schema(nullable = true)
     private String email;
     /**
      * Phone number, optional (the replacement has to be called on the day).
      * Shown on the fiche and on Aujourd'hui only: never over MCP, never on the
      * wall display, in a PDF, an ICS feed or a CSV export (site/src/docs/installer/rgpd.md).
      */
+    @Schema(nullable = true)
     private String telephone;
 
     /** {@code animateur.telephone VARCHAR(32)} (V113): what every way in refuses beyond, before the database does. */
@@ -41,6 +43,7 @@ public class Animateur {
      * globally unique, only ever changed by the explicit "régénérer" action.
      * Like {@code prenom}/{@code dateNaissance}, it must never leave over MCP.
      */
+    @Schema(nullable = true)
     private String accessToken;
     /** Keys reference the {@code typologie} referential table (CRUD-managed), not a fixed enum. */
     private Map<String, NiveauCompetence> competences = new HashMap<>();
@@ -66,6 +69,7 @@ public class Animateur {
      * deliberately carries no precondition (import, MCP merge, a client that
      * chose to overwrite).
      */
+    @Schema(nullable = true)
     private Instant modifieLe;
 
     public Animateur() {}

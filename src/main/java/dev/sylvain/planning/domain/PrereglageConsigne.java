@@ -30,12 +30,12 @@ public record PrereglageConsigne(
         String id,
         String nom,
         LocalTime fermetureDebut,
-        LocalTime fermetureFin,
+        @Schema(nullable = true) LocalTime fermetureFin,
         String motif,
         List<ConsigneEdition.Fenetre> fenetres,
-        Instant creeLe,
-        Instant modifieLe,
-        ConsigneEdition.RepasConsigne repas) {
+        @Schema(nullable = true) Instant creeLe,
+        @Schema(nullable = true) Instant modifieLe,
+        @Schema(nullable = true) ConsigneEdition.RepasConsigne repas) {
 
     public PrereglageConsigne {
         fenetres = fenetres == null ? List.of() : List.copyOf(fenetres);

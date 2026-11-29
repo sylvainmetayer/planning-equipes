@@ -368,7 +368,7 @@ export interface LigneSaisieGrille {
   effectifMin: number;
   effectifMax: number;
   compacte: boolean;
-  raison: string;
+  raison: string | null;
 }
 
 export interface RapportSaisieGrille {
@@ -844,13 +844,13 @@ export interface ContrainteAdHoc {
   /** Only `id` is populated by the backend; look up `Creneau` details from the reference store if needed. */
   creneau: { id: number } | null;
   stand: { id: string } | null;
-  raison: string;
+  raison: string | null;
   /**
    * Read-only: the account that created it (`admin`, `mcp`) or the server
    * gesture that did (`jour-j`, `collecte`), set by the server and kept by
    * every edit. Ignored when sent.
    */
-  creeParUtilisateurId?: string;
+  creeParUtilisateurId?: string | null;
   creeLe?: string;
   /**
    * Read-only: a validated covoiturage demand stands behind this grouped
@@ -1067,7 +1067,7 @@ export interface PlanningEvenement {
   /** The edition's meal windows, as `coupureRepasObligatoire` reads them; empty when none applies. */
   fenetresRepas?: FenetreRepas[];
   verrouillages?: VerrouillagePlanning[];
-  dateDebutFestival?: string;
+  dateDebutFestival?: string | null;
   animateurs: Animateur[];
   postes: PosteAffectation[];
   contraintesAdHoc?: ContrainteAdHoc[];
@@ -1099,7 +1099,7 @@ export interface CompactPlanning {
   quotasTypologies?: QuotaTypologie[];
   fenetresRepas?: FenetreRepas[];
   verrouillages?: VerrouillagePlanning[];
-  dateDebutFestival?: string;
+  dateDebutFestival?: string | null;
   animateurs: Animateur[];
   stands: Stand[];
   creneaux: Creneau[];
@@ -1288,7 +1288,7 @@ export interface ReadingLink {
  */
 export interface ContributionAdHoc {
   contrainteId: string;
-  type: TypeContrainteAdHoc | null;
+  type: TypeContrainteAdHoc;
   raison: string | null;
   /** Number of matches this exception accounts for. */
   violations: number;
@@ -1378,7 +1378,7 @@ export interface ConstraintView {
   /** Display group the rules screen lists the rule under with its siblings; absent when it stands alone. */
   groupe?: string | null;
   /** What to do when this rule is in default, most likely gesture first; see {@link ActionType}. */
-  actions?: ActionType[];
+  actions?: ActionType[] | null;
   /**
    * What an organiser can do about this rule being in default — hire, open a
    * stand later, vet somebody, lower a weight. The pivot of issue #496 says
@@ -5201,7 +5201,7 @@ export interface ConsigneEdition {
   fermetureDebut: string;
   /** `null` = until midnight. */
   fermetureFin: string | null;
-  motif: string;
+  motif: string | null;
   /** Name of the preset the consigne was made from, `null` when typed freely. */
   prereglage: string | null;
   /** The day's default compensation windows, what a ticked stand receives before any adjustment. */
@@ -5391,7 +5391,7 @@ export interface LegalRegime {
 /** One seat of the persisted plan, as the fiche lists it. */
 export interface ProfileSeat {
   posteId: string;
-  standId: string;
+  standId: string | null;
   standNom: string | null;
   creneauId: number;
   date: string | null;

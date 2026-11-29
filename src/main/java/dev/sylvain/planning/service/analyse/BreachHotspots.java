@@ -54,8 +54,11 @@ public final class BreachHotspots {
      *                  Journée opens the Siège panel on it when there is one
      * @param ecarts    how many breaches of the rule name this place
      */
-    @Schema(requiredProperties = {"ecarts"})
-    public record Hotspot(String standId, LocalDate date, Long creneauId, int ecarts) {}
+    public record Hotspot(
+            @Schema(nullable = true) String standId,
+            @Schema(nullable = true) LocalDate date,
+            @Schema(nullable = true) Long creneauId,
+            int ecarts) {}
 
     /** The {@link #LIMIT} places gathering most breaches, most first, with no past to leave out. */
     public static List<Hotspot> of(List<MatchFacts> matches) {

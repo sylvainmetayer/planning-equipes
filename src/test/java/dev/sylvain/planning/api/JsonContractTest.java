@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.BeanDescription;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -151,6 +153,20 @@ class JsonContractTest {
 
     /** Type name to JSON keys, for everything reachable from the REST layer. */
     static SortedMap<String, SortedSet<String>> exposedKeys() throws IOException {
+        SortedMap<String, SortedSet<String>> contract = new TreeMap<>();
+        exposedProperties().forEach((type, properties) -> {
+            SortedSet<String> keys = new TreeSet<>();
+            properties.forEach(property -> keys.add(property.getName()));
+            contract.put(type.getName().replace(OWN_PACKAGE + ".", ""), keys);
+        });
+        return contract;
+    }
+
+    /**
+     * Every exposed type and what Jackson writes of it, property by property — the
+     * inventory {@code NullabilityContractStructuralTest} reads the declarations of.
+     */
+    static SortedMap<Class<?>, List<BeanPropertyDefinition>> exposedProperties() throws IOException {
         Deque<JavaType> queue = new ArrayDeque<>();
         for (Class<?> type : apiClasses()) {
             collectRoots(type, queue);
@@ -159,7 +175,8 @@ class JsonContractTest {
             }
         }
 
-        SortedMap<String, SortedSet<String>> contract = new TreeMap<>();
+        SortedMap<Class<?>, List<BeanPropertyDefinition>> contract =
+                new TreeMap<>(Comparator.comparing(Class::getName));
         Set<JavaType> seen = new HashSet<>();
         while (!queue.isEmpty()) {
             JavaType type = queue.poll();
@@ -172,16 +189,16 @@ class JsonContractTest {
             }
 
             BeanDescription description = MAPPER.getSerializationConfig().introspect(type);
-            SortedSet<String> keys = new TreeSet<>();
+            List<BeanPropertyDefinition> properties = new ArrayList<>();
             for (var property : description.findProperties()) {
                 if (!property.couldSerialize()) {
                     continue;
                 }
-                keys.add(property.getName());
+                properties.add(property);
                 queue.add(property.getPrimaryType());
             }
-            if (!keys.isEmpty()) {
-                contract.put(type.getRawClass().getName().replace(OWN_PACKAGE + ".", ""), keys);
+            if (!properties.isEmpty()) {
+                contract.put(type.getRawClass(), properties);
             }
         }
         return contract;

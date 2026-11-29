@@ -69,15 +69,14 @@ public class ConfirmationPlanningService {
      * @param dernierEnvoi the last mail sent to them, whatever it was,
      *                     {@code null} when none is on record
      */
-    @Schema(requiredProperties = {"affecte"})
     public record ConfirmationView(
             String animateurId,
             String nomAffiche,
             String statut,
             boolean affecte,
-            Instant confirmeLe,
-            Instant relanceLe,
-            LastMailDelivery dernierEnvoi) {}
+            @Schema(nullable = true) Instant confirmeLe,
+            @Schema(nullable = true) Instant relanceLe,
+            @Schema(nullable = true) LastMailDelivery dernierEnvoi) {}
 
     /**
      * The outcome of the last mail sent to one animateur — no address, no
@@ -97,9 +96,13 @@ public class ConfirmationPlanningService {
      *                            reached otherwise
      * @param enEchec             it failed, and the fiche was not edited since
      */
-    @Schema(requiredProperties = {"statut", "le", "type", "ficheModifieeDepuis", "enEchec"})
     public record LastMailDelivery(
-            String statut, String categorie, Instant le, String type, boolean ficheModifieeDepuis, boolean enEchec) {
+            String statut,
+            @Schema(nullable = true) String categorie,
+            Instant le,
+            String type,
+            boolean ficheModifieeDepuis,
+            boolean enEchec) {
 
         static LastMailDelivery of(MailDelivery delivery, Instant ficheModifieLe) {
             return new LastMailDelivery(
@@ -113,7 +116,8 @@ public class ConfirmationPlanningService {
     }
 
     /** What the espace reads back after the click: its own new state, and nothing about anybody else. */
-    public record AccuseReception(String statut, Instant confirmeLe) {}
+    public record AccuseReception(
+            String statut, @Schema(nullable = true) Instant confirmeLe) {}
 
     /**
      * The edition's answers in three numbers (issue #504), counted among the
@@ -136,13 +140,12 @@ public class ConfirmationPlanningService {
      * @param jamaisPublie          true before the first publication: the four
      *                              counts are then all zero, and mean nothing
      */
-    @Schema(requiredProperties = {"confirmes", "relances", "silencieux", "echecsEnvoi", "jamaisPublie"})
     public record SyntheseConfirmations(
             int confirmes,
             int relances,
             int silencieux,
             int echecsEnvoi,
-            Instant dernierePublicationLe,
+            @Schema(nullable = true) Instant dernierePublicationLe,
             boolean jamaisPublie) {}
 
     /**

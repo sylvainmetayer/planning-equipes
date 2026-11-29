@@ -671,8 +671,11 @@ public final class PlanningDiagnosticService {
      * @param lien    Angular route of the screen where that data is entered,
      *                {@code null} when there is no data to enter
      */
-    @Schema(requiredProperties = {"ratio"})
-    public record ConstraintFloor(double ratio, String motif, String libelle, String lien) {}
+    public record ConstraintFloor(
+            double ratio,
+            @Schema(nullable = true) String motif,
+            String libelle,
+            @Schema(nullable = true) String lien) {}
 
     /**
      * Business-facing result of a solve: score, unfilled seats and
@@ -778,7 +781,10 @@ public final class PlanningDiagnosticService {
      * @param violations   number of matches it accounts for
      * @param contraintes  names of the solver rules it broke, usually one
      */
-    @Schema(requiredProperties = {"violations"})
     public record ContributionAdHoc(
-            String contrainteId, String type, String raison, int violations, List<String> contraintes) {}
+            String contrainteId,
+            String type,
+            @Schema(nullable = true) String raison,
+            int violations,
+            List<String> contraintes) {}
 }

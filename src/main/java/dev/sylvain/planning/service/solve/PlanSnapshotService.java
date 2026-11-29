@@ -132,14 +132,14 @@ public class PlanSnapshotService {
     public record AffectationSnapshot(
             String posteId,
             String standId,
-            String creneauId,
+            @Schema(nullable = true) String creneauId,
             String date,
             String heureDebut,
             String heureFin,
             String animateurId,
-            String heureDebutEffective,
-            String heureFinEffective,
-            String suiteDe) {
+            @Schema(nullable = true) String heureDebutEffective,
+            @Schema(nullable = true) String heureFinEffective,
+            @Schema(nullable = true) String suiteDe) {
 
         /** A seat no split names. */
         public AffectationSnapshot(
@@ -192,21 +192,20 @@ public class PlanSnapshotService {
      *                   view and the restore guard must not disagree on what
      *                   "périmé" means
      */
-    @Schema(requiredProperties = {"id", "nombreAffectations", "origine", "perime"})
     public record SnapshotMeta(
             long id,
             String libelle,
             Origine origine,
-            String score,
+            @Schema(nullable = true) String score,
             int nombreAffectations,
             Instant creeLe,
             String editionId,
-            String editionNom,
-            PlanningKpiService.PlanningKpi kpi,
-            Instant publieLe,
-            Instant referenceModifieLe,
+            @Schema(nullable = true) String editionNom,
+            @Schema(nullable = true) PlanningKpiService.PlanningKpi kpi,
+            @Schema(nullable = true) Instant publieLe,
+            @Schema(nullable = true) Instant referenceModifieLe,
             boolean perime,
-            List<ConsigneSnapshot> consignes) {
+            @Schema(nullable = true) List<ConsigneSnapshot> consignes) {
 
         /**
          * A snapshot is stale as soon as the referential was written after it
@@ -234,7 +233,11 @@ public class PlanSnapshotService {
      * (issue #4): the band and its motif, so the plan says why a day had
      * not its usual hours long after the consigne was lifted.
      */
-    public record ConsigneSnapshot(LocalDate date, LocalTime fermetureDebut, LocalTime fermetureFin, String motif) {}
+    public record ConsigneSnapshot(
+            LocalDate date,
+            LocalTime fermetureDebut,
+            @Schema(nullable = true) LocalTime fermetureFin,
+            String motif) {}
 
     /** A snapshot with its content. */
     public record SnapshotDetail(SnapshotMeta meta, List<AffectationSnapshot> affectations) {}

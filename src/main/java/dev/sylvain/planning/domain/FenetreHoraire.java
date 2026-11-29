@@ -2,6 +2,7 @@ package dev.sylvain.planning.domain;
 
 import java.time.LocalTime;
 import java.util.Objects;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * One time window of a recurring schedule, without a date: the date comes
@@ -28,8 +29,10 @@ public class FenetreHoraire {
 
     private LocalTime heureDebut;
     /** {@code null} = until the end of the evaluated créneau ("fin de journée"). */
+    @Schema(nullable = true)
     private LocalTime heureFin;
     /** Seats to fill on this window; {@code null} = inherit {@link Stand#getEffectifMin()}. */
+    @Schema(nullable = true)
     private Integer effectif;
 
     public FenetreHoraire() {}

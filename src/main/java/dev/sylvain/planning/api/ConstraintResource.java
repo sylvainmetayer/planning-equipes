@@ -346,16 +346,13 @@ public class ConstraintResource {
      *                    screen names them; empty when never analysed or when
      *                    the breaches name no place (see {@code BreachHotspots})
      */
-    @Schema(
-            requiredProperties = {"actif", "activeByDefault", "dosable", "legale", "niveauReglable", "poids", "protegee"
-            })
     public record ConstraintView(
             String name,
             String niveau,
             String categorie,
             String description,
             String libelleCourt,
-            String groupe,
+            @Schema(nullable = true) String groupe,
             String remediation,
             boolean actif,
             boolean protegee,
@@ -363,17 +360,17 @@ public class ConstraintResource {
             boolean activeByDefault,
             boolean dosable,
             boolean niveauReglable,
-            String termeDe,
-            ConstraintCatalog.NiveauRegle niveauChoisi,
+            @Schema(nullable = true) String termeDe,
+            @Schema(nullable = true) ConstraintCatalog.NiveauRegle niveauChoisi,
             int poids,
-            String score,
-            Integer matchCount,
+            @Schema(nullable = true) String score,
+            @Schema(nullable = true) Integer matchCount,
             List<String> violations,
-            Integer postesEvalues,
-            ConstraintFloor plancher,
+            @Schema(nullable = true) Integer postesEvalues,
+            @Schema(nullable = true) ConstraintFloor plancher,
             List<ViolationFormatter.ViolationReference> references,
             List<ConstraintParameter> parametres,
-            List<BlockerPlaybook.ActionType> actions,
+            @Schema(nullable = true) List<BlockerPlaybook.ActionType> actions,
             List<BreachHotspots.Hotspot> hotspots) {}
 
     /**
@@ -387,7 +384,8 @@ public class ConstraintResource {
      *              solve, or {@code null} to drop this edition's override and
      *              fall back to the configured default
      */
-    public record ConstraintPoidsUpdate(Integer poids) {}
+    public record ConstraintPoidsUpdate(
+            @Schema(nullable = true) Integer poids) {}
 
     /**
      * @param niveau the level to give the rule on this edition; read back, the
@@ -433,16 +431,16 @@ public class ConstraintResource {
      *                  something has been analysed
      */
     public record ConstraintsView(
-            Instant analysedAt,
-            String scoreGlobal,
-            Integer postesNonPourvus,
-            FeasibilityReport faisabilite,
-            Integer hardScore,
+            @Schema(nullable = true) Instant analysedAt,
+            @Schema(nullable = true) String scoreGlobal,
+            @Schema(nullable = true) Integer postesNonPourvus,
+            @Schema(nullable = true) FeasibilityReport faisabilite,
+            @Schema(nullable = true) Integer hardScore,
             List<ConstraintView> contraintes,
             List<ContributionAdHoc> contraintesAdHocEnCause,
-            String scoreHorsPlancher,
-            Integer plancherMedium,
-            Integer plancherSoft,
+            @Schema(nullable = true) String scoreHorsPlancher,
+            @Schema(nullable = true) Integer plancherMedium,
+            @Schema(nullable = true) Integer plancherSoft,
             List<PivotEcarts.Cellule> pivotEcarts,
             List<ScoreReading.ScoreSentence> lecture) {}
 }

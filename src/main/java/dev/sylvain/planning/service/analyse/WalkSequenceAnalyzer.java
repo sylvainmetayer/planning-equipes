@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * The tight seat-to-seat walks of a persisted plan — the read-out behind
@@ -71,7 +70,6 @@ public class WalkSequenceAnalyzer {
      * @param walkOnBreak       the gap is the legal break and the walk leaves
      *                          less than the break of it
      */
-    @Schema(requiredProperties = {"distanceMetres", "walkMinutes", "gapMinutes", "missingMinutes", "walkOnBreak"})
     public record WalkView(
             String animateurId,
             LocalDate date,
@@ -103,7 +101,6 @@ public class WalkSequenceAnalyzer {
      *                         empty because nothing could be computed, not
      *                         because all is well
      */
-    @Schema(requiredProperties = {"walkingSpeedKmH", "detourFactor", "toleranceMinutes", "geolocated", "walks"})
     public record WalkSequenceReport(
             double walkingSpeedKmH,
             double detourFactor,

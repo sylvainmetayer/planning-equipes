@@ -116,42 +116,33 @@ public class PlanningKpiService {
      *                          analysis was read, and on a snapshot captured
      *                          before the reading existed
      */
-    @Schema(
-            requiredProperties = {
-                "animateursAffectes",
-                "creneauxDistincts",
-                "heuresIncompletes",
-                "postesPourvus",
-                "postesTotal",
-                "standsDistincts"
-            })
     public record PlanningKpi(
-            String score,
-            Integer scoreHard,
-            Integer scoreMedium,
-            Integer scoreSoft,
+            @Schema(nullable = true) String score,
+            @Schema(nullable = true) Integer scoreHard,
+            @Schema(nullable = true) Integer scoreMedium,
+            @Schema(nullable = true) Integer scoreSoft,
             int postesTotal,
             int postesPourvus,
             int animateursAffectes,
             int standsDistincts,
             int creneauxDistincts,
-            Double heuresTotal,
-            Double heuresMoyenne,
-            Double heuresEcartType,
-            Double heuresMin,
-            Double heuresMax,
+            @Schema(nullable = true) Double heuresTotal,
+            @Schema(nullable = true) Double heuresMoyenne,
+            @Schema(nullable = true) Double heuresEcartType,
+            @Schema(nullable = true) Double heuresMin,
+            @Schema(nullable = true) Double heuresMax,
             boolean heuresIncompletes,
-            Integer modificationsManuelles,
-            Double tauxModificationsManuelles,
-            Long dureeSolveSecondes,
+            @Schema(nullable = true) Integer modificationsManuelles,
+            @Schema(nullable = true) Double tauxModificationsManuelles,
+            @Schema(nullable = true) Long dureeSolveSecondes,
             Map<String, Integer> violationsParContrainte,
-            Integer scoreMediumHorsPlancher,
-            Integer plancherMedium,
-            Integer journeesSousConsigne,
-            Double heuresFermeesParConsigne,
-            List<ScoreReading.ScoreSentence> lecture,
-            Dosage dosage,
-            Map<String, DayCoverage> couvertureParJour) {
+            @Schema(nullable = true) Integer scoreMediumHorsPlancher,
+            @Schema(nullable = true) Integer plancherMedium,
+            @Schema(nullable = true) Integer journeesSousConsigne,
+            @Schema(nullable = true) Double heuresFermeesParConsigne,
+            @Schema(nullable = true) List<ScoreReading.ScoreSentence> lecture,
+            @Schema(nullable = true) Dosage dosage,
+            @Schema(nullable = true) Map<String, DayCoverage> couvertureParJour) {
 
         /** The same figures carrying {@code lecture}, the reading of the analysis they were taken from. */
         public PlanningKpi withReading(List<ScoreReading.ScoreSentence> lecture) {
@@ -221,7 +212,6 @@ public class PlanningKpiService {
      * Nothing nominative, which keeps it fit for the Autopsie's unlimited
      * retention.
      */
-    @Schema(requiredProperties = {"postes", "pourvus"})
     public record DayCoverage(int postes, int pourvus) {}
 
     /**
