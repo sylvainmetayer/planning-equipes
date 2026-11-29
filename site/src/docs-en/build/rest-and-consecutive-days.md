@@ -4,7 +4,7 @@ twin: comprendre/repos-et-jours-d-affilee
 
 # Rest and consecutive days
 
-You know how the solver reads a rest straddling two weeks, why two full weeks in a row are forbidden, why the consecutive-days ceiling is a preference an edition can make mandatory and is set to eight days, and what a late closing followed by an early opening costs. The articles cited are the Labour Code's; breaks and the meal break are in [Legal rules, breaks and meals](regles-legales-et-pauses.md), minors' rests also in [the questions on minor staff members](/staff members-mineurs/).
+You know how the solver reads a rest straddling two weeks, why two full weeks in a row are forbidden, why the consecutive-days ceiling is a preference an edition can make mandatory and is set to eight days, and what a late closing followed by an early opening costs. The articles cited are the Labour Code's; breaks and the meal break are in [Legal rules, breaks and meals](regles-legales-et-pauses.md), minors' rests also in [the questions on minor staff members](/animateurs-mineurs/).
 
 ## The week boundary
 

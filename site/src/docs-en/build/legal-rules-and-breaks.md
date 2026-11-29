@@ -4,7 +4,7 @@ twin: comprendre/regles-legales-et-pauses
 
 # Legal rules, breaks and meals
 
-You know why the break, the meal break and their deductions are written as they are, what they cost, what the solver deliberately does not do, and which legal framework applies. Weekly rest, consecutive days and rest after a late closing are in [Rest and consecutive days](repos-et-jours-d-affilee.md); the organiser-side framework in [the Labour Code and schedules](/code-du-travail/) and [minor staff members](/staff members-mineurs/).
+You know why the break, the meal break and their deductions are written as they are, what they cost, what the solver deliberately does not do, and which legal framework applies. Weekly rest, consecutive days and rest after a late closing are in [Rest and consecutive days](repos-et-jours-d-affilee.md); the organiser-side framework in [the Labour Code and schedules](/code-du-travail/) and [minor staff members](/animateurs-mineurs/).
 
 ## Break length
 
