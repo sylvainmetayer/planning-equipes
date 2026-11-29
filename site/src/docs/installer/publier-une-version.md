@@ -19,7 +19,7 @@ Le `pom.xml` ne porte **aucun numéro en dur** (`${revision}`), et un workflow d
 
 ## 2. Fabriquer une release
 
-Une release, c'est **un formulaire** : *Releases* → *Draft a new release* sur GitHub. Choisissez le numéro `vX.Y.Z` ([ce que chaque numéro promet](versioning.md)), visez `main`, publiez. Le corps peut rester vide. Pour une **préversion**, nommez le tag `vX.Y.Z-rc.N` (`N` à partir de 1, sans zéro de tête) et cochez *Set as a pre-release* : l'image n'est publiée que sous `X.Y.Z-rc.N` (ni `X.Y` ni `:latest`) et les notes couvrent la plage depuis le dernier tag stable. Un autre suffixe (`-beta`, `-alpha`) est refusé par les deux workflows.
+Une release, c'est **un formulaire** : *Releases* → *Draft a new release* sur GitHub. Choisissez le numéro `vX.Y.Z` ([ce que chaque numéro promet](versioning.md)), visez `main`, publiez. Le corps peut rester vide. Pour une **préversion**, nommez le tag `vX.Y.Z-rc.N` (`N` à partir de 1, sans zéro de tête) et cochez *Set as a pre-release* (`release.yml` le fait pour vous en cas d'oubli) : l'image n'est publiée que sous `X.Y.Z-rc.N` (ni `X.Y` ni `:latest`) et les notes couvrent la plage depuis le dernier tag stable. Un autre suffixe (`-beta`, `-alpha`) est refusé par les deux workflows.
 
 ![Fabrication d'une release et patch d'une version antérieure](repo:docs/diagrammes/release.svg)
 

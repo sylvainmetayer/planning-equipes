@@ -157,7 +157,16 @@ jobs:
             cat section.md
           } > corps.md
 
-          gh release edit "$TAG" --notes-file corps.md
+          # Une rc est une préversion aussi pour GitHub, que la case du
+          # formulaire ait été cochée ou non : sans cela elle deviendrait la
+          # release « Latest », celle que `/releases/latest` rend et que
+          # l'interface de chaque instance annonce comme mise à jour.
+          options=()
+          if printf '%s' "$TAG" | grep -q -- '-rc\.'; then
+            options=(--prerelease --latest=false)
+          fi
+
+          gh release edit "$TAG" --notes-file corps.md "${options[@]}"
           echo "::notice::Notes écrites sur la release $TAG"
 
           {
