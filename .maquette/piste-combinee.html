@@ -1,0 +1,1067 @@
+<title>Maquette — La piste combinée</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap");
+:root{
+  --desk:oklch(84% 0.012 245);--sheet:oklch(94.5% 0.007 245);--well:oklch(90% 0.009 245);--ink:oklch(17% 0.02 245);
+  --muted:oklch(38% 0.016 245);--rule:oklch(74% 0.013 240);--rule-2:oklch(32% 0.018 240);--accent:oklch(45% 0.18 350);
+  --accent-ink:oklch(97% 0.006 245);--ok:oklch(46% 0.11 150);--warn:oklch(52% 0.13 70);--bad:oklch(48% 0.19 27);
+  --t1:oklch(86% 0.07 85);--t2:oklch(86% 0.06 250);--t3:oklch(87% 0.07 40);--t4:oklch(87% 0.06 150);
+  --band:oklch(17% 0.02 245);--band-ink:oklch(94% 0.007 245);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:oklch(15% 0.012 245);--sheet:oklch(20% 0.012 245);--well:oklch(24% 0.012 245);--ink:oklch(94% 0.008 245);
+  --muted:oklch(73% 0.012 245);--rule:oklch(34% 0.013 240);--rule-2:oklch(63% 0.013 240);--accent:oklch(72% 0.14 350);
+  --accent-ink:oklch(17% 0.03 350);--ok:oklch(74% 0.12 150);--warn:oklch(78% 0.12 75);--bad:oklch(74% 0.14 27);
+  --t1:oklch(42% 0.07 85);--t2:oklch(40% 0.07 250);--t3:oklch(42% 0.08 40);--t4:oklch(40% 0.07 150);--band:oklch(11% 0.012 245);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:oklch(15% 0.012 245);--sheet:oklch(20% 0.012 245);--well:oklch(24% 0.012 245);--ink:oklch(94% 0.008 245);
+  --muted:oklch(73% 0.012 245);--rule:oklch(34% 0.013 240);--rule-2:oklch(63% 0.013 240);--accent:oklch(72% 0.14 350);
+  --accent-ink:oklch(17% 0.03 350);--ok:oklch(74% 0.12 150);--warn:oklch(78% 0.12 75);--bad:oklch(74% 0.14 27);
+  --t1:oklch(42% 0.07 85);--t2:oklch(40% 0.07 250);--t3:oklch(42% 0.08 40);--t4:oklch(40% 0.07 150);--band:oklch(11% 0.012 245);
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:13px/1.45 "Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-0.02em;margin:0}
+h1{font-size:22px}h2{font-size:17px}h3{font-size:14px}h4{font-size:13px}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.head{max-width:1180px;margin:0 auto 16px}
+.head p{margin:6px 0;max-width:80ch}.head ul{margin:6px 0;padding-left:18px;max-width:90ch}
+.demo{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap;color:var(--muted)}
+.wrap{overflow-x:auto;max-width:1180px;margin:0 auto}
+.frame{width:1180px;background:var(--sheet);border:1px solid var(--rule-2)}
+/* band */
+.band{background:var(--band);color:var(--band-ink);display:flex;align-items:center;gap:14px;padding:8px 14px;position:relative}
+.band a{text-decoration:none}
+.edname{font-weight:600;font-size:15px;letter-spacing:-0.02em;border-bottom:1px solid transparent}
+.edname:hover{border-bottom-color:var(--band-ink)}
+.phase{display:flex;gap:0;font-size:11px}
+.phase span{padding:2px 8px;border:1px solid var(--rule-2);margin-left:-1px;opacity:.6}
+.phase span.on{opacity:1;background:var(--band-ink);color:var(--band);border-color:var(--band-ink)}
+.sp{flex:1}
+.band .tool{background:none;border:1px solid var(--rule-2);color:var(--band-ink);padding:3px 9px;border-radius:2px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.band .tool:hover{border-color:var(--band-ink)}
+.band details{position:relative}
+.band summary{list-style:none;cursor:pointer;border:1px solid var(--rule-2);padding:3px 9px;border-radius:2px}
+.band summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:30px;z-index:5;width:260px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule-2);padding:6px 0}
+.menu a{display:block;padding:5px 14px;text-decoration:none}
+.menu a:hover{background:var(--well)}
+.menu h4{padding:6px 14px 2px;color:var(--muted);font-weight:500}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:6px 0}
+/* steps */
+
+.step{display:block;padding:10px 14px 9px;text-decoration:none;border-top:3px solid transparent;border-right:1px solid var(--rule);min-height:68px}
+.step:last-child{border-right:0}
+.step b{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;letter-spacing:-0.02em}
+.step .n{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--rule-2);border-radius:50%;font-size:11px}
+.step small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.step.doing .n{border-color:var(--accent);color:var(--accent)}
+.step.doing small{color:var(--ink);font-weight:600}
+.step.locked{color:var(--muted)}
+.step.locked .n{border-style:dashed}
+.step.cur{background:var(--sheet);border-top-color:var(--accent)}
+.step:hover{background:var(--sheet)}
+/* layout */
+.layout{display:grid;grid-template-columns:268px 1fr;min-height:560px}
+.left{border-right:1px solid var(--rule);padding:14px;background:var(--well)}
+.left h3{margin-bottom:8px}
+.left ul{list-style:none;margin:0 0 14px;padding:0}
+.left li a{display:grid;grid-template-columns:16px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.left li a:hover b{text-decoration:underline}
+.left .mk{font-weight:700}
+.left .todo .mk{color:var(--bad)}.left .ok .mk{color:var(--ok)}.left .warn .mk{color:var(--warn)}.left .info .mk{color:var(--muted)}
+.left .mini{color:var(--muted);font-size:12px;margin:0 0 10px}
+.left .note{border-left:2px solid var(--accent);padding:2px 0 2px 8px;margin:0 0 14px;font-size:12px}
+.main{padding:0 20px 24px;min-width:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin:0 -20px 16px;padding:0 20px;flex-wrap:wrap}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.plain{padding:20px}
+.crumb{color:var(--muted);margin-bottom:8px}
+/* bits */
+section[data-screen]{display:none}
+section[data-screen].show{display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.row.sb{justify-content:space-between}
+.btn{font:inherit;padding:5px 12px;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink);border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--well)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.p:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:2px 8px;font-size:12px}
+.chip{display:inline-block;border:1px solid var(--rule-2);padding:0 7px;border-radius:2px;font-size:12px;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:inline-flex}
+.seg button{font:inherit;padding:4px 12px;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink);margin-left:-1px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--sheet)}
+table{border-collapse:collapse;width:100%;margin:0 0 14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted);border-bottom-color:var(--rule-2)}
+td.r,th.r{text-align:right}
+tr.sel td{background:var(--well)}
+.cols{display:grid;gap:16px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+.box{border:1px solid var(--rule);padding:10px 12px;background:var(--sheet)}
+.box h3,.box h4{margin-bottom:6px}
+.box.warn{border-left:3px solid var(--warn)}.box.bad{border-left:3px solid var(--bad)}.box.ok{border-left:3px solid var(--ok)}.box.acc{border-left:3px solid var(--accent)}
+.mut{color:var(--muted)}.ok-t{color:var(--ok)}.bad-t{color:var(--bad)}.warn-t{color:var(--warn)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:0 0 10px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.days{display:flex;gap:2px;margin:0 0 12px;flex-wrap:wrap}
+.days a{border:1px solid var(--rule);padding:3px 6px;text-decoration:none;text-align:center;min-width:58px;background:var(--sheet)}
+.days a small{display:block;color:var(--muted)}
+.days a.cur{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.days a.relue small{color:var(--ok)}.days a.figee small{color:var(--ink);font-weight:600}.days a.alire small{color:var(--warn)}
+.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}
+.rail{border:1px solid var(--rule)}
+.rail .r{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid var(--rule);min-height:26px}
+.rail .r:last-child{border-bottom:0}
+.rail .nm{padding:4px 8px;border-right:1px solid var(--rule)}
+.rail .tr{position:relative;background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%)}
+.rail .b{position:absolute;top:2px;bottom:2px;padding:1px 5px;font-size:11px;overflow:hidden;white-space:nowrap;border:1px solid var(--rule-2);text-decoration:none;color:var(--ink)}
+.rail .b.sel{outline:2px solid var(--accent);z-index:1}
+.rail .b.hole{background:none;border-style:dashed;color:var(--bad)}
+.rail .h{background:var(--well);font-weight:600}
+.rail .h .tr{display:grid;grid-template-columns:repeat(10,1fr);background-image:none}
+.rail .h .tr span{padding:4px 4px;border-left:1px solid var(--rule)}
+.bar{height:8px;background:var(--well);border:1px solid var(--rule);position:relative;min-width:80px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rule-2)}
+.bar i.a{background:var(--accent)}.bar i.w{background:var(--warn)}.bar i.g{background:var(--ok)}
+.ln{fill:none;stroke:var(--accent);stroke-width:2}.axis{stroke:var(--rule);stroke-width:1}
+svg text{fill:var(--muted);font-size:10px}
+.map{height:200px;background:var(--well);border:1px solid var(--rule);position:relative}
+.map i{position:absolute;width:12px;height:12px;border:1px solid var(--rule-2);transform:translate(-50%,-50%)}
+.phone{width:390px;border:1px solid var(--rule-2);background:var(--sheet);padding:14px;margin:16px auto}
+.phone .box{margin-bottom:10px}
+.pal{width:520px;margin:30px auto;border:1px solid var(--rule-2);background:var(--sheet)}
+.pal input{width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:inherit}
+.pal a{display:flex;justify-content:space-between;padding:6px 12px;text-decoration:none;border-bottom:1px solid var(--rule)}
+.pal a:hover{background:var(--well)}
+input[type=text],select,textarea{font:inherit;padding:4px 7px;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink);border-radius:2px}
+.lock{border:1px dashed var(--rule-2);padding:8px 12px;margin:0 0 14px;background:var(--well)}
+.lock b{color:var(--bad)}
+.map-t td:first-child{width:46%}
+.idx{max-width:1180px;margin:24px auto 0}
+.idx table{background:var(--sheet);border:1px solid var(--rule)}
+.idx h3{padding:8px 8px 0}
+.idx td:first-child{width:46px;color:var(--muted)}
+.idx td a{margin-right:10px}
+@media (prefers-reduced-motion:no-preference){.step{transition:background .12s}}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--rule-2);background:var(--well)}
+.step{min-height:64px;padding:8px 10px 7px}
+.step small{font-size:11.5px;line-height:1.3}
+.step.locked .n{border-style:dashed}
+.step.locked small.why{color:var(--muted)}
+.band .cnt{background:var(--accent);color:var(--accent-ink);border-radius:2px;padding:0 6px;font-weight:600;margin-left:4px}
+.search{position:relative;width:300px}
+.search input{width:100%;background:var(--band);color:var(--band-ink);border:1px solid var(--rule-2);padding:4px 56px 4px 9px;font:inherit;border-radius:2px}
+.search input::placeholder{color:var(--band-ink);opacity:.75}
+.search kbd{position:absolute;right:6px;top:4px;border:1px solid var(--rule-2);padding:0 5px;font:inherit;font-size:11px;border-radius:2px}
+.sugg{display:none;position:absolute;left:0;top:32px;width:520px;z-index:8;background:var(--sheet);color:var(--ink);border:1px solid var(--rule-2);max-height:470px;overflow:auto}
+.search.open .sugg{display:block}
+.sugg h4{padding:7px 12px 2px;color:var(--muted);font-weight:500}
+.sugg a{display:flex;justify-content:space-between;gap:12px;padding:5px 12px;text-decoration:none}
+.sugg a:hover,.sugg a.hl{background:var(--well)}
+.sugg a span{color:var(--muted);text-align:right}
+.sugg .ans{padding:2px 12px 6px 24px;color:var(--ink);border-left:2px solid var(--accent);margin:0 12px 4px}
+.sugg hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
+.work{display:grid;grid-template-columns:minmax(0,1fr);min-height:600px}
+.frame.insp .work{grid-template-columns:minmax(0,1fr) 340px}
+.insp{display:none;border-left:1px solid var(--rule-2);background:var(--sheet);padding:12px 14px}
+.frame.insp .insp{display:block}
+.insp .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.insp .acts{display:grid;gap:6px;margin:10px 0}
+.insp .acts .btn{text-align:left}
+.insp ol{margin:0 0 10px;padding-left:18px}.insp ol li{margin-bottom:4px}
+.insp .ba{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.insp .ba div{border:1px solid var(--rule);padding:5px 8px}
+.insp [data-p]{display:none}.insp [data-p].on{display:block}
+.xbtn{background:none;border:1px solid var(--rule-2);border-radius:2px;color:var(--ink);font:inherit;cursor:pointer;padding:0 7px}
+.sel-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.sel-btn:hover{text-decoration-style:solid}
+.statusline{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:5px 14px;border-top:1px solid var(--rule-2);background:var(--well);font-size:12px}
+.statusline a{text-decoration:none}.statusline a:hover{text-decoration:underline}
+.statusline .run{display:flex;gap:8px;align-items:center;margin-left:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}
+.subnav{display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:0 -20px 16px;padding:8px 20px 0}
+.subnav .g{display:flex;gap:2px;align-items:flex-end}
+.subnav .g>span{color:var(--muted);font-size:11.5px;padding:0 8px 10px 0;align-self:center}
+.subnav a{padding:5px 10px 8px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.subnav a:hover{color:var(--ink)}.subnav a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.layout.nol{grid-template-columns:1fr}
+.left .days-l a{grid-template-columns:62px 1fr auto}
+.left .days-l a.cur{background:var(--sheet);box-shadow:inset 3px 0 0 var(--accent);padding-left:6px}
+.left .days-l small{color:var(--muted)}
+.left .head-l{display:block;padding:7px 8px;margin:0 0 8px;border:1px solid var(--rule-2);background:var(--sheet);text-decoration:none;font-weight:600}
+.left .head-l.cur{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.st-a{color:var(--warn)}.st-r{color:var(--ok)}.st-f{font-weight:600}
+.pre{border:1px dashed var(--rule-2);background:var(--well);padding:6px 12px;margin:0 0 14px}
+.state-plan-only{display:block}
+.fig{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.fig div{border:1px solid var(--rule);padding:6px 10px}.fig b{display:block;font-size:20px;letter-spacing:-0.02em}
+.fix{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);margin:0 0 8px}
+.fix>div{padding:8px 12px}.fix>div+div{border-left:1px solid var(--rule);background:var(--well)}
+.tabrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.pn[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}
+.cards .box a{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.cards .box a:last-child{border-bottom:0}.cards .box a:hover b{text-decoration:underline}
+.h-solo{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 6px}
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin:28px auto 0;max-width:1180px}
+.phones section{display:block}
+.phone{margin:0;padding:0;width:390px}
+.phone .ph-h{background:var(--band);color:var(--band-ink);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.phone .ph-b{padding:12px 14px 16px}
+.phone .big{display:block;width:100%;padding:11px 12px;font:inherit;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink);border-radius:2px;text-align:left;text-decoration:none;cursor:pointer}
+.phone .big.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-align:center;font-weight:600}
+.phone .item{border:1px solid var(--rule);padding:9px 11px;margin:0 0 9px;background:var(--sheet)}
+.phone .item.hot{border-left:3px solid var(--bad)}.phone .item.mid{border-left:3px solid var(--warn)}
+.phone .item .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.phone .sheet{border-top:2px solid var(--accent);background:var(--well);padding:10px 14px 14px;margin:0 -14px -16px}
+.phone .cand{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.phone-note{max-width:390px;color:var(--muted);margin:0 0 8px}
+.insp-hint{color:var(--muted);margin:0 0 10px}
+.big-q{display:grid;gap:6px}
+.qa{border:1px solid var(--rule);padding:7px 12px;background:var(--sheet);display:grid;grid-template-columns:260px 1fr;gap:10px}
+.rail .b.t1{background:var(--t1)}.rail .b.t2{background:var(--t2)}.rail .b.t3{background:var(--t3)}.rail .b.t4{background:var(--t4)}
+.rail .b{border:1px solid var(--rule-2);background:var(--t1);cursor:pointer;font:inherit;font-size:11px;padding:1px 5px;text-align:left}
+.rail .b.hole{background:var(--sheet)}
+.rail .r.hl-r .nm{color:var(--bad)}
+.rail-t{display:grid;grid-template-columns:130px 1fr;font-size:11px;color:var(--muted)}
+.mappin{position:absolute;width:14px;height:14px;border:1px solid var(--rule-2);background:var(--t2);transform:translate(-50%,-50%);cursor:pointer;padding:0}
+.mappin.bad{background:var(--sheet);border:2px dashed var(--bad)}
+.mappin.on{outline:2px solid var(--accent)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);margin:0 0 8px}
+.sw{display:inline-block;width:10px;height:10px;border:1px solid var(--rule-2);margin-right:4px;vertical-align:-1px}
+.demo .seg{margin-left:4px}
+.idx td:first-child{width:34%}.idx td a{margin-right:10px}
+.idx td.fam{font-weight:600;background:var(--well)}
+@media (max-width:700px){.search{width:170px}}
+.frame.phone{width:390px}
+.frame[data-state="plan"] .s-vide,.frame[data-state="vide"] .s-plan{display:none}
+.pre-slot:empty{display:none}
+</style>
+<div class="head">
+  <h1>La piste combinée</h1>
+  <p>Six pistes ont chacune exploré une idée ; celle-ci en garde les meilleures parties et en corrige les faiblesses. <b>Le fil de l'édition en six étapes</b> sert de navigation, l'application <b>s'ouvre sur l'étape en cours</b>, la <b>recherche</b> est toujours dans le bandeau, un <b>panneau à droite</b> remplace les fenêtres, et deux écrans sont pensés <b>d'abord pour le téléphone</b>. Le reste de l'application se consulte aussi sur un téléphone, mais il est conçu pour le bureau.</p>
+  <h3 style="margin-top:10px">Ce qui change</h3>
+  <ul>
+    <li>Six étapes dans le bandeau — Préparer, Calculer, Relire, Diffuser, Jour J, Bilan — chacune avec son état, et la raison quand elle n'est pas ouverte. Pas de page d'accueil : on arrive sur « Relire », avec à gauche ce qui bloque la suite.</li>
+    <li>Les règles vivent dans « Calculer », à côté du lancement : on règle, puis on calcule, au même endroit. « Relire » est le carnet des quatorze journées ; les six rapports de toute l'édition sont rangés en trois groupes.</li>
+    <li>Un panneau fixe à droite (poste, personne, stand, règle, problème, échange) et une ligne d'état en bas, toujours visible : dernier calcul, problèmes, journées relues, calcul en cours et son bouton Arrêter.</li>
+  </ul>
+  <h3 style="margin-top:10px">Ce que cette piste corrige</h3>
+  <ul>
+    <li><b>Onglets à plat</b> (sept dans « Relire », six dans « Préparer » de la piste 1) : les rapports sont groupés en trois ensembles sous « Toute l'édition » ; « Préparer » est coupé en deux groupes (le lieu, les personnes) et les fichiers sont des boutons visibles sur les listes.</li>
+    <li><b>Règles loin du calcul</b> : elles sont dans « Calculer », avec les ajustements, les verrouillages et les consignes ; l'ordre des onglets met le chemin courant (lancer, lire le résultat) avant les réglages.</li>
+    <li><b>« Jour J » fermé onze mois sur douze</b> : il ne garde que l'événement en cours (qui est où, absences, écran mural, horloge simulée). L'après-événement passe dans « Bilan » ; avant le jour J, « Jour J » se lit en aperçu avec la raison et se répète grâce à l'horloge simulée.</li>
+    <li><b>Douze onglets de la piste 3, « Plus » de la piste 6</b> : plus aucun fourre-tout. Ce qui n'est pas une étape (réglages, comptes, éditions, fichiers, aide, autres espaces) est dans un menu discret à droite du bandeau ; les actions en masse restent des boutons visibles sur les listes.</li>
+  </ul>
+  <p class="mut">Dans cette maquette, une seule page de journée est dessinée (jeudi 12 août) : les autres journées de la liste y mènent. Dans l'état « Édition vide », les étapes fermées ne s'ouvrent pas.</p>
+  <div class="demo">État de l'édition :
+    <span class="seg" data-group="etat"><button class="on" data-state="plan">Plan en cours de relecture</button><button data-state="vide">Édition vide</button></span>
+    <span class="mut">Astuces : Ctrl K ouvre la recherche ; cliquez un poste, une personne, un stand, une règle, un problème ou un échange pour ouvrir le panneau.</span>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="frame" id="frame" data-state="plan">
+  <div class="band">
+    <a class="edname" href="#relire">Fête du jeu de Pierrefeuille 2027</a>
+    <a class="phase" href="#admin-editions" title="Phase de l'édition : elle fige les données de référence"><span>Préparation</span><span>Calcul</span><span class="on">Publiée</span><span>Terminée</span></a>
+    <div class="search" id="search">
+      <input id="q" type="text" placeholder="Que cherchez-vous ?" aria-label="Rechercher" autocomplete="off"><kbd>Ctrl K</kbd>
+      <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div>
+    </div>
+    <span class="sp"></span>
+    <a class="tool" href="#relire" title="Ce qui attend une décision">À traiter<span class="cnt" id="cnt">6</span></a>
+    <details id="menu"><summary>Menu</summary>
+      <div class="menu">
+        <h4>Réglages</h4>
+        <a href="#admin-parametres">Paramètres</a><a href="#admin-comptes">Comptes et droits</a><a href="#admin-journal">Historique des actions</a><a href="#admin-mcp">Clé d'assistant IA (MCP)</a>
+        <hr><h4>Éditions et fichiers</h4>
+        <a href="#admin-editions">Éditions</a><a href="#fichiers">Importer, exporter</a>
+        <hr><h4>Autres espaces</h4>
+        <a href="#esp-animateur">Espace animateur (téléphone)</a><a href="#esp-responsable">Responsable de stand</a><a href="#esp-rh">Ressources humaines</a><a href="#esp-lecteur">Compte en lecture seule</a>
+        <hr><h4>Aide</h4>
+        <a href="#aide">Aide de cet écran et nouveautés</a><a href="#legal">Mentions légales et confidentialité</a>
+        <hr><div style="padding:4px 14px;display:flex;gap:6px"><button class="btn sm" id="theme" type="button">Clair / sombre</button><button class="btn sm" type="button">FR / EN</button></div>
+      </div>
+    </details>
+  </div>
+  <nav class="steps" id="steps" aria-label="Les six étapes de l'édition"></nav>
+  <div class="work">
+    <div class="screens" id="screens">
+
+<!-- ===== RELIRE ===== -->
+<section data-screen="relire" data-step="rel" data-left="atraiter">
+<div class="content">
+  <div class="row sb"><h2>Relire : les quatorze journées</h2><span class="mut">3 relues sur 14 · la diffusion s'ouvre quand toutes le sont</span></div>
+  <div class="bar" style="margin:0 0 14px;max-width:420px"><i class="g" style="width:21%"></i></div>
+  <a class="box acc" href="#rel-edition" style="display:flex;justify-content:space-between;text-decoration:none;margin:0 0 12px"><span><b>Toute l'édition</b> — six rapports qui couvrent les quatorze jours, en trois groupes : à corriger, à anticiper, équité et confort</span><span>2 écarts ouverts →</span></a>
+  <table>
+    <tr><th>Journée</th><th>État</th><th>Ce qui ne va pas</th><th class="r">Postes</th><th class="r">Personnes</th><th></th></tr>
+    <tr><td>lundi 9 août</td><td class="st-f">figée</td><td class="mut">rien</td><td class="r">70</td><td class="r">48</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>mardi 10 août</td><td class="st-r">relue</td><td class="mut">rien</td><td class="r">72</td><td class="r">50</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>mercredi 11 août</td><td class="st-r">relue</td><td class="mut">rien</td><td class="r">74</td><td class="r">51</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr class="sel"><td><b>jeudi 12 août</b></td><td class="st-a">à relire</td><td><span class="chip bad">1 poste vide</span> Contes 6, 10 h–12 h</td><td class="r">75</td><td class="r">52</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>vendredi 13 août</td><td class="st-a">à relire</td><td class="mut">rien</td><td class="r">76</td><td class="r">53</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>samedi 14 août</td><td class="st-a">à relire</td><td><span class="chip bad">1 pause sans relais</span> Motricité 7</td><td class="r">80</td><td class="r">58</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>dimanche 15 août</td><td class="st-a">à relire</td><td><span class="chip warn">1 échange demandé</span></td><td class="r">80</td><td class="r">58</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>lundi 16 – mercredi 18 août</td><td class="st-a">à relire (3)</td><td class="mut">rien</td><td class="r">3 × 72</td><td class="r">≈ 50</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>jeudi 19 août</td><td class="st-a">à relire</td><td><span class="chip warn">canicule prévue</span> consigne suggérée</td><td class="r">74</td><td class="r">52</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+    <tr><td>vendredi 20 – dimanche 22 août</td><td class="st-a">à relire (3)</td><td><span class="chip warn">1 déclaration à traiter</span> Léa Petit, 17 août</td><td class="r">3 × 70</td><td class="r">≈ 49</td><td><a href="#jour-12">Ouvrir</a></td></tr>
+  </table>
+  <p class="mut">Une journée figée est verrouillée en entier : le calcul n'y touche plus.</p>
+</div></section>
+
+<section data-screen="vide" data-step="prep" data-left="vide">
+<div class="content">
+  <div class="row sb"><h2>Préparer : l'édition est vide</h2><span class="mut">Aucune donnée pour l'instant</span></div>
+  <p>Une édition se prépare dans cet ordre. Chaque ligne à gauche mène à l'écran qui règle le point ; les étapes suivantes s'ouvrent dès qu'il y a un plan à calculer.</p>
+  <div class="cols c3">
+    <div class="box"><h3>1. Les lieux</h3><p>Stands, lieux, typologies.</p><a class="btn p" href="#prep-stands">Ajouter des stands</a> <a class="btn" href="#fichiers">Importer</a></div>
+    <div class="box"><h3>2. Les horaires</h3><p>Générer la grille de créneaux depuis les horaires des stands.</p><a class="btn p" href="#prep-calendrier">Générer le calendrier</a></div>
+    <div class="box"><h3>3. Les personnes</h3><p>Animateurs, compétences, disponibilités.</p><a class="btn p" href="#prep-animateurs">Ajouter des animateurs</a> <a class="btn" href="#fichiers">Importer un CSV</a></div>
+  </div>
+  <p class="mut" style="margin-top:12px">Pour essayer sans rien saisir : « Charger un exemple » dans <a href="#fichiers">Importer, exporter</a>.</p>
+</div></section>
+
+<section data-screen="jour-12" data-step="rel" data-left="days" data-cur="12">
+<div class="content">
+  <div class="row sb">
+    <div class="h-solo"><h2>jeudi 12 août</h2><span class="chip warn">à relire</span><span class="mut">dernière publication : v5, 20 nov.</span></div>
+    <div class="row"><button class="btn p" type="button" data-toast="Journée marquée relue">Marquer relue</button><button class="btn" type="button">Figer</button><button class="btn" type="button">Imprimer</button></div>
+  </div>
+  <div class="fig"><div>Postes pourvus<b>74 / 75</b></div><div>Personnes<b>52</b></div><div>Heures<b>410 h</b></div><div>À regarder<b>2</b><span class="mut">1 à corriger, 1 à noter</span></div></div>
+  <h3 style="margin-bottom:6px">Ce qui ne va pas, et comment le régler</h3>
+  <div class="fix"><div><span class="chip bad">poste vide</span> <button class="sel-btn" type="button" data-insp="seat"><b>Contes 6, 10 h–12 h</b></button><br><span class="mut">Personne n'est placé sur ce poste.</span></div>
+    <div>Léa Petit (placée l'après-midi), Hugo Lefèvre ou Éloïse Marchand peuvent le prendre sans casser de règle.<br><button class="btn sm" type="button" data-insp="seat">Choisir qui y met</button></div></div>
+  <div class="fix"><div><span class="chip warn">à noter</span> <button class="sel-btn" type="button" data-insp="person"><b>Anna Baron</b></button> change de stand deux fois<br><span class="mut">Préférence de confort, sans gravité.</span></div>
+    <div>Garder tel quel, ou grouper ses deux postes sur Jeux de société 1.<br><button class="btn sm" type="button" data-insp="person">Voir la personne</button></div></div>
+  <h3 style="margin:14px 0 6px">Ce qui a changé depuis la dernière publication</h3>
+  <table><tr><td>Antoine Roy</td><td>Jeux de société 1 → Jeux de société 2, 10 h–12 h</td><td class="mut">calcul v7</td></tr>
+    <tr><td>Léa Petit</td><td>retirée de Contes 6 (matin)</td><td class="mut">calcul v7</td></tr>
+    <tr><td>Hugo Lefèvre</td><td>ajouté à Motricité 7, 14 h–18 h</td><td class="mut">main : Nadia Colin</td></tr></table>
+  <div class="tabrow"><h3>Le planning du jour</h3>
+    <span class="seg" data-group="jour12"><button class="on" data-show="v-pers">Par personne</button><button data-show="v-stand">Par stand</button><button data-show="v-carte">Carte</button></span>
+    <span class="legend"><span><i class="sw t1"></i>Jeux de société</span><span><i class="sw t2"></i>Contes</span><span><i class="sw t3"></i>Motricité</span><span><i class="sw t4"></i>Cuisine</span></span></div>
+  <div class="pn" data-group="jour12" id="v-pers">
+    <div class="rail">
+      <div class="r h"><div class="nm">Personne</div><div class="tr"><span>8 h</span><span>9 h</span><span>10 h</span><span>11 h</span><span>12 h</span><span>13 h</span><span>14 h</span><span>15 h</span><span>16 h</span><span>17 h</span></div></div>
+      <div class="r"><div class="nm"><button class="sel-btn" type="button" data-insp="person">Anna Baron</button></div><div class="tr"><button class="b t1" style="left:0;width:40%" type="button" data-insp="seat">Jeux de société 1</button><button class="b t2" style="left:50%;width:40%" type="button" data-insp="seat">Contes 6</button></div></div>
+      <div class="r"><div class="nm"><button class="sel-btn" type="button" data-insp="person">Antoine Roy</button></div><div class="tr"><button class="b t1" style="left:10%;width:40%" type="button" data-insp="seat">Jeux de société 2</button><button class="b t3" style="left:60%;width:40%" type="button" data-insp="seat">Motricité 7</button></div></div>
+      <div class="r"><div class="nm"><button class="sel-btn" type="button" data-insp="person">Apolline Morin</button></div><div class="tr"><button class="b t3" style="left:0;width:40%" type="button" data-insp="seat">Motricité 7</button><button class="b t3" style="left:50%;width:40%" type="button" data-insp="seat">Motricité 7</button></div></div>
+      <div class="r"><div class="nm"><button class="sel-btn" type="button" data-insp="person">Léa Petit</button></div><div class="tr"><button class="b t2" style="left:50%;width:40%" type="button" data-insp="seat">Contes 6</button></div></div>
+      <div class="r"><div class="nm"><button class="sel-btn" type="button" data-insp="person">Éloïse Marchand</button></div><div class="tr"><button class="b t4" style="left:10%;width:40%" type="button" data-insp="seat">Atelier cuisine 5</button></div></div>
+      <div class="r hl-r"><div class="nm">Poste vide</div><div class="tr"><button class="b hole" style="left:20%;width:20%" type="button" data-insp="seat">Contes 6 : vide</button></div></div>
+    </div>
+    <p class="mut">6 lignes sur 52 : les autres sont repliées. Cliquez un bloc pour ouvrir le poste, un nom pour ouvrir la personne.</p>
+  </div>
+  <div class="pn" data-group="jour12" id="v-stand" hidden>
+    <table><tr><th>Stand</th><th>Horaires</th><th class="r">Effectif</th><th>Personnes</th><th>Couverture</th></tr>
+      <tr><td><button class="sel-btn" type="button" data-insp="stand">Jeux de société 1</button></td><td>8 h–17 h</td><td class="r">2–4</td><td>Anna Baron, Antoine Roy, …</td><td><span class="chip ok">complète</span></td></tr>
+      <tr><td><button class="sel-btn" type="button" data-insp="stand">Contes 6</button></td><td>10 h–17 h</td><td class="r">2–3</td><td>Anna Baron, Léa Petit</td><td><span class="chip bad">1 vide, 10 h–12 h</span></td></tr>
+      <tr><td><button class="sel-btn" type="button" data-insp="stand">Motricité 7</button></td><td>8 h–18 h</td><td class="r">2–4</td><td>Apolline Morin, Antoine Roy, Hugo Lefèvre</td><td><span class="chip ok">complète</span></td></tr>
+      <tr><td><button class="sel-btn" type="button" data-insp="stand">Atelier cuisine 5</button></td><td>9 h–13 h</td><td class="r">1–2</td><td>Éloïse Marchand</td><td><span class="chip ok">complète</span></td></tr></table>
+    <p class="mut">4 stands sur 25 affichés.</p>
+  </div>
+  <div class="pn" data-group="jour12" id="v-carte" hidden>
+    <div class="map" role="img" aria-label="Carte du site avec les stands">
+      <button class="mappin" type="button" style="left:20%;top:30%" data-insp="stand" aria-label="Jeux de société 1"></button>
+      <button class="mappin bad" type="button" style="left:45%;top:55%" data-insp="seat" aria-label="Contes 6, poste vide"></button>
+      <button class="mappin" type="button" style="left:70%;top:35%" data-insp="stand" aria-label="Motricité 7"></button>
+      <button class="mappin" type="button" style="left:82%;top:72%" data-insp="stand" aria-label="Atelier cuisine 5"></button>
+    </div>
+    <p class="mut">Pointillé : un stand avec un poste vide.</p>
+  </div>
+</div></section>
+
+<section data-screen="rel-edition" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <h2 style="margin-bottom:4px">Toute l'édition</h2>
+  <p class="mut" style="margin-top:0">Les rapports qui couvrent les quatorze jours, rangés par question : qu'est-ce qui ne va pas, qu'est-ce qui peut mal tourner, est-ce équitable.</p>
+  <div class="cards">
+    <div class="box bad"><h3>À corriger</h3><a href="#rel-problemes"><b>Problèmes</b><span>2 ouverts</span></a><a href="#rel-conformite"><b>Conformité légale</b><span>aucun écart</span></a></div>
+    <div class="box warn"><h3>À anticiper</h3><a href="#rel-besoin"><b>Besoin en effectifs</b><span>marge mini : 3</span></a><a href="#rel-risques"><b>Risques</b><span>4 postes fragiles</span></a></div>
+    <div class="box ok"><h3>Équité et confort</h3><a href="#rel-charge"><b>Charge de travail</b><span>écart max : 11 h</span></a><a href="#rel-repas"><b>Repas et pauses</b><span>1 sans relais</span></a></div>
+  </div>
+</div></section>
+
+<section data-screen="rel-problemes" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <div class="row sb"><h2>Problèmes</h2><span class="chip ok">aucune règle obligatoire cassée</span></div>
+  <table><tr><th>Gravité</th><th>Problème</th><th>Quand</th><th>Réparations proposées</th></tr>
+    <tr><td><span class="chip bad">à corriger</span></td><td><button class="sel-btn" type="button" data-insp="problem">Poste vide, Contes 6</button></td><td>jeu. 12, 10 h–12 h</td><td>3 candidats classés</td></tr>
+    <tr><td><span class="chip bad">à corriger</span></td><td><button class="sel-btn" type="button" data-insp="problem">Pause sans relais, Motricité 7</button></td><td>sam. 14, 12 h–13 h</td><td>2 relais possibles</td></tr>
+    <tr><td><span class="chip warn">à noter</span></td><td><button class="sel-btn" type="button" data-insp="problem">Anna Baron change deux fois de stand</button></td><td>jeu. 12</td><td>grouper sur un stand</td></tr></table>
+</div></section>
+
+<section data-screen="rel-conformite" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <div class="row sb"><h2>Conformité légale</h2><span class="row"><button class="btn" type="button">Exporter</button><a class="btn" href="#esp-rh">Voir l'espace RH</a></span></div>
+  <p>Contrôle du Code du travail et des règles pour les mineurs, personne par personne, sur les quatorze jours.</p>
+  <table><tr><th>Personne</th><th>Statut le 12 août</th><th>Repos entre deux jours</th><th>Durée max / jour</th><th>Résultat</th></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Anna Baron</button></td><td>adulte</td><td>13 h</td><td>8 h</td><td><span class="chip ok">conforme</span></td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Léa Petit</button></td><td>mineure (16 ans)</td><td>14 h</td><td>7 h</td><td><span class="chip ok">conforme</span></td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Hugo Lefèvre</button></td><td>mineur (17 ans)</td><td>13 h</td><td>7 h</td><td><span class="chip ok">conforme</span></td></tr></table>
+  <p class="mut">72 personnes contrôlées, dont 9 mineurs. Aucun écart.</p>
+</div></section>
+
+<section data-screen="rel-besoin" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <h2>Besoin en effectifs</h2>
+  <p>Le minimum de monde que l'événement exige, et la marge qu'il reste.</p>
+  <div class="fig"><div>Besoin maximal<b>58</b><span class="mut">samedi 14</span></div><div>Animateurs<b>72</b></div><div>Marge la plus faible<b>3</b><span class="mut">samedi 14, 12 h</span></div><div>Postes<b>1 012</b></div></div>
+  <table><tr><th>Typologie</th><th class="r">Besoin mini</th><th class="r">Disponibles</th><th>Marge</th></tr>
+    <tr><td><i class="sw t1"></i>Jeux de société</td><td class="r">14</td><td class="r">22</td><td><div class="bar"><i class="g" style="width:62%"></i></div></td></tr>
+    <tr><td><i class="sw t2"></i>Contes</td><td class="r">8</td><td class="r">11</td><td><div class="bar"><i class="w" style="width:30%"></i></div></td></tr>
+    <tr><td><i class="sw t3"></i>Motricité</td><td class="r">10</td><td class="r">16</td><td><div class="bar"><i class="g" style="width:55%"></i></div></td></tr>
+    <tr><td><i class="sw t4"></i>Cuisine</td><td class="r">4</td><td class="r">6</td><td><div class="bar"><i class="w" style="width:33%"></i></div></td></tr></table>
+  <p class="mut">Marge par jour et par créneau, volumes d'heures : 14 jours × 8 créneaux (affiché : un extrait).</p>
+</div></section>
+
+<section data-screen="rel-risques" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <h2>Risques</h2>
+  <p>Là où une absence fait tout basculer.</p>
+  <div class="cols c2">
+    <div><h3>Postes irremplaçables</h3>
+      <table><tr><td><button class="sel-btn" type="button" data-insp="seat">Atelier cuisine 5, jeu. 12, 9 h–13 h</button></td><td>un seul remplaçant</td></tr>
+        <tr><td><button class="sel-btn" type="button" data-insp="seat">Contes 6, ven. 13, matin</button></td><td>aucun sans règle cassée</td></tr>
+        <tr><td>Motricité 7, sam. 14, 12 h</td><td>un seul</td></tr>
+        <tr><td>Contes 2, dim. 15, 14 h</td><td>un seul</td></tr></table></div>
+    <div><h3>Qui former</h3><p>Former deux personnes à la <b>cuisine</b> et une aux <b>contes</b> ferait passer la marge minimale de 3 à 5.</p>
+      <h3>Tension par créneau</h3><div class="bar"><i class="w" style="width:78%"></i></div><p class="mut">Le plus tendu : samedi 14, 12 h–13 h.</p></div>
+  </div>
+</div></section>
+
+<section data-screen="rel-charge" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <h2>Charge de travail</h2>
+  <table><tr><th>Personne</th><th class="r">Heures</th><th>Équité</th><th class="r">Jours de repos</th><th class="r">Jours d'affilée max.</th></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Apolline Morin</button></td><td class="r">62 h</td><td><div class="bar"><i class="w" style="width:92%"></i></div></td><td class="r">3</td><td class="r">6</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Anna Baron</button></td><td class="r">54 h</td><td><div class="bar"><i class="g" style="width:80%"></i></div></td><td class="r">4</td><td class="r">5</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Antoine Roy</button></td><td class="r">51 h</td><td><div class="bar"><i class="g" style="width:75%"></i></div></td><td class="r">4</td><td class="r">4</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="person">Léa Petit</button></td><td class="r">51 h</td><td><div class="bar"><i class="g" style="width:75%"></i></div></td><td class="r">5</td><td class="r">3</td></tr></table>
+  <p class="mut">Moyenne : 52 h. Écart maximal : 11 h. Plafond de jours d'affilée : 6.</p>
+</div></section>
+
+<section data-screen="rel-repas" data-step="rel" data-left="days" data-cur="all" data-nav="rapports">
+<div class="content">
+  <h2>Repas et pauses</h2>
+  <table><tr><th>Quand</th><th>Stand</th><th>Personne</th><th>Pause</th><th>Relais</th></tr>
+    <tr><td>sam. 14, 12 h–12 h 30</td><td>Motricité 7</td><td><button class="sel-btn" type="button" data-insp="person">Apolline Morin</button></td><td>30 min</td><td><span class="chip bad">personne</span> <button class="sel-btn" type="button" data-insp="problem">Voir le problème</button></td></tr>
+    <tr><td>jeu. 12, 12 h–13 h</td><td>Jeux de société 1</td><td>Anna Baron</td><td>1 h repas</td><td><span class="chip ok">Antoine Roy</span></td></tr>
+    <tr><td>jeu. 12, 13 h–13 h 30</td><td>Motricité 7</td><td>Antoine Roy</td><td>30 min</td><td><span class="chip ok">Hugo Lefèvre</span></td></tr></table>
+  <p class="mut">Les repas sont comptés en heures entières ; un relais de 30 minutes est déduit du temps de travail.</p>
+</div></section>
+
+<!-- ===== PREPARER ===== -->
+<section data-screen="prep-stands" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Stands</h2>
+    <span class="row"><button class="btn" type="button">Modifier en masse</button><a class="btn" href="#fichiers">Importer</a><a class="btn" href="#fichiers">Exporter</a><button class="btn p" type="button">Nouveau stand</button></span></div>
+  <p class="mut" style="margin-top:0">25 stands · 1 incohérence : Maquillage 9 n'a pas de lieu.</p>
+  <table><tr><th>Code</th><th>Nom</th><th class="r">Effectif</th><th>Typologies</th><th>Lieu</th><th>Ouverture</th><th>Couverture</th></tr>
+    <tr><td>JDS1</td><td><a href="#prep-stand-fiche">Jeux de société 1</a></td><td class="r">2–4</td><td><span class="chip">Jeux de société</span></td><td>Grande halle</td><td>8 h–17 h</td><td><span class="chip ok">100 %</span></td></tr>
+    <tr><td>CON6</td><td><a href="#prep-stand-fiche">Contes 6</a></td><td class="r">2–3</td><td><span class="chip">Contes</span></td><td>Cour d'école</td><td>10 h–17 h</td><td><span class="chip bad">92 %</span></td></tr>
+    <tr><td>MOT7</td><td><a href="#prep-stand-fiche">Motricité 7</a></td><td class="r">2–4</td><td><span class="chip">Motricité</span></td><td>Gymnase</td><td>8 h–18 h</td><td><span class="chip ok">100 %</span></td></tr>
+    <tr><td>CUI5</td><td><a href="#prep-stand-fiche">Atelier cuisine 5</a></td><td class="r">1–2</td><td><span class="chip">Cuisine</span></td><td>Cantine</td><td>9 h–13 h</td><td><span class="chip ok">100 %</span></td></tr>
+    <tr><td>MAQ9</td><td><a href="#prep-stand-fiche">Maquillage 9</a></td><td class="r">1–2</td><td><span class="chip">Arts</span></td><td class="bad-t">non renseigné</td><td>10 h–16 h</td><td><span class="chip ok">100 %</span></td></tr></table>
+  <p class="mut">5 stands sur 25. Cochez des lignes puis « Modifier en masse » pour changer ensemble l'effectif, les typologies ou le lieu.</p>
+</div></section>
+
+<section data-screen="prep-stand-fiche" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2><a href="#prep-stands" class="mut">Stands</a> › Contes 6</h2><span class="row"><button class="btn" type="button">Copier les horaires d'un autre stand</button><button class="btn p" type="button">Enregistrer</button></span></div>
+  <div class="cols c2">
+    <div><h3>Identité</h3><dl class="kv"><dt>Code</dt><dd>CON6</dd><dt>Nom</dt><dd>Contes 6</dd><dt>Effectif</dt><dd>2 à 3 personnes</dd><dt>Typologies</dt><dd>Contes</dd><dt>Lieu</dt><dd>Cour d'école</dd></dl>
+      <h3>Horaires récurrents</h3><p>Tous les jours, 10 h–17 h. <span class="mut">Ce modèle écrit les plages datées ci-contre ; il n'est pas conservé.</span></p></div>
+    <div><h3>Plages datées</h3>
+      <table><tr><td>jeu. 12 août</td><td>ouvert 10 h–17 h</td></tr><tr><td>sam. 14 août</td><td>ouvert 10 h–19 h</td></tr><tr><td>jeu. 19 août</td><td>fermé 12 h–16 h <span class="chip">consigne</span></td></tr></table>
+      <h3>Effectif par plage</h3><table><tr><td>10 h–12 h</td><td>2 personnes</td></tr><tr><td>12 h–17 h</td><td>3 personnes</td></tr></table></div>
+  </div>
+</div></section>
+
+<section data-screen="prep-lieux" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Lieux et typologies</h2><span class="row"><button class="btn" type="button">Importer</button><button class="btn" type="button">Exporter</button><button class="btn p" type="button">Nouveau lieu</button></span></div>
+  <div class="cols c2"><div><h3>Lieux</h3><table><tr><td>Grande halle</td><td class="r">9 stands</td></tr><tr><td>Cour d'école</td><td class="r">6 stands</td></tr><tr><td>Gymnase</td><td class="r">5 stands</td></tr><tr><td>Cantine</td><td class="r">3 stands</td></tr><tr><td>Préau</td><td class="r">2 stands</td></tr></table>
+      <div class="map" role="img" aria-label="Carte des lieux"><i style="left:25%;top:35%;background:var(--t1)"></i><i style="left:55%;top:60%;background:var(--t2)"></i><i style="left:75%;top:30%;background:var(--t3)"></i></div></div>
+    <div><h3>Typologies de jeu (10)</h3><table><tr><td><i class="sw t1"></i>Jeux de société</td><td class="r">22 personnes</td></tr><tr><td><i class="sw t2"></i>Contes</td><td class="r">11</td></tr><tr><td><i class="sw t3"></i>Motricité</td><td class="r">16</td></tr><tr><td><i class="sw t4"></i>Cuisine</td><td class="r">6</td></tr></table><p class="mut">4 sur 10 affichées.</p><button class="btn" type="button">Nouvelle typologie</button></div></div>
+</div></section>
+
+<section data-screen="prep-calendrier" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Calendrier</h2><span class="row"><button class="btn" type="button">Retirer ce qui a été généré</button><button class="btn p" type="button">Générer des créneaux</button></span></div>
+  <div class="box acc"><h3>Générateur</h3><div class="row"><span class="seg" data-group="gen"><button class="on" data-show="g1">Depuis les horaires des stands</button><button data-show="g2">Depuis des modèles de journée</button><button data-show="g3">Depuis une récurrence</button></span></div>
+    <div class="pn" data-group="gen" id="g1">Aperçu : 1 012 créneaux sur 14 jours, 25 stands. <button class="btn sm" type="button">Appliquer</button></div>
+    <div class="pn" data-group="gen" id="g2" hidden>Modèles : « Jour ordinaire », « Samedi long ». <button class="btn sm" type="button">Prévisualiser</button></div>
+    <div class="pn" data-group="gen" id="g3" hidden>Tous les jours de 10 h à 17 h, par pas d'une heure. <button class="btn sm" type="button">Prévisualiser</button></div></div>
+  <h3 style="margin:12px 0 6px">La grille</h3>
+  <table><tr><th>Jour</th><th class="r">Créneaux</th><th class="r">Postes</th><th>Contrôle de la grille</th></tr>
+    <tr><td>jeu. 12 août</td><td class="r">78</td><td class="r">75</td><td><span class="chip ok">cohérente</span></td></tr>
+    <tr><td>sam. 14 août</td><td class="r">84</td><td class="r">80</td><td><span class="chip ok">cohérente</span></td></tr></table>
+</div></section>
+
+<section data-screen="prep-animateurs" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Animateurs</h2>
+    <span class="row"><button class="btn" type="button">Modifier en masse</button><a class="btn" href="#fichiers">Importer un CSV</a><a class="btn" href="#fichiers">Exporter</a><button class="btn p" type="button">Nouvel animateur</button></span></div>
+  <p class="mut" style="margin-top:0">72 animateurs · 9 mineurs · 5 sans jours de congé déclarés.</p>
+  <table><tr><th>Nom</th><th>Statut</th><th>Compétences</th><th class="r">Heures</th><th>Confirmation</th></tr>
+    <tr><td><a href="#prep-animateur-fiche">Anna Baron</a></td><td>adulte</td><td>Jeux de société, Contes</td><td class="r">54 h</td><td><span class="chip ok">confirmé</span></td></tr>
+    <tr><td><a href="#prep-animateur-fiche">Antoine Roy</a></td><td>adulte</td><td>Jeux de société, Motricité</td><td class="r">51 h</td><td><span class="chip ok">confirmé</span></td></tr>
+    <tr><td><a href="#prep-animateur-fiche">Apolline Morin</a></td><td>adulte</td><td>Motricité</td><td class="r">62 h</td><td><span class="chip warn">sans réponse</span></td></tr>
+    <tr><td><a href="#prep-animateur-fiche">Léa Petit</a></td><td>mineure</td><td>Contes</td><td class="r">51 h</td><td><span class="chip ok">confirmé</span></td></tr></table>
+  <p class="mut">4 sur 72. Le planning de chaque personne sur toute l'édition est dans sa fiche.</p>
+</div></section>
+
+<section data-screen="prep-animateur-fiche" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2><a href="#prep-animateurs" class="mut">Animateurs</a> › Léa Petit</h2><span class="row"><button class="btn" type="button" data-insp="person">Ouvrir dans le panneau</button><button class="btn p" type="button">Enregistrer</button></span></div>
+  <div class="cols c3">
+    <div class="box"><h3>Identité</h3><dl class="kv"><dt>Naissance</dt><dd>3 mars 2011</dd><dt>Statut</dt><dd>mineure le 12 août (16 ans)</dd><dt>Compétences</dt><dd>Contes</dd><dt>Jours de congé</dd><dd>17 août</dd></dl></div>
+    <div class="box"><h3>Contacts</h3><dl class="kv"><dt>Urgence</dt><dd>Claire Petit, 06 12 34 56 78</dd><dt>Responsable légal</dt><dd>Claire Petit</dd><dt>E-mail</dt><dd>lea.petit@exemple.fr</dd></dl></div>
+    <div class="box"><h3>Sur l'édition</h3><dl class="kv"><dt>Heures</dt><dd>51 h (moyenne 52 h)</dd><dt>Équité</dt><dd>dans la moyenne</dd><dt>Fragilité</dt><dd>1 poste irremplaçable</dd><dt>Confirmation</dt><dd>confirmé le 22 nov.</dd></dl></div>
+  </div>
+  <h3 style="margin:12px 0 6px">Son planning</h3>
+  <table><tr><td>jeu. 12 août</td><td>Contes 6, 13 h–17 h</td></tr><tr><td>ven. 13 août</td><td>Contes 6, 10 h–17 h</td></tr><tr><td>sam. 14 août</td><td>Contes 2, 10 h–16 h</td></tr></table>
+</div></section>
+
+<section data-screen="prep-competences" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Compétences</h2><span class="row"><button class="btn" type="button">Modifier en masse</button><a class="btn" href="#fichiers">Importer</a><a class="btn" href="#fichiers">Exporter</a></span></div>
+  <p class="mut" style="margin-top:0">Qui sait tenir quoi. Une case cochée rend la personne éligible sur les stands de cette typologie.</p>
+  <table><tr><th>Personne</th><th>Jeux de société</th><th>Contes</th><th>Motricité</th><th>Cuisine</th><th>Polyvalent</th></tr>
+    <tr><td>Anna Baron</td><td>●</td><td>●</td><td></td><td></td><td></td></tr><tr><td>Antoine Roy</td><td>●</td><td></td><td>●</td><td></td><td></td></tr>
+    <tr><td>Éloïse Marchand</td><td></td><td></td><td></td><td>●</td><td>●</td></tr></table>
+</div></section>
+
+<section data-screen="prep-dispos" data-step="prep" data-nav="prep">
+<div class="content">
+  <div class="row sb"><h2>Disponibilités et covoiturage</h2><span class="row"><button class="btn" type="button">Relancer ceux qui n'ont pas répondu</button><button class="btn" type="button">Paramétrer la collecte</button></span></div>
+  <p>Chaque animateur déclare ses jours de congé depuis son espace. <b>67 réponses sur 72.</b></p>
+  <div class="cols c2"><div><h3>Déclarations à traiter</h3><table><tr><td>Léa Petit</td><td>17 août</td><td><button class="btn sm" type="button">Appliquer</button> <button class="btn sm" type="button">Refuser</button></td></tr></table>
+    <h3>Jours de congé appliqués</h3><p class="mut">31 jours de congé pour 22 personnes.</p></div>
+    <div><h3>Demandes de covoiturage</h3><table><tr><td>Anna Baron</td><td>propose 3 places, Lyon</td></tr><tr><td>Hugo Lefèvre</td><td>cherche une place, Lyon</td></tr></table></div></div>
+</div></section>
+
+<!-- ===== CALCULER ===== -->
+<section data-screen="calc-lancer" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Lancer et lire le résultat</h2><span class="row"><button class="btn" type="button">Recommencer de zéro</button><button class="btn" type="button">Corriger après un changement</button><button class="btn p" type="button">Calculer le planning</button></span></div>
+  <div class="box acc"><div class="row sb" style="margin:0"><b><span class="dot"></span>Correction en cours : Antoine Roy absent le 12 août</b><span class="row" style="margin:0"><span class="mut">0 : 18 sur 2 min</span><button class="btn sm" type="button" data-stop="1">Arrêter</button></span></div>
+    <svg viewBox="0 0 520 90" width="100%" height="90" role="img" aria-label="Courbe du score pendant le calcul"><line class="axis" x1="0" y1="85" x2="520" y2="85"/><polyline class="ln" points="0,70 60,52 120,40 200,30 300,24 400,21 480,20"/><text x="4" y="12">score</text><text x="470" y="82">temps</text></svg></div>
+  <div class="cols c2" style="margin-top:12px">
+    <div class="box ok"><h3>Dernier calcul terminé : v7, 28 nov. 14 h 12</h3><dl class="kv"><dt>Règles obligatoires</dt><dd class="ok-t">toutes respectées</dd><dt>Postes vides</dt><dd>1</dd><dt>Souhaits</dt><dd>−432 points</dd></dl>
+      <p class="mut">Ce que ça a coûté : <a href="#calc-regles">les règles qui pèsent le plus</a>.</p></div>
+    <div class="box"><h3>File d'attente</h3><p class="mut">Aucun autre calcul. Le budget de calcul (durée, arrêt si plus d'amélioration) se règle dans les <a href="#admin-parametres">paramètres</a>.</p><h3>Après le calcul</h3><a class="btn" href="#calc-versions">Comparer les versions</a> <a class="btn" href="#relire">Relire les journées</a></div>
+  </div>
+</div></section>
+
+<section data-screen="calc-versions" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Versions du plan</h2><span class="row"><select aria-label="Version A"><option>v6</option></select><select aria-label="Version B"><option>v7</option></select><button class="btn" type="button">Comparer</button></span></div>
+  <table><tr><th>Version</th><th>Date</th><th>Auteur</th><th>Score</th><th></th></tr>
+    <tr class="sel"><td><b>v7</b> <span class="chip on">en cours</span></td><td>28 nov. 14 h 12</td><td>Hugo Lefèvre</td><td>−432</td><td></td></tr>
+    <tr><td>v6</td><td>25 nov.</td><td>Nadia Colin</td><td>−460</td><td><button class="btn sm" type="button">Restaurer</button></td></tr>
+    <tr><td>v5 <span class="chip ok">publiée</span></td><td>20 nov.</td><td>Nadia Colin</td><td>−470</td><td><button class="btn sm" type="button">Restaurer</button></td></tr></table>
+  <h3>v6 contre v7</h3><p>14 postes ont changé, 9 personnes concernées, 0 règle obligatoire cassée.</p>
+</div></section>
+
+<section data-screen="calc-regles" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Règles</h2><span class="mut">Cliquez une règle pour la régler dans le panneau.</span></div>
+  <h3>Règles légales <span class="chip">toujours actives</span></h3>
+  <table><tr><th>Règle</th><th>Niveau</th><th class="r">Coût au dernier calcul</th></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="rule">Repos de 11 h entre deux journées</button></td><td>obligatoire, verrouillée</td><td class="r">0</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="rule">Mineurs : 7 h par jour au plus</button></td><td>obligatoire, verrouillée</td><td class="r">0</td></tr></table>
+  <h3>Règles d'organisation <span class="chip">niveau réglable</span></h3>
+  <table><tr><td><button class="sel-btn" type="button" data-insp="rule">Aucun poste vide</button></td><td>obligatoire</td><td class="r">−1 poste</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="rule">Pause avec relais</button></td><td>obligatoire</td><td class="r">−1</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="rule">6 jours d'affilée au plus</button></td><td>préférence forte</td><td class="r">−90</td></tr></table>
+  <h3>Règles de confort</h3>
+  <table><tr><td><button class="sel-btn" type="button" data-insp="rule">Équité des heures</button></td><td>préférence légère, poids 3</td><td class="r">−210</td></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="rule">Rester sur le même stand</button></td><td>préférence légère, poids 1</td><td class="r">−132</td></tr></table>
+</div></section>
+
+<section data-screen="calc-ajustements" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Ajustements entre personnes</h2><button class="btn p" type="button">Nouvel ajustement</button></div>
+  <table><tr><th>Type</th><th>Personnes</th><th>Effet</th><th></th></tr>
+    <tr><td>Incompatibilité</td><td>Antoine Roy et Éloïse Marchand</td><td>jamais sur le même stand</td><td><button class="btn sm" type="button">Retirer</button></td></tr>
+    <tr><td>Affinité</td><td>Anna Baron et Léa Petit</td><td>ensemble si possible</td><td><button class="btn sm" type="button">Retirer</button></td></tr>
+    <tr><td>Arrivée groupée</td><td>Hugo Lefèvre et Léa Petit</td><td>même premier jour</td><td><button class="btn sm" type="button">Retirer</button></td></tr></table>
+  <p class="mut">Deux ajustements qui ne peuvent pas tenir ensemble sont refusés à la saisie.</p>
+</div></section>
+
+<section data-screen="calc-verrous" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Verrouillages</h2><button class="btn p" type="button">Nouveau verrouillage</button></div>
+  <table><tr><th>Portée</th><th>Quoi</th><th>Auteur</th><th></th></tr>
+    <tr><td>Personne sur un créneau</td><td>Anna Baron, Jeux de société 1, jeu. 12, 8 h–12 h</td><td>Nadia Colin</td><td><button class="btn sm" type="button">Déverrouiller</button></td></tr>
+    <tr><td>Stand sur un jour</td><td>Atelier cuisine 5, jeu. 12</td><td>Nadia Colin</td><td><button class="btn sm" type="button">Déverrouiller</button></td></tr>
+    <tr><td>Journée entière</td><td>lundi 9 août (figée)</td><td>Hugo Lefèvre</td><td><a class="btn sm" href="#relire">Voir la journée</a></td></tr></table>
+  <p class="mut">Une journée figée est un verrouillage de journée : on la fige et on la relâche depuis « Relire ».</p>
+</div></section>
+
+<section data-screen="calc-consignes" data-step="calc" data-nav="calc">
+<div class="content">
+  <div class="row sb"><h2>Consignes et météo</h2><span class="mut">Une autorité ferme tous les stands sur une plage horaire.</span></div>
+  <div class="box warn"><h3>Alerte météo : canicule jeudi 19 août</h3><p>38 °C prévus de 12 h à 17 h. Consigne suggérée : « Canicule : fermeture de 12 h à 16 h ».</p><div class="row"><button class="btn" type="button">Prévisualiser</button><button class="btn p" type="button">Poser la consigne</button><button class="btn" type="button">Ignorer</button></div></div>
+  <div class="cols c2"><div><h3>Consignes posées</h3><table><tr><td>mer. 4 août (édition passée)</td><td><button class="btn sm" type="button">Lever</button></td></tr></table><p class="mut">Aucune consigne posée sur cette édition.</p></div>
+    <div><h3>Préréglages</h3><table><tr><td>Canicule : fermeture 12 h–16 h</td><td><button class="btn sm" type="button">Utiliser</button></td></tr><tr><td>Orage : fermeture tout l'après-midi</td><td><button class="btn sm" type="button">Utiliser</button></td></tr></table></div></div>
+</div></section>
+
+<!-- ===== DIFFUSER ===== -->
+<section data-screen="dif-publier" data-step="dif" data-nav="dif">
+<div class="content">
+  <div class="row sb"><h2>Publier</h2><span class="row"><button class="btn" type="button">Envoyer aux personnes cochées</button><button class="btn p" type="button">Envoyer à tous</button></span></div>
+  <p><b>52 personnes concernées</b>, dont 14 avec un changement depuis la version publiée v5. Seule l'édition active envoie des messages.</p>
+  <table><tr><th></th><th>Personne</th><th>Ce qui change pour elle</th><th>État</th></tr>
+    <tr><td>☐</td><td>Antoine Roy</td><td>Jeux de société 2 le 12, 10 h–12 h</td><td><span class="chip warn">à envoyer</span></td></tr>
+    <tr><td>☐</td><td>Léa Petit</td><td>retirée de Contes 6 le 12, matin</td><td><span class="chip warn">à envoyer</span></td></tr>
+    <tr><td>☐</td><td>Anna Baron</td><td>rien de nouveau</td><td><span class="chip ok">confirmé</span></td></tr>
+    <tr><td>☐</td><td>Apolline Morin</td><td>rien de nouveau</td><td><span class="chip bad">9 relances sans réponse</span></td></tr></table>
+  <div class="cols c2"><div class="box"><h3>Confirmations</h3><p>43 confirmées sur 52. <button class="btn sm" type="button">Relancer les 9 qui n'ont pas confirmé</button></p></div><div class="box"><h3>Livraison</h3><p>Dernier envoi : v5, 20 nov. — 52 envoyés, 0 échec.</p></div></div>
+</div></section>
+
+<section data-screen="dif-documents" data-step="dif" data-nav="dif">
+<div class="content">
+  <h2>Documents</h2>
+  <table><tr><th>Document</th><th>Pour qui</th><th></th></tr>
+    <tr><td>Planning individuel (PDF)</td><td>chaque animateur</td><td><button class="btn sm" type="button">Générer</button></td></tr>
+    <tr><td>Feuille dépliante</td><td>chaque animateur</td><td><button class="btn sm" type="button">Générer</button></td></tr>
+    <tr><td>Planning global (PDF)</td><td>la régie</td><td><button class="btn sm" type="button">Générer</button></td></tr>
+    <tr><td>Fiche de stand</td><td>chaque stand</td><td><button class="btn sm" type="button">Générer</button></td></tr>
+    <tr><td>Calendrier à suivre (ICS)</td><td>chaque animateur, lien personnel</td><td><button class="btn sm" type="button">Copier le lien</button></td></tr></table>
+</div></section>
+
+<section data-screen="dif-echanges" data-step="dif" data-nav="dif">
+<div class="content">
+  <div class="row sb"><h2>Échanges</h2><span class="mut">Fenêtre d'échange libre : du 1er au 7 août</span></div>
+  <table><tr><th>Demande</th><th>Quand</th><th>Effet</th><th></th></tr>
+    <tr><td><button class="sel-btn" type="button" data-insp="swap">Anna Baron ↔ Apolline Morin</button></td><td>dim. 15 août, matin</td><td>aucune règle cassée</td><td><span class="chip warn">à décider</span></td></tr>
+    <tr><td>Antoine Roy ↔ Hugo Lefèvre</td><td>sam. 14 août</td><td>−12 points de confort</td><td><span class="chip ok">acceptée</span></td></tr></table>
+  <p class="mut">Statistiques : 6 demandes, 4 acceptées, 1 refusée, 1 en attente ; délai moyen de réponse 5 h.</p>
+</div></section>
+
+<!-- ===== JOUR J ===== -->
+<section data-screen="jj-jour" data-step="jour" data-nav="jour">
+<div class="content">
+  <div class="row sb"><h2>Le jour en cours</h2><span class="row"><span class="mut">Horloge simulée :</span><input type="text" value="jeu. 12 août, 10 h 42" aria-label="Horloge simulée" size="20"><button class="btn sm" type="button">Appliquer</button></span></div>
+  <div class="cols c21"><div><h3>Qui est où, maintenant</h3>
+    <table><tr><th>Stand</th><th>Présents</th><th></th></tr>
+      <tr><td>Jeux de société 1</td><td>Anna Baron, Antoine Roy</td><td><span class="chip ok">complet</span></td></tr>
+      <tr><td>Contes 6</td><td>Léa Petit</td><td><button class="sel-btn" type="button" data-insp="seat"><span class="chip bad">1 vide</span></button></td></tr>
+      <tr><td>Motricité 7</td><td>Apolline Morin, Hugo Lefèvre</td><td><span class="chip ok">complet</span></td></tr></table>
+    <div class="row"><button class="btn" type="button" data-insp="person">Marquer quelqu'un absent</button><button class="btn" type="button">Corriger le reste</button></div></div>
+    <div><h3>Absences</h3><p class="mut">Aucune absence signalée.</p><h3>Signalements à classer</h3><table><tr><td>Apolline Morin, 10 h 30 : « il manque un tapis »</td></tr></table><button class="btn sm" type="button">Classer</button></div></div>
+</div></section>
+
+<section data-screen="jj-mural" data-step="jour" data-nav="jour">
+<div class="content">
+  <div class="row sb"><h2>Écran mural</h2><button class="btn p" type="button">Créer un lien</button></div>
+  <p>Un lien par écran, à ouvrir sur le téléviseur de la régie. Il ne montre que la journée en cours.</p>
+  <table><tr><th>Écran</th><th>Lien</th><th>Dernière lecture</th><th></th></tr>
+    <tr><td>Régie, téléviseur 1</td><td>…/mural/•••• b4f2</td><td>il y a 1 min</td><td><button class="btn sm" type="button">Révoquer</button></td></tr></table>
+</div></section>
+
+<!-- ===== BILAN ===== -->
+<section data-screen="bilan-realise" data-step="bilan" data-nav="bilan">
+<div class="content">
+  <h2>Réalisé et planifié</h2>
+  <table><tr><th>Journée</th><th class="r">Planifié</th><th class="r">Réalisé</th><th class="r">Écart</th></tr>
+    <tr><td>jeu. 12 août</td><td class="r">410 h</td><td class="r">404 h</td><td class="r">−6 h</td></tr>
+    <tr><td>ven. 13 août</td><td class="r">420 h</td><td class="r">425 h</td><td class="r">+5 h</td></tr>
+    <tr><td>sam. 14 août</td><td class="r">480 h</td><td class="r">470 h</td><td class="r">−10 h</td></tr></table>
+  <p class="mut">Mesuré journée après journée, contre la publication en vigueur au début de chaque journée. (Chiffres d'exemple : l'édition n'a pas eu lieu.)</p>
+</div></section>
+
+<section data-screen="bilan-mesures" data-step="bilan" data-nav="bilan">
+<div class="content">
+  <h2>Mesures de l'édition</h2>
+  <table><tr><th>Calcul</th><th class="r">Postes vides</th><th class="r">Écart d'heures</th><th class="r">Score</th></tr>
+    <tr><td>v5, 20 nov.</td><td class="r">3</td><td class="r">14 h</td><td class="r">−470</td></tr><tr><td>v6, 25 nov.</td><td class="r">2</td><td class="r">12 h</td><td class="r">−460</td></tr><tr><td>v7, 28 nov.</td><td class="r">1</td><td class="r">11 h</td><td class="r">−432</td></tr></table>
+  <button class="btn sm" type="button">Supprimer une mesure</button>
+</div></section>
+
+<section data-screen="bilan-cloture" data-step="bilan" data-nav="bilan">
+<div class="content">
+  <h2>Clôturer et préparer l'an prochain</h2>
+  <div class="cols c3">
+    <div class="box"><h3>Archive de l'événement</h3><p>Un fichier ZIP : plannings, présences, mesures.</p><button class="btn p" type="button">Télécharger l'archive</button></div>
+    <div class="box"><h3>Dupliquer l'édition</h3><p>Crée « Fête du jeu 2028 » avec les stands, les lieux, les typologies et les animateurs.</p><button class="btn p" type="button">Dupliquer vers 2028</button></div>
+    <div class="box"><h3>Comparer deux éditions</h3><p>2026 contre 2027 : effectifs, heures, postes vides.</p><a class="btn" href="#admin-editions">Choisir les éditions</a></div>
+  </div>
+  <p class="mut" style="margin-top:12px">Passer l'édition en « Terminée » fige les données de référence.</p>
+</div></section>
+
+<!-- ===== RECHERCHE ===== -->
+<section data-screen="recherche" data-step="rel" data-left="none" data-force-search="1">
+<div class="content">
+  <h2>Que cherchez-vous ?</h2>
+  <p>La recherche du bandeau est ouverte, avec « anto » tapé. Elle remplace la palette de commandes : elle trouve des personnes, des stands, des journées, des actions, et répond à des questions en une ligne.</p>
+  <h3>Questions prêtes</h3>
+  <div class="big-q">
+    <div class="qa"><b>Qui manque ?</b><span>1 poste vide : Contes 6, jeu. 12, 10 h–12 h.</span></div>
+    <div class="qa"><b>Qui n'a pas confirmé ?</b><span>9 personnes sur 52, dont Apolline Morin.</span></div>
+    <div class="qa"><b>Que se passe-t-il si Antoine est absent ?</b><span>3 postes à remplacer jeu. 12 ; 2 remplaçants sans règle cassée, coût léger.</span></div>
+  </div>
+</div></section>
+
+<!-- ===== MENU : FICHIERS, ADMIN ===== -->
+<section data-screen="fichiers" data-step="menu" data-nav="none">
+<div class="content">
+  <h2>Importer, exporter</h2>
+  <div class="cols c3">
+    <div class="box"><h3>Importer</h3><p>Un scénario complet (YAML) ou la liste des animateurs (CSV).</p><div class="row"><button class="btn p" type="button">Choisir un fichier</button><button class="btn" type="button">Charger un exemple</button></div><button class="btn" type="button">Vérifier un fichier sans l'importer</button></div>
+    <div class="box"><h3>Exporter</h3><p>Tout l'état de l'édition (YAML) ou la liste des animateurs (CSV).</p><div class="row"><button class="btn" type="button">Exporter le scénario</button><button class="btn" type="button">Exporter les animateurs</button></div></div>
+    <div class="box"><h3>Archive de fin d'événement</h3><p>L'archive ZIP se prépare dans le bilan.</p><a class="btn" href="#bilan-cloture">Aller au bilan</a></div>
+  </div>
+</div></section>
+
+<section data-screen="admin-parametres" data-step="menu" data-nav="none">
+<div class="content">
+  <div class="row sb"><h2>Paramètres</h2><button class="btn p" type="button">Enregistrer</button></div>
+  <div class="cols c12"><div class="box"><h3>Sections</h3><p>Édition<br>Notifications<br>Seuils légaux<br>Organisation<br>Budget de calcul<br>Écran mural<br>Instance</p></div>
+    <div><h3>Édition</h3><dl class="kv"><dt>Nom</dt><dd><input type="text" value="Fête du jeu de Pierrefeuille 2027" size="32" aria-label="Nom"></dd><dt>Phase</dt><dd>Publiée — <a href="#admin-editions">changer</a></dd></dl>
+      <h3>Notifications</h3><dl class="kv"><dt>Rappel la veille</dt><dd>oui, 18 h</dd><dt>Relance des non-confirmés</dt><dd>oui, tous les 3 jours</dd></dl>
+      <h3>Budget de calcul</h3><dl class="kv"><dt>Durée maximale</dt><dd>2 min <span class="mut">(lecture seule : réglé sur l'instance)</span></dd></dl></div></div>
+</div></section>
+
+<section data-screen="admin-editions" data-step="menu" data-nav="none">
+<div class="content">
+  <div class="row sb"><h2>Éditions</h2><span class="row"><button class="btn" type="button">Comparer</button><button class="btn p" type="button">Nouvelle édition</button></span></div>
+  <div class="box acc" style="margin-bottom:12px"><h3>Phase de l'édition en cours</h3><div class="row"><span class="seg"><button type="button">Préparation</button><button type="button">Calcul</button><button class="on" type="button">Publiée</button><button type="button">Terminée</button></span><span class="mut">La phase fige les données de référence : publiée, la structure est gelée sauf déblocage.</span></div></div>
+  <table><tr><th>Édition</th><th>Phase</th><th>Active</th><th></th></tr>
+    <tr><td>Fête du jeu de Pierrefeuille 2027</td><td>Publiée</td><td><span class="chip on">active</span></td><td><button class="btn sm" type="button">Dupliquer</button></td></tr>
+    <tr><td>Fête du jeu de Pierrefeuille 2026</td><td>Terminée</td><td>—</td><td><button class="btn sm" type="button">Activer</button> <button class="btn sm" type="button">Dupliquer</button></td></tr></table>
+  <p class="mut">Seule l'édition active envoie des messages et ouvre les espaces des animateurs.</p>
+</div></section>
+
+<section data-screen="admin-comptes" data-step="menu" data-nav="none">
+<div class="content">
+  <div class="row sb"><h2>Comptes et droits</h2><button class="btn p" type="button">Nouveau compte</button></div>
+  <table><tr><th>Compte</th><th>Droit</th><th>Éditions</th><th>Dernière connexion</th><th></th></tr>
+    <tr><td>Nadia Colin</td><td>Administratrice</td><td>toutes</td><td>aujourd'hui</td><td><button class="btn sm" type="button">Modifier</button></td></tr>
+    <tr><td>Hugo Lefèvre</td><td>Organisateur</td><td>2027</td><td>hier</td><td><button class="btn sm" type="button">Modifier</button></td></tr>
+    <tr><td>Sophie Aubert</td><td>Lecture seule</td><td>2027</td><td>il y a 3 j</td><td><button class="btn sm" type="button">Modifier</button></td></tr>
+    <tr><td>Mathieu Blanc</td><td>RH</td><td>2027</td><td>il y a 6 j</td><td><button class="btn sm" type="button">Modifier</button></td></tr>
+    <tr><td>Camille Roux</td><td>Responsable de stand : Contes 6, Contes 2</td><td>2027</td><td>jamais</td><td><button class="btn sm" type="button">Modifier</button></td></tr></table>
+  <p class="mut">Administrateur : tout. Organisateur : tout dans ses éditions. Lecture seule : voit tout, ne change rien. RH : conformité et contacts. Responsable de stand : ses stands, en lecture.</p>
+</div></section>
+
+<section data-screen="admin-journal" data-step="menu" data-nav="none">
+<div class="content">
+  <div class="row sb"><h2>Historique des actions</h2><span class="seg" data-group="jr"><button class="on" data-show="j1">Actions</button><button data-show="j2">Connexions</button></span></div>
+  <div class="pn" data-group="jr" id="j1"><table><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Champs modifiés</th></tr>
+    <tr><td>28 nov. 14 h 12</td><td>Hugo Lefèvre</td><td>Calcul v7 lancé</td><td>—</td></tr>
+    <tr><td>28 nov. 11 h 03</td><td>Nadia Colin</td><td>Journée du 9 août figée</td><td>état</td></tr>
+    <tr><td>27 nov. 17 h 40</td><td>Nadia Colin</td><td>Stand modifié : Contes 6</td><td>effectif, horaires</td></tr></table>
+    <p class="mut">Une ligne dit qui a fait quoi et sur quel objet, jamais la valeur saisie.</p></div>
+  <div class="pn" data-group="jr" id="j2" hidden><table><tr><th>Quand</th><th>Compte</th><th>Résultat</th></tr><tr><td>29 nov. 08 h 12</td><td>Nadia Colin</td><td>connexion</td></tr><tr><td>28 nov. 22 h 51</td><td>inconnu</td><td><span class="chip bad">échec</span></td></tr><tr><td>28 nov. 22 h 52</td><td>inconnu</td><td><span class="chip bad">verrouillé 15 min</span></td></tr></table></div>
+</div></section>
+
+<section data-screen="admin-mcp" data-step="menu" data-nav="none">
+<div class="content">
+  <div class="row sb"><h2>Clé d'assistant IA (MCP)</h2><button class="btn p" type="button">Créer une clé</button></div>
+  <p>Une clé permet à un assistant IA de lire et de modifier l'édition à votre place, avec les droits que vous choisissez. Elle ne montre jamais les noms ni les dates de naissance des animateurs.</p>
+  <table><tr><th>Nom</th><th>Droit</th><th>Créée</th><th>Dernier usage</th><th></th></tr>
+    <tr><td>Assistant de Nadia</td><td>Lecture seule</td><td>12 oct.</td><td>hier</td><td><button class="btn sm" type="button">Révoquer</button></td></tr></table>
+  <div class="lock"><b>Une clé ne s'affiche qu'une fois</b> à sa création ; copiez-la tout de suite. Une clé révoquée cesse de fonctionner immédiatement.</div>
+</div></section>
+
+<section data-screen="aide" data-step="menu" data-nav="none">
+<div class="content">
+  <h2>Aide</h2>
+  <div class="cols c2"><div class="box"><h3>Cet écran</h3><p>L'aide s'ouvre pour l'écran où vous êtes : ici, comment relire une journée et la marquer relue.</p></div>
+    <div class="box"><h3>Nouveautés</h3><p>4.2 : le panneau de droite remplace les fenêtres ; la recherche répond à des questions.</p></div></div>
+</div></section>
+
+<section data-screen="legal" data-step="menu" data-nav="none">
+<div class="content">
+  <h2>Mentions légales et confidentialité</h2>
+  <p>Éditeur et hébergeur de l'instance, conditions d'usage, traitement des données personnelles (noms, dates de naissance, adresses), durée de conservation, vos droits.</p>
+</div></section>
+
+<!-- ===== AUTRES ESPACES ===== -->
+<section data-screen="esp-animateur" data-step="menu" data-nav="none">
+<div class="content"><div class="phone" style="margin:0 auto">
+  <div class="ph-h"><b>Espace d'Anna Baron</b><span>jeu. 12 août</span></div><div class="ph-b">
+    <div class="item"><b>Aujourd'hui</b><br>8 h–12 h Jeux de société 1 · 13 h–17 h Contes 6</div>
+    <button class="big p" type="button" style="margin-bottom:8px">Je confirme mon planning</button>
+    <button class="big" type="button" style="margin-bottom:8px">Je ne pourrai pas venir</button>
+    <button class="big" type="button" style="margin-bottom:8px">Déclarer mes jours de congé</button>
+    <button class="big" type="button" style="margin-bottom:8px">Demander un échange</button>
+    <button class="big" type="button" style="margin-bottom:8px">Mes contacts</button>
+    <button class="big" type="button">S'abonner à mon calendrier</button></div></div></div></section>
+
+<section data-screen="esp-responsable" data-step="menu" data-nav="none">
+<div class="content"><h2>Responsable de stand : Contes 6 <span class="chip">lecture seule</span></h2>
+  <p>Vous voyez le plan publié de vos stands uniquement.</p>
+  <table><tr><th>Quand</th><th>Qui</th></tr><tr><td>jeu. 12, 10 h–12 h</td><td><span class="chip bad">poste vide</span></td></tr><tr><td>jeu. 12, 13 h–17 h</td><td>Anna Baron, Léa Petit</td></tr></table>
+  <button class="btn" type="button">Imprimer la fiche du stand</button></div></section>
+
+<section data-screen="esp-rh" data-step="menu" data-nav="none">
+<div class="content"><h2>Espace ressources humaines</h2>
+  <p>Le rapport de conformité légale et les contacts, en lecture seule : <a href="#rel-conformite">voir le rapport</a>.</p>
+  <table><tr><th>Personne</th><th>Statut</th><th>Contact d'urgence</th></tr><tr><td>Léa Petit</td><td>mineure</td><td>Claire Petit, 06 12 34 56 78</td></tr><tr><td>Hugo Lefèvre</td><td>mineur</td><td>Paul Lefèvre, 06 98 76 54 32</td></tr></table></div></section>
+
+<section data-screen="esp-lecteur" data-step="menu" data-nav="none">
+<div class="content"><h2>Compte en lecture seule</h2>
+  <div class="lock"><b>Vous consultez.</b> Les boutons qui modifient le plan, les règles ou les fiches sont absents ; les noms de contact et les clés sont masqués.</div>
+  <p>Vous voyez les mêmes écrans que l'équipe, étape par étape : <a href="#relire">Relire</a>, <a href="#dif-publier">Diffuser</a>, <a href="#bilan-realise">Bilan</a>.</p></div></section>
+
+    </div><!-- /screens -->
+    <aside class="insp" id="insp" aria-label="Détail de la sélection">
+      <div class="ph"><h3 id="insp-t">Détail</h3><button class="xbtn" type="button" id="insp-x" aria-label="Fermer le panneau">Fermer</button></div>
+      <div data-p="seat"><p><b>Contes 6</b>, jeudi 12 août, 10 h–12 h<br><span class="chip bad">poste vide</span></p>
+        <h4>Remplacer par (classés)</h4>
+        <ol><li><b>Léa Petit</b> — coût −4, libre le matin, mineure : 7 h max OK</li><li><b>Hugo Lefèvre</b> — coût −9, a déjà 6 h ce jour</li><li><b>Éloïse Marchand</b> — coût −15, change de stand</li></ol>
+        <div class="ba"><div><span class="mut">Avant</span><br>1 poste vide<br>score −432</div><div><span class="mut">Après (Léa Petit)</span><br>0 poste vide<br>score −436</div></div>
+        <div class="acts"><button class="btn p" type="button">Placer Léa Petit</button><button class="btn" type="button">Simuler avant / après</button><button class="btn" type="button">Pourquoi ce choix ? (expliquer)</button><button class="btn" type="button">Verrouiller le poste</button><button class="btn" type="button">Libérer le poste</button><button class="btn" type="button">Marquer la personne absente</button><a class="btn" href="#prep-animateur-fiche">Ouvrir la fiche de Léa Petit</a><button class="btn" type="button">Voir tout le banc</button></div></div>
+      <div data-p="person"><p><b>Anna Baron</b> — adulte<br><span class="mut">Jeux de société, Contes · 54 h · confirmée</span></p>
+        <table><tr><td>jeu. 12</td><td>Jeux de société 1 8 h–12 h ; Contes 6 13 h–17 h</td></tr></table>
+        <div class="acts"><a class="btn p" href="#prep-animateur-fiche">Ouvrir la fiche 360°</a><button class="btn" type="button">Marquer absente</button><button class="btn" type="button">Verrouiller sur ses créneaux</button><button class="btn" type="button">Que se passe-t-il si elle est absente ?</button></div></div>
+      <div data-p="stand"><p><b>Contes 6</b> — Cour d'école<br><span class="mut">Effectif 2–3 · 10 h–17 h</span></p><p><span class="chip bad">1 poste vide</span> le 12, 10 h–12 h</p>
+        <div class="acts"><a class="btn p" href="#prep-stand-fiche">Ouvrir la fiche du stand</a><button class="btn" type="button">Imprimer la fiche</button><button class="btn" type="button">Verrouiller le stand ce jour</button></div></div>
+      <div data-p="rule"><p><b>Aucun poste vide</b><br><span class="mut">Règle d'organisation</span></p>
+        <dl class="kv"><dt>Niveau</dt><dd><select aria-label="Niveau"><option>obligatoire</option><option>préférence forte</option><option>préférence légère</option></select></dd><dt>Active</dt><dd>oui</dd><dt>Poids</dt><dd>—</dd><dt>Coût au dernier calcul</dt><dd>1 poste vide</dd></dl>
+        <div class="acts"><button class="btn p" type="button">Enregistrer et recalculer</button><button class="btn" type="button">Voir les postes concernés</button></div></div>
+      <div data-p="problem"><p><span class="chip bad">à corriger</span> <b>Poste vide, Contes 6</b><br><span class="mut">jeu. 12, 10 h–12 h</span></p>
+        <h4>Réparations proposées</h4><ol><li>Placer Léa Petit — coût −4</li><li>Placer Hugo Lefèvre — coût −9</li><li>Rouvrir le calcul sur la journée</li></ol>
+        <div class="acts"><button class="btn p" type="button">Appliquer la première</button><a class="btn" href="#jour-12">Ouvrir la journée</a></div></div>
+      <div data-p="swap"><p><b>Anna Baron ↔ Apolline Morin</b><br><span class="mut">dim. 15 août, matin</span></p>
+        <div class="ba"><div><span class="mut">Avant</span><br>score −432</div><div><span class="mut">Après</span><br>score −435<br><span class="ok-t">aucune règle cassée</span></div></div>
+        <div class="acts"><button class="btn p" type="button">Accepter</button><button class="btn" type="button">Refuser</button><a class="btn" href="#dif-echanges">Voir la fenêtre d'échange</a></div></div>
+    </aside>
+  </div><!-- /work -->
+  <div class="statusline" role="status">
+    <span class="s-plan"><a href="#calc-versions">Dernier calcul : v7, 28 nov. 14 h 12</a></span><span class="s-vide">Aucun calcul</span>
+    <span class="s-plan"><a href="#rel-problemes"><b>2</b> problèmes ouverts</a></span>
+    <span class="s-plan"><a href="#relire"><b>3 / 14</b> journées relues</a></span><span class="s-vide">0 journée</span>
+    <span class="run s-plan"><span><span class="dot"></span>Correction en cours, 0 : 18</span><button class="btn sm" type="button" data-stop="1">Arrêter</button></span>
+    <span class="run s-vide mut">Aucun calcul en cours</span>
+  </div>
+</div><!-- /frame -->
+</div><!-- /wrap -->
+
+<div class="phones">
+<div><p class="phone-note"><b>Écran pensé d'abord pour le téléphone</b> : le jour J, qui est où maintenant, absence et remplaçant en deux touches.</p>
+<section data-screen="tel-jour-j"><div class="frame phone">
+  <div class="ph-h"><b>Jour J · jeu. 12 août</b><span>10 h 42</span></div>
+  <div class="ph-b">
+    <div class="item hot"><b>Contes 6</b> <span class="chip bad">1 poste vide</span><br><span class="mut">Léa Petit seule jusqu'à 12 h</span></div>
+    <div class="item"><b>Jeux de société 1</b> <span class="chip ok">complet</span><br>Anna Baron, Antoine Roy</div>
+    <div class="item"><b>Motricité 7</b> <span class="chip ok">complet</span><br>Apolline Morin, Hugo Lefèvre</div>
+    <button class="big" type="button">Marquer quelqu'un absent</button>
+    <div class="sheet"><b>1. Antoine Roy est absent. Qui le remplace ?</b>
+      <div class="cand"><span><b>Hugo Lefèvre</b><br><span class="mut">libre, 400 m du stand</span></span><button class="btn sm" type="button">Placer</button></div>
+      <div class="cand"><span><b>Éloïse Marchand</b><br><span class="mut">libre dans 20 min</span></span><button class="btn sm" type="button">Placer</button></div>
+      <button class="big p" type="button" style="margin-top:8px">2. Placer Hugo Lefèvre</button></div>
+  </div></div></section></div>
+<div><p class="phone-note"><b>Écran pensé d'abord pour le téléphone</b> : tout ce qui attend une décision, réglé sur place.</p>
+<section data-screen="tel-a-traiter"><div class="frame phone">
+  <div class="ph-h"><b>À traiter</b><span>6</span></div>
+  <div class="ph-b">
+    <div class="item hot"><b>Poste vide</b> · Contes 6, jeu. 12, 10 h–12 h<div class="two"><button class="big p" type="button">Placer Léa Petit</button><button class="big" type="button">Autres choix</button></div></div>
+    <div class="item hot"><b>Pause sans relais</b> · Motricité 7, sam. 14<div class="two"><button class="big p" type="button">Placer un relais</button><button class="big" type="button">Voir</button></div></div>
+    <div class="item mid"><b>Demande d'échange</b> · Anna Baron ↔ Apolline Morin<div class="two"><button class="big p" type="button">Accepter</button><button class="big" type="button">Refuser</button></div></div>
+    <div class="item mid"><b>Indisponibilité</b> · Léa Petit, 17 août<div class="two"><button class="big p" type="button">Appliquer</button><button class="big" type="button">Refuser</button></div></div>
+    <div class="item mid"><b>Alerte météo</b> · canicule jeu. 19<div class="two"><button class="big p" type="button">Poser la consigne</button><button class="big" type="button">Ignorer</button></div></div>
+    <div class="item"><b>Journée à relire</b> · ven. 13 août<div class="two"><button class="big p" type="button">Marquer relue</button><button class="big" type="button">Ouvrir</button></div></div>
+  </div></div></section></div>
+</div>
+
+<div class="idx">
+<h2 style="margin:0 0 6px">Où retrouver chaque fonctionnalité</h2>
+<table>
+<tr><th>Fonctionnalité</th><th>Où elle vit dans cette maquette</th></tr>
+<tr><td class="fam" colspan="2">État de l'édition</td></tr>
+<tr><td>1. État de l'édition, à traiter, fil d'alertes</td><td>Les six étapes du bandeau (état et raison) · <a href="#relire">Relire (colonne « À traiter »)</a> · <a href="#vide">Préparer, édition vide</a> · <a href="#tel-a-traiter">À traiter sur téléphone</a></td></tr>
+<tr><td>2. Phase de l'édition</td><td><a href="#admin-editions">Éditions (phase)</a>, aussi dans le bandeau</td></tr>
+<tr><td class="fam" colspan="2">Préparer</td></tr>
+<tr><td>3. Stands, fiche, modifier en masse, copier les horaires</td><td><a href="#prep-stands">Stands</a> · <a href="#prep-stand-fiche">Fiche d'un stand</a></td></tr>
+<tr><td>4. Lieux (carte), typologies</td><td><a href="#prep-lieux">Lieux et typologies</a></td></tr>
+<tr><td>5. Calendrier et générateur</td><td><a href="#prep-calendrier">Calendrier</a></td></tr>
+<tr><td>6. Animateurs, fiche 360°, compétences, disponibilités, covoiturage</td><td><a href="#prep-animateurs">Animateurs</a> · <a href="#prep-animateur-fiche">Fiche 360°</a> · <a href="#prep-competences">Compétences</a> · <a href="#prep-dispos">Disponibilités et covoiturage</a></td></tr>
+<tr><td>7. Fichiers : importer, exporter, exemple, vérifier, archive</td><td><a href="#fichiers">Importer, exporter</a> (aussi en boutons sur les listes) · <a href="#bilan-cloture">archive de fin d'événement</a></td></tr>
+<tr><td class="fam" colspan="2">Planning</td></tr>
+<tr><td>8. Le plan en quatre vues</td><td><a href="#jour-12">Page d'une journée</a> : par personne (rail), par stand (tableau), carte ; par personne sur toute l'édition : <a href="#prep-animateur-fiche">fiche 360°</a></td></tr>
+<tr><td>9. Panneau d'un poste</td><td>Panneau de droite, depuis <a href="#jour-12">la journée</a>, <a href="#rel-risques">les risques</a> ou <a href="#jj-jour">le jour J</a></td></tr>
+<tr><td>10. Calculer, corriger, arrêter, courbe, résultat, file, recommencer</td><td><a href="#calc-lancer">Lancer et résultat</a> · bouton Arrêter dans la ligne d'état</td></tr>
+<tr><td>11. Versions du plan</td><td><a href="#calc-versions">Versions du plan</a></td></tr>
+<tr><td>12. État de chaque journée, imprimer</td><td><a href="#relire">Relire (quatorze journées)</a> · <a href="#jour-12">une journée</a></td></tr>
+<tr><td class="fam" colspan="2">Diagnostic (« Toute l'édition » dans Relire)</td></tr>
+<tr><td>13. Problèmes</td><td><a href="#rel-problemes">Problèmes</a> (groupe « À corriger »)</td></tr>
+<tr><td>14. Besoin en effectifs</td><td><a href="#rel-besoin">Besoin en effectifs</a> (groupe « À anticiper »)</td></tr>
+<tr><td>15. Risques</td><td><a href="#rel-risques">Risques</a> (« À anticiper »)</td></tr>
+<tr><td>16. Charge de travail</td><td><a href="#rel-charge">Charge de travail</a> (« Équité et confort »)</td></tr>
+<tr><td>17. Repas et pauses</td><td><a href="#rel-repas">Repas et pauses</a> (« Équité et confort »)</td></tr>
+<tr><td>18. Conformité légale</td><td><a href="#rel-conformite">Conformité légale</a> (« À corriger ») · <a href="#esp-rh">espace RH</a></td></tr>
+<tr><td class="fam" colspan="2">Règles (dans Calculer)</td></tr>
+<tr><td>19. Les règles en trois blocs et leur coût</td><td><a href="#calc-regles">Règles</a></td></tr>
+<tr><td>20. Ajustements entre personnes</td><td><a href="#calc-ajustements">Ajustements</a></td></tr>
+<tr><td>21. Verrouillages</td><td><a href="#calc-verrous">Verrouillages</a></td></tr>
+<tr><td>22. Consignes et alerte météo</td><td><a href="#calc-consignes">Consignes et météo</a></td></tr>
+<tr><td class="fam" colspan="2">Diffuser</td></tr>
+<tr><td>23. Publier, envoi, livraison, relances, confirmations</td><td><a href="#dif-publier">Publier</a></td></tr>
+<tr><td>24. Documents</td><td><a href="#dif-documents">Documents</a></td></tr>
+<tr><td>25. Échanges</td><td><a href="#dif-echanges">Échanges</a></td></tr>
+<tr><td class="fam" colspan="2">Jour J et bilan</td></tr>
+<tr><td>26. Le jour en cours, absences, signalements, horloge simulée</td><td><a href="#jj-jour">Le jour en cours</a> · <a href="#tel-jour-j">téléphone</a></td></tr>
+<tr><td>27. Écran mural</td><td><a href="#jj-mural">Écran mural</a></td></tr>
+<tr><td>28. Réalisé et planifié</td><td><a href="#bilan-realise">Réalisé et planifié</a> (Bilan)</td></tr>
+<tr><td class="fam" colspan="2">Administrer (menu à droite du bandeau)</td></tr>
+<tr><td>29. Paramètres, comptes et droits, historique, connexions, clé MCP</td><td><a href="#admin-parametres">Paramètres</a> · <a href="#admin-comptes">Comptes et droits</a> · <a href="#admin-journal">Historique et connexions</a> · <a href="#admin-mcp">Clé MCP</a></td></tr>
+<tr><td>30. Éditions : liste, créer, dupliquer, activer, comparer, mesures</td><td><a href="#admin-editions">Éditions</a> · <a href="#bilan-cloture">dupliquer, comparer</a> · <a href="#bilan-mesures">mesures de l'édition</a></td></tr>
+<tr><td>31. Aide, nouveautés, recherche Ctrl K, clair/sombre, FR/EN, mentions légales</td><td><a href="#aide">Aide et nouveautés</a> · <a href="#recherche">Recherche ouverte</a> · <a href="#legal">Mentions légales</a> · clair/sombre et FR/EN dans le menu</td></tr>
+<tr><td class="fam" colspan="2">Autres espaces (menu)</td></tr>
+<tr><td>32. Espace de l'animateur (téléphone)</td><td><a href="#esp-animateur">Espace animateur</a></td></tr>
+<tr><td>33. Responsable de stand</td><td><a href="#esp-responsable">Responsable de stand</a></td></tr>
+<tr><td>34. Ressources humaines</td><td><a href="#esp-rh">Espace RH</a></td></tr>
+<tr><td>35. Compte en lecture seule</td><td><a href="#esp-lecteur">Lecture seule</a></td></tr>
+</table></div>
+
+<script>
+(function(){
+  var frame=document.getElementById('frame'),state='plan';
+  var STEPS=[
+    {k:'prep',n:'Préparer',home:'prep-stands'},{k:'calc',n:'Calculer',home:'calc-lancer'},{k:'rel',n:'Relire',home:'relire'},
+    {k:'dif',n:'Diffuser',home:'dif-publier'},{k:'jour',n:'Jour J',home:'jj-jour'},{k:'bilan',n:'Bilan',home:'bilan-realise'}];
+  var ST={
+    plan:{prep:['done','Terminé','25 stands · 72 animateurs · 14 jours'],calc:['done','Plan v7 calculé','il y a 3 h · aucune règle obligatoire cassée'],
+      rel:['doing','3 journées relues sur 14','11 à relire · 2 problèmes ouverts'],
+      dif:['locked','Pas encore ouvert','Pourquoi : 11 journées restent à relire'],
+      jour:['locked','Pas encore ouvert','Pourquoi : s\'ouvre le 9 août 2027'],
+      bilan:['locked','Pas encore ouvert','Pourquoi : s\'ouvre après le 22 août 2027']},
+    vide:{prep:['doing','En cours','Il manque stands, calendrier, animateurs'],
+      calc:['locked','Pas encore ouvert','Pourquoi : rien à planifier, ni stand ni créneau'],
+      rel:['locked','Pas encore ouvert','Pourquoi : aucun plan calculé'],
+      dif:['locked','Pas encore ouvert','Pourquoi : aucun plan à diffuser'],
+      jour:['locked','Pas encore ouvert','Pourquoi : l\'édition n\'a encore aucune date'],
+      bilan:['locked','Pas encore ouvert','Pourquoi : pas d\'événement à mesurer']}};
+  var NAV={
+    prep:[['Le lieu et les horaires',[['Stands','prep-stands'],['Lieux et typologies','prep-lieux'],['Calendrier','prep-calendrier']]],['Les personnes',[['Animateurs','prep-animateurs'],['Compétences','prep-competences'],['Disponibilités et covoiturage','prep-dispos']]]],
+    calc:[['Calculer',[['Lancer et résultat','calc-lancer'],['Versions du plan','calc-versions']]],['Régler',[['Règles','calc-regles'],['Ajustements','calc-ajustements'],['Verrouillages','calc-verrous'],['Consignes et météo','calc-consignes']]]],
+    dif:[['',[['Publier','dif-publier'],['Documents','dif-documents'],['Échanges','dif-echanges']]]],
+    jour:[['',[['Le jour en cours','jj-jour'],['Écran mural','jj-mural']]]],
+    bilan:[['',[['Réalisé et planifié','bilan-realise'],['Mesures de l\'édition','bilan-mesures'],['Clôturer et préparer l\'an prochain','bilan-cloture']]]],
+    rapports:[['',[['Toute l\'édition','rel-edition']]],['À corriger',[['Problèmes','rel-problemes'],['Conformité légale','rel-conformite']]],['À anticiper',[['Besoin en effectifs','rel-besoin'],['Risques','rel-risques']]],['Équité et confort',[['Charge de travail','rel-charge'],['Repas et pauses','rel-repas']]]]};
+  var ALIAS={'prep-stand-fiche':'prep-stands','prep-animateur-fiche':'prep-animateurs'};
+  var TODO=[['todo','1 poste vide : Contes 6, jeu. 12, 10 h–12 h','jour-12'],['todo','1 pause sans relais : Motricité 7, sam. 14','rel-repas'],['todo','11 journées à relire','jour-12'],
+    ['warn','1 demande d\'échange : Anna Baron ↔ Apolline Morin','dif-echanges'],['warn','1 déclaration d\'indisponibilité : Léa Petit, 17 août','prep-dispos'],['warn','Alerte météo : canicule jeu. 19, consigne suggérée','calc-consignes'],
+    ['info','Incohérence : Maquillage 9 n\'a pas de lieu','prep-stands'],['info','Message de Nadia Colin : « Les 14 et 15 août dépendent de la météo. »','relire']];
+  var VIDE=[['todo','Aucun stand : ajoutez-en ou importez-les','prep-stands'],['todo','Aucun calendrier : générez la grille','prep-calendrier'],['todo','Aucun animateur : ajoutez-en ou importez un CSV','prep-animateurs'],['info','Pour essayer : charger un exemple','fichiers']];
+  var MK={todo:'!',warn:'~',info:'·',ok:'✓'};
+  var DAYS=[['lun. 9','figée',''],['mar. 10','relue',''],['mer. 11','relue',''],['jeu. 12','à relire','1 poste vide'],['ven. 13','à relire',''],['sam. 14','à relire','1 pause'],['dim. 15','à relire','1 échange'],
+    ['lun. 16','à relire',''],['mar. 17','à relire',''],['mer. 18','à relire',''],['jeu. 19','à relire','canicule'],['ven. 20','à relire',''],['sam. 21','à relire',''],['dim. 22','à relire','']];
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function li(l){return '<li class="'+l[0]+'"><a href="#'+l[2]+'"><span class="mk">'+MK[l[0]]+'</span><b>'+esc(l[1])+'</b></a></li>'}
+  function leftHtml(kind,cur){
+    if(kind==='atraiter')return '<h3>À traiter</h3><p class="mini">Les trois premières lignes bloquent la diffusion.</p><ul>'+TODO.map(li).join('')+'</ul>';
+    if(kind==='vide')return '<h3>Avant de calculer</h3><p class="mini">Ce qui manque pour ouvrir l\'étape suivante.</p><ul>'+VIDE.map(li).join('')+'</ul>';
+    if(kind==='days')return '<a class="head-l'+(cur==='all'?' cur':'')+'" href="#rel-edition">Toute l\'édition<br><small class="mut" style="font-weight:400">6 rapports en 3 groupes · 2 écarts</small></a><h3>Les quatorze journées</h3><ul class="days-l">'
+      +DAYS.map(function(d){var c=cur&&d[0].indexOf(cur)>=0&&cur!=='all';var s=d[1]==='figée'?'st-f':(d[1]==='relue'?'st-r':'st-a');
+        return '<li><a class="'+(c?'cur':'')+'" href="#jour-12"><b>'+d[0]+'</b><span class="'+s+'">'+d[1]+(d[2]?' · '+d[2]:'')+'</span></a></li>'}).join('')+'</ul>';
+    return '';
+  }
+  function navHtml(key,name){
+    var cur=ALIAS[name]||name;
+    return '<nav class="subnav" aria-label="Sections">'+NAV[key].map(function(g){
+      return '<div class="g">'+(g[0]?'<span>'+g[0]+'</span>':'')+g[1].map(function(t){return '<a href="#'+t[1]+'"'+(t[1]===cur?' class="on" aria-current="page"':'')+'>'+t[0]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
+  }
+  // wrap every screen: optional left column, sub-navigation, content
+  var screens=document.querySelectorAll('#screens > section[data-screen]');
+  screens.forEach(function(sec){
+    var content=sec.querySelector('.content'),name=sec.getAttribute('data-screen'),step=sec.getAttribute('data-step'),
+      left=sec.getAttribute('data-left')||'none',nav=sec.getAttribute('data-nav');
+    var lay=document.createElement('div');lay.className='layout'+(left==='none'?' nol':'');
+    var h='';
+    if(left!=='none')h+='<aside class="left">'+leftHtml(left,sec.getAttribute('data-cur'))+'</aside>';
+    h+='<div class="main">'+(nav&&nav!=='none'?navHtml(nav,name):'')+'<div class="pre-slot"></div></div>';
+    lay.innerHTML=h;
+    lay.querySelector('.main').appendChild(content);
+    sec.appendChild(lay);
+  });
+  function renderSteps(){
+    var cs=document.querySelector('#screens > section.show'),c=cs&&cs.getAttribute('data-step');
+    document.getElementById('steps').innerHTML=STEPS.map(function(s,i){
+      var st=ST[state][s.k],home=(state==='vide'&&s.k==='prep')?'vide':s.home;
+      return '<a class="step '+st[0]+(c===s.k?' cur':'')+'" href="#'+home+'"'+(c===s.k?' aria-current="step"':'')+'><b><span class="n">'+(st[0]==='done'?'✓':i+1)+'</span>'+s.n+'</b><small>'+st[1]+'</small><small class="why">'+st[2]+'</small></a>'}).join('');
+    var cnt=document.getElementById('cnt');cnt.textContent=state==='vide'?'0':'6';
+  }
+  function setBanners(){
+    screens.forEach(function(sec){
+      var slot=sec.querySelector('.pre-slot'),k=sec.getAttribute('data-step');
+      slot.innerHTML='';
+      if(state==='plan'&&ST.plan[k]&&ST.plan[k][0]==='locked')slot.innerHTML='<div class="pre"><b>Aperçu.</b> '+esc(ST.plan[k][2])+'. Vous pouvez lire cet écran, pas encore agir.</div>';
+    });
+  }
+  function closeInsp(){frame.classList.remove('insp')}
+  var q=document.getElementById('q'),sb=document.getElementById('search'),sg=document.getElementById('sugg');
+  function sugHtml(v){
+    if(!v)return '<h4>Questions prêtes</h4><a href="#relire"><b>Qui manque ?</b><span>1 poste vide, jeu. 12</span></a><a href="#dif-publier"><b>Qui n\'a pas confirmé ?</b><span>9 sur 52</span></a><a href="#recherche"><b>Que se passe-t-il si Antoine est absent ?</b><span>voir la réponse</span></a><h4>Actions</h4><a href="#calc-lancer">Calculer le planning</a><a href="#dif-publier">Publier le planning</a>';
+    return '<h4>Personnes</h4><a class="hl" href="#prep-animateur-fiche"><b>Antoine Roy</b><span>Jeux de société 2, jeu. 12</span></a><a href="#prep-animateur-fiche"><b>Antonin Faure</b><span>Cuisine</span></a>'
+      +'<h4>Stands</h4><a href="#prep-stand-fiche"><b>Jardin des plantes 8</b><span>Grande halle</span></a>'
+      +'<h4>Journées</h4><a href="#jour-12"><b>jeudi 12 août</b><span>Antoine Roy y est placé</span></a>'
+      +'<h4>Actions</h4><a href="#jj-jour">Marquer Antoine Roy absent</a>'
+      +'<h4>Questions</h4><a href="#recherche"><b>Que se passe-t-il si Antoine est absent ?</b></a><div class="ans">3 postes à remplacer le jeudi 12 ; 2 remplaçants sans règle cassée, coût léger.</div>';
+  }
+  function openSearch(){sg.innerHTML=sugHtml(q.value.trim());sb.classList.add('open')}
+  q.addEventListener('focus',openSearch);q.addEventListener('input',openSearch);
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();q.select()}
+    if(e.key==='Escape'){sb.classList.remove('open');closeInsp()}
+  });
+  document.addEventListener('click',function(e){
+    if(!sb.contains(e.target)&&!(document.querySelector('#screens > section.show[data-force-search]')))sb.classList.remove('open');
+    var ins=e.target.closest('[data-insp]');
+    if(ins){var k=ins.getAttribute('data-insp');
+      document.querySelectorAll('#insp [data-p]').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-p')===k)});
+      document.getElementById('insp-t').textContent={seat:'Poste',person:'Personne',stand:'Stand',rule:'Règle',problem:'Problème',swap:'Demande d\'échange'}[k];
+      frame.classList.add('insp');return}
+    if(e.target.closest('#insp-x')){closeInsp();return}
+    var t=e.target.closest('[data-toast]');if(t){t.textContent='Fait';t.disabled=true;return}
+    var st=e.target.closest('[data-stop]');if(st){document.querySelectorAll('[data-stop]').forEach(function(b){b.textContent='Arrêté';b.disabled=true});return}
+    var b=e.target.closest('.seg button');if(!b)return;
+    var seg=b.parentNode;
+    if(b.hasAttribute('data-state')){
+      state=b.getAttribute('data-state');frame.setAttribute('data-state',state);
+      seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+      setBanners();location.hash=state==='vide'?'vide':'relire';route();return}
+    seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    var g=seg.getAttribute('data-group');
+    if(g&&b.hasAttribute('data-show'))document.querySelectorAll('.pn[data-group="'+g+'"]').forEach(function(p){p.hidden=(p.id!==b.getAttribute('data-show'))});
+  });
+  document.getElementById('steps').addEventListener('click',function(e){
+    var a=e.target.closest('a.step.locked');if(a&&state==='vide')e.preventDefault();
+  });
+  document.getElementById('theme').addEventListener('click',function(){
+    var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme',dark?'light':'dark');
+  });
+  function route(){
+    var n=location.hash.replace('#','');
+    if(n.indexOf('tel-')===0){var t=document.querySelector('[data-screen="'+n+'"]');if(t)t.scrollIntoView({block:'start'});return}
+    var all=document.querySelectorAll('#screens > section[data-screen]'),found=null;
+    all.forEach(function(s){if(s.getAttribute('data-screen')===n)found=s});
+    if(!found){n=state==='vide'?'vide':'relire';all.forEach(function(s){if(s.getAttribute('data-screen')===n)found=s})}
+    all.forEach(function(s){s.classList.toggle('show',s===found)});
+    closeInsp();document.getElementById('menu').removeAttribute('open');
+    if(found.hasAttribute('data-force-search')){q.value='anto';openSearch()}else{if(q.value==='anto')q.value='';sb.classList.remove('open')}
+    renderSteps();
+  }
+  window.addEventListener('hashchange',route);
+  setBanners();route();
+  // self-check
+  if(!document.querySelector('#screens > section.show'))console.error('no screen shown');
+})();
+</script>
