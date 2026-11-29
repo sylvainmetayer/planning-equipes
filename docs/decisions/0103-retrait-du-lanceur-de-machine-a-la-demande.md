@@ -1,6 +1,6 @@
 # 0103 — Retrait du lanceur de machine à la demande
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté ; table `machine_calcul` supprimée par [0133](0133-la-5-0-retire-sans-convertir.md)
 - **Date** : novembre 2026
 - **Portée** : résolution (`service/solve`), configuration, déploiement
 - **Remplace en partie** : [0086](0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md) (la machine démarrée par un crochet HTTP ; le worker permanent et son contrat restent)

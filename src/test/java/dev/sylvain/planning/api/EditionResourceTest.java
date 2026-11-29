@@ -358,7 +358,7 @@ class EditionResourceTest {
                 .contentType("application/json")
                 .body(
                         "{\"code\":\"STAND-HORAIRE\",\"nom\":\"Stand à plages\",\"typologiesProposees\":[\"STRATEGIE\"],\"effectifMin\":1,\"effectifMax\":2,"
-                                + "\"indisponibilites\":[{\"date\":\"2026-07-08\","
+                                + "\"plages\":[{\"mode\":\"FERMETURE\",\"date\":\"2026-07-08\","
                                 + "\"heureDebut\":\"09:00:00\",\"heureFin\":\"10:00:00\"}]}")
                 .when()
                 .post("/api/stands")
@@ -393,9 +393,9 @@ class EditionResourceTest {
                 .then()
                 .statusCode(200)
                 .body("find { it.id == '" + stand + "' }.code", org.hamcrest.Matchers.equalTo("STAND-HORAIRE"))
-                .body("find { it.id == '" + stand + "' }.indisponibilites.size()", org.hamcrest.Matchers.equalTo(1))
+                .body("find { it.id == '" + stand + "' }.plages.size()", org.hamcrest.Matchers.equalTo(1))
                 .body(
-                        "find { it.id == '" + stand + "' }.indisponibilites[0].heureDebut",
+                        "find { it.id == '" + stand + "' }.plages[0].heureDebut",
                         org.hamcrest.Matchers.equalTo("09:00:00"));
     }
 
@@ -498,7 +498,7 @@ class EditionResourceTest {
                         + "\"coupureRepasSoirDebut\":\"18:30:00\",\"coupureRepasSoirFin\":\"20:30:00\","
                         + "\"heureDebutSoiree\":\"22:00:00\",\"dureeVacationMaxMinutes\":300}")
                 .when()
-                .put("/api/parametres-legaux")
+                .put("/api/parametres/legal")
                 .then()
                 .statusCode(200);
         given().header(HEADER, source)
@@ -514,7 +514,7 @@ class EditionResourceTest {
 
         given().header(HEADER, copie)
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .body("heureDebutSoiree", org.hamcrest.Matchers.equalTo("22:00:00"))

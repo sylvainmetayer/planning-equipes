@@ -192,11 +192,10 @@ public class PlanSnapshotService {
      *                   view and the restore guard must not disagree on what
      *                   "périmé" means
      */
-    @Schema(requiredProperties = {"automatique", "id", "nombreAffectations", "origine", "perime"})
+    @Schema(requiredProperties = {"id", "nombreAffectations", "origine", "perime"})
     public record SnapshotMeta(
             long id,
             String libelle,
-            boolean automatique,
             Origine origine,
             String score,
             int nombreAffectations,
@@ -222,8 +221,7 @@ public class PlanSnapshotService {
     /**
      * Where a version comes from: asked by a person, taken before a solve, or
      * the plan the animateurs were sent. The one column that tells the three
-     * apart (ADR 0108); {@code automatique} on the wire is kept for the 3.x
-     * screen and is {@code origine == AVANT_CALCUL}.
+     * apart (ADR 0108).
      */
     public enum Origine {
         MANUELLE,
@@ -346,7 +344,6 @@ public class PlanSnapshotService {
                 SnapshotMeta meta = new SnapshotMeta(
                         rs.getLong("id"),
                         libelle,
-                        origine == Origine.AVANT_CALCUL,
                         origine,
                         score,
                         affectations.size(),
@@ -1064,7 +1061,6 @@ public class PlanSnapshotService {
         return new SnapshotMeta(
                 rs.getLong("id"),
                 rs.getString("libelle"),
-                origine == Origine.AVANT_CALCUL,
                 origine,
                 rs.getString("score"),
                 rs.getInt("nombre_affectations"),

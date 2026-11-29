@@ -22,8 +22,7 @@ import { resumeDeficit } from './formation';
 
 /**
  * « À former » : who to train, typologie by typologie — a section of the
- * Diagnostic's Risques tab, which carries its heading; once a tab of its own,
- * `?onglet=former` now lands there.
+ * Diagnostic's Risques tab, which carries its heading.
  *
  * The shortage shown is the Besoin tab's and the Fragilité section's, read from
  * `GET /api/formation`, which reuses both reports rather than defining a

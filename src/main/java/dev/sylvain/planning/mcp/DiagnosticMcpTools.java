@@ -270,44 +270,11 @@ public class DiagnosticMcpTools {
         return new RepasPausesView(choisie, null, analyzeWalks(date, edition));
     }
 
-    @Deprecated
-    @Tool(
-            name = "volumes",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_besoin (section volumetrie). "
-                            + "Volumétrie réelle du problème que construirait la prochaine résolution : nombre "
-                            + "d'animateurs, de postes à pourvoir et de contraintes ad hoc, heures à pourvoir (somme des durées "
-                            + "effectives des postes) et heures offertes (plafond légal de ce que les animateurs peuvent travailler "
-                            + "sur l'événement, jours d'indisponibilité déduits). Les postes ne dépendent que des stands et des créneaux : "
-                            + "ils sont comptés avant la saisie d'aucun animateur, et tout est à zéro sans stand ou sans créneau.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    ProblemScaleService.ProblemScale volumes(
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private ProblemScaleService.ProblemScale volumes(String edition) {
         return problemScaleService.compute();
     }
 
-    @Deprecated
-    @Tool(
-            name = "analyser_faisabilite",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_besoin (section faisabilite). "
-                    + "Diagnostic de faisabilité avant résolution : calcul de capacité en Java pur (aucune "
-                    + "résolution lancée) sur les données de référence courantes, listant les causes structurellement "
-                    + "bloquantes : créneau en sous-effectif, contraintes ad hoc contradictoires, affectation forcée "
-                    + "intenable (jour déclaré indisponible, règle dure sur toutes les places de sa portée, "
-                    + "emploi du temps verrouillé), plafond de jours travaillés d'affilée intenable ou tendu sur "
-                    + "la grille ou le plan en place.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    FeasibilityReport analyzeFeasibility(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private FeasibilityReport analyzeFeasibility(String edition) {
         return feasibilityAnalyzer.analyze(
                 referenceDataService.listAnimateurs(),
                 referenceDataService.listSolvedStands(),
@@ -349,28 +316,7 @@ public class DiagnosticMcpTools {
      * The same reading as {@code GET /api/planning/enchainements}: animateurs
      * by id, stands and emplacements by id, nothing else about a person.
      */
-    @Deprecated
-    @Tool(
-            name = "analyser_enchainements",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_repas_pauses (section enchainements). "
-                    + "Les enchaînements serrés du planning persisté : deux postes consécutifs d'un même "
-                    + "animateur le même jour, sur deux emplacements géolocalisés différents, dont le battement ne "
-                    + "laisse pas le temps d'aller de l'un à l'autre à pied (distance à vol d'oiseau × facteur de "
-                    + "détour ÷ vitesse de marche, arrondi à la minute supérieure), ou ne le laisse qu'en mangeant la "
-                    + "pause légale (walkOnBreak). Pour chacun : ids de l'animateur, des postes, des stands et "
-                    + "des emplacements, heures, distance, trajet, battement et minutes manquantes au-delà de la "
-                    + "tolérance. Toutes les paires, battement nul compris, et le passé aussi. Lu sous les réglages "
-                    + "de trajet courants, sans lancer de résolution ; geolocated=false dit qu'aucun "
-                    + "trajet n'était calculable. Filtrable par date.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    WalkSequenceAnalyzer.WalkSequenceReport analyzeWalks(
-            @ToolArg(description = "Date (AAAA-MM-JJ) : ne garder que ce jour", required = false) String date,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private WalkSequenceAnalyzer.WalkSequenceReport analyzeWalks(String date, String edition) {
         WalkSequenceAnalyzer.WalkSequenceReport rapport = walkSequenceAnalyzer.analyze(
                 persistenceService.loadPersistedPlanning(),
                 referenceDataService.getParametresQualite(),
@@ -396,30 +342,7 @@ public class DiagnosticMcpTools {
      * caller drifted from the real problem, badly — recurring horaires and the
      * reduced effectif during meal windows both change the count.
      */
-    @Deprecated
-    @Tool(
-            name = "analyser_effectifs",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_besoin (section borne). "
-                    + "Combien d'animateurs il faut au minimum pour couvrir l'événement, et pourquoi : pic "
-                    + "simultané, pic avec pause, charge horaire de la semaine la plus chargée, rotation sur les jours "
-                    + "(nul ne travaille plus de six jours par semaine ISO), coupure repas (une grille qui ne s'arrête "
-                    + "jamais entre le matin et l'après-midi ne se tient pas à son seul pic ; nulle quand la règle est "
-                    + "désactivée), jour et semaine critiques, le détail par jour "
-                    + "et par semaine, plus le goulot par typologie : les mêmes bornes sur les sièges d'une seule typologie, "
-                    + "face aux animateurs qui la déclarent. Calcul en Java pur, aucune résolution lancée. Le minimum "
-                    + "est la borne exacte (flot maximal sur les jours de repos) que l'onglet Besoin du Diagnostic donne pour réponse "
-                    + "par défaut ; il ignore compétences et repos quotidien, que seul un calcul par équipe fictive "
-                    + "(option avancée de l'écran) vérifie ; minimumAvecIndisponibilites y "
-                    + "ajoute, à part, une projection sur les indisponibilités déjà déclarées. Répond avant la saisie "
-                    + "d'aucun animateur : les sièges ne dépendent que des stands et des créneaux, et "
-                    + "referentielsManquants nomme ce qui n'est pas encore saisi.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    StaffingSummary analyzeEffectifs(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private StaffingSummary analyzeEffectifs(String edition) {
         return staffingService.analyzeEdition();
     }
 
@@ -429,27 +352,7 @@ public class DiagnosticMcpTools {
      * screen and the CSV name them, an assistant reads who they are through
      * the tools that anonymise.
      */
-    @Deprecated
-    @Tool(
-            name = "plan_formation",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_risques (section former). "
-                    + "Plan de formation suggéré, typologie par typologie : pour chaque typologie en déficit — "
-                    + "manque signalé par consulter_besoin (section borne), ou au moins un couple stand × créneau tenu par un seul "
-                    + "spécialiste ou aucun dans la fragilité du planning persisté —, les chiffres de ces deux "
-                    + "analyses (manque, competencesRares, groupesSansSpecialiste, postesIrremplacables), les jours "
-                    + "en tension, et les candidats à former : animateurs DEBUTANT ou AUTONOME sur la typologie, "
-                    + "jamais un REFERENT, un polyvalent ni une personne sans la compétence. Tri affiché : jours en "
-                    + "tension où le candidat est disponible, puis souhait, puis niveau (AUTONOME avant DEBUTANT). "
-                    + "Une typologie sans candidat relève du recrutement. Ids seulement, aucun nom. Lecture seule, "
-                    + "aucune résolution ni simulation ; sans planning persisté, seule la partie besoin parle "
-                    + "(planPersiste = false).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    PlanFormationView suggestTrainingPlan(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private PlanFormationView suggestTrainingPlan(String edition) {
         return PlanFormationView.of(formationService.plan());
     }
 
@@ -459,74 +362,18 @@ public class DiagnosticMcpTools {
      * a count: the screen names who holds a game, an assistant reads who they
      * are through the tools that anonymise.
      */
-    @Deprecated
-    @Tool(
-            name = "analyser_typologies",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_besoin (section typologie). "
-                    + "Le planning persisté lu par typologie de jeu, sur toute l'édition : pour chaque typologie "
-                    + "(celles du référentiel, tenues ou non, et celles qu'un stand propose sans que le référentiel "
-                    + "les déclare), les heures et les postes tenus, les heures jour par jour (heuresParJour, un jour "
-                    + "sans poste tenu n'y figure pas), et quatre listes d'animateurs par id avec leur compte : "
-                    + "affectés (assis à ce jeu par le plan), compétents (le référentiel les y habilite), compétents "
-                    + "jamais affectés (une réserve inemployée) et affectés sans la compétence. Les mêmes chiffres "
-                    + "que la page Planning, par typologie. Lu sans lancer de résolution ; ids seulement, aucun nom.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    TypologiesView analyzeGameCategories(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private TypologiesView analyzeGameCategories(String edition) {
         return TypologiesView.of(typologieAnalyzer.rapport());
     }
 
     /**
      * The same computation as {@code GET /api/marge}, through the same
-     * {@link MargeService}. Where {@code analyser_effectifs} answers « combien
+     * {@link MargeService}. Where the {@code borne} section answers « combien
      * faut-il recruter » over the whole event, this one says <em>when</em> the
      * capacity is tight — which is the question a withdrawal, a recruitment or
      * one opening window fewer actually turns on.
      */
-    @Deprecated
-    @Tool(
-            name = "analyser_marge",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_besoin (section marge) ou consulter_risques (section tension). "
-                            + "La marge disponible, jour par jour et tranche horaire par tranche horaire : animateurs "
-                            + "disponibles à ce moment-là moins sièges à pourvoir. Les tranches sont les créneaux de la grille, "
-                            + "donc lisibles aussi bien en amplitudes qu'en vacations. Deux modes : « avant » (par défaut) "
-                            + "compare la capacité brute — qui n'a pas déclaré cette date indisponible — aux sièges qu'une "
-                            + "résolution devrait pourvoir, et répond avant toute résolution ; « apres » lit le planning "
-                            + "persisté et ne compte libre que celui qui n'est pas déjà sur un siège qui chevauche, qui "
-                            + "respecte la pause légale entre vacations de part et d'autre, et que les règles dures laissent "
-                            + "prendre un siège de la tranche — face aux seuls sièges restés vides. Chaque journée porte sa "
-                            + "pire tranche, et le rapport la pire de l'événement. Calcul en Java pur, aucune résolution "
-                            + "lancée, compétences hors périmètre (voir consulter_besoin, section borne, pour le goulot par typologie). "
-                            + "Lecture optimiste : une tranche annoncée négative l'est, une tranche confortable ne le "
-                            + "garantit pas. Troisième mode, « tension » : la marge « apres » croisée avec la fragilité "
-                            + "du même planning persisté, chaque tranche notée CRITIQUE, ELEVEE, SURVEILLEE ou CALME par "
-                            + "des règles nommées (motifs : SIEGES_VIDES_NON_COUVRABLES, SIEGE_IRREMPLACABLE, "
-                            + "STAND_SANS_SPECIALISTE, MARGE_NULLE_AVEC_SIEGES_VIDES, FRAGILES_AU_DELA_DE_LA_MARGE, "
-                            + "SIEGES_FRAGILES, SPECIALISTE_UNIQUE_SANS_RENFORT), avec tous les sièges irremplaçables de la "
-                            + "tranche, sans troncature, et les animateurs et stands en cause par id seulement ; une "
-                            + "tranche déjà commencée est passee, sans gravité.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    MarginReading analyzeMargin(
-            @ToolArg(
-                            description = "« avant » (défaut) : capacité brute contre besoin ; « apres » : les "
-                                    + "personnes réellement libres sur le planning persisté ; « tension » : la "
-                                    + "marge « apres » croisée avec la fragilité, en quatre niveaux de gravité",
-                            required = false)
-                    String mode,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        if ("tension".equalsIgnoreCase(mode)) {
-            return margeService.tension();
-        }
+    private MarginReading analyzeMargin(String mode, String edition) {
         return margeService.analyzeEdition("apres".equalsIgnoreCase(mode) ? Mode.APRES : Mode.AVANT);
     }
 
@@ -673,35 +520,7 @@ public class DiagnosticMcpTools {
      * its own so that no name crosses MCP — the analyzer's own views carry the
      * animateur's display name for the screens.
      */
-    @Deprecated
-    @Tool(
-            name = "analyser_pauses",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_repas_pauses (section pauses). "
-                    + "La rotation des pauses légales du planning persisté : pour chaque animateur et chaque "
-                    + "jour, les séquences de travail ininterrompu, la pause due (20 min à la sixième heure, 30 min à "
-                    + "4 h 30 pour un mineur) posée de telle heure à telle heure — une personne à la fois par stand, au "
-                    + "plus tard possible —, le stand tenu et les collègues présents pendant la pause, plus les trous déjà "
-                    + "planifiés par la grille, et la coupure repas due par chaque journée à cheval sur une fenêtre "
-                    + "repas — avec le plus grand trou libre que la journée y laisse, donc ce qui manque quand la règle "
-                    + "coupureRepasObligatoire mord. Lu sous les paramètres légaux et les fenêtres repas courants, "
-                    + "sans lancer de résolution. Une pause due est soit un trou dans la grille, soit relayée : une "
-                    + "pause sans relais est un écart dur. Filtrable par date, par stand, ou aux seules pauses sans "
-                    + "relais.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    PausesView analyzePauses(
-            @ToolArg(description = "Date (AAAA-MM-JJ) : ne garder que ce jour", required = false) String date,
-            @ToolArg(description = "Id de stand : ne garder que les pauses tenues sur ce stand", required = false)
-                    String standId,
-            @ToolArg(
-                            description = "true : ne garder que les pauses sans relais possible sur le stand",
-                            required = false)
-                    Boolean sansRelaisSeulement,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private PausesView analyzePauses(String date, String standId, Boolean sansRelaisSeulement, String edition) {
         PauseAnalyzer.RapportPauses rapport = pauseAnalyzer.analyze(
                 persistenceService.loadPersistedPlanning(),
                 referenceDataService.getParametresLegaux(),

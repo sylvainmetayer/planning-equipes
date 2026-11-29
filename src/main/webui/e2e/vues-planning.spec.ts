@@ -23,9 +23,7 @@ test('Charge liste les animateurs du planning enregistré, heures pour la paie c
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
-  // The former Heures address lands on the Diagnostic's Charge, which absorbed it.
-  await page.goto('/hours');
-  await expect(page).toHaveURL(/\/diagnostic\?.*onglet=charge/);
+  await page.goto('/diagnostic?onglet=charge');
   await expect(page.locator('#contenu')).toContainText('Heures pour la paie (CSV)');
   await expect(page.locator('#contenu')).toContainText('E2E');
   await page.context().close();
@@ -64,8 +62,7 @@ test('la liste des stands montre les stands ensemencés', async ({ browser }) =>
 
 test('les jours de repos se lisent au pied du planning par personne', async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/repos');
-  await expect(page).toHaveURL(/\/journee\?.*vue=personne/);
+  await page.goto('/journee?vue=personne');
   await expect(page.locator('#contenu')).toContainText('Alice E2E');
   await expect(page.locator('#contenu')).toContainText('Au repos ce jour-là');
   await page.context().close();

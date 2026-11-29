@@ -33,8 +33,6 @@ function stand(id: string, nom: string, typologiesProposees: string[]): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }
@@ -302,8 +300,6 @@ describe('TypologiesPage table', () => {
         premium: false,
         niveauEffort: 'NORMAL',
         emplacement: null,
-        indisponibilites: [],
-        ouvertures: [],
         horaires: [],
       },
     ]);

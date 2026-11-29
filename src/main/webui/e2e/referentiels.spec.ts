@@ -231,9 +231,8 @@ test.describe('typologies', () => {
   // every figure a way to where it is acted on.
   test('le besoin par typologie renvoie chaque chiffre là où on agit', async ({ browser }) => {
     const page = await pageAdmin(browser, admin);
-    // The former address lands on the section, which draws the table (the
-    // landing's `section` leaves the address once obeyed).
-    await page.goto('/typologies-planning');
+    // The landing's `section` leaves the address once obeyed.
+    await page.goto('/diagnostic?onglet=besoin&section=typologie');
     await expect(page).toHaveURL(/\/diagnostic\?onglet=besoin/);
     const table = page.locator('.besoin-typologie-table');
     await expect(table).toBeVisible();
@@ -259,7 +258,8 @@ let standModeleId = '';
 interface StandLu {
   id: string;
   horaires: { id: number | null; fenetres: { heureDebut: string }[] }[];
-  ouvertures: { id: number | null; date: string; heureDebut: string }[];
+  /** Every dated window; the stands of these tests carry openings only. */
+  plages: { id: number | null; date: string; heureDebut: string }[];
 }
 
 async function lireStand(id: string): Promise<StandLu> {
@@ -285,8 +285,14 @@ test.describe('horaires de stand', () => {
         effectifMax: 1,
         reserveMajeurs: false,
         horaires: [{ mode: 'OUVERTURE', jours: 'TOUS', fenetres: [{ heureDebut: '10:00:00' }] }],
-        ouvertures: [
-          { date: SEED.jour, heureDebut: '11:00:00', heureFin: '12:00:00', motif: 'Inauguration' },
+        plages: [
+          {
+            mode: 'OUVERTURE',
+            date: SEED.jour,
+            heureDebut: '11:00:00',
+            heureFin: '12:00:00',
+            motif: 'Inauguration',
+          },
         ],
       },
     });
@@ -335,14 +341,14 @@ test.describe('horaires de stand', () => {
     expect(cible.horaires[0].id).not.toBe(modele.horaires[0].id);
     // The edition has days: the rule is also unfolded into plages on them (ADR 0104), the dated
     // exception of the seeded day keeping its own day.
-    const exceptionCible = cible.ouvertures.filter((each) => each.date === SEED.jour);
+    const exceptionCible = cible.plages.filter((each) => each.date === SEED.jour);
     expect(exceptionCible).toHaveLength(1);
     expect(exceptionCible[0].id).not.toBe(
-      modele.ouvertures.find((each) => each.date === SEED.jour)?.id,
+      modele.plages.find((each) => each.date === SEED.jour)?.id,
     );
     expect(exceptionCible[0].heureDebut).toMatch(/^11:00/);
     // Every other day the edition has (the seed carries a single one, so there may be none) carries the unfolded rule.
-    const deplies = cible.ouvertures.filter((each) => each.date !== SEED.jour);
+    const deplies = cible.plages.filter((each) => each.date !== SEED.jour);
     expect(deplies.every((each) => each.heureDebut.startsWith('10:00'))).toBe(true);
     await page.context().close();
   });
@@ -408,10 +414,10 @@ test.describe('horaires de stand', () => {
       expect(stand.horaires, id).toHaveLength(1);
       expect(stand.horaires[0].fenetres[0].heureDebut).toMatch(/^10:00/);
       // The rule is unfolded on the days of the edition; the exception of the seeded day stays alone on it.
-      const duJour = stand.ouvertures.filter((each) => each.date === SEED.jour);
+      const duJour = stand.plages.filter((each) => each.date === SEED.jour);
       expect(duJour, id).toHaveLength(1);
       expect(duJour[0].heureDebut, id).toMatch(/^11:00/);
-      expect(stand.ouvertures.length, id).toBe((await lireStand(standModeleId)).ouvertures.length);
+      expect(stand.plages.length, id).toBe((await lireStand(standModeleId)).plages.length);
     }
     // The model itself was not in the selection and keeps its own rows.
     expect((await lireStand(standModeleId)).horaires).toHaveLength(1);

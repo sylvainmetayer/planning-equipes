@@ -52,7 +52,7 @@ class DiagnosticPlanMcpToolsTest {
     @AfterEach
     void clearEdition() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     @Test
@@ -101,7 +101,7 @@ class DiagnosticPlanMcpToolsTest {
     @Test
     void diagnosticWithoutAPersistedPlanSaysSo() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
 
         assertThatThrownBy(() -> solveurTools.diagnosePlan(null, "E1"))
                 .isInstanceOf(IllegalStateException.class)
@@ -110,9 +110,9 @@ class DiagnosticPlanMcpToolsTest {
 
     private void solvedPlanning() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
-        JobMcpView job = solveurTools.startSolver(1L, null, null, null, "E1");
+        JobMcpView job = solveurTools.startCalcul(1L, null, null, null, "E1");
         assertThat(awaitFinished(job.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
     }
 
@@ -121,7 +121,7 @@ class DiagnosticPlanMcpToolsTest {
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(
-                        () -> solveurTools.solverStatus(jobId),
+                        () -> solveurTools.consultCalcul(jobId, null).calcul(),
                         job -> job != null && ETATS_TERMINAUX.contains(job.status()));
     }
 

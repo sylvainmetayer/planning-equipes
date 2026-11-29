@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Chaque jour porte 3 créneaux (MATIN/APREM/SOIREE) espacés d'au moins la pause
 # légale — un trou plus court compterait comme travaillé et allongerait la
 # séquence — et avec au moins 11 h entre la SOIREE d'un jour et le MATIN du
@@ -558,77 +558,101 @@ stands:
     reserveMajeurs: false
     emplacementId: CENTRE-VILLE
     niveauEffort: EPUISANT
-    ouvertures:
+    plages:
       - date: 2026-07-08
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-08
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-09
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-09
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-10
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-10
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-11
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-11
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-12
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-12
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-13
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-13
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-14
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-14
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-15
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-15
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-16
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-16
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-17
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-17
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-18
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-18
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
       - date: 2026-07-19
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "15:00"
       - date: 2026-07-19
+        mode: OUVERTURE
         heureDebut: "15:30"
         heureFin: "16:00"
 animateurs:

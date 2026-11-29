@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Cas dégénéré 13 : huit cents contraintes ad hoc sur une semaine.
 # Cinq cents incompatibilités et trois cents affinités, tirées pour qu'aucune ne
 # contredise une autre. Le contrôle des contradictions compare les exceptions

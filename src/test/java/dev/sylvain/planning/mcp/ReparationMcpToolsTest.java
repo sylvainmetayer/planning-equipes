@@ -58,14 +58,16 @@ class ReparationMcpToolsTest {
     @AfterEach
     void clearEdition() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     @Test
     void suggestsCandidatesThenAppliesOne() {
         AffectationView poste = premierPostePourvu();
 
-        SuggestionsView suggestions = planningTools.suggestRepairs(poste.posteId(), 5, null, "E1");
+        SuggestionsView suggestions = planningTools
+                .simulateAffectation(poste.posteId(), "candidats", null, null, 5, null, "E1")
+                .candidats();
 
         assertThat(suggestions.posteId()).isEqualTo(poste.posteId());
         assertThat(suggestions.animateurActuelId()).isEqualTo(poste.animateurId());
@@ -78,12 +80,15 @@ class ReparationMcpToolsTest {
     void assigningAPosteHandsItOverWithoutASolve() {
         AffectationView poste = premierPostePourvu();
 
-        var reaffectation = planningTools.assignPoste(poste.posteId(), null, "E1");
+        var reaffectation = planningTools
+                .modifyAffectation(poste.posteId(), "affecter", null, null, null, "E1")
+                .affectation();
 
         assertThat(reaffectation.animateurPrecedentId()).isEqualTo(poste.animateurId());
         assertThat(reaffectation.animateurId()).isNull();
         assertThat(planningTools
-                        .listAffectations(null, null, null, null, null, "E1")
+                        .consultPlanning("affectations", null, null, null, null, null, "E1")
+                        .affectations()
                         .affectations())
                 .filteredOn(vue -> vue.posteId().equals(poste.posteId()))
                 .singleElement()
@@ -99,7 +104,9 @@ class ReparationMcpToolsTest {
                 .verrouillage();
 
         String posteId = poste.posteId();
-        assertThatThrownBy(() -> planningTools.assignPoste(posteId, null, "E1"))
+        assertThatThrownBy(() -> planningTools
+                        .modifyAffectation(posteId, "affecter", null, null, null, "E1")
+                        .affectation())
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("verrouillé");
@@ -111,7 +118,9 @@ class ReparationMcpToolsTest {
     void suggestingOnAnUnknownPosteIsRefused() {
         premierPostePourvu();
 
-        assertThatThrownBy(() -> planningTools.suggestRepairs("POSTE-INCONNU", null, null, "E1"))
+        assertThatThrownBy(() -> planningTools
+                        .simulateAffectation("POSTE-INCONNU", "candidats", null, null, null, null, "E1")
+                        .candidats())
                 .isInstanceOf(RuntimeException.class);
     }
 
@@ -122,9 +131,11 @@ class ReparationMcpToolsTest {
      */
     @Test
     void suggestingWithoutAPersistedPlanningSaysSo() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
 
-        assertThatThrownBy(() -> planningTools.suggestRepairs("P1", null, null, "E1"))
+        assertThatThrownBy(() -> planningTools
+                        .simulateAffectation("P1", "candidats", null, null, null, null, "E1")
+                        .candidats())
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Conflict.class)
                 .hasMessageContaining("résolution");
@@ -132,11 +143,15 @@ class ReparationMcpToolsTest {
 
     private AffectationView premierPostePourvu() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
-        JobMcpView job = solveurTools.startSolver(1L, null, null, null, "E1");
+        JobMcpView job = solveurTools.startCalcul(1L, null, null, null, "E1");
         assertThat(awaitFinished(job.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
-        return planningTools.listAffectations(null, null, null, null, null, "E1").affectations().stream()
+        return planningTools
+                .consultPlanning("affectations", null, null, null, null, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
                 .filter(vue -> vue.animateurId() != null)
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));
@@ -147,7 +162,7 @@ class ReparationMcpToolsTest {
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(
-                        () -> solveurTools.solverStatus(jobId),
+                        () -> solveurTools.consultCalcul(jobId, null).calcul(),
                         job -> job != null && ETATS_TERMINAUX.contains(job.status()));
     }
 

@@ -28,6 +28,7 @@ class ImportScenarioJourneesTypesTest {
     private static String EDITION;
 
     private static final String ENTETE = """
+            schemaVersion: 5
             festival:
               dateDebut: 2033-07-08
 
@@ -118,25 +119,27 @@ class ImportScenarioJourneesTypesTest {
 
         given().header(HEADER, EDITION)
                 .when()
-                .get("/api/journees-types")
+                .get("/api/generateur-creneaux")
                 .then()
                 .statusCode(200)
-                .body("journeesTypes", hasSize(1))
-                .body("journeesTypes[0].nom", equalTo("Jour normal"))
-                .body("journeesTypes[0].vacations", hasSize(2))
+                .body("gabarits", hasSize(1))
+                .body("gabarits[0].nom", equalTo("Jour normal"))
+                .body("gabarits[0].vacations", hasSize(2))
                 .body("calendrier", hasSize(1))
                 .body("calendrier[0].date", equalTo("2033-07-08"))
                 .body("datesEnEcart", hasSize(0));
 
         given().header(HEADER, EDITION)
+                .contentType("application/json")
+                .body("{\"source\":\"GABARITS\"}")
                 .when()
-                .post("/api/journees-types/application/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(200)
-                .body("crees", equalTo(0))
-                .body("supprimes", equalTo(0))
-                .body("conserves", equalTo(2))
-                .body("aucunChangement", equalTo(true));
+                .body("application.crees", equalTo(0))
+                .body("application.supprimes", equalTo(0))
+                .body("application.conserves", equalTo(2))
+                .body("application.aucunChangement", equalTo(true));
     }
 
     /**
@@ -176,11 +179,11 @@ class ImportScenarioJourneesTypesTest {
 
         given().header(HEADER, EDITION)
                 .when()
-                .get("/api/journees-types")
+                .get("/api/generateur-creneaux")
                 .then()
                 .statusCode(200)
-                .body("journeesTypes", hasSize(1))
-                .body("journeesTypes[0].vacations", hasSize(2))
+                .body("gabarits", hasSize(1))
+                .body("gabarits[0].vacations", hasSize(2))
                 .body("calendrier", hasSize(1))
                 .body("datesEnEcart", hasSize(0));
     }

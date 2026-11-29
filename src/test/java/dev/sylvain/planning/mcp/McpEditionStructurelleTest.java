@@ -32,18 +32,12 @@ class McpEditionStructurelleTest {
 
     private static final Set<String> HORS_EDITION = Set.of(
             "lister_scenarios",
-            "valider_scenario_yaml",
             "diagnostiquer_scenario",
             "arreter_calcul",
             "consulter_calcul",
             "supprimer_calcul",
-            "arreter_solveur",
-            "statut_solveur",
-            "lister_jobs",
-            "supprimer_job",
             "lister_mesures_edition",
             "supprimer_mesure_edition",
-            "etat_sauvegardes",
             "consulter_sauvegardes",
             "modifier_sauvegardes");
 
@@ -55,19 +49,13 @@ class McpEditionStructurelleTest {
      */
     private static final Map<String, String> SANS_EDITION_OUVERTS_A_L_ORGANISATEUR = Map.ofEntries(
             Map.entry("lister_scenarios", "les fichiers livrés avec l'application, aucune donnée d'édition"),
-            Map.entry("valider_scenario_yaml", "valide le texte reçu, ne lit rien"),
             Map.entry("diagnostiquer_scenario", "valide le texte reçu, ne lit rien"),
             Map.entry("arreter_calcul", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
             Map.entry("consulter_calcul", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
             Map.entry("supprimer_calcul", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
-            Map.entry("arreter_solveur", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
-            Map.entry("statut_solveur", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
-            Map.entry("lister_jobs", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
-            Map.entry("supprimer_job", "SolveurMcpTools ne voit que les jobs des éditions visibles"),
             Map.entry("lister_mesures_edition", "KpiHistoriqueService filtre par visibleToCaller"),
             Map.entry("supprimer_mesure_edition", "KpiHistoriqueService filtre par visibleToCaller"),
-            Map.entry("lister_editions", "filtrée par visibleToCaller"),
-            Map.entry("edition_courante", "refusée quand l'édition active n'est pas visible"));
+            Map.entry("lister_editions", "filtrée par visibleToCaller"));
 
     @Test
     void aToolNamingNoEditionIsInstanceOnlyOrArgued() throws Exception {

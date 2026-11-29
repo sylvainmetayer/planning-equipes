@@ -336,7 +336,6 @@ public class HistoriqueResource {
     private static EntreeHistoriqueView view(
             EntreeJournal entree, UnaryOperator<String> nomDe, Map<Long, StaffingVerification> checks) {
         Long verificationId = verificationId(entree);
-        ActionJournalisee action = CatalogueActions.actions().get(entree.action());
         return new EntreeHistoriqueView(
                 entree.id(),
                 entree.survenuLe(),
@@ -344,7 +343,7 @@ public class HistoriqueResource {
                 entree.acteurId(),
                 nomDe.apply(entree.acteurId()),
                 entree.action(),
-                action == null ? entree.action() : action.libelle(),
+                CatalogueActions.label(entree.action()),
                 entree.entite(),
                 entree.entiteId(),
                 "ANIMATEUR".equals(entree.entite()) ? nomDe.apply(entree.entiteId()) : null,

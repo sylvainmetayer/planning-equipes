@@ -57,20 +57,20 @@ class SolveurMcpToolsQueueTest {
     @AfterEach
     void clearEdition() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     @Test
     void theStatusOfAnIdleSolverIsAnAnswerAndAnUnknownJobARefusal() {
         awaitSolverIdle();
 
-        JobMcpView idle = solveurTools.solverStatus(null);
+        JobMcpView idle = solveurTools.consultCalcul(null, null).calcul();
 
         assertThat(idle).as("null is what the MCP transport cannot encode").isNotNull();
         assertThat(idle.status()).isEqualTo("IDLE");
         assertThat(idle.id()).isNull();
         assertThat(idle.avertissement()).isEqualTo("Aucun solveur ne tourne.");
-        assertThatThrownBy(() -> solveurTools.solverStatus("job-inconnu"))
+        assertThatThrownBy(() -> solveurTools.consultCalcul("job-inconnu", null).calcul())
                 .as("a refusal of the domain, rendered as a tool result in error")
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("job-inconnu");
@@ -79,9 +79,9 @@ class SolveurMcpToolsQueueTest {
     @Test
     void aSolveCanWaitForItsTurnInsteadOfFailing() {
         loadScenario();
-        JobMcpView premier = solveurTools.startSolver(4L, null, null, null, "E1");
+        JobMcpView premier = solveurTools.startCalcul(4L, null, null, null, "E1");
 
-        JobMcpView enFile = solveurTools.startSolver(1L, true, null, null, "E1");
+        JobMcpView enFile = solveurTools.startCalcul(1L, true, null, null, "E1");
 
         assertThat(enFile.status()).isEqualTo(JobStatus.QUEUED.name());
         assertThat(enFile.id()).isNotEqualTo(premier.id());
@@ -91,49 +91,60 @@ class SolveurMcpToolsQueueTest {
     @Test
     void withoutQueueingAConcurrentSolveIsRefused() {
         loadScenario();
-        JobMcpView premier = solveurTools.startSolver(4L, null, null, null, "E1");
+        JobMcpView premier = solveurTools.startCalcul(4L, null, null, null, "E1");
 
-        assertThatThrownBy(() -> solveurTools.startSolver(1L, false, null, null, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCalcul(1L, false, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Conflict.class)
                 .hasMessageContaining(premier.id())
                 .hasMessageContaining("enFile");
 
-        solveurTools.stopSolver(premier.id());
+        solveurTools.stopCalcul(premier.id());
     }
 
     @Test
     void theIncrementalSolveStartsFromThePersistedPlanning() {
         loadScenario();
         assertThat(awaitFinished(solveurTools
-                                .startSolver(1L, null, null, null, "E1")
+                                .startCalcul(1L, null, null, null, "E1")
                                 .id())
                         .status())
                 .isEqualTo(JobStatus.COMPLETED.name());
-        int affectations = planningTools.planningState("E1").affectationsPersistees();
-        String animateurId = planningTools.listAffectations(null, null, null, false, null, "E1").affectations().stream()
+        int affectations = planningTools
+                .consultPlanning("etat", null, null, null, null, null, "E1")
+                .etat()
+                .affectationsPersistees();
+        String animateurId = planningTools
+                .consultPlanning("affectations", null, null, null, false, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
                 .map(AffectationView::animateurId)
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));
 
-        JobMcpView incremental = solveurTools.solveIncremental(List.of(animateurId), null, null, 1L, null, "E1");
+        JobMcpView incremental = solveurTools.startCorrection(List.of(animateurId), null, null, 1L, null, "E1");
 
         assertThat(incremental.type()).isEqualTo("SOLVE_INCREMENTAL");
         assertThat(awaitFinished(incremental.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
-        assertThat(planningTools.planningState("E1").affectationsPersistees()).isEqualTo(affectations);
+        assertThat(planningTools
+                        .consultPlanning("etat", null, null, null, null, null, "E1")
+                        .etat()
+                        .affectationsPersistees())
+                .isEqualTo(affectations);
     }
 
     @Test
     void aScopeWithoutTargetSolvesWhatTheChangesInvalidated() {
         loadScenario();
         assertThat(awaitFinished(solveurTools
-                                .startSolver(1L, null, null, null, "E1")
+                                .startCalcul(1L, null, null, null, "E1")
                                 .id())
                         .status())
                 .isEqualTo(JobStatus.COMPLETED.name());
 
-        JobMcpView incremental = solveurTools.solveIncremental(null, null, null, 1L, null, "E1");
+        JobMcpView incremental = solveurTools.startCorrection(null, null, null, 1L, null, "E1");
 
         assertThat(awaitFinished(incremental.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
     }
@@ -141,7 +152,7 @@ class SolveurMcpToolsQueueTest {
     @Test
     void aMalformedDayInTheScopeIsRefusedBeforeAnyStart() {
         List<String> dates = List.of("15/08/2026");
-        assertThatThrownBy(() -> solveurTools.solveIncremental(null, dates, null, 1L, null, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCorrection(null, dates, null, 1L, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("AAAA-MM-JJ");
@@ -150,7 +161,7 @@ class SolveurMcpToolsQueueTest {
 
     private void loadScenario() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
     }
 
@@ -159,7 +170,7 @@ class SolveurMcpToolsQueueTest {
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(
-                        () -> solveurTools.solverStatus(jobId),
+                        () -> solveurTools.consultCalcul(jobId, null).calcul(),
                         job -> job != null && ETATS_TERMINAUX.contains(job.status()));
     }
 

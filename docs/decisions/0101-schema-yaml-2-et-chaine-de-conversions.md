@@ -1,6 +1,6 @@
 # 0101 — Le YAML passe en version 2 : le lecteur garde la v1 par une chaîne de conversions
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté ; lecture du format 1 et des anciens noms retirée en 5.0 par [0133](0133-la-5-0-retire-sans-convertir.md)
 - **Date** : novembre 2026
 - **Portée** : format du scénario YAML, import, sauvegardes avant vidage, archives de fin d'événement
 

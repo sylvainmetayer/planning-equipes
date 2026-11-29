@@ -1,6 +1,5 @@
 package dev.sylvain.planning.scenario.dto;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
@@ -37,6 +36,6 @@ public record TypologieDto(
         @NotBlank String id,
         String code,
         @NotBlank String label,
-        @JsonAlias("ninja") Boolean polyvalent,
+        Boolean polyvalent,
         @Positive Integer maxCreneauxParAnimateur,
         String description) {}

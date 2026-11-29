@@ -61,7 +61,6 @@ function snapshot(overrides: Partial<PlanSnapshot> = {}): PlanSnapshot {
   return {
     id: 7,
     libelle: 'Avant canicule',
-    automatique: false,
     origine: 'MANUELLE',
     score: '0hard',
     nombreAffectations: 190,

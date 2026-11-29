@@ -32,13 +32,12 @@ import java.util.List;
  * voient-ils autre chose que ça ? » — {@code consulter_planning} dates the last
  * solve, nothing dated the last publication.</p>
  *
- * <h2>One tool here sends mail</h2>
+ * <h2>Three tools here send mail</h2>
  *
- * <p>{@code publier_planning} (publish, resend one planning, remind; ADR
- * 0127), with its 3.x names {@code envoyer_planning_animateur} and
- * {@code relancer_animateurs} kept until 5.0, is what reaches outside the
- * application here, and it says so: {@code openWorldHint = true},
- * where every other tool declares false. A client that gates the tools which
+ * <p>{@code publier_planning}, {@code envoyer_planning_animateur} and
+ * {@code envoyer_relance_animateurs} — one verb each (ADR 0127) — are what
+ * reaches outside the application here, and they say so:
+ * {@code openWorldHint = true}, where every other tool declares false. A client that gates the tools which
  * leave the building has something to gate on.</p>
  *
  * <h2>What comes back</h2>
@@ -155,21 +154,7 @@ public class PublicationMcpTools {
                 rapport.differes().size());
     }
 
-    @Deprecated
-    @Tool(
-            name = "etat_publication",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_publication (vue etat). "
-                    + "État de la publication du planning : quand la dernière publication est partie, si "
-                    + "quelque chose a déjà été publié, et qui serait concerné par la prochaine — avec, pour chaque "
-                    + "animateur, ce que son courriel lui annoncerait. N'envoie rien. C'est ici que se lit la date de "
-                    + "dernière publication, là où consulter_planning donne celle de la dernière résolution.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EtatPublicationView publicationState(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private EtatPublicationView publicationState(String edition) {
         ApercuPublication apercu = publicationService.apercu();
         return new EtatPublicationView(
                 apercu.jamaisPublie(),
@@ -180,23 +165,7 @@ public class PublicationMcpTools {
                 apercu.destinataires().stream().map(PublicationMcpTools::toView).toList());
     }
 
-    @Deprecated
-    @Tool(
-            name = "lister_destinataires_publication",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_publication (vue destinataires). "
-                    + "Trace d'une publication : qui a été prévenu, avec quel statut d'envoi et de quoi il a "
-                    + "été informé. Par défaut la dernière publication ; une liste vide veut dire que rien n'a jamais "
-                    + "été publié. Les animateurs y sont désignés par id seul.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<DestinataireView> listPublicationRecipients(
-            @ToolArg(description = "Id de l'instantané publié ; omis, la dernière publication", required = false)
-                    Long snapshotId,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private List<DestinataireView> listPublicationRecipients(Long snapshotId, String edition) {
         if (snapshotId != null) {
             return toViews(traceRepository.bySnapshot(snapshotId));
         }
@@ -256,7 +225,6 @@ public class PublicationMcpTools {
         return remind(animateurIds);
     }
 
-    /** Shared by the tool and its former name: never another @Tool, whose interceptor would journal twice. */
     private RapportRelanceView remind(List<String> animateurIds) {
         RapportRelance rapport = relanceService.relancer(animateurIds);
         return new RapportRelanceView(
@@ -269,50 +237,7 @@ public class PublicationMcpTools {
                 rapport.adresseRefusee());
     }
 
-    @Deprecated
-    @Tool(
-            name = "relancer_animateurs",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser envoyer_relance_animateurs. "
-                    + "Relance maintenant les animateurs désignés qui n'ont pas accusé réception de leur "
-                    + "planning publié, sans attendre la relance automatique de nuit, qui ne part que de l'édition "
-                    + "active — tout comme celle-ci, refusée sur une autre édition. ENVOIE UN COURRIEL à chacun "
-                    + "d'eux. Même message que la nuit, même règle : personne ne reçoit deux fois la relance d'une "
-                    + "même publication, par la nuit ou à la main — les personnes déjà relancées, déjà confirmées, "
-                    + "sans adresse ou sans poste sont rendues par id dans le compte rendu au lieu d'être écrites, "
-                    + "comme celles dont l'adresse a été refusée par le serveur de messagerie au dernier envoi tant "
-                    + "que leur fiche n'a pas été modifiée depuis (adresseRefusee). "
-                    + "Refusé si rien n'a jamais été publié ou si un id est inconnu. Voir consulter_publication (vue "
-                    + "confirmations) ou lister_animateurs d'abord.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = true))
-    RapportRelanceView remindAnimateurs(
-            @ToolArg(description = "Ids des animateurs à relancer") List<String> animateurIds,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return remind(animateurIds);
-    }
-
-    @Deprecated
-    @Tool(
-            name = "synthese_confirmations",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_publication (vue confirmations). "
-                    + "Accusés de réception du planning publié en quatre nombres — confirmés, relancés, "
-                    + "silencieux, échecs d'envoi — parmi les animateurs qui ont un poste sur ce planning, avec la "
-                    + "date de la dernière publication. Un échec d'envoi est une personne qui n'a pas confirmé et "
-                    + "dont le dernier courriel n'est pas parti (fiche non modifiée depuis) : elle n'est pas "
-                    + "silencieuse, elle n'a pas été jointe. N'envoie rien et ne donne aucune adresse. jamaisPublie "
-                    + "vrai veut dire que la question n'a encore été posée à personne.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    SyntheseConfirmationsView summarizeConfirmations(
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private SyntheseConfirmationsView summarizeConfirmations(String edition) {
         SyntheseConfirmations synthese = confirmationService.synthese();
         return new SyntheseConfirmationsView(
                 synthese.confirmes(),

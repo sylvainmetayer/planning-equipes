@@ -99,17 +99,17 @@ class OidcMcpLecteurTest {
             assertThat(horsDroits.toString()).doesNotContain("HORS-DROITS");
 
             // A write, a computation, a tool with no edition, an instance tool: all refused.
-            JsonNode ecriture = call(lecteur, "supprimer_creneau", "{\"id\":1,\"edition\":\"E1\"}");
+            JsonNode ecriture = call(lecteur, "supprimer_creneaux", "{\"ids\":[1],\"edition\":\"E1\"}");
             assertThat(isError(ecriture)).isTrue();
             assertThat(ecriture.toString()).contains(REFUS_ECRITURE);
-            JsonNode calcul = call(lecteur, "lancer_solveur", "{\"edition\":\"E1\"}");
+            JsonNode calcul = call(lecteur, "lancer_calcul", "{\"edition\":\"E1\"}");
             assertThat(isError(calcul)).isTrue();
             assertThat(calcul.toString()).contains(REFUS_ECRITURE);
             // A read-only tool that computes (@Computes): refused as a write.
             JsonNode simulation = call(lecteur, "diagnostiquer_plan", "{\"edition\":\"E1\"}");
             assertThat(isError(simulation)).isTrue();
             assertThat(simulation.toString()).contains(REFUS_ECRITURE);
-            JsonNode sansEdition = call(lecteur, "supprimer_job", "{\"jobId\":\"x\"}");
+            JsonNode sansEdition = call(lecteur, "supprimer_calcul", "{\"jobId\":\"x\"}");
             assertThat(isError(sansEdition)).isTrue();
             assertThat(sansEdition.toString()).contains(REFUS_ECRITURE);
             JsonNode instance = call(lecteur, "creer_edition", "{\"nom\":\"X\"}");
@@ -132,10 +132,10 @@ class OidcMcpLecteurTest {
             comptes.grant(compte.id(), RoleHabilitation.ORGANISATEUR, autre, null);
             String bearer = bearer(email);
 
-            assertThat(call(bearer, "supprimer_creneau", "{\"id\":1,\"edition\":\"E1\"}")
+            assertThat(call(bearer, "supprimer_creneaux", "{\"ids\":[1],\"edition\":\"E1\"}")
                             .toString())
                     .contains(REFUS_ECRITURE);
-            assertThat(call(bearer, "supprimer_creneau", "{\"id\":1,\"edition\":\"" + autre + "\"}")
+            assertThat(call(bearer, "supprimer_creneaux", "{\"ids\":[1],\"edition\":\"" + autre + "\"}")
                             .toString())
                     .doesNotContain(REFUS_ECRITURE);
         } finally {

@@ -24,8 +24,7 @@ import java.util.List;
 /**
  * Plan versions (issue #138, ADR 0108): the only persistence able to hold more
  * than one plan per edition, of three origins — asked here, taken before a solve
- * by the solve path itself, or published. The 3.x roots {@code /planning/snapshots}
- * are aliases of this resource ({@link PlanSnapshotResource}), removed in 5.0.
+ * by the solve path itself, or published.
  */
 @Path("/planning/versions")
 @Produces(MediaType.APPLICATION_JSON)

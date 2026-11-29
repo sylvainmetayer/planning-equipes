@@ -9,7 +9,7 @@ A scenario describes a whole event: reference data, grid, team, settings. It is 
 
 ## Where each action takes place
 
-Everything goes through the Files screen (`/fichiers`), which brings together export, correction and re-import (the YAML is the complete workbook of an edition, [ADR 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)), as well as the end-of-event archive. Its three tabs are driven by `?onglet=importer|exporter|archive`, the open card of the Import tab by `?cible=`. The old addresses `/imports`, `/exports`, `/export-csv` and `/validateur-yaml` redirect to it.
+Everything goes through the Files screen (`/fichiers`), which brings together export, correction and re-import (the YAML is the complete workbook of an edition, [ADR 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)), as well as the end-of-event archive. Its three tabs are driven by `?onglet=importer|exporter|archive`, the open card of the Import tab by `?cible=`.
 
 | Action | Address |
 | --- | --- |
@@ -58,7 +58,7 @@ Timeslots always come out as they are. The seat list `postes`, on the other hand
 
 ## `schemaVersion`
 
-A file written by the application starts with `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). On reading, the key is optional and is 1 when missing. A file older than the current version goes through a **chain of conversions** (`ScenarioMigrations`) before being bound: each link is a pure function from version *n* to *n + 1*, with its test, and each model change adds its own. What a link cannot convert is ignored **with a warning in the import report** (`avertissements`), never silently. The shipped scenarios, the end-of-event archives and the copies made before a wipe thus remain readable. A number higher than the one the version reads is refused with a clear sentence ("produced by a more recent version") rather than with an "unknown field" on the first new key.
+A file written by the application starts with `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). On reading, the key is required: absent or equal to 1, it is the format of 3.x, read for the whole 4.x and **refused since 5.0** with a sentence that says to convert it through a 4.x (import, then export). A file of version 2 to 6 goes through a **chain of conversions** (`ScenarioMigrations`) before being bound: each link is a pure function from version *n* to *n + 1*, with its test, and each model change adds its own. What a link cannot convert is ignored **with a warning in the import report** (`avertissements`), never silently. The shipped scenarios are written in the current version, like the end-of-event archives and the copies made before a wipe by a 4.x. A number higher than the one the version reads is refused with a clear sentence ("produced by a more recent version") rather than with an "unknown field" on the first new key.
 
 ## `contraintes.niveaux`: the level chosen per rule
 
@@ -113,7 +113,7 @@ stands:
 - An omitted `effectif` means "inherit from `effectifMin`", the most common case.
 - A day with no plage is open all day; a day never carries both an opening and a closure. The full arbitration is in [Hours, consignes and effective windows](horaires-et-fenetres-des-stands.md).
 
-A version 1 to 4 file still carries `horaires` (recurring rules), `ouvertures` and `indisponibilites`: link 4 → 5 converts them into plages over the days of the file's `creneaux`, with the reading the application gave them. A stand whose rules have no day to land on (the file has no timeslot) keeps them under `horaires`, as its model: nothing is lost, nothing is said.
+A version 2 to 4 file still carries `horaires` (recurring rules), `ouvertures` and `indisponibilites`: link 4 → 5 converts them into plages over the days of the file's `creneaux`, with the reading the application gave them. A stand whose rules have no day to land on (the file has no timeslot) keeps them under `horaires`, as its model: nothing is lost, nothing is said.
 
 ## Game categories, typical days and removed keys
 

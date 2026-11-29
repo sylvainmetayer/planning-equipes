@@ -138,7 +138,7 @@ class DatabaseResourceTest {
                 .body("{\"dureeHebdomadaireMaxMinutes\":2760,\"dureeHebdomadaireMaxMineurMinutes\":2100,"
                         + "\"dureePauseMinutes\":45,\"reposQuotidienMinimalMinutes\":660}")
                 .when()
-                .put("/api/parametres-legaux")
+                .put("/api/parametres/legal")
                 .then()
                 .statusCode(200);
 
@@ -181,7 +181,7 @@ class DatabaseResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .body("dureeHebdomadaireMaxMinutes", equalTo(2760));
@@ -496,7 +496,7 @@ class DatabaseResourceTest {
         try {
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .get("/api/planning/snapshots")
+                    .get("/api/planning/versions")
                     .then()
                     .statusCode(200)
                     .body("find { it.id == 777 }.libelle", equalTo("Plan du test"));
@@ -508,12 +508,12 @@ class DatabaseResourceTest {
             // the recipient, so both rows go.
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .delete("/api/planning/snapshots/777")
+                    .delete("/api/planning/versions/777")
                     .then()
                     .statusCode(204);
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .get("/api/planning/snapshots")
+                    .get("/api/planning/versions")
                     .then()
                     .statusCode(200)
                     .body("find { it.id == 777 }", nullValue());
@@ -522,7 +522,7 @@ class DatabaseResourceTest {
 
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .get("/api/planning/snapshots")
+                    .get("/api/planning/versions")
                     .then()
                     .statusCode(200)
                     .body("find { it.id == 777 }.libelle", equalTo("Plan du test"));
@@ -533,7 +533,7 @@ class DatabaseResourceTest {
         } finally {
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .delete("/api/planning/snapshots/777")
+                    .delete("/api/planning/versions/777")
                     .then()
                     .statusCode(anyOf(equalTo(204), equalTo(404)));
         }

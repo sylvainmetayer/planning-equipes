@@ -105,7 +105,7 @@ class OrganisateurCanariTest {
             // Positive control: an administrator does see what was seeded, so the
             // organiser's silence below means something.
             for (String chemin :
-                    List.of("/api/planning/snapshots/comparables", "/api/mesures-edition/indicateurs", "/api/jobs")) {
+                    List.of("/api/planning/versions/comparables", "/api/mesures-edition/indicateurs", "/api/jobs")) {
                 assertThat(given().header("X-Edition-Id", "E1")
                                 .header("Authorization", admin)
                                 .get(chemin)

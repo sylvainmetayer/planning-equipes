@@ -1,7 +1,6 @@
 // The state of a day of the planning — à relire, relue, figée (ADR 0121) —
 // and what the relecture reads around it: progression, prerequisites and the
-// readings a cold start keeps. The `/api/validations` writes are aliases kept
-// until 5.0; nothing here calls them.
+// readings a cold start keeps.
 
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';

@@ -42,28 +42,8 @@ class McpAnnotationsStructurelleTest {
      * diagnostic reads back is not a write: it is a pure function of the plan
      * the tool just read, and no business data changes.
      */
-    private static final List<String> LECTURE = List.of(
-            "lister_",
-            "consulter_",
-            "previsualiser_",
-            "diagnostiquer_",
-            "valider_",
-            "expliquer_",
-            "analyser_",
-            "comparer_",
-            "simuler_",
-            "statut_",
-            "resultats_",
-            "heures_",
-            "equite_",
-            "etat_",
-            "synthese_",
-            "suggerer_",
-            "volumes",
-            "edition_courante",
-            "changements_journee",
-            "plan_formation",
-            "comparer_realise_planifie");
+    private static final List<String> LECTURE =
+            List.of("lister_", "consulter_", "previsualiser_", "diagnostiquer_", "analyser_", "comparer_", "simuler_");
 
     /**
      * Tools that overwrite or drop something the user cannot get back by
@@ -72,49 +52,28 @@ class McpAnnotationsStructurelleTest {
      */
     private static final List<String> DESTRUCTION = List.of(
             "supprimer_",
-            "effacer_",
-            "reinitialiser_",
             "importer_",
             "restaurer_",
             "deverrouiller",
-            "generer_creneaux_depuis_stands",
             // Applying a day-template calendar removes the créneaux a governed
             // date no longer names, seats included; recognising replaces every
-            // template and the whole calendar (ADR 0032).
-            "materialiser_journees_types",
-            "reconnaitre_journees_types",
-            // The generator's write (ADR 0126) does all of the above, by source.
+            // template and the whole calendar; deriving from the stands may
+            // replace the grid (ADR 0126) — the generator's write, by source.
             "appliquer_generateur_creneaux",
             // A solve replaces the persisted plan (ADR 0100: « lancer » overwrites).
-            "lancer_",
-            "resoudre_incremental",
-            // Lifting a consigne removes the créneaux it added, with their seats.
-            "lever_consigne");
+            "lancer_");
 
     /** Tools that write without destroying: creations, edits, toggles, locks. */
     private static final List<String> ECRITURE = List.of(
             "creer_",
             "modifier_",
-            "ajouter_",
             "activer_",
             "desactiver_",
-            "dupliquer_",
-            "renommer_",
-            "definir_",
             "verrouiller",
-            "capturer_",
             "arreter_",
-            "affecter_",
-            "retirer_",
-            "deplacer_",
-            "configurer_",
             "appliquer_",
-            "accepter_",
-            "refuser_",
             "publier_",
-            "envoyer_",
-            "relancer_",
-            "compacter_");
+            "envoyer_");
 
     /**
      * The tools that leave the building, and the only ones allowed to declare
@@ -132,9 +91,7 @@ class McpAnnotationsStructurelleTest {
             "publier_planning",
             "envoyer_planning_animateur",
             "envoyer_relance_animateurs",
-            "modifier_collecte_disponibilites",
-            "configurer_collecte_disponibilites",
-            "relancer_animateurs");
+            "modifier_collecte_disponibilites");
 
     @Test
     void everyToolDeclaresItsAnnotations() throws Exception {

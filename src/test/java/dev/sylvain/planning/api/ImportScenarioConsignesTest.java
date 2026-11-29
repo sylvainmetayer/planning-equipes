@@ -34,6 +34,7 @@ class ImportScenarioConsignesTest {
     private static final String JOUR = "2033-07-08";
 
     private static final String BASE = """
+            schemaVersion: 7
             festival:
               dateDebut: 2033-07-08
 
@@ -261,6 +262,7 @@ class ImportScenarioConsignesTest {
     @Test
     void anAddedCreneauNoStandOpensOnIsRecreatedForTheConsigne() {
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: 2033-07-08
 

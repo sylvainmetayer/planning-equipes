@@ -213,18 +213,6 @@
           }
         }
       },
-      "AffectationJourneeType" : {
-        "type" : "object",
-        "properties" : {
-          "date" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "journeeTypeId" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "AffectationSnapshot" : {
         "type" : "object",
         "properties" : {
@@ -1256,8 +1244,8 @@
         "enum" : [ "ADRESSE_REFUSEE", "BOITE_PLEINE", "SERVEUR_INJOIGNABLE", "AUTRE" ]
       },
       "CauseInfaisabilite" : {
-        "type" : "object",
         "required" : [ "capacite", "demande", "manque" ],
+        "type" : "object",
         "properties" : {
           "type" : {
             "$ref" : "#/components/schemas/TypeCauseInfaisabilite"
@@ -3607,14 +3595,6 @@
             "items" : {
               "type" : "string"
             }
-          },
-          "exclusions" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            },
-            "description" : "Retiré en 4.0 : ignoré, signalé par avertissements.",
-            "deprecated" : true
           }
         }
       },
@@ -3624,21 +3604,6 @@
           "recouvrementMinutes" : {
             "type" : "integer",
             "format" : "int64"
-          }
-        }
-      },
-      "DemandeValidationJournee" : {
-        "required" : [ "jour" ],
-        "type" : "object",
-        "properties" : {
-          "jour" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "commentaire" : {
-            "type" : "string"
-          },
-          "poserVerrou" : {
-            "type" : "boolean"
           }
         }
       },
@@ -3678,8 +3643,8 @@
         }
       },
       "DerivationRequest" : {
-        "required" : [ "remplacer" ],
         "type" : "object",
+        "required" : [ "remplacer" ],
         "properties" : {
           "dateDebut" : {
             "$ref" : "#/components/schemas/LocalDate"
@@ -4948,40 +4913,6 @@
           }
         }
       },
-      "EtatJourneesTypes" : {
-        "required" : [ "journeesTypes", "calendrier", "datesEnEcart", "datesSousConsigne" ],
-        "type" : "object",
-        "properties" : {
-          "journeesTypes" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Gabarit"
-            }
-          },
-          "calendrier" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AffectationJourneeType"
-            }
-          },
-          "datesEnEcart" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "format" : "date",
-              "examples" : [ "2022-03-10" ]
-            }
-          },
-          "datesSousConsigne" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "format" : "date",
-              "examples" : [ "2022-03-10" ]
-            }
-          }
-        }
-      },
       "EtatOuverture" : {
         "type" : "string",
         "enum" : [ "OUVERT_TOTAL", "OUVERT_PARTIEL", "FERME" ]
@@ -5150,8 +5081,8 @@
         }
       },
       "FeasibilityReport" : {
-        "type" : "object",
         "required" : [ "feasible", "manqueAnimateurs", "totalCauses" ],
+        "type" : "object",
         "properties" : {
           "feasible" : {
             "type" : "boolean"
@@ -8405,38 +8336,6 @@
           }
         }
       },
-      "RapportDerivation" : {
-        "type" : "object",
-        "properties" : {
-          "nombreGeneres" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "creneaux" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Creneau"
-            }
-          },
-          "coupures" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Coupure"
-            }
-          },
-          "joursSansFenetre" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "format" : "date",
-              "examples" : [ "2022-03-10" ]
-            }
-          },
-          "controle" : {
-            "$ref" : "#/components/schemas/RapportGrille"
-          }
-        }
-      },
       "RapportEquite" : {
         "required" : [ "heureDebutSoiree", "semaines", "lignes", "syntheses", "colonnesSolveur" ],
         "type" : "object",
@@ -8518,8 +8417,8 @@
         }
       },
       "RapportGrille" : {
-        "type" : "object",
         "required" : [ "nombreCreneaux" ],
+        "type" : "object",
         "properties" : {
           "nombreCreneaux" : {
             "type" : "integer",
@@ -8701,31 +8600,6 @@
             "items" : {
               "type" : "string"
             }
-          },
-          "avertissements" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }
-      },
-      "RapportRecurrence" : {
-        "required" : [ "nombreGeneres" ],
-        "type" : "object",
-        "properties" : {
-          "nombreGeneres" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "creneaux" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Creneau"
-            }
-          },
-          "controle" : {
-            "$ref" : "#/components/schemas/RapportGrille"
           }
         }
       },
@@ -9012,23 +8886,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/Affectation"
-            }
-          }
-        }
-      },
-      "ReconnaissanceJourneesTypes" : {
-        "type" : "object",
-        "properties" : {
-          "journeesTypes" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Gabarit"
-            }
-          },
-          "calendrier" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AffectationJourneeType"
             }
           }
         }
@@ -9324,18 +9181,6 @@
       "ResultatLigne" : {
         "type" : "string",
         "enum" : [ "WRITTEN", "STALE", "REJECTED" ]
-      },
-      "ResultatValidationJournee" : {
-        "required" : [ "validation", "verrouPose" ],
-        "type" : "object",
-        "properties" : {
-          "validation" : {
-            "$ref" : "#/components/schemas/ValidationJournee"
-          },
-          "verrouPose" : {
-            "type" : "boolean"
-          }
-        }
       },
       "RetraitDates" : {
         "required" : [ "dates" ],
@@ -9783,7 +9628,7 @@
         }
       },
       "SnapshotMeta" : {
-        "required" : [ "automatique", "id", "nombreAffectations", "origine", "perime" ],
+        "required" : [ "id", "nombreAffectations", "origine", "perime" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -9792,9 +9637,6 @@
           },
           "libelle" : {
             "type" : "string"
-          },
-          "automatique" : {
-            "type" : "boolean"
           },
           "origine" : {
             "$ref" : "#/components/schemas/Origine"
@@ -10146,20 +9988,6 @@
           },
           "modifieLe" : {
             "$ref" : "#/components/schemas/Instant"
-          },
-          "indisponibilites" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/PlageStand"
-            },
-            "deprecated" : true
-          },
-          "ouvertures" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/PlageStand"
-            },
-            "deprecated" : true
           }
         }
       },
@@ -10801,8 +10629,8 @@
         }
       },
       "ValidationJournee" : {
-        "type" : "object",
         "required" : [ "id", "jour", "valideLe" ],
+        "type" : "object",
         "properties" : {
           "id" : {
             "type" : "string"
@@ -13186,70 +13014,6 @@
         "tags" : [ "Creneau Resource" ]
       }
     },
-    "/api/creneaux/derivation" : {
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DerivationRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportDerivation"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Apply Derivation",
-        "tags" : [ "Creneau Resource" ]
-      }
-    },
-    "/api/creneaux/derivation/apercu" : {
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DerivationRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportDerivation"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Preview Derivation",
-        "tags" : [ "Creneau Resource" ]
-      }
-    },
     "/api/creneaux/diagnostic" : {
       "get" : {
         "responses" : {
@@ -13265,70 +13029,6 @@
           }
         },
         "summary" : "Diagnose Grid",
-        "tags" : [ "Creneau Resource" ]
-      }
-    },
-    "/api/creneaux/recurrence" : {
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RecurrenceRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportRecurrence"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Create Recurrence",
-        "tags" : [ "Creneau Resource" ]
-      }
-    },
-    "/api/creneaux/recurrence/apercu" : {
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RecurrenceRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportRecurrence"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Preview Recurrence",
         "tags" : [ "Creneau Resource" ]
       }
     },
@@ -14164,31 +13864,6 @@
       }
     },
     "/api/editions/courant/gel/{famille}" : {
-      "delete" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "famille",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/ReferentialFamily"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EtatGel"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Lift",
-        "tags" : [ "Edition Resource" ]
-      },
       "get" : {
         "parameters" : [ {
           "name" : "famille",
@@ -14211,31 +13886,6 @@
           }
         },
         "summary" : "Gel",
-        "tags" : [ "Edition Resource" ]
-      },
-      "put" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "famille",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/ReferentialFamily"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EtatGel"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Freeze",
         "tags" : [ "Edition Resource" ]
       }
     },
@@ -16479,231 +16129,6 @@
         "tags" : [ "Jour J Resource" ]
       }
     },
-    "/api/journees-types" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EtatJourneesTypes"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Etat",
-        "tags" : [ "Journee Type Resource" ]
-      },
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Gabarit"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Gabarit"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Create",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/application" : {
-      "post" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportApplication"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Apply",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/application/apercu" : {
-      "post" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RapportApplication"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Preview Application",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/calendrier" : {
-      "put" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "type" : "array",
-                "items" : {
-                  "$ref" : "#/components/schemas/AffectationJourneeType"
-                }
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/EtatJourneesTypes"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Set Calendrier",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/reconnaissance" : {
-      "post" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ReconnaissanceJourneesTypes"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Reconnaitre",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/reconnaissance/apercu" : {
-      "post" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ReconnaissanceJourneesTypes"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Preview Reconnaissance",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
-    "/api/journees-types/{id}" : {
-      "put" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Gabarit"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Gabarit"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Update",
-        "tags" : [ "Journee Type Resource" ]
-      },
-      "delete" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Delete",
-        "tags" : [ "Journee Type Resource" ]
-      }
-    },
     "/api/journees/{jour}/changements" : {
       "get" : {
         "parameters" : [ {
@@ -16768,54 +16193,6 @@
         },
         "summary" : "List",
         "tags" : [ "Jours Feries Resource" ]
-      }
-    },
-    "/api/kpi/historique" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/KpiHistoriqueEntry"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary" : "List",
-        "tags" : [ "Kpi Resource" ]
-      }
-    },
-    "/api/kpi/historique/{id}" : {
-      "delete" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Delete",
-        "tags" : [ "Kpi Resource" ]
       }
     },
     "/api/machine-calcul" : {
@@ -17260,196 +16637,6 @@
           }
         },
         "summary" : "Get Contact Organisation",
-        "tags" : [ "Parametres Resource" ]
-      }
-    },
-    "/api/parametres-legaux" : {
-      "put" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ParametresLegaux"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Update Parametres Legaux",
-        "tags" : [ "Parametres Resource" ]
-      },
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ParametresLegaux"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Get Parametres Legaux",
-        "tags" : [ "Parametres Resource" ]
-      }
-    },
-    "/api/parametres-notifications" : {
-      "put" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ParametresNotifications"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Update Parametres Notifications",
-        "tags" : [ "Parametres Resource" ]
-      },
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ParametresNotifications"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Get Parametres Notifications",
-        "tags" : [ "Parametres Resource" ]
-      }
-    },
-    "/api/parametres-qualite" : {
-      "put" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ParametresQualite"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Update Parametres Qualite",
-        "tags" : [ "Parametres Resource" ]
-      },
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ParametresQualite"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Get Parametres Qualite",
-        "tags" : [ "Parametres Resource" ]
-      }
-    },
-    "/api/parametres-solveur" : {
-      "put" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ParametresSolveur"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SolverSettingsView"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Update Parametres Solveur",
-        "tags" : [ "Parametres Resource" ]
-      },
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SolverSettingsView"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Get Parametres Solveur",
         "tags" : [ "Parametres Resource" ]
       }
     },
@@ -18269,91 +17456,6 @@
         "tags" : [ "Publication Resource" ]
       }
     },
-    "/api/planning/realise" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RealisedVsPlanned"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Report",
-        "tags" : [ "Realise Resource" ]
-      }
-    },
-    "/api/planning/realise/detail" : {
-      "get" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "jour",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "stand",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CellDetail"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Detail",
-        "tags" : [ "Realise Resource" ]
-      }
-    },
-    "/api/planning/realise/export" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "text/csv" : { }
-            }
-          }
-        },
-        "summary" : "Export Csv",
-        "tags" : [ "Realise Resource" ]
-      }
-    },
-    "/api/planning/realise/precedente" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PreviousEdition"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Previous Edition",
-        "tags" : [ "Realise Resource" ]
-      }
-    },
     "/api/planning/reset" : {
       "post" : {
         "responses" : {
@@ -18510,194 +17612,6 @@
         },
         "summary" : "Scenarios",
         "tags" : [ "Planning Resource" ]
-      }
-    },
-    "/api/planning/snapshots" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/SnapshotMeta"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary" : "List",
-        "tags" : [ "Plan Snapshot Resource" ]
-      },
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CaptureRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Capture",
-        "tags" : [ "Plan Snapshot Resource" ]
-      }
-    },
-    "/api/planning/snapshots/comparables" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/SnapshotMeta"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Comparables",
-        "tags" : [ "Plan Snapshot Resource" ]
-      }
-    },
-    "/api/planning/snapshots/compare" : {
-      "get" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "base",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "variante",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ComparaisonSnapshots"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Compare",
-        "tags" : [ "Plan Snapshot Resource" ]
-      }
-    },
-    "/api/planning/snapshots/{id}" : {
-      "get" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SnapshotDetail"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Get",
-        "tags" : [ "Plan Snapshot Resource" ]
-      },
-      "delete" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Delete",
-        "tags" : [ "Plan Snapshot Resource" ]
-      }
-    },
-    "/api/planning/snapshots/{id}/restore" : {
-      "post" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }, {
-          "name" : "forcer",
-          "in" : "query",
-          "schema" : {
-            "type" : "boolean"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Restore",
-        "tags" : [ "Plan Snapshot Resource" ]
       }
     },
     "/api/planning/typologies" : {
@@ -18995,43 +17909,6 @@
         "tags" : [ "Affectation Explanation Resource" ]
       }
     },
-    "/api/postes/{posteId}/deplacement/simulation" : {
-      "post" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "posteId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "animateur",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "cible",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Simulate Deplacement",
-        "tags" : [ "Affectation Explanation Resource" ]
-      }
-    },
     "/api/postes/{posteId}/explication" : {
       "get" : {
         "parameters" : [ {
@@ -19125,50 +18002,6 @@
           }
         },
         "summary" : "Simulate",
-        "tags" : [ "Affectation Explanation Resource" ]
-      }
-    },
-    "/api/postes/{posteId}/simulation-swap" : {
-      "post" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "posteId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "animateurId",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PlanningEvenement"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Simulate Swap",
         "tags" : [ "Affectation Explanation Resource" ]
       }
     },
@@ -20369,58 +19202,6 @@
         "tags" : [ "Typologie Resource" ]
       }
     },
-    "/api/validations" : {
-      "get" : {
-        "deprecated" : true,
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/ValidationJournee"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary" : "List",
-        "tags" : [ "Validation Journee Resource" ]
-      },
-      "post" : {
-        "deprecated" : true,
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DemandeValidationJournee"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultatValidationJournee"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          }
-        },
-        "summary" : "Accept",
-        "tags" : [ "Validation Journee Resource" ]
-      }
-    },
     "/api/validations/a-froid" : {
       "get" : {
         "responses" : {
@@ -20482,31 +19263,6 @@
           }
         },
         "summary" : "Progression",
-        "tags" : [ "Validation Journee Resource" ]
-      }
-    },
-    "/api/validations/{id}" : {
-      "delete" : {
-        "deprecated" : true,
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : { }
-              }
-            }
-          }
-        },
-        "summary" : "Withdraw",
         "tags" : [ "Validation Journee Resource" ]
       }
     },

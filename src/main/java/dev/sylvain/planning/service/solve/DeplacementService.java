@@ -98,7 +98,7 @@ public class DeplacementService {
     /**
      * « Placer » from the Siège panel: somebody off duty seated on a seat
      * nobody holds, a timeslot still ahead. The write and its checks are the
-     * ones {@code affecter_poste} makes — see
+     * ones {@code modifier_affectation} makes — see
      * {@link PlanningWhatIf#placeOnFreeSeat} — on the plan prepared as this
      * service prepares it for a move, plus the two a move makes and a direct
      * write does not: the seat still free, and no lock on the person

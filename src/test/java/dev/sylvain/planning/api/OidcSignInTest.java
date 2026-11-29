@@ -147,9 +147,11 @@ class OidcSignInTest {
     }
 
     @Test
-    void unOrganisateurImporteDansSonEditionCouranteSeulement() {
+    void anOrganiserImportsIntoTheirCurrentEditionOnly() {
         String bearer = organiser(null);
-        for (String yaml : new String[] {"edition:\n  nom: Ailleurs\n", "edition:\n  id: E1\n  nom: Ailleurs\n"}) {
+        for (String yaml : new String[] {
+            "schemaVersion: 7\nedition:\n  nom: Ailleurs\n", "schemaVersion: 7\nedition:\n  id: E1\n  nom: Ailleurs\n"
+        }) {
             // E1 by id is its own edition: only the unknown name below must be refused,
             // and both forms are previews, which write nothing.
             given().header("X-Edition-Id", "E1")
@@ -163,7 +165,7 @@ class OidcSignInTest {
         given().header("X-Edition-Id", "E1")
                 .header("Authorization", bearer)
                 .contentType("application/x-yaml; charset=UTF-8")
-                .body("edition:\n  nom: Ailleurs\n".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .body("schemaVersion: 7\nedition:\n  nom: Ailleurs\n".getBytes(java.nio.charset.StandardCharsets.UTF_8))
                 .post("/api/reference-data/import-scenario-fichier")
                 .then()
                 .statusCode(400);

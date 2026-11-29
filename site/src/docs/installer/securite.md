@@ -11,7 +11,7 @@ Avant d'ouvrir l'instance au public, parcourez la liste courte, démarrez la pil
 - [ ] `PLANNING_MCP_API_KEY` vide tant que le serveur MCP ne sert à personne (vide, `/mcp` répond `401` à tout ; renseignée, elle appelle `CONNEXION_PROXYS_FIABLES` avec elle : [débit du serveur MCP](securite-limites-de-debit.md#débit-du-serveur-mcp)) ;
 - [ ] `CONNEXION_PROXYS_FIABLES` renseignée avant de créer un lien d'affichage mural, derrière un proxy ([le verrou de connexion](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin)) ;
 - [ ] derrière un fournisseur OIDC : un compte administrateur nominatif créé et essayé **avant** de laisser le secours fermé, `ADMIN_LOCAL_SECOURS` absent ou `false` en exploitation courante, `OIDC_CLIENT_SECRET` d'au moins 32 caractères ;
-- [ ] aucune variable `REMOTE_USER_*` : le mode en-tête de proxy est retiré en 4.0, le démarrage les signale et les ignore ;
+- [ ] aucune variable `REMOTE_USER_*` : le mode en-tête de proxy est retiré en 4.0, et depuis la 5.0 le démarrage les ignore sans plus les signaler ;
 - [ ] `LEGAL_MENTIONS` renseignée : `/mentions-legales` est public, et une page vide vaut absence de mentions. Cinq clés (éditeur, hébergeur, contact, base légale, conservation) **font échouer le démarrage d'une instance publique** (`PUBLIC_INSTANCE=true`) et l'avertissent sinon ([mentions légales](mentions-legales.md)) ;
 - [ ] jeu de données de production chargé, jamais les fixtures de test.
 

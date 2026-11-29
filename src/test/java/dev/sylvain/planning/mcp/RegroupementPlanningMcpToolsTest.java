@@ -76,7 +76,7 @@ class RegroupementPlanningMcpToolsTest {
     @AfterEach
     void clearEdition() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     @Test
@@ -204,7 +204,11 @@ class RegroupementPlanningMcpToolsTest {
     @Test
     void aSwapRequestIsDecidedOnce() {
         AffectationView poste = firstFilledSeat();
-        String collegue = planningTools.listAffectations(null, null, null, null, null, "E1").affectations().stream()
+        String collegue = planningTools
+                .consultPlanning("affectations", null, null, null, null, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
                 .map(AffectationView::animateurId)
                 .filter(id -> id != null && !id.equals(poste.animateurId()))
                 .findFirst()
@@ -249,13 +253,13 @@ class RegroupementPlanningMcpToolsTest {
         String collegue = otherAnimateur(poste);
         boolean ouverte = echangeTools.getFoireEchanges(null, null, null, "E1").ouverte();
         try {
-            assertThat(echangeTools
-                            .configureFoireEchanges(true, null, null, "E1")
-                            .ouverte())
+            assertThat(echangeTools.modifyFoireEchanges(true, null, null, "E1").ouverte())
                     .isTrue();
 
             String aRefuser = submitSwap(poste, collegue);
-            assertThat(echangeTools.refuseDemandeEchange(aRefuser, null, "E1").statut())
+            assertThat(echangeTools
+                            .decideDemandeEchange(aRefuser, "refuser", null, "E1")
+                            .statut())
                     .isEqualTo("REFUSEE");
 
             String aAccepter = submitSwap(poste, collegue);
@@ -275,7 +279,9 @@ class RegroupementPlanningMcpToolsTest {
 
         DeplacementView premier = validMove();
         assertThat(planningTools
-                        .moveAffectation(premier.posteSourceId(), premier.posteCibleId(), null, null, "E1")
+                        .modifyAffectation(
+                                premier.posteSourceId(), "deplacer", null, premier.posteCibleId(), null, "E1")
+                        .deplacement()
                         .casseContrainteDure())
                 .isFalse();
 
@@ -298,7 +304,11 @@ class RegroupementPlanningMcpToolsTest {
     }
 
     private String otherAnimateur(AffectationView poste) {
-        return planningTools.listAffectations(null, null, null, null, null, "E1").affectations().stream()
+        return planningTools
+                .consultPlanning("affectations", null, null, null, null, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
                 .map(AffectationView::animateurId)
                 .filter(id -> id != null && !id.equals(poste.animateurId()))
                 .findFirst()
@@ -319,17 +329,22 @@ class RegroupementPlanningMcpToolsTest {
 
     /** The first pair of held seats whose swap the plan accepts, as the simulation the move will apply. */
     private DeplacementView validMove() {
-        List<AffectationView> tenus =
-                planningTools.listAffectations(null, null, null, null, null, "E1").affectations().stream()
-                        .filter(vue -> vue.animateurId() != null)
-                        .limit(40)
-                        .toList();
+        List<AffectationView> tenus = planningTools
+                .consultPlanning("affectations", null, null, null, null, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
+                .filter(vue -> vue.animateurId() != null)
+                .limit(40)
+                .toList();
         for (AffectationView source : tenus) {
             for (AffectationView cible : tenus) {
                 if (source.animateurId().equals(cible.animateurId())) {
                     continue;
                 }
-                DeplacementView simulation = planningTools.simulateMove(source.posteId(), cible.posteId(), null, "E1");
+                DeplacementView simulation = planningTools
+                        .simulateAffectation(source.posteId(), "deplacer", null, cible.posteId(), null, null, "E1")
+                        .deplacement();
                 if (!simulation.casseContrainteDure()) {
                     return simulation;
                 }
@@ -347,12 +362,16 @@ class RegroupementPlanningMcpToolsTest {
 
     private AffectationView firstFilledSeat() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
         JobMcpView job = solveurTools.startCalcul(1L, null, null, null, "E1");
         dernierCalcul = job.id();
         assertThat(awaitFinished(job.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
-        return planningTools.listAffectations(null, null, null, null, null, "E1").affectations().stream()
+        return planningTools
+                .consultPlanning("affectations", null, null, null, null, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
                 .filter(vue -> vue.animateurId() != null)
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));

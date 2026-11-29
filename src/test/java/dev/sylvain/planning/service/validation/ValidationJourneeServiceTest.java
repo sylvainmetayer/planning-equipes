@@ -8,12 +8,10 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.sylvain.planning.domain.DayState;
 import dev.sylvain.planning.domain.PastHorizon;
 import dev.sylvain.planning.domain.TypeVerrouillage;
-import dev.sylvain.planning.domain.ValidationJournee;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.validation.ValidationJourneeService.DayStateView;
-import dev.sylvain.planning.service.validation.ValidationJourneeService.DemandeValidation;
 import dev.sylvain.planning.service.validation.ValidationJourneeService.KeepReason;
 import dev.sylvain.planning.service.validation.ValidationJourneeService.KeptReading;
 import dev.sylvain.planning.service.validation.ValidationJourneeService.ReadingsOutcome;
@@ -78,7 +76,7 @@ class ValidationJourneeServiceTest {
 
     @Test
     void aMovedDayLosesItsReading() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(JOUR), Set.of(), false))
                 .isEqualTo(new ReadingsOutcome(1, 0, 0, 0));
@@ -87,7 +85,7 @@ class ValidationJourneeServiceTest {
 
     @Test
     void aDayThatDidNotMoveKeepsItsReadingAndSaysSo() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(JOUR.plusDays(1)), Set.of(), false))
                 .isEqualTo(new ReadingsOutcome(0, 0, 0, 1));
@@ -96,7 +94,7 @@ class ValidationJourneeServiceTest {
 
     @Test
     void aFrozenDayKeepsItsReadingEvenWhenSomethingMoved() {
-        validationService.accept(new DemandeValidation(JOUR, null, true));
+        validationService.setState(JOUR, DayState.FIGEE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(JOUR), Set.of(), false))
                 .isEqualTo(new ReadingsOutcome(0, 0, 1, 0));
@@ -114,7 +112,7 @@ class ValidationJourneeServiceTest {
         surLeStand.setStandId("STAND-STRAT");
         surLeStand.setJour(JOUR);
         referenceDataService.createVerrouillage(surLeStand);
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService
                         .withdrawAfterSolve(Set.of(JOUR), Set.of(), false)
@@ -125,7 +123,7 @@ class ValidationJourneeServiceTest {
 
     @Test
     void nothingIsWithdrawnWhenNoDayMoved() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService
                         .withdrawAfterSolve(Set.of(), Set.of(), false)
@@ -142,7 +140,7 @@ class ValidationJourneeServiceTest {
      */
     @Test
     void aColdStartWithdrawsTheReadingOfADayThatDidNotMove() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(), Set.of(), true))
                 .isEqualTo(new ReadingsOutcome(1, 0, 0, 0));
@@ -152,7 +150,7 @@ class ValidationJourneeServiceTest {
     /** What a cold start never recomputes keeps its reading: a day in the frozen past… */
     @Test
     void aColdStartKeepsTheReadingOfAPastDay() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(JOUR), Set.of(JOUR), true))
                 .isEqualTo(new ReadingsOutcome(0, 1, 0, 0));
@@ -162,7 +160,7 @@ class ValidationJourneeServiceTest {
     /** …and a day under a {@code JOUR} lock. */
     @Test
     void aColdStartKeepsTheReadingOfALockedDay() {
-        validationService.accept(new DemandeValidation(JOUR, null, true));
+        validationService.setState(JOUR, DayState.FIGEE, null);
 
         assertThat(validationService.withdrawAfterSolve(Set.of(JOUR), Set.of(), true))
                 .isEqualTo(new ReadingsOutcome(0, 0, 1, 0));
@@ -175,7 +173,7 @@ class ValidationJourneeServiceTest {
      */
     @Test
     void theReadingsAColdStartWouldKeepAreThePastAndTheLockedOnes() {
-        validationService.accept(new DemandeValidation(JOUR, null, false));
+        validationService.setState(JOUR, DayState.RELUE, null);
 
         assertThat(validationService.keptByColdStart(null)).isEmpty();
         assertThat(validationService.keptByColdStart(new PastHorizon(JOUR, LocalTime.of(10, 0))))
@@ -183,7 +181,7 @@ class ValidationJourneeServiceTest {
         assertThat(validationService.keptByColdStart(new PastHorizon(JOUR, LocalTime.of(14, 0))))
                 .containsExactly(new KeptReading(JOUR, KeepReason.PASSE));
 
-        validationService.accept(new DemandeValidation(JOUR, null, true));
+        validationService.setState(JOUR, DayState.FIGEE, null);
 
         assertThat(validationService.keptByColdStart(null)).containsExactly(new KeptReading(JOUR, KeepReason.VERROU));
     }
@@ -195,26 +193,11 @@ class ValidationJourneeServiceTest {
         assertThat(validationService.keptByColdStart(null)).isEmpty();
     }
 
-    /** Already frozen is not a lock this validation laid down, and it says so. */
-    @Test
-    void askingForALockOnAnAlreadyFrozenDayLaysNoneDown() {
-        VerrouillagePlanning verrouillage = new VerrouillagePlanning();
-        verrouillage.setType(TypeVerrouillage.JOUR);
-        verrouillage.setJour(JOUR);
-        referenceDataService.createVerrouillage(verrouillage);
-
-        assertThat(validationService
-                        .accept(new DemandeValidation(JOUR, null, true))
-                        .verrouPose())
-                .isFalse();
-        assertThat(referenceDataService.listVerrouillages()).hasSize(1);
-    }
-
     @Test
     void aCommentLongerThanTheFieldAllowsIsRefused() {
         String trop = "x".repeat(ValidationJourneeService.COMMENTAIRE_MAX + 1);
 
-        assertThatThrownBy(() -> validationService.accept(new DemandeValidation(JOUR, trop, false)))
+        assertThatThrownBy(() -> validationService.setState(JOUR, DayState.RELUE, trop))
                 .isInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("trop long");
     }
@@ -222,24 +205,8 @@ class ValidationJourneeServiceTest {
     /** A blank comment is no comment: the row must not carry an empty string. */
     @Test
     void aBlankCommentIsStoredAsNone() {
-        ValidationJournee validation = validationService
-                .accept(new DemandeValidation(JOUR, "   ", false))
-                .validation();
-
-        assertThat(validation.commentaire()).isNull();
-    }
-
-    @Test
-    void aMissingDayIsRefused() {
-        assertThatThrownBy(() -> validationService.accept(new DemandeValidation(null, null, false)))
-                .isInstanceOf(BusinessError.Invalid.class);
-        assertThatThrownBy(() -> validationService.accept(null)).isInstanceOf(BusinessError.Invalid.class);
-    }
-
-    @Test
-    void withdrawingAnUnknownReadingIsReportedRatherThanAccepted() {
-        assertThatThrownBy(() -> validationService.withdraw("inconnu")).isInstanceOf(BusinessError.NotFound.class);
-        assertThatThrownBy(() -> validationService.withdraw(" ")).isInstanceOf(BusinessError.Invalid.class);
+        assertThat(validationService.setState(JOUR, DayState.RELUE, "   ").commentaire())
+                .isNull();
     }
 
     /* ------------------------- The state of a day ------------------------- */
@@ -282,17 +249,15 @@ class ValidationJourneeServiceTest {
 
     /**
      * ADR 0039, kept by 0121: no gesture but an explicit « figée » lays a lock
-     * down — not reading a day, not the 3.x validation without its box ticked,
-     * not withdrawing a reading, not a solve's landing.
+     * down — not reading a day, not withdrawing a reading, not a solve's
+     * landing.
      */
     @Test
     void nothingButAskingForFrozenEverLaysALockDown() {
         validationService.setState(JOUR, DayState.RELUE, null);
-        validationService.accept(new DemandeValidation(JOUR, null, false));
         validationService.withdrawAfterSolve(Set.of(), Set.of(), false);
         validationService.withdrawAfterSolve(Set.of(JOUR), Set.of(), true);
-        validationService.accept(new DemandeValidation(JOUR, null, false));
-        validationService.withdraw(validationService.list().getFirst().id());
+        validationService.setState(JOUR, DayState.RELUE, null);
         validationService.setState(JOUR, DayState.A_RELIRE, null);
 
         assertThat(referenceDataService.listVerrouillages()).isEmpty();
@@ -313,17 +278,6 @@ class ValidationJourneeServiceTest {
                 .as("a solve keeps a frozen day, reading or not")
                 .isEqualTo(new ReadingsOutcome(0, 0, 1, 0));
         assertThat(validationService.keptByColdStart(null)).containsExactly(new KeptReading(JOUR, KeepReason.VERROU));
-    }
-
-    /** The 3.x withdrawal leaves the lock alone, as it always did: a frozen day stays frozen. */
-    @Test
-    void withdrawingTheReadingOfAFrozenDayLeavesItFrozen() {
-        validationService.setState(JOUR, DayState.FIGEE, null);
-
-        validationService.withdraw(validationService.list().getFirst().id());
-
-        assertThat(validationService.stateOf(JOUR)).isEqualTo(DayState.FIGEE);
-        assertThat(dayLocks()).isEqualTo(1);
     }
 
     @Test

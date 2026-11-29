@@ -2,16 +2,14 @@ package dev.sylvain.planning.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.TreeSet;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 public class Stand {
@@ -45,12 +43,13 @@ public class Stand {
      * {@link Creneau#segmentsOuvertsMinutes(Stand)} for how the solver reads it.
      */
     private List<PlageStand> plages = new ArrayList<>();
-    /** The deprecated per-mode lists a body carried, re-applied over {@code plages} whichever key came first. */
+    /**
+     * The per-mode keys of 3.x a body still carried ({@code ouvertures}, {@code indisponibilites}),
+     * off the wire since 5.0: recorded to be refused by name, since a body that only carried them
+     * would otherwise save a stand with no schedule at all.
+     */
     @JsonIgnore
-    private final transient Map<ModeHoraire, List<PlageStand>> legacy = new EnumMap<>(ModeHoraire.class);
-    /** The {@code plages} a body carried, {@code null} when it carried none. */
-    @JsonIgnore
-    private transient List<PlageStand> sentPlages;
+    private final transient Set<String> retiredKeysSent = new TreeSet<>();
     /**
      * The plages to actually reason about, once something laid on top of them
      * (a consigne) has been resolved — {@code null} until
@@ -211,113 +210,50 @@ public class Stand {
         this.plages = plages != null ? plages : new ArrayList<>();
     }
 
-    /**
-     * The {@code plages} key of a body. A deprecated {@code ouvertures} / {@code indisponibilites} key
-     * in the same body is applied over it, whatever the order of the keys, until
-     * {@link #settleDeprecatedLists} decides which of the two forms carries the change.
-     */
     @JsonProperty("plages")
     public void receivePlages(List<PlageStand> plages) {
         setPlages(plages);
-        sentPlages = plages == null ? List.of() : List.copyOf(plages);
-        legacy.forEach(this::replace);
     }
 
-    /** Whether a body carried {@code plages} next to a deprecated list: the one case that needs settling. */
-    public boolean carriesBothScheduleForms() {
-        return sentPlages != null && !legacy.isEmpty();
+    /** The keys retired in 5.0 that the body this stand was read from still carried, sorted; empty for none. */
+    @JsonIgnore
+    public Set<String> getRetiredKeysSent() {
+        return retiredKeysSent;
     }
 
-    /**
-     * Settles a body that carries {@code plages} <b>and</b> a deprecated list, by what the stored stand
-     * says: the form that differs from {@code stored} is the one the client changed, the other is the
-     * stale copy of what it read. A client of the 3.x that edits {@code ouvertures} while echoing the
-     * {@code plages} it never knew, and a new client that edits {@code plages} while echoing the lists it
-     * read, are both right. Both forms changed, and disagree: nothing says which is meant.
-     *
-     * @return the modes on which the two forms disagree with each other and with {@code stored}
-     */
-    public Set<ModeHoraire> settleDeprecatedLists(List<PlageStand> stored) {
-        Set<ModeHoraire> contradictory = new HashSet<>();
-        for (Map.Entry<ModeHoraire, List<PlageStand>> sent : legacy.entrySet()) {
-            ModeHoraire mode = sent.getKey();
-            List<PlageStand> typed = filter(sentPlages, mode);
-            List<PlageStand> old = sent.getValue() == null ? List.of() : sent.getValue();
-            if (sameWindows(typed, old)) {
-                continue;
-            }
-            List<PlageStand> before = filter(stored, mode);
-            if (sameWindows(old, before)) {
-                replace(mode, typed);
-            } else if (!sameWindows(typed, before)) {
-                contradictory.add(mode);
-            }
-        }
-        legacy.clear();
-        sentPlages = null;
-        return contradictory;
+    @JsonSetter("ouvertures")
+    @Schema(hidden = true)
+    void receiveRetiredOuvertures(Object ignored) {
+        retiredKeysSent.add("ouvertures");
     }
 
-    /** By content, as a multiset: the id is storage and the order says nothing. */
-    private static boolean sameWindows(List<PlageStand> a, List<PlageStand> b) {
-        return windows(a).equals(windows(b));
+    @JsonSetter("indisponibilites")
+    @Schema(hidden = true)
+    void receiveRetiredIndisponibilites(Object ignored) {
+        retiredKeysSent.add("indisponibilites");
     }
 
-    private static Map<List<Object>, Long> windows(List<PlageStand> plages) {
-        return plages.stream()
-                .collect(Collectors.groupingBy(
-                        plage -> Arrays.<Object>asList(
-                                plage.getDate(),
-                                plage.getHeureDebut(),
-                                plage.getHeureFin(),
-                                plage.getMotif(),
-                                plage.getEffectif()),
-                        Collectors.counting()));
-    }
-
-    /**
-     * The closures, as a read-only view of {@link #getPlages()}.
-     *
-     * @deprecated read {@code plages} (mode {@code FERMETURE}); kept on the wire until 5.0 for the clients of 3.x
-     */
-    @Deprecated(since = "4.0")
-    @JsonProperty("indisponibilites")
+    /** The closures, as a read-only view of {@link #getPlages()}; not on the wire, which carries {@code plages}. */
+    @JsonIgnore
     public List<PlageStand> getIndisponibilites() {
         return filter(plages, ModeHoraire.FERMETURE);
     }
 
-    /**
-     * Replaces every closure of the stand by {@code fermetures}, whatever their own mode says.
-     *
-     * @deprecated write {@code plages}; accepted until 5.0 for the clients of 3.x
-     */
-    @Deprecated(since = "4.0")
-    @JsonProperty("indisponibilites")
+    /** Replaces every closure of the stand by {@code fermetures}, whatever their own mode says. */
+    @JsonIgnore
     public void setIndisponibilites(List<PlageStand> fermetures) {
-        legacy.put(ModeHoraire.FERMETURE, fermetures);
         replace(ModeHoraire.FERMETURE, fermetures);
     }
 
-    /**
-     * The openings, as a read-only view of {@link #getPlages()}.
-     *
-     * @deprecated read {@code plages} (mode {@code OUVERTURE}); kept on the wire until 5.0 for the clients of 3.x
-     */
-    @Deprecated(since = "4.0")
-    @JsonProperty("ouvertures")
+    /** The openings, as a read-only view of {@link #getPlages()}; not on the wire, which carries {@code plages}. */
+    @JsonIgnore
     public List<PlageStand> getOuvertures() {
         return filter(plages, ModeHoraire.OUVERTURE);
     }
 
-    /**
-     * Replaces every opening of the stand by {@code ouvertures}, whatever their own mode says.
-     *
-     * @deprecated write {@code plages}; accepted until 5.0 for the clients of 3.x
-     */
-    @Deprecated(since = "4.0")
-    @JsonProperty("ouvertures")
+    /** Replaces every opening of the stand by {@code ouvertures}, whatever their own mode says. */
+    @JsonIgnore
     public void setOuvertures(List<PlageStand> ouvertures) {
-        legacy.put(ModeHoraire.OUVERTURE, ouvertures);
         replace(ModeHoraire.OUVERTURE, ouvertures);
     }
 

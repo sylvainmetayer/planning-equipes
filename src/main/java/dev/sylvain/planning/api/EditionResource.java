@@ -173,34 +173,6 @@ public class EditionResource {
         return gelService.etat(famille);
     }
 
-    /**
-     * The 3.x « freeze this family », an alias until 5.0: moves an edition in
-     * preparation to {@code CALCUL}, which freezes the four families, or
-     * refreezes the unblocked structure of a published one. Use
-     * {@code PUT /courant/phase}.
-     */
-    @PUT
-    @Deprecated
-    @Path("/courant/gel/{famille}")
-    public GelReferentielService.EtatGel freeze(@PathParam("famille") ReferentialFamily famille) {
-        gelService.freeze(famille);
-        return gelService.etat(famille);
-    }
-
-    /**
-     * The 3.x « lift this family », an alias until 5.0: moves an edition in
-     * {@code CALCUL} back to preparation, which opens the four families, or
-     * unblocks the structure of a published one; {@code 409} in
-     * {@code TERMINEE}. Use {@code PUT /courant/phase}.
-     */
-    @DELETE
-    @Deprecated
-    @Path("/courant/gel/{famille}")
-    public GelReferentielService.EtatGel lift(@PathParam("famille") ReferentialFamily famille) {
-        gelService.lift(famille);
-        return gelService.etat(famille);
-    }
-
     @InstanceOnly
     @POST
     public Response create(Edition edition) {

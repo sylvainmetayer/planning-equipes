@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 25, le sommet de la gamme : un mois, cent cinquante stands, tout ce
 # qu'un fichier de scénario sait dire.
 # Juillet 2027. Trois journées types (semaine, vendredi avec soirée, week-end avec
@@ -418,7 +418,7 @@ creneaux:
     heureDebut: "20:00"
     heureFin: "23:00"
 
-journeesTypes:
+gabarits:
   - nom: Semaine
     vacations:
       - heureDebut: "14:00"
@@ -2167,8 +2167,9 @@ stands:
     reserveMajeurs: false
     premium: true
     emplacementId: EMP-11
-    indisponibilites:
+    plages:
       - date: 2027-07-03
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2192,8 +2193,9 @@ stands:
     reserveMajeurs: false
     niveauEffort: EPUISANT
     emplacementId: EMP-12
-    indisponibilites:
+    plages:
       - date: 2027-07-10
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2216,8 +2218,9 @@ stands:
     effectifMax: 1
     reserveMajeurs: false
     emplacementId: EMP-13
-    indisponibilites:
+    plages:
       - date: 2027-07-17
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2240,8 +2243,9 @@ stands:
     effectifMax: 1
     reserveMajeurs: false
     emplacementId: EMP-14
-    indisponibilites:
+    plages:
       - date: 2027-07-24
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2264,8 +2268,9 @@ stands:
     effectifMax: 2
     reserveMajeurs: false
     emplacementId: EMP-15
-    indisponibilites:
+    plages:
       - date: 2027-07-03
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2289,8 +2294,9 @@ stands:
     reserveMajeurs: false
     premium: true
     emplacementId: EMP-01
-    indisponibilites:
+    plages:
       - date: 2027-07-10
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2313,8 +2319,9 @@ stands:
     effectifMax: 1
     reserveMajeurs: false
     emplacementId: EMP-02
-    indisponibilites:
+    plages:
       - date: 2027-07-17
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2337,8 +2344,9 @@ stands:
     effectifMax: 1
     reserveMajeurs: false
     emplacementId: EMP-03
-    indisponibilites:
+    plages:
       - date: 2027-07-24
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2362,8 +2370,9 @@ stands:
     reserveMajeurs: false
     niveauEffort: EPUISANT
     emplacementId: EMP-04
-    indisponibilites:
+    plages:
       - date: 2027-07-03
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"
@@ -2386,8 +2395,9 @@ stands:
     effectifMax: 1
     reserveMajeurs: false
     emplacementId: EMP-05
-    indisponibilites:
+    plages:
       - date: 2027-07-10
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Spectacle sur la place"

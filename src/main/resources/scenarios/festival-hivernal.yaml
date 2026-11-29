@@ -1,4 +1,4 @@
-schemaVersion: 2
+schemaVersion: 7
 # Festival hivernal : édition anonymisée d'un événement réel de quinze jours, grille écrite en
 # vacations (rotation 12-13 / 13-14, relèves du soir portées par les fenêtres des stands),
 # 153 animateurs, 65 stands. Noms, lieux, dates et catégories de jeu sont fictifs ; horaires,
@@ -6,14 +6,15 @@ schemaVersion: 2
 # PlanningServiceScenarioFestivalHivernalTest, qui exige zéro écart dur.
 festival:
   dateDebut: '2027-02-01'
-parametresLegaux:
-  dureeHebdomadaireMaxMinutes: 2880
-  reposQuotidienMinimalMinutes: 660
-  coupureRepasMinutes: 60
-  coupureRepasMidiDebut: '12:00'
-  coupureRepasMidiFin: '14:00'
-  coupureRepasSoirDebut: '20:00'
-  coupureRepasSoirFin: '21:00'
+parametres:
+  legal:
+    dureeHebdomadaireMaxMinutes: 2880
+    reposQuotidienMinimalMinutes: 660
+    coupureRepasMinutes: 60
+    coupureRepasMidiDebut: '12:00'
+    coupureRepasMidiFin: '14:00'
+    coupureRepasSoirDebut: '20:00'
+    coupureRepasSoirFin: '21:00'
 typologies:
 - id: ESCAPE
   label: Escape game
@@ -475,8 +476,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -514,8 +513,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -550,8 +547,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -595,8 +590,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -627,8 +620,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -663,8 +654,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -699,8 +688,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -738,8 +725,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -774,8 +759,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -813,8 +796,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -840,8 +821,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: EPUISANT
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -868,8 +847,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -894,8 +871,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -923,8 +898,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: EPUISANT
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -951,8 +924,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -987,8 +958,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1023,8 +992,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1059,8 +1026,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1095,8 +1060,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1131,8 +1094,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1167,8 +1128,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1203,8 +1162,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1239,8 +1196,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1275,8 +1230,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1311,8 +1264,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1347,8 +1298,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1378,8 +1327,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1424,8 +1371,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1461,8 +1406,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1510,8 +1453,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1555,8 +1496,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1604,8 +1543,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1653,8 +1590,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1702,8 +1637,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1751,8 +1684,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1796,8 +1727,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1832,8 +1761,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1877,8 +1804,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1919,8 +1844,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -1970,8 +1893,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2006,8 +1927,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2045,8 +1964,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2081,8 +1998,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2123,8 +2038,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2184,8 +2097,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2220,8 +2131,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2269,8 +2178,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2305,8 +2212,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2354,8 +2259,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2409,8 +2312,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2458,8 +2359,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2494,8 +2393,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2539,8 +2436,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2575,8 +2470,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2611,8 +2504,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2663,8 +2554,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2712,8 +2601,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2761,8 +2648,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2797,8 +2682,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2846,8 +2729,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2895,8 +2776,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -2958,8 +2837,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -3000,8 +2877,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -3051,8 +2926,6 @@ stands:
   reserveMajeurs: false
   premium: false
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS
@@ -3099,8 +2972,6 @@ stands:
   reserveMajeurs: false
   premium: true
   niveauEffort: NORMAL
-  indisponibilites: []
-  ouvertures: []
   horaires:
   - mode: FERMETURE
     jours: TOUS

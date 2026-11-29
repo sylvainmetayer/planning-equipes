@@ -12,7 +12,7 @@ Ce que le calcul fait de ce temps est expliqué dans [combien de temps ça prend
 | `SOLVER_UNIMPROVED_SECONDS_LIMIT` | `180` | Arrêt si le plan, déjà faisable, ne progresse plus depuis ce temps, en secondes ; `0` : jamais |
 | `SOLVER_SECONDS_LIMIT_MAX` | `3600` | Durée maximale qu'un lancement peut demander (`?seconds=`, MCP), en secondes |
 
-Une durée demandée au-dessus de `SOLVER_SECONDS_LIMIT_MAX` est **refusée** avec un message qui cite le plafond, jamais rognée en silence. **Le démarrage est refusé** si `SOLVER_SECONDS_LIMIT_MAX` est inférieur à `SOLVER_SECONDS_LIMIT`. `SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX` est retirée en 4.0 : la poser n'empêche pas de démarrer, l'application le dit au démarrage.
+Une durée demandée au-dessus de `SOLVER_SECONDS_LIMIT_MAX` est **refusée** avec un message qui cite le plafond, jamais rognée en silence. **Le démarrage est refusé** si `SOLVER_SECONDS_LIMIT_MAX` est inférieur à `SOLVER_SECONDS_LIMIT`. `SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX` est retirée en 4.0 : la poser n'empêche pas de démarrer et, depuis la 5.0, n'est plus signalée.
 
 ## Borner le nombre de calculs d'une instance publique
 

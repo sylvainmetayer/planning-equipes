@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 6 : les types de contraintes ad hoc, avec et sans périmètre.
 # Tout le monde sait tout faire, pour que seules les exceptions décident :
 # deux animateurs incompatibles, un binôme à réunir sur le grand jeu (deux

@@ -76,7 +76,6 @@ class PlanSnapshotResourceTest {
                 .then()
                 .statusCode(201)
                 .body("libelle", equalTo(libelle))
-                .body("automatique", equalTo(false))
                 .body("origine", equalTo("MANUELLE"))
                 .extract()
                 .jsonPath()
@@ -116,76 +115,15 @@ class PlanSnapshotResourceTest {
 
         solve();
 
-        List<Boolean> automatiques = given().header("X-Edition-Id", "E1")
+        List<String> origines = given().header("X-Edition-Id", "E1")
                 .when()
                 .get("/api/planning/versions")
                 .then()
                 .statusCode(200)
                 .extract()
                 .jsonPath()
-                .getList("automatique", Boolean.class);
-        assertThat(automatiques).hasSizeGreaterThan(avant).contains(true);
-    }
-
-    @Test
-    void theThreeRootsOf3xStillServeTheSameVersions() {
-        persistedPlan();
-        long id = capture("Pour l'alias");
-
-        String[] origines = {"/api/planning/versions", "/api/planning/snapshots"};
-        for (String racine : origines) {
-            given().header("X-Edition-Id", "E1")
-                    .when()
-                    .get(racine + "/" + id)
-                    .then()
-                    .statusCode(200)
-                    .body("meta.libelle", equalTo("Pour l'alias"))
-                    .body("meta.origine", equalTo("MANUELLE"));
-        }
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/planning/snapshots")
-                .then()
-                .statusCode(200)
-                .body("origine", org.hamcrest.Matchers.hasItem("MANUELLE"));
-
-        // Every verb of the 3.x screen, not only the reads: create, compare, restore, delete.
-        long viaAlias = given().header("X-Edition-Id", "E1")
-                .contentType(ContentType.JSON)
-                .body("{\"libelle\":\"Par l'alias\"}")
-                .when()
-                .post("/api/planning/snapshots")
-                .then()
-                .statusCode(201)
-                .body("origine", equalTo("MANUELLE"))
-                .extract()
-                .jsonPath()
-                .getLong("id");
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/planning/snapshots/compare?base=" + viaAlias + "&variante=courant")
-                .then()
-                .statusCode(200);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/planning/snapshots/comparables")
-                .then()
-                .statusCode(200);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .post("/api/planning/snapshots/" + viaAlias + "/restore")
-                .then()
-                .statusCode(200);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .delete("/api/planning/snapshots/" + viaAlias)
-                .then()
-                .statusCode(204);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/planning/versions/" + viaAlias)
-                .then()
-                .statusCode(404);
+                .getList("origine", String.class);
+        assertThat(origines).hasSizeGreaterThan(avant).contains("AVANT_CALCUL");
     }
 
     @Test

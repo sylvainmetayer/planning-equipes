@@ -65,8 +65,11 @@ public final class BlockerPlaybook {
     /** Query parameter naming the animateurs an action opens its screen on. */
     private static final String PARAM_ANIMATEUR = "animateur";
 
-    /** Value of the {@code axe} parameter that reads a screen person by person. */
-    private static final String AXE_PERSONNE = "personne";
+    /** Query parameter naming the view of the Planning page. */
+    private static final String PARAM_VUE = "vue";
+
+    /** Its value that reads the plan person by person. */
+    private static final String VUE_PERSONNE = "personne";
 
     /**
      * What a sentence says when it speaks of a rule's weight — the organiser's
@@ -470,11 +473,11 @@ public final class BlockerPlaybook {
                 "Qui est indisponible ce jour-là, et qui se repose : une déclaration périmée suffit parfois à"
                         + " vider un créneau.",
                 // Who works, rests and is unavailable: the Planning page on its
-                // « Par personne » axis (issue #713).
+                // « Personne » view (issue #713).
                 ROUTE_DAY,
                 context.date() == null
-                        ? Map.of("axe", AXE_PERSONNE)
-                        : Map.of("axe", AXE_PERSONNE, "date", context.date().toString()));
+                        ? Map.of(PARAM_VUE, VUE_PERSONNE)
+                        : Map.of(PARAM_VUE, VUE_PERSONNE, "date", context.date().toString()));
     }
 
     /**

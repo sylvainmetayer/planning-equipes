@@ -218,8 +218,8 @@ Single Quarkus service, no separate solver microservice. Package root:
     file and the only import that applies `plan:` (any other one ignores it,
     with a warning) — non-atomic like the import, the plan found again by
     natural keys —
-    ADR 0084, in part replaced by ADR 0112; a 3.x copy keeps its `plan`
-    column, read as that section),
+    ADR 0084, in part replaced by ADR 0112; the copies a 3.x release stored,
+    their plan in a column of its own, were deleted with that column by `V171`),
     `StaffingVerificationService` (the staffing check: a made-up team solved
     until feasible on its own thread, outside the queue — it gives way to any
     solve that starts, on `SolveStarting`, and keeps every check in
@@ -238,12 +238,19 @@ Single Quarkus service, no separate solver microservice. Package root:
     the stands' model), the grid check (`CreneauGridService`), the stand-hours
     entry grid (`GrilleHorairesStands`), coherence, reference usage, and the
     animateurs' CSV import (the other CSV imports and the stand matrix were
-    withdrawn in 4.0, ADR 0128: their routes answer `410`).
+    withdrawn in 4.0, ADR 0128, and their routes left in 5.0).
   - `service/scenario/` — `ScenarioYamlReader` / `ScenarioYamlWriter` (the
     scenario file format, both pure and static, so their tests exercise reading
     and writing without a database; `PlanningServiceScenarioAllerRetourTest`
     keeps them in step), `ScenarioDomainMapper`, `ScenarioDtoAssembler`,
-    `ScenarioImportService`. The DTO itself is `scenario/` at the package root.
+    `ScenarioImportService`. The DTO itself is `scenario/` at the package root,
+    with `ScenarioBinder` and the chain of `ScenarioMigrations`: a file older
+    than the current `schemaVersion` is converted link by link, down to
+    version 2 — **version 1, the format of 3.x (the key absent or equal to 1),
+    is refused since 5.0**, with the sentence that sends the operator to a 4.x
+    to convert it, and nothing is converted on reading outside a link (no rule
+    alias, no retired lock or ad hoc type): a test fixture or a shipped
+    scenario is written in the current version.
   - `service/validation/` — the state of a day: à relire, relue, figée
     (`domain/DayState`, ADR 0121). The state is **derived, never stored**:
     figée *is* the `JOUR` lock, relue a reading (`validation_journee`) without
@@ -256,8 +263,9 @@ Single Quarkus service, no separate solver microservice. Package root:
     unchanged by a solve started from the plan in place — « Recommencer de
     zéro » withdraws every other one (ADR 0069); freezing without a comment keeps
     the reading's. The MCP tools are `consulter_etats_journee` and
-    `modifier_etat_journee`; the `/api/validations` writes are `@Deprecated`
-    aliases until 5.0, which never lift a lock. The state is open in every
+    `modifier_etat_journee`; the 3.x `/api/validations` writes left in 5.0,
+    and that root keeps only what is read before a reading (progression,
+    prerequisites, cold-start readings). The state is open in every
     phase, but refused while a solve holds the edition (`@RefusedWhileSolving`,
     ADR 0132): the landing rewrites the day's seats and never saw the lock;
     `ValidationPrerequisService` narrows the Problèmes, Pauses and Fragilité
@@ -373,9 +381,9 @@ Single Quarkus service, no separate solver microservice. Package root:
   intercepts a call on `this`* below). Consignes stay open: their grid write
   goes through the in-transaction timeslot methods, which only `ConsigneService`
   calls. The
-  3.x freeze routes are aliases of the phase until 5.0 (the MCP tools
-  `figer_referentiel` / `lever_gel` are replaced by `modifier_phase_edition`),
-  and the table `gel_referentiel` is read by nothing. The screen side is one
+  3.x per-family freeze writes left in 5.0 (the MCP tool is
+  `modifier_phase_edition`; `GET /api/editions/courant/gel/{famille}` stays),
+  and the table `gel_referentiel` was dropped in 5.0 (`V171`). The screen side is one
   component, `shared/phase-edition-control`, unfolded by the home checklist and
   Administrer › Éditions, over `PhaseEditionActions`; the padlocks read the
   server's per-family state (`GET /api/editions/courant/gel`, from the phase).
@@ -386,10 +394,11 @@ Single Quarkus service, no separate solver microservice. Package root:
   interceptors like a call from outside; a `private` one never does. So an
   annotated method called on `this` does **not** bypass its guard, it runs it
   again — which is the bug for a `@Tool`, where `JournalOutilInterceptor`
-  writes a second journal line (`EchangeJournalMcpTest`). A write tool that
-  delegates (a grouped tool over its former name, a method shared by two
-  tools) calls a `private` method, never another `@Tool` or annotated method;
-  a read tool may still call another, since a read is never journalled.
+  writes a second journal line (`EchangeJournalMcpTest`). A tool that
+  delegates (a grouped tool dispatching on its `vue`, `section` or `mode`, a
+  method shared by two tools) calls a `private` method, never another `@Tool`
+  or annotated method — reads included, although a read is never journalled
+  (`McpToolCallOnThisStructuralTest`).
 - **A write a running solve would undo is refused, by annotation too.** A
   solve's landing re-upserts the stands, timeslots and animateurs its problem
   names and rewrites every seat, so a service method writing them carries
@@ -536,9 +545,12 @@ Single Quarkus service, no separate solver microservice. Package root:
   serialises an animateur's `accessToken` as `null` to them; a new route is classified by
   `RoutesLecteurStructuralTest` (`routes-lecteur.txt`). There is **no header mode**:
   an access proxy never authenticates in the application's place (ADR 0102,
-  `REMOTE_USER_*` removed in 4.0, named by a startup warning through
-  `config/RetiredVariables` and nothing else — a removed variable warns, never
-  refuses to boot). Hardening for an
+  `REMOTE_USER_*` removed in 4.0). **A removed variable warns, never refuses
+  to boot**: `config/RetiredVariables` names at startup the variables the last
+  major stopped reading — today the `BRANDING_*` and `LEGAL_*` names 4.0
+  grouped, no longer read since 5.0 (`config/GroupedVariables` is the table) —
+  and that warning goes with the next major, as the one of the 4.0 removals
+  went with 5.0. Hardening for an
   Internet-facing deployment — browser security headers
   (`SecurityHeadersFilter`), HTTP limits, the four rate limiters
   (`AdminLoginLimiter` on `/j_security_check`, which also writes the
@@ -577,8 +589,8 @@ Single Quarkus service, no separate solver microservice. Package root:
      another `@Tool` on `this`: see the ArC paragraph above.
   3. every tool declares the four MCP hints, and only the tools that **send
      mail** (`publier_planning`, `envoyer_planning_animateur`,
-     `envoyer_relance_animateurs`, `modifier_collecte_disponibilites`, and
-     their former names until 5.0) may declare `openWorldHint = true`, each a
+     `envoyer_relance_animateurs`, `modifier_collecte_disponibilites`) may
+     declare `openWorldHint = true`, each a
      verb of its own — a mail send is
      never a `mode` of another tool, so a forgotten argument cannot write to the
      whole team instead of one person (ADR 0127). They are enumerated in
@@ -648,10 +660,9 @@ Single Quarkus service, no separate solver microservice. Package root:
   logged, never propagated; re-freezing is an operator's SQL `DELETE` of the
   edition's `REALISE` rows, never a route. `mesure_edition` (V148: the former
   `kpi_historique` — the indicators of each solve, `INDICATEURS` — and
-  `kpi_realise`, kept as `*_avant_4_0` archives until 5.0) carries no foreign
+  `kpi_realise`, whose `*_avant_4_0` archives 5.0 dropped) carries no foreign
   key and keeps the names it shows: the measure outlives the deletion of its
-  edition. Its routes are `/api/mesures-edition/*`; `/api/kpi/historique` and
-  `/api/planning/realise` stay deprecated aliases until 5.0.
+  edition. Its routes are `/api/mesures-edition/*`; the 3.x paths left in 5.0.
   The measure itself is `RealisedVsPlannedAnalyzer`, over
   `ChangementsJourneeService.compareSeats` — never a comparison of its own —
   each day elapsed (its last timeslot over) against the publication in force
@@ -802,7 +813,9 @@ i18n rule at the top of this file:
 - **A stand's schedule is a list of dated plages, nothing else** (ADR 0104):
   `Stand.plages`, each an opening or a closure on one day (the two live in the
   `stand_ouverture` and `stand_indisponibilite` tables; `getOuvertures()` and
-  `getIndisponibilites()` are read-only views of the one list). No recurring
+  `getIndisponibilites()` are read-only views of the one list, in Java only:
+  the wire carries `plages` alone since 5.0, and a body that still sends the
+  per-mode keys of 3.x is refused by `StandService`). No recurring
   rule is stored: a recurrence is a generator that writes plages, and
   `HorairesRecurrents` is the one frozen reading of the 3.x rules (migration
   `V159`, the scenario-file link 4 → 5, the `creer_horaire_stand` tool). A
@@ -840,10 +853,10 @@ i18n rule at the top of this file:
   deliberate exception: a soft *reward* for co-assigning a preferred pair on
   the same stand — never promote it to hard (that would be a forced assignment
   in disguise); `ARRIVEE_GROUPEE` is soft too. The forced assignment and the
-  forced unavailability are gone, converted by `V161` and by
-  `ScenarioMigrations` into an animateur + timeslot lock and a day off of the
-  fiche: do not bring them back, and do not add a rule that pins or bars one
-  person on a seat.
+  forced unavailability are gone, converted by `V161` into an animateur +
+  timeslot lock and a day off of the fiche (a scenario file that still names
+  one is refused since 5.0): do not bring them back, and do not add a rule
+  that pins or bars one person on a seat.
 - Two ad hoc exceptions that **cannot both hold** are refused when written —
   `ContrainteAdHocContradictions`, applied by `ContrainteAdHocService` to a
   single entry and by `ReferenceDataService.importFromPlanning` to a whole

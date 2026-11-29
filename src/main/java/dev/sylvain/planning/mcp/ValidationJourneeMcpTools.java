@@ -24,8 +24,8 @@ import java.util.List;
  * very use these tools exist for — « qu'est-ce qu'il reste à relire », « cette
  * journée-là, qu'est-ce qui cloche » — and none of it was reachable without
  * them. The 3.x tools that listed, added and withdrew readings are gone (the
- * table of renamed tools says where they went); the REST routes behind them
- * stay as aliases until 5.0.</p>
+ * table of renamed tools says where they went), and so are the REST routes
+ * behind them since 5.0.</p>
  *
  * <p>Nothing here names a person: the account a reading was written under is
  * dropped, the comment reduced to whether there is one, and the prerequisites

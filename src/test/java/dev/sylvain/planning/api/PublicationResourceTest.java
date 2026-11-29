@@ -143,33 +143,6 @@ class PublicationResourceTest {
         assertThat(apercu().getString("dernierePublicationLe")).isNotBlank();
     }
 
-    /** A 3.x client that still sends {@code exclusions}: nobody is left out, and the answer says so. */
-    @Test
-    void anExclusionsFieldFromA3xClientIsIgnoredWithAWarning() {
-        JsonPath rapport = given().header("X-Edition-Id", "E1")
-                .contentType(ContentType.JSON)
-                .body("{\"exclusions\":[\"PUB-A\"]}")
-                .when()
-                .post("/api/planning/publication")
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath();
-
-        assertThat(rapport.getList("avertissements", String.class))
-                .singleElement()
-                .asString()
-                .contains("« exclusions » n'existe plus")
-                .doesNotContain("PUB-A");
-        assertThat(rapport.getList("differes")).isEmpty();
-        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).hasSize(1);
-    }
-
-    @Test
-    void aPublicationWithoutExclusionsCarriesNoWarning() {
-        assertThat(publier().getList("avertissements")).isEmpty();
-    }
-
     /** V160's alert says who the next publication writes to: it closes for the people really told. */
     @Test
     void aPublicationClosesTheRetiredExclusionAlertOfThePeopleItTold() {
@@ -392,7 +365,7 @@ class PublicationResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .delete("/api/planning/snapshots/" + snapshotId)
+                .delete("/api/planning/versions/" + snapshotId)
                 .then()
                 .statusCode(409)
                 .body("message", containsString("plan publié"));

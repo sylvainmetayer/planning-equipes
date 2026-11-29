@@ -45,7 +45,7 @@ class WalkingTimeResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-qualite")
+                .get("/api/parametres/organisation")
                 .then()
                 .statusCode(200)
                 .body("vitesseMarcheKmH", equalTo(4.5f))
@@ -81,7 +81,7 @@ class WalkingTimeResourceTest {
                 .contentType(ContentType.JSON)
                 .body(parametres)
                 .when()
-                .put("/api/parametres-qualite")
+                .put("/api/parametres/organisation")
                 .then();
     }
 }

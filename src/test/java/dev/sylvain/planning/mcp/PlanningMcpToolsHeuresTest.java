@@ -41,7 +41,7 @@ class PlanningMcpToolsHeuresTest {
 
     @Test
     void withoutASourceTheToolReadsThePersistedPlanEvenWhenSomethingWasPublished() {
-        HeuresView view = tools(true).workedHours("E1", null);
+        HeuresView view = tools(true).consultLoad("heures", null, "E1").heures();
 
         assertThat(view.source()).isEqualTo("persiste");
         assertThat(view.planDate()).isEqualTo(SOLVED_AT);
@@ -51,7 +51,7 @@ class PlanningMcpToolsHeuresTest {
 
     @Test
     void thePublishedSourceReadsThePublicationAndIsDatedByIt() {
-        HeuresView view = tools(true).workedHours("E1", "publie");
+        HeuresView view = tools(true).consultLoad("heures", "publie", "E1").heures();
 
         assertThat(view.source()).isEqualTo("publie");
         assertThat(view.planDate()).isEqualTo(PUBLISHED_AT);
@@ -64,15 +64,17 @@ class PlanningMcpToolsHeuresTest {
     void thePublishedSourceIsABusinessRefusalWhileNothingWasPublished() {
         PlanningMcpTools tools = tools(false);
 
-        assertThatThrownBy(() -> tools.workedHours("E1", "publie"))
+        assertThatThrownBy(() -> tools.consultLoad("heures", "publie", "E1").heures())
                 .isInstanceOf(BusinessError.Conflict.class)
                 .hasMessageContaining("Aucun planning n'a encore été publié");
-        assertThat(tools.workedHours("E1", "persiste").source()).isEqualTo("persiste");
+        assertThat(tools.consultLoad("heures", "persiste", "E1").heures().source())
+                .isEqualTo("persiste");
     }
 
     @Test
     void anUnknownSourceIsRefusedRatherThanReadAsTheDefault() {
-        assertThatThrownBy(() -> tools(true).workedHours("E1", "navigateur"))
+        assertThatThrownBy(() ->
+                        tools(true).consultLoad("heures", "navigateur", "E1").heures())
                 .isInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("navigateur");
     }
@@ -139,7 +141,6 @@ class PlanningMcpToolsHeuresTest {
         return new PlanSnapshotService.SnapshotMeta(
                 1L,
                 "Publication",
-                false,
                 PlanSnapshotService.Origine.PUBLIEE,
                 null,
                 1,

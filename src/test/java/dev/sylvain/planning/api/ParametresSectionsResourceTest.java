@@ -27,32 +27,7 @@ class ParametresSectionsResourceTest {
     }
 
     @Test
-    void eachFormerRootAnswersWhatItsSectionAnswers() {
-        String[][] roots = {
-            {"/api/parametres-legaux", "/api/parametres/legal"},
-            {"/api/parametres-qualite", "/api/parametres/organisation"},
-            {"/api/parametres-notifications", "/api/parametres/notifications"},
-            {"/api/parametres-solveur", "/api/parametres/calcul"},
-        };
-        for (String[] pair : roots) {
-            String old = given().header("X-Edition-Id", "E1")
-                    .get(pair[0])
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .asString();
-            String section = given().header("X-Edition-Id", "E1")
-                    .get(pair[1])
-                    .then()
-                    .statusCode(200)
-                    .extract()
-                    .asString();
-            org.assertj.core.api.Assertions.assertThat(section).as(pair[1]).isEqualTo(old);
-        }
-    }
-
-    @Test
-    void aWriteThroughTheSectionIsReadBackThroughTheFormerRoot() {
+    void aWriteThroughTheSectionIsReadBack() {
         String courant = given().header("X-Edition-Id", "E1")
                 .get("/api/parametres/notifications")
                 .then()
@@ -66,7 +41,7 @@ class ParametresSectionsResourceTest {
                 .then()
                 .statusCode(200);
         given().header("X-Edition-Id", "E1")
-                .get("/api/parametres-notifications")
+                .get("/api/parametres/notifications")
                 .then()
                 .statusCode(200)
                 .body("ancienneteEchangeJours", equalTo(4));
@@ -90,7 +65,7 @@ class ParametresSectionsResourceTest {
                 .statusCode(200)
                 .body("placementRepas", equalTo("AUCUN"));
         given().header("X-Edition-Id", "E1")
-                .get("/api/parametres-qualite")
+                .get("/api/parametres/organisation")
                 .then()
                 .statusCode(200)
                 .body("placementRepas", equalTo("AUCUN"));
@@ -109,7 +84,7 @@ class ParametresSectionsResourceTest {
     }
 
     @Test
-    void aFieldOfAnotherSectionIsRefusedBySectionButStillIgnoredByTheFormerRoot() {
+    void aFieldOfAnotherSectionIsRefusedBySection() {
         String courant = given().header("X-Edition-Id", "E1")
                 .get("/api/parametres/notifications")
                 .then()
@@ -124,37 +99,31 @@ class ParametresSectionsResourceTest {
                 .then()
                 .statusCode(400)
                 .body("message", containsString("dureePauseMinutes"));
-        given().header("X-Edition-Id", "E1")
-                .contentType(ContentType.JSON)
-                .body(avecIntrus)
-                .put("/api/parametres-notifications")
-                .then()
-                .statusCode(200);
     }
 
     /**
      * One refusal per section: the {@code modifieLe} a GET gave is the precondition of the PUT, a stale one is a
-     * 409 {@code MODIFICATION_CONCURRENTE}, a body without it checks nothing, and the former roots ignore it.
+     * 409 {@code MODIFICATION_CONCURRENTE}, and a body without it checks nothing.
      */
     @Test
-    void aStaleReadIsRefusedOnEachSectionAndTheFormerRootsIgnoreTheStamp() {
-        String[][] sections = {
-            {"/api/parametres/legal", "/api/parametres-legaux"},
-            {"/api/parametres/organisation", "/api/parametres-qualite"},
-            {"/api/parametres/notifications", "/api/parametres-notifications"},
-            {"/api/parametres/calcul", "/api/parametres-solveur"},
+    void aStaleReadIsRefusedOnEachSection() {
+        String[] sections = {
+            "/api/parametres/legal",
+            "/api/parametres/organisation",
+            "/api/parametres/notifications",
+            "/api/parametres/calcul",
         };
-        for (String[] pair : sections) {
+        for (String section : sections) {
             // No stamp: the first write checks nothing, and gives the row the stamp a reader will send back.
-            put(pair[0], without(read(pair[0]), "modifieLe")).statusCode(200);
-            String relu = read(pair[0]);
-            // Another session writes through the 3.x root, which drops the stamp it is sent.
-            put(pair[1], relu).statusCode(200);
-            put(pair[0], relu)
+            put(section, without(read(section), "modifieLe")).statusCode(200);
+            String relu = read(section);
+            // Another session writes in between, under the stamp it read.
+            put(section, relu).statusCode(200);
+            put(section, relu)
                     .statusCode(409)
                     .body("code", equalTo("MODIFICATION_CONCURRENTE"))
                     .body("modifieLe", notNullValue());
-            put(pair[0], read(pair[0])).statusCode(200);
+            put(section, read(section)).statusCode(200);
         }
     }
 

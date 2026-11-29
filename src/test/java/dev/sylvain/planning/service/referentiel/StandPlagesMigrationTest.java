@@ -312,7 +312,7 @@ class StandPlagesMigrationTest {
             for (Map<String, Object> horaire : maps(stand.get("horaires"))) {
                 loadRule(connection, id, horaire);
             }
-            for (Map<String, Object> indispo : maps(stand.get("indisponibilites"))) {
+            for (Map<String, Object> indispo : datedWindows(stand, "indisponibilites", "FERMETURE")) {
                 try (PreparedStatement insert = connection.prepareStatement("INSERT INTO stand_indisponibilite "
                         + "(edition_id, stand_id, date_indisponibilite, heure_debut, heure_fin, motif)"
                         + " VALUES ('EMIG', ?, ?, ?, ?, ?)")) {
@@ -324,7 +324,7 @@ class StandPlagesMigrationTest {
                     insert.executeUpdate();
                 }
             }
-            for (Map<String, Object> ouverture : maps(stand.get("ouvertures"))) {
+            for (Map<String, Object> ouverture : datedWindows(stand, "ouvertures", "OUVERTURE")) {
                 try (PreparedStatement insert = connection.prepareStatement("INSERT INTO stand_ouverture "
                         + "(edition_id, stand_id, date_ouverture, heure_debut, heure_fin, motif, effectif)"
                         + " VALUES ('EMIG', ?, ?, ?, ?, ?, ?)")) {
@@ -547,5 +547,18 @@ class StandPlagesMigrationTest {
                 Statement statement = connection.createStatement()) {
             statement.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
         }
+    }
+
+    /**
+     * The dated windows of one kind a stand carries, whichever way the document writes them: under the
+     * key of 3.x the hand-built documents of this class use, or as the {@code plages} of that mode the
+     * shipped scenarios are written in since 5.0 — the same windows, which is what the 3.x tables held.
+     */
+    private static List<Map<String, Object>> datedWindows(Map<String, Object> stand, String key, String mode) {
+        List<Map<String, Object>> windows = new ArrayList<>(maps(stand.get(key)));
+        maps(stand.get("plages")).stream()
+                .filter(plage -> mode.equals(String.valueOf(plage.get("mode"))))
+                .forEach(windows::add);
+        return windows;
     }
 }

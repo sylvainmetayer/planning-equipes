@@ -1,6 +1,6 @@
 # 0127 — Un outil MCP par objet et par verbe, les anciens noms en alias jusqu'en 5.0
 
-- **Statut** : accepté, implémenté pour toutes les familles ; l'inventaire de clôture est en annexe
+- **Statut** : accepté, implémenté pour toutes les familles ; l'inventaire de clôture est en annexe ; anciens noms retirés en 5.0 par [0133](0133-la-5-0-retire-sans-convertir.md)
 - **Date** : novembre 2026
 - **Portée** : outils MCP, table `mcp-renommages.tsv`, invites et ressources MCP, guide de migration 4.0
 - **Révise** : [0100](0100-convention-de-nommage-des-outils-mcp.md) § 5 (« pas d'alias »)

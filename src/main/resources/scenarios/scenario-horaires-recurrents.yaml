@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 festival:
   dateDebut: 2026-07-08
 
@@ -67,8 +67,9 @@ stands:
         jours: TOUS
         fenetres:
           - heureDebut: "14:00"
-    indisponibilites:
+    plages:
       - date: 2026-07-09
+        mode: FERMETURE
         heureDebut: "10:00"
         motif: Absent ce jour
 

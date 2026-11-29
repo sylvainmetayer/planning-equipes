@@ -26,6 +26,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class ScenarioValidatorTest {
 
     private static final String MINIMAL = """
+            schemaVersion: 7
             festival:
               dateDebut: 2026-07-08
             creneaux:
@@ -117,9 +118,10 @@ class ScenarioValidatorTest {
     @Test
     void unParametreLegalNegatifEstSignale() {
         String withLegaux = MINIMAL + """
-                parametresLegaux:
-                  dureeVacationMaxMinutes: 0
-                  reposQuotidienMinimalMinutes: -5
+                parametres:
+                  legal:
+                    dureeVacationMaxMinutes: 0
+                    reposQuotidienMinimalMinutes: -5
                 """;
 
         List<String> erreurs = ScenarioValidator.validate(withLegaux);

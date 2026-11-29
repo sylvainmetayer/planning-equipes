@@ -31,7 +31,7 @@ class ScenarioMcpToolsTest {
 
     @Test
     void anUnreadableYamlReportsABusinessError() {
-        assertThatThrownBy(() -> scenarioTools.importScenarioYaml("festival: [pas fermé", "E1"))
+        assertThatThrownBy(() -> scenarioTools.importScenario(null, "festival: [pas fermé", "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("YAML invalide");
@@ -39,7 +39,7 @@ class ScenarioMcpToolsTest {
 
     @Test
     void anEmptyFileReportsABusinessError() {
-        assertThatThrownBy(() -> scenarioTools.importScenarioYaml("", "E1"))
+        assertThatThrownBy(() -> scenarioTools.importScenario(null, "", "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class);
     }
@@ -51,7 +51,7 @@ class ScenarioMcpToolsTest {
      */
     @Test
     void validatingAnUnreadableYamlReturnsTheErrorsWithoutImportingAnything() {
-        ScenarioMcpTools.ValidationResult resultat = scenarioTools.validateScenarioYaml("festival: [pas fermé");
+        ScenarioMcpTools.ValidationResult resultat = scenarioTools.diagnoseScenario("festival: [pas fermé");
 
         assertThat(resultat.valide()).isFalse();
         assertThat(resultat.erreurs()).isNotEmpty();

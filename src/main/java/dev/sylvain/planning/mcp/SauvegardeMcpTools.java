@@ -57,25 +57,6 @@ public class SauvegardeMcpTools {
         return backupService.state();
     }
 
-    @Deprecated
-    @InstanceOnlyTool
-    @Tool(
-            name = "etat_sauvegardes",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_sauvegardes. "
-                    + "État de la sauvegarde nocturne, toutes éditions confondues : si elle est configurée, "
-                    + "où elle écrit, sa périodicité, sa rétention, sa prochaine exécution, comment s'est passée la "
-                    + "dernière et les fichiers présents. Les dumps eux-mêmes ne sont jamais servis : ils portent "
-                    + "toutes les données personnelles.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    BackupState backupState() {
-        return backupService.state();
-    }
-
     @InstanceOnlyTool
     @Tool(
             name = "modifier_sauvegardes",

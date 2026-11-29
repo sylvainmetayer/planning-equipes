@@ -1,8 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  afterNextRender,
   computed,
   inject,
   resource,
@@ -13,7 +11,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute } from '@angular/router';
 import { ArchiveEvenementApi } from '../../core/api/archive-evenement-api';
 import { errorMessage } from '../../core/error-message';
 import { ArchivePart } from '../../core/models';
@@ -36,9 +33,6 @@ const DEFAULT_PARTS: readonly ArchivePart[] = [
   'referentiels',
   'scenario',
 ];
-
-/** The fragment the former Export page carried for this card: Fichiers still reads it as its Archive tab. */
-export const ARCHIVE_FRAGMENT = 'archive-evenement';
 
 /**
  * « Archive de fin d'événement »: the exports an edition leaves behind, ticked
@@ -129,18 +123,6 @@ export class ArchiveEvenementCard {
   protected readonly peutTelecharger = computed(
     () => this.parties().length > 0 && !this.telechargement() && this.etat() !== undefined,
   );
-
-  constructor() {
-    const route = inject(ActivatedRoute, { optional: true });
-    const hote = inject(ElementRef<HTMLElement>);
-    // Reached through the fragment of an old address: bring the card into
-    // view, wherever its host lays it out.
-    afterNextRender(() => {
-      if (route?.snapshot.fragment === ARCHIVE_FRAGMENT) {
-        (hote.nativeElement as HTMLElement).scrollIntoView?.({ block: 'start' });
-      }
-    });
-  }
 
   protected isSelected(part: ArchivePart): boolean {
     return this.choisis().has(part);

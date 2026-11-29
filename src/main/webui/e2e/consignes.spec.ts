@@ -208,7 +208,7 @@ test('le lien profond de la Journée ouvre le formulaire sur la date demandée',
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto(`/consignes?date=${DATE}&nouvelle=1`);
+  await page.goto(`/regles?onglet=consignes&date=${DATE}&nouvelle=1`);
 
   const dialog = await dialogueOuvert(page);
   await expect(dialog).toContainText('Poser une consigne');

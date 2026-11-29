@@ -42,7 +42,6 @@ import {
   eventLabel,
   kpiSentence,
   lastPublishedId,
-  readComparison,
   rowKpi,
   versionRows,
 } from './versions';
@@ -138,11 +137,6 @@ export class VersionsPage implements OnInit {
 
   constructor() {
     keepViewInQueryParams(() => ({ editions: this.allEditions() ? 'toutes' : null }));
-    // A 3.x link carried the pair in `?comparer=`: it opens the comparison screen.
-    const pair = readComparison(currentViewParams().get('comparer'));
-    if (pair.length === 2) {
-      this.openComparison(pair, true);
-    }
   }
 
   ngOnInit(): void {
@@ -230,10 +224,9 @@ export class VersionsPage implements OnInit {
   }
 
   /** « Comparer deux versions » is a screen of its own: the pair rides in the address. */
-  private openComparison(pair: readonly string[], replaceUrl = false): void {
+  private openComparison(pair: readonly string[]): void {
     void this.router.navigate(['/comparer'], {
       queryParams: { vue: 'versions', comparer: pair.join(',') },
-      replaceUrl,
     });
   }
 

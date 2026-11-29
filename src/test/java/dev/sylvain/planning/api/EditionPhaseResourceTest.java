@@ -200,23 +200,10 @@ class EditionPhaseResourceTest {
         }
     }
 
-    /** The 3.x routes are aliases of the phase until 5.0. */
     @Test
-    void theFreezeRoutesMoveThePhase() {
-        edition().when().put("/api/editions/courant/gel/STANDS").then().statusCode(200);
-        edition().when().get("/api/editions/courant").then().body("phase", equalTo("CALCUL"));
-        edition().when().delete("/api/editions/courant/gel/COMPETENCES").then().statusCode(200);
-        edition().when().get("/api/editions/courant").then().body("phase", equalTo("PREPARATION"));
-
-        phase("PUBLIEE").statusCode(200);
-        edition().when().delete("/api/editions/courant/gel/STANDS").then().statusCode(200);
-        edition().when().get("/api/editions/courant").then().body("structureDebloquee", equalTo(true));
-        edition().when().put("/api/editions/courant/gel/CRENEAUX").then().statusCode(200);
-        edition().when().get("/api/editions/courant").then().body("structureDebloquee", equalTo(false));
-
+    void aFinishedEditionRefusesAStand() {
         phase("TERMINEE").statusCode(200);
         createStand().statusCode(409).body("message", containsString("terminée"));
-        edition().when().delete("/api/editions/courant/gel/STANDS").then().statusCode(409);
     }
 
     @Test

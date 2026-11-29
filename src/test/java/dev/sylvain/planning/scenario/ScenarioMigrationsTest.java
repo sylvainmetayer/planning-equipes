@@ -1,6 +1,7 @@
 package dev.sylvain.planning.scenario;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,9 +20,9 @@ class ScenarioMigrationsTest {
     void theChainEndsAtTheVersionTheWriterProduces() {
         List<ScenarioMigrations.Link> chain = ScenarioMigrations.CHAIN;
         for (int i = 0; i < chain.size(); i++) {
-            assertThat(chain.get(i).from()).isEqualTo(i + 1);
+            assertThat(chain.get(i).from()).isEqualTo(i + ScenarioMigrations.OLDEST_READ);
         }
-        assertThat(chain.size() + 1).isEqualTo(ScenarioBinder.SCHEMA_VERSION);
+        assertThat(chain.size() + ScenarioMigrations.OLDEST_READ).isEqualTo(ScenarioBinder.SCHEMA_VERSION);
     }
 
     @Test
@@ -86,32 +87,6 @@ class ScenarioMigrationsTest {
     }
 
     @Test
-    void v1ToV2LeavesADocumentWithoutTypologiesAlone() {
-        List<String> warnings = new java.util.ArrayList<>();
-        Map<String, Object> converted = ScenarioMigrations.v1ToV2(document(), warnings);
-
-        assertThat(converted).isEqualTo(document());
-        assertThat(warnings).isEmpty();
-    }
-
-    @Test
-    void v1ToV2RenamesTheNinjaFlagOfATypologyAndKeepsTheRest() {
-        Map<String, Object> document = document();
-        document.put(
-                "typologies",
-                List.of(
-                        new LinkedHashMap<>(Map.of("id", "JOKER", "ninja", true)),
-                        new LinkedHashMap<>(Map.of("id", "JEUX", "label", "Jeux"))));
-        List<String> warnings = new java.util.ArrayList<>();
-
-        Map<String, Object> converted = ScenarioMigrations.v1ToV2(document, warnings);
-
-        assertThat(converted.get("typologies"))
-                .isEqualTo(List.of(Map.of("id", "JOKER", "polyvalent", true), Map.of("id", "JEUX", "label", "Jeux")));
-        assertThat(warnings).isEmpty();
-    }
-
-    @Test
     void v2ToV3MovesTheParameterSectionsUnderParametresAndDropsTheBudgetSayingSo() {
         Map<String, Object> document = document();
         document.put("parametresLegaux", Map.of("dureePauseMinutes", 30));
@@ -170,7 +145,7 @@ class ScenarioMigrationsTest {
     void migrateStampsTheCurrentVersionAndLeavesTheInputUntouched() {
         Map<String, Object> input = document();
 
-        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(input, 1);
+        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(input, ScenarioMigrations.OLDEST_READ);
 
         assertThat(migrated.document()).containsEntry("schemaVersion", ScenarioBinder.SCHEMA_VERSION);
         assertThat(migrated.document()).containsKey("festival");
@@ -184,336 +159,65 @@ class ScenarioMigrationsTest {
                 .isEmpty();
     }
 
-    private static Map<String, Object> withRules(Map<String, Object> contraintes) {
-        Map<String, Object> document = document();
-        document.put("contraintes", contraintes);
-        return document;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> rulesOf(Map<String, Object> document) {
-        return (Map<String, Object>) document.get("contraintes");
-    }
-
-    @Test
-    void anOldRuleNameIsReadAsTheRuleThatMergedItAndSaidSo() {
-        List<String> warnings = new java.util.ArrayList<>();
-
-        Map<String, Object> converted = ScenarioMigrations.renameRetiredRules(
-                withRules(Map.of(
-                        "desactivees",
-                                List.of(
-                                        "dureeQuotidienneMaxMajeur",
-                                        "dureeQuotidienneMaxMineur",
-                                        "reposQuotidienMinimal"),
-                        "poids", Map.of("travailContinuMaxMineur", 3))),
-                warnings);
-
-        assertThat(rulesOf(converted).get("desactivees"))
-                .isEqualTo(List.of("reposQuotidienMinimal", "dureeQuotidienneMax"));
-        assertThat(rulesOf(converted).get("poids")).isEqualTo(Map.of("travailContinuMax", 3));
-        assertThat(warnings)
-                .hasSize(3)
-                .anySatisfy(warning -> assertThat(warning)
-                        .contains("dureeQuotidienneMaxMajeur")
-                        .contains("dureeQuotidienneMax"));
-    }
-
-    @Test
-    void twoOldRulesFoldedOnTheMostProtectiveReading() {
-        Map<String, Object> converted = ScenarioMigrations.renameRetiredRules(
-                withRules(Map.of(
-                        // only one of the pair off: the folded rule stays on
-                        "desactivees", List.of("travailContinuMaxMajeur"),
-                        "poids", Map.of("dureeQuotidienneMaxMajeur", 3, "dureeQuotidienneMaxMineur", 25),
-                        "niveaux",
-                                Map.of(
-                                        "dureeQuotidienneMaxMajeur",
-                                        "PREFERENCE",
-                                        "dureeQuotidienneMaxMineur",
-                                        "OBLIGATOIRE"))),
-                new java.util.ArrayList<>());
-
-        assertThat(rulesOf(converted).get("desactivees")).isEqualTo(List.of());
-        assertThat(rulesOf(converted).get("poids")).isEqualTo(Map.of("dureeQuotidienneMax", 25));
-        assertThat(rulesOf(converted).get("niveaux")).isEqualTo(Map.of("dureeQuotidienneMax", "OBLIGATOIRE"));
-    }
-
-    /** The two rules that kept their name vote with the retired one: unwritten, they are on. */
-    @Test
-    void aRuleThatKeptItsNameVotesWithTheRetiredOne() {
-        List<String> warnings = new java.util.ArrayList<>();
-
-        // the minors' half off alone: the adults' half, unwritten, is on -> the merged rule stays on
-        Map<String, Object> aloneOff = ScenarioMigrations.renameRetiredRules(
-                withRules(Map.of("desactivees", List.of("reposHebdomadaireMineur"))), warnings);
-        assertThat(rulesOf(aloneOff).get("desactivees")).isEqualTo(List.of());
-        assertThat(warnings).singleElement().asString().contains("reposHebdomadaireMineur", "reposHebdomadaireMinimal");
-
-        // both halves off: off, under the kept name, weights and levels folded on the strongest
-        Map<String, Object> bothOff = ScenarioMigrations.renameRetiredRules(
-                withRules(Map.of(
-                        "desactivees", List.of("dureeHebdomadaireMax", "dureeHebdomadaireMaxMineur"),
-                        "poids", Map.of("dureeHebdomadaireMax", 3, "dureeHebdomadaireMaxMineur", 25),
-                        "niveaux",
-                                Map.of(
-                                        "dureeHebdomadaireMax", "PREFERENCE",
-                                        "dureeHebdomadaireMaxMineur", "OBLIGATOIRE"))),
-                new java.util.ArrayList<>());
-        assertThat(rulesOf(bothOff).get("desactivees")).isEqualTo(List.of("dureeHebdomadaireMax"));
-        assertThat(rulesOf(bothOff).get("poids")).isEqualTo(Map.of("dureeHebdomadaireMax", 25));
-        assertThat(rulesOf(bothOff).get("niveaux")).isEqualTo(Map.of("dureeHebdomadaireMax", "OBLIGATOIRE"));
-    }
-
-    @Test
-    void aBareWeightKeyDoesNotBreakTheFold() {
-        java.util.HashMap<String, Object> poids = new java.util.HashMap<>();
-        poids.put("dureeQuotidienneMaxMajeur", null);
-        poids.put("dureeQuotidienneMaxMineur", 25);
-        poids.put("equilibrerCharge", null);
-
-        Map<String, Object> converted =
-                ScenarioMigrations.renameRetiredRules(withRules(Map.of("poids", poids)), new java.util.ArrayList<>());
-
-        Map<String, Object> expected = new java.util.HashMap<>();
-        expected.put("dureeQuotidienneMax", 25);
-        expected.put("equilibrerCharge", null);
-        assertThat(rulesOf(converted).get("poids")).isEqualTo(expected);
-    }
-
-    @Test
-    void aDocumentWithoutOldNamesIsLeftAloneAndSilent() {
-        List<String> warnings = new java.util.ArrayList<>();
-        Map<String, Object> document = withRules(Map.of("desactivees", List.of("dureeQuotidienneMax")));
-
-        assertThat(ScenarioMigrations.renameRetiredRules(document, warnings)).isSameAs(document);
-        assertThat(ScenarioMigrations.renameRetiredRules(document(), warnings)).isEqualTo(document());
-        assertThat(warnings).isEmpty();
-    }
-
-    @Test
-    void theWholeChainAppliesTheRenameWhateverTheVersion() {
-        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(
-                withRules(Map.of("desactivees", List.of("travailContinuMaxMajeur", "travailContinuMaxMineur"))),
-                ScenarioBinder.SCHEMA_VERSION);
-
-        assertThat(rulesOf(migrated.document()).get("desactivees")).isEqualTo(List.of("travailContinuMax"));
-        assertThat(migrated.warnings()).hasSize(2);
-    }
+    private static final String HEAD = """
+            schemaVersion: 7
+            festival:
+              dateDebut: 2026-07-01
+            creneaux:
+            - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
+            stands: []
+            animateurs:
+            - {id: A1, prenom: Alice, nom: Un, dateNaissance: 1990-01-01}
+            """;
 
     /**
-     * The {@code plan:} section of a file written before ADR 0109 — a copy
-     * taken before a wipe by an earlier 4.0 build — names locks of a retired
-     * type: they are read as what they froze on that plan, as migration V151
-     * converts the database, and each conversion is said.
+     * What 4.x converted on reading whatever the version went with the v1
+     * reader in 5.0: a rule name 4.0 merged is no longer renamed by the chain,
+     * so the file reaches the mapper with it, which refuses an unknown rule.
      */
     @Test
-    void aPlanSectionLockOfARetiredTypeIsReadAsTheSeatsItFroze() {
-        String yaml = """
-                schemaVersion: 3
+    void aRuleNameMergedInFourIsNoLongerRenamed() {
+        Map<String, Object> document = document();
+        document.put("contraintes", Map.of("desactivees", List.of("dureeQuotidienneMaxMineur")));
+
+        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(document, ScenarioMigrations.OLDEST_READ);
+
+        assertThat(migrated.document().get("contraintes")).isEqualTo(document.get("contraintes"));
+        assertThat(migrated.warnings()).isEmpty();
+    }
+
+    /** A lock of a type 4.0 withdrew is refused by the binding, which lists the three types left. */
+    @Test
+    void aPlanSectionLockOfARetiredTypeIsRefused() {
+        assertThatThrownBy(() -> ScenarioBinder.bind(HEAD + """
                 plan:
-                  affectations:
-                  - {posteId: P1, standId: S1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00", animateurId: A1}
-                  - {posteId: P2, standId: S1, date: 2026-07-02, heureDebut: "09:00", heureFin: "12:00", animateurId: A1}
-                  - {posteId: P3, standId: S2, date: 2026-07-01, heureDebut: "14:00", heureFin: "17:00", animateurId: A2}
-                  - {posteId: P4, standId: S2, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
+                  affectations: []
                   verrous:
-                  - {type: ANIMATEUR, animateurId: A1, raison: gardé}
-                  - {type: STAND, standId: S1}
-                  - {type: CRENEAU, creneauDate: 2026-07-01, creneauHeureDebut: "14:00", creneauHeureFin: "17:00"}
-                  - {type: ANIMATEUR, animateurId: A9}
-                  - {type: JOUR, jour: 2026-07-02}
-                """;
-
-        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml);
-
-        assertThat(bound.scenario().plan().verrous().stream()
-                        .map(v -> v.type() + "|" + v.animateurId() + "|" + v.standId() + "|" + v.creneauDate() + "|"
-                                + v.creneauHeureDebut() + "|" + v.jour() + "|" + v.raison()))
-                .containsExactly(
-                        "ANIMATEUR_CRENEAU|A1|null|2026-07-01|09:00|null|gardé",
-                        "ANIMATEUR_CRENEAU|A1|null|2026-07-02|09:00|null|gardé",
-                        "STAND_JOUR|null|S1|null|null|2026-07-01|null",
-                        "STAND_JOUR|null|S1|null|null|2026-07-02|null",
-                        "ANIMATEUR_CRENEAU|A2|null|2026-07-01|14:00|null|null",
-                        "JOUR|null|null|null|null|2026-07-02|null");
-        assertThat(bound.scenario().plan().affectations()).hasSize(4);
-        assertThat(bound.warnings())
-                .hasSize(4)
-                .anyMatch(w -> w.startsWith("Verrou ANIMATEUR (A9)") && w.contains("n'est pas repris"));
+                  - {type: ANIMATEUR, animateurId: A1}
+                """))
+                .isInstanceOf(ScenarioFormatException.class)
+                .hasMessageContaining("ANIMATEUR_CRENEAU");
     }
 
+    /** A forced exception is refused by the binding, which lists the three types left. */
     @Test
-    void aPlanSectionWithoutARetiredLockIsLeftAlone() {
-        Map<String, Object> document = document();
-        document.put("plan", Map.of("verrous", List.of(Map.of("type", "JOUR", "jour", "2026-07-02"))));
-        List<String> warnings = new java.util.ArrayList<>();
-
-        assertThat(ScenarioMigrations.withRetiredLockTypesConverted(document, warnings))
-                .isSameAs(document);
-        assertThat(warnings).isEmpty();
-    }
-
-    @Test
-    void theHardRunFormSwitchedOnIsReadAsTheRuleMadeObligatoire() {
-        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(
-                withRules(Map.of(
-                        "activees", List.of("maxJoursConsecutifsTravaillesDur"),
-                        "desactivees", List.of("maxJoursConsecutifsTravailles", "reposQuotidienMinimal"),
-                        "poids", Map.of("maxJoursConsecutifsTravailles", 25, "maxJoursConsecutifsTravaillesDur", 1))),
-                ScenarioBinder.SCHEMA_VERSION);
-        Map<String, Object> converted = migrated.document();
-
-        assertThat(rulesOf(converted).get("activees")).isEqualTo(List.of());
-        assertThat(rulesOf(converted).get("desactivees")).isEqualTo(List.of("reposQuotidienMinimal"));
-        assertThat(rulesOf(converted).get("poids")).isEqualTo(Map.of("maxJoursConsecutifsTravailles", 25));
-        assertThat(rulesOf(converted).get("niveaux")).isEqualTo(Map.of("maxJoursConsecutifsTravailles", "OBLIGATOIRE"));
-        assertThat(migrated.warnings())
-                .singleElement()
-                .asString()
-                .contains("maxJoursConsecutifsTravaillesDur")
-                .contains("obligatoire");
-    }
-
-    @Test
-    void theHardRunFormSwitchedOffChangesNothingButIsSaid() {
-        List<String> warnings = new java.util.ArrayList<>();
-
-        Map<String, Object> converted = ScenarioMigrations.foldHardRunForm(
-                withRules(Map.of(
-                        "desactivees", List.of("maxJoursConsecutifsTravaillesDur"),
-                        "poids", Map.of("maxJoursConsecutifsTravailles", 5))),
-                warnings);
-
-        assertThat(rulesOf(converted).get("desactivees")).isEqualTo(List.of());
-        assertThat(rulesOf(converted)).doesNotContainKey("niveaux");
-        assertThat(rulesOf(converted).get("poids")).isEqualTo(Map.of("maxJoursConsecutifsTravailles", 5));
-        assertThat(warnings).singleElement().asString().contains("maxJoursConsecutifsTravaillesDur");
-    }
-
-    @Test
-    void aDocumentWithoutTheHardRunFormIsLeftAlone() {
-        List<String> warnings = new java.util.ArrayList<>();
-        Map<String, Object> document = withRules(Map.of("desactivees", List.of("maxJoursConsecutifsTravailles")));
-
-        assertThat(ScenarioMigrations.foldHardRunForm(document, warnings)).isSameAs(document);
-        assertThat(warnings).isEmpty();
-    }
-
-    /**
-     * A backup taken by 3.x keeps its plan beside its file: joined before the
-     * conversion, it is where a forced assignment finds the seat to lock —
-     * grafted afterwards, the exception was dropped with « aucune place tenue ».
-     */
-    @Test
-    void aForcedAssignmentBecomesALockOnTheSeatOfAPlanKeptBesideTheFile() {
-        String yaml = """
-                schemaVersion: 3
-                animateurs:
-                - {id: A3, prenom: Chloe, nom: Trois, dateNaissance: 1990-01-01}
-                creneaux:
-                - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
-                contraintesAdHoc:
-                - {id: F1, type: AFFECTATION_FORCEE, animateurs: [A3], creneauId: C1, raison: promis}
-                """;
-        Map<String, Object> plan = Map.of(
-                "affectations",
-                List.of(Map.of(
-                        "posteId", "P1",
-                        "standId", "S1",
-                        "date", "2026-07-01",
-                        "heureDebut", "09:00",
-                        "heureFin", "12:00",
-                        "animateurId", "A3")));
-
-        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml, plan);
-
-        assertThat(bound.scenario().contraintesAdHoc()).isEmpty();
-        assertThat(bound.scenario().plan().verrous())
-                .extracting(v -> v.type() + "|" + v.animateurId() + "|" + v.creneauDate() + "|" + v.raison())
-                .containsExactly("ANIMATEUR_CRENEAU|A3|2026-07-01|promis");
-        assertThat(bound.warnings()).singleElement().asString().contains("1 verrou");
-        // Without the plan, the same file drops the exception: the seat is what makes the lock.
-        assertThat(ScenarioBinder.bindWithWarnings(yaml).warnings())
-                .singleElement()
-                .asString()
-                .contains("n'est pas reprise");
-    }
-
-    /** A forced unavailability on a timeslot the file does not hold writes nothing, and says so. */
-    @Test
-    void aForcedUnavailabilityOnAnUnknownTimeslotIsSaidDropped() {
-        String yaml = """
-                schemaVersion: 3
-                animateurs:
-                - {id: A1, prenom: Alice, nom: Un, dateNaissance: 1990-01-01}
-                creneaux:
-                - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
-                contraintesAdHoc:
-                - {id: I1, type: INDISPONIBILITE_FORCEE, animateurs: [A1], creneauId: C9}
-                """;
-
-        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml);
-
-        assertThat(bound.scenario().animateurs())
-                .extracting(a -> String.valueOf(a.joursIndisponibles()))
-                .containsExactly("null");
-        assertThat(bound.warnings())
-                .singleElement()
-                .asString()
-                .startsWith("Exception I1")
-                .contains("n'est pas reprise");
-    }
-
-    /**
-     * A 3.x file carrying the two retired ad hoc types (ADR 0117) reads as what
-     * replaces them, as migration V161 converts the database: a forced
-     * unavailability is a day off on the fiche, a forced assignment a lock on
-     * the seat the plan of the file holds, and everything that converts to
-     * nothing is said by exception id.
-     */
-    @Test
-    void theRetiredAdHocTypesAreReadAsDaysOffAndLocksAndEachConversionIsSaid() {
-        String yaml = """
-                schemaVersion: 3
-                animateurs:
-                - {id: A1, prenom: Alice, nom: Un, dateNaissance: 1990-01-01, joursIndisponibles: [2026-07-03]}
-                - {id: A2, prenom: Bob, nom: Deux, dateNaissance: 1990-01-01}
-                - {id: A3, prenom: Chloe, nom: Trois, dateNaissance: 1990-01-01}
-                - {id: A4, prenom: Dan, nom: Quatre, dateNaissance: 1990-01-01}
-                creneaux:
-                - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
-                - {id: C2, jour: 2, date: 2026-07-02, heureDebut: "09:00", heureFin: "12:00"}
+    void aForcedAdHocExceptionIsRefused() {
+        assertThatThrownBy(() -> ScenarioBinder.bind(HEAD + """
                 contraintesAdHoc:
                 - {id: I1, type: INDISPONIBILITE_FORCEE, animateurs: [A1], creneauId: C1}
-                - {id: I2, type: INDISPONIBILITE_FORCEE, animateurs: [A2]}
-                - {id: I3, type: INDISPONIBILITE_FORCEE, animateurs: [A3], standId: S1}
-                - {id: F1, type: AFFECTATION_FORCEE, animateurs: [A3, A4], creneauId: C1, raison: promis}
-                - {id: F2, type: AFFECTATION_FORCEE, animateurs: [A4], creneauId: C2}
-                - {id: K1, type: INCOMPATIBILITE, animateurs: [A1, A2]}
-                plan:
-                  affectations:
-                  - {posteId: P1, standId: S1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00", animateurId: A3}
-                """;
+                """))
+                .isInstanceOf(ScenarioFormatException.class)
+                .hasMessageContaining("INCOMPATIBILITE");
+    }
 
-        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml);
-
-        assertThat(bound.scenario().contraintesAdHoc())
-                .extracting(c -> c.id() + "|" + c.type())
-                .containsExactly("K1|INCOMPATIBILITE");
-        assertThat(bound.scenario().animateurs())
-                .extracting(a -> a.id() + "|" + a.joursIndisponibles())
-                .containsExactly("A1|[2026-07-01, 2026-07-03]", "A2|[2026-07-01, 2026-07-02]", "A3|null", "A4|null");
-        assertThat(bound.scenario().plan().verrous())
-                .extracting(v -> v.type() + "|" + v.animateurId() + "|" + v.creneauDate() + "|" + v.raison())
-                .containsExactly("ANIMATEUR_CRENEAU|A3|2026-07-01|promis");
-        assertThat(bound.scenario().plan().affectations()).hasSize(1);
-        assertThat(bound.warnings())
-                .hasSize(5)
-                .anyMatch(w -> w.startsWith("Exception I1") && w.contains("JOUR ENTIER"))
-                .anyMatch(w -> w.startsWith("Exception I2") && w.contains("tous les jours"))
-                .anyMatch(w -> w.startsWith("Exception I3") && w.contains("n'est pas reprise"))
-                .anyMatch(w -> w.startsWith("Exception F1") && w.contains("1 verrou"))
-                .anyMatch(w -> w.startsWith("Exception F2") && w.contains("n'est pas reprise"));
+    /** The key 4.0 renamed is an unknown field of the current format, not an alias. */
+    @Test
+    void theNinjaKeyOfATypologyIsRefused() {
+        assertThatThrownBy(() -> ScenarioBinder.bind(HEAD + """
+                typologies:
+                - {id: JOKER, label: Joker, ninja: true}
+                """))
+                .isInstanceOf(ScenarioFormatException.class)
+                .hasMessageContaining("ninja");
     }
 }

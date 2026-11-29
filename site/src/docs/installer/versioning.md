@@ -30,7 +30,7 @@ Une seule ligne de maintenance existe à la fois : la dernière `MAJOR.MINOR` pu
 
 ## Ce que la release attend pour une majeure
 
-Entre deux tags, `release.yml` lit les sujets des commits : un `!` après le type (`feat(scenario)!: …`) demande une montée MAJOR, un `feat` au moins une MINOR. Le contrôle échoue si le numéro posé est **inférieur** à ce que les sujets demandent (une `4.0.1` sur des commits à `!`, une `3.5.1` qui contiendrait un `feat`). Il ne refuse pas l'inverse, mais c'est le `!` qui range le changement sous « ⚠️ Attention » dans les notes et dans l'écran *Nouveautés*, et qui permet de proposer 4.0.0 : toute PR de rupture porte donc un `!` dans son sujet, et son paragraphe dans [le guide de passage](passer-a-la-4-0.md).
+Entre deux tags, `release.yml` lit les sujets des commits : un `!` après le type (`feat(scenario)!: …`) demande une montée MAJOR, un `feat` au moins une MINOR. Le contrôle échoue si le numéro posé est **inférieur** à ce que les sujets demandent (une `4.0.1` sur des commits à `!`, une `3.5.1` qui contiendrait un `feat`). Il ne refuse pas l'inverse, mais c'est le `!` qui range le changement sous « ⚠️ Attention » dans les notes et dans l'écran *Nouveautés*, et qui permet de proposer 4.0.0 : toute PR de rupture porte donc un `!` dans son sujet, et son paragraphe dans le guide de passage de sa majeure ([4.0](passer-a-la-4-0.md), [5.0](passer-a-la-5-0.md)).
 
 ## Les préversions (release candidates)
 

@@ -5,31 +5,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Edition;
+import dev.sylvain.planning.domain.EditionPhase;
 import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
-import dev.sylvain.planning.scenario.dto.AffectationPlanDto;
 import dev.sylvain.planning.scenario.dto.AnimateurDto;
 import dev.sylvain.planning.scenario.dto.ScenarioDto;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.EditionService;
-import dev.sylvain.planning.service.referentiel.GelReferentielService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
-import dev.sylvain.planning.service.referentiel.ReferentialFamily;
 import dev.sylvain.planning.service.referentiel.TypologieItem;
 import dev.sylvain.planning.service.scenario.ScenarioImportService;
 import dev.sylvain.planning.service.scenario.ScenarioYamlReader;
-import dev.sylvain.planning.service.scenario.ScenarioYamlWriter;
 import dev.sylvain.planning.service.solve.WipeBackupService.Restoration;
 import dev.sylvain.planning.service.solve.WipeBackupService.Trigger;
 import dev.sylvain.planning.service.solve.WipeBackupService.WipeBackup;
@@ -61,7 +56,7 @@ class WipeBackupServiceTest {
     SolverJobService solverJobs;
 
     @Inject
-    GelReferentielService gel;
+    EditionPhaseService phases;
 
     @Inject
     WipeBackupService wipeBackup;
@@ -86,9 +81,6 @@ class WipeBackupServiceTest {
 
     @Inject
     PlanningService planningService;
-
-    @Inject
-    ObjectMapper objectMapper;
 
     @Test
     void resettingAnEditionSavesAScenarioWhoseImportBringsItBack() {
@@ -177,7 +169,7 @@ class WipeBackupServiceTest {
         });
     }
 
-    /** The copy is one scenario file: its last section carries the seats and the locks, and the plan column stays empty. */
+    /** The copy is one scenario file: its last section carries the seats and the locks. */
     @Test
     void theCopyIsOneScenarioFileCarryingItsPlan() {
         inANewEdition(() -> {
@@ -190,7 +182,6 @@ class WipeBackupServiceTest {
 
             assertThat(file.plan().affectations()).isNotEmpty();
             assertThat(file.plan().verrous()).hasSize(3);
-            assertThat(planColumnIsNull(backup)).isTrue();
         });
     }
 
@@ -212,92 +203,6 @@ class WipeBackupServiceTest {
             assertThat(persistenceService.loadPersistedPlanning().getPostes())
                     .allMatch(poste -> poste.getAnimateur() == null);
             assertThat(locks()).isEmpty();
-        });
-    }
-
-    /**
-     * A copy a 3.x release stored — the scenario without a plan section, the
-     * plan in its column — is read as the same file: restorable, and
-     * downloadable with the section (ADR 0112). No row of it is rewritten.
-     */
-    @Test
-    void aCopyStoredByAThreeReleaseKeepsItsPlanColumnAndStaysRestorable() {
-        inANewEdition(() -> {
-            scenarioImportService.importBundled(SCENARIO);
-            seatEveryoneAndLock();
-            List<String> stands = standNames();
-            List<String> plan = plan();
-            List<String> verrous = locks();
-            persistenceService.clearDatabase();
-            long backup = wipeBackup.list().getFirst().id();
-            ScenarioDto file = ScenarioYamlReader.parseScenarioText(wipeBackup.loadContent(backup));
-            String column;
-            try {
-                column = objectMapper.writeValueAsString(WipeBackupService.fromDto(file.plan()));
-            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
-                throw new IllegalStateException(e);
-            }
-            sql("UPDATE sauvegarde_avant_vidage SET contenu = $q$" + ScenarioYamlWriter.dump(file.withPlan(null))
-                    + "$q$, plan = $q$" + column + "$q$::jsonb WHERE id = " + backup);
-
-            assertThat(wipeBackup.loadContent(backup)).contains("\nplan:");
-            wipeBackup.restore(backup);
-
-            assertThat(standNames()).isEqualTo(stands);
-            assertThat(plan()).isEqualTo(plan);
-            assertThat(locks()).isEqualTo(verrous);
-        });
-    }
-
-    /**
-     * A 3.x copy whose plan column carries locks of a type retired in 4.0
-     * (ADR 0109): converted on reading as V151 converts the database — one
-     * animateur + timeslot lock per seat the animateur held, one stand + day
-     * lock per day of the stand — and the stored column is not rewritten.
-     */
-    @Test
-    void aThreeCopyLockOfARetiredTypeComesBackAsTheSeatsItFroze() {
-        inANewEdition(() -> {
-            scenarioImportService.importBundled(SCENARIO);
-            seatEveryoneAndLock();
-            persistenceService.clearDatabase();
-            long backup = wipeBackup.list().getFirst().id();
-            ScenarioDto file = ScenarioYamlReader.parseScenarioText(wipeBackup.loadContent(backup));
-            AffectationPlanDto seat = file.plan().affectations().stream()
-                    .filter(s -> s.animateurId() != null)
-                    .findFirst()
-                    .orElseThrow();
-            long timeslotsOfAnimateur = file.plan().affectations().stream()
-                    .filter(s -> seat.animateurId().equals(s.animateurId()))
-                    .map(s -> s.date() + " " + s.heureDebut() + "-" + s.heureFin())
-                    .distinct()
-                    .count();
-            long daysOfStand = file.plan().affectations().stream()
-                    .filter(s -> seat.standId().equals(s.standId()))
-                    .map(AffectationPlanDto::date)
-                    .distinct()
-                    .count();
-            ObjectNode column = objectMapper.valueToTree(new WipeBackupService.PlanBackup(
-                    WipeBackupService.fromDto(file.plan()).affectations(), List.of()));
-            ArrayNode retired = column.putArray("verrouillages");
-            retired.addObject().put("type", "ANIMATEUR").put("animateurId", seat.animateurId());
-            retired.addObject().put("type", "STAND").put("standId", seat.standId());
-            sql("UPDATE sauvegarde_avant_vidage SET contenu = $q$" + ScenarioYamlWriter.dump(file.withPlan(null))
-                    + "$q$, plan = $q$" + column + "$q$::jsonb WHERE id = " + backup);
-            String stored = planColumn(backup);
-
-            Restoration restoration = wipeBackup.restore(backup);
-
-            assertThat(restoration.verrouillagesNonRestaures()).isEmpty();
-            assertThat(restoration.avertissements())
-                    .anyMatch(warning -> warning.startsWith("Verrou ANIMATEUR"))
-                    .anyMatch(warning -> warning.startsWith("Verrou STAND"));
-            List<VerrouillagePlanning> locks = referenceDataService.listVerrouillages();
-            assertThat(locks.stream().filter(v -> v.getType() == TypeVerrouillage.ANIMATEUR_CRENEAU))
-                    .hasSize((int) timeslotsOfAnimateur);
-            assertThat(locks.stream().filter(v -> v.getType() == TypeVerrouillage.STAND_JOUR))
-                    .hasSize((int) daysOfStand);
-            assertThat(planColumn(backup)).isEqualTo(stored);
         });
     }
 
@@ -910,14 +815,14 @@ class WipeBackupServiceTest {
             scenarioImportService.importYaml(
                     wipeBackup.loadContent(wipeBackup.list().getFirst().id()));
             List<Long> avant = ids();
-            gel.freeze(ReferentialFamily.STANDS);
+            phases.setPhase(EditionPhase.CALCUL);
             try {
                 assertThatThrownBy(() -> scenarioImportService.importBundled(AUTRE_SCENARIO))
                         .isInstanceOf(BusinessError.class);
                 assertThatThrownBy(persistenceService::clearDatabase).isInstanceOf(BusinessError.class);
                 assertThatThrownBy(() -> wipeBackup.restore(avant.getFirst())).isInstanceOf(BusinessError.class);
             } finally {
-                gel.lift(ReferentialFamily.STANDS);
+                phases.setPhase(EditionPhase.PREPARATION);
             }
             assertThat(ids()).isEqualTo(avant);
         });
@@ -1135,30 +1040,6 @@ class WipeBackupServiceTest {
         sql("UPDATE sauvegarde_avant_vidage SET contenu = left(contenu, position(E'\\nplan:' in contenu))"
                 + " || regexp_replace(substr(contenu, position(E'\\nplan:' in contenu) + 1), '" + regex + "', '"
                 + replacement + "', 'gn') WHERE id = " + backup);
-    }
-
-    private boolean planColumnIsNull(long backup) {
-        try (Connection connection = dataSource.getConnection();
-                Statement st = connection.createStatement();
-                java.sql.ResultSet rs =
-                        st.executeQuery("SELECT plan IS NULL FROM sauvegarde_avant_vidage WHERE id = " + backup)) {
-            rs.next();
-            return rs.getBoolean(1);
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private String planColumn(long backup) {
-        try (Connection connection = dataSource.getConnection();
-                Statement st = connection.createStatement();
-                java.sql.ResultSet rs =
-                        st.executeQuery("SELECT plan::text FROM sauvegarde_avant_vidage WHERE id = " + backup)) {
-            rs.next();
-            return rs.getString(1);
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     private void sql(String statement) {

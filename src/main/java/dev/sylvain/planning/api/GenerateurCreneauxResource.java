@@ -1,12 +1,15 @@
 package dev.sylvain.planning.api;
 
+import dev.sylvain.planning.domain.FenetreHoraire;
 import dev.sylvain.planning.domain.Gabarit;
+import dev.sylvain.planning.domain.TypeJoursHoraire;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux.Demande;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux.EtatGenerateur;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux.Generation;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux.Source;
+import dev.sylvain.planning.service.referentiel.GrilleDepuisFenetres;
 import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation.Affectation;
 import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation.Reconnaissance;
 import jakarta.inject.Inject;
@@ -20,7 +23,9 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -83,13 +88,59 @@ public class GenerateurCreneauxResource {
     }
 
     /**
+     * A recurrence rule as the screen sends it: the day selector of the stand
+     * horaires, and the windows already structured (the client parses the
+     * compact line). A créneau is the day's amplitude itself, so every window
+     * needs its end.
+     */
+    public record RecurrenceRequest(
+            TypeJoursHoraire jours,
+            LocalDate dateDebut,
+            LocalDate dateFin,
+            Set<DayOfWeek> joursSemaine,
+            Set<LocalDate> dates,
+            Set<LocalDate> exclusions,
+            List<FenetreHoraire> fenetres) {
+
+        GenerateurCreneaux.RegleRecurrence regle() {
+            return new GenerateurCreneaux.RegleRecurrence(
+                    jours, dateDebut, dateFin, joursSemaine, dates, exclusions, fenetres);
+        }
+    }
+
+    /**
+     * What the stands' own hours imply as a grid. {@code heureFermeture} ends
+     * the windows left open-ended ({@code 00:00} for midnight);
+     * {@code dureeMinimaleMinutes} merges the stretches too short to be a
+     * slot (default 15); {@code remplacer} judges — and, on the write,
+     * replaces — the whole grid rather than adding to it.
+     */
+    @Schema(requiredProperties = {"remplacer"})
+    public record DerivationRequest(
+            LocalDate dateDebut,
+            LocalDate dateFin,
+            LocalTime heureFermeture,
+            Integer dureeMinimaleMinutes,
+            boolean remplacer) {
+
+        GrilleDepuisFenetres.Parametres parametres() {
+            return new GrilleDepuisFenetres.Parametres(
+                    dateDebut,
+                    dateFin,
+                    heureFermeture,
+                    dureeMinimaleMinutes == null
+                            ? GrilleDepuisFenetres.DUREE_MINIMALE_PAR_DEFAUT
+                            : dureeMinimaleMinutes);
+        }
+    }
+
+    /**
      * One generation as the screen sends it: the source, and the part of the
      * request that source reads — {@code recurrence} for {@code RECURRENCE},
      * {@code derivation} for {@code STANDS}; the templates need nothing.
      */
     @Schema(requiredProperties = {"source"})
-    public record DemandeGeneration(
-            Source source, CreneauResource.RecurrenceRequest recurrence, CreneauResource.DerivationRequest derivation) {
+    public record DemandeGeneration(Source source, RecurrenceRequest recurrence, DerivationRequest derivation) {
 
         Demande demande() {
             return new Demande(

@@ -257,19 +257,14 @@ class GenerateurCreneauxResourceTest {
         }
     }
 
-    /**
-     * The 3.x routes are aliases of the generator until 5.0: the same template
-     * and calendar read under their old keys, {@code journeesTypes} and
-     * {@code journeeTypeId}, and the generator's withdrawal leaves the
-     * timeslots where they are.
-     */
+    /** The generator's withdrawal leaves the timeslots where they are. */
     @Test
-    void theOldRoutesAnswerUnderTheirOldKeysAndAWithdrawnDateKeepsItsTimeslots() {
+    void aWithdrawnDateKeepsItsTimeslots() {
         Integer id = given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
                 .body(JOUR_NORMAL)
                 .when()
-                .post("/api/journees-types")
+                .post("/api/generateur-creneaux/gabarits")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -277,13 +272,12 @@ class GenerateurCreneauxResourceTest {
         try {
             given().header("X-Edition-Id", "E1")
                     .contentType("application/json")
-                    .body("[{\"date\":\"2033-06-02\",\"journeeTypeId\":" + id + "}]")
+                    .body("[{\"date\":\"2033-06-02\",\"gabaritId\":" + id + "}]")
                     .when()
-                    .put("/api/journees-types/calendrier")
+                    .put("/api/generateur-creneaux/calendrier")
                     .then()
                     .statusCode(200)
-                    .body("journeesTypes.find { it.id == " + id + " }.nom", equalTo("Jour normal (test)"))
-                    .body("calendrier.find { it.date == '2033-06-02' }.journeeTypeId", equalTo(id));
+                    .body("gabarits.find { it.id == " + id + " }.nom", equalTo("Jour normal (test)"));
             given().header("X-Edition-Id", "E1")
                     .when()
                     .get("/api/generateur-creneaux")
@@ -291,11 +285,13 @@ class GenerateurCreneauxResourceTest {
                     .statusCode(200)
                     .body("calendrier.find { it.date == '2033-06-02' }.gabaritId", equalTo(id));
             given().header("X-Edition-Id", "E1")
+                    .contentType("application/json")
+                    .body("{\"source\":\"GABARITS\"}")
                     .when()
-                    .post("/api/journees-types/application")
+                    .post("/api/generateur-creneaux/application")
                     .then()
                     .statusCode(200)
-                    .body("crees", equalTo(4));
+                    .body("application.crees", equalTo(4));
             int avant = countCreneaux();
 
             given().header("X-Edition-Id", "E1")
@@ -317,7 +313,7 @@ class GenerateurCreneauxResourceTest {
             }
             given().header("X-Edition-Id", "E1")
                     .when()
-                    .delete("/api/journees-types/" + id)
+                    .delete("/api/generateur-creneaux/gabarits/" + id)
                     .then()
                     .statusCode(204);
         }

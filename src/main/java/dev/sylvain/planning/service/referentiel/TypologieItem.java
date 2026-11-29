@@ -1,6 +1,5 @@
 package dev.sylvain.planning.service.referentiel;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import java.time.Instant;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -30,7 +29,7 @@ public record TypologieItem(
         String id,
         String code,
         String label,
-        @JsonAlias("ninja") boolean polyvalent,
+        boolean polyvalent,
         Integer maxCreneauxParAnimateur,
         String description,
         Instant modifieLe) {

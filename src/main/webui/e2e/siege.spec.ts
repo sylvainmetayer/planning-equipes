@@ -73,18 +73,16 @@ function panneau(page: Page) {
   return page.getByRole('complementary', { name: /Siège/ });
 }
 
-test("l'ancienne adresse du banc ouvre la Journée sur le siège, panneau ouvert", async ({
+test('un créneau et un stand dans l’adresse ouvrent la Journée sur le siège, panneau ouvert', async ({
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
 
-  await page.goto(
-    `/diagnostic?onglet=banc&creneau=${SEED.creneauId}&stand=${SEED.standDemandeur}`,
-    { waitUntil: 'domcontentloaded' },
-  );
+  await page.goto(`/journee?creneau=${SEED.creneauId}&stand=${SEED.standDemandeur}`, {
+    waitUntil: 'domcontentloaded',
+  });
 
   await expect(page).toHaveURL(/\/journee\?.*siege=E2E-P1/);
-  await expect(page).not.toHaveURL(/onglet=banc/);
   // The seat is named by its stand's name, not its id.
   await expect(panneau(page)).toContainText('Stand E2E un');
   await expect(panneau(page)).toContainText('Alice');
@@ -94,7 +92,7 @@ test("l'ancienne adresse du banc ouvre la Journée sur le siège, panneau ouvert
 test("un créneau sans siège dans le plan s'explique au lieu d'échouer", async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
 
-  await page.goto(`/banc-de-touche?creneau=${CRENEAU_SANS_SIEGE}`, {
+  await page.goto(`/journee?creneau=${CRENEAU_SANS_SIEGE}`, {
     waitUntil: 'domcontentloaded',
   });
 
@@ -265,7 +263,7 @@ test("sans planning enregistré, l'adresse du banc dit quoi faire", async ({ bro
   try {
     await sql(`delete from poste_affectation where edition_id = '${EDITION_REFERENCE}';`);
 
-    await page.goto(`/diagnostic?onglet=banc&creneau=${SEED.creneauId}`, {
+    await page.goto(`/journee?creneau=${SEED.creneauId}`, {
       waitUntil: 'domcontentloaded',
     });
 

@@ -6,7 +6,12 @@
 // re-writing the same immutable update by hand, and six validation `computed`s
 // carrying the whole entry logic of a stand — 442 lines, zero tests.
 
-import { effectifFenetreInvalide } from '../../core/horaire-stand';
+import {
+  effectifFenetreInvalide,
+  closuresOf,
+  openingsOf,
+  plagesOf,
+} from '../../core/horaire-stand';
 import {
   Emplacement,
   FenetreHoraire,
@@ -209,7 +214,7 @@ export type HorairesDraft = Pick<StandDraft, 'horaires' | 'ouvertures' | 'indisp
  */
 export function horairesCopiedFrom(
   source: Stand,
-  cible?: Pick<Stand, 'ouvertures' | 'indisponibilites'>,
+  cible?: Pick<StandDraft, 'ouvertures' | 'indisponibilites'>,
 ): HorairesDraft {
   const copie = toDraft(source);
   // A consigne's plages belong to the stand it laid them on: never copied, and the target keeps its own.
@@ -247,11 +252,7 @@ export function horairesCopiedFrom(
  * and never what someone picking a model out of a list of sixty is asking for.
  */
 export function hasHorairesToCopy(stand: Stand): boolean {
-  return (
-    (stand.horaires ?? []).length > 0 ||
-    (stand.ouvertures ?? []).some((plage) => !plage.consigne) ||
-    (stand.indisponibilites ?? []).some((plage) => !plage.consigne)
-  );
+  return (stand.horaires ?? []).length > 0 || (stand.plages ?? []).some((plage) => !plage.consigne);
 }
 
 export function windowsBeyondMaximumCount(
@@ -303,8 +304,8 @@ export function toDraft(stand: Stand | null): StandDraft {
     emplacementId: stand.emplacement?.id ?? null,
     // Copied, never aliased: the draft is edited in place by the form and must
     // not write through to the store's own objects.
-    indisponibilites: (stand.indisponibilites ?? []).map((indispo) => ({ ...indispo })),
-    ouvertures: (stand.ouvertures ?? []).map((ouverture) => ({ ...ouverture })),
+    indisponibilites: closuresOf(stand).map((indispo) => ({ ...indispo })),
+    ouvertures: openingsOf(stand).map((ouverture) => ({ ...ouverture })),
     horaires: (stand.horaires ?? []).map((horaire) => ({
       ...horaire,
       joursSemaine: [...horaire.joursSemaine],
@@ -346,11 +347,14 @@ export function versStand(draft: StandDraft, emplacements: readonly Emplacement[
     emplacement: draft.emplacementId
       ? (emplacements.find((emplacement) => emplacement.id === draft.emplacementId) ?? null)
       : null,
-    indisponibilites: draft.indisponibilites.map(normaliserPlage),
-    ouvertures: draft.ouvertures.map((ouverture) => ({
-      ...normaliserPlage(ouverture),
-      effectif: normaliserEffectif(ouverture.effectif),
-    })),
+    // One list on the wire: each window takes the mode of the list the form edits it in.
+    plages: plagesOf(
+      draft.ouvertures.map((ouverture) => ({
+        ...normaliserPlage(ouverture),
+        effectif: normaliserEffectif(ouverture.effectif),
+      })),
+      draft.indisponibilites.map(normaliserPlage),
+    ),
     horaires: draft.horaires.map(normaliserHoraire),
     modifieLe: draft.modifieLe,
   };

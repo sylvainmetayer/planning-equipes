@@ -107,7 +107,7 @@ class StandPlagesResourceTest {
                 .body("""
                         {"nom":"Avec règle","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
                          "horaires":%s,
-                         "ouvertures":[{"date":"2026-07-12","heureDebut":"09:00","heureFin":"11:00"}]}""".formatted(rules))
+                         "plages":[{"mode":"OUVERTURE","date":"2026-07-12","heureDebut":"09:00","heureFin":"11:00"}]}""".formatted(rules))
                 .when()
                 .post("/api/stands")
                 .then()
@@ -216,7 +216,7 @@ class StandPlagesResourceTest {
                         {"nom":"Modifié","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
                          "horaires":[{"mode":"OUVERTURE","jours":"TOUS",
                                       "fenetres":[{"heureDebut":"10:00","heureFin":"18:00"}]}],
-                         "ouvertures":[{"date":"2026-07-11","heureDebut":"09:00","heureFin":"10:00","motif":"Main"}]}""")
+                         "plages":[{"mode":"OUVERTURE","date":"2026-07-11","heureDebut":"09:00","heureFin":"10:00","motif":"Main"}]}""")
                 .when()
                 .post("/api/stands")
                 .then()
@@ -234,7 +234,7 @@ class StandPlagesResourceTest {
                 .then()
                 .extract()
                 .jsonPath()
-                .getList("find { it.id == '" + stand + "' }.ouvertures");
+                .getList("find { it.id == '" + stand + "' }.plages");
         given().header(HEADER, edition)
                 .contentType("application/json")
                 .body(java.util.Map.of(
@@ -251,7 +251,7 @@ class StandPlagesResourceTest {
                                 "mode", "OUVERTURE",
                                 "jours", "TOUS",
                                 "fenetres", List.of(java.util.Map.of("heureDebut", "14:00", "heureFin", "16:00")))),
-                        "ouvertures",
+                        "plages",
                         lues))
                 .when()
                 .put("/api/stands/" + stand)
@@ -290,7 +290,7 @@ class StandPlagesResourceTest {
                         {"nom":"Renvoyé","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
                          "horaires":[{"mode":"OUVERTURE","jours":"TOUS",
                                       "fenetres":[{"heureDebut":"10:00","heureFin":"18:00"}]}],
-                         "ouvertures":[]}""")
+                         "plages":[]}""")
                 .when()
                 .put("/api/stands/" + stand)
                 .then()
@@ -310,9 +310,9 @@ class StandPlagesResourceTest {
                 .path("id");
     }
 
-    /** The model and the plages are published as such; the old lists stay readable until 5.0. */
+    /** The model and the plages are published as such, and the per-mode lists of 3.x are gone. */
     @Test
-    void aStandPublishesItsPlagesWithTheirOriginAndStillTheDeprecatedLists() {
+    void aStandPublishesItsPlagesWithTheirOriginAndNoLongerThePerModeLists() {
         String edition = createEdition("Plages publiées");
         createTypologie(edition);
         String stand = given().header(HEADER, edition)
@@ -332,23 +332,25 @@ class StandPlagesResourceTest {
                 given().header(HEADER, edition).when().get("/api/stands").then().statusCode(200);
         read.body("find { it.id == '" + stand + "' }.plages.size()", org.hamcrest.Matchers.is(2))
                 .body("find { it.id == '" + stand + "' }.plages[0].depliee", org.hamcrest.Matchers.is(false))
-                .body("find { it.id == '" + stand + "' }.ouvertures.size()", org.hamcrest.Matchers.is(1))
-                .body("find { it.id == '" + stand + "' }.indisponibilites.size()", org.hamcrest.Matchers.is(1));
+                .body("find { it.id == '" + stand + "' }.containsKey('ouvertures')", org.hamcrest.Matchers.is(false))
+                .body(
+                        "find { it.id == '" + stand + "' }.containsKey('indisponibilites')",
+                        org.hamcrest.Matchers.is(false));
     }
 
     /**
-     * A client of the 3.x edits {@code ouvertures} and echoes {@code plages}; a new client edits
-     * {@code plages} and echoes {@code ouvertures}: the form that differs from the stored stand is the
-     * change, whichever key comes first, and two contradicting changes are a bad request.
+     * A client of the 3.x still sends {@code ouvertures} or {@code indisponibilites}: refused by name on
+     * a creation and on an edit, alone or next to {@code plages}, and the stored stand is left as it was
+     * — read as an unknown key, the body would have saved a stand open all day.
      */
     @Test
-    void aBodyCarryingBothFormsIsSettledByTheStoredStandWhateverTheKeyOrder() {
-        String edition = createEdition("Plages et anciennes listes");
+    void aBodyCarryingAPerModeListOfThreeXIsRefusedByName() {
+        String edition = createEdition("Anciennes listes refusées");
         createTypologie(edition);
         String stand = given().header(HEADER, edition)
                 .contentType("application/json")
                 .body("""
-                        {"nom":"Mixte","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
+                        {"nom":"Refus","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
                          "plages":[{"mode":"OUVERTURE","date":"2026-07-10","heureDebut":"10:00","heureFin":"12:00"}]}""")
                 .when()
                 .post("/api/stands")
@@ -357,67 +359,32 @@ class StandPlagesResourceTest {
                 .extract()
                 .path("stand.id");
 
-        java.util.concurrent.atomic.AtomicInteger bodyNumber = new java.util.concurrent.atomic.AtomicInteger();
         for (String body : List.of("""
-                {"nom":"Mixte","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
-                 "ouvertures":[{"date":"2026-07-14","heureDebut":"09:00","heureFin":"11:00"}],
-                 "plages":[{"mode":"OUVERTURE","date":"2026-07-10","heureDebut":"10:00","heureFin":"12:00"}]}""", """
-                {"nom":"Mixte","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
+                {"nom":"Refus","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
+                 "ouvertures":[{"date":"2026-07-14","heureDebut":"09:00","heureFin":"11:00"}]}""", """
+                {"nom":"Refus","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
                  "plages":[{"mode":"OUVERTURE","date":"2026-07-10","heureDebut":"10:00","heureFin":"12:00"}],
-                 "ouvertures":[{"date":"2026-07-14","heureDebut":"09:00","heureFin":"11:00"}]}""")) {
+                 "ouvertures":[]}""")) {
             given().header(HEADER, edition)
                     .contentType("application/json")
                     .body(body)
                     .when()
                     .put("/api/stands/" + stand)
                     .then()
-                    .statusCode(200);
-            // The first body edits ouvertures (the stored day, 10 July, is only echoed by plages);
-            // the second one, sent against the result, edits plages (ouvertures echoes the 14th).
-            assertThat(readDates(edition, stand))
-                    .containsExactly(bodyNumber.getAndIncrement() == 0 ? "2026-07-14" : "2026-07-10");
+                    .statusCode(400)
+                    .body("message", org.hamcrest.Matchers.containsString("\"ouvertures\", retirées en 5.0"));
+            assertThat(readDates(edition, stand)).containsExactly("2026-07-10");
         }
-    }
-
-    @Test
-    void aNewClientEditingPlagesWhileEchoingTheDeprecatedListKeepsItsChange() {
-        String edition = createEdition("Plages éditées");
-        createTypologie(edition);
-        String stand = given().header(HEADER, edition)
+        given().header(HEADER, edition)
                 .contentType("application/json")
                 .body("""
-                        {"nom":"Écho","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
-                         "plages":[{"mode":"OUVERTURE","date":"2026-07-10","heureDebut":"10:00","heureFin":"12:00"}]}""")
+                        {"nom":"Refus à la création","typologiesProposees":["TYPO"],"effectifMin":1,"effectifMax":2,
+                         "indisponibilites":[{"date":"2026-07-14","heureDebut":"09:00","heureFin":"11:00"}]}""")
                 .when()
                 .post("/api/stands")
                 .then()
-                .statusCode(200)
-                .extract()
-                .path("stand.id");
-        String echoed = "{\"date\":\"2026-07-10\",\"heureDebut\":\"10:00:00\",\"heureFin\":\"12:00:00\"}";
-        String edited =
-                "{\"mode\":\"OUVERTURE\",\"date\":\"2026-07-16\",\"heureDebut\":\"10:00\",\"heureFin\":\"12:00\"}";
-
-        given().header(HEADER, edition)
-                .contentType("application/json")
-                .body("{\"nom\":\"Écho\",\"typologiesProposees\":[\"TYPO\"],\"effectifMin\":1,\"effectifMax\":2,"
-                        + "\"ouvertures\":[" + echoed + "],\"plages\":[" + edited + "]}")
-                .when()
-                .put("/api/stands/" + stand)
-                .then()
-                .statusCode(200);
-        assertThat(readDates(edition, stand)).containsExactly("2026-07-16");
-
-        // Both forms changed, and they disagree with each other: nothing says which is meant.
-        given().header(HEADER, edition)
-                .contentType("application/json")
-                .body("{\"nom\":\"Écho\",\"typologiesProposees\":[\"TYPO\"],\"effectifMin\":1,\"effectifMax\":2,"
-                        + "\"ouvertures\":[" + echoed + "],\"plages\":["
-                        + edited.replace("07-16", "07-17").replace("OUVERTURE", "FERMETURE") + "]}")
-                .when()
-                .put("/api/stands/" + stand)
-                .then()
-                .statusCode(400);
+                .statusCode(400)
+                .body("message", org.hamcrest.Matchers.containsString("indisponibilites"));
     }
 
     @Test
@@ -505,7 +472,10 @@ class StandPlagesResourceTest {
                 .statusCode(200);
     }
 
-    /** The stand's windows of one kind, each as « date début-fin » plus its headcount or its reason. */
+    /**
+     * The stand's plages of one mode ({@code ouvertures} or {@code indisponibilites}, the names the
+     * assertions kept), each as « date début-fin » plus its headcount or its reason.
+     */
     private static List<String> readWindows(String edition, String stand, String kind) {
         List<java.util.Map<String, Object>> fenetres = given().header(HEADER, edition)
                 .when()
@@ -514,8 +484,10 @@ class StandPlagesResourceTest {
                 .statusCode(200)
                 .extract()
                 .jsonPath()
-                .getList("find { it.id == '" + stand + "' }." + kind);
+                .getList("find { it.id == '" + stand + "' }.plages");
+        String mode = "ouvertures".equals(kind) ? "OUVERTURE" : "FERMETURE";
         return fenetres.stream()
+                .filter(f -> mode.equals(f.get("mode")))
                 .map(f -> f.get("date") + " " + hour(f.get("heureDebut")) + "-" + hour(f.get("heureFin"))
                         + ("ouvertures".equals(kind)
                                 ? " x" + (f.get("effectif") == null ? "-" : f.get("effectif"))
@@ -530,13 +502,14 @@ class StandPlagesResourceTest {
     private static String createStandWithPlages(String edition) {
         createTypologie(edition);
         String ouvertures = DATES.stream()
-                .map(date -> "{\"date\":\"" + date + "\",\"heureDebut\":\"10:00\",\"heureFin\":\"18:00\"}")
+                .map(date -> "{\"mode\":\"OUVERTURE\",\"date\":\"" + date
+                        + "\",\"heureDebut\":\"10:00\",\"heureFin\":\"18:00\"}")
                 .collect(Collectors.joining(","));
         return given().header(HEADER, edition)
                 .contentType("application/json")
                 .body("""
                         {"nom":"Ouvert un jour sur deux","typologiesProposees":["TYPO"],
-                         "effectifMin":1,"effectifMax":2,"ouvertures":[%s]}""".formatted(ouvertures))
+                         "effectifMin":1,"effectifMax":2,"plages":[%s]}""".formatted(ouvertures))
                 .when()
                 .post("/api/stands")
                 .then()
@@ -553,6 +526,6 @@ class StandPlagesResourceTest {
                 .statusCode(200)
                 .extract()
                 .jsonPath()
-                .getList("find { it.id == '" + stand + "' }.ouvertures.date", String.class);
+                .getList("find { it.id == '" + stand + "' }.plages.date", String.class);
     }
 }

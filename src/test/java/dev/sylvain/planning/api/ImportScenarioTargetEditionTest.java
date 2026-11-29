@@ -35,6 +35,7 @@ class ImportScenarioTargetEditionTest {
     private static final String NOM_RENOMME = "Nom choisi à la main";
 
     private static final String SCENARIO = """
+            schemaVersion: 7
             edition:
               nom: Édition cible de test
 

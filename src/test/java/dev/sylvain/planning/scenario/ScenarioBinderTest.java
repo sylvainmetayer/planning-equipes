@@ -34,24 +34,27 @@ class ScenarioBinderTest {
     }
 
     /**
-     * The conversion chain loses nothing on the shipped corpus: each file read
-     * as the v1 document it used to be (no {@code schemaVersion}) binds to the
-     * very same scenario as its v2 form, with no warning of its own.
+     * The shipped corpus is written in the current format, and the format of
+     * 3.x it was once written in is refused: the same file without its
+     * {@code schemaVersion}, or declaring 1, names the 4.x as the way through.
      */
     @Test
-    void everyBundledScenarioReadsTheSameAsV1AndAsV2() throws IOException {
+    void everyBundledScenarioIsCurrentAndRefusedAsTheFormatOfThreeX() throws IOException {
+        String current = "\nschemaVersion: " + ScenarioBinder.SCHEMA_VERSION + "\n";
         for (Path scenario : ScenariosLivres.all()) {
-            String v2 = "\n" + Files.readString(scenario);
-            assertThat(v2).as(scenario.getFileName() + " : écrit en v2").contains("\nschemaVersion: 2\n");
-            String v1 = v2.replace("\nschemaVersion: 2\n", "\n");
-
-            ScenarioBinder.Bound lu = ScenarioBinder.bindWithWarnings(v1);
-
-            assertThat(lu.scenario()).as(scenario.getFileName().toString()).isEqualTo(ScenarioBinder.bind(v2));
-            assertThat(lu.warnings())
+            String file = "\n" + Files.readString(scenario);
+            assertThat(file).as(scenario.getFileName() + " : format courant").contains(current);
+            assertThat(ScenarioBinder.bindWithWarnings(file).warnings())
                     .as(scenario.getFileName().toString())
-                    .isEqualTo(ScenarioBinder.bindWithWarnings(Files.readString(scenario))
-                            .warnings());
+                    .isEmpty();
+
+            for (String old : new String[] {"\n", "\nschemaVersion: 1\n"}) {
+                assertThatThrownBy(() -> ScenarioBinder.bind(file.replace(current, old)))
+                        .as(scenario.getFileName().toString())
+                        .isInstanceOf(ScenarioFormatException.class)
+                        .hasMessageContaining("format de la 3.x")
+                        .hasMessageContaining("4.x");
+            }
         }
     }
 
@@ -119,6 +122,7 @@ class ScenarioBinderTest {
     }
 
     private static final String MINIMAL = """
+            schemaVersion: 7
             festival:
               dateDebut: 2026-07-08
             creneaux:
@@ -132,8 +136,9 @@ class ScenarioBinderTest {
                 typologiesProposees: [STRATEGIE]
                 effectifMin: 1
                 effectifMax: 2
-                ouvertures:
+                plages:
                   - date: 2026-07-08
+                    mode: OUVERTURE
                     heureDebut: "10:00"
                     heureFin: "12:00"
             animateurs: []
@@ -332,7 +337,7 @@ class ScenarioBinderTest {
                         "dureePauseMajeurMinutes: 30", "dureePauseMinutes",
                         "dureePauseMineurMinutes: 30", "L3162-3")
                 .entrySet()) {
-            String withRemovedKey = scenario + "\nparametresLegaux:\n  " + cle.getKey() + "\n";
+            String withRemovedKey = scenario + "\nparametres:\n  legal:\n    " + cle.getKey() + "\n";
             assertThatThrownBy(() -> ScenarioBinder.bind(withRemovedKey))
                     .as(cle.getKey())
                     .isInstanceOf(ScenarioFormatException.class)
@@ -341,32 +346,42 @@ class ScenarioBinderTest {
         }
 
         // The key that stays is read, not refused.
-        assertThat(ScenarioBinder.bind(scenario + "\nparametresLegaux:\n  dureePauseMinutes: 45\n")
+        assertThat(ScenarioBinder.bind(scenario + "\nparametres:\n  legal:\n    dureePauseMinutes: 45\n")
                         .parametresLegaux()
                         .dureePauseMinutes())
                 .isEqualTo(45);
     }
 
+    private static String versioned(String version) {
+        return MINIMAL.replace("schemaVersion: 7\n", version);
+    }
+
     @Test
-    void aV1DocumentIsConvertedToTheCurrentVersion() {
-        // Absent means 1; whatever the file declares, the bound scenario is the current one.
-        assertThat(ScenarioBinder.bind(MINIMAL).schemaVersion()).isEqualTo(ScenarioBinder.SCHEMA_VERSION);
-        assertThat(ScenarioBinder.bind("schemaVersion: 1\n" + MINIMAL).schemaVersion())
-                .isEqualTo(7);
-        assertThat(ScenarioBinder.bind("schemaVersion: 2\n" + MINIMAL).schemaVersion())
-                .isEqualTo(7);
-        assertThat(ScenarioBinder.bind("schemaVersion: 3\n" + MINIMAL).schemaVersion())
-                .isEqualTo(7);
-        assertThat(ScenarioBinder.bind("schemaVersion: 4\n" + MINIMAL).schemaVersion())
-                .isEqualTo(7);
-        assertThat(ScenarioBinder.bindWithWarnings("schemaVersion: 1\n" + MINIMAL)
-                        .warnings())
-                .isEmpty();
+    void anOlderVersionStillReadIsConvertedToTheCurrentOne() {
+        assertThat(MINIMAL).startsWith("schemaVersion: 7\n");
+        for (int version = ScenarioMigrations.OLDEST_READ; version <= ScenarioBinder.SCHEMA_VERSION; version++) {
+            ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(versioned("schemaVersion: " + version + "\n"));
+            assertThat(bound.scenario().schemaVersion()).isEqualTo(ScenarioBinder.SCHEMA_VERSION);
+            assertThat(bound.warnings()).isEmpty();
+        }
+    }
+
+    /** The format of 3.x — no key, or 1 — was read through the 4.x and is refused since 5.0, with the way through. */
+    @Test
+    void theFormatOfThreeXIsRefusedWithTheWayToConvertIt() {
+        for (String version : new String[] {"", "schemaVersion: 1\n", "schemaVersion: null\n"}) {
+            assertThatThrownBy(() -> ScenarioBinder.bind(versioned(version)))
+                    .as(version)
+                    .isInstanceOf(ScenarioFormatException.class)
+                    .hasMessageContaining("format de la 3.x")
+                    .hasMessageContaining("Importez-le dans une 4.x")
+                    .hasMessageContaining("schemaVersion: 7");
+        }
     }
 
     @Test
     void aNewerSchemaVersionIsRefusedWithAClearMessage() {
-        assertThatThrownBy(() -> ScenarioBinder.bind("schemaVersion: 8\nclefDuFutur: 1\n" + MINIMAL))
+        assertThatThrownBy(() -> ScenarioBinder.bind(versioned("schemaVersion: 8\nclefDuFutur: 1\n")))
                 .isInstanceOf(ScenarioFormatException.class)
                 .hasMessageContaining("plus récent")
                 .hasMessageNotContaining("Champ inconnu");
@@ -374,7 +389,7 @@ class ScenarioBinderTest {
 
     @Test
     void aHugeSchemaVersionIsNewerNotAJacksonError() {
-        assertThatThrownBy(() -> ScenarioBinder.bind("schemaVersion: 4294967297\n" + MINIMAL))
+        assertThatThrownBy(() -> ScenarioBinder.bind(versioned("schemaVersion: 4294967297\n")))
                 .isInstanceOf(ScenarioFormatException.class)
                 .hasMessageContaining("plus récent");
     }
@@ -383,10 +398,10 @@ class ScenarioBinderTest {
     void anythingButAnIntegerUpToTheCurrentVersionIsRefused() {
         for (String value :
                 new String[] {"\"2\"", "'99'", "1.9", "1.0", "0", "-5", "-18446744073709551615", "abc", "true"}) {
-            assertThatThrownBy(() -> ScenarioBinder.bind("schemaVersion: " + value + "\n" + MINIMAL))
+            assertThatThrownBy(() -> ScenarioBinder.bind(versioned("schemaVersion: " + value + "\n")))
                     .as(value)
                     .isInstanceOf(ScenarioFormatException.class)
-                    .hasMessageContaining("« schemaVersion » doit être un entier entre 1 et 7");
+                    .hasMessageContaining("« schemaVersion » doit être un entier entre 2 et 7");
         }
     }
 
@@ -429,7 +444,7 @@ class ScenarioBinderTest {
         assertThat(ScenarioBinder.bindWithWarnings(MINIMAL.stripTrailing()).warnings())
                 .singleElement()
                 .asString()
-                .contains("retour à la ligne", "n° 18");
+                .contains("retour à la ligne", "n° 20");
     }
 
     /** The last entry stops before keys every entry above it carries: the cut took them. */

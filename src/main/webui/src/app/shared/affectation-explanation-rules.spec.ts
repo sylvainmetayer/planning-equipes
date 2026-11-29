@@ -44,8 +44,6 @@ function stand(typologiesProposees: string[]): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }

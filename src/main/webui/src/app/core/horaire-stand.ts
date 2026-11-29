@@ -13,8 +13,11 @@ import { formatHeure } from './time-of-day';
 import {
   FenetreHoraire,
   HoraireStand,
+  IndisponibiliteStand,
   JourSemaine,
   ModeHoraire,
+  OuvertureStand,
+  PlageStand,
   Stand,
   TypeJoursHoraire,
 } from './models';
@@ -67,6 +70,30 @@ export function couvreJour(horaire: HoraireStand, date: string): boolean {
   }
 }
 
+/** The dated openings of a stand: its `plages` of mode `OUVERTURE`. */
+export function openingsOf(stand: Pick<Stand, 'plages'>): OuvertureStand[] {
+  return (stand.plages ?? []).filter((plage) => plage.mode === 'OUVERTURE');
+}
+
+/** The dated closures of a stand: its `plages` of mode `FERMETURE`. */
+export function closuresOf(stand: Pick<Stand, 'plages'>): IndisponibiliteStand[] {
+  return (stand.plages ?? []).filter((plage) => plage.mode === 'FERMETURE');
+}
+
+/**
+ * The one list the server reads, from the two the forms edit: each window takes the mode of the
+ * list it sits in, whatever it said before.
+ */
+export function plagesOf(
+  ouvertures: readonly OuvertureStand[],
+  indisponibilites: readonly IndisponibiliteStand[],
+): PlageStand[] {
+  return [
+    ...indisponibilites.map((plage): PlageStand => ({ ...plage, mode: 'FERMETURE' })),
+    ...ouvertures.map((plage): PlageStand => ({ ...plage, mode: 'OUVERTURE' })),
+  ];
+}
+
 function isValidWindow(fenetre: { heureDebut: string; heureFin: string | null }): boolean {
   return !!fenetre.heureDebut && (!fenetre.heureFin || fenetre.heureFin > fenetre.heureDebut);
 }
@@ -80,10 +107,10 @@ function isValidWindow(fenetre: { heureDebut: string; heureFin: string | null })
  */
 export function resoudreJour(stand: Stand, date: string): JourResolu {
   // The stand's own hours: a consigne's plages lie above them and are shown by the consigne itself.
-  const ouvertures = (stand.ouvertures ?? []).filter(
+  const ouvertures = openingsOf(stand).filter(
     (ouverture) => ouverture.date === date && !ouverture.consigne,
   );
-  const fermetures = (stand.indisponibilites ?? []).filter(
+  const fermetures = closuresOf(stand).filter(
     (indispo) => indispo.date === date && !indispo.consigne,
   );
   // Plages the server unfolded from the model are the stand's regime; one typed by hand is an exception.
@@ -194,7 +221,7 @@ export function resumerHoraires(
   libelles: { aucun: string; regles: (n: number) => string; exceptions: (n: number) => string },
 ): string {
   const regles = (stand.horaires ?? []).length;
-  const exceptions = (stand.indisponibilites ?? []).length + (stand.ouvertures ?? []).length;
+  const exceptions = (stand.plages ?? []).length;
   if (regles === 0 && exceptions === 0) {
     return libelles.aucun;
   }

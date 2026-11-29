@@ -69,12 +69,12 @@ class DiagnosticMcpToolsTest {
 
     @AfterEach
     void clearEdition() {
-        contrainteTools.updateContrainteWeight(CONTRAINTE, null, "E1");
-        scenarioTools.resetData("E1");
+        contrainteTools.modifyContrainte(CONTRAINTE, null, null, true, null, "E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     private void loadScenario() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
     }
 
@@ -82,7 +82,8 @@ class DiagnosticMcpToolsTest {
     void theStaffingAnalysisCountsTheSeatsTheSolverWouldFill() {
         loadScenario();
 
-        StaffingSummary effectifs = diagnosticTools.analyzeEffectifs("E1");
+        StaffingSummary effectifs =
+                diagnosticTools.consultNeed("borne", null, "E1").borne();
 
         assertThat(effectifs.minimumTotal()).isPositive();
         assertThat(effectifs.parJour()).isNotEmpty();
@@ -97,7 +98,8 @@ class DiagnosticMcpToolsTest {
         // here is a hard-coded list of typologies.
         loadScenario();
 
-        CompetenceStaffing competence = diagnosticTools.analyzeEffectifs("E1").parCompetence();
+        CompetenceStaffing competence =
+                diagnosticTools.consultNeed("borne", null, "E1").borne().parCompetence();
 
         // The lines carry typologie ids, which are generated (ADR 0050): the
         // scenario's references are the codes of the rows they landed on.
@@ -126,12 +128,14 @@ class DiagnosticMcpToolsTest {
         // (issue #416) — and it is animateursTotal, not an empty category
         // list, that says the comparison is missing.
         loadScenario();
-        StaffingSummary avecAnimateurs = diagnosticTools.analyzeEffectifs("E1");
+        StaffingSummary avecAnimateurs =
+                diagnosticTools.consultNeed("borne", null, "E1").borne();
         referenceDataService.listAnimateurs().stream()
                 .map(Animateur::getId)
                 .forEach(referenceDataService::deleteAnimateur);
 
-        StaffingSummary effectifs = diagnosticTools.analyzeEffectifs("E1");
+        StaffingSummary effectifs =
+                diagnosticTools.consultNeed("borne", null, "E1").borne();
 
         assertThat(effectifs.parJour()).isNotEmpty();
         assertThat(effectifs.minimumTotal()).isPositive().isEqualTo(avecAnimateurs.minimumTotal());
@@ -143,9 +147,10 @@ class DiagnosticMcpToolsTest {
 
     @Test
     void theStaffingAnalysisAnswersOnAnEmptyEditionAndNamesEverythingMissing() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
 
-        StaffingSummary effectifs = diagnosticTools.analyzeEffectifs("E1");
+        StaffingSummary effectifs =
+                diagnosticTools.consultNeed("borne", null, "E1").borne();
 
         assertThat(effectifs.parJour()).isEmpty();
         assertThat(effectifs.minimumTotal()).isZero();
@@ -161,7 +166,7 @@ class DiagnosticMcpToolsTest {
 
         assertThat(diagnosticTools.previewImport("E1").stands()).isEqualTo(stands.total());
 
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         assertThat(diagnosticTools.previewImport("E1").stands()).isZero();
     }
 
@@ -174,22 +179,24 @@ class DiagnosticMcpToolsTest {
     void aContrainteWeightIsSetAndRestored() {
         loadScenario();
 
-        assertThat(contrainteTools.updateContrainteWeight(CONTRAINTE, 4, "E1").poids())
+        assertThat(contrainteTools
+                        .modifyContrainte(CONTRAINTE, null, 4, null, null, "E1")
+                        .contrainte()
+                        .poids())
                 .isEqualTo(4);
         assertThat(contrainteTools.listContraintes("E1"))
                 .filteredOn(vue -> vue.nom().equals(CONTRAINTE))
                 .singleElement()
                 .satisfies(vue -> assertThat(vue.poids()).isEqualTo(4));
 
-        var retabli = contrainteTools.updateContrainteWeight(CONTRAINTE, null, "E1");
+        var retabli = contrainteTools.modifyContrainte(CONTRAINTE, null, null, true, null, "E1");
 
-        assertThat(retabli.parDefaut()).isTrue();
-        assertThat(retabli.poids()).isEqualTo(1);
+        assertThat(retabli.contrainte().poids()).isEqualTo(1);
     }
 
     @Test
     void aZeroOrNegativeWeightIsRefused() {
-        assertThatThrownBy(() -> contrainteTools.updateContrainteWeight(CONTRAINTE, 0, "E1"))
+        assertThatThrownBy(() -> contrainteTools.modifyContrainte(CONTRAINTE, null, 0, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("poids");
@@ -197,7 +204,7 @@ class DiagnosticMcpToolsTest {
 
     @Test
     void aWeightOnAnUnknownContrainteIsRefused() {
-        assertThatThrownBy(() -> contrainteTools.updateContrainteWeight("contrainteQuiNexistePas", 2, "E1"))
+        assertThatThrownBy(() -> contrainteTools.modifyContrainte("contrainteQuiNexistePas", null, 2, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.NotFound.class);
     }
@@ -220,7 +227,7 @@ class DiagnosticMcpToolsTest {
 
     @Test
     void thePauseAnalysisPlacesEachPauseNamesNobodyAndFilters() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         Animateur alice = new Animateur("PAUSE-MCP-A", "Alice", "Martin", LocalDate.of(1990, 1, 1), false);
         Animateur bruno = new Animateur("PAUSE-MCP-B", "Bruno", "Petit", LocalDate.of(1992, 2, 2), false);
         Animateur seul = new Animateur("PAUSE-MCP-C", "Carole", "Seule", LocalDate.of(1990, 1, 1), false);
@@ -235,7 +242,9 @@ class DiagnosticMcpToolsTest {
         PosteAffectation p3 = new PosteAffectation("PAUSE-MCP-P3", solo, longue);
         p3.setAnimateur(seul);
         persistence.persist(new PlanningEvenement(jour, List.of(alice, bruno, seul), List.of(p1, p2, p3)));
-        PausesView tout = diagnosticTools.analyzePauses(null, null, null, "E1");
+        PausesView tout = diagnosticTools
+                .consultMealsAndBreaks("pauses", null, null, null, "E1")
+                .pauses();
         assertThat(tout.journeesAnalysees()).isEqualTo(3);
         assertThat(tout.pausesDues()).isEqualTo(3);
         assertThat(tout.relaisManquants()).isEqualTo(1);
@@ -250,15 +259,22 @@ class DiagnosticMcpToolsTest {
         // No display name anywhere in the wire shape: ids only.
         assertThat(tout.toString()).doesNotContain("Martin").doesNotContain("Alice");
 
-        PausesView sansRelais = diagnosticTools.analyzePauses(null, null, true, "E1");
+        PausesView sansRelais = diagnosticTools
+                .consultMealsAndBreaks("pauses", null, null, true, "E1")
+                .pauses();
         assertThat(sansRelais.journees())
                 .extracting(DiagnosticMcpTools.JourneePausesView::animateurId)
                 .containsExactly("PAUSE-MCP-C");
         assertThat(sansRelais.pausesDues()).isEqualTo(1);
 
-        PausesView surLeDuo = diagnosticTools.analyzePauses("2026-07-11", "PAUSE-MCP-S1", null, "E1");
+        PausesView surLeDuo = diagnosticTools
+                .consultMealsAndBreaks("pauses", "2026-07-11", "PAUSE-MCP-S1", null, "E1")
+                .pauses();
         assertThat(surLeDuo.journees()).hasSize(2);
-        assertThat(diagnosticTools.analyzePauses("2026-07-12", null, null, "E1").journees())
+        assertThat(diagnosticTools
+                        .consultMealsAndBreaks("pauses", "2026-07-12", null, null, "E1")
+                        .pauses()
+                        .journees())
                 .isEmpty();
     }
 
@@ -298,24 +314,26 @@ class DiagnosticMcpToolsTest {
      * warning on an animateur dates their majority — nor the date.
      */
     @Test
-    void theTensionModeCrossesTheMarginWithTheFragilityByIdOnly() throws Exception {
+    void theTensionSectionCrossesTheMarginWithTheFragilityByIdOnly() throws Exception {
         loadScenario();
 
-        MarginReading lecture = diagnosticTools.analyzeMargin("tension", "E1");
+        MarginReading lecture = diagnosticTools.consultRisks("tension", "E1").tension();
 
         assertThat(lecture).isInstanceOf(TensionAnalyzer.RapportTension.class);
         String json = objectMapper.writeValueAsString(lecture);
         for (Animateur animateur : referenceDataService.listAnimateurs()) {
             assertThat(json).doesNotContain(animateur.nomAffiche());
         }
-        assertThat(diagnosticTools.analyzeMargin("apres", "E1")).isInstanceOf(MargeAnalyzer.RapportMarge.class);
+        assertThat(diagnosticTools.consultNeed("marge", "apres", "E1").marge())
+                .isInstanceOf(MargeAnalyzer.RapportMarge.class);
     }
 
     @Test
     void theTrainingPlanNamesItsCandidatesByIdOnly() throws Exception {
         loadScenario();
 
-        DiagnosticMcpTools.PlanFormationView plan = diagnosticTools.suggestTrainingPlan("E1");
+        DiagnosticMcpTools.PlanFormationView plan =
+                diagnosticTools.consultRisks("former", "E1").former();
         String json = objectMapper.writeValueAsString(plan);
 
         assertThat(json).doesNotContain("\"nom\"");
@@ -365,7 +383,8 @@ class DiagnosticMcpToolsTest {
         second.setAnimateur(animateurs.get(1));
         persistence.persist(new PlanningEvenement(creneau.getDate(), animateurs, List.of(premier, second)));
 
-        DiagnosticMcpTools.TypologiesView vue = diagnosticTools.analyzeGameCategories("E1");
+        DiagnosticMcpTools.TypologiesView vue =
+                diagnosticTools.consultNeed("typologie", null, "E1").typologie();
         io.restassured.path.json.JsonPath ecran = io.restassured.RestAssured.given()
                 .header("X-Edition-Id", "E1")
                 .when()

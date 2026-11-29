@@ -15,14 +15,18 @@ import java.util.regex.Pattern;
  *
  * <p>The configuration properties the application reads ({@code planning.legal.*},
  * {@code planning.branding.*}) did not move: {@link GroupedVariablesInterceptor}
- * answers them from the group first, then from the old variable, which is still
- * read, with a warning, for the whole 4.x ({@link RenamedVariables}) and
- * dropped in 5.0. This class is the single table of that mapping.</p>
+ * answers them from the group and from nothing else. The variable that carried
+ * a property before 4.0 was read through the whole 4.x and is no longer since
+ * 5.0: {@link RetiredVariables} names it at boot when it is still set. This
+ * class is the single table of that mapping.</p>
  */
 final class GroupedVariables {
 
-    /** One property, the grouped variable and key that now carry it, the old variable that did. */
-    record Entry(String property, String group, String key, String legacy) {}
+    /**
+     * One property, the grouped variable and key that carry it, and the variable
+     * that did until 5.0 — kept only to be named by {@link RetiredVariables}.
+     */
+    record Entry(String property, String group, String key, String retired) {}
 
     static final String MENTIONS = "LEGAL_MENTIONS";
     static final String ACCESSIBILITE = "LEGAL_ACCESSIBILITE";
@@ -109,34 +113,22 @@ final class GroupedVariables {
     }
 
     /**
-     * The value {@code property} takes from the grouped variable, else from the
-     * old variable, else {@code null} to let the usual sources answer.
+     * The value {@code property} takes from its grouped variable, else
+     * {@code null} to let the usual sources answer.
      */
     static String resolve(String property, UnaryOperator<String> env) {
         for (Entry e : ENTRIES) {
             if (e.property().equals(property)) {
                 String grouped = parse(env.apply(e.group())).get(e.key());
-                if (grouped != null && !grouped.isBlank()) {
-                    return grouped;
-                }
-                String old = env.apply(e.legacy());
-                return old == null || old.isBlank() ? null : old;
+                return grouped == null || grouped.isBlank() ? null : grouped;
             }
         }
         return null;
     }
 
-    /** Boot warnings: old names still read, unknown keys, segments without {@code =}. Never a value. */
+    /** Boot warnings: unknown keys, segments without {@code =}. Never a value. */
     static List<String> warnings(UnaryOperator<String> env) {
         List<String> lines = new ArrayList<>();
-        for (Entry e : ENTRIES) {
-            String old = env.apply(e.legacy());
-            if (old != null && !old.isBlank()) {
-                lines.add("La variable " + e.legacy() + " est renommée : posez la clé " + e.key() + " de "
-                        + e.group() + ". L'ancien nom est lu pendant toute la 4.x et retiré en 5.0 "
-                        + "(site/src/docs/installer/passer-a-la-4-0.md).");
-            }
-        }
         for (String group : List.of(MENTIONS, ACCESSIBILITE, IMAGES, COLORS)) {
             parse(env.apply(group)).forEach((key, value) -> {
                 if (value == null) {

@@ -39,8 +39,6 @@ const TIR: Stand = {
   premium: false,
   niveauEffort: 'NORMAL',
   emplacement: null,
-  indisponibilites: [],
-  ouvertures: [],
   horaires: [],
 };
 const MATIN: Creneau = {

@@ -8,24 +8,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * A write tool never calls another {@code @Tool} of its own bean.
+ * A tool never calls another {@code @Tool} of its own bean.
  *
  * <p>ArC intercepts a call on {@code this} like a call from outside, so the
  * callee's {@code JournalOutilInterceptor} runs again and the action is
  * journalled twice (the bug of {@code EchangeJournalMcpTest}). A tool that
  * delegates calls a {@code private} method instead. A read tool is never
- * journalled, so one that still calls another tool is tolerated, argued in
- * {@link #READS_STILL_CALLING_A_TOOL}.</p>
+ * journalled, but since 5.0 none calls another tool either: the grouped reads
+ * dispatch to private methods, the former names they once called being gone.</p>
  *
  * <p>A source scan, so it under-detects (a call through a lambda is seen, one
  * through a local alias is not): a floor, not a proof.</p>
@@ -33,27 +30,6 @@ import org.junit.jupiter.api.Test;
 class McpToolCallOnThisStructuralTest {
 
     private static final Path MCP = Path.of("src/main/java/dev/sylvain/planning/mcp");
-
-    private static final String GROUPED_READ =
-            "a grouped read dispatching to the read tools it replaced (a read is never"
-                    + " journalled, so the second crossing of the interceptor costs a few microseconds, not a line)";
-
-    /** Read tools calling another tool on this, by {@code Class.method}: tolerated, each with its reason. */
-    private static final Map<String, String> READS_STILL_CALLING_A_TOOL = Stream.of(
-                    "ChangementsJourneeMcpTools.compareDay",
-                    "CreneauMcpTools.diagnoseCreneaux",
-                    "DiagnosticMcpTools.consultMealsAndBreaks",
-                    "DiagnosticMcpTools.consultNeed",
-                    "DiagnosticMcpTools.consultRisks",
-                    "DisponibiliteMcpTools.consultAvailability",
-                    "PlanningMcpTools.analyzeAffectation",
-                    "PlanningMcpTools.consultLoad",
-                    "PlanningMcpTools.consultPlanning",
-                    "PlanningMcpTools.simulateAffectation",
-                    "PublicationMcpTools.consultPublication",
-                    "ScenarioMcpTools.diagnoseScenario",
-                    "SolveurMcpTools.consultCalcul")
-            .collect(Collectors.toMap(tool -> tool, _ -> GROUPED_READ));
 
     @Test
     void noWriteToolCallsAnotherToolOnThis() throws Exception {
@@ -83,8 +59,8 @@ class McpToolCallOnThisStructuralTest {
                 .as("write tools calling another @Tool on this: the interceptor journals twice, call a private method")
                 .isEmpty();
         assertThat(readOffenders)
-                .as("read tools calling another @Tool on this: fix them, or argue them in READS_STILL_CALLING_A_TOOL")
-                .containsExactlyInAnyOrderElementsOf(READS_STILL_CALLING_A_TOOL.keySet());
+                .as("read tools calling another @Tool on this: call a private method, as the write tools do")
+                .isEmpty();
     }
 
     @Test

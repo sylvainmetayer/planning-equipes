@@ -1,3 +1,4 @@
+import { closuresOf, openingsOf, plagesOf } from '../../core/horaire-stand';
 import { describe, expect, it } from 'vitest';
 import { Emplacement, HoraireStand, Stand } from '../../core/models';
 import {
@@ -23,8 +24,6 @@ function stand(overrides: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: kiosque,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...overrides,
   };
@@ -137,14 +136,15 @@ describe('appliquerPatchStand', () => {
   // Les fermetures/ouvertures ponctuelles sont propres à chaque stand : jamais touchées.
   it('conserve fermetures et ouvertures', () => {
     const avecFermeture = stand({
-      indisponibilites: [
-        { id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: '16:00', motif: null },
-      ],
+      plages: plagesOf(
+        [],
+        [{ id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: '16:00', motif: null }],
+      ),
     });
 
     const resultat = appliquerPatchStand(avecFermeture, patch({ premium: 'OUI' }), emplacements);
 
-    expect(resultat.indisponibilites).toEqual(avecFermeture.indisponibilites);
+    expect(resultat.plages).toEqual(avecFermeture.plages);
   });
 
   it('laisse les horaires intacts en mode INCHANGE', () => {
@@ -188,9 +188,10 @@ describe('appliquerPatchStand', () => {
   it('efface les horaires sans toucher aux exceptions datées', () => {
     const avecTout = stand({
       horaires: [regleQuotidienne()],
-      indisponibilites: [
-        { id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: null, motif: null },
-      ],
+      plages: plagesOf(
+        [],
+        [{ id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: null, motif: null }],
+      ),
     });
 
     const resultat = appliquerPatchStand(
@@ -200,7 +201,7 @@ describe('appliquerPatchStand', () => {
     );
 
     expect(resultat.horaires).toEqual([]);
-    expect(resultat.indisponibilites).toEqual(avecTout.indisponibilites);
+    expect(resultat.plages).toEqual(avecTout.plages);
   });
 
   /**
@@ -256,19 +257,19 @@ function standModele(): Stand {
         fenetres: [{ heureDebut: '14:00', heureFin: null, effectif: 3 }],
       },
     ],
-    ouvertures: [
-      {
-        id: 11,
-        date: '2026-07-10',
-        heureDebut: '10:00',
-        heureFin: '12:00',
-        motif: 'Inauguration',
-        effectif: 2,
-      },
-    ],
-    indisponibilites: [
-      { id: 12, date: '2026-07-11', heureDebut: '18:00', heureFin: null, motif: 'Concert' },
-    ],
+    plages: plagesOf(
+      [
+        {
+          id: 11,
+          date: '2026-07-10',
+          heureDebut: '10:00',
+          heureFin: '12:00',
+          motif: 'Inauguration',
+          effectif: 2,
+        },
+      ],
+      [{ id: 12, date: '2026-07-11', heureDebut: '18:00', heureFin: null, motif: 'Concert' }],
+    ),
   });
 }
 
@@ -282,9 +283,10 @@ describe('appliquerPatchStand — DEPUIS_STAND, la journée type d’un stand su
   it('remplace règles, ouvertures et fermetures datées par celles du stand modèle', () => {
     const target = stand({
       horaires: [{ ...regleQuotidienne(), id: 3 }],
-      indisponibilites: [
-        { id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: null, motif: null },
-      ],
+      plages: plagesOf(
+        [],
+        [{ id: 1, date: '2026-08-01', heureDebut: '14:00', heureFin: null, motif: null }],
+      ),
     });
 
     const resultat = appliquerPatchStand(target, depuisStand(), emplacements);
@@ -293,10 +295,10 @@ describe('appliquerPatchStand — DEPUIS_STAND, la journée type d’un stand su
     expect(resultat.horaires[0].fenetres).toEqual([
       { heureDebut: '14:00', heureFin: null, effectif: 3 },
     ]);
-    expect(resultat.ouvertures).toHaveLength(1);
-    expect(resultat.ouvertures[0]).toMatchObject({ date: '2026-07-10', effectif: 2 });
-    expect(resultat.indisponibilites).toHaveLength(1);
-    expect(resultat.indisponibilites[0]).toMatchObject({ date: '2026-07-11', motif: 'Concert' });
+    expect(openingsOf(resultat)).toHaveLength(1);
+    expect(openingsOf(resultat)[0]).toMatchObject({ date: '2026-07-10', effectif: 2 });
+    expect(closuresOf(resultat)).toHaveLength(1);
+    expect(closuresOf(resultat)[0]).toMatchObject({ date: '2026-07-11', motif: 'Concert' });
   });
 
   // The model's rows belong to the model: the target gets rows of its own.
@@ -304,23 +306,26 @@ describe('appliquerPatchStand — DEPUIS_STAND, la journée type d’un stand su
     const resultat = appliquerPatchStand(stand(), depuisStand(), emplacements);
 
     expect(resultat.horaires[0].id).toBeNull();
-    expect(resultat.ouvertures[0].id).toBeNull();
-    expect(resultat.indisponibilites[0].id).toBeNull();
+    expect(openingsOf(resultat)[0].id).toBeNull();
+    expect(closuresOf(resultat)[0].id).toBeNull();
   });
 
   it('ne touche à rien tant qu’aucun stand modèle n’est choisi', () => {
     const target = stand({
       horaires: [regleQuotidienne()],
-      ouvertures: [
-        {
-          id: 2,
-          date: '2026-08-02',
-          heureDebut: '10:00',
-          heureFin: null,
-          motif: null,
-          effectif: null,
-        },
-      ],
+      plages: plagesOf(
+        [
+          {
+            id: 2,
+            date: '2026-08-02',
+            heureDebut: '10:00',
+            heureFin: null,
+            motif: null,
+            effectif: null,
+          },
+        ],
+        [],
+      ),
     });
 
     const resultat = appliquerPatchStand(target, depuisStand(null), emplacements);
@@ -348,8 +353,8 @@ describe('appliquerPatchStand — DEPUIS_STAND, la journée type d’un stand su
     const second = appliquerPatchStand(stand({ id: 'B' }), commun, emplacements);
 
     expect(premier.horaires[0]).not.toBe(second.horaires[0]);
-    expect(premier.ouvertures[0]).not.toBe(second.ouvertures[0]);
-    expect(premier.indisponibilites[0]).not.toBe(second.indisponibilites[0]);
+    expect(openingsOf(premier)[0]).not.toBe(openingsOf(second)[0]);
+    expect(closuresOf(premier)[0]).not.toBe(closuresOf(second)[0]);
   });
 });
 

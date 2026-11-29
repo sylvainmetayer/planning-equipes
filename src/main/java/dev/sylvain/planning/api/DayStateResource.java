@@ -18,8 +18,7 @@ import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
- * The state of each day of the plan — à relire, relue, figée (ADR 0121). It
- * replaces the {@code /validations} writes, kept as aliases until 5.0.
+ * The state of each day of the plan — à relire, relue, figée (ADR 0121).
  */
 @Path("/etats-journee")
 @Produces(MediaType.APPLICATION_JSON)
@@ -50,8 +49,7 @@ public class DayStateResource {
 
     /**
      * Moves one day. {@code FIGEE} lays the day lock down, the two others
-     * lift it; besides the Verrouillages screen, only the deprecated
-     * {@code POST /validations} with {@code poserVerrou} also lays one (ADR 0039).
+     * lift it; nothing else but the Verrouillages screen lays one (ADR 0039).
      */
     @PUT
     @Path("/{jour}")

@@ -129,10 +129,8 @@ class EditionMcpToolsTest {
 
         assertThat(editions)
                 .filteredOn(EditionView::active)
-                .as("au plus une édition est active, et c'est celle qu'edition_courante nomme")
-                .hasSize(1)
-                .first()
-                .isEqualTo(editionTools.currentEdition());
+                .as("au plus une édition est active")
+                .hasSize(1);
     }
 
     /**
@@ -144,7 +142,7 @@ class EditionMcpToolsTest {
     void etatEditionReadsTheDesignatedEditionAndNamesNobody() {
         String editionTest = createTestEdition();
 
-        EtatEditionView vide = editionTools.editionState(editionTest);
+        EtatEditionView vide = editionTools.consultEdition(editionTest);
 
         assertThat(vide.editionId()).isEqualTo(editionTest);
         assertThat(vide.editionNom()).isEqualTo(NOM_TEST);
@@ -155,9 +153,9 @@ class EditionMcpToolsTest {
 
         creneauTools.createCreneau("2027-01-04", "09:00", "12:00", editionTest);
 
-        assertThat(editionTools.editionState(editionTest).referentiels().creneaux())
+        assertThat(editionTools.consultEdition(editionTest).referentiels().creneaux())
                 .isEqualTo(1);
-        assertThat(editionTools.editionState("E1").editionId())
+        assertThat(editionTools.consultEdition("E1").editionId())
                 .as("sans argument, l'édition courante")
                 .isNotEqualTo(editionTest);
         for (var composant : EtatEditionView.class.getRecordComponents()) {
@@ -174,7 +172,7 @@ class EditionMcpToolsTest {
         String editionTest = createTestEdition();
         creneauTools.createCreneau("2027-01-04", "09:00", "12:00", editionTest);
 
-        EditionView copie = editionTools.duplicateEdition(editionTest, NOM_COPIE, null);
+        EditionView copie = editionTools.createEdition(NOM_COPIE, editionTest, null);
         String editionCopie = copie.id();
 
         assertThat(copie.nombreCreneaux()).isEqualTo(1);
@@ -224,7 +222,11 @@ class EditionMcpToolsTest {
 
     @Test
     void deletingTheCurrentEditionIsRefused() {
-        String courante = editionTools.currentEdition().id();
+        String courante = editionTools.listEditions().stream()
+                .filter(EditionView::active)
+                .findFirst()
+                .orElseThrow()
+                .id();
 
         assertThatThrownBy(() -> editionTools.deleteEdition(courante)).isInstanceOf(ToolCallException.class);
     }
@@ -242,7 +244,7 @@ class EditionMcpToolsTest {
                 source,
                 () -> referenceData.createAnimateur(
                         new Animateur(null, "Zoé", "Comparaison", LocalDate.of(1995, 3, 3), false)));
-        String copie = editionTools.duplicateEdition(source, NOM_COPIE, false).id();
+        String copie = editionTools.createEdition(NOM_COPIE, source, false).id();
 
         EditionDelta delta = editionTools.compareEditions(NOM_TEST, copie);
 
@@ -261,9 +263,9 @@ class EditionMcpToolsTest {
                 .hasMessageContaining("Édition inconnue");
     }
 
-    /** The 3.x names stay published until 5.0 and must still do what they did, through the shared bodies. */
+    /** One tool renames, activates and deactivates: what three 3.x names did, each on its own. */
     @Test
-    void theFormerNamesStillRenameActivateAndDeactivate() {
+    void theGroupedToolRenamesActivatesAndDeactivates() {
         String editionTest = createTestEdition();
         String activeBefore = editionTools.listEditions().stream()
                 .filter(EditionView::active)
@@ -271,12 +273,15 @@ class EditionMcpToolsTest {
                 .findFirst()
                 .orElse(null);
         try {
-            assertThat(editionTools.renameEdition(editionTest, NOM_COPIE).nom()).isEqualTo(NOM_COPIE);
-            assertThat(editionTools.activateEdition(editionTest).active()).isTrue();
-            assertThat(editionTools.deactivateEdition(editionTest).active()).isFalse();
+            assertThat(editionTools.modifyEdition(NOM_COPIE, null, editionTest).nom())
+                    .isEqualTo(NOM_COPIE);
+            assertThat(editionTools.modifyEdition(null, true, editionTest).active())
+                    .isTrue();
+            assertThat(editionTools.modifyEdition(null, false, editionTest).active())
+                    .isFalse();
         } finally {
             if (activeBefore != null) {
-                editionTools.activateEdition(activeBefore);
+                editionTools.modifyEdition(null, true, activeBefore);
             }
         }
     }

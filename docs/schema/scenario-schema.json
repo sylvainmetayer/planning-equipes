@@ -874,7 +874,7 @@
     "schemaVersion" : {
       "type" : "integer",
       "format" : "int32",
-      "minimum" : 1,
+      "minimum" : 2,
       "maximum" : 7
     },
     "stands" : {
@@ -890,5 +890,5 @@
       }
     }
   },
-  "required" : [ "animateurs", "creneaux", "festival", "stands" ]
+  "required" : [ "animateurs", "creneaux", "festival", "schemaVersion", "stands" ]
 }

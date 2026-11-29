@@ -263,6 +263,7 @@ class ScenarioConsignesAllerRetourTest {
     }
 
     private static final String MINIMAL = """
+            schemaVersion: 7
             festival:
               dateDebut: 2027-07-12
             creneaux:

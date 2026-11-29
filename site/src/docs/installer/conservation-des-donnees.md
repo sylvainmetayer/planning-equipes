@@ -29,11 +29,11 @@ Ces copies ne sont **jamais purgées automatiquement** ([décision 0084](repo:do
 
 ### L'archive du covoiturage 3.x
 
-La migration de la 4.0 range les demandes de covoiturage que la 3.x avait écartées ou annulées, motif libre compris, dans `declaration_coequipier_avant_4_0` ([ce qu'elle contient](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). L'application ne la lit ni ne l'exporte. Elle est **gardée jusqu'à la 5.0**, qui la supprime ; d'ici là elle part avec son édition (la purge annuelle) ou avec la fiche du demandeur. La 4.0 en place et le retour à la 3.x exclu, `DROP TABLE declaration_coequipier_avant_4_0;` la supprime sans effet sur l'application : notez-le au registre comme une purge.
+La migration de la 4.0 avait rangé les demandes de covoiturage écartées ou annulées en 3.x, motif libre compris, dans `declaration_coequipier_avant_4_0` ([ce qu'elle contenait](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). **La 5.0 supprime cette table** à sa première mise en route (migration `V171`) : il n'en reste rien dans la base, seulement dans les sauvegardes prises avant la montée, jusqu'à leur rotation. Notez la montée au registre comme une purge.
 
 ### L'archive des exclusions de publication 3.x
 
-La migration de la 4.0 range dans `exclusion_publication_avant_4_0` les personnes dont le dernier envoi de publication était un report : l'identifiant de la personne, de l'édition et de la version publiée, et la date, sans nom ni texte libre. Même régime : lue ni exportée, **gardée jusqu'à la 5.0**, partie avec son édition ou la fiche de la personne, et `DROP TABLE exclusion_publication_avant_4_0;` la supprime une fois le retour à la 3.x exclu (à noter au registre comme une purge).
+La migration de la 4.0 avait rangé dans `exclusion_publication_avant_4_0` les personnes dont le dernier envoi de publication était un report : l'identifiant de la personne, de l'édition et de la version publiée, et la date, sans nom ni texte libre. Même régime : **la 5.0 supprime cette table** (migration `V171`), avec les autres archives de la 4.0 ([ce que la 5.0 supprime](passer-a-la-5-0.md)).
 
 ## La mesure du réalisé
 

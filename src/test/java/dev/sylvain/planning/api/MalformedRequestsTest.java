@@ -34,18 +34,13 @@ class MalformedRequestsTest {
                 Arguments.of("POST", "/api/contraintes-ad-hoc", "", 400),
                 Arguments.of("POST", "/api/verrouillages", "", 400),
                 Arguments.of("POST", "/api/editions", "", 400),
-                Arguments.of("POST", "/api/journees-types", "", 400),
                 Arguments.of("POST", "/api/generateur-creneaux/gabarits", "", 400),
-                Arguments.of("POST", "/api/creneaux/recurrence/apercu", "", 400),
-                Arguments.of("POST", "/api/creneaux/derivation/apercu", "", 400),
+                Arguments.of("POST", "/api/generateur-creneaux/apercu", "", 400),
                 Arguments.of("PUT", "/api/constraints/posteDoitEtrePourvu", "", 400),
                 Arguments.of("PUT", "/api/constraints/equilibrerCharge/poids", "null", 400),
                 Arguments.of("PUT", "/api/parametres/legal", "", 400),
-                Arguments.of("PUT", "/api/parametres-legaux", "", 400),
                 Arguments.of("PUT", "/api/parametres-contact", "null", 400),
                 Arguments.of("PUT", "/api/generateur-creneaux/calendrier", "", 400),
-                Arguments.of("PUT", "/api/journees-types/calendrier", "", 400),
-                Arguments.of("POST", "/api/postes/inconnu/simulation-swap?animateurId=A1", "", 400),
                 // A field the database requires, absent.
                 Arguments.of("POST", "/api/emplacements", "{}", 400),
                 Arguments.of("POST", "/api/contraintes-ad-hoc", "{}", 400),
@@ -59,9 +54,7 @@ class MalformedRequestsTest {
                         "{\"source\": \"RECURRENCE\", \"recurrence\": {\"fenetres\": [null]}}",
                         400),
                 // U+0000 reaches PostgreSQL, which refuses it in any text.
-                Arguments.of("POST", "/api/typologies", "{\"label\": \"a\\u0000b\"}", 400),
-                // A seat that does not exist in a plan sent without seats.
-                Arguments.of("POST", "/api/postes/inconnu/simulation-swap?animateurId=A1", "{}", 404));
+                Arguments.of("POST", "/api/typologies", "{\"label\": \"a\\u0000b\"}", 400));
     }
 
     @ParameterizedTest(name = "{0} {1} {2} → {3}")

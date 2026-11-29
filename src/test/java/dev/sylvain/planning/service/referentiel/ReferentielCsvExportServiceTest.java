@@ -294,21 +294,22 @@ class ReferentielCsvExportServiceTest {
         // And so did the day templates, their shift line and their dates.
         given().header(HEADER, CIBLE)
                 .when()
-                .get("/api/journees-types")
+                .get("/api/generateur-creneaux")
                 .then()
-                .body("journeesTypes", org.hamcrest.Matchers.hasSize(2))
-                .body("journeesTypes.find { it.nom == 'Jour normal' }.vacations", org.hamcrest.Matchers.hasSize(3))
+                .body("gabarits", org.hamcrest.Matchers.hasSize(2))
+                .body("gabarits.find { it.nom == 'Jour normal' }.vacations", org.hamcrest.Matchers.hasSize(3))
                 .body("calendrier", org.hamcrest.Matchers.hasSize(2));
 
         // Applying right after the round trip finds nothing to change: the
         // templates and the grid that came out of the same edition still agree.
         given().header(HEADER, CIBLE)
                 .contentType("application/json")
+                .body("{\"source\":\"GABARITS\"}")
                 .when()
-                .post("/api/journees-types/application/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(200)
-                .body("aucunChangement", equalTo(true));
+                .body("application.aucunChangement", equalTo(true));
     }
 
     @Test

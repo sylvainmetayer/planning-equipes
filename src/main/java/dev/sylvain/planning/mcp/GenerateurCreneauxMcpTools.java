@@ -28,8 +28,7 @@ import java.util.stream.Collectors;
  * kind of day once as a template (« gabarit »), assigns it to dates, then
  * previews and applies a generation — from the templates, from the stands'
  * hours, or from a recurrence typed in one sentence. The twelve 3.x tools of
- * the day templates, the recurrence and the derivation are kept until 5.0 under
- * their names, in {@link JourneeTypeMcpTools} and {@link CreneauMcpTools}.
+ * the day templates, the recurrence and the derivation left in 5.0.
  */
 @EditionCiblee
 @RefusMetier

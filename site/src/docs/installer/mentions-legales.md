@@ -32,7 +32,7 @@ Les cinq exigées font échouer le démarrage **d'une instance publique** quand 
 
 Soyez attentif à `conservation` : cette durée s'affiche dans la politique de confidentialité et **rien dans le code ne l'applique**. N'annoncez que ce que vous tiendrez, par la [purge annuelle](conservation-des-donnees.md#la-purge-annuelle).
 
-Les sept anciennes variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) sont encore lues pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0 ([Passer de la 3.x à la 4.0](passer-a-la-4-0.md)).
+Les sept anciennes variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) ne sont plus lues depuis la 5.0 : le démarrage nomme celles qui sont encore posées, et une instance publique qui ne porte ses mentions que par elles refuse de démarrer ([Passer de la 4.x à la 5.0](passer-a-la-5-0.md)).
 
 ## La déclaration d'accessibilité
 

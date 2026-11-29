@@ -55,7 +55,7 @@ class AvertissementsEcritureTest {
                           "effectifMin":1,
                           "effectifMax":2,
                           "reserveMajeurs":false,
-                          "ouvertures":[{"date":"2027-06-10","heureDebut":"14:00:00"}]
+                          "plages":[{"mode":"OUVERTURE","date":"2027-06-10","heureDebut":"14:00:00"}]
                         }
                         """)
                 .when()
@@ -164,7 +164,7 @@ class AvertissementsEcritureTest {
                           "effectifMin":1,
                           "effectifMax":1,
                           "reserveMajeurs":false,
-                          "ouvertures":[{"date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
+                          "plages":[{"mode":"OUVERTURE","date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
                         }
                         """)
                 .when()
@@ -184,7 +184,7 @@ class AvertissementsEcritureTest {
                 .get("/api/stands")
                 .then()
                 .statusCode(200)
-                .body("find { it.id == '" + matin + "' }.ouvertures.size()", equalTo(1));
+                .body("find { it.id == '" + matin + "' }.plages.size()", equalTo(1));
     }
 
     /**
@@ -202,7 +202,7 @@ class AvertissementsEcritureTest {
                         {
                           "nom":"Stand du matin","typologiesProposees":["STRATEGIE"],
                           "effectifMin":1,"effectifMax":1,"reserveMajeurs":false,
-                          "ouvertures":[{"date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
+                          "plages":[{"mode":"OUVERTURE","date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
                         }
                         """)
                 .when()
@@ -219,7 +219,7 @@ class AvertissementsEcritureTest {
                         {
                           "nom":"Renommé","typologiesProposees":["STRATEGIE"],
                           "effectifMin":1,"effectifMax":1,"reserveMajeurs":false,
-                          "ouvertures":[{"date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
+                          "plages":[{"mode":"OUVERTURE","date":"2027-06-10","heureDebut":"08:00:00","heureFin":"10:00:00"}]
                         }
                         """)
                 .when()
@@ -243,7 +243,7 @@ class AvertissementsEcritureTest {
                           "effectifMin":1,
                           "effectifMax":2,
                           "reserveMajeurs":false,
-                          "ouvertures":[{"date":"2027-06-10","heureDebut":"14:00:00"}]
+                          "plages":[{"mode":"OUVERTURE","date":"2027-06-10","heureDebut":"14:00:00"}]
                         }
                         """)
                 .when()

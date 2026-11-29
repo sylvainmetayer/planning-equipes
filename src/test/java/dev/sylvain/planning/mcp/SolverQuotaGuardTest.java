@@ -141,11 +141,11 @@ class SolverQuotaGuardTest {
                 .isEqualTo(204);
 
         // Over MCP: a tool result in error carrying the same sentence.
-        assertThatThrownBy(() -> solveurTools.startSolver(1L, null, null, null, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCalcul(1L, null, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Conflict.class)
                 .hasMessageMatching(QUOTA_SPENT);
-        assertThatThrownBy(() -> solveurTools.solveIncremental(null, null, null, 1L, true, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCorrection(null, null, null, 1L, true, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageMatching(QUOTA_SPENT);
 

@@ -380,7 +380,7 @@ class McpPromptsWordingTest {
 
     /**
      * The renaming table's « old » column, from {@code mcp-renommages.tsv}: the names an assistant must
-     * no longer be told to call, since they stay published until 5.0 only as aliases. A name that did
+     * no longer be told to call, since 5.0 no longer publishes them. A name that did
      * not change, or one without an underscore (a plain word of prose), is not a trap and is left out.
      */
     private static Set<String> oldToolNames() throws Exception {

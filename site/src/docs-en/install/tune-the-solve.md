@@ -15,7 +15,7 @@ What the solve does with this time is explained in [how long it takes](/comment-
 | `SOLVER_UNIMPROVED_SECONDS_LIMIT` | `180` | Stop if the plan, already feasible, has not improved for this long, in seconds; `0`: never |
 | `SOLVER_SECONDS_LIMIT_MAX` | `3600` | Maximum duration a launch may request (`?seconds=`, MCP), in seconds |
 
-A duration requested above `SOLVER_SECONDS_LIMIT_MAX` is **refused** with a message quoting the ceiling, never trimmed silently. **Startup is refused** if `SOLVER_SECONDS_LIMIT_MAX` is below `SOLVER_SECONDS_LIMIT`. `SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX` is removed in 4.0: setting it does not prevent startup, the application says so at startup.
+A duration requested above `SOLVER_SECONDS_LIMIT_MAX` is **refused** with a message quoting the ceiling, never trimmed silently. **Startup is refused** if `SOLVER_SECONDS_LIMIT_MAX` is below `SOLVER_SECONDS_LIMIT`. `SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX` is removed in 4.0: setting it does not prevent startup and, since 5.0, is no longer flagged.
 
 ## Limit the number of solves on a public instance
 

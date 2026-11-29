@@ -7,6 +7,7 @@ import {
   appliquerModeBooleen,
   appliquerModeListe,
 } from '../../core/bulk-edit';
+import { closuresOf, openingsOf, plagesOf } from '../../core/horaire-stand';
 import { Emplacement, HoraireStand, NiveauEffort, Stand } from '../../core/models';
 import {
   hasHorairesToCopy,
@@ -160,12 +161,15 @@ function applyHoraires(actuels: readonly HoraireStand[], patch: PatchHoraires): 
 function applyExceptions(
   patch: PatchHoraires,
   stand: Stand,
-): Pick<Stand, 'ouvertures' | 'indisponibilites'> | Record<string, never> {
+): Pick<Stand, 'plages'> | Record<string, never> {
   if (patch.mode !== 'DEPUIS_STAND' || patch.source === null) {
     return {};
   }
-  const { ouvertures, indisponibilites } = horairesCopiedFrom(patch.source, stand);
-  return { ouvertures, indisponibilites };
+  const { ouvertures, indisponibilites } = horairesCopiedFrom(patch.source, {
+    ouvertures: openingsOf(stand),
+    indisponibilites: closuresOf(stand),
+  });
+  return { plages: plagesOf(ouvertures, indisponibilites) };
 }
 
 function copierHoraire(horaire: HoraireDraft): HoraireStand {
@@ -216,7 +220,7 @@ export function standsWithWindowBeyondMaximum(
     const resultat = appliquerPatchStand(stand, patch, emplacements);
     const horaires: Pick<HorairesDraft, 'horaires' | 'ouvertures'> = {
       horaires: resultat.horaires,
-      ouvertures: resultat.ouvertures ?? [],
+      ouvertures: openingsOf(resultat),
     };
     return windowsBeyondMaximumCount(horaires, Number(resultat.effectifMax)) > 0;
   });

@@ -115,17 +115,19 @@ class ScenarioLadderImportTest {
     private void assertDayTemplatesLandedInStep(String edition, int templates) {
         given().header(HEADER, edition)
                 .when()
-                .get("/api/journees-types")
+                .get("/api/generateur-creneaux")
                 .then()
                 .statusCode(200)
-                .body("journeesTypes", hasSize(templates))
+                .body("gabarits", hasSize(templates))
                 .body("datesEnEcart", hasSize(0));
         given().header(HEADER, edition)
+                .contentType("application/json")
+                .body("{\"source\":\"GABARITS\"}")
                 .when()
-                .post("/api/journees-types/application/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(200)
-                .body("aucunChangement", equalTo(true));
+                .body("application.aucunChangement", equalTo(true));
     }
 
     /**

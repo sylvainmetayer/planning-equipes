@@ -34,8 +34,6 @@ function stand(id: string, emplacement: Emplacement | null, typologies: string[]
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }

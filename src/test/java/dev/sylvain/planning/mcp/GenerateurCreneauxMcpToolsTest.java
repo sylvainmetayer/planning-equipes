@@ -29,9 +29,6 @@ class GenerateurCreneauxMcpToolsTest {
     GenerateurCreneauxMcpTools tools;
 
     @Inject
-    JourneeTypeMcpTools legacy;
-
-    @Inject
     CreneauMcpTools creneaux;
 
     @Test
@@ -178,38 +175,6 @@ class GenerateurCreneauxMcpToolsTest {
         assertThatThrownBy(() -> tools.deleteGabarit("Inconnu", null, edition))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.NotFound.class);
-    }
-
-    /** The 3.x tools keep their names and their answers, and go through the generator. */
-    @Test
-    void theOldToolsStillWork() {
-        String edition = createEdition("Générateur MCP anciens outils");
-
-        assertThat(legacy.defineJourneeType("Nocturne", "18:00-23:00", edition).vacations())
-                .isEqualTo("18:00-23:00");
-        assertThat(legacy.defineJourneeType("Nocturne", "18:00-22:00", edition).vacations())
-                .isEqualTo("18:00-22:00");
-        JourneeTypeMcpTools.EtatView etat =
-                legacy.assignJourneeType("Nocturne", "2031-07-01", "2031-07-02", null, edition);
-        assertThat(etat.journeesTypes()).singleElement();
-        assertThat(etat.calendrier())
-                .extracting(JourneeTypeMcpTools.AffectationView::journeeTypeId)
-                .containsOnly(etat.journeesTypes().get(0).id());
-        assertThat(legacy.listJourneeTypes(edition).calendrier()).hasSize(2);
-
-        assertThat(legacy.previewJourneeTypesApplication(edition).crees()).isEqualTo(2);
-        assertThat(legacy.materializeJourneeTypes(edition).crees()).isEqualTo(2);
-        assertThat(legacy.previewJourneeTypesRecognition(edition).calendrier()).hasSize(2);
-        assertThat(legacy.recognizeJourneeTypes(edition).journeesTypes()).singleElement();
-
-        assertThat(legacy.removeJourneeTypeDates(List.of("2031-07-02"), edition).calendrier())
-                .hasSize(1);
-        String nom = legacy.listJourneeTypes(edition).journeesTypes().get(0).nom();
-        assertThat(legacy.deleteJourneeType(nom, edition).journeesTypes()).isEmpty();
-        assertThatThrownBy(() -> legacy.deleteJourneeType("Absente", edition))
-                .isInstanceOf(ToolCallException.class)
-                .hasCauseInstanceOf(BusinessError.NotFound.class);
-        assertThat(creneaux.listCreneaux(edition)).hasSize(2);
     }
 
     private static void refused(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, String phrase) {

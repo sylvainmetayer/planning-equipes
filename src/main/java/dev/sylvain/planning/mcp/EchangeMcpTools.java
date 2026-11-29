@@ -29,7 +29,7 @@ import java.util.List;
  * and the admin decisions that apply a swap or leave the planning alone.
  *
  * <p>Accepting one rewrites the persisted plan and pins the result — the same
- * kind of write as {@code affecter_poste}, reached from the other end. An
+ * kind of write as {@code modifier_affectation}, reached from the other end. An
  * assistant that could solve and repair but not decide a demande would leave
  * the operator to do by hand exactly the arbitration it is best placed to
  * document.</p>
@@ -176,27 +176,6 @@ public class EchangeMcpTools {
         return refuse(id, commentaire);
     }
 
-    @Deprecated
-    @Tool(
-            name = "configurer_foire_echanges",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_foire_echanges. "
-                    + "Ouvre ou ferme la foire aux échanges, et la borne éventuellement par des dates. "
-                    + "L'interrupteur est le maître : une fenêtre datée dont l'interrupteur est éteint n'accepte rien. "
-                    + "N'envoie aucun courriel.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    FoireView configureFoireEchanges(
-            @ToolArg(description = "Foire ouverte ou fermée") boolean ouverte,
-            @ToolArg(description = "Début de la foire (AAAA-MM-JJ)", required = false) String debut,
-            @ToolArg(description = "Fin de la foire (AAAA-MM-JJ)", required = false) String fin,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return openFoire(ouverte, debut, fin);
-    }
-
     private FoireView openFoire(boolean ouverte, String debut, String fin) {
         demandeEchangeService.openFoire(
                 new FenetreFoire(ouverte, McpArgs.date(debut, "debut"), McpArgs.date(fin, "fin")));
@@ -232,46 +211,6 @@ public class EchangeMcpTools {
                 simulation.nouvellesViolationsDures().stream()
                         .map(violation -> toView(violation, anonymisation))
                         .toList());
-    }
-
-    @Deprecated
-    @Tool(
-            name = "accepter_demande_echange",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_demande_echange (decision accepter). "
-                    + "Accepte une demande d'échange : l'échange est appliqué au planning persisté tel qu'il "
-                    + "a été simulé, puis figé par des verrouillages ANIMATEUR_CRENEAU pour qu'une résolution ne le "
-                    + "défasse pas. Vérifier analyser_impact_echange d'abord : une demande acceptable à l'envoi peut "
-                    + "casser une contrainte dure sur le planning d'aujourd'hui.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    DemandeView acceptDemandeEchange(
-            @ToolArg(description = "Id de la demande") String id,
-            @ToolArg(description = "Commentaire pour le demandeur", required = false) String commentaire,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return accept(id, commentaire);
-    }
-
-    @Deprecated
-    @Tool(
-            name = "refuser_demande_echange",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_demande_echange (decision refuser). "
-                    + "Refuse une demande d'échange : le planning n'est pas touché. Le commentaire est ce "
-                    + "que le demandeur lira à la prochaine publication.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    DemandeView refuseDemandeEchange(
-            @ToolArg(description = "Id de la demande") String id,
-            @ToolArg(description = "Commentaire pour le demandeur", required = false) String commentaire,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return refuse(id, commentaire);
     }
 
     // Private on purpose: a tool called on `this` crosses the interceptors again and journals a second line.

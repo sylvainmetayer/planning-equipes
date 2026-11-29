@@ -17,8 +17,6 @@ function stand(id: string, effectifMin = 1): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }

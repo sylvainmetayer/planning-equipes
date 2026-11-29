@@ -95,7 +95,7 @@ class RefusedWhileSolvingDoorsTest {
                     .body("message", containsString("résolution est en cours"));
             given().header("X-Edition-Id", edition)
                     .when()
-                    .post("/api/planning/snapshots/" + snapshot + "/restore")
+                    .post("/api/planning/versions/" + snapshot + "/restore")
                     .then()
                     .statusCode(409)
                     .body("id", equalTo(job));

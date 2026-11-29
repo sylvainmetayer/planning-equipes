@@ -34,7 +34,7 @@ class ParametresLegauxResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .body("heureDebutSoiree", equalTo("21:30:00"));
@@ -54,7 +54,7 @@ class ParametresLegauxResourceTest {
     private static ValidatableResponse declarer(String heureJson) {
         String courant = given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -65,7 +65,7 @@ class ParametresLegauxResourceTest {
                 .contentType(ContentType.JSON)
                 .body(modifie)
                 .when()
-                .put("/api/parametres-legaux")
+                .put("/api/parametres/legal")
                 .then();
     }
 }

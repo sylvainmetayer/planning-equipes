@@ -481,11 +481,16 @@ class ConsigneResourceTest {
                 .getMap("find { it.id == '" + id + "' }");
     }
 
-    /** {@code key} of a stand as « date heureDebut-heureFin consigne », one entry per plage. */
+    /**
+     * The plages of a stand of one mode ({@code ouvertures} or {@code indisponibilites}, the names the
+     * assertions kept) as « date heureDebut-heureFin consigne », one entry per plage.
+     */
     @SuppressWarnings("unchecked")
     private static List<String> plages(Map<String, Object> stand, String key) {
-        return ((List<Map<String, Object>>) stand.get(key))
+        String mode = "ouvertures".equals(key) ? "OUVERTURE" : "FERMETURE";
+        return ((List<Map<String, Object>>) stand.get("plages"))
                 .stream()
+                        .filter(plage -> mode.equals(plage.get("mode")))
                         .map(plage -> plage.get("date") + " " + plage.get("heureDebut") + "-" + plage.get("heureFin")
                                 + " " + plage.get("consigne"))
                         .toList();
@@ -514,12 +519,9 @@ class ConsigneResourceTest {
                 .containsExactlyInAnyOrder(JOUR + " 12:00:00-16:00:00 true", JOUR + " 18:00:00-20:00:00 true");
 
         // The band shortened by hand on one stand: that plage is no longer the consigne's.
-        // Both forms of the fiche say the same thing: « plages » and the deprecated « indisponibilites ».
-        for (String forme : List.of("indisponibilites", "plages")) {
-            for (Map<String, Object> plage : (List<Map<String, Object>>) strat.get(forme)) {
-                if ("12:00:00".equals(plage.get("heureDebut")) && !"OUVERTURE".equals(plage.get("mode"))) {
-                    plage.put("heureFin", "15:00:00");
-                }
+        for (Map<String, Object> plage : (List<Map<String, Object>>) strat.get("plages")) {
+            if ("12:00:00".equals(plage.get("heureDebut")) && !"OUVERTURE".equals(plage.get("mode"))) {
+                plage.put("heureFin", "15:00:00");
             }
         }
         given().header("X-Edition-Id", "E1")
@@ -706,9 +708,9 @@ class ConsigneResourceTest {
     void layingDownWithdrawsTheDaysReading() {
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(Map.of("jour", JOUR))
+                .body(Map.of("etat", "RELUE"))
                 .when()
-                .post("/api/validations")
+                .put("/api/etats-journee/" + JOUR)
                 .then()
                 .statusCode(200);
 
@@ -730,10 +732,10 @@ class ConsigneResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/validations")
+                .get("/api/etats-journee")
                 .then()
                 .statusCode(200)
-                .body("size()", is(0));
+                .body("find { it.jour == '" + JOUR + "' }.etat", equalTo("A_RELIRE"));
     }
 
     @Test
@@ -869,7 +871,7 @@ class ConsigneResourceTest {
         // The edition's own parameters have not moved.
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .body("coupureRepasSoirDebut", equalTo("19:00:00"));
@@ -1198,8 +1200,8 @@ class ConsigneResourceTest {
                 .get("/api/stands")
                 .then()
                 .statusCode(200)
-                .body("collectMany { it.indisponibilites + it.ouvertures }.findAll { it.consigne }", hasSize(0))
-                .body("collectMany { it.ouvertures }", hasSize(1));
+                .body("collectMany { it.plages }.findAll { it.consigne }", hasSize(0))
+                .body("collectMany { it.plages }.findAll { it.mode == 'OUVERTURE' }", hasSize(1));
         given().header("X-Edition-Id", "E1")
                 .when()
                 .delete("/api/editions/" + copie)

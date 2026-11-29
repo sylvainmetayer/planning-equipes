@@ -27,7 +27,7 @@ class RefusMetierMcpToolsTest {
     CreneauMcpTools creneauTools;
 
     @Inject
-    JourneeTypeMcpTools journeeTypeTools;
+    GenerateurCreneauxMcpTools generateurTools;
 
     @Inject
     ContrainteMcpTools contrainteTools;
@@ -57,7 +57,8 @@ class RefusMetierMcpToolsTest {
 
     @Test
     void aRecurrenceWithoutAWindowGivesAnExample() {
-        assertThatThrownBy(() -> creneauTools.createRecurringCreneaux("", null, null, null, null, null, null, "E1"))
+        assertThatThrownBy(() -> generateurTools.applyGeneration(
+                        "recurrence", "", null, null, null, null, null, null, null, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("fenetres")
@@ -66,7 +67,7 @@ class RefusMetierMcpToolsTest {
 
     @Test
     void anUnreadableVacationIsQuoted() {
-        assertThatThrownBy(() -> journeeTypeTools.defineJourneeType("Jour normal", "neuf heures", "E1"))
+        assertThatThrownBy(() -> generateurTools.modifyGabarit("Jour normal", "neuf heures", null, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("neuf heures");

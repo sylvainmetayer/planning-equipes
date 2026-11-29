@@ -41,8 +41,8 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
     marker: "Le classeur de l'organisateur",
     sheet: 'diffuser-documents',
   },
-  // The former Notifications page lands on « À traiter aujourd'hui ».
-  { path: '/notifications', marker: "À traiter aujourd'hui", sheet: 'notification-jour' },
+  // The home's feed on its messages, which the Notifications page became.
+  { path: '/?type=messages', marker: "À traiter aujourd'hui", sheet: 'notification-jour' },
   // One page over four tabs, each visited: a tab's stylesheet travels with the
   // page's chunk, and only a browser can tell that it arrived.
   { path: '/diagnostic', marker: 'Diagnostic', sheet: 'diagnostic-onglets' },
@@ -58,8 +58,6 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
   { path: '/editions', marker: 'Nouvelle édition', sheet: 'edition-nom-input' },
   { path: '/comparer', marker: 'Comparer deux versions', sheet: 'comparer-choix' },
   { path: '/comparer?vue=editions', marker: 'Comparer deux éditions', sheet: 'delta-choix' },
-  // The former address of the editions' comparison lands on its view.
-  { path: '/editions/comparer', marker: 'Comparer deux éditions', sheet: 'delta-choix' },
   { path: '/stands', marker: 'Stands (' },
   { path: '/stands?onglet=lieux', marker: 'Lieux (', sheet: 'lieux-map-host' },
   { path: '/stands/E2E-S1', marker: 'Plages datées', sheet: 'stand-plages' },
@@ -89,9 +87,6 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
   },
   { path: '/fichiers?onglet=exporter', marker: 'Export CSV', sheet: 'export-csv-liste' },
   { path: '/fichiers?onglet=archive', marker: "Archive de fin d'événement" },
-  // The former addresses land on their tab.
-  { path: '/imports?onglet=animateurs', marker: 'date de naissance est obligatoire' },
-  { path: '/exports', marker: 'Export CSV' },
   // Same for the Planning page and its renderings of the day.
   { path: '/journee', marker: 'Planning', sheet: 'planning-barre' },
   { path: '/journee?vue=jour&mode=tableau', sheet: 'jour-table' },
@@ -107,26 +102,19 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
   },
   { path: '/journee?vue=personne&rendu=frise', sheet: 'personne-frise-ligne' },
   { path: '/diagnostic?onglet=charge', marker: 'Écart méd.', sheet: 'planning-grille' },
-  // The former synthesis of « Par personne » lands on Charge.
-  { path: '/journee?vue=personne&rendu=synthese', marker: 'Écart méd.' },
   { path: '/diagnostic?onglet=besoin', marker: 'Minimum retenu', sheet: 'staffing-summary' },
   { path: '/diagnostic?onglet=repas-pauses', marker: 'Enchaînements serrés' },
-  // The former breaks and meals screens land on Repas et pauses.
-  { path: '/pauses', marker: 'Enchaînements serrés' },
-  // Fragilité, « À former » and Tension are the three sections of Risques: the old tabs land there.
+  // Fragilité, « À former » and Tension are the three sections of Risques.
   { path: '/diagnostic?onglet=risques', marker: 'Fragilité', sheet: 'fragilite-message' },
-  { path: '/diagnostic?onglet=former', marker: 'À former', sheet: 'risques-titre' },
+  { path: '/diagnostic?onglet=risques&section=former', marker: 'À former', sheet: 'risques-titre' },
   {
-    path: '/diagnostic?onglet=tension',
+    path: '/diagnostic?onglet=risques&section=tension',
     marker: 'Tension, tranche par tranche',
     sheet: 'marge-synthese',
   },
-  { path: '/diagnostic?onglet=fragilite', marker: 'Fragilité', sheet: 'fragilite-message' },
   { path: '/aujourdhui', marker: "Aujourd'hui", sheet: 'jour-j-entete' },
   { path: '/mesures', marker: "Mesures d'édition", sheet: 'realise-toolbar' },
-  // The former Marge disponible lands on the Tension section of the Diagnostic's Risques tab.
-  { path: '/marge?mode=tension', marker: 'Tension, tranche par tranche' },
-  // The former timeline lands on a fiche's planning section; its own sheet is gone.
+  // The planning section of a fiche, where the timeline went.
   { path: '/animateurs/E2E-A?section=timeline', marker: 'Planning', sheet: 'timeline-day' },
   { path: '/journee?vue=jour&mode=rail', marker: 'Mobilisables', sheet: 'rail-toolbar' },
   {
@@ -162,14 +150,11 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
     marker: 'Sauvegarde automatique',
     sheet: 'parametres-faits',
   },
-  // Its former name is still read.
+  // Its former name is still read: the backup mails already sent carry it.
   { path: '/parametres?onglet=globaux', marker: 'Sauvegarde automatique' },
   { path: '/parametres?onglet=mcp', marker: 'Se connecter au serveur MCP', sheet: 'mcp-pre' },
   { path: '/debug', marker: 'Dernière analyse', sheet: 'debug-onglets' },
   { path: '/debug?onglet=verifications', marker: 'Envoyer un mail de test' },
-  // The two tabs Débogage gave up land on their Fichiers cards.
-  { path: '/debug?onglet=donnees', marker: 'Charger cet exemple' },
-  { path: '/debug?onglet=yaml', marker: "Vérifier un fichier sans l'importer" },
 ];
 
 /** True when a loaded stylesheet has a rule naming `.${classe}` — the route's chunk brought its CSS. */

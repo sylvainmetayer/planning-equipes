@@ -56,39 +56,25 @@ class McpWarnsWhileSolvingStructuralTest {
     private static final Map<String, String> REFUSED = Map.ofEntries(
             Map.entry("modifier_animateur", "AnimateurService.update"),
             Map.entry("supprimer_animateur", "AnimateurService.delete"),
-            Map.entry("appliquer_declaration_disponibilite", "AnimateurService.update"),
             Map.entry("modifier_declaration_disponibilite", "AnimateurService.update"),
             Map.entry("modifier_stand", "StandService.update"),
             Map.entry("creer_horaire_stand", "StandService.addPlage, StandService.update"),
             Map.entry("supprimer_horaire_stand", "StandService.removePlages, StandService.update"),
             Map.entry("supprimer_stand", "StandService.delete"),
-            Map.entry("supprimer_creneau", "CreneauService.delete"),
             Map.entry("supprimer_creneaux", "CreneauService.deleteInBulk"),
-            Map.entry("creer_creneaux_recurrents", "GenerateurCreneaux.apply"),
-            Map.entry("generer_creneaux_depuis_stands", "GenerateurCreneaux.apply"),
             Map.entry("appliquer_generateur_creneaux", "GenerateurCreneaux.apply"),
             Map.entry("modifier_creneau", "CreneauService.update"),
-            Map.entry("affecter_poste", "PlanningPersistenceService.reaffecterPoste"),
             Map.entry("modifier_affectation", "PlanningPersistenceService.reaffecterPoste, DeplacementService.apply"),
             Map.entry(
                     "modifier_demande_echange",
                     "DemandeEchangeService.accept, PlanningPersistenceService.applyEchange,"
                             + " PlanningPersistenceService.applyDirectedEchange"),
-            Map.entry(
-                    "accepter_demande_echange",
-                    "DemandeEchangeService.accept, PlanningPersistenceService.applyEchange,"
-                            + " PlanningPersistenceService.applyDirectedEchange"),
-            Map.entry("materialiser_journees_types", "GenerateurCreneaux.apply"),
             Map.entry("appliquer_consigne", "ConsigneService.poser"),
             Map.entry("supprimer_consigne", "ConsigneService.lever"),
-            Map.entry("lever_consigne", "ConsigneService.lever"),
             Map.entry("modifier_etat_journee", "ValidationJourneeService.setState"),
-            Map.entry("deplacer_affectation", "DeplacementService.apply"),
             Map.entry("restaurer_version", "PlanSnapshotService.restaurer"),
             Map.entry("importer_scenario", "ReferenceDataService.importFromPlanning"),
-            Map.entry("importer_scenario_yaml", "ReferenceDataService.importFromPlanning"),
-            Map.entry("supprimer_donnees_edition", "PlanningPersistenceService.clearDatabase"),
-            Map.entry("reinitialiser_donnees", "PlanningPersistenceService.clearDatabase"));
+            Map.entry("supprimer_donnees_edition", "PlanningPersistenceService.clearDatabase"));
 
     /** Writes a solve never reads, each with the reason it has nothing to warn about. */
     private static final Map<String, String> UNRELATED = Map.ofEntries(
@@ -97,29 +83,8 @@ class McpWarnsWhileSolvingStructuralTest {
             Map.entry("arreter_calcul", "arrête le calcul en cours, il ne l'ignore pas"),
             Map.entry("supprimer_calcul", "retire une résolution de la file ou de l'historique"),
             Map.entry("modifier_foire_echanges", "la fenêtre de la foire n'est pas lue par le calcul"),
-            Map.entry("lancer_solveur", "le solveur lui-même : mis en file quand un calcul tient déjà le solveur"),
-            Map.entry(
-                    "resoudre_incremental", "le solveur lui-même : mis en file quand un calcul tient déjà le solveur"),
-            Map.entry("arreter_solveur", "arrête le calcul en cours, il ne l'ignore pas"),
-            Map.entry("supprimer_job", "retire une résolution de la file ou de l'historique"),
             Map.entry("modifier_prereglage_consigne", "un préréglage n'est lu que par le formulaire de consigne"),
-            Map.entry("definir_prereglage_consigne", "un préréglage n'est lu que par le formulaire de consigne"),
             Map.entry("supprimer_prereglage_consigne", "un préréglage n'est lu que par le formulaire de consigne"),
-            Map.entry(
-                    "definir_journee_type",
-                    "une journée type n'atteint la grille que par materialiser_journees_types, refusé pendant un calcul"),
-            Map.entry(
-                    "supprimer_journee_type",
-                    "une journée type n'atteint la grille que par materialiser_journees_types, refusé pendant un calcul"),
-            Map.entry(
-                    "affecter_journee_type",
-                    "le calendrier des journées types n'atteint la grille que par materialiser_journees_types"),
-            Map.entry(
-                    "retirer_dates_journee_type",
-                    "le calendrier des journées types n'atteint la grille que par materialiser_journees_types"),
-            Map.entry(
-                    "reconnaitre_journees_types",
-                    "réécrit les journées types d'après la grille, sans toucher la grille"),
             Map.entry(
                     "modifier_gabarit",
                     "un gabarit n'atteint la grille que par appliquer_generateur_creneaux, refusé pendant un calcul"),
@@ -127,36 +92,19 @@ class McpWarnsWhileSolvingStructuralTest {
                     "supprimer_gabarit",
                     "un gabarit ou son calendrier n'atteint la grille que par appliquer_generateur_creneaux"),
             Map.entry("modifier_collecte_disponibilites", "la fenêtre de collecte n'est pas lue par le calcul"),
-            Map.entry("configurer_collecte_disponibilites", "la fenêtre de collecte n'est pas lue par le calcul"),
-            Map.entry("refuser_declaration_disponibilite", "un refus ne modifie aucune fiche"),
-            Map.entry("configurer_foire_echanges", "la fenêtre de la foire n'est pas lue par le calcul"),
-            Map.entry("refuser_demande_echange", "un refus ne modifie ni le plan ni le référentiel"),
             Map.entry("creer_version", "copie le plan enregistré, que le calcul ne lit pas en retour"),
             Map.entry("supprimer_version", "une version n'est pas lue par le calcul"),
             Map.entry("supprimer_mesure_edition", "l'historique des indicateurs n'est pas lu par le calcul"),
             Map.entry("creer_edition", "agit sur les éditions entières, pas dans celle qu'un calcul tient"),
-            Map.entry("dupliquer_edition", "agit sur les éditions entières, pas dans celle qu'un calcul tient"),
-            Map.entry("renommer_edition", "un nom d'édition n'est pas lu par le calcul"),
             Map.entry(
                     "modifier_edition",
                     "un nom d'édition n'est pas lu par le calcul, et l'activation refuse elle-même pendant un"
                             + " calcul sur l'une des éditions"),
-            Map.entry(
-                    "activer_edition",
-                    "désigne l'édition active, n'en modifie aucune — et refuse elle-même pendant un calcul sur l'une"
-                            + " des deux éditions"),
-            Map.entry(
-                    "desactiver_edition",
-                    "retire l'activation, ne modifie aucune édition — et refuse elle-même pendant un calcul sur"
-                            + " cette édition"),
             Map.entry("supprimer_edition", "agit sur les éditions entières, pas dans celle qu'un calcul tient"),
             Map.entry("publier_planning", "publie le plan enregistré, n'écrit rien que le calcul lise"),
             Map.entry("envoyer_planning_animateur", "envoie le plan enregistré, n'écrit rien que le calcul lise"),
             Map.entry("envoyer_relance_animateurs", "envoie des relances, n'écrit rien que le calcul lise"),
-            Map.entry("relancer_animateurs", "envoie des relances, n'écrit rien que le calcul lise"),
             Map.entry("modifier_sauvegardes", "réglage de la base entière, jamais lu par le calcul"),
-            Map.entry(
-                    "modifier_parametres_notifications", "les délais des envois de nuit ne sont pas lus par le calcul"),
             Map.entry(
                     "modifier_phase_edition",
                     "la phase refuse les écritures à venir, elle ne change aucune donnée lue (ADR 0115)"));

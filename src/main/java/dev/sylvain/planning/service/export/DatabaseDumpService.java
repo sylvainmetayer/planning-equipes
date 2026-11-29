@@ -245,43 +245,12 @@ public class DatabaseDumpService {
      *   <li>{@code resolution_distante} — the solve this instance left on
      *       its worker (ADR 0086): the state of a machine, not the dataset.
      *       Restored elsewhere, another instance would follow a solve it
-     *       never sent. {@code machine_calcul}, no longer written since ADR
-     *       0103, stays listed until a migration drops it.</li>
+     *       never sent.</li>
      *   <li>{@code animateur_contact} — the emergency contact and legal
      *       representative of an animateur (ADR 0096): a third party's name and
      *       number, read by the RH right and the administrators only. A file
      *       that leaves the instance does not carry them; restoring a dump
      *       recreates the fiches without them.</li>
-     *   <li>{@code declaration_coequipier_avant_4_0} — the covoiturage
-     *       demands 3.x had set aside or cancelled, free-text motif included,
-     *       archived by V142 and dropped in 5.0: an archive nothing reads, not
-     *       a dataset, and a text about a person that a file leaving the
-     *       instance has no reason to carry.</li>
-     *   <li>{@code solve_budget_avant_4_0} — the solve budgets editions had
-     *       set of their own, archived by V145 and dropped in 5.0: an archive
-     *       nothing reads, the budget being the instance's now.</li>
-     *   <li>{@code exclusion_publication_avant_4_0} — the people a 3.x
-     *       publication had been told to leave out, archived by V160 and
-     *       dropped in 5.0: an archive nothing reads, the exclusion no longer
-     *       existing.</li>
-     *   <li>{@code kpi_historique_avant_4_0}, {@code kpi_realise_avant_4_0} —
-     *       the two tables {@code mesure_edition} replaced, kept by V148 and
-     *       dropped in 5.0: archives nothing reads, the measures being dumped
-     *       from {@code mesure_edition} now.</li>
-     *   <li>{@code ponderation_contrainte_historique_avant_4_0} — the weight
-     *       history the action journal replaced, renamed by V158 and dropped
-     *       in 5.0: an archive nothing reads, and not migrated, since the
-     *       journal keeps no value.</li>
-     *   <li>{@code journee_type_avant_4_0} — the 3.x day templates the
-     *       generator cannot apply (V169), with their dates.</li>
-     *   <li>{@code gel_referentiel} — the 3.x per-family freeze, replaced by
-     *       the phase of the edition (ADR 0115) and dropped in 5.0: an archive
-     *       nothing reads. The phase travels with the {@code edition} row, so a
-     *       restore does not reopen what the organiser had frozen.</li>
-     *   <li>{@code contrainte_ad_hoc_avant_4_0} — the forced assignments and
-     *       unavailabilities the 4.0 withdrew, kept by V161 and dropped in 5.0:
-     *       an archive nothing reads, a free-text reason that may name a person
-     *       included.</li>
      * </ul>
      */
     static final List<String> DELIBERATELY_NOT_DUMPED = List.of(
@@ -306,18 +275,8 @@ public class DatabaseDumpService {
             "mcp_cle",
             "journal_connexion",
             "sauvegarde_avant_vidage",
-            "machine_calcul",
             "resolution_distante",
-            "animateur_contact",
-            "declaration_coequipier_avant_4_0",
-            "solve_budget_avant_4_0",
-            "exclusion_publication_avant_4_0",
-            "kpi_historique_avant_4_0",
-            "kpi_realise_avant_4_0",
-            "ponderation_contrainte_historique_avant_4_0",
-            "journee_type_avant_4_0",
-            "gel_referentiel",
-            "contrainte_ad_hoc_avant_4_0");
+            "animateur_contact");
 
     private static final Set<String> ALLOWED_TABLES = Set.copyOf(TABLES);
 

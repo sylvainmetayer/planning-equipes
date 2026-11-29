@@ -168,42 +168,23 @@ class ConstraintNiveauResourceTest {
                 .statusCode(400);
     }
 
+    /** The 3.x hard run form was read as a level through the 4.x; since 5.0 it is an unknown rule on every route. */
     @Test
-    void theOldHardRunFormSwitchesTheLevelOfTheMergedRule() {
-        toggle(JOURS_FORME_DURE, true);
+    void theOldHardRunFormIsAnUnknownRule() {
+        for (String route : List.of("", "/poids", "/niveau")) {
+            given().header(HEADER, defaut)
+                    .contentType("application/json")
+                    .body("{\"actif\":true,\"poids\":1,\"niveau\":\"OBLIGATOIRE\"}")
+                    .when()
+                    .put("/api/constraints/" + JOURS_FORME_DURE + route)
+                    .then()
+                    .statusCode(404);
+        }
         given().header(HEADER, defaut)
                 .when()
                 .get("/api/constraints")
                 .then()
-                .body(rule(JOURS) + ".niveauChoisi", equalTo("OBLIGATOIRE"))
-                .body(rule(JOURS) + ".actif", equalTo(true))
+                .body(rule(JOURS) + ".niveauChoisi", org.hamcrest.Matchers.not(equalTo("OBLIGATOIRE")))
                 .body(rule(JOURS_FORME_DURE), nullValue());
-
-        toggle(JOURS_FORME_DURE, false);
-        given().header(HEADER, defaut)
-                .when()
-                .get("/api/constraints")
-                .then()
-                .body(rule(JOURS) + ".niveauChoisi", equalTo("PREFERENCE_NORMALE"))
-                .body(rule(JOURS) + ".actif", equalTo(true));
-
-        // A hard weight under the old name would dose the preference down: refused, never read.
-        given().header(HEADER, defaut)
-                .contentType("application/json")
-                .body("{\"poids\":1}")
-                .when()
-                .put("/api/constraints/" + JOURS_FORME_DURE + "/poids")
-                .then()
-                .statusCode(400);
-    }
-
-    private void toggle(String nom, boolean actif) {
-        given().header(HEADER, defaut)
-                .contentType("application/json")
-                .body("{\"actif\":" + actif + "}")
-                .when()
-                .put("/api/constraints/" + nom)
-                .then()
-                .statusCode(200);
     }
 }

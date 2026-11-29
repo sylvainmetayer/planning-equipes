@@ -36,8 +36,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * {@link TypeVerrouillage#JOUR} lock, {@link DayState#RELUE} a reading
  * without one. Four things live here and nowhere else: what a state may name
  * (a day of the edition, and only a whole one); that a lock is laid down
- * only when asked — {@link DayState#FIGEE}, or the deprecated
- * {@code poserVerrou} of {@link #accept}; that here, only leaving the frozen
+ * only when asked — {@link DayState#FIGEE}; that here, only leaving the frozen
  * state lifts one; and that a solve which recomputed a read
  * day withdraws its reading — unless the day was in the frozen past or
  * frozen, or a solve started from the plan in place gave it back unchanged
@@ -64,19 +63,6 @@ public class ValidationJourneeService {
         this.referenceDataService = referenceDataService;
         this.journal = journal;
     }
-
-    /**
-     * What a validation request carries.
-     *
-     * @param poserVerrou also freeze the day for the next solves. Offered, never
-     *                    implied: the two answer different questions, and a
-     *                    reviewer who wants to keep re-solving must be able to
-     *                    say « relu » without saying « figé »
-     */
-    public record DemandeValidation(LocalDate jour, String commentaire, boolean poserVerrou) {}
-
-    /** A validation, and the lock it laid down when it was asked to. */
-    public record ResultatValidation(ValidationJournee validation, boolean verrouPose) {}
 
     public List<ValidationJournee> list() {
         return repository.list();
@@ -204,50 +190,6 @@ public class ValidationJourneeService {
         Set<LocalDate> days = new TreeSet<>(read);
         days.addAll(locked);
         return days;
-    }
-
-    /**
-     * The 3.x gesture, kept for the routes and tools it serves until 5.0:
-     * records a reading of one day, and lays the lock down when the request
-     * asked for one — {@link DayState#RELUE}, or {@link DayState#FIGEE} with
-     * the lock. Unlike {@link #setState}, it never lifts a lock: a day frozen
-     * before stays frozen.
-     *
-     * <p>Re-validating a day already read replaces its row rather than piling a
-     * second one: what is worth keeping is the reading that stands, with its
-     * date and its comment.</p>
-     *
-     * <p>Refused while a solve holds the edition, like {@link #setState}.</p>
-     */
-    @RefusedWhileSolving
-    public ResultatValidation accept(DemandeValidation demande) {
-        if (demande == null || demande.jour() == null) {
-            throw new BusinessError.Invalid("Journée à valider manquante");
-        }
-        LocalDate jour = demande.jour();
-        if (!joursEvenement().contains(jour)) {
-            throw new BusinessError.Invalid("Aucun créneau ce jour-là : " + jour);
-        }
-        String commentaire = checkedComment(demande.commentaire());
-        ValidationJournee validation = new ValidationJournee(
-                UUID.randomUUID().toString(), jour, Instant.now(), journal.nomAdmin(), commentaire);
-        repository.save(validation);
-        boolean verrouPose = demande.poserVerrou() && lockDay(jour);
-        return new ResultatValidation(validation, verrouPose);
-    }
-
-    /**
-     * Withdraws one reading: a read day goes back to be read, a frozen one
-     * stays frozen (its lock is left alone, as in 3.x). An unknown id is
-     * reported rather than silently accepted.
-     */
-    public void withdraw(String id) {
-        if (id == null || id.isBlank()) {
-            throw new BusinessError.Invalid("Id de validation manquant");
-        }
-        if (repository.delete(id) == 0) {
-            throw new BusinessError.NotFound("Validation introuvable : " + id);
-        }
     }
 
     /**

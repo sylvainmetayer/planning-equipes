@@ -21,9 +21,7 @@ test.afterAll(async () => {
 test('lays a day lock, measures its impact, removes it', async ({ browser }) => {
   test.slow();
   const page = await pageAdmin(browser, admin);
-  // The old address lands on its tab of « Règles du planning ».
-  await page.goto('/verrouillages');
-  await expect(page).toHaveURL(/\/regles\?onglet=verrouillages/);
+  await page.goto('/regles?onglet=verrouillages');
   // The work-in-progress banner is gone: the lock is honoured by every solve.
   await expect(page.locator('#contenu')).not.toContainText('en cours de développement');
 

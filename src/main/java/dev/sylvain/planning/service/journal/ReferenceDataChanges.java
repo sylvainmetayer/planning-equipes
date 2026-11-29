@@ -47,7 +47,8 @@ public record ReferenceDataChanges(int total, List<CompteEntite> parEntite, List
         Map<ActionJournalisee.Entite, Integer> parFamille = new EnumMap<>(ActionJournalisee.Entite.class);
         int total = 0;
         for (Map.Entry<String, Integer> compte : comptesParAction.entrySet()) {
-            ActionJournalisee action = CatalogueActions.actions().get(compte.getKey());
+            ActionJournalisee action =
+                    CatalogueActions.recorded(compte.getKey()).orElse(null);
             if (action == null || action.entite() == null) {
                 continue;
             }

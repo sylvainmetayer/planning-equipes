@@ -780,29 +780,13 @@ final class ScenarioDomainMapper {
         if (dto == null) {
             return Optional.empty();
         }
-        // The 3.x hard run form is a level, not a rule (ADR 0118): switched on, it makes the merged rule
-        // obligatoire; anywhere else it says nothing. ScenarioMigrations folds it out of a YAML file; a DTO
-        // that never went through it is read the same way here.
-        String formeDure = ConstraintCatalog.FORME_DURE_JOURS_CONSECUTIFS;
-        boolean formeDureAllumee = dto.activees() != null && dto.activees().contains(formeDure);
         Set<String> desactivees = new LinkedHashSet<>();
         if (dto.desactivees() != null) {
-            for (String nom : dto.desactivees()) {
-                if (!formeDure.equals(nom)) {
-                    currentConstraint(String.valueOf(nom)).ifPresent(desactivees::add);
-                }
-            }
+            dto.desactivees().forEach(nom -> desactivees.add(requireKnownConstraint(String.valueOf(nom))));
         }
         Set<String> activees = new LinkedHashSet<>();
         if (dto.activees() != null) {
-            for (String nom : dto.activees()) {
-                if (!formeDure.equals(nom)) {
-                    currentConstraint(String.valueOf(nom)).ifPresent(activees::add);
-                }
-            }
-        }
-        if (formeDureAllumee) {
-            desactivees.remove(ConstraintCatalog.currentName(formeDure));
+            dto.activees().forEach(nom -> activees.add(requireKnownConstraint(String.valueOf(nom))));
         }
         Set<String> contradictoires = new LinkedHashSet<>(desactivees);
         contradictoires.retainAll(activees);
@@ -815,8 +799,8 @@ final class ScenarioDomainMapper {
         Map<String, Integer> poids = new LinkedHashMap<>();
         if (dto.poids() != null) {
             for (Map.Entry<String, Integer> entry : dto.poids().entrySet()) {
-                if (entry.getValue() != null && !formeDure.equals(entry.getKey())) {
-                    currentConstraint(entry.getKey()).ifPresent(nom -> poids.put(nom, entry.getValue()));
+                if (entry.getValue() != null) {
+                    poids.put(requireKnownConstraint(entry.getKey()), entry.getValue());
                 }
             }
         }
@@ -824,9 +808,6 @@ final class ScenarioDomainMapper {
         if (dto.niveaux() != null) {
             dto.niveaux()
                     .forEach((nom, niveau) -> readNiveau(requireKnownConstraint(nom), niveau, obligatoires, poids));
-        }
-        if (formeDureAllumee) {
-            obligatoires.put(ConstraintCatalog.currentName(formeDure), true);
         }
         return Optional.of(new ContraintesScenario(desactivees, activees, poids, obligatoires));
     }
@@ -865,25 +846,12 @@ final class ScenarioDomainMapper {
         }
     }
 
-    /**
-     * The catalogue name a file's constraint name stands for: itself, its
-     * replacement when 4.0 renamed it, nothing when 4.0 retired it — a 3.x
-     * export (or a wipe backup) naming a retired rule must still import.
-     */
-    private static Optional<String> currentConstraint(String nom) {
-        String ancien = ConstraintCatalog.ANCIENS_NOMS.get(nom);
-        if (ancien != null) {
-            return ConstraintCatalog.RETIREE.equals(ancien)
-                    ? Optional.empty()
-                    : Optional.of(requireKnownConstraint(ancien));
-        }
-        return Optional.of(requireKnownConstraint(nom));
-    }
-
     private static String requireKnownConstraint(String nom) {
         if (!ConstraintCatalog.PAR_NOM.containsKey(nom)) {
             throw new BusinessError.Invalid(
-                    "La section contraintes cite « " + nom + " », qui n'est pas une contrainte du catalogue.");
+                    "La section contraintes cite « " + nom + " », qui n'est pas une contrainte du catalogue. "
+                            + "Un nom fusionné ou retiré en 4.0 n'est plus lu depuis la 5.0 : la liste est celle de "
+                            + "GET /api/constraints.");
         }
         return nom;
     }

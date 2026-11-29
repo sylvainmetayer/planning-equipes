@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Scénario extrême 9 : tous les axes à la fois.
 # Cent vingt jours, quatre cents stands, mille animateurs, trois journées types,
 # trente emplacements, des stands permanents, de saison (PLAGE) et du week-end,
@@ -1367,7 +1367,7 @@ creneaux:
     heureDebut: "14:00"
     heureFin: "18:30"
 
-journeesTypes:
+gabarits:
   - nom: Semaine
     vacations:
       - heureDebut: "14:00"

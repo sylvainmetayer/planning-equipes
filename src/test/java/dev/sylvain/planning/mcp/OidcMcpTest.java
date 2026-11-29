@@ -217,7 +217,6 @@ class OidcMcpTest {
             assertThat(isError(instance)).isTrue();
             assertThat(instance.toString()).contains("administrateurs");
 
-            assertThat(isError(call(organisateur, "etat_sauvegardes", "{}"))).isTrue();
             assertThat(isError(call(organisateur, "consulter_sauvegardes", "{}")))
                     .isTrue();
 
@@ -279,17 +278,20 @@ class OidcMcpTest {
                             .orElse(true));
 
             String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
-            assertThat(call(organisateur, "lister_jobs", "{}").toString()).doesNotContain(jobId);
-            assertThat(isError(call(organisateur, "statut_solveur", "{\"jobId\":\"" + jobId + "\"}")))
+            assertThat(call(organisateur, "consulter_calcul", "{\"historique\":true}")
+                            .toString())
+                    .doesNotContain(jobId);
+            assertThat(isError(call(organisateur, "consulter_calcul", "{\"jobId\":\"" + jobId + "\"}")))
                     .isTrue();
-            assertThat(isError(call(organisateur, "arreter_solveur", "{\"jobId\":\"" + jobId + "\"}")))
+            assertThat(isError(call(organisateur, "arreter_calcul", "{\"jobId\":\"" + jobId + "\"}")))
                     .isTrue();
-            assertThat(isError(call(organisateur, "supprimer_job", "{\"jobId\":\"" + jobId + "\"}")))
+            assertThat(isError(call(organisateur, "supprimer_calcul", "{\"jobId\":\"" + jobId + "\"}")))
                     .isTrue();
 
             String admin = bearer(RoleHabilitation.ADMIN, null);
-            assertThat(call(admin, "lister_jobs", "{}").toString()).contains(jobId);
-            assertThat(isError(call(admin, "supprimer_job", "{\"jobId\":\"" + jobId + "\"}")))
+            assertThat(call(admin, "consulter_calcul", "{\"historique\":true}").toString())
+                    .contains(jobId);
+            assertThat(isError(call(admin, "supprimer_calcul", "{\"jobId\":\"" + jobId + "\"}")))
                     .isFalse();
         } finally {
             editions.delete(autre);

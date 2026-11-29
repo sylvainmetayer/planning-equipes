@@ -84,8 +84,6 @@ function stand(overrides: Partial<Stand> & { id: string }): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...overrides,
   };

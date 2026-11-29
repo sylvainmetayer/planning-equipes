@@ -105,24 +105,11 @@ export interface Stand {
   /** Physical location (kiosque, mairie, ...), nullable. */
   emplacement: Emplacement | null;
   /**
-   * The stand's schedule as the server stores it: every dated window, opening or closure, with its
-   * origin (`depliee`). `indisponibilites` and `ouvertures` are the same plages split by mode,
-   * deprecated and kept until 5.0; when a write sends both, the split lists win for their mode.
+   * The stand's schedule as the server stores it: every dated window, opening or closure (`mode`),
+   * with its origin (`depliee`). The only form on the wire since 5.0: the per-mode lists of 3.x are
+   * gone, `openingsOf` / `closuresOf` (`core/horaire-stand.ts`) split it for the code that edits a mode.
    */
   plages?: PlageStand[];
-  /**
-   * Dated closure exceptions, e.g. "closed 14:00-16:00 on 2026-07-18". Empty =
-   * always open (the default), unless `ouvertures` or a `horaires` rule says
-   * otherwise for that day.
-   */
-  indisponibilites: IndisponibiliteStand[];
-  /**
-   * Dated opening exceptions — the inverse of `indisponibilites`, for a stand
-   * normally closed and only staffed during specific windows. Empty = no day is
-   * opening-only (the default). A day can never have both an entry here and
-   * one in `indisponibilites`.
-   */
-  ouvertures: OuvertureStand[];
   /**
    * Recurring opening/closing rules — how a stable pattern is entered, instead
    * of one dated window per event day. A dated entry above always wins over
@@ -156,7 +143,7 @@ export interface PlageStand {
  */
 export interface IndisponibiliteStand {
   id: number | null;
-  /** The plage's mode, always `FERMETURE` here. Since 4.0 the server stores one list of plages and serves both. */
+  /** The plage's mode, always `FERMETURE` here: the closures of a stand's `plages`. */
   mode?: ModeHoraire;
   date: string;
   heureDebut: string;
@@ -2516,15 +2503,13 @@ export interface AppConfig {
 }
 
 /**
- * One saved plan (issue #138). `automatique` marks the capture taken on its own
- * before a solve — those are purged beyond the last few; the ones asked for by
- * hand never are.
+ * One saved plan (issue #138). The captures taken on their own before a solve
+ * (`origine` `AVANT_CALCUL`) are purged beyond the last few; the ones asked for
+ * by hand never are.
  */
 export interface PlanSnapshot {
   id: number;
   libelle: string;
-  /** Same as `origine === 'AVANT_CALCUL'`; kept for the 3.x screen, removed in 5.0. */
-  automatique: boolean;
   /** Where the version comes from: asked by a person, taken before a solve, or published (ADR 0108). */
   origine: 'MANUELLE' | 'AVANT_CALCUL' | 'PUBLIEE';
   score: string | null;
@@ -4016,8 +4001,6 @@ export interface RapportPublication {
   echecs: string[];
   /** Who the admin took out of this send: they come back in the next count. */
   differes: string[];
-  /** Sentences for the caller (a 3.x field that no longer exists); none from this app. */
-  avertissements?: string[];
 }
 
 /** Outcome of mailing the individual plannings (`/api/planning/envoi/*`): display names, ready to show. */

@@ -131,7 +131,7 @@ class ComparateurSnapshotsResourceTest {
         // And both are offered as sides, whichever edition the browser sits on.
         List<Object> ids = given().header(HEADER, defaut)
                 .when()
-                .get("/api/planning/snapshots/comparables")
+                .get("/api/planning/versions/comparables")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -144,12 +144,12 @@ class ComparateurSnapshotsResourceTest {
     void anUnknownSnapshotAnswers404() {
         given().header(HEADER, defaut)
                 .when()
-                .get("/api/planning/snapshots/compare?base=999999999&variante=courant")
+                .get("/api/planning/versions/compare?base=999999999&variante=courant")
                 .then()
                 .statusCode(404);
         given().header(HEADER, defaut)
                 .when()
-                .get("/api/planning/snapshots/compare?base=courant")
+                .get("/api/planning/versions/compare?base=courant")
                 .then()
                 .statusCode(404);
     }
@@ -159,7 +159,7 @@ class ComparateurSnapshotsResourceTest {
     private JsonPath comparer(String editionId, String base, String variante) {
         return given().header(HEADER, editionId)
                 .when()
-                .get("/api/planning/snapshots/compare?base=" + base + "&variante=" + variante)
+                .get("/api/planning/versions/compare?base=" + base + "&variante=" + variante)
                 .then()
                 .statusCode(200)
                 .extract()
@@ -184,7 +184,7 @@ class ComparateurSnapshotsResourceTest {
                 .contentType(ContentType.JSON)
                 .body("{\"libelle\":\"" + libelle + "\"}")
                 .when()
-                .post("/api/planning/snapshots")
+                .post("/api/planning/versions")
                 .then()
                 .statusCode(201)
                 .body("libelle", equalTo(libelle))

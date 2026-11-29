@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 #
 # Deliberately unsolvable teaching fixture — see site/src/docs/comprendre/scenario-yaml.md.
 #
@@ -121,8 +121,9 @@ stands:
     effectifMin: 1
     effectifMax: 2
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2026-07-08
+        mode: FERMETURE
         heureDebut: "05:00"
         heureFin: "08:00"
         motif: Livraison du matériel
@@ -146,8 +147,9 @@ stands:
         fenetres:
           - heureDebut: "00:00"
         motif: Fermé sauf exception datée
-    ouvertures:
+    plages:
       - date: 2026-07-09
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "18:00"
         motif: Grand tournoi
@@ -197,8 +199,9 @@ stands:
           - heureDebut: "09:00"
             heureFin: "18:00"
         motif: Ouvert en journée
-    ouvertures:
+    plages:
       - date: 2026-07-10
+        mode: OUVERTURE
         heureDebut: "18:00"
         heureFin: "23:00"
         motif: Nocturne de clôture
@@ -215,8 +218,9 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2026-07-10
+        mode: FERMETURE
         heureDebut: "09:00"
         heureFin: "22:50"
         motif: Fermé toute la journée (heure de fin mal saisie)

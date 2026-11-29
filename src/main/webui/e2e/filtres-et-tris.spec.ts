@@ -64,8 +64,7 @@ test('une densité inconnue dans l’URL laisse le planning par stand sur les no
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
-  // The Heatmap's former key, as a bookmark still carries it.
-  await page.goto('/heatmap?view=par-jour');
+  await page.goto('/journee?vue=stand&densite=par-jour');
 
   await expect(page).toHaveURL(/[?&]vue=stand/);
   await expect(page.locator('.planning-grille tbody th').first()).toHaveText(/Stand E2E/);
@@ -100,10 +99,10 @@ test('le tri par personne survit au rechargement, dans les deux sens', async ({ 
 });
 
 test('une colonne de semaine disparue ne casse pas Charge', async ({ browser }) => {
-  // Exactement ce que porte un lien vers les Heures mis en favori sur
+  // Exactement ce que porte un lien vers Charge mis en favori sur
   // l'édition précédente.
   const page = await pageAdmin(browser, admin);
-  await page.goto('/hours?sort=2019-W01&dir=asc');
+  await page.goto('/diagnostic?onglet=charge&sort=2019-W01&dir=asc');
 
   await expect(page).toHaveURL(/[?&]onglet=charge/);
   await expect(page.locator('.planning-grille tbody th a.planning-grille-lien')).toHaveCount(2);
@@ -165,13 +164,11 @@ test('un filtre se tape d’une traite, sans reprendre le focus entre deux lettr
   await page.context().close();
 });
 
-test('un ancien lien de timeline ouvre la fiche de la bonne personne, son planning déplié', async ({
+test('un lien vers le planning d’une fiche ouvre la bonne personne, la section dépliée', async ({
   browser,
 }) => {
-  // La timeline est devenue la section « Planning » de la fiche : les liens
-  // déjà partagés doivent aboutir sur la bonne personne, section ouverte.
   const page = await pageAdmin(browser, admin);
-  await page.goto('/timeline?animateur=E2E-B');
+  await page.goto('/animateurs/E2E-B?section=timeline');
 
   await expect(page).toHaveURL(/\/animateurs\/E2E-B\?section=timeline/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Bruno');

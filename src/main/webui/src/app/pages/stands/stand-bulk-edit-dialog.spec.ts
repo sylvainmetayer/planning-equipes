@@ -8,6 +8,7 @@
 // filled in is written. That rule is expressed by the disabled state of one
 // button, which no logic test observes.
 
+import { plagesOf } from '../../core/horaire-stand';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
@@ -43,8 +44,6 @@ function stand(id: string, overrides: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...overrides,
   };
@@ -172,16 +171,19 @@ function pavillon(): Stand {
         motif: null,
       },
     ],
-    ouvertures: [
-      {
-        id: 11,
-        date: '2026-07-10',
-        heureDebut: '10:00',
-        heureFin: '12:00',
-        motif: null,
-        effectif: null,
-      },
-    ],
+    plages: plagesOf(
+      [
+        {
+          id: 11,
+          date: '2026-07-10',
+          heureDebut: '10:00',
+          heureFin: '12:00',
+          motif: null,
+          effectif: null,
+        },
+      ],
+      [],
+    ),
   });
 }
 
@@ -463,9 +465,10 @@ describe('StandBulkEditDialog', () => {
         ['horaires', 0, 'fenetres'],
         [{ heureDebut: '14:00', heureFin: null, effectif: 3 }],
       );
-      expect(each).toHaveProperty('ouvertures.length', 1);
-      expect(each).toHaveProperty(['ouvertures', 0, 'id'], null);
-      expect(each).toHaveProperty(['ouvertures', 0, 'date'], '2026-07-10');
+      expect(each).toHaveProperty('plages.length', 1);
+      expect(each).toHaveProperty(['plages', 0, 'id'], null);
+      expect(each).toHaveProperty(['plages', 0, 'mode'], 'OUVERTURE');
+      expect(each).toHaveProperty(['plages', 0, 'date'], '2026-07-10');
     }
   });
 

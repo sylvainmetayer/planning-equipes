@@ -23,8 +23,6 @@ const STAND: Stand = {
   emplacement: null,
   modifieLe: '2026-07-01T10:00:00Z',
   plages: [],
-  indisponibilites: [],
-  ouvertures: [],
   horaires: [],
 };
 

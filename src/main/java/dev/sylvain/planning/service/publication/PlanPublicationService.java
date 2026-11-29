@@ -264,9 +264,6 @@ public class PlanPublicationService {
      *                  They keep the reference they really received, so they
      *                  come back in the next count with the écart accumulated
      *                  since — nothing is lost by deferring somebody
-     * @param avertissements sentences for the caller, never for a person: today
-     *                  only « the exclusions you sent no longer exist » to a
-     *                  3.x client (read until 5.0). Empty otherwise
      */
     @Schema(requiredProperties = {"envoyes", "snapshotId"})
     public record RapportPublication(
@@ -275,14 +272,7 @@ public class PlanPublicationService {
             int envoyes,
             List<String> sansEmail,
             List<String> echecs,
-            List<String> differes,
-            List<String> avertissements) {}
-
-    /** What a 3.x client that still sends {@code exclusions} is told: nobody was left out. */
-    static final String EXCLUSIONS_RETIREES = "« exclusions » n'existe plus depuis la 4.0 : "
-            + "personne n'a été exclu de cette publication, tous les destinataires concernés ont été prévenus "
-            + "(champ lu avec cet avertissement jusqu'en 5.0). Pour prévenir quelques personnes seulement, "
-            + "utilisez « cibles ».";
+            List<String> differes) {}
 
     /* ------------------------------- Preview ------------------------------- */
 
@@ -512,17 +502,6 @@ public class PlanPublicationService {
      */
     @RequiresActiveEdition
     public RapportPublication publier(List<String> cibles) {
-        return publier(cibles, null);
-    }
-
-    /**
-     * Same, for a 3.x client that may still send {@code exclusions}: the field
-     * is read, ignored and answered with a warning, until 5.0.
-     *
-     * @param exclusions the former field; anything non-empty adds the warning
-     */
-    @RequiresActiveEdition
-    public RapportPublication publier(List<String> cibles, List<String> exclusions) {
         ApercuPublication apercu = apercu();
         if (apercu.solveEnCours()) {
             throw new BusinessError.Conflict(
@@ -677,8 +656,7 @@ public class PlanPublicationService {
                 envoyes,
                 List.copyOf(sansEmail),
                 List.copyOf(echecs),
-                differes.stream().map(DestinatairePublication::nomAffiche).toList(),
-                exclusions == null || exclusions.isEmpty() ? List.of() : List.of(EXCLUSIONS_RETIREES));
+                differes.stream().map(DestinatairePublication::nomAffiche).toList());
     }
 
     /** The outcome of one send, and why it failed when it did. */

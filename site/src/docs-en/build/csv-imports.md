@@ -13,7 +13,7 @@ The Import tab of the Files screen (`/fichiers`) gathers the YAML scenario, the 
 
 Six imports are gone: the CSV of game categories, locations, stands, timeslots and day templates, and the stand grid matrix ([decision 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)). The staff CSV stays, because a volunteer spreadsheet is the one file organisers already keep that carries people.
 
-Their eighteen routes (`/api/<référentiel>/import-csv`, `/analyse` and `/exemple`, for the five reference sets, and `/api/stands/import-grille` with its two siblings) answer `410 Gone`, whatever body is sent, with a message pointing at the YAML import: a script written for 3.x learns where to go instead of running into a `404`.
+Their eighteen routes (import, analysis and sample file of the five reference sets, and the stand matrix with its two siblings) answered `410 Gone` throughout 4.x, with a message pointing at the YAML import; since 5.0 they no longer exist.
 
 ## The staff CSV import
 

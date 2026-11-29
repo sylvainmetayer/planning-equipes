@@ -89,7 +89,7 @@ class RelanceMcpToolsTest {
 
     @Test
     void theFormerNameStillRemindsOnce() {
-        RapportRelanceView rapport = publicationTools.remindAnimateurs(List.of("RMC-A"), "E1");
+        RapportRelanceView rapport = publicationTools.sendReminders(List.of("RMC-A"), "E1");
 
         assertThat(rapport.envoyes()).containsExactly("RMC-A");
         assertThat(mailbox.getMailsSentTo(EMAIL)).hasSize(1);

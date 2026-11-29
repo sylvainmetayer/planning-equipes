@@ -144,7 +144,7 @@ export class StandBulkEditDialog {
       return null;
     }
     const regles = (source.horaires ?? []).length;
-    const exceptions = (source.ouvertures ?? []).length + (source.indisponibilites ?? []).length;
+    const exceptions = (source.plages ?? []).length;
     return $localize`:@@stands.bulk.horaires.resumeModele:${regles}:regles: règle(s) et ${exceptions}:exceptions: exception(s) datée(s) remplaceront les horaires de chaque stand coché.`;
   });
 

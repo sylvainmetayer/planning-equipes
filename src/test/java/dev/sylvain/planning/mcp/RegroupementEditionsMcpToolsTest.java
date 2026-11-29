@@ -9,7 +9,6 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.mcp.EditionMcpTools.EditionView;
-import dev.sylvain.planning.mcp.ParametresMcpTools.ParametresLegauxView;
 import dev.sylvain.planning.mcp.PublicationMcpTools.RapportPublicationView;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
@@ -50,12 +49,6 @@ class RegroupementEditionsMcpToolsTest {
 
     @Inject
     PublicationMcpTools publicationTools;
-
-    @Inject
-    SauvegardeMcpTools sauvegardeTools;
-
-    @Inject
-    ParametresMcpTools parametresTools;
 
     @Inject
     EditionService editionService;
@@ -161,49 +154,14 @@ class RegroupementEditionsMcpToolsTest {
     }
 
     @Test
-    void theBackupsAndTheFormerParameterNamesStillAnswer() {
-        assertThat(sauvegardeTools.consultBackups()).isEqualTo(sauvegardeTools.backupState());
-
-        ParametresLegauxView legal = parametresTools.getParametresLegauxAlias("E1");
-        assertThat(parametresTools.getParametres("legal", "E1").parametres()).isEqualTo(legal);
-        refused(
-                () -> parametresTools.updateParametresNotificationsAlias("23:30", null, null, "E1"),
-                BusinessError.class,
-                "23:00");
-
-        // Each former name reads and writes the very section the grouped tool serves.
-        assertThat(parametresTools.getParametresQualiteAlias("E1"))
-                .isEqualTo(parametresTools.getParametres("organisation", "E1").parametres());
-        assertThat(parametresTools.getParametresNotificationsAlias("E1"))
-                .isEqualTo(parametresTools.getParametres("notifications", "E1").parametres());
-        assertThat(parametresTools.getParametresSolveurAlias("E1")).isNotNull();
-        assertThat(parametresTools.updateParametresLegauxAlias(
-                        null, null, null, null, null, null, null, null, null, null, null, "E1"))
-                .usingRecursiveComparison()
-                .ignoringFields("modifieLe")
-                .isEqualTo(legal);
-        assertThat(parametresTools.updateParametresQualiteAlias(
-                        null, null, null, null, null, null, null, null, null, null, "E1"))
-                .usingRecursiveComparison()
-                .ignoringFields("modifieLe")
-                .isEqualTo(parametresTools.getParametresQualiteAlias("E1"));
-        assertThat(parametresTools.updateParametresNotificationsAlias(null, null, null, "E1"))
-                .usingRecursiveComparison()
-                .ignoringFields("modifieLe")
-                .isEqualTo(parametresTools.getParametresNotificationsAlias("E1"));
-    }
-
-    @Test
-    void theFormerScenarioAndReminderNamesGoThroughTheSameDoors() throws Exception {
+    void aScenarioIsImportedFromItsYamlAndAnUnknownReminderIsRefused() throws Exception {
         String yaml;
         try (var in = getClass().getResourceAsStream("/scenarios/scenario.yml")) {
             yaml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         assertThat(scenarioTools.importScenario(null, yaml, "E1").importe()).isTrue();
-        assertThat(scenarioTools.importScenarioYaml(yaml, "E1").importe()).isTrue();
 
         refused(() -> publicationTools.sendReminders(List.of("INCONNU"), "E1"), BusinessError.class, "");
-        refused(() -> publicationTools.remindAnimateurs(List.of("INCONNU"), "E1"), BusinessError.class, "");
     }
 
     private static void refused(ThrowingCallable call, Class<? extends BusinessError> cause, String phrase) {

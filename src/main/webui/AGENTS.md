@@ -169,19 +169,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   instead of unfolding) and the local history of the application's messages,
   sorted by gravity — blocking, to check, message — then newest first, and
   narrowed by `?type=alertes|blocages|coherence|messages` read from the address;
-  only the messages are read and cleared. `/notifications` redirects to
-  `/?type=messages#a-traiter`), `/solveur` (a redirect to
-  `/journee?onglet=calculer`, its `?onglet=versions` to
-  `/journee?onglet=versions`, every other param kept: the former solver page
-  is the Planning's « Calculer » tab, described there),
+  only the messages are read and cleared),
   `/debug` (« Débogage » — the raw and the technical only, a page of
   Administrer offered to an admin, also reached by its address or Ctrl+K: two tabs chosen by
   `?onglet=resolution|verifications`, the raw analysis with the version, the
   application versions that opened the database (`GET /api/debug/versions`)
   and the API docs, and the checks — test notification, test exception, test
-  mail, Mailpit, pgAdmin; a guard on the route sends its former
-  `?onglet=donnees` and `?onglet=yaml` to Fichiers' examples and validator),
-  `/mcp-client` (a redirect to `/parametres?onglet=mcp`),
+  mail, Mailpit, pgAdmin),
   `/parametres` (« Paramètres » — tabs chosen by
   `?onglet=edition|notifications|legal|organisation|calcul|mural|comptes|instance|historique|mcp`:
   the four sections of the edition's parameters, one per
@@ -191,9 +185,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   section on one form, the same values the rule rows of `/regles` edit, each
   save re-reading the record) and « Calcul » (`parametres-calcul`: the
   instance's solve budget shown, never edited — ADR 0110 —, the end-of-solve
-  mail, the start of the evening, the polyvalent typologie) — and the last two the former
-  `/historique` (its « Connexions » tab `?onglet=connexions`) and
-  `/mcp-client`: the edition's own settings that no rule
+  mail, the start of the evening, the polyvalent typologie) — and the last two, the
+  journal (« Historique », its « Connexions » tab `?onglet=connexions`,
+  described below) and « MCP »: the edition's own settings that no rule
   reads — its name, its guichets (the collection of availabilities, the foire au
   planning, the covoiturage that follows the collection — each opened and
   closed here with its dates, Échanges and Disponibilités keeping one line of
@@ -209,14 +203,11 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   shortcuts of this browser, and « Date et heure simulées »
   (`pages/parametres/horloge-simulee-card`, over `PUT /api/horloge`), shown
   only where the server allows a simulated clock, which the toolbar's
-  hourglass links to; `?onglet=globaux`, its former name, reads as
-  `instance`, and a guard sends `?onglet=legaux` to
-  `?onglet=legal` and `?onglet=emails` (or the `#emails` anchor) to
-  `?onglet=notifications`; `/regles?onglet=calcul` is redirected to
-  `/parametres?onglet=calcul`), `/regles`
+  hourglass links to; `?onglet=globaux`, its former name, still reads as
+  `instance`, for the backup mails already sent), `/regles`
   (« Règles du planning » — four tabs chosen by
   `?onglet=ajustements|verrouillages|consignes|regles`: first the three of
-  the former `/consignes-solveur` (described there), the adjustments the
+  the former « Consignes au solveur » (described below), the adjustments the
   default; then « Règles » (`legal` and `qualite`, its two former tabs, still
   read as it), in three blocks the catalogue files — `blocOfRule`, from
   `legale` and `niveauReglable`, never from a rule's name, since rules merge:
@@ -233,10 +224,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   settings —, the stable address the Diagnostic and the reading of the score
   link to),
   `/stands` (« Stands » — three tabs chosen by `?onglet=`, the third
-  `?onglet=typologies`, the former `/typologies` (described there): the table, filtered
+  `?onglet=typologies`, « Typologies » (described below): the table, filtered
   by `q` and by the `?typologie=` and `?emplacement=` chips, every column
   sorted by `?sort=&dir=`, a name — or Entrée — leading to the fiche with
-  that sort, a game category to `/typologies`, a location to the other tab,
+  that sort, a game category to `?onglet=typologies`, a location to the other tab,
   « Ouvert » the open days and seats read from the openings report and, once
   a plan holds somebody, « Couverture »; « Ajouter » the guided creation
   `stand-creation-dialog.ts` over the pure `stand-creation.ts`, whose last step
@@ -244,8 +235,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   pure grid reader `grille-horaires.ts` it keeps beside it — a
   failure of that second call keeping the stand, a retry sending the hours
   alone —, « Édition groupée » the bulk edit of the ticked stands or else of
-  the rows shown, and « Dupliquer » the stand form on a copy; and `?onglet=lieux`, « Lieux », the
-  former `/emplacements` — the `pages/emplacements` component drawn in a
+  the rows shown, and « Dupliquer » the stand form on a copy; and `?onglet=lieux`, « Lieux »
+  — the `pages/emplacements` component drawn in a
   `@defer`, a map of every located place drawn by `lieux-map.ts`, whose
   dragged marker saves the position with no dialog, a sorted table with the
   stands attached. The two tables write the same `q`, `sort` and `dir`, each
@@ -265,8 +256,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   the order of its `?sort=`, over the pure `pages/stands/stand-order.ts` the
   table reads too),
   `/animateurs` (« Animateurs » — three tabs chosen by `?onglet=`: the
-  roster, `?onglet=competences` the former `/competences` and
-  `?onglet=disponibilites` the former `/disponibilites`, whose own
+  roster, `?onglet=competences` the grid of competences and
+  `?onglet=disponibilites` what the animateurs declared, whose own
   `covoiturage` tab is `?onglet=covoiturage`; the roster: every name a link to the fiche, Entrée on a row too,
   carrying the list's view — `q`, `sort`/`dir`, the acknowledgement,
   category, wish, minor and manager filters — in the fiche's URL; the
@@ -286,14 +277,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   day freed in the same call and each offered to the bench dialog of the Siège
   panel, a locked one kept in place and named with a link to the locks, ADR
   0056 —, the planning read on time (`animateur-timeline.ts`, the former
-  `/timeline` screen, drawn only while its section is open and read again
+  « Timeline animateur » screen, drawn only while its section is open and read again
   after every gesture of the fiche that moves the plan, every shift a link to
   `/journee?date=&siege=`), load and fairness with the radar
   (`equite-radar.ts` over the pure `radar.ts`, `?axes=` and `?comparer=`),
   the competences edited in place — one person's, the grid staying the bulk
   entry —, the fragility with « Verrouiller » and « Former », the follow-up.
-  Every animateur name of the application links here), `/competences`
-  (a redirect to `/animateurs?onglet=competences`: « Compétences » — the animateur × typologie
+  Every animateur name of the application links here),
+  `/animateurs?onglet=competences` (« Compétences » — the animateur × typologie
   grid of appreciations and wishes — the heart of a cell, or S —, saved row by
   row; a spreadsheet block pastes from the current cell after a preview,
   `?animateur=` narrows it to the person the Animateurs form or the fiche sent
@@ -308,7 +299,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   readable name and one sentence from the pure `exemples.ts`, never a file
   name) and « Vérifier un fichier » (the YAML validator). The CSV of every
   other referential and the stand matrix are gone (ADR 0128): a `?cible=`
-  naming one falls back to the scenario card, and `/imports?onglet=` drops it;
+  naming one falls back to the scenario card;
   the animateurs card takes cells pasted from a spreadsheet (`collage-tableur.ts`
   over the pure `collage.ts`, which reads the quoting of Excel and LibreOffice)
   and, once written, links to the Animateurs list narrowed to its rows —
@@ -335,9 +326,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   shared by the two tables through the page-provided `PublicationSelection`,
   never the URL. « Documents »: the four files the plan becomes, each saying
   who it is for; a screen of its own since issue #320, so the solver page only
-  solves), `/export-csv`, `/calendrier` (« Calendrier », `/creneaux` its former address, a redirect keeping the query — the timeslots; the
-  retired `?onglet=horaires`, the stands' hours tab, is sent by the route's
-  `retiredHorairesTab` guard to the fiche stand (`openingsToStandsUrl`); the
+  solves), `/calendrier` (« Calendrier » — the timeslots, a stand's hours
+  being the plages of its fiche; the
   generator's gabarits first — templates (the former
   journées types, ADR 0126) and their calendar, `pages/creneaux/gabarits-card`
   over `GenerateurCreneauxApi` (`/api/generateur-creneaux`, the one client of
@@ -347,14 +337,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   writes) and the recognition, a single timeslot typed by hand being the
   « Ajouter un créneau » button beside it; withdrawing a date from the calendar
   keeps its timeslots; the grid check is a band read
-  by itself on every visit and after every write), `/typologies` (a redirect
-  to `/stands?onglet=typologies`: every count
+  by itself on every visit and after every write),
+  `/stands?onglet=typologies` (every count
   links to the list it counts, the polyvalent category is ticked in the table, and
   three columns read the computed plan: seats, hours, assigned without the
   skill),
-  `/consignes-solveur` (now a redirect to `/regles`, its `onglet` and params
-  kept: « Consignes au solveur » — what the next solve must
-  respect, three tabs chosen by `?onglet=ajustements|verrouillages|consignes`:
+  the first three tabs of `/regles` (the former « Consignes au solveur » —
+  what the next solve must
+  respect, chosen by `?onglet=ajustements|verrouillages|consignes`:
   the manual adjustments (the API path and the domain type keep the
   `ContrainteAdHoc` name; `?personne=` narrows the table to the rows naming
   someone, by name or id, and `?ids=` to the rows a problem named), the locks
@@ -365,9 +355,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   link of a weather alert; nothing is posed before « Enregistrer »). Each tab emits `changed` after a write, and the
   page then offers « Relancer le calcul » in place — incremental after a
   consigne only, the full solve once an adjustment or a lock was written: an
-  incremental re-solve pins every seat still valid; `/ad-hoc-constraints`,
-  `/verrouillages` and `/consignes` redirect to their tab, their params kept —
-  the network of pairs (`?vue=reseau`, `?paires=`) is gone),
+  incremental re-solve pins every seat still valid),
   `/journee` (« Planning », the former Journée, issue #712 — the plan at the
   top: the title on one line with the renderings beside it; the day chosen on
   a foldable mini-month, `pages/journee/mini-mois.ts` over the pure `mois.ts`,
@@ -380,14 +368,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   (the date) or Figée (ADR 0121) — as a button opening the three-valued
   control with the comment (`relecture-dialog.ts` over `validation-panel.ts`;
   « Figée » asks first; a lecteur sees the state and no button; written
-  through `PUT /api/etats-journee/{jour}`, never the `/api/validations`
-  aliases); the consigne in one line (`consigne-ligne.ts`); « Imprimer cette
+  through `PUT /api/etats-journee/{jour}`); the consigne in one line (`consigne-ligne.ts`); « Imprimer cette
   journée » (`/impression/:date`) and « Afficher sur la TV » (Paramètres ›
   Affichage mural). Beside the four views, two tabs in `?onglet=` through
   `ongletHote` (Q49, 4.0; the toggle carries both, and on either the plan is
   neither read nor written to the address, coming back re-reads it):
   `calculer`, « Calculer », `pages/solver/solver-page.ts`, the former
-  `/solveur` — feasibility first, then, as soon as a plan exists, the
+  Solveur page — feasibility first, then, as soon as a plan exists, the
   relecture's progress (`shared/validation-banner`, whether or not this browser
   solved it), « Ce calcul tiendra compte de » read from
   `GET /api/solve/entrees`, each counter a link and a zero muted, the **two**
@@ -402,29 +389,20 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `?vue=jour|stand|personne|carte` (ADR 0018: written by the page's one
   `keepViewInQueryParams`, nothing for the default, the rail), « Jour » having
   two modes in `?mode=rail|tableau` (the rail, the default, is the absence of
-  both; the 3.x `?vue=calendrier` and `?vue=rail` are still read,
-  `journee.ts`' `readView`): « Jour », one day — the table stands ×
+  both, `journee.ts`' `readView`): « Jour », one day — the table stands ×
   timeslots across the whole width (`calendar-day-vue`, one name per chip,
   empty seats in red, a closed timeslot in a neutral « fermé », a partial
   opening as its hours) or the rail animateur by animateur —, « Carte », the
   day replayed on the emplacement map with one time cursor — and under it the
   load per emplacement, place × span or `?charge=evenement` place × day, over
   the pure `carte-jour/charge-emplacement.ts` —, and « Stand » and
-  « Personne », the whole event as two grids (below). The 3.x `?axe=stand|personne`
-  is still read, and its `vue` (`treemap`, `frise`, `synthese`) too: they are
-  rewritten to `?vue=stand|personne` and the grid's own rendering `?rendu=`
-  (`readAxe` and `readRendu` of `journee.ts`). **Four readings left the page in
-  4.0**, their addresses redirected by the route's `planningFormerViews` guard
-  (`app.routes.ts`, tested in `app.routes.spec.ts`) until the screens built for
-  them exist: `?axe=typologie` (and `/typologies-planning`) to
-  `/stands?onglet=typologies` — the table read by game category is that tab's,
-  it will move into the Diagnostic's Besoin —, `?vue=pauses` (and `/pauses`,
-  `/intendance`) to `/diagnostic?onglet=repas-pauses` through `repasPausesUrl`,
-  the day of `jour`/`date` kept, `?vue=changements` to
-  `/publication?onglet=envoyer&jour=` — what moved since the publication is the
-  Envoyer table's, since the last solve the « Calculer » tab's result —, and
-  « Comparer deux jours » (`?comparer=`, `?ecarts=`) is gone and ignored; the page
-  clears those keys, `axe` and the removed views' own from the address. One
+  « Personne », the whole event as two grids (below). A grid's own rendering is
+  `?rendu=`. **Four readings left the page in 4.0** — the table by game
+  category (the Diagnostic's Besoin), the breaks and the meals (its « Repas et
+  pauses »), the synthesis per person (its Charge), what moved since the
+  publication (Diffuser › Envoyer) — and « Comparer deux jours » is gone; 5.0
+  withdrew the redirections of their addresses and of every 3.x key (`axe`,
+  `vue=calendrier|rail`, a rendering in `vue`), read like any unknown one. One
   day selector (`date`, and `jour` read as a date or as the number of the
   former screens) and the
   same `stand`, `animateur` and `q` filters in the URL — with `emplacement`
@@ -448,7 +426,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `?jourTreemap=`); per person, the days alone in the grid and the frise as
   `?rendu=frise` — the Équité and payroll columns, the always-empty ones hidden
   until `?colonnes=toutes`, and the two CSV files are the Diagnostic's Charge
-  (below), `planningFormerViews` sending `?rendu=synthese` there. The one evening is `EquiteService`'s settable start; the
+  (below). The one evening is `EquiteService`'s settable start; the
   fixed 22:00 is the payroll's night alone (ADR 0055). The plan and the breaks
   read once by the page and handed to the rendering on screen — the views under
   `pages/calendar-day`, `pages/rail-jour`, `pages/carte-jour`,
@@ -502,20 +480,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   the margin's sign and the grade a frame, each cell opening the Siège panel
   of its timeslot. Fragilité: « Verrouiller », « Qui peut remplacer »,
   « Former » per person. The tab components keep their own view state in the
-  URL next to the page's key; `?onglet=banc` is sent to the Planning page by
-  `benchTabToJournee`, `?onglet=fragilite|former|tension` and
-  `?onglet=besoin&section=former` to `?onglet=risques&section=…` by
-  `formerTabsToRisques` — guards the route re-runs on a query change alone).
+  URL next to the page's key).
   Charge (`pages/diagnostic/charge-tab.ts`) hosts the synthesis of the person
   axis as it was — `PlanningPersonneView` with `view="synthese"`, the Équité and
   Heures reports joined person by person, the two CSV files, the plan the hours
   are read on — and keeps its own state (`nom`, `sort`/`dir`, `colonnes`,
-  `sansRepos`, `source`) in the address; `/hours`, `/equite` and the former
-  `?rendu=synthese` land on `?onglet=charge` through `chargeUrl`, and the
-  playbook's « Voir la charge par personne » opens it. The classes of the axis
+  `sansRepos`, `source`) in the address. The classes of the axis
   bar and legend are the shared partial `styles/planning-axe.css`, attached
-  by both pages; its name filter is `nom` because `q` is the fragility's, and
-  `chargeUrl` renames the former screens' `q`). « Repas et pauses »
+  by both pages; its name filter is `nom` because `q` is the fragility's). « Repas et pauses »
   (`pages/diagnostic/repas-pauses-tab.ts`, `?onglet=repas-pauses`, one day at a
   time in `?jour=`) stacks the legal breaks and the meal breaks owed
   (`pages/pauses`), the intendance counted per emplacement
@@ -534,9 +506,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   and `mesure` (what a figure counts beyond a statut: the colleague's answer,
   the requests a delay was measured over) read by the server, `statuts`,
   `dirigees`, `prevalidee`, `jour`, `stand`, `contrainte` — shown as removable
-  chips; opened on that tab, the page loads no list), `/aujourdhui` (« Aujourd'hui » — the day-of hub, its former
-  `?onglet=realise` tab now a view of `/mesures`, which the route guard sends
-  there; the hub: `pages/jour-j/`, `/jour-j` redirecting to it with its query params: a
+  chips; opened on that tab, the page loads no list), `/aujourdhui` (« Aujourd'hui » — the day-of hub,
+  `pages/jour-j/`, `/jour-j` redirecting to it with its query params, for the
+  absence mails already sent: a
   search over the whole roster — name, id or phone —, mark somebody absent,
   repair the seats they held — the timeslot under way included, split at
   « now » server-side (ADR 0066) —, « Chercher plus loin » when the first
@@ -545,8 +517,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   the TV link), `/mesures` (« Mesures d'édition », issue #272, ADR 0113 —
   two views chosen by `?vue=`, hosted by `pages/mesures/`: `realise`, the
   default, and `indicateurs`, the history of every finished solve across
-  editions with its delete; `/realise` redirects there; the API is
-  `/api/mesures-edition`, the 3.x paths staying deprecated aliases until 5.0).
+  editions with its delete; the API is
+  `/api/mesures-edition`).
   « Réalisé vs planifié » — the gap between the
   published plan and the plan held over the elapsed days, read from
   `GET /api/mesures-edition/realise`: the declared-realised notice, the event's
@@ -554,38 +526,29 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   column per counted day, each cell coloured by its worst gap and opening its
   shifts under the grid — holders named, on this admin screen only — kept as
   `?jour=&stand=`, the totals per game category, and the CSV without any
-  person), `/versions` (a redirect to `/journee?onglet=versions`, the
+  person), `/journee?onglet=versions` (the
   Planning's tab: « Versions du
   plan » — the finished solves and the versions of the edition (each saying
   its `origine`: manual, before a solve, published; ADR 0108, read from
-  `/api/planning/versions`, no longer the `/snapshots` alias) in one
+  `/api/planning/versions`) in one
   chronology over the pure `versions.ts`, `?editions=toutes` for every
   edition's; two ticked rows, or one and « Plan en place », open
-  `/comparer?vue=versions&comparer=a,b` (a 3.x `?comparer=` on this tab is
-  sent there);
-  `/kpi`, `/instantanes` and `/comparateur` redirect there — `/kpi?edition=*`
-  to `?editions=toutes` —, the replay of the former Autopsie is gone;
+  `/comparer?vue=versions&comparer=a,b`;
   under the table, `pages/versions/edition-precedente.ts` says the Réalisé vs
   planifié measure the previous edition froze, and nothing when there is none),
-  `/ouvertures` (a redirect, by `openingsToStandsUrl`, to the fiche of the stand
-  its `?stand=` or first `?stands=` names, else to `/stands`: the grid, its
-  comparator and its calendar of layers are gone, a stand's hours being the
-  plages of its fiche),
-  `/disponibilites` (a redirect to `/animateurs?onglet=disponibilites`: what the animateurs
-  declared), `/editions`, `/comparer` (« Comparer deux versions » — one screen,
+  `/editions`, `/comparer` (« Comparer deux versions » — one screen,
   `pages/comparer-editions/comparer-page.ts`, two views chosen by `?vue=`
   through `ongletHote`'s `vue` key: `versions` (default,
   `comparer-versions-view.ts`, two lists over `GET /api/planning/versions/comparables`
   and the A/B comparator of `pages/versions/comparaison-panel.ts`, the pair in
-  `?comparer=a,b`, the older side the reference) and `editions` — the former
-  `/editions/comparer`, which redirects there with its `?a=&b=` — the
+  `?comparer=a,b`, the older side the reference) and `editions` — the
   referential delta of `GET /api/editions/{a}/delta/{b}`, the pair in `?a=&b=`,
   served without a menu entry and opened from the Versions and Éditions pages: a summary
   sentence, the banner of a duplication without the people, the two Volumétries
   side by side, one foldable panel per family, each line saying what matched it
   and opening its fiche in the edition holding it through `EditionStore.openIn`,
   which switches the browser's edition),
-  `/historique` (a redirect to `/parametres?onglet=historique`: « Historique des actions » — the nature
+  `/parametres?onglet=historique` (« Historique des actions » — the nature
   (`?nature=exports|donnees`) and the period (`?depuis=&jusqua=`, instants,
   `depuis` exclusive as the server counts) asked of the server, the other
   filters applied to the lines loaded, « Charger plus » asking the next page by
@@ -605,32 +568,16 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   four public legal pages `/mentions-legales`, `/conditions-utilisation`,
   `/politique-confidentialite` and `/declaration-accessibilite` (the
   accessibility statement, filled from `planning.legal.accessibilite.*` by the
-  deployment it describes), and `/aide` (`/solver` redirects like
-  `/solveur`; `/imports` (its `onglet` becoming the Importer tab's `cible`),
-  `/exports` (its `archive-evenement` fragment landing on the Archive tab),
-  `/export-csv` and `/validateur-yaml` redirect to `/fichiers` with their
-  params, `/constraints` to `/regles` — its `?regle=` kept, a `#rule` anchor
-  turned into it; `/data-transfer` and `/data-setup` are
-  legacy redirects too, `/decoupage` now landing on `/calendrier` since the
-  slicing was removed, kept for old bookmarks/links; so are `/emplacements`,
-  landing on `/stands?onglet=lieux` with its params, and `/timeline`, the
-  former « Timeline animateur » — `?animateur=X` lands on
-  `/animateurs/X?section=timeline`, no person on `/animateurs` —, and so
-  are the eight former screens `/day-calendar`, `/rail-jour`, `/carte-jour`,
-  `/pauses`, `/problemes`, `/staffing`, `/fragilite` and `/banc-de-touche`,
-  whose redirects carry their query params along, renamed where the page now
-  owns the key — `/banc-de-touche` landing on `/journee` with its `creneau`
-  and `stand` —, `/marge`, landing on `/diagnostic?onglet=besoin`, or on
-  `?onglet=risques&section=tension` for its `mode=apres|tension`, and the three the Planning page absorbed in issue #712:
-  `/calendar` (its `date`, `stand` and `animateur`; the `month` it showed is
-  the day's own), `/intendance` (now the Diagnostic's problems) and `/graphe` (`?vue=carte`),
-  through `redirectToPlanning` of `app.routes.ts`, and the six its axes
-  absorbed in issue #713: `/heatmap`, `/repartition-heures` (`?vue=treemap`,
-  its `date` becoming `jourTreemap`) and `/typologies-planning`, then `/hours`,
-  `/repos` on `?axe=personne`, `/hours` and `/equite` on the Diagnostic's
-  Charge (`?onglet=charge`) — `/equite?vue=fiche&animateur=`
-  landing on the fiche's « Charge et équité » section,
-  `/animateurs/:id?section=equite`, its `axes` and `comparer` kept).
+  deployment it describes), and `/aide`. **5.0 withdrew
+  every redirection of a former screen address and every guard translating a
+  former query param** (the table is the guide « Passer de la 4.x à la 5.0 »):
+  such an address falls through to the wildcard, such a param is ignored like
+  any unknown one. Three readings are kept, each for a mail already sent:
+  `/problemes` (a redirect to `/diagnostic?onglet=problemes`, the end-of-solve
+  mail), `/jour-j` and `/parametres?onglet=globaux`. `/stands?edit=<id>` is not
+  one of them: it is a live link, sent to the fiche by `standEditToFiche`. Do
+  not add a redirect for a screen that moves without a link already out to
+  carry it.
   Adding a functional block means adding a route, a `app/pages/<block>/`
   folder and its line in `shell/nav-groups.ts` (a page of one of the nine
   entries, or the off-menu list), never a new section inside an existing page
@@ -745,7 +692,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   whose rules live in a plain `<entity>-bulk-edit.ts` next to it so they are
   unit-tested without rendering. Every field defaults to "ne pas modifier": a
   bulk edit only writes what the user explicitly filled in. The **entry grid**
-  (`/competences`) is the other
+  (`/animateurs?onglet=competences`) is the other
   way in and follows the same law from the other end: a move writes only the
   cells it names — the row it fills, or the one column it runs down — and
   writes them locally, so « Enregistrer » stays the only thing that reaches the

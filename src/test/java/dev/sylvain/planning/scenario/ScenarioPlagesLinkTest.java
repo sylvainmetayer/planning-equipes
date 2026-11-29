@@ -103,6 +103,7 @@ class ScenarioPlagesLinkTest {
     void rulesOfAFileWithoutTimeslotStayTheStandsModel() {
         List<String> warnings = new java.util.ArrayList<>();
         StandDto stand = standOf("""
+                schemaVersion: 7
                 festival:
                   dateDebut: 2026-07-08
                 creneaux: []
@@ -128,10 +129,10 @@ class ScenarioPlagesLinkTest {
         assertThat(warnings).isEmpty();
     }
 
-    /** A 3.x export without {@code schemaVersion} (version 1) walks the whole chain and finds its plages too. */
+    /** A version 2 file, the oldest still read, walks the whole chain and finds its plages too. */
     @Test
-    void aVersionOneFileRestoresItsRulesAsPlages() {
-        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(HEAD + """
+    void aFileOfTheOldestVersionStillReadRestoresItsRulesAsPlages() {
+        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings("schemaVersion: 2\n" + HEAD + """
                   - id: S
                     nom: S
                     typologiesProposees: [T]

@@ -8,7 +8,6 @@ import {
   planningDays,
   readAxe,
   readOngletPlanning,
-  readRendu,
   readView,
   JOURNEE_VIEWS,
   viewParams,
@@ -51,7 +50,8 @@ describe('readView', () => {
     expect(readView('jour')).toBe('rail');
     expect(readView('jour', 'tableau')).toBe('calendrier');
     expect(readView('jour', 'rail')).toBe('rail');
-    expect(readView('calendrier')).toBe('calendrier');
+    // The 3.x value of the table names nothing any more.
+    expect(readView('calendrier')).toBe('rail');
     expect(readView('carte')).toBe('carte');
     // The breaks and the changes left the page: their addresses are redirected before it reads them.
     expect(readView('pauses')).toBe('rail');
@@ -82,22 +82,13 @@ describe('readOngletPlanning', () => {
 });
 
 describe('readAxe', () => {
-  it('names a grid by `vue`, or by the 3.x `axe`, the day otherwise', () => {
+  it('names a grid by `vue`, the day otherwise', () => {
     expect(readAxe('stand')).toBe('stand');
     expect(readAxe('personne')).toBe('personne');
-    expect(readAxe(null, 'stand')).toBe('stand');
-    expect(readAxe('synthese', 'personne')).toBe('personne');
-    expect(readAxe('carte', 'typologie')).toBe('jour');
+    expect(readAxe('synthese')).toBe('jour');
+    expect(readAxe('carte')).toBe('jour');
     expect(readAxe('animateur')).toBe('jour');
     expect(readAxe(null)).toBe('jour');
-  });
-
-  it('reads the rendering of a grid from `rendu`, or from the 3.x `vue` of the axis', () => {
-    const query = (params: Record<string, string>) => new URLSearchParams(params);
-    expect(readRendu(query({ vue: 'stand', rendu: 'treemap' }))).toBe('treemap');
-    expect(readRendu(query({ axe: 'personne', vue: 'frise' }))).toBe('frise');
-    expect(readRendu(query({ vue: 'personne' }))).toBeNull();
-    expect(readRendu(query({}))).toBeNull();
   });
 });
 

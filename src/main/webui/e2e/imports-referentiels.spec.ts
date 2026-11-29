@@ -1,7 +1,7 @@
 // Les imports qui restent, vus du navigateur : le YAML est le classeur complet
 // de l'édition, le CSV ne sert plus qu'aux animateurs. Les anciennes routes
-// d'import (un CSV par référentiel, la grille des stands) répondent 410 en
-// montrant la sortie, et un signet sur leur carte tombe sur l'onglet Importer.
+// d'import (un CSV par référentiel, la grille des stands) n'existent plus
+// depuis la 5.0, et un signet sur leur carte tombe sur l'onglet Importer.
 
 import { APIRequestContext, expect, test } from '@playwright/test';
 import { contexteAdmin, idCree, pageAdmin } from './support';
@@ -46,16 +46,13 @@ const ROUTES_RETIREES = [
   '/api/stands/import-grille',
 ];
 
-test('les imports CSV retirés répondent 410 et montrent le YAML', async () => {
+test('the retired CSV import routes no longer exist', async () => {
+  // 404 where no route matches, 405 where the path now reads as `/{id}` of a resource that takes no POST.
   for (const route of ROUTES_RETIREES) {
     for (const chemin of [route, `${route}/analyse`]) {
       const reponse = await admin.post(chemin, { ...dansEdition(), data: {} });
-      expect(reponse.status(), chemin).toBe(410);
-      const { message } = (await reponse.json()) as { message: string };
-      expect(message, chemin).toContain('YAML');
+      expect([404, 405], chemin).toContain(reponse.status());
     }
-    const exemple = await admin.get(`${route}/exemple`, dansEdition());
-    expect(exemple.status(), `${route}/exemple`).toBe(410);
   }
 });
 
@@ -88,7 +85,7 @@ test("le YAML porte le référentiel d'une édition : typologies, stands et hora
 }) => {
   test.slow();
   const yaml = [
-    'schemaVersion: 2',
+    'schemaVersion: 7',
     'festival:',
     '  dateDebut: 2027-07-03',
     'typologies:',

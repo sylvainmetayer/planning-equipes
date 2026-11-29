@@ -1,6 +1,6 @@
 # 0112 — La copie avant vidage est un seul export YAML, plan compris
 
-- **Statut** : accepté
+- **Statut** : accepté ; point 4 tranché par [0133](0133-la-5-0-retire-sans-convertir.md)
 - **Date** : novembre 2026
 - **Portée** : format du scénario YAML, copie avant vidage (table, service), restauration
 - **Remplace en partie** : [0084](0084-sauvegarder-l-edition-avant-de-la-vider.md) (le plan en colonne à part, et la restauration en gestes ordonnés qui lui est propre)

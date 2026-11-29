@@ -207,7 +207,7 @@ Les images et les couleurs se règlent par deux variables **groupées**, de la f
 
 Exemple, entre guillemets (un shell lit le `;` comme une fin de commande) : `BRANDING_IMAGES="logo=logo.png;pdf-logo=classpath:/branding/logo.png"` et `BRANDING_COLORS="accent=#8b1e3f;pdf-accent=#8b1e3f"`.
 
-Les anciennes variables `BRANDING_*` sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0 ; la clé groupée l'emporte si les deux sont posées. Voir [Passer de la 3.x à la 4.0](passer-a-la-4-0.md).
+Les anciennes variables `BRANDING_*` (`BRANDING_LOGO_URL`, `BRANDING_PDF_ACCENT`…), lues pendant toute la 4.x, **ne le sont plus depuis la 5.0** : le démarrage nomme celles qui sont encore posées, avec la clé qui les remplace. Voir [Passer de la 4.x à la 5.0](passer-a-la-5-0.md).
 
 ## Mentions légales
 
@@ -219,7 +219,7 @@ Cinq clés de `LEGAL_MENTIONS`, marquées **exigée**, refusent le démarrage en
 | `LEGAL_MENTIONS` | *(vide)* | Les mentions, par clés : `editeur` (**exigée** : nom, forme juridique, adresse, immatriculation), `hebergeur` (**exigée** : nom et adresse), `contact` (**exigée** : adresse de contact, y compris pour exercer ses droits), `base-legale` (**exigée** : base légale du traitement des données personnelles), `conservation` (**exigée** : durée de conservation des données personnelles), `responsable-traitement` (quand il diffère de l'éditeur ; vide : l'éditeur), `directeur-publication` |
 | `LEGAL_ACCESSIBILITE` | *(vide)* | La déclaration d'accessibilité, par clés : `etat` (`totale`, `partielle` ou `non`), `date-audit`, `contenus` (contenus non accessibles), `signalement` (voie de signalement ; vide : l'adresse de contact des mentions) |
 
-Les anciennes variables `LEGAL_*` sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0.
+Les anciennes variables `LEGAL_*`, lues pendant toute la 4.x, **ne le sont plus depuis la 5.0** : le démarrage nomme celles qui sont encore posées.
 
 ## Marque blanche
 

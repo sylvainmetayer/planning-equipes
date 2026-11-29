@@ -39,8 +39,6 @@ function stand(id: string, nom: string): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }

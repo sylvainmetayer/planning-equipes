@@ -1,8 +1,5 @@
 package dev.sylvain.planning.service.solve;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Stand;
@@ -10,7 +7,6 @@ import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.domain.VerrouillageTarget;
 import dev.sylvain.planning.scenario.ScenarioBinder;
-import dev.sylvain.planning.scenario.ScenarioMigrations;
 import dev.sylvain.planning.scenario.dto.AffectationPlanDto;
 import dev.sylvain.planning.scenario.dto.AnimateurDto;
 import dev.sylvain.planning.scenario.dto.PlanDto;
@@ -24,7 +20,6 @@ import dev.sylvain.planning.service.referentiel.GelReferentielService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.scenario.ScenarioImportService;
 import dev.sylvain.planning.service.scenario.ScenarioYamlReader;
-import dev.sylvain.planning.service.scenario.ScenarioYamlWriter;
 import dev.sylvain.planning.service.solve.PlanSnapshotService.AffectationSnapshot;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -38,7 +33,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -69,11 +63,6 @@ import java.util.stream.Collectors;
  * deletes one ({@link #delete}) or their edition goes, by cascade. An
  * automatic purge was tried, and every one of its sparing rules let a gesture
  * evict the very backup it needed (ADR 0084).</p>
- *
- * <p>A backup stored by a 3.x release keeps its plan in the {@code plan}
- * column, next to a scenario without that section; it is read as the same
- * file, the column folded in as the section ({@link #withLegacyPlan}), and
- * stays restorable and downloadable. The column is not written any more.</p>
  */
 @ApplicationScoped
 public class WipeBackupService {
@@ -120,7 +109,7 @@ public class WipeBackupService {
             List<String> avertissements,
             String score) {}
 
-    /** Seats and locks, under the ids the edition had when the backup was taken — the legacy {@code plan} column's shape. */
+    /** Seats and locks, under the ids the edition had when the backup was taken. */
     record PlanBackup(List<AffectationSnapshot> affectations, List<LockBackup> verrouillages) {}
 
     /** A lock, its timeslot named by its natural key — the one the lock itself stores. */
@@ -160,8 +149,6 @@ public class WipeBackupService {
 
     private final ConstraintAnalysisStore analysisStore;
 
-    private final ObjectMapper objectMapper;
-
     private final ScenarioImportService scenarioImportService;
 
     private final GelReferentielService gel;
@@ -173,7 +160,6 @@ public class WipeBackupService {
             PlanSnapshotService snapshots,
             ReferenceDataService referenceDataService,
             ConstraintAnalysisStore analysisStore,
-            ObjectMapper objectMapper,
             ScenarioImportService scenarioImportService,
             GelReferentielService gel) {
         this.scope = scope;
@@ -181,7 +167,6 @@ public class WipeBackupService {
         this.snapshots = snapshots;
         this.referenceDataService = referenceDataService;
         this.analysisStore = analysisStore;
-        this.objectMapper = objectMapper;
         this.scenarioImportService = scenarioImportService;
         this.gel = gel;
     }
@@ -324,37 +309,25 @@ public class WipeBackupService {
         });
     }
 
-    /**
-     * The file a backup of the current edition holds, ready for the import:
-     * the stored text, or — for a backup of a 3.x release — that text with its
-     * plan column folded in as the {@code plan:} section.
-     */
+    /** The file a backup of the current edition holds, ready for the import: the stored text. */
     public String loadContent(long id) {
-        StoredBackup stored = stored(id);
-        return stored.plan() == null
-                ? stored.contenu()
-                : ScenarioYamlWriter.dump(bound(stored).scenario());
+        return scope.read("Failed to read an edition's backup", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(
+                    connection, "SELECT contenu FROM sauvegarde_avant_vidage WHERE edition_id = ? AND id = ?")) {
+                ps.setLong(2, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new BusinessError.NotFound("Sauvegarde " + id + " introuvable dans cette édition.");
+                    }
+                    return rs.getString(1);
+                }
+            }
+        });
     }
 
     /** The backup as the import reads it: the file, its plan section included, and what its conversion dropped. */
     private ScenarioBinder.Bound load(long id) {
-        return bound(stored(id));
-    }
-
-    /**
-     * A 3.x backup's plan joins its file before the conversion, not after: the conversion turns a retired
-     * forced assignment into a lock on the seat held, and finds that seat in the plan (ADR 0117).
-     */
-    private ScenarioBinder.Bound bound(StoredBackup stored) {
-        if (stored.plan() == null) {
-            return ScenarioYamlReader.parseScenarioTextWithWarnings(stored.contenu());
-        }
-        List<String> planWarnings = new ArrayList<>();
-        PlanBackup plan = readPlan(stored.plan(), planWarnings);
-        ScenarioBinder.Bound bound = ScenarioYamlReader.parseScenarioTextWithWarnings(stored.contenu(), toDto(plan));
-        List<String> warnings = new ArrayList<>(bound.warnings());
-        warnings.addAll(planWarnings);
-        return new ScenarioBinder.Bound(withLegacyPlan(bound.scenario(), plan), warnings);
+        return ScenarioYamlReader.parseScenarioTextWithWarnings(loadContent(id));
     }
 
     /**
@@ -766,33 +739,6 @@ public class WipeBackupService {
         return candidats.size() == 1 ? Optional.of(id.apply(candidats.getFirst())) : Optional.empty();
     }
 
-    /** A backup row: the file, and the plan column a 3.x release wrote next to it ({@code null} since). */
-    private record StoredBackup(String contenu, String plan) {}
-
-    private StoredBackup stored(long id) {
-        return scope.read("Failed to read an edition's backup", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "SELECT contenu, plan FROM sauvegarde_avant_vidage WHERE edition_id = ? AND id = ?")) {
-                ps.setLong(2, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) {
-                        throw new BusinessError.NotFound("Sauvegarde " + id + " introuvable dans cette édition.");
-                    }
-                    return new StoredBackup(rs.getString(1), rs.getString(2));
-                }
-            }
-        });
-    }
-
-    /**
-     * A 3.x backup read as the file a current one is: its plan column, under the
-     * ids the edition had when it was taken — those of the file — as the
-     * {@code plan:} section. A file that already carries one keeps it.
-     */
-    static ScenarioDto withLegacyPlan(ScenarioDto scenario, PlanBackup plan) {
-        return scenario.plan() != null ? scenario : scenario.withPlan(toDto(plan));
-    }
-
     static PlanDto toDto(PlanBackup plan) {
         return new PlanDto(
                 plan.affectations().stream()
@@ -854,27 +800,5 @@ public class WipeBackupService {
 
     private static <T> List<T> orEmpty(List<T> list) {
         return list == null ? List.of() : list;
-    }
-
-    /**
-     * The plan column of a 3.x backup, never rewritten: its locks of a type
-     * retired in 4.0 are converted here, on reading, as migration V151
-     * converted the ones of the database (ADR 0109) — said in {@code warnings}.
-     */
-    private PlanBackup readPlan(String json, List<String> warnings) {
-        try {
-            Map<String, Object> plan = new LinkedHashMap<>(objectMapper.readValue(json, new TypeReference<>() {}));
-            if (plan.get("verrouillages") instanceof List<?> locks) {
-                plan.put(
-                        "verrouillages",
-                        ScenarioMigrations.convertRetiredLocks(
-                                plan.get("affectations") instanceof List<?> seats ? seats : List.of(),
-                                locks,
-                                warnings));
-            }
-            return objectMapper.convertValue(plan, PlanBackup.class);
-        } catch (JsonProcessingException | IllegalArgumentException e) {
-            throw new IllegalStateException("Failed to read the plan of a backup", e);
-        }
     }
 }

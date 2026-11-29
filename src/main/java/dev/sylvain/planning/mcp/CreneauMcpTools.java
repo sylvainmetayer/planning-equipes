@@ -6,7 +6,6 @@ import dev.sylvain.planning.domain.TypeJoursHoraire;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.referentiel.CreneauGridService.DiagnosticGrille;
 import dev.sylvain.planning.service.referentiel.CreneauGridService.RapportGrille;
-import dev.sylvain.planning.service.referentiel.GenerateurCreneaux;
 import dev.sylvain.planning.service.referentiel.GenerateurCreneaux.RegleRecurrence;
 import dev.sylvain.planning.service.referentiel.GrilleDepuisFenetres;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
@@ -37,8 +36,7 @@ import java.util.stream.Collectors;
  * and expensive to spot (see {@link CreneauGridService}).</p>
  *
  * <p>One tool per object and per verb (ADR 0127): {@code supprimer_creneaux} removes by ids or by
- * filters, {@code diagnostiquer_creneaux} reads the grid under a {@code section}; the 3.x names stay
- * published as aliases until 5.0.</p>
+ * filters, {@code diagnostiquer_creneaux} reads the grid under a {@code section}.</p>
  */
 @EditionCiblee
 @RefusMetier
@@ -54,12 +52,9 @@ public class CreneauMcpTools {
 
     private final ReferenceDataService referenceDataService;
 
-    private final GenerateurCreneaux generateur;
-
     @Inject
-    CreneauMcpTools(ReferenceDataService referenceDataService, GenerateurCreneaux generateur) {
+    CreneauMcpTools(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
-        this.generateur = generateur;
     }
 
     @Tool(
@@ -136,23 +131,6 @@ public class CreneauMcpTools {
         return written(referenceDataService.writeCreneau(id, creneau));
     }
 
-    @Deprecated
-    @Tool(
-            name = "supprimer_creneau",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser supprimer_creneaux (ids). Supprime un créneau.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    SuppressionResult deleteCreneau(
-            @ToolArg(description = "Id du créneau") long id,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        referenceDataService.deleteCreneau(id);
-        return new SuppressionResult(String.valueOf(id), true);
-    }
-
     /* ----------------------------- Grid: checks ------------------------------ */
 
     @Tool(
@@ -186,186 +164,15 @@ public class CreneauMcpTools {
             @JsonInclude(JsonInclude.Include.NON_NULL) DiagnosticGrille grille,
             @JsonInclude(JsonInclude.Include.NON_NULL) RapportGrille controle) {}
 
-    @Deprecated
-    @Tool(
-            name = "diagnostiquer_grille_creneaux",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser diagnostiquer_creneaux (section grille). "
-                    + "Décrit la grille de créneaux en place : combien de vacations, sur quelles dates, avec "
-                    + "quelle durée médiane, et quelles "
-                    + "dates tombent un jour férié (joursFeries, avec leur libellé). Le premier "
-                    + "appel utile pour découvrir une édition, avant de créer des créneaux.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    DiagnosticGrille diagnoseCreneauGrid(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private DiagnosticGrille diagnoseCreneauGrid(String edition) {
         return referenceDataService.diagnoseGrille();
     }
 
-    @Deprecated
-    @Tool(
-            name = "valider_creneaux",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser diagnostiquer_creneaux (section controle). "
-                    + "Contrôle la cohérence de la grille de créneaux actuelle et signale ce qui cloche : "
-                    + "doublons, trous dans une journée, vacations plus longues que le maximum légal, dates isolées, "
-                    + "stands que personne ne pourra tenir, sous-effectif, et, pour "
-                    + "information, VACATION_JOUR_FERIE : des vacations un jour férié alors que l'édition compte un "
-                    + "mineur ce jour-là (seuls les majeurs y siègent). Deux créneaux "
-                    + "qui se chevauchent le même jour sont normaux : ce sont deux vacations décalées.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    RapportGrille validateCreneaux(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private RapportGrille validateCreneaux(String edition) {
         return referenceDataService.controlerGrille();
     }
 
-    /* ----------------------------- Grid: recurrence -------------------------- */
-
-    @Computes
-    @Tool(
-            name = "previsualiser_creneaux_recurrents",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser previsualiser_generateur_creneaux (source recurrence). "
-                            + "Prévisualise les créneaux qu'une règle récurrente produirait, et contrôle la grille qui "
-                            + "en résulterait — sans RIEN écrire. À utiliser systématiquement avant creer_creneaux_recurrents : "
-                            + "une règle qui se trompe d'une heure crée des dizaines de lignes d'un coup. "
-                            + "Les fenêtres se saisissent « HH:MM-HH:MM », séparées par des virgules pour une journée en "
-                            + "plusieurs morceaux (ex. « 09:00-12:00,14:00-18:00 » pour une coupure méridienne) ; contrairement "
-                            + "aux horaires de stand, l'heure de fin est obligatoire. La portée vaut TOUS (toutes les dates de "
-                            + "la plage), JOURS_SEMAINE (avec joursSemaine, ex. MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY pour "
-                            + "« sauf le week-end »), PLAGE (identique à TOUS) ou DATES (avec dates). Les exclusions retirent "
-                            + "des dates précises quel que soit le sélecteur.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    @Deprecated
-    PrevisualisationRecurrence previewRecurringCreneaux(
-            @ToolArg(description = "Fenêtres, ex. « 09:00-12:00,14:00-18:00 »") String fenetres,
-            @ToolArg(description = "Portée : TOUS, JOURS_SEMAINE, PLAGE ou DATES", required = false) String jours,
-            @ToolArg(description = "Début de la plage (AAAA-MM-JJ), bornes incluses", required = false)
-                    String dateDebut,
-            @ToolArg(description = "Fin de la plage (AAAA-MM-JJ), bornes incluses", required = false) String dateFin,
-            @ToolArg(description = "Jours de la semaine (MONDAY…SUNDAY) si portée JOURS_SEMAINE", required = false)
-                    List<String> joursSemaine,
-            @ToolArg(description = "Dates (AAAA-MM-JJ) si portée DATES", required = false) List<String> dates,
-            @ToolArg(description = "Dates (AAAA-MM-JJ) à exclure quel que soit le sélecteur", required = false)
-                    List<String> exclusions,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toRecurrenceView(generateur.preview(GenerateurCreneaux.Demande.recurrence(
-                regle(jours, dateDebut, dateFin, joursSemaine, dates, exclusions, fenetres))));
-    }
-
-    @Tool(
-            name = "creer_creneaux_recurrents",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser appliquer_generateur_creneaux (source recurrence). "
-                            + "Crée les créneaux d'une règle récurrente et renvoie le contrôle de cohérence de la "
-                            + "grille obtenue. Mêmes arguments que previsualiser_creneaux_recurrents, qu'il faut avoir appelé "
-                            + "d'abord. Les créneaux existants ne sont pas touchés : la règle AJOUTE. Pour repartir de zéro, "
-                            + "appeler supprimer_creneaux avant.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    @Deprecated
-    PrevisualisationRecurrence createRecurringCreneaux(
-            @ToolArg(description = "Fenêtres, ex. « 09:00-12:00,14:00-18:00 »") String fenetres,
-            @ToolArg(description = "Portée : TOUS, JOURS_SEMAINE, PLAGE ou DATES", required = false) String jours,
-            @ToolArg(description = "Début de la plage (AAAA-MM-JJ), bornes incluses", required = false)
-                    String dateDebut,
-            @ToolArg(description = "Fin de la plage (AAAA-MM-JJ), bornes incluses", required = false) String dateFin,
-            @ToolArg(description = "Jours de la semaine (MONDAY…SUNDAY) si portée JOURS_SEMAINE", required = false)
-                    List<String> joursSemaine,
-            @ToolArg(description = "Dates (AAAA-MM-JJ) si portée DATES", required = false) List<String> dates,
-            @ToolArg(description = "Dates (AAAA-MM-JJ) à exclure quel que soit le sélecteur", required = false)
-                    List<String> exclusions,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toRecurrenceView(generateur.apply(GenerateurCreneaux.Demande.recurrence(
-                regle(jours, dateDebut, dateFin, joursSemaine, dates, exclusions, fenetres))));
-    }
-
     /* ------------------------ Grid: derived from the stands ------------------------ */
-
-    @Computes
-    @Tool(
-            name = "previsualiser_derivation_creneaux",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser previsualiser_generateur_creneaux (source stands). "
-                            + "Prévisualise la grille de créneaux que les horaires des stands impliquent : chaque heure "
-                            + "où un stand ouvre ou ferme est une coupure, chaque tranche entre deux coupures où au moins un stand "
-                            + "est ouvert devient un créneau — sans RIEN écrire. À utiliser quand les horaires des stands existent "
-                            + "déjà (règles saisies ou importées) et que la grille n'est pas encore faite. Seuls les jours qu'un "
-                            + "stand déclare « ouvert sur ces fenêtres » comptent ; une fenêtre « jusqu'à la fermeture » finit à "
-                            + "heureFermeture (00:00 pour minuit).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    @Deprecated
-    RapportDerivationMcp previewCreneauDerivation(
-            @ToolArg(description = "Première date (AAAA-MM-JJ)") String dateDebut,
-            @ToolArg(description = "Dernière date (AAAA-MM-JJ), incluse") String dateFin,
-            @ToolArg(description = "Heure de fermeture des fenêtres ouvertes (HH:MM, 00:00 = minuit)")
-                    String heureFermeture,
-            @ToolArg(
-                            description =
-                                    "Durée minimale d'un créneau en minutes ; en deçà, la tranche rejoint sa voisine et le trou est refermé (défaut 15)",
-                            required = false)
-                    Integer dureeMinimaleMinutes,
-            @ToolArg(
-                            description =
-                                    "true pour juger la grille dérivée seule, comme si elle remplaçait l'actuelle",
-                            required = false)
-                    Boolean remplacer,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toView(generateur.preview(GenerateurCreneaux.Demande.stands(
-                parametresDerivation(dateDebut, dateFin, heureFermeture, dureeMinimaleMinutes),
-                Boolean.TRUE.equals(remplacer))));
-    }
-
-    @Tool(
-            name = "generer_creneaux_depuis_stands",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser appliquer_generateur_creneaux (source stands). "
-                    + "Écrit la grille de créneaux dérivée des horaires des stands — mêmes arguments que "
-                    + "previsualiser_derivation_creneaux, qu'il faut avoir appelé d'abord. Par défaut les créneaux "
-                    + "s'AJOUTENT à la grille ; remplacer=true remplace toute la grille et EFFACE le planning "
-                    + "résolu.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    @Deprecated
-    RapportDerivationMcp generateCreneauxFromStands(
-            @ToolArg(description = "Première date (AAAA-MM-JJ)") String dateDebut,
-            @ToolArg(description = "Dernière date (AAAA-MM-JJ), incluse") String dateFin,
-            @ToolArg(description = "Heure de fermeture des fenêtres ouvertes (HH:MM, 00:00 = minuit)")
-                    String heureFermeture,
-            @ToolArg(
-                            description =
-                                    "Durée minimale d'un créneau en minutes ; en deçà, la tranche rejoint sa voisine et le trou est refermé (défaut 15)",
-                            required = false)
-                    Integer dureeMinimaleMinutes,
-            @ToolArg(description = "true pour remplacer toute la grille (efface le planning résolu)", required = false)
-                    Boolean remplacer,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toView(generateur.apply(GenerateurCreneaux.Demande.stands(
-                parametresDerivation(dateDebut, dateFin, heureFermeture, dureeMinimaleMinutes),
-                Boolean.TRUE.equals(remplacer))));
-    }
 
     static GrilleDepuisFenetres.Parametres parametresDerivation(
             String dateDebut, String dateFin, String heureFermeture, Integer dureeMinimaleMinutes) {
@@ -374,22 +181,6 @@ public class CreneauMcpTools {
                 McpArgs.date(dateFin, ARG_DATE_FIN),
                 McpArgs.heure(heureFermeture, "heureFermeture"),
                 dureeMinimaleMinutes == null ? GrilleDepuisFenetres.DUREE_MINIMALE_PAR_DEFAUT : dureeMinimaleMinutes);
-    }
-
-    private static RapportDerivationMcp toView(GenerateurCreneaux.Generation resultat) {
-        return new RapportDerivationMcp(
-                resultat.nombreGeneres(),
-                resultat.creneaux().stream().map(CreneauMcpTools::toView).toList(),
-                resultat.coupures(),
-                resultat.joursSansFenetre(),
-                resultat.controle());
-    }
-
-    private static PrevisualisationRecurrence toRecurrenceView(GenerateurCreneaux.Generation resultat) {
-        return new PrevisualisationRecurrence(
-                resultat.nombreGeneres(),
-                resultat.creneaux().stream().map(CreneauMcpTools::toView).toList(),
-                resultat.controle());
     }
 
     @Tool(
@@ -524,16 +315,5 @@ public class CreneauMcpTools {
     public record CreneauView(
             Long id, int jour, LocalDate date, LocalTime heureDebut, LocalTime heureFin, Instant modifieLe) {}
 
-    /** What a recurrence rule produced (or would produce), plus the resulting grid's verdict. */
-    public record PrevisualisationRecurrence(int nombreGeneres, List<CreneauView> creneaux, RapportGrille controle) {}
-
     public record BulkDeleteResult(int supprimes, int restants) {}
-
-    /** The grid the stands' hours imply (or what was just written of it), the cuts behind it, and the verdict. */
-    public record RapportDerivationMcp(
-            int nombreGeneres,
-            List<CreneauView> creneaux,
-            List<GrilleDepuisFenetres.Coupure> coupures,
-            List<java.time.LocalDate> joursSansFenetre,
-            RapportGrille controle) {}
 }

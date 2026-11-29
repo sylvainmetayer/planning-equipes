@@ -38,7 +38,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.jboss.logging.Logger;
 
 /**
  * Business view of the active constraints: what each rule means, at which
@@ -48,8 +47,6 @@ import org.jboss.logging.Logger;
 @Path("/constraints")
 @Produces(MediaType.APPLICATION_JSON)
 public class ConstraintResource {
-
-    private static final Logger LOG = Logger.getLogger(ConstraintResource.class);
 
     private final ConstraintAnalysisStore analysisStore;
 
@@ -140,9 +137,7 @@ public class ConstraintResource {
     public ConstraintToggleUpdate setActif(@PathParam("name") String name, ConstraintToggleUpdate update) {
         RequiredBody.require(update);
         String rule = requireKnown(name);
-        // The 3.x hard run form is a level, not a rule: the service reads it under its own name.
-        referenceDataService.setContrainteActive(
-                ConstraintCatalog.FORME_DURE_JOURS_CONSECUTIFS.equals(name) ? name : rule, update.actif());
+        referenceDataService.setContrainteActive(rule, update.actif());
         // One method, two actions: the history keys on the route, so without
         // this it would record « Contrainte activée » for a deactivation —
         // the one thing a journal must never do (issue #406).
@@ -163,9 +158,6 @@ public class ConstraintResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public ConstraintPoidsUpdate setPoids(@PathParam("name") String name, ConstraintPoidsUpdate update) {
         RequiredBody.require(update);
-        if (ConstraintCatalog.FORME_DURE_JOURS_CONSECUTIFS.equals(name)) {
-            throw new BusinessError.Invalid(ConstraintCatalog.POIDS_FORME_DURE_REFUSE);
-        }
         String rule = requireKnown(name);
         referenceDataService.setConstraintWeight(rule, update.poids());
         return new ConstraintPoidsUpdate(
@@ -213,19 +205,13 @@ public class ConstraintResource {
 
     /**
      * 404 rather than a silently stored row when the name matches no constraint
-     * of the catalogue. A name merged into another in 4.0 is read as the rule
-     * that replaced it, with a warning in the log; the rule's current name is
-     * returned.
+     * of the catalogue — a name 4.0 merged or retired included, since 5.0.
      */
     private static String requireKnown(String name) {
-        String current = ConstraintCatalog.currentName(name);
-        if (!ConstraintCatalog.PAR_NOM.containsKey(current)) {
+        if (!ConstraintCatalog.PAR_NOM.containsKey(name)) {
             throw new NotFoundException("Unknown constraint: " + name);
         }
-        if (!current.equals(name)) {
-            LOG.warnf("The rule %s was merged into %s in 4.0: the request is read as %s", name, current, current);
-        }
-        return current;
+        return name;
     }
 
     private ConstraintView toView(
