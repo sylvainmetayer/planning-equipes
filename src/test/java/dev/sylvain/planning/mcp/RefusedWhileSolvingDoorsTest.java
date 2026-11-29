@@ -100,6 +100,16 @@ class RefusedWhileSolvingDoorsTest {
                     .statusCode(409)
                     .body("id", equalTo(job));
 
+            // A day's state too (ADR 0132): the landing rewrites the seats it would say were read.
+            given().header("X-Edition-Id", edition)
+                    .contentType("application/json")
+                    .body("{\"etat\":\"RELUE\"}")
+                    .when()
+                    .put("/api/etats-journee/" + JOUR)
+                    .then()
+                    .statusCode(409)
+                    .body("id", equalTo(job));
+
             // MCP: the tool reaches the service without JAX-RS, and meets the same guard.
             assertThatThrownBy(() -> animateurTools.deleteAnimateur(ANIMATEUR, edition))
                     .isInstanceOfSatisfying(

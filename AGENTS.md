@@ -258,7 +258,8 @@ Single Quarkus service, no separate solver microservice. Package root:
     the reading's. The MCP tools are `consulter_etats_journee` and
     `modifier_etat_journee`; the `/api/validations` writes are `@Deprecated`
     aliases until 5.0, which never lift a lock. The state is open in every
-    phase and during a solve, like a lock;
+    phase, but refused while a solve holds the edition (`@RefusedWhileSolving`,
+    ADR 0132): the landing rewrites the day's seats and never saw the lock;
     `ValidationPrerequisService` narrows the Problèmes, Pauses and Fragilité
     reports to one date rather than recomputing them, so the panel and those
     three screens cannot tell two stories about the same day.

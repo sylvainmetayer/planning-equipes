@@ -53,7 +53,7 @@ In the *Table* view, each name and each empty seat opens the seat panel. "Simula
 2. Click the day's state button ("To review", "Reviewed on..." or "Frozen"). A three-valued control opens, with the prerequisites of that day: hard breaches, empty seats, breaks with no relay, irreplaceable seats.
 3. Choose "Reviewed", possibly anyway, with a comment, then "Save the state". Choosing "Frozen" asks for confirmation: the solver will no longer touch that day, and the review comment is kept.
 
-A read-only user sees the state of the day, with no button to change it.
+A read-only user sees the state of the day, with no button to change it. During a solve, the state of a day cannot be changed: the solve rewrites its seats as it ends, so wait for it to finish or stop it.
 
 Progress is read in the *Calculate* tab of the Planning page, as soon as a plan exists ("3 days out of 12"), and by a tick on each reviewed day of the Planning page's mini-month. The state always covers the whole day, whatever the filter displayed.
 

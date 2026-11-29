@@ -82,6 +82,7 @@ class McpWarnsWhileSolvingStructuralTest {
             Map.entry("appliquer_consigne", "ConsigneService.poser"),
             Map.entry("supprimer_consigne", "ConsigneService.lever"),
             Map.entry("lever_consigne", "ConsigneService.lever"),
+            Map.entry("modifier_etat_journee", "ValidationJourneeService.setState"),
             Map.entry("deplacer_affectation", "DeplacementService.apply"),
             Map.entry("restaurer_version", "PlanSnapshotService.restaurer"),
             Map.entry("importer_scenario", "ReferenceDataService.importFromPlanning"),

@@ -1,6 +1,6 @@
 # 0121 — L'état de la journée se lit sur la relecture et le verrou de journée
 
-- **Statut** : accepté, implémenté (serveur, écran Journée et outils MCP de l'état)
+- **Statut** : accepté, implémenté (serveur, écran Journée et outils MCP de l'état) ; § D7 « Calcul en cours » révisé par [0132](0132-l-etat-d-une-journee-ne-change-pas-pendant-un-calcul.md)
 - **Date** : novembre 2026
 - **Portée** : `domain/DayState`, `service/validation/ValidationJourneeService`, `ValidationPrerequisService`, API (`/api/etats-journee`), routes et outils de validation gardés en alias, guide de migration 4.0
 - **Prolonge** : [0039](0039-validation-de-relecture-distincte-du-verrou.md) (la relecture ne pose jamais de verrou sans qu'on le demande), [0069](0069-une-relecture-survit-a-ce-que-le-calcul-n-a-pas-recalcule.md) (ce qu'un calcul fait d'une relecture), inchangées sur ces deux points

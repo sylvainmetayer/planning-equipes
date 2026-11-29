@@ -50,7 +50,7 @@ Dans la vue *Tableau*, chaque nom et chaque siège vide ouvrent le panneau du si
 2. Cliquez sur le bouton d'état de la journée (« À relire », « Relue le… » ou « Figée »). Un contrôle à trois valeurs s'ouvre, avec les prérequis de ce jour : écarts durs, sièges vides, pauses sans relais, postes irremplaçables.
 3. Choisissez « Relue », éventuellement quand même, avec un commentaire, puis « Enregistrer l'état ». Choisir « Figée » demande une confirmation : le calcul ne touchera plus à cette journée, et le commentaire de relecture est gardé.
 
-Un lecteur voit l'état de la journée, sans bouton pour le changer.
+Un lecteur voit l'état de la journée, sans bouton pour le changer. Pendant un calcul, l'état d'une journée ne se change pas : le calcul réécrit ses sièges en se terminant, attendez sa fin ou arrêtez-le.
 
 L'avancement se lit dans l'onglet *Calculer* de la page Planning, dès qu'un plan existe (« 3 journées sur 12 »), et par une coche sur chaque journée relue du mini-mois de la page Planning. L'état porte toujours sur la journée entière, quel que soit le filtre affiché.
 
