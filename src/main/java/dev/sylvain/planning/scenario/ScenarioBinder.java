@@ -82,15 +82,31 @@ public final class ScenarioBinder {
     }
 
     /** As {@link #bind}, keeping the warnings of the conversion for the import report. */
-    @SuppressWarnings("unchecked")
     public static Bound bindWithWarnings(String yamlContent) {
+        return bindWithWarnings(yamlContent, null);
+    }
+
+    /**
+     * As {@link #bindWithWarnings(String)}, for a file whose {@code plan:} section is kept beside it — a
+     * backup taken by 3.x, its plan in a column of its own. {@code planBesideTheFile} joins the document
+     * <b>before</b> the conversion, which reads the seats held to turn a retired forced assignment into a
+     * lock; grafted after it, the conversion would find no seat and drop the exception. A file that
+     * carries its own section keeps it.
+     */
+    @SuppressWarnings("unchecked")
+    public static Bound bindWithWarnings(String yamlContent, Map<String, Object> planBesideTheFile) {
         Object document = parse(yamlContent);
         if (!(document instanceof Map)) {
             throw new ScenarioFormatException(
                     "Le fichier de scénario n'est pas un document YAML valide (mapping attendu).");
         }
         int version = readVersion(document);
-        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate((Map<String, Object>) document, version);
+        Map<String, Object> source = (Map<String, Object>) document;
+        if (planBesideTheFile != null && source.get("plan") == null) {
+            source = new java.util.LinkedHashMap<>(source);
+            source.put("plan", planBesideTheFile);
+        }
+        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(source, version);
         refuseRetiredSections(migrated.document());
         List<String> warnings = new ArrayList<>(migrated.warnings());
         warnings.addAll(ScenarioTruncation.warnings(yamlContent, (Map<?, ?>) document));

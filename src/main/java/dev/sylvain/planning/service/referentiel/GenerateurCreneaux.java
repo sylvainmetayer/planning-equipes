@@ -17,6 +17,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -654,6 +655,9 @@ public class GenerateurCreneaux {
             return retenues;
         }
 
+        /** The longest period a bounded selector may span: two years, far beyond any event. */
+        private static final int MAX_JOURS = 731;
+
         /** The dates of a bounded selector, before exclusions. */
         private List<LocalDate> datesInRange() {
             if (dateDebut == null || dateFin == null) {
@@ -666,6 +670,11 @@ public class GenerateurCreneaux {
             }
             if (jours == TypeJoursHoraire.JOURS_SEMAINE && joursSemaine.isEmpty()) {
                 throw new BusinessError.Invalid("La portée JOURS_SEMAINE exige joursSemaine, ex. MONDAY,TUESDAY.");
+            }
+            if (ChronoUnit.DAYS.between(dateDebut, dateFin) >= MAX_JOURS) {
+                // Before the loop: a far-off dateFin would list millions of dates ahead of any other check.
+                throw new BusinessError.Invalid("La période du " + dateDebut + " au " + dateFin + " dépasse "
+                        + MAX_JOURS + " jours : resserrer dateDebut et dateFin sur les jours de l'événement.");
             }
             List<LocalDate> retenues = new ArrayList<>();
             for (LocalDate date = dateDebut; !date.isAfter(dateFin); date = date.plusDays(1)) {

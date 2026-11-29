@@ -11,7 +11,9 @@ import dev.sylvain.planning.domain.PrereglageConsigne;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.scenario.ScenarioBinder;
 import dev.sylvain.planning.scenario.ScenarioFormatException;
+import dev.sylvain.planning.scenario.ScenarioYaml;
 import dev.sylvain.planning.scenario.dto.EditionCibleDto;
+import dev.sylvain.planning.scenario.dto.PlanDto;
 import dev.sylvain.planning.scenario.dto.ScenarioDto;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.consigne.ConsigneService;
@@ -203,15 +205,15 @@ public final class ScenarioYamlReader {
      * "Scénario invalide", like a file whose sections do not fit together.
      */
     private static ScenarioDto bind(String yamlContent) {
-        return bindWithWarnings(yamlContent).scenario();
+        return bindWithWarnings(yamlContent, null).scenario();
     }
 
-    private static ScenarioBinder.Bound bindWithWarnings(String yamlContent) {
+    private static ScenarioBinder.Bound bindWithWarnings(String yamlContent, Map<String, Object> planBesideTheFile) {
         if (yamlContent == null || yamlContent.isBlank()) {
             throw new BusinessError.Invalid("Le fichier est vide.");
         }
         try {
-            return ScenarioBinder.bindWithWarnings(yamlContent);
+            return ScenarioBinder.bindWithWarnings(yamlContent, planBesideTheFile);
         } catch (ScenarioFormatException e) {
             String message = messageOr(e);
             throw new BusinessError.Invalid(
@@ -254,7 +256,16 @@ public final class ScenarioYamlReader {
 
     /** As {@link #parseScenarioText}, with what the conversion of an older format dropped. */
     public static ScenarioBinder.Bound parseScenarioTextWithWarnings(String yamlContent) {
-        return bindWithWarnings(yamlContent);
+        return bindWithWarnings(yamlContent, null);
+    }
+
+    /**
+     * As {@link #parseScenarioTextWithWarnings(String)}, with the {@code plan:} section a 3.x backup keeps
+     * beside its file, read by the conversion as if the file carried it.
+     */
+    @SuppressWarnings("unchecked")
+    public static ScenarioBinder.Bound parseScenarioTextWithWarnings(String yamlContent, PlanDto planBesideTheFile) {
+        return bindWithWarnings(yamlContent, ScenarioYaml.writer().convertValue(planBesideTheFile, Map.class));
     }
 
     /** A bundled scenario, read but not built — see {@link #parseScenarioText}. */

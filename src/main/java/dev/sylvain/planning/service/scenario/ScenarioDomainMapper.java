@@ -269,7 +269,8 @@ final class ScenarioDomainMapper {
         if (code == null || code.isBlank()) {
             return;
         }
-        String first = seen.putIfAbsent(code, id);
+        // As stored: the unique index is on the trimmed code, so « ST1 » and « ST1 » followed by a blank clash.
+        String first = seen.putIfAbsent(code.trim(), id);
         if (first != null) {
             throw new BusinessError.Invalid("Section " + section + " : le code « " + code
                     + " » est donné à deux lignes (id " + first + " et id " + id + ") ; un code est unique.");

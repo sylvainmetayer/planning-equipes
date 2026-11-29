@@ -333,20 +333,27 @@ public class WipeBackupService {
         StoredBackup stored = stored(id);
         return stored.plan() == null
                 ? stored.contenu()
-                : ScenarioYamlWriter.dump(withLegacyPlan(
-                        ScenarioYamlReader.parseScenarioText(stored.contenu()),
-                        readPlan(stored.plan(), new ArrayList<>())));
+                : ScenarioYamlWriter.dump(bound(stored).scenario());
     }
 
     /** The backup as the import reads it: the file, its plan section included, and what its conversion dropped. */
     private ScenarioBinder.Bound load(long id) {
-        StoredBackup stored = stored(id);
-        ScenarioBinder.Bound bound = ScenarioYamlReader.parseScenarioTextWithWarnings(stored.contenu());
+        return bound(stored(id));
+    }
+
+    /**
+     * A 3.x backup's plan joins its file before the conversion, not after: the conversion turns a retired
+     * forced assignment into a lock on the seat held, and finds that seat in the plan (ADR 0117).
+     */
+    private ScenarioBinder.Bound bound(StoredBackup stored) {
         if (stored.plan() == null) {
-            return bound;
+            return ScenarioYamlReader.parseScenarioTextWithWarnings(stored.contenu());
         }
+        List<String> planWarnings = new ArrayList<>();
+        PlanBackup plan = readPlan(stored.plan(), planWarnings);
+        ScenarioBinder.Bound bound = ScenarioYamlReader.parseScenarioTextWithWarnings(stored.contenu(), toDto(plan));
         List<String> warnings = new ArrayList<>(bound.warnings());
-        PlanBackup plan = readPlan(stored.plan(), warnings);
+        warnings.addAll(planWarnings);
         return new ScenarioBinder.Bound(withLegacyPlan(bound.scenario(), plan), warnings);
     }
 
