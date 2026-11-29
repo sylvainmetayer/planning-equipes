@@ -157,13 +157,12 @@ test('flags a contradiction already in the database before any solve', async ({ 
   await page.context().close();
 });
 
-test('the former network view leads to the list filtered on the person', async ({ browser }) => {
+test('a person in the address narrows the list of adjustments', async ({ browser }) => {
   await idCree(await admin.post('/api/contraintes-ad-hoc', { data: incompatibilite() }));
 
   const page = await pageAdmin(browser, admin);
-  // Issue #719: the network is gone, its `?personne=` narrows the list instead.
   // « Ajustements » is the page's default tab, which the URL does not spell out.
-  await page.goto(`/ad-hoc-constraints?vue=reseau&personne=${SEED.demandeur}`);
+  await page.goto(`/regles?onglet=ajustements&personne=${SEED.demandeur}`);
   await expect(page).toHaveURL(new RegExp(String.raw`/regles\?personne=${SEED.demandeur}$`));
   await expect(page.locator('#contenu')).toContainText(RAISON_INCOMPAT);
   await expect(page.locator('svg.reseau-paires')).toHaveCount(0);

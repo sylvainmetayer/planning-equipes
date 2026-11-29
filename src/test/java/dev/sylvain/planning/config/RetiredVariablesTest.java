@@ -14,36 +14,45 @@ class RetiredVariablesTest {
 
     @Test
     void blankValueIsNotSet() {
-        assertThat(RetiredVariables.warnings(Map.of("REMOTE_USER_ENABLED", "  ")::get))
+        assertThat(RetiredVariables.warnings(Map.of("LEGAL_CONTACT", "  ")::get))
                 .isEmpty();
     }
 
     @Test
-    void aSetVariableIsNamedAndOthersAreNot() {
-        assertThat(RetiredVariables.warnings(Map.of("REMOTE_USER_ENABLED", "true")::get))
+    void aSetVariableIsNamedWithTheKeyThatReplacesIt() {
+        assertThat(RetiredVariables.warnings(Map.of("BRANDING_PDF_ACCENT", "#123456")::get))
                 .singleElement()
                 .asString()
-                .contains("REMOTE_USER_ENABLED", "n'a plus aucun effet");
+                .contains("BRANDING_PDF_ACCENT", "n'a plus aucun effet", "pdf-accent", "BRANDING_COLORS");
     }
 
     @Test
     void theValueIsNeverPrinted() {
-        // A retired variable may hold a secret: the log names it, never shows it.
+        // A retired variable may hold personal data (a publisher's address): the log names it, never shows it.
         String secret = java.util.UUID.randomUUID().toString();
 
-        assertThat(RetiredVariables.warnings(Map.of("REMOTE_USER_SECRET", secret)::get))
+        assertThat(RetiredVariables.warnings(Map.of("LEGAL_EDITEUR", secret)::get))
                 .singleElement()
                 .asString()
-                .contains("REMOTE_USER_SECRET")
+                .contains("LEGAL_EDITEUR", "LEGAL_MENTIONS")
                 .doesNotContain(secret);
     }
 
-    /** The plateau ceiling went with the edition's budget (ADR 0110): said, with what replaces it. */
+    /** Every name 4.0 grouped is in the list, and the kept names are not. */
     @Test
-    void thePlateauCeilingIsSaidRetiredAndNamesItsReplacement() {
-        assertThat(RetiredVariables.warnings(Map.of("SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX", "3600")::get))
-                .singleElement()
-                .asString()
-                .contains("SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX", "SOLVER_UNIMPROVED_SECONDS_LIMIT ");
+    void everyGroupedNameIsRetiredAndTheKeptOnesAreNot() {
+        assertThat(GroupedVariables.ENTRIES)
+                .hasSize(22)
+                .allSatisfy(entry -> assertThat(RetiredVariables.warnings(Map.of(entry.retired(), "x")::get))
+                        .hasSize(1));
+        assertThat(
+                        RetiredVariables.warnings(Map.of(
+                                "BRANDING_IMAGES",
+                                "logo=a",
+                                "LEGAL_DEMO_INSTANCE",
+                                "true",
+                                "REMOTE_USER_ENABLED",
+                                "true")::get))
+                .isEmpty();
     }
 }

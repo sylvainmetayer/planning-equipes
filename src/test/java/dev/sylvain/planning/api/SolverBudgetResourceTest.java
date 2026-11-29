@@ -58,8 +58,7 @@ class SolverBudgetResourceTest {
         String first = createEdition("Budget first");
         String second = createEdition("Budget second");
 
-        // The mail switch is the edition's own; the budget a 3.x client still
-        // sends through the former root is read and ignored, never stored.
+        // The mail switch is the edition's own, and the only thing the section writes.
         given().header(HEADER, first)
                 .contentType("application/json")
                 .body("{\"mailFinResolution\":true}")
@@ -70,9 +69,9 @@ class SolverBudgetResourceTest {
                 .body("mailFinResolution", equalTo(true));
         given().header(HEADER, second)
                 .contentType("application/json")
-                .body("{\"dureeResolutionSecondes\":1200,\"plateauSecondes\":60,\"mailFinResolution\":false}")
+                .body("{\"mailFinResolution\":false}")
                 .when()
-                .put("/api/parametres-solveur")
+                .put("/api/parametres/calcul")
                 .then()
                 .statusCode(200);
 
@@ -129,6 +128,7 @@ class SolverBudgetResourceTest {
         return given().header(HEADER, edition)
                 .contentType("text/plain")
                 .body("""
+                        schemaVersion: 2
                         parametresSolveur:
                           dureeResolutionSecondes: %d
 

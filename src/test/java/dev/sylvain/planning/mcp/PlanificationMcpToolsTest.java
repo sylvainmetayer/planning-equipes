@@ -70,7 +70,7 @@ class PlanificationMcpToolsTest {
     @AfterEach
     void clearEdition() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     @Test
@@ -110,11 +110,14 @@ class PlanificationMcpToolsTest {
     @Test
     void lockThenUnlockAnAnimateurOfThePlanning() {
         solve();
-        AffectationView tenu =
-                planningTools.listAffectations(null, null, null, false, null, "E1").affectations().stream()
-                        .filter(vue -> vue.animateurId() != null)
-                        .findFirst()
-                        .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));
+        AffectationView tenu = planningTools
+                .consultPlanning("affectations", null, null, null, false, null, "E1")
+                .affectations()
+                .affectations()
+                .stream()
+                .filter(vue -> vue.animateurId() != null)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));
         String animateurId = tenu.animateurId();
 
         VerrouillageView pose = verrouillageTools
@@ -154,7 +157,7 @@ class PlanificationMcpToolsTest {
     @Test
     void capturingWithoutAPersistedPlanningIsRefused() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
 
         assertThatThrownBy(() -> instantaneTools.captureSnapshot("Sur du vide", "E1"))
                 .isInstanceOf(ToolCallException.class)
@@ -179,11 +182,15 @@ class PlanificationMcpToolsTest {
     /** Loads the sample scenario and solves it once, so a plan is persisted. */
     private void solve() {
         awaitSolverIdle();
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
-        JobMcpView job = solveurTools.startSolver(1L, null, null, null, "E1");
+        JobMcpView job = solveurTools.startCalcul(1L, null, null, null, "E1");
         assertThat(awaitFinished(job.id()).status()).isEqualTo("COMPLETED");
-        assertThat(planningTools.planningState("E1").affectationsPersistees()).isPositive();
+        assertThat(planningTools
+                        .consultPlanning("etat", null, null, null, null, null, "E1")
+                        .etat()
+                        .affectationsPersistees())
+                .isPositive();
     }
 
     private JobMcpView awaitFinished(String jobId) {
@@ -191,7 +198,7 @@ class PlanificationMcpToolsTest {
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(
-                        () -> solveurTools.solverStatus(jobId),
+                        () -> solveurTools.consultCalcul(jobId, null).calcul(),
                         job -> job != null && ETATS_TERMINAUX.contains(job.status()));
     }
 

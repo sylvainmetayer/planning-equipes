@@ -2,6 +2,7 @@ package dev.sylvain.planning.scenario.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import dev.sylvain.planning.scenario.ScenarioBinder;
+import dev.sylvain.planning.scenario.ScenarioMigrations;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,9 +24,12 @@ import java.util.List;
  * exported file.</p>
  */
 public record ScenarioDto(
-        // Absent means 1 and is converted on reading (ScenarioMigrations); a number above SCHEMA_VERSION is
-        // refused. The bound follows the constant, so a new link of the chain only raises the constant.
-        @Min(1) @Max(ScenarioBinder.SCHEMA_VERSION) Integer schemaVersion,
+        // Required since 5.0: absent meant 1, the format of 3.x, which is no longer read. An older version
+        // still read is converted on reading (ScenarioMigrations); a number above SCHEMA_VERSION is refused.
+        // The bound follows the constant, so a new link of the chain only raises the constant.
+        @NotNull @Min(ScenarioMigrations.OLDEST_READ) @Max(ScenarioBinder.SCHEMA_VERSION)
+        Integer schemaVersion,
+
         @Valid EditionCibleDto edition,
         @NotNull @Valid FestivalDto festival,
         @Valid ParametresDto parametres,

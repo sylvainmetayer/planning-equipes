@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Business-facing catalogue of every constraint enforced by
@@ -95,23 +94,6 @@ public final class ConstraintCatalog {
      * accepts is never one the published schema flags.
      */
     public static final int MAX_WEIGHT = 500;
-
-    /**
-     * The hard form of the run cap that 3.x shipped off (ADR 0045), merged in
-     * 4.0 into {@code maxJoursConsecutifsTravailles} at the obligatoire level
-     * (ADR 0118). Still read as an alias until 5.0: switching it on makes the
-     * merged rule obligatoire, switching it off makes it a preference again.
-     */
-    public static final String FORME_DURE_JOURS_CONSECUTIFS = "maxJoursConsecutifsTravaillesDur";
-
-    /**
-     * Why a weight sent under {@link #FORME_DURE_JOURS_CONSECUTIFS} is refused:
-     * it was a hard weight, and read as the merged rule's it would silently
-     * dose the preference down.
-     */
-    public static final String POIDS_FORME_DURE_REFUSE = "La forme dure « maxJoursConsecutifsTravaillesDur » n'existe "
-            + "plus : c'est le niveau obligatoire de « maxJoursConsecutifsTravailles ». Choisissez ce niveau, ou "
-            + "réglez le poids de « maxJoursConsecutifsTravailles ».";
 
     /* Names of the rules several tables of this class key on. */
     private static final String POSTE_DOIT_ETRE_POURVU = "posteDoitEtrePourvu";
@@ -891,88 +873,14 @@ public final class ConstraintCatalog {
      */
     public static final Map<String, String> TERMES = Map.of("coupureRepasPlacementPrefere", COUPURE_REPAS_OBLIGATOIRE);
 
-    /** Marks a rule of {@link #ANCIENS_NOMS} removed in 4.0 rather than renamed. */
-    public static final String RETIREE = "retirée";
-
     /**
-     * Every constraint name dropped in 4.0, mapped to the name that replaces it
-     * or to {@link #RETIREE}: a stored toggle, weight or scenario key naming a
-     * rule that no longer exists is then never « unknown ». Two rules
-     * merged into one (a majeur / mineur pair) both name the one that replaces
-     * them: what a stored setting of either said is then read as the most
-     * protective of the two ({@link #formerNamesOf}, {@code ScenarioMigrations}
-     * and migration V152). {@link #FORME_DURE_JOURS_CONSECUTIFS} names a level
-     * rather than a rule: switched on, it reads as the merged rule made
-     * obligatoire (migration V162, ADR 0118).
-     */
-    public static final Map<String, String> ANCIENS_NOMS = Map.of(
-            "animateurVerrouilleFige",
-            RETIREE,
-            "indisponibiliteForcee",
-            RETIREE,
-            "affectationForcee",
-            RETIREE,
-            FORME_DURE_JOURS_CONSECUTIFS,
-            MAX_JOURS_CONSECUTIFS_TRAVAILLES,
-            "dureeQuotidienneMaxMajeur",
-            "dureeQuotidienneMax",
-            "dureeQuotidienneMaxMineur",
-            "dureeQuotidienneMax",
-            "travailContinuMaxMajeur",
-            "travailContinuMax",
-            "travailContinuMaxMineur",
-            "travailContinuMax",
-            "dureeHebdomadaireMaxMineur",
-            "dureeHebdomadaireMax",
-            "reposHebdomadaireMineur",
-            "reposHebdomadaireMinimal");
-
-    /**
-     * The rules that absorbed a retired one and kept their own name
-     * ({@code dureeHebdomadaireMax}, {@code reposHebdomadaireMinimal}): before
-     * the merge their stored setting spoke for one age only, so it votes with
-     * the retired names — absent, it is « on » — where a rule with a new name
-     * votes only if a file writes it. A file written under the new meaning
-     * that names only such a rule is read as it says: for both ages.
-     */
-    public static final Set<String> NOMS_CONSERVES = Set.of("dureeHebdomadaireMax", "reposHebdomadaireMinimal");
-
-    /**
-     * The name a stored setting, a scenario key or a path segment written under
-     * {@code nom} applies to today: {@code nom} itself when the catalogue holds
-     * it, the rule that absorbed it when it was merged in 4.0. A rule dropped
-     * with no successor ({@link #RETIREE}) keeps its own name, which the caller
-     * then reports as it always did.
-     */
-    public static String currentName(String nom) {
-        String successor = ANCIENS_NOMS.get(nom);
-        return successor == null || RETIREE.equals(successor) ? nom : successor;
-    }
-
-    /**
-     * The weight a deployment configures for {@code nom}: the strongest of its own
-     * property and those set under the names it absorbed in 4.0 (the most
-     * protective of the merged settings), else {@link #defaultWeight}. {@code property}
-     * reads {@code planning.constraint-weights.<rule>}. The weight of {@link
-     * #FORME_DURE_JOURS_CONSECUTIFS} is a hard one, which doses nothing: never
-     * read.
+     * The weight a deployment configures for {@code nom}, else {@link
+     * #defaultWeight}. {@code property} reads
+     * {@code planning.constraint-weights.<rule>}; a property under a name 4.0
+     * merged or retired was read through the 4.x and is no longer since 5.0.
      */
     public static int configuredWeight(Function<String, Optional<Integer>> property, String nom) {
-        return Stream.concat(Stream.of(nom), formerNamesOf(nom).stream())
-                .filter(name -> !FORME_DURE_JOURS_CONSECUTIFS.equals(name))
-                .map(property)
-                .flatMap(Optional::stream)
-                .max(Integer::compare)
-                .orElseGet(() -> defaultWeight(nom));
-    }
-
-    /** The retired names a rule absorbed in 4.0, sorted — empty for a rule that absorbed none. */
-    public static List<String> formerNamesOf(String nom) {
-        return ANCIENS_NOMS.entrySet().stream()
-                .filter(entry -> entry.getValue().equals(nom))
-                .map(Map.Entry::getKey)
-                .sorted()
-                .toList();
+        return property.apply(nom).orElseGet(() -> defaultWeight(nom));
     }
 
     /**

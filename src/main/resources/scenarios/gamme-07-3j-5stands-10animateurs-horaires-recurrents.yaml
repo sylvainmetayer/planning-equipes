@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 7 : les horaires récurrents, sous toutes leurs portées.
 # Jeudi, vendredi, samedi ; trois vacations par jour dont deux jointives
 # l'après-midi.
@@ -137,8 +137,9 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    ouvertures:
+    plages:
       - date: 2027-07-31
+        mode: OUVERTURE
         heureDebut: "10:00"
         heureFin: "12:30"
         motif: "Atelier parents-enfants"

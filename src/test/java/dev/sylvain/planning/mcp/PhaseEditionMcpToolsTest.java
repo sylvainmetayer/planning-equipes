@@ -84,17 +84,18 @@ class PhaseEditionMcpToolsTest {
         assertThat(calcul.phase()).isEqualTo("CALCUL");
         assertThat(calcul.edition()).isEqualTo(edition);
 
-        EtatEditionView etat = editionTools.editionState(edition);
+        EtatEditionView etat = editionTools.consultEdition(edition);
         assertThat(etat.gel().familles())
                 .filteredOn(GelReferentielService.EtatGel::fige)
                 .extracting(GelReferentielService.EtatGel::famille)
                 .containsExactly(ReferentialFamily.values());
         // Another edition is not frozen by this one.
-        assertThat(editionTools.editionState("E1").gel().familles()).noneMatch(GelReferentielService.EtatGel::fige);
+        assertThat(editionTools.consultEdition("E1").gel().familles()).noneMatch(GelReferentielService.EtatGel::fige);
 
         assertThat(editionTools.changeEditionPhase("PREPARATION", null, edition).phase())
                 .isEqualTo("PREPARATION");
-        assertThat(editionTools.editionState(edition).gel().familles()).noneMatch(GelReferentielService.EtatGel::fige);
+        assertThat(editionTools.consultEdition(edition).gel().familles())
+                .noneMatch(GelReferentielService.EtatGel::fige);
     }
 
     @Test
@@ -147,7 +148,7 @@ class PhaseEditionMcpToolsTest {
                 .hasCauseInstanceOf(BusinessError.Frozen.class)
                 .hasMessageContaining("« Stands »");
         long creneau = creneauTools.listCreneaux(edition).get(0).id();
-        assertThatThrownBy(() -> creneauTools.deleteCreneau(creneau, edition))
+        assertThatThrownBy(() -> creneauTools.deleteCreneaux(List.of(creneau), null, null, null, null, edition))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Frozen.class);
         assertThatThrownBy(() -> standTools.createTypologie("Nouvelle", "NOUVELLE", edition))

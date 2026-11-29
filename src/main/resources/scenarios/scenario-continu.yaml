@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 festival:
   dateDebut: 2026-08-01
 
@@ -7,13 +7,14 @@ festival:
 # 13:05-14:10 …). Rien n'impose d'écart entre deux vacations : un trou plus
 # court que la pause légale compte comme travaillé, un trou plus long est une
 # pause, et c'est tout (ADR 0048).
-parametresLegaux:
+parametres:
+  legal:
 
-  coupureRepasMinutes: 60
-  coupureRepasMidiDebut: 12:00:00
-  coupureRepasMidiFin: 14:00:00
-  coupureRepasSoirDebut: 19:00:00
-  coupureRepasSoirFin: 21:00:00
+    coupureRepasMinutes: 60
+    coupureRepasMidiDebut: 12:00:00
+    coupureRepasMidiFin: 14:00:00
+    coupureRepasSoirDebut: 19:00:00
+    coupureRepasSoirFin: 21:00:00
 # Constraint dosage this scenario was verified with. The deployment default is
 # neutral (1 for every constraint, see application.properties), so a scenario
 # that needs a ratio carries it here. Applied as a block on import, never
@@ -585,41 +586,53 @@ stands:
     reserveMajeurs: false
     emplacementId: CENTRE-VILLE
     niveauEffort: EPUISANT
-    ouvertures:
+    plages:
       - date: 2026-07-08
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-09
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-10
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-11
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-12
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-13
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-14
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-15
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-16
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-17
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-18
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
       - date: 2026-07-19
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
 animateurs:

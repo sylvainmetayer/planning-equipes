@@ -314,7 +314,7 @@ class BlockerPlaybookTest {
                 .filteredOn(action -> action.code().equals(BlockerPlaybook.CODE_REVIEW_DAYS_OFF))
                 .singleElement()
                 .satisfies(action -> assertThat(action.parametres())
-                        .containsEntry("axe", "personne")
+                        .containsEntry("vue", "personne")
                         .containsEntry("date", "2026-07-12"));
     }
 

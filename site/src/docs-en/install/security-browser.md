@@ -62,7 +62,7 @@ The default CSP names only what the application contacts by itself:
 | `connect-src` | `https://cloudflareinsights.com` | only if `CLOUDFLARE_WEB_ANALYTICS_TOKEN` is set |
 | `connect-src` | the origin of `SENTRY_DSN` (`https://bugsink.exemple.org`) | only if `SENTRY_DSN` is set |
 | `connect-src` | `https://api.github.com` | always: the "new version available" hint, asked once the admin session is confirmed ([`versioning.md`](versioning.md)) |
-| `img-src` | `https:` | always: OpenStreetMap tiles and the `BRANDING_LOGO_URL` logo, specific to each deployment |
+| `img-src` | `https:` | always: OpenStreetMap tiles and the `BRANDING_IMAGES` logo (`logo` key), specific to each deployment |
 
 The application adds the Cloudflare and Sentry origins at startup, from these variables, also to a `CSP` you write yourself, in the `script-src` and `connect-src` directives it carries (a policy without those directives stays as is). To switch off the new-version check, remove `https://api.github.com` from `connect-src`. `style-src` keeps `'unsafe-inline'`: Angular Material writes its styles into the page.
 

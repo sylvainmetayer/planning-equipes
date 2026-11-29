@@ -20,9 +20,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The freeze of the referential over HTTP, through the 3.x routes kept as
- * aliases of the phase of the edition until 5.0 (ADR 0115; the phase itself
- * is {@code EditionPhaseResourceTest}): each frozen family refuses its
+ * The freeze of the referential over HTTP, laid down by the phase of the
+ * edition (ADR 0115; the phase itself is {@code EditionPhaseResourceTest}): each frozen family refuses its
  * writes in {@code 409 REFERENTIEL_FIGE} by every path — the form, the bulk
  * edit (the same {@code PUT}, once per row), the CSV and grid imports — while
  * what it does not cover stays open.
@@ -59,9 +58,7 @@ class GelReferentielResourceTest {
 
     @AfterEach
     void liftEverythingAndDropTheEdition() {
-        for (String famille : List.of("STANDS", "CRENEAUX", "TYPOLOGIES_EMPLACEMENTS", "COMPETENCES")) {
-            edition().when().delete("/api/editions/courant/gel/" + famille);
-        }
+        phase("PREPARATION");
         given().header("X-Edition-Id", "E1").when().delete("/api/editions/" + edition);
     }
 
@@ -69,10 +66,20 @@ class GelReferentielResourceTest {
         return given().header("X-Edition-Id", edition).contentType("application/json");
     }
 
+    private static ValidatableResponse phase(String phase) {
+        return edition()
+                .body(Map.of("phase", phase))
+                .when()
+                .put("/api/editions/courant/phase")
+                .then();
+    }
+
+    /** The Calcul phase freezes the four families; the one a test is about is read back frozen. */
     private static void freeze(String famille) {
+        phase("CALCUL").statusCode(200);
         edition()
                 .when()
-                .put("/api/editions/courant/gel/" + famille)
+                .get("/api/editions/courant/gel/" + famille)
                 .then()
                 .statusCode(200)
                 .body("famille", equalTo(famille))
@@ -109,7 +116,7 @@ class GelReferentielResourceTest {
     }
 
     @Test
-    void freezingAndLiftingAreReadBackAndJournalled() {
+    void thePhaseFreezesAndReopensTheFamiliesAndIsJournalled() {
         edition()
                 .when()
                 .get("/api/editions/courant/gel")
@@ -119,7 +126,7 @@ class GelReferentielResourceTest {
                 .body("fige", equalTo(List.of(false, false, false, false)));
 
         freeze("STANDS");
-        // Freezing twice is one freeze: the date stays the first one.
+        // Asking for the phase the edition is in is one freeze: the date stays the first one.
         String figeLe = edition()
                 .when()
                 .get("/api/editions/courant/gel/STANDS")
@@ -127,13 +134,13 @@ class GelReferentielResourceTest {
                 .statusCode(200)
                 .extract()
                 .path("figeLe");
+        phase("CALCUL").statusCode(200);
         edition()
                 .when()
-                .put("/api/editions/courant/gel/STANDS")
+                .get("/api/editions/courant/gel/STANDS")
                 .then()
                 .statusCode(200)
                 .body("figeLe", equalTo(figeLe));
-        freeze("CRENEAUX");
 
         edition()
                 .when()
@@ -144,14 +151,15 @@ class GelReferentielResourceTest {
                 .body("gel.familles.find { it.famille == 'COMPETENCES' }.fige", equalTo(true))
                 .body("gel.statut", equalTo("FAIT"));
 
+        phase("PREPARATION").statusCode(200);
         edition()
                 .when()
-                .delete("/api/editions/courant/gel/STANDS")
+                .get("/api/editions/courant/gel/STANDS")
                 .then()
                 .statusCode(200)
                 .body("fige", equalTo(false))
                 .body("figeLe", nullValue());
-        // Lifting one family leaves the Calcul phase: the four reopen together.
+        // Leaving the Calcul phase reopens the four together.
         edition()
                 .when()
                 .get("/api/editions/courant/gel")
@@ -164,14 +172,12 @@ class GelReferentielResourceTest {
                 .get("/api/historique")
                 .then()
                 .statusCode(200)
-                .body("find { it.action == 'GEL_POSE' }.champs", hasItem("CRENEAUX"))
-                .body("find { it.action == 'GEL_LEVE' }.champs", hasItem("STANDS"))
-                .body("find { it.action == 'GEL_LEVE' }.libelle", equalTo("Gel du référentiel levé"));
+                .body("find { it.action == 'PHASE_CHANGEE' }.libelle", equalTo("Phase de l'édition changée"));
     }
 
     @Test
     void anUnknownFamilyIsNotFound() {
-        edition().when().put("/api/editions/courant/gel/HORAIRES").then().statusCode(404);
+        edition().when().get("/api/editions/courant/gel/HORAIRES").then().statusCode(404);
     }
 
     @Test
@@ -254,10 +260,23 @@ class GelReferentielResourceTest {
         modifie.put("heureFin", "23:00:00");
         refused(edition().body(modifie).when().put("/api/creneaux/" + id).then(), "CRENEAUX");
         refused(edition().when().delete("/api/creneaux/" + id).then(), "CRENEAUX");
-        refused(edition().body("""
-                                {"jours":"TOUS","dateDebut":"2031-03-03","dateFin":"2031-03-04",
-                                 "fenetres":[{"heureDebut":"09:00:00","heureFin":"12:00:00"}]}""").when().post("/api/creneaux/recurrence").then(), "CRENEAUX");
-        refused(edition().when().post("/api/journees-types/application").then(), "CRENEAUX");
+        refused(
+                edition()
+                        .body("""
+                                {"source":"RECURRENCE","recurrence":
+                                 {"jours":"TOUS","dateDebut":"2031-03-03","dateFin":"2031-03-04",
+                                  "fenetres":[{"heureDebut":"09:00:00","heureFin":"12:00:00"}]}}""")
+                        .when()
+                        .post("/api/generateur-creneaux/application")
+                        .then(),
+                "CRENEAUX");
+        refused(
+                edition()
+                        .body("{\"source\":\"GABARITS\"}")
+                        .when()
+                        .post("/api/generateur-creneaux/application")
+                        .then(),
+                "CRENEAUX");
     }
 
     @Test

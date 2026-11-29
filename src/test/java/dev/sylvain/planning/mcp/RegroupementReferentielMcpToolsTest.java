@@ -56,13 +56,13 @@ class RegroupementReferentielMcpToolsTest {
 
     @BeforeEach
     void loadScenario() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
         scenarioTools.importScenario("scenario.yml", null, "E1");
     }
 
     @AfterEach
     void clearEdition() {
-        scenarioTools.resetData("E1");
+        scenarioTools.deleteEditionData("E1");
     }
 
     private String firstStand() {

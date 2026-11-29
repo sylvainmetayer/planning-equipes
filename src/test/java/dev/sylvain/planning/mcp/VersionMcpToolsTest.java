@@ -25,7 +25,6 @@ class VersionMcpToolsTest {
     private static final SnapshotMeta META = new SnapshotMeta(
             7,
             "Avant retouche",
-            false,
             Origine.MANUELLE,
             "-2hard/0medium/-40soft",
             3,

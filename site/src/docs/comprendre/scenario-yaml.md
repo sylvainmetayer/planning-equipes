@@ -6,7 +6,7 @@ Un scénario décrit un événement entier : référentiel, grille, équipe, ré
 
 ## Où se fait chaque geste
 
-Tout passe par l'écran Fichiers (`/fichiers`), qui réunit exporter, corriger et réimporter (le YAML est le classeur complet d'une édition, [ADR 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)), ainsi que l'archive de fin d'événement. Ses trois onglets sont portés par `?onglet=importer|exporter|archive`, la carte ouverte de l'onglet Importer par `?cible=`. Les anciennes adresses `/imports`, `/exports`, `/export-csv` et `/validateur-yaml` y redirigent.
+Tout passe par l'écran Fichiers (`/fichiers`), qui réunit exporter, corriger et réimporter (le YAML est le classeur complet d'une édition, [ADR 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)), ainsi que l'archive de fin d'événement. Ses trois onglets sont portés par `?onglet=importer|exporter|archive`, la carte ouverte de l'onglet Importer par `?cible=`.
 
 | Geste | Adresse |
 | --- | --- |
@@ -55,7 +55,7 @@ Les créneaux sortent toujours tels quels. La liste de sièges `postes`, elle, n
 
 ## `schemaVersion`
 
-Un fichier écrit par l'application commence par `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). À la lecture, la clé est facultative et vaut 1 quand elle manque. Un fichier plus ancien que la version courante traverse une **chaîne de conversions** (`ScenarioMigrations`) avant d'être lié : chaque maillon est une fonction pure de la version *n* à la *n + 1*, avec son test, et chaque changement de modèle ajoute le sien. Ce qu'un maillon ne peut pas convertir est ignoré **avec un avertissement dans le rapport d'import** (`avertissements`), jamais en silence. Les scénarios livrés, les archives de fin d'événement et les copies faites avant un vidage restent ainsi lisibles. Un numéro supérieur à celui que la version lit est refusé avec une phrase claire (« produit par une version plus récente ») plutôt qu'avec un « champ inconnu » sur la première clé nouvelle.
+Un fichier écrit par l'application commence par `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). À la lecture, la clé est obligatoire : absente ou égale à 1, c'est le format de la 3.x, lu pendant toute la 4.x et **refusé depuis la 5.0** avec une phrase qui dit de le convertir par une 4.x (import, puis export). Un fichier de version 2 à 6 traverse une **chaîne de conversions** (`ScenarioMigrations`) avant d'être lié : chaque maillon est une fonction pure de la version *n* à la *n + 1*, avec son test, et chaque changement de modèle ajoute le sien. Ce qu'un maillon ne peut pas convertir est ignoré **avec un avertissement dans le rapport d'import** (`avertissements`), jamais en silence. Les scénarios livrés sont écrits dans la version courante, comme les archives de fin d'événement et les copies faites avant un vidage par une 4.x. Un numéro supérieur à celui que la version lit est refusé avec une phrase claire (« produit par une version plus récente ») plutôt qu'avec un « champ inconnu » sur la première clé nouvelle.
 
 ## `contraintes.niveaux` : le niveau choisi par règle
 
@@ -110,7 +110,7 @@ stands:
 - `effectif` omis signifie « hériter de `effectifMin` », le cas le plus courant.
 - Un jour sans plage est ouvert toute la journée ; un jour ne porte pas à la fois une ouverture et une fermeture. L'arbitrage complet est dans [Horaires, consignes et fenêtres effectives](horaires-et-fenetres-des-stands.md).
 
-Un fichier de version 1 à 4 porte encore `horaires` (règles récurrentes), `ouvertures` et `indisponibilites` : le maillon 4 → 5 les convertit en plages sur les jours des `creneaux` du fichier, avec la lecture que l'application leur donnait. Un stand dont les règles n'ont aucun jour où se poser (le fichier ne compte aucun créneau) les garde sous `horaires`, comme modèle : rien n'est perdu, rien n'est dit.
+Un fichier de version 2 à 4 porte encore `horaires` (règles récurrentes), `ouvertures` et `indisponibilites` : le maillon 4 → 5 les convertit en plages sur les jours des `creneaux` du fichier, avec la lecture que l'application leur donnait. Un stand dont les règles n'ont aucun jour où se poser (le fichier ne compte aucun créneau) les garde sous `horaires`, comme modèle : rien n'est perdu, rien n'est dit.
 
 ## Typologies, gabarits et clés retirées
 

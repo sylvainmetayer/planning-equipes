@@ -24,8 +24,9 @@ class GroupedVariablesResourceTest {
             return Map.of(
                     "BRANDING_IMAGES", "logo=https://exemple.test/logo.png",
                     "BRANDING_COLORS", "accent=#8b1d3f",
-                    "LEGAL_MENTIONS", "editeur=Association Ludique;contact=contact@exemple.invalid",
-                    "LEGAL_HEBERGEUR", "Hébergeur Fictif SAS");
+                    "LEGAL_MENTIONS",
+                            "editeur=Association Ludique;contact=contact@exemple.invalid;hebergeur=Hébergeur Fictif SAS",
+                    "LEGAL_HEBERGEUR", "Ancien Hébergeur SAS");
         }
     }
 
@@ -41,7 +42,7 @@ class GroupedVariablesResourceTest {
     }
 
     @Test
-    void groupedAndOldLegalVariablesFeedTheNoticeEndpoint() {
+    void groupedLegalVariablesFeedTheNoticeEndpointAndARetiredNameDoesNot() {
         given().header("X-Edition-Id", "E1")
                 .when()
                 .get("/api/mentions-legales")

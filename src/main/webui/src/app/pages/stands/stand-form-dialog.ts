@@ -25,7 +25,13 @@ import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
-import { JourResolu, joursEdition, libelleJour, resoudreHoraires } from '../../core/horaire-stand';
+import {
+  JourResolu,
+  joursEdition,
+  libelleJour,
+  plagesOf,
+  resoudreHoraires,
+} from '../../core/horaire-stand';
 import { datesEvenement, decrireJour, premiereErreurHoraire } from './stand-horaires';
 import { HoraireReglesEditor } from './horaire-regles-editor';
 import { DraftBanner, FormDraft } from '../../shared/brouillon-dialog';
@@ -219,8 +225,7 @@ export class StandFormDialog {
     const draft = this.draft();
     return resoudreHoraires(
       {
-        indisponibilites: draft.indisponibilites,
-        ouvertures: draft.ouvertures,
+        plages: plagesOf(draft.ouvertures, draft.indisponibilites),
         horaires: draft.horaires,
       } as Stand,
       this.datesEvenement(),
@@ -258,9 +263,7 @@ export class StandFormDialog {
     }
     const nom = source.nom || source.id;
     const regles = (source.horaires ?? []).length;
-    const exceptions = [...(source.ouvertures ?? []), ...(source.indisponibilites ?? [])].filter(
-      (plage) => !plage.consigne,
-    ).length;
+    const exceptions = (source.plages ?? []).filter((plage) => !plage.consigne).length;
     return $localize`:@@stands.copieHoraires.faite:Horaires de « ${nom}:nom: » copiés : ${regles}:regles: règle(s), ${exceptions}:exceptions: exception(s) datée(s). Enregistrez pour les conserver.`;
   });
 

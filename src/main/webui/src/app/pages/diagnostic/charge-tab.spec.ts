@@ -36,8 +36,6 @@ const POSTE: PosteAffectation = {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   },
   creneau: { id: 1, jour: 1, date: '2026-08-01', heureDebut: '10:00', heureFin: '12:00' },

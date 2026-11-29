@@ -23,7 +23,7 @@ Les deux repos hebdomadaires se lisent sur la **semaine civile**, du lundi 0 h a
 | préférence (forte, normale, légère) | chaque jour au-delà du seuil coûte en medium, selon le poids | oui, au poids configuré (5 livré) |
 | obligatoire | chaque jour au-delà du seuil est un écart dur : le plan n'est pas livrable | non |
 
-Son ancien nom est encore lu jusqu'en 5.0, comme un niveau : l'allumer rend la règle obligatoire, l'éteindre la repasse en préférence ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+Son ancien nom, lu comme un niveau pendant toute la 4.x, ne l'est plus depuis la 5.0 : le niveau obligatoire s'écrit sous le nom de la règle ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
 
 ### Pourquoi le seuil est de huit jours
 

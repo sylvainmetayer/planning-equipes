@@ -15,7 +15,7 @@ Before opening the instance to the public, go through the short list, start the 
 - [ ] `PLANNING_MCP_API_KEY` empty while the MCP server serves nobody (empty, `/mcp` answers `401` to everything; set, it calls for `CONNEXION_PROXYS_FIABLES` with it: [MCP server rate](securite-limites-de-debit.md#débit-du-serveur-mcp));
 - [ ] `CONNEXION_PROXYS_FIABLES` set before creating a wall-display link, behind a proxy ([the sign-in lockout](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin));
 - [ ] behind an OIDC provider: a named administrator account created and tried **before** leaving the fallback closed, `ADMIN_LOCAL_SECOURS` absent or `false` in normal operation, `OIDC_CLIENT_SECRET` at least 32 characters;
-- [ ] no `REMOTE_USER_*` variable: the proxy-header mode is removed in 4.0, startup flags them and ignores them;
+- [ ] no `REMOTE_USER_*` variable: the proxy-header mode is removed in 4.0, and since 5.0 startup ignores them without flagging them any more;
 - [ ] `LEGAL_MENTIONS` set: `/mentions-legales` is public, and an empty page counts as no notices. Five keys (publisher, host, contact, legal basis, retention) **make a public instance (`PUBLIC_INSTANCE=true`) fail to start** and only warn otherwise ([legal notices](mentions-legales.md));
 - [ ] production data loaded, never the test fixtures.
 

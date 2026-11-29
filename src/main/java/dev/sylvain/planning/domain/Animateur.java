@@ -1,6 +1,5 @@
 package dev.sylvain.planning.domain;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -285,7 +284,6 @@ public class Animateur {
         return polyvalent;
     }
 
-    @JsonAlias("ninja")
     public void setPolyvalent(boolean polyvalent) {
         this.polyvalent = polyvalent;
     }

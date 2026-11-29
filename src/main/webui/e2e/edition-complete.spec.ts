@@ -225,12 +225,9 @@ test('an edition entered end to end, solved, and read back', async ({ browser })
   // Une heure qu'aucune vacation ne couvre : enregistrée, et signalée sans effet.
   await poser('E2E-JT-S3', JOUR3, 'OUVERTURE', '07:00', '08:00');
 
-  // 5. L'accueil compte la fenêtre sans effet, et les anciennes adresses des
-  // horaires mènent à la fiche du stand.
+  // 5. L'accueil compte la fenêtre sans effet.
   await page.goto('/');
   await expect(page.locator('li[data-ligne="ouvertures"]')).toContainText('hors de toute vacation');
-  await page.goto('/calendrier?onglet=horaires&vue=saisie');
-  await expect(page).toHaveURL(/\/stands$/);
 
   // 6. Les animateurs.
   await page.goto('/animateurs');

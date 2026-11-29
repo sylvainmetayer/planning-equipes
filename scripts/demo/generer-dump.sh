@@ -100,7 +100,7 @@ for _ in $(seq 120); do
 done
 [[ $etat == COMPLETED ]] || { echo "calcul : toujours $etat après 4 minutes" >&2; exit 1; }
 # Publié : l'écran du responsable de stand ne montre que le plan publié.
-api POST /api/planning/publication "${h[@]}" -H 'Content-Type: application/json' -d '{"exclusions":[]}' >/dev/null
+api POST /api/planning/publication "${h[@]}" -H 'Content-Type: application/json' -d '{}' >/dev/null
 
 # Un compte local : créé et invité par l'API, mot de passe choisi par le lien lu dans Mailpit, connexion vérifiée.
 compte() {

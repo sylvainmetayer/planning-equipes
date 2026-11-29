@@ -10,7 +10,7 @@ L'onglet Importer de l'écran Fichiers (`/fichiers`) réunit le scénario YAML, 
 
 Six imports ont disparu : le CSV des typologies, celui des emplacements, des stands, des créneaux, des journées types, et la matrice de la grille des stands ([décision 0128](repo:docs/decisions/0128-le-yaml-est-le-classeur-complet-le-csv-ne-sert-qu-aux-animateurs.md)). Le CSV des animateurs reste, parce qu'un tableur de bénévoles est le seul fichier que les organisateurs tiennent déjà et qui porte des personnes.
 
-Leurs dix-huit routes (`/api/<référentiel>/import-csv`, `/analyse` et `/exemple`, pour les cinq référentiels, et `/api/stands/import-grille` avec ses deux sœurs) répondent `410 Gone`, quel que soit le corps envoyé, avec un message qui renvoie vers l'import YAML : un script écrit pour la 3.x apprend où aller au lieu de se heurter à un `404`.
+Leurs dix-huit routes (import, analyse et fichier d'exemple des cinq référentiels, et la matrice des stands avec ses deux sœurs) répondaient `410 Gone` pendant toute la 4.x, avec un message qui renvoyait vers l'import YAML ; depuis la 5.0 elles n'existent plus.
 
 ## L'import CSV des animateurs
 

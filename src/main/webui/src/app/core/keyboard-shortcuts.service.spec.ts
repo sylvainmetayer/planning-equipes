@@ -104,9 +104,9 @@ describe('KeyboardShortcutsService', () => {
   it('navigates to the picked entry once the palette closes', () => {
     const { dialog, router } = start();
     frapper('k', { ctrlKey: true });
-    dialog.ferme.next({ route: '/marge', queryParams: { mode: 'tension' } });
-    expect(router.navigate).toHaveBeenCalledWith(['/marge'], {
-      queryParams: { mode: 'tension' },
+    dialog.ferme.next({ route: '/diagnostic', queryParams: { onglet: 'risques' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/diagnostic'], {
+      queryParams: { onglet: 'risques' },
     });
   });
 

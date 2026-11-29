@@ -14,7 +14,6 @@ function snapshot(id: number, libelle = 'S' + id): PlanSnapshot {
   return {
     id,
     libelle,
-    automatique: false,
     origine: 'MANUELLE',
     score: '0hard/0medium/0soft',
     nombreAffectations: 12,

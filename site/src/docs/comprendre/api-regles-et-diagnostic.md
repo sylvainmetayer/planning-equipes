@@ -25,7 +25,7 @@ Il n'y a plus d'historique des pondérations. Les deux routes `…/historique` d
 
 - Chaque ligne dit **quelle règle** (`entiteId`), **quelle action** (`CONTRAINTE_ACTIVEE`, `CONTRAINTE_DESACTIVEE`, `CONTRAINTE_PONDEREE`, `CONTRAINTE_NIVEAU`), **quand** et **par qui**, et jamais la valeur : le journal ne garde que des noms et expire.
 - Le dosage sous lequel une résolution a tourné reste, lui, stocké avec la ligne KPI (`kpi.dosage`) et avec le plan (`planning_resolution.dosage`, recopié par chaque instantané) : il est pris juste avant le démarrage du solveur, un poids changé pendant la résolution vaut pour la suivante. Il ne garde que ce qui s'écarte d'un défaut : `weights` (écart au déploiement), `disabled` et `enabled` (écart au catalogue), plus `instanceWeights`, les poids du déploiement. `null` sur une ligne ancienne veut dire « dosage inconnu », jamais « défaut ».
-- Les anciennes lignes ne sont pas migrées : la migration `V158` renomme la table en `ponderation_contrainte_historique_avant_4_0`, que la 5.0 supprime ; l'application ne la lit ni ne l'exporte.
+- Les anciennes lignes n'ont pas été migrées : la 4.0 les gardait dans une archive que la 5.0 a supprimée (migration `V171`).
 
 Chaque ligne de `GET /api/mesures-edition/indicateurs` porte `kpi.couvertureParJour` : par date ISO, `{ postes, pourvus }`, des sièges et jamais des personnes, ce qui reste compatible avec la conservation illimitée de cet historique. Les sommes des jours valent `postesTotal` et `postesPourvus`. La clé vaut `null` sur une ligne ancienne et sur un instantané recalculé en mode dégradé : le lecteur dit « non mesurée », jamais « journée vide ». La colonne `kpi` est un `jsonb`, et `lister_mesures_edition` (MCP) la rend telle quelle.
 
@@ -75,7 +75,7 @@ L'analyse vit en mémoire et le plan en base. Un redémarrage ne vaut donc pas �
 
 ## Déplacer une affectation à la main
 
-Deux routes : `GET /api/postes/{posteId}/simulation` chiffre (« Simuler un changement » du panneau du siège ; un `GET`, donc ouvert au lecteur), `POST /api/postes/{posteId}/deplacement` écrit. L'ancien `POST …/deplacement/simulation` en reste un alias déprécié jusqu'en 5.0. Le geste se désigne par `?cible=P` (un siège) ou `?animateur=A` (une personne). Les outils MCP sont `simuler_affectation` et `modifier_affectation`.
+Deux routes : `GET /api/postes/{posteId}/simulation` chiffre (« Simuler un changement » du panneau du siège ; un `GET`, donc ouvert au lecteur), `POST /api/postes/{posteId}/deplacement` écrit. L'ancienne simulation en `POST` a quitté l'API en 5.0. Le geste se désigne par `?cible=P` (un siège) ou `?animateur=A` (une personne). Les outils MCP sont `simuler_affectation` et `modifier_affectation`.
 
 La simulation ne persiste rien. Sans corps, elle lit le verdict sur les règles de l'édition, celles que l'organisateur a désactivées comprises : l'appelant n'a pas à les fournir. L'écriture porte sur le plan enregistré ; `&occupant=X` dit qui l'appelant croit sur le siège de départ, et si quelqu'un d'autre l'occupe, c'est `409` sans écriture.
 

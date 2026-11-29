@@ -52,15 +52,4 @@ class WipeBackupPlanFileTest {
         assertThat(yaml).contains("\nplan:");
         assertThat(WipeBackupService.fromDto(read.plan())).isEqualTo(PLAN);
     }
-
-    @Test
-    void aFileWithoutAPlanSectionIsLeftAlone() {
-        ScenarioDto scenario = ScenarioYamlReader.readBundledScenario("scenario.yml");
-
-        assertThat(scenario.plan()).isNull();
-        assertThat(WipeBackupService.withLegacyPlan(scenario, PLAN).plan()).isEqualTo(WipeBackupService.toDto(PLAN));
-        // A file already carrying its plan keeps it: the column never overrides the section.
-        ScenarioDto carrying = scenario.withPlan(WipeBackupService.toDto(new PlanBackup(List.of(), List.of())));
-        assertThat(WipeBackupService.withLegacyPlan(carrying, PLAN).plan()).isEqualTo(carrying.plan());
-    }
 }

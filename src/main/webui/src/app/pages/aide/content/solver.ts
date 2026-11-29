@@ -478,7 +478,7 @@ export function buildSolverSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.sansForcee.quand:Les affectations et indisponibilités forcées d'avant la 4.0 ont été converties à la migration : un verrou animateur + créneau sur la place tenue, un jour indisponible sur la fiche. Ce qui ne se convertissait pas (une indisponibilité visant un stand, une affectation que personne ne tenait) est gardé dans une archive jusqu'en 5.0 et signalé au démarrage. Un verrou fige ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau.`,
+          text: $localize`:@@aide.sansForcee.quand:Les affectations et indisponibilités forcées d'avant la 4.0 ont été converties à la migration : un verrou animateur + créneau sur la place tenue, un jour indisponible sur la fiche. Ce qui ne se convertissait pas (une indisponibilité visant un stand, une affectation que personne ne tenait) a été signalé au démarrage par la 4.x et n'est plus gardé depuis la 5.0. Un verrou fige ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau.`,
         },
       ],
       links: [lienVerrouillages(), lienAjustements()],

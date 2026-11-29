@@ -4,7 +4,6 @@ import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.FenetreHoraire;
 import dev.sylvain.planning.domain.HorairesRecurrents;
-import dev.sylvain.planning.domain.ModeHoraire;
 import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
@@ -139,9 +138,7 @@ public class StandService {
      */
     @RefusedWhileFrozen(ReferentialFamily.STANDS)
     public Stand create(Stand stand) {
-        if (stand.carriesBothScheduleForms()) {
-            settleScheduleForms(stand, List.of());
-        }
+        refuseRetiredScheduleKeys(stand);
         // A new stand has nothing stored to be unfolded from: whatever a client marked is a typed plage.
         stand.getPlages().forEach(plage -> {
             plage.setDepliee(false);
@@ -265,15 +262,15 @@ public class StandService {
         return repository.findStand(id);
     }
 
-    private static void settleScheduleForms(Stand stand, List<PlageStand> stored) {
-        Set<ModeHoraire> contradictory = stand.settleDeprecatedLists(stored);
-        if (!contradictory.isEmpty()) {
-            throw new BusinessError.Invalid("La fiche porte \"plages\" et "
-                    + (contradictory.size() > 1
-                            ? "\"ouvertures\" et \"indisponibilites\""
-                            : contradictory.contains(ModeHoraire.OUVERTURE) ? "\"ouvertures\"" : "\"indisponibilites\"")
-                    + " qui ne disent pas la même chose, et aucune ne reprend ce qui est enregistré : "
-                    + "n'en envoyer qu'une (plages), ou la modifier seule");
+    /**
+     * {@code ouvertures} and {@code indisponibilites}, the per-mode lists of 3.x, left the wire in 5.0.
+     * Refused by name rather than ignored: a body that carries only them would save a stand open all day.
+     */
+    private static void refuseRetiredScheduleKeys(Stand stand) {
+        if (!stand.getRetiredKeysSent().isEmpty()) {
+            throw new BusinessError.Invalid("La fiche porte \"" + String.join("\" et \"", stand.getRetiredKeysSent())
+                    + "\", retirées en 5.0 : les horaires d'un stand s'envoient dans \"plages\", chaque plage avec son "
+                    + "\"mode\" (OUVERTURE ou FERMETURE)");
         }
     }
 
@@ -293,13 +290,8 @@ public class StandService {
         // A write without a stamp has not read the stand it replaces: an overwrite after a 409, a client
         // that knows nothing of plages.
         boolean blind = stand.getModifieLe() == null;
-        Stand stored =
-                blind || stand.carriesBothScheduleForms() || !stand.getPlages().isEmpty()
-                        ? repository.findStand(id)
-                        : null;
-        if (stand.carriesBothScheduleForms()) {
-            settleScheduleForms(stand, stored.getPlages());
-        }
+        refuseRetiredScheduleKeys(stand);
+        Stand stored = blind || !stand.getPlages().isEmpty() ? repository.findStand(id) : null;
         if (blind) {
             keepConsignePlages(stand, stored.getPlages());
         }

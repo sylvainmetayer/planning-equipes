@@ -94,15 +94,6 @@ class DeplacementResourceTest {
                 .body("animateurSourceId", equalTo(avant.get(sieges[0])))
                 .body("animateurCibleId", equalTo(avant.get(sieges[1])))
                 .body("scoreAvant", notNullValue());
-        // The 3.x POST stays an alias until 5.0.
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .when()
-                .post("/api/postes/" + sieges[0] + "/deplacement/simulation?cible=" + sieges[1])
-                .then()
-                .statusCode(200)
-                .body("posteCibleId", equalTo(sieges[1]))
-                .body("animateurCibleId", equalTo(avant.get(sieges[1])));
         assertThat(occupants(PersistedPlan.read("E1")))
                 .as("a simulation writes nothing")
                 .isEqualTo(avant);

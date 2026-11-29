@@ -13,7 +13,7 @@ const VERDICT: ScoreSentence = {
   liens: [
     {
       texte: 'Places pourvues',
-      route: '/constraints',
+      route: '/regles',
       parametres: {},
       fragment: 'posteDoitEtrePourvu',
     },
@@ -80,7 +80,7 @@ describe('ScoreReadingPanel', () => {
     expect(phrases[0].className).toContain('lecture-score-bloquant');
     const ruleLink = phrases[0].querySelector('a');
     expect(ruleLink?.textContent).toBe('Places pourvues');
-    expect(ruleLink?.getAttribute('href')).toBe('/constraints#posteDoitEtrePourvu');
+    expect(ruleLink?.getAttribute('href')).toBe('/regles#posteDoitEtrePourvu');
     expect(phrases[1].querySelector('a')?.getAttribute('href')).toBe('/journee?date=2026-07-12');
   });
 

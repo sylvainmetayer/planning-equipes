@@ -10,6 +10,7 @@ import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -26,9 +27,6 @@ import java.util.List;
  * <b>all</b> editions — comparing 2025 to 2026 is the point, and a row survives
  * the deletion of its edition —, and the <b>realised</b> against the published
  * plan, of the edition in force.
- *
- * <p>{@code /kpi/historique} and {@code /planning/realise} stay as deprecated
- * aliases until 5.0 ({@link KpiResource}, {@link RealiseResource}).</p>
  *
  * <p>The indicators' deletion takes an id, not an edition: the row deleted is
  * one of those the caller has just been shown — including the rows of an
@@ -58,7 +56,10 @@ public class MesuresEditionResource {
     @DELETE
     @Path("/indicateurs/{id}")
     public Response deleteIndicator(@PathParam("id") long id) {
-        return KpiResource.delete(kpiHistoriqueService, id);
+        if (!kpiHistoriqueService.delete(id)) {
+            throw new NotFoundException("Unknown KPI history row: " + id);
+        }
+        return Response.noContent().build();
     }
 
     /**

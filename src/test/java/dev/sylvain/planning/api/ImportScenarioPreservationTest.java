@@ -37,6 +37,7 @@ class ImportScenarioPreservationTest {
     private static final String EMAIL_ALICE = "alice-import@example.org";
 
     private static final String SCENARIO = """
+            schemaVersion: 7
             festival:
               dateDebut: 2026-07-15
 

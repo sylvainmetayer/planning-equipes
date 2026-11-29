@@ -36,7 +36,7 @@ The five required keys make a **public instance** fail to start when empty, like
 
 Pay attention to `conservation`: this period is shown in the privacy policy and **nothing in the code enforces it**. Announce only what you will keep, through the [annual purge](conservation-des-donnees.md#la-purge-annuelle).
 
-The seven old variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) are still read throughout 4.x, with a startup warning, and removed in 5.0 ([Moving from 3.x to 4.0](passer-a-la-4-0.md)).
+The seven old variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) are no longer read since 5.0: startup names those still set, and a public instance that carries its notices through them alone refuses to start ([Moving from 4.x to 5.0](passer-a-la-5-0.md)).
 
 ## The accessibility statement
 

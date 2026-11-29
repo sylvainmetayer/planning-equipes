@@ -28,7 +28,7 @@ There is no weighting history any more. `GET /api/constraints/{name}/historique`
 
 - Each row says **which rule** (`entiteId`), **which action** (`CONTRAINTE_ACTIVEE`, `CONTRAINTE_DESACTIVEE`, `CONTRAINTE_PONDEREE`, `CONTRAINTE_NIVEAU`), **when** and **by whom**, and never the value: the journal keeps only names and expires.
 - The weighting under which a solve ran is still stored with the KPI row (`kpi.dosage`) and with the plan (`planning_resolution.dosage`, copied by each snapshot): it is taken just before the solver starts, and a weight changed during the solve applies to the next one. It keeps only what departs from a default: `weights` (deviation from the deployment), `disabled` and `enabled` (deviation from the catalogue), plus `instanceWeights`, the deployment's weights. `null` on an old row means "weighting unknown", never "default".
-- The old rows are not migrated: migration `V158` renames the table to `ponderation_contrainte_historique_avant_4_0`, which 5.0 deletes; the application neither reads nor exports it.
+- The old rows were not migrated: 4.0 kept them in an archive that 5.0 dropped (migration `V171`).
 
 Each row of `GET /api/mesures-edition/indicateurs` carries `kpi.couvertureParJour`: by ISO date, `{ postes, pourvus }`, seats and never people, which stays compatible with the unlimited retention of this history. The sums of the days equal `postesTotal` and `postesPourvus`. The key is `null` on an old row and on a snapshot recomputed in degraded mode: the reader says "not measured", never "empty day". The `kpi` column is a `jsonb`, and `lister_mesures_edition` (MCP) returns it as is.
 
@@ -78,7 +78,7 @@ The analysis lives in memory and the plan in the database. A restart is therefor
 
 ## Moving an assignment by hand
 
-Two routes: `GET /api/postes/{posteId}/simulation` computes ("Simulate a change" in the seat panel; a `GET`, hence open to a read-only user), `POST /api/postes/{posteId}/deplacement` writes. The former `POST .../deplacement/simulation` stays a deprecated alias until 5.0. The gesture is designated by `?cible=P` (a seat) or `?animateur=A` (a person). The MCP tools are `simuler_affectation` and `modifier_affectation`.
+Two routes: `GET /api/postes/{posteId}/simulation` computes ("Simulate a change" in the seat panel; a `GET`, hence open to a read-only user), `POST /api/postes/{posteId}/deplacement` writes. The former `POST` simulation left the API in 5.0. The gesture is designated by `?cible=P` (a seat) or `?animateur=A` (a person). The MCP tools are `simuler_affectation` and `modifier_affectation`.
 
 The simulation persists nothing. With no body, it reads the verdict on the edition's rules, those the organiser has disabled included: the caller does not have to supply them. The write applies to the saved plan; `&occupant=X` says who the caller believes to be on the origin seat, and if someone else holds it, the answer is `409` with no write.
 

@@ -18,6 +18,7 @@ class ImportScenarioCharsetTest {
     private static final String NOM = "Édition accentuée ñ";
 
     private static final String YAML = """
+            schemaVersion: 7
             edition:
               nom: Édition accentuée ñ
 

@@ -42,22 +42,20 @@ class GroupedVariablesTest {
         assertThat(branding.pdf().palette().headline()).isEqualTo("#1f2933");
     }
 
+    /** The names 4.0 grouped were read through the 4.x; 5.0 reads the grouped keys only. */
     @Test
-    void oldNamesAreStillRead() {
-        SmallRyeConfig config = config(Map.of("LEGAL_HEBERGEUR", "Hébergeur SAS", "BRANDING_PDF_ACCENT", "#123456"));
+    void theNamesRetiredInFiveAreNoLongerRead() {
+        SmallRyeConfig config = config(Map.of(
+                "LEGAL_HEBERGEUR", "Hébergeur SAS",
+                "BRANDING_PDF_ACCENT", "#123456",
+                "LEGAL_MENTIONS", "contact=",
+                "LEGAL_CONTACT", "old@example.invalid"));
 
-        assertThat(config.getConfigMapping(ConfigMentionsLegales.class).hebergeur())
-                .contains("Hébergeur SAS");
+        ConfigMentionsLegales legal = config.getConfigMapping(ConfigMentionsLegales.class);
+        assertThat(legal.hebergeur()).isEmpty();
+        assertThat(legal.contact()).isEmpty();
         assertThat(config.getConfigMapping(ConfigBranding.class).pdf().palette().accent())
-                .isEqualTo("#123456");
-    }
-
-    @Test
-    void theGroupedKeyWinsOverTheOldName() {
-        SmallRyeConfig config = config(Map.of("LEGAL_MENTIONS", "contact=new@example.invalid", "LEGAL_CONTACT", "old"));
-
-        assertThat(config.getConfigMapping(ConfigMentionsLegales.class).contact())
-                .contains("new@example.invalid");
+                .isEqualTo("#3a6ea5");
     }
 
     @Test
@@ -68,12 +66,11 @@ class GroupedVariablesTest {
     }
 
     @Test
-    void warningsNameOldVariablesUnknownKeysAndNeverValues() {
-        String secret = java.util.UUID.randomUUID().toString();
-        Map<String, String> env = Map.of("LEGAL_CONTACT", secret, "BRANDING_IMAGES", "logo=a;logoo=b;oups");
+    void warningsNameUnknownKeysAndNeverValues() {
+        Map<String, String> env = Map.of("BRANDING_IMAGES", "logo=a;logoo=b;oups");
 
         assertThat(GroupedVariables.warnings(env::get))
-                .anyMatch(l -> l.contains("LEGAL_CONTACT") && l.contains("LEGAL_MENTIONS") && !l.contains(secret))
+                .hasSize(2)
                 .anyMatch(l -> l.contains("logoo") && l.contains("n'existe pas"))
                 .anyMatch(l -> l.contains("segment") && l.contains("clé=valeur"))
                 .noneMatch(l -> l.contains("oups"));
@@ -88,14 +85,6 @@ class GroupedVariablesTest {
                 .containsEntry("base-legale", "art. 6.1.b=contrat")
                 .hasSize(2);
         assertThat(GroupedVariables.parse("")).isEmpty();
-    }
-
-    @Test
-    void anEmptyGroupedKeyFallsBackToTheOldName() {
-        SmallRyeConfig config = config(Map.of("LEGAL_MENTIONS", "contact=", "LEGAL_CONTACT", "old@example.invalid"));
-
-        assertThat(config.getConfigMapping(ConfigMentionsLegales.class).contact())
-                .contains("old@example.invalid");
     }
 
     /**

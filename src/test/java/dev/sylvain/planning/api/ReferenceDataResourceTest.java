@@ -41,6 +41,7 @@ class ReferenceDataResourceTest {
     @Test
     void invalidScenarioFileReportsStructuralErrors() {
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: 2026-07-08
                 creneaux:

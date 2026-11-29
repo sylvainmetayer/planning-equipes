@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 14 : dix jours, relève à effectif plein pendant le repas, coupure 45 min.
 # En semaine deux vacations qui se recouvrent d'un quart d'heure à la relève
 # (13 h-17 h, 16 h 45-19 h). Le week-end la journée ouvre plus tôt et se lit en
@@ -11,8 +11,9 @@ schemaVersion: 2
 festival:
   dateDebut: 2027-08-30
 
-parametresLegaux:
-  coupureRepasMinutes: 45
+parametres:
+  legal:
+    coupureRepasMinutes: 45
 
 creneaux:
   - id: J1-V1

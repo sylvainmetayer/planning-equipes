@@ -219,7 +219,7 @@ class RealisedVsPlannedServiceTest {
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .delete("/api/planning/snapshots/" + premiere)
+                .delete("/api/planning/versions/" + premiere)
                 .then()
                 .statusCode(409)
                 .body("message", containsString("10/07/2026"))
@@ -227,7 +227,7 @@ class RealisedVsPlannedServiceTest {
         // A publication no elapsed day was measured against goes like any snapshot.
         given().header("X-Edition-Id", "E1")
                 .when()
-                .delete("/api/planning/snapshots/" + anterieure)
+                .delete("/api/planning/versions/" + anterieure)
                 .then()
                 .statusCode(204);
 
@@ -243,7 +243,7 @@ class RealisedVsPlannedServiceTest {
 
         String csv = given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/planning/realise/export")
+                .get("/api/mesures-edition/realise/export")
                 .then()
                 .statusCode(200)
                 .extract()

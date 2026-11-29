@@ -84,9 +84,9 @@ test.beforeAll(async ({ playwright }, testInfo) => {
     const ferme = await admin.put(`/api/stands/${voisin['id']}`, {
       data: {
         ...voisin,
-        indisponibilites: [
-          ...(voisin['indisponibilites'] as unknown[]),
-          { date: JOUR, heureDebut: '00:00:00', heureFin: null, motif: 'e2e' },
+        plages: [
+          ...(voisin['plages'] as unknown[]),
+          { mode: 'FERMETURE', date: JOUR, heureDebut: '00:00:00', heureFin: null, motif: 'e2e' },
         ],
       },
     });

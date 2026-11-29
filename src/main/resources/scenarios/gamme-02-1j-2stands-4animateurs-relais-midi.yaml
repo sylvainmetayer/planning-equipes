@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 2 : la rotation du midi, saisie comme une organisation la tape.
 # Une journée type en quatre vacations jointives dont deux vacations de midi.
 # Quatre animateurs pour deux places par vacation, deux stands d'une personne :
@@ -31,7 +31,7 @@ creneaux:
     heureDebut: "14:00"
     heureFin: "18:00"
 
-journeesTypes:
+gabarits:
   - nom: "Journée unique"
     vacations:
       - heureDebut: "10:00"

@@ -156,23 +156,19 @@ class PublicationCibleeTest {
 
     /* -------------------------------- Limites ------------------------------ */
 
-    /** A client of the 3.x still sends « exclusions »: nobody is left out any more. */
+    /** A client of the 3.x still sends « exclusions »: refused by name since 5.0, and nobody is written to. */
     @Test
-    void theFormerExclusionsFieldIsIgnoredAndEverybodyIsTold() {
-        JsonPath rapport = given().header("X-Edition-Id", "E1")
+    void theFormerExclusionsFieldIsRefusedByNameAndNobodyIsTold() {
+        given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)
                 .body(Map.of("exclusions", List.of("EXC-A", "EXC-B")))
                 .when()
                 .post("/api/planning/publication")
                 .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath();
+                .statusCode(400)
+                .body("message", org.hamcrest.Matchers.containsString("\"exclusions\" a été retirée en 5.0"));
 
-        assertThat(rapport.getInt("envoyes")).isEqualTo(2);
-        assertThat(rapport.getList("differes")).isEmpty();
-        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).hasSize(1);
-        assertThat(mailbox.getMailsSentTo(EMAIL_BRUNO)).hasSize(1);
+        assertThat(mailbox.getTotalMessagesSent()).isZero();
     }
 
     /** Targeting nobody the preview names is refused rather than publishing to nobody. */

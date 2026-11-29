@@ -69,12 +69,6 @@ class IdColumnsInventoryStructuralTest {
             Map.entry(
                     "mesure_edition.typologie_id",
                     "a game category id of that edition, empty for the whole event's row; its name is kept beside"),
-            Map.entry("contrainte_ad_hoc_avant_4_0.stand_id", "archive of contrainte_ad_hoc, dropped in 5.0"),
-            // The two tables V148 replaced, kept as archives until 5.0.
-            Map.entry("kpi_historique_avant_4_0.edition_id", "archive of kpi_historique, dropped in 5.0"),
-            Map.entry("kpi_historique_avant_4_0.kpi", "archive of kpi_historique, dropped in 5.0"),
-            Map.entry("kpi_realise_avant_4_0.edition_id", "archive of kpi_realise, dropped in 5.0"),
-            Map.entry("kpi_realise_avant_4_0.typologie_id", "archive of kpi_realise, dropped in 5.0"),
             Map.entry("planning_resolution.dosage", "rule names and weights, no id"),
             Map.entry(
                     "webhook.chat_id",
@@ -95,10 +89,6 @@ class IdColumnsInventoryStructuralTest {
                     "who a publication was sent to; the trace outlives the fiche"),
             Map.entry("publication_destinataire.changements", "sentences, no id"),
             Map.entry("publication_destinataire.demandes", "sentences, no id"),
-            Map.entry(
-                    "sauvegarde_avant_vidage.plan",
-                    "standId, creneauId and animateurId of every seat and lock as they were before the wipe — found"
-                            + " again by natural keys on restore, never joined on (ADR 0084)"),
             Map.entry(
                     "solver_job.perimetre", "animateurIds and standIds of a solve's scope, kept in the solve history"),
             Map.entry(

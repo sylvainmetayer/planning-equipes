@@ -155,7 +155,7 @@ class NotificationWriterTest {
                 .contains("Édition : Année 2026")
                 .contains("Score : 0hard/-3medium/-120soft")
                 .contains("toutes les règles impératives sont tenues")
-                .contains("https://planning.example.org/problemes");
+                .contains("https://planning.example.org/diagnostic?onglet=problemes");
     }
 
     @Test
@@ -391,7 +391,7 @@ class NotificationWriterTest {
                 .contains("8 mars 2026 à 04:00")
                 .contains("No space left on device")
                 .contains("Dernière sauvegarde réussie : 7 mars 2026 à 04:00")
-                .contains("https://planning.example.org/parametres?onglet=globaux");
+                .contains("https://planning.example.org/parametres?onglet=instance");
         assertThat(courrier.html()).contains("No space left on device");
     }
 

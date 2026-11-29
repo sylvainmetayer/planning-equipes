@@ -1,7 +1,7 @@
 // « Versions du plan » (issue #702) and « Comparer deux versions » (issue #272):
 // the versions and the finished solves in one table, the comparator on its own
 // screen. What only a browser proves: two ticked rows open that screen, the
-// address keeps the pair, and the former screens land on their successor.
+// address keeps the pair, and the editions' comparison is a view of it.
 
 import { APIRequestContext, expect, test } from '@playwright/test';
 import { contexteAdmin, pageAdmin, seedPlanning } from './support';
@@ -74,15 +74,15 @@ test('deux lignes cochées ouvrent « Comparer deux versions », et l’adresse 
   await page.context().close();
 });
 
-test('les anciennes adresses des versions mènent à la nouvelle page', async ({ browser }) => {
+test('les anciennes adresses des versions ne mènent plus nulle part', async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
-  for (const ancienne of ['/instantanes', '/comparateur', '/kpi?rang=2&dosage=x']) {
+  // 5.0: no route any more, so the wildcard sends each of them home.
+  for (const ancienne of ['/instantanes', '/comparateur', '/kpi', '/versions']) {
     await page.goto(ancienne);
-    await expect(page, ancienne).toHaveURL(/\/journee\?onglet=versions$/);
-    await expect(page.getByRole('heading', { level: 2, name: 'Versions du plan' })).toBeVisible();
+    await expect.poll(() => new URL(page.url()).pathname, { message: ancienne }).toBe('/');
   }
-  // The editions' comparison, now a view of « Comparer deux versions », keeps its pair.
-  await page.goto('/editions/comparer?a=E1&b=E2');
+  // The editions' comparison is a view of « Comparer deux versions », its pair in the address.
+  await page.goto('/comparer?vue=editions&a=E1&b=E2');
   await expect(page).toHaveURL(/\/comparer\?vue=editions&a=E1&b=E2/);
   await page.context().close();
 });

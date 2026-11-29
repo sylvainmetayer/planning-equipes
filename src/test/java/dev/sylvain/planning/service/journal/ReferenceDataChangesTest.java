@@ -72,7 +72,7 @@ class ReferenceDataChangesTest {
                         "STAND_CREE",
                         "OUVERTURES_SAISIES",
                         "CRENEAU_SUPPRIME",
-                        "JOURNEES_TYPES_APPLIQUEES",
+                        "CRENEAUX_GENERES",
                         "EMPLACEMENT_MODIFIE",
                         "TYPOLOGIE_CREEE",
                         "AJUSTEMENT_CREE",
@@ -96,8 +96,17 @@ class ReferenceDataChangesTest {
     }
 
     @Test
-    void everyFlaggedActionIsAnActionOfTheInventory() {
-        assertThat(CatalogueActions.actions().keySet()).containsAll(CatalogueActions.codesChangingData());
+    void everyFlaggedActionIsOneTheJournalMayHold() {
+        assertThat(CatalogueActions.codesChangingData())
+                .allSatisfy(code -> assertThat(CatalogueActions.recorded(code)).isPresent());
+    }
+
+    /** A line a 4.x wrote under an action 5.0 can no longer write still counts against the saved plan. */
+    @Test
+    void aRetiredActionThatChangedTheProblemStillCounts() {
+        ReferenceDataChanges changes = ReferenceDataChanges.of(Map.of("CRENEAUX_DERIVES", 2), List.of());
+
+        assertThat(changes.total()).isEqualTo(2);
     }
 
     private static EntreeJournal entree(String action, String entite, String entiteId) {

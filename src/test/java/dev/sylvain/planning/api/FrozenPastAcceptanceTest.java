@@ -227,8 +227,7 @@ class FrozenPastAcceptanceTest {
         // who does not already hold that seat, which would be refused first.
         given().header("X-Edition-Id", "E1")
                 .when()
-                .post("/api/postes/" + siegeAVenir + "/deplacement/simulation?animateur="
-                        + firstHolderOn(J1, holderOf(siegeAVenir)))
+                .get("/api/postes/" + siegeAVenir + "/simulation?animateur=" + firstHolderOn(J1, holderOf(siegeAVenir)))
                 .then()
                 .statusCode(200);
     }

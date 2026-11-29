@@ -47,9 +47,9 @@ export const ONGLETS_ADMIN: readonly OngletParametres[] = ['comptes', 'instance'
 
 /**
  * Reads the `onglet` query param. `globaux` was the instance tab's former
- * name: a bookmark on it lands on `instance`. `legaux` and `emails` are redirected
- * before the page opens (`parametresOngletsDeplaces`) to the section that holds them;
- * anything else unknown is the edition tab, the one the page opens on.
+ * name, which the backup mails printed until 5.0: a mail already sent still
+ * lands on `instance`. Anything else unknown is the edition tab, the one the
+ * page opens on.
  */
 export function readOngletParametres(value: string | null): OngletParametres {
   if (value === 'globaux') {

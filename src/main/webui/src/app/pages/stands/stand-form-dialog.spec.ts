@@ -9,6 +9,7 @@
 // unique per row: two controls sharing a name inside one form silently
 // overwrite each other's registration.
 
+import { plagesOf, openingsOf } from '../../core/horaire-stand';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
@@ -49,8 +50,6 @@ function stand(overrides: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...overrides,
   };
@@ -183,16 +182,19 @@ function pavillon(): Stand {
     nom: 'Pavillon',
     effectifMax: 4,
     horaires: [regle({ id: 7, fenetres: [{ heureDebut: '14:00', heureFin: null, effectif: 3 }] })],
-    ouvertures: [
-      {
-        id: 11,
-        date: '2026-07-15',
-        heureDebut: '10:00',
-        heureFin: '12:00',
-        motif: null,
-        effectif: null,
-      },
-    ],
+    plages: plagesOf(
+      [
+        {
+          id: 11,
+          date: '2026-07-15',
+          heureDebut: '10:00',
+          heureFin: '12:00',
+          motif: null,
+          effectif: null,
+        },
+      ],
+      [],
+    ),
   });
 }
 
@@ -603,16 +605,19 @@ describe('StandFormDialog', () => {
         effectifMin: 2,
         effectifMax: 4,
         horaires: [regle({ fenetres: [{ heureDebut: '10:00', heureFin: '12:00' }] })],
-        ouvertures: [
-          {
-            id: null,
-            date: '2026-07-14',
-            heureDebut: '14:00',
-            heureFin: null,
-            motif: null,
-            effectif: null,
-          },
-        ],
+        plages: plagesOf(
+          [
+            {
+              id: null,
+              date: '2026-07-14',
+              heureDebut: '14:00',
+              heureFin: null,
+              motif: null,
+              effectif: null,
+            },
+          ],
+          [],
+        ),
       }),
     );
     await fixture.whenStable();
@@ -664,16 +669,19 @@ describe('StandFormDialog', () => {
       stand({
         id: 's8',
         effectifMax: 6,
-        ouvertures: [
-          {
-            id: null,
-            date: '2026-07-14',
-            heureDebut: '14:00',
-            heureFin: null,
-            motif: null,
-            effectif: 0,
-          },
-        ],
+        plages: plagesOf(
+          [
+            {
+              id: null,
+              date: '2026-07-14',
+              heureDebut: '14:00',
+              heureFin: null,
+              motif: null,
+              effectif: 0,
+            },
+          ],
+          [],
+        ),
       }),
     );
     await fixture.whenStable();
@@ -699,7 +707,7 @@ describe('StandFormDialog', () => {
     root(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     const payload = savedStand(save);
-    expect(payload.ouvertures[0].effectif).toBe(5);
+    expect(openingsOf(payload)[0].effectif).toBe(5);
   });
 
   it('refuses a window asking for more than the stand can hold, and says so', async () => {
@@ -735,12 +743,10 @@ describe('StandFormDialog', () => {
   it('refuses a day carrying both a closure and an opening', async () => {
     const { fixture } = mount(
       stand({
-        indisponibilites: [
-          { id: null, date: '2026-07-14', heureDebut: '10:00', heureFin: null, motif: null },
-        ],
-        ouvertures: [
-          { id: null, date: '2026-07-14', heureDebut: '14:00', heureFin: null, motif: null },
-        ],
+        plages: plagesOf(
+          [{ id: null, date: '2026-07-14', heureDebut: '14:00', heureFin: null, motif: null }],
+          [{ id: null, date: '2026-07-14', heureDebut: '10:00', heureFin: null, motif: null }],
+        ),
       }),
     );
     await fixture.whenStable();
@@ -804,7 +810,7 @@ describe('StandFormDialog', () => {
     expect(payload.horaires[0].fenetres).toEqual([
       { heureDebut: '14:00', heureFin: null, effectif: 3 },
     ]);
-    expect(payload.ouvertures[0].id).toBeNull();
+    expect(openingsOf(payload)[0].id).toBeNull();
   });
 
   it('warns when a copied window asks for more than this stand holds, until the maximum is raised', async () => {

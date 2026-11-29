@@ -6,8 +6,7 @@ import io.smallrye.config.ConfigValue;
 
 /**
  * Answers the {@code planning.legal.*} and {@code planning.branding.*}
- * properties from the grouped variables of {@link GroupedVariables}, falling
- * back to the old variable names. Registered in
+ * properties from the grouped variables of {@link GroupedVariables}. Registered in
  * {@code META-INF/services/io.smallrye.config.ConfigSourceInterceptor}. It
  * asks the other sources for the variable by name, so it reads the environment
  * exactly as {@code application.properties} placeholders do.

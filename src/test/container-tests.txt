@@ -77,7 +77,6 @@ dev/sylvain/planning/api/ImportScenarioContraintesTest.java
 dev/sylvain/planning/api/ImportScenarioJourneesTypesTest.java
 dev/sylvain/planning/api/ImportScenarioPreservationTest.java
 dev/sylvain/planning/api/ImportScenarioTargetEditionTest.java
-dev/sylvain/planning/api/ImportsRetiresResourceTest.java
 dev/sylvain/planning/api/JourJResourceTest.java
 dev/sylvain/planning/api/JoursFeriesResourceTest.java
 dev/sylvain/planning/api/KpiHistoriqueResourceTest.java
@@ -194,6 +193,7 @@ dev/sylvain/planning/service/referentiel/ReferentielCsvExportServiceTest.java
 dev/sylvain/planning/service/referentiel/StandHoraireDatesMigrationTest.java
 dev/sylvain/planning/service/referentiel/WeightHistoryArchiveMigrationTest.java
 dev/sylvain/planning/service/scenario/ScenarioLadderImportTest.java
+dev/sylvain/planning/service/schema/ArchivesRemovalMigrationTest.java
 dev/sylvain/planning/service/schema/SchemaCompatibilityGuardTest.java
 dev/sylvain/planning/service/solve/AgeCapMergeMigrationTest.java
 dev/sylvain/planning/service/solve/AgeWeeklyCapMergeMigrationTest.java

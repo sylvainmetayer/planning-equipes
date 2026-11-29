@@ -111,24 +111,6 @@ public class ScenarioMcpTools {
                         : scenarioImportService.importYaml(yaml));
     }
 
-    @Deprecated
-    @Tool(
-            name = "importer_scenario_yaml",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser importer_scenario (yaml). "
-                    + "Importe un scénario fourni sous forme de contenu YAML (même format que l'export). "
-                    + "Opération destructive : remplace les données de référence existantes.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    ImportResult importScenarioYaml(
-            @ToolArg(description = "Contenu YAML du scénario") String yaml,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toImportResult(scenarioImportService.importYaml(yaml));
-    }
-
     @Computes
     @Tool(
             name = "diagnostiquer_scenario",
@@ -145,20 +127,7 @@ public class ScenarioMcpTools {
         return validateScenarioYaml(yaml);
     }
 
-    @Deprecated
-    @Computes
-    @Tool(
-            name = "valider_scenario_yaml",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser diagnostiquer_scenario. "
-                    + "Valide la structure d'un scénario YAML sans rien importer. Renvoie la liste des erreurs "
-                    + "trouvées, vide si le fichier est valide.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    ValidationResult validateScenarioYaml(@ToolArg(description = "Contenu YAML du scénario") String yaml) {
+    private ValidationResult validateScenarioYaml(String yaml) {
         ScenarioCheck.Report report = ScenarioCheck.check(yaml);
         return new ValidationResult(report.erreurs().isEmpty(), report.erreurs(), report.avertissements());
     }
@@ -179,25 +148,6 @@ public class ScenarioMcpTools {
         return reset();
     }
 
-    @Deprecated
-    @Tool(
-            name = "reinitialiser_donnees",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser supprimer_donnees_edition. "
-                    + "Vide entièrement UNE ÉDITION : stands, créneaux, animateurs, affectations et "
-                    + "contraintes ad hoc de l'édition ciblée, les autres éditions n'y touchent pas. Opération "
-                    + "destructive, à ne lancer que sur demande explicite : seul un administrateur peut la défaire, "
-                    + "en restaurant la sauvegarde prise juste avant le vidage, référentiel et planning compris.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    ResetResult resetData(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return reset();
-    }
-
-    /** Shared by the tool and its former name: never another @Tool, whose interceptor would journal twice. */
     private ResetResult reset() {
         persistenceService.clearDatabase();
         Edition videe = editionService.editionCourante();

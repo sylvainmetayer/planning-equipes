@@ -215,6 +215,7 @@ class PlanningServiceScenarioAllerRetourTest {
     @Test
     void anOlderFileWithNumericIdsStaysReadable() {
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: '2026-07-08'
                 creneaux:

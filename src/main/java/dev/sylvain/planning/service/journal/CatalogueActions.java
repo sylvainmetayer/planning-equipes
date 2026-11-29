@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Every action the application knows how to write down, and how it reads in
@@ -58,15 +59,12 @@ public final class CatalogueActions {
     private static final String CRENEAU_MODIFIE = "CRENEAU_MODIFIE";
     private static final String CRENEAU_SUPPRIME = "CRENEAU_SUPPRIME";
     private static final String CRENEAUX_SUPPRIMES = "CRENEAUX_SUPPRIMES";
-    private static final String CRENEAUX_RECURRENTS_CREES = "CRENEAUX_RECURRENTS_CREES";
-    private static final String CRENEAUX_DERIVES = "CRENEAUX_DERIVES";
     private static final String CRENEAUX_GENERES = "CRENEAUX_GENERES";
     private static final String JOURNEE_TYPE_CREEE = "JOURNEE_TYPE_CREEE";
     private static final String JOURNEE_TYPE_MODIFIEE = "JOURNEE_TYPE_MODIFIEE";
     private static final String JOURNEE_TYPE_DEFINIE = "JOURNEE_TYPE_DEFINIE";
     private static final String JOURNEE_TYPE_SUPPRIMEE = "JOURNEE_TYPE_SUPPRIMEE";
     private static final String CALENDRIER_JOURNEES_TYPES_MODIFIE = "CALENDRIER_JOURNEES_TYPES_MODIFIE";
-    private static final String JOURNEES_TYPES_APPLIQUEES = "JOURNEES_TYPES_APPLIQUEES";
     private static final String JOURNEES_TYPES_RECONNUES = "JOURNEES_TYPES_RECONNUES";
     private static final String EMPLACEMENT_CREE = "EMPLACEMENT_CREE";
     private static final String EMPLACEMENT_MODIFIE = "EMPLACEMENT_MODIFIE";
@@ -78,8 +76,6 @@ public final class CatalogueActions {
     private static final String AJUSTEMENT_SUPPRIME = "AJUSTEMENT_SUPPRIME";
     private static final String VERROU_POSE = "VERROU_POSE";
     private static final String VERROU_RETIRE = "VERROU_RETIRE";
-    private static final String JOURNEE_VALIDEE = "JOURNEE_VALIDEE";
-    private static final String JOURNEE_VALIDATION_RETIREE = "JOURNEE_VALIDATION_RETIREE";
     private static final String JOURNEE_ETAT_CHANGE = "JOURNEE_ETAT_CHANGE";
     private static final String CONSIGNE_POSEE = "CONSIGNE_POSEE";
     private static final String CONSIGNE_LEVEE = "CONSIGNE_LEVEE";
@@ -91,8 +87,6 @@ public final class CatalogueActions {
     private static final String EDITION_ACTIVEE = "EDITION_ACTIVEE";
     private static final String EDITION_DESACTIVEE = "EDITION_DESACTIVEE";
     private static final String EDITION_SUPPRIMEE = "EDITION_SUPPRIMEE";
-    private static final String GEL_POSE = "GEL_POSE";
-    private static final String GEL_LEVE = "GEL_LEVE";
     private static final String PHASE_CHANGEE = "PHASE_CHANGEE";
     private static final String STRUCTURE_DEBLOQUEE = "STRUCTURE_DEBLOQUEE";
     private static final String STRUCTURE_REFIGEE = "STRUCTURE_REFIGEE";
@@ -205,7 +199,6 @@ public final class CatalogueActions {
     private static final String ANALYSE_FICHIER = "analyse préalable d'un fichier, n'écrit rien";
     private static final String FICHIER_EXEMPLE = "télécharge un fichier d'exemple";
     private static final String PREVISUALISATION = "prévisualisation, n'écrit rien";
-    private static final String SIMULATION = "simulation, n'écrit rien";
 
     private static final Map<String, ActionJournalisee> ACTIONS = new LinkedHashMap<>();
 
@@ -269,8 +262,6 @@ public final class CatalogueActions {
         changesData(CRENEAU_MODIFIE, "Créneau modifié", Entite.CRENEAU);
         changesData(CRENEAU_SUPPRIME, "Créneau supprimé", Entite.CRENEAU);
         changesData(CRENEAUX_SUPPRIMES, "Créneaux supprimés en lot", Entite.CRENEAU);
-        changesData(CRENEAUX_RECURRENTS_CREES, "Créneaux récurrents générés", Entite.CRENEAU);
-        changesData(CRENEAUX_DERIVES, "Créneaux dérivés des horaires des stands", Entite.CRENEAU);
         changesData(CRENEAUX_GENERES, "Créneaux générés (gabarits, horaires des stands ou récurrence)", Entite.CRENEAU);
         // Day templates (ADR 0032): a template or its calendar changes nothing
         // the solver reads until applied; applying does, recognising does not.
@@ -279,7 +270,6 @@ public final class CatalogueActions {
         action(JOURNEE_TYPE_DEFINIE, "Journée type définie", Entite.CRENEAU);
         action(JOURNEE_TYPE_SUPPRIMEE, "Journée type supprimée", Entite.CRENEAU);
         action(CALENDRIER_JOURNEES_TYPES_MODIFIE, "Calendrier des journées types modifié", Entite.CRENEAU);
-        changesData(JOURNEES_TYPES_APPLIQUEES, "Calendrier des journées types appliqué aux créneaux", Entite.CRENEAU);
         action(JOURNEES_TYPES_RECONNUES, "Journées types reconnues depuis les créneaux", Entite.CRENEAU);
 
         /* -------------- Locations and game categories --------------- */
@@ -298,8 +288,6 @@ public final class CatalogueActions {
         // A reading changes nothing a solve is given — it says a human went
         // over that day — so neither of these is `changesData`, even when the
         // validation lays a lock down: that lock writes its own VERROU_POSE.
-        action(JOURNEE_VALIDEE, "Journée relue et acceptée", Entite.PLANNING);
-        action(JOURNEE_VALIDATION_RETIREE, "Validation de journée retirée", Entite.PLANNING);
         // The state of a day (ADR 0121) lays the day lock down when it
         // freezes, and lifts it when it leaves the frozen state: what a solve
         // is given may change, hence changesData.
@@ -320,11 +308,8 @@ public final class CatalogueActions {
         action(EDITION_ACTIVEE, "Édition activée", Entite.EDITION);
         action(EDITION_DESACTIVEE, "Édition désactivée", Entite.EDITION);
         action(EDITION_SUPPRIMEE, "Édition supprimée", Entite.EDITION);
-        // The phase of the edition (ADR 0115), and the 3.x freeze kept as its
-        // alias, move no data a solve reads: they only refuse the writes to
-        // come, hence action().
-        action(GEL_POSE, "Gel du référentiel posé", Entite.EDITION);
-        action(GEL_LEVE, "Gel du référentiel levé", Entite.EDITION);
+        // The phase of the edition (ADR 0115) moves no data a solve reads: it
+        // only refuses the writes to come, hence action().
         action(PHASE_CHANGEE, "Phase de l'édition changée", Entite.EDITION);
         action(STRUCTURE_DEBLOQUEE, "Structure de l'édition publiée débloquée", Entite.EDITION);
         action(STRUCTURE_REFIGEE, "Structure de l'édition publiée refigée", Entite.EDITION);
@@ -554,8 +539,6 @@ public final class CatalogueActions {
         route("CreneauResource#createCreneau", CRENEAU_CREE);
         route("CreneauResource#updateCreneau", CRENEAU_MODIFIE);
         route("CreneauResource#deleteCreneau", CRENEAU_SUPPRIME);
-        route("CreneauResource#createRecurrence", CRENEAUX_RECURRENTS_CREES);
-        route("CreneauResource#applyDerivation", CRENEAUX_DERIVES);
         route("GenerateurCreneauxResource#createGabarit", JOURNEE_TYPE_CREEE);
         route("GenerateurCreneauxResource#updateGabarit", JOURNEE_TYPE_MODIFIEE);
         route("GenerateurCreneauxResource#deleteGabarit", JOURNEE_TYPE_SUPPRIMEE);
@@ -563,12 +546,6 @@ public final class CatalogueActions {
         route("GenerateurCreneauxResource#withdraw", CALENDRIER_JOURNEES_TYPES_MODIFIE);
         route("GenerateurCreneauxResource#apply", CRENEAUX_GENERES);
         route("GenerateurCreneauxResource#reconnaitre", JOURNEES_TYPES_RECONNUES);
-        route("JourneeTypeResource#create", JOURNEE_TYPE_CREEE);
-        route("JourneeTypeResource#update", JOURNEE_TYPE_MODIFIEE);
-        route("JourneeTypeResource#delete", JOURNEE_TYPE_SUPPRIMEE);
-        route("JourneeTypeResource#setCalendrier", CALENDRIER_JOURNEES_TYPES_MODIFIE);
-        route("JourneeTypeResource#apply", JOURNEES_TYPES_APPLIQUEES);
-        route("JourneeTypeResource#reconnaitre", JOURNEES_TYPES_RECONNUES);
 
         route("EmplacementResource#createEmplacement", EMPLACEMENT_CREE);
         route("EmplacementResource#updateEmplacement", EMPLACEMENT_MODIFIE);
@@ -581,8 +558,6 @@ public final class CatalogueActions {
         route("ContrainteAdHocResource#deleteContrainteAdHoc", AJUSTEMENT_SUPPRIME);
         route("VerrouillageResource#create", VERROU_POSE);
         route("VerrouillageResource#delete", VERROU_RETIRE);
-        route("ValidationJourneeResource#accept", JOURNEE_VALIDEE);
-        route("ValidationJourneeResource#withdraw", JOURNEE_VALIDATION_RETIREE);
         route("DayStateResource#set", JOURNEE_ETAT_CHANGE);
         route("ConsigneResource#poser", CONSIGNE_POSEE);
         route("ConsigneResource#lever", CONSIGNE_LEVEE);
@@ -596,8 +571,6 @@ public final class CatalogueActions {
         route("EditionResource#activate", EDITION_ACTIVEE);
         route("EditionResource#deactivate", EDITION_DESACTIVEE);
         route("EditionResource#delete", EDITION_SUPPRIMEE);
-        route("EditionResource#freeze", GEL_POSE);
-        route("EditionResource#lift", GEL_LEVE);
         route("EditionResource#setPhase", PHASE_CHANGEE);
         route("EditionResource#unblockStructure", STRUCTURE_DEBLOQUEE);
         route("EditionResource#refreezeStructure", STRUCTURE_REFIGEE);
@@ -624,13 +597,9 @@ public final class CatalogueActions {
         route("VersionPlanResource#capture", INSTANTANE_CAPTURE);
         route("VersionPlanResource#restore", INSTANTANE_RESTAURE);
         route("VersionPlanResource#delete", INSTANTANE_SUPPRIME);
-        route("PlanSnapshotResource#capture", INSTANTANE_CAPTURE);
-        route("PlanSnapshotResource#restore", INSTANTANE_RESTAURE);
-        route("PlanSnapshotResource#delete", INSTANTANE_SUPPRIME);
         route("PublicationResource#publier", PLANNING_PUBLIE);
         route("EnvoiPlanningResource#sendToOneAnimateur", PLANNING_ENVOYE);
         route("DebugResource#sendTestMail", MAIL_TEST_ENVOYE);
-        route("KpiResource#delete", KPI_SUPPRIME);
         route("MesuresEditionResource#deleteIndicator", KPI_SUPPRIME);
 
         route("PlanningExportResource#exportAllPdfZip", EXPORT_PDF);
@@ -655,17 +624,12 @@ public final class CatalogueActions {
         route("ArchiveEvenementResource#export", EXPORT_ARCHIVE_EVENEMENT);
         route("FormationResource#exportCsv", EXPORT_FORMATION);
         route("AnimateurResource#recordListExport", EXPORT_LISTE_ANIMATEURS);
-        route("RealiseResource#exportCsv", EXPORT_REALISE);
         route("MesuresEditionResource#exportCsv", EXPORT_REALISE);
         route("EditionResource#exportDeltaCsv", EXPORT_DELTA_EDITIONS);
         route("DatabaseResource#importDump", BASE_IMPORTEE);
         route("ReferenceDataResource#importScenario", SCENARIO_IMPORTE);
         route("ReferenceDataResource#importScenarioFile", SCENARIO_IMPORTE);
 
-        route("ParametresResource#updateParametresLegaux", PARAMETRES_LEGAUX_MODIFIES);
-        route("ParametresResource#updateParametresQualite", PARAMETRES_QUALITE_MODIFIES);
-        route("ParametresResource#updateParametresSolveur", PARAMETRES_SOLVEUR_MODIFIES);
-        route("ParametresResource#updateParametresNotifications", PARAMETRES_NOTIFICATIONS_MODIFIES);
         route("ParametresResource#updateLegal", PARAMETRES_LEGAUX_MODIFIES);
         route("ParametresResource#updateOrganisation", PARAMETRES_QUALITE_MODIFIES);
         route("ParametresResource#updateCalcul", PARAMETRES_SOLVEUR_MODIFIES);
@@ -754,7 +718,6 @@ public final class CatalogueActions {
         outil("supprimer_animateur", ANIMATEUR_SUPPRIME);
 
         outil("creer_stand", STAND_CREE);
-        outil("creer_stand_complet", STAND_CREE);
         outil("modifier_stand", STAND_MODIFIE);
         outil("supprimer_stand", STAND_SUPPRIME);
         // A dated plage (forme plage) and clearing the model (forme modele) state their own action (CurrentAction).
@@ -763,19 +726,10 @@ public final class CatalogueActions {
 
         outil("creer_creneau", CRENEAU_CREE);
         outil("modifier_creneau", CRENEAU_MODIFIE);
-        outil("supprimer_creneau", CRENEAU_SUPPRIME);
         outil("supprimer_creneaux", CRENEAUX_SUPPRIMES);
-        outil("creer_creneaux_recurrents", CRENEAUX_RECURRENTS_CREES);
-        outil("generer_creneaux_depuis_stands", CRENEAUX_DERIVES);
         outil("modifier_gabarit", JOURNEE_TYPE_DEFINIE);
         outil("supprimer_gabarit", JOURNEE_TYPE_SUPPRIMEE);
         outil("appliquer_generateur_creneaux", CRENEAUX_GENERES);
-        outil("definir_journee_type", JOURNEE_TYPE_DEFINIE);
-        outil("supprimer_journee_type", JOURNEE_TYPE_SUPPRIMEE);
-        outil("affecter_journee_type", CALENDRIER_JOURNEES_TYPES_MODIFIE);
-        outil("retirer_dates_journee_type", CALENDRIER_JOURNEES_TYPES_MODIFIE);
-        outil("materialiser_journees_types", JOURNEES_TYPES_APPLIQUEES);
-        outil("reconnaitre_journees_types", JOURNEES_TYPES_RECONNUES);
 
         outil("creer_emplacement", EMPLACEMENT_CREE);
         outil("modifier_emplacement", EMPLACEMENT_MODIFIE);
@@ -791,19 +745,13 @@ public final class CatalogueActions {
         outil("modifier_etat_journee", JOURNEE_ETAT_CHANGE);
         outil("appliquer_consigne", CONSIGNE_POSEE);
         outil("supprimer_consigne", CONSIGNE_LEVEE);
-        outil("lever_consigne", CONSIGNE_LEVEE);
         outil("modifier_prereglage_consigne", PREREGLAGE_CONSIGNE_ENREGISTRE);
-        outil("definir_prereglage_consigne", PREREGLAGE_CONSIGNE_ENREGISTRE);
         outil("supprimer_prereglage_consigne", PREREGLAGE_CONSIGNE_SUPPRIME);
 
         // A copy states its own action (CurrentAction); the empty edition is the default.
         outil("creer_edition", EDITION_CREEE);
         // An activation states its own action (CurrentAction); the renaming is the default.
         outil("modifier_edition", EDITION_RENOMMEE);
-        outil("renommer_edition", EDITION_RENOMMEE);
-        outil("dupliquer_edition", EDITION_DUPLIQUEE);
-        outil("activer_edition", EDITION_ACTIVEE);
-        outil("desactiver_edition", EDITION_DESACTIVEE);
         outil("supprimer_edition", EDITION_SUPPRIMEE);
         outil("modifier_phase_edition", PHASE_CHANGEE);
 
@@ -813,14 +761,7 @@ public final class CatalogueActions {
         outil("supprimer_calcul", JOB_SUPPRIME);
         // A move states its own action (CurrentAction); the seat handed over is the default.
         outil("modifier_affectation", AFFECTATION_POSEE);
-        outil("lancer_solveur", SOLVE_LANCE);
-        outil("resoudre_incremental", SOLVE_INCREMENTAL_LANCE);
-        outil("arreter_solveur", SOLVE_ARRETE);
-        outil("supprimer_job", JOB_SUPPRIME);
         outil("supprimer_donnees_edition", PLANNING_REINITIALISE);
-        outil("reinitialiser_donnees", PLANNING_REINITIALISE);
-        outil("deplacer_affectation", AFFECTATION_DEPLACEE);
-        outil("affecter_poste", AFFECTATION_POSEE);
 
         outil("creer_version", INSTANTANE_CAPTURE);
         outil("restaurer_version", INSTANTANE_RESTAURE);
@@ -828,39 +769,25 @@ public final class CatalogueActions {
         outil("publier_planning", PLANNING_PUBLIE);
         outil("envoyer_planning_animateur", PLANNING_ENVOYE);
         outil("envoyer_relance_animateurs", ANIMATEURS_RELANCES);
-        outil("relancer_animateurs", ANIMATEURS_RELANCES);
         outil("supprimer_mesure_edition", KPI_SUPPRIME);
 
         outil("importer_scenario", SCENARIO_IMPORTE);
-        outil("importer_scenario_yaml", SCENARIO_IMPORTE);
 
         // The tool states its section's action (CurrentAction), as each REST
         // section route has its own; this one only names a call refused on an
         // unknown section.
         outil("modifier_parametres", PARAMETRES_MODIFIES);
-        outil("modifier_parametres_legaux", PARAMETRES_LEGAUX_MODIFIES);
-        outil("modifier_parametres_qualite", PARAMETRES_QUALITE_MODIFIES);
-        outil("modifier_parametres_notifications", PARAMETRES_NOTIFICATIONS_MODIFIES);
         // The tool states the setting it changed (CurrentAction): one setting per call.
         outil("modifier_contrainte", CONTRAINTE_PONDEREE);
-        outil("activer_contrainte", CONTRAINTE_ACTIVEE);
-        outil("desactiver_contrainte", CONTRAINTE_DESACTIVEE);
-        outil("modifier_poids_contrainte", CONTRAINTE_PONDEREE);
 
         outil("modifier_sauvegardes", SAUVEGARDE_BASCULEE);
 
         outil("modifier_collecte_disponibilites", COLLECTE_CONFIGUREE);
-        outil("configurer_collecte_disponibilites", COLLECTE_CONFIGUREE);
         // A refusal states its own action (CurrentAction); the application is the default.
         outil("modifier_declaration_disponibilite", DECLARATION_APPLIQUEE);
-        outil("appliquer_declaration_disponibilite", DECLARATION_APPLIQUEE);
-        outil("refuser_declaration_disponibilite", DECLARATION_REFUSEE);
         outil("modifier_foire_echanges", FOIRE_CONFIGUREE);
         // A refusal states its own action (CurrentAction); the acceptance is the default.
         outil("modifier_demande_echange", ECHANGE_ACCEPTE);
-        outil("configurer_foire_echanges", FOIRE_CONFIGUREE);
-        outil("accepter_demande_echange", ECHANGE_ACCEPTE);
-        outil("refuser_demande_echange", ECHANGE_REFUSE);
     }
 
     /**
@@ -886,8 +813,6 @@ public final class CatalogueActions {
         untracked(
                 "AuthResource#choosePassword",
                 "public, the single-use link is the credential and carries no identity: the sign-in that follows is in the admin login journal");
-        untracked("AffectationExplanationResource#simulateSwap", SIMULATION);
-        untracked("AffectationExplanationResource#simulateDeplacement", SIMULATION);
         untracked("AnimateurResource#analyseCsvAnimateurs", ANALYSE_FICHIER);
         untracked(
                 "ResponsableResource#affichette",
@@ -910,16 +835,11 @@ public final class CatalogueActions {
         untracked(
                 "AbonnementIcsResource#planningIcs",
                 "relu par l'agenda de l'animateur toutes les quelques heures, sans geste de sa part");
-        untracked("CreneauResource#previewRecurrence", PREVISUALISATION);
-        untracked("CreneauResource#previewDerivation", PREVISUALISATION);
-        untracked("JourneeTypeResource#previewApplication", PREVISUALISATION);
         untracked("GenerateurCreneauxResource#preview", PREVISUALISATION);
         untracked("GenerateurCreneauxResource#previewReconnaissance", PREVISUALISATION);
-        untracked("JourneeTypeResource#previewReconnaissance", PREVISUALISATION);
         untracked("ConsigneResource#preselection", "lit les stands contre une bande, n'écrit rien");
         untracked("ConsigneResource#apercu", PREVISUALISATION);
         untracked("ConsigneResource#apercuLevee", PREVISUALISATION);
-        untracked("previsualiser_reconnaissance_journees_types", PREVISUALISATION);
         untracked("ConstraintResource#diagnose", "relit l'analyse enregistrée, n'écrit rien");
         untracked("ReferenceDataResource#fileScenarioTarget", "lit un fichier pour en annoncer la cible");
         untracked("ReferenceDataResource#validateScenarioFile", "valide un fichier, n'écrit rien");
@@ -991,6 +911,52 @@ public final class CatalogueActions {
         return Optional.ofNullable(SANS_TRACE.get(cle));
     }
 
+    /**
+     * The actions 5.0 can no longer write, the routes and tools that wrote
+     * them being gone with the 4.x aliases. Their lines stay in the journal of
+     * an instance that used them: each keeps its label, so the history still
+     * reads, and what it says of the problem, so a timeslot generation
+     * journalled by a 4.x still makes the saved plan out of date. They are out
+     * of {@link #actions()}: the filter offers nothing that can no longer happen.
+     */
+    private static final Map<String, ActionJournalisee> RETIRED = Stream.of(
+                    new ActionJournalisee(
+                            "CRENEAUX_RECURRENTS_CREES", "Créneaux récurrents générés", Entite.CRENEAU, true, false),
+                    new ActionJournalisee(
+                            "CRENEAUX_DERIVES",
+                            "Créneaux dérivés des horaires des stands",
+                            Entite.CRENEAU,
+                            true,
+                            false),
+                    new ActionJournalisee(
+                            "JOURNEES_TYPES_APPLIQUEES",
+                            "Calendrier des journées types appliqué aux créneaux",
+                            Entite.CRENEAU,
+                            true,
+                            false),
+                    new ActionJournalisee(
+                            "JOURNEE_VALIDEE", "Journée relue et acceptée", Entite.PLANNING, false, false),
+                    new ActionJournalisee(
+                            "JOURNEE_VALIDATION_RETIREE",
+                            "Validation de journée retirée",
+                            Entite.PLANNING,
+                            false,
+                            false),
+                    new ActionJournalisee("GEL_POSE", "Gel du référentiel posé", Entite.EDITION, false, false),
+                    new ActionJournalisee("GEL_LEVE", "Gel du référentiel levé", Entite.EDITION, false, false))
+            .collect(Collectors.toUnmodifiableMap(ActionJournalisee::code, action -> action));
+
+    /** The action a journal line was written under, current or retired; empty for a code nobody knows. */
+    public static Optional<ActionJournalisee> recorded(String code) {
+        ActionJournalisee action = ACTIONS.get(code);
+        return Optional.ofNullable(action != null ? action : RETIRED.get(code));
+    }
+
+    /** What a journal line says on screen: its action's label, else the code itself. */
+    public static String label(String code) {
+        return recorded(code).map(ActionJournalisee::libelle).orElse(code);
+    }
+
     /** Every action of the inventory, for the screen's filter and for the tests. */
     public static Map<String, ActionJournalisee> actions() {
         return Map.copyOf(ACTIONS);
@@ -1003,9 +969,13 @@ public final class CatalogueActions {
      * factory does not show there.
      */
     public static Set<String> codesChangingData() {
-        return ACTIONS.values().stream()
-                .filter(ActionJournalisee::changesData)
-                .map(ActionJournalisee::code)
+        return Stream.concat(
+                        ACTIONS.values().stream()
+                                .filter(ActionJournalisee::changesData)
+                                .map(ActionJournalisee::code),
+                        RETIRED.values().stream()
+                                .filter(ActionJournalisee::changesData)
+                                .map(ActionJournalisee::code))
                 .collect(Collectors.toUnmodifiableSet());
     }
 

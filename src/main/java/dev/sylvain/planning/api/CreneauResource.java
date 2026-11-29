@@ -1,12 +1,8 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.Creneau;
-import dev.sylvain.planning.domain.FenetreHoraire;
-import dev.sylvain.planning.domain.TypeJoursHoraire;
 import dev.sylvain.planning.service.referentiel.CreneauGridService.DiagnosticGrille;
 import dev.sylvain.planning.service.referentiel.CreneauGridService.RapportGrille;
-import dev.sylvain.planning.service.referentiel.GenerateurCreneaux;
-import dev.sylvain.planning.service.referentiel.GrilleDepuisFenetres;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferenceUsage;
 import dev.sylvain.planning.service.referentiel.WrittenCreneau;
@@ -22,19 +18,13 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.Set;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * CRUD of the timeslot grid, plus the grid read as a whole: the verdict on
  * what is there and the diagnostic of what it looks like — the same
  * operations the MCP tools offer an assistant, reachable from the Créneaux
- * screen. The recurrence and derivation routes are the 3.x paths of the
- * generator ({@link GenerateurCreneauxResource}, ADR 0126), kept until 5.0.
+ * screen. Generating timeslots is {@link GenerateurCreneauxResource} (ADR 0126).
  */
 @Path("/creneaux")
 @Produces(MediaType.APPLICATION_JSON)
@@ -43,141 +33,14 @@ public class CreneauResource {
 
     private final ReferenceDataService referenceDataService;
 
-    private final GenerateurCreneaux generateur;
-
     @Inject
-    public CreneauResource(ReferenceDataService referenceDataService, GenerateurCreneaux generateur) {
+    public CreneauResource(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
-        this.generateur = generateur;
     }
 
     @GET
     public List<Creneau> listCreneaux() {
         return referenceDataService.listCreneaux();
-    }
-
-    /**
-     * A recurrence rule as the screen sends it: the day selector of the stand
-     * horaires, and the windows already structured (the client parses the
-     * compact line). A créneau is the day's amplitude itself, so every window
-     * needs its end.
-     */
-    public record RecurrenceRequest(
-            TypeJoursHoraire jours,
-            LocalDate dateDebut,
-            LocalDate dateFin,
-            Set<DayOfWeek> joursSemaine,
-            Set<LocalDate> dates,
-            Set<LocalDate> exclusions,
-            List<FenetreHoraire> fenetres) {
-
-        GenerateurCreneaux.RegleRecurrence regle() {
-            return new GenerateurCreneaux.RegleRecurrence(
-                    jours, dateDebut, dateFin, joursSemaine, dates, exclusions, fenetres);
-        }
-    }
-
-    /** What a rule produced (or would produce), and the verdict on the resulting grid. */
-    @Schema(requiredProperties = {"nombreGeneres"})
-    public record RapportRecurrence(int nombreGeneres, List<Creneau> creneaux, RapportGrille controle) {
-
-        static RapportRecurrence of(GenerateurCreneaux.Generation resultat) {
-            return new RapportRecurrence(resultat.nombreGeneres(), resultat.creneaux(), resultat.controle());
-        }
-    }
-
-    /**
-     * The créneaux a rule would add, and the verdict on the grid that would
-     * result — nothing written.
-     */
-    @POST
-    @Path("/recurrence/apercu")
-    @Deprecated
-    public RapportRecurrence previewRecurrence(RecurrenceRequest requete) {
-        RequiredBody.require(requete);
-        return RapportRecurrence.of(generateur.preview(GenerateurCreneaux.Demande.recurrence(requete.regle())));
-    }
-
-    /**
-     * Adds the rule's créneaux to the grid: existing ones are left untouched,
-     * a rule that repeats one shows up as {@code DOUBLON} in the verdict.
-     * {@code 400} on a malformed rule.
-     */
-    @POST
-    @Path("/recurrence")
-    @Deprecated
-    public RapportRecurrence createRecurrence(RecurrenceRequest requete) {
-        RequiredBody.require(requete);
-        return RapportRecurrence.of(generateur.apply(GenerateurCreneaux.Demande.recurrence(requete.regle())));
-    }
-
-    /**
-     * What the stands' own hours imply as a grid. {@code heureFermeture} ends
-     * the windows left open-ended ({@code 00:00} for midnight);
-     * {@code dureeMinimaleMinutes} merges the stretches too short to be a
-     * slot (default 15); {@code remplacer} judges — and, on the write,
-     * replaces — the whole grid rather than adding to it.
-     */
-    @Schema(requiredProperties = {"remplacer"})
-    public record DerivationRequest(
-            LocalDate dateDebut,
-            LocalDate dateFin,
-            LocalTime heureFermeture,
-            Integer dureeMinimaleMinutes,
-            boolean remplacer) {
-
-        GrilleDepuisFenetres.Parametres parametres() {
-            return new GrilleDepuisFenetres.Parametres(
-                    dateDebut,
-                    dateFin,
-                    heureFermeture,
-                    dureeMinimaleMinutes == null
-                            ? GrilleDepuisFenetres.DUREE_MINIMALE_PAR_DEFAUT
-                            : dureeMinimaleMinutes);
-        }
-    }
-
-    /** The derived créneaux, the cuts that produced them, the days nothing said anything about, and the verdict. */
-    public record RapportDerivation(
-            int nombreGeneres,
-            List<Creneau> creneaux,
-            List<GrilleDepuisFenetres.Coupure> coupures,
-            List<LocalDate> joursSansFenetre,
-            RapportGrille controle) {
-
-        static RapportDerivation of(GenerateurCreneaux.Generation resultat) {
-            return new RapportDerivation(
-                    resultat.nombreGeneres(),
-                    resultat.creneaux(),
-                    resultat.coupures(),
-                    resultat.joursSansFenetre(),
-                    resultat.controle());
-        }
-    }
-
-    /** The derivation, judged — nothing written. */
-    @POST
-    @Path("/derivation/apercu")
-    @Deprecated
-    public RapportDerivation previewDerivation(DerivationRequest requete) {
-        RequiredBody.require(requete);
-        return RapportDerivation.of(
-                generateur.preview(GenerateurCreneaux.Demande.stands(requete.parametres(), requete.remplacer())));
-    }
-
-    /**
-     * Writes the derived grid: added to the current one, or — {@code remplacer}
-     * — in its place, the persisted plan going with it.
-     * {@code 400} when no stand has a window on the dates, {@code 409} while a
-     * solve runs.
-     */
-    @POST
-    @Path("/derivation")
-    @Deprecated
-    public RapportDerivation applyDerivation(DerivationRequest requete) {
-        RequiredBody.require(requete);
-        return RapportDerivation.of(
-                generateur.apply(GenerateurCreneaux.Demande.stands(requete.parametres(), requete.remplacer())));
     }
 
     /** The grid's verdict — its own anomalies, the stand openings, the staffing. */

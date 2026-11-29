@@ -122,19 +122,17 @@ class PlanningServiceScenarioFromTextTest {
                 .hasMessageContaining("reglePasDansLeCatalogue");
     }
 
-    /** A rule retired in 4.0 (ADR 0109), named by a 3.x export, is dropped rather than refused. */
+    /** A rule retired in 4.0 (ADR 0109) was dropped on reading through the 4.x; since 5.0 it is an unknown rule. */
     @Test
-    void aRetiredRuleOfTheConstraintsSectionIsDropped() {
+    void aRuleRetiredInFourIsRefusedLikeAnyUnknownRule() {
         PlanningService service = service();
         String yaml = scenarioYamlText("scenario-contraintes.yaml")
                 .replace("eviterRoulementStandsPremium", "animateurVerrouilleFige");
 
-        assertThat(service.buildFromScenarioText(yaml)
-                        .sections()
-                        .contraintes()
-                        .orElseThrow()
-                        .desactivees())
-                .isEmpty();
+        assertThatThrownBy(() -> service.buildFromScenarioText(yaml))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("animateurVerrouilleFige")
+                .hasMessageContaining("n'est plus lu depuis la 5.0");
     }
 
     /**
@@ -216,6 +214,7 @@ class PlanningServiceScenarioFromTextTest {
     void lesSectionsDuDecoupageRetireSontRefuseesParLeurNom() {
         PlanningService service = service();
         String base = """
+                schemaVersion: 7
                 festival:
                   dateDebut: 2026-07-08
                 creneaux:
@@ -243,6 +242,7 @@ class PlanningServiceScenarioFromTextTest {
     void chargeNiveauEffortIndisponibilitesEtOuverturesDuStand() {
         PlanningService service = service();
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: 2026-08-14
 
@@ -263,13 +263,14 @@ class PlanningServiceScenarioFromTextTest {
                     reserveMajeurs: false
                     premium: false
                     niveauEffort: EPUISANT
-                    indisponibilites:
+                    plages:
                       - date: 2026-08-14
+                        mode: FERMETURE
                         heureDebut: "14:00"
                         heureFin: "16:00"
                         motif: Pause
-                    ouvertures:
                       - date: 2026-08-15
+                        mode: OUVERTURE
                         heureDebut: "20:00"
                         heureFin: "23:00"
                         motif: null

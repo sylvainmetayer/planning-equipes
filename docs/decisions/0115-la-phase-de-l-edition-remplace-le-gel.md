@@ -1,6 +1,6 @@
 # 0115 — La phase de l'édition remplace le gel du référentiel par famille
 
-- **Statut** : accepté, implémenté (serveur, écran de la phase et outil MCP)
+- **Statut** : accepté, implémenté (serveur, écran de la phase et outil MCP) ; table `gel_referentiel` supprimée et routes 3.x retirées par [0133](0133-la-5-0-retire-sans-convertir.md)
 - **Date** : novembre 2026
 - **Portée** : schéma (migration `V155`), `domain/Edition`, `service/edition/EditionPhaseService`, `service/referentiel/GelReferentielService`, publication, API (`/api/editions/courant/phase`, `/api/editions/courant/deblocage-structure`), routes et outils du gel gardés en alias
 - **Remplace** : [0052](0052-gel-du-referentiel-distinct-du-verrou.md) (le gel posé famille par famille) ; ses familles, ses champs couverts et son contrat d'annotation sont gardés

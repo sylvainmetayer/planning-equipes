@@ -36,8 +36,7 @@ import java.util.List;
  *
  * <p>One tool per object and per verb (ADR 0127): the Disponibilités screen is read under a
  * {@code section}, a declaration is decided under a {@code decision}. Opening the collection stays a
- * tool of its own, since it may send mail — never a mode of another tool. The 3.x names stay
- * published as aliases until 5.0.</p>
+ * tool of its own, since it may send mail — never a mode of another tool.</p>
  */
 @EditionCiblee
 @RefusMetier
@@ -155,28 +154,7 @@ public class DisponibiliteMcpTools {
                 view(appliquee.declaration()), WarningCodes.of(appliquee.avertissements()));
     }
 
-    @Deprecated
-    @Tool(
-            name = "lister_demandes_covoiturage",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_disponibilites (section covoiturage). "
-                    + "Liste les demandes de covoiturage (« Je viens avec… », un à trois coéquipiers) "
-                    + "envoyées depuis l'onglet Covoiturage de l'espace animateur pendant la collecte, du plus "
-                    + "récent au plus ancien : les membres, le statut (EN_ATTENTE pour non validée, ou VALIDEE), si chacun a "
-                    + "nommé les autres (confirmedByAll), les jours où leurs indisponibilités déclarées divergent, "
-                    + "et l'ajustement ARRIVEE_GROUPEE créé par la validation. Une demande est distincte de la "
-                    + "déclaration de disponibilités : appliquer ou refuser une déclaration ne la touche pas, et "
-                    + "seule sa validation, depuis l'onglet Covoiturage de la page Animateurs, crée "
-                    + "l'ajustement ; écarter une demande ou annuler une arrivée groupée validée se fait aussi depuis "
-                    + "cet onglet, et la supprime. Un seul mail part, à la validation. Les animateurs y sont "
-                    + "désignés par id seul.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<CarpoolRequestMcpView> listCarpoolRequests(
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private List<CarpoolRequestMcpView> listCarpoolRequests(String edition) {
         return teammateRequestService.list().stream()
                 .map(demande -> new CarpoolRequestMcpView(
                         demande.id(),
@@ -205,24 +183,7 @@ public class DisponibiliteMcpTools {
             Instant createdAt,
             Instant decidedAt) {}
 
-    @Deprecated
-    @Tool(
-            name = "lister_declarations_disponibilite",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_disponibilites (section declarations). "
-                    + "Liste les déclarations de disponibilité envoyées par les animateurs depuis leur "
-                    + "espace, de la plus récente à la plus ancienne. Chaque déclaration porte ce qui a été déclaré et, "
-                    + "en regard, ce que la fiche dit aujourd'hui. Filtrable par statut : EN_ATTENTE, APPLIQUEE, "
-                    + "REFUSEE. Les animateurs y sont désignés par id seul.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<DeclarationMcpView> listAvailabilityDeclarations(
-            @ToolArg(description = "Statut pour filtrer : EN_ATTENTE, APPLIQUEE ou REFUSEE", required = false)
-                    String statut,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private List<DeclarationMcpView> listAvailabilityDeclarations(String statut, String edition) {
         StatutDeclaration filtre =
                 statut == null ? null : McpArgs.enumeration(StatutDeclaration.class, statut, "statut");
         return espaceAnimateurService.toDeclarationViews(declarationService.list()).stream()
@@ -231,20 +192,7 @@ public class DisponibiliteMcpTools {
                 .toList();
     }
 
-    @Deprecated
-    @Tool(
-            name = "consulter_collecte_disponibilites",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_disponibilites (section collecte). "
-                    + "Consulte la fenêtre de collecte des disponibilités : ouverte ou non, et ses dates si "
-                    + "elle en porte. Fermée tant que personne ne l'a ouverte — un formulaire ouvert sur Internet ne "
-                    + "s'ouvre pas par omission.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    CollecteView getAvailabilityCollection(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private CollecteView getAvailabilityCollection(String edition) {
         return toView(declarationService.fenetre(), null);
     }
 
@@ -277,39 +225,6 @@ public class DisponibiliteMcpTools {
         return configureCollection(ouverte, debut, fin, prevenirAnimateurs, relanceAutomatique);
     }
 
-    @Deprecated
-    @Tool(
-            name = "configurer_collecte_disponibilites",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_collecte_disponibilites, qui prend les mêmes arguments. "
-                            + "Ouvre ou ferme la collecte des disponibilités, et la borne éventuellement par des "
-                            + "dates. prevenirAnimateurs ENVOIE UN COURRIEL à chaque animateur avec le lien de son espace : "
-                            + "c'est une décision par ouverture, pas un réglage, et personne n'est invité à une collecte qu'on "
-                            + "ferme. L'invitation est comptée, jamais nominative. relanceAutomatique est un réglage "
-                            + "conservé : à trois jours de la fin, la tâche de nuit ENVOIE UN COURRIEL de relance aux invités "
-                            + "qui n'ont rien déclaré ; omis, il garde sa valeur.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = true))
-    CollecteView configureAvailabilityCollectionFormerName(
-            @ToolArg(description = "Collecte ouverte ou fermée") boolean ouverte,
-            @ToolArg(description = "Début de la collecte (AAAA-MM-JJ)", required = false) String debut,
-            @ToolArg(description = "Fin de la collecte (AAAA-MM-JJ)", required = false) String fin,
-            @ToolArg(description = "Envoyer maintenant l'invitation à déclarer (courriels)", required = false)
-                    Boolean prevenirAnimateurs,
-            @ToolArg(
-                            description = "Relance automatique à J-3 de la fin aux invités sans déclaration "
-                                    + "(omis : inchangée)",
-                            required = false)
-                    Boolean relanceAutomatique,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return configureCollection(ouverte, debut, fin, prevenirAnimateurs, relanceAutomatique);
-    }
-
-    /** Shared by the tool and its former name: never another @Tool, whose interceptor would journal twice. */
     private CollecteView configureCollection(
             boolean ouverte, String debut, String fin, Boolean prevenirAnimateurs, Boolean relanceAutomatique) {
         ConfigurationAppliquee appliquee = declarationService.configure(
@@ -319,48 +234,6 @@ public class DisponibiliteMcpTools {
                 relanceAutomatique,
                 Boolean.TRUE.equals(prevenirAnimateurs));
         return toView(appliquee.fenetre(), appliquee.invitation());
-    }
-
-    @Deprecated
-    @Tool(
-            name = "appliquer_declaration_disponibilite",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_declaration_disponibilite (decision appliquer). "
-                            + "Applique une déclaration en attente sur la fiche de l'animateur : jours indisponibles "
-                            + "et souhaits déclarés y remplacent ceux qui s'y trouvaient. Tout ou rien, comme dans l'interface. "
-                            + "Les données de référence sont marquées modifiées : le planning déjà résolu devient périmé. "
-                            + "Rend les avertissements de cohérence en codes, comme modifier_animateur.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    DeclarationAppliqueeMcpView applyAvailabilityDeclaration(
-            @ToolArg(description = "Id de la déclaration") String id,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return applied(declarationService.apply(id));
-    }
-
-    @Deprecated
-    @Tool(
-            name = "refuser_declaration_disponibilite",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_declaration_disponibilite (decision refuser). "
-                            + "Refuse une déclaration en attente : le référentiel n'est pas touché. Le commentaire "
-                            + "est ce que l'animateur lira, et il peut renvoyer une version corrigée tant que la collecte est "
-                            + "ouverte.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    DeclarationMcpView refuseAvailabilityDeclaration(
-            @ToolArg(description = "Id de la déclaration") String id,
-            @ToolArg(description = "Commentaire pour l'animateur", required = false) String commentaire,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return view(declarationService.refuse(id, commentaire));
     }
 
     /* -------------------------------- Views -------------------------------- */

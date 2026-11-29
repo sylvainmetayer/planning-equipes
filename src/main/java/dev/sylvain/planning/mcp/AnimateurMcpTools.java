@@ -80,23 +80,6 @@ public class AnimateurMcpTools {
                         .toList());
     }
 
-    @Deprecated
-    @Tool(
-            name = "consulter_animateur",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser lister_animateurs (id). "
-                    + "Consulte un animateur par son id. Ne renvoie aucune donnée personnelle identifiante.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    AnimateurView getAnimateur(
-            @ToolArg(description = "Id de l'animateur") String id,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toView(find(id), dateReference());
-    }
-
     @Tool(
             name = "creer_animateur",
             description = "Crée un animateur. Prénom, nom et date de naissance sont obligatoires (refus 400 nommant "

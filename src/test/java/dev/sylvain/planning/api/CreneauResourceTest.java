@@ -220,9 +220,9 @@ class CreneauResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(REGLE_SEMAINE)
+                .body(generation("recurrence", REGLE_SEMAINE))
                 .when()
-                .post("/api/creneaux/recurrence/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(200)
                 .body("nombreGeneres", equalTo(10))
@@ -238,9 +238,9 @@ class CreneauResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(REGLE_SEMAINE)
+                .body(generation("recurrence", REGLE_SEMAINE))
                 .when()
-                .post("/api/creneaux/recurrence")
+                .post("/api/generateur-creneaux/application")
                 .then()
                 .statusCode(200)
                 .body("nombreGeneres", equalTo(10))
@@ -250,9 +250,9 @@ class CreneauResourceTest {
         // Added, never replaced: the same rule again doubles the rows, and the verdict says so.
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(REGLE_SEMAINE)
+                .body(generation("recurrence", REGLE_SEMAINE))
                 .when()
-                .post("/api/creneaux/recurrence")
+                .post("/api/generateur-creneaux/application")
                 .then()
                 .statusCode(200)
                 .body("controle.anomalies.find { it.type == 'DOUBLON' }.severite", equalTo("ERREUR"));
@@ -278,11 +278,11 @@ class CreneauResourceTest {
     void uneRecurrenceMalFormeeEstRefusee() {
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body("""
+                .body(generation("recurrence", """
                         {"jours":"DATES","dates":[],"fenetres":[{"heureDebut":"09:00:00","heureFin":"12:00:00"}]}
-                        """)
+                        """))
                 .when()
-                .post("/api/creneaux/recurrence/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(400)
                 .body("message", containsString("DATES"));
@@ -323,14 +323,14 @@ class CreneauResourceTest {
     /** Creates a stand open on {@code fenetres} on each day of {@link #DERIVATION}, and returns the id the application gave it. */
     private String standOuvertSur(String nom, String fenetres) {
         String ouvertures = java.util.stream.Stream.of("2032-05-03", "2032-05-04")
-                .map(jour -> fenetres.replace("{", "{\"date\":\"" + jour + "\","))
+                .map(jour -> fenetres.replace("{", "{\"mode\":\"OUVERTURE\",\"date\":\"" + jour + "\","))
                 .collect(java.util.stream.Collectors.joining(","));
         return given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
                 .body("""
                         {"nom":"%s","typologiesProposees":["STRATEGIE"],"effectifMin":1,"effectifMax":1,
                          "reserveMajeurs":false,
-                         "ouvertures":[%s]}
+                         "plages":[%s]}
                         """.formatted(nom, ouvertures))
                 .when()
                 .post("/api/stands")
@@ -348,9 +348,9 @@ class CreneauResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(DERIVATION)
+                .body(generation("derivation", DERIVATION))
                 .when()
-                .post("/api/creneaux/derivation/apercu")
+                .post("/api/generateur-creneaux/apercu")
                 .then()
                 .statusCode(200)
                 .body("nombreGeneres", equalTo(4))
@@ -375,9 +375,9 @@ class CreneauResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(DERIVATION)
+                .body(generation("derivation", DERIVATION))
                 .when()
-                .post("/api/creneaux/derivation")
+                .post("/api/generateur-creneaux/application")
                 .then()
                 .statusCode(200)
                 .body("nombreGeneres", equalTo(2));
@@ -385,9 +385,9 @@ class CreneauResourceTest {
 
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(DERIVATION.replace("\"remplacer\":false", "\"remplacer\":true"))
+                .body(generation("derivation", DERIVATION.replace("\"remplacer\":false", "\"remplacer\":true")))
                 .when()
-                .post("/api/creneaux/derivation")
+                .post("/api/generateur-creneaux/application")
                 .then()
                 .statusCode(200);
         // The whole grid is now the derived one: two days, one créneau each.
@@ -417,11 +417,17 @@ class CreneauResourceTest {
     void sansAucuneFenetreLaDerivationEstRefusee() {
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
-                .body(DERIVATION)
+                .body(generation("derivation", DERIVATION))
                 .when()
-                .post("/api/creneaux/derivation")
+                .post("/api/generateur-creneaux/application")
                 .then()
                 .statusCode(400)
                 .body("message", containsString("rien à dériver"));
+    }
+
+    /** A rule or a derivation as the generator takes it: under its source. */
+    private static String generation(String part, String json) {
+        return "{\"source\":\"" + ("recurrence".equals(part) ? "RECURRENCE" : "STANDS") + "\",\"" + part + "\":" + json
+                + "}";
     }
 }

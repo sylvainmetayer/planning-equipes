@@ -20,7 +20,9 @@ const EDITION_IMPORT = { nom: 'Édition import e2e' };
  * of their own. The stand carries a code — the readable key that survives the
  * import — which is what the assertions find it by.
  */
-const SCENARIO = `edition:
+const SCENARIO = `schemaVersion: 7
+
+edition:
   nom: ${EDITION_IMPORT.nom}
 
 festival:

@@ -184,10 +184,12 @@ class McpWarnsWhileSolvingTest {
                             .withWarning(CODE)
                             .parametres())
                     .isNotInstanceOf(WarningCarrier.class);
-            assertWarned(() ->
-                    contrainteTools.updateContrainteWeight(contrainte, 3, "E1").avertissements());
-            assertWarned(
-                    () -> contrainteTools.disableContrainte(contrainte, "E1").avertissements());
+            assertWarned(() -> contrainteTools
+                    .modifyContrainte(contrainte, null, 3, null, null, "E1")
+                    .avertissements());
+            assertWarned(() -> contrainteTools
+                    .modifyContrainte(contrainte, false, null, null, null, "E1")
+                    .avertissements());
             assertWarned(() -> contrainteTools
                     .modifyContrainte(contrainte, null, 4, null, null, "E1")
                     .avertissements());
@@ -195,10 +197,11 @@ class McpWarnsWhileSolvingTest {
             assertWarned(() -> contrainteTools
                     .modifyContrainte(contrainte, null, null, true, null, "E1")
                     .avertissements());
-            assertWarned(
-                    () -> contrainteTools.enableContrainte(contrainte, "E1").avertissements());
             assertWarned(() -> contrainteTools
-                    .updateContrainteWeight(contrainte, null, "E1")
+                    .modifyContrainte(contrainte, true, null, null, null, "E1")
+                    .avertissements());
+            assertWarned(() -> contrainteTools
+                    .modifyContrainte(contrainte, null, null, true, null, "E1")
                     .avertissements());
         }
     }
@@ -230,17 +233,17 @@ class McpWarnsWhileSolvingTest {
             Long creneauId = matin.creneau().id();
 
             // Open 14:00-16:00 only, over a grid with nothing there.
-            var complet = standTools.createCompleteStand(
+            var complet = standTools.createStand(
                     "Stand complet",
                     null,
                     List.of("RES-WTY"),
+                    1,
+                    1,
+                    false,
+                    false,
+                    null,
+                    null,
                     true,
-                    1,
-                    1,
-                    false,
-                    false,
-                    null,
-                    null,
                     null,
                     null,
                     null,

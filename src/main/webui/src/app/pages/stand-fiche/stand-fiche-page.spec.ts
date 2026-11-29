@@ -33,8 +33,6 @@ function stand(id: string, nom: string, partial: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: { id: 'L1', nom: 'Place du marché', latitude: null, longitude: null },
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...partial,
   };

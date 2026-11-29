@@ -9,51 +9,37 @@ import java.util.function.UnaryOperator;
 
 /**
  * Says, at boot, that an environment variable the operator still sets no
- * longer does anything. A removed feature must not fail an upgrade nor go
- * quiet: the variable is read only to be named, and the application starts
- * either way. The list lives until 5.0, where the warning goes too.
+ * longer does anything. A removed variable must not fail an upgrade nor go
+ * quiet: it is read only to be named, and the application starts either way.
+ *
+ * <p>The list holds what the last major removed: the {@code BRANDING_*} and
+ * {@code LEGAL_*} names 4.0 grouped, read through the whole 4.x and no longer
+ * since 5.0 ({@link GroupedVariables}). The variables 4.0 itself retired (the
+ * proxy-header mode, the on-demand machine launcher, the plateau ceiling)
+ * were named here through the 4.x; their warning went with 5.0, as this one
+ * goes with the next major.</p>
+ *
+ * <p>The same observer logs what {@link GroupedVariables} finds wrong in a
+ * grouped variable (an unknown key, a segment that is not a pair): one place
+ * speaks at boot about the variables of the environment.</p>
  */
 @ApplicationScoped
 public class RetiredVariables {
 
-    /** One entry per removed variable, with the sentence an operator needs to act on it. */
-    record Retired(String name, String advice) {}
-
-    private static final String HEADER_MODE = "Le mode en-tête de proxy est retiré en 4.0 : connectez-vous par un "
-            + "fournisseur OIDC ou un compte de l'application (site/src/docs/installer/passer-a-la-4-0.md).";
-
-    private static final String LAUNCHER = "Le lanceur de machine à la demande est retiré en 4.0 : déclarez votre "
-            + "machine comme worker permanent avec SOLVER_WORKER_URL (site/src/docs/installer/passer-a-la-4-0.md).";
-
-    private static final String PLATEAU_CEILING = "Le plafond de l'arrêt sur plateau est retiré en 4.0 : le budget de "
-            + "calcul est celui de l'instance, que SOLVER_UNIMPROVED_SECONDS_LIMIT règle, et plus aucune édition ne "
-            + "le règle (site/src/docs/installer/passer-a-la-4-0.md).";
-
-    static final List<Retired> RETIRED = List.of(
-            new Retired("SOLVER_UNIMPROVED_SECONDS_LIMIT_MAX", PLATEAU_CEILING),
-            new Retired("REMOTE_USER_ENABLED", HEADER_MODE),
-            new Retired("REMOTE_USER_HEADER", HEADER_MODE),
-            new Retired("REMOTE_USER_SECRET_HEADER", HEADER_MODE),
-            new Retired("REMOTE_USER_SECRET", HEADER_MODE),
-            new Retired("REMOTE_USER_ADMIN_EMAIL", HEADER_MODE),
-            new Retired("SOLVER_WORKER_HOOK_URL", LAUNCHER),
-            new Retired("SOLVER_WORKER_HOOK_SECRET", LAUNCHER),
-            new Retired("SOLVER_WORKER_INSTANCE", LAUNCHER),
-            new Retired("SOLVER_WORKER_START_TIMEOUT", LAUNCHER),
-            new Retired("SOLVER_WORKER_IDLE_TIMEOUT", LAUNCHER));
-
-    /** The retired variables {@code env} sets to a non-blank value, as warning lines. */
+    /** The retired variables {@code env} sets to a non-blank value, as warning lines. Never a value. */
     static List<String> warnings(UnaryOperator<String> env) {
-        return RETIRED.stream()
-                .filter(r -> {
-                    String value = env.apply(r.name());
+        return GroupedVariables.ENTRIES.stream()
+                .filter(e -> {
+                    String value = env.apply(e.retired());
                     return value != null && !value.isBlank();
                 })
-                .map(r -> "La variable " + r.name() + " n'a plus aucun effet. " + r.advice())
+                .map(e -> "La variable " + e.retired() + " n'a plus aucun effet : elle est retirée en 5.0. Posez la "
+                        + "clé " + e.key() + " de " + e.group() + " (site/src/docs/installer/passer-a-la-5-0.md).")
                 .toList();
     }
 
     void warn(@Observes StartupEvent startup) {
         warnings(System::getenv).forEach(Log::warn);
+        GroupedVariables.warnings(System::getenv).forEach(Log::warn);
     }
 }

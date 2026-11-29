@@ -87,22 +87,15 @@ test('une édition amorcée lit ses référentiels et sa publication, et chaque 
   await page.locator('li[data-ligne="resolution"] a.accueil-lien').click();
   await expect(page).toHaveURL(/\/journee\?onglet=calculer$/);
   await expect(page.getByRole('button', { name: 'Calculer le planning' })).toBeVisible();
-
-  // The old addresses of the solver still land on it.
-  for (const ancienne of ['/solver', '/solveur']) {
-    await page.goto(ancienne);
-    await expect(page, ancienne).toHaveURL(/\/journee\?onglet=calculer$/);
-  }
   await page.context().close();
 });
 
 /**
- * The bell of the toolbar opens « À traiter aujourd'hui » on the home screen,
- * and the former Notifications page lands there too: the plan's alerts, the
+ * The bell of the toolbar opens « À traiter aujourd'hui » on the home screen: the plan's alerts, the
  * anomalies of the referential and the history of the messages are one feed,
  * which the type kept in the address narrows.
  */
-test("la cloche et l'ancienne page Notifications mènent au fil d'alertes et de messages", async ({
+test("la cloche mène au fil d'alertes et de messages, que le type dans l'adresse restreint", async ({
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
@@ -112,8 +105,8 @@ test("la cloche et l'ancienne page Notifications mènent au fil d'alertes et de 
   await expect(page.locator('#a-traiter')).toBeVisible();
   await expect(page.locator('#fil-accueil')).toBeVisible();
 
-  // The former address opens the feed on its messages, the filter in the URL.
-  await page.goto('/notifications');
+  // The feed on its messages, the filter in the URL.
+  await page.goto('/?type=messages#a-traiter');
   await expect(page).toHaveURL(/\/\?type=messages#a-traiter$/);
   await expect(page.locator('#fil-accueil a[aria-current="true"]')).toContainText('Messages');
   // The messages are folded in the plain feed but always open under their filter.

@@ -91,7 +91,7 @@ Le premier plan faisable (zéro dur) arrive souvent bien avant la fin : le plann
 
 ## Versions et comparaison A/B
 
-Un seul plan est persisté par édition ; les **versions** sont la seule persistance capable d'en garder plusieurs ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). Trois origines, dites par `origine` : `MANUELLE`, `AVANT_CALCUL` (prise d'office : le filet anti-écrasement avant chaque calcul) et `PUBLIEE` (ce que les animateurs ont reçu). Routes : `/api/planning/versions` ; les racines 3.x `/api/planning/snapshots` et `automatique` restent servies comme alias dépréciés jusqu'en 5.0. Les automatiques sont purgés au-delà des N derniers (`planning.snapshots.automatiques-conservees`, 5), ceux créés à la main jamais.
+Un seul plan est persisté par édition ; les **versions** sont la seule persistance capable d'en garder plusieurs ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). Trois origines, dites par `origine` : `MANUELLE`, `AVANT_CALCUL` (prise d'office : le filet anti-écrasement avant chaque calcul) et `PUBLIEE` (ce que les animateurs ont reçu). Routes : `/api/planning/versions` ; la racine 3.x des instantanés et le champ `automatique` ont quitté l'API en 5.0. Les automatiques sont purgés au-delà des N derniers (`planning.snapshots.automatiques-conservees`, 5), ceux créés à la main jamais.
 
 Le résultat d'un calcul nomme cet instantané et son score : `previousPlan : { snapshotId, score, degraded }`. `degraded` compare les deux scores dans l'ordre de Timefold (dur, medium, soft) et vaut `false` dès qu'un des deux manque ou est illisible : mieux vaut ne rien affirmer qu'une fausse alerte. `previousPlan` est `null` au premier calcul d'une édition.
 

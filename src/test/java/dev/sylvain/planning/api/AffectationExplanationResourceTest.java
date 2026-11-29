@@ -51,10 +51,7 @@ class AffectationExplanationResourceTest {
      * constructor and throws {@code IllegalAccessError}) — a pre-existing
      * issue that every other endpoint accepting a {@code PlanningEvenement}
      * body has so far avoided simply because no caller ever reposted an
-     * already-scored planning. {@code simulation-swap} is designed to be
-     * handed one (the client's just-solved or persisted planning), so the
-     * client is expected to omit {@code score} from the request body, same
-     * as here.</p>
+     * already-scored planning.</p>
      */
     private String solveScenario() {
         String sample = given().header("X-Edition-Id", "E1")
@@ -184,67 +181,6 @@ class AffectationExplanationResourceTest {
                 .getList("contraintesViolees.name");
     }
 
-    @Test
-    void simulationSwapCalculeUnDeltaDeScore() {
-        String solvedJson = solveScenario();
-        JsonPath solved = JsonPath.from(solvedJson);
-        String posteId = solved.getString("postes.find { it.animateur != null }.id");
-        String animateurActuelId = solved.getString("postes.find { it.id == '" + posteId + "' }.animateur.id");
-        String autreAnimateurId = solved.getString("animateurs.find { it.id != '" + animateurActuelId + "' }.id");
-        assertThat(autreAnimateurId).isNotNull();
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(solvedJson)
-                .when()
-                .post("/api/postes/" + posteId + "/simulation-swap?animateurId=" + autreAnimateurId)
-                .then()
-                .statusCode(200)
-                .body("posteId", equalTo(posteId))
-                .body("animateurActuelId", equalTo(animateurActuelId))
-                .body("animateurCandidatId", equalTo(autreAnimateurId))
-                .body("scoreAvant.hardScore", notNullValue())
-                .body("scoreApres.hardScore", notNullValue())
-                .body("delta.hardScore", notNullValue())
-                .body("contraintesVioleesAvant", notNullValue())
-                .body("contraintesVioleesApres", notNullValue());
-    }
-
-    @Test
-    void simulationSwapAvecSoiMemeNeChangeRienAuScore() {
-        String solvedJson = solveScenario();
-        JsonPath solved = JsonPath.from(solvedJson);
-        String posteId = solved.getString("postes.find { it.animateur != null }.id");
-        String animateurActuelId = solved.getString("postes.find { it.id == '" + posteId + "' }.animateur.id");
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(solvedJson)
-                .when()
-                .post("/api/postes/" + posteId + "/simulation-swap?animateurId=" + animateurActuelId)
-                .then()
-                .statusCode(200)
-                .body("delta.hardScore", equalTo(0))
-                .body("delta.mediumScore", equalTo(0))
-                .body("delta.softScore", equalTo(0));
-    }
-
-    @Test
-    void simulationSwapRefuseUnAnimateurInconnu() {
-        String solvedJson = solveScenario();
-        JsonPath solved = JsonPath.from(solvedJson);
-        String posteId = solved.getString("postes.find { it.animateur != null }.id");
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(solvedJson)
-                .when()
-                .post("/api/postes/" + posteId + "/simulation-swap?animateurId=ANIMATEUR-INEXISTANT")
-                .then()
-                .statusCode(404)
-                .body("message", notNullValue());
-    }
-
     // --- Repair assistant (issue #71) ---------------------------------------
 
     /**
@@ -296,7 +232,7 @@ class AffectationExplanationResourceTest {
     /**
      * The acceptance criterion of the issue, cross-checked against the
      * <em>other</em> endpoint rather than against the same computation: every
-     * suggestion re-simulated through {@code simulation-swap} must leave the
+     * suggestion re-simulated through {@code GET …/simulation} must leave the
      * hard score untouched, and any candidate that endpoint reports as
      * hard-breaking must be absent from the list.
      */
@@ -326,17 +262,15 @@ class AffectationExplanationResourceTest {
         // simulation endpoint says of each candidate, one by one.
         List<String> autres = solved.getList("animateurs.findAll { it.id != '" + occupantId + "' }.id", String.class);
         for (String candidatId : autres) {
-            int deltaDur = given().header("X-Edition-Id", "E1")
-                    .contentType("application/json")
-                    .body(solvedJson)
+            boolean casseDur = given().header("X-Edition-Id", "E1")
                     .when()
-                    .post("/api/postes/" + posteId + "/simulation-swap?animateurId=" + candidatId)
+                    .get("/api/postes/" + posteId + "/simulation?animateur=" + candidatId)
                     .then()
                     .statusCode(200)
                     .extract()
                     .jsonPath()
-                    .getInt("delta.hardScore");
-            if (deltaDur < 0) {
+                    .getBoolean("casseContrainteDure");
+            if (casseDur) {
                 assertThat(proposes).as("candidat cassant une contrainte dure").doesNotContain(candidatId);
             } else {
                 assertThat(proposes).as("candidat viable").contains(candidatId);

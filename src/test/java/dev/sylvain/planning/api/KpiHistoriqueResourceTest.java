@@ -80,38 +80,6 @@ class KpiHistoriqueResourceTest {
                 .statusCode(404);
     }
 
-    /** The 3.x path stays an alias of the new one until 5.0: same rows, same ids. */
-    @Test
-    void theFormerPathServesTheSameRowsUntil5() {
-        List<Object> nouveau = given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/mesures-edition/indicateurs")
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getList("id");
-        List<Object> ancien = given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/kpi/historique")
-                .then()
-                .statusCode(200)
-                .extract()
-                .jsonPath()
-                .getList("id");
-        assertThat(ancien).isEqualTo(nouveau);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/planning/realise/precedente")
-                .then()
-                .statusCode(200);
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/mesures-edition/realise/precedente")
-                .then()
-                .statusCode(200);
-    }
-
     private void persistedPlan() {
         given().header("X-Edition-Id", "E1")
                 .when()

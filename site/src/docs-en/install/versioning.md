@@ -34,7 +34,7 @@ Only one maintenance line exists at a time: the last `MAJOR.MINOR` published bef
 
 ## What the release expects for a major
 
-Between two tags, `release.yml` reads the commit subjects: a `!` after the type (`feat(scenario)!: …`) asks for a MAJOR bump, a `feat` at least a MINOR. The check fails if the number placed is **lower** than what the subjects ask for (a `4.0.1` on commits with `!`, a `3.5.1` that would contain a `feat`). It does not refuse the opposite, but it is the `!` that files the change under "⚠️ Attention" in the notes and in the *What's new* screen, and lets 4.0.0 be proposed: every break PR therefore carries a `!` in its subject, and its paragraph in [the migration guide](passer-a-la-4-0.md).
+Between two tags, `release.yml` reads the commit subjects: a `!` after the type (`feat(scenario)!: …`) asks for a MAJOR bump, a `feat` at least a MINOR. The check fails if the number placed is **lower** than what the subjects ask for (a `4.0.1` on commits with `!`, a `3.5.1` that would contain a `feat`). It does not refuse the opposite, but it is the `!` that files the change under "⚠️ Attention" in the notes and in the *What's new* screen, and lets 4.0.0 be proposed: every break PR therefore carries a `!` in its subject, and its paragraph in the migration guide of its major ([4.0](passer-a-la-4-0.md), [5.0](passer-a-la-5-0.md)).
 
 ## Pre-releases (release candidates)
 

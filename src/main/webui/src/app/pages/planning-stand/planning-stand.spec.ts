@@ -17,8 +17,6 @@ function stand(id: string, emplacement: string | null = null): Stand {
     emplacement: emplacement
       ? { id: emplacement, nom: emplacement, latitude: null, longitude: null }
       : null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }

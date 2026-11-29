@@ -22,7 +22,6 @@ function version(id: number, creeLe: string, editionNom: string | null = null): 
   return {
     id,
     libelle: `Version ${id}`,
-    automatique: false,
     origine: 'MANUELLE',
     score: null,
     nombreAffectations: 10,

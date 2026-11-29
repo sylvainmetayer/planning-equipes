@@ -139,9 +139,6 @@ class JournalCoverageStructurelleTest {
         assertThat(CatalogueActions.forRoute("ConstraintResource#setNiveau"))
                 .map(ActionJournalisee::code)
                 .contains("CONTRAINTE_NIVEAU");
-        assertThat(CatalogueActions.forTool("modifier_poids_contrainte"))
-                .map(ActionJournalisee::code)
-                .contains("CONTRAINTE_PONDEREE");
         assertThat(CatalogueActions.forTool("modifier_contrainte"))
                 .map(ActionJournalisee::code)
                 .contains("CONTRAINTE_PONDEREE");
@@ -486,10 +483,7 @@ class JournalCoverageStructurelleTest {
     @Test
     void everyExclusionCarriesARealReason() {
         assertThat(CatalogueActions.actions()).isNotEmpty();
-        for (String cle : List.of(
-                "AffectationExplanationResource#simulateSwap",
-                "CreneauResource#previewRecurrence",
-                "AnimateurResource#analyseCsvAnimateurs")) {
+        for (String cle : List.of("AnimateurResource#analyseCsvAnimateurs")) {
             assertThat(CatalogueActions.untrackedReason(cle))
                     .as("motif de %s", cle)
                     .isPresent()

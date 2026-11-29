@@ -62,9 +62,10 @@ public final class ScenarioBinder {
     private static final ObjectMapper MAPPER = mapper();
 
     /**
-     * The scenario format this build writes; it reads every version up to it,
-     * converting older ones through {@link ScenarioMigrations}. A file may omit
-     * the key, meaning 1.
+     * The scenario format this build writes; it reads every version from {@link
+     * ScenarioMigrations#OLDEST_READ} up to it, converting older ones through
+     * {@link ScenarioMigrations}. Version 1, the format of 3.x — the key absent,
+     * or equal to 1 — is refused since 5.0.
      */
     public static final int SCHEMA_VERSION = 7;
 
@@ -82,31 +83,15 @@ public final class ScenarioBinder {
     }
 
     /** As {@link #bind}, keeping the warnings of the conversion for the import report. */
-    public static Bound bindWithWarnings(String yamlContent) {
-        return bindWithWarnings(yamlContent, null);
-    }
-
-    /**
-     * As {@link #bindWithWarnings(String)}, for a file whose {@code plan:} section is kept beside it — a
-     * backup taken by 3.x, its plan in a column of its own. {@code planBesideTheFile} joins the document
-     * <b>before</b> the conversion, which reads the seats held to turn a retired forced assignment into a
-     * lock; grafted after it, the conversion would find no seat and drop the exception. A file that
-     * carries its own section keeps it.
-     */
     @SuppressWarnings("unchecked")
-    public static Bound bindWithWarnings(String yamlContent, Map<String, Object> planBesideTheFile) {
+    public static Bound bindWithWarnings(String yamlContent) {
         Object document = parse(yamlContent);
         if (!(document instanceof Map)) {
             throw new ScenarioFormatException(
                     "Le fichier de scénario n'est pas un document YAML valide (mapping attendu).");
         }
         int version = readVersion(document);
-        Map<String, Object> source = (Map<String, Object>) document;
-        if (planBesideTheFile != null && source.get("plan") == null) {
-            source = new java.util.LinkedHashMap<>(source);
-            source.put("plan", planBesideTheFile);
-        }
-        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate(source, version);
+        ScenarioMigrations.Migrated migrated = ScenarioMigrations.migrate((Map<String, Object>) document, version);
         refuseRetiredSections(migrated.document());
         List<String> warnings = new ArrayList<>(migrated.warnings());
         warnings.addAll(ScenarioTruncation.warnings(yamlContent, (Map<?, ?>) document));
@@ -156,15 +141,23 @@ public final class ScenarioBinder {
         }
     }
 
+    /** What a file in the format of 3.x is answered: who can still convert it, and how. */
+    static final String FORMAT_3X_REFUSE = "Ce scénario est au format de la 3.x (« schemaVersion » absent ou égal"
+            + " à 1), que l'application ne lit plus depuis la 5.0. Importez-le dans une 4.x puis exportez-le de"
+            + " nouveau (Fichiers, « Exporter les données actuelles en scénario ») : le fichier obtenu, en"
+            + " « schemaVersion: " + SCHEMA_VERSION + " », s'importe ici. Un fichier déjà écrit au format courant"
+            + " auquel il ne manque que cette clé s'importe en l'ajoutant en tête.";
+
     /**
-     * The version a document declares (1 when absent), checked before binding:
-     * a file from a newer release would otherwise be reported as "champ
-     * inconnu" on whichever new key comes first.
+     * The version a document declares, checked before binding: a file from a
+     * newer release would otherwise be reported as "champ inconnu" on
+     * whichever new key comes first, and a file of 3.x (no key, or 1) read as
+     * the current format would be misread rather than refused.
      */
     private static int readVersion(Object document) {
         Object version = ((Map<?, ?>) document).get("schemaVersion");
         if (version == null) {
-            return 1;
+            throw new ScenarioFormatException(FORMAT_3X_REFUSE);
         }
         boolean integer = version instanceof Integer || version instanceof Long || version instanceof BigInteger;
         if (integer && new BigInteger(version.toString()).compareTo(BigInteger.valueOf(SCHEMA_VERSION)) > 0) {
@@ -174,10 +167,14 @@ public final class ScenarioBinder {
                             + ") : il a été produit par une version plus récente. Mettez l'application à jour pour l'importer.");
         }
         if (!integer || new BigInteger(version.toString()).signum() <= 0) {
-            throw new ScenarioFormatException("« schemaVersion » doit être un entier entre 1 et " + SCHEMA_VERSION
-                    + " (ou être absent), et non « " + version + " ».");
+            throw new ScenarioFormatException("« schemaVersion » doit être un entier entre "
+                    + ScenarioMigrations.OLDEST_READ + " et " + SCHEMA_VERSION + ", et non « " + version + " ».");
         }
-        return ((Number) version).intValue();
+        int number = ((Number) version).intValue();
+        if (number < ScenarioMigrations.OLDEST_READ) {
+            throw new ScenarioFormatException(FORMAT_3X_REFUSE);
+        }
+        return number;
     }
 
     /** What each retired key of {@code parametresLegaux:} is replaced by. */

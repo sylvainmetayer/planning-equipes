@@ -35,8 +35,10 @@ public class ApplicationLinks {
     /** Admin screen where échange demandes are accepted or refused. */
     private static final String ECRAN_ECHANGES = "echanges";
 
-    /** Admin screen listing the constraints a solved plan still breaks. */
-    private static final String ECRAN_PROBLEMES = "problemes";
+    /** Admin screen of the Diagnostic, whose « Problèmes » tab lists the constraints a solved plan still breaks. */
+    private static final String ECRAN_DIAGNOSTIC = "diagnostic";
+
+    private static final String ONGLET_PROBLEMES = "problemes";
 
     /** Admin screen where self-service declarations are applied or refused: a tab of Animateurs. */
     private static final String ECRAN_ANIMATEURS = "animateurs";
@@ -58,7 +60,7 @@ public class ApplicationLinks {
     /** The query parameter an admin screen reads its tab from. */
     private static final String TAB_PARAM = "onglet";
 
-    private static final String ONGLET_GLOBAUX = "globaux";
+    private static final String ONGLET_INSTANCE = "instance";
 
     /** The Paramètres tab of the edition's own settings, where the weather alert lives. */
     private static final String ONGLET_EDITION = "edition";
@@ -128,15 +130,18 @@ public class ApplicationLinks {
     }
 
     public Optional<String> problemesScreen() {
-        return base.map(
-                url -> UriBuilder.fromUri(url).path(ECRAN_PROBLEMES).build().toString());
+        return base.map(url -> UriBuilder.fromUri(url)
+                .path(ECRAN_DIAGNOSTIC)
+                .queryParam(TAB_PARAM, ONGLET_PROBLEMES)
+                .build()
+                .toString());
     }
 
     /** The Paramètres screen, on the tab where the backup report lives. */
     public Optional<String> parametresGlobauxScreen() {
         return base.map(url -> UriBuilder.fromUri(url)
                 .path(ECRAN_PARAMETRES)
-                .queryParam(TAB_PARAM, ONGLET_GLOBAUX)
+                .queryParam(TAB_PARAM, ONGLET_INSTANCE)
                 .build()
                 .toString());
     }

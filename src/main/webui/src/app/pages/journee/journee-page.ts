@@ -82,7 +82,6 @@ import {
   jourDemande,
   jourInconnu,
   planningDays,
-  readRendu,
   readView,
   viewParams,
   tabOf,
@@ -104,21 +103,6 @@ const TREEMAP_KEYS_CLEARED = {
   semaine: null,
   jourTreemap: null,
   zoom: null,
-} as const;
-
-/**
- * The 3.x keys the page reads no more, or reads once: `axe` is rewritten into
- * `vue`, the others belonged to the views 4.0 removed. Left in the address, a
- * stale `axe=stand` would bring the grid back on the next reload of « Jour ».
- */
-const RETIRED_KEYS_CLEARED = {
-  axe: null,
-  comparer: null,
-  ecarts: null,
-  relais: null,
-  repas: null,
-  reference: null,
-  lecture: null,
 } as const;
 
 /** Which of the bar's five filters a rendering reads. */
@@ -584,7 +568,6 @@ export class JourneePage implements OnInit {
       this.ongletsPage.onglet() !== 'plan'
         ? {}
         : {
-            ...RETIRED_KEYS_CLEARED,
             date: this.dateParam(),
             jour: this.jours().length > 0 ? null : this.route.snapshot.queryParamMap.get('jour'),
             vue: this.viewParam(),
@@ -825,16 +808,16 @@ export class JourneePage implements OnInit {
 
   /**
    * The view an address names: `vue` (`jour`, `stand`, `personne`, `carte`) and
-   * the day's `mode`, or the 3.x `axe`. A grid's own rendering is `rendu`, or
-   * the 3.x `vue` of that axis; the other axes keep theirs.
+   * the day's `mode`. A grid's own rendering is `rendu`; the other axes keep
+   * theirs.
    */
   private readRendering(query: ParamMap): void {
-    this.axe.set(readAxe(query.get('vue'), query.get('axe')));
-    const rendu = readRendu(query);
+    this.axe.set(readAxe(query.get('vue')));
+    const rendu = query.get('rendu');
     if (this.axe() === 'stand') {
       this.standView.set(readStandView(rendu));
     } else if (this.axe() === 'personne') {
-      // The synthesis is the Diagnostic's Charge: the route's guard sends its addresses there.
+      // The synthesis is the Diagnostic's Charge, not a rendering of this page: read as the grid.
       const personView = readPersonView(rendu);
       this.personView.set(personView === 'synthese' ? 'grille' : personView);
     } else {

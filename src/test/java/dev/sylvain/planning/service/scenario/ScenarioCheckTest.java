@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 class ScenarioCheckTest {
 
     private static final String MINIMAL = """
+            schemaVersion: 7
             festival:
               dateDebut: 2026-07-08
             creneaux:

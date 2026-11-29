@@ -51,7 +51,6 @@ function snapshot(id: number, creeLe: string, overrides: Partial<PlanSnapshot> =
   return {
     id,
     libelle: `Instantané ${id}`,
-    automatique: false,
     origine: 'MANUELLE',
     score: null,
     nombreAffectations: 190,
@@ -192,14 +191,13 @@ describe('VersionsPage', () => {
 
     expect(navigate).toHaveBeenCalledWith(['/comparer'], {
       queryParams: { vue: 'versions', comparer: 'courant,8' },
-      replaceUrl: false,
     });
   });
 
   it('says the origin of each version: manual, before a solve, published', async () => {
     await rendre([
       snapshot(7, '2026-08-01T10:00:00Z'),
-      snapshot(8, '2026-08-02T10:00:00Z', { origine: 'AVANT_CALCUL', automatique: true }),
+      snapshot(8, '2026-08-02T10:00:00Z', { origine: 'AVANT_CALCUL' }),
       snapshot(9, '2026-08-03T10:00:00Z', {
         origine: 'PUBLIEE',
         publieLe: '2026-08-03T11:00:00Z',

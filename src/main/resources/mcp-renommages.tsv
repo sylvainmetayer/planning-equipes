@@ -1,6 +1,6 @@
 # Correspondance des noms d'outils MCP : ancien (publié sur v3.1.0) -> nouveau, ou "retiré".
 # Colonnes séparées par une tabulation : ancien, nouveau. Convention : docs/decisions/0100-convention-de-nommage-des-outils-mcp.md. Les lignes changées sont recopiées dans site/src/docs/comprendre/mcp-outils.md (McpRenommageTest).
-# Tant qu'une PR de modèle n'a pas renommé un outil, son nouveau nom est son ancien. Un ancien nom gardé jusqu'en 5.0 reste publié à côté du nouveau, marqué « Ancien nom » (ADR 0121, 0126, 0127).
+# Tant qu'une PR de modèle n'a pas renommé un outil, son nouveau nom est son ancien. Depuis la 5.0, un outil renommé n'est plus publié que sous son nom courant : la 4.x gardait l'ancien à côté (ADR 0121, 0126, 0127).
 accepter_demande_echange	modifier_demande_echange
 activer_contrainte	modifier_contrainte
 activer_edition	modifier_edition

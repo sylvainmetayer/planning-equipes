@@ -225,36 +225,25 @@ class ConstraintCatalogTest {
         }
     }
 
+    /** The names 4.0 merged or retired were aliases through the 4.x; 5.0 reads the catalogue's names only. */
     @Test
-    void aMergedRuleIsReadUnderItsOldNamesButNeverExistsUnderThem() {
+    void aNameMergedOrRetiredInFourIsNotARuleOfTheCatalogue() {
         assertThat(ConstraintCatalog.PAR_NOM)
-                .doesNotContainKeys(ConstraintCatalog.ANCIENS_NOMS.keySet().toArray(String[]::new));
-        assertThat(ConstraintCatalog.ANCIENS_NOMS.values())
-                .allSatisfy(successor -> assertThat(successor)
-                        .satisfiesAnyOf(
-                                name -> assertThat(ConstraintCatalog.PAR_NOM).containsKey(name),
-                                name -> assertThat(name).isEqualTo(ConstraintCatalog.RETIREE)));
-        assertThat(ConstraintCatalog.currentName("dureeQuotidienneMaxMineur")).isEqualTo("dureeQuotidienneMax");
-        assertThat(ConstraintCatalog.currentName("travailContinuMaxMajeur")).isEqualTo("travailContinuMax");
-        assertThat(ConstraintCatalog.currentName("travailContinuMax")).isEqualTo("travailContinuMax");
-        assertThat(ConstraintCatalog.currentName("nimporteQuoi")).isEqualTo("nimporteQuoi");
-        assertThat(ConstraintCatalog.formerNamesOf("dureeQuotidienneMax"))
-                .containsExactly("dureeQuotidienneMaxMajeur", "dureeQuotidienneMaxMineur");
-        assertThat(ConstraintCatalog.formerNamesOf("reposQuotidienMinimal")).isEmpty();
-        // the two rules that kept their name: the retired one reads as them, and they vote with it
-        assertThat(ConstraintCatalog.currentName("dureeHebdomadaireMaxMineur")).isEqualTo("dureeHebdomadaireMax");
-        assertThat(ConstraintCatalog.currentName("reposHebdomadaireMineur")).isEqualTo("reposHebdomadaireMinimal");
-        assertThat(ConstraintCatalog.currentName("reposHebdomadaireMinimal")).isEqualTo("reposHebdomadaireMinimal");
-        assertThat(ConstraintCatalog.formerNamesOf("dureeHebdomadaireMax"))
-                .containsExactly("dureeHebdomadaireMaxMineur");
-        assertThat(ConstraintCatalog.formerNamesOf("reposHebdomadaireMinimal"))
-                .containsExactly("reposHebdomadaireMineur");
-        assertThat(ConstraintCatalog.NOMS_CONSERVES)
-                .allSatisfy(name -> assertThat(ConstraintCatalog.PAR_NOM).containsKey(name));
+                .doesNotContainKeys(
+                        "animateurVerrouilleFige",
+                        "indisponibiliteForcee",
+                        "affectationForcee",
+                        "maxJoursConsecutifsTravaillesDur",
+                        "dureeQuotidienneMaxMajeur",
+                        "dureeQuotidienneMaxMineur",
+                        "travailContinuMaxMajeur",
+                        "travailContinuMaxMineur",
+                        "dureeHebdomadaireMaxMineur",
+                        "reposHebdomadaireMineur");
     }
 
     @Test
-    void aDeploymentWeightSetUnderAnOldNameIsReadAsTheStrongestOfThem() {
+    void aDeploymentWeightSetUnderANameMergedInFourIsNoLongerRead() {
         java.util.Map<String, Integer> properties = java.util.Map.of(
                 "dureeQuotidienneMaxMajeur", 3,
                 "dureeQuotidienneMaxMineur", 25,
@@ -264,18 +253,9 @@ class ConstraintCatalogTest {
         java.util.function.Function<String, java.util.Optional<Integer>> property =
                 name -> java.util.Optional.ofNullable(properties.get(name));
         assertThat(ConstraintCatalog.configuredWeight(property, "dureeQuotidienneMax"))
-                .isEqualTo(25);
-        // a rule that is also written under its own name: the strongest of them all
+                .isEqualTo(ConstraintCatalog.defaultWeight("dureeQuotidienneMax"));
         assertThat(ConstraintCatalog.configuredWeight(property, "travailContinuMax"))
-                .isEqualTo(50);
-        assertThat(ConstraintCatalog.configuredWeight(
-                        name -> java.util.Optional.ofNullable(
-                                java.util.Map.of("dureeHebdomadaireMax", 30, "dureeHebdomadaireMaxMineur", 7)
-                                        .get(name)),
-                        "dureeHebdomadaireMax"))
-                .isEqualTo(30);
-        assertThat(ConstraintCatalog.configuredWeight(property, "reposQuotidienMinimal"))
-                .isEqualTo(ConstraintCatalog.defaultWeight("reposQuotidienMinimal"));
+                .isEqualTo(4);
     }
 
     @Test

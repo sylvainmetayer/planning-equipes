@@ -211,7 +211,7 @@ Images and colours are set by two **grouped** variables of the form `key=value;k
 
 Example, in quotes (a shell reads the `;` as the end of a command): `BRANDING_IMAGES="logo=logo.png;pdf-logo=classpath:/branding/logo.png"` and `BRANDING_COLORS="accent=#8b1e3f;pdf-accent=#8b1e3f"`.
 
-The old `BRANDING_*` variables are **still read** for the whole 4.x, with a startup warning, and removed in 5.0; the grouped key wins if both are set. See [Moving from 3.x to 4.0](passer-a-la-4-0.md).
+The old `BRANDING_*` variables (`BRANDING_LOGO_URL`, `BRANDING_PDF_ACCENT`…), read for the whole 4.x, **are no longer read since 5.0**: startup names those still set, with the key that replaces them. See [Moving from 4.x to 5.0](passer-a-la-5-0.md).
 
 ## Legal notice
 
@@ -223,7 +223,7 @@ Five keys of `LEGAL_MENTIONS`, marked **required**, refuse startup in production
 | `LEGAL_MENTIONS` | *(empty)* | The notices, by key: `editeur` (**required**: name, legal form, address, registration), `hebergeur` (**required**: name and address), `contact` (**required**: contact address, including for exercising one's rights), `base-legale` (**required**: legal basis for the processing of personal data), `conservation` (**required**: retention period of personal data), `responsable-traitement` (data controller, when it differs from the publisher; empty: the publisher), `directeur-publication` |
 | `LEGAL_ACCESSIBILITE` | *(empty)* | The accessibility statement, by key: `etat` (`totale`, `partielle` or `non`), `date-audit`, `contenus` (content that is not accessible), `signalement` (reporting channel; empty: the legal notice's contact address) |
 
-The old `LEGAL_*` variables are **still read** for the whole 4.x, with a startup warning, and removed in 5.0.
+The old `LEGAL_*` variables, read for the whole 4.x, **are no longer read since 5.0**: startup names those still set.
 
 ## White labelling
 

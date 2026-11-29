@@ -99,15 +99,7 @@ class ReferenceDataResourceTypologiesTest {
         String jeuxVideo = typologieIdByCode("JEUX_VIDEO");
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)
-                .body(Map.of(
-                        "id",
-                        jeuxVideo,
-                        "code",
-                        "JEUX_VIDEO",
-                        "label",
-                        "Jeux vidéo",
-                        "ninja",
-                        true)) // the 3.x key, still read (@JsonAlias)
+                .body(Map.of("id", jeuxVideo, "code", "JEUX_VIDEO", "label", "Jeux vidéo", "polyvalent", true))
                 .when()
                 .put("/api/typologies/" + jeuxVideo)
                 .then()
@@ -319,5 +311,25 @@ class ReferenceDataResourceTypologiesTest {
                 .delete("/api/typologies/" + id)
                 .then()
                 .statusCode(204);
+    }
+
+    /** The 3.x key of the polyvalent flag is refused by name: ignored, it would save the category not polyvalent. */
+    @Test
+    void theFormerNinjaKeyIsRefusedByName() {
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body("{\"id\":\"TYPO-NINJA\",\"label\":\"Renfort\",\"ninja\":true}")
+                .when()
+                .post("/api/typologies")
+                .then()
+                .statusCode(400)
+                .body("message", org.hamcrest.Matchers.containsString("\"ninja\" a été retirée en 5.0"));
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/typologies")
+                .then()
+                .statusCode(200)
+                .body("id", org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("TYPO-NINJA")));
     }
 }

@@ -4,7 +4,7 @@
  * The cards of the Importer tab, and the values of the `cible` query param.
  * The YAML scenario is the workbook of a whole edition; the animateurs' CSV is
  * the one table file left (the others, and the stand matrix, were withdrawn in
- * 4.0: a bookmark naming them lands on the scenario card).
+ * 4.0).
  */
 export type ImportCard = 'scenario' | 'animateurs' | 'exemples' | 'verifier';
 

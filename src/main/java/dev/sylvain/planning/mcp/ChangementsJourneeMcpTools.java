@@ -57,25 +57,7 @@ public class ChangementsJourneeMcpTools {
         return journeeChanges(jour, reference, edition);
     }
 
-    @Deprecated
-    @Tool(
-            name = "changements_journee",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser comparer_journee. "
-                    + "Ce qui a changé sur une journée du plan enregistré : par siège (stand, heures, "
-                    + "titulaire avant et après) et par animateur (vacations gagnées, retirées, déplacées). "
-                    + "reference = publication (depuis le dernier plan publié) ou resolution (depuis le plan "
-                    + "d'avant la dernière résolution) ; omise, la publication s'il y en a une. "
-                    + "referenceDisponible faux veut dire « rien à comparer », pas « aucun changement ».",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    ChangementsJourneeView journeeChanges(
-            @ToolArg(description = "Journée (AAAA-MM-JJ)") String jour,
-            @ToolArg(description = "publication ou resolution", required = false) String reference,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+    private ChangementsJourneeView journeeChanges(String jour, String reference, String edition) {
         ChangementsJournee changements =
                 changementsService.changements(McpArgs.date(jour, "jour"), ReferenceChangements.fromParam(reference));
         return new ChangementsJourneeView(

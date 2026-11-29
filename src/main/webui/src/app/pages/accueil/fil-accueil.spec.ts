@@ -238,7 +238,7 @@ describe('FilAccueil', () => {
 
 describe('FilAccueil — a weather alert', () => {
   it('leads to the consigne it suggests, without applying anything', async () => {
-    const lien = '/consignes-solveur?onglet=consignes&date=2026-07-15&nouvelle=1&prereglage=P1';
+    const lien = '/regles?onglet=consignes&date=2026-07-15&nouvelle=1&prereglage=P1';
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [

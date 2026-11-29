@@ -16,8 +16,7 @@ export const JOURNEE_VIEWS: readonly JourneeView[] = ['calendrier', 'rail', 'car
 
 /**
  * The axes of the Planning page: one day (the default), the stands × days
- * grid, the people × days grid. Carried by `vue=stand|personne` — the 3.x
- * `axe` param still names them.
+ * grid, the people × days grid. Carried by `vue=stand|personne`.
  */
 export type PlanningAxe = 'jour' | 'stand' | 'personne';
 
@@ -31,24 +30,9 @@ export const PLANNING_VIEWS: readonly PlanningView[] = ['jour', 'stand', 'person
 
 const GRID_AXES: readonly string[] = ['stand', 'personne'];
 
-/**
- * Reads the axis from `vue` (`stand`, `personne`) or, for a 3.x address, from
- * `axe`; anything else is the day.
- */
-export function readAxe(view: string | null, legacyAxe: string | null = null): PlanningAxe {
-  if (GRID_AXES.includes(view ?? '')) {
-    return view as PlanningAxe;
-  }
-  return GRID_AXES.includes(legacyAxe ?? '') ? (legacyAxe as PlanningAxe) : 'jour';
-}
-
-/**
- * The rendering of a grid axis (`rendu=treemap|frise|synthese`): the 3.x
- * addresses carried it in `vue`, which names the axis now.
- */
-export function readRendu(query: { get(name: string): string | null }): string | null {
-  const view = query.get('vue');
-  return query.get('rendu') ?? (PLANNING_VIEWS.includes(view as PlanningView) ? null : view);
+/** Reads the axis from `vue` (`stand`, `personne`); anything else is the day. */
+export function readAxe(view: string | null): PlanningAxe {
+  return GRID_AXES.includes(view ?? '') ? (view as PlanningAxe) : 'jour';
 }
 
 /** One event day of the plan, as the shared selector lists it. */
@@ -63,12 +47,12 @@ export interface JourEvenement {
 
 /**
  * Reads the `vue` and `mode` query params. The view « Jour » (`vue=jour`, or no
- * `vue`) is the rail unless `mode=tableau`; the 3.x values `vue=calendrier` and
- * `vue=rail` still name their rendering; anything else is the day's rail.
+ * `vue`) is the rail unless `mode=tableau`; `vue=carte` is the map; anything
+ * else is the day's rail.
  */
 export function readView(value: string | null, mode: string | null = null): JourneeView {
-  if ((JOURNEE_VIEWS as readonly string[]).includes(value ?? '')) {
-    return value as JourneeView;
+  if (value === 'carte') {
+    return 'carte';
   }
   return mode === 'tableau' ? 'calendrier' : 'rail';
 }

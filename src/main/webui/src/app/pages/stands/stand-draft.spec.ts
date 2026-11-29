@@ -2,6 +2,7 @@
 // before this file: 442 lines of dialog holding six validation rules and
 // fifteen list mutations, covered by nothing.
 
+import { closuresOf, openingsOf, plagesOf } from '../../core/horaire-stand';
 import { describe, expect, it } from 'vitest';
 import {
   StandDraft,
@@ -54,8 +55,6 @@ function fullStand(overrides: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...overrides,
   };
@@ -260,8 +259,10 @@ describe('horairesCopiedFrom and the consigne', () => {
     const source: Stand = {
       ...modelStand(),
       horaires: [],
-      indisponibilites: [],
-      ouvertures: [plage({ date: '2026-07-10' }), plage({ date: '2026-07-11', consigne: true })],
+      plages: plagesOf(
+        [plage({ date: '2026-07-10' }), plage({ date: '2026-07-11', consigne: true })],
+        [],
+      ),
     };
     const target = {
       ouvertures: [plage({ date: '2026-07-11', consigne: true, motif: 'target' })],
@@ -279,8 +280,10 @@ describe('horairesCopiedFrom and the consigne', () => {
   it("copies the model but none of its unfolded plages, the source's or the target's", () => {
     const source: Stand = {
       ...modelStand(),
-      ouvertures: [plage({ date: '2026-07-10' }), plage({ date: '2026-07-11', depliee: true })],
-      indisponibilites: [plage({ date: '2026-07-12', depliee: true })],
+      plages: plagesOf(
+        [plage({ date: '2026-07-10' }), plage({ date: '2026-07-11', depliee: true })],
+        [plage({ date: '2026-07-12', depliee: true })],
+      ),
     };
     const target = {
       ouvertures: [plage({ date: '2026-07-13', depliee: true })],
@@ -395,7 +398,7 @@ describe('toDraft', () => {
     const stand = fullStand({
       effectifMax: 2,
       typologiesProposees: ['t1'],
-      indisponibilites: [plage()],
+      plages: plagesOf([], [plage()]),
       horaires: [horaire({ joursSemaine: ['MONDAY'], dates: ['2026-07-10'] })],
     });
 
@@ -406,7 +409,7 @@ describe('toDraft', () => {
     copie.horaires[0].fenetres[0].heureDebut = '00:00';
 
     expect(stand.typologiesProposees).toEqual(['t1']);
-    expect(stand.indisponibilites[0].date).toBe('2026-07-10');
+    expect(closuresOf(stand)[0].date).toBe('2026-07-10');
     expect(stand.horaires[0].joursSemaine).toEqual(['MONDAY']);
     expect(stand.horaires[0].fenetres[0].heureDebut).toBe('10:00');
   });
@@ -422,8 +425,7 @@ describe('toDraft', () => {
       'premium',
       'niveauEffort',
       'emplacement',
-      'indisponibilites',
-      'ouvertures',
+      'plages',
       'horaires',
     ] satisfies (keyof Stand)[]) {
       Reflect.deleteProperty(stand, field);
@@ -472,8 +474,8 @@ describe('versStand', () => {
       emplacements,
     );
 
-    expect(stand.indisponibilites[0].heureFin).toBeNull();
-    expect(stand.ouvertures[0].heureFin).toBeNull();
+    expect(closuresOf(stand)[0].heureFin).toBeNull();
+    expect(openingsOf(stand)[0].heureFin).toBeNull();
   });
 
   it('sends a window effectif as typed, and an emptied one as null — never as zero', () => {
@@ -498,7 +500,7 @@ describe('versStand', () => {
       emplacements,
     );
 
-    expect(stand.ouvertures.map((ouverture) => ouverture.effectif)).toEqual([4, null, null]);
+    expect(openingsOf(stand).map((ouverture) => ouverture.effectif)).toEqual([4, null, null]);
     expect(stand.horaires[0].fenetres.map((fenetre) => fenetre.effectif)).toEqual([3, null, null]);
   });
 
@@ -591,19 +593,19 @@ function modelStand(): Stand {
     horaires: [
       { ...horaire({ id: 7, fenetres: [{ heureDebut: '14:00', heureFin: null, effectif: 3 }] }) },
     ],
-    ouvertures: [
-      {
-        id: 11,
-        date: '2026-07-10',
-        heureDebut: '10:00',
-        heureFin: '12:00',
-        motif: 'Inauguration',
-        effectif: 2,
-      },
-    ],
-    indisponibilites: [
-      { id: 12, date: '2026-07-11', heureDebut: '18:00', heureFin: null, motif: 'Concert' },
-    ],
+    plages: plagesOf(
+      [
+        {
+          id: 11,
+          date: '2026-07-10',
+          heureDebut: '10:00',
+          heureFin: '12:00',
+          motif: 'Inauguration',
+          effectif: 2,
+        },
+      ],
+      [{ id: 12, date: '2026-07-11', heureDebut: '18:00', heureFin: null, motif: 'Concert' }],
+    ),
   } as Stand;
 }
 
@@ -641,13 +643,11 @@ describe('horairesCopiedFrom — la journée type d’un stand reprise dans un a
     copie.ouvertures[0].motif = 'changé';
 
     expect(source.horaires[0].fenetres[0].heureDebut).toBe('14:00');
-    expect(source.ouvertures[0].motif).toBe('Inauguration');
+    expect(openingsOf(source)[0].motif).toBe('Inauguration');
   });
 
   it('copies an empty schedule as an empty schedule', () => {
-    expect(
-      horairesCopiedFrom({ ...modelStand(), horaires: [], ouvertures: [], indisponibilites: [] }),
-    ).toEqual({
+    expect(horairesCopiedFrom({ ...modelStand(), horaires: [], plages: [] })).toEqual({
       horaires: [],
       ouvertures: [],
       indisponibilites: [],

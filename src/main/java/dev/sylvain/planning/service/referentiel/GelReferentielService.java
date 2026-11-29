@@ -8,7 +8,6 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.journal.ChampsModifies;
-import dev.sylvain.planning.service.journal.CurrentAction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -71,13 +70,9 @@ public class GelReferentielService {
 
     private final EditionPhaseService phases;
 
-    /** Where the family named by a 3.x freeze or lift is left for the history line, which names it. */
-    private final CurrentAction currentAction;
-
     @Inject
-    public GelReferentielService(EditionPhaseService phases, CurrentAction currentAction) {
+    public GelReferentielService(EditionPhaseService phases) {
         this.phases = phases;
-        this.currentAction = currentAction;
     }
 
     /** The families {@code phase} freezes — see the class comment. */
@@ -124,54 +119,6 @@ public class GelReferentielService {
 
     public boolean isFrozen(ReferentialFamily famille) {
         return frozenFamilies(phases.current()).contains(famille);
-    }
-
-    /**
-     * The 3.x « freeze this family », kept until 5.0 (ADR 0115): in
-     * {@link EditionPhase#PREPARATION} it moves the edition to
-     * {@link EditionPhase#CALCUL} — which freezes the four families, not the
-     * one named; in a published edition whose structure was unblocked, it
-     * refreezes the structure. Anywhere else the family is already as frozen
-     * as the phase allows, and nothing moves.
-     */
-    public void freeze(ReferentialFamily famille) {
-        Objects.requireNonNull(famille, "famille");
-        Edition edition = phases.current();
-        if (edition.getPhase() == EditionPhase.PREPARATION) {
-            phases.setPhase(EditionPhase.CALCUL);
-        } else if (edition.getPhase() == EditionPhase.PUBLIEE
-                && edition.isStructureDebloquee()
-                && STRUCTURE.contains(famille)) {
-            phases.refreezeStructure();
-        }
-        currentAction.champsModifies(List.of(famille.name()));
-    }
-
-    /**
-     * The 3.x « lift this family », kept until 5.0 (ADR 0115): in
-     * {@link EditionPhase#CALCUL} it moves the edition back to
-     * {@link EditionPhase#PREPARATION} — which opens the four families; in a
-     * published edition it unblocks the structure. A finished edition refuses
-     * it: its phase is what to change.
-     */
-    public void lift(ReferentialFamily famille) {
-        Objects.requireNonNull(famille, "famille");
-        Edition edition = phases.current();
-        switch (edition.getPhase()) {
-            case CALCUL -> phases.setPhase(EditionPhase.PREPARATION);
-            case PUBLIEE -> {
-                if (!edition.isStructureDebloquee() && STRUCTURE.contains(famille)) {
-                    phases.unblockStructure();
-                }
-            }
-            case TERMINEE ->
-                throw new BusinessError.Conflict(
-                        "L'édition est terminée : changez sa phase pour modifier son" + " référentiel.");
-            case PREPARATION -> {
-                // Nothing is frozen: lifting an open family changes nothing.
-            }
-        }
-        currentAction.champsModifies(List.of(famille.name()));
     }
 
     /**

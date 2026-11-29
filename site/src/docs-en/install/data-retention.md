@@ -33,11 +33,11 @@ These copies are **never purged automatically** ([decision 0084](repo:docs/decis
 
 ### The 3.x carpool archive
 
-The 4.0 migration puts the carpool requests that 3.x had rejected or cancelled, free-text reason included, into `declaration_coequipier_avant_4_0` ([what it holds](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). The application neither reads nor exports it. It is **kept until 5.0**, which drops it; until then it goes with its edition (the annual purge) or with the requester's record. With 4.0 in place and a return to 3.x ruled out, `DROP TABLE declaration_coequipier_avant_4_0;` deletes it with no effect on the application: note it in the register as a purge.
+The 4.0 migration had put the carpool requests rejected or cancelled in 3.x, free-text reason included, into `declaration_coequipier_avant_4_0` ([what it held](rgpd-limites-a-consigner.md#les-demandes-de-covoiturage)). **5.0 drops this table** on its first start (migration `V171`): nothing of it remains in the database, only in the backups taken before the upgrade, until they rotate out. Note the upgrade in the register as a purge.
 
 ### The 3.x publication-exclusion archive
 
-The 4.0 migration puts into `exclusion_publication_avant_4_0` the people whose last publication send was a deferral: the id of the person, of the edition and of the published version, and the date, with no name or free text. Same regime: neither read nor exported, **kept until 5.0**, gone with its edition or the person's record, and `DROP TABLE exclusion_publication_avant_4_0;` deletes it once a return to 3.x is ruled out (note it in the register as a purge).
+The 4.0 migration had put into `exclusion_publication_avant_4_0` the people whose last publication send was a deferral: the identifier of the person, of the edition and of the published version, and the date, with no name or free text. Same regime: **5.0 drops this table** (migration `V171`), with the other 4.0 archives ([what 5.0 drops](passer-a-la-5-0.md)).
 
 ## The realised measure
 

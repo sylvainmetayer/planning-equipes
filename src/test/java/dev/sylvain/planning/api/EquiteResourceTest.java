@@ -127,7 +127,7 @@ class EquiteResourceTest {
     private static void declarerHeureDebutSoiree(String heure) {
         String courant = given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/parametres-legaux")
+                .get("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -138,7 +138,7 @@ class EquiteResourceTest {
                 .contentType(ContentType.JSON)
                 .body(modifie)
                 .when()
-                .put("/api/parametres-legaux")
+                .put("/api/parametres/legal")
                 .then()
                 .statusCode(200)
                 .body("heureDebutSoiree", equalTo(heure));

@@ -125,7 +125,12 @@ public class ContrainteMcpTools {
         if (niveau != null) {
             currentAction.action("CONTRAINTE_NIVEAU");
         } else if (actif != null) {
-            currentAction.action(actif ? "CONTRAINTE_ACTIVEE" : "CONTRAINTE_DESACTIVEE");
+            // Two calls, each quoting its code: the journal's inventory reads the sources for them.
+            if (actif) {
+                currentAction.action("CONTRAINTE_ACTIVEE");
+            } else {
+                currentAction.action("CONTRAINTE_DESACTIVEE");
+            }
         }
         int reglages = (actif != null ? 1 : 0) + (poids != null ? 1 : 0) + (defaut ? 1 : 0) + (niveau != null ? 1 : 0);
         if (reglages != 1) {
@@ -134,7 +139,7 @@ public class ContrainteMcpTools {
         }
         String rule;
         if (actif != null) {
-            rule = setActive(nom, actif).nom();
+            rule = setActive(nom, actif);
         } else if (niveau != null) {
             rule = setLevel(nom, niveau);
         } else {
@@ -156,83 +161,7 @@ public class ContrainteMcpTools {
         }
     }
 
-    @Deprecated
-    @Tool(
-            name = "activer_contrainte",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_contrainte (actif true). "
-                    + "Active une contrainte pour le prochain solve (annule une désactivation précédente).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    @WarnsWhileSolving
-    ToggleResult enableContrainte(
-            @ToolArg(description = "Nom technique de la contrainte (voir lister_contraintes)") String nom,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return setActive(nom, true);
-    }
-
-    @Deprecated
-    @Tool(
-            name = "desactiver_contrainte",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_contrainte (actif false). "
-                    + "Désactive une contrainte pour le prochain solve. Le solveur l'ignorera jusqu'à réactivation.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    @WarnsWhileSolving
-    ToggleResult disableContrainte(
-            @ToolArg(description = "Nom technique de la contrainte (voir lister_contraintes)") String nom,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return setActive(nom, false);
-    }
-
-    /**
-     * Dosage rather than on/off: switching a soft constraint off removes its
-     * opinion altogether, where a weight makes it count for more or less
-     * against the others -- which is what tuning an edition actually needs.
-     *
-     * <p>The override belongs to the edition. The weights shipped in
-     * {@code application.properties} stay the default for every edition that
-     * never touched them, which is what makes the dosage a per-event decision
-     * rather than a per-deployment one.</p>
-     */
-    @Deprecated
-    @Tool(
-            name = "modifier_poids_contrainte",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_contrainte (poids). "
-                    + "Change le poids d'une contrainte pour la prochaine résolution, dans cette édition "
-                    + "seulement : à niveau égal, une contrainte de poids 10 pèse deux fois une contrainte de poids 5. "
-                    + "L'écran propose trois positions (faible 1, normale 5 — le défaut d'une règle moyenne ou "
-                    + "souple —, forte 25), tout entier de 1 à 500 est accepté. "
-                    + "Sans poids, l'édition revient au poids configuré par défaut. Ne touche pas au niveau "
-                    + "(obligatoire ou préférence) : c'est modifier_contrainte (niveau).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    @WarnsWhileSolving
-    PoidsResult updateContrainteWeight(
-            @ToolArg(description = "Nom technique de la contrainte (voir lister_contraintes)") String nom,
-            @ToolArg(description = "Poids strictement positif ; omis, rétablit le poids par défaut", required = false)
-                    Integer poids,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        String rule = setWeight(nom, poids);
-        return new PoidsResult(
-                rule, planningService.effectiveConstraintWeights().getOrDefault(rule, 1), poids == null);
-    }
-
     private String setWeight(String nom, Integer poids) {
-        if (ConstraintCatalog.FORME_DURE_JOURS_CONSECUTIFS.equals(nom)) {
-            throw new BusinessError.Invalid(ConstraintCatalog.POIDS_FORME_DURE_REFUSE);
-        }
         String rule = requireConnue(nom);
         if (poids != null && poids <= 0) {
             throw new BusinessError.Invalid("poids : attendu un entier strictement positif, reçu " + poids);
@@ -255,61 +184,23 @@ public class ContrainteMcpTools {
         return rule;
     }
 
-    private ToggleResult setActive(String nom, boolean actif) {
+    private String setActive(String nom, boolean actif) {
         String rule = requireConnue(nom);
-        // The 3.x hard run form is a level, not a rule: the service reads it under its own name.
-        referenceDataService.setContrainteActive(
-                ConstraintCatalog.FORME_DURE_JOURS_CONSECUTIFS.equals(nom) ? nom : rule, actif);
-        return new ToggleResult(rule, actif);
+        referenceDataService.setContrainteActive(rule, actif);
+        return rule;
     }
 
     /**
      * 404 rather than a silently stored row on a name the catalogue does not
-     * hold. A rule merged into another in 4.0 is read as its successor, whose
-     * name is returned and answered.
+     * hold — a name 4.0 merged or retired included, since 5.0.
      */
     private String requireConnue(String nom) {
-        String current = ConstraintCatalog.currentName(nom);
-        if (!ConstraintCatalog.PAR_NOM.containsKey(current)) {
+        if (!ConstraintCatalog.PAR_NOM.containsKey(nom)) {
             throw new BusinessError.NotFound("Contrainte inconnue : " + nom);
         }
         // The journal's line says which rule moved (the REST route's path parameter does it there).
-        currentAction.entiteId(current);
-        return current;
-    }
-
-    public record ToggleResult(
-            String nom,
-            boolean actif,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> avertissements)
-            implements WarningCarrier<ToggleResult> {
-
-        ToggleResult(String nom, boolean actif) {
-            this(nom, actif, List.of());
-        }
-
-        @Override
-        public ToggleResult withWarning(String code) {
-            return new ToggleResult(nom, actif, WarningCodes.with(avertissements, code));
-        }
-    }
-
-    /** @param parDefaut true when the edition carries no override any more */
-    public record PoidsResult(
-            String nom,
-            int poids,
-            boolean parDefaut,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> avertissements)
-            implements WarningCarrier<PoidsResult> {
-
-        PoidsResult(String nom, int poids, boolean parDefaut) {
-            this(nom, poids, parDefaut, List.of());
-        }
-
-        @Override
-        public PoidsResult withWarning(String code) {
-            return new PoidsResult(nom, poids, parDefaut, WarningCodes.with(avertissements, code));
-        }
+        currentAction.entiteId(nom);
+        return nom;
     }
 
     static ContrainteView toView(

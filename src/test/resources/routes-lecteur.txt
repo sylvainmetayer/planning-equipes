@@ -53,9 +53,7 @@ HistoriqueResource#list GET /historique
 HorlogeResource#dateJourJ GET /horloge
 JourJResource#absenceReportsConfiguration GET /jour-j/signalements/configuration
 JourJResource#etat GET /jour-j
-JourneeTypeResource#etat GET /journees-types
 JoursFeriesResource#list GET /jours-feries
-KpiResource#list GET /kpi/historique
 MargeResource#analyze GET /marge
 MargeResource#tension GET /marge/tension
 MesuresEditionResource#detail GET /mesures-edition/realise/detail
@@ -69,16 +67,8 @@ ParametresResource#getLegal GET /parametres/legal
 ParametresResource#getNotifications GET /parametres/notifications
 ParametresResource#getOrganisation GET /parametres/organisation
 ParametresResource#getParametres GET /parametres
-ParametresResource#getParametresLegaux GET /parametres-legaux
-ParametresResource#getParametresNotifications GET /parametres-notifications
-ParametresResource#getParametresQualite GET /parametres-qualite
-ParametresResource#getParametresSolveur GET /parametres-solveur
 PauseResource#analyze GET /pauses
 PauseResource#intendance GET /pauses/intendance
-PlanSnapshotResource#comparables GET /planning/snapshots/comparables
-PlanSnapshotResource#compare GET /planning/snapshots/compare
-PlanSnapshotResource#get GET /planning/snapshots/{id}
-PlanSnapshotResource#list GET /planning/snapshots
 PlanningExportResource#exportAllBundleZip POST /planning/export/bundle/all
 PlanningExportResource#exportAllIcsZip POST /planning/export/ics/all
 PlanningExportResource#exportAllPdfZip POST /planning/export/pdf/all
@@ -98,9 +88,6 @@ PlanningResource#wipeBackups GET /planning/sauvegardes-avant-vidage
 PublicationResource#apercu GET /planning/publication
 PublicationResource#destinataires GET /planning/publication/destinataires
 PublicationResource#etat GET /planning/publication/etat
-RealiseResource#detail GET /planning/realise/detail
-RealiseResource#previousEdition GET /planning/realise/precedente
-RealiseResource#report GET /planning/realise
 ReferenceDataResource#impactImport GET /reference-data/impact-import
 ReferenceDataResource#scenarioTarget GET /reference-data/cible-scenario
 ReferenceDataResource#volumesExportCsv GET /reference-data/export-csv/volumes
@@ -120,7 +107,6 @@ StandResource#suggestEmplacements GET /stands/suggestions-emplacement
 TypologieAnalyseResource#rapport GET /planning/typologies
 TypologieResource#listTypologies GET /typologies
 ValidationJourneeResource#keptByColdStart GET /validations/a-froid
-ValidationJourneeResource#list GET /validations
 ValidationJourneeResource#prerequis GET /validations/prerequis
 ValidationJourneeResource#progression GET /validations/progression
 VerrouillageResource#list GET /verrouillages

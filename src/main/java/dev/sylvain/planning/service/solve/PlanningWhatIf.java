@@ -143,7 +143,7 @@ public final class PlanningWhatIf {
     /**
      * The same explanation, on the <b>persisted</b> plan prepared as a solve
      * prepares it — what the Siège panel's « Pourquoi lui ? » and the MCP tool
-     * {@code expliquer_affectation} read. A plan read back from the database,
+     * {@code analyser_affectation} read. A plan read back from the database,
      * or posted by a screen, carries seats and no rules: explained bare, it
      * reproached the holder a constraint the operator switched off and weighed
      * the rest with the catalogue's defaults, not this edition's. Same care as
@@ -812,7 +812,7 @@ public final class PlanningWhatIf {
      * <p>And, when somebody is being seated, the gesture is <b>scored first</b>
      * — see {@link #refuseIfBreaksHardRules}. The screen this write serves
      * never offers a candidate breaking a hard rule, so the check costs it
-     * nothing; {@code affecter_poste} over MCP and
+     * nothing; {@code modifier_affectation} over MCP and
      * {@code POST /api/postes/{id}/affectation} accept any animateur, and used
      * to seat a minor on a night slot without a word. The plan handed here must
      * therefore be one a solve would recognise — {@code preparation}
@@ -831,7 +831,7 @@ public final class PlanningWhatIf {
 
     /**
      * Seats somebody on a seat nobody holds (« Placer », from the Siège panel
-     * of the Journée): the write {@code affecter_poste} and the repair
+     * of the Journée): the write {@code modifier_affectation} and the repair
      * assistant already make, under the same checks — a solve in progress, a
      * started timeslot, a lock, a hard rule the seating would break — and
      * answered in the terms of a move, scores before and after included, so the

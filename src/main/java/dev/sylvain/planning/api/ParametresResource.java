@@ -27,17 +27,13 @@ import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
 /**
  * The edition's parameters, in four sections — {@code legal}, {@code organisation},
- * {@code notifications}, {@code calcul} — under {@code /parametres}. The
- * former roots ({@code /parametres-legaux}, {@code -qualite}, {@code -solveur},
- * {@code -notifications}) stay as deprecated aliases that answer the same thing,
- * for the screens and clients of the 3.x; they are removed in 5.0.
+ * {@code notifications}, {@code calcul} — under {@code /parametres}.
  * {@code /parametres-contact} is not a section and stays as it is, and so does
  * the weather alert, which has its own page.
  *
  * <p>A section's {@code PUT} carries the {@code modifieLe} its {@code GET} gave:
  * a section written since is a 409 {@code MODIFICATION_CONCURRENTE}, and a body
- * without it checks nothing. The deprecated aliases keep their 3.x behaviour —
- * last writer wins — so they drop the stamp even when a client sends one.</p>
+ * without it checks nothing.</p>
  */
 @Path("/")
 @Produces(MediaType.APPLICATION_JSON)
@@ -216,77 +212,6 @@ public class ParametresResource {
         static SolverSettingsView of(ParametresSolveur parametres, SolverBudgetBounds bounds) {
             return new SolverSettingsView(parametres.mailFinResolution(), bounds, parametres.modifieLe());
         }
-    }
-
-    /* ----- The 3.x roots: aliases of the sections above, removed in 5.0 ----- */
-
-    /** @deprecated alias of {@code /parametres/legal}, removed in 5.0 */
-    @Deprecated
-    @GET
-    @Path("/parametres-legaux")
-    public ParametresLegaux getParametresLegaux() {
-        return getLegal();
-    }
-
-    /** @deprecated alias of {@code /parametres/legal}, removed in 5.0 */
-    @Deprecated
-    @PUT
-    @Path("/parametres-legaux")
-    public Response updateParametresLegaux(ParametresLegaux parametres) {
-        RequiredBody.require(parametres);
-        parametres.setModifieLe(null);
-        return writeLegaux(parametres);
-    }
-
-    /** @deprecated alias of {@code /parametres/organisation}, removed in 5.0 */
-    @Deprecated
-    @GET
-    @Path("/parametres-qualite")
-    public ParametresQualite getParametresQualite() {
-        return getOrganisation();
-    }
-
-    /** @deprecated alias of {@code /parametres/organisation}, removed in 5.0 */
-    @Deprecated
-    @PUT
-    @Path("/parametres-qualite")
-    public Response updateParametresQualite(ParametresQualite parametres) {
-        RequiredBody.require(parametres);
-        return writeQualite(parametres.withStamp(null));
-    }
-
-    /** @deprecated alias of {@code /parametres/calcul}, removed in 5.0 */
-    @Deprecated
-    @GET
-    @Path("/parametres-solveur")
-    public SolverSettingsView getParametresSolveur() {
-        return getCalcul();
-    }
-
-    /** @deprecated alias of {@code /parametres/calcul}, removed in 5.0 */
-    @Deprecated
-    @PUT
-    @Path("/parametres-solveur")
-    public SolverSettingsView updateParametresSolveur(ParametresSolveur parametres) {
-        RequiredBody.require(parametres);
-        return writeSolveur(parametres.withStamp(null));
-    }
-
-    /** @deprecated alias of {@code /parametres/notifications}, removed in 5.0 */
-    @Deprecated
-    @GET
-    @Path("/parametres-notifications")
-    public ParametresNotifications getParametresNotifications() {
-        return getNotifications();
-    }
-
-    /** @deprecated alias of {@code /parametres/notifications}, removed in 5.0 */
-    @Deprecated
-    @PUT
-    @Path("/parametres-notifications")
-    public Response updateParametresNotifications(ParametresNotifications parametres) {
-        RequiredBody.require(parametres);
-        return writeNotifications(parametres.withStamp(null));
     }
 
     /**

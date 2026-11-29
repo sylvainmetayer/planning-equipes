@@ -268,12 +268,11 @@ class RefusedWhileSolvingStructuralTest {
             Map.entry("VerrouillageService#create(VerrouillagePlanning)", NOT_LANDED),
             Map.entry("VerrouillageService#delete(String)", NOT_LANDED),
             Map.entry(
-                    "ValidationJourneeService#withdraw(String)",
-                    "takes a reading back and lays nothing: a day to read again says nothing false of the landing"),
-            Map.entry(
                     "ValidationJourneeService#withdrawAfterSolve(Collection,Collection,boolean)",
                     "the landing's own withdrawal, called by the job that holds the solver"),
-            Map.entry("ValidationJourneeService#withdrawDays(Collection)", "same as withdraw: readings taken back"),
+            Map.entry(
+                    "ValidationJourneeService#withdrawDays(Collection)",
+                    "takes readings back and lays nothing: a day to read again says nothing false of the landing"),
             Map.entry(
                     "ValidationJourneeService#withdrawDays(Connection,Collection)",
                     "same, inside the consigne's transaction, refused as a whole while solving"),
@@ -286,10 +285,6 @@ class RefusedWhileSolvingStructuralTest {
             Map.entry("ParametresService#setConstraintWeight(String,Integer)", NOT_LANDED),
             Map.entry("ParametresService#setNiveauObligatoire(String,Boolean)", NOT_LANDED),
             Map.entry("ParametresService#setNiveau(String,NiveauRegle)", NOT_LANDED),
-            Map.entry(
-                    "GelReferentielService#freeze(ReferentialFamily)",
-                    "the freeze refuses the writes to come, it changes no data a solve reads"),
-            Map.entry("GelReferentielService#lift(ReferentialFamily)", "same"),
             Map.entry(
                     "GenerateurCreneaux#create(Gabarit)",
                     "a day template reaches the grid only through apply(), which is refused"),

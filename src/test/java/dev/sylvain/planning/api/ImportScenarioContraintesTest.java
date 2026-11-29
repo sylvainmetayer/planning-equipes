@@ -34,6 +34,7 @@ class ImportScenarioContraintesTest {
     private static String EDITION;
 
     private static final String ENTETE = """
+            schemaVersion: 7
             festival:
               dateDebut: 2026-07-08
 

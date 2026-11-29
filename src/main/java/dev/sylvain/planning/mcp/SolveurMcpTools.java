@@ -2,8 +2,6 @@ package dev.sylvain.planning.mcp;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import dev.sylvain.planning.domain.PlanningEvenement;
-import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.ConstraintDiagnostic;
@@ -13,7 +11,6 @@ import dev.sylvain.planning.service.diagnostic.BlockerPlaybook;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.ConstraintAnalysisStore;
 import dev.sylvain.planning.service.solve.ConstraintAnalysisStore.StoredAnalysis;
-import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.service.solve.Reamorcage;
 import dev.sylvain.planning.service.solve.ReplanificationScope;
 import dev.sylvain.planning.service.solve.SolverJobService;
@@ -63,8 +60,6 @@ public class SolveurMcpTools {
 
     private final SolverJobService solverJobService;
 
-    private final PlanningPersistenceService persistenceService;
-
     private final ConstraintAnalysisStore analysisStore;
 
     private final ReferenceDataService referenceDataService;
@@ -74,12 +69,10 @@ public class SolveurMcpTools {
     @Inject
     SolveurMcpTools(
             SolverJobService solverJobService,
-            PlanningPersistenceService persistenceService,
             ConstraintAnalysisStore analysisStore,
             ReferenceDataService referenceDataService,
             EditionContext editionContext) {
         this.solverJobService = solverJobService;
-        this.persistenceService = persistenceService;
         this.analysisStore = analysisStore;
         this.referenceDataService = referenceDataService;
         this.editionContext = editionContext;
@@ -211,81 +204,6 @@ public class SolveurMcpTools {
         return delete(jobId);
     }
 
-    @Deprecated
-    @Tool(
-            name = "lancer_solveur",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser lancer_calcul (deZero pour reamorcage AUCUN). "
-                    + "Lance une résolution en tâche de fond à partir des données de référence persistées "
-                    + "(stands, créneaux, animateurs). Renvoie l'id du job à interroger via statut_solveur. "
-                    + "Avec enFile, la résolution attend son tour au lieu d'être refusée quand le solveur est occupé. "
-                    + "Par défaut elle repart du plan enregistré s'il en existe un, sans rien figer : un calcul de zéro "
-                    + "perd la qualité déjà atteinte, demandez-le explicitement (reamorcage=AUCUN).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    JobMcpView startSolver(
-            @ToolArg(
-                            description = "Durée max en secondes (défaut : le budget de l'instance, voir "
-                                    + "consulter_parametres, section calcul) ; refusée au-dessus du plafond de "
-                                    + "l'instance",
-                            required = false)
-                    Long secondes,
-            @ToolArg(description = "Attendre son tour si le solveur est occupé, au lieu d'échouer", required = false)
-                    Boolean enFile,
-            @ToolArg(
-                            description = "Point de départ : AUTO (défaut, repart du plan enregistré s'il existe), "
-                                    + "PLAN_COURANT (échoue s'il n'y a pas de plan), AUCUN (calcul de zéro)",
-                            required = false)
-                    String reamorcage,
-            @ToolArg(
-                            description =
-                                    "Où tourne le calcul quand l'instance a une machine de calcul : true sur elle, "
-                                            + "false sur place ; par défaut, le réglage de l'instance. Refusé à true sans "
-                                            + "machine de calcul configurée",
-                            required = false)
-                    Boolean distant,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        Reamorcage depart = Reamorcage.parse(reamorcage);
-        return submit(() ->
-                solverJobService.submitSolveFromReferenceData(secondes, Boolean.TRUE.equals(enFile), depart, distant));
-    }
-
-    @Deprecated
-    @Tool(
-            name = "resoudre_incremental",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser lancer_correction. "
-                    + "Relance une résolution partielle à partir du planning persisté : tout ce qu'un "
-                    + "changement tardif n'a pas invalidé reste figé, seul le périmètre rouvert est recalculé — d'où un "
-                    + "budget bien plus court qu'une résolution complète (60 s par défaut). Sans périmètre, seul ce que "
-                    + "les changements ont invalidé est rouvert. Le périmètre ne touche pas les verrouillages : il ne "
-                    + "vaut que pour ce job.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    JobMcpView solveIncremental(
-            @ToolArg(description = "Ids d'animateurs dont tous les postes sont rouverts", required = false)
-                    List<String> animateurIds,
-            @ToolArg(description = "Jours (AAAA-MM-JJ) dont tous les postes sont rouverts", required = false)
-                    List<String> jours,
-            @ToolArg(description = "Ids de stands dont tous les postes sont rouverts", required = false)
-                    List<String> standIds,
-            @ToolArg(
-                            description = "Durée max en secondes (défaut 60) ; refusée au-dessus du plafond de "
-                                    + "l'instance. Aucun arrêt sur plateau",
-                            required = false)
-                    Long secondes,
-            @ToolArg(description = "Attendre son tour si le solveur est occupé, au lieu d'échouer", required = false)
-                    Boolean enFile,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return incremental(animateurIds, jours, standIds, secondes, enFile);
-    }
-
     // Private on purpose: a tool called on `this` crosses the interceptors again and journals a second line.
     private JobMcpView incremental(
             List<String> animateurIds, List<String> jours, List<String> standIds, Long secondes, Boolean enFile) {
@@ -316,7 +234,7 @@ public class SolveurMcpTools {
      * Diagnoses the plan that is actually persisted, rather than solving a
      * fresh one to diagnose that instead: the score breakdown an assistant
      * needs describes the plan the other tools report on
-     * ({@code etat_planning}, {@code lister_affectations}), and costs one
+     * ({@code consulter_planning}), and costs one
      * score calculation instead of a full solve.
      *
      * <p>Declared read-only, and it is: the only thing it writes is the
@@ -361,23 +279,7 @@ public class SolveurMcpTools {
                 diagnostic.lecture().stream()
                         .map(ScoreReading.ScoreSentence::texte)
                         .toList(),
-                Boolean.TRUE.equals(ecartsDurs) ? hardViolations(diagnostic) : null);
-    }
-
-    @Deprecated
-    @Tool(
-            name = "arreter_solveur",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser arreter_calcul. "
-                    + "Arrête le job en cours (le solveur renvoie sa meilleure solution trouvée jusqu'ici). "
-                    + "Sans id, arrête le job actif s'il y en a un.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    JobMcpView stopSolver(@ToolArg(description = "Id du job à arrêter", required = false) String jobId) {
-        return stop(jobId);
+                Boolean.TRUE.equals(ecartsDurs) ? hardViolations(referenceDataService, diagnostic) : null);
     }
 
     // Private on purpose: a tool called on `this` crosses the interceptors again and journals a second line.
@@ -396,19 +298,7 @@ public class SolveurMcpTools {
                 .orElseThrow(() -> new NoSuchElementException("Job introuvable : " + id));
     }
 
-    @Deprecated
-    @Tool(
-            name = "statut_solveur",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_calcul. "
-                            + "Statut du job en cours, ou d'un job donné par son id. Sans id et sans job actif, répond status IDLE : aucun solveur ne tourne.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    JobMcpView solverStatus(@ToolArg(description = "Id du job à interroger", required = false) String jobId) {
+    private JobMcpView solverStatus(String jobId) {
         if (jobId != null) {
             return visible(solverJobService.find(jobId))
                     .map(SolveurMcpTools::toView)
@@ -424,7 +314,7 @@ public class SolveurMcpTools {
                 .orElse(IDLE);
     }
 
-    /** The answer of {@code statut_solveur} when nothing runs: no job, and a status no job ever carries. */
+    /** The answer of {@code consulter_calcul} when nothing runs: no job, and a status no job ever carries. */
     static final JobMcpView IDLE = new JobMcpView(
             null,
             null,
@@ -442,7 +332,7 @@ public class SolveurMcpTools {
             null,
             null);
 
-    /** The answer of {@code statut_solveur} when the job running is of an edition the caller cannot see. */
+    /** The answer of {@code consulter_calcul} when the job running is of an edition the caller cannot see. */
     static final JobMcpView OTHER_EDITION = new JobMcpView(
             null,
             null,
@@ -460,64 +350,11 @@ public class SolveurMcpTools {
             null,
             null);
 
-    @Deprecated
-    @Tool(
-            name = "lister_jobs",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_calcul (historique). "
-                    + "Liste tous les jobs de résolution/analyse (en cours et terminés).",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<JobMcpView> listJobs() {
+    private List<JobMcpView> listJobs() {
         return solverJobService.list().stream()
                 .filter(job -> editionContext.visibleToCaller(job.getEditionId()))
                 .map(SolveurMcpTools::toView)
                 .toList();
-    }
-
-    @Deprecated
-    @Tool(
-            name = "resultats_animateur",
-            description =
-                    "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_planning (vue affectations, animateurId). "
-                            + "Résultats de planification (postes affectés) pour un animateur donné, à partir du dernier "
-                            + "planning persisté en base. Ne renvoie que des ids de stand/créneau, jamais de données personnelles.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<AffectationView> animateurResults(
-            @ToolArg(description = "Id de l'animateur") String animateurId,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        PlanningEvenement planning = persistenceService.loadPersistedPlanning();
-        if (planning == null || planning.getPostes() == null) {
-            return List.of();
-        }
-        return planning.getPostes().stream()
-                .filter(poste -> poste.getAnimateur() != null
-                        && animateurId.equals(poste.getAnimateur().getId()))
-                .map(SolveurMcpTools::toView)
-                .toList();
-    }
-
-    @Deprecated
-    @Tool(
-            name = "supprimer_job",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser supprimer_calcul. "
-                    + "Supprime un job terminé de l'historique. Un job encore en cours doit d'abord être arrêté.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = true,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    SuppressionResult deleteJob(@ToolArg(description = "Id du job") String jobId) {
-        return delete(jobId);
     }
 
     // Private on purpose: a tool called on `this` crosses the interceptors again and journals a second line.
@@ -531,28 +368,12 @@ public class SolveurMcpTools {
         return new SuppressionResult(jobId, true);
     }
 
-    @Deprecated
-    @Tool(
-            name = "expliquer_echec_contraintes_dures",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser diagnostiquer_plan (ecartsDurs). "
-                    + "Détaille les contraintes de niveau HARD encore non tenues lors de la dernière analyse "
-                    + "(solve ou analyze), avec le message de chaque écart et les actions types qui la "
-                    + "règlent (code, geste, explication). Liste vide si la dernière analyse est "
-                    + "entièrement faisable, ou s'il n'y a jamais eu d'analyse.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    List<ViolationHardView> explainHardContraintesFailure(
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        StoredAnalysis analysis = analysisStore.latest();
-        return analysis == null ? List.of() : hardViolations(analysis.diagnostic());
-    }
-
-    /** The hard rules still matched on {@code diagnostic}, their lines anonymised. */
-    private List<ViolationHardView> hardViolations(PlanningDiagnostic planningDiagnostic) {
+    /**
+     * The hard rules still matched on {@code diagnostic}, their lines anonymised. Static, so the unit test
+     * reads it without a container and a call from the tool crosses no interceptor.
+     */
+    static List<ViolationHardView> hardViolations(
+            ReferenceDataService referenceDataService, PlanningDiagnostic planningDiagnostic) {
         AnonymisationViolations anonymisation = AnonymisationViolations.of(referenceDataService);
         return planningDiagnostic.contraintes().stream()
                 .filter(diagnostic -> diagnostic.hard() && diagnostic.matchCount() > 0)
@@ -640,22 +461,11 @@ public class SolveurMcpTools {
         return vides > 0 ? vides + " sièges passés sont restés vides." : null;
     }
 
-    private static AffectationView toView(PosteAffectation poste) {
-        return new AffectationView(
-                poste.getId(),
-                poste.getStand() == null ? null : poste.getStand().getId(),
-                poste.getStand() == null ? null : poste.getStand().getNom(),
-                poste.getCreneau() == null ? null : poste.getCreneau().getId(),
-                poste.getCreneau() == null ? null : poste.getCreneau().getDate(),
-                poste.getHeureDebutEffective(),
-                poste.getHeureFinEffective());
-    }
-
     /**
-     * Statut/résultat d'un job, sans le corps volumineux du planning résolu (voir resultats_animateur pour ça).
+     * Statut/résultat d'un job, sans le corps volumineux du planning résolu (voir consulter_planning pour ça).
      *
      * <p>The edition is part of the view because the job registry is global
-     * while jobs are not: without it, {@code lister_jobs} would show two
+     * while jobs are not: without it, the history of {@code consulter_calcul} would show two
      * editions' runs as one undifferentiated history (issue #181).</p>
      */
     public record JobMcpView(
@@ -700,7 +510,7 @@ public class SolveurMcpTools {
     /**
      * Score of the persisted plan, rule by rule. No violation message here —
      * those name animateurs and go out anonymised, through
-     * {@code expliquer_echec_contraintes_dures}.
+     * {@code diagnostiquer_plan} (ecartsDurs).
      *
      * <p>{@code lecture} is the reading of the score the screens show, sentence
      * by sentence: rules, days and counts, never a person, so it goes out as

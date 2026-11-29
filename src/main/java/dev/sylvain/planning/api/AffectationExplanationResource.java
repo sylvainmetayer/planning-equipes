@@ -1,12 +1,10 @@
 package dev.sylvain.planning.api;
 
-import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.service.solve.DeplacementService;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.AffectationExplanation;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.DeplacementSimulation;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
-import dev.sylvain.planning.service.solve.PlanningWhatIf.SwapSimulation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -89,50 +87,6 @@ public class AffectationExplanationResource {
             @QueryParam("plafond") Integer plafond,
             @QueryParam("depuis") Integer depuis) {
         return planningService.persistedSuggererReparations(posteId, plafond, depuis);
-    }
-
-    /**
-     * Simulates giving {@code posteId} to {@code animateurId} instead of its
-     * current occupant, without persisting anything, and reports the
-     * resulting score delta — on the plan the caller posts. Deprecated until
-     * 5.0: no screen calls it any more, and a posted plan carries none of the
-     * edition's rules; {@code GET /{posteId}/simulation?animateur=} scores the
-     * same change on the persisted plan.
-     */
-    @POST
-    @Deprecated
-    @Path("/{posteId}/simulation-swap")
-    public Response simulateSwap(
-            @PathParam("posteId") String posteId,
-            @QueryParam("animateurId") String animateurId,
-            PlanningEvenement planning) {
-        RequiredBody.require(planning);
-        SwapSimulation simulation = planningService.simulateSwap(planning, posteId, animateurId);
-        return Response.ok(simulation).build();
-    }
-
-    /**
-     * Scores a seat movement (issue #308) without writing: the seat's animateur
-     * dropped on another seat ({@code cible}) or on a person
-     * ({@code animateur}).
-     *
-     * <p>Always scored on the persisted plan, prepared server-side. It takes no
-     * body: the verdict must be read on the rules the edition actually runs
-     * under — the constraints the operator switched off included — and those
-     * are not the client's to send.</p>
-     *
-     * <p>Deprecated until 5.0, an alias of {@code GET /{posteId}/simulation}:
-     * a {@code POST} a lecteur cannot call although it writes nothing.</p>
-     */
-    @POST
-    @Deprecated
-    @Path("/{posteId}/deplacement/simulation")
-    @Consumes(MediaType.WILDCARD)
-    public Response simulateDeplacement(
-            @PathParam("posteId") String posteId,
-            @QueryParam("cible") String posteCibleId,
-            @QueryParam("animateur") String animateurCibleId) {
-        return Response.ok(simulate(posteId, posteCibleId, animateurCibleId)).build();
     }
 
     /**

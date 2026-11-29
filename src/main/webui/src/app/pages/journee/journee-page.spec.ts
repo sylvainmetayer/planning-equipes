@@ -48,8 +48,6 @@ function stand(id: string): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
   };
 }
@@ -234,13 +232,10 @@ describe('JourneePage', () => {
     expect(TestBed.inject(Location).path()).not.toMatch(/vue=|mode=/);
   });
 
-  it('rewrites the 3.x keys of the table and the rail to the view « Jour »', async () => {
+  // 5.0: `vue=calendrier`, the 3.x name of the table, is read like any unknown value.
+  it('reads a 3.x value of `vue` as the default rail', async () => {
     const table = await mount({ vue: 'calendrier' }, { tableau: false });
-    expect(table['view']()).toBe('calendrier');
-    expect(TestBed.inject(Location).path()).toContain('vue=jour&mode=tableau');
-
-    const rail = await mount({ vue: 'rail' }, { tableau: false });
-    expect(rail['view']()).toBe('rail');
+    expect(table['view']()).toBe('rail');
     expect(TestBed.inject(Location).path()).not.toMatch(/vue=|mode=/);
   });
 
@@ -441,7 +436,7 @@ describe('JourneePage', () => {
   });
 
   it('opens on the rendering and the day the URL names, by date or by the older day number', async () => {
-    const byDate = await mount({ vue: 'rail', date: '2026-08-02' });
+    const byDate = await mount({ date: '2026-08-02' }, { tableau: false });
     expect(byDate['view']()).toBe('rail');
     expect(byDate['jourCourant']()?.jour).toBe(2);
 
@@ -587,21 +582,15 @@ describe('JourneePage', () => {
     expect(filtres()).toEqual(['Emplacement']);
   });
 
-  it('reads the 3.x axe and the vue of the grid it carried, and writes the 4.0 keys', async () => {
-    const page = await mount({ axe: 'personne', vue: 'frise' });
-    expect(page['axe']()).toBe('personne');
-    expect(page['personView']()).toBe('frise');
-    expect(TestBed.inject(Location).path()).toContain('vue=personne&rendu=frise');
-    expect(TestBed.inject(Location).path()).not.toContain('axe=');
-
-    const treemap = await mount({ axe: 'stand', vue: 'treemap' });
-    expect(treemap['standView']()).toBe('treemap');
-    expect(TestBed.inject(Location).path()).toContain('vue=stand&rendu=treemap');
+  // 5.0: the 3.x `axe`, and the `vue` that carried a grid's rendering, name nothing.
+  it('ignores the 3.x axe and the rendering it carried in `vue`', async () => {
+    const page = await mount({ axe: 'personne', vue: 'frise' }, { tableau: false });
+    expect(page['axe']()).toBe('jour');
+    expect(page['view']()).toBe('rail');
   });
 
-  // The synthesis is the Diagnostic's Charge: the route sends its addresses there,
-  // and a page reached some other way draws the grid rather than a screen it no
-  // longer offers.
+  // The synthesis is the Diagnostic's Charge: an address that still names it
+  // draws the grid rather than a screen the page no longer offers.
   it('never draws the synthesis, nor reads the hours', async () => {
     const page = await mount({ vue: 'personne', rendu: 'synthese' });
     expect(page['personView']()).toBe('grille');

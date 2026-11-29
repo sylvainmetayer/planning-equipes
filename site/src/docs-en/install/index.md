@@ -30,6 +30,7 @@ docs:
   - versioning
   - release-and-patch
   - moving-to-4-0
+  - moving-to-5-0
   - data-retention
   - gdpr
   - gdpr-record-limits
@@ -73,6 +74,7 @@ You host Planning Équipes for an organiser, or for yourself: an application and
 - [Upgrade to a new version](mettre-a-jour.md), and [what a version number promises](versioning.md).
 - [Publish a version and patch the previous one](publier-une-version.md), for whoever builds the image.
 - [Moving from 3.x to 4.0](passer-a-la-4-0.md): what 4.0 breaks and what you do when upgrading.
+- [Moving from 4.x to 5.0](passer-a-la-5-0.md): what 5.0 removes and what you do before upgrading.
 
 ## I must meet my obligations
 

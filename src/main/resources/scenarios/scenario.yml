@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 festival:
   dateDebut: 2026-07-08
 
@@ -52,8 +52,9 @@ stands:
     reserveMajeurs: false
     emplacementId: CENTRE-VILLE
     niveauEffort: EPUISANT
-    ouvertures:
+    plages:
       - date: 2026-07-08
+        mode: OUVERTURE
         heureDebut: "14:00"
         heureFin: "16:00"
 

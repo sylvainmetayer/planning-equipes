@@ -70,10 +70,12 @@ class ScenarioYamlReaderTest {
     @Test
     void aFileThatPinsItsOwnLegalParametersKeepsThem() {
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: "2026-07-16"
-                parametresLegaux:
-                  reposQuotidienMinimalMinutes: 660
+                parametres:
+                  legal:
+                    reposQuotidienMinimalMinutes: 660
                 creneaux:
                   - id: "1"
                     jour: 1
@@ -111,6 +113,7 @@ class ScenarioYamlReaderTest {
     @Test
     void anAnimateurWithABlankNameIsRefused() {
         String yaml = """
+                schemaVersion: 7
                 festival:
                   dateDebut: "2026-07-16"
                 creneaux:
@@ -180,8 +183,8 @@ class ScenarioYamlReaderTest {
      */
     @Test
     void aMissingSupplierIsRefusedAtTheDoor() {
-        assertThatThrownBy(() ->
-                        ScenarioYamlReader.buildFromScenarioText("festival:\n  dateDebut: \"2026-07-16\"\n", null))
+        assertThatThrownBy(() -> ScenarioYamlReader.buildFromScenarioText(
+                        "schemaVersion: 7\nfestival:\n  dateDebut: \"2026-07-16\"\n", null))
                 .isInstanceOf(NullPointerException.class);
     }
 
@@ -255,7 +258,7 @@ class ScenarioYamlReaderTest {
      * newer file says to update, anything else says what the key accepts.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"8", "abc", "1.5", "true", "0", "-18446744073709551615"})
+    @ValueSource(strings = {"8", "abc", "1.5", "true", "0", "1", "-18446744073709551615"})
     void anUnreadableSchemaVersionIsABusinessRefusal(String value) {
         assertThatThrownBy(() -> ScenarioYamlReader.parseScenarioText(
                         "schemaVersion: " + value + "\nfestival:\n  dateDebut: 2026-07-08\n"))

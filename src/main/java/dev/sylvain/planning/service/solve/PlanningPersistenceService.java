@@ -546,7 +546,7 @@ public class PlanningPersistenceService {
      * <p>Refused while a solve holds the edition: its landing deletes and
      * reinserts every seat from the plan it started on, so the reassignment
      * would be undone without a word — the repair assistant, the Jour J screen
-     * and {@code affecter_poste} alike. See
+     * and {@code modifier_affectation} alike. See
      * {@link SolverJobService#refuseIfSolving}.</p>
      *
      * @param animateurId {@code null} empties the seat

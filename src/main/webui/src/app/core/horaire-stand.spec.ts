@@ -7,12 +7,13 @@ import {
   estCasParticulier,
   formaterFenetres,
   horaireVide,
-  jourSemaineDe,
   joursEdition,
+  jourSemaineDe,
   libelleJour,
   normaliseHour,
-  priorites,
   parseFenetres,
+  plagesOf,
+  priorites,
   resoudreHoraires,
   resoudreJour,
   resumerHoraires,
@@ -46,8 +47,6 @@ function stand(patch: Partial<Stand>): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...patch,
   };
@@ -147,9 +146,10 @@ describe('resoudreJour', () => {
   it('fait primer une exception datée sur les règles, et la signale comme telle', () => {
     const avecException = stand({
       horaires: [regle({ jours: 'TOUS', fenetres: [{ heureDebut: '14:00', heureFin: null }] })],
-      indisponibilites: [
-        { id: null, date: '2026-07-10', heureDebut: '10:00', heureFin: null, motif: 'Férié' },
-      ],
+      plages: plagesOf(
+        [],
+        [{ id: null, date: '2026-07-10', heureDebut: '10:00', heureFin: null, motif: 'Férié' }],
+      ),
     });
 
     const resolu = resoudreJour(avecException, '2026-07-10');
@@ -161,16 +161,19 @@ describe('resoudreJour', () => {
 
   it("lit les horaires propres du stand, sans les plages qu'une consigne a écrites", () => {
     const sousConsigne = stand({
-      indisponibilites: [
-        {
-          id: 1,
-          date: '2026-07-10',
-          heureDebut: '12:00',
-          heureFin: '18:00',
-          motif: "Consigne d'édition",
-          consigne: true,
-        },
-      ],
+      plages: plagesOf(
+        [],
+        [
+          {
+            id: 1,
+            date: '2026-07-10',
+            heureDebut: '12:00',
+            heureFin: '18:00',
+            motif: "Consigne d'édition",
+            consigne: true,
+          },
+        ],
+      ),
     });
 
     const resolu = resoudreJour(sousConsigne, '2026-07-10');
@@ -181,16 +184,19 @@ describe('resoudreJour', () => {
 
   it('ne signale comme exception que les plages saisies, pas celles que le modèle a dépliées', () => {
     const deplie = stand({
-      indisponibilites: [
-        {
-          id: 1,
-          date: '2026-07-10',
-          heureDebut: '10:00',
-          heureFin: null,
-          motif: null,
-          depliee: true,
-        },
-      ],
+      plages: plagesOf(
+        [],
+        [
+          {
+            id: 1,
+            date: '2026-07-10',
+            heureDebut: '10:00',
+            heureFin: null,
+            motif: null,
+            depliee: true,
+          },
+        ],
+      ),
     });
 
     expect(resoudreJour(deplie, '2026-07-10').source).toBe('REGLE');
@@ -419,9 +425,10 @@ describe('decrireFenetre / resumerHoraires', () => {
       resumerHoraires(
         stand({
           horaires: [regle({}), regle({})],
-          indisponibilites: [
-            { id: null, date: '2026-07-10', heureDebut: '10:00', heureFin: null, motif: null },
-          ],
+          plages: plagesOf(
+            [],
+            [{ id: null, date: '2026-07-10', heureDebut: '10:00', heureFin: null, motif: null }],
+          ),
         }),
         libelles,
       ),

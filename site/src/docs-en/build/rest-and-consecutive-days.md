@@ -27,7 +27,7 @@ The two weekly rests are read on the **calendar week**, from Monday 0:00 to Sund
 | preference (strong, normal, light) | every day beyond the threshold costs medium points, according to the weight | yes, at the configured weight (5 shipped) |
 | mandatory | every day beyond the threshold is a hard breach: the plan cannot be delivered | no |
 
-Its former name is still read until 5.0, as a level: switching it on makes the rule mandatory, switching it off returns it to preference ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
+Its former name, read as a level for the whole 4.x, is no longer read since 5.0: the mandatory level is written under the rule's own name ([ADR 0118](repo:docs/decisions/0118-une-seule-regle-de-jours-d-affilee-a-niveau-reglable.md)).
 
 ### Why the threshold is eight days
 

@@ -43,8 +43,7 @@ import java.util.stream.Collectors;
  * typologies de jeu.
  *
  * <p>One tool per object and per verb (ADR 0127): a stand's opening hours are one object, created and removed
- * under a {@code forme} — a dated plage or a rule of the stand's model —, and the 3.x names stay published as
- * aliases until 5.0.
+ * under a {@code forme} — a dated plage or a rule of the stand's model.
  *
  * <p>Like every mutating tool of this package, updates are <em>merges</em>:
  * only the arguments actually provided are applied, the rest keeps its
@@ -113,22 +112,6 @@ public class StandMcpTools {
                         .limit(McpArgs.limite(limite, stands.size()))
                         .map(StandMcpTools::toView)
                         .toList());
-    }
-
-    @Deprecated
-    @Tool(
-            name = "consulter_stand",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser lister_stands (id). Consulte un stand par son id.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    StandView getStand(
-            @ToolArg(description = "Id du stand") String id,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return toView(findStand(id));
     }
 
     @Tool(
@@ -284,80 +267,6 @@ public class StandMcpTools {
                         .sorted()
                         .toList(),
                 WarningCodes.of(ecrit.avertissements()));
-    }
-
-    @Deprecated
-    @Tool(
-            name = "creer_stand_complet",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser creer_stand, qui prend les mêmes arguments. "
-                    + "Crée un stand ET tout ce dont il dépend en un seul appel : son emplacement, ses typologies, et "
-                    + "ses horaires d'ouverture. L'emplacement est créé s'il n'existe pas ET que emplacementNom est "
-                    + "fourni ; les typologies manquantes ne sont créées que si creerTypologiesManquantes vaut true.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    @WarnsWhileSolving
-    CreationStandComplet createCompleteStand(
-            @ToolArg(description = "Nom affiché") String nom,
-            @ToolArg(description = "Code lisible, unique dans l'édition (ex. « JEU-LIBRE »)", required = false)
-                    String code,
-            @ToolArg(description = "Typologies de jeu proposées : ids ou codes", required = false)
-                    List<String> typologiesProposees,
-            @ToolArg(description = "Créer les typologies absentes du référentiel au lieu d'échouer", required = false)
-                    Boolean creerTypologiesManquantes,
-            @ToolArg(description = "Nombre minimum d'animateurs par créneau", required = false) Integer effectifMin,
-            @ToolArg(description = "Nombre maximum d'animateurs par créneau", required = false) Integer effectifMax,
-            @ToolArg(description = "Réservé aux animateurs majeurs", required = false) Boolean reserveMajeurs,
-            @ToolArg(description = "Stand premium (nécessite un animateur référent)", required = false) Boolean premium,
-            @ToolArg(description = "Niveau d'effort : NORMAL ou EPUISANT", required = false) String niveauEffort,
-            @ToolArg(
-                            description = "Emplacement géographique : son id ou son code ; le code de l'emplacement "
-                                    + "créé s'il n'existe pas",
-                            required = false)
-                    String emplacementId,
-            @ToolArg(description = "Nom de l'emplacement, à créer s'il n'existe pas encore", required = false)
-                    String emplacementNom,
-            @ToolArg(description = "Latitude de l'emplacement créé", required = false) Double latitude,
-            @ToolArg(description = "Longitude de l'emplacement créé", required = false) Double longitude,
-            @ToolArg(
-                            description =
-                                    "Fenêtres d'ouverture, ex. « 10:00-12:00,14:00- » ; « @N » nomme l'effectif d'une "
-                                            + "fenêtre (ex. « 10:00-12:00@2,14:00-@4 »)",
-                            required = false)
-                    String horaires,
-            @ToolArg(description = "Portée des horaires : TOUS, JOURS_SEMAINE, PLAGE ou DATES", required = false)
-                    String horairesJours,
-            @ToolArg(description = "Jours de la semaine (MONDAY…SUNDAY) si portée JOURS_SEMAINE", required = false)
-                    List<String> horairesJoursSemaine,
-            @ToolArg(description = "Début de la plage (AAAA-MM-JJ) si portée PLAGE", required = false)
-                    String horairesDateDebut,
-            @ToolArg(description = "Fin de la plage (AAAA-MM-JJ) si portée PLAGE", required = false)
-                    String horairesDateFin,
-            @ToolArg(description = "Dates (AAAA-MM-JJ) si portée DATES", required = false) List<String> horairesDates,
-            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return writeStand(
-                nom,
-                code,
-                typologiesProposees,
-                effectifMin,
-                effectifMax,
-                reserveMajeurs,
-                premium,
-                niveauEffort,
-                emplacementId,
-                creerTypologiesManquantes,
-                emplacementNom,
-                latitude,
-                longitude,
-                horaires,
-                horairesJours,
-                horairesJoursSemaine,
-                horairesDateDebut,
-                horairesDateFin,
-                horairesDates);
     }
 
     /**

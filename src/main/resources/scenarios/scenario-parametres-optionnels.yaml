@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 festival:
   dateDebut: 2026-07-08
 
@@ -7,18 +7,19 @@ festival:
 # parametresLegaux section a scenario can pin, with only a
 # subset of fields overridden — the rest must fall back to each class's own
 # defaults, not to whatever the (here DB-less) ReferenceDataService returns.
-parametresLegaux:
-  reposQuotidienMinimalMinutes: 500
-  # L'heure à partir de laquelle l'écran Équité compte des heures de soirée.
-  # Absente du DTO, elle n'était pas « non surchargeable » : l'import écrivait
-  # des paramètres neufs, donc la remettait à 20:00 sans le dire.
-  heureDebutSoiree: "22:00"
-  # Le plafond d'une vacation, arrivé ici avec le retrait du découpage.
-  dureeVacationMaxMinutes: 250
-  # Deliberately unquoted: SnakeYAML's YAML 1.1 resolver reads an unquoted
-  # HH:MM:SS scalar as sexagesimal (a Number), not a string — this exercises
-  # that parsing path, not just the quoted "HH:MM" créneaux below.
-  coupureRepasMidiDebut: 12:30:00
+parametres:
+  legal:
+    reposQuotidienMinimalMinutes: 500
+    # L'heure à partir de laquelle l'écran Équité compte des heures de soirée.
+    # Absente du DTO, elle n'était pas « non surchargeable » : l'import écrivait
+    # des paramètres neufs, donc la remettait à 20:00 sans le dire.
+    heureDebutSoiree: "22:00"
+    # Le plafond d'une vacation, arrivé ici avec le retrait du découpage.
+    dureeVacationMaxMinutes: 250
+    # Deliberately unquoted: SnakeYAML's YAML 1.1 resolver reads an unquoted
+    # HH:MM:SS scalar as sexagesimal (a Number), not a string — this exercises
+    # that parsing path, not just the quoted "HH:MM" créneaux below.
+    coupureRepasMidiDebut: 12:30:00
 
 creneaux:
   - id: J1-MATIN

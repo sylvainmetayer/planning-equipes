@@ -126,27 +126,13 @@ class IsolationEditionStructurelleTest {
             "prereglage_consigne",
             "prereglage_consigne_fenetre",
             "compteur_identifiant",
-            "gel_referentiel",
             "lien_affichage_mural",
             "lien_affichage_mural_emplacement",
             "parametres_meteo",
             "reglage_noms_responsable",
             "reglage_noms_stand",
             "meteo_etat",
-            "sauvegarde_avant_vidage",
-            // V142's archive of the 3.x set-aside and cancelled covoiturages: no
-            // statement names it today, but it is partitioned like its source.
-            "declaration_coequipier_avant_4_0",
-            // V145's archive of the budgets editions had set: partitioned like its source.
-            "solve_budget_avant_4_0",
-            // V161's archive of the forced assignments and unavailabilities: partitioned like its source.
-            "contrainte_ad_hoc_avant_4_0",
-            // V160's archive of the people a publication had been told to leave out: partitioned like its source.
-            "exclusion_publication_avant_4_0",
-            // V158's archive of the weight history the action journal replaced: partitioned like its source.
-            "ponderation_contrainte_historique_avant_4_0",
-            // V169's archive of the day templates the generator cannot apply: partitioned like its source.
-            "journee_type_avant_4_0");
+            "sauvegarde_avant_vidage");
 
     /**
      * The tables the backend queries <b>outside</b> any edition, and why. An
@@ -202,7 +188,7 @@ class IsolationEditionStructurelleTest {
      *   <li>{@code resolution_distante} — the solve a job left on the
      *       worker (ADR 0086), which a restart looks for before any request
      *       names an edition; the job a remote solve belongs to carries its
-     *       edition. ({@code machine_calcul} is no longer queried: ADR 0103.)</li>
+     *       edition.</li>
      *   <li>{@code compte} — a person, not a fiche: one account serves every
      *       edition, so the table has no edition to be partitioned by.</li>
      *   <li>{@code habilitation} — what that person may do, read for the whole

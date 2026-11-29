@@ -54,33 +54,39 @@ class ValidationJourneeResourceTest {
                 .statusCode(200);
     }
 
-    private static String accept(Map<String, Object> corps) {
+    /** Reads the day, with a comment or none; answers the id of the reading. */
+    private static String read(String commentaire) {
+        Map<String, Object> corps = new java.util.HashMap<>(Map.of("etat", "RELUE"));
+        if (commentaire != null) {
+            corps.put("commentaire", commentaire);
+        }
         return given().header("X-Edition-Id", "E1")
                 .contentType("application/json")
                 .body(corps)
                 .when()
-                .post("/api/validations")
+                .put("/api/etats-journee/" + JOUR)
                 .then()
                 .statusCode(200)
                 .extract()
                 .jsonPath()
-                .getString("validation.id");
+                .getString("validationId");
     }
 
     @Test
-    void acceptingADayRecordsItAndMovesTheProgression() {
+    void readingADayRecordsItAndMovesTheProgression() {
         aPersistedPlan();
 
-        String id = accept(Map.of("jour", JOUR, "commentaire", "Relu avec le responsable"));
+        String id = read("Relu avec le responsable");
 
         assertThat(id).isNotBlank();
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/validations")
+                .get("/api/etats-journee")
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
                 .body("[0].jour", equalTo(JOUR))
+                .body("[0].etat", equalTo("RELUE"))
                 .body("[0].commentaire", equalTo("Relu avec le responsable"));
         given().header("X-Edition-Id", "E1")
                 .when()
@@ -91,104 +97,21 @@ class ValidationJourneeResourceTest {
                 .body("journeesValidees", is(1));
     }
 
-    /** Accepting says somebody read the day; it must not freeze it behind their back. */
-    @Test
-    void acceptingADayLaysNoLockUnlessItIsAskedFor() {
-        aPersistedPlan();
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(Map.of("jour", JOUR))
-                .when()
-                .post("/api/validations")
-                .then()
-                .statusCode(200)
-                .body("verrouPose", is(false));
-
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/verrouillages")
-                .then()
-                .statusCode(200)
-                .body("size()", is(0));
-    }
-
-    @Test
-    void theLockIsLaidDownWhenTheRequestAsksForIt() {
-        aPersistedPlan();
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(Map.of("jour", JOUR, "poserVerrou", true))
-                .when()
-                .post("/api/validations")
-                .then()
-                .statusCode(200)
-                .body("verrouPose", is(true));
-
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/verrouillages")
-                .then()
-                .statusCode(200)
-                .body("size()", is(1))
-                .body("[0].type", equalTo("JOUR"))
-                .body("[0].jour", equalTo(JOUR));
-    }
-
     /** Re-reading a day is a new reading, not a second row. */
     @Test
     void readingADayAgainReplacesItsValidation() {
         aPersistedPlan();
 
-        accept(Map.of("jour", JOUR, "commentaire", "Première lecture"));
-        accept(Map.of("jour", JOUR, "commentaire", "Deuxième lecture"));
+        String premiere = read("Première lecture");
+        assertThat(read("Deuxième lecture")).isNotEqualTo(premiere);
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/validations")
+                .get("/api/etats-journee")
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
                 .body("[0].commentaire", equalTo("Deuxième lecture"));
-    }
-
-    @Test
-    void withdrawingAValidationLeavesTheDayToReadAgain() {
-        aPersistedPlan();
-        String id = accept(Map.of("jour", JOUR));
-
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .delete("/api/validations/" + id)
-                .then()
-                .statusCode(204);
-
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/validations")
-                .then()
-                .statusCode(200)
-                .body("size()", is(0));
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .delete("/api/validations/" + id)
-                .then()
-                .statusCode(404);
-    }
-
-    @Test
-    void aDayTheGridDoesNotHoldIsRefused() {
-        aPersistedPlan();
-
-        given().header("X-Edition-Id", "E1")
-                .contentType("application/json")
-                .body(Map.of("jour", "2026-12-25"))
-                .when()
-                .post("/api/validations")
-                .then()
-                .statusCode(400)
-                .body(containsString("Aucun créneau"));
     }
 
     @Test
@@ -238,34 +161,17 @@ class ValidationJourneeResourceTest {
     @Test
     void aSolveThatMovesAnAcceptedDayWithdrawsItsValidation() {
         aPersistedPlan();
-        accept(Map.of("jour", JOUR));
+        read(null);
         markUnavailable(aSeatedAnimateur());
 
         aPersistedPlan();
 
         given().header("X-Edition-Id", "E1")
                 .when()
-                .get("/api/validations")
+                .get("/api/etats-journee")
                 .then()
                 .statusCode(200)
-                .body("size()", is(0));
-    }
-
-    /** A frozen day could not move, so its reading still describes what is there. */
-    @Test
-    void aLockedDayKeepsItsValidationAcrossASolve() {
-        aPersistedPlan();
-        accept(Map.of("jour", JOUR, "poserVerrou", true));
-        markUnavailable(aSeatedAnimateur());
-
-        aPersistedPlan();
-
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/validations")
-                .then()
-                .statusCode(200)
-                .body("size()", is(1));
+                .body("[0].etat", equalTo("A_RELIRE"));
     }
 
     /** An animateur the persisted plan seats somewhere on the day. */
@@ -312,7 +218,7 @@ class ValidationJourneeResourceTest {
                 .statusCode(200)
                 .body("journeesNonValidees", is(1));
 
-        accept(Map.of("jour", JOUR));
+        read(null);
 
         given().header("X-Edition-Id", "E1")
                 .when()

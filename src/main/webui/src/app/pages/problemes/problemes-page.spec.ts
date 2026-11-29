@@ -87,7 +87,7 @@ const EQUILIBRE: ConstraintView = {
       libelle: 'Voir la charge par personne',
       explication: 'La charge est inégale : cherchez qui est très au-dessus.',
       route: '/journee',
-      parametres: { axe: 'personne' },
+      parametres: { vue: 'personne' },
     },
     {
       code: 'BAISSER_POIDS',
@@ -181,8 +181,6 @@ const FIRST_STAND: Stand = {
   premium: false,
   niveauEffort: 'NORMAL',
   emplacement: null,
-  indisponibilites: [],
-  ouvertures: [],
   horaires: [],
 };
 

@@ -95,7 +95,7 @@ The first feasible plan (zero hard) often arrives well before the end: the plann
 
 ## Versions and A/B comparison
 
-Only one plan is persisted per edition; **versions** are the only persistence able to keep several ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). Three origins, given by `origine`: `MANUELLE`, `AVANT_CALCUL` (taken automatically: the anti-overwrite net before each solve) and `PUBLIEE` (what the staff members received). Routes: `/api/planning/versions`; the 3.x roots `/api/planning/snapshots` and `automatique` stay served as deprecated aliases until 5.0. Automatic ones are purged beyond the last N (`planning.snapshots.automatiques-conservees`, 5), hand-made ones never.
+Only one plan is persisted per edition; **versions** are the only persistence able to keep several ([ADR 0108](repo:docs/decisions/0108-un-seul-type-version-a-trois-origines.md)). Three origins, given by `origine`: `MANUELLE`, `AVANT_CALCUL` (taken automatically: the anti-overwrite net before each solve) and `PUBLIEE` (what the staff members received). Routes: `/api/planning/versions`; the 3.x root of the snapshots and the `automatique` field left the API in 5.0. Automatic ones are purged beyond the last N (`planning.snapshots.automatiques-conservees`, 5), hand-made ones never.
 
 A solve's result names this snapshot and its score: `previousPlan : { snapshotId, score, degraded }`. `degraded` compares the two scores in Timefold's order (hard, medium, soft) and is `false` as soon as one is missing or unreadable: better assert nothing than a false alert. `previousPlan` is `null` at an edition's first solve.
 

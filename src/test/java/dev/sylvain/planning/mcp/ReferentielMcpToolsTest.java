@@ -48,6 +48,9 @@ class ReferentielMcpToolsTest {
     CreneauMcpTools creneauTools;
 
     @Inject
+    GenerateurCreneauxMcpTools generateurTools;
+
+    @Inject
     ReferenceDataService referenceDataService;
 
     @Inject
@@ -122,7 +125,7 @@ class ReferentielMcpToolsTest {
             assertThat(ligne.champs()).contains("manager", "joursIndisponibles");
         } finally {
             animateurTools.deleteAnimateur(animateurId, "E1");
-            creneauTools.deleteCreneau(creneau.id(), "E1");
+            creneauTools.deleteCreneaux(List.of(creneau.id()), null, null, null, null, "E1");
         }
     }
 
@@ -262,7 +265,7 @@ class ReferentielMcpToolsTest {
         assertThat(modifie.heureDebut()).hasToString("10:00");
         assertThat(modifie.heureFin()).hasToString("13:00");
 
-        creneauTools.deleteCreneau(creneau.id(), "E1");
+        creneauTools.deleteCreneaux(List.of(creneau.id()), null, null, null, null, "E1");
     }
 
     @Test
@@ -275,17 +278,17 @@ class ReferentielMcpToolsTest {
                         LocalDate.of(2026, 7, 18),
                         java.time.LocalTime.of(9, 0),
                         java.time.LocalTime.of(20, 0)));
-        StandMcpTools.CreationStandComplet creation = standTools.createCompleteStand(
+        StandMcpTools.CreationStandComplet creation = standTools.createStand(
                 "Stand complet",
                 "STAND-COMPLET-1",
                 List.of("TYPO-COMPLET-1"),
-                true,
                 2,
                 4,
                 null,
                 null,
                 null,
                 "EMP-COMPLET-1",
+                true,
                 "Kiosque du test",
                 46.6,
                 -0.2,
@@ -340,17 +343,17 @@ class ReferentielMcpToolsTest {
         // effectifMin above effectifMax: refused by StandValidator, after the
         // typologie and the emplacement would already have been written.
         List<String> typologies = List.of("TYPO-ATOMIQUE");
-        assertThatThrownBy(() -> standTools.createCompleteStand(
+        assertThatThrownBy(() -> standTools.createStand(
                         "Stand refusé",
                         "STAND-ATOMIQUE",
                         typologies,
-                        true,
                         5,
                         2,
                         null,
                         null,
                         null,
                         "EMP-ATOMIQUE",
+                        true,
                         "Kiosque fantôme",
                         null,
                         null,
@@ -379,7 +382,7 @@ class ReferentielMcpToolsTest {
     @Test
     void aCompleteStandRefusesAnUnknownTypologieWithoutTheCreationOption() {
         List<String> typologies = List.of("TYPO-INEXISTANTE");
-        assertThatThrownBy(() -> standTools.createCompleteStand(
+        assertThatThrownBy(() -> standTools.createStand(
                         "Stand complet",
                         "STAND-COMPLET-2",
                         typologies,
@@ -410,12 +413,16 @@ class ReferentielMcpToolsTest {
         // empty on the way out, that is, in the state of a fresh test database.
         creneauTools.deleteCreneaux(null, null, null, null, true, "E1");
 
-        CreneauMcpTools.PrevisualisationRecurrence apercu = creneauTools.previewRecurringCreneaux(
+        GenerateurCreneauxMcpTools.GenerationView apercu = generateurTools.previewGeneration(
+                "recurrence",
                 "09:00-12:00,14:00-18:00",
                 "JOURS_SEMAINE",
                 "2026-07-06",
                 "2026-07-12",
                 List.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"),
+                null,
+                null,
+                null,
                 null,
                 null,
                 "E1");
@@ -423,12 +430,16 @@ class ReferentielMcpToolsTest {
         assertThat(apercu.nombreGeneres()).isEqualTo(10);
         assertThat(referenceDataService.listCreneaux()).isEmpty(); // la prévisualisation n'écrit rien
 
-        CreneauMcpTools.PrevisualisationRecurrence creation = creneauTools.createRecurringCreneaux(
+        GenerateurCreneauxMcpTools.GenerationView creation = generateurTools.applyGeneration(
+                "recurrence",
                 "09:00-12:00,14:00-18:00",
                 "JOURS_SEMAINE",
                 "2026-07-06",
                 "2026-07-12",
                 List.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"),
+                null,
+                null,
+                null,
                 null,
                 null,
                 "E1");
@@ -470,13 +481,13 @@ class ReferentielMcpToolsTest {
         }
         referenceDataService.createStand(stand);
 
-        CreneauMcpTools.RapportDerivationMcp apercu =
-                creneauTools.previewCreneauDerivation("2026-07-06", "2026-07-07", "20:00", null, null, "E1");
+        GenerateurCreneauxMcpTools.GenerationView apercu = generateurTools.previewGeneration(
+                "stands", null, null, "2026-07-06", "2026-07-07", null, null, null, "20:00", null, null, "E1");
         assertThat(apercu.nombreGeneres()).isEqualTo(4);
         assertThat(referenceDataService.listCreneaux()).isEmpty();
 
-        CreneauMcpTools.RapportDerivationMcp ecrit =
-                creneauTools.generateCreneauxFromStands("2026-07-06", "2026-07-07", "20:00", null, null, "E1");
+        GenerateurCreneauxMcpTools.GenerationView ecrit = generateurTools.applyGeneration(
+                "stands", null, null, "2026-07-06", "2026-07-07", null, null, null, "20:00", null, null, "E1");
         assertThat(ecrit.nombreGeneres()).isEqualTo(4);
         assertThat(referenceDataService.listCreneaux()).hasSize(4);
 
@@ -498,7 +509,7 @@ class ReferentielMcpToolsTest {
      */
     @Test
     void theGridCheckNoLongerAsksForAMode() {
-        assertThat(creneauTools.validateCreneaux("E1").nombreCreneaux())
+        assertThat(creneauTools.diagnoseCreneaux("controle", "E1").controle().nombreCreneaux())
                 .isEqualTo(referenceDataService.listCreneaux().size());
     }
 

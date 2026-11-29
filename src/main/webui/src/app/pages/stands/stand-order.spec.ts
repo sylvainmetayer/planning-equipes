@@ -20,8 +20,6 @@ function stand(id: string, nom: string, partial: Partial<Stand> = {}): Stand {
     premium: false,
     niveauEffort: 'NORMAL',
     emplacement: null,
-    indisponibilites: [],
-    ouvertures: [],
     horaires: [],
     ...partial,
   };

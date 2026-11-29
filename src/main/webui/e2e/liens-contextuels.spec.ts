@@ -75,12 +75,9 @@ test('« ?edit= » ouvre la fiche du créneau nommé', async ({ browser }) => {
   await page.context().close();
 });
 
-test('l’ancienne adresse des emplacements mène à l’onglet Lieux, carte comprise', async ({
-  browser,
-}) => {
+test('l’onglet Lieux des stands montre les emplacements, carte comprise', async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/emplacements', { waitUntil: 'domcontentloaded' });
-  await expect(page).toHaveURL(/\/stands\?onglet=lieux/);
+  await page.goto('/stands?onglet=lieux', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('app-lieux-map .leaflet-container')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Stands rattachés' })).toBeVisible();
   await page.context().close();
@@ -127,13 +124,14 @@ test('« ?typologie= » filtre les animateurs sur la typologie nommée, et la pu
   await page.context().close();
 });
 
-/** The bench's address, as a break nobody can relay used to link it, opens the seat's Siège panel. */
-test('l’adresse du banc de touche ouvre le panneau du siège nommé', async ({ browser }) => {
+/** A timeslot and a stand in the Journée's address open the seat's Siège panel. */
+test('l’adresse d’un créneau et d’un stand ouvre le panneau du siège nommé', async ({
+  browser,
+}) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto(
-    `/diagnostic?onglet=banc&creneau=${SEED.creneauId}&stand=${SEED.standDemandeur}`,
-    { waitUntil: 'domcontentloaded' },
-  );
+  await page.goto(`/journee?creneau=${SEED.creneauId}&stand=${SEED.standDemandeur}`, {
+    waitUntil: 'domcontentloaded',
+  });
   await expect(page).toHaveURL(/\/journee\?.*siege=/);
   // The seat is named by its stand's name, not its id.
   await expect(page.getByRole('complementary', { name: /Siège/ })).toContainText('Stand E2E un');

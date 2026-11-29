@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../docs/schema/scenario-schema.json
-schemaVersion: 2
+schemaVersion: 7
 # Barreau 18 : l'effectif porté par la fenêtre, pas par le stand.
 # Trois vacations par jour. Cinq profils de stand, sept stands chacun :
 # - une place le matin, deux l'après-midi ;
@@ -276,16 +276,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-15
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-16
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-24
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -355,16 +358,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-17
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-19
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-21
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -434,16 +440,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-17
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-21
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-24
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -513,16 +522,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-16
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-21
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-27
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -592,16 +604,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-18
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-21
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-27
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -671,16 +686,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-17
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-18
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-25
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
@@ -750,16 +768,19 @@ stands:
     effectifMin: 1
     effectifMax: 1
     reserveMajeurs: false
-    indisponibilites:
+    plages:
       - date: 2027-06-15
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-19
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"
       - date: 2027-06-22
+        mode: FERMETURE
         heureDebut: "15:00"
         heureFin: "16:00"
         motif: "Entretien du matériel"

@@ -183,7 +183,6 @@ class PublishedSeatsCacheTest {
             SnapshotMeta meta = new SnapshotMeta(
                     id,
                     "publication",
-                    false,
                     Origine.PUBLIEE,
                     null,
                     1,

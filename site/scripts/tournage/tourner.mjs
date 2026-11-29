@@ -88,7 +88,7 @@ async function preparer() {
     if (['FAILED', 'CANCELLED', 'INTERRUPTED'].includes(etat.status)) throw new Error(`Calcul : ${etat.status} ${etat.error ?? ''}`);
     await pause(2000);
   }
-  await ok(await api.post('/api/planning/publication', { headers: h, data: { exclusions: [] } }), 'Publication');
+  await ok(await api.post('/api/planning/publication', { headers: h, data: {} }), 'Publication');
   await ok(await api.put('/api/horloge', { headers: h, data: { dateDuJour: JOUR, heureDuJour: HEURE } }), 'Horloge');
   const mural = await (
     await ok(
@@ -147,9 +147,9 @@ async function ecrans(browser, etat, lang) {
   const stands = await (await etat.api.get('/api/stands', { headers: etat.h })).json();
   const pages = [
     ['accueil', '/'],
-    ['planning', '/journee?vue=calendrier'],
-    ['rail', '/journee?vue=rail'],
-    ['personne', '/journee?axe=personne'],
+    ['planning', '/journee?vue=jour&mode=tableau'],
+    ['rail', '/journee?vue=jour&mode=rail'],
+    ['personne', '/journee?vue=personne'],
     ['stand', `/stands/${(stands.find((s) => /ateliers/.test(s.nom)) ?? stands[0]).id}`],
     ['regles', '/regles?onglet=regles'],
     ['diagnostic', '/diagnostic'],

@@ -35,6 +35,7 @@ test("l'écran Aujourd'hui est une entrée du menu, et nulle part ailleurs", asy
   await page.context().close();
 });
 
+// Kept in 5.0: the absence mails already sent name this address.
 test("l'ancienne adresse /jour-j ouvre Aujourd'hui, sans bandeau « en cours »", async ({
   browser,
 }) => {

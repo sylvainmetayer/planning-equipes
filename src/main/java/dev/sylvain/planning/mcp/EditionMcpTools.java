@@ -135,32 +135,6 @@ public class EditionMcpTools {
                 .toList();
     }
 
-    @Deprecated
-    @Tool(
-            name = "edition_courante",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser lister_editions (la ligne active). "
-                    + "Nomme l'édition active : la seule qui publie, envoie des courriels et ouvre l'espace "
-                    + "animateur, le flux ICS et l'affichage mural. Répond une erreur quand aucune édition n'est "
-                    + "active (entre deux événements). Les autres outils exigent leur argument « edition » : celui-ci "
-                    + "ne le remplace pas.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EditionView currentEdition() {
-        String active = editionContext
-                .activeEditionId()
-                .orElseThrow(
-                        () -> new BusinessError.Conflict(
-                                "Aucune édition n'est active : modifier_edition (active) en désigne une (voir lister_editions)."));
-        if (!editionContext.visibleToCaller(active)) {
-            throw new BusinessError.Conflict("Aucune édition active n'est visible avec vos droits.");
-        }
-        return view(find(active));
-    }
-
     @Tool(
             name = "consulter_edition",
             description = "État de l'édition : la checklist du cycle, calculée — référentiels saisis, cohérence "
@@ -185,35 +159,6 @@ public class EditionMcpTools {
                             idempotentHint = true,
                             openWorldHint = false))
     EtatEditionView consultEdition(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return etatEditionService.etat();
-    }
-
-    @Deprecated
-    @Tool(
-            name = "etat_edition",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser consulter_edition. "
-                    + "État de l'édition : la checklist du cycle, calculée — référentiels saisis, cohérence "
-                    + "du référentiel (anomalies bloquantes, à vérifier, pour information ; le détail par "
-                    + "lister_anomalies_referentiel), collecte "
-                    + "des disponibilités, ouvertures des stands, besoin en animateurs, dernière résolution (et si "
-                    + "les données ont bougé depuis, ou si une résolution est en cours), problèmes bloquants et "
-                    + "avertissements, publication, accusés de réception, foire au planning ; et le bloc aTraiter "
-                    + "(« à traiter aujourd'hui », jugé sur la date du jour du serveur) : déclarations de "
-                    + "disponibilité en attente, demandes d'échange à arbitrer et celles en alerte, journées non "
-                    + "relues des sept jours à venir (aujourd'hui compris), silencieux à relancer, données modifiées depuis la "
-                    + "résolution, personnes à prévenir — des comptes et des dates, jamais un nom ; et le bloc gel : les "
-                    + "familles du référentiel que la phase de l'édition fige (stands, créneaux, typologies et "
-                    + "emplacements, compétences) et depuis quand. Chaque ligne porte un "
-                    + "statut A_FAIRE, ATTENTION, INFO (des chiffres à lire, rien qui bloque) ou FAIT, et les "
-                    + "chiffres qui le décident ; aucune donnée nominative. "
-                    + "À appeler en premier pour savoir où en est l'organisateur, avant de choisir un outil plus fin.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = true,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EtatEditionView editionState(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
         return etatEditionService.etat();
     }
 
@@ -315,40 +260,6 @@ public class EditionMcpTools {
         return duplicate(source, nom, avecAnimateurs);
     }
 
-    @Deprecated
-    @InstanceOnlyTool
-    @Tool(
-            name = "dupliquer_edition",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser creer_edition (source). "
-                    + "Duplique une édition dans une nouvelle : stands, typologies, emplacements, créneaux, "
-                    + "horaires et paramètres sont recopiés, jamais le planning résolu. La copie naît INACTIVE : "
-                    + "elle ne publie rien et n'écrit à personne tant qu'activer_edition ne l'a pas désignée. Un "
-                    + "plan de repli (canicule, orage) ne se fait pas par duplication mais par une consigne datée "
-                    + "dans l'édition vivante (simuler_consigne, appliquer_consigne). avec_animateurs=false laisse "
-                    + "les personnes derrière — "
-                    + "c'est le modèle d'année, à utiliser pour préparer l'édition suivante sans recopier un "
-                    + "fichier de personnes qui ne se sont pas réinscrites. L'id de la nouvelle édition est attribué "
-                    + "par l'application ; les stands, animateurs, typologies et emplacements gardent les leurs.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = false,
-                            openWorldHint = false))
-    EditionView duplicateEdition(
-            @ToolArg(description = "Édition à copier : son id ou son nom (voir lister_editions)") String source,
-            @ToolArg(description = "Nom affiché de l'édition à créer") String nom,
-            @ToolArg(
-                            description = "Reprendre les animateurs et ce qui les concerne (compétences, "
-                                    + "indisponibilités, souhaits, ajustements manuels). Par défaut true.",
-                            required = false,
-                            name = "avec_animateurs")
-                    Boolean avecAnimateurs) {
-        return duplicate(source, nom, avecAnimateurs);
-    }
-
-    // The four private methods below are shared with the former names: never another @Tool,
-    // whose interceptor would journal the action a second time.
     private EditionView duplicate(String source, String nom, Boolean avecAnimateurs) {
         String sourceId = requireEdition(source, "source");
         return view(editionService.duplicate(
@@ -434,72 +345,14 @@ public class EditionMcpTools {
         return active ? activate(edition) : deactivate(edition);
     }
 
-    @Deprecated
-    @InstanceOnlyTool
-    @Tool(
-            name = "renommer_edition",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_edition (nom). "
-                    + "Renomme une édition. Seul le nom affiché change : l'id, lui, est repris dans les URLs "
-                    + "et les configurations, il n'est pas modifiable.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EditionView renameEdition(
-            @ToolArg(description = "Édition à renommer : son id ou son nom") String edition,
-            @ToolArg(description = "Nouveau nom affiché") String nom) {
-        return rename(edition, nom);
-    }
-
     private EditionView rename(String edition, String nom) {
         String id = requireEdition(edition, ARG_EDITION);
         return view(editionService.renommer(id, new Edition(id, nom, false, null)));
     }
 
-    @Deprecated
-    @InstanceOnlyTool
-    @Tool(
-            name = "activer_edition",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_edition (active true). "
-                    + "Fait de cette édition l'édition ACTIVE, et désactive l'ancienne dans le même geste. "
-                    + "Seule l'édition active publie, envoie des courriels (rappels, relances, invitations) et ouvre "
-                    + "l'espace animateur, le flux ICS et l'affichage mural : les liens de l'ancienne cessent de "
-                    + "fonctionner. N'envoie rien lui-même. Refusé pendant une résolution sur l'une des deux "
-                    + "éditions. À ne lancer qu'avec l'accord explicite de l'utilisateur.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EditionView activateEdition(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return activate(edition);
-    }
-
     private EditionView activate(String edition) {
         String id = requireEdition(edition, ARG_EDITION);
         return view(activationService.activate(id));
-    }
-
-    @Deprecated
-    @InstanceOnlyTool
-    @Tool(
-            name = "desactiver_edition",
-            description = "Ancien nom, gardé jusqu'en 5.0 : utiliser modifier_edition (active false). "
-                    + "Désactive l'édition active, sans en activer d'autre : plus rien ne part vers "
-                    + "l'extérieur (ni publication, ni courriel, ni espace animateur) — l'état normal entre deux "
-                    + "événements. Sans effet sur une édition déjà inactive. Refusé pendant une résolution sur "
-                    + "cette édition. À ne lancer qu'avec l'accord explicite de l'utilisateur.",
-            annotations =
-                    @Tool.Annotations(
-                            readOnlyHint = false,
-                            destructiveHint = false,
-                            idempotentHint = true,
-                            openWorldHint = false))
-    EditionView deactivateEdition(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return deactivate(edition);
     }
 
     private EditionView deactivate(String edition) {

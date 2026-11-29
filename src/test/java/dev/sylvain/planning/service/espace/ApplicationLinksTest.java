@@ -25,8 +25,8 @@ class ApplicationLinksTest {
         ApplicationLinks liens = linksTo("https://planning.example.org");
 
         assertThat(liens.echangesScreen()).contains("https://planning.example.org/echanges");
-        assertThat(liens.problemesScreen()).contains("https://planning.example.org/problemes");
-        assertThat(liens.parametresGlobauxScreen()).contains("https://planning.example.org/parametres?onglet=globaux");
+        assertThat(liens.problemesScreen()).contains("https://planning.example.org/diagnostic?onglet=problemes");
+        assertThat(liens.parametresGlobauxScreen()).contains("https://planning.example.org/parametres?onglet=instance");
         assertThat(liens.disponible()).isTrue();
     }
 
