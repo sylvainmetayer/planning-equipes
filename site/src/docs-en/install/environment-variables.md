@@ -211,7 +211,7 @@ Images and colours are set by two **grouped** variables of the form `key=value;k
 
 Example, in quotes (a shell reads the `;` as the end of a command): `BRANDING_IMAGES="logo=logo.png;pdf-logo=classpath:/branding/logo.png"` and `BRANDING_COLORS="accent=#8b1e3f;pdf-accent=#8b1e3f"`.
 
-The eleven old variables (`BRANDING_LOGO_URL`, `BRANDING_ACCENT_COLOR`, `BRANDING_MASCOT_URL`, `BRANDING_MASCOT_ICON_URL`, `BRANDING_PDF_LOGO`, `BRANDING_PDF_STRIP`, `BRANDING_PDF_HEADLINE`, `BRANDING_PDF_MUTED`, `BRANDING_PDF_ACCENT`, `BRANDING_PDF_HIGHLIGHT`, `BRANDING_PDF_PILL`) are **still read** throughout 4.x, with a warning at startup, and removed in 5.0; when both are set, the grouped key wins. See [Moving from 3.x to 4.0](passer-a-la-4-0.md).
+The old `BRANDING_*` variables are **still read** for the whole 4.x, with a startup warning, and removed in 5.0; the grouped key wins if both are set. See [Moving from 3.x to 4.0](passer-a-la-4-0.md).
 
 ## Legal notice
 
@@ -223,38 +223,17 @@ Five keys of `LEGAL_MENTIONS`, marked **required**, refuse startup in production
 | `LEGAL_MENTIONS` | *(empty)* | The notices, by key: `editeur` (**required**: name, legal form, address, registration), `hebergeur` (**required**: name and address), `contact` (**required**: contact address, including for exercising one's rights), `base-legale` (**required**: legal basis for the processing of personal data), `conservation` (**required**: retention period of personal data), `responsable-traitement` (data controller, when it differs from the publisher; empty: the publisher), `directeur-publication` |
 | `LEGAL_ACCESSIBILITE` | *(empty)* | The accessibility statement, by key: `etat` (`totale`, `partielle` or `non`), `date-audit`, `contenus` (content that is not accessible), `signalement` (reporting channel; empty: the legal notice's contact address) |
 
-The eleven old variables (`LEGAL_EDITEUR`, `LEGAL_DIRECTEUR_PUBLICATION`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_ACCESSIBILITE_ETAT`, `LEGAL_ACCESSIBILITE_DATE_AUDIT`, `LEGAL_ACCESSIBILITE_CONTENUS`, `LEGAL_ACCESSIBILITE_SIGNALEMENT`) are **still read** throughout 4.x, with a warning at startup, and removed in 5.0.
+The old `LEGAL_*` variables are **still read** for the whole 4.x, with a startup warning, and removed in 5.0.
 
 ## White labelling
 
-The deployment model is **one instance per customer**: identity is therefore set
-per deployment, with the `BRANDING_*` variables of the *Branding and documents* section, and nothing is
-stored in the database: there is no branding administration screen, and a restart is
-the only moment when a logo changes. The frontend reads them once, before it
-starts, on the public endpoint `GET /api/branding`.
-
-With none of these variables, the application starts, calls itself "Planning
-Équipes", **displays no logo** rather than another's, and prints its
-documents in a neutral grey-blue palette.
+The deployment model is **one instance per customer**: identity is set per deployment, with the `BRANDING_*` variables of the *Branding and documents* section, nothing is stored in the database, and a restart is the only moment when a logo changes. The frontend reads them once, before it starts, on `GET /api/branding`. With none of them, the application calls itself "Planning Équipes", **displays no logo** rather than another's and prints its documents in a neutral grey-blue palette.
 
 Two limits to know:
 
-- the **Angular Material palette** (buttons, bars, fields) is compiled by
-  `mat.theme()` in `src/main/webui/src/material-theme.scss`:
-  the `accent` key of `BRANDING_COLORS` drives only `--app-accent`, read by the stylesheets
-  specific to the application. Recolouring the Material components themselves
-  requires a recompilation of the frontend;
-- **images** cannot be uploaded from the application. A logo is
-  supplied either by a URL (`logo` key of `BRANDING_IMAGES`; the default CSP accepts
-  `https:` and `data:`), or by a file mounted next to the container
-  (`pdf-logo` key), or by an image embedded in the jar
-  (`classpath:/branding/…`). **No visual is shipped with the repository**: a
-  deployment's images belong to its customer, they are mounted next to
-  the container or served by URL.
+- the **Angular Material palette** (buttons, bars, fields) is compiled by `mat.theme()` in `src/main/webui/src/material-theme.scss`: the `accent` key of `BRANDING_COLORS` drives only `--app-accent`, read by the application's own stylesheets. Recolouring the Material components requires a recompilation of the frontend;
+- **images** cannot be uploaded. A logo is supplied by a URL (`logo` key of `BRANDING_IMAGES`; the default CSP accepts `https:` and `data:`), by a file mounted next to the container (`pdf-logo` key) or by an image embedded in the jar (`classpath:/branding/…`). **No visual is shipped with the repository**: a deployment's belong to its customer.
 
 ## What is not an operating option
 
-`OUTILLAGE_TEST_DUMP_SQL` opens two routes for exporting and importing the whole
-database as SQL, by which the test suites bootstrap themselves. It stays `false` in
-production and does not appear in `.env.prod.example`: it is a test tool,
-never an operating setting.
+`OUTILLAGE_TEST_DUMP_SQL` opens two routes for exporting and importing the whole database as SQL, by which the test suites bootstrap themselves. It stays `false` in production and does not appear in `.env.prod.example`: a test tool, never an operating setting.

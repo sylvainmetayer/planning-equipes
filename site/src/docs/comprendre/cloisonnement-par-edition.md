@@ -19,7 +19,7 @@ Le client désigne son édition par l'en-tête `X-Edition-Id`, requête par requ
 3. l'en-tête `X-Edition-Id`, qui doit désigner une édition connue, sinon `400 EDITION_INCONNUE` ;
 4. rien d'autre : sans en-tête, `400 EDITION_REQUISE`.
 
-Il n'y a aucun repli sur une « édition par défaut ». Répondre « la première » est exactement ainsi que les données d'une édition finissent dans une autre : un onglet resté sur une édition supprimée, un assistant qui a oublié son argument. Le frontend choisit son édition avant tout écran (`editionChosenGuard`).
+Il n'y a aucun repli sur une « édition par défaut ». Le frontend choisit son édition avant tout écran (`editionChosenGuard`).
 
 Hors requête, `EditionContext` lève une exception au lieu de deviner. Un travail qui survit à sa requête, comme un calcul ou le planificateur de notifications, doit nommer son édition par `executeIn`. Seul un contexte de requête qu'aucun client n'a ouvert (le transport MCP autour d'un outil non ciblé sur une édition, le harnais de test) se résout à l'édition active ; un outil MCP ciblé refuse d'abord l'appel qui n'a pas son argument `edition`.
 
@@ -31,7 +31,7 @@ Hors requête, `EditionContext` lève une exception au lieu de deviner. Un trava
 
 `JdbcEditionScope` prépare chaque requête avec l'édition courante déjà liée à son premier paramètre (`prepareScoped`) : le prédicat `edition_id = ?` s'écrit en premier et les autres paramètres se comptent à partir de 2. Il ouvre aussi les transactions (voir plus bas).
 
-Ce n'est pas l'assistant qui garantit le prédicat, c'est `IsolationEditionStructurelleTest`. Il lit le SQL de tout le backend et échoue sur toute requête visant une table métier sans `edition_id`. Il suit l'indirection : constante `static final`, variable locale, concaténation, paramètre d'un assistant privé. Écrire la requête dans une variable avant de la préparer ne la lui cache donc pas.
+Ce n'est pas l'assistant qui garantit le prédicat, c'est `IsolationEditionStructurelleTest`. Il lit le SQL de tout le backend et échoue sur toute requête visant une table métier sans `edition_id`. Il suit l'indirection : constante `static final`, variable locale, concaténation, paramètre d'un assistant privé.
 
 Une forme qu'il ne sait pas suivre (`StringBuilder`, `String.join`, une constante d'une autre classe, une variable réaffectée après sa déclaration) fait échouer le test, sauf si elle figure dans `INDIRECTIONS_ASSUMEES` avec une raison écrite. Toute table nommée par une requête préparée qu'il résout doit être déclarée soit partitionnée (`TABLES_METIER`), soit globale avec son motif (`TABLES_HORS_EDITION`).
 
@@ -47,13 +47,11 @@ Il n'y a pas de gestionnaire de transactions. Chaque `JdbcEditionScope.write` ou
 
 Une unité de travail qui doit tout écrire ou rien (un stand avec les typologies et l'emplacement qu'il nomme, un import) fait ses écritures sous un seul `write` et passe sa `Connection` aux dépôts et services qui en prennent une. Une méthode qui prend une `Connection` rejoint la transaction de l'appelant ; une qui n'en prend pas valide seule. La règle est dans la signature, et c'est la raison pour laquelle `@Transactional` n'a pas été retenu : un intercepteur donnerait au même appel l'un ou l'autre sens selon une annotation posée plusieurs cadres plus haut, et le `commit()` manuel du scope lèverait sous JTA.
 
-Narayana est pourtant déjà sur le classpath, et un prototype a montré que six lignes dans le scope en feraient un participant JTA. L'étude est close sans adoption, avec ses garde-fous chiffrés, dans [l'ADR 0028](repo:docs/decisions/0028-transactions-declaratives-narayana.md).
-
 ## Comparer deux éditions sans les mélanger
 
 Comparer deux instantanés, ou le référentiel de deux éditions (`EditionDeltaService`), ne demande aucune requête inter-éditions. Chaque côté est lu dans son édition, par `EditionContext.executeIn` et les services ordinaires, puis la comparaison se fait en mémoire.
 
-Elle ne rapproche jamais deux lignes par leur identifiant : deux éditions numérotent leurs fiches à partir du même compteur, si bien que `A151` peut désigner deux personnes ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). Pour la même raison, aucune date n'est comparée telle quelle : la grille, et les fenêtres datées ou règles à dates d'un stand, s'alignent sur le rang du jour d'ouverture. Les réglages des contraintes se comparent par leur valeur effective : un poids saisi égal au défaut n'est pas une différence.
+Elle ne rapproche jamais deux lignes par leur identifiant : deux éditions numérotent leurs fiches à partir du même compteur, si bien que `A151` peut désigner deux personnes ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). Pour la même raison, aucune date n'est comparée telle quelle : la grille, et les fenêtres datées ou règles à dates d'un stand, s'alignent sur le rang du jour d'ouverture.
 
 ## Une seule édition parle à l'extérieur
 

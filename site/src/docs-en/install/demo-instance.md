@@ -75,7 +75,7 @@ The animateur of the plan who has an address and the most seats receives the tok
 
 The dump is in `pg_dump -Fc` format, **without owner or privileges** (`--no-owner --no-acl`): its objects belong to the role that restores it. It is neither in the repository nor in the image: keep it on the demo's host.
 
-A dump built by a version older than the one you deploy stays valid: at startup, the application migrates the restored database. Build it again when the showcase scenario changes.
+A dump built by a version older than the one you deploy stays valid: at startup, the application migrates the restored database.
 
 ## The reset
 

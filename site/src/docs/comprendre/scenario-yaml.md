@@ -2,7 +2,7 @@
 
 Vous savez ce qu'un fichier de scénario décrit, ce que son import remplace dans l'édition, ce que l'export garantit au réimport, et ce qu'il faut toucher quand on fait évoluer le format.
 
-Un scénario décrit un événement entier : référentiel, grille, équipe, réglages. C'est le fichier qu'on échange, qu'on versionne et qu'on rejoue en test. Sa structure est le [schéma JSON](repo:docs/schema/scenario-schema.json), généré depuis les DTO du paquet `dev.sylvain.planning.scenario.dto`. Il ne peut donc pas diverger de ce que le code accepte. Ce qui suit porte les règles que le schéma n'exprime pas. Tout est lu et écrit dans l'édition désignée par `X-Edition-Id` (voir [Une édition, une partition des données](cloisonnement-par-edition.md)).
+Un scénario décrit un événement entier : référentiel, grille, équipe, réglages. C'est le fichier qu'on échange, qu'on versionne et qu'on rejoue en test. Sa structure est le [schéma JSON](repo:docs/schema/scenario-schema.json), généré depuis les DTO du paquet `dev.sylvain.planning.scenario.dto`. Ce qui suit porte les règles que le schéma n'exprime pas. Tout est lu et écrit dans l'édition désignée par `X-Edition-Id` (voir [Une édition, une partition des données](cloisonnement-par-edition.md)).
 
 ## Où se fait chaque geste
 
@@ -15,7 +15,7 @@ Tout passe par l'écran Fichiers (`/fichiers`), qui réunit exporter, corriger e
 | Charger un exemple livré | `/fichiers?cible=exemples` |
 | Exporter l'édition en scénario | `/fichiers?onglet=exporter` |
 
-Les exemples sont rangés « pour découvrir » ou « pour tester un cas », avec un nom lisible et une phrase. Les fichiers `gamme-*` et `extreme-*` sont livrés et se chargent par leur nom, mais ni l'écran ni l'outil MCP `lister_scenarios` ne les listent. Côté API : `POST /api/reference-data/import-scenario-fichier`, `POST /api/reference-data/valider-scenario-fichier` et `GET /api/planning/export-scenario`.
+Les exemples sont rangés « pour découvrir » ou « pour tester un cas », avec un nom lisible et une phrase. Les fichiers `gamme-*` et `extreme-*` sont livrés et se chargent par leur nom, mais ni l'écran ni l'outil MCP `lister_scenarios` ne les listent.
 
 ## Ce que l'import remplace
 
@@ -27,7 +27,7 @@ Les exemples sont rangés « pour découvrir » ou « pour tester un cas », ave
 - Animateurs et stands sont remplacés en totalité : ceux que le fichier désigne sont mis à jour sur place, les autres sont supprimés.
 - Les créneaux reçoivent de nouveaux ids en base. Les contraintes ad hoc qui les citaient par leur id de fichier sont réassociées.
 - Les affectations et les contraintes ad hoc de l'édition sont supprimées. Ces dernières ne sont réécrites que si le fichier porte la section `contraintesAdHoc`.
-- Consignes et préréglages de consigne sont remplacés si le fichier porte la section correspondante, et laissés en place sinon. C'est la règle de tous les référentiels du fichier : une section présente remplace, une section absente ne touche à rien.
+- Consignes et préréglages de consigne sont remplacés si le fichier porte la section correspondante, et laissés en place sinon.
 
 Avant d'écrire, l'import range l'état de l'édition dans une sauvegarde que [Restaurer une édition](restaurer-une-edition.md) permet de rejouer.
 
@@ -49,13 +49,13 @@ La règle 1 fait qu'un scénario exporté puis réimporté dans la même éditio
 
 « Exporter les données actuelles en scénario » écrit toutes les sections que l'import sait relire : les entités, mais aussi `typologies`, `emplacements`, `parametres` (légal, organisation, instance), `gabarits`, `contraintes`, `contraintesAdHoc`, `prereglagesConsigne` et `consignes`. Réimporter le fichier reproduit exactement le même problème. C'est la raison d'être de l'export.
 
-Un champ oublié dans une section n'est pas « non surchargeable » : l'import écrit un objet neuf et le champ retombe au défaut. `heureDebutSoiree`, absente du DTO à l'origine, ramenait ainsi une édition réglée à 22 h à 20 h et déplaçait les heures de soirée de l'équité sans un mot. Un fichier sans ces sections retombe de même sur les réglages de l'instance qui l'importe et rejoue un autre problème. Pour qui touche au format : chaque champ lu doit aussi être écrit.
+Un champ oublié dans une section n'est pas « non surchargeable » : l'import écrit un objet neuf et le champ retombe au défaut. Un fichier sans ces sections retombe de même sur les réglages de l'instance qui l'importe et rejoue un autre problème. Pour qui touche au format : chaque champ lu doit aussi être écrit.
 
 Les créneaux sortent toujours tels quels. La liste de sièges `postes`, elle, ne sort pas (voir plus bas).
 
 ## `schemaVersion`
 
-Un fichier écrit par l'application commence par `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). À la lecture, la clé est facultative et vaut 1 quand elle manque. Un fichier plus ancien que la version courante traverse une **chaîne de conversions** (`ScenarioMigrations`) avant d'être lié : chaque maillon est une fonction pure de la version *n* à la *n + 1*, avec son test, et chaque changement de modèle ajoute le sien. Ce qu'un maillon ne peut pas convertir est ignoré **avec un avertissement dans le rapport d'import** (`avertissements`), jamais en silence. Les scénarios livrés, les archives de fin d'événement et les copies faites avant un vidage restent ainsi lisibles. Le lecteur v1 est gardé pendant toute la 4.x et retiré en 5.0 ([ADR 0101](repo:docs/decisions/0101-schema-yaml-2-et-chaine-de-conversions.md)). Un numéro supérieur à celui que la version lit est refusé avec une phrase claire (« produit par une version plus récente ») plutôt qu'avec un « champ inconnu » sur la première clé nouvelle. Une version de l'application antérieure à la clé refuse tout fichier qui la porte, comme n'importe quelle clé inconnue.
+Un fichier écrit par l'application commence par `schemaVersion: 7` (`ScenarioBinder.SCHEMA_VERSION`). À la lecture, la clé est facultative et vaut 1 quand elle manque. Un fichier plus ancien que la version courante traverse une **chaîne de conversions** (`ScenarioMigrations`) avant d'être lié : chaque maillon est une fonction pure de la version *n* à la *n + 1*, avec son test, et chaque changement de modèle ajoute le sien. Ce qu'un maillon ne peut pas convertir est ignoré **avec un avertissement dans le rapport d'import** (`avertissements`), jamais en silence. Les scénarios livrés, les archives de fin d'événement et les copies faites avant un vidage restent ainsi lisibles. Un numéro supérieur à celui que la version lit est refusé avec une phrase claire (« produit par une version plus récente ») plutôt qu'avec un « champ inconnu » sur la première clé nouvelle.
 
 ## `contraintes.niveaux` : le niveau choisi par règle
 
@@ -107,18 +107,18 @@ stands:
 
 - `depliee: true` marque une plage que l'application a dépliée du modèle du stand (`horaires`) : le régime normal, par opposition à une exception saisie. Absente, la plage est une saisie à la main ; un fichier d'une édition datée l'écrit sur les plages que le modèle a données, et le maillon 4 → 5 le pose sur celles qu'il déplie.
 - `heureFin` omise signifie « jusqu'à la fermeture » : la fenêtre court jusqu'à la fin du créneau évalué. Une fenêtre ne peut pas chevaucher minuit : la nuit s'écrit en deux plages, une par jour.
-- `effectif` omis signifie « hériter de `effectifMin` », le cas le plus courant. Le renseigner sur une ouverture permet à un stand dont la charge varie dans la journée (4 personnes le matin, 5 le soir) de rester un seul stand. Une fermeture n'en porte pas.
+- `effectif` omis signifie « hériter de `effectifMin` », le cas le plus courant.
 - Un jour sans plage est ouvert toute la journée ; un jour ne porte pas à la fois une ouverture et une fermeture. L'arbitrage complet est dans [Horaires, consignes et fenêtres effectives](horaires-et-fenetres-des-stands.md).
 
-Un fichier de version 1 à 4 porte encore `horaires` (règles récurrentes), `ouvertures` et `indisponibilites` : le maillon 4 → 5 les convertit en plages sur les jours des `creneaux` du fichier, avec la lecture que l'application leur donnait. Un stand dont les règles n'ont aucun jour où se poser (le fichier ne compte aucun créneau) les garde sous `horaires`, comme modèle : rien n'est perdu, rien n'est dit. Un fichier qui a des créneaux garde aussi ses règles sous `horaires`, avec les plages qu'elles ont données.
+Un fichier de version 1 à 4 porte encore `horaires` (règles récurrentes), `ouvertures` et `indisponibilites` : le maillon 4 → 5 les convertit en plages sur les jours des `creneaux` du fichier, avec la lecture que l'application leur donnait. Un stand dont les règles n'ont aucun jour où se poser (le fichier ne compte aucun créneau) les garde sous `horaires`, comme modèle : rien n'est perdu, rien n'est dit.
 
 ## Typologies, gabarits et clés retirées
 
-Chaque stand du fichier propose au moins une typologie : `typologiesProposees: []` est refusé par le validateur comme par l'import, qui nomme l'entrée et son id. Une typologie citée sans être déclarée est créée avec un libellé et un code égaux à la valeur citée ; la section `typologies`, appliquée après l'import pour ne pas être écrasée par cette création, fixe un vrai libellé et un `code`. Au plus une typologie porte `polyvalent: true` (en déclarer une retire le drapeau de la précédente). Chaque entrée peut porter `maxCreneauxParAnimateur`, le plafond de créneaux sur l'édition entière, et `description`, la note affichée sur l'écran Typologies.
+Chaque stand du fichier propose au moins une typologie : `typologiesProposees: []` est refusé par le validateur comme par l'import, qui nomme l'entrée et son id. Une typologie citée sans être déclarée est créée avec un libellé et un code égaux à la valeur citée ; la section `typologies`, appliquée après l'import pour ne pas être écrasée par cette création, fixe un vrai libellé et un `code`. Au plus une typologie porte `polyvalent: true` (en déclarer une retire le drapeau de la précédente).
 
-`gabarits` est optionnelle : nom, vacations et dates que chaque gabarit gouverne ; c'est la section `journeesTypes` d'avant la version 6, renommée par le maillon 5 → 6, dont les vacations perdent la clé `couverturePause` au maillon 6 → 7 ([ADR 0126](repo:docs/decisions/0126-un-generateur-de-creneaux-unique.md)). Appliquée après les créneaux, elle remplace gabarits et calendrier mais n'écrit aucun créneau : un fichier cohérent liste sous `creneaux` ce que ses gabarits disent. Absente, l'import reconnaît les gabarits que les créneaux impliquent ([ADR 0032](repo:docs/decisions/0032-journees-types-nommees-vacations-fixes.md)).
+`gabarits` est optionnelle : nom, vacations et dates que chaque gabarit gouverne ; c'est la section `journeesTypes` d'avant la version 6, renommée par le maillon 5 → 6, dont les vacations perdent la clé `couverturePause` au maillon 6 → 7 ([ADR 0126](repo:docs/decisions/0126-un-generateur-de-creneaux-unique.md)). Appliquée après les créneaux, elle remplace gabarits et calendrier mais n'écrit aucun créneau : un fichier cohérent liste sous `creneaux` ce que ses gabarits disent.
 
-Certaines clés sont refusées par leur nom, avec un message qui dit quoi écrire à la place. Les accepter en les ignorant serait pire : une grille d'amplitudes s'importerait comme des vacations de quatorze heures sans un mot, et un fichier vérifié sous un mode de pause serait jugé sous une règle qui n'est plus la sienne.
+Certaines clés sont refusées par leur nom, avec un message qui dit quoi écrire à la place.
 
 | Clé refusée | Remplacement |
 | --- | --- |
@@ -165,15 +165,15 @@ consignes:
 
 Le fichier est tenu aux règles de l'écran : le bloc `repas` n'est écrit que lorsqu'il surcharge quelque chose et sa `justification` est alors obligatoire, une fenêtre repas porte ses deux bornes ou aucune. Une fin écrite `'00:00'` signifie « jusqu'à minuit » et se relit comme une fin absente. L'`effectif` d'une ouverture est celui de sa fenêtre : un stand rouvert sur deux fenêtres à des effectifs différents s'écrit en deux entrées. Un préréglage écrit à la main peut omettre son `id`.
 
-Les créneaux ajoutés voyagent par clé naturelle, parce que les ids de `creneaux` ne survivent pas à un export (l'import renumérote la section). Le créneau sort tel quel sous `creneaux`, et `creneauxAjoutes` le désigne par date, heure de début et heure de fin. Une clé qui ne désigne aucun créneau du fichier est refusée, comme une ouverture sur un stand que le fichier ne déclare pas. Un créneau qu'aucun stand n'ouvre nominalement (une soirée que seule la consigne ouvre) n'aurait aucun siège : la consigne le recrée.
+Les créneaux ajoutés voyagent par clé naturelle, parce que les ids de `creneaux` ne survivent pas à un export (l'import renumérote la section). Le créneau sort tel quel sous `creneaux`, et `creneauxAjoutes` le désigne par date, heure de début et heure de fin. Une clé qui ne désigne aucun créneau du fichier est refusée, comme une ouverture sur un stand que le fichier ne déclare pas.
 
-L'import écrit directement dans le référentiel, après les stands et les créneaux, et jamais par le geste de l'écran Consignes. Celui-ci refuse une date passée ou en cours et ajoute lui-même les créneaux que ses fenêtres exigent : deux choses qu'un fichier a déjà tranchées. Une consigne sur une date passée s'importe donc, et les statistiques de cette journée sont celles de ce qui a été fait.
+L'import écrit directement dans le référentiel, après les stands et les créneaux, et jamais par le geste de l'écran Consignes. Celui-ci refuse une date passée ou en cours et ajoute lui-même les créneaux que ses fenêtres exigent : deux choses qu'un fichier a déjà tranchées.
 
-Un scénario résolu directement depuis `src/main/resources/scenarios/` (`PlanningService.buildExample`) ne les applique pas : les plages d'une consigne sont écrites sur les stands à l'import, et ce scénario est résolu sur sa grille nominale. Elles prennent effet une fois le fichier importé ; le fichier lui-même ne porte jamais ces plages.
+Un scénario résolu directement depuis `src/main/resources/scenarios/` (`PlanningService.buildExample`) ne les applique pas : les plages d'une consigne sont écrites sur les stands à l'import, et ce scénario est résolu sur sa grille nominale.
 
 ## Les fichiers livrés
 
-Chaque scénario vit à plat dans `src/main/resources/scenarios/` : les exemples de l'écran Fichiers listent ce dossier et `ScenarioYamlReader.scenarioPath` refuse tout composant de chemin, donc un scénario rangé dans un sous-dossier, ou dans un second dossier `scenarios/` que `getResource` masquerait, n'est choisi par personne. Les tests les lisent par `ScenariosLivres`.
+Chaque scénario vit à plat dans `src/main/resources/scenarios/` : les exemples de l'écran Fichiers listent ce dossier et `ScenarioYamlReader.scenarioPath` refuse tout composant de chemin, donc un scénario rangé dans un sous-dossier, ou dans un second dossier `scenarios/` que `getResource` masquerait, n'est choisi par personne.
 
 | Fichiers | Rôle |
 | --- | --- |
@@ -187,13 +187,9 @@ Chaque scénario vit à plat dans `src/main/resources/scenarios/` : les exemples
 
 ### Fixtures réalistes anonymisées
 
-`festival-realiste-canicule.yaml` est dérivé d'une édition réelle. Il sert à une démonstration grandeur nature et à la régression de convergence de `PlanningServiceScenarioFestivalRealisteTest`. L'anonymisation réécrit prénoms, noms, ids, noms d'emplacements et de stands, et nom d'édition. Heures, effectifs, compétences, horaires, typologies et paramètres ne bougent pas : une fixture qui ne converge pas comme sa source ne teste pas ce qu'elle prétend tester.
+`festival-realiste-canicule.yaml` est dérivé d'une édition réelle. Il sert à une démonstration grandeur nature et à la régression de convergence de `PlanningServiceScenarioFestivalRealisteTest`. Heures, effectifs, compétences, horaires, typologies et paramètres ne bougent pas : une fixture qui ne converge pas comme sa source ne teste pas ce qu'elle prétend tester.
 
-Le calendrier est la seule exception. `--date-debut` translate l'événement en bloc pour le détacher des dates réelles (ces fixtures ouvrent le 01/09/2026). Les dates de naissance ne bougent jamais, car les décaler changerait qui est mineur et donc le problème. Un décalage multiple de 7 conserverait les jours de la semaine et l'ancrage des semaines ISO ; celui-ci ne l'est pas, il déplace donc les bornes de semaine et les jours fériés traversés. La convergence est à revérifier après tout changement de cette option.
-
-- Les coordonnées sont translatées en longitude à latitude constante, pas supprimées : une contrainte de qualité pénalise deux emplacements distants.
-- Les ids anonymes sont numérotés dans l'ordre d'apparition et l'ordre des sections est préservé, car un tri ou un hachage s'appuyant sur les ids ferait diverger la trajectoire de recherche (`randomSeed=0`).
-- Le décalage de calendrier n'est mémorisé que par l'en-tête que le script écrit : régénérer sans repasser `--date-debut` ramène les dates de la source.
+Le calendrier est la seule exception. `--date-debut` translate l'événement en bloc pour le détacher des dates réelles (ces fixtures ouvrent le 01/09/2026). Les dates de naissance ne bougent jamais, car les décaler changerait qui est mineur et donc le problème.
 
 ```bash
 python3 src/main/resources/anonymiser-scenario.py \
@@ -204,7 +200,7 @@ python3 src/main/resources/anonymiser-scenario.py \
 
 Les sources restent hors dépôt : `docs/reel-*.yaml` et `scenarios/reel-*.yaml` sont dans `.gitignore`, car elles portent des données personnelles réelles. Le préfixe `reel-` est ce qui les rend invisibles à git, d'où le nom `festival-realiste-…` pour la fixture versionnée.
 
-`festival-hivernal.yaml` est dérivé d'une édition saisie en vacations (rotation de midi, relèves du soir portées par les fenêtres d'ouverture) et jouée par `PlanningServiceScenarioFestivalHivernalTest`. Il n'épingle aucun poids de contrainte, volontairement. Son anonymisation va plus loin : animateurs renumérotés au hasard (« Animateur NNN », sur `example.org`, adultes aux dates de naissance tirées au sort, la source n'ayant aucun mineur), lieux translatés sur une commune tirée au sort avec les longitudes remises à l'échelle du cosinus de la latitude, calendrier avancé de trente semaines (jours de la semaine et ancrage ISO conservés), stands et typologies renommés de façon cohérente. La convergence se relit sur le test, pas sur la source, dont la trajectoire de recherche n'est plus celle-là.
+`festival-hivernal.yaml` est dérivé d'une édition saisie en vacations (rotation de midi, relèves du soir portées par les fenêtres d'ouverture) et jouée par `PlanningServiceScenarioFestivalHivernalTest`. Il n'épingle aucun poids de contrainte, volontairement.
 
 ### La fixture insoluble
 

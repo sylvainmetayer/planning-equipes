@@ -72,7 +72,7 @@ L'animateur du plan qui a une adresse et le plus de postes reçoit le jeton `DEM
 
 Le dump est au format `pg_dump -Fc`, **sans propriétaire ni droits** (`--no-owner --no-acl`) : ses objets appartiennent au rôle qui le restaure. Il n'est pas dans le dépôt ni dans l'image : gardez-le sur l'hôte de la démo.
 
-Un dump fabriqué par une version plus ancienne que celle que vous déployez reste valable : au démarrage, l'application migre la base restaurée. Refaites-le quand le scénario de la vitrine change.
+Un dump fabriqué par une version plus ancienne que celle que vous déployez reste valable : au démarrage, l'application migre la base restaurée.
 
 ## La remise à zéro
 

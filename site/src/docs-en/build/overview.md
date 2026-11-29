@@ -54,21 +54,11 @@ Two layering rules hold the split together. An MCP tool delegates to services, n
 
 The root of `service/` keeps only what all of them share: `EditionContext`, `JdbcEditionScope`, `BusinessError`, the identifiers. A member that another package needs is public, and its name is then in English.
 
-## Where to look
-
-| You are looking for... | Page |
-| --- | --- |
-| Why a query cannot read another edition | [One edition, one partition of the data](cloisonnement-par-edition.md) |
-| What a solve does from end to end, and why two engines | [From problem to plan](comment-le-planning-est-calcule.md) |
-| Who can call what | [Accounts, roles and access](acces-et-comptes.md) |
-| Night tasks, mails, webhooks, weather, the action journal, backup | [Scheduled tasks and notifications](taches-de-fond-et-notifications.md) |
-| The conventions of the Angular interface | [The Angular frontend](frontend.md) |
-
 ## The database
 
 Flyway migrates at startup (`quarkus.flyway.migrate-at-start=true`). A schema change is a new versioned file in `src/main/resources/db/migration/`; a migration that has already been applied is never modified. `FlywayMigrationsFrozenTest` holds both halves: a new file must have its line in `src/test/resources/migrations-empreintes.txt` (the failure prints it), and an applied file whose fingerprint has moved is refused.
 
-`FLYWAY_REPAIR_AT_START` (false by default) enables repair of the history table. It only makes sense in operation, to unblock an interrupted migration ([operations](../installer/exploitation.md)).
+`FLYWAY_REPAIR_AT_START` (false by default) enables repair of the history table.
 
 ### A database ahead of the binary
 
@@ -76,7 +66,7 @@ An image that is rolled back can find itself facing a schema that a more recent 
 
 - `ignore-migration-patterns=*:future` lets validation pass on future migrations;
 - `SchemaCompatibilityGuard` (`service/schema/`) reads `Flyway.info()` once the migration is done and refuses to start with a message that names the versions and the steps to follow, unless `ALLOW_SCHEMA_AHEAD=true`;
-- `SchemaCompatibilityRepairGuard`, a Flyway callback, takes the same decision right before any repair. The `*:future` pattern only spares successful future migrations: repair deletes every failed row, including one from a more recent binary, and `FLYWAY_REPAIR_AT_START` runs it before the guard.
+- `SchemaCompatibilityRepairGuard`, a Flyway callback, takes the same decision right before any repair.
 
 The decision itself is the pure class `SchemaCompatibility`. A second observer, run after the other startup checks, records each change of application version in `version_applicative`; the *Debug* screen lists it ([versions](../installer/versioning.md)).
 

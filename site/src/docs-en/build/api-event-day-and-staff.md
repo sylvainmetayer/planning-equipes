@@ -30,13 +30,13 @@ The boundary of a day is neither midnight nor a fixed operating hour: it is the 
 | Cancelling does not give the seats back | Who holds a seat is a decision: assuming the previous holder gets it back would erase a replacement applied in the meantime |
 | Cancelling removes the day from the fiche, however it got there | The fiche does not keep who wrote a day: a day declared long ago and the day of an absence are the same fact |
 
-A single refusal, `400`: a seat to free that is covered by a lock (the message names the stand and the time and invites you to lift it first). An unavailable day has no reason and no author: the `raison`, `creeParUtilisateurId` and `creeLe` fields of the absence entries stay on the wire, empty, so that the screen's contract does not move. Nothing here launches a solve or sends an e-mail: the screen shows the count for the [publication](plan-verrous-et-publication.md) and points to its button.
+A single refusal, `400`: a seat to free that is covered by a lock (the message names the stand and the time and invites you to lift it first). An unavailable day has no reason and no author: the `raison`, `creeParUtilisateurId` and `creeLe` fields of the absence entries stay on the wire, empty, so that the screen's contract does not move.
 
 ## Bench
 
 `GET /api/banc-de-touche/{creneauId}` (parameters `standId` and `posteId`) says who is not on duty on a timeslot and why they could not be. `GET /api/banc-de-touche` with no timeslot answers on the first timeslot the plan fills and names it in `creneauId`. The response reads the last saved plan, with no solver. The screen sends `standId` and `posteId` on every call, empty when they do not apply: the server reads an empty value as absent.
 
-Having nothing to say is not an error. The reference data legitimately holds more timeslots than the plan (no stand open, or a timeslot derived after the last solve): a `404` then opened the screen on "Unknown timeslot" for a perfectly real timeslot. The `statut` field distinguishes three cases, and `404` stays reserved for a timeslot absent from the edition.
+Having nothing to say is not an error. The `statut` field distinguishes three cases, and `404` stays reserved for a timeslot absent from the edition.
 
 | `statut` | Meaning |
 | --- | --- |
@@ -60,7 +60,7 @@ The reasons are not rewritten here. Each carries the `contrainte` of a rule actu
 
 `disponible` implies `!degradeLePlan`, never the reverse: taking over the seat of somebody who already breaks a rule can break another without the plan getting worse. `delta` quantifies the gap to the current plan, which means probing the holder too.
 
-The guarantee with respect to the repair assistant comes down to one implication: every `disponible` staff member is a candidate that `suggererReparations` proposes on the same seat (`CreneauAvailabilityCoherenceTest`). The converse is deliberately false: the assistant's second filter reads the seat's gaps match by match, and reproducing it here would duplicate that analysis. All applicable reasons are listed, not only the most blocking one: knowing that lifting the unavailability would leave three others behind helps decide whether to negotiate.
+The guarantee with respect to the repair assistant comes down to one implication: every `disponible` staff member is a candidate that `suggererReparations` proposes on the same seat (`CreneauAvailabilityCoherenceTest`).
 
 "Missing skill" is not an exclusion: appraisal is a medium constraint (`appreciationIncompatible`), hence a `MEDIUM`-level reason on a line that can remain `disponible`. A reinforcement (all-rounder game category) never carries one, since `Animateur.hasCompetenceFor` judges them competent everywhere.
 
@@ -79,7 +79,7 @@ What the frozen date replaces:
 - the past the solver freezes ([decision 0044](repo:docs/decisions/0044-le-passe-est-fige.md)): the seats of timeslots started at that instant are taken from the saved plan and pinned, which makes it possible to rehearse a solve "during the event" out of season;
 - the day marker of the staff espace, computed in the browser: `GET /api/espace-animateur/{jeton}` carries `dateDuJourFigee` and `heureDuJourFigee` (null where the simulated clock is not allowed), which the page substitutes for the phone's date.
 
-A fixed time gives the same 14:30 on every reload; without a time, the timeslots pass behind as the afternoon goes on. Deliberately out of reach: minor or adult status (derived from the birth date against the timeslot's date, a mock could make a minor work at night), the timestamp of what is written (`creeLe`, publication and snapshot dates), the overnight backup, the solver jobs and the espace codes. The setting is persisted in the `horloge_jour_j` table, not partitioned by edition (it is the server's clock), to survive a hot reload.
+Deliberately out of reach: minor or adult status (derived from the birth date against the timeslot's date, a mock could make a minor work at night), the timestamp of what is written (`creeLe`, publication and snapshot dates), the overnight backup, the solver jobs and the espace codes. The setting is persisted in the `horloge_jour_j` table, not partitioned by edition (it is the server's clock), to survive a hot reload.
 
 ## Wall display
 

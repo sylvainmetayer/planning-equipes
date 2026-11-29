@@ -9,9 +9,9 @@ Everything is generated server-side, in the edition designated by `X-Edition-Id`
 
 ## CSVs: shared conventions
 
-Every CSV the server returns goes through `CsvDownload.attachment` ([`CsvDownload`](repo:src/main/java/dev/sylvain/planning/api/CsvDownload.java)), which prefixes the content with a UTF-8 BOM. Excel ignores the response's `charset=utf-8` as soon as the file is on disk and falls back to the system code page: without the mark, an accented name shows up as `Métayer`. LibreOffice does not need it and is not bothered by it. `CsvParser` strips a leading mark before reading the header, so a template downloaded and sent back as is imports identically (two tests check this on the file actually served).
+Every CSV the server returns goes through `CsvDownload.attachment` ([`CsvDownload`](repo:src/main/java/dev/sylvain/planning/api/CsvDownload.java)), which prefixes the content with a UTF-8 BOM. Excel ignores the response's `charset=utf-8` as soon as the file is on disk and falls back to the system code page: without the mark, an accented name shows up as `Métayer`. `CsvParser` strips a leading mark before reading the header, so a template downloaded and sent back as is imports identically (two tests check this on the file actually served).
 
-Decimal numbers take a comma (`4,00`) and the field separator stays `;`: the pair a French spreadsheet expects. With a point, the cell is read as text, the column aligns left and `=SUM()` answers zero, which is worse than a wrong total because it looks like an answer.
+Decimal numbers take a comma (`4,00`) and the field separator stays `;`: the pair a French spreadsheet expects.
 
 A text that a spreadsheet would execute as a formula (it starts with `=`, `+`, `-`, `@`, a tab or a carriage return) comes out preceded by an apostrophe, the mark Excel and LibreOffice read as "this is text" (`CsvFormulaGuard`). A name typed into a form must not become a formula in the organiser's spreadsheet. A number does not carry one: a negative longitude stays a number, and so does a time or a total of hours (`12:30`, `-1,50`). The rule holds for every CSV of the server, including `heures-planning.csv`, `equite-planning.csv`, `plan-formation.csv`, `intendance-repas.csv` and `diff-publication.csv`. Each CSV import removes this apostrophe on reading, so an exported file re-imports identically; "Export this list" on the reference data screens applies the same rule in the browser.
 
@@ -19,9 +19,7 @@ A text that a spreadsheet would execute as a formula (it starts with `=`, `+`, `
 
 `GET /api/reference-data/export-csv` rewrites the edition's six reference data sets (staff, timeslots, locations, templates, stands, game categories) into a ZIP, one file per set, each one tickable, for a spreadsheet. Only the staff file reads back in, through the [CSV import](imports-csv.md): it reuses the header of `exemple-animateurs.csv` and needs an edition that already has its timeslots, since without dates a day of unavailability would be refused. The other five are not read back: the edition's YAML is their way in.
 
-`ReferentielCsvExportServiceTest` replays the staff file into another edition (zero rejected lines) and checks that the records come out identical, multi-value cells included.
-
-A cell that contains a possible separator (`;`, comma, tab) comes out in quotation marks, and not only when it contains the file's own. The reader guesses the dialect by counting the three candidates outside quotation marks over the whole file: a column of shifts puts three commas per line against two semicolons in the header, and the file you had just written was read back as a comma file.
+A cell that contains a possible separator (`;`, comma, tab) comes out in quotation marks, and not only when it contains the file's own.
 
 ## Hours for payroll
 
@@ -40,19 +38,15 @@ The first line names the source and its date (`Source : plan publié le 12/07/20
 
 ## Fairness
 
-`GET /api/planning/equite/export` returns `equite-planning.csv` ("Fairness (CSV)" in the Diagnostic's Workload tab): the fairness table read on the persisted plan, one line per assigned staff member, in the screen's order. The columns are `heuresTotal`, one per ISO week, then `heuresSoiree`, `heuresWeekEnd`, `heuresJourFerie`, `postes`, `postesPenibles`, `standsDistincts`, `typologiesDistinctes`, `emplacementsDistinctsParJourMax`, `tauxSouhaits`, `tauxAppreciation`, `joursTravailles`, `joursRepos` and `plusLongueSerie`. The rates are ratios (`0,75`), which a spreadsheet turns into a percentage in one click. The summary (median, min, max, standard deviation) is not there: it is recomputed in the spreadsheet, and the screen shows it.
+`GET /api/planning/equite/export` returns `equite-planning.csv` ("Fairness (CSV)" in the Diagnostic's Workload tab): the fairness table read on the persisted plan, one line per assigned staff member, in the screen's order. The columns are `heuresTotal`, one per ISO week, then `heuresSoiree`, `heuresWeekEnd`, `heuresJourFerie`, `postes`, `postesPenibles`, `standsDistincts`, `typologiesDistinctes`, `emplacementsDistinctsParJourMax`, `tauxSouhaits`, `tauxAppreciation`, `joursTravailles`, `joursRepos` and `plusLongueSerie`.
 
 ## The individual schedule as a PDF
 
 The document handed to a staff member is a booklet in three parts, in this order, each page numbered "n / N". It shows the seat's effective hours and not the wider ones of its timeslot: a seat shortened by a partial closure shows the hours actually covered. When the stand has a geocoded location, the PDF carries an OpenStreetMap link.
 
-1. Overview. The header (name, edition, period, number of days including rest days), four figures (hours, timeslots, stands, days worked), the "Your N days at a glance" timeline (one line per day, rest days included, on a common time axis, one bar per seat, the day's total on the right), the colour legend, then the stands grouped by location with their game category.
-2. Your days. One block per day, then one card per timeslot: effective hours, stand, game category, place (clickable when the location is geocoded), teammates, duration. Meals and breaks stay under the shift that owes them, in the same words as the staff espace. A rest day keeps its line, a day under a consigne carries its banner ("Horaires modifiés — …", hours changed), and a day is never split between two pages.
-3. With whom, and where. Teammates counted (most frequent first), shifts by number (set-up, teardown) with their headcount, places with the dates spent there.
+Two basic rules. A bar's colour carries the stand's game category, never the stand: twelve stands over six categories give a readable legend. The reference data stores no colour, and `TypologiePalette` assigns eight hues in the order of the identifiers, which makes the document reproducible from one run to the next; a stand with several game categories takes the first.
 
-Two basic rules. A bar's colour carries the stand's game category, never the stand: twelve stands over six categories give a readable legend. The reference data stores no colour, and `TypologiePalette` assigns eight hues in the order of the identifiers, which makes the document reproducible from one run to the next; a stand with several game categories takes the first. And beyond eight teammates on the same line (`AnimateurPlanningView.SEUIL_NOMS`), the document writes the headcount ("With 104 people") and no name: set-up gathers a hundred people, and the list of names tells nothing.
-
-A staff member with no assignment keeps the empty state ("Aucune affectation pour cet événement.", no assignment for this event) and the link to their espace. This link is the espace's authentication data: it is long and nobody copies it from a printed sheet, hence the QR code in the "Votre espace en ligne" (your espace online) box (`QrCodeEspace`, `zxing-core` encoding, modules drawn as vectors). The address stays written below, for a photocopy that is too pale and for whoever wants to see where the code leads. On the booklet, the box closes the overview when it leaves room for it and closes the document otherwise, because a band alone on its own page would cost a sheet for one sentence.
+A staff member with no assignment keeps the empty state ("Aucune affectation pour cet événement.", no assignment for this event) and the link to their espace. This link is the espace's authentication data: it is long and nobody copies it from a printed sheet, hence the QR code in the "Votre espace en ligne" (your espace online) box (`QrCodeEspace`, `zxing-core` encoding, modules drawn as vectors).
 
 ### The booklet or the sheet
 
@@ -63,17 +57,11 @@ The folded sheet is an option of the individual PDF: the `feuille=true` paramete
 | (default) | A4 portrait, several pages, the three parts above | the staff espace, the publication mails, a staff member's export |
 | `feuille=true` | one A4 landscape double-sided sheet: front a calendar with one week per line with mini-timeline and timeslots, back the teammates, the large teams and the places | bulk printing by the organisation, one print per person instead of five |
 
-Both name the edition under the staff member's name (a person returning from one year to the next has two documents to tell apart) and compose the same internal view, `AnimateurPlanningView`, which keeps them from saying two different things. Both outputs are offered to the staff member ("Download the PDF booklet", "Download the double-sided sheet") as to the organisation (Publication screen). The `feuille` parameter is accepted on `GET /api/espace-animateur/{jeton}/planning.pdf`, `POST /api/planning/export/pdf/animateur/{animateurId}`, `POST /api/planning/export/pdf/all` and `POST /api/planning/export/bundle/all`.
+Both name the edition under the staff member's name (a person returning from one year to the next has two documents to tell apart) and compose the same internal view, `AnimateurPlanningView`, which keeps them from saying two different things. Both outputs are offered to the staff member ("Download the PDF booklet", "Download the double-sided sheet") as to the organisation (Publication screen).
 
 ## The overall schedule as a PDF
 
 `GlobalPlanningPdf` produces the organisation's PDF in A4 landscape, a document with a table of contents rather than two tables (`GET /api/planning/export/pdf/global`). The day badges, stand names and letters of the alphabet are internal links, because a sixty-page schedule you have to scroll through is a schedule nobody reads to the end.
-
-1. Table of contents. The period, five figures (days, stands, seats and the unfilled ones, staff, hours) and the section entries.
-2. Overview. The stands × days grid: the number of different staff members present on the stand that day, on a four-step scale (1-2, 3-4, 5-8, 9 and more), stands grouped by location, with a last line "Animateurs présents" (staff present) per day. Beyond 24 days, the grid is split over several pages rather than shrunk to nothing.
-3. By day. One day per page: stands in rows, opening windows in columns, names inside, "—" for a closed stand. Beyond eight distinct windows, the day is written one line per timeslot.
-4. By stand. Each stand, day by day, in the same form.
-5. Staff from A to Z. One line per person: total hours, number of timeslots, hours of each day, on the same scale.
 
 Seats that nobody holds are written in the accent colour ("Aucun animateur affecté", no staff member assigned; "3 non pourvus", 3 unfilled): this is exactly what the organiser opens this document to find. White labelling applies to both PDFs: logo, banner and palette come from the `pdf-*` keys of `BRANDING_IMAGES` and `BRANDING_COLORS` (`PdfTheme`), the overall schedule's scale is the deployment's accent diluted in white, and the provenance footer (who generated the document, when, from which edition and which plan) is the same everywhere.
 
@@ -96,10 +84,10 @@ The same ICS document is served in two ways, which differ by mode, the format st
 | `publication` | `publication.csv` | `GET /api/planning/publication/export` | no |
 | `individuels` (+ `feuille=true`) | `plannings-individuels/` | each staff member's PDF and ICS, those of `POST /api/planning/export/bundle/all` | yes |
 
-The generators are those of the screens, never a copy: a file of the archive is, byte for byte, the one its screen would have downloaded at the same instant (BOM included for the CSVs). `ArchiveEvenementResourceTest` checks this for `equite.csv`, `heures.csv`, `referentiels/*.csv` and `scenario.yaml`, and re-imports `scenario.yaml` into an empty edition: it is the light, partitioned and re-importable equivalent of the [SQL dump](restaurer-une-edition.md#le-dump-sql-doutillage-de-test), which does not enter the archive because it carries all the editions and all the tokens.
+The generators are those of the screens, never a copy: a file of the archive is, byte for byte, the one its screen would have downloaded at the same instant (BOM included for the CSVs).
 
-One exception is deliberate: the individual schedules do not print the espace link. The PDF a staff member receives carries their address in clear text and as a QR code, and that address is their access token; an archive kept for a year has no business containing a hundred and fifty of them. They are therefore rendered from a plan whose profiles carry no token, same layout without the box. No part contains `accessToken` or `abonnementToken`, which the test checks by searching for a profile's two tokens in each entry.
+One exception is deliberate: the individual schedules do not print the espace link. No part contains `accessToken` or `abonnementToken`, which the test checks by searching for a profile's two tokens in each entry.
 
 The manifest is a plain text (CRLF, UTF-8) readable without the application: the edition, the generation date, the version, the last solve and its score ("inconnu", unknown, without an analysis in memory), the mention of a solve in progress (the archive then carries the last saved plan), the last publication ("aucune publication", none), the number of days reviewed, the list of files and the GDPR notice (data controller and retention period, the `responsable-traitement` and `conservation` keys of `LEGAL_MENTIONS`). The file is named `archive-<édition>-<AAAA-MM-JJ>.zip`, the edition's name reduced to characters without accents.
 
-The archive is written as a stream. Everything that can refuse (the empty choice, the scenario of an empty edition, the manifest's reads) happens before the first byte; the entries are then written one by one into the response, the individual schedules last, one document at a time. A failure mid-write can no longer become an error code: it cuts the download, and the truncated ZIP does not open. The action is journalled as an export (`EXPORT_ARCHIVE_EVENEMENT`, with the names of the parts taken, refusals included) by the response filter, hence at the moment the response leaves and before the stream: a download cut off on the way stays recorded as successful ([Background jobs, notifications and journal](taches-de-fond-et-notifications.md)).
+The archive is written as a stream. Everything that can refuse (the empty choice, the scenario of an empty edition, the manifest's reads) happens before the first byte; the entries are then written one by one into the response, the individual schedules last, one document at a time. The action is journalled as an export (`EXPORT_ARCHIVE_EVENEMENT`, with the names of the parts taken, refusals included) by the response filter, hence at the moment the response leaves and before the stream: a download cut off on the way stays recorded as successful ([Background jobs, notifications and journal](taches-de-fond-et-notifications.md)).

@@ -19,7 +19,7 @@ An external probe on **`/q/health/ready`** (no authentication) is enough to know
 | `/q/health/live` | the process answers | restart a frozen container; does **not** depend on the database, which a restart would not repair |
 | `/q/health/ready` | database reachable **and** Flyway history up to date (no migration pending or failed): a single check, which reads the history and therefore fails first when the database does not answer | external probe, `healthcheck` of the `app` service (`docker compose ps` shows it `healthy`) |
 
-What availability signals above all is **an unreachable database**. An interrupted migration, for its part, does not produce a `DOWN` instance: the application migrates at startup and **refuses to start** on a failed or pending migration, `FLYWAY_REPAIR_AT_START` unblocking it; it does the same on a database ahead of the image, `ALLOW_SCHEMA_AHEAD` forcing the startup ([these two cases](mettre-a-jour.md#débloquer-une-migration-interrompue)). Reading the history is a defence in depth against a history that changes under a running instance (another instance, or you, migrating the same database with a more recent binary). Once the history is read as up to date, the verdict is kept until restart: the probe no longer opens Flyway, it runs a `SELECT 1` on each call and turns `DOWN` if the database stops answering (no driver message, the detail is in the log). While `DOWN`, it is re-read at most every 5 s.
+What availability signals above all is **an unreachable database**. An interrupted migration, for its part, does not produce a `DOWN` instance: the application migrates at startup and **refuses to start** on a failed or pending migration, `FLYWAY_REPAIR_AT_START` unblocking it; it does the same on a database ahead of the image, `ALLOW_SCHEMA_AHEAD` forcing the startup ([these two cases](mettre-a-jour.md#débloquer-une-migration-interrompue)).
 
 The image does not ship `curl`: the compose `healthcheck` writes the request in bash on `/dev/tcp`.
 
@@ -29,7 +29,7 @@ A failure of the nightly backup goes out by e-mail to `MAIL_ADMIN` ([the detail]
 
 ## Reading the metrics
 
-`/q/metrics` in Prometheus format, on **port 9000** (management interface), which `docker-compose.prod.yml` does not publish. A Prometheus added to the stack reads it at `http://app:9000/q/metrics`. With no authentication, so **never** published on the host or routed by the reverse proxy; the application port, for its part, answers `404` on that path.
+`/q/metrics` in Prometheus format, on **port 9000** (management interface), which `docker-compose.prod.yml` does not publish. With no authentication, so **never** published on the host or routed by the reverse proxy; the application port, for its part, answers `404` on that path.
 
 You read there the duration of the solves and the solver queue, the API latency, the mails refused by the SMTP server and the age of the last successful backup (`planning_backup_last_success_timestamp_seconds`), enough to alert on a backup that did not run even when the failure mail did not go out. The full list and the cardinality rules are in [the metrics](observabilite.md#métriques).
 

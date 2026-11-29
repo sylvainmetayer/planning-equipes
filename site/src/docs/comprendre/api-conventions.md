@@ -18,7 +18,7 @@ Il n'existe aucun repli sur une « édition par défaut » : le frontend répond
 
 Le verrou « un solveur à la fois » reste **global à l'instance**, quelle que soit l'édition ([le calcul](api-calcul.md)).
 
-Le dump SQL n'est pas une sauvegarde de la base. Il restaure les tables qui décrivent le jeu de données, et neuf tables restent volontairement dehors : l'horloge, les paramètres de sauvegarde, les accès et sessions d'espace, la file de jobs, le journal d'actions, entre autres. Elles décrivent la machine, qui y a droit en ce moment ou ce qu'on lui a demandé de faire ensuite. Le journal est exclu pour une raison propre : un dump supprime ce qu'il emporte, et l'inclure ferait effacer le journal local à chaque import. La copie qui couvre tout est le `pg_dump` de nuit ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
+Le dump SQL n'est pas une sauvegarde de la base. Il restaure les tables qui décrivent le jeu de données, et neuf tables restent volontairement dehors : l'horloge, les paramètres de sauvegarde, les accès et sessions d'espace, la file de jobs, le journal d'actions, entre autres. Le journal est exclu pour une raison propre : un dump supprime ce qu'il emporte, et l'inclure ferait effacer le journal local à chaque import. La copie qui couvre tout est le `pg_dump` de nuit ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)).
 
 ## Lire un refus
 
@@ -40,10 +40,6 @@ Trois conséquences pour un client :
 - **le statut ne suffit pas pour un `409`**. Il faut lire `code` (`MODIFICATION_CONCURRENTE` appelle « recharger ou écraser », `REFERENTIEL_FIGE` appelle « changer de phase ou débloquer la structure »), et, pour un refus de lancement de calcul, la forme du corps ([le calcul](api-calcul.md#un-seul-calcul-à-la-fois)) ;
 - **la variante se choisit d'après l'origine de l'identifiant** : un segment de chemin qui ne désigne rien est un `404`, un champ du corps qui ne désigne rien est un `400` ;
 - **une écriture qu'un calcul en cours défairait est refusée en `409`** avec le job en cause dans le corps, par le service lui-même : une route REST et un outil MCP rencontrent le même refus.
-
-Les routes de concurrence et d'avertissement d'écriture sont détaillées dans [les référentiels](api-referentiels.md).
-
-## Authentification
 
 Presque toute l'API demande une session ; un appel non authentifié répond **`401`, jamais une redirection HTML**. Le périmètre dépend du rôle de la session :
 
@@ -71,8 +67,6 @@ Le formulaire `/j_security_check` répond `429` après cinq échecs depuis la m�
 `POST /api/mcp/cle` révèle la clé configurée et `POST /api/mcp/cle/rotation` en génère une nouvelle, montrée une seule fois, l'ancienne continuant de valoir pendant `recouvrementMinutes` (zéro : elle s'arrête aussitôt). Les deux exigent une connexion récente (`AUTH_RECENT_WINDOW`, dix minutes par défaut) : une clé donne un accès complet en écriture et survit à la session d'où elle a été copiée, la révélation doit donc être liée à quelqu'un présent au clavier. Une session trop ancienne reçoit le `409 RECONNEXION_REQUISE_<mode>` du tableau, où `mode` dit par quelle voie se reconnecter. Une clé générée n'est jamais relue : seule son empreinte est gardée, et `POST /api/mcp/cle` répond alors `409`. Le contexte est dans [l'ADR 0097](repo:docs/decisions/0097-mcp-par-oauth-et-rotation-de-la-cle.md).
 
 `GET /api/mcp/prompts` sert les prompts que le serveur MCP annonce (nom, description, texte), pour que l'écran MCP les propose aux clients qui ne savent pas les récupérer. Il les lit au lieu de les recopier.
-
-## Derrière un reverse proxy qui termine le TLS
 
 Quarkus fabrique la redirection de connexion en URL absolue, depuis le schéma de la requête reçue. Derrière un proxy qui termine le TLS, cette requête arrive en clair : sans précaution, la redirection part en `http://`, que le navigateur refuse depuis une page `https`, et la connexion est impossible.
 

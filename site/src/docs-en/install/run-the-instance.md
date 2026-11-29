@@ -35,15 +35,3 @@ If you would rather not run the instance yourself, [write to us](/contact/): we 
 ## After: close cleanly
 
 Once the event is over, the measure of the realised freezes at the first read, and you carry out the annual purge: [Purge and keep data](conservation-des-donnees.md).
-
-## All the guides in this part
-
-- [Install the application on your server](installation.md)
-- [Fill in the legal notice](mentions-legales.md)
-- [Get your e-mails delivered](courriels.md) and [Tune the automatic sends](envois-automatiques.md)
-- [Tune the schedule solve](calcul-du-planning.md) and [Solve on another machine](calcul-sur-une-autre-machine.md)
-- [Allow webhooks and the weather alert](appels-sortants.md)
-- [Back up and restore](sauvegarde-et-restauration.md) and [Purge and keep data](conservation-des-donnees.md)
-- [Monitoring the instance](surveillance.md) and [Connect error tracking and metrics](observabilite.md)
-- [Upgrade to a new version](mettre-a-jour.md)
-- [Create the administration accounts](comptes-locaux.md)

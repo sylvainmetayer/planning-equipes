@@ -28,9 +28,9 @@ The `-max` ceiling and the quota cannot be bypassed: a service that launches a s
 
 A solve stops when the budget is exhausted, or when the schedule is already feasible and has not gained, over the plateau window, `0.25 × seats` medium points. The two conditions are tied by an `AND` between `bestScoreFeasible` and Timefold's `unimprovedScoreDifferenceThreshold` threshold (the soft level stays free). Three choices follow.
 
-- **Feasibility conditions stopping.** Without it, the solver would give up on a hard-score plateau, that is, when it most needs the rest of its budget. The downside: with too short a budget, it returns a plan with unfilled seats without raising an error, since stopping on a plateau does not trigger either. The default of 900 s leaves about 2.7 times the duration measured to reach feasibility on a real profile of 3,500 seats.
-- **The plateau is judged on a minimum medium gain.** The second phase always finds a medium point from time to time: a strict plateau never triggered on a real edition. `0` in test gives the strict plateau back. Timefold's diminishing returns read only the soft level and are not suitable either ([ADR 0081](repo:docs/decisions/0081-le-plateau-se-juge-sur-son-gain-de-medium-a-l-echelle-du-plan.md)).
-- **The window starts from feasibility.** An empty construction heuristic separates the two local searches: it takes no step, but Timefold resets the plateau window to zero at its end. Without it, the window went up during the feasibility phase and a slow host stopped as soon as it reached 0 hard, without optimising ([ADR 0082](repo:docs/decisions/0082-la-fenetre-de-plateau-part-de-la-faisabilite.md)).
+- **Feasibility conditions stopping.** Without it, the solver would give up on a hard-score plateau, that is, when it most needs the rest of its budget. The downside: with too short a budget, it returns a plan with unfilled seats without raising an error, since stopping on a plateau does not trigger either.
+- **The plateau is judged on a minimum medium gain.** The second phase always finds a medium point from time to time: a strict plateau never triggered on a real edition. Timefold's diminishing returns read only the soft level and are not suitable either ([ADR 0081](repo:docs/decisions/0081-le-plateau-se-juge-sur-son-gain-de-medium-a-l-echelle-du-plan.md)).
+- **The window starts from feasibility.** An empty construction heuristic separates the two local searches: it takes no step, but Timefold resets the plateau window to zero at its end.
 
 ## Sampled construction for very large problems
 
@@ -45,7 +45,7 @@ Measured on the versioned `extreme-` scenarios, with the same seed:
 | `extreme-09` (41,370 seats × 1,000 staff members) | exact | 50 min 48 s |
 | `extreme-09` | sampled | 3 min 30 s |
 
-Below the threshold, exact construction pays for itself: it costs a few minutes more for a better first plan that local search does not catch up. Above it, it no longer fits in a production budget. The threshold sits where exact construction would exceed ten minutes, and every real edition is far below it ([ADR 0036](repo:docs/decisions/0036-construction-echantillonnee-des-tres-gros-problemes.md)).
+Below the threshold, exact construction pays for itself: it costs a few minutes more for a better first plan that local search does not catch up. The threshold sits where exact construction would exceed ten minutes, and every real edition is far below it ([ADR 0036](repo:docs/decisions/0036-construction-echantillonnee-des-tres-gros-problemes.md)).
 
 The `pickEarlyType` stop criterion `FIRST_FEASIBLE_SCORE_OR_NON_DETERIORATING_HARD` is unusable here: a seat can stay empty, "leaving it empty" does not degrade the score, and construction would stop on an entirely empty plan.
 
@@ -61,15 +61,14 @@ The number of candidate moves sampled at each local-search step (`<forager>`) is
 What to retain from the measurement:
 
 - A low count alone reaches feasibility, but by moving the medium in the wrong place: on the real profile, the number of seats held by a staff member with no rating of the stand's game category doubled. A high count alone never reaches 0 hard. The two phases give feasibility and the quality of wide sampling.
-- Timefold always keeps the best solution met: phase 2 cannot lose again the feasibility already acquired. The two selectors targeted at unfilled seats are not repeated in phase 2, there are none left.
+- Timefold always keeps the best solution met: phase 2 cannot lose again the feasibility already acquired.
 - `lateAcceptanceSize` at 400: below it, quality degrades; above it, it changes nothing.
-- The phase 1 setting was re-measured when moving up to Timefold 2.5 (with an identical setting, a step evaluates about ten times more moves) and a fixture that is too small underestimates the real problem by a third: `festival-realiste` comes out of construction at -110 hard when the production profile comes out at -218. Settle a setting on the real problem, never on the versioned scenario alone.
 
-To redo if the size of the problem changes significantly: replay the real problem (`GET /api/planning/persisted`, each seat given back its stand and timeslot from `standId` and `creneauId`, `score` field removed, no staff member) outside the dev server, one configuration at a time. Two concurrent solvers share cache and memory bandwidth, and the comparison no longer means anything. The `SolverBenchTest` bench is described with [the tests](tests.md).
+To redo if the size of the problem changes significantly: replay the real problem (`GET /api/planning/persisted`, each seat given back its stand and timeslot from `standId` and `creneauId`, `score` field removed, no staff member) outside the dev server, one configuration at a time. The `SolverBenchTest` bench is described with [the tests](tests.md).
 
 ## The second phase swaps days
 
-Several medium rules count per person and per day (premium stands, game categories, locations). For a day to change hands, a one-seat move must first degrade the score, which the search rarely accepts. The second phase therefore also draws, at weight 2 against *change* and *swap*, a **day swap** ([`DaySwapMoveIteratorFactory`](repo:src/main/java/dev/sylvain/planning/solver/DaySwapMoveIteratorFactory.java)): the seats of a staff member on a date pass to a colleague who works that day, and the colleague's to them, in a single move. Each keeps the dates they work, so their number of days, their week and their run of days; the hours of the day, the total of the week and the rest around it change, and the score judges them.
+Several medium rules count per person and per day (premium stands, game categories, locations). For a day to change hands, a one-seat move must first degrade the score, which the search rarely accepts. The second phase therefore also draws, at weight 2 against *change* and *swap*, a **day swap** ([`DaySwapMoveIteratorFactory`](repo:src/main/java/dev/sylvain/planning/solver/DaySwapMoveIteratorFactory.java)): the seats of a staff member on a date pass to a colleague who works that day, and the colleague's to them, in a single move.
 
 The pair is chosen, not drawn then filtered: a uniform (staff member, date) block among those that exist, then a uniform colleague of the same day among those who can swap. A swap is built only if the score would not refuse it outright:
 
@@ -79,19 +78,9 @@ The pair is chosen, not drawn then filtered: a uniform (staff member, date) bloc
 | No received seat overlaps a frozen seat that its receiver keeps that day | the past and the locks do not change hands, but they occupy their hour |
 | A minor's day, received seats included, stays under the `dureeQuotidienneMax` cap for their age | measured as the rule measures it, and only when it is active |
 
-Two days made of the same seats are swapped all the same: refusing them costs medium (-30,852 against -30,293 on `festival-hivernal`). This is what distinguishes this move from Timefold's *pillar moves*, set aside after measurement: the `pillarSwapMoveSelector` drew two blocks at random and its filter rejected 99.97% of them, which divided the speed by nine, and the `pillarChangeMoveSelector` lost medium on seven scenarios out of nine ([ADR 0078](repo:docs/decisions/0078-echange-de-journees-plutot-que-mouvements-pillar.md)).
+Two days made of the same seats are swapped all the same: refusing them costs medium (-30,852 against -30,293 on `festival-hivernal`).
 
-Gain measured on versioned scenarios (90 s of second phase from the same feasible plan, mean of seeds 0, 1 and 2):
-
-| Scenario | Medium without swap | Medium with swap |
-| --- | --- | --- |
-| `scenario-complet` | -30,737 | -23,822 |
-| `festival-realiste-canicule` | -21,872 | -19,200 |
-| `festival-hivernal` | -33,702 | -30,282 |
-| `gamme-20` | -38,163 | -33,817 |
-| `gamme-23` | -38,260 | -32,587 |
-
-The gain has the same direction at each seed on the nine scenarios tried, at the price of 14 to 32% fewer evaluations per second. The soft level falls back on several of them and remains ranked below the medium. Beyond weight 2, the gain falls within the gap between seeds while *change* and *swap* lose draws. The per-seed figures are in the comment of the second phase of [`solverConfig.xml`](repo:src/main/resources/solver/solverConfig.xml).
+The gain has the same direction at each seed on the nine scenarios tried, at the price of 14 to 32% fewer evaluations per second. The soft level falls back on several of them and remains ranked below the medium. Beyond weight 2, the gain falls within the gap between seeds while *change* and *swap* lose draws.
 
 ## Write a rule without slowing the search
 
@@ -122,7 +111,7 @@ Bavet, the *constraint streams* engine, builds one node per stream object and sh
 
 [`SeatStreams`](repo:src/main/java/dev/sylvain/planning/solver/constraints/SeatStreams.java) builds these streams once per provider and lends them to each family: seats held, dated seats, seats per staff member and per day (with the legal settings or the meal windows alongside), per staff member, per stand × timeslot row. Two rules of similar shape plug into the same object. The activation guard (`ConstraintToggleSupport.actif`) goes at the tail of the stream, on the breaches, never at the head: at the head it would be one more node on every seat and would make the head unshareable.
 
-Sharing changes only the cost: the two versions follow the same trajectory step by step and end on the same plan. A family's unit tests (`ConstraintVerifier`) keep calling `define(factory)`, each family then builds its own streams, and sharing between families happens only in `PlanningConstraintProvider`. A new rule that reads seats starts from a `SeatStreams` stream; an aggregation that no stream offers yet is added there rather than in the rule.
+Sharing changes only the cost: the two versions follow the same trajectory step by step and end on the same plan. A family's unit tests (`ConstraintVerifier`) keep calling `define(factory)`, each family then builds its own streams, and sharing between families happens only in `PlanningConstraintProvider`.
 
 ### The eligibility filter is not a wall
 
@@ -132,9 +121,9 @@ A stricter set of legal rules can also make a day split structurally infeasible 
 
 ## Environment mode and parallelism
 
-`solverConfig.xml` sets `<environmentMode>NO_ASSERT</environmentMode>`. The *assert* modes fully recompute the score at every phase boundary to detect corruption; removing them gained about 7% of evaluation speed. Determinism depends on `<randomSeed>`. If in doubt about the score, go back to `PHASE_ASSERT`, or to `FULL_ASSERT` to identify the faulty move, then return to `NO_ASSERT`. `REPRODUCIBLE`, the name of the same trade-off in Timefold 1.x, no longer exists in 2.x and makes the construction of the *solver factory* fail.
+`solverConfig.xml` sets `<environmentMode>NO_ASSERT</environmentMode>`. The *assert* modes fully recompute the score at every phase boundary to detect corruption; removing them gained about 7% of evaluation speed. Determinism depends on `<randomSeed>`. If in doubt about the score, go back to `PHASE_ASSERT`, or to `FULL_ASSERT` to identify the faulty move, then return to `NO_ASSERT`.
 
-There is no `<moveThreadCount>`: multithreaded incremental solving is a feature of Timefold Solver Enterprise Edition. With `timefold-solver-core` alone, the solver refuses to start if the parameter is present ("Enterprise Edition could not be loaded"). The available cores remain unused, which is the main performance ceiling of the deployment, and no constraint rewrite works around it.
+There is no `<moveThreadCount>`: multithreaded incremental solving is a feature of Timefold Solver Enterprise Edition. With `timefold-solver-core` alone, the solver refuses to start if the parameter is present ("Enterprise Edition could not be loaded").
 
 ## Freezing an acquired block
 

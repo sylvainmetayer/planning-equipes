@@ -6,9 +6,8 @@ ordre: 10
 
 #### Marque blanche et mentions légales : vingt-six variables deviennent huit
 
-- **Avant (3.x)** : quatorze variables `BRANDING_*` (nom, organisation, logos, mascottes, couleurs, palette des PDF, adresse de support) et douze `LEGAL_*` (mentions légales, déclaration d'accessibilité, drapeau de démonstration).
-- **Après (4.0)** : huit variables. `BRANDING_PRODUCT_NAME`, `BRANDING_ORGANISATION`, `BRANDING_SUPPORT_EMAIL` et `LEGAL_DEMO_INSTANCE` ne changent pas. Quatre variables **groupées**, de la forme `clé=valeur;clé=valeur` (un point-virgule littéral s'écrit `\;`), remplacent les autres : `BRANDING_IMAGES`, `BRANDING_COLORS`, `LEGAL_MENTIONS` et `LEGAL_ACCESSIBILITE`. Les anciens noms sont **encore lus** pendant toute la 4.x : le démarrage avertit pour chacun, la clé groupée l'emporte quand les deux sont posées, et ils seront retirés en 5.0. Le refus de démarrer sans les cinq mentions exigées ne vaut plus que sur une instance publique : voir [le budget de calcul, la file et l'instance publique](#le-budget-de-calcul-la-file-et-linstance-publique).
-- **Ce que vous faites** : à votre rythme avant la 5.0, remplacez chaque ancienne variable par sa clé, puis retirez-la de votre environnement (compose, `.env`, CI de déploiement).
+- **Après (4.0)** : huit variables au lieu de vingt-six. `BRANDING_PRODUCT_NAME`, `BRANDING_ORGANISATION`, `BRANDING_SUPPORT_EMAIL` et `LEGAL_DEMO_INSTANCE` ne changent pas ; quatre variables **groupées**, de la forme `clé=valeur;clé=valeur` (un point-virgule littéral s'écrit `\;`), remplacent les autres : `BRANDING_IMAGES`, `BRANDING_COLORS`, `LEGAL_MENTIONS` et `LEGAL_ACCESSIBILITE`. Les anciens noms sont lus pendant toute la 4.x, avec un avertissement au démarrage par variable, et la clé groupée l'emporte si les deux sont posées ; la 5.0 les retire. Le refus de démarrer sans les cinq mentions exigées ne vaut plus que sur une instance publique ([voir plus bas](#le-budget-de-calcul-la-file-et-linstance-publique)).
+- **Ce que vous faites** : avant la 5.0, remplacez chaque ancienne variable par sa clé, puis retirez-la de votre environnement.
 
 | Ancienne variable | Variable groupée, clé |
 | --- | --- |

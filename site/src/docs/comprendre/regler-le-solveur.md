@@ -25,9 +25,9 @@ Le plafond `-max` et le quota ne se contournent pas : un service qui lance un ca
 
 Un calcul s'arrête quand le budget est épuisé, ou quand le planning est déjà faisable et n'a pas gagné, sur la fenêtre de plateau, `0,25 × sièges` points de medium. Les deux conditions sont liées par un `AND` entre `bestScoreFeasible` et le seuil `unimprovedScoreDifferenceThreshold` de Timefold (le soft reste libre). Trois choix en découlent.
 
-- **La faisabilité conditionne l'arrêt.** Sans elle, le solveur abandonnerait sur un plateau de score dur, c'est-à-dire quand il a le plus besoin du reste de son budget. Le revers : à budget trop court, il rend un plan avec des places non tenues sans lever d'erreur, puisque l'arrêt sur plateau ne se déclenche pas non plus. Le défaut de 900 s laisse environ 2,7 fois la durée mesurée jusqu'à la faisabilité sur un profil réel de 3 500 sièges.
-- **Le plateau se juge sur un gain minimal de medium.** La seconde phase trouve toujours un point de medium de temps en temps : un plateau strict ne se déclenchait jamais sur une édition réelle. `0` en test redonne le plateau strict. Les rendements décroissants de Timefold ne lisent que le soft et ne conviennent pas non plus ([ADR 0081](repo:docs/decisions/0081-le-plateau-se-juge-sur-son-gain-de-medium-a-l-echelle-du-plan.md)).
-- **La fenêtre part de la faisabilité.** Une heuristique de construction vide sépare les deux recherches locales : elle ne fait aucun pas, mais Timefold remet la fenêtre de plateau à zéro à sa fin. Sans elle, la fenêtre remontait dans la phase de faisabilité et un hôte lent s'arrêtait dès 0 hard, sans optimiser ([ADR 0082](repo:docs/decisions/0082-la-fenetre-de-plateau-part-de-la-faisabilite.md)).
+- **La faisabilité conditionne l'arrêt.** Sans elle, le solveur abandonnerait sur un plateau de score dur, c'est-à-dire quand il a le plus besoin du reste de son budget. Le revers : à budget trop court, il rend un plan avec des places non tenues sans lever d'erreur, puisque l'arrêt sur plateau ne se déclenche pas non plus.
+- **Le plateau se juge sur un gain minimal de medium.** La seconde phase trouve toujours un point de medium de temps en temps : un plateau strict ne se déclenchait jamais sur une édition réelle. Les rendements décroissants de Timefold ne lisent que le soft et ne conviennent pas non plus ([ADR 0081](repo:docs/decisions/0081-le-plateau-se-juge-sur-son-gain-de-medium-a-l-echelle-du-plan.md)).
+- **La fenêtre part de la faisabilité.** Une heuristique de construction vide sépare les deux recherches locales : elle ne fait aucun pas, mais Timefold remet la fenêtre de plateau à zéro à sa fin.
 
 ## La construction échantillonnée des très gros problèmes
 
@@ -42,7 +42,7 @@ Mesuré sur les scénarios `extreme-` versionnés, à graine égale :
 | `extreme-09` (41 370 sièges × 1 000 animateurs) | exacte | 50 min 48 s |
 | `extreme-09` | échantillonnée | 3 min 30 s |
 
-Sous le seuil, la construction exacte se rembourse : elle coûte quelques minutes de plus pour un premier plan meilleur que la recherche locale ne rattrape pas. Au-dessus, elle ne tient plus dans un budget de production. Le seuil se place là où la construction exacte dépasserait dix minutes, et toute édition réelle est loin dessous ([ADR 0036](repo:docs/decisions/0036-construction-echantillonnee-des-tres-gros-problemes.md)).
+Sous le seuil, la construction exacte se rembourse : elle coûte quelques minutes de plus pour un premier plan meilleur que la recherche locale ne rattrape pas. Le seuil se place là où la construction exacte dépasserait dix minutes, et toute édition réelle est loin dessous ([ADR 0036](repo:docs/decisions/0036-construction-echantillonnee-des-tres-gros-problemes.md)).
 
 Le critère d'arrêt `pickEarlyType` `FIRST_FEASIBLE_SCORE_OR_NON_DETERIORATING_HARD` est inutilisable ici : un siège peut rester vide, « le laisser vide » ne dégrade pas le score, et la construction s'arrêterait sur un plan entièrement vide.
 
@@ -58,15 +58,14 @@ Le nombre de mouvements candidats échantillonnés à chaque pas de recherche lo
 Ce qu'il faut retenir de la mesure :
 
 - Un compteur bas seul atteint la faisabilité, mais en déplaçant le medium au mauvais endroit : sur le profil réel, le nombre de postes tenus par un animateur sans appréciation de la typologie du stand doublait. Un compteur haut seul n'atteint jamais le 0 hard. Les deux phases donnent la faisabilité et la qualité de l'échantillonnage large.
-- Timefold garde toujours la meilleure solution rencontrée : la phase 2 ne peut pas reperdre la faisabilité acquise. Les deux sélecteurs ciblés sur les postes non pourvus ne sont pas repris en phase 2, il n'y en a plus.
+- Timefold garde toujours la meilleure solution rencontrée : la phase 2 ne peut pas reperdre la faisabilité acquise.
 - `lateAcceptanceSize` à 400 : en dessous, la qualité se dégrade ; au-dessus, elle ne change rien.
-- Le réglage de phase 1 a été remesuré à la montée en Timefold 2.5 (à réglage identique, un pas évalue environ dix fois plus de mouvements) et un fixture trop petit sous-estime le problème réel d'un tiers : `festival-realiste` sort de la construction à -110 hard quand le profil de production sort à -218. Arbitrez un réglage sur le problème réel, jamais sur le seul scénario versionné.
 
-À refaire si la taille du problème change nettement : rejouer le vrai problème (`GET /api/planning/persisted`, chaque siège rendu à son stand et à son créneau d'après `standId` et `creneauId`, champ `score` retiré, sans animateur) hors du serveur de dev, une configuration à la fois. Deux solveurs concurrents se partagent cache et bande passante mémoire, et la comparaison n'a plus de sens. Le banc `SolverBenchTest` est décrit avec [les tests](tests.md).
+À refaire si la taille du problème change nettement : rejouer le vrai problème (`GET /api/planning/persisted`, chaque siège rendu à son stand et à son créneau d'après `standId` et `creneauId`, champ `score` retiré, sans animateur) hors du serveur de dev, une configuration à la fois. Le banc `SolverBenchTest` est décrit avec [les tests](tests.md).
 
 ## La seconde phase échange des journées
 
-Plusieurs règles medium comptent par personne et par jour (stands premium, typologies, emplacements). Pour qu'une journée change de mains, un mouvement à un siège doit d'abord dégrader le score, ce que la recherche accepte rarement. La seconde phase tire donc aussi, à poids 2 face au *change* et au *swap*, un **échange de journées** ([`DaySwapMoveIteratorFactory`](repo:src/main/java/dev/sylvain/planning/solver/DaySwapMoveIteratorFactory.java)) : les postes d'un animateur à une date passent à un collègue qui travaille ce jour-là, et les siens à lui, en un seul mouvement. Chacun garde les dates qu'il travaille, donc son nombre de jours, sa semaine et sa série de jours ; les heures de la journée, le total de la semaine et le repos autour changent, et le score en juge.
+Plusieurs règles medium comptent par personne et par jour (stands premium, typologies, emplacements). Pour qu'une journée change de mains, un mouvement à un siège doit d'abord dégrader le score, ce que la recherche accepte rarement. La seconde phase tire donc aussi, à poids 2 face au *change* et au *swap*, un **échange de journées** ([`DaySwapMoveIteratorFactory`](repo:src/main/java/dev/sylvain/planning/solver/DaySwapMoveIteratorFactory.java)) : les postes d'un animateur à une date passent à un collègue qui travaille ce jour-là, et les siens à lui, en un seul mouvement.
 
 Le couple est choisi, pas tiré puis filtré : un bloc (animateur, date) uniforme parmi ceux qui existent, puis un collègue du même jour uniforme parmi ceux qui peuvent échanger. Un échange n'est construit que si le score ne le refuserait pas d'emblée :
 
@@ -76,19 +75,9 @@ Le couple est choisi, pas tiré puis filtré : un bloc (animateur, date) uniform
 | Aucun poste reçu ne chevauche un poste figé que son receveur garde ce jour-là | le passé et les verrouillages ne changent pas de mains, mais ils occupent leur heure |
 | La journée d'un mineur, postes reçus compris, reste sous le plafond de `dureeQuotidienneMax` pour son âge | mesurée comme la règle la mesure, et seulement quand elle est active |
 
-Deux journées faites des mêmes postes s'échangent quand même : les refuser coûte du medium (-30 852 contre -30 293 sur `festival-hivernal`). C'est ce qui distingue ce mouvement des *pillar moves* de Timefold, écartés après mesure : le `pillarSwapMoveSelector` tirait deux blocs au hasard et son filtre en rejetait 99,97 %, ce qui divisait la vitesse par neuf, et le `pillarChangeMoveSelector` perdait du medium sur sept scénarios sur neuf ([ADR 0078](repo:docs/decisions/0078-echange-de-journees-plutot-que-mouvements-pillar.md)).
+Deux journées faites des mêmes postes s'échangent quand même : les refuser coûte du medium (-30 852 contre -30 293 sur `festival-hivernal`).
 
-Gain mesuré sur scénarios versionnés (90 s de seconde phase depuis le même plan faisable, moyenne des graines 0, 1 et 2) :
-
-| Scénario | Medium sans échange | Medium avec échange |
-| --- | --- | --- |
-| `scenario-complet` | -30 737 | -23 822 |
-| `festival-realiste-canicule` | -21 872 | -19 200 |
-| `festival-hivernal` | -33 702 | -30 282 |
-| `gamme-20` | -38 163 | -33 817 |
-| `gamme-23` | -38 260 | -32 587 |
-
-Le gain a le même sens à chaque graine sur les neuf scénarios essayés, au prix de 14 à 32 % d'évaluations par seconde en moins. Le soft recule sur plusieurs d'entre eux et reste classé sous le medium. Au-delà du poids 2, le gain tient dans l'écart entre graines alors que *change* et *swap* perdent des tirages. Les chiffres par graine sont dans le commentaire de la seconde phase de [`solverConfig.xml`](repo:src/main/resources/solver/solverConfig.xml).
+Le gain a le même sens à chaque graine sur les neuf scénarios essayés, au prix de 14 à 32 % d'évaluations par seconde en moins. Le soft recule sur plusieurs d'entre eux et reste classé sous le medium. Au-delà du poids 2, le gain tient dans l'écart entre graines alors que *change* et *swap* perdent des tirages.
 
 ## Écrire une règle sans ralentir la recherche
 
@@ -119,7 +108,7 @@ Bavet, le moteur des *constraint streams*, construit un nœud par objet de flux 
 
 [`SeatStreams`](repo:src/main/java/dev/sylvain/planning/solver/constraints/SeatStreams.java) construit ces flux une fois par fournisseur et les prête à chaque famille : sièges tenus, sièges datés, sièges par animateur et par jour (avec les paramètres légaux ou les fenêtres repas en face), par animateur, par ligne stand × créneau. Deux règles de forme voisine se branchent sur le même objet. Le gardien d'activation (`ConstraintToggleSupport.actif`) se pose en queue de flux, sur les écarts, jamais en tête : en tête il serait un nœud de plus sur chaque siège et rendrait la tête impartageable.
 
-Le partage ne change que le coût : les deux versions suivent la même trajectoire pas à pas et finissent sur le même plan. Les tests unitaires d'une famille (`ConstraintVerifier`) continuent d'appeler `define(factory)`, chaque famille se construit alors ses propres flux, et le partage entre familles n'a lieu que dans `PlanningConstraintProvider`. Une nouvelle règle qui lit les sièges part d'un flux de `SeatStreams` ; une agrégation qu'aucun flux n'offre encore s'y ajoute plutôt que dans la règle.
+Le partage ne change que le coût : les deux versions suivent la même trajectoire pas à pas et finissent sur le même plan. Les tests unitaires d'une famille (`ConstraintVerifier`) continuent d'appeler `define(factory)`, chaque famille se construit alors ses propres flux, et le partage entre familles n'a lieu que dans `PlanningConstraintProvider`.
 
 ### Le filtre d'éligibilité n'est pas un mur
 
@@ -129,9 +118,9 @@ Un jeu de règles légales plus strict peut aussi rendre un découpage de journ�
 
 ## Mode d'environnement et parallélisme
 
-`solverConfig.xml` fixe `<environmentMode>NO_ASSERT</environmentMode>`. Les modes *assert* recalculent intégralement le score à chaque frontière de phase pour détecter une corruption ; les retirer a gagné environ 7 % de vitesse d'évaluation. Le déterminisme tient à `<randomSeed>`. En cas de doute sur le score, repassez à `PHASE_ASSERT`, ou à `FULL_ASSERT` pour identifier le mouvement fautif, puis revenez à `NO_ASSERT`. `REPRODUCIBLE`, nom du même compromis en Timefold 1.x, n'existe plus en 2.x et fait échouer la construction de la *solver factory*.
+`solverConfig.xml` fixe `<environmentMode>NO_ASSERT</environmentMode>`. Les modes *assert* recalculent intégralement le score à chaque frontière de phase pour détecter une corruption ; les retirer a gagné environ 7 % de vitesse d'évaluation. Le déterminisme tient à `<randomSeed>`. En cas de doute sur le score, repassez à `PHASE_ASSERT`, ou à `FULL_ASSERT` pour identifier le mouvement fautif, puis revenez à `NO_ASSERT`.
 
-Il n'y a pas de `<moveThreadCount>` : la résolution incrémentale multi-thread est une fonction de Timefold Solver Enterprise Edition. Avec `timefold-solver-core` seul, le solveur refuse de démarrer si le paramètre est présent (« Enterprise Edition could not be loaded »). Les cœurs disponibles restent inexploités, ce qui est le plafond de performance principal du déploiement, et aucune réécriture de contrainte ne le contourne.
+Il n'y a pas de `<moveThreadCount>` : la résolution incrémentale multi-thread est une fonction de Timefold Solver Enterprise Edition. Avec `timefold-solver-core` seul, le solveur refuse de démarrer si le paramètre est présent (« Enterprise Edition could not be loaded »).
 
 ## Geler un bloc acquis
 

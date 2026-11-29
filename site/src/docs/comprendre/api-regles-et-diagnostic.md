@@ -4,14 +4,7 @@ Vous saurez lire le catalogue des règles avec leur poids, leurs écarts et leur
 
 ## Le catalogue d'analyse
 
-`GET /api/constraints` sert le catalogue de [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java) enrichi du résultat de la dernière analyse. Chaque entrée porte :
-
-| Champ | Sens |
-| --- | --- |
-| `poids` | la valeur du déploiement, écrasée par ce que l'édition a enregistré |
-| `protegee` | règle d'ordre public ou de sécurité des mineurs : l'IHM confirme avant désactivation |
-| `dosable` | les règles MEDIUM de « Qualité d'organisation », les seules dont l'importance relative varie d'un organisateur à l'autre |
-| `remediation` | le levier que l'organisateur a réellement sur la règle (recruter, ouvrir un stand plus tard, baisser un poids). Une règle légale n'a jamais pour réponse « changez un réglage » ; jamais vide |
+`GET /api/constraints` sert le catalogue de [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java) enrichi du résultat de la dernière analyse.
 
 La vue porte aussi `contraintesAdHocEnCause` : les exceptions saisies à la main que la dernière analyse trouve encore en écart, la plus en écart d'abord, avec leur id, leur raison et leur nombre d'écarts. C'est la réponse à « lesquelles de mes exceptions » quand une règle ad hoc affiche douze correspondances. La liste est vide quand le plan les honore toutes, et quand rien n'a été analysé.
 
@@ -72,15 +65,13 @@ L'analyse vit en mémoire et le plan en base. Un redémarrage ne vaut donc pas �
 
 `POST /api/contraintes-ad-hoc` répond **400**, avec un message qui nomme les deux exceptions, quand la contrainte envoyée ne peut pas être satisfaite en même temps qu'une exception déjà enregistrée. L'import de scénario applique le même contrôle au jeu entier. Ce qui est refusé, ce qui passe délibérément et pourquoi aucun plafond numérique n'existe : [les exceptions ad hoc](exceptions-ad-hoc.md).
 
-Réenregistrer une contrainte **sous son propre id** n'est jamais refusé : la version envoyée remplace la précédente. C'est la seule façon de modifier une exception, l'API n'exposant que `POST` et `DELETE`. Tout se remplace sauf l'**auteur** : `creeParUtilisateurId` est posé par le serveur à la création (le compte de la requête, `admin` ou `mcp`, ou le geste serveur `jour-j` ou `collecte` : un rôle, jamais une personne) et aucune écriture ne le change. La valeur qu'un client envoie est ignorée. Un import de scénario crée ses ajustements au nom du compte qui importe ; une duplication d'édition et un dump SQL recopient l'auteur tel quel.
+`POST /api/contraintes-ad-hoc` répond **400**, avec un message qui nomme les deux exceptions, quand la contrainte envoyée contredit une exception déjà enregistrée ; l'import de scénario applique le même contrôle au jeu entier ([les exceptions ad hoc](exceptions-ad-hoc.md)).
 
 ## Expliquer une affectation
 
 `GET /api/postes/{posteId}/explication` cible un seul poste du plan enregistré, **déjà résolu et jamais re-résolu**. Le plan est préparé côté serveur comme une résolution le prépare (contraintes désactivées, poids et quotas de l'édition) ; l'outil MCP `analyser_affectation` lit la même chose. Un plan envoyé par l'écran ne porterait pas ces règles : expliqué nu, il reprocherait au titulaire une contrainte que l'organisateur a éteinte.
 
 « Respectée » signifie seulement qu'aucun écart n'a été trouvé pour ce poste précis, pas que la contrainte s'applique à lui : l'IHM ne la présente pas comme un satisfecit.
-
-`POST /api/postes/{posteId}/simulation-swap` note un candidat qu'on lui désigne, sur un plan que l'appelant envoie, sans rien persister. Aucun écran ne l'appelle et la route est dépréciée jusqu'en 5.0 : `GET /api/postes/{posteId}/simulation?animateur=A` note le même changement sur le plan enregistré, avec les réglages de l'édition.
 
 ## Déplacer une affectation à la main
 

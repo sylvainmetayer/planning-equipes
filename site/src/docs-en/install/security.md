@@ -4,149 +4,68 @@ twin: installer/securite
 
 # Exposing the instance to the Internet without surprises
 
-Before opening the instance to the public, go through the short list below, start the production stack and set up your reverse proxy: these three steps cover what the application cannot do for you. It applies the rest by itself (security headers, rate caps, login lockouts), and the neighbouring pages detail it so that you know what to set and why.
-
-For an overview of what is expected of a host, before the details, see [self-hosting Planning Équipes](/heberger/).
+Before opening the instance to the public, go through the short list, start the production stack and set up your reverse proxy: these three steps cover what the application cannot do for you. For an overview of what is expected of a host, see [host Planning Équipes yourself](/heberger/).
 
 ## Before opening: the short list
 
-- [ ] `ADMIN_PASSWORD` long, generated, specific to this deployment: the application
-  **refuses to start** in production if it has been left on the example, `DB_PASSWORD`
-  included;
-- [ ] `SESSION_ENCRYPTION_KEY` set (≥ 16 characters) and kept;
+- [ ] `ADMIN_PASSWORD` long, generated, specific to this deployment: the application **refuses to start** in production if it is still the example, `DB_PASSWORD` included;
 - [ ] `DB_PASSWORD` changed;
+- [ ] `SESSION_ENCRYPTION_KEY` set (≥ 16 characters) and kept;
 - [ ] `PUBLIC_URL` in `https://`;
-- [ ] `PLANNING_MCP_API_KEY` left empty as long as the MCP server serves
-      nobody (empty, `/mcp` answers `401` to everything; set, it calls for
-      `CONNEXION_PROXYS_FIABLES` along with it; see [the rate limits](securite-limites-de-debit.md#débit-du-serveur-mcp));
-- [ ] `CONNEXION_PROXYS_FIABLES` set before creating a wall display
-      link, behind a proxy (see [the administration login](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin));
-- [ ] behind an OIDC provider: a named administrator account created and
-      tried **before** leaving the fallback closed, `ADMIN_LOCAL_SECOURS` absent
-      or `false` in normal operation, `OIDC_CLIENT_SECRET` of at least 32
-      characters;
-- [ ] no `REMOTE_USER_*` variable in your environment: the proxy header
-      mode is removed in 4.0, startup flags them and
-      ignores them;
-- [ ] `LEGAL_MENTIONS` variable set: `/mentions-legales` is public, and an empty
-      legal notice page amounts to no legal notice. Five
-      of them (publisher, host, contact, legal basis, retention)
-      **make startup fail on a public instance** (`PUBLIC_INSTANCE=true`) and
-      warn otherwise: declare your instance public, and this box ticks itself;
-      the other two are left to you (see the legal notice in [`exploitation.md`](exploitation.md));
-- [ ] production dataset loaded, never the test fixtures.
+- [ ] `PLANNING_MCP_API_KEY` empty while the MCP server serves nobody (empty, `/mcp` answers `401` to everything; set, it calls for `CONNEXION_PROXYS_FIABLES` with it: [MCP server rate](securite-limites-de-debit.md#débit-du-serveur-mcp));
+- [ ] `CONNEXION_PROXYS_FIABLES` set before creating a wall-display link, behind a proxy ([the sign-in lockout](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin));
+- [ ] behind an OIDC provider: a named administrator account created and tried **before** leaving the fallback closed, `ADMIN_LOCAL_SECOURS` absent or `false` in normal operation, `OIDC_CLIENT_SECRET` at least 32 characters;
+- [ ] no `REMOTE_USER_*` variable: the proxy-header mode is removed in 4.0, startup flags them and ignores them;
+- [ ] `LEGAL_MENTIONS` set: `/mentions-legales` is public, and an empty page counts as no notices. Five keys (publisher, host, contact, legal basis, retention) **make a public instance (`PUBLIC_INSTANCE=true`) fail to start** and only warn otherwise ([legal notices](mentions-legales.md));
+- [ ] production data loaded, never the test fixtures.
 
 ## Starting the production stack
 
-`docker-compose.yml` is a **development** stack: it publishes PostgreSQL
-on the host, adds pgAdmin as `admin/admin` without server mode, an SMTP sink
-that sends nothing, and `festival`/`admin` passwords. None of this
-should exist on an exposed machine, and "we'll change the passwords"
-removes neither pgAdmin nor port 5432.
-
-`docker-compose.prod.yml` is the corresponding stack:
+`docker-compose.yml` is a **development** stack: it publishes PostgreSQL on the host, adds pgAdmin as `admin/admin`, an SMTP sink that sends nothing and `festival`/`admin` passwords. "We'll change the passwords" removes neither pgAdmin nor port 5432. `docker-compose.prod.yml` is the matching stack:
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
 
-What it changes:
-
 - **a named version**: `APP_VERSION` is mandatory (a `vX.Y.Z`, never `:main` or `:latest`, see [`versioning.md`](versioning.md));
-- **a single published port**, on the loopback (`127.0.0.1:8080`): the reverse
-  proxy is the only way in;
-- **PostgreSQL is no longer published at all**: only the internal network sees it;
-- **neither pgAdmin nor Mailpit**;
-- **no default value on the secrets**: `DB_PASSWORD`,
-  `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and
-  `MAIL_FROM` make startup fail if the environment does not provide them,
-  rather than letting a development credential through;
-- **a backup directory** on the host (`./backup`) mounted on `BACKUP_DIR`, where the nightly task writes
-  its `pg_dump`s. It is the only place where the application writes to disk, and
-  these files are the complete dataset in clear: names, birth
-  dates and addresses of staff members, minors included. They are treated like
-  the database itself: restricted access on the host, copy off the machine
-  encrypted, and never in a ticket or on a demonstration instance.
-  The application exposes them through no endpoint, and they must not be served
-  from the reverse proxy either.
-- **two public probes**, `/q/health/live` and `/q/health/ready`, with no
-  session: an external probe or an orchestrator cannot authenticate.
-  They return only `UP`/`DOWN`, the name of their checks and two migration
-  counters. Quarkus's datasource check is turned off for
-  this reason: on failure, it copied the driver's message, so the database host
-  and port, into the response. See "Knowing it is running" in [`exploitation.md`](exploitation.md).
-- **port 9000 is not published**: it is the management interface, which
-  serves the Prometheus metrics (`/q/metrics`) **without authentication**. Its
-  only protection is being reachable only from the stack's internal network;
-  the image does not declare it in `EXPOSE` so that a `docker run -P` does not
-  publish it by mistake. The application port does not serve the metrics (`404`,
-  `MetricsEndpointTest`), and no label carries a token, address or
-  identifier; see the Metrics section of [`observabilite.md`](observabilite.md).
+- **a single published port**, on the loopback (`127.0.0.1:8080`): the reverse proxy is the only way in; PostgreSQL is not published at all; no pgAdmin or Mailpit;
+- **no default value on secrets**: `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and `MAIL_FROM` make startup fail if missing;
+- **a backup directory** on the host (`./backup`) mounted on `BACKUP_DIR`, where the night task writes its `pg_dump`, the only place the application writes to disk. These files are the full dataset in clear, minors included: restricted access on the host, an encrypted off-machine copy, never in a ticket or on a demo instance, and never served by the reverse proxy (the application exposes them through no endpoint);
+- **two public probes**, `/q/health/live` and `/q/health/ready`, with no session (a probe cannot authenticate): they return only `UP`/`DOWN`, the names of their checks and two migration counters. Quarkus's data-source check is off: on failure it copied the driver message, hence the database host and port ([`exploitation.md`](exploitation.md));
+- **port 9000 is not published**: the management interface serves the Prometheus metrics (`/q/metrics`) **without authentication**, its only protection is being reachable from the internal network alone. The image does not declare it in `EXPOSE`, so a `docker run -P` does not publish it. The application port does not serve the metrics (`404`) and no label carries a token, address or id ([`observabilite.md`](observabilite.md)).
 
 ## What is left to the reverse proxy
 
-The application cannot take care of these in its place, and these points are
-**prerequisites** of what precedes:
+The application cannot do these itself, and they are **prerequisites** of the above:
 
 | To do | Why |
 | --- | --- |
-| Terminate TLS and redirect all http traffic to https | HSTS and the `Secure` flag of the espace cookie only take effect on an HTTPS visit |
-| Pass on the visitor's `Host` header and `X-Forwarded-Proto` | The application compares the origin of a browser request with this scheme and this host: without them, every write of the administration screen is refused with a 403 (see [a single origin](securite-navigateur.md#une-seule-origine)) |
-| **Set `CONNEXION_PROXYS_FIABLES`** to the addresses of your reverse proxies (literal or CIDR blocks) | Without it, the two per-address caps ignore `X-Forwarded-For` and count all visitors behind the proxy on a single counter: it is safe, but the first attacker to come along locks everyone out. **Mandatory as soon as `/mcp` serves**: that cap counts every request, not only the failures. **Also mandatory as soon as a wall display link exists**: without it, a few random requests lock the proxy's address, and a newly connected screen, or one restarted after an application restart, shows nothing until the lock ends. `QUARKUS_HTTP_PROXY_TRUSTED_PROXIES` does not replace this setting: it decides whether the header is read, never which element is kept |
-| **Make the origin unreachable other than through the proxy** (firewall, network) | Without that, `X-Forwarded-Proto` remains forgeable, and an attacker who reaches the origin directly is counted on their real address, which is correct but deprives them of the benefit of the list above |
-| Rate-limit per IP address across the whole site | The application's caps are targeted (admin login, espace codes, MCP server, wall display); the rest (exports, API) has none. The solve has an optional instance quota (see the [solve quota](securite-limites-de-debit.md#quota-de-calcul)), which a per-address limit does not replace |
-| Log without the URLs of the staff espace, **the ICS subscription or the wall display**, or purge those logs | The three tokens travel **in the path**: they land as is in the access logs, the subscription comes back there on every calendar sync and the wall display every minute |
-| Never route port 9000 (metrics), nor publish it on the host | It has no authentication: it is protected by the network, not by a password. A scraper outside the stack goes through a tunnel or a private network, not through the public proxy |
-| Reserve `/q/health/*` for the monitoring source, if known | Nothing sensitive is read there, but a probe does not have to be reachable by the whole world; the compose `healthcheck` goes through the loopback and does not depend on it |
-| Do not put the site back into an index (proxy home page, sitemap, internal directory) | The application says three times that it does not want to be indexed (see [not being indexed, said three times](securite-navigateur.md#ne-pas-être-référencé-dit-trois-fois)); a link from a public page, on the other hand, gets noticed |
+| Terminate TLS and redirect all http to https | HSTS and the `Secure` flag of the space cookie only activate on an HTTPS visit |
+| Forward the visitor's `Host` and `X-Forwarded-Proto` | The application compares a request's origin to this scheme and host: without them, the administration sees each of its writes refused with 403 ([a single origin](securite-navigateur.md#une-seule-origine)) |
+| **Set `CONNEXION_PROXYS_FIABLES`** to your proxies (addresses or CIDR blocks) | Without it, the per-address caps ignore `X-Forwarded-For` and count all visitors on one counter: safe, but the first attacker locks everybody out. **Mandatory as soon as `/mcp` serves** (that cap counts every request) **and as soon as a wall-display link exists**: a few random requests would lock the proxy's address, and a screen plugged in or restarted would show nothing until the lock ends. `QUARKUS_HTTP_PROXY_TRUSTED_PROXIES` does not replace it: it decides whether the header is read, never which element is kept |
+| **Make the origin unreachable other than through the proxy** (firewall, network) | Otherwise `X-Forwarded-Proto` stays forgeable, and an attacker reaching the origin is counted on their real address but without the benefit of the list above |
+| Rate-limit per IP address on the whole site | The application's caps are targeted (admin sign-in, space codes, MCP, wall display); exports and API have none. Solving has an optional [instance quota](securite-limites-de-debit.md#quota-de-calcul), which a per-address limit does not replace |
+| Log without the staff-space, **ICS-subscription or wall-display** URLs, or purge those logs | The three tokens travel **in the path**; the subscription returns at every calendar sync, the wall display every minute |
+| Never route or publish port 9000 | No authentication: protected by the network, not a password. A scraper outside the stack goes through a tunnel or private network |
+| Restrict `/q/health/*` to the monitoring source, if known | Nothing sensitive is read there, but a probe need not be reachable from the whole world; the compose `healthcheck` goes through the loopback |
+| Do not put the site back into an index (proxy home page, sitemap, internal directory) | The application says [three times](securite-navigateur.md#ne-pas-être-référencé-dit-trois-fois) that it does not want to be indexed; a link from a public page gets noticed |
 
 ## HTTP server caps
 
 | Variable | Default | What it bounds |
 | --- | --- | --- |
-| `MAX_BODY_SIZE` | `10M` | Maximum size of a request body. It used to size the SQL dump import, now reserved for tests: a deployment does well to lower it sharply, a YAML scenario import being the largest body expected |
-| `MAX_CONNECTIONS` | `500` | Simultaneous connections accepted |
-| `HTTP_IDLE_TIMEOUT` | `PT16M` | Delay after which a connection that has stayed silent is closed, which frees its place in `MAX_CONNECTIONS` |
+| `MAX_BODY_SIZE` | `10M` | Maximum size of a request body. The largest body expected is a YAML scenario: a deployment does well to lower it sharply |
+| `MAX_CONNECTIONS` | `500` | Simultaneous connections; this cap stops the server being exhausted by silent connections |
+| `HTTP_IDLE_TIMEOUT` | `PT16M` | Time after which a silent connection is closed and frees its place |
 
-The connection cap is what prevents exhausting the server by opening
-connections without ever sending anything. `500` is wide compared with real use,
-so it has no effect on legitimate traffic.
+Quarkus's delay (30 min) is brought down to 16 min, just above the longest synchronous call: a solve launched by `POST /api/solve`, which writes nothing before its end (900 s by default). Whoever allows longer synchronous solves raises `HTTP_IDLE_TIMEOUT` by as much; the reverse proxy remains the right place to cut idle clients earlier.
 
-The two settings go together: an idle connection counts toward the cap
-until the idle timeout closes it. Quarkus's (30 min) is
-brought down to 16 min, just above the longest synchronous call of the API: a
-solve launched by `POST /api/solve`, which writes nothing before it ends
-(900 s by default). Whoever allows longer synchronous solves raises
-`HTTP_IDLE_TIMEOUT` by as much; the reverse proxy remains the right place to cut
-idle clients earlier.
+Two imports have bounds written in the code:
 
-The **staff CSV import** adds two bounds of its own, tighter
-than `MAX_BODY_SIZE` and written in the code rather than in configuration:
-1,000,000 characters and 5,000 data rows. The file is read into
-memory in one piece, and a list of volunteers weighs a few tens of
-kilobytes, and a cap shared with the SQL dumps would leave ten
-megabytes of margin to an import that needs none of it. The file is
-never written to disk: see [`rgpd.md`](rgpd.md).
+- **staff CSV**: 1,000,000 characters and 5,000 data rows, read in memory in one piece and never written to disk ([`rgpd.md`](rgpd.md));
+- **YAML scenario**: it bounds what the file represents, not only what it weighs. An alias (`*nom`) repeats a list without copying it: a few hundred bytes of nested aliases can stand for billions of elements. A file exceeding 2,000,000 elements once its aliases are resolved, or whose alias contains itself, is refused before being read further (the largest shipped scenario has about 85,000).
 
-A **YAML scenario import** is also bounded by what the file stands for, not
-only by its weight: an alias (`*name`) repeats a list without copying it, and a
-few hundred bytes of nested aliases can stand for billions of elements, enough
-to exhaust the memory of the whole instance. A file past 2,000,000 elements
-once its aliases are resolved, or with an alias that contains itself, is
-refused before anything reads it further. The largest scenario shipped has
-about 85,000.
-
-These caps do not replace those of the reverse proxy, which must remain the
-first line (per-IP rate limiting, per-client connection cap,
-timeouts).
-
-The application **compresses** its JSON responses and the interface files
-itself (gzip), for any client that announces it: a 4.5 MB JSON plan weighs
-about a hundred kilobytes on the network. The solve
-progress stream is never compressed, as it must leave event by event. A proxy
-that also compresses does no harm: it lets an already compressed response
-through. This setting is fixed in the image, and no environment variable
-changes it.
+These caps do not replace the reverse proxy's, the first line (rate per IP, connections per client, timeouts). The application **compresses** its JSON responses and the interface files (gzip) for any client announcing it, never the solve progress stream, which must leave event by event.
 
 ## Going further
 

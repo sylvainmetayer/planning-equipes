@@ -7,7 +7,7 @@ You will know how to read the action journal and what it refuses to contain, how
 
 ## Action journal
 
-`GET /api/historique?limite=200` returns what was done in the current edition, from newest to oldest, in pages of 500 lines at most.
+`GET /api/historique?limite=200` returns what was done in the current edition, newest first, in pages of at most 500 lines. Filters: `nature=exports` (files that left), `nature=donnees` (modifications a solve would receive), `nature=regles` (a rule's activation, weight or level, without the value), `depuis`/`jusqua` (**`depuis` excluded, `jusqua` included**) and `avant`, the cursor (the id of the last line shown).
 
 | Parameter | Effect |
 | --- | --- |
@@ -17,11 +17,7 @@ You will know how to read the action journal and what it refuses to contain, how
 | `depuis`, `jusqua` | bound a period (two ISO-8601 instants), **`depuis` excluded, `jusqua` included** |
 | `avant` | cursor: the id of the last line displayed, for the next page |
 
-The search by `nature` is **done by the database** and covers the whole retention, not just the last page of all actions mixed together: an export buried under two hundred more recent changes is still found. The period bounds are those of `GET /api/historique/changements`, so `nature=donnees&depuis=<fin de la résolution>` returns exactly the lines the Calculate tab counted (successful ones only: a refused write changed nothing). A period is not capped. The screen knows a next page exists by asking for one more line than it shows. A cursor whose line has disappeared returns an empty page rather than a refusal: only the overnight purge removes a line, and it takes all the older ones with it.
-
-`GET /api/historique/actions` returns the inventory of the actions the application can describe, so that the screen offers a filter it did not invent. Its `export` flag is the classification that `nature` applies, maintained by `CatalogueActions` and not guessed from the spelling of the code.
-
-The journal is read-only, and that shape is final: a journal you can edit is not a journal. Nothing is deleted; the table is bounded by a **retention** (`JOURNAL_RETENTION`, 90 days by default) applied by the overnight task.
+The search by `nature` is **done by the database** and covers the whole retention: an export buried under two hundred newer modifications is found. The bounds are those of `GET /api/historique/changements`: `nature=donnees&depuis=<solve end>` returns exactly the lines the Calculate tab counted (successful only). A cursor whose line has disappeared returns an empty page rather than a refusal (only the nightly purge removes a line, and all older ones with it). `GET /api/historique/actions` returns the inventory of described actions, including the `export` flag held by `CatalogueActions`. The journal is read-only, definitively; the table is bounded by a **retention** (`JOURNAL_RETENTION`, 90 days by default) applied by the nightly task.
 
 ### What a line carries, and what it never will
 
@@ -44,11 +40,9 @@ Two things do not appear there, and that is the contract:
 
 ### What is traced
 
-Writes and data outputs (PDF, ICS and CSV exports, the referentials archive, the YAML scenario, the database dump, e-mail sends) are traced, never plain reads. A `POST` that only computes (preview, simulation, prior analysis of a file) is declared **untraced, with its reason**, in `CatalogueActions`.
+Writes and data outputs (PDF, ICS, CSV exports, archive, YAML scenario, dump, mail sends) are traced, never plain reads. A `POST` that only computes is declared **untraced, with its reason**, in `CatalogueActions`. A download is a `GET` traced all the same, since it carries personal data; the `EXPORT_*` and `TELECHARGEMENT_ESPACE_*` actions do **not** count in `/api/historique/changements`: taking out a copy outdates no solve.
 
-A download is a `GET` and is traced all the same: it carries people's data. The `EXPORT_*` actions (administration) and `TELECHARGEMENT_ESPACE_*` (a schedule downloaded by the staff member from their espace, attributed to that staff member) do **not** count in `/api/historique/changements`: taking out a copy makes no solve stale.
-
-An espace download is traced **only once the identity is proven**. Refused before that (unknown token as a 404, missing session as a 401), it writes nothing: it is a free read anyone can repeat, and one line per attempt would hand the table over to the first comer. Its successes, and the refusals met by an authenticated staff member, remain traced. Two families of `GET` stay untraced, with their reason: the sample files, which carry nobody, and `/api/abonnements/{token}/planning.ics`, re-read on its own by the calendar every few hours.
+A space download is traced **only once identity is proven**: refused before (404, 401), it writes nothing, since a line per attempt would hand the table to the first comer. Two families of `GET` stay untraced, with their reason: sample files, and `/api/abonnements/{token}/planning.ics`, re-read alone by the calendar every few hours.
 
 ## Scheduled notifications
 
@@ -56,21 +50,17 @@ An espace download is traced **only once the identity is proven**. Refused befor
 
 | Field | Role |
 | --- | --- |
-| `heureRappelVeille` | local time from which the day-before reminder may go out. **23:00 at the latest**: the task runs once an hour and the window closes at midnight (after that, "tomorrow" would be wrong). A later time would fall between two runs and never go out, so it is refused (`400`) rather than silently accepted |
-| `delaiRelanceHeures` | silence tolerated after publication before a reminder (1 to 720) |
-| `ancienneteEchangeJours` | how long a swap request waits before an alert (1 to 60) |
+| `heureRappelVeille` | local time from which the D-1 reminder may leave, **23:00 at the latest**: the task runs once an hour and the window closes at midnight; a later time would never leave, it is refused (`400`) |
+| `delaiRelanceHeures` | silence tolerated after publication before a chase (1 to 720) |
+| `ancienneteEchangeJours` | waiting time of a swap request before alert (1 to 60) |
 
-Activation is explicit because an `Edition` carries **neither dates nor an "ongoing" flag**: no task can guess that the staff of the 2025 edition are not the ones to notify for tomorrow. A new, duplicated or imported edition is born inactive. The machine's rhythm is not in the API: `NOTIFICATIONS_CRON` and `NOTIFICATIONS_TIMEZONE`, see [operations](../installer/exploitation.md). How the tasks work is described in [background tasks and notifications](taches-de-fond-et-notifications.md).
+A new, duplicated or imported edition is born inactive. The machine's rhythm is not in the API: `NOTIFICATIONS_CRON` and `NOTIFICATIONS_TIMEZONE`, see [operations](../installer/exploitation.md). How the tasks work is described in [background tasks and notifications](taches-de-fond-et-notifications.md).
 
-`GET /api/alertes` returns what these tasks left on the desk, most recent first. `limite` applies **per type** (50 by default, 500 at most): a record with no address produces an alert every evening, and a global cap would let a handful of unreachable people bury the `ALERTE_ECHANGE` ones, the only ones that call for a **decision** and for which this screen is the sole exit point. Reading is all it does: an alert is closed by dealing with what it flags. The journal stores only an `animateurId`; `nomAffiche` is resolved at read time.
-
-**Every send is reserved in the database before it goes out**, on a primary key `(edition_id, type, cle)`: the task inserts and sends only if the insert wrote a row. Running every hour, restarting midway or replaying by hand therefore never writes to anybody twice, and a swap request is flagged **only once**, whatever its age afterwards.
+`GET /api/alertes` returns what these tasks left on the desk, newest first. `limite` applies **per type** (50 by default, 500 at most): a global ceiling would let a handful of records without address (one alert each evening) bury the `ALERTE_ECHANGE`, the only ones calling for a **decision**. An alert closes by dealing with what it signals. **Each send is reserved in the database before leaving**, on a primary key `(edition_id, type, cle)`: the task inserts and sends only if the insert wrote a row; running every hour, restarting or replaying by hand therefore writes to nobody twice, and a swap request is signalled **only once**.
 
 ## Weather alert
 
-`GET` and `PUT /api/parametres/meteo` carry the edition's settings: `actif`, `horizonJours` (1 to 14), the temperature and gust thresholds, thunderstorm, and a suggested consigne preset per phenomenon. To these are added the state of the last query (`state.outcome`: `READ`, `OUT_OF_FORECAST`, `NO_PLACE`, `UNREACHABLE`), `serviceEnabled` (`METEO_ENABLED`) and `editionMayEmit`. The `PUT` carries `modifieLe` as a precondition, like a reference data row: `409` if somebody saved in the meantime. Deleting a suggested preset leaves the suggestion empty.
-
-`POST /api/parametres/meteo/test` queries **now**, with the edition's thresholds, whether the alert is active or not, and summarises the forecast by date (maxima, thresholds crossed), without raising an alert or writing anything. It is the only way to try the alert on a simulated date: the morning task takes "today" from the event-day clock but keeps only the dates Open-Meteo actually forecasts (the next sixteen days), so a test run frozen far from the real date answers `outOfForecast`.
+`GET` and `PUT /api/parametres/meteo` carry the edition's settings: `actif`, `horizonJours` (1 to 14), temperature and gust thresholds, storm and a suggested consigne preset per phenomenon, plus the state of the last query (`state.outcome`: `READ`, `OUT_OF_FORECAST`, `NO_PLACE`, `UNREACHABLE`), `serviceEnabled` (`METEO_ENABLED`) and `editionMayEmit`. The `PUT` carries `modifieLe` as precondition. `POST /api/parametres/meteo/test` queries **now**, with the edition's thresholds, alert active or not, and summarises the forecast per date without raising an alert: it is the only way to try the alert on a simulated date, the morning task keeping only the dates Open-Meteo forecasts (the next sixteen days), so an acceptance run frozen far from the real date answers `outOfForecast`.
 
 An alert never lays down a consigne. It is a line of `GET /api/alertes` (`type` `METEO_ALERTE`, key `date|PHÉNOMÈNE|palier`) whose `lien` leads to `/regles?onglet=consignes&date=…&nouvelle=1&prereglage=…`: the form opens filled in, and the admin rereads the stands and saves it themselves.
 
@@ -95,7 +85,7 @@ The MCP tool `consulter_alertes_meteo` reads the same alerts. The choice of thes
 | `meteo.alerte` | the morning query raised alerts | `nombre`, `alertes`: for each, `date`, `phenomene` (`chaleur`, `rafales`, `orage`), `valeur`, `seuil`, `palier`, `lieux` (a number), `prereglageSuggere` |
 | `test` | "Send a test" | none |
 
-An n8n flow filters on these codes: they are never renamed. **None carries a person** (no name, no address, no token), only counts and identifiers. The `raison` of a failed backup is a **category** ("pg_dump a échoué", pg_dump failed; "pg_dump n'a pas terminé dans le délai imparti", pg_dump did not finish in time), never the message of `pg_dump`, which names the host, the user and server paths; the detail stays on the Settings screen.
+An n8n flow filters on these codes: they are not renamed. **None carries a person**, only counts and identifiers. The `raison` of a failed backup is a **category** ("pg_dump failed"), never `pg_dump`'s message, which names the host, user and server paths.
 
 ### Generic format and signature
 
@@ -129,22 +119,6 @@ def verifier(secret: str, horodatage: str, signature: str, corps: bytes) -> bool
     return hmac.compare_digest("sha256=" + attendu, signature)
 ```
 
-In n8n, the *Webhook* node must keep the raw body (the *Raw Body* option), then a *Code* node; the `crypto` module needs `NODE_FUNCTION_ALLOW_BUILTIN=crypto` in n8n's environment:
-
-```javascript
-const crypto = require('crypto');
-const horodatage = $input.first().json.headers['x-planning-horodatage'];
-const signature = $input.first().json.headers['x-planning-signature'];
-const corps = Buffer.from($input.first().binary.data.data, 'base64');
-const attendu = 'sha256=' + crypto.createHmac('sha256', $env.PLANNING_SECRET)
-  .update(horodatage + '.').update(corps).digest('hex');
-const frais = Math.abs(Date.now() / 1000 - Number(horodatage)) <= 300;
-if (!frais || !crypto.timingSafeEqual(Buffer.from(attendu), Buffer.from(signature))) {
-  throw new Error('Signature invalide');
-}
-return [{ json: JSON.parse(corps.toString('utf8')) }];
-```
-
 ### Delivery and journal
 
 Each event creates one delivery per active subscribed webhook. A first attempt goes out immediately, off the operation's thread. After that, a network error, a `408`, a `429` (whose `Retry-After` is honoured, capped at 12 h) or a `5xx` are retried after 1 min, 5 min, 30 min, 2 h and 12 h: six attempts at most, then `FAILED`. A name that does not resolve (DNS) is retried the same way.
@@ -158,37 +132,26 @@ Any other response, a redirect included, is final: `ABANDONED`. The same goes fo
 | `POST /api/webhooks/{id}/test` | sends the `test` event and waits for the response, with no retry: the only synchronous call (`maxAttempts` is `1`) |
 | `POST /api/webhooks/{id}/secret` | regenerates the HMAC secret |
 
-Secrets are never read back. The HMAC secret is in the response of the call that generated it (`POST /api/webhooks`, `POST /api/webhooks/{id}/secret`, or a `PUT` that switches a webhook to the generic format), and the address of a Slack, Discord or Matrix webhook comes back reduced to its host. On a `PUT`, an address or token left empty **keeps** the previous one.
+Secrets are never read back: the HMAC secret is in the response of the call that generated it (`POST /api/webhooks`, `POST /api/webhooks/{id}/secret`, or a `PUT` switching a webhook to the generic format), and a Slack, Discord or Matrix webhook's address comes back reduced to its host. On a `PUT`, an address or token left empty **keeps** the previous one.
 
 ## Branding and legal notice
 
-`GET /api/branding` and `GET /api/mentions-legales` are **public**, like `/api/config`: an application that cannot say its name before login greets its visitors with an empty bar, and a legal notice reserved for logged-in users misses its readers (the person deciding whether to trust the site, the staff member whose link has expired). The frontend reads the branding **once, before it starts**.
+`GET /api/branding` and `GET /api/mentions-legales` are **public**, like `/api/config`: a legal notice reserved to signed-in users misses its readers (whoever decides whether to trust the site, the animateur whose link expired). The frontend reads the branding **once, before starting**.
 
-- `productName` is never empty.
-- **An empty `logoUrl` means "no logo"**, never "the default logo": one instance per client, and no client inherits another's branding.
-- The legal fields are the empty string when the corresponding key of `LEGAL_MENTIONS` is missing, and the page then shows **what is missing** rather than an invented publisher. They live in configuration and not in the code: the repository is public, and for a publisher who is a natural person the address and registration number are personal data.
-- `mesureAudience` and `suiviErreurs` are true when the Cloudflare token and the Sentry DSN have a value, the one the beacon and the SDK actually read, not the mere fact of having set the environment variable. The privacy policy hangs the paragraphs that name Cloudflare and Bugsink on them: without that, a deployment that leaves both empty would announce two processings that do not take place. These flags go through this endpoint and not through `/api/config`, which carries the same keys: its read fails silently to a disabled configuration, which would **hide** those paragraphs where the tools really run. Here, a failure shows an error instead of a silently wrong page.
-- `demoInstance` says whether the instance declared itself a demonstration (`LEGAL_DEMO_INSTANCE`). The page does not display it: `scripts/verifier-deploiement.sh` reads it to know whether empty mandatory notices are a defect. It asks the instance rather than the `.env.prod`, which sees neither a value set elsewhere nor the spellings (`True`, quotes) that the application accepts.
+- `productName` is never empty; **an empty `logoUrl` means "no logo"**, never "the default logo": no client inherits another's branding.
+- The legal fields are the empty string when the `LEGAL_MENTIONS` key is missing, and the page then shows **what is missing** rather than an invented publisher. They live in configuration, not in code: the repository is public, and a natural-person publisher's address is personal data.
+- `mesureAudience` and `suiviErreurs` are true when the Cloudflare token and the Sentry DSN have a value; the privacy policy hangs the paragraphs naming Cloudflare and Bugsink on them. They go through this endpoint rather than `/api/config`, whose read fails silently to a disabled configuration and would **hide** these paragraphs where the tools run.
+- `demoInstance` says whether the instance declared itself a demo (`LEGAL_DEMO_INSTANCE`): `scripts/verifier-deploiement.sh` asks the instance to know whether empty mandatory notices are a defect.
 
 ## Exports
 
-Generation happens on the server. The schedule is sent in the request body (`POST /api/planning/export/pdf/animateur/{animateurId}`, `POST /api/planning/export/ics/animateur/{animateurId}`, `POST /api/planning/export/pdf/all`, `POST /api/planning/export/ics/all`, `POST /api/planning/export/bundle/all`), **except the global export** `GET /api/planning/export/pdf/global`: a schedule the size of the event weighs several megabytes as JSON, which the caller should not have to upload to get a document back. That export therefore reads the same source as the calendars. The formats and the end-of-event archive: [exports and archives](exports-et-archives.md).
-
-Sending by e-mail is the individual resend `POST /api/planning/envoi/animateur/{animateurId}`, which answers with a report naming those with no address and the failures. The collective send is the publication ([publication API](api-planning-et-publication.md)).
+Generation is server-side. The planning is sent in the request body (`POST /api/planning/export/pdf/animateur/{animateurId}`, `.../ics/animateur/{animateurId}`, `.../pdf/all`, `.../ics/all`, `.../bundle/all`), **except the global export** `GET /api/planning/export/pdf/global`: an event-sized planning weighs several megabytes in JSON, which the caller need not upload, so this export reads the same source as the calendars. Mail sending is the individual resend `POST /api/planning/envoi/animateur/{animateurId}`; the collective send is the publication ([publication API](api-planning-et-publication.md)). Formats and end-of-event archive: [exports and archives](exports-et-archives.md).
 
 ## Automatic backup
 
-The overnight backup is set by the host, not by the API; two routes, mostly read-only.
+The nightly backup is set by the host, not by the API. `GET /api/backups` returns the full state (location and retention, switch, next run, last attempt, dumps present); `PUT /api/backups/active` with `{ "active": false }` **suspends** the backup, `true` resumes it: it is the only value the screen writes. Like the SQL dump, these routes ignore `X-Edition-Id`: a backup takes the whole instance.
 
-`GET /api/backups` returns the full state: location and retention (environment variables), switch, next run, report of the last attempt and the list of dumps present (name, size, date). `PUT /api/backups/active` with `{ "active": false }` **suspends** the overnight backup, `true` resumes it. It is the only value the screen writes.
-
-Three absences are deliberate and lasting:
-
-- **No download of a dump.** It carries the names, birth dates and addresses of all staff, minors included: the browser is not a distribution channel for that.
-- **No restore.** It is an operation on the PostgreSQL database, done by the operator with `pg_restore`; see [backup and restore](../installer/sauvegarde-et-restauration.md).
-- **No writing of the location or the retention.** A disk path and the number of copies a volume holds are decided with that volume (`BACKUP_DIR`, `BACKUP_RETENTION`), not from a screen.
-
-Like the SQL dump, these routes ignore `X-Edition-Id`: a backup takes the whole instance.
+Three absences are deliberate and lasting ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)): no download of a dump (it carries the names, birth dates and addresses of every animateur, minors included), no restore ([backup and restore](../installer/sauvegarde-et-restauration.md)), no write of the location or the retention (`BACKUP_DIR`, `BACKUP_RETENTION`).
 
 ## Scenario import
 
@@ -200,6 +163,6 @@ The validator, `POST /api/reference-data/valider-scenario-fichier`, runs everyth
 
 ## Two traps
 
-**A dump taken before migration `V52` can no longer be re-imported.** The dump names its columns one by one, and `V52` renamed `animateur.jeton_acces` to `access_token`: the import refuses with `column "jeton_acces" ... does not exist`. Keeping both names alive would make permanent the gap that `V52` removes. To recover such a file, replace that string before loading it: it is its only occurrence.
+**A dump taken before migration `V52` can no longer be re-imported.** The dump names its columns one by one, and `V52` renamed `animateur.jeton_acces` to `access_token`: the import refuses with `column "jeton_acces" ... does not exist`. To recover such a file, replace that string before loading it: it is its only occurrence.
 
 **`POST /api/planning/reset` empties the current edition**, not the database. The other editions are not touched.

@@ -3,11 +3,9 @@ twin: comprendre/pourquoi-ces-regles
 ---
 # The solver's rules and their catalogue
 
-You will know where to read the list of the {{ regles.total }} rules, how they are arranged by level, why the screen and the code do not use the same word for a breach, and what two fields of the record do not drive. The table at the end of the page is the complete list, kept up to date by a test.
+You know where to read the list of the {{ regles.total }} rules, how they are ranked by level, why the screen and the code do not use the same word for a breach, and what two record fields do not drive. The table at the end of the page is the full list, kept up to date by a test.
 
-A schedule is valid when no hard rule is breached, and good when the quality rules are barely penalised. The rules are arranged on the three levels of Timefold's `HardMediumSoftScore`: **hard** (blocking), **medium** (heavily penalised, flagged to the organiser) and **soft** (a preference that separates two valid schedules).
-
-The three levels are also told for an organiser in [three levels of requirement](/comment-marche-le-calcul/), and the legal framework in [the Labour Code](/code-du-travail/).
+A planning is valid when no hard rule is violated, and good when quality rules are little penalised. Rules are ranked on the three levels of Timefold's `HardMediumSoftScore`: **hard** (blocking), **medium** (heavily penalised, flagged to the organiser) and **soft** (a preference that separates two valid schedules). Each rule is written twice: in Timefold's constraint streams, which define it, and in the direct engine (`solver/handsearch`), which must score it identically ([how the planning is computed](comment-le-planning-est-calcule.md), [adding a rule](ajouter-une-regle.md)).
 
 > **Never reclassify a hard rule as medium or soft without explicit sign-off**, in particular anything touching the legal framework for minors.
 
@@ -15,69 +13,32 @@ Each rule is written twice: in Timefold's constraint streams, which define it, a
 
 ## Where the list is
 
-The level, category, business description and legal article of each rule live in [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java). The catalogue is served by `GET /api/constraints` and displayed by the Planning rules screen (`/regles`). This part of the documentation carries the mechanisms and trade-offs that a one-line description cannot contain:
+Each rule's level, category, business description and article of law live in [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java), served by `GET /api/constraints` and shown by the Planning rules screen (`/regles`). The following pages carry the mechanisms and trade-offs a one-line description cannot hold: [legal rules and breaks](regles-legales-et-pauses.md), [coverage and comfort](regles-de-couverture-et-de-confort.md), [weighting and disabling](doser-et-desactiver-les-regles.md), [ad hoc exceptions](exceptions-ad-hoc.md).
 
-| Question | Page |
-|---|---|
-| Why a legal, break, rest or week rule is written the way it is | [Legal rules and breaks](regles-legales-et-pauses.md) |
-| All-rounder game category, quotas, travel, carpooling, quality thresholds, published-plan stability | [Coverage and comfort rules](regles-de-couverture-et-de-confort.md) |
-| Switching off, weighting, reading a floor, weighting history | [Weight and disable rules](doser-et-desactiver-les-regles.md) |
-| Hand-placed exceptions and their contradictions | [Ad hoc exceptions](exceptions-ad-hoc.md) |
-
-The screen lays the rules out as a table, one per row. The **Legal** tab carries the hard rules (the law, minors' safety, the meal, assignment), the **Quality** tab the medium and soft rules. A row names the rule by its **short label** (`libelleCourt`, for example "Places pourvues" (seats filled) or "Coupure repas" (meal break)) and never by its technical name: `ConstraintCatalogShortLabelTest` keeps the latter out of anything an organiser reads. The detail (long text, advice when there is a breach, exact weight, tuning history) opens in a panel.
-
-**A rule's name is its address**: `/regles?regle=coupureRepasObligatoire` opens that rule's panel, on its tab. Renaming a rule therefore breaks shared links, like any break in an API contract.
-
-The descriptions remain plain text on the server side: the same string goes out to the MCP tools and is stored in a swap request. The frontend recognises at display time the article numbers they cite and links them to Légifrance (`core/legifrance.ts`, rendered by `app-legal-text`): writing `art. L3162-1` in a description is enough to get the link.
+The screen's **Legal** tab carries the hard rules, the **Quality** tab the medium and soft ones. A line names the rule by its **short label** (`libelleCourt`), never its technical name (`ConstraintCatalogShortLabelTest`). **A rule's name is its address**: `/regles?regle=coupureRepasObligatoire` opens its panel, and renaming a rule breaks shared links. Descriptions stay plain text server-side (the same string goes to MCP and into a swap request); the frontend links article numbers to Légifrance at display (`core/legifrance.ts`): writing `art. L3162-1` in a description is enough.
 
 ## "Breach" on screen, `violation` in the code
 
-A case where a rule is not satisfied is called a **breach** everywhere the organiser reads it: labels, online help, documentation. The word holds for the three levels, which "offence" would not without accusing a comfort preference of being a wrongdoing.
-
-The code keeps `violation`: Java and TypeScript identifiers, JSON keys (`violations`, `violationsParContrainte`, `violationsIntroduites`), `ViolationFormatter`. Renaming it would break the JSON contract and therefore every MCP client, for a readability gain only. The gap is deliberate: do not "fix" a label to `violation` nor an identifier to `écart`.
-
-## `effectifMax` and `manager`: two fields the solver does not read
-
-These two fields look like rule levers and are not.
-
-- A stand's `effectifMax` bounds data entry ([data model](modele-des-donnees.md)). It sets neither the number of seats, which comes from the window's staffing or failing that from `effectifMin`, nor a ceiling that the solver would check.
-- A staff member's `manager` is a tag. No rule reads it: a scheduled manager is subject to the same ceilings, `dureeHebdomadaireMax` included, and `mineurNecessiteEncadrementMajeur` counts any adult present, manager or not.
-
-If a rule ever has to depend on it, it is added to the catalogue with its test. It is not deduced from the field.
+A case where a rule is not satisfied is called a **breach** wherever the organiser reads it (the word fits all three levels: "offence" would accuse a comfort preference of a crime). The code keeps `violation` (identifiers, JSON keys `violations`, `violationsParContrainte`, `violationsIntroduites`, `ViolationFormatter`): renaming it would break the JSON contract and every MCP client. The gap is deliberate: do not "fix" a label to `violation` nor an identifier to `écart`.
 
 ## The effective window: who reads it, who ignores it
 
-A stand closed for part of a timeslot, or normally closed and open on specific windows, generates one seat per segment that is still open. Each carries an *effective* time window narrower than the timeslot, and `posteDoitEtrePourvu` applies to these reduced seats: nobody is required on the closed range. The mechanism never creates an additional timeslot: the foreign key remains the real timeslot, the window lives on the seat.
-
-An edition consigne (a consigne is an official order, such as an arrêté, relayed to the whole event: here the band an order closes for all stands, and the windows reopened as compensation, see [stand hours and windows](horaires-et-fenetres-des-stands.md)) is read through these same windows. No rule needs to know about it: what follows holds as is for a day under a consigne, minors' night rule included.
-
-| Rule or calculation that reads the effective window | Why |
-|---|---|
-| `pasDeChevauchementHoraire` | two seats whose segments do not actually overlap are no longer flagged wrongly |
-| hour totals and rests | a reduced seat counts only the time actually covered, and the rest that follows starts at the end of that time |
-
-`travailDeNuitInterditPourMineur` deliberately stays pinned to the whole timeslot: a minors' safety rule must never become more permissive as a side effect of a stand-availability feature.
+A seat from a partial segment carries an *effective* time window narrower than the timeslot ([details](horaires-et-fenetres-des-stands.md#fenêtre-effective)). A day under a consigne is read through the same windows: no rule needs to know the consigne. `pasDeChevauchementHoraire` and the hour and rest totals read them (a reduced seat counts only the covered time, and the following rest starts at the end of that time); `travailDeNuitInterditPourMineur` stays on the whole timeslot: a minors' safety rule must never become more permissive as a side effect of a stand feature.
 
 ## Eligibility exclusions weigh more than anything
 
-Six rules say who can **never** hold a seat: `animateurDisponible`, `standReserveAuxMajeurs`, `travailDeNuitInterditPourMineur`, `travailInterditJourFerieMineur`, `dureeQuotidienneMax` and `travailContinuMax` (for a minor; an adult is not excluded, only penalised by the minute). These are the reasons behind `EligibleAnimateurMoveFilter`. A seventh carries the same flat penalty without being a reason of the filter, because it depends on who else holds the stand: `mineurNecessiteEncadrementMajeur`. A lone minor otherwise cost exactly one empty seat, and on a team of minors only the order of the search told them apart ([ADR 0035](repo:docs/decisions/0035-mineur-seul-au-forfait.md)). This seventh rule is off by default ([ADR 0041](repo:docs/decisions/0041-encadrement-des-mineurs-eteint-par-defaut.md)): the flat penalty is due only if the organisation has switched it on.
-
-The filter keeps these staff members out of the search, but the *ruin and recreate* rebuild does not read it, and these rules weighed only one hard point: as much as an empty seat, less than a few minutes of rest. A plan that could not hold everything would then place a 15-year-old at night rather than leave a seat empty, or a female staff member on her day of unavailability rather than leave a seat empty.
-
-Each breach therefore costs a flat penalty of **10,000 hard points** (`ExclusionEligibilite.FORFAIT`), plus the minutes of excess for the two ceilings counted by the minute. An empty seat or an unmet exception is read on the Problems page and dealt with; an illegal seat must not come out of a solve when an alternative exists. The flat penalty is in the matching weights: an edition weight multiplies it instead of replacing it. The options set aside are in [ADR 0034](repo:docs/decisions/0034-exclusions-eligibilite-plus-lourdes-que-tout.md).
+Six rules say who can **never** hold a seat: `animateurDisponible`, `standReserveAuxMajeurs`, `travailDeNuitInterditPourMineur`, `travailInterditJourFerieMineur`, `dureeQuotidienneMax` and `travailContinuMax` (for a minor; an adult is only penalised per minute), the reasons of `EligibleAnimateurMoveFilter`. A seventh carries the same flat penalty because it depends on who else holds the stand: `mineurNecessiteEncadrementMajeur` (otherwise a lone minor cost exactly one empty seat, [ADR 0035](repo:docs/decisions/0035-mineur-seul-au-forfait.md)), off by default ([ADR 0041](repo:docs/decisions/0041-encadrement-des-mineurs-eteint-par-defaut.md)). Each breach costs a flat **10,000 hard points** (`ExclusionEligibilite.FORFAIT`), plus the overrun minutes for the two ceilings counted per minute: an empty seat reads on the Problems page and is dealt with, an illegal seat must not leave a solve when an alternative exists. An edition weight multiplies the flat penalty instead of replacing it; rejected options: [ADR 0034](repo:docs/decisions/0034-exclusions-eligibilite-plus-lourdes-que-tout.md).
 
 ## One rule per cap, the cap read on the age
 
-The cap on a day's work and the cap on an uninterrupted stretch of work each existed as two rules, one for adults and one for minors: two lines on screen, two switches, two weights, for a single subject. They are now **one rule each**, `dureeQuotidienneMax` and `travailContinuMax`, and the cap is read on the animateur's age **at the timeslot's date** (never a stored flag), in `PlafondsLegauxMajeurs` and `PlafondsLegauxMineurs`, which remain the only places these figures are written:
+The ceiling of a working day and that of an uninterrupted period are **one rule each** (`dureeQuotidienneMax`, `travailContinuMax`), the ceiling being read on the age **at the timeslot's date** (never a stored flag) in `PlafondsLegauxMajeurs` and `PlafondsLegauxMineurs`, the only places where these figures are written:
 
 | Rule | Adult | Minor, 16 to under 18 | Minor under 16 |
 |---|---|---|---|
 | `dureeQuotidienneMax` | 10 h (art. L3121-18) | 8 h (art. L3162-1) | 7 h (art. D4153-3) |
 | `travailContinuMax` | 6 h, break of at least 20 min (art. L3121-16) | 4 h 30, break of at least 30 min (art. L3162-3) | 4 h 30, break of at least 30 min (art. L3162-3) |
 
-The merge changes **no score**: same breaches, same minutes over, same flat penalty for a minor. `AgeCapMergeEquivalenceTest` holds it, plan by plan, on the shipped scenarios. What changes is that a setting now covers both ages at once: the adults' cap can no longer be switched off while the minors' stays on, nor the reverse. An edition that had set the two differently is migrated on the most protective reading ([ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)).
-
-The weekly cap and the weekly rest followed, by the same method ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)): `dureeHebdomadaireMax` (48 h for an adult, 35 h for a minor, the two durations of Settings › Legal) and `reposHebdomadaireMinimal` (35 consecutive hours for everyone, and for a minor, on top, two consecutive rest days in each calendar week, art. L3164-2). These two rules **keep their name**; the `dureeHebdomadaireMaxMineur` and `reposHebdomadaireMineur` rules are withdrawn. Same exact equivalence, held by the same test; a week straddling an eighteenth birthday is still judged age by age, on its own days.
+A setting covers both ages at once (the adults' ceiling cannot be switched off while keeping the minors'; an edition that had set them differently is migrated to the more protective reading, [ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)). The weekly ceiling and weekly rest follow the same pattern ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)): `dureeHebdomadaireMax` (48 h for an adult, 35 h for a minor, Settings › Legal) and `reposHebdomadaireMinimal` (35 consecutive hours for all, and for a minor two consecutive rest days per calendar week, art. L3164-2). A week straddling an eighteenth birthday is judged age by age.
 
 ## The constraints, as the catalogue declares them
 

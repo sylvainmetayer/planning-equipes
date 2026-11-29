@@ -13,9 +13,7 @@ Vous saurez installer la chaîne d'outils, lancer le backend et le frontend avec
 cd src/main/webui && npm test          # Vitest
 ```
 
-`quarkus:dev` suffit : Quinoa démarre `ng serve` et le proxifie. Le frontend est désactivé sous le profil `%test`. Le compte local est `admin` / `admin`. Le profil `%test` ouvre l'API sans session pour que les tests l'appellent directement ; `AuthentificationAdminTest` rétablit la vraie politique par `@TestProfile` pour couvrir le flux réel.
-
-Sans `mise` ni Docker (un conteneur neuf, Claude Code sur le web), la suite complète tourne quand même avec JDK 25 et PostgreSQL pris dans `apt` : la recette est dans le skill `sandbox-tests` du dépôt (`.claude/skills/sandbox-tests/SKILL.md`). Les commandes de test sont détaillées dans [la page des tests](tests.md).
+`quarkus:dev` suffit : Quinoa démarre `ng serve` et le proxifie. Le frontend est désactivé sous le profil `%test`. Le compte local est `admin` / `admin`.
 
 ### Le compilateur C2 reste actif
 
@@ -47,11 +45,11 @@ Un `quarkus:dev` déjà lancé ne relit pas l'environnement : relancez-le. Le re
 
 **Un F5 ou un lien profond sur `:8080` renvoie 404.** Quinoa retire l'en-tête `Accept` de ses requêtes vers `ng serve` ([bug amont #666](https://github.com/quarkiverse/quarkus-quinoa/issues/666)), ce qui désactive le fallback SPA d'Angular CLI. La production n'est pas touchée. Ouvrez `:4200` directement : `proxy.conf.json` y redirige `/api/*` vers `:8080`.
 
-**Les mails partent réellement**, vers `localhost:1025`. `docker compose up mailpit` fournit le puits et son interface sur `:8025`. Seul le profil de test mocke sans condition ; `MAIL_MOCK=true` rétablit le mock ailleurs. Mailpit rend la partie HTML : c'est là qu'on relit un gabarit de `src/main/resources/templates/mail/` après modification. Le bouton « mail de test » de la page Débogage suffit pour la mise en page commune, et `MailServiceTest`, `NotificationWriterTest` et `MailTemplatesTest` verrouillent le texte.
+**Les mails partent réellement**, vers `localhost:1025`. `docker compose up mailpit` fournit le puits et son interface sur `:8025`. Seul le profil de test mocke sans condition ; `MAIL_MOCK=true` rétablit le mock ailleurs.
 
 ## Les métriques en local
 
-Les métriques Prometheus sont sur un second port, l'interface de management : `http://localhost:9000/q/metrics` en dev. Sous `%test`, ce port est tiré au hasard (`quarkus.management.test-port=0`) pour que deux suites lancées côte à côte ne se le disputent pas. Un test l'atteint par `@TestHTTPResource(value = "metrics", management = true)` (chemin relatif à `/q`) ou lit directement le `MeterRegistry`. Le détail de ce qui est mesuré est dans [l'observabilité](../installer/observabilite.md).
+Les métriques Prometheus sont sur un second port, l'interface de management : `http://localhost:9000/q/metrics` en dev. Le détail de ce qui est mesuré est dans [l'observabilité](../installer/observabilite.md).
 
 ## Les fichiers générés avant chaque build
 
@@ -62,9 +60,9 @@ Deux fichiers du frontend ne sont pas dans le dépôt. `npm run generate` les é
 | `src/app/version.ts` | `scripts/generate-version.js` | `APP_VERSION` : le tag exact s'il y en a un, sinon le SHA court ([versions et releases](../installer/versioning.md)) |
 | `src/app/pages/nouveautes/news-data.ts` | `scripts/generate-news.js` | l'historique git (sujet du commit, date, tag de version) que l'écran Nouveautés affiche |
 
-Les deux sont dans `.gitignore`, et `news-data.ts` aussi dans `.prettierignore` : `JSON.stringify` l'écrit, un reformatage ne survivrait pas à la régénération suivante. Ce que chaque commit veut dire (sous quel intertitre il tombe, comment sa phrase se lit sans son préfixe) vit dans `pages/nouveautes/news.ts`, testé par `news.spec.ts`. Ces règles recopient celles de `cliff.toml`, et une règle que personne ne teste dérive de son modèle.
+Les deux sont dans `.gitignore`, et `news-data.ts` aussi dans `.prettierignore` : `JSON.stringify` l'écrit, un reformatage ne survivrait pas à la régénération suivante.
 
-Un clone superficiel raccourcit l'écran Nouveautés, et une arborescence sans `.git` le laisse vide en le disant. Le `Dockerfile` copie `.git` pour cette raison et pour `git describe`. Pour la même raison, `docker-ghcr.yml`, qui construit l'image publiée, passe en `fetch-depth: 0` : avec la profondeur par défaut de 1, l'écran de chaque image ne listerait qu'un commit.
+Un clone superficiel raccourcit l'écran Nouveautés, et une arborescence sans `.git` le laisse vide en le disant. Pour la même raison, `docker-ghcr.yml`, qui construit l'image publiée, passe en `fetch-depth: 0` : avec la profondeur par défaut de 1, l'écran de chaque image ne listerait qu'un commit.
 
 ## Traduire : l'i18n à l'exécution
 
@@ -111,29 +109,28 @@ Ces conventions valent pour tous les écrans : ceux de l'administration et les q
 
 ### Structure et annonces
 
-- Lien d'évitement et focus rendu à la page. La coque d'administration et celle de l'espace animateur commencent par `<a class="skip-link" href="#contenu">` (style partagé dans `pages.css`) et enveloppent l'écran dans `<main id="contenu" tabindex="-1">`, refocalisé à chaque changement de page. Dans l'espace, c'est à chaque changement d'onglet de la barre, pas à chaque jour choisi dans la bande, qui n'est qu'une vue de la même page.
-- Un seul `<h1>` par écran. `mat-card-title` rend une `<div>` : écrivez `<h1 mat-card-title>` sur le titre principal et `<h2>` sur les cartes suivantes. `npm run headings-check` refuse un écran routé qui n'a pas exactement un `<h1>`, et tout `<mat-card-title>` écrit comme élément. Il ne lit que les composants que `app.routes.ts` charge : les quatre onglets de `/diagnostic` et les cinq rendus de `/journee` sont les composants d'une page qui porte déjà le sien.
-- Le résultat d'une action s'annonce par `app-status-message`, jamais par un `<p>` inerte : `tone="error"` produit un `role="alert"`, les autres un `role="status"`. Le composant ne rend rien sur un texte vide, donc n'entourez pas d'un `@if` : c'est sa création avec le texte qui fait annoncer la région. Un verdict dont la mise en page tient à sa classe (`marge-message`, `pauses-message`) garde son élément et porte `role="status"`. `npm run status-messages-check` refuse un élément dont tout le contenu est l'interpolation d'une erreur, d'un message ou d'un verdict sans `role` ni `aria-live`. Ses exceptions (contenu d'un dialogue lu à l'ouverture, ligne de liste, bandeau présent dès le rendu) sont écrites une par une avec leur raison.
+- Lien d'évitement et focus rendu à la page. La coque d'administration et celle de l'espace animateur commencent par `<a class="skip-link" href="#contenu">` (style partagé dans `pages.css`) et enveloppent l'écran dans `<main id="contenu" tabindex="-1">`, refocalisé à chaque changement de page.
+- Un seul `<h1>` par écran. `mat-card-title` rend une `<div>` : écrivez `<h1 mat-card-title>` sur le titre principal et `<h2>` sur les cartes suivantes.
+- Le résultat d'une action s'annonce par `app-status-message`, jamais par un `<p>` inerte : `tone="error"` produit un `role="alert"`, les autres un `role="status"`. Le composant ne rend rien sur un texte vide, donc n'entourez pas d'un `@if` : c'est sa création avec le texte qui fait annoncer la région. Un verdict dont la mise en page tient à sa classe (`marge-message`, `pauses-message`) garde son élément et porte `role="status"`.
 - Une erreur de formulaire est reliée à son champ : `mat-error` dans le `mat-form-field`, et `role="alert"` quand elle porte sur plusieurs champs.
 - Le focus survit à la suppression d'une ligne : `focusApresSuppression(...)` le rend au bouton « Ajouter ».
 
 ### Icônes, infobulles, couleur
 
 - Une `<mat-icon>` porteuse d'information écrit `aria-hidden="false"` en dur. `MatIcon` relit l'attribut par `inject(new HostAttributeToken('aria-hidden'))`, qui ne voit pas une liaison Angular, et un élément `aria-hidden="true"` quitte l'arbre d'accessibilité avec son `aria-label` et l'`aria-describedby` que `MatTooltip` lui ajoute. Une icône qui ne fait que répéter le texte voisin reste décorative, et perd alors son `aria-label` et son `matTooltip`.
-- Une infobulle n'est pas un nom. `MatIcon` impose `role="img"`, un rôle qui ne prend pas son nom de son contenu : une icône à seule infobulle est annoncée comme un graphique anonyme. Le `matTooltip` est la description, l'`aria-label` le nom, et les deux se posent ensemble. `npm run icon-labels-check` refuse une icône portant `aria-label`, `aria-labelledby` ou `matTooltip` sans `aria-hidden="false"` statique, et une icône ainsi exposée sans `aria-label` ni `aria-labelledby`.
+- Une infobulle n'est pas un nom. `MatIcon` impose `role="img"`, un rôle qui ne prend pas son nom de son contenu : une icône à seule infobulle est annoncée comme un graphique anonyme. Le `matTooltip` est la description, l'`aria-label` le nom, et les deux se posent ensemble.
 - La couleur n'est jamais seule : doublez-la d'un texte, d'une icône ou d'une initiale. Une infobulle n'existe pas au tactile, ni au clavier sur un élément qui ne prend pas le focus (`<span>`, `<td>`) : son texte s'y double d'un `<span class="visually-hidden">`, parce qu'un `aria-label` sur un élément sans rôle n'est pas lu de façon fiable.
-- Toute couleur écrite par le dépôt est mesurée avant d'être commise, hors jetons `--mat-sys-*` que `mat.theme()` fournit conformes. Le seuil est 4,5:1 pour du texte et 3:1 pour un composant ou un anneau de focus, mesuré sur les deux surfaces, claire et sombre, puisque le thème compile les deux. Le mesureur est `core/testing/contrast.ts` : un chiffre qu'un test peut rejouer vaut mieux qu'un chiffre relevé une fois. Une opacité sur du texte est une mesure à refaire, pas un détail de style (une `opacity: 0.5` sur une encre déjà atténuée a déjà fait tomber une cellule de grille à 2,2:1).
-- L'accent de marque est borné dans les deux schémas. La clé `accent` de `BRANDING_COLORS` est choisie par un exploitant qui regarde souvent la surface claire. `core/branding.ts` plafonne donc sa clarté OKLCH en clair et la plancher en sombre, et `branding.spec.ts` le mesure sur des accents pastel volontairement mauvais. Relever une des bornes sans refaire la mesure rend l'anneau de focus des grilles invisible sous 3:1.
+- Toute couleur écrite par le dépôt est mesurée avant d'être commise, hors jetons `--mat-sys-*` que `mat.theme()` fournit conformes. Le seuil est 4,5:1 pour du texte et 3:1 pour un composant ou un anneau de focus, mesuré sur les deux surfaces, claire et sombre, puisque le thème compile les deux. Une opacité sur du texte est une mesure à refaire, pas un détail de style (une `opacity: 0.5` sur une encre déjà atténuée a déjà fait tomber une cellule de grille à 2,2:1).
 
 ### Tableaux, liens, gestes
 
-- Un tableau porte une `<caption>` masquée qui dit ce qu'il compte et sur quel périmètre, et ses en-têtes portent leur `scope`, y compris un `<th mat-header-cell>`, dont Material n'écrit jamais le `scope`. `npm run table-headers-check` refuse un `<th>` qui n'en porte pas.
-- Un lien qui ouvre une nouvelle fenêtre le dit. La directive `NewWindowLink` (`shared/new-window-link.ts`, sélecteur `a[target="_blank"]`) ajoute « (nouvelle fenêtre) » en texte masqué, et `pages.css` dessine une flèche après un lien texte. Un lien nommé par un `aria-label`, qui masque son contenu, porte la mention dans ce libellé par `newWindowLabel(…)`. `npm run new-window-check` refuse un composant qui ouvre une nouvelle fenêtre sans importer la directive, et un `aria-label` qui ne passe pas par `newWindowLabel`. Ne touchez pas au `rel` : le `noreferrer` des liens de l'espace animateur empêche le jeton de son URL de partir dans le `Referer`. Avant d'annoncer une nouvelle fenêtre, demandez-vous si elle est utile : les pages légales s'ouvrent depuis l'espace dans le même onglet, et « Retour » y ramène.
-- Un saut de ligne entre un texte et un lien n'est pas un espace : Angular retire un nœud fait de blancs seuls. Terminez la première ligne par `&ngsp;`. `npm run inline-spacing-check` refuse un `<ng-container i18n>` ou un élément en ligne suivi, à la ligne, d'un lien ou d'un autre élément en ligne.
+- Un tableau porte une `<caption>` masquée qui dit ce qu'il compte et sur quel périmètre, et ses en-têtes portent leur `scope`, y compris un `<th mat-header-cell>`, dont Material n'écrit jamais le `scope`.
+- Un lien qui ouvre une nouvelle fenêtre le dit. La directive `NewWindowLink` (`shared/new-window-link.ts`, sélecteur `a[target="_blank"]`) ajoute « (nouvelle fenêtre) » en texte masqué, et `pages.css` dessine une flèche après un lien texte. Un lien nommé par un `aria-label`, qui masque son contenu, porte la mention dans ce libellé par `newWindowLabel(…)`. Ne touchez pas au `rel` : le `noreferrer` des liens de l'espace animateur empêche le jeton de son URL de partir dans le `Referer`.
+- Un saut de ligne entre un texte et un lien n'est pas un espace : Angular retire un nœud fait de blancs seuls. Terminez la première ligne par `&ngsp;`.
 - Tout geste à la souris a un jumeau clavier (WCAG 2.5.7). Déplacer une affectation passe uniquement par « Vers un autre siège… » de « Simuler un changement », dans le panneau du siège, qui ouvre `shared/deplacement-dialog.ts` ; il n'y a pas de glisser-déposer. Une cellule qui ouvre un détail est un arrêt clavier (le tableau croisé des contraintes : tabindex itinérant, Entrée), jamais un `(click)` sur un `<td>` seul.
 - Les raccourcis à une touche se coupent (WCAG 2.1.4) : une case dans le dialogue « ? » et dans Paramètres, onglet Instance, réglage du navigateur (`core/single-key-shortcuts.ts`). Un nouveau raccourci passe par `KeyboardShortcutsService`, qui respecte ce réglage.
-- Une longue liste se filtre, elle ne se déroule pas : `app-selection-recherche` au-delà de quelques dizaines d'entrées. Avec 153 animateurs, un menu déroulant coûte 153 flèches au clavier.
-- Une grille se parcourt aux flèches (roving tabindex). N'écrivez `role="grid"` que si la structure lignes/cellules existe et que les flèches la parcourent : l'attribut fait basculer le lecteur d'écran en mode application, et une grille qui ne bouge pas aux flèches se lit moins bien qu'un tableau ordinaire. Une table en lecture seule reste un `<table>` natif.
+- Une longue liste se filtre, elle ne se déroule pas : `app-selection-recherche` au-delà de quelques dizaines d'entrées.
+- Une grille se parcourt aux flèches (roving tabindex). N'écrivez `role="grid"` que si la structure lignes/cellules existe et que les flèches la parcourent : l'attribut fait basculer le lecteur d'écran en mode application, et une grille qui ne bouge pas aux flèches se lit moins bien qu'un tableau ordinaire.
 
 ### Ce qui tient ces conventions
 

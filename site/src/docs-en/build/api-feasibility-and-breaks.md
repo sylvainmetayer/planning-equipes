@@ -73,11 +73,6 @@ Three clarifications of the contract. A pair is really a triplet stand x timeslo
 
 It is a read of the persisted plan, under the current legal parameters ("with what I declare today, what is left to organise"), never a solve. With no plan: empty report, `journeesAnalysees` at zero, no error.
 
-- `journees[]`: one entry per staff member and per day that owes or lists a break, sorted by date then name, with `mineur` (the scale), `sequences[]` and `pausesPlanifiees[]`.
-- `sequences[]`: the uninterrupted work sequences over the seats' effective windows, merged when the gap between two is shorter than the legal break. Each `pausesDues[]` carries `debut` and `fin`, `heureLimite` (at the latest; `debut` never exceeds it), `dureeMinutes` (the edition's, at least 30 for a minor), the stand held during the break, `relais[]`, `relaisDisponible` and `simultanee`. A twelve-and-a-half-hour sequence owes two, the second six hours twenty after the first.
-- `pausesPlanifiees[]`: the gaps of at least the legal break between two sequences, typically the midday handover.
-- `journeesAnalysees`, `pausesDues`, `relaisManquants`, `message`: the screen's counters and its sentence.
-
 The rotation lays down, on each stand and each day, the breaks one after the other as late as possible: the first one handled is the one whose limit time is the latest, the next ends where the previous begins, so that a single person of the stand is out at a time. A break does not start too early either: what remains of the sequence must fit under the threshold. When the windows leave no room (three people over twelve hours in a row), the break is laid at the start of its window and `simultanee` says so; the plan is not modified. An unknown birth date is read on the adult scale, the adult break always being due. Only one break rule exists ([decision 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)); the rules themselves are in [legal rules and breaks](regles-legales-et-pauses.md).
 
 The same read serves the individual schedule: `pauses[]` of `GET /api/espace-animateur/{jeton}` (on the published plan), its PDF ("Break from 18:20 to 18:50 (30 min)" under the shift that owes it) and its calendar feed. The PDF also carries the meal break, which is not the legal break: it is the rule the organisation gives itself, one hour by default, in the midday and evening windows of the legal parameters. When the legal break falls within the meal break, a single card says so ("Meal from 13:00 to 14:00 (60 min), legal break included"): two cards would make people read two obligations for a single moment.
@@ -85,9 +80,5 @@ The same read serves the individual schedule: `pauses[]` of `GET /api/espace-ani
 ## Meal logistics
 
 `GET /api/pauses/intendance` is the same read, counted instead of named: per day and per window, how many people are on break, hour by full hour and by location. The breaks report (`GET /api/pauses`) says who goes out and when; this one says how many meals to prepare and where to take them.
-
-- `journees[].fenetres[]`: one table per declared window, with `tranches[]` (start of each band, aligned on the hour and not on the start of the window: 12:15-13:45 reads 12-13 then 13-14, the width being `pasMinutes`), `emplacements[]` and the totals.
-- `emplacements[].personnes[]` and `mineurs[]`: one count per band. `total` counts the distinct people of the window, never the sum of `personnes[]`, which counts someone once per hour their break crosses.
-- `message` says why the report is empty when it is (nothing solved, no window, no day crossing a window): "0" and "nothing is solved" are not the same screen.
 
 The place is the location of the stand that the person leaves when the break begins, where the food has to be brought. The time is that at which `PauseAnalyzer` places the break, as early as possible in the free gap, and not the one `FenetreRepas.auPlusTard` would prefer, so that the two screens read the same day the same way. Nobody is named and minors are counted: neither name nor birth date leaves. `GET /api/pauses/intendance/export` is the same list flattened (`jour;fenetre;emplacement;tranche;personnes;dont mineurs`), because it leaves the tool to go to catering. The organisation of the meals themselves stays outside the tool: this point exposes only the figure that only the schedule knows.

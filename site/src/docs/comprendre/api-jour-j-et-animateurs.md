@@ -27,13 +27,13 @@ La borne d'une journée n'est ni minuit ni une heure d'exploitation fixe : c'est
 | Annuler ne rend pas les sièges | Qui tient un siège est une décision : supposer que l'ancien occupant le récupère effacerait un remplacement appliqué entre-temps |
 | L'annulation retire le jour de la fiche, quelle que soit la façon dont il y est entré | La fiche ne garde pas qui a écrit un jour : un jour déclaré de longue date et le jour d'une absence sont le même fait |
 
-Un seul refus, en `400` : un siège à libérer couvert par un verrou (le message nomme le stand et l'heure et invite à le lever d'abord). Un jour indisponible n'a ni raison ni auteur : les champs `raison`, `creeParUtilisateurId` et `creeLe` des entrées d'absence restent sur le fil, vides, pour que le contrat de l'écran ne bouge pas. Rien ici ne lance de résolution ni n'envoie de courriel : l'écran affiche le compte de la [publication](plan-verrous-et-publication.md) et renvoie vers son bouton.
+Un seul refus, en `400` : un siège à libérer couvert par un verrou (le message nomme le stand et l'heure et invite à le lever d'abord). Un jour indisponible n'a ni raison ni auteur : les champs `raison`, `creeParUtilisateurId` et `creeLe` des entrées d'absence restent sur le fil, vides, pour que le contrat de l'écran ne bouge pas.
 
 ## Banc de touche
 
 `GET /api/banc-de-touche/{creneauId}` (paramètres `standId` et `posteId`) dit qui n'est pas de service sur un créneau et pourquoi il ne pourrait pas l'être. `GET /api/banc-de-touche` sans créneau répond sur le premier créneau que le plan pourvoit et le nomme dans `creneauId`. La réponse lit le dernier plan enregistré, sans solveur. L'écran envoie `standId` et `posteId` à chaque appel, vides quand ils ne s'appliquent pas : le serveur lit une valeur vide comme absente.
 
-Ne rien avoir à dire n'est pas une erreur. Le référentiel porte légitimement plus de créneaux que le plan (aucun stand ouvert, ou créneau dérivé après la dernière résolution) : un `404` ouvrait alors l'écran sur « Créneau inconnu » pour un créneau bien réel. Le champ `statut` distingue trois cas, et `404` reste réservé à un créneau absent de l'édition.
+Ne rien avoir à dire n'est pas une erreur. Le champ `statut` distingue trois cas, et `404` reste réservé à un créneau absent de l'édition.
 
 | `statut` | Sens |
 | --- | --- |
@@ -57,7 +57,7 @@ Les raisons ne sont pas réécrites ici. Chacune porte le `contrainte` d'une rè
 
 `disponible` implique `!degradeLePlan`, jamais l'inverse : reprendre le siège de quelqu'un qui casse déjà une règle peut en casser une autre sans que le plan empire. `delta` chiffre l'écart au plan actuel, ce qui suppose de sonder aussi l'occupant.
 
-La garantie face à l'assistant de réparation tient en une implication : tout animateur `disponible` est un candidat que `suggererReparations` propose sur le même siège (`CreneauAvailabilityCoherenceTest`). La réciproque est fausse volontairement : le second filtre de l'assistant lit les écarts du siège match par match, et le reproduire ici dupliquerait cette analyse. Tous les motifs applicables sont listés, pas seulement le plus bloquant : savoir que lever l'indisponibilité en laisserait trois autres derrière aide à décider s'il faut négocier.
+La garantie face à l'assistant de réparation tient en une implication : tout animateur `disponible` est un candidat que `suggererReparations` propose sur le même siège (`CreneauAvailabilityCoherenceTest`).
 
 « Compétence absente » n'est pas une exclusion : l'appréciation est une contrainte medium (`appreciationIncompatible`), donc un motif de niveau `MEDIUM` sur une ligne qui peut rester `disponible`. Un renfort (typologie polyvalente) n'en porte jamais, `Animateur.hasCompetenceFor` le jugeant compétent partout.
 
@@ -76,7 +76,7 @@ Ce que la date figée remplace :
 - le passé que le solveur fige ([décision 0044](repo:docs/decisions/0044-le-passe-est-fige.md)) : les places des créneaux commencés à cet instant sont reprises du plan enregistré et épinglées, ce qui permet de répéter une résolution « pendant l'événement » hors saison ;
 - le repère du jour de l'espace animateur, calculé dans le navigateur : `GET /api/espace-animateur/{jeton}` porte `dateDuJourFigee` et `heureDuJourFigee` (nuls là où l'horloge simulée n'est pas autorisée) que la page substitue à la date du téléphone.
 
-Une heure fixe donne le même 14h30 à chaque rechargement ; sans heure, les créneaux passent derrière au fil de l'après-midi. Restent hors de portée, volontairement : le statut mineur ou majeur (dérivé de la date de naissance contre la date du créneau, un mock pourrait faire travailler un mineur de nuit), l'horodatage de ce qui est écrit (`creeLe`, dates de publication et d'instantané), la sauvegarde de nuit, les travaux du solveur et les codes de l'espace. Le réglage est persisté en table `horloge_jour_j`, non cloisonnée par édition (c'est l'horloge du serveur), pour survivre à un rechargement à chaud.
+Restent hors de portée, volontairement : le statut mineur ou majeur (dérivé de la date de naissance contre la date du créneau, un mock pourrait faire travailler un mineur de nuit), l'horodatage de ce qui est écrit (`creeLe`, dates de publication et d'instantané), la sauvegarde de nuit, les travaux du solveur et les codes de l'espace. Le réglage est persisté en table `horloge_jour_j`, non cloisonnée par édition (c'est l'horloge du serveur), pour survivre à un rechargement à chaud.
 
 ## Affichage mural
 

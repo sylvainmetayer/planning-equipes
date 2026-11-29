@@ -4,105 +4,101 @@ twin: installer/rgpd
 
 # Keep your instance's GDPR register
 
-If you host an instance for an organisation other than your own, three obligations arise at the first hosting, even a free one: a processing agreement (art. 28), a record of processing activities (art. 30) and a breach notification procedure (art. 33). This page has you keep the register; the [agreement](rgpd-sous-traitance.md) and the [breach procedure](rgpd-atteinte-aux-donnees.md) each have their own guide, and [what the instance keeps and does not erase](rgpd-limites-a-consigner.md) goes in the register as it is. None is a document you produce once: the agreement is signed before going into production, the register is kept up and the procedure is decided **before** you need it.
+If you host an instance for an organisation other than your own, three obligations arise at the first hosting, even a free one: a processing agreement (art. 28), a record of processing activities (art. 30) and a breach notification procedure (art. 33, [its guide](rgpd-atteinte-aux-donnees.md)). The agreement is signed before going into production, the register is kept up, the procedure is decided **before** you need it. [What the instance keeps and does not erase](rgpd-limites-a-consigner.md) goes in the register as it is.
 
-> **This is not legal advice.** The exact classification of the data controller in an association and the scope of the assistance commitment deserve a lawyer's look.
+> **This is not legal advice.** The exact qualification of the controller in an association and the scope of the assistance undertaking deserve a lawyer's eye.
 
-Hardening is in [`securite.md`](securite.md), operations in [`exploitation.md`](exploitation.md); here is what you must have written before hosting someone else's instance, and what is kept up afterwards.
+Hardening is in [`securite.md`](securite.md), operation in [`exploitation.md`](exploitation.md).
 
 ## Who is what
 
 | Role | Who | Why |
 | --- | --- | --- |
-| Data controller | The organiser | They are the employer or the principal of the people scheduled: they decide the purposes and means. It is **their** information that fills the `LEGAL_*` variables (see the legal notice in [`exploitation.md`](exploitation.md)) |
-| Processor | Whoever hosts the instance | They process personal data **on behalf of** the controller, without deciding the purpose |
-| Sub-processors | Infrastructure host, SMTP relay, Bugsink, Cloudflare | Each exists only if the corresponding building block runs (see [the entry template](rgpd.md#remplir-une-entrée-du-registre)) |
+| Controller | The organiser | Employer or principal of the people scheduled, it decides the purposes and means. **Its** information fills the `LEGAL_*` variables ([legal notices](mentions-legales.md)) |
+| Processor | Whoever hosts the instance | It processes personal data **on behalf of** the controller, without deciding the purpose |
+| Sub-processors | Infrastructure host, SMTP relay, Bugsink, Cloudflare | Each exists only if the matching component runs (see [the entry template](rgpd.md#remplir-une-entrée-du-registre)) |
 
-The services the application uses (SMTP relay, error tracking) have their own analysis in the GDPR section of [`observabilite.md`](observabilite.md#rgpd); what follows covers the other direction: the host's role towards their client.
+The GDPR analysis of the services the application uses (SMTP relay, error tracking) is in [`observabilite.md`](observabilite.md#rgpd); what follows covers the host's role towards its client.
 
-## Keep the record of processing activities (art. 30)
+## Sign the processing agreement
 
-The exemption for organisations under 250 employees **does not apply** to a
-regular processing, and hosting a staff schedule is one.
+Before the first production release, even for free hosting, you sign with your client a document whose content art. 28 imposes (not a commercial contract: two pages are enough for a lone integrator and an association). A standalone document is enough; the day general terms of sale exist, it becomes their appendix.
 
-The register to keep is the **processor's** (art. 30.2), which has only five
-mandatory headings (the purposes, which belong to the controller, are not among them):
+| Point imposed by art. 28.3 | What it holds here |
+| --- | --- |
+| Subject, duration, nature and purpose | Hosting and operation of a team-scheduling tool, for the duration of the provision |
+| Categories of data and people | The base of the [entry template](rgpd.md#remplir-une-entrée-du-registre), including **minors**: that word justifies the reinforced measures |
+| Processor's obligations | Act only on documented instruction, confidentiality of authorised persons, security measures, **no sub-processing without authorisation**: name in the document the components of the sub-processor list |
+| Fate of the data at the end of the contract | Return or deletion, **at the controller's choice**, to be settled explicitly. Return through the SQL export ([exports and archives](../comprendre/exports-et-archives.md)), deletion through the purge procedure of [`exploitation.md`](exploitation.md) |
+| Assistance | Help with data-subject requests, and **breach notification without delay**: copy the clause and the committed delay from [the breach procedure](rgpd-atteinte-aux-donnees.md) |
+| Audit | Making available the instance's register and the description of its hardening ([Expose the instance on the Internet](securite.md)) |
 
-1. the identity and contact details of the host, and those of **each**
-   controller on whose behalf they act;
+Do not copy a generic DPA template: they are written for multi-client SaaS providers and promise what a lone integrator cannot keep (on-call duty, on-site audit, certified sub-processors), and an obligation signed but not kept is an enforceable commitment. Start from the CNIL's template for small organisations.
+
+## Keep the record of processing (art. 30)
+
+The exemption for bodies under 250 employees **does not apply** to regular processing, and hosting a staff schedule is one. The register to keep is the **processor's** (art. 30.2), with five headings:
+
+1. the identity and contact details of the host and of **each** controller it acts for;
 2. the categories of processing carried out for each;
-3. transfers outside the EU, where applicable;
+3. transfers outside the EU, if any;
 4. the sub-processors;
 5. a general description of the security measures.
 
-Categories of data and retention periods are not required of a processor.
-The [entry template](rgpd.md#remplir-une-entrée-du-registre) keeps them anyway: it is the CNIL (the French data protection authority) model, and it serves
-as a handover sheet when someone else takes over the instance.
-
-The register does not live in the repository, because it names clients. Keep it in a spreadsheet or
-a versioned document outside the repository, with **one entry per hosted instance**.
+Categories of data and retention periods are not required of a processor; the [entry template](rgpd.md#remplir-une-entrée-du-registre) keeps them anyway (the CNIL's model), and it serves as a handover sheet when somebody else takes over the instance. The register names clients: keep it outside the repository, in a spreadsheet or a versioned document, with **one entry per hosted instance**.
 
 ## Fill in a register entry
 
-The baseline is **identical for all instances**: it is the same
-application, the same data model, the same measures. Only the
-"variable" block is filled in per client, and it is filled in **when you
-fill in `.env.prod`**: the two lists overlap.
+The base is **identical for every instance** (same application, same model, same measures); only the variable block is filled per client, **at the same time as the `.env.prod`**.
 
-### The common baseline
+### The common base
 
 | Heading | Content |
 | --- | --- |
 | Categories of people | Staff members, **including minors**; supervisors and managers |
-| Categories of data | Last name, first name, **date of birth**, e-mail address (optional), **phone number (optional, to call a replacement on the event day)**, skills, assignment wishes, unavailability days, **two access tokens** (the staff espace's and the calendar subscription's), **the organisation's wall display links (hashed token, label, date of last access)**, assignments and swaps, **self-service availability declarations, including a free-text comment**, **carpool requests (teammates named; until 5.0, the requests rejected or cancelled in 3.x, with the free-text reason the organisation attached to them, archived by the 4.0 migration)**, schedule snapshots, sessions and access logs, **action history (identifiers and field names, no values)**, **the result of each e-mail sent to a staff member (sent or failed, and why, with no address or content)**, **a staff member's emergency contact and legal representative (name and phone, optional: third-party data)**, **the phone number and contact address the organisation publishes to its staff, per edition, often a coordinator's personal number, hence personal data of the supervisory staff, shown to all staff members of the edition** |
-| Processing carried out | Hosting, scheduling and solving, **display of the day's work schedule on a control-room screen (first name and initial by default)**, **import of a spreadsheet of staff supplied by the organisation (processed in memory, never kept)**, sending e-mails (access codes, individual schedules, swap notifications, **automatic night reminders and follow-ups**) **and recording their result**, backup, **logging of admin actions**, purge |
-| Recipients | The organiser through the admin interface; the staff member through their espace **and through the calendar application to which they give their subscription address**; the other staff members for the visible part of the schedule (see [`securite.md`](securite.md)); **anyone standing in front of a wall display screen**; the SMTP relay |
-| Security measures | TLS and HSTS; CSP and `Referrer-Policy` headers (**tokens travel in the URL**); session encryption; rate limiting on espace codes and lockout of the login form; origin reachable only through the reverse proxy; automatic nightly backup by `pg_dump`, rotated in a dedicated volume, whose **encrypted off-machine copy remains the operator's responsibility** (see the backup in [`exploitation.md`](exploitation.md)) |
+| Categories of data | Name, first name, **date of birth**, e-mail address (optional), **phone (optional, to call a replacement on the day)**, skills, assignment wishes, unavailable days, **two access tokens** (staff space and calendar subscription), **wall-display links** (hashed token, label, last access), assignments and swaps, **availability declarations, including a free comment**, **carpool requests** (named teammates; until 5.0, the requests rejected or cancelled in 3.x, free-text reason included, archived by the 4.0 migration), schedule snapshots, sessions and access logs, **action history** (ids and field names, no values), **outcome of each e-mail to a staff member** (sent or failed, and why, with no address or content), **emergency contact and legal representative** (name and phone, optional: a third party's data), **phone and contact address published by the organisation to its staff, per edition** (often a coordinator's personal number: personal data of the supervisors, shown to every staff member of the edition) |
+| Processing carried out | Hosting, scheduling and solving, **display of the day's schedule on a control-room screen** (first name and initial by default), **import of a staff file** (processed in memory, never kept), sending e-mails (access codes, individual schedules, swaps, **night reminders and follow-ups**) **and recording their outcome**, backup, **logging of admin actions**, purge |
+| Recipients | The organiser through administration; the staff member through their space **and the calendar application to which they give their subscription address**; other staff for the visible part of the schedule ([`securite.md`](securite.md)); **anyone in front of a wall display**; the SMTP relay |
+| Security measures | TLS and HSTS; CSP and `Referrer-Policy` headers (**tokens travel in the URL**); session encryption; rate limiting on space codes and lockout of the sign-in form; origin unreachable other than through the reverse proxy; nightly `pg_dump` backup rotated in a dedicated volume, whose **encrypted off-machine copy remains the operator's responsibility** ([`exploitation.md`](exploitation.md)) |
 
 ### The variable block, per instance
 
 | Heading | Where to read it |
 | --- | --- |
-| Data controller and contact | `responsable-traitement` and `contact` keys of `LEGAL_MENTIONS` |
-| Declared legal basis | `base-legale` key of `LEGAL_MENTIONS` |
-| Announced retention period | `conservation` key of `LEGAL_MENTIONS`; see [the retention limit](rgpd-limites-a-consigner.md#aucune-purge-automatique) |
-| Infrastructure host | `hebergeur` key of `LEGAL_MENTIONS` |
+| Controller and contact | keys `responsable-traitement` and `contact` of `LEGAL_MENTIONS` |
+| Declared legal basis | key `base-legale` of `LEGAL_MENTIONS` |
+| Announced retention period | key `conservation` of `LEGAL_MENTIONS`; see [the retention limit](rgpd-limites-a-consigner.md#aucune-purge-automatique) |
+| Infrastructure host | key `hebergeur` of `LEGAL_MENTIONS` |
 | SMTP relay | `MAIL_HOST` |
 | Error tracking | `SENTRY_DSN` set ⇒ Bugsink, EU hosting, **no transfer to declare** |
-| Audience measurement | `CLOUDFLARE_WEB_ANALYTICS_TOKEN` set ⇒ **transfer outside the EU to declare**. The default is empty: setting nothing is enough to turn it off. This was not always so: the `%prod` profile used to carry the publisher's token ([`observabilite.md`](observabilite.md)) |
-| Update check | On a tagged version, the **logged-in administrator's** browser asks `api.github.com` whether a more recent release exists (see [`versioning.md`](versioning.md)). No staff data leaves: the call is made only once the administrator session is confirmed, the staff espace never makes it, and only the administrator's IP address reaches GitHub Inc. (United States). It is therefore not a processing of staff data to declare in the register, but the privacy policy says so all the same, since nothing turns it off through an empty variable, unlike the two tools above. An operator who wants to turn it off removes `https://api.github.com` from `connect-src` in `CSP` (see [the browser headers](securite-navigateur.md#réglage)) |
-| Outgoing webhooks | Configured in Settings › Instance ⇒ Slack, Discord, Telegram, a Matrix bridge or an automation tool receive the application's events. **No personal data leaves**: counts and technical identifiers (edition, snapshot, delivery), never a name, first name, address, date of birth or token, which `WebhookFormatsTest` checks on every event and every format. No recipient of staff data to declare; deliveries are kept 30 days, outside the SQL export |
-| Weather service (`METEO_URL`) | Technical recipient, **with no personal data**: each morning, the rounded coordinates (to 0.01°) of the event's places and the dates go to Open-Meteo, with the server's IP address, never a browser's. Nothing to add to the categories of data; `METEO_ENABLED=false` turns it off |
-| Notification contact and their deputy | Named in the agreement (see [whom to call](rgpd-atteinte-aux-donnees.md#qui-on-appelle)): **a person, not a generic address** |
+| Audience measurement | `CLOUDFLARE_WEB_ANALYTICS_TOKEN` set ⇒ **transfer outside the EU to declare**. The default is empty: setting nothing switches it off (the `%prod` profile once carried the publisher's token, see [`observabilite.md`](observabilite.md)) |
+| Update check | On a tagged version, the **signed-in administrator's** browser asks `api.github.com` whether a newer release exists ([`versioning.md`](versioning.md)). No staff data leaves: only the administrator's IP address reaches GitHub Inc. (United States), the staff space never does it. Nothing to declare in the register, but the privacy policy says so, since no empty variable switches it off. To switch it off, remove `https://api.github.com` from `connect-src` in `CSP` ([the browser headers](securite-navigateur.md#réglage)) |
+| Outgoing webhooks | Settings › Instance ⇒ Slack, Discord, Telegram, a Matrix bridge or an automation tool receive the events. **No personal data**: counts and technical ids, never a name, address, date of birth or token (`WebhookFormatsTest` checks every event and format). Deliveries kept 30 days, outside the SQL export |
+| Weather service (`METEO_URL`) | Technical recipient, **no personal data**: each morning the rounded coordinates (0.01°) of the places and the dates go to Open-Meteo with the server's IP address, never a browser's. `METEO_ENABLED=false` switches it off |
+| Notification contact and deputy | Named in the agreement ([whom to call](rgpd-atteinte-aux-donnees.md#qui-on-appelle)): **a person, not a generic address** |
 | Dates | Start and end of the hosting |
 
-## Keep the log of purges and restores
+## Keep the purge and restore log
 
-The purge procedure in [`exploitation.md`](exploitation.md) ends with "note the date and scope in the
-record of processing". Here is the expected form: one row per operation,
-in the same document as the register:
+The purge procedure of [`exploitation.md`](exploitation.md) ends with "note the date and scope in the register": one line per operation, in the same document as the register.
 
 | Column | Content |
 | --- | --- |
 | Date | Date of the operation |
 | Nature | Retention purge, deletion on request, or restore |
 | Scope | Edition deleted, or staff record; deletion cascades over the tables carrying `edition_id` |
-| Archived dump | Reference of the encrypted backup taken before the operation |
-| Check | Staff espace **and subscription address** of a deleted token indeed answering `404` |
+| Dump archived | Reference of the encrypted backup taken before the operation |
+| Check | Staff space **and subscription address** of a deleted token answering `404` |
 
-A manual purge with nothing in writing proves nothing. Only this log makes
-the period announced by the `conservation` key of `LEGAL_MENTIONS` tenable.
+A manual purge with no written trace proves nothing: only this log makes the period announced by the `conservation` key tenable.
 
-## Maintenance rhythm
+## The maintenance rhythm
 
 | When | What |
 | --- | --- |
-| Before each first production release | Processing agreement signed on both sides (see [the agreement](rgpd-sous-traitance.md)), then creation of the register entry (see [the entry template](rgpd.md#remplir-une-entrée-du-registre)) |
-| At each change of third-party block | Update the sub-processors and transfers, because a change of environment variable is a change to the register |
-| At each purge or restore | One row in the log (see [the purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations)) |
-| At each breach, notified or not | One row in the breach log (see [whom to call](rgpd-atteinte-aux-donnees.md#qui-on-appelle)); art. 33.5 makes no distinction |
-| Once a year, after the event | Review of all entries, at the same time as the purge |
-| At the end of hosting | Fate of the data settled and carried out, date entered in the register |
-
-This register costs little if it starts with the first client, a lot if it
-starts with the fifth.
+| Before each first production release | Agreement signed on both sides, then creation of the register entry |
+| At each change of third-party component | Update the sub-processors and transfers: an environment-variable change is a register change |
+| At each purge or restore | One line in the purge log |
+| At each breach, notified or not | One line in the [breach log](rgpd-atteinte-aux-donnees.md#qui-on-appelle); art. 33.5 makes no distinction |
+| Once a year, after the event | Review of all entries, with the purge |
+| At the end of hosting | Fate of the data decided and carried out, date entered in the register |

@@ -7,14 +7,7 @@ You will be able to read the rule catalogue with its weights, breaches and floor
 
 ## The analysis catalogue
 
-`GET /api/constraints` serves the catalogue of [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java) enriched with the result of the last analysis. Each entry carries:
-
-| Field | Meaning |
-| --- | --- |
-| `poids` | the deployment's value, overridden by what the edition has saved |
-| `protegee` | a public-order or minor-safety rule: the UI asks for confirmation before it is disabled |
-| `dosable` | the MEDIUM rules of "Qualité d'organisation" (organisation quality), the only ones whose relative importance varies from one organiser to another |
-| `remediation` | the lever the organiser really has on the rule (recruit, open a stand later, lower a weight). The answer to a legal rule is never "change a setting"; never empty |
+`GET /api/constraints` serves the catalogue of [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java) enriched with the result of the last analysis.
 
 The view also carries `contraintesAdHocEnCause`: the ad hoc exceptions entered by hand that the last analysis still finds in breach, the most breached first, with their id, their reason and their number of breaches. It answers "which of my exceptions" when an ad hoc rule shows twelve matches. The list is empty when the plan honours all of them, and when nothing has been analysed.
 
@@ -75,15 +68,13 @@ The analysis lives in memory and the plan in the database. A restart is therefor
 
 `POST /api/contraintes-ad-hoc` answers **400**, with a message naming the two exceptions, when the submitted constraint cannot be satisfied at the same time as an exception already saved. The scenario import applies the same check to the whole set. What is refused, what passes deliberately and why no numeric cap exists: [ad hoc exceptions](exceptions-ad-hoc.md).
 
-Saving a constraint again **under its own id** is never refused: the submitted version replaces the previous one. This is the only way to modify an exception, since the API exposes only `POST` and `DELETE`. Everything is replaced except the **author**: `creeParUtilisateurId` is set by the server at creation (the account of the request, `admin` or `mcp`, or the server gesture `jour-j` or `collecte`: a role, never a person) and no write changes it. The value a client sends is ignored. A scenario import creates its adjustments in the name of the importing account; an edition duplication and an SQL dump copy the author as is.
+`POST /api/contraintes-ad-hoc` answers **400**, with a message that names the two exceptions, when the submitted constraint contradicts an exception already saved; the scenario import applies the same check to the whole set ([ad hoc exceptions](exceptions-ad-hoc.md)).
 
 ## Explaining an assignment
 
 `GET /api/postes/{posteId}/explication` targets a single seat of the saved plan, **already solved and never solved again**. The plan is prepared on the server side as a solve prepares it (disabled constraints, the edition's weights and quotas); the MCP tool `analyser_affectation` reads the same thing. A plan sent by the screen would not carry these rules: explained bare, it would blame the holder for a constraint the organiser has switched off.
 
 "Respected" only means that no breach was found for this precise seat, not that the constraint applies to it: the UI does not present it as a mark of satisfaction.
-
-`POST /api/postes/{posteId}/simulation-swap` scores a candidate it is pointed to, on a plan the caller sends, without persisting anything. No screen calls it and the route is deprecated until 5.0: `GET /api/postes/{posteId}/simulation?animateur=A` scores the same change on the saved plan, with the edition's settings.
 
 ## Moving an assignment by hand
 
