@@ -93,7 +93,7 @@ function preparer(etat: EtatEdition): Etape {
   };
 }
 
-function calculer(etat: EtatEdition): Etape {
+function computeStep(etat: EtatEdition): Etape {
   const { resolution } = etat;
   if (resolution.solveEnCours) {
     return {
@@ -228,7 +228,14 @@ function bilan(etat: EtatEdition): Etape {
 
 /** The six steps with their status, in the order of the cycle. */
 export function buildEtapes(etat: EtatEdition): Etape[] {
-  return [preparer(etat), calculer(etat), relire(etat), diffuser(etat), jourJ(etat), bilan(etat)];
+  return [
+    preparer(etat),
+    computeStep(etat),
+    relire(etat),
+    diffuser(etat),
+    jourJ(etat),
+    bilan(etat),
+  ];
 }
 
 /**
@@ -236,7 +243,7 @@ export function buildEtapes(etat: EtatEdition): Etape[] {
  * it the assessment, otherwise the first step of the cycle not complete — the
  * last one when everything is.
  */
-export function etapeEnCours(etapes: readonly Etape[]): EtapeId {
+export function currentStep(etapes: readonly Etape[]): EtapeId {
   const open = (id: EtapeId) => etapes.find((etape) => etape.id === id)?.statut === 'encours';
   if (open('bilan')) {
     return 'bilan';
@@ -244,8 +251,8 @@ export function etapeEnCours(etapes: readonly Etape[]): EtapeId {
   if (open('jourj')) {
     return 'jourj';
   }
-  const premiere = etapes.find((etape) => etape.statut === 'encours');
-  return premiere?.id ?? 'diffuser';
+  const first = etapes.find((etape) => etape.statut === 'encours');
+  return first?.id ?? 'diffuser';
 }
 
 /** What still blocks the next step, then what is worth a look — every line leads to the screen that settles it. */
@@ -474,6 +481,6 @@ export function buildATraiter(etat: EtatEdition): LigneATraiter[] {
 }
 
 /** What the counter of the band says: the lines that need a decision, not the notes. */
-export function compterATraiter(lignes: readonly LigneATraiter[]): number {
+export function countToDo(lignes: readonly LigneATraiter[]): number {
   return lignes.filter((ligne) => ligne.gravite !== 'info').length;
 }

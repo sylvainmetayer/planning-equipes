@@ -1,6 +1,6 @@
 // What the day book reads: the days of the plan with their state and what is
 // wrong with each, and the one read of the plan the three « Relire » pages
-// share. Pure but for `chargerDonnees`, which only calls the services it is given.
+// share. Pure but for `loadReviewData`, which only calls the services it is given.
 
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { parseDateKey } from '../../core/date-utils';
@@ -19,7 +19,7 @@ import { PlanningStateService } from '../../core/planning-state.service';
 import { JourEvenement, SyntheseJournee, planningDays, syntheseJournee } from '../journee/journee';
 
 /** The plan and the analyses the day page and the rail draw from; a failed analysis is `null`, never a failed page. */
-export interface DonneesRelecture {
+export interface ReviewData {
   planning: PlanningEvenement;
   typologies: TypologieItem[];
   pauses: RapportPauses | null;
@@ -29,10 +29,10 @@ export interface DonneesRelecture {
 }
 
 /** Reads the persisted plan and what the day page lays beside it, in one round. */
-export async function chargerDonnees(
+export async function loadReviewData(
   analyses: AnalysesApi,
   state: PlanningStateService,
-): Promise<DonneesRelecture> {
+): Promise<ReviewData> {
   const [planning, typologies, pauses, emplacements, walks, groupedArrivals] = await Promise.all([
     state.loadForDisplay(),
     analyses.typologies().catch(() => []),
@@ -60,17 +60,17 @@ export interface LigneJour {
   etat: DayState;
   synthese: SyntheseJournee;
   /** What is wrong, in the words of the line: empty when nothing is. */
-  anomalies: Anomalie[];
+  anomalies: Anomaly[];
 }
 
-export interface Anomalie {
+export interface Anomaly {
   id: 'vides' | 'pauses';
   gravite: 'bad' | 'warn';
   texte: string;
 }
 
-function anomalies(synthese: SyntheseJournee): Anomalie[] {
-  const liste: Anomalie[] = [];
+function anomalies(synthese: SyntheseJournee): Anomaly[] {
+  const liste: Anomaly[] = [];
   if (synthese.vides !== null && synthese.vides > 0) {
     const count = synthese.vides;
     liste.push({

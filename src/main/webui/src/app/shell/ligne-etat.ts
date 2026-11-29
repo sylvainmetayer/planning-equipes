@@ -33,7 +33,7 @@ import { SolverJobService } from '../core/solver-job.service';
       <p class="ligne-etat-calcul">
         <span>{{ jobs.activeJobDescription() }}</span>
         @if (!lectureSeule()) {
-          <button matButton type="button" (click)="arreter(job.id)" i18n="@@ligneEtat.arreter">Arrêter</button>
+          <button matButton type="button" (click)="stop(job.id)" i18n="@@ligneEtat.arreter">Arrêter</button>
         }
       </p>
     }
@@ -62,7 +62,7 @@ export class LigneEtat {
       : null;
   });
 
-  protected arreter(jobId: string): void {
+  protected stop(jobId: string): void {
     void this.jobs.cancel(jobId);
   }
 }

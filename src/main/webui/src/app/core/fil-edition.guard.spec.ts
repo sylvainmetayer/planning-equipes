@@ -9,13 +9,13 @@ import {
 } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EditionsApi } from './api/editions-api';
-import { etapeEnCoursGuard } from './fil-edition.guard';
+import { currentStepGuard } from './fil-edition.guard';
 import { EtatEdition } from './models';
 import { etatEdition } from './testing/etat-edition';
 
 const etat = etatEdition;
 
-describe('etapeEnCoursGuard', () => {
+describe('currentStepGuard', () => {
   let reponse: () => Promise<EtatEdition>;
 
   beforeEach(() => {
@@ -31,13 +31,13 @@ describe('etapeEnCoursGuard', () => {
 
   const run = (): Promise<boolean | UrlTree> =>
     TestBed.runInInjectionContext(() =>
-      etapeEnCoursGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      currentStepGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     ) as Promise<boolean | UrlTree>;
 
   it('leads to the landing of the step in progress', async () => {
-    const cible = await run();
+    const target = await run();
 
-    expect(TestBed.inject(Router).serializeUrl(cible as UrlTree)).toBe('/relire');
+    expect(TestBed.inject(Router).serializeUrl(target as UrlTree)).toBe('/relire');
   });
 
   it('leads to Calculer on its tab when no plan is computed', async () => {
@@ -48,9 +48,9 @@ describe('etapeEnCoursGuard', () => {
         }),
       );
 
-    const cible = await run();
+    const target = await run();
 
-    expect(TestBed.inject(Router).serializeUrl(cible as UrlTree)).toBe('/journee?onglet=calculer');
+    expect(TestBed.inject(Router).serializeUrl(target as UrlTree)).toBe('/journee?onglet=calculer');
   });
 
   it('keeps the former home for an edition with nothing entered', async () => {

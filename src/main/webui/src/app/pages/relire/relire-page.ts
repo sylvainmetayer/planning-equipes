@@ -15,7 +15,7 @@ import { PlanningStateService } from '../../core/planning-state.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { ValidationsStore } from '../../core/validations.store';
 import { StatusMessage } from '../../shared/status-message';
-import { chargerDonnees, etatIcon, etatLabel, libelleJourLong, lignesJours } from './relire-jours';
+import { loadReviewData, etatIcon, etatLabel, libelleJourLong, lignesJours } from './relire-jours';
 
 /**
  * « Relire », the day book: one line per day of the edition, with its state —
@@ -116,21 +116,21 @@ export class RelirePage {
   private readonly state = inject(PlanningStateService);
   private readonly fil = inject(FilEditionStore);
 
-  private readonly donnees = resource({
+  private readonly reading = resource({
     loader: async () => {
       void this.validations.reload();
       void this.fil.reload();
-      return chargerDonnees(this.analyses, this.state);
+      return loadReviewData(this.analyses, this.state);
     },
   });
-  private readonly lu = retainedValue(this.donnees);
-  protected readonly chargement = this.donnees.isLoading;
-  protected readonly erreur = errorText(this.donnees);
+  private readonly lu = retainedValue(this.reading);
+  protected readonly chargement = this.reading.isLoading;
+  protected readonly erreur = errorText(this.reading);
 
   protected readonly lignes = computed(() => {
-    const donnees = this.lu();
-    return donnees
-      ? lignesJours(donnees.planning.postes, donnees.pauses, this.validations.etats())
+    const reading = this.lu();
+    return reading
+      ? lignesJours(reading.planning.postes, reading.pauses, this.validations.etats())
       : [];
   });
 

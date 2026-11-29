@@ -12,8 +12,8 @@ import {
   LigneATraiter,
   buildATraiter,
   buildEtapes,
-  compterATraiter,
-  etapeEnCours,
+  countToDo,
+  currentStep,
 } from './fil-edition';
 import { EtatEdition } from './models';
 
@@ -35,15 +35,15 @@ export class FilEditionStore {
     return etat ? buildEtapes(etat) : [];
   });
   /** The step the application opens on; `null` until the state is known. */
-  readonly etapeEnCours = computed<EtapeId | null>(() => {
+  readonly currentStep = computed<EtapeId | null>(() => {
     const etapes = this.etapes();
-    return etapes.length > 0 ? etapeEnCours(etapes) : null;
+    return etapes.length > 0 ? currentStep(etapes) : null;
   });
   readonly aTraiter = computed<LigneATraiter[]>(() => {
     const etat = this._etat();
     return etat ? buildATraiter(etat) : [];
   });
-  readonly compteur = computed(() => compterATraiter(this.aTraiter()));
+  readonly compteur = computed(() => countToDo(this.aTraiter()));
 
   private pending: Promise<void> | null = null;
 

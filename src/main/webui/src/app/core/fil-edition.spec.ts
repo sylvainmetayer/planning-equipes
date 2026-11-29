@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildATraiter,
   buildEtapes,
-  compterATraiter,
-  etapeEnCours,
+  countToDo,
+  currentStep,
   EtapeId,
   StatutEtape,
 } from './fil-edition';
@@ -51,22 +51,22 @@ describe('buildEtapes', () => {
       referentiels: { stands: 0, animateurs: 40, creneaux: 30, typologiesOrphelines: 0 },
       resolution: { resolue: false, faisable: null, dataStale: false, solveEnCours: false },
     });
-    const calculer = buildEtapes(vide).find((etape) => etape.id === 'calculer');
+    const solveStep = buildEtapes(vide).find((etape) => etape.id === 'calculer');
 
-    expect(calculer?.statut).toBe('ferme');
-    expect(calculer?.detail).toContain('stands');
+    expect(solveStep?.statut).toBe('ferme');
+    expect(solveStep?.detail).toContain('stands');
     expect(statuts(vide).preparer).toBe('encours');
   });
 
   it('keeps Calculer in progress while a solve runs, and when the data moved since', () => {
-    const enCours = etat({
+    const running = etat({
       resolution: { resolue: true, faisable: true, dataStale: false, solveEnCours: true },
     });
     const perime = etat({
       resolution: { resolue: true, faisable: true, dataStale: true, solveEnCours: false },
     });
 
-    expect(statuts(enCours).calculer).toBe('encours');
+    expect(statuts(running).calculer).toBe('encours');
     expect(statuts(perime).calculer).toBe('encours');
   });
 
@@ -112,21 +112,21 @@ describe('buildEtapes', () => {
         jour: jour(5),
       },
     });
-    const apres = etat({
+    const over = etat({
       evenement: { phase: 'APRES', premierJour: '2027-08-09', termine: true, jour: null },
     });
 
     expect(statuts(pendant)).toMatchObject({ jourj: 'encours', bilan: 'ferme' });
     expect(buildEtapes(pendant).find((etape) => etape.id === 'jourj')?.detail).toBe('J5 en cours');
-    expect(statuts(apres)).toMatchObject({ jourj: 'complete', bilan: 'encours' });
+    expect(statuts(over)).toMatchObject({ jourj: 'complete', bilan: 'encours' });
   });
 });
 
-describe('etapeEnCours', () => {
+describe('currentStep', () => {
   it('opens on the first step not complete', () => {
-    expect(etapeEnCours(buildEtapes(etat()))).toBe('relire');
+    expect(currentStep(buildEtapes(etat()))).toBe('relire');
     expect(
-      etapeEnCours(
+      currentStep(
         buildEtapes(
           etat({
             resolution: { resolue: false, faisable: null, dataStale: false, solveEnCours: false },
@@ -146,15 +146,15 @@ describe('etapeEnCours', () => {
       },
     });
 
-    expect(etapeEnCours(buildEtapes(pendant))).toBe('jourj');
+    expect(currentStep(buildEtapes(pendant))).toBe('jourj');
   });
 
   it('opens on the assessment once the event is over', () => {
-    const apres = etat({
+    const over = etat({
       evenement: { phase: 'APRES', premierJour: '2027-08-09', termine: true, jour: null },
     });
 
-    expect(etapeEnCours(buildEtapes(apres))).toBe('bilan');
+    expect(currentStep(buildEtapes(over))).toBe('bilan');
   });
 
   it('stays on Diffuser when everything is complete', () => {
@@ -163,7 +163,7 @@ describe('etapeEnCours', () => {
       publication: { jamaisPublie: false, personnesAPrevenir: 0, envoisEnEchec: 0 },
     });
 
-    expect(etapeEnCours(buildEtapes(tout))).toBe('diffuser');
+    expect(currentStep(buildEtapes(tout))).toBe('diffuser');
   });
 });
 
@@ -216,7 +216,7 @@ describe('buildATraiter', () => {
     );
 
     expect(lignes.map((ligne) => ligne.gravite)).toEqual(['info']);
-    expect(compterATraiter(lignes)).toBe(0);
+    expect(countToDo(lignes)).toBe(0);
   });
 
   it('says nothing about the publication before the days are read', () => {

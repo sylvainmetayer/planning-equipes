@@ -10,12 +10,12 @@ import { FilEditionStore } from './fil-edition.store';
  * state that cannot be read, keeps the former home — its « Démarrer » block is
  * the way in, and the error sentence is the way out.
  */
-export const etapeEnCoursGuard: CanActivateFn = async () => {
+export const currentStepGuard: CanActivateFn = async () => {
   const fil = inject(FilEditionStore);
   const router = inject(Router);
   await fil.ready();
   const etat = fil.etat();
-  const etape = fil.etapeEnCours();
+  const etape = fil.currentStep();
   if (!etat || !etape || isEmptyEdition(etat)) {
     return true;
   }

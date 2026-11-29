@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildEtapesDefs, emplacementDe, estAtterrissage } from './etapes';
+import { buildEtapesDefs, locationOf, isLanding } from './etapes';
 
-describe('emplacementDe', () => {
+describe('locationOf', () => {
   it.each([
     ['/stands', 'preparer', 'stands'],
     ['/stands/s1?modifier=1', 'preparer', 'stands'],
@@ -31,7 +31,7 @@ describe('emplacementDe', () => {
     ['/mesures?vue=indicateurs', 'bilan', 'mesures'],
     ['/fichiers?onglet=archive', 'bilan', 'archive'],
   ])('files %s under %s › %s', (url, etape, onglet) => {
-    expect(emplacementDe(url)).toEqual({ etape, onglet });
+    expect(locationOf(url)).toEqual({ etape, onglet });
   });
 
   // The quiet menu's pages are in no step: no tab strip, no column.
@@ -44,7 +44,7 @@ describe('emplacementDe', () => {
     '/etat-edition',
     '/debug',
   ])('files %s under no step', (url) => {
-    expect(emplacementDe(url)).toBeNull();
+    expect(locationOf(url)).toBeNull();
   });
 });
 
@@ -53,7 +53,7 @@ describe('buildEtapesDefs', () => {
     for (const def of buildEtapesDefs()) {
       for (const onglet of def.onglets) {
         const query = new URLSearchParams(onglet.queryParams).toString();
-        const lieu = emplacementDe(query ? `${onglet.route}?${query}` : onglet.route);
+        const lieu = locationOf(query ? `${onglet.route}?${query}` : onglet.route);
         // « Dupliquer vers l'édition suivante » opens the Éditions page, which is the menu's.
         if (onglet.id === 'dupliquer') {
           continue;
@@ -70,21 +70,21 @@ describe('buildEtapesDefs', () => {
   });
 });
 
-describe('estAtterrissage', () => {
+describe('isLanding', () => {
   const defs = buildEtapesDefs();
 
   it('is the screen of the first tab of a step, whatever view state it carries', () => {
-    expect(estAtterrissage(defs, '/stands')).toBe('preparer');
-    expect(estAtterrissage(defs, '/stands?sort=nom&dir=asc')).toBe('preparer');
-    expect(estAtterrissage(defs, '/journee?onglet=calculer')).toBe('calculer');
-    expect(estAtterrissage(defs, '/relire')).toBe('relire');
-    expect(estAtterrissage(defs, '/publication')).toBe('diffuser');
+    expect(isLanding(defs, '/stands')).toBe('preparer');
+    expect(isLanding(defs, '/stands?sort=nom&dir=asc')).toBe('preparer');
+    expect(isLanding(defs, '/journee?onglet=calculer')).toBe('calculer');
+    expect(isLanding(defs, '/relire')).toBe('relire');
+    expect(isLanding(defs, '/publication')).toBe('diffuser');
   });
 
   it('is not a second tab, nor a fiche, nor a screen of the menu', () => {
-    expect(estAtterrissage(defs, '/stands?onglet=lieux')).toBeNull();
-    expect(estAtterrissage(defs, '/stands/s1')).toBeNull();
-    expect(estAtterrissage(defs, '/relire/2027-08-12')).toBeNull();
-    expect(estAtterrissage(defs, '/parametres')).toBeNull();
+    expect(isLanding(defs, '/stands?onglet=lieux')).toBeNull();
+    expect(isLanding(defs, '/stands/s1')).toBeNull();
+    expect(isLanding(defs, '/relire/2027-08-12')).toBeNull();
+    expect(isLanding(defs, '/parametres')).toBeNull();
   });
 });

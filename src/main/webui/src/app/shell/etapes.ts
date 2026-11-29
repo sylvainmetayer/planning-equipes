@@ -174,7 +174,7 @@ export interface Emplacement {
 }
 
 /** The path of an address, without its query, fragment or trailing slash. */
-function cheminDe(url: string): string {
+function pathOf(url: string): string {
   const chemin = url.split(/[?#]/)[0].replace(/\/+$/, '');
   return chemin === '' ? '/' : chemin;
 }
@@ -183,11 +183,11 @@ function cheminDe(url: string): string {
  * The step and tab an address belongs to. Pure: reads the path and the one
  * query key that selects a tab on each screen.
  */
-export function emplacementDe(url: string): Emplacement | null {
-  const chemin = cheminDe(url);
+export function locationOf(url: string): Emplacement | null {
+  const chemin = pathOf(url);
   const query = new URLSearchParams(url.split('#')[0].split('?')[1] ?? '');
   const onglet = query.get('onglet');
-  const vue = query.get('vue');
+  const view = query.get('vue');
   if (chemin === '/stands' || chemin.startsWith('/stands/')) {
     return {
       etape: 'preparer',
@@ -244,7 +244,7 @@ export function emplacementDe(url: string): Emplacement | null {
     return { etape: 'jourj', onglet: 'mural' };
   }
   if (chemin === '/mesures') {
-    return { etape: 'bilan', onglet: vue === 'indicateurs' ? 'mesures' : 'realise' };
+    return { etape: 'bilan', onglet: view === 'indicateurs' ? 'mesures' : 'realise' };
   }
   if (chemin === '/fichiers' && onglet === 'archive') {
     return { etape: 'bilan', onglet: 'archive' };
@@ -252,17 +252,12 @@ export function emplacementDe(url: string): Emplacement | null {
   return null;
 }
 
-/** The address each step opens on: its first tab, the one the « À traiter » column lives on. */
-export function atterrissageDe(defs: readonly EtapeDef[], etape: EtapeId): EtapeDef['onglets'][0] {
-  return (defs.find((def) => def.id === etape) as EtapeDef).onglets[0];
-}
-
 /** Whether an address is a step's landing: the screen of its first tab, whatever view state it carries. */
-export function estAtterrissage(defs: readonly EtapeDef[], url: string): EtapeId | null {
-  const lieu = emplacementDe(url);
+export function isLanding(defs: readonly EtapeDef[], url: string): EtapeId | null {
+  const lieu = locationOf(url);
   const def = defs.find((candidate) => candidate.id === lieu?.etape);
   const premier = def?.onglets[0];
-  return def && premier && lieu?.onglet === premier.id && cheminDe(url) === premier.route
+  return def && premier && lieu?.onglet === premier.id && pathOf(url) === premier.route
     ? def.id
     : null;
 }

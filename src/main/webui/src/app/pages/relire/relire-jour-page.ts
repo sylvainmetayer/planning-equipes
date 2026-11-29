@@ -35,12 +35,12 @@ import { CarteJourView } from '../carte-jour/carte-jour-vue';
 import { PorteeCharge } from '../carte-jour/charge-emplacement';
 import { RailJourView, RailVue } from '../rail-jour/rail-jour-vue';
 import { RelectureDialog, RelectureDialogData } from '../journee/relecture-dialog';
-import { chargerDonnees, etatIcon, etatLabel, libelleJourLong, lignesJours } from './relire-jours';
+import { loadReviewData, etatIcon, etatLabel, libelleJourLong, lignesJours } from './relire-jours';
 
 /** The three renderings of the day's planning; `personne` is the default and rides in `?vue=`. */
-type VueJour = 'personne' | 'stand' | 'carte';
+type DayView = 'personne' | 'stand' | 'carte';
 
-function readVue(value: string | null): VueJour {
+function readView(value: string | null): DayView {
   return value === 'stand' || value === 'carte' ? value : 'personne';
 }
 
@@ -104,8 +104,8 @@ interface Point {
           </div>
           <div class="relire-actions">
             @if (!lectureSeule() && ligne.jour.date) {
-              <button matButton="filled" type="button" [disabled]="ligne.etat !== 'A_RELIRE'" (click)="ouvrirRelecture()" i18n="@@relireJour.relue">Marquer relue</button>
-              <button matButton="outlined" type="button" [disabled]="ligne.etat === 'FIGEE'" (click)="ouvrirRelecture()" i18n="@@relireJour.figer">Figer</button>
+              <button matButton="filled" type="button" [disabled]="ligne.etat !== 'A_RELIRE'" (click)="openReview()" i18n="@@relireJour.relue">Marquer relue</button>
+              <button matButton="outlined" type="button" [disabled]="ligne.etat === 'FIGEE'" (click)="openReview()" i18n="@@relireJour.figer">Figer</button>
             }
             @if (ligne.jour.date) {
               <a matButton="outlined" [routerLink]="['/impression', ligne.jour.date]" target="_blank" i18n="@@relireJour.imprimer">Imprimer</a>
@@ -141,7 +141,7 @@ interface Point {
             </div>
             <div>
               @if (point.demande; as demande) {
-                <button class="relire-lien" type="button" (click)="ouvrirSiege(demande)" i18n="@@relireJour.regler">Ouvrir le poste</button>
+                <button class="relire-lien" type="button" (click)="openSeat(demande)" i18n="@@relireJour.regler">Ouvrir le poste</button>
               } @else if (point.route) {
                 <a [routerLink]="point.route" [queryParams]="point.queryParams" i18n="@@relireJour.voir">Voir le détail</a>
               }
@@ -182,7 +182,7 @@ interface Point {
 
         <div class="relire-planning-tete">
           <h2 i18n="@@relireJour.planning">Le planning du jour</h2>
-          <mat-button-toggle-group [value]="vue.onglet()" (change)="vue.changer($event.value)" aria-label="Rendu du planning" i18n-aria-label="@@relireJour.rendu">
+          <mat-button-toggle-group [value]="view.onglet()" (change)="view.changer($event.value)" aria-label="Rendu du planning" i18n-aria-label="@@relireJour.rendu">
             <mat-button-toggle value="personne" i18n="@@planning.vue.personne">Personne</mat-button-toggle>
             <mat-button-toggle value="stand" i18n="@@planning.vue.stand">Stand</mat-button-toggle>
             <mat-button-toggle value="carte" i18n="@@journee.vue.carte">Carte</mat-button-toggle>
@@ -191,24 +191,24 @@ interface Point {
 
         <div class="relire-corps" [attr.data-siege]="siegeOuvert() ? '' : null">
           <div>
-            @switch (vue.onglet()) {
+            @switch (view.onglet()) {
               @case ('stand') {
                 <app-calendar-day-vue
                   [planning]="planning()"
                   [jour]="ligne.jour.jour"
                   [openSeatId]="siegeId()"
-                  (seatSelected)="ouvrirSiege({ posteId: $event })"
+                  (seatSelected)="openSeat({ posteId: $event })"
                 />
               }
               @case ('carte') {
                 @defer (on immediate) {
                   <app-carte-jour-vue
                     [planning]="planning()"
-                    [emplacements]="donnees()?.emplacements ?? []"
+                    [emplacements]="data()?.emplacements ?? []"
                     [jour]="ligne.jour.jour"
                     [(t)]="instantCarte"
                     [(charge)]="chargeCarte"
-                    (seatRequested)="ouvrirSiege($event)"
+                    (seatRequested)="openSeat($event)"
                   />
                 } @placeholder {
                   <mat-progress-bar mode="indeterminate" />
@@ -217,14 +217,14 @@ interface Point {
               @default {
                 <app-rail-jour-vue
                   [planning]="planning()"
-                  [typologies]="donnees()?.typologies ?? []"
-                  [pauses]="donnees()?.pauses ?? null"
-                  [walks]="donnees()?.walks ?? null"
-                  [groupedArrivals]="donnees()?.groupedArrivals ?? null"
+                  [typologies]="data()?.typologies ?? []"
+                  [pauses]="data()?.pauses ?? null"
+                  [walks]="data()?.walks ?? null"
+                  [groupedArrivals]="data()?.groupedArrivals ?? null"
                   [jour]="ligne.jour.jour"
                   [(view)]="lignesRail"
                   [openSeatId]="siegeId()"
-                  (seatSelected)="ouvrirSiege({ posteId: $event })"
+                  (seatSelected)="openSeat({ posteId: $event })"
                 />
               }
             }
@@ -259,31 +259,31 @@ export class RelireJourPage {
   protected readonly lectureSeule = inject(SessionStore).lectureSeule;
 
   /** The rendering of the planning, kept in `?vue=` as the Planning page keeps its own. */
-  protected readonly vue = ongletHote<VueJour>(readVue, 'personne', undefined, 'vue');
+  protected readonly view = ongletHote<DayView>(readView, 'personne', undefined, 'vue');
 
-  private readonly cle = toSignal(this.route.paramMap, { requireSync: true });
-  private readonly cleJour = computed(() => this.cle().get('date') ?? '');
+  private readonly routeParams = toSignal(this.route.paramMap, { requireSync: true });
+  private readonly dayKey = computed(() => this.routeParams().get('date') ?? '');
 
   private readonly lecture = resource({
     loader: async () => {
       void this.validations.reload();
-      return chargerDonnees(this.analyses, this.state);
+      return loadReviewData(this.analyses, this.state);
     },
   });
-  protected readonly donnees = retainedValue(this.lecture);
+  protected readonly data = retainedValue(this.lecture);
   protected readonly chargement = this.lecture.isLoading;
   protected readonly erreur = errorText(this.lecture);
   protected readonly message = signal('');
-  protected readonly planning = computed(() => this.donnees()?.planning ?? null);
+  protected readonly planning = computed(() => this.data()?.planning ?? null);
 
   protected readonly ligne = computed(() => {
-    const donnees = this.donnees();
-    if (!donnees) {
+    const data = this.data();
+    if (!data) {
       return null;
     }
     return (
-      lignesJours(donnees.planning.postes, donnees.pauses, this.validations.etats()).find(
-        (candidat) => candidat.jour.key === this.cleJour(),
+      lignesJours(data.planning.postes, data.pauses, this.validations.etats()).find(
+        (candidat) => candidat.jour.key === this.dayKey(),
       ) ?? null
     );
   });
@@ -312,11 +312,11 @@ export class RelireJourPage {
   /** The empty seats and the breaks nobody relieves: what the day owes a decision on. */
   protected readonly points = computed<Point[]>(() => {
     const ligne = this.ligne();
-    const donnees = this.donnees();
-    if (!ligne || !donnees) {
+    const data = this.data();
+    if (!ligne || !data) {
       return [];
     }
-    const postes = donnees.planning.postes ?? [];
+    const postes = data.planning.postes ?? [];
     const continuees = continuedSeatIds(postes);
     const points: Point[] = [];
     for (const poste of postes) {
@@ -332,7 +332,7 @@ export class RelireJourPage {
         demande: { posteId: poste.id },
       });
     }
-    for (const journee of donnees.pauses?.journees ?? []) {
+    for (const journee of data.pauses?.journees ?? []) {
       if (journee.jour !== ligne.jour.jour) {
         continue;
       }
@@ -380,7 +380,7 @@ export class RelireJourPage {
   );
   private opener: HTMLElement | null = null;
 
-  protected ouvrirSiege(demande: SeatRequest): void {
+  protected openSeat(demande: SeatRequest): void {
     const poste = resolveSeat(this.planning()?.postes ?? [], demande);
     if (!poste) {
       this.message.set(
@@ -412,7 +412,7 @@ export class RelireJourPage {
   }
 
   /** « Marquer relue » and « Figer » are the two answers of one dialog: the prerequisites and the comment come with them. */
-  protected ouvrirRelecture(): void {
+  protected openReview(): void {
     const date = this.ligne()?.jour.date;
     if (!date) {
       return;

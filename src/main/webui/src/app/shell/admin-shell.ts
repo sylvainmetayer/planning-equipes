@@ -61,7 +61,7 @@ import { BRANDING } from '../core/branding';
 import { MascotDialog } from './mascot-dialog';
 import { buildLegalLinks } from './nav-groups';
 import { ColonneGauche, ModeColonne } from './colonne-gauche';
-import { OngletEtape, buildEtapesDefs, emplacementDe, estAtterrissage } from './etapes';
+import { OngletEtape, buildEtapesDefs, locationOf, isLanding } from './etapes';
 import { LigneEtat } from './ligne-etat';
 import { PageFocusService } from '../core/page-focus.service';
 import { GelInvitation } from '../core/gel-invitation';
@@ -180,7 +180,7 @@ export class AdminShell {
   /** The address on screen, followed through navigations and the in-page tabs that only rewrite it. */
   private readonly url = signal(this.location.path());
   /** Where the address sits in the cycle: its step and tab, `null` for the quiet menu's pages. */
-  private readonly emplacement = computed(() => emplacementDe(this.url()));
+  private readonly emplacement = computed(() => locationOf(this.url()));
   protected readonly etapeCourante = computed(() => this.emplacement()?.etape ?? null);
   protected readonly ongletCourant = computed(() => this.emplacement()?.onglet ?? null);
   /** The steps as drawn: each with its definition, its status and where it opens. */
@@ -214,7 +214,7 @@ export class AdminShell {
   });
   /** Where the counter of the band leads: the landing of the step in progress. */
   private readonly atterrissage = computed(() => {
-    const etape = this.fil.etapeEnCours();
+    const etape = this.fil.currentStep();
     return this.etapesDefs.find((def) => def.id === etape)?.onglets[0] ?? null;
   });
   protected readonly landing = computed(() => this.atterrissage()?.route ?? '/');
@@ -223,7 +223,7 @@ export class AdminShell {
   /** The column on the left: « À traiter » on a step's landing, the days inside « Relire »; none elsewhere. */
   protected readonly colonne = computed<ModeColonne | null>(() => {
     const url = this.url();
-    if (estAtterrissage(this.etapesDefs, url) !== null) {
+    if (isLanding(this.etapesDefs, url) !== null) {
       return 'atraiter';
     }
     const chemin = url.split(/[?#]/)[0];

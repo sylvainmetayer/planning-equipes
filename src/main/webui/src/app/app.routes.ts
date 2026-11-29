@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { editionChosenGuard } from './core/edition.guard';
-import { etapeEnCoursGuard } from './core/fil-edition.guard';
+import { currentStepGuard } from './core/fil-edition.guard';
 import { responsableGuard } from './core/responsable.guard';
 import { CanActivateFn, Params, RedirectFunction, Router, Routes } from '@angular/router';
 import { TODAY_ANCHOR } from './core/date-mock.service';
@@ -558,7 +558,7 @@ const adminRoutes: Routes = [
     pathMatch: 'full',
     title: () => $localize`:@@route.accueil:État de l'édition`,
     data: { aide: 'ecran-accueil' },
-    canActivate: [etapeEnCoursGuard],
+    canActivate: [currentStepGuard],
     loadComponent: () => import('./pages/accueil/accueil-page').then((m) => m.AccueilPage),
   },
   {
