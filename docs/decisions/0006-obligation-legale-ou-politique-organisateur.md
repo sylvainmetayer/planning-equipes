@@ -1,6 +1,6 @@
 # 0006 — Distinguer l'obligation légale de la politique de l'organisateur
 
-- **Statut** : accepté, principe transverse
+- **Statut** : accepté, principe transverse ; la frontière entre légal et politique est révisée par [0048](0048-une-seule-regle-de-pause.md)
 - **Date** : août 2026
 - **Portée** : catalogue de contraintes, documentation, IHM
 

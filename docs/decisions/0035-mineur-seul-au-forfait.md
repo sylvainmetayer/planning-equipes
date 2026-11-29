@@ -1,6 +1,6 @@
 # 0035 — Un mineur seul coûte le forfait des exclusions d'éligibilité
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté ; révisé par [0041](0041-encadrement-des-mineurs-eteint-par-defaut.md)
 - **Date** : septembre 2026
 - **Portée** : solveur (score)
 - **Complète** : [0034](0034-exclusions-eligibilite-plus-lourdes-que-tout.md)
