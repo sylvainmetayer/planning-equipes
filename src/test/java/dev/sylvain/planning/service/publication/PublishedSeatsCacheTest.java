@@ -174,7 +174,7 @@ class PublishedSeatsCacheTest {
         private int contentReads;
 
         Snapshots() {
-            super(0, null, null, null, null, null, null, null);
+            super(0, null, null, null, null, null, null, null, null);
         }
 
         void publish(String edition, long id, String animateurId) {
