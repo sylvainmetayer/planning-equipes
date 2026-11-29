@@ -87,8 +87,14 @@
   text-align: left;
 }
 
+/* A rule switched off reads as secondary, in an ink that still passes 4.5:1:
+   an opacity over the sheet fell to 3:1 once the page left the sidenav. */
 .regles-row-inactive {
-  opacity: 0.6;
+  font-style: italic;
+}
+
+.regles-row-inactive .regles-nom {
+  color: var(--color-muted);
 }
 
 .regles-row-selected {
