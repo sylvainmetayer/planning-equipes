@@ -42,7 +42,8 @@ Before a major, a pre-release `vX.Y.Z-rc.N` (for example `v4.0.0-rc.1`) lets an 
 
 - `release.yml` compares it with the last **stable** tag (a `v4.0.0-rc.2` with `v3.5.0`, not with `rc.1`), refuses a number lower than what the subjects ask for, a pre-release placed after its final version, or whose `N` does not exceed that of a pre-release of the same number;
 - its notes list everything that entered since that last stable tag, and those of the final version take the same range, pre-releases included;
-- its image is published as `:X.Y.Z-rc.N` **and nothing else**: neither `:X.Y` nor `:latest`, so whoever pulls `latest` or follows an `X.Y` line never gets a pre-release. *Cautious choice, to be confirmed*: nothing prevents setting a moving `:X.Y-rc` tag later.
+- its image is published as `:X.Y.Z-rc.N` **and nothing else**: neither `:X.Y` nor `:latest`, so whoever pulls `latest` or follows an `X.Y` line never gets a pre-release. No moving `:X.Y-rc` tag: a pre-release is pulled by its whole number;
+- its GitHub release is marked *pre-release* by `release.yml`, box ticked or not: it is never the “Latest” release, the one the interface of an instance announces as an update.
 
 A pre-release promises nothing more than a trial: it may migrate the schema, and the schema does not go back down ([back up first](sauvegarde-et-restauration.md)).
 

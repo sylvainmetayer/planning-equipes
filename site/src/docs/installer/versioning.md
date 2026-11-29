@@ -38,7 +38,8 @@ Avant une majeure, une préversion `vX.Y.Z-rc.N` (par exemple `v4.0.0-rc.1`) lai
 
 - `release.yml` la compare au dernier tag **stable** (une `v4.0.0-rc.2` à la `v3.5.0`, pas à la `rc.1`), refuse un numéro inférieur à ce que les sujets demandent, une préversion posée après sa version finale, ou dont le `N` ne dépasse pas celui d'une préversion de même numéro ;
 - ses notes listent tout ce qui est entré depuis ce dernier tag stable, et celles de la version finale reprennent la même plage, préversions comprises ;
-- son image est publiée sous `:X.Y.Z-rc.N` **et rien d'autre** : ni `:X.Y` ni `:latest`, si bien que qui tire `latest` ou suit une ligne `X.Y` ne reçoit jamais une préversion. *Choix prudent, à confirmer* : rien n'empêche de poser plus tard une étiquette `:X.Y-rc` mobile.
+- son image est publiée sous `:X.Y.Z-rc.N` **et rien d'autre** : ni `:X.Y` ni `:latest`, si bien que qui tire `latest` ou suit une ligne `X.Y` ne reçoit jamais une préversion. Aucune étiquette mobile `:X.Y-rc` : une préversion se tire par son numéro entier ;
+- sa release GitHub est marquée *pre-release* par `release.yml`, case cochée ou non : elle n'est jamais la release « Latest », celle que l'interface d'une instance annonce comme mise à jour.
 
 Une préversion ne promet rien de plus qu'un essai : elle peut migrer le schéma, et le schéma ne redescend pas ([sauvegardez avant](sauvegarde-et-restauration.md)).
 

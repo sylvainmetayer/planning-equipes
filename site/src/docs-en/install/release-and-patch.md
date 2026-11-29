@@ -23,7 +23,7 @@ The `pom.xml` carries **no hard-coded number** (`${revision}`), and a release wo
 
 ## 2. Make a release
 
-A release is **one form**: *Releases* → *Draft a new release* on GitHub. Choose the `vX.Y.Z` number ([what each number promises](versioning.md)), target `main`, publish. The body may stay empty. For a **pre-release**, name the tag `vX.Y.Z-rc.N` (`N` from 1, no leading zero) and tick *Set as a pre-release*: the image is published only as `X.Y.Z-rc.N` (no `X.Y`, no `:latest`) and the notes cover the range since the last stable tag. Any other suffix (`-beta`, `-alpha`) is refused by both workflows.
+A release is **one form**: *Releases* → *Draft a new release* on GitHub. Choose the `vX.Y.Z` number ([what each number promises](versioning.md)), target `main`, publish. The body may stay empty. For a **pre-release**, name the tag `vX.Y.Z-rc.N` (`N` from 1, no leading zero) and tick *Set as a pre-release* (`release.yml` does it for you if you forget): the image is published only as `X.Y.Z-rc.N` (no `X.Y`, no `:latest`) and the notes cover the range since the last stable tag. Any other suffix (`-beta`, `-alpha`) is refused by both workflows.
 
 ![Making a release and patching an earlier version](repo:docs/diagrammes/release.svg)
 
