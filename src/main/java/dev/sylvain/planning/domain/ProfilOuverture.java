@@ -39,6 +39,8 @@ import java.util.List;
  * créneau's start date or — <b>for a créneau that actually crosses midnight</b>
  * — the following calendar day, which covers a window falling after midnight
  * inside such a slot (a 20:00-02:00 slot closed 00:30-01:30 on the next day).
+ * Each of those two days is read in its own mode: the part before midnight in
+ * the start day's, the part after in the next day's.
  * A window that isn't {@code hasValidRange()} is ignored defensively — a
  * window may not itself cross midnight. A window with a {@code null}
  * {@code heureFin} runs to the end of the créneau: "open from 14:00 until
@@ -109,7 +111,14 @@ public final class ProfilOuverture {
         }
         int dureeSecondes = dureeMinutes * 60;
         int effectifStand = stand == null ? 0 : stand.getEffectifMin();
-        if (dayInOuvertureMode(creneau, stand)) {
+        boolean ouvertureJour = creneau.getDate() != null && hasOpeningOn(stand, creneau.getDate());
+        boolean ouvertureLendemain = creneau.getDate() != null
+                && traverseMinuit(creneau)
+                && hasOpeningOn(stand, creneau.getDate().plusDays(1));
+        if (ouvertureJour != ouvertureLendemain) {
+            return mixedDays(creneau, stand, dureeSecondes, ouvertureJour);
+        }
+        if (ouvertureJour) {
             // The day has at least one PlageStand: closed-by-default. This
             // slot's open segments are exactly whichever of that day's opening
             // windows overlap it — possibly none at all, i.e. this slot is
@@ -121,20 +130,66 @@ public final class ProfilOuverture {
         if (fermeturesSecondes.isEmpty()) {
             return List.of(new SegmentOuvert(0, dureeMinutes, effectifStand));
         }
-        fermeturesSecondes.sort(Comparator.comparingInt(f -> f[0]));
         List<SegmentOuvert> ouverts = new ArrayList<>();
-        int curseur = 0;
-        for (int[] fermeture : fermeturesSecondes) {
-            int debut = Math.max(curseur, fermeture[0]);
-            if (debut > curseur) {
-                ouverts.add(new SegmentOuvert(curseur / 60, debut / 60, effectifStand));
-            }
-            curseur = Math.max(curseur, fermeture[1]);
-        }
-        if (curseur < dureeSecondes) {
-            ouverts.add(new SegmentOuvert(curseur / 60, dureeMinutes, effectifStand));
+        for (int[] reste : subtract(0, dureeSecondes, fermeturesSecondes)) {
+            ouverts.add(new SegmentOuvert(reste[0] / 60, reste[1] / 60, effectifStand));
         }
         return ouverts;
+    }
+
+    /**
+     * A timeslot crossing midnight whose two days are not in the same mode:
+     * each day is read in its own. The day in opening mode contributes its
+     * openings — an open-ended one still runs to the timeslot's end, which is
+     * what "until closing" means — and the other day its own part of the
+     * timeslot minus its own closures, at the stand's effectif; where both
+     * cover a minute, the higher effectif wins, as for two overlapping openings.
+     * Reading the whole timeslot in one mode let an opening dated the next day
+     * shut the evening of a day open by default (a consigne on the next day
+     * rewrites it as openings), and the reverse left the night after a
+     * bounded opening closed although nothing closes it.
+     */
+    private static List<SegmentOuvert> mixedDays(
+            Creneau creneau, Stand stand, int dureeSecondes, boolean ouvertureJour) {
+        int debutSlotSecondes = creneau.getHeureDebut().toSecondOfDay();
+        int minuit = Math.min(dureeSecondes, SECONDES_PAR_JOUR - debutSlotSecondes);
+        int decalageDefaut = ouvertureJour ? SECONDES_PAR_JOUR : 0;
+        List<int[]> fermetures = new ArrayList<>();
+        for (PlageStand fermeture : stand.getIndisponibilitesEffectives()) {
+            if (fermeture.hasValidRange() && decalageJourFenetre(creneau, fermeture.getDate()) == decalageDefaut) {
+                int[] fenetre = clampedInSeconds(creneau, fermeture, debutSlotSecondes, dureeSecondes, 2);
+                if (fenetre.length > 0) {
+                    fermetures.add(fenetre);
+                }
+            }
+        }
+        // Only the opening-mode day has openings: that is what its mode means.
+        List<int[]> fenetres = new ArrayList<>(ouverturesInSeconds(creneau, stand, dureeSecondes));
+        int debutDefaut = ouvertureJour ? minuit : 0;
+        int finDefaut = ouvertureJour ? dureeSecondes : minuit;
+        for (int[] reste : subtract(debutDefaut, finDefaut, fermetures)) {
+            fenetres.add(new int[] {reste[0], reste[1], stand.getEffectifMin()});
+        }
+        return fenetres.isEmpty() ? List.of() : profilEffectif(fenetres);
+    }
+
+    /** {@code [debut, fin)} minus {@code fermetures}, in seconds: the stretches left open, in order. */
+    private static List<int[]> subtract(int debut, int fin, List<int[]> fermetures) {
+        List<int[]> triees = new ArrayList<>(fermetures);
+        triees.sort(Comparator.comparingInt(f -> f[0]));
+        List<int[]> restes = new ArrayList<>();
+        int curseur = debut;
+        for (int[] fermeture : triees) {
+            int borne = Math.min(fin, Math.max(curseur, fermeture[0]));
+            if (borne > curseur) {
+                restes.add(new int[] {curseur, borne});
+            }
+            curseur = Math.min(fin, Math.max(curseur, fermeture[1]));
+        }
+        if (curseur < fin) {
+            restes.add(new int[] {curseur, fin});
+        }
+        return restes;
     }
 
     /** Closure windows of {@code stand} overlapping the créneau, clamped to {@code [0, dureeSecondes]}, in seconds since its start. */
@@ -220,28 +275,21 @@ public final class ProfilOuverture {
     }
 
     /**
-     * True when {@code stand} has at least one valid {@link PlageStand}
-     * bearing on the créneau's day — regardless of whether its time window
-     * actually overlaps the créneau. Deciding "closed-by-default" mode on this
-     * alone (rather than on whether {@link #ouverturesInSeconds} came back
-     * non-empty) is what makes a slot that happens to fall entirely outside
-     * every opening window that day come out fully closed, instead of wrongly
-     * falling back to open-by-default.
-     *
-     * <p>"Bearing on the créneau's day" goes through
-     * {@link #decalageJourFenetre}, so the next day only counts for a slot
-     * that genuinely crosses midnight. Reading the next day unconditionally —
-     * as this did before recurring rules existed — let an opening dated the
-     * day <i>after</i> a 10:00-20:00 slot flip that slot to closed-by-default,
-     * and so silently close a stand that a same-day closure exception meant to
-     * shut for two hours only.</p>
+     * True when {@code stand} has at least one valid opening dated {@code date}:
+     * that day is closed-by-default. Asked of each day a timeslot covers — its
+     * own, and the next one only for a timeslot that genuinely crosses
+     * midnight — so an opening dated the day <i>after</i> a 10:00-20:00 slot
+     * cannot flip that slot to closed-by-default. Deciding on this alone
+     * (rather than on whether {@link #ouverturesInSeconds} came back non-empty)
+     * is what makes a slot falling entirely outside every opening of its day
+     * come out fully closed, instead of falling back to open-by-default.
      */
-    private static boolean dayInOuvertureMode(Creneau creneau, Stand stand) {
-        if (stand == null || stand.getOuverturesEffectives().isEmpty() || creneau.getDate() == null) {
+    private static boolean hasOpeningOn(Stand stand, LocalDate date) {
+        if (stand == null) {
             return false;
         }
         for (PlageStand ouverture : stand.getOuverturesEffectives()) {
-            if (ouverture.hasValidRange() && decalageJourFenetre(creneau, ouverture.getDate()) >= 0) {
+            if (ouverture.hasValidRange() && date.equals(ouverture.getDate())) {
                 return true;
             }
         }

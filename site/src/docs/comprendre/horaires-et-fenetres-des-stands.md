@@ -12,7 +12,7 @@ Chaque jour est décidé indépendamment. Un jour ne peut pas porter à la fois 
 | Au moins une fermeture | Ouvert par défaut, fermé sur les seules fenêtres listées. Le calcul soustrait l'union des fermetures qui chevauchent le créneau : une fermeture en plein milieu laisse deux segments ouverts |
 | Au moins une ouverture | **Fermé par défaut**, ouvert sur les seules fenêtres listées. C'est le cas d'un stand qui n'ouvre que sur quelques créneaux : une ouverture au lieu d'une fermeture par créneau |
 
-`heureFin` vide veut dire « jusqu'à la fermeture » : la fenêtre court jusqu'à la fin du créneau évalué. Une fenêtre ne peut pas chevaucher minuit, contrairement à un créneau. Une fenêtre datée du jour J+1 n'est lue que par un créneau qui traverse réellement minuit.
+`heureFin` vide veut dire « jusqu'à la fermeture » : la fenêtre court jusqu'à la fin du créneau évalué. Une fenêtre ne peut pas chevaucher minuit, contrairement à un créneau. Une fenêtre datée du jour J+1 n'est lue que par un créneau qui traverse réellement minuit. Chaque jour que couvre un tel créneau est lu dans son propre mode : une ouverture du lendemain ne ferme pas la soirée d'un jour ouvert par défaut.
 
 ## L'effectif se porte sur la fenêtre
 

@@ -275,6 +275,24 @@ describe('horairesCopiedFrom and the consigne', () => {
       ['2026-07-11', true, 'target'],
     ]);
   });
+
+  it("copies the model but none of its unfolded plages, the source's or the target's", () => {
+    const source: Stand = {
+      ...modelStand(),
+      ouvertures: [plage({ date: '2026-07-10' }), plage({ date: '2026-07-11', depliee: true })],
+      indisponibilites: [plage({ date: '2026-07-12', depliee: true })],
+    };
+    const target = {
+      ouvertures: [plage({ date: '2026-07-13', depliee: true })],
+      indisponibilites: [plage({ date: '2026-07-14', depliee: true })],
+    };
+
+    const copied = horairesCopiedFrom(source, target);
+
+    expect(copied.horaires).toHaveLength(1);
+    expect(copied.ouvertures.map((o) => o.date)).toEqual(['2026-07-10']);
+    expect(copied.indisponibilites).toEqual([]);
+  });
 });
 
 describe('conflitOuvertureFermeture', () => {
