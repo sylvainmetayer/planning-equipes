@@ -196,6 +196,18 @@ describe('ParametresCalcul', () => {
     expect(crud.save.mock.calls[0][1]).toMatchObject({ id: 'CREATIF', polyvalent: true });
   });
 
+  it('keeps the polyvalent choice on screen and claims no success when the save is refused', async () => {
+    const calcul = await create([typologie('JEUX', true), typologie('CREATIF')]);
+    crud.save.mockResolvedValueOnce(false);
+
+    calcul['polyvalentDraft'].set('CREATIF');
+    await calcul['save']();
+
+    expect(calcul['typologiePolyvalentId']()).toBe('CREATIF');
+    expect(calcul.dirty()).toBe(true);
+    expect(TestBed.inject(NotificationService).notify).not.toHaveBeenCalled();
+  });
+
   it('clears the flag on the current holder when « Aucune » is picked, and warns', async () => {
     const calcul = await create([typologie('JEUX', true)]);
 

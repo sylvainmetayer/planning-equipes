@@ -401,6 +401,71 @@ class ScenarioMigrationsTest {
     }
 
     /**
+     * A backup taken by 3.x keeps its plan beside its file: joined before the
+     * conversion, it is where a forced assignment finds the seat to lock —
+     * grafted afterwards, the exception was dropped with « aucune place tenue ».
+     */
+    @Test
+    void aForcedAssignmentBecomesALockOnTheSeatOfAPlanKeptBesideTheFile() {
+        String yaml = """
+                schemaVersion: 3
+                animateurs:
+                - {id: A3, prenom: Chloe, nom: Trois, dateNaissance: 1990-01-01}
+                creneaux:
+                - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
+                contraintesAdHoc:
+                - {id: F1, type: AFFECTATION_FORCEE, animateurs: [A3], creneauId: C1, raison: promis}
+                """;
+        Map<String, Object> plan = Map.of(
+                "affectations",
+                List.of(Map.of(
+                        "posteId", "P1",
+                        "standId", "S1",
+                        "date", "2026-07-01",
+                        "heureDebut", "09:00",
+                        "heureFin", "12:00",
+                        "animateurId", "A3")));
+
+        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml, plan);
+
+        assertThat(bound.scenario().contraintesAdHoc()).isEmpty();
+        assertThat(bound.scenario().plan().verrous())
+                .extracting(v -> v.type() + "|" + v.animateurId() + "|" + v.creneauDate() + "|" + v.raison())
+                .containsExactly("ANIMATEUR_CRENEAU|A3|2026-07-01|promis");
+        assertThat(bound.warnings()).singleElement().asString().contains("1 verrou");
+        // Without the plan, the same file drops the exception: the seat is what makes the lock.
+        assertThat(ScenarioBinder.bindWithWarnings(yaml).warnings())
+                .singleElement()
+                .asString()
+                .contains("n'est pas reprise");
+    }
+
+    /** A forced unavailability on a timeslot the file does not hold writes nothing, and says so. */
+    @Test
+    void aForcedUnavailabilityOnAnUnknownTimeslotIsSaidDropped() {
+        String yaml = """
+                schemaVersion: 3
+                animateurs:
+                - {id: A1, prenom: Alice, nom: Un, dateNaissance: 1990-01-01}
+                creneaux:
+                - {id: C1, jour: 1, date: 2026-07-01, heureDebut: "09:00", heureFin: "12:00"}
+                contraintesAdHoc:
+                - {id: I1, type: INDISPONIBILITE_FORCEE, animateurs: [A1], creneauId: C9}
+                """;
+
+        ScenarioBinder.Bound bound = ScenarioBinder.bindWithWarnings(yaml);
+
+        assertThat(bound.scenario().animateurs())
+                .extracting(a -> String.valueOf(a.joursIndisponibles()))
+                .containsExactly("null");
+        assertThat(bound.warnings())
+                .singleElement()
+                .asString()
+                .startsWith("Exception I1")
+                .contains("n'est pas reprise");
+    }
+
+    /**
      * A 3.x file carrying the two retired ad hoc types (ADR 0117) reads as what
      * replaces them, as migration V161 converts the database: a forced
      * unavailability is a day off on the fiche, a forced assignment a lock on

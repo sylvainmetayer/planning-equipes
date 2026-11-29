@@ -30,7 +30,7 @@
         </p>
       </li>
       <li>
-        <button matButton="tonal" type="button" (click)="onSolveIncremental()" aria-describedby="solver-mode-corriger">
+        <button matButton="tonal" type="button" class="write-action" (click)="onSolveIncremental()" aria-describedby="solver-mode-corriger">
           <mat-icon>{{ solverBusy() ? 'schedule_send' : 'bolt' }}</mat-icon>
           {{ libelleIncremental() }}
         </button>
@@ -58,7 +58,7 @@
   </mat-card-content>
   @if (solverBusy()) {
     <mat-card-actions class="card-actions">
-      <button matButton="tonal" type="button" [disabled]="arretEnCours()" (click)="onArreterSolveur()">
+      <button matButton="tonal" type="button" class="write-action" [disabled]="arretEnCours()" (click)="onArreterSolveur()">
         <mat-icon>stop_circle</mat-icon>
         <ng-container i18n="@@solver.arreter">Arrêter le solveur</ng-container>
       </button>

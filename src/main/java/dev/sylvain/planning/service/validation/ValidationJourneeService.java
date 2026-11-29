@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.service.solve.RefusedWhileSolving;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
@@ -130,7 +131,12 @@ public class ValidationJourneeService {
      *       lock;</li>
      *   <li>{@link DayState#A_RELIRE}: withdraws both.</li>
      * </ul>
+     *
+     * <p>Refused while a solve holds the edition (ADR 0132): the solve built its
+     * problem before this lock and rewrites the day's seats at its landing, so
+     * a day read or frozen meanwhile would say so of seats nobody read.</p>
      */
+    @RefusedWhileSolving
     public DayStateView setState(LocalDate jour, DayState etat, String commentaire) {
         if (jour == null) {
             throw new BusinessError.Invalid("Journée manquante");
@@ -210,7 +216,10 @@ public class ValidationJourneeService {
      * <p>Re-validating a day already read replaces its row rather than piling a
      * second one: what is worth keeping is the reading that stands, with its
      * date and its comment.</p>
+     *
+     * <p>Refused while a solve holds the edition, like {@link #setState}.</p>
      */
+    @RefusedWhileSolving
     public ResultatValidation accept(DemandeValidation demande) {
         if (demande == null || demande.jour() == null) {
             throw new BusinessError.Invalid("Journée à valider manquante");

@@ -200,14 +200,18 @@ public class McpApiKeyAuthenticationMechanism implements HttpAuthenticationMecha
     /**
      * The key a request presents <em>as a guess</em>: {@link #presentedKey}
      * minus an {@code Authorization: Bearer} shaped like a JWT (three
-     * dot-separated segments). An MCP client sends its OAuth access token
-     * there, and counting that against the key lockout would lock an address
-     * out for an expired token. A key is a random string, never a JWT.
+     * dot-separated segments, the first one a JSON object in base64url, which
+     * always starts with {@code eyJ}). An MCP client sends its OAuth access
+     * token there, and counting that against the key lockout would lock an
+     * address out for an expired token. The dots alone would not do: a
+     * configured key is whatever the operator typed, and one that happens to
+     * hold two of them would be guessed at without ever being counted.
      */
     public static String presentedKeyAttempt(RoutingContext context, String headerName) {
         String presented = presented(context, headerName);
         if (presented != null
                 && context.request().getHeader(headerName) == null
+                && presented.startsWith("eyJ")
                 && presented.chars().filter(c -> c == '.').count() == 2) {
             return null;
         }

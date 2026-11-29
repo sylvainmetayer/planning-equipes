@@ -99,17 +99,15 @@ public class ValidationJourneeMcpTools {
             description = "Change l'état d'une journée entière : A_RELIRE, RELUE ou FIGEE. Seul FIGEE pose le "
                     + "verrou de journée (le calcul n'y touchera plus) ; RELUE et A_RELIRE le retirent. "
                     + "Le commentaire de relecture est facultatif ; figer sans commentaire garde celui de la "
-                    + "relecture existante, A_RELIRE retire la relecture. Idempotent. Pendant une résolution de "
-                    + "l'édition, l'état est enregistré mais la réponse porte RESOLUTION_EN_COURS : la résolution "
-                    + "en cours ne le voit pas, et à son atterrissage elle retirera la relecture d'une journée "
-                    + "non figée qu'elle déplace.",
+                    + "relecture existante, A_RELIRE retire la relecture. Idempotent. Refusé pendant une "
+                    + "résolution de l'édition : elle réécrit les sièges de la journée à son atterrissage, "
+                    + "attendre sa fin ou l'arrêter.",
             annotations =
                     @Tool.Annotations(
                             readOnlyHint = false,
                             destructiveHint = false,
                             idempotentHint = true,
                             openWorldHint = false))
-    @WarnsWhileSolving
     EtatJourneeView updateJourneeState(
             @ToolArg(description = "Journée (AAAA-MM-JJ)") String jour,
             @ToolArg(description = "A_RELIRE, RELUE ou FIGEE") String etat,

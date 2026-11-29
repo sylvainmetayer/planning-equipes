@@ -48,9 +48,6 @@ class McpWarnsWhileSolvingTest {
     CreneauMcpTools creneauTools;
 
     @Inject
-    ValidationJourneeMcpTools validationTools;
-
-    @Inject
     ReferenceDataService referenceData;
 
     @Inject
@@ -282,9 +279,6 @@ class McpWarnsWhileSolvingTest {
             assertThat(verrou.avertissements()).contains(CODE);
             assertWarned(() ->
                     verrouillageTools.unlock(verrou.verrouillage().id(), ed).avertissements());
-            assertWarned(() -> validationTools
-                    .updateJourneeState("2031-08-01", "RELUE", null, ed)
-                    .avertissements());
         } finally {
             editions.delete(ed);
         }

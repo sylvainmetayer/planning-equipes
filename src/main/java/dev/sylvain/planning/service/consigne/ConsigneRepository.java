@@ -295,14 +295,17 @@ public class ConsigneRepository {
      * included, exactly those still carrying its mark (ADR 0125); says whether there was one.
      */
     public boolean delete(LocalDate date) {
-        return scope.writeAndReturn("Failed to lift the consigne of " + date, connection -> {
-            removePlages(connection, date);
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "DELETE FROM consigne_edition WHERE edition_id = ? AND date_jour = ?")) {
-                ps.setObject(2, date);
-                return ps.executeUpdate() > 0;
-            }
-        });
+        return scope.writeAndReturn("Failed to lift the consigne of " + date, connection -> delete(connection, date));
+    }
+
+    /** Same removal, inside the caller's transaction: a lift also removes the timeslots the consigne added. */
+    public boolean delete(Connection connection, LocalDate date) throws SQLException {
+        removePlages(connection, date);
+        try (PreparedStatement ps = scope.prepareScoped(
+                connection, "DELETE FROM consigne_edition WHERE edition_id = ? AND date_jour = ?")) {
+            ps.setObject(2, date);
+            return ps.executeUpdate() > 0;
+        }
     }
 
     /** The same replacement in a transaction of its own. */

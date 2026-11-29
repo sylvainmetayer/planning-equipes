@@ -607,8 +607,10 @@ a.referentiel-nom {
   margin-top: 0.5rem;
 }
 
-/* A lecteur (ADR 0099) reads and changes nothing: the primary actions are hidden, the server refuses them anyway. */
-.lecture-seule mat-sidenav-content button[matButton='filled'] {
+/* A lecteur (ADR 0099) reads and changes nothing: the primary actions are hidden, the server refuses them anyway.
+   `.write-action` marks a secondary (tonal, text) button that writes or computes, which the rule would otherwise leave. */
+.lecture-seule mat-sidenav-content button[matButton='filled'],
+.lecture-seule mat-sidenav-content .write-action {
   display: none;
 }
 

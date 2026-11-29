@@ -169,14 +169,18 @@ class CreneauTest {
         assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 300});
     }
 
+    /**
+     * The opening dated the next day only governs the part after midnight: the
+     * start day carries no plage, so its part, 20:00-00:00, stays open by default.
+     */
     @Test
-    void ouvertureApresMinuitDansUnCreneauQuiTraverseMinuit() {
+    void openingAfterMidnightOnlyGovernsTheNextDayPart() {
         Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
         Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
         stand.setOuvertures(
                 List.of(PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.of(0, 30), LocalTime.of(1, 30), null)));
 
-        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {270, 330});
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 240}, new int[] {270, 330});
     }
 
     @Test
@@ -272,6 +276,96 @@ class CreneauTest {
                 List.of(PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.of(10, 0), LocalTime.of(20, 0), null)));
 
         assertThat(journee.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 240}, new int[] {360, 600});
+    }
+
+    /* ------------- Each day of a midnight-crossing timeslot in its own mode ------------- */
+
+    /**
+     * A consigne on the next day with the band 14:00-18:00 rewrites that day as
+     * openings 00:00-14:00 and 18:00-until closing. The start day carries no
+     * plage: its evening must stay open, and the whole timeslot is one segment.
+     */
+    @Test
+    void consigneOnTheNextDayKeepsTheEveningOfADayOpenByDefault() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 2, 2, false);
+        stand.setPlages(List.of(
+                PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.MIDNIGHT, LocalTime.of(14, 0), null),
+                PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.of(18, 0), null, null)));
+
+        assertThat(creneau.segmentsOuverts(stand)).containsExactly(new Creneau.SegmentOuvert(0, 360, 2));
+    }
+
+    /** A timeslot ending at midnight is not shut by an opening dated the next day. */
+    @Test
+    void timeslotEndingAtMidnightIgnoresTheNextDayOpenings() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.MIDNIGHT);
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
+        stand.setPlages(
+                List.of(PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.of(10, 0), LocalTime.of(18, 0), null)));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 240});
+    }
+
+    /** The symmetric case: a bounded opening on the start day, no plage the next day — the night is open by default. */
+    @Test
+    void boundedOpeningThenNextDayWithoutPlageLeavesTheNightOpen() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
+        Stand stand = open(LocalTime.of(18, 0), LocalTime.of(23, 0));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 180}, new int[] {240, 360});
+    }
+
+    /** A closure on the next day carves the night, the start day being in opening mode. */
+    @Test
+    void closureOnTheNextDayCarvesTheNightAfterAnOpeningDay() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
+        stand.setPlages(List.of(
+                PlageStand.ouverture(null, JOUR, LocalTime.of(20, 0), LocalTime.of(23, 0), null),
+                PlageStand.fermeture(null, JOUR.plusDays(1), LocalTime.MIDNIGHT, LocalTime.of(1, 0), null)));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 180}, new int[] {300, 360});
+    }
+
+    /** A closure on the start day carves its evening, the next day being in opening mode. */
+    @Test
+    void closureOnTheStartDayCarvesTheEveningBeforeAnOpeningDay() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
+        stand.setPlages(List.of(
+                PlageStand.fermeture(null, JOUR, LocalTime.of(21, 0), LocalTime.of(22, 0), null),
+                PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.MIDNIGHT, LocalTime.of(1, 0), null)));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 60}, new int[] {120, 300});
+    }
+
+    /**
+     * "Until closing" means the timeslot's end: an open-ended opening on the
+     * start day still runs past midnight into a next day closed from midnight
+     * (the day a model that declares openings does not name).
+     */
+    @Test
+    void openEndedOpeningRunsPastMidnightIntoAClosedNextDay() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(20, 0), LocalTime.of(2, 0));
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
+        stand.setPlages(List.of(
+                PlageStand.ouverture(null, JOUR, LocalTime.of(21, 0), null, null),
+                PlageStand.fermeture(null, JOUR.plusDays(1), LocalTime.MIDNIGHT, null, null)));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {60, 360});
+    }
+
+    /** A timeslot that does not cross midnight reads its own day alone, as before. */
+    @Test
+    void timeslotNotCrossingMidnightIsUnchanged() {
+        Creneau creneau = new Creneau(1L, 1, JOUR, LocalTime.of(10, 0), LocalTime.of(20, 0));
+        Stand stand = new Stand("S", "S", java.util.Set.of(), 1, 1, false);
+        stand.setPlages(List.of(
+                PlageStand.fermeture(null, JOUR, LocalTime.of(12, 0), LocalTime.of(13, 0), null),
+                PlageStand.ouverture(null, JOUR.plusDays(1), LocalTime.MIDNIGHT, LocalTime.of(14, 0), null)));
+
+        assertThat(creneau.segmentsOuvertsMinutes(stand)).containsExactly(new int[] {0, 120}, new int[] {180, 600});
     }
 
     /* --------------------- Effective windows ----------------------- */

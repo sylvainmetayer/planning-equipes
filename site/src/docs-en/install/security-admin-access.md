@@ -44,7 +44,7 @@ Four doors, from strongest to weakest:
    attempt reserves its slot before it is judged), so locking an account takes
    ten addresses within one window, which is the distributed guessing this
    lock stops, held to fifty attempts per `CONNEXION_DUREE_BLOCAGE` with the
-   default settings. A session whose password has changed, or whose
+   default settings. During that lockout the account holder is refused too, even with the right password: that is the accepted price of this protection, and it lifts by itself once the lockout duration is over. A session whose password has changed, or whose
    account was deactivated then reactivated, is anonymous (`401`): the session
    epoch (`sessions_depuis`) moves forward at each of these events. `429` and `409` responses after a
    correct password (lock, code not sent) confirm it: low risk,

@@ -47,7 +47,7 @@
         <app-aujourdhui-tv />
         <!-- A consigne cannot touch a day already begun: tomorrow is the nearest
              date it can close (issue #719). -->
-        <a matButton="tonal" routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: 'demain', nouvelle: '1' }">
+        <a matButton="tonal" class="write-action" routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: 'demain', nouvelle: '1' }">
           <mat-icon>gavel</mat-icon>
           <ng-container i18n="@@consignes.fermerDemain">Fermer des stands demain</ng-container>
         </a>
@@ -88,7 +88,7 @@
           @if (personne.absent) {
             <span class="jour-j-badge" i18n="@@jourJ.absents.deja">Déjà marqué absent</span>
           } @else if (personne.postesRestants > 0 && candidatAbsence() !== personne.animateurId) {
-            <button matButton="tonal" type="button" class="jour-j-cible" (click)="ouvrirAbsence(personne.animateurId)">
+            <button matButton="tonal" type="button" class="jour-j-cible write-action" (click)="ouvrirAbsence(personne.animateurId)">
               <mat-icon>person_off</mat-icon>
               <ng-container i18n="@@jourJ.absents.marquer">Marquer absent</ng-container>
             </button>
@@ -264,7 +264,7 @@
               <button matButton="filled" [disabled]="editingLocked() || reportBusy() === signalement.id"
                       (click)="traiterSignalement(signalement.id)"
                       i18n="@@jourJ.signalement.traiter">Marquer absent et remplacer</button>
-              <button matButton [disabled]="reportBusy() === signalement.id"
+              <button matButton class="write-action" [disabled]="reportBusy() === signalement.id"
                       (click)="classerSignalement(signalement.id)"
                       i18n="@@jourJ.signalement.classer">Classer</button>
             </span>
@@ -366,7 +366,7 @@
               <button
                 matButton="tonal"
                 type="button"
-                class="jour-j-cible"
+                class="jour-j-cible write-action"
                 (click)="cancelAbsence(absence.animateurId)"
               >
                 <mat-icon>undo</mat-icon>

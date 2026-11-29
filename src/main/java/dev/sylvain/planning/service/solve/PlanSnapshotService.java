@@ -8,6 +8,7 @@ import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.PlanningKpiService;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
 import dev.sylvain.planning.service.consigne.ConsigneRepository;
+import dev.sylvain.planning.service.validation.ValidationJourneeService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
@@ -22,8 +23,11 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -78,6 +82,9 @@ public class PlanSnapshotService {
      */
     private final ObjectMapper objectMapper;
 
+    /** The readings a restore makes stale, as a solve's landing does. */
+    private final ValidationJourneeService validations;
+
     @Inject
     public PlanSnapshotService(
             @ConfigProperty(name = "planning.snapshots.automatiques-conservees", defaultValue = "5")
@@ -88,7 +95,9 @@ public class PlanSnapshotService {
             PlanningKpiService kpiService,
             ConsigneRepository consigneRepository,
             RealisedVsPlannedService realisedService,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ValidationJourneeService validations) {
+        this.validations = validations;
         this.automatiquesConservees = automatiquesConservees;
         this.dataSource = dataSource;
         this.scope = scope;
@@ -515,7 +524,9 @@ public class PlanSnapshotService {
         OR EXISTS (SELECT 1 FROM version_plan p
                     WHERE p.edition_id = s.edition_id
                       AND p.publie_le IS NOT NULL
-                      AND (p.publie_le, p.id) > (s.publie_le, s.id)))""";
+                      AND (p.publie_le, p.id) > (s.publie_le, s.id)))
+   AND NOT EXISTS (SELECT 1 FROM animateur a
+                    WHERE a.edition_id = s.edition_id AND a.plan_notifie_id = s.id)""";
 
     private static final DateTimeFormatter JOUR_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -529,13 +540,16 @@ public class PlanSnapshotService {
      *         that day started, which Réalisé vs planifié measures the day
      *         against (ADR 0070): deleting it would hand the day to another
      *         publication and rewrite its gap, which a republication is not
-     *         allowed to do either. The other publications it replaced go
+     *         allowed to do either. And on a publication somebody is still
+     *         waiting to hear the changes of ({@link #handOverNotifiedMarkers}).
+     *         The other publications it replaced go
      *         like any other snapshot (issue #34): nothing reads them any
      *         more, and keeping them out of reach only made the screen
      *         unusable
      */
     public boolean delete(long id) {
         refuseIfReferenceOfAnElapsedDay(id);
+        handOverNotifiedMarkers(id);
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = scope.prepareScoped(connection, SUPPRIMER_SAUF_PUBLICATION_COURANTE)) {
             ps.setLong(2, id);
@@ -546,11 +560,120 @@ public class PlanSnapshotService {
             throw new IllegalStateException("Failed to delete plan snapshot " + id, e);
         }
         SnapshotMeta reste = meta(id);
-        if (reste != null && reste.publieLe() != null) {
+        if (reste == null) {
+            return false;
+        }
+        SnapshotMeta derniere = lastPublication();
+        if (derniere != null && derniere.id() == id) {
             throw new BusinessError.Conflict("Cet instantané est le plan publié : il ne peut pas être supprimé. "
                     + "Il le restera jusqu'à la prochaine publication, qui prendra sa place.");
         }
+        if (reste.publieLe() != null) {
+            // The marker of somebody moved back onto it between the hand-over and the statement.
+            throw new BusinessError.Conflict(STILL_SOMEBODYS_LAST_PLAN);
+        }
         return false;
+    }
+
+    private static final String STILL_SOMEBODYS_LAST_PLAN =
+            "Cette publication est le dernier plan envoyé à des personnes dont le planning a changé depuis sans "
+                    + "qu'elles en soient prévenues : la supprimer leur ferait recevoir le prochain envoi comme un "
+                    + "premier planning, sans ce qui a changé pour elles. Elle pourra être supprimée une fois ces "
+                    + "personnes prévenues par une publication.";
+
+    /**
+     * A publication is the last plan each person it addressed was told about
+     * ({@code animateur.plan_notifie_id}), and stays so for everybody the next
+     * ones had nothing to say to or left for later. Its deletion would null
+     * those markers — the key says so — and « never told » is a first
+     * delivery: the next mail would give the whole schedule and no change.
+     *
+     * <p>So the marker of whoever holds the same seats in the publication that
+     * replaced it moves onto that one, which says the same thing to them; and
+     * the deletion is refused while somebody's seats differ there, since this
+     * publication is then the only record of what they were told.</p>
+     */
+    private void handOverNotifiedMarkers(long id) {
+        SnapshotMeta meta = meta(id);
+        if (meta == null || meta.publieLe() == null) {
+            return;
+        }
+        // Before any content is read: most publications are nobody's marker any more.
+        List<String> holders = notifiedOf(id);
+        if (holders.isEmpty()) {
+            return;
+        }
+        SnapshotDetail cible = load(id);
+        SnapshotDetail suivante = publicationAfter(meta);
+        if (suivante == null) {
+            // The last publication: the statement refuses it, with the sentence that fits it.
+            return;
+        }
+        Map<String, Set<String>> avant = seatsByAnimateur(cible.affectations());
+        Map<String, Set<String>> apres = seatsByAnimateur(suivante.affectations());
+        boolean somebodyWaits = holders.stream()
+                .anyMatch(animateur ->
+                        !avant.getOrDefault(animateur, Set.of()).equals(apres.getOrDefault(animateur, Set.of())));
+        if (somebodyWaits) {
+            throw new BusinessError.Conflict(STILL_SOMEBODYS_LAST_PLAN);
+        }
+        long successor = suivante.meta().id();
+        scope.write("Failed to hand over the notified plan markers of snapshot " + id, connection -> {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE animateur SET plan_notifie_id = ? WHERE edition_id = ? AND plan_notifie_id = ?")) {
+                ps.setLong(1, successor);
+                ps.setString(2, scope.editionId());
+                ps.setLong(3, id);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    /** What one person holds in a plan, as the mail would say it: stand, day and hours of each seat. */
+    static Map<String, Set<String>> seatsByAnimateur(List<AffectationSnapshot> affectations) {
+        Map<String, Set<String>> seats = new HashMap<>();
+        for (AffectationSnapshot seat : affectations) {
+            if (seat.animateurId() != null) {
+                seats.computeIfAbsent(seat.animateurId(), _ -> new HashSet<>())
+                        .add(seat.standId() + "|" + seat.date() + "|" + seat.heureDebut() + "|" + seat.heureFin()
+                                + "|" + seat.heureDebutEffective() + "|" + seat.heureFinEffective() + "|"
+                                + (seat.date() == null ? seat.creneauId() : ""));
+            }
+        }
+        return seats;
+    }
+
+    private List<String> notifiedOf(long id) {
+        String sql = "SELECT a.id FROM animateur a WHERE a.edition_id = ? AND a.plan_notifie_id = ?";
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            ps.setLong(2, id);
+            List<String> ids = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getString(1));
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to read who was last sent plan snapshot " + id, e);
+        }
+    }
+
+    /** The publication that replaced {@code meta}, {@code null} when it is the last one. */
+    private SnapshotDetail publicationAfter(SnapshotMeta meta) {
+        String sql = SELECT_DETAIL
+                + " WHERE s.edition_id = ? AND s.publie_le IS NOT NULL"
+                + " AND (s.publie_le, s.id) > (SELECT c.publie_le, c.id FROM version_plan c"
+                + " WHERE c.edition_id = s.edition_id AND c.id = ?)"
+                + " ORDER BY s.publie_le, s.id LIMIT 1";
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            ps.setLong(2, meta.id());
+            return readDetail(ps);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to read the publication after plan snapshot " + meta.id(), e);
+        }
     }
 
     /**
@@ -722,10 +845,17 @@ public class PlanSnapshotService {
             return RestaurationResult.perime(
                     detail.meta().creeLe(), detail.meta().referenceModifieLe());
         }
+        Map<String, Set<String>> avant = seatsByDay(loadPersistedAffectations());
         rewritePlan(
                 "Failed to restore plan snapshot " + id,
                 detail.affectations(),
                 writeDosage(detail.meta().kpi()));
+        // A day whose seats the restore changed was read on a plan that is gone: its reading goes, as
+        // after a solve that recomputed it (ADR 0069). A frozen day keeps its lock — only its reading.
+        Set<LocalDate> changed = changedDays(avant, seatsByDay(loadPersistedAffectations()));
+        if (!changed.isEmpty()) {
+            validations.withdrawDays(changed);
+        }
         return RestaurationResult.ok(detail.affectations().size());
     }
 
@@ -788,6 +918,32 @@ public class PlanSnapshotService {
     }
 
     /* -------------------------------- Helpers ------------------------------ */
+
+    /** What each day of a plan holds: stand, timeslot, holder and own hours of every seat, by date. */
+    static Map<String, Set<String>> seatsByDay(List<AffectationSnapshot> affectations) {
+        Map<String, Set<String>> days = new HashMap<>();
+        for (AffectationSnapshot seat : affectations) {
+            if (seat.date() != null) {
+                days.computeIfAbsent(seat.date(), _ -> new HashSet<>())
+                        .add(seat.standId() + "|" + seat.creneauId() + "|" + seat.animateurId() + "|"
+                                + seat.heureDebutEffective() + "|" + seat.heureFinEffective());
+            }
+        }
+        return days;
+    }
+
+    /** The days two plans do not hold alike, a day only one of them knows included. */
+    static Set<LocalDate> changedDays(Map<String, Set<String>> avant, Map<String, Set<String>> apres) {
+        Set<String> days = new HashSet<>(avant.keySet());
+        days.addAll(apres.keySet());
+        Set<LocalDate> changed = new LinkedHashSet<>();
+        for (String day : days) {
+            if (!avant.getOrDefault(day, Set.of()).equals(apres.getOrDefault(day, Set.of()))) {
+                changed.add(LocalDate.parse(day));
+            }
+        }
+        return changed;
+    }
 
     /**
      * The seats to snapshot, joined to their créneau: a snapshot that only

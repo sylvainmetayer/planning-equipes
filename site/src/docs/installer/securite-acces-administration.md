@@ -40,7 +40,7 @@ Quatre portes, de la plus forte à la plus faible :
    en rafale (chaque essai réserve sa place avant d'être jugé) ; il faut donc
    dix adresses dans la même fenêtre pour verrouiller un compte, ce qui est la
    devinette distribuée que ce verrou arrête, tenue à cinquante essais par
-   `CONNEXION_DUREE_BLOCAGE` avec les réglages par défaut. Une session dont le mot de passe a changé, ou dont le
+   `CONNEXION_DUREE_BLOCAGE` avec les réglages par défaut. Pendant ce blocage, le titulaire est refusé lui aussi, même avec le bon mot de passe : c'est le prix assumé de cette protection, et il se lève seul à la fin de la durée de blocage. Une session dont le mot de passe a changé, ou dont le
    compte a été désactivé puis réactivé, est anonyme (`401`) : l'époque des
    sessions (`sessions_depuis`) avance à chacun de ces événements. Réponses `429` et `409` après un
    bon mot de passe (verrou, code non envoyé) le confirment : risque faible,

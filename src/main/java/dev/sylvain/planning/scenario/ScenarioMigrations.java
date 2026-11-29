@@ -614,11 +614,13 @@ public final class ScenarioMigrations {
                             + " rien à convertir sur la fiche, elle n'est pas reprise.");
                     continue;
                 }
-                Set<String> days = creneauId == null
-                        ? eventDays
-                        : datesByCreneau.get(creneauId) == null
-                                ? Set.<String>of()
-                                : Set.of(datesByCreneau.get(creneauId));
+                if (creneauId != null && datesByCreneau.get(creneauId) == null) {
+                    // As V161: a conversion that writes nothing is not said to have converted.
+                    warnings.add("Exception " + id + " (indisponibilité forcée) : type retiré en 4.0, son créneau "
+                            + creneauId + " n'est pas dans le fichier, elle n'est pas reprise.");
+                    continue;
+                }
+                Set<String> days = creneauId == null ? eventDays : Set.of(datesByCreneau.get(creneauId));
                 named.forEach(animateur -> daysOff.computeIfAbsent(
                                 String.valueOf(animateur), key -> new java.util.TreeSet<>())
                         .addAll(days));

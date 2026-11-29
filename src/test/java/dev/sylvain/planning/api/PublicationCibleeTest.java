@@ -17,6 +17,7 @@ import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import jakarta.inject.Inject;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
@@ -209,7 +210,76 @@ class PublicationCibleeTest {
         assertThat(lignes[1]).startsWith("EXC-A;Alice Martin;" + EMAIL_ALICE + ";true;false;1;0;0;false;;");
     }
 
+    /* ------------------------ Deleting a replaced publication ------------------------ */
+
+    /**
+     * A replaced publication is still the last plan somebody deferred was sent: deleting it would null
+     * their marker, and their next mail would read as a first one. Refused until they are told.
+     */
+    @Test
+    void aPublicationSomebodyDeferredWasLastSentIsKeptUntilTheyAreTold() {
+        publier();
+        long premiere = firstPublication();
+        swapTheTwoSeats();
+        publier("EXC-A");
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .delete("/api/planning/versions/" + premiere)
+                .then()
+                .statusCode(409)
+                .body("message", containsString("prévenues"));
+
+        publier();
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .delete("/api/planning/versions/" + premiere)
+                .then()
+                .statusCode(204);
+    }
+
+    /**
+     * Somebody the next publication had nothing to say to keeps the replaced one as their marker; deleting
+     * it hands the marker over to the publication that says the same thing to them, instead of nulling it.
+     */
+    @Test
+    void deletingAReplacedPublicationHandsTheMarkerOfTheUnchangedOver() {
+        publier();
+        long premiere = firstPublication();
+        // Bruno leaves the plan, Alice keeps her seat: the second publication has nothing to tell her.
+        persistPlanSolo("EXC-A");
+        publier();
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .delete("/api/planning/versions/" + premiere)
+                .then()
+                .statusCode(204);
+
+        assertThat(markerOf("EXC-A")).isNotNull().isNotEqualTo(premiere);
+    }
+
     /* -------------------------------- Helpers ------------------------------ */
+
+    private long firstPublication() {
+        return queryLong("SELECT min(id) FROM version_plan WHERE publie_le IS NOT NULL");
+    }
+
+    private Long markerOf(String animateurId) {
+        return queryLong("SELECT plan_notifie_id FROM animateur WHERE id = '" + animateurId + "'");
+    }
+
+    private Long queryLong(String sql) {
+        try (Connection connection = dataSource.getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(sql)) {
+            rs.next();
+            long value = rs.getLong(1);
+            return rs.wasNull() ? null : value;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to read " + sql, e);
+        }
+    }
 
     private JsonPath apercu() {
         return given().header("X-Edition-Id", "E1")

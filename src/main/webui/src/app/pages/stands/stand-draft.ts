@@ -213,20 +213,21 @@ export function horairesCopiedFrom(
 ): HorairesDraft {
   const copie = toDraft(source);
   // A consigne's plages belong to the stand it laid them on: never copied, and the target keeps its own.
+  // An unfolded plage (`depliee`) is the recurring model written out: never copied either — sent back
+  // it would be stored as typed by hand, and the server unfolds the copied model again. The target's
+  // own come from the model being replaced, so they go too.
   const siennes = <T extends { consigne?: boolean }>(plages: readonly T[] | undefined): T[] =>
     (plages ?? []).filter((plage) => plage.consigne);
+  const copiables = <T extends { consigne?: boolean; depliee?: boolean }>(plage: T): boolean =>
+    !plage.consigne && !plage.depliee;
   return {
     horaires: copie.horaires.map((horaire) => ({ ...horaire, id: null })),
     ouvertures: [
-      ...copie.ouvertures
-        .filter((o) => !o.consigne)
-        .map((ouverture) => ({ ...ouverture, id: null })),
+      ...copie.ouvertures.filter(copiables).map((ouverture) => ({ ...ouverture, id: null })),
       ...siennes(cible?.ouvertures),
     ],
     indisponibilites: [
-      ...copie.indisponibilites
-        .filter((i) => !i.consigne)
-        .map((indispo) => ({ ...indispo, id: null })),
+      ...copie.indisponibilites.filter(copiables).map((indispo) => ({ ...indispo, id: null })),
       ...siennes(cible?.indisponibilites),
     ],
   };

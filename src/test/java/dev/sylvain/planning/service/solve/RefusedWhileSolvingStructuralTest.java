@@ -98,7 +98,7 @@ class RefusedWhileSolvingStructuralTest {
             + "|preselection|check|fenetre|impact|is[A-Z]|libelle|pendingDemandes|decisionsNonCommuniquees|simulate"
             + "|absentCount|suggestions|between|build|configuredWeight|constraintWeights|niveauxObligatoires|disabledContraintes"
             + "|effective|qualite|solverBudgetBounds|load|lastPublication|assemblerPlanning|for[A-Z]|csv|zip"
-            + "|stateOf|view|refuseIfFrozen).*");
+            + "|stateOf|view|refuseIfFrozen|hasValidations|states|reviewedDays|keptByColdStart).*");
 
     /** Method → why it keeps an explicit {@code refuseIfSolving} call rather than the annotation. */
     private static final Map<String, String> IMPERATIVE = Map.ofEntries(Map.entry(
@@ -267,6 +267,16 @@ class RefusedWhileSolvingStructuralTest {
             Map.entry("ContrainteAdHocService#delete(String)", NOT_LANDED),
             Map.entry("VerrouillageService#create(VerrouillagePlanning)", NOT_LANDED),
             Map.entry("VerrouillageService#delete(String)", NOT_LANDED),
+            Map.entry(
+                    "ValidationJourneeService#withdraw(String)",
+                    "takes a reading back and lays nothing: a day to read again says nothing false of the landing"),
+            Map.entry(
+                    "ValidationJourneeService#withdrawAfterSolve(Collection,Collection,boolean)",
+                    "the landing's own withdrawal, called by the job that holds the solver"),
+            Map.entry("ValidationJourneeService#withdrawDays(Collection)", "same as withdraw: readings taken back"),
+            Map.entry(
+                    "ValidationJourneeService#withdrawDays(Connection,Collection)",
+                    "same, inside the consigne's transaction, refused as a whole while solving"),
             Map.entry("ParametresService#updateLegaux(ParametresLegaux)", NOT_LANDED),
             Map.entry("ParametresService#updateSolveur(ParametresSolveur)", NOT_LANDED),
             Map.entry("ParametresService#updateNotifications(ParametresNotifications)", NOT_LANDED),

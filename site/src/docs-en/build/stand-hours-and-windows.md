@@ -15,7 +15,7 @@ Each day is decided independently. A day cannot carry both closures and openings
 | At least one closure | Open by default, closed only on the listed windows. The solve subtracts the union of the closures that overlap the timeslot: a closure in the middle leaves two open segments |
 | At least one opening | **Closed by default**, open only on the listed windows. This is the case of a stand that opens on a few timeslots only: one opening instead of one closure per timeslot |
 
-An empty `heureFin` means "until closing": the window runs to the end of the timeslot being evaluated. A window cannot straddle midnight, unlike a timeslot. A window dated on event day +1 is read only by a timeslot that really crosses midnight.
+An empty `heureFin` means "until closing": the window runs to the end of the timeslot being evaluated. A window cannot straddle midnight, unlike a timeslot. A window dated on event day +1 is read only by a timeslot that really crosses midnight. Each day such a timeslot covers is read in its own mode: an opening on the next day does not close the evening of a day that is open by default.
 
 ## Headcount is carried by the window
 
