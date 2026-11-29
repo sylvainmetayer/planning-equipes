@@ -29,7 +29,7 @@ import { SolverJobService } from '../core/solver-job.service';
   selector: 'app-relancer-calcul',
   imports: [MatButtonModule, MatIconModule, RouterLink],
   template: `
-    <span class="relancer-calcul">
+    <span class="relancer-calcul write-action">
       <button
         matButton="tonal"
         type="button"

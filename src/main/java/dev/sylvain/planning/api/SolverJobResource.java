@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.config.ConfigJobStream;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.service.EditionContext;
@@ -29,6 +30,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.sse.OutboundSseEvent;
 import jakarta.ws.rs.sse.Sse;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -60,6 +62,9 @@ public class SolverJobResource {
      */
     private static final int GENERATION_ABSENTE = -1;
 
+    /** How long one stream is served before its client has to open — and authenticate — another. */
+    private static final Duration STREAM_LIFE = Duration.ofMinutes(10);
+
     private final SolverJobService solverJobService;
 
     private final JobStreamBroadcaster jobStream;
@@ -72,6 +77,9 @@ public class SolverJobResource {
 
     private final StaffingVerificationService staffingVerification;
 
+    /** The application's mapper, the one {@link LecteurTokenMask} customises. */
+    private final ObjectMapper objectMapper;
+
     @Inject
     public SolverJobResource(
             SolverJobService solverJobService,
@@ -79,8 +87,10 @@ public class SolverJobResource {
             ConfigJobStream configJobStream,
             SolverScoreTrace scoreTrace,
             EditionContext editionContext,
-            StaffingVerificationService staffingVerification) {
+            StaffingVerificationService staffingVerification,
+            ObjectMapper objectMapper) {
         this.staffingVerification = staffingVerification;
+        this.objectMapper = objectMapper;
         this.solverJobService = solverJobService;
         this.jobStream = jobStream;
         this.configJobStream = configJobStream;
@@ -279,7 +289,14 @@ public class SolverJobResource {
                 // a downstream filter would already be too late.
                 .onItem()
                 .transformToIterable(tick -> scoreEvents(scoreCursor, visible));
-        return Multi.createBy().merging().streams(states, heartbeats, scores);
+        // Ended by the server after a while: the session and the rights are checked when a request is
+        // authenticated and never again, so an endless stream would keep serving an account logged out,
+        // disabled or stripped of an edition since. The client reopens it, and is judged again.
+        return Multi.createBy()
+                .merging()
+                .streams(states, heartbeats, scores)
+                .select()
+                .first(STREAM_LIFE);
     }
 
     /**
@@ -441,8 +458,22 @@ public class SolverJobResource {
         return solverJobService
                 .find(id)
                 .filter(job -> editionContext.visibleToCaller(job.getEditionId()))
-                .map(job -> Response.ok(JobView.withResult(job)).build())
+                .map(job -> Response.ok(inItsEdition(job)).build())
                 .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+    /**
+     * The job with its result, written here as JSON under the job's own edition. A job is read across
+     * editions, and its result carries the animateurs: left to the response writer, {@link LecteurTokenMask}
+     * would judge the caller on the edition of the request header, and somebody who only reads the job's
+     * edition but organises the one they named would be handed its espace tokens (ADR 0099).
+     */
+    private Object inItsEdition(SolverJob job) {
+        JobView view = JobView.withResult(job);
+        if (job.getEditionId() == null) {
+            return view;
+        }
+        return editionContext.executeIn(job.getEditionId(), () -> objectMapper.writeValueAsString(view));
     }
 
     @DELETE

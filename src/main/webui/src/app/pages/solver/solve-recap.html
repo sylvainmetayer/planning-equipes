@@ -42,6 +42,7 @@
       <button
         matButton="tonal"
         type="button"
+        class="write-action"
         [disabled]="restoring() || editingLocked()"
         (click)="restore()"
         i18n="@@solver.previousPlan.restoreAction"

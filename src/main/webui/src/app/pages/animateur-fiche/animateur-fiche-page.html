@@ -50,11 +50,11 @@
         <mat-icon>link</mat-icon>
         <ng-container i18n="@@fiche.action.lien">Copier le lien d'espace</ng-container>
       </button>
-      <button matButton="tonal" type="button" [disabled]="busy() !== null || editionInactive() || !fiche.animateur.email || !fiche.planCalcule" aria-describedby="fiche-edition-inactive" (click)="sendPlanning()">
+      <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editionInactive() || !fiche.animateur.email || !fiche.planCalcule" aria-describedby="fiche-edition-inactive" (click)="sendPlanning()">
         <mat-icon>outgoing_mail</mat-icon>
         <ng-container i18n="@@fiche.action.envoyer">Envoyer son planning</ng-container>
       </button>
-      <button matButton="tonal" type="button" [disabled]="busy() !== null || editionInactive() || !fiche.dernierePublicationLe" aria-describedby="fiche-edition-inactive" (click)="remind()">
+      <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editionInactive() || !fiche.dernierePublicationLe" aria-describedby="fiche-edition-inactive" (click)="remind()">
         <mat-icon>notifications_active</mat-icon>
         <ng-container i18n="@@fiche.action.relancer">Relancer</ng-container>
       </button>
@@ -69,12 +69,12 @@
         <ng-container i18n="@@fiche.action.ics">ICS</ng-container>
       </button>
       @if (wholeLock()) {
-        <button matButton="tonal" type="button" [disabled]="busy() !== null || editingLocked()" (click)="unlockAll()">
+        <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="unlockAll()">
           <mat-icon>lock_open</mat-icon>
           <ng-container i18n="@@fiche.action.liberer">Libérer tout son planning</ng-container>
         </button>
       } @else {
-        <button matButton="tonal" type="button" [disabled]="busy() !== null || editingLocked()" (click)="lockAll()">
+        <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="lockAll()">
           <mat-icon>lock</mat-icon>
           <ng-container i18n="@@fiche.action.verrouiller">Verrouiller tout son planning</ng-container>
         </button>
@@ -239,7 +239,7 @@
               } @else {
                 <p i18n="@@fiche.jour.dejaIndisponible">Déclaré indisponible ce jour.</p>
               }
-              <button matButton="tonal" type="button" [disabled]="dayBusy() || editingLocked()" (click)="cancelDayOff(jour.date)">
+              <button matButton="tonal" type="button" class="write-action" [disabled]="dayBusy() || editingLocked()" (click)="cancelDayOff(jour.date)">
                 <mat-icon>undo</mat-icon>
                 <ng-container i18n="@@fiche.jour.annuler">Annuler l'absence</ng-container>
               </button>
@@ -484,7 +484,7 @@
                       }
                     </td>
                     <td class="fiche-gestes">
-                      <button matButton type="button" [disabled]="busy() !== null || editingLocked()" (click)="lockSeat(poste.creneauId)">
+                      <button matButton type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="lockSeat(poste.creneauId)">
                         <mat-icon>lock</mat-icon>
                         <ng-container i18n="@@fiche.fragilite.verrouiller">Verrouiller</ng-container>
                       </button>
