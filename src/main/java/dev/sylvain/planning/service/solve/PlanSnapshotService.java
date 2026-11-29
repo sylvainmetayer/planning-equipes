@@ -594,15 +594,17 @@ public class PlanSnapshotService {
      * publication is then the only record of what they were told.</p>
      */
     private void handOverNotifiedMarkers(long id) {
-        SnapshotDetail cible = load(id);
-        if (cible == null || cible.meta().publieLe() == null) {
+        SnapshotMeta meta = meta(id);
+        if (meta == null || meta.publieLe() == null) {
             return;
         }
+        // Before any content is read: most publications are nobody's marker any more.
         List<String> holders = notifiedOf(id);
         if (holders.isEmpty()) {
             return;
         }
-        SnapshotDetail suivante = publicationAfter(cible.meta());
+        SnapshotDetail cible = load(id);
+        SnapshotDetail suivante = publicationAfter(meta);
         if (suivante == null) {
             // The last publication: the statement refuses it, with the sentence that fits it.
             return;
