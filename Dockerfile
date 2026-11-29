@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     REVISION="$(git describe --tags --exact-match HEAD 2>/dev/null || git rev-parse --short HEAD)" && \
     mvn -B -ntp -DskipTests -Drevision="${REVISION#v}" package
 
-FROM eclipse-temurin:25-jre@sha256:78f1f183913482ef390c2722f46c3f0ce76ada341d69590e7c482ec943ee72d5
+FROM eclipse-temurin:25-jre@sha256:4ed132f6832e9804b123e89a849a7b4502756ae64a4ee08ebab939d9d5d0a9fa
 WORKDIR /app
 # pg_dump pour la sauvegarde automatique de nuit (BACKUP_DIR). Le client vient
 # du dépôt PGDG et non de celui d'Ubuntu, qui n'offre que la version 16 : un
