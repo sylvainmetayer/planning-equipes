@@ -730,10 +730,9 @@ public class ParametresMcpTools {
 
     @Tool(
             name = "lister_contraintes_ad_hoc",
-            description = "Liste les contraintes ad hoc saisies au cas par cas (indisponibilité forcée, "
-                    + "incompatibilité entre animateurs, affectation forcée, affinité entre animateurs, arrivée groupée) : "
-                    + "des règles posées "
-                    + "avant le calcul pour placer ou écarter quelqu'un, à distinguer des verrouillages qui figent après coup. "
+            description = "Liste les contraintes ad hoc saisies au cas par cas (incompatibilité entre animateurs, "
+                    + "affinité entre animateurs, arrivée groupée) : des règles posées avant le calcul pour "
+                    + "rapprocher ou écarter des personnes, à distinguer des verrouillages qui figent après coup. "
                     + "Les animateurs y sont désignés par id seul.",
             annotations =
                     @Tool.Annotations(

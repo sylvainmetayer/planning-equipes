@@ -270,7 +270,11 @@ export class ParametresCalcul implements OnInit {
         this.soireeDraft.set(null);
       }
       if (this.polyvalentDirty()) {
-        await this.savePolyvalent(this.typologiePolyvalentId());
+        // A refused save (a solve running, frozen typologies, a stale fiche) was already said by
+        // the crud service: the choice stays on screen and nothing claims success.
+        if (!(await this.savePolyvalent(this.typologiePolyvalentId()))) {
+          return;
+        }
         this.polyvalentDraft.set(undefined);
       }
       this.notifications.notify({
@@ -288,24 +292,31 @@ export class ParametresCalcul implements OnInit {
   /**
    * Promotes `id` as the single polyvalent typologie, or clears the flag when `id`
    * is `null`. Only the newly chosen typologie is sent: the server demotes the
-   * previous holder in the same transaction.
+   * previous holder in the same transaction. Resolves to whether the server took it.
    */
-  private async savePolyvalent(id: string | null): Promise<void> {
+  private async savePolyvalent(id: string | null): Promise<boolean> {
     const label = $localize`:@@typologies.entityLabel:Typologie`;
     const courante = this.store.typologies().find((typologie) => typologie.polyvalent) ?? null;
     if (id === null) {
       if (courante) {
-        await this.crud.save('typologies', { ...courante, polyvalent: false }, courante.id, label, {
-          text: courante.label,
-        });
+        return this.crud.save(
+          'typologies',
+          { ...courante, polyvalent: false },
+          courante.id,
+          label,
+          {
+            text: courante.label,
+          },
+        );
       }
-      return;
+      return true;
     }
     const target = this.store.typologies().find((typologie) => typologie.id === id);
     if (target) {
-      await this.crud.save('typologies', { ...target, polyvalent: true }, target.id, label, {
+      return this.crud.save('typologies', { ...target, polyvalent: true }, target.id, label, {
         text: target.label,
       });
     }
+    return true;
   }
 }

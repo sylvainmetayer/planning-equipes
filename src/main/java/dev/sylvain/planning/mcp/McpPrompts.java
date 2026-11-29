@@ -479,9 +479,9 @@ public class McpPrompts {
                 2. consulter_besoin (section faisabilite) : reste-t-il une cause structurellement bloquante ? Un manque \
                 de compétence sur une typologie ne se résout pas en allongeant le budget du solveur.
                 3. consulter_besoin (section marge, mode « avant ») : quels jours et quelles tranches manquent de \
-                monde, compétences mises à part. Sur un planning déjà résolu, le mode « tension » \
-                croise la marge avec la fragilité et note chaque tranche de CALME à CRITIQUE, avec les \
-                sièges que personne d'autre ne peut tenir.
+                monde, compétences mises à part. Sur un planning déjà résolu, consulter_risques \
+                (section tension) croise la marge avec la fragilité et note chaque tranche de CALME à \
+                CRITIQUE, avec les sièges que personne d'autre ne peut tenir.
                 4. consulter_risques (section former) : typologie par typologie, le déficit, les jours en tension et les \
                 candidats à former — des animateurs déjà présents dont la compétence peut monter. Une \
                 typologie sans candidat relève du recrutement.
@@ -514,8 +514,8 @@ public class McpPrompts {
                 elle a tourné. C'est une juxtaposition, pas une causalité — le référentiel a pu \
                 bouger entre deux.
                 3. modifier_contrainte (poids, actif ou niveau), une règle et un réglage \
-                à la fois et après mon accord. Le niveau HARD, MEDIUM ou SOFT ne se règle pas ; seul \
-                le poids, à niveau égal. Une règle légale désactivée doit être une décision que je \
+                à la fois et après mon accord. Le niveau d'une règle légale ne se règle pas ; celui \
+                d'une règle d'organisation se choisit, d'obligatoire à préférence légère. Une règle légale désactivée doit être une décision que je \
                 prends en connaissance de cause : dis-le-moi en toutes lettres avant.
                 4. consulter_parametres (section calcul) : la durée d'une résolution et l'arrêt sur plateau, \
                 que fixe l'exploitant de l'instance et que tu ne modifies pas — un budget plus long ne \
