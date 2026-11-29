@@ -72,3 +72,6 @@ assets/
 # Added by ggshield
 .cache_ggshield
 site/.wrangler/
+
+# Understand-Anything (/understand) : graphe et dossiers de travail
+/.ua/
