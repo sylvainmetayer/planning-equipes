@@ -1,6 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Location, NgTemplateOutlet } from '@angular/common';
+import { Location } from '@angular/common';
 import {
   DOCUMENT,
   ChangeDetectionStrategy,
@@ -8,20 +7,16 @@ import {
   DestroyRef,
   ElementRef,
   computed,
-  effect,
   inject,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDialog } from '@angular/material/dialog';
 import {
@@ -32,7 +27,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { filter } from 'rxjs';
 import { AdminApi } from '../core/api/admin-api';
 import {
   LOCAL_DRAFT_STORAGE,
@@ -41,16 +36,12 @@ import {
   purgeAllDrafts,
 } from '../core/brouillon-formulaire';
 import { EditionStore } from '../core/edition.store';
+import { FilEditionStore } from '../core/fil-edition.store';
 import { ROLE_RESPONSABLE } from '../core/session';
+import { Etape } from '../core/fil-edition';
 import { SessionStore } from '../core/session.store';
 import { SESSION_END_BUS, announceLogout, onLogoutElsewhere } from '../core/session-end';
 import { AppLocale, getStoredLocale, setStoredLocaleAndReload } from '../core/locale';
-import {
-  defaultNavStorage,
-  readCollapsedGroups,
-  toggleCollapsedGroup,
-  writeCollapsedGroups,
-} from '../core/nav-collapse';
 import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
 import { NotificationService } from '../core/notification.service';
 import { PlanningResolutionStore } from '../core/planning-resolution.store';
@@ -68,13 +59,18 @@ import { EditionActuelleBar } from '../shared/edition-actuelle-bar';
 import { VersionFooter } from '../shared/version-footer';
 import { BRANDING } from '../core/branding';
 import { MascotDialog } from './mascot-dialog';
-import { NavGroup, buildLegalLinks, buildNavGroups, isFoldable } from './nav-groups';
+import { buildLegalLinks } from './nav-groups';
+import { ColonneGauche, ModeColonne } from './colonne-gauche';
+import { OngletEtape, buildEtapesDefs, emplacementDe, estAtterrissage } from './etapes';
+import { LigneEtat } from './ligne-etat';
 import { PageFocusService } from '../core/page-focus.service';
 import { GelInvitation } from '../core/gel-invitation';
 
 /**
- * Admin shell: Material toolbar, navigation drawer listing every admin page,
- * and the solver monitor fed by the server-side job state. Everything under it
+ * Admin shell: the band (search, « À traiter », the quiet menu), the six steps
+ * of the edition's cycle with the tabs of the one on screen, the column on the
+ * left (« À traiter » on a landing, the days inside « Relire »), the status
+ * line, and the solver monitor fed by the server-side job state. Everything under it
  * sits behind the admin session (issue #165) — the routes outside this shell
  * (/login, /animateur/:jeton) render without any of this chrome, so its
  * polling and preloading only ever run for a logged-in admin.
@@ -82,13 +78,11 @@ import { GelInvitation } from '../core/gel-invitation';
 @Component({
   selector: 'app-admin-shell',
   imports: [
-    NgTemplateOutlet,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
     MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
+    MatMenuModule,
     MatIconModule,
     MatButtonModule,
     MatBadgeModule,
@@ -101,6 +95,8 @@ import { GelInvitation } from '../core/gel-invitation';
     UpdateAvailableIndicator,
     EditionActuelleBar,
     VersionFooter,
+    ColonneGauche,
+    LigneEtat,
   ],
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.css',
@@ -109,19 +105,17 @@ import { GelInvitation } from '../core/gel-invitation';
 })
 export class AdminShell {
   private readonly destroyRef = inject(DestroyRef);
-  /** One menu for everybody, nine entries in the order of the cycle (see `nav-groups.ts`). */
-  protected readonly navGroups = buildNavGroups();
-  /** The entries whose heading folds: the only ones a fold state is kept for. */
-  private readonly foldableGroups = this.navGroups.filter(isFoldable);
-  protected readonly isFoldable = isFoldable;
-  /** The foot of the drawer: the legal pages, in text. */
+  /** The six steps and their tabs, in the order of the cycle (see `etapes.ts`). */
+  protected readonly etapesDefs = buildEtapesDefs();
+  /** The foot of the page: the legal pages, in text. */
   protected readonly legalLinks = buildLegalLinks();
+  protected readonly fil = inject(FilEditionStore);
   protected readonly jobs = inject(SolverJobService);
   private readonly branding = inject(BRANDING);
   protected readonly resolution = inject(PlanningResolutionStore);
   private readonly gelInvitation = inject(GelInvitation);
   protected readonly editions = inject(EditionStore);
-  private readonly session = inject(SessionStore);
+  protected readonly session = inject(SessionStore);
   protected readonly notifications = inject(NotificationService);
   protected readonly theme = inject(ThemeService);
   protected readonly news = inject(NewsSeenService);
@@ -137,27 +131,12 @@ export class AdminShell {
   private readonly shortcuts = inject(KeyboardShortcutsService);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly pageFocus = inject(PageFocusService);
-  private readonly snackBar = inject(MatSnackBar);
   /** Where the long forms keep their drafts: purged of the expired ones here, of all of them at logout. */
   private readonly draftStorages = [inject(LOCAL_DRAFT_STORAGE), inject(SESSION_DRAFT_STORAGE)];
   private readonly sessionEnd = inject(SESSION_END_BUS);
 
   /** A lecteur: the actions that change something are hidden (global rule of `styles/pages.css`). */
   protected readonly lectureSeule = this.session.lectureSeule;
-
-  /**
-   * The entries as drawn: the same for everybody, a lecteur included, but for
-   * Débogage, which the server refuses to anyone but an admin — the palette
-   * hides it from them the same way (`keyboard-shortcuts.ts`).
-   */
-  protected readonly visibleGroups = computed(() =>
-    this.session.isAdmin()
-      ? this.navGroups
-      : this.navGroups.map((group) => ({
-          ...group,
-          links: group.links.filter((link) => link.path !== '/debug'),
-        })),
-  );
 
   /** Whether this account also holds a responsable de stand's right: « Mon stand » is one click away. */
   protected readonly hasStandRight = computed(
@@ -179,13 +158,13 @@ export class AdminShell {
       : $localize`:@@nav.notificationsBadge.count:${this.notifications.unreadCount()}:count: notification(s) non lue(s)`,
   );
   /**
-   * The bell while the address names « À traiter » already — `/#a-traiter`,
-   * or the feed's `/?type=…#a-traiter`: the fragment does not change, so the
+   * The bell while the address names « À traiter » already — `/etat-edition#a-traiter`,
+   * or the feed's `/etat-edition?type=…#a-traiter`: the fragment does not change, so the
    * home screen never hears of the click — the shell scrolls the section back
    * into view itself.
    */
   protected toATraiter(): void {
-    if (/^\/(\?[^#]*)?#a-traiter$/.test(this.router.url)) {
+    if (/^\/etat-edition(\?[^#]*)?#a-traiter$/.test(this.router.url)) {
       this.document.getElementById('a-traiter')?.scrollIntoView?.({ block: 'start' });
     }
   }
@@ -198,24 +177,76 @@ export class AdminShell {
       : `${nom} — ${this.notificationBadgeDescription()}`;
   });
 
-  private readonly handset = toSignal(
-    inject(BreakpointObserver)
-      .observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
-      .pipe(map((state) => state.matches)),
-    { initialValue: false },
+  /** The address on screen, followed through navigations and the in-page tabs that only rewrite it. */
+  private readonly url = signal(this.location.path());
+  /** Where the address sits in the cycle: its step and tab, `null` for the quiet menu's pages. */
+  private readonly emplacement = computed(() => emplacementDe(this.url()));
+  protected readonly etapeCourante = computed(() => this.emplacement()?.etape ?? null);
+  protected readonly ongletCourant = computed(() => this.emplacement()?.onglet ?? null);
+  /** The steps as drawn: each with its definition, its status and where it opens. */
+  protected readonly etapes = computed(() =>
+    this.etapesDefs.map((def) => ({
+      def,
+      etape: this.fil.etapes().find((candidate) => candidate.id === def.id) ?? null,
+      courante: def.id === this.etapeCourante(),
+    })),
   );
+  /** The tabs of the step on screen, Préparer's two groups (the place, the people) drawn apart. */
+  protected readonly groupesOnglets = computed(() => {
+    const def = this.etapesDefs.find((candidate) => candidate.id === this.etapeCourante());
+    const groupes: { id: string; label: string | null; onglets: OngletEtape[] }[] = [];
+    for (const onglet of def?.onglets ?? []) {
+      const id = onglet.groupe ?? '';
+      let groupe = groupes.find((candidat) => candidat.id === id);
+      if (!groupe) {
+        const label =
+          id === 'lieu'
+            ? $localize`:@@fil.groupe.lieu:Le lieu`
+            : id === 'personnes'
+              ? $localize`:@@fil.groupe.personnes:Les personnes`
+              : null;
+        groupe = { id, label, onglets: [] };
+        groupes.push(groupe);
+      }
+      groupe.onglets.push(onglet);
+    }
+    return groupes;
+  });
+  /** Where the counter of the band leads: the landing of the step in progress. */
+  private readonly atterrissage = computed(() => {
+    const etape = this.fil.etapeEnCours();
+    return this.etapesDefs.find((def) => def.id === etape)?.onglets[0] ?? null;
+  });
+  protected readonly landing = computed(() => this.atterrissage()?.route ?? '/');
+  protected readonly landingQuery = computed(() => this.atterrissage()?.queryParams ?? null);
 
-  /** The drawer overlays the content on small screens, docks on large ones. */
-  protected readonly drawerMode = computed<'over' | 'side'>(() =>
-    this.handset() ? 'over' : 'side',
-  );
-  /**
-   * The drawer follows the viewport, but stays user-controllable afterwards:
-   * `linkedSignal` is exactly that — derived until written, reset by the next
-   * breakpoint change. An `effect` writing this signal would do the same for
-   * one more scheduling round-trip and an untraceable write.
-   */
-  protected readonly drawerOpen = linkedSignal(() => !this.handset());
+  /** The column on the left: « À traiter » on a step's landing, the days inside « Relire »; none elsewhere. */
+  protected readonly colonne = computed<ModeColonne | null>(() => {
+    const url = this.url();
+    if (estAtterrissage(this.etapesDefs, url) !== null) {
+      return 'atraiter';
+    }
+    const chemin = url.split(/[?#]/)[0];
+    return this.etapeCourante() === 'relire' && chemin !== '/journee' ? 'jours' : null;
+  });
+
+  protected statutEtape(etape: Etape | null): string {
+    switch (etape?.statut) {
+      case 'complete':
+        return $localize`:@@fil.statut.complete:terminée`;
+      case 'encours':
+        return $localize`:@@fil.statut.encours:en cours`;
+      case 'ferme':
+        return $localize`:@@fil.statut.ferme:pas encore ouverte`;
+      default:
+        return '';
+    }
+  }
+
+  /** The search of the band: the command palette, opened from the band as Ctrl+K opens it. */
+  protected openSearch(): void {
+    this.shortcuts.openPalette();
+  }
 
   constructor() {
     const destroyRef = this.destroyRef;
@@ -239,6 +270,7 @@ export class AdminShell {
     // Same reasoning for the "Édition actuelle" strip: it sits in the shell, so
     // the list of editions is loaded here rather than by any single page.
     void this.editions.reload();
+    void this.fil.reload();
     void this.session.ready();
     // Both kinds of solve, not just the full one: an incremental replan rewrites
     // `planning_resolution` exactly the same way, so it clears the "reference
@@ -252,6 +284,7 @@ export class AdminShell {
       destroyRef.onDestroy(
         this.jobs.onResult(type, () => {
           void this.resolution.reload();
+          void this.fil.reload();
           this.gelInvitation.offer('resolution');
         }),
       );
@@ -266,11 +299,18 @@ export class AdminShell {
       )
       .subscribe(() => {
         this._aideSection.set(this.sectionAide());
+        this.url.set(this.location.path());
         queueMicrotask(() => this.annoncerNavigation());
+        // The state behind the steps moves with what the reader does: a day read,
+        // a plan published, a solve landed — read again on every new screen.
+        void this.fil.reload();
       });
     // A tab switched inside a page writes the address bar without navigating
     // (`keepViewInQueryParams`, ADR 0018): the « ? » must follow it too.
-    const stopUrlWatch = this.location.onUrlChange(() => this._aideSection.set(this.sectionAide()));
+    const stopUrlWatch = this.location.onUrlChange(() => {
+      this._aideSection.set(this.sectionAide());
+      this.url.set(this.location.path());
+    });
     destroyRef.onDestroy(stopUrlWatch);
     // Global keyboard shortcuts (issue #314), armed for the admin session only:
     // /login and the espace animateur render outside this shell and have
@@ -278,7 +318,6 @@ export class AdminShell {
     this.shortcuts.start();
     destroyRef.onDestroy(() => this.shortcuts.stop());
     this.ecouterKonami();
-    this.ecarterLeBandeauDuMenu();
   }
 
   /** The guide's section of the screen on display: its tab's own when `aideOnglets` names it, else the route's. */
@@ -296,35 +335,6 @@ export class AdminShell {
       snapshot = snapshot.firstChild;
     }
     return section;
-  }
-
-  /**
-   * Dismisses the notification snackbar whenever the overlay drawer opens.
-   *
-   * <p>On a handset Material ignores {@code horizontalPosition} and lays the
-   * snackbar out full width ({@code .mat-mdc-snack-bar-handset}), inside the
-   * CDK overlay — which is a top-layer popover, so no z-index puts the drawer
-   * back in front of it. A snackbar standing at the bottom of the screen
-   * therefore covers the last links of the navigation drawer and swallows the
-   * taps aimed at them: the menu opens, the user taps « Stands », and the page
-   * simply does not change.</p>
-   *
-   * <p>It bit the Solveur page first because that is where a notification is
-   * most likely to be on screen at the very moment the menu is opened — the
-   * job service reports the solver's state as the page loads ("résolution déjà
-   * en cours", a failed job, which is even shown with no timeout at all).
-   * Reaching another page by its URL left the snackbar time to expire, which
-   * is why the same menu worked from there.</p>
-   *
-   * <p>Nothing is lost by dismissing it: {@code NotificationService.notify}
-   * also files every message on the recent messages of the home page, badge included.</p>
-   */
-  private ecarterLeBandeauDuMenu(): void {
-    effect(() => {
-      if (this.handset() && this.drawerOpen()) {
-        this.snackBar.dismiss();
-      }
-    });
   }
 
   /**
@@ -374,42 +384,6 @@ export class AdminShell {
     this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
   }
 
-  protected toggleDrawer(): void {
-    this.drawerOpen.update((open) => !open);
-  }
-
-  /** Folded navigation groups, remembered across visits (see `core/nav-collapse`). */
-  private readonly navStorage = defaultNavStorage();
-  protected readonly collapsedGroups = signal<ReadonlySet<string>>(
-    readCollapsedGroups(
-      this.navStorage,
-      this.foldableGroups.map((group) => group.id),
-    ),
-  );
-
-  protected isCollapsed(group: NavGroup): boolean {
-    return this.collapsedGroups().has(group.id);
-  }
-
-  protected toggleGroup(group: NavGroup): void {
-    const next = toggleCollapsedGroup(this.collapsedGroups(), group.id);
-    this.collapsedGroups.set(next);
-    writeCollapsedGroups(this.navStorage, next);
-  }
-
-  protected readonly allCollapsed = computed(
-    () => this.collapsedGroups().size >= this.foldableGroups.length,
-  );
-
-  /** One control for every group: folding them one by one is one click per group. */
-  protected toggleAllGroups(): void {
-    const next = this.allCollapsed()
-      ? new Set<string>()
-      : new Set(this.foldableGroups.map((group) => group.id));
-    this.collapsedGroups.set(next);
-    writeCollapsedGroups(this.navStorage, next);
-  }
-
   /**
    * Moves the focus into the page content, and announces which page it is.
    *
@@ -429,13 +403,6 @@ export class AdminShell {
   /** Skip link: `href="#contenu"` alone would move the caret but not the focus. */
   protected focusContenu(event: Event): void {
     this.pageFocus.skipTo(event, this.contenu()?.nativeElement);
-  }
-
-  /** Closes the overlay drawer after navigating on a small screen. */
-  protected onNavigate(): void {
-    if (this.handset()) {
-      this.drawerOpen.set(false);
-    }
   }
 
   /** Language messages resolve once at bootstrap, so switching reloads the page. */

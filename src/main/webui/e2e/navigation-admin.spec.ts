@@ -29,7 +29,10 @@ test.afterAll(async () => {
  * `ViewEncapsulation.None`, left the whole CI green.
  */
 const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
-  { path: '/', marker: "État de l'édition", sheet: 'accueil-ligne' },
+  { path: '/etat-edition', marker: "État de l'édition", sheet: 'accueil-ligne' },
+  // The thread of the edition: the day book, and the reports of the whole edition in three groups.
+  { path: '/relire', marker: 'Relire : les journées', sheet: 'relire-table' },
+  { path: '/relire/edition', marker: "Toute l'édition", sheet: 'relire-groupes' },
   {
     path: '/journee?onglet=calculer',
     marker: 'Ce calcul tiendra compte de',
@@ -283,66 +286,67 @@ test('the rules catalogue documents the animateur + timeslot lock', async ({ bro
 
 test("la bascule de langue passe l'interface en anglais", async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/');
+  await page.goto('/stands');
   await page.getByRole('button', { name: 'Changer de langue' }).click();
-  // The switch reloads the app with the English catalog.
-  await expect(page.getByRole('link', { name: 'Swaps', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Staff', exact: true })).toBeVisible();
+  // The switch reloads the app with the English catalog: the tabs of Préparer.
+  const onglets = page.locator('nav.etape-onglets');
+  await expect(onglets.getByRole('link', { name: 'Staff', exact: true })).toBeVisible();
+  await page.goto('/echanges');
+  await expect(onglets.getByRole('link', { name: 'Swaps', exact: true })).toBeVisible();
   await page.context().close();
 });
 
 /**
- * One menu for everybody (#709), nine entries since 4.0 (Q48): a page of its
- * own is a link, Préparer, Diffuser and Administrer fold over their pages,
- * Débogage is a page of Administrer for an admin, and the legal pages sit at
- * the foot (#706).
+ * The six steps of the edition's cycle (#709, then the thread of the edition):
+ * each screen is a tab of its step, the quiet menu holds what is not a step,
+ * Débogage is for an admin, and the legal pages sit at the foot (#706).
  */
-test('un menu à neuf entrées, les pages rangées sous la leur', async ({ browser }) => {
+test('six étapes, les écrans rangés sous la leur, un menu discret', async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
   await page.goto('/stands');
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
-  for (const entree of ['Accueil', 'Fichiers', 'Planning', 'Diagnostic', 'Règles', "Aujourd'hui"]) {
-    await expect(navigation.getByRole('link', { name: entree, exact: true })).toBeVisible();
+  for (const etape of ['Préparer', 'Calculer', 'Relire', 'Diffuser', 'Jour J', 'Bilan']) {
+    await expect(navigation.getByRole('link', { name: new RegExp(etape) })).toBeVisible();
   }
-  for (const entree of ['Préparer', 'Diffuser', 'Administrer']) {
-    const bouton = navigation.getByRole('button', { name: entree, exact: true });
-    await expect(bouton).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation.locator('a[aria-current="page"]')).toContainText('Préparer');
+  // The tabs of the step on screen, in two groups: the place, the people.
+  const onglets = page.locator('nav.etape-onglets');
+  for (const onglet of [
+    'Stands',
+    'Lieux et typologies',
+    'Calendrier',
+    'Animateurs',
+    'Compétences',
+    'Disponibilités',
+  ]) {
+    await expect(onglets.getByRole('link', { name: onglet, exact: true })).toBeVisible();
   }
-  await expect(
-    navigation.getByRole('group', { name: 'Préparer' }).getByRole('link', { name: 'Calendrier' }),
-  ).toBeVisible();
-  await expect(
-    navigation.getByRole('group', { name: 'Diffuser' }).getByRole('link', { name: 'Échanges' }),
-  ).toBeVisible();
-  const administrer = navigation.getByRole('group', { name: 'Administrer' });
-  for (const sousPage of ['Paramètres', 'Éditions', "Mesures d'édition", 'Débogage']) {
-    await expect(administrer.getByRole('link', { name: sousPage })).toBeVisible();
-  }
-  // A variant of another screen's question is one of its tabs, not an entry.
+  // A variant of another screen's question is one of its tabs, not a step.
   await expect(navigation.getByRole('link', { name: 'Compétences' })).toHaveCount(0);
-  await expect(navigation.getByRole('button', { name: /Menu simple|Menu avancé/ })).toHaveCount(0);
-  await expect(navigation.getByRole('link', { name: 'Accessibilité' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Informations légales' })).toContainText(
+    'Accessibilité',
+  );
 
-  // Folding an entry hides its pages, and says so; the keyboard does it too.
-  const preparer = navigation.getByRole('button', { name: 'Préparer', exact: true });
-  await preparer.focus();
-  await page.keyboard.press('Enter');
-  await expect(preparer).toHaveAttribute('aria-expanded', 'false');
-  await expect(navigation.getByRole('link', { name: 'Calendrier' })).toBeHidden();
-  await page.keyboard.press('Space');
-  await expect(preparer).toHaveAttribute('aria-expanded', 'true');
+  // « À traiter » is on the landing of a step, and nowhere inside a screen of the menu.
+  await page.goto('/publication');
+  await expect(page.locator('app-colonne-gauche')).toContainText('À traiter');
+  await page.goto('/parametres');
+  await expect(page.locator('app-colonne-gauche')).toHaveCount(0);
+
+  // The quiet menu: the settings, the editions and the files, Débogage for an admin.
+  await page.getByRole('button', { name: 'Menu' }).click();
+  for (const entree of ['Paramètres', 'Éditions', 'Fichiers', 'Débogage', 'Aide']) {
+    await expect(page.getByRole('menuitem', { name: entree })).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
 
   // Reached by its address anyway, and by the palette.
   await page.goto('/debug');
   await expect(page.locator('#contenu')).toContainText('Dernière analyse');
-  await expect(administrer.getByRole('link', { name: 'Débogage' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
 
   await page.goto('/stands');
   // The palette listens once the shell is up: a key pressed before it is lost.
-  await expect(navigation).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
   await expect(page.locator('#contenu')).toContainText('Stands');
   await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog');

@@ -52,7 +52,7 @@ describe('FilAccueil', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         { provide: AnalysesApi, useValue: analysesApi },
         { provide: ConstraintsApi, useValue: constraintsApi },
       ],
@@ -106,7 +106,7 @@ describe('FilAccueil', () => {
 
   it('counts « Tout » the same under a type filter as on the unfiltered feed', async () => {
     TestBed.inject(NotificationService).push('alert', 'Import raté');
-    await TestBed.inject(Router).navigateByUrl('/?type=coherence');
+    await TestBed.inject(Router).navigateByUrl('/etat-edition?type=coherence');
     const element = create();
     await fixture.whenStable();
     // The unread alert-severity message shows in « Tout », so it is in its count.
@@ -115,7 +115,7 @@ describe('FilAccueil', () => {
   });
 
   it('narrows to the type of the address, and counts every type in its filter', async () => {
-    await TestBed.inject(Router).navigateByUrl('/?type=coherence');
+    await TestBed.inject(Router).navigateByUrl('/etat-edition?type=coherence');
     const element = create();
     await fixture.whenStable();
     await vi.waitFor(() => expect(text()).toContain('Alertes du plan (1)'));
@@ -128,14 +128,16 @@ describe('FilAccueil', () => {
     );
     // A filter keeps the rest of the address and the bell's anchor.
     expect(element.querySelectorAll('nav a')[1].getAttribute('href')).toBe(
-      '/?type=alertes#a-traiter',
+      '/etat-edition?type=alertes#a-traiter',
     );
-    expect(element.querySelectorAll('nav a')[0].getAttribute('href')).toBe('/#a-traiter');
+    expect(element.querySelectorAll('nav a')[0].getAttribute('href')).toBe(
+      '/etat-edition#a-traiter',
+    );
     await TestBed.inject(Router).navigateByUrl('/');
   });
 
   it('renders no empty actions bar under another filter, and keeps the controlled list in the page', async () => {
-    await TestBed.inject(Router).navigateByUrl('/?type=alertes');
+    await TestBed.inject(Router).navigateByUrl('/etat-edition?type=alertes');
     const element = create();
     await fixture.whenStable();
     await vi.waitFor(() => expect(text()).toContain('Camille Dupont'));
@@ -194,7 +196,7 @@ describe('FilAccueil', () => {
 
   it('shows the messages under their own filter whatever the fold', async () => {
     TestBed.inject(NotificationService).push('info', 'Import terminé');
-    await TestBed.inject(Router).navigateByUrl('/?type=messages');
+    await TestBed.inject(Router).navigateByUrl('/etat-edition?type=messages');
     const element = create();
     await fixture.whenStable();
     await vi.waitFor(() => expect(text()).toContain('Import terminé'));
@@ -243,7 +245,7 @@ describe('FilAccueil — a weather alert', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         {
           provide: ConstraintsApi,
           useValue: { catalogue: () => Promise.resolve({ contraintes: [] }) },

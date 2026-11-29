@@ -1,11 +1,7 @@
-// The shell glue, which had no test at all: the polling lifecycle it owns, the
-// navigation announcement, the drawer's `linkedSignal`, the folded-group glue
-// on top of `nav-collapse`, the notification badge and the easter egg.
-//
-// `nav-collapse.ts` (5 tests) covers the pure set arithmetic; what is pinned
-// here is the shell that calls it. The component is created — the template
-// renders, since a `viewChild` and a `LiveAnnouncer` are involved — but nothing
-// is asserted on the DOM.
+// The shell glue: the polling lifecycle it owns, the navigation announcement,
+// the six steps and the column they bring, the notification badge and the
+// easter egg. The component is created — the template renders, since a
+// `viewChild` and a `LiveAnnouncer` are involved.
 
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -13,10 +9,9 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { BRANDING, BRANDING_NEUTRE } from '../core/branding';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router, provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../core/api.service';
 import { AdminApi } from '../core/api/admin-api';
@@ -34,10 +29,12 @@ import {
 import { memoryStorage } from '../core/testing/brouillon';
 import { SESSION_END_BUS, SessionEndBus } from '../core/session-end';
 import { AdminShell } from './admin-shell';
-import { NavGroup } from './nav-groups';
+import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
+import { etatEdition as etat } from '../core/testing/etat-edition';
+import { FilEditionStore } from '../core/fil-edition.store';
+import { seedStore } from '../core/testing/seed-store';
 import { GelInvitation } from '../core/gel-invitation';
 
-const NAV_STORAGE_KEY = 'planning-equipes.nav.collapsedGroups';
 const THEME_STORAGE_KEY = 'planning-equipes.theme';
 const NEWS_STORAGE_KEY = 'planning-equipes.nouveautes.vues';
 
@@ -98,8 +95,6 @@ function stubMachineScheme(prefersDark: boolean) {
 class PageVide {}
 
 describe('AdminShell', () => {
-  const handset = new Subject<{ matches: boolean }>();
-  const breakpoints = { observe: vi.fn(() => handset.asObservable()) };
   const jobs = {
     start: vi.fn(),
     stop: vi.fn(),
@@ -108,11 +103,12 @@ describe('AdminShell', () => {
     activeJob: () => null,
     verification: () => null,
   };
+  // The CDK's media matchers read `matchMedia`, which the colour-scheme tests stub.
+  const breakpoints = { observe: () => of({ matches: false }) };
   const announcer = { announce: vi.fn() };
   // `openDialogs` too: the global shortcuts (issue #314) ask MatDialog whether
   // something is already open before reacting to a single key press.
   const dialog = { open: vi.fn(), openDialogs: [] as unknown[] };
-  const snackBar = { dismiss: vi.fn() };
   const api = { get: vi.fn() };
   const adminApi = { logout: vi.fn(), session: vi.fn() };
   /** The drafts' storages, the spec's own: the shell purges them. */
@@ -139,6 +135,7 @@ describe('AdminShell', () => {
   // to be kept in step with both templates.
   let resolutionReload: ReturnType<typeof vi.spyOn>;
   let editionsReload: ReturnType<typeof vi.spyOn>;
+  let filReload: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     // jsdom implements no ResizeObserver, and the shell renders `ScrollHint`,
@@ -155,18 +152,15 @@ describe('AdminShell', () => {
         disconnect = vi.fn();
       },
     );
-    localStorage.removeItem(NAV_STORAGE_KEY);
     localStorage.removeItem(THEME_STORAGE_KEY);
     localStorage.removeItem(NEWS_STORAGE_KEY);
     document.documentElement.style.colorScheme = '';
     for (const stub of [
-      breakpoints.observe,
       jobs.start,
       jobs.stop,
       jobs.onResult,
       announcer.announce,
       dialog.open,
-      snackBar.dismiss,
       adminApi.logout,
       adminApi.session,
       api.get,
@@ -209,7 +203,6 @@ describe('AdminShell', () => {
         { provide: SolverJobService, useValue: jobs },
         { provide: LiveAnnouncer, useValue: announcer },
         { provide: MatDialog, useValue: dialog },
-        { provide: MatSnackBar, useValue: snackBar },
         { provide: ApiService, useValue: api },
         { provide: AdminApi, useValue: adminApi },
         // The shell renders `UpdateAvailableIndicator`, which would otherwise
@@ -229,6 +222,7 @@ describe('AdminShell', () => {
       .spyOn(TestBed.inject(PlanningResolutionStore), 'reload')
       .mockResolvedValue(undefined);
     editionsReload = vi.spyOn(TestBed.inject(EditionStore), 'reload').mockResolvedValue(undefined);
+    filReload = vi.spyOn(TestBed.inject(FilEditionStore), 'reload').mockResolvedValue(undefined);
   });
 
   // The global stub outlives this file otherwise, and the next spec in the
@@ -238,7 +232,6 @@ describe('AdminShell', () => {
   });
 
   afterEach(() => {
-    localStorage.removeItem(NAV_STORAGE_KEY);
     localStorage.removeItem(THEME_STORAGE_KEY);
     localStorage.removeItem(NEWS_STORAGE_KEY);
     document.documentElement.style.colorScheme = '';
@@ -401,236 +394,155 @@ describe('AdminShell', () => {
     });
   });
 
-  describe('the drawer', () => {
-    it('docks on a large screen and overlays on a small one', () => {
-      const shell = createShell();
-
-      expect(shell['drawerMode']()).toBe('side');
-      expect(shell['drawerOpen']()).toBe(true);
-
-      handset.next({ matches: true });
-      TestBed.tick();
-
-      expect(shell['drawerMode']()).toBe('over');
-      expect(shell['drawerOpen']()).toBe(false);
-    });
-
-    // `linkedSignal`, not an `effect` writing a signal: derived until written,
-    // and reset by the next breakpoint change.
-    it('stays user-controllable, and is reset by the next breakpoint change', () => {
-      const shell = createShell();
-
-      shell['toggleDrawer']();
-      expect(shell['drawerOpen']()).toBe(false);
-
-      handset.next({ matches: true });
-      TestBed.tick();
-      expect(shell['drawerOpen']()).toBe(false);
-
-      handset.next({ matches: false });
-      TestBed.tick();
-      expect(shell['drawerOpen']()).toBe(true);
-    });
-
-    /*
-     * Material lays a snackbar out full width on a handset and renders it in
-     * the CDK overlay, a top-layer popover: it then sits over the last links of
-     * the open drawer and eats the taps meant for them — the menu opens, the
-     * link does nothing, the page stays put. Opening the menu clears it; the
-     * message itself is kept on the Notifications page.
-     */
-    it('clears the notification snackbar when it opens over the page', () => {
-      const shell = createShell();
-      handset.next({ matches: true });
-      TestBed.tick();
-      expect(snackBar.dismiss).not.toHaveBeenCalled();
-
-      shell['toggleDrawer']();
-      TestBed.tick();
-
-      expect(shell['drawerOpen']()).toBe(true);
-      expect(snackBar.dismiss).toHaveBeenCalled();
-    });
-
-    // A docked drawer takes its own room instead of overlaying the page: the
-    // snackbar covers nothing, and dismissing it would drop a message the user
-    // never had the chance to read.
-    it('leaves the snackbar alone while the drawer is docked', () => {
-      const shell = createShell();
-
-      expect(shell['drawerOpen']()).toBe(true);
-      expect(snackBar.dismiss).not.toHaveBeenCalled();
-    });
-
-    it('closes itself after navigating on a small screen', () => {
-      const shell = createShell();
-      handset.next({ matches: true });
-      TestBed.tick();
-      shell['drawerOpen'].set(true);
-
-      shell['onNavigate']();
-
-      expect(shell['drawerOpen']()).toBe(false);
-    });
-
-    it('stays open after navigating on a large screen', () => {
-      const shell = createShell();
-
-      shell['onNavigate']();
-
-      expect(shell['drawerOpen']()).toBe(true);
-    });
-  });
-
-  describe('the folded navigation groups', () => {
-    // Préparer, Diffuser, Administrer: an entry that is one page has nothing to fold.
-    it('folds only the entries gathering several pages', () => {
-      const shell = createShell();
-
-      expect(shell['foldableGroups'].map((group: NavGroup) => group.id)).toEqual([
-        'preparer',
-        'diffuser',
-        'administrer',
-      ]);
-    });
-
-    it('starts with every group open', () => {
-      const shell = createShell();
-
-      expect(shell['collapsedGroups']().size).toBe(0);
-      expect(shell['allCollapsed']()).toBe(false);
-      expect(shell['isCollapsed'](shell['foldableGroups'][0])).toBe(false);
-    });
-
-    it('folds and unfolds one group, and remembers it across visits', () => {
-      const shell = createShell();
-      const group = shell['foldableGroups'][0];
-
-      shell['toggleGroup'](group);
-      expect(shell['isCollapsed'](group)).toBe(true);
-      expect(JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) ?? '[]')).toEqual([group.id]);
-
-      shell['toggleGroup'](group);
-      expect(shell['isCollapsed'](group)).toBe(false);
-      expect(JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) ?? '[]')).toEqual([]);
-    });
-
-    // Stored by stable group id, not by title: the titles are translated, and
-    // a language switch must not silently unfold everything.
-    it('reads back the folded groups written by a previous visit', () => {
-      localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify(['preparer']));
-
-      const shell = createShell();
-
-      expect(shell['collapsedGroups']()).toEqual(new Set(['preparer']));
-    });
-
-    it('folds every group at once, and unfolds them all on the second press', () => {
-      const shell = createShell();
-
-      shell['toggleAllGroups']();
-      expect(shell['allCollapsed']()).toBe(true);
-      expect(shell['collapsedGroups']().size).toBe(shell['foldableGroups'].length);
-
-      shell['toggleAllGroups']();
-      expect(shell['allCollapsed']()).toBe(false);
-      expect(shell['collapsedGroups']().size).toBe(0);
-    });
-
-    // One group still open means the control must still read "fold them all",
-    // however many of the others are already folded.
-    it('is not "all folded" while a single group is still open', () => {
-      const shell = createShell();
-      for (const group of shell['foldableGroups'].slice(0, -1)) {
-        shell['toggleGroup'](group);
-      }
-
-      expect(shell['allCollapsed']()).toBe(false);
-
-      shell['toggleAllGroups']();
-
-      expect(shell['allCollapsed']()).toBe(true);
-      expect(shell['collapsedGroups']().size).toBe(shell['foldableGroups'].length);
-    });
-
-    it('persists the fold-all as well', () => {
-      const shell = createShell();
-
-      shell['toggleAllGroups']();
-
-      expect(JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) ?? '[]')).toHaveLength(
-        shell['foldableGroups'].length,
-      );
-    });
-  });
-
-  describe('the one menu', () => {
-    const paths = (groups: NavGroup[]): string[] =>
-      groups.flatMap((group) => group.links.map((link) => link.path));
-
-    const rendered = (fixture: ComponentFixture<AdminShell>): (string | null)[] =>
+  describe('the six steps', () => {
+    const links = (fixture: ComponentFixture<AdminShell>): (string | null)[] =>
       Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('nav a[mat-list-item]'),
-      ).map((anchor) => anchor.getAttribute('href'));
+        (fixture.nativeElement as HTMLElement).querySelectorAll('nav.etapes a.fil-etape'),
+      ).map((anchor) => anchor.getAttribute('data-etape'));
 
-    // #709: no mode hides a step of the cycle any more; the drawer is the
-    // same for everybody, and a screen that is rare goes down its entry.
-    it('renders every page of every entry, with no mode toggle', () => {
+    it('draws the six steps in the order of the cycle, in one landmark', () => {
       const fixture = createFixture();
-      const shell = fixture.componentInstance;
+      const nav = (fixture.nativeElement as HTMLElement).querySelector('nav.etapes');
 
-      expect(rendered(fixture)).toEqual(paths(shell['visibleGroups']()));
-      expect(fixture.nativeElement.textContent).not.toContain('Menu simple');
-      expect(fixture.nativeElement.textContent).not.toContain('Menu avancé');
-    });
-
-    // Q48: nine entries, each a link of its own or a heading over its pages.
-    it('draws nine entries: a link for a page of its own, a fold button over several', () => {
-      const fixture = createFixture();
-      const nav = (fixture.nativeElement as HTMLElement).querySelector('nav');
-      const headers = Array.from(nav?.querySelectorAll('button.nav-group-header') ?? []);
-      const topLinks = Array.from(
-        nav?.querySelectorAll('.nav-entries > .nav-entry a[mat-list-item]') ?? [],
-      );
-
-      expect(headers.length + topLinks.length).toBe(9);
-      // One landmark: the list inside the <nav> must not announce a second one.
-      expect(nav?.querySelectorAll('[role="navigation"]').length).toBe(0);
-      expect(headers.map((header) => header.textContent?.trim())).toEqual([
-        expect.stringContaining('Préparer'),
-        expect.stringContaining('Diffuser'),
-        expect.stringContaining('Administrer'),
+      expect(nav?.getAttribute('aria-label')).toBe('Navigation principale');
+      expect(links(fixture)).toEqual([
+        'preparer',
+        'calculer',
+        'relire',
+        'diffuser',
+        'jourj',
+        'bilan',
       ]);
-      for (const header of headers) {
-        const controlled = nav?.querySelector(`#${header.getAttribute('aria-controls')}`);
-        expect(controlled?.getAttribute('role')).toBe('group');
-        expect(header.getAttribute('aria-expanded')).toBe('true');
-      }
     });
 
-    // The server refuses Débogage to anyone but an admin: neither the drawer
-    // nor the palette offers it to them.
-    it('hides Débogage from anyone but an admin', () => {
-      expect(rendered(createFixture())).not.toContain('/debug');
+    it('says the status of each step once the state of the edition is read', () => {
+      seedStore(TestBed.inject(FilEditionStore), 'etat', etat());
+      const fixture = createFixture();
+
+      const statuts = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('nav.etapes a.fil-etape'),
+      ).map((anchor) => anchor.getAttribute('data-statut'));
+      expect(statuts).toEqual(['complete', 'complete', 'encours', 'ferme', 'ferme', 'ferme']);
+      expect(fixture.nativeElement.textContent).toContain('3 journée(s) relue(s) sur 14');
     });
 
-    it('lists Débogage under Administrer for an admin', async () => {
+    it('marks the step of the screen on display, and lists its tabs', async () => {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      const fixture = createFixture();
+
+      await router.navigateByUrl('/animateurs?onglet=competences');
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      expect(
+        element.querySelector('a.fil-etape[aria-current="page"]')?.getAttribute('data-etape'),
+      ).toBe('preparer');
+      const tabs = Array.from(element.querySelectorAll('nav.etape-onglets a')).map((a) =>
+        a.textContent?.trim(),
+      );
+      expect(tabs).toEqual([
+        'Stands',
+        'Lieux et typologies',
+        'Calendrier',
+        'Animateurs',
+        'Compétences',
+        'Disponibilités',
+      ]);
+      expect(
+        element.querySelector('nav.etape-onglets a[aria-current="page"]')?.textContent?.trim(),
+      ).toBe('Compétences');
+    });
+
+    it('shows « À traiter » on the landing of a step, the days inside Relire, nothing else', async () => {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      const fixture = createFixture();
+      const colonne = (): Element | null =>
+        (fixture.nativeElement as HTMLElement).querySelector('app-colonne-gauche');
+
+      await router.navigateByUrl('/publication');
+      fixture.detectChanges();
+      expect(colonne()?.textContent).toContain('À traiter');
+
+      await router.navigateByUrl('/relire/2027-08-12');
+      fixture.detectChanges();
+      expect(colonne()?.textContent).toContain('Les journées');
+
+      await router.navigateByUrl('/parametres');
+      fixture.detectChanges();
+      expect(colonne()).toBeNull();
+    });
+
+    it('counts what needs a decision in the band, and leads to the step in progress', () => {
+      seedStore(TestBed.inject(FilEditionStore), 'etat', etat());
+      const fixture = createFixture();
+
+      const compteur = (fixture.nativeElement as HTMLElement).querySelector(
+        'a[data-testid="a-traiter"]',
+      );
+      expect(compteur?.getAttribute('href')).toBe('/relire');
+      expect(compteur?.textContent).toContain('1');
+    });
+
+    it('re-reads the state of the edition on every new screen', async () => {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      createFixture();
+      filReload.mockClear();
+
+      await router.navigateByUrl('/stands');
+
+      expect(filReload).toHaveBeenCalled();
+    });
+
+    it('opens the palette from the search of the band', () => {
+      const fixture = createFixture();
+      const shortcuts = TestBed.inject(KeyboardShortcutsService);
+      const open = vi.spyOn(shortcuts, 'openPalette').mockImplementation(() => undefined);
+
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.band-search')!
+        .click();
+
+      expect(open).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('the quiet menu', () => {
+    const items = (fixture: ComponentFixture<AdminShell>): (string | null)[] => {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.band-menu')!
+        .click();
+      fixture.detectChanges();
+      return Array.from(document.querySelectorAll('a[mat-menu-item]')).map((a) =>
+        a.getAttribute('href'),
+      );
+    };
+
+    // The server refuses Débogage, the accounts and the MCP key to anyone but an admin.
+    it('hides Débogage, the accounts and the MCP key from anyone but an admin', () => {
+      const paths = items(createFixture());
+
+      expect(paths).toContain('/parametres');
+      expect(paths).not.toContain('/debug');
+      expect(paths.filter((path) => path?.includes('comptes') || path?.includes('mcp'))).toEqual(
+        [],
+      );
+    });
+
+    it('offers them to an admin', async () => {
       adminApi.session.mockResolvedValue({ authentifie: true, roles: ['admin'] });
       const fixture = createFixture();
       await fixture.whenStable();
       fixture.detectChanges();
 
-      const administrer = (fixture.nativeElement as HTMLElement).querySelector(
-        '#nav-group-administrer',
-      );
-      expect(
-        Array.from(administrer?.querySelectorAll('a') ?? []).map((a) => a.getAttribute('href')),
-      ).toEqual(['/parametres', '/editions', '/mesures', '/debug']);
+      expect(items(fixture)).toContain('/debug');
     });
 
-    it('lists the legal pages and the news at the foot of the menu, not in a group', () => {
+    it('lists the legal pages and the news at the foot of the page, in text', () => {
       const fixture = createFixture();
-      const pied = (fixture.nativeElement as HTMLElement).querySelector('.nav-footer');
+      const pied = (fixture.nativeElement as HTMLElement).querySelector('.pied-legal');
       const liens = Array.from(pied?.querySelectorAll('a') ?? []).map((a) =>
         a.getAttribute('href'),
       );
@@ -644,7 +556,7 @@ describe('AdminShell', () => {
       ]);
     });
 
-    it('marks the foot link of the page on screen, as the group entries do', async () => {
+    it('marks the foot link of the page on screen', async () => {
       const router = TestBed.inject(Router);
       router.resetConfig([{ path: '**', children: [] }]);
       const fixture = createFixture();
@@ -652,7 +564,7 @@ describe('AdminShell', () => {
       await router.navigateByUrl('/declaration-accessibilite');
       fixture.detectChanges();
 
-      const pied = (fixture.nativeElement as HTMLElement).querySelector('.nav-footer');
+      const pied = (fixture.nativeElement as HTMLElement).querySelector('.pied-legal');
       const courants = Array.from(pied?.querySelectorAll('a[aria-current="page"]') ?? []).map((a) =>
         a.getAttribute('href'),
       );
@@ -661,21 +573,18 @@ describe('AdminShell', () => {
   });
 
   describe('the news marker (#706)', () => {
-    const marker = (fixture: ComponentFixture<AdminShell>): Element | null =>
-      (fixture.nativeElement as HTMLElement).querySelector('.nav-news-marker');
     const dot = (fixture: ComponentFixture<AdminShell>): Element | null =>
-      (fixture.nativeElement as HTMLElement).querySelector('.nav-footer .nav-news-dot');
+      (fixture.nativeElement as HTMLElement).querySelector('.pied-legal .nav-news-dot');
 
     it('stays off on a first visit, and records the running version', () => {
       const fixture = createFixture();
 
-      expect(marker(fixture)).toBeNull();
       expect(dot(fixture)).toBeNull();
       expect(localStorage.getItem(NEWS_STORAGE_KEY)).not.toBeNull();
     });
 
-    // The foot of the menu, always in sight, says it.
-    it('marks the news link at the foot of the menu', () => {
+    // The foot of the page, always in sight, says it.
+    it('marks the news link at the foot of the page', () => {
       localStorage.setItem(NEWS_STORAGE_KEY, 'une-version-precedente');
 
       const fixture = createFixture();
@@ -692,7 +601,7 @@ describe('AdminShell', () => {
       await router.navigateByUrl('/nouveautes');
       fixture.detectChanges();
 
-      const pied = (fixture.nativeElement as HTMLElement).querySelector('.nav-footer');
+      const pied = (fixture.nativeElement as HTMLElement).querySelector('.pied-legal');
       expect(pied?.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe(
         '/nouveautes',
       );
@@ -710,7 +619,7 @@ describe('AdminShell', () => {
     });
 
     // The count is replaced, not merely coloured: a warning glyph is what makes
-    // an alert readable at a glance in the drawer.
+    // an alert readable at a glance in the band.
     it('replaces the count with a warning glyph on an unread alert', () => {
       const shell = createShell();
       pushAlert();
@@ -720,8 +629,9 @@ describe('AdminShell', () => {
       expect(shell['notificationBadgeDescription']()).toContain('Alerte');
     });
 
-    /** Already on `/#a-traiter`, the router goes nowhere: the shell scrolls the section back itself. */
+    /** Already on `/etat-edition#a-traiter`, the router goes nowhere: the shell scrolls the section back itself. */
     it('scrolls back to « À traiter » when the bell is pressed from there', async () => {
+      TestBed.inject(Router).resetConfig([{ path: '**', children: [] }]);
       const fixture = createFixture();
       const section = document.createElement('section');
       section.id = 'a-traiter';
@@ -733,7 +643,7 @@ describe('AdminShell', () => {
         )!;
         bell.click();
         await fixture.whenStable();
-        expect(TestBed.inject(Router).url).toBe('/#a-traiter');
+        expect(TestBed.inject(Router).url).toBe('/etat-edition#a-traiter');
         expect(section.scrollIntoView).not.toHaveBeenCalled();
 
         bell.click();
@@ -745,15 +655,16 @@ describe('AdminShell', () => {
       }
     });
 
-    /** The feed's filters keep the fragment: the bell from `/?type=…#a-traiter` must scroll too. */
+    /** The feed's filters keep the fragment: the bell from `/etat-edition?type=…#a-traiter` must scroll too. */
     it('scrolls back to « À traiter » when the bell is pressed from a filtered feed', async () => {
+      TestBed.inject(Router).resetConfig([{ path: '**', children: [] }]);
       const fixture = createFixture();
       const section = document.createElement('section');
       section.id = 'a-traiter';
       section.scrollIntoView = vi.fn();
       document.body.appendChild(section);
       try {
-        await TestBed.inject(Router).navigateByUrl('/?type=alertes#a-traiter');
+        await TestBed.inject(Router).navigateByUrl('/etat-edition?type=alertes#a-traiter');
         const bell = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
           'a.notifications-toggle',
         )!;
@@ -809,7 +720,6 @@ describe('AdminShell', () => {
           { provide: SolverJobService, useValue: jobs },
           { provide: LiveAnnouncer, useValue: announcer },
           { provide: MatDialog, useValue: dialog },
-          { provide: MatSnackBar, useValue: snackBar },
           { provide: ApiService, useValue: api },
           { provide: AdminApi, useValue: adminApi },
           { provide: UpdateCheckService, useValue: updates },
@@ -888,29 +798,30 @@ describe('AdminShell', () => {
     });
   });
 
-  describe('the navigation itself', () => {
-    it('lists every group with a stable id and at least one link', () => {
+  describe('the steps themselves', () => {
+    it('gives every step a stable id and at least one tab', () => {
       const shell = createShell();
 
-      expect(shell['navGroups'].length).toBeGreaterThan(0);
-      for (const group of shell['navGroups']) {
-        expect(group.id).not.toBe('');
-        expect(group.links.length).toBeGreaterThan(0);
+      expect(shell['etapesDefs'].map((def) => def.id)).toEqual([
+        'preparer',
+        'calculer',
+        'relire',
+        'diffuser',
+        'jourj',
+        'bilan',
+      ]);
+      for (const def of shell['etapesDefs']) {
+        expect(def.onglets.length).toBeGreaterThan(0);
       }
     });
 
-    it('gives every group a distinct id, or folding one would fold another', () => {
+    it('gives every tab of a step a distinct id', () => {
       const shell = createShell();
 
-      const ids = shell['navGroups'].map((group) => group.id);
-      expect(new Set(ids).size).toBe(ids.length);
-    });
-
-    it('routes every internal link to a distinct path', () => {
-      const shell = createShell();
-
-      const paths = shell['navGroups'].flatMap((group) => group.links.map((link) => link.path));
-      expect(new Set(paths).size).toBe(paths.length);
+      for (const def of shell['etapesDefs']) {
+        const ids = def.onglets.map((onglet) => onglet.id);
+        expect(new Set(ids).size, def.id).toBe(ids.length);
+      }
     });
   });
 

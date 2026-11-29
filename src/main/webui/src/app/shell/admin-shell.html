@@ -2,20 +2,30 @@
 
 <mat-toolbar class="app-toolbar">
   <app-brand-logo />
-  <button matIconButton i18n-aria-label="@@shell.toggleNav" aria-label="Afficher/masquer la navigation" (click)="toggleDrawer()">
-    <mat-icon>menu</mat-icon>
-  </button>
   <span class="app-title" i18n="@@shell.title">Planning</span>
+  <!-- The search of the band: the command palette, the same one Ctrl+K opens. -->
+  <button type="button" class="band-search" (click)="openSearch()">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <span class="band-search-label" i18n="@@shell.search">Que cherchez-vous ?</span>
+    <kbd aria-hidden="true">Ctrl K</kbd>
+    <span class="visually-hidden" i18n="@@shell.search.aria">Rechercher dans l'application (Ctrl K)</span>
+  </button>
   <span class="app-toolbar-spacer"></span>
   <app-date-mock-indicator />
   <app-solver-running-indicator />
   <app-data-stale-indicator />
   <app-update-available-indicator />
-  <!-- The bell opens « À traiter aujourd'hui » on the home screen. The unread
+  @if (fil.etat()) {
+    <a matButton class="band-a-traiter" [routerLink]="landing()" [queryParams]="landingQuery()" data-testid="a-traiter">
+      <span i18n="@@shell.aTraiter">À traiter</span>
+      <span class="band-compteur">{{ fil.compteur() }}</span>
+    </a>
+  }
+  <!-- The bell opens « À traiter aujourd'hui » on the state of the edition. The unread
        count is in the link's name, where it is read once with « Notifications ».
        Carried by the icon as a badge description, it made the icon an image
        without a name (axe: role-img-alt), announced apart. -->
-  <a matIconButton routerLink="/" fragment="a-traiter" class="notifications-toggle"
+  <a matIconButton routerLink="/etat-edition" fragment="a-traiter" class="notifications-toggle"
      [attr.aria-label]="notificationsLabel()" (click)="toATraiter()">
     <mat-icon
       aria-hidden="true"
@@ -24,7 +34,7 @@
       [matBadgeColor]="hasUnreadAlert() ? 'warn' : 'accent'"
     >notifications</mat-icon>
   </a>
-  <!-- The help, out of the menu: one icon on every admin page. -->
+  <!-- The help, out of the steps: one icon on every admin page. -->
   <a matIconButton routerLink="/aide" [fragment]="aideSection()" i18n-aria-label="@@shell.aide" aria-label="Aide">
     <mat-icon>help_outline</mat-icon>
   </a>
@@ -49,82 +59,86 @@
   <button matIconButton (click)="logout()" i18n-aria-label="@@shell.logout" aria-label="Se déconnecter">
     <mat-icon>logout</mat-icon>
   </button>
+  <!-- What is not a step, in one quiet menu: the settings, the editions and the files, the help. -->
+  <button matButton type="button" class="band-menu" [matMenuTriggerFor]="menu">
+    <ng-container i18n="@@shell.menu">Menu</ng-container>
+    @if (news.unseen()) {
+      <span class="nav-news-dot" aria-hidden="true"></span>
+      <span class="visually-hidden" i18n="@@shell.newsUnseen">(non lues)</span>
+    }
+  </button>
+  <mat-menu #menu="matMenu">
+    <a mat-menu-item routerLink="/etat-edition" i18n="@@nav.link.accueil">État de l'édition</a>
+    <a mat-menu-item routerLink="/parametres" i18n="@@nav.link.parametres">Paramètres</a>
+    @if (session.isAdmin()) {
+      <a mat-menu-item routerLink="/parametres" [queryParams]="{ onglet: 'comptes' }" i18n="@@parametres.onglet.comptes">Comptes</a>
+    }
+    <a mat-menu-item routerLink="/parametres" [queryParams]="{ onglet: 'historique' }" i18n="@@nav.link.historique">Historique</a>
+    @if (session.isAdmin()) {
+      <a mat-menu-item routerLink="/parametres" [queryParams]="{ onglet: 'mcp' }" i18n="@@nav.link.mcp">MCP</a>
+    }
+    <a mat-menu-item routerLink="/editions" i18n="@@nav.link.editions">Éditions</a>
+    <a mat-menu-item routerLink="/fichiers" i18n="@@nav.link.fichiers">Fichiers</a>
+    @if (session.isAdmin()) {
+      <a mat-menu-item routerLink="/debug" i18n="@@nav.link.debug">Débogage</a>
+    }
+    <a mat-menu-item routerLink="/aide" i18n="@@nav.link.aide">Aide</a>
+    <a mat-menu-item routerLink="/nouveautes" i18n="@@nav.link.nouveautes">Nouveautés</a>
+  </mat-menu>
 </mat-toolbar>
 
-<mat-sidenav-container class="app-shell">
-  <mat-sidenav class="app-drawer" [mode]="drawerMode()" [opened]="drawerOpen()"
-               (openedChange)="drawerOpen.set($event)">
-    <nav i18n-aria-label="@@shell.navLabel" aria-label="Navigation principale">
-      <div class="nav-toolbar">
-        <button type="button" class="nav-toolbar-action" (click)="toggleAllGroups()">
-          <mat-icon>{{ allCollapsed() ? 'unfold_more' : 'unfold_less' }}</mat-icon>
-          @if (allCollapsed()) {
-            <span i18n="@@shell.expandAll">Tout déplier</span>
-          } @else {
-            <span i18n="@@shell.collapseAll">Tout replier</span>
-          }
-        </button>
-      </div>
-      <!-- Nine entries (Q48): a page of its own is one link; an entry gathering
-           several pages is a disclosure button (aria-expanded/aria-controls)
-           over its sub-pages, every one a link in the tab order. The list's own
-           role="navigation" is dropped: the <nav> above is the one landmark. -->
-      <mat-nav-list class="nav-entries" role="none">
-        @for (group of visibleGroups(); track group.id) {
-          @if (isFoldable(group)) {
-            <button
-              type="button"
-              class="nav-group-header"
-              [attr.aria-expanded]="!isCollapsed(group)"
-              [attr.aria-controls]="'nav-group-' + group.id"
-              (click)="toggleGroup(group)"
-            >
-              <mat-icon aria-hidden="true">{{ group.icon }}</mat-icon>
-              <span class="nav-group-title">{{ group.title }}</span>
-              <mat-icon aria-hidden="true">{{ isCollapsed(group) ? 'expand_more' : 'expand_less' }}</mat-icon>
-            </button>
-            <div class="nav-sub" role="group" [attr.aria-label]="group.title" [id]="'nav-group-' + group.id" [hidden]="isCollapsed(group)">
-              @for (link of group.links; track link.path) {
-                <ng-container *ngTemplateOutlet="entry; context: { $implicit: link }" />
-              }
-            </div>
-          } @else {
-            <ng-container *ngTemplateOutlet="entry; context: { $implicit: group.links[0] }" />
-          }
-        }
-      </mat-nav-list>
-      <ng-template #entry let-link>
-        <div class="nav-entry">
-          <a mat-list-item [routerLink]="link.path" routerLinkActive="active-link"
-             #rla="routerLinkActive"
-             [attr.aria-current]="rla.isActive ? 'page' : null"
-             [routerLinkActiveOptions]="{ exact: link.path === '/' }" (click)="onNavigate()">
-            <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
-            <span matListItemTitle>{{ link.label }}</span>
-          </a>
-        </div>
-      </ng-template>
-      <!-- The foot of the menu (#706): the news and the four legal pages, in
-           text — reachable in one click from every admin page, the
-           accessibility statement included (RGAA). -->
-      <div class="nav-footer">
-        <a routerLink="/nouveautes" routerLinkActive="active-link" #rlaNews="routerLinkActive"
-           [attr.aria-current]="rlaNews.isActive ? 'page' : null" (click)="onNavigate()">
-          <span i18n="@@nav.link.nouveautes">Nouveautés</span>
-          @if (news.unseen()) {
-            <span class="nav-news-dot" aria-hidden="true"></span>
-            <span class="visually-hidden" i18n="@@shell.newsUnseen">(non lues)</span>
+<!-- The six steps of the edition's cycle, each with its status: a step that is not
+     open yet still opens, as a preview, with its reason in the tooltip and below. -->
+<nav class="etapes" i18n-aria-label="@@shell.navLabel" aria-label="Navigation principale">
+  <ol>
+    @for (item of etapes(); track item.def.id) {
+      <li>
+        <a
+          class="fil-etape"
+          [routerLink]="item.def.onglets[0].route"
+          [queryParams]="item.def.onglets[0].queryParams"
+          [attr.aria-current]="item.courante ? 'page' : null"
+          [attr.data-etape]="item.def.id"
+          [attr.data-statut]="item.etape?.statut ?? null"
+          [class.etape-courante]="item.courante"
+          [attr.title]="item.etape?.detail ?? null"
+        >
+          <span class="etape-nom">{{ $index + 1 }}. {{ item.def.label }}</span>
+          @if (item.etape; as etape) {
+            <span class="etape-statut">{{ statutEtape(etape) }}</span>
+            <span class="etape-detail">{{ etape.detail }}</span>
           }
         </a>
-        @for (link of legalLinks; track link.path) {
-          <a [routerLink]="link.path" routerLinkActive="active-link" #rlaPied="routerLinkActive"
-             [attr.aria-current]="rlaPied.isActive ? 'page' : null" (click)="onNavigate()">{{ link.label }}</a>
+      </li>
+    }
+  </ol>
+</nav>
+
+@if (groupesOnglets().length > 0) {
+  <nav class="etape-onglets" i18n-aria-label="@@fil.onglets.label" aria-label="Écrans de l'étape">
+    @for (groupe of groupesOnglets(); track groupe.id) {
+      <div class="onglets-groupe">
+        @if (groupe.label) {
+          <span class="onglets-groupe-nom">{{ groupe.label }}</span>
+        }
+        @for (onglet of groupe.onglets; track onglet.id) {
+          <a
+            [routerLink]="onglet.route"
+            [queryParams]="onglet.queryParams"
+            [attr.aria-current]="onglet.id === ongletCourant() ? 'page' : null"
+            [class.onglet-courant]="onglet.id === ongletCourant()"
+          >{{ onglet.label }}</a>
         }
       </div>
-    </nav>
-  </mat-sidenav>
+    }
+  </nav>
+}
 
-  <mat-sidenav-content #zoneDefilante>
+<div class="espace-travail" [class.avec-colonne]="colonne() !== null">
+  @if (colonne(); as mode) {
+    <app-colonne-gauche class="colonne-fil" [mode]="mode" />
+  }
+  <div class="zone-defilante" #zoneDefilante>
     <app-edition-actuelle-bar />
     @if (lectureSeule()) {
       <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Compte en lecture seule : les actions qui modifient quelque chose sont masquées, et le serveur les refuse.</p>
@@ -133,11 +147,29 @@
       <router-outlet />
     </main>
     <app-version-footer />
-  </mat-sidenav-content>
-</mat-sidenav-container>
+    <!-- The foot of the page: the news and the four legal pages, in text —
+         reachable in one click from every admin page, the accessibility
+         statement included (RGAA). -->
+    <nav class="pied-legal" i18n-aria-label="@@shell.legalLabel" aria-label="Informations légales">
+      <a routerLink="/nouveautes" routerLinkActive="active-link" #rlaNews="routerLinkActive"
+         [attr.aria-current]="rlaNews.isActive ? 'page' : null">
+        <span i18n="@@nav.link.nouveautes">Nouveautés</span>
+        @if (news.unseen()) {
+          <span class="nav-news-dot" aria-hidden="true"></span>
+          <span class="visually-hidden" i18n="@@shell.newsUnseen">(non lues)</span>
+        }
+      </a>
+      @for (link of legalLinks; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active-link" #rlaPied="routerLinkActive"
+           [attr.aria-current]="rlaPied.isActive ? 'page' : null">{{ link.label }}</a>
+      }
+    </nav>
+  </div>
+</div>
 
-<!-- Outside the drawer container on purpose: the hint is fixed to the viewport,
+<app-ligne-etat />
+
+<!-- Outside the scrolling region on purpose: the hint is fixed to the viewport,
      and a transformed ancestor would anchor it to the container instead. It is
-     fed the element that actually scrolls here — the drawer content, not the
-     window. -->
-<app-scroll-hint [conteneur]="zoneDefilante.getElementRef().nativeElement" />
+     fed the element that actually scrolls here — the page's zone, not the window. -->
+<app-scroll-hint [conteneur]="zoneDefilante" />

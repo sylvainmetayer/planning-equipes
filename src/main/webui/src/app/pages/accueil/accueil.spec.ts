@@ -596,7 +596,7 @@ describe('statut rendering', () => {
     expect(ligne.titre).toBe('Cohérence du référentiel');
     expect(ligne.detail).toBe('1 bloquant(s) · 3 à vérifier · 2 pour information');
     expect(ligne.lien).toMatchObject({
-      route: '/',
+      route: '/etat-edition',
       queryParams: { type: 'coherence' },
       fragment: 'a-traiter',
     });
@@ -733,7 +733,7 @@ describe('the alerts of the night', () => {
     expect(items.map((item) => item.id)).toEqual(['rappels', 'relances']);
     expect(items[0].sentence).toContain('2 rappel(s) de la veille non envoyé(s)');
     expect(items[0].lien).toMatchObject({
-      route: '/',
+      route: '/etat-edition',
       queryParams: { type: 'alertes' },
       fragment: 'a-traiter',
     });

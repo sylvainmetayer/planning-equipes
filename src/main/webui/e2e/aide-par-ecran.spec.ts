@@ -18,7 +18,7 @@ test.afterAll(async () => {
 
 /** A screen or a tab, and the short help the toolbar's « ? » must open on it. */
 const ECRANS: readonly { adresse: string; section: string; titre: string }[] = [
-  { adresse: '/', section: 'ecran-accueil', titre: "État de l'édition" },
+  { adresse: '/etat-edition', section: 'ecran-accueil', titre: "État de l'édition" },
   { adresse: '/journee?onglet=calculer', section: 'ecran-calculer', titre: 'Calculer' },
   { adresse: '/journee?onglet=versions', section: 'ecran-versions', titre: 'Versions du plan' },
   { adresse: '/diagnostic?onglet=besoin', section: 'ecran-besoin', titre: 'Besoin en animateurs' },

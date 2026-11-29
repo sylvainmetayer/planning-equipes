@@ -22,16 +22,29 @@ test.afterAll(async () => {
   await admin.dispose();
 });
 
-test("l'écran Aujourd'hui est une entrée du menu, et nulle part ailleurs", async ({ browser }) => {
+test("l'écran Aujourd'hui est un onglet de l'étape Jour J, et nulle part ailleurs", async ({
+  browser,
+}) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/');
+  await page.goto('/aujourdhui');
 
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
-  // An entry of its own (Q48), and Échanges a page of Diffuser.
-  await expect(navigation.getByRole('link', { name: "Aujourd'hui" })).toHaveCount(1);
-  await expect(
-    navigation.getByRole('group', { name: 'Diffuser' }).getByRole('link', { name: 'Échanges' }),
-  ).toBeVisible();
+  const onglets = page.locator('nav.etape-onglets');
+  // The step of the event day, and Aujourd'hui its first tab.
+  await expect(navigation.locator('a[aria-current="page"]')).toContainText('Jour J');
+  await expect(onglets.getByRole('link', { name: "Aujourd'hui" })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(navigation.getByRole('link', { name: "Aujourd'hui" })).toHaveCount(0);
+
+  // Échanges is a tab of Diffuser.
+  await page.goto('/echanges');
+  await expect(navigation.locator('a[aria-current="page"]')).toContainText('Diffuser');
+  await expect(onglets.getByRole('link', { name: 'Échanges' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await page.context().close();
 });
 

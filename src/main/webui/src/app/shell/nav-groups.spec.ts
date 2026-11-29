@@ -20,13 +20,7 @@ import { ONGLETS_PARAMETRES, readOngletParametres } from '../pages/parametres/pa
 import { readOngletDiffuser } from '../pages/publication/onglet';
 import { ONGLETS_REGLES, readOngletRegles } from '../pages/regles/regles';
 import { readOngletStands } from '../pages/stands/stands-onglet';
-import {
-  NavLink,
-  buildLegalLinks,
-  buildNavGroups,
-  buildOffMenuLinks,
-  isFoldable,
-} from './nav-groups';
+import { NavLink, buildLegalLinks, buildNavGroups, buildOffMenuLinks } from './nav-groups';
 
 const menuLinks = (): NavLink[] => buildNavGroups().flatMap((group) => group.links);
 
@@ -103,43 +97,48 @@ const TAB_READERS: Record<string, TabReader | readonly TabReader[]> = {
 };
 
 describe('buildNavGroups', () => {
-  // Q48 (4.0): nine entries, in this order — the menu changes once, here.
-  it('lists the nine entries of the menu, in the order of the cycle', () => {
+  // The six steps of the edition's cycle, in order, then what is not a step.
+  it('files the pages under the six steps of the cycle, then the quiet menu', () => {
     expect(buildNavGroups().map((group) => group.title)).toEqual([
-      'Accueil',
       'Préparer',
-      'Fichiers',
-      'Planning',
-      'Diagnostic',
-      'Règles',
+      'Calculer',
+      'Relire',
       'Diffuser',
-      "Aujourd'hui",
-      'Administrer',
+      'Jour J',
+      'Bilan',
+      'Menu',
     ]);
   });
 
-  // The ceiling: a new screen is a tab or a sub-page of one of the nine.
-  it('keeps the menu to nine entries', () => {
-    expect(buildNavGroups()).toHaveLength(9);
+  // The ceiling: a new screen is a tab or a page of one of the six steps, or of the menu.
+  it('keeps the table to six steps and the menu', () => {
+    expect(buildNavGroups()).toHaveLength(7);
   });
 
-  // Each entry's sub-pages: the screens the 3.x menu listed apart.
-  it('gathers the other screens as sub-pages of their entry', () => {
+  // Each step's pages: the screens the 4.x menu listed apart.
+  it('gathers the screens under their step', () => {
     const pagesOf = (id: string): string[] =>
       buildNavGroups()
         .find((group) => group.id === id)
         ?.links.map((link) => link.path) ?? [];
 
     expect(pagesOf('preparer')).toEqual(['/stands', '/calendrier', '/animateurs']);
+    expect(pagesOf('calculer')).toEqual(['/regles']);
+    expect(pagesOf('relire')).toEqual(['/relire', '/relire/edition', '/journee', '/diagnostic']);
     expect(pagesOf('diffuser')).toEqual(['/publication', '/echanges']);
-    expect(pagesOf('administrer')).toEqual(['/parametres', '/editions', '/mesures', '/debug']);
-    for (const group of buildNavGroups().filter((entry) => !isFoldable(entry))) {
-      expect(group.links, group.id).toHaveLength(1);
-      expect(group.title, group.id).toBe(group.links[0].label);
-    }
+    expect(pagesOf('jourj')).toEqual(['/aujourdhui']);
+    expect(pagesOf('bilan')).toEqual(['/mesures']);
+    expect(pagesOf('menu')).toEqual([
+      '/',
+      '/etat-edition',
+      '/fichiers',
+      '/parametres',
+      '/editions',
+      '/debug',
+    ]);
   });
 
-  // « Planning (avec Calculer) »: the solve is a tab of the Planning page.
+  // The solve is a tab of the Planning page: the palette still finds it there.
   it('keeps Calculer and Versions as tabs of Planning', () => {
     const planning = menuLinks().find((link) => link.path === '/journee');
     expect(planning?.tabs?.filter((tab) => tab.param === 'onglet').map((tab) => tab.value)).toEqual(
@@ -158,14 +157,9 @@ describe('buildNavGroups', () => {
   });
 
   it('never uses one icon for two entries', () => {
-    const icons = [
-      ...buildNavGroups()
-        .filter(isFoldable)
-        .map((group) => group.icon),
-      ...[...menuLinks(), ...buildOffMenuLinks(true), ...buildLegalLinks()].map(
-        (link) => link.icon,
-      ),
-    ];
+    const icons = [...menuLinks(), ...buildOffMenuLinks(true), ...buildLegalLinks()].map(
+      (link) => link.icon,
+    );
 
     expect(icons.filter((icon, index) => icons.indexOf(icon) !== index)).toEqual([]);
   });

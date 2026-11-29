@@ -133,7 +133,7 @@ export function buildOperationsSections(): HelpSection[] {
         },
         lienConsignes(),
         {
-          route: '/',
+          route: '/etat-edition',
           fragment: 'a-traiter',
           label: $localize`:@@aide.lien.aTraiter:Accueil — À traiter aujourd'hui`,
         },
@@ -365,6 +365,8 @@ export function buildOperationsSections(): HelpSection[] {
         },
       ],
       links: [
+        { route: '/relire', label: $localize`:@@fil.onglet.journees:Les journées` },
+        { route: '/relire/edition', label: $localize`:@@fil.onglet.edition:Toute l'édition` },
         { route: '/journee', label: $localize`:@@nav.link.journee:Planning` },
         {
           route: '/journee',

@@ -154,6 +154,13 @@ export class KeyboardShortcutsService {
     }
   }
 
+  /** Opens the palette from the search of the band, as Ctrl+K does. */
+  openPalette(): void {
+    if (!this.palette) {
+      this.basculerPalette();
+    }
+  }
+
   /**
    * Opens the palette, or closes it when it is already open — Ctrl+K is a
    * toggle everywhere else, and a shortcut that only opens leaves the user

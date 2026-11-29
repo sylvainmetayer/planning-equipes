@@ -8,7 +8,7 @@ Si vous découvrez l'outil, [peut-on le confier à une équipe de bénévoles ?]
 
 ## Les six moments
 
-L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. Le menu suit le même fil en neuf entrées : *Accueil*, *Préparer* (stands, calendrier, animateurs), *Fichiers*, *Planning* (avec son onglet *Calculer*), *Diagnostic*, *Règles*, *Diffuser* (avec les *Échanges*), *Aujourd'hui* et *Administrer* (avec les *Éditions*). Les entrées qui regroupent plusieurs pages se replient ; la palette Ctrl+K trouve chaque écran et chaque onglet.
+L'application s'ouvre sur l'**étape en cours** de l'édition. Le bandeau du haut suit le fil en six étapes, chacune avec son état (terminée, en cours avec son compte, ou pas encore ouverte, avec la raison) : *Préparer* (stands, lieux et typologies, calendrier, animateurs, compétences, disponibilités), *Calculer* (lancer et résultat, versions, règles, ajustements, verrouillages, consignes), *Relire* (les journées, toute l'édition), *Diffuser* (publier, documents, échanges), *Jour J* (aujourd'hui, affichage mural) et *Bilan* (réalisé et prévu, mesures d'édition, archive, édition suivante). Une étape pas encore ouverte s'ouvre quand même, en aperçu. Sur la première page de chaque étape, la colonne *À traiter* liste ce qui bloque l'étape suivante, chaque ligne menant à l'écran qui le règle. Ce qui n'est pas une étape (paramètres, comptes, éditions, fichiers, aide) est dans le *Menu*, à droite du bandeau ; la recherche du bandeau, ou Ctrl+K, trouve chaque écran et chaque onglet.
 
 | Moment | Ce que vous faites | Guides |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. 
 
 ![L'état de l'édition : la liste des étapes avec leur état](/images/fr/accueil.webp "L'état de l'édition")
 
-L'accueil prend la forme du moment.
+L'état de l'édition (*Menu* › *État de l'édition*) prend la forme du moment.
 
 **En préparation**, c'est une liste d'étapes : référentiels, phase de l'édition, cohérence du référentiel, collecte des disponibilités, ouvertures, besoin, résolution, problèmes, relecture, publication, accusés de réception, foire. Chaque ligne dit si l'étape est faite, à vérifier, pour information ou à faire, avec le chiffre qui compte et le lien vers l'écran concerné. Quelques lignes en détail :
 

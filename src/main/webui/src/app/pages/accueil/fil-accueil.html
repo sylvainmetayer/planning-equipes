@@ -3,7 +3,7 @@
   <nav class="fil-filtres" aria-label="Filtrer par type" i18n-aria-label="@@fil.filtre.aria">
     @for (filtre of filtres(); track filtre.libelle) {
       <a matButton [class.fil-filtre-actif]="filtre.type === type()" [attr.aria-current]="filtre.type === type() ? 'true' : null"
-         routerLink="/" [queryParams]="{ type: filtre.type }" queryParamsHandling="merge" fragment="a-traiter">
+         routerLink="/etat-edition" [queryParams]="{ type: filtre.type }" queryParamsHandling="merge" fragment="a-traiter">
         {{ filtre.libelle }} ({{ filtre.compte }})
       </a>
     }

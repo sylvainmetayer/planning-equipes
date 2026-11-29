@@ -227,7 +227,7 @@ test('an edition entered end to end, solved, and read back', async ({ browser })
 
   // 5. L'accueil compte la fenêtre sans effet, et les anciennes adresses des
   // horaires mènent à la fiche du stand.
-  await page.goto('/');
+  await page.goto('/etat-edition');
   await expect(page.locator('li[data-ligne="ouvertures"]')).toContainText('hors de toute vacation');
   await page.goto('/calendrier?onglet=horaires&vue=saisie');
   await expect(page).toHaveURL(/\/stands$/);
@@ -268,7 +268,7 @@ test('an edition entered end to end, solved, and read back', async ({ browser })
   expect(planning.postes.every((poste) => poste.animateur !== null)).toBe(true);
 
   // 8. Le planning relu : l'accueil, la page Problèmes, l'axe du temps.
-  await page.goto('/');
+  await page.goto('/etat-edition');
   await expect(page.locator('li[data-ligne="resolution"]')).toContainText('Résolue le');
   await expect(page.locator('li[data-ligne="referentiels"]')).toContainText(
     '3 stands · 3 animateurs · 10 créneaux',

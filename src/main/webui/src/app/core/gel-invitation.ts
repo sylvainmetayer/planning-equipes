@@ -71,7 +71,7 @@ export class GelInvitation {
       variant: 'info',
       timeout: 0,
       lien: {
-        route: '/',
+        route: '/etat-edition',
         libelle: $localize`:@@gel.invitation.lien:Voir la phase de l'édition`,
       },
     });

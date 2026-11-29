@@ -85,7 +85,7 @@ export function buildGettingStartedSections(): HelpSection[] {
           label: $localize`:@@nav.tab.importAnimateurs:Importer des animateurs`,
         },
         lienDisponibilites(),
-        { route: '/', label: $localize`:@@nav.link.accueil:État de l'édition` },
+        { route: '/etat-edition', label: $localize`:@@nav.link.accueil:État de l'édition` },
         lienSolve(),
         { route: '/echanges', label: $localize`:@@nav.link.echanges:Échanges` },
         { route: '/parametres', label: $localize`:@@nav.link.parametres:Paramètres` },

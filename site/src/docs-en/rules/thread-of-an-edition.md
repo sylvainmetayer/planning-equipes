@@ -11,7 +11,7 @@ If you are new to the tool, [can you trust it with a team of volunteers?](/organ
 
 ## The six moments
 
-The application opens on the **edition status**, which tells you where you stand. The menu follows the same thread in nine entries: *Home*, *Prepare* (stands, calendar, staff), *Files*, *Planning* (with its *Calculate* tab), *Diagnostic*, *Rules*, *Share* (with *Swaps*), *Today* and *Administer* (with *Editions*). The entries gathering several pages fold; the Ctrl+K palette finds every screen and every tab.
+The application opens on the edition's **step in progress**. The band at the top follows the thread in six steps, each with its status (complete, in progress with its count, or not open yet, with the reason): *Prepare* (stands, places and game categories, calendar, staff, competences, availabilities), *Calculate* (launch and result, versions, rules, adjustments, locks, consignes), *Review* (the days, the whole edition), *Share* (publish, documents, swaps), *Event day* (today, wall display) and *Assessment* (actual and planned, edition measures, archive, next edition). A step not open yet still opens, as a preview. On the first page of each step, the *To do* column lists what blocks the next step, each line leading to the screen that settles it. What is not a step (settings, accounts, editions, files, help) is in the *Menu*, at the right of the band; the search in the band, or Ctrl+K, finds every screen and every tab.
 
 | Moment | What you do | Guides |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ The application opens on the **edition status**, which tells you where you stand
 
 ![The edition status: the list of steps with their state](/images/fr/accueil.webp "The edition status")
 
-The home screen takes the shape of the moment.
+The edition status (*Menu* › *Edition status*) takes the shape of the moment.
 
 **During preparation**, it is a list of steps: reference data, phase of the edition, referential coherence, availability collection, openings, staffing need, solve, problems, review, publication, acknowledgements, swap fair. Each line says whether the step is done, to check, for information or to do, with the figure that matters and the link to the screen concerned. A few lines in detail:
 

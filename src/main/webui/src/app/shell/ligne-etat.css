@@ -1,0 +1,27 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.25rem 1rem;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-well);
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-ink);
+}
+
+.ligne-etat-calcul {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+  color: var(--color-ink);
+}

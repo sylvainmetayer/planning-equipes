@@ -41,7 +41,7 @@ describe('GelInvitation', () => {
 
     expect(notify).toHaveBeenCalledOnce();
     expect(notify.mock.calls[0][0].title).toBe("Passer l'édition en phase Calcul ?");
-    expect(notify.mock.calls[0][0].lien.route).toBe('/');
+    expect(notify.mock.calls[0][0].lien.route).toBe('/etat-edition');
     expect(alreadyOffered('resolution')).toBe(true);
   });
 

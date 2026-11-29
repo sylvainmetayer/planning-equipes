@@ -138,7 +138,7 @@ describe('AccueilPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         { provide: EditionsApi, useValue: editionsApi },
         {
           provide: ConsignesStore,
@@ -383,7 +383,7 @@ describe('AccueilPage', () => {
     const lien = element().querySelector<HTMLAnchorElement>(
       'li[data-ligne="coherence"] a.accueil-lien',
     )!;
-    expect(lien.getAttribute('href')).toBe('/?type=coherence#a-traiter');
+    expect(lien.getAttribute('href')).toBe('/etat-edition?type=coherence#a-traiter');
     // The old unfolded panel is gone.
     expect(element().querySelector('#accueil-coherence-panneau')).toBeNull();
 
@@ -545,12 +545,12 @@ describe('AccueilPage', () => {
     scroll.mockClear();
 
     const lien = element().querySelector<HTMLAnchorElement>('li[data-sujet="rappels"] a')!;
-    expect(lien.getAttribute('href')).toBe('/?type=alertes#a-traiter');
+    expect(lien.getAttribute('href')).toBe('/etat-edition?type=alertes#a-traiter');
     lien.click();
     await fixture.whenStable();
 
     await vi.waitFor(() => expect(scroll).toHaveBeenCalled());
-    expect(TestBed.inject(Router).url).toBe('/?type=alertes#a-traiter');
+    expect(TestBed.inject(Router).url).toBe('/etat-edition?type=alertes#a-traiter');
     await TestBed.inject(Router).navigateByUrl('/');
   });
 });

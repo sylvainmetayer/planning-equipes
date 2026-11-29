@@ -219,7 +219,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
           label: $localize`:@@aide.lien.parametresEmails:Paramètres — e-mails automatiques`,
         },
         {
-          route: '/',
+          route: '/etat-edition',
           fragment: 'a-traiter',
           label: $localize`:@@aide.lien.aTraiter:Accueil — À traiter aujourd'hui`,
         },

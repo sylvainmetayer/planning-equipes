@@ -15,30 +15,6 @@
   outline-offset: -2px;
 }
 
-.nav-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.25rem;
-  padding: 0.5rem 0.5rem 0;
-}
-
-.nav-toolbar-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  padding: 0.35rem 0.5rem;
-  border-radius: var(--mat-sys-corner-small);
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-label-medium);
-}
-
-.nav-toolbar-action:hover {
-  background: var(--mat-sys-surface-container-high);
-}
-
 .app-toolbar {
   position: sticky;
   top: 0;
@@ -88,23 +64,6 @@
   pointer-events: none;
 }
 
-.app-shell {
-  flex: 1 1 auto;
-  background: var(--color-paper);
-}
-
-/* The scrolling region is a column so the version footer lands at the foot of
-   the window on a short page instead of hanging under its last card. */
-mat-sidenav-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.app-drawer {
-  width: 16rem;
-  border-right: var(--rule-hair) solid var(--color-rule);
-}
-
 /* The sheet: the printed page laid on the desk, one firm rule at its head. */
 .app-page {
   padding: 1.25rem;
@@ -112,73 +71,142 @@ mat-sidenav-content {
   margin: 1rem auto;
   background: var(--color-sheet);
   border-top: var(--rule-bar) solid var(--color-ink);
-  /* Flex item of that column since the footer joined it: the auto margins that
-     centre the page switch the stretch off, so its full width has to be said
-     again — padding included, or the page runs 40 px wider than the region
-     that scrolls it. */
+  /* Flex item of the scrolling column: the auto margins that centre the page
+     switch the stretch off, so its full width has to be said again — padding
+     included, or the page runs 40 px wider than the region that scrolls it. */
   width: 100%;
   box-sizing: border-box;
 }
 
-/*
- * Replaces `matSubheader` on a group title: same look, but a real button, so
- * folding a group is reachable at the keyboard and announced to assistive
- * technology (aria-expanded / aria-controls).
- */
-.nav-group-header {
+/* The six steps: the second band, under the toolbar. */
+.etapes {
+  background: var(--color-sheet);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.etapes ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fil-etape {
   display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.fil-etape:hover .etape-nom {
+  text-decoration: underline;
+}
+
+.etape-courante {
+  background: var(--color-paper-2);
+  box-shadow: inset 0 -3px 0 var(--color-accent);
+}
+
+.etape-nom {
+  font-weight: 600;
+}
+
+.etape-statut {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.fil-etape[data-statut='complete'] .etape-statut {
+  color: var(--app-positive);
+}
+
+.fil-etape[data-statut='ferme'] {
+  color: var(--color-muted);
+}
+
+.etape-detail {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+/* The tabs of the step on screen. */
+.etape-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.35rem 1rem;
+  background: var(--color-sheet);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.onglets-groupe {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  /* As a list item's leading icon and title: the nine entries line up. */
-  gap: 1rem;
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  background: none;
+  gap: 0.25rem 0.75rem;
+}
+
+.onglets-groupe-nom {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.etape-onglets a {
+  padding: 0.25rem 0.1rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.etape-onglets a:hover {
+  border-bottom-color: var(--color-rule-2);
+}
+
+.etape-onglets a.onglet-courant {
+  border-bottom-color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* The search of the band: it looks like a field and opens the palette. */
+.band-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 16rem;
+  margin-inline-start: 1rem;
+  padding: 0.3rem 0.6rem;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--app-toolbar-foreground);
+  font: inherit;
   cursor: pointer;
-  text-align: start;
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-title-small);
 }
 
-/* The heading's name grows; its icon lines up with the icons of the one-page entries. */
-.nav-group-title {
-  flex: 1 1 auto;
+.band-search kbd {
+  margin-inline-start: auto;
+  padding: 0 0.3rem;
+  border: var(--rule-hair) solid currentColor;
+  font: inherit;
+  font-size: 0.8rem;
 }
 
-.nav-group-header:hover {
-  background: var(--mat-sys-surface-container-high);
+.band-compteur {
+  margin-inline-start: 0.35rem;
+  padding: 0 0.4rem;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
 }
 
-.nav-group-header mat-icon {
-  flex-shrink: 0;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.active-link {
-  --mat-list-list-item-label-text-color: var(--app-accent);
-  --mat-list-list-item-leading-icon-color: var(--app-accent);
-  background: var(--mat-sys-secondary-container);
-}
-
-@media (max-width: 740px) {
-  .app-page {
-    padding: 0.75rem;
-  }
-}
-
-/* One row of the menu. */
-.nav-entry {
-  position: relative;
-}
-
-/* The sub-pages of a folding entry, set in under their heading. */
-.nav-sub .mat-mdc-list-item {
-  padding-left: 2.5rem;
-}
-
-/* The same news on the foot's link, which stays in sight when the group folds. */
 .nav-news-dot {
   display: inline-block;
   width: 0.5rem;
@@ -189,22 +217,80 @@ mat-sidenav-content {
   vertical-align: middle;
 }
 
-/* #706: the foot of the menu, in text, like the foot of a page. */
-.nav-footer {
+/* The work area: an optional column on the left, the page that scrolls beside it. */
+.espace-travail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--color-paper);
+}
+
+.espace-travail.avec-colonne {
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
+
+.colonne-fil {
+  overflow-y: auto;
+}
+
+/* The scrolling region is a column so the footers land at the foot of the
+   window on a short page instead of hanging under the last card. */
+.zone-defilante {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.pied-legal {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
-  padding: 0.75rem 1rem 1rem;
+  padding: 0.5rem 1.25rem 1rem;
   font: var(--mat-sys-body-small);
 }
 
-.nav-footer a {
+.pied-legal a {
   color: var(--mat-sys-on-surface-variant);
 }
 
-/* The page on screen, as the group entries say it: text weight, no pill. */
-.nav-footer a.active-link {
-  background: none;
+/* The page on screen, as the foot says it: text weight, no pill. */
+.pied-legal a.active-link {
   color: var(--mat-sys-on-surface);
   font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .etapes ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .band-search {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 740px) {
+  .app-page {
+    padding: 0.75rem;
+  }
+
+  .espace-travail.avec-colonne {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .colonne-fil {
+    overflow: visible;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .band-search-label,
+  .band-search kbd {
+    display: none;
+  }
+
+  .band-search {
+    min-width: 0;
+  }
 }

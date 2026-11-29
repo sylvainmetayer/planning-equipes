@@ -1,0 +1,239 @@
+/* The three « Relire » pages: the day book, the reports of the whole edition,
+   and one day. Tokens only: a state is a glyph and a word, the colour repeats it. */
+.relire-tete {
+  margin-block-end: 1rem;
+}
+
+.relire-tete h1 {
+  margin: 0 0 0.25rem;
+}
+
+.relire-progression,
+.relire-note,
+.relire-rien {
+  color: var(--color-muted);
+}
+
+.relire-edition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-inline-start: 3px solid var(--color-accent);
+  background: var(--color-well);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.relire-edition:hover strong {
+  text-decoration: underline;
+}
+
+.relire-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.relire-table th,
+.relire-table td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.relire-table thead th {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.relire-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.relire-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.relire-etat mat-icon {
+  font-size: 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.relire-etat[data-etat='FIGEE'] {
+  font-weight: 600;
+}
+
+.relire-etat[data-etat='RELUE'] {
+  color: var(--app-positive);
+}
+
+.relire-puce {
+  display: inline-block;
+  margin: 0 0.35rem 0.15rem 0;
+  padding: 0 0.4rem;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  font-size: 0.85rem;
+}
+
+.relire-puce[data-gravite='bad'] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* The three groups of « Toute l'édition ». */
+.relire-groupes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.relire-groupe {
+  padding: 0.75rem 1rem;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-inline-start: 3px solid var(--color-rule-2);
+  background: var(--color-well);
+}
+
+.relire-groupe[data-groupe='corriger'] {
+  border-inline-start-color: var(--color-error);
+}
+
+.relire-groupe[data-groupe='confort'] {
+  border-inline-start-color: var(--app-positive);
+}
+
+.relire-groupe h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.relire-groupe a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.relire-groupe a:hover b {
+  text-decoration: underline;
+}
+
+/* One day. */
+.relire-jour-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.relire-jour-tete h1 {
+  display: inline-block;
+  margin: 0 0.75rem 0 0;
+}
+
+.relire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.relire-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1.25rem;
+}
+
+.relire-chiffres div {
+  padding: 0.5rem 0.75rem;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-well);
+  color: var(--color-muted);
+}
+
+.relire-chiffres b {
+  display: block;
+  color: var(--color-ink);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.relire-jour h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.relire-reglage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-block-end: 0.5rem;
+  border: var(--rule-hair) solid var(--color-rule);
+}
+
+.relire-reglage > div {
+  padding: 0.5rem 0.75rem;
+}
+
+.relire-reglage > div + div {
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-well);
+}
+
+.relire-lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.relire-planning-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.25rem 0.5rem;
+}
+
+.relire-planning-tete h2 {
+  margin: 0;
+}
+
+/* The day's rendering, and the panel of the seat a click opened beside it. */
+.relire-corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.relire-corps[data-siege] {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+}
+
+@media (max-width: 70rem) {
+  .relire-corps[data-siege] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .relire-reglage {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { editionChosenGuard } from './core/edition.guard';
+import { etapeEnCoursGuard } from './core/fil-edition.guard';
 import { responsableGuard } from './core/responsable.guard';
 import { CanActivateFn, Params, RedirectFunction, Router, Routes } from '@angular/router';
 import { TODAY_ANCHOR } from './core/date-mock.service';
@@ -549,12 +550,44 @@ export function margeToDiagnostic(queryParams: Params): string {
 // `data.aide` names the section of the guide (`pages/aide/content/`) the toolbar's « ? » opens on that screen.
 const adminRoutes: Routes = [
   {
-    // The home: where the edition stands in its cycle, before any screen
-    // that acts on it (issue #485). The solver is the Planning's « Calculer » tab.
+    // The application opens on the step in progress (the thread of the edition):
+    // `/` leads to its landing. The former home — where the edition stands in
+    // its cycle (issue #485) — stays the way in of an empty edition and the
+    // fallback when the state cannot be read; its address is `/etat-edition`.
     path: '',
+    pathMatch: 'full',
+    title: () => $localize`:@@route.accueil:État de l'édition`,
+    data: { aide: 'ecran-accueil' },
+    canActivate: [etapeEnCoursGuard],
+    loadComponent: () => import('./pages/accueil/accueil-page').then((m) => m.AccueilPage),
+  },
+  {
+    path: 'etat-edition',
     title: () => $localize`:@@route.accueil:État de l'édition`,
     data: { aide: 'ecran-accueil' },
     loadComponent: () => import('./pages/accueil/accueil-page').then((m) => m.AccueilPage),
+  },
+  {
+    // « Relire »: the day book, one line per day of the edition with its state…
+    path: 'relire',
+    title: () => $localize`:@@route.relire:Relire`,
+    data: { aide: 'ecran-planning' },
+    loadComponent: () => import('./pages/relire/relire-page').then((m) => m.RelirePage),
+  },
+  {
+    // …the reports that cover every day, in three groups…
+    path: 'relire/edition',
+    title: () => $localize`:@@route.relireEdition:Toute l'édition`,
+    data: { aide: 'ecran-problemes' },
+    loadComponent: () =>
+      import('./pages/relire/relire-edition-page').then((m) => m.RelireEditionPage),
+  },
+  {
+    // …and one page per day (`AAAA-MM-JJ`).
+    path: 'relire/:date',
+    title: () => $localize`:@@route.relireJour:Journée à relire`,
+    data: { aide: 'ecran-planning' },
+    loadComponent: () => import('./pages/relire/relire-jour-page').then((m) => m.RelireJourPage),
   },
   // The Solveur page is the « Calculer » tab of the Planning page since 4.0,
   // its « Versions du plan » the tab beside it.
@@ -569,7 +602,7 @@ const adminRoutes: Routes = [
   // The alerts, the anomalies of the referential and the history of the
   // application's messages are one feed under « À traiter aujourd'hui » of the
   // home screen: the bell lands there, the former address on its messages.
-  { path: 'notifications', redirectTo: () => '/?type=messages#a-traiter' },
+  { path: 'notifications', redirectTo: () => '/etat-edition?type=messages#a-traiter' },
   {
     // The event day's hub (ADR 0066): what « Mode jour J » became.
     path: 'aujourdhui',

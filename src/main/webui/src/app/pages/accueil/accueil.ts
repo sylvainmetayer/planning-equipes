@@ -195,7 +195,7 @@ function coherence(etat: EtatEdition, rapport: CoherenceReport | null): LigneEta
     statut,
     detail: parts.join(' · '),
     lien: {
-      route: '/',
+      route: '/etat-edition',
       queryParams: { type: 'coherence' },
       fragment: 'a-traiter',
       libelle: $localize`:@@accueil.coherence.voirFil:Voir dans le fil`,
@@ -711,7 +711,7 @@ function failureItems(bloc: EtatEdition['aTraiter']): TodayItem[] {
       sentence: $localize`:@@accueil.aTraiter.rappels:${count}:count: rappel(s) de la veille non envoyé(s), faute d'adresse : à prévenir à la main`,
       alerte: true,
       lien: {
-        route: '/',
+        route: '/etat-edition',
         queryParams: { type: 'alertes' },
         fragment: 'a-traiter',
         libelle: $localize`:@@accueil.aTraiter.lien.alertesNuit:Voir qui`,
@@ -725,7 +725,7 @@ function failureItems(bloc: EtatEdition['aTraiter']): TodayItem[] {
       sentence: $localize`:@@accueil.aTraiter.relances:${count}:count: relance(s) non partie(s) depuis la publication`,
       alerte: true,
       lien: {
-        route: '/',
+        route: '/etat-edition',
         queryParams: { type: 'alertes' },
         fragment: 'a-traiter',
         libelle: $localize`:@@accueil.aTraiter.lien.alertesNuit:Voir qui`,

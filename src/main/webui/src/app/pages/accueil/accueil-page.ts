@@ -212,7 +212,7 @@ export class AccueilPage {
    */
   protected followOnPage(lien: LienEtat): void {
     const anchor = lien.fragment;
-    if (lien.route !== '/' || !anchor || anchor !== this.fragment()) {
+    if (lien.route !== '/etat-edition' || !anchor || anchor !== this.fragment()) {
       return;
     }
     afterNextRender(() => this.scrollTo(anchor), { injector: this.injector });

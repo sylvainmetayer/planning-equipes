@@ -50,7 +50,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
         { route: '/debug', label: $localize`:@@nav.link.debug:Débogage` },
         { route: '/nouveautes', label: $localize`:@@nav.link.nouveautes:Nouveautés` },
         {
-          route: '/',
+          route: '/etat-edition',
           fragment: 'a-traiter',
           label: $localize`:@@aide.lien.aTraiter:Accueil — À traiter aujourd'hui`,
         },
@@ -91,7 +91,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
       links: [
         lienHistorique(),
         {
-          route: '/',
+          route: '/etat-edition',
           fragment: 'a-traiter',
           label: $localize`:@@aide.lien.aTraiter:Accueil — À traiter aujourd'hui`,
         },

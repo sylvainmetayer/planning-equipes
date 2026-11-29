@@ -58,45 +58,85 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `--mat-sys-surface` in a dozen partials. Deliberately outside the switch: the
   brand toolbar, the OpenStreetMap tiles of the maps, and the
   server-side PDFs — see `site/src/docs/comprendre/frontend.md`.
-- Shell: `app/app.ts` is a bare `<router-outlet/>`; the admin chrome
-  (`mat-toolbar` + `mat-sidenav`, the solver `app-job-monitor`, the logout
-  button) lives in `app/shell/admin-shell.ts`, a layout route wrapping every
-  admin page. The drawer is **one menu for everybody** in **nine entries**,
-  in the order of the edition's cycle (Q48, 4.0) — Accueil, Préparer
-  (`/stands`, `/calendrier`, `/animateurs`), Fichiers, Planning (with its
-  « Calculer » tab), Diagnostic, Règles, Diffuser (`/publication`,
-  `/echanges`), Aujourd'hui, Administrer (`/parametres`, `/editions`,
-  `/mesures`, `/debug` — the last offered to an admin only, like the
-  palette): an entry that is one page is drawn as its link, one gathering
-  several as a disclosure button (`aria-expanded`, `aria-controls`) over a
-  `role="group"` named after it, folded and remembered by `core/nav-collapse`;
-  a lecteur sees the same entries. The pages kept their 3.x addresses, so no
-  bookmark moved; `nav-groups.spec.ts` holds the nine and their sub-pages, and
-  a screen answering a variant of another's question is one of its tabs, hosted through
+- Shell: `app/app.ts` is a bare `<router-outlet/>`; the admin chrome lives in
+  `app/shell/admin-shell.ts`, a layout route wrapping every admin page. It is
+  **the thread of the edition**: a band (the search that opens the command
+  palette — `KeyboardShortcutsService.openPalette()`, the same one Ctrl+K opens —,
+  the « À traiter » counter, the solver monitor, the bell, the help icon, the
+  theme and language buttons, the logout, and one quiet **Menu** for what is not
+  a step), under it **the six steps of the cycle** — Préparer, Calculer, Relire,
+  Diffuser, Jour J, Bilan — each with its status (terminée, en cours with its
+  count, pas encore ouverte with its reason; a step not open still opens, as a
+  preview), then the tabs of the step on screen, then the work area, then a
+  status line (`shell/ligne-etat.ts`: the last solve, the problems open, the
+  days read out of the total, and the running solve with its stop button — the
+  job monitor is its source). The statuses, the step in progress and the lines
+  of « À traiter » are read from `GET /api/editions/courant/etat` by
+  `core/fil-edition.store.ts` (read once by the shell, read again on every new
+  screen and when a solve lands) and worded by the pure `core/fil-edition.ts`:
+  Préparer is complete with stands, timeslots and animateurs; Calculer with a
+  persisted, hard-feasible plan not older than the data; Relire counts the days
+  read; Diffuser opens when every day is read — or at once on a published
+  edition — and is complete once nobody is left to tell; Jour J is open from the
+  first day to the last, Bilan once the event is over (the simulated clock
+  counts, it is the server's today). **`/` has no page of its own any more**:
+  `core/fil-edition.guard.ts` leads it to the landing of the step in progress; an
+  edition with nothing entered, or a state that cannot be read, keeps the former
+  home, now served at `/etat-edition` too (its « Démarrer » block is the way in).
+  The tabs of a step are links to screens that **kept their addresses**
+  (`shell/etapes.ts`: `buildEtapesDefs()` the steps and their tabs — Préparer in
+  two groups, « le lieu » and « les personnes » —, `emplacementDe(url)` the step
+  and tab an address belongs to, `estAtterrissage()` the landing of a step: its
+  first tab, whatever view state it carries). On a landing the left column
+  (`shell/colonne-gauche.ts`) is « À traiter » — what still blocks the next
+  step, each line leading to the screen that settles it; inside « Relire » it
+  lists the days with their state; on the screens of the quiet menu there is
+  none. Nothing is hidden by a step: a lecteur sees the same steps, the same
+  menu, and Débogage, the accounts and the MCP key are offered to an admin only,
+  like the palette. A screen answering a variant of another's question is one of
+  its tabs, hosted through
   `core/onglet-hote.ts` (the tab read from `?onglet=` and followed, written
   once when the reader moves, a hosted screen with unsaved entries asked
   before it is left — on the tab as on the route's `canDeactivate`; a hosted
   screen whose own tabs write `onglet` names the host's tab instead of the
   bare address). The help is the toolbar's « ? » icon, the editions open from
-  « Gérer » of the edition bar too. **An expert's setting is folded, never
+  « Gérer » of the edition bar too. **« Relire » is a day book**: `/relire` lists
+  the edition's days with their state — à relire, relue, figée — and what is wrong
+  with each (empty seats, breaks nobody relieves, derived from the plan by the
+  pure `pages/relire/relire-jours.ts`); `/relire/:date` is one day on one page —
+  its state and the gestures « Marquer relue », « Figer » (the relecture dialog,
+  with its prerequisites) and « Imprimer », its figures, what is wrong with its
+  fix beside it, what changed since the last publication
+  (`GET /api/journees/{jour}/changements`), then the planning by person (the rail),
+  by stand (the table) or on the map, chosen by `?vue=`; **the seat a click
+  selects opens the Siège panel on the right** of the page, the same
+  `shared/siege-panel` and its gestures as ever; `/relire/edition` gathers the six
+  reports that cover every day under one entry in three groups — à corriger
+  (Problèmes, Conformité), à anticiper (Besoin, Risques), équité et confort
+  (Charge, Repas et pauses) — each report keeping its address under the
+  Diagnostic (`/diagnostic?onglet=`), and the Planning page (`/journee`) stays
+  the detailed reading of the plan from every angle, the « Planning détaillé » tab
+  of Relire. **An expert's setting is folded, never
   unreachable** (ADR 0090): each screen puts what only an expert sets —
   thresholds and weights, the compute machine, the instance's plumbing, a
   grid's layers — behind its « Réglages avancés » button
   (`shared/reglages-avances.ts` over `core/reglages-avances.ts`), closed by
   default and opened by `?avance=1`; a folded tab still shows when the
   address names it, a folded filter while it filters, and the palette finds
-  every tab. Its foot lists the news and the
+  every tab. The foot of the page lists the news and the
   four legal pages in text (the accessibility statement must be one click
   away from every page). While this browser has not opened the news of the
   running version (`core/news-seen`, a chrome preference), the foot's news
-  link carries a dot.
+  link and the Menu button carry a dot.
   `shell/nav-groups.ts` is the one
-  table behind the drawer, the command palette and the `g`+letter shortcuts:
-  `buildNavGroups()` the menu, each entry and page with its icon (never shared
-  by two), its letter and the tabs or views the palette indexes;
+  table behind the command palette and the `g`+letter shortcuts:
+  `buildNavGroups()` the pages filed under the six steps and the « Menu », each
+  page with its icon (never shared by two), its letter and the tabs or views the
+  palette indexes (what the band draws is `etapes.ts`, kept in step with it by
+  `etapes.spec.ts`);
   `buildOffMenuLinks()` the **routes served but listed in no entry** —
   `/aide` (the toolbar's icon),
-  `/nouveautes` (the foot of the menu), `/comparer` (opened from the
+  `/nouveautes` (the foot of the page), `/comparer` (opened from the
   Versions and Éditions pages) and the Quarkus Dev UI in development; `buildLegalLinks()` the legal pages.
   `nav-groups.spec.ts` fails on a route of `app.routes.ts` that none of the
   three knows. The standalone routes `/login`, `/mot-de-passe` (the page of the mailed single-use link,
@@ -155,7 +195,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   never a second route, and a route may be served without a menu entry. The
   palette indexes the tabs and views declared in `shell/nav-groups.ts`, not
   only the routes. Admin routes (children of the shell):
-  `/` (default, « État de l'édition » — read in one call from
+  `/` (the step in progress: the guard of `core/fil-edition.guard.ts` leads it to
+  the landing of that step, and leaves the former home on an empty edition),
+  `/etat-edition` (« État de l'édition » — read in one call from
   `GET /api/editions/courant/etat`, its form decided by the server's phase:
   while preparing, the checklist of the cycle, one line per step with its
   state and a link to the screen that moves it — the solve read in sentences,
@@ -167,7 +209,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   a banner while a published edition's structure is unblocked; during the event, the day under way first, opening
   `/aujourdhui`, and the checklist folded; after it, the archive first; on an
   empty edition, a « Démarrer » block. « À traiter aujourd'hui »
-  (`#a-traiter`, where the toolbar's bell lands) is always drawn, and carries
+  (`#a-traiter`, where the band's bell lands) is always drawn, and carries
   under it the single feed `pages/accueil/fil-accueil` over the pure `fil.ts`:
   the plan's alerts (`AlerteView` — the night's, a weather alert carrying its
   « Préparer la consigne » link, `lien` of the server), the hard rules the
@@ -178,7 +220,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   sorted by gravity — blocking, to check, message — then newest first, and
   narrowed by `?type=alertes|blocages|coherence|messages` read from the address;
   only the messages are read and cleared. `/notifications` redirects to
-  `/?type=messages#a-traiter`), `/solveur` (a redirect to
+  `/etat-edition?type=messages#a-traiter`), `/relire` (« Relire » — the day book
+  described under the shell), `/relire/edition` (« Toute l'édition » — its three
+  groups of reports), `/relire/:date` (one day, its Siège panel on the right), `/solveur` (a redirect to
   `/journee?onglet=calculer`, its `?onglet=versions` to
   `/journee?onglet=versions`, every other param kept: the former solver page
   is the Planning's « Calculer » tab, described there),
@@ -640,9 +684,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   landing on the fiche's « Charge et équité » section,
   `/animateurs/:id?section=equite`, its `axes` and `comparer` kept).
   Adding a functional block means adding a route, a `app/pages/<block>/`
-  folder and its line in `shell/nav-groups.ts` (a page of one of the nine
-  entries, or the off-menu list), never a new section inside an existing page
-  — and never a tenth entry.
+  folder and its line in `shell/nav-groups.ts` (a page of one of the six steps,
+  of the « Menu », or the off-menu list) and, when it is a screen of the cycle,
+  its tab in `shell/etapes.ts`, never a new section inside an existing page
+  — and never a seventh step.
 - Layout: `app/core/` holds shared services (`api.service.ts` — the only place
   touching `HttpClient`: the verbs, the error mapping, `downloadFile` returning
   a status string and never touching the DOM; `core/api/` — one service per
@@ -724,11 +769,11 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
 - **One global keyboard listener, and it already exists.** Ctrl+K (command
   palette), `g`+letter (navigation — a letter of the destination's label,
   its initial wherever it was free: `g s` the solver, `g a` Aujourd'hui, `g n`
-  the animateurs, `g g` the home), `/`
+  the animateurs, `g g` the step in progress), `/`
   (the page's filter, marked by `data-page-filter`), `?` (the shortcut list,
   the `g`+letter table included) and Ctrl+Enter (submit the active form) all
   go through `core/keyboard-shortcuts.service.ts`; its destinations are read
-  from `shell/nav-groups.ts` — the menu in its order on an empty query, the
+  from `shell/nav-groups.ts` — the steps in their order on an empty query, the
   tabs, the off-menu routes and the legal pages on a query only. Single-key shortcuts are
   suppressed while the focus is in a text entry — modifier combinations are
   not, since Ctrl+Enter is meant to be pressed from inside a field — and can
@@ -770,7 +815,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   *this* person's screen is neither shareable nor worth a param, and a param
   would be gone on the next plain navigation, which is the visit the preference
   has to survive. Those go to localStorage, through `core/nav-collapse` (the
-  drawer's folded groups), `core/news-seen` (the news read),
+  browser's storage handle), `core/news-seen` (the news read),
   `core/derniere-visite` (a screen's previous visit, what « depuis votre
   dernière visite » counts from) or `core/panel-collapse` (a page panel, e.g. the
   solver's score curve). An unsaved entry is neither, and has its own module:

@@ -23,7 +23,7 @@ test("la phase se change depuis l'accueil et la structure se débloque sous band
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/');
+  await page.goto('/etat-edition');
   const ligne = page.locator('li[data-ligne="phase"]');
   const dialogue = page.getByRole('dialog');
   const bandeau = page.locator('[data-bandeau="structure-debloquee"]');

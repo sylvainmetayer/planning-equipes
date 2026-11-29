@@ -190,8 +190,10 @@ describe('app.routes', () => {
     // the nine screens that became tabs of another page gave theirs up;
     // `/mot-de-passe`, the page of a mailed link, and `/responsable` (« Mon stand »)
     // brought one each, and `/rh` (« Conformité RH ») and `/animateur/:jeton/contacts` one more each;
-    // `/solveur` gave its own up when it became the Planning's « Calculer » tab.
-    expect(titrees).toHaveLength(36);
+    // `/solveur` gave its own up when it became the Planning's « Calculer » tab;
+    // the thread of the edition brought `/etat-edition` (the former home), `/relire`,
+    // `/relire/edition` and `/relire/:date`.
+    expect(titrees).toHaveLength(40);
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideRouter([])],
     });
@@ -684,7 +686,7 @@ describe('app.routes', () => {
 
   /** The Notifications page became the home screen's feed, narrowed to the messages. */
   it("mène l'ancienne page Notifications au fil de l'accueil, restreint aux messages", () => {
-    expect(redirectTarget('notifications', {})).toBe('/?type=messages#a-traiter');
+    expect(redirectTarget('notifications', {})).toBe('/etat-edition?type=messages#a-traiter');
   });
 
   /** The Autopsie, the Instantanés and the Comparateur became « Versions du plan » (issue #702). */

@@ -35,9 +35,9 @@ const LIGNES = [
   'foire',
 ];
 
-test('the home page lists the twelve steps of the cycle', async ({ browser }) => {
+test('the state of the edition lists the twelve steps of the cycle', async ({ browser }) => {
   const page = await pageAdmin(browser, admin);
-  await page.goto('/');
+  await page.goto('/etat-edition');
 
   await expect(page.getByRole('heading', { name: "État de l'édition" })).toBeVisible();
   const lignes = page.locator('li.accueil-ligne');
@@ -63,7 +63,7 @@ test('une édition amorcée lit ses référentiels et sa publication, et chaque 
 }) => {
   await seedPlanning(admin);
   const page = await pageAdmin(browser, admin);
-  await page.goto('/');
+  await page.goto('/etat-edition');
 
   const referentiels = page.locator('li[data-ligne="referentiels"]');
   // Filled, but not done: the seed's stands offer game categories nobody
@@ -83,7 +83,7 @@ test('une édition amorcée lit ses référentiels et sa publication, et chaque 
   await expect(page).toHaveURL(/\/diagnostic\?onglet=besoin$/);
   await expect(page.locator('#contenu')).toContainText('Minimum retenu');
 
-  await page.goto('/');
+  await page.goto('/etat-edition');
   await page.locator('li[data-ligne="resolution"] a.accueil-lien').click();
   await expect(page).toHaveURL(/\/journee\?onglet=calculer$/);
   await expect(page.getByRole('button', { name: 'Calculer le planning' })).toBeVisible();
@@ -108,21 +108,21 @@ test("la cloche et l'ancienne page Notifications mènent au fil d'alertes et de 
   const page = await pageAdmin(browser, admin);
   await page.goto('/stands');
   await page.locator('a.notifications-toggle').click();
-  await expect(page).toHaveURL(/\/#a-traiter$/);
+  await expect(page).toHaveURL(/\/etat-edition#a-traiter$/);
   await expect(page.locator('#a-traiter')).toBeVisible();
   await expect(page.locator('#fil-accueil')).toBeVisible();
 
   // The former address opens the feed on its messages, the filter in the URL.
   await page.goto('/notifications');
-  await expect(page).toHaveURL(/\/\?type=messages#a-traiter$/);
+  await expect(page).toHaveURL(/\/etat-edition\?type=messages#a-traiter$/);
   await expect(page.locator('#fil-accueil a[aria-current="true"]')).toContainText('Messages');
   // The messages are folded in the plain feed but always open under their filter.
   await expect(page.getByRole('button', { name: 'Tout marquer comme lu' })).toBeVisible();
 
   // Another type: the address follows, and "Tout" drops the filter.
   await page.locator('#fil-accueil nav a', { hasText: 'Alertes du plan' }).click();
-  await expect(page).toHaveURL(/\/\?type=alertes#a-traiter$/);
+  await expect(page).toHaveURL(/\/etat-edition\?type=alertes#a-traiter$/);
   await page.locator('#fil-accueil nav a', { hasText: 'Tout' }).click();
-  await expect(page).toHaveURL(/\/#a-traiter$/);
+  await expect(page).toHaveURL(/\/etat-edition#a-traiter$/);
   await page.context().close();
 });
