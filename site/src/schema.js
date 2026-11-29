@@ -114,7 +114,8 @@ export default function schema(p, modified) {
         description: f.legende,
         thumbnailUrl: abs(`/images/${lang}/film-${f.id}.webp`),
         contentUrl: abs(`/videos/${lang}/${f.id}.mp4`),
-        uploadDate: modified,
+        // Google refuses a bare date here: it wants a time and a timezone
+        uploadDate: `${modified}T00:00:00Z`,
         duration: `PT${f.secondes}S`,
         inLanguage: lang,
       });

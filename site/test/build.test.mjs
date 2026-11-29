@@ -35,6 +35,9 @@ test('every page has one title, one h1, one canonical and a parsable JSON-LD', (
     const ld = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/);
     assert.ok(ld, `${page} : JSON-LD`);
     assert.ok(JSON.parse(ld[1])['@graph'].length >= 3);
+    for (const [, d] of ld[1].matchAll(/"uploadDate": "([^"]*)"/g)) {
+      assert.match(d, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/, `${page} : uploadDate`);
+    }
   }
 });
 
