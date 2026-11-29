@@ -207,7 +207,7 @@ Les images et les couleurs se règlent par deux variables **groupées**, de la f
 
 Exemple, entre guillemets (un shell lit le `;` comme une fin de commande) : `BRANDING_IMAGES="logo=logo.png;pdf-logo=classpath:/branding/logo.png"` et `BRANDING_COLORS="accent=#8b1e3f;pdf-accent=#8b1e3f"`.
 
-Les onze anciennes variables (`BRANDING_LOGO_URL`, `BRANDING_ACCENT_COLOR`, `BRANDING_MASCOT_URL`, `BRANDING_MASCOT_ICON_URL`, `BRANDING_PDF_LOGO`, `BRANDING_PDF_STRIP`, `BRANDING_PDF_HEADLINE`, `BRANDING_PDF_MUTED`, `BRANDING_PDF_ACCENT`, `BRANDING_PDF_HIGHLIGHT`, `BRANDING_PDF_PILL`) sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0 ; quand les deux sont posées, la clé groupée l'emporte. Voir [Passer de la 3.x à la 4.0](passer-a-la-4-0.md).
+Les anciennes variables `BRANDING_*` sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0 ; la clé groupée l'emporte si les deux sont posées. Voir [Passer de la 3.x à la 4.0](passer-a-la-4-0.md).
 
 ## Mentions légales
 
@@ -219,38 +219,17 @@ Cinq clés de `LEGAL_MENTIONS`, marquées **exigée**, refusent le démarrage en
 | `LEGAL_MENTIONS` | *(vide)* | Les mentions, par clés : `editeur` (**exigée** : nom, forme juridique, adresse, immatriculation), `hebergeur` (**exigée** : nom et adresse), `contact` (**exigée** : adresse de contact, y compris pour exercer ses droits), `base-legale` (**exigée** : base légale du traitement des données personnelles), `conservation` (**exigée** : durée de conservation des données personnelles), `responsable-traitement` (quand il diffère de l'éditeur ; vide : l'éditeur), `directeur-publication` |
 | `LEGAL_ACCESSIBILITE` | *(vide)* | La déclaration d'accessibilité, par clés : `etat` (`totale`, `partielle` ou `non`), `date-audit`, `contenus` (contenus non accessibles), `signalement` (voie de signalement ; vide : l'adresse de contact des mentions) |
 
-Les onze anciennes variables (`LEGAL_EDITEUR`, `LEGAL_DIRECTEUR_PUBLICATION`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_ACCESSIBILITE_ETAT`, `LEGAL_ACCESSIBILITE_DATE_AUDIT`, `LEGAL_ACCESSIBILITE_CONTENUS`, `LEGAL_ACCESSIBILITE_SIGNALEMENT`) sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0.
+Les anciennes variables `LEGAL_*` sont **encore lues** pendant toute la 4.x, avec un avertissement au démarrage, et retirées en 5.0.
 
 ## Marque blanche
 
-Le modèle de déploiement est **une instance par client** : l'identité se règle
-donc par déploiement, avec les variables `BRANDING_*` de la section *Marque et documents*, et rien n'est
-stocké en base : il n'y a pas d'écran d'administration de la marque, et un redémarrage est
-le seul moment où un logo change. Le frontend les lit une fois, avant son
-démarrage, sur l'endpoint public `GET /api/branding`.
-
-Sans aucune de ces variables, l'application démarre, s'appelle « Planning
-Équipes », **n'affiche aucun logo** plutôt que celui d'un autre, et imprime ses
-documents dans une palette gris-bleu neutre.
+Le modèle de déploiement est **une instance par client** : l'identité se règle par déploiement, avec les variables `BRANDING_*` de la section *Marque et documents*, rien n'est stocké en base, et un redémarrage est le seul moment où un logo change. Le frontend les lit une fois, avant son démarrage, sur `GET /api/branding`. Sans aucune d'elles, l'application s'appelle « Planning Équipes », **n'affiche aucun logo** plutôt que celui d'un autre et imprime ses documents dans une palette gris-bleu neutre.
 
 Deux limites à connaître :
 
-- la **palette d'Angular Material** (boutons, barres, champs) est compilée par
-  `mat.theme()` dans `src/main/webui/src/material-theme.scss` :
-  la clé `accent` de `BRANDING_COLORS` ne pilote que `--app-accent`, lu par les feuilles de
-  style propres à l'application. Recolorer les composants Material eux-mêmes
-  demande une recompilation du frontend ;
-- les **images** ne sont pas téléversables depuis l'application. Un logo se
-  fournit soit par une URL (clé `logo` de `BRANDING_IMAGES` ; la CSP par défaut accepte
-  `https:` et `data:`), soit par un fichier monté à côté du conteneur
-  (clé `pdf-logo`), soit par une image embarquée dans le jar
-  (`classpath:/branding/…`). **Aucun visuel n'est livré avec le dépôt** : les
-  images d'un déploiement appartiennent à son client, elles se montent à côté
-  du conteneur ou se servent par URL.
+- la **palette d'Angular Material** (boutons, barres, champs) est compilée par `mat.theme()` dans `src/main/webui/src/material-theme.scss` : la clé `accent` de `BRANDING_COLORS` ne pilote que `--app-accent`, lu par les feuilles de style propres à l'application. Recolorer les composants Material demande une recompilation du frontend ;
+- les **images** ne sont pas téléversables. Un logo se fournit par une URL (clé `logo` de `BRANDING_IMAGES` ; la CSP par défaut accepte `https:` et `data:`), par un fichier monté à côté du conteneur (clé `pdf-logo`) ou par une image embarquée dans le jar (`classpath:/branding/…`). **Aucun visuel n'est livré avec le dépôt** : ceux d'un déploiement appartiennent à son client.
 
 ## Ce qui n'est pas une option d'exploitation
 
-`OUTILLAGE_TEST_DUMP_SQL` ouvre deux routes d'export et d'import SQL de toute la
-base, par lesquelles les suites de tests s'amorcent. Elle reste à `false` en
-production et ne figure pas dans `.env.prod.example` : c'est un outil de test,
-jamais un réglage d'exploitation.
+`OUTILLAGE_TEST_DUMP_SQL` ouvre deux routes d'export et d'import SQL de toute la base, par lesquelles les suites de tests s'amorcent. Elle reste à `false` en production et ne figure pas dans `.env.prod.example` : un outil de test, jamais un réglage d'exploitation.

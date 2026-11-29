@@ -4,33 +4,27 @@ twin: comprendre/api-espace-animateur
 
 # The staff espace on the API side
 
-You will learn how a staff member enters their espace, what the API shows them and what it lets them write: timeslot swaps, ICS subscription, availability declaration, carpooling, a reported impediment. Every bound that protects a route open without an admin session is given with the reason that justifies it.
+You will know how an animateur enters their space, what the API shows them and what it lets them write: slot swaps, ICS subscription, availability declaration, carpooling, reported unavailability. Each limit protecting a route open without an admin session is given with its reason.
 
 ## Entering the espace
 
-The `/api/espace-animateur/{jeton}` routes are, with the ICS subscription, the only ones reachable without an admin session. The token, the link printed on the individual PDF, resolves the staff member and their edition by itself: `X-Edition-Id` is not read there. An unknown token answers `404`, never `401`, and the token of an edition that is not the active edition answers exactly the same, so as to say nothing about its validity ([decision 0072](repo:docs/decisions/0072-une-seule-edition-active.md)).
+The routes under `/api/espace-animateur/{jeton}` are, with the ICS subscription, the only ones reachable without an admin session. The token (the link printed on the individual PDF) alone resolves the animateur and their edition: `X-Edition-Id` is not read. An unknown token answers `404`, never `401`, and that of a non-active edition answers exactly the same, to say nothing of its validity ([decision 0072](repo:docs/decisions/0072-une-seule-edition-active.md)).
 
 ![Entering the staff espace and acknowledging receipt](repo:docs/diagrammes/espace-animateur.svg)
 
 <sub>Source: [`diagrammes/espace-animateur.puml`](repo:docs/diagrammes/espace-animateur.puml).</sub>
 
-The link is not enough: the espace serves the schedule as a download, so every route except `POST .../code` and `POST .../session` also requires the session of the `planning-espace` cookie, tied to the staff member the token resolves. The e-mail on the profile is the second factor: no address, no code, and `400`. Code requests are capped (`ESPACE_CODE_MAX_DEMANDES`, 3 by default, over `ESPACE_CODE_FENETRE`, 10 minutes) and beyond that answer `429`; opening the session clears the counter.
-
-`POST /api/animateurs/{id}/token` rotates the token and immediately invalidates the distributed link: it is the action to take when an individual schedule has leaked. It does not touch the ICS subscription token, which is a separate key.
+The link is not enough: the space serves the planning as a download, so all routes except `POST .../code` and `POST .../session` also require the `planning-espace` cookie session, bound to the animateur the token resolves. The record's email is the second factor: without an address, no code, and `400`. Code requests are capped (`ESPACE_CODE_MAX_DEMANDES`, 3 by default, over `ESPACE_CODE_FENETRE`, 10 minutes) and beyond answer `429`; opening the session clears the counter. `POST /api/animateurs/{id}/token` rotates the token and immediately invalidates the distributed link: the gesture to make when an individual planning leaked (the ICS subscription token, a separate key, is not touched).
 
 ## What the espace shows
 
-The espace shows the published plan, not the working plan: the staff member sees what they have been sent. A validated swap, an applied repair or a solve does not move their espace without a publication. A null `publieLe` means nothing has been communicated: the seats are empty and the interface says so. Swap suggestions are computed on that same plan, you swap only what you have been told.
+The space shows the published plan, not the working plan: a validated swap, an applied repair or a solve do not move the space without a publication. A null `publieLe` means nothing has been communicated: seats are empty and the interface says so. Swap suggestions are computed on this same plan. `communiqueeLe` is null until the publication announcing a decision has left; the space says it only of an acceptance (the only case where the status contradicts what the person sees), the admin screen of every decision (its remaining to publish).
 
-A decision taken and not yet published must be nameable. `communiqueeLe` is null until the publication that announces it has gone out. The espace says it only for an acceptance, the one case where the status contradicts what the person sees; the administration screen says it of every decision, it is its remaining-to-publish.
-
-With the fair closed, submissions and cancellations are refused server side (`400`); `foireOuverte` serves only to display it, and a dated bound is applied the same way. `foireOuvreLe` distinguishes "not yet open" from "closed" (same boolean on the server side, opposite meaning for the reader); it is null when the fair is open and when the window has passed. The schedule stays visible and downloadable.
+With the fair closed, submissions and cancellations are refused server-side (`400`); `foireOuverte` only serves to display it, and a dated bound is applied the same way. `foireOuvreLe` distinguishes "not yet open" from "closed"; it is null when the fair is open and when the window has passed. The planning stays visible and downloadable.
 
 ## Permanent ICS subscription
 
-`GET /api/abonnements/{token}/planning.ics` serves the staff member's published schedule, rebuilt at every call, as `text/calendar`. It is the address you give once to your calendar: a republication appears at the next synchronisation. The direct download `GET /api/espace-animateur/{jeton}/planning.ics` remains a snapshot at one instant.
-
-A calendar client has no cookie and cannot answer a challenge: requiring the session would make the subscription impossible. Rather than making it a full proof of access with no second factor for the espace token, the subscription has its own key, revocable separately ([decision 0019](repo:docs/decisions/0019-jeton-et-chemin-dedies-pour-l-abonnement-ics.md), [public tokens](../installer/securite-jetons-publics.md)).
+`GET /api/abonnements/{token}/planning.ics` serves the animateur's published planning, rebuilt at each call, as `text/calendar`: the address given once to one's calendar, a republication appearing at the next sync. A calendar client has no cookie and cannot answer a challenge: requiring the session would make the subscription impossible, and making it a complete access proof without second factor for the space token would be worse; the subscription therefore has its own key, separately revocable ([decision 0019](repo:docs/decisions/0019-jeton-et-chemin-dedies-pour-l-abonnement-ics.md), [public tokens](../installer/securite-jetons-publics.md)).
 
 | | Espace token (`access_token`) | Subscription token (`abonnement_token`) |
 | --- | --- | --- |
@@ -41,10 +35,10 @@ A calendar client has no cookie and cannot answer a challenge: requiring the ses
 
 The `/api/abonnements/` prefix exists only for this route: it is the pattern that an access proxy excepts from its authentication, it must designate only that and no other route is tied to it. Two behaviours:
 
-- unknown or revoked token, or finished edition: `404` with a fixed sentence ("Abonnement inconnu, révoqué, ou édition terminée"), the same in every case, which helps neither to guess a token nor to know whether it ever existed;
-- nothing published: `200` and an empty calendar, never `404`. A client that meets a repeated `404` disables the feed, and the staff member subscribed before the first publication would have to subscribe again without being told.
+- unknown or revoked token, or finished edition: `404` with a fixed sentence ("Subscription unknown, revoked, or edition finished"), the same in all cases, helping neither to guess a token nor to know whether it existed;
+- nothing published: `200` and an empty calendar, never `404` (a client meeting a repeated `404` disables the feed).
 
-The response carries `Cache-Control: private, no-cache`: the document is nominative, it must neither transit through a shared cache nor be replayed after a publication. `POST /api/espace-animateur/{jeton}/abonnement` (session required) revokes the current address and creates a new one (`{"abonnementToken": "…"}`); the link already printed on a PDF keeps working, and the espace's view carries the current token in `abonnementToken`.
+The response carries `Cache-Control: private, no-cache` (a personal document). `POST /api/espace-animateur/{jeton}/abonnement` (session required) revokes the current address and creates a new one (`{"abonnementToken": "…"}`); the link already printed on a PDF keeps working, and the space view carries the current token in `abonnementToken`.
 
 ## Swaps
 
@@ -52,11 +46,9 @@ The response carries `Cache-Control: private, no-cache`: the document is nominat
 
 | Field | Role |
 | --- | --- |
-| `foireOuverte` | The switch, and the master: a dated but closed window accepts nothing |
-| `debut` / `fin` | Optional bounds, inclusive; empty = no bound |
-| `ouverteAujourdhui` | Read-only: the switch and today's date within the bounds. Distinct from `foireOuverte` to say "open, but outside the period" |
-
-An end before the start is refused (`400`) before the write: a refused configuration leaves the previous one in place.
+| `foireOuverte` | The switch, and the master: a dated window that is closed accepts nothing |
+| `debut` / `fin` | Optional bounds, inclusive; empty = no bound; an end before the start is refused (`400`) before the write |
+| `ouverteAujourdhui` | Read-only: the switch and today's date within the bounds |
 
 ![A swap request, from submission to decision](repo:docs/diagrammes/echange.svg)
 
@@ -66,13 +58,11 @@ An end before the start is refused (`400`) before the write: a refused configura
 
 <sub>Source: [`diagrammes/echange-etats.puml`](repo:docs/diagrammes/echange-etats.puml).</sub>
 
-A request is born `EN_ATTENTE_CIBLE` and enters the decidable queue (`PROPOSEE`) only once accepted by the targeted colleague; a refusal by the colleague is terminal, the admin never arbitrates. It is prevalidated against the hard constraints but saved whatever the verdict: the response carries `prevalidationOk` and the constraints not met. If the colleague also holds a seat on the timeslot, the two swap; otherwise they take over the seat. A directed swap gives up one timeslot and takes back another designated one.
-
-Acceptance applies the swap as simulated, lays two `ANIMATEUR_CRENEAU` locks on the timeslot each one receives and writes to nobody: the working plan has changed, not the published plan, and the next publication announces it. The solver is not run again. A timeslot already started, given or received, refuses the swap at proposal as at acceptance (`400`, [decision 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). A batch solicits each targeted colleague with a notification of its own, which counts only their own requests: nobody learns what was proposed to someone else.
+A request is born `EN_ATTENTE_CIBLE` and enters the decidable queue (`PROPOSEE`) only once accepted by the targeted colleague; a colleague's refusal is terminal, the admin never arbitrates. It is prevalidated against hard constraints but saved whatever the verdict (`prevalidationOk` and the unmet constraints). If the colleague also holds a seat on the timeslot, the two swap; otherwise they take over the seat. A directed swap gives up one timeslot and takes back another designated one. Acceptance applies the swap as simulated, sets two `ANIMATEUR_CRENEAU` locks on the timeslot each receives and writes to nobody (the working plan changed, not the published plan, and the next publication announces it); the solver is not relaunched. A timeslot already begun, given or received, refuses the swap at proposal as at acceptance (`400`, [decision 0044](repo:docs/decisions/0044-le-passe-est-fige.md)). A batch solicits each targeted colleague by a notification of its own, counting only their requests.
 
 ### Who can replace me
 
-`GET /api/espace-animateur/{jeton}/suggestions-echange?creneauId=X&standId=Y&plafond=N` serves the staff member who does not want a timeslot and has nobody in mind: they designate only their seat, and the assistant looks for swaps that hold. Same mechanics as the repair assistant (the solver's eligibility filter on both sides of the trade, one simulation per lead, verdict on the whole plan), a ceiling of 20 by default and 100 at most. Three families, carried by `nature`:
+`GET /api/espace-animateur/{jeton}/suggestions-echange?creneauId=X&standId=Y&plafond=N` serves the animateur who does not want a timeslot and has nobody in mind: they designate only their seat, and the assistant looks for swaps that hold (same mechanics as the repair assistant: the solver's eligibility filter on both sides, one simulation per lead, verdict on the whole plan; ceiling 20 by default, 100 at most). At most two seats per colleague are proposed, so the choice is about days and not a person; `listeTronquee` says the search stopped at the ceiling. The route is read-only, searches only for one's own seats (`400` otherwise) and only with the fair open. Three families, carried by `nature`:
 
 | `nature` | Effect for the requester |
 | --- | --- |
@@ -80,17 +70,13 @@ Acceptance applies the swap as simulated, lays two `ANIMATEUR_CRENEAU` locks on 
 | `CROISE` | The colleague works that same timeslot: the seats swap, the requester changes stand |
 | `DIRIGE` | A seat of another timeslot comes back; the suggestion carries `creneauCibleId`, its date, its hours and its stand, enough to build the directed request as is |
 
-At most two seats per colleague are proposed, so that the choice is about days and not about a person. `listeTronquee` says the search stopped at the ceiling. The route is read-only, searches only for the caller's own seats (`400` otherwise) and only with the fair open.
-
 ## Availability declaration
 
-The staff member declares their unavailability days and their game category wishes. Nothing is written to the reference data at submission: the declaration waits for an explicit decision from the admin.
+The animateur declares their unavailability days and game-category wishes. Nothing is written to the referential at submission: the declaration awaits an explicit admin decision. It is the first write route open from the space, and three limits hold it.
 
 ![Availability collection](repo:docs/diagrammes/declaration-disponibilites.svg)
 
 <sub>Source: [`diagrammes/declaration-disponibilites.puml`](repo:docs/diagrammes/declaration-disponibilites.puml).</sub>
-
-It is the first write route opened from the espace, and three bounds hold it.
 
 | Bound | What it prevents |
 | --- | --- |
@@ -98,21 +84,21 @@ It is the first write route opened from the espace, and three bounds hold it.
 | One pending proposal per staff member (partial unique index) | Volume: sending a thousand times leaves one row |
 | `ESPACE_DECLARATION_MAX_ENVOIS` per staff member and per window (20 by default) | Rate: beyond it, `429` and `Retry-After` |
 
-A day outside the event dates and an unknown game category are refused (`400`); as long as no timeslot exists, no day is imposed, since collecting before the grid is the use case. Skills are not declared here: a self-declared skill feeds hard constraints, the validation stakes are not the same.
+A day outside the event dates and an unknown game category are refused (`400`); while no timeslot exists, no day is imposed (collecting before the grid is the use case). Competences are not declared here: a self-declared competence feeds hard constraints, the stakes are not the same.
 
-`GET` and `POST /api/espace-animateur/{jeton}/disponibilites`: the `GET` returns the state of the window, the days, the game categories, what the reference data says about the person, their pending proposal and their history, including with the window closed (you must be able to reread what you declared). The `POST` replaces the pending proposal and answers the same view. The form opens on the pending proposal, otherwise on the reference data: a blank page would mean "available every day". `collecteOuverte` is false in two opposite situations, not yet begun and finished, which `collecteDebut` separates: "come back from the 15th" is not "the collection is closed".
+`GET` and `POST /api/espace-animateur/{jeton}/disponibilites`: the `GET` returns the window's state, the days, the game categories, what the referential says of the person, their pending proposal and history, even with the window closed; the `POST` replaces the pending proposal and answers the same view. The form opens on the pending proposal, otherwise on the referential (a blank page would mean "available every day"). `collecteOuverte` is false in two opposite situations, not yet begun and finished, which `collecteDebut` separates.
 
-On the administration side, `GET /api/disponibilites` lists the edition's declarations, most recent first. `GET` and `PUT /api/disponibilites/configuration` read and write the window; `prevenirAnimateurs` also triggers the sending of the invitations. `POST /api/disponibilites/invitations` resends the links of an open collection (`409` otherwise, or inactive edition) without touching the window; `destinataires` is `NOT_YET_INVITED` (default) or `NOT_YET_DECLARED`. `POST /api/disponibilites/{id}/application` applies the whole proposal to the profile through `AnimateurService` (so `dataStale` triggers), `POST /api/disponibilites/{id}/refus` touches nothing and its comment is read by the staff member.
+On the admin side, `GET /api/disponibilites` lists the declarations, newest first. `GET` and `PUT /api/disponibilites/configuration` read and write the window; `prevenirAnimateurs` also triggers sending the invitations. `POST /api/disponibilites/invitations` returns the links of an open collection (`409` otherwise); `destinataires` is `NOT_YET_INVITED` (default) or `NOT_YET_DECLARED`. `POST /api/disponibilites/{id}/application` applies the whole proposal to the record through `AnimateurService` (so `dataStale` fires), `.../refus` touches nothing and its comment is read by the animateur.
 
-- All or nothing: the admin accepts or refuses the whole proposal, never line by line; the staff member sends back a corrected version as long as the window is open.
-- Application claims the decision before writing the profile. In the other direction, a simultaneous refusal and application left the second one overwriting the staff member's days and then receiving a `409`, the reference data having moved for a refused declaration that was recorded. Claiming first turns the race into a clean `409`, profile intact.
-- `prevenirAnimateurs` is an action, not a setting: it is never sent back. The invitation is essential in the first round and tiresome at reopening, so it is ticked each time. The response carries `invitation` (sent, `sansEmail`, failures), and the link points to the declaration tab, built by `ApplicationLinks`.
-- The `PUT` is atomic: without `PUBLIC_URL`, an opening ticked "notify" answers `400` without saving anything, the collection stays closed. What fails afterwards fails per staff member and is read in `invitation` without being thrown: a missing address goes into `sansEmail`, a missing espace token into `echecs` with its cause.
-- "This window" has no identity: `parametres_collecte` is one row per edition with no opening date. "Already invited" is therefore read in `envoi_mail` (template `invitation-declaration`, sends that went out only), and closing then reopening does not reset the count; "everyone who has declared nothing" is the way to resend to all.
+- All or nothing: the admin accepts or refuses the whole proposal, never line by line; the animateur sends a corrected version while the window is open.
+- Application claims the decision before writing the record: otherwise a simultaneous refusal and application would let the second overwrite the animateur's days then receive a `409`. Claiming first makes the race a clean `409`, record intact.
+- `prevenirAnimateurs` is an action, not a setting: never returned, ticked at each opening (the invitation is essential in the first round, tiresome at reopening). The response carries `invitation` (sent, `sansEmail`, failures), the link pointing to the declaration tab (`ApplicationLinks`).
+- The `PUT` is atomic: without `PUBLIC_URL`, an opening ticked "notify" answers `400` and saves nothing. What fails afterwards fails per animateur and reads in `invitation`: missing address in `sansEmail`, missing space token in `echecs` with its cause.
+- "This window" has no identity (`parametres_collecte`, one row per edition with no opening date): "already invited" reads in `envoi_mail` (`invitation-declaration` template, sends that left only), closing then reopening does not reset the count, and "everyone who declared nothing" is the way to resend to all.
 
 ## Carpooling
 
-"I'm coming with…" (one to three teammates) does not travel with the declaration: the espace sends it through `POST /api/espace-animateur/{jeton}/covoiturage`, and the admin decides it under `/api/disponibilites/coequipiers`. Applying or refusing a declaration never touches it, and neither does the reverse: two independent decisions on two tables (`declaration_coequipier`).
+"I'm coming with…" (one to three teammates) does not travel with the declaration: the space sends it through `POST /api/espace-animateur/{jeton}/covoiturage`, and the admin decides it under `/api/disponibilites/coequipiers`. Applying or refusing a declaration never touches it, nor the reverse (two independent decisions, table `declaration_coequipier`).
 
 | Bound | Reason |
 | --- | --- |
@@ -121,9 +107,7 @@ On the administration side, `GET /api/disponibilites` lists the edition's declar
 | A separate rate counter, at the same ceiling | Correcting oneself on one side does not use up the other's sends |
 | `409` as long as a validated grouped arrival names the staff member | The validated group belongs to the organisation: it cancels it, never the espace |
 
-`POST /api/disponibilites/coequipiers/{id}/validation` and `.../{id}/ecart` decide, with no body or reason; the set-aside deletes the request (`204`) and writes to nobody. Only validation goes out as a notification, so best effort: it writes to each member, with a link to the Carpool tab. A SMTP outage never cancels the decision. A request's `status` has only two values, `EN_ATTENTE` and `VALIDEE`.
-
-`POST /api/disponibilites/coequipiers/{id}/annulation` targets the group, not just the request `{id}`: it deletes the adjustment and all the requests validated with it, in one transaction, and answers `204` without notifying anybody. `404` for an unknown `{id}`, `409` for a request that is no longer validated, or whose adjustment has disappeared, and while a solve holds the edition (the solve in progress still scores the grouped arrival received). The trap is on the other side: `DELETE /api/contraintes-ad-hoc/{id}` and the `POST` that rewrites an adjustment answer `409` on a grouped arrival that a validated request supports (`issueDeCovoiturage` in the view), otherwise the group would believe in a car that no longer exists.
+`POST /api/disponibilites/coequipiers/{id}/validation` and `.../{id}/ecart` decide, with no body or reason; the gap deletes the request (`204`) and writes to nobody. Only validation goes out as a notification, best effort: it writes to each member, with a link to the Carpooling tab, and a failing SMTP never cancels the decision. The `statut` has only two values, `EN_ATTENTE` and `VALIDEE`. `POST /api/disponibilites/coequipiers/{id}/annulation` targets the group, not the single `{id}` request: it deletes the adjustment and all the requests validated with it, in one transaction, `204` without notifying anyone; `404` for an unknown `{id}`, `409` for a request no longer validated or whose adjustment has disappeared, and while a solve holds the edition. The trap is on the other side: `DELETE /api/contraintes-ad-hoc/{id}` and the `POST` rewriting an adjustment answer `409` on a grouped arrival a validated request supports (`issueDeCovoiturage` in the view), otherwise the group would believe in a car that no longer exists.
 
 ## Reported impediment
 
@@ -135,8 +119,6 @@ On the administration side, `GET /api/disponibilites` lists the edition's declar
 | A single open report per person and per object (partial unique index); a day reported in full covers its seats (`409`) | Volume |
 | `ESPACE_DECLARATION_MAX_ENVOIS`, counted apart from the declaration and before any validation | Rate: `429` and `Retry-After` |
 
-The seat is designated by its natural key (`creneauId` and `standId`), never by the seat id that a solve renumbers. The reason is optional and in a closed list (`PERSONNEL`, `TRANSPORT`, `AUTRE`): no free field, since that is where a health reason that nobody asked for would be written. The organisation is warned by e-mail on a best-effort basis, a lost e-mail does not cancel the report, which the Today screen lists anyway. The staff member cancels theirs as long as it is open, never after (`409`).
-
-The decision goes through `POST /api/jour-j/signalements/{signalementId}/traitement` ("Mark absent and replace") and `.../classement` ("File"). Handling reserves the report in the transaction that writes the absence: two decisions a second apart, or a cancellation that crosses the decision, leave a single winner and the other receives `409`, with no absence laid twice. If the absence is refused (lock, contradiction, solve in progress), the reservation is cancelled with it and the report stays open. The staff member learns the decision by e-mail, best effort: "taken into account" once the absence is written, "filed" without touching the schedule. The e-mail names the day and the seat, never the reason.
+The seat is designated by its natural key (`creneauId` and `standId`), never by the seat identifier a solve renumbers. The reason is optional and from a closed list (`PERSONNEL`, `TRANSPORT`, `AUTRE`): no free field, that is where a health reason nobody asked for would be written. The organisation is notified by email, best effort; the animateur cancels theirs while it is open, never after (`409`). The decision goes through `POST /api/jour-j/signalements/{signalementId}/traitement` ("Mark absent and replace") and `.../classement` ("File"). The processing reserves the report in the transaction writing the absence: two decisions a second apart, or a cancellation crossing the decision, leave a single winner, the other receiving `409`. If the absence is refused (lock, contradiction, solve under way), the reservation is cancelled and the report stays open. The animateur learns the decision by email, best effort ("taken into account" once the absence is written, "filed" without touching the planning), naming the day and the seat, never the reason.
 
 `GET` and `PUT /api/jour-j/signalements/configuration` disable the action per edition (table `parametres_signalement`, enabled by default). Switched off, it disappears everywhere: the espace no longer offers it (`signalementsActifs`) and refuses a submission, the reports received are no longer displayed, and cancelling, filing or handling them answers `400`. They stay in the database, and switching back on restores them as they were.

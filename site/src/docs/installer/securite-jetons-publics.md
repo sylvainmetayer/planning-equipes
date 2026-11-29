@@ -4,11 +4,7 @@ Deux liens s'ouvrent par une URL seule, sans session : le flux d'agenda d'un ani
 
 ## L'abonnement à l'agenda (ICS) : un second jeton, au périmètre d'un seul document
 
-`GET /api/abonnements/{token}/planning.ics` est la **seule** route de
-l'application qu'une URL seule ouvre. Elle existe parce qu'un client d'agenda
-abonné ne porte aucun cookie et ne sait pas répondre à un défi
-d'authentification : sans elle, l'abonnement serait un `401` à la première
-resynchronisation.
+`GET /api/abonnements/{token}/planning.ics` est la **seule** route de l'application qu'une URL seule ouvre : un client d'agenda abonné ne porte aucun cookie et ne sait pas répondre à un défi d'authentification, l'abonnement serait sinon un `401` à la première resynchronisation.
 
 ![Lecture d'un abonnement ICS et révocation](repo:docs/diagrammes/abonnement-ics.svg)
 
@@ -16,141 +12,63 @@ resynchronisation.
 
 ### Pourquoi un jeton de plus plutôt que le jeton d'espace
 
-Le jeton d'abonnement est donc une clé séparée (`animateur.abonnement_token`),
-avec la même génération que l'autre (`gen_random_uuid()`, 122 bits d'aléa,
-unicité globale) et un cycle de vie indépendant. Voir
-[décision 0019](repo:docs/decisions/0019-jeton-et-chemin-dedies-pour-l-abonnement-ics.md).
+Le jeton d'abonnement est une clé séparée (`animateur.abonnement_token`), de même génération que l'autre (`gen_random_uuid()`, 122 bits d'aléa, unicité globale) mais de cycle de vie indépendant ([décision 0019](repo:docs/decisions/0019-jeton-et-chemin-dedies-pour-l-abonnement-ics.md)).
 
 ### Ce qu'il permet, exactement
 
-Qui détient un jeton d'abonnement peut lire, indéfiniment et sans rien d'autre,
-**un seul document** : le planning publié de son propriétaire, c'est-à-dire ses vacations,
-ses stands et les coéquipiers que son PDF individuel imprime déjà. C'est une
-donnée nominative, et il faut le lire ainsi : ce jeton dit *qui travaille où et
-quand*, pour une personne.
-
-Il ne permet **rien** d'autre. Il n'ouvre pas l'espace animateur, ne lit ni les demandes d'échange, ni les disponibilités, ni le trombinoscope, ne télécharge pas le PDF, et n'écrit nulle part. Le garde qui le résout est lié à une seule route (`@AbonnementTokenRequired`), et le jeton d'espace ne fonctionne pas sur cette route, ni l'inverse.
+Son détenteur peut lire, indéfiniment, **un seul document** : le planning publié de son propriétaire, soit ses vacations, ses stands et les coéquipiers que son PDF individuel imprime déjà. C'est une donnée nominative : ce jeton dit *qui travaille où et quand*, pour une personne. Il n'ouvre ni l'espace animateur, ni les demandes d'échange, ni les disponibilités, ni le trombinoscope, ne télécharge pas le PDF et n'écrit nulle part. Le garde qui le résout est lié à une seule route (`@AbonnementTokenRequired`), et le jeton d'espace ne fonctionne pas sur cette route, ni l'inverse.
 
 ### Révocation
 
-**L'animateur révoque lui-même**, depuis son espace (« cette adresse a fuité,
-la remplacer ») : l'adresse n'est jamais affichée ailleurs que là, donc son
-porteur est la seule personne en position de savoir qu'elle a fuité, et
-atteindre ce bouton coûte déjà le jeton d'espace **et** le code e-mail : une
-preuve plus forte que celle que l'abonnement demandera jamais. La rotation tue
-l'ancienne adresse immédiatement et n'affecte pas le jeton d'espace : le lien
-déjà imprimé sur un PDF survit.
+**L'animateur révoque lui-même**, depuis son espace (« cette adresse a fuité, la remplacer »). L'adresse n'est affichée que là, son porteur est donc le seul à pouvoir savoir qu'elle a fuité, et atteindre ce bouton coûte déjà le jeton d'espace **et** le code e-mail, une preuve plus forte que celle de l'abonnement. La rotation tue l'ancienne adresse immédiatement sans affecter le jeton d'espace (le lien déjà imprimé sur un PDF survit). Une fiche ou une édition supprimée emporte son jeton : l'adresse cesse d'exister (`404`). Il n'y a pas d'état « abonné / non abonné » : le jeton existe toujours.
 
-Une fiche supprimée ou une édition supprimée emportent leur jeton avec elles :
-l'adresse cesse simplement d'exister (`404`). Il n'existe pas d'état « abonné /
-non abonné » : le jeton existe toujours, et ne sert que si quelqu'un s'en est
-servi.
-
-Il manque, et c'est assumé, un geste côté admin pour révoquer l'abonnement de quelqu'un d'autre. Un exploitant qui doit couper l'accès d'une personne partie supprime sa fiche, ce qui coupe tout.
+Il manque, et c'est assumé, un geste côté admin pour révoquer l'abonnement d'une autre personne : pour couper l'accès d'une personne partie, supprimez sa fiche, ce qui coupe tout.
 
 ### Le jeton dans le chemin, et les journaux
 
-Même défaut que le jeton d'espace, et la même conséquence : il atterrit tel
-quel dans les journaux d'accès du reverse proxy, **et il y atterrit beaucoup
-plus souvent** : un client d'agenda resynchronise seul, plusieurs fois par
-jour, depuis chaque appareil. Ces journaux se purgent ou s'écrivent sans ces
-chemins (voir [ce qui reste à la charge du reverse proxy](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). `Referrer-Policy: no-referrer` couvre le
-reste : le jeton ne part dans le `Referer` d'aucune navigation sortante.
+Comme le jeton d'espace, il atterrit tel quel dans les journaux d'accès du reverse proxy, **beaucoup plus souvent** : un client d'agenda resynchronise seul, plusieurs fois par jour, depuis chaque appareil. Purgez ces journaux ou écrivez-les sans ces chemins ([ce qui reste à la charge du reverse proxy](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). `Referrer-Policy: no-referrer` couvre le reste.
 
 ### Pas de limiteur de débit ici, et pourquoi
 
-`AdminLoginLimiter`, `CodeRequestLimiter` et `McpRateLimiter` bornent des choses
-précises : des tentatives d'authentification, un envoi de mail et, pour le
-dernier, l'usage d'une clé partagée qui ouvre tout, plus les essais pour la
-deviner. Cette route ne fait rien de tout cela : elle
-lit, sans effet de bord, sur un jeton qui n'ouvre qu'un document.
+Les limiteurs de l'application bornent des tentatives d'authentification, un envoi de mail ou l'usage d'une clé partagée qui ouvre tout. Cette route lit, sans effet de bord, sur un jeton qui n'ouvre qu'un document. Un plafond par animateur y serait **contre-productif** : un abonnement se resynchronise seul, depuis un téléphone, un ordinateur et une tablette à la fois, à un rythme que l'application ne choisit pas. L'énumération n'est pas praticable sur 122 bits d'aléa ; un jeton inconnu ou révoqué reçoit le même `404` à phrase fixe (« Abonnement inconnu ou révoqué »), qui ne renseigne sur rien ; et **la limitation par IP du reverse proxy reste la première ligne**, comme pour les exports et le reste de l'API.
 
-Un plafond par animateur y serait **contre-productif** : un abonnement se resynchronise tout seul, depuis un téléphone, un ordinateur et une tablette à la fois, à un rythme que l'application ne choisit pas.
-
-Reste l'énumération : elle n'est pas praticable sur 122 bits d'aléa, un jeton
-inconnu ne répond qu'un `404` portant une phrase fixe (« Abonnement inconnu ou
-révoqué »), la même pour un jeton révoqué que pour un jeton inventé (elle ne
-renseigne donc sur rien), et **la limitation par IP du reverse proxy reste la
-première ligne**, comme pour les exports et le reste de l'API.
-
-Ce qui **reste ouvert** : rien ne borne le coût d'un client mal réglé qui
-appellerait toutes les minutes. Chaque appel recompose le plan publié sur le
-référentiel du jour (la publication elle-même n'est lue qu'une fois, puis gardée
-en mémoire jusqu'à la suivante), comme
-le fait déjà le téléchargement de l'espace, donc ce n'est pas une classe de
-charge nouvelle, mais c'est la première qui soit déclenchée par une machine
-plutôt que par un humain.
+Reste ouvert : rien ne borne le coût d'un client mal réglé qui appellerait toutes les minutes. Chaque appel recompose le plan publié sur le référentiel du jour (la publication n'est lue qu'une fois puis gardée en mémoire), comme le téléchargement de l'espace : ce n'est pas une classe de charge nouvelle, mais la première déclenchée par une machine plutôt que par un humain.
 
 ### La règle côté proxy d'accès
 
-Le préfixe `/api/abonnements/` **n'existe que pour cette route**, et c'est sa
-raison d'être : un proxy d'accès qui authentifie ses visiteurs (Pangolin et
-consorts) a besoin d'un motif d'URL qui ne désigne que le flux à excepter.
+Le préfixe `/api/abonnements/` **n'existe que pour cette route** : un proxy d'accès qui authentifie ses visiteurs (Pangolin et consorts) a besoin d'un motif d'URL qui ne désigne que le flux à excepter.
 
 | À configurer | Valeur |
 | --- | --- |
 | Exception d'authentification | `/api/abonnements/*`, et **ce préfixe seul** |
 | Ce qu'il ne faut pas faire | élargir l'exception à `/api/espace-animateur/*` : cela ouvrirait du même geste toutes les routes de l'espace, dont la seule écriture publique |
 
-Côté application, la même exception est déclarée dans `application.properties`
-(`quarkus.http.auth.permission.abonnement-ics`), et `AuthentificationAdminTest`
-vérifie à la fois qu'elle s'applique et qu'elle **ne déborde pas** du préfixe.
+Côté application, la même exception est déclarée dans `application.properties` (`quarkus.http.auth.permission.abonnement-ics`), et `AuthentificationAdminTest` vérifie qu'elle s'applique et qu'elle **ne déborde pas** du préfixe.
 
 ## L'affichage mural : un troisième jeton, pour un écran sans surveillance
 
-`GET /api/mural/{jeton}` est la route que lit la TV de la salle de contrôle, et la **seule** sous le préfixe `/api/mural/`, exempté de l'authentification admin comme l'est `/api/abonnements/`. Voir la [décision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md).
+`GET /api/mural/{jeton}` est la route que lit la TV de la salle de contrôle, et la **seule** sous le préfixe `/api/mural/`, exempté de l'authentification admin comme `/api/abonnements/` ([décision 0053](repo:docs/decisions/0053-affichage-mural-par-jeton-dedie.md)).
 
 ### Ce qu'il permet, exactement
 
-Une lecture, pour **une** édition : les stands ouverts du jour, qui les tient (prénom et initiale du nom, ou nom complet si le lien a été créé ainsi), les places libres, les pauses sans relais et la consigne du jour. Rien d'autre : pas le référentiel, pas les exports, pas l'espace animateur, aucune écriture. Ni téléphone, ni e-mail, ni âge, ni motif d'absence. Le numéro de téléphone que la fiche porte désormais ne sort que vers une session d'administration (fiche, écran Aujourd'hui) : la vue murale n'a aucun champ qui puisse le recevoir, et le nombre de « changements non publiés » qu'elle affiche est un compte, jamais une liste de noms. Création d'un lien depuis Aujourd'hui (« Afficher sur la TV ») : le même lien que depuis les Paramètres, toute l'édition, initiales. Le jeton ne fonctionne sur aucune autre route, et un jeton d'espace ou d'abonnement ne fonctionne pas sur celle-ci :
+Une lecture, pour **une** édition : les stands ouverts du jour, qui les tient (prénom et initiale du nom, ou nom complet si le lien a été créé ainsi), les places libres, les pauses sans relais et la consigne du jour. Ni référentiel, ni exports, ni espace animateur, aucune écriture ; ni téléphone, ni e-mail, ni âge, ni motif d'absence (le téléphone de la fiche ne sort que vers une session d'administration, la vue murale n'a aucun champ pour le recevoir, et ses « changements non publiés » sont un compte, jamais une liste de noms). « Afficher sur la TV », depuis Aujourd'hui, crée le même lien que les Paramètres : toute l'édition, initiales. Le jeton ne fonctionne sur aucune autre route, et ceux d'espace et d'abonnement ne fonctionnent pas sur celle-ci.
 
 ### Création, stockage, révocation
 
-L'administrateur crée les liens depuis **Paramètres → Affichage mural**, avec un
-libellé, l'option des noms complets et, au besoin, les emplacements affichés
-(une TV par zone). Le jeton (256 bits d'aléa) n'est montré **qu'une fois**, à
-la création : la base n'en garde que l'empreinte SHA-256, comme les sessions de
-l'espace. Une copie de la base ne rouvre donc aucun écran, et une adresse perdue
-se remplace par un nouveau lien. La liste montre la date du dernier accès, à la
-minute près. Révoquer coupe l'écran à sa lecture suivante ; supprimer l'édition
-emporte ses liens. Un jeton inconnu et un jeton révoqué reçoivent le même `404`,
-avec la même phrase. Création et révocation sont journalisées ; les lectures ne
-le sont pas : une par minute et par écran n'est pas une trace.
+L'administrateur crée les liens depuis **Paramètres → Affichage mural**, avec un libellé, l'option des noms complets et, au besoin, les emplacements affichés (une TV par zone). Le jeton (256 bits d'aléa) n'est montré **qu'une fois** : la base n'en garde que l'empreinte SHA-256, comme les sessions de l'espace, donc une copie de la base ne rouvre aucun écran, et une adresse perdue se remplace par un nouveau lien. La liste montre la date du dernier accès, à la minute près. Révoquer coupe l'écran à sa lecture suivante ; supprimer l'édition emporte ses liens. Un jeton inconnu et un jeton révoqué reçoivent le même `404`. Création et révocation sont journalisées, les lectures non (une par minute et par écran n'est pas une trace).
 
-### L'impression d'une journée par l'administrateur
+« Imprimer cette journée », sur la page Planning, ouvre la même mise en page (`/impression/:date`) sans aucun jeton : elle lit `GET /api/affichage-mural/apercu` **sous la session admin**. Rien ne s'ajoute sous `/api/mural/`.
 
-« Imprimer cette journée », sur la page Planning, ouvre la même mise en page (`/impression/:date`) sans aucun jeton : elle lit `GET /api/affichage-mural/apercu`, **sous la session admin**, comme la gestion des liens. Rien ne s'ajoute donc sous `/api/mural/`, et le périmètre du jeton reste une seule route ;
-
-Les liens ne voyagent ni dans l'export SQL ni dans la duplication d'une édition :
-ce sont des accès de cette instance, pas des données du jeu. Revers attendu :
-**importer un dump SQL les supprime tous**, puisque l'import vide les éditions et
-que les liens partent avec elles en cascade, y compris pour une édition que le
-dump recrée à l'identique. Les liens se recréent depuis Paramètres après chaque
-import, et chaque TV se rouvre sur sa nouvelle adresse.
+Les liens ne voyagent ni dans l'export SQL ni dans la duplication d'une édition : ce sont des accès de cette instance. Revers attendu : **importer un dump SQL les supprime tous** (l'import vide les éditions, les liens partent en cascade, même pour une édition recréée à l'identique). Recréez-les depuis Paramètres après chaque import ; chaque TV se rouvre sur sa nouvelle adresse.
 
 ### Débit, cache et journaux
 
-`AffichageMuralRateLimiter` porte deux gardes, et aucune ne compte les
-lectures valides d'une adresse :
+`AffichageMuralRateLimiter` porte deux gardes, aucune ne comptant les lectures valides d'une adresse :
 
-- **les lectures refusées, par adresse.** Seul un `404` (jeton inconnu ou
-  révoqué) compte. Au-delà du plafond, l'adresse reçoit `429` avec un
-  `Retry-After` pour tout jeton qu'elle n'a pas déjà lu avec succès, jusqu'à une
-  fenêtre après son dernier refus : essayer des jetons coûte du temps, et ne
-  touche plus la base ;
-- **les lectures, par lien valide** : un plafond large, qui borne ce qu'une
-  adresse fuitée peut tirer, un lien pouvant être ouvert sur plusieurs écrans.
+- **les lectures refusées, par adresse** : seul un `404` (jeton inconnu ou révoqué) compte. Au-delà du plafond, l'adresse reçoit `429` avec `Retry-After` pour tout jeton qu'elle n'a pas déjà lu avec succès, jusqu'à une fenêtre après son dernier refus : essayer des jetons coûte du temps et ne touche plus la base ;
+- **les lectures, par lien valide** : un plafond large qui borne ce qu'une adresse fuitée peut tirer, un lien pouvant s'ouvrir sur plusieurs écrans.
 
-Un jeton déjà servi (retenu en mémoire par son empreinte, jamais en clair)
-passe donc même quand son adresse est verrouillée : du bruit venu de la même
-adresse ne coupe jamais un écran. C'est ce qui compte **derrière un proxy non
-déclaré** (`CONNEXION_PROXYS_FIABLES` vide, le défaut), où toutes les requêtes
-portent l'adresse du proxy : un plafond sur toutes les requêtes laissait trente
-requêtes au hasard par minute, venues de n'importe où, éteindre toutes les TV de
-l'événement. Ce que la déclaration des proxys garde nécessaire : sans elle, un
-tel bruit verrouille l'adresse partagée, et un écran **nouveau**, ou le premier
-affichage après un redémarrage qui vide la mémoire, attend la fin de la
-fenêtre. L'adresse se lit comme pour les autres plafonds.
+Un jeton déjà servi (retenu en mémoire par son empreinte) passe même quand son adresse est verrouillée : du bruit venu de la même adresse ne coupe jamais un écran. Cela compte **derrière un proxy non déclaré** (`CONNEXION_PROXYS_FIABLES` vide, le défaut), où toutes les requêtes portent l'adresse du proxy : un plafond sur toutes les requêtes laisserait trente requêtes au hasard par minute éteindre toutes les TV de l'événement. La déclaration des proxys reste nécessaire : sans elle, un tel bruit verrouille l'adresse partagée, et un écran **nouveau**, ou le premier affichage après un redémarrage qui vide la mémoire, attend la fin de la fenêtre.
 
 | Variable | Défaut | Usage |
 | --- | --- | --- |
@@ -158,13 +76,7 @@ fenêtre. L'adresse se lit comme pour les autres plafonds.
 | `AFFICHAGE_MURAL_MAX_LECTURES_PAR_LIEN` | `120` | Lectures servies par lien et par fenêtre ; `0` coupe le plafond |
 | `AFFICHAGE_MURAL_FENETRE` | `PT1M` | Durée du verrou (depuis le dernier refus) et de la fenêtre par lien |
 
-La réponse porte `Cache-Control: no-store` (elle nomme des personnes et change
-chaque minute) et, comme toutes les réponses, `X-Robots-Tag: noindex`. Le jeton
-voyage dans le chemin et revient **toutes les minutes** dans les journaux
-d'accès du reverse proxy : mêmes précautions que pour l'abonnement (voir [ce qui reste à la charge du reverse proxy](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). Côté application, il ne part chez aucun tiers : la page
-`/mural/*` ne charge pas le beacon Cloudflare, et les rapports d'erreur des deux
-côtés remplacent le jeton de `/mural/…` et de `/api/mural/…` par `<jeton>`,
-comme celui de l'espace ([`observabilite.md`](observabilite.md)).
+La réponse porte `Cache-Control: no-store` (elle nomme des personnes et change chaque minute) et `X-Robots-Tag: noindex`. Le jeton revient **toutes les minutes** dans les journaux d'accès du reverse proxy : mêmes précautions que pour l'abonnement ([ce qui reste à la charge du reverse proxy](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). Il ne part chez aucun tiers : la page `/mural/*` ne charge pas le beacon Cloudflare, et les rapports d'erreur remplacent le jeton de `/mural/…` et `/api/mural/…` par `<jeton>`, comme celui de l'espace ([`observabilite.md`](observabilite.md)).
 
 ### La règle côté proxy d'accès
 

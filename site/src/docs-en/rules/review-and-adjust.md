@@ -3,78 +3,50 @@ twin: regles/relire-et-retoucher
 ---
 # Review and adjust the schedule
 
-You review the schedule day by day, correct a seat by hand without breaking a rule, and mark what has been reviewed.
-
-The solve is a proposal: you review, adjust and decide. All adjustments go through the *Planning* page.
+You review the schedule day by day, correct a seat by hand without breaking a rule, and say where each day stands. The solve is a proposal: you review, adjust and decide, always from the *Planning* page.
 
 ## Correct a seat with the Seat panel
 
-A click on any cell of the Planning page opens the **panel of that seat** beside it: a name or a free seat of the table, a shift of the rail, a stand of the map. The panel shows the stand, the timeslot, the person and the locks, then its two gestures.
+A click on any cell of the Planning page (a name or a free seat of the table, a shift of the rail, a stand of the map) opens the **panel of that seat** beside it: the stand, the timeslot, the person, the locks, and two gestures.
 
 ### Simulate a change
 
 "Simulate a change" tries a change without writing anything.
 
-1. The panel offers the best replacements (or, on an empty seat, the best people to place), with their effect on the score. On a held seat, "To another seat..." picks instead a seat to move the person to: a free seat, or the seat of a person to swap with.
-2. "Simulate" on one of them shows **the before and the after**: the score before and after, what the change settles on this seat and what it damages there. A change that would break a hard rule is announced "Refused", naming it, and cannot be applied.
-3. "Apply" writes exactly that change. On an empty seat, the box "Keep them there at the next solve" (ticked by default) also protects it from the next solve.
+1. The panel proposes the best replacements (on an empty seat, the best people to place), with their effect on the score. On a held seat, "To another seat…" chooses instead a free seat to move the person to, or that of a person to swap with: it is also the gesture of the *Table* and the *Rail*.
+2. "Simulate" shows **the before and the after**: the score, what the change fixes on this seat and what it damages there. A change that would break a hard rule is announced "Refused", naming it, and is not applied.
+3. "Apply" writes exactly this change. On an empty seat, the "Keep them there at the next solve" box (ticked by default) also protects it from the next solve.
 
-"See the whole bench" shows everybody: who is on duty nowhere, and which rule would prevent each from holding the seat. On an empty seat, "Place" assigns a person directly.
+"See the whole bench" shows everyone: who is on duty nowhere, and which rule would prevent each from holding the seat. On an empty seat, "Place" assigns a person there directly.
 
-### Explain
+### Explain, free, lock
 
-On a held seat, "Explain" says why this person is there: the rules in default on this seat, in sentences, read with the edition's settings.
-
-### The other gestures of a held seat
-
-- *Free*, keeping the person away from this timeslot at the next solve (box ticked by default);
-- *Mark absent* on this timeslot;
-- lock or unlock, open the person's fiche.
-
-Apply and free only touch the seat if it is still held by the person displayed.
+On a held seat, "Explain" says in sentences why this person is there: the rules in breach on this seat, read with the edition's settings. The panel also offers *Free* (keeping the person away from that timeslot at the next solve, box ticked by default), *Mark absent*, lock or unlock, and access to the person's fiche. Apply and free only touch the seat if it is still held by the person shown.
 
 ### What the application checks for you
 
-A change applied (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if the gesture breaks a hard rule, naming it, on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired.
-
-### After the gesture
-
-The panel offers to notify the people concerned (the change is not published) and, if a seat has been left empty, to fix the rest with a partial re-solve.
-
-## Move or swap from the table
-
-In the *Table* view, each name and each empty seat opens the seat panel. "Simulate a change", then "To another seat...", moves to a free seat or swaps with a person, after showing the before and the after; the action is refused if a hard rule would be broken. The *Rail* offers the same gesture from a shift, to give it to another person or swap it with theirs.
+An applied change (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if it breaks a hard rule (named), on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired. Then the panel offers to notify the people concerned (the change is not published) and, if a seat stayed empty, to fix the rest with a partial re-solve.
 
 ## Change the state of a day
 
-1. On the Planning page, find the counter of what is left to look at (empty seats and breaks with no relay): it leads to the problems of the Diagnostic.
-2. Click the day's state button ("To review", "Reviewed on..." or "Frozen"). A three-valued control opens, with the prerequisites of that day: hard breaches, empty seats, breaks with no relay, irreplaceable seats.
-3. Choose "Reviewed", possibly anyway, with a comment, then "Save the state". Choosing "Frozen" asks for confirmation: the solver will no longer touch that day, and the review comment is kept.
+Each day is **to review**, **reviewed** or **frozen**.
 
-A read-only user sees the state of the day, with no button to change it. During a solve, the state of a day cannot be changed: the solve rewrites its seats as it ends, so wait for it to finish or stop it.
+1. On the Planning page, find the counter of what is left to look at (empty seats and breaks with no relay): it leads to the Diagnostic's problems.
+2. Click the day's state button ("To review", "Reviewed on…" or "Frozen"). A three-value control opens, with that day's prerequisites: hard breaches, empty seats, breaks with no relay, irreplaceable posts.
+3. Choose "Reviewed", even so if need be, with a comment, then "Save the state". "Frozen" asks for confirmation: the solve will no longer touch that day, and the review comment is kept.
 
-Progress is read in the *Calculate* tab of the Planning page, as soon as a plan exists ("3 days out of 12"), and by a tick on each reviewed day of the Planning page's mini-month.
-
-Reviewing freezes nothing: only the "Frozen" value lays the whole-day lock (see [Set exceptions and locks](ajustements-et-verrous.md)).
+A reader sees the state with no button to change it; during a solve, the state cannot be changed (it rewrites its seats on finishing: wait for it or stop it). Progress shows on the *Calculate* tab ("3 days out of 12") and by a tick on each reviewed day of the mini-month.
 
 ### The three states of a day
-
-Each day is **to review**, **reviewed** or **frozen**.
 
 | State | What it means | What a new solve does with it |
 | --- | --- | --- |
 | To review | Nobody has reviewed it | It recomputes it freely |
-| Reviewed | Someone reviewed it, nothing is frozen | It may recompute it, and the day then goes back to review |
+| Reviewed | Someone reviewed it, nothing is frozen | It may recompute it, and it then goes back to to review |
 | Frozen | It carries a whole-day lock | It no longer touches it |
 
-Only your gesture freezes a day: reviewing it never does. Removing the whole-day lock makes it reviewed if it had been reviewed, to review otherwise. A frozen day counts as reviewed in the progress, even when locked from the locks screen without being accepted. The edition's phase does not change the state of the days: you can review or freeze a day in preparation, while computing as well as after publication.
+Only your gesture freezes a day: reviewing it never freezes it ([locks](ajustements-et-verrous.md)). Removing the day lock makes it reviewed if it had been, to review otherwise. A frozen day counts as reviewed in the progress, even locked from the locks screen without having been reviewed. The edition's phase does not change the days' states.
 
 ### When a new solve removes a review
 
-A review survives a solve only if its day was not recomputed.
-
-- A day already entirely worked, or that carries a whole-day lock, keeps its review.
-- A solve started from the plan in place removes the review of the days where it moved a seat, or removed a reviewed seat.
-- "Start over from scratch" removes that of every recomputed day, even if it landed on the same crew.
-
-## Go back
+A review only survives a solve if its day was not recomputed. A day already fully worked, or frozen, keeps its own. A solve started from the plan in place removes the review of the days where it moved a seat or removed a reviewed seat; "Start over from scratch" removes that of every recomputed day, even if it landed on the same crew.

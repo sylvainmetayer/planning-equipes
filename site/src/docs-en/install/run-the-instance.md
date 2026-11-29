@@ -35,5 +35,3 @@ If you would rather not run the instance yourself, [write to us](/contact/): we 
 ## After: close cleanly
 
 Once the event is over, the measure of the realised freezes at the first read, and you carry out the annual purge: [Purge and keep data](conservation-des-donnees.md).
-
-## All the guides in this part

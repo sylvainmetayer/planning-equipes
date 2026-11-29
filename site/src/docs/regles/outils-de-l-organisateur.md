@@ -1,43 +1,29 @@
 # Les outils de l'organisateur
 
-Vous branchez l'application à vos autres outils, vous savez ce qui est sauvegardé, vous retrouvez l'aide et les pages légales, et vous travaillez plus vite au clavier.
+Vous branchez l'application à vos autres outils, vous retrouvez l'aide et les pages légales, et vous travaillez plus vite au clavier.
 
 ## Brancher un assistant IA
 
-Un assistant IA peut consulter et piloter l'application en langage naturel, sans jamais voir les données personnelles des animateurs. Le branchement (clés, outils exposés, confidentialité) est décrit dans [Le serveur MCP](../comprendre/mcp-connexion.md). Les clés se gèrent dans Paramètres, onglet *MCP* (derrière « Réglages avancés »).
+Un assistant IA peut consulter et piloter l'application en langage naturel, sans jamais voir les données personnelles des animateurs. Le branchement (clés, outils exposés, confidentialité) est décrit dans [Le serveur MCP](../comprendre/mcp-connexion.md) ; les clés se gèrent dans Paramètres, onglet *MCP* (derrière « Réglages avancés »).
 
 ## Prévenir un autre outil de l'équipe (webhooks)
 
-L'application peut annoncer ce qui se passe à l'outil où l'équipe travaille : Slack, Discord, Matrix, Telegram, ou un outil d'automatisation comme n8n, par un message signé. Les événements :
-
-- planning publié ;
-- demande d'échange à trancher ;
-- échanges qui dorment ;
-- disponibilités déclarées ;
-- résolution terminée ;
-- sauvegarde en échec ;
-- alerte météo.
-
-Les messages portent des comptes, jamais un nom.
+L'application peut annoncer ce qui se passe à l'outil où l'équipe travaille (Slack, Discord, Matrix, Telegram, ou un outil d'automatisation comme n8n) par un message signé : planning publié, demande d'échange à trancher, échanges qui dorment, disponibilités déclarées, résolution terminée, sauvegarde en échec, alerte météo. Les messages portent des comptes, jamais un nom.
 
 1. Ouvrez Paramètres, cliquez sur « Réglages avancés », puis l'onglet *Instance*, carte *Webhooks*.
-2. Créez le webhook (adresse et format).
-3. Testez-le d'un bouton.
-4. Suivez-le dans son journal de livraisons.
+2. Créez le webhook (adresse et format), testez-le d'un bouton, suivez-le dans son journal de livraisons.
 
-Un récepteur en panne est relancé plusieurs fois et ne retarde jamais l'opération qu'il annonce. L'application refuse d'appeler une adresse interne.
-
-## Savoir si la sauvegarde de nuit a réussi
+Un récepteur en panne est relancé plusieurs fois et ne retarde jamais l'opération qu'il annonce. L'application refuse d'appeler une adresse interne. La sauvegarde de nuit, elle, se suit dans Paramètres, onglet *Instance* ([Sauvegarder et restaurer](../installer/sauvegarde-et-restauration.md)).
 
 ## Retrouver le mode d'emploi dans l'application
 
-- Aide : le mode d'emploi de l'application, avec une recherche, consultable pendant qu'une résolution tourne ou sur une édition vide. L'icône « ? » de la barre d'outils ouvre l'aide courte de l'écran où vous êtes, et de l'onglet affiché : ce que l'écran répond, comment faire le geste principal, et le lien vers le guide du site. Les sections détaillées suivent, par exemple « Comment faire sans affectation forcée ».
-- Nouveautés : la liste des versions, la plus récente en haut. Chacune porte son numéro, sa date et ses points marquants (« À surveiller » d'abord, puis les nouveautés) ; une préversion `-rc.N` est annoncée comme telle, et ce qui n'est pas encore publié apparaît sous « À venir ». Le détail complet est dans les notes de version. Rien n'est à tenir à jour à la main.
+- **Aide** : le mode d'emploi, avec une recherche, consultable pendant qu'une résolution tourne ou sur une édition vide. L'icône « ? » de la barre d'outils ouvre l'aide courte de l'écran et de l'onglet affichés (ce que l'écran répond, comment faire le geste principal, le lien vers le guide du site), suivie de sections détaillées, par exemple « Comment faire sans affectation forcée ».
+- **Nouveautés** : la liste des versions, la plus récente en haut, chacune avec son numéro, sa date et ses points marquants (« À surveiller » d'abord, puis les nouveautés) ; une préversion `-rc.N` est annoncée comme telle, et ce qui n'est pas encore publié apparaît sous « À venir ». Rien n'est à tenir à jour à la main.
 
 ## Travailler plus vite
 
-- Palette de commandes : Ctrl+K ouvre une zone de saisie unique qui mène à n'importe quel écran (ou directement à l'un de ses onglets ou de ses vues) et retrouve un animateur, un stand ou un créneau. « g » suivi d'une lettre va droit à un écran, « / » saisit le filtre de la page et « ? » liste les raccourcis. Les raccourcis à une touche se coupent.
-- Thème clair ou sombre : un bouton de la barre d'outils fait tourner l'affichage entre « automatique », « clair » et « sombre ». « Automatique » suit le réglage du système d'exploitation, en direct. Un choix explicite est retenu par le navigateur et survit au rechargement.
+- **Palette de commandes** : Ctrl+K ouvre une zone de saisie unique qui mène à n'importe quel écran (ou onglet, ou vue) et retrouve un animateur, un stand ou un créneau. « g » suivi d'une lettre va droit à un écran, « / » saisit le filtre de la page et « ? » liste les raccourcis ; les raccourcis à une touche se coupent.
+- **Thème** : un bouton de la barre d'outils fait tourner l'affichage entre « automatique » (qui suit le système d'exploitation en direct), « clair » et « sombre ». Un choix explicite survit au rechargement.
 
 ## Les pages publiques et leur contenu
 
@@ -47,7 +33,7 @@ Quatre pages sont lisibles sans être connecté, et sans lien valide.
 | --- | --- |
 | Mentions légales | Éditeur, hébergeur, contact, propriété intellectuelle |
 | Politique de confidentialité | Quelles données, pourquoi, combien de temps, qui y accède (y compris les outils de mesure d'audience et de suivi d'erreurs) et comment exercer ses droits. Elle s'adresse explicitement aux animateurs mineurs |
-| Conditions d'utilisation | La ligne de partage, écrite noir sur blanc : l'application calcule des propositions, l'organisation décide. Elle reste l'employeur, le responsable des données et du respect de la réglementation ; le logiciel est fourni en l'état |
+| Conditions d'utilisation | La ligne de partage : l'application calcule des propositions, l'organisation décide. Elle reste l'employeur, le responsable des données et du respect de la réglementation ; le logiciel est fourni en l'état |
 | Déclaration d'accessibilité | Liée depuis chaque écran : l'état de conformité au RGAA que l'organisation déclare, les contenus non accessibles, où signaler un défaut. Vide, elle le dit plutôt que d'annoncer une conformité |
 
-Ces pages sont à renseigner par l'hébergeur de l'instance : voir [Installer chez vous](../installer/index.md).
+Ces pages sont à renseigner par l'hébergeur de l'instance : [Installer chez vous](../installer/index.md).

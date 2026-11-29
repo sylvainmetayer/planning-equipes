@@ -4,25 +4,15 @@ twin: installer/mettre-a-jour
 
 # Upgrade to a new version
 
-You move the instance to a newer version without breaking open browsers or the database, and you know how to roll back or unblock an interrupted migration. Before you start, make a [backup](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main): the database schema only moves forward, and going back to the previous image is not enough to go back.
+You move the instance to a newer version without breaking open browsers or the database, and you know how to go back or unblock an interrupted migration. Before you start, make a [backup](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main): the schema only moves forward, and going back to the previous image is not enough to go back.
 
-## Finding out that a newer version exists
+## Know that a newer version exists
 
-You do not have to watch the repository: on a build **sitting on a tag**, the administration toolbar shows, next to the notification bell, an icon whose tooltip names the latest published release when it is newer than the one running. Clicking it opens its release notes.
-
-It is the administrator's browser that queries GitHub's public API (`/releases/latest`, once per page load), never the server, which may well be deployed with no outbound network access. **Only the browser of a signed-in administrator** does it: the administration shell has no route guard, it renders and then redirects on the first 401, so any visitor would have reached GitHub before that redirect. The session is therefore confirmed on `/api/auth/me` before any outbound call.
-
-A build on a SHA queries nothing: "a newer version exists" is true every day there and teaches nothing. GitHub unreachable, API quota exhausted, unexpected response: the icon stays absent, with no message, since it is a courtesy and not an alert. If you list endpoints in `CSP` ([the browser headers](securite-navigateur.md)), keep `https://api.github.com` in it to preserve the icon, or leave it out to disable it.
-
-What each number promises, and how to read the release notes, is in [version numbers](versioning.md).
+On a build **placed on a tag**, the administration toolbar shows, next to the bell, an icon whose tooltip names the latest published release when it is newer than the one running; clicking opens its release notes. It is the browser of a **signed-in** administrator (session confirmed on `/api/auth/me` before any outgoing call) that queries GitHub's public API (`/releases/latest`, once per page load), never the server, which may be deployed with no outgoing network. A build on a SHA queries nothing. GitHub unreachable, quota exhausted or unexpected answer: the icon stays absent, with no message. If you name endpoints in `CSP` ([the browser headers](securite-navigateur.md)), leave `https://api.github.com` there to keep it, or omit it to disable it. What each number promises is in [version numbers](versioning.md).
 
 ## 1. Choose the version to deploy
 
-A production deployment references a **named version** (`1.2.0`), never `:main` or `:latest`.
-
-`docker-compose.prod.yml` takes the version from the `APP_VERSION` variable of `.env.prod`. The version can also be read **in the application's responses**: `GET /api/config` carries a `version` field (`X.Y.Z` on a release image, the short SHA on an acceptance-test image, `999-SNAPSHOT` locally), the same as the startup line.
-
-Read the release notes before upgrading: the "⚠️ Attention" entry flags what needs action on your part, such as a new legal constraint that can make a schedule that used to pass unsatisfiable, or a value to convert by hand.
+A production deployment references a **named version** (`1.2.0`), never `:main` or `:latest`, through the `APP_VERSION` variable of `.env.prod`. The version is also read in `GET /api/config` (`version` field: `X.Y.Z` on a release image, the short SHA on an acceptance image, `999-SNAPSHOT` locally). Read the release notes before upgrading: the "⚠️ Attention" entry flags what needs action from you, such as a new legal constraint that may make a schedule that used to pass unsatisfiable, or a value to convert by hand.
 
 ## 2. Deploy
 
@@ -33,73 +23,38 @@ Read the release notes before upgrading: the "⚠️ Attention" entry flags what
    docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
    ```
 
-3. Check: `scripts/verifier-deploiement.sh https://<domaine>` compares the exposed version with `APP_VERSION`, along with availability and the legal notice ([the script](installation.md#mettre-la-pile-en-route)).
+3. Check: `scripts/verifier-deploiement.sh https://<domain>` compares the exposed version with `APP_VERSION`, together with availability and the legal notices ([the script](installation.md#mettre-la-pile-en-route)).
 
-Every successful startup of a version **different** from the previous one is recorded in the database (`version_applicative` table: version, first startup, last migration at that moment). On a startup forced by `ALLOW_SCHEMA_AHEAD`, what is recorded is the last migration that version knows, so that it does not afterwards pass for the one that migrated the database.
+Every successful start of a version **other** than the previous one is recorded in the database (`version_applicative`: version, first start, last migration at that time; under `ALLOW_SCHEMA_AHEAD`, the last migration that version knows, so it does not pass for the one that migrated the database).
 
 ## 3. Redeploy without breaking open browsers
 
-There is nothing to clear and nothing to ask users to do: after an upgrade, the application reloads its own files, on the next visit or on the first click of a tab left open. No setting is needed, redeploying is enough. The mechanism in detail, useful only to diagnose a blank screen after an upgrade, is in [The Angular frontend](../comprendre/frontend.md#redéployer-sans-casser-les-navigateurs-ouverts).
+Nothing to clear or to ask users: after an upgrade, the application reloads its files by itself, on the next visit or at the first click of a tab left open. The mechanism, useful only to diagnose a blank screen, is in [The Angular frontend](../comprendre/frontend.md#redéployer-sans-casser-les-navigateurs-ouverts).
 
 ## 4. Upgrades that need an action
 
-### Migration `V126` and the time zone
-
-Migration `V126` converts five timestamps without a time zone into `timestamptz`, reading them in the instance's time zone at migration time. That zone must therefore be the one the rows were written under (the JVM's zone, `TZ`): migrating under another shifts those dates. The hour repeated at the switch to winter time is ambiguous in every case. The migration also refuses to start, with a message naming the table, if rows point to a timeslot of another edition: that is a data incident to examine, never repaired automatically.
-
-### The weight scale
-
-Migration `V108` multiplies by five the weights each edition has saved: the importance of a rule now reads low 1, normal 5, high 25 ([decision 0057](repo:docs/decisions/0057-importance-d-une-regle-en-trois-positions.md)). It rewrites only the database. Whatever carries a weight elsewhere keeps the old scale, and the rule concerned would then weigh five times less than the others:
-
-| What keeps the old scale | What to do |
-| --- | --- |
-| a `planning.constraint-weights.<règle>` override of the deployment | multiply it by five along with the upgrade, or remove it if it only repeated the old default `1`: the default is now the catalogue's |
-| an SQL export from the application (removed from the screen in 3.2) taken before the upgrade and reimported after | multiply by five the weights of the file's `ponderation_contrainte` table before importing it, or set the importances again on the Planning rules screen afterwards |
-| a scenario file written before | multiply its `contraintes.poids` by five ([the scenario format](../comprendre/scenario-yaml.md)) |
-
-A restore with `scripts/restaurer.sh` of a `pg_dump` dump taken before the upgrade is not concerned: the dump's Flyway history does not know `V108`, which the application replays at startup.
-
-### The legal notice and the active edition
-
-A live public instance (`PUBLIC_INSTANCE=true`) that has never set the legal notice does not restart, and any other warns at startup ([setting it](mentions-legales.md#monter-de-version-avec-une-instance-déjà-en-service)). On upgrading to `V118`, the active edition is chosen automatically ([the automatic sends](envois-automatiques.md#2-activer-lédition-qui-doit-écrire)).
-
-### 4.0.1 and the origin of requests
-
-From 4.0.1 on, a browser request whose `Origin` header is not the application's address is refused with a 403. Your reverse proxy must therefore pass on the visitor's `Host` header and `X-Forwarded-Proto`. If it does not, the screens display but every save fails with a 403. Fix the proxy ([a single origin](securite-navigateur.md#une-seule-origine)), or set `QUARKUS_HTTP_CORS_ENABLED=false` while you do.
+- **`V126` and the time zone**: the migration converts five zone-less timestamps to `timestamptz`, reading them in the instance's zone at migration time. It must be the one the rows were written under (the JVM's zone, `TZ`): under another, these dates shift. The repeated hour of the change to winter time is ambiguous in every case. The migration refuses to start, naming the table, if rows point at a timeslot of another edition: this is a data incident to examine, never repaired automatically.
+- **The weight scale**: `V108` multiplies by five the weights of each edition, the importance of a rule reading weak 1, normal 5, strong 25 ([decision 0057](repo:docs/decisions/0057-importance-d-une-regle-en-trois-positions.md)). It only rewrites the database: what carries a weight elsewhere keeps the old scale, and the rule would weigh five times less than the others. A `planning.constraint-weights.<rule>` override is multiplied by five, or removed if it repeated the old default `1`; an SQL export of the application taken before the upgrade is corrected (`ponderation_contrainte` weights × 5) before being imported, or the importances are set again on the Planning rules screen; a scenario file written before has its `contraintes.poids` × 5 ([format](../comprendre/scenario-yaml.md)). A `pg_dump` restored by `scripts/restaurer.sh` is not concerned: the application replays `V108` at startup.
+- **The legal notices and the active edition**: a public instance (`PUBLIC_INSTANCE=true`) in service that never filled in its legal notices does not restart, and any other warns ([fill them in](mentions-legales.md#monter-de-version-avec-une-instance-déjà-en-service)). With `V118`, the active edition is chosen automatically ([automatic sends](envois-automatiques.md#2-activer-lédition-qui-doit-écrire)).
+- **4.0.1 and the origin of requests**: a browser request whose `Origin` header is not the application's address is refused with 403. Your reverse proxy must pass the visitor's `Host` header and `X-Forwarded-Proto`, otherwise screens display but every save fails with 403. Fix the proxy ([a single origin](securite-navigateur.md#une-seule-origine)), or set `QUARKUS_HTTP_CORS_ENABLED=false` while you do.
 
 ## The PostgreSQL version
 
-The `postgres:` image of `docker-compose.prod.yml` and the `pg_dump` client of the application image are on **version 19**, and always move together: a `pg_dump` older than the server refuses to run ("server version mismatch"), and the nightly backup would then fail without the application stopping. Do not change one without the other.
-
-At startup, Flyway writes "Using PostgreSQL 19.0 which is newer than the version Flyway has been verified with (18)". This warning is expected and has no effect: migrations apply normally, and it will go away with a Flyway version that knows PostgreSQL 19.
+The `postgres:` image of `docker-compose.prod.yml` and the `pg_dump` client of the application image are at **version 19** and always move together: a `pg_dump` older than the server refuses to run ("server version mismatch") and the nightly backup would fail without the application stopping. At startup, Flyway writes "Using PostgreSQL 19.0 which is newer than the version Flyway has been verified with (18)": an expected warning with no effect.
 
 ## Unblock an interrupted migration
 
-A startup cut off in the middle of a migration leaves a failed row in Flyway's history table, and all the following migrations refuse to start. `FLYWAY_REPAIR_AT_START=true` removes that row at the next startup.
-
-**Set it back to `false` once the instance is running again.** Left on `true`, the repair also realigns the history's checksums on the shipped files: a migration modified after the fact would then pass without a word, when that is precisely what Flyway's refusal reports.
-
-The repair does **not** touch successful migrations the image does not know: a database ahead of the binary is not an interrupted migration, and `FLYWAY_REPAIR_AT_START` does not unblock it. On such a database the repair is even **refused**, with the message of the next section: it would erase the interrupted migration of a newer version, and the old image would restart on a half-migrated schema with no trace left in the history.
+A startup cut in the middle of a migration leaves a failed row in Flyway's history, and every following migration refuses to start. `FLYWAY_REPAIR_AT_START=true` removes that row at the next start. **Set it back to `false` once the instance is up**: at `true`, the repair also realigns the history's checksums on the shipped files, and a migration modified afterwards would pass without a word. It does **not** touch successful migrations the image does not know: a database ahead of the binary is not an interrupted migration, and on such a database the repair is even **refused** (message of the next section), because it would erase the interrupted migration of a newer version.
 
 ## A database ahead of the image
 
-Going back to an older image after an upgrade that migrated the database starts older code on a newer schema. **An older image refuses to start on a newer database.** At startup, the application compares the database's Flyway history with the migrations it embeds. If the database carries a migration the binary does not know, it **stops** with a message that names its version, the last migration it knows, the last one applied, and the application version that applied it. To read it:
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod logs app
-```
-
-Two ways out, and neither is to edit the schema by hand:
+**An older image refuses to start on a newer database.** At startup, the application compares the database's Flyway history with its embedded migrations; if the database carries one the binary does not know, it **stops** with a message naming its version, the last migration it knows, the last one applied and the version that applied it (`docker compose -f docker-compose.prod.yml --env-file .env.prod logs app`). Two ways out, and neither is to touch the schema by hand:
 
 | Way out | When |
 | --- | --- |
-| Redeploy the version that migrated the database (`APP_VERSION`) | the ordinary case: going back was a mistake, or the fix you were waiting for exists in an equally recent version or later |
-| Restore a backup from before the upgrade, with `scripts/restaurer.sh` ([the procedure](sauvegarde-et-restauration.md#3-restaurer)) | you really need the old version, at the cost of the writes made since the upgrade. The script also warns when the dump is newer than the image |
+| Redeploy the version that migrated the database (`APP_VERSION`) | the ordinary case: the rollback was a mistake, or the expected fix exists in an at least as recent version |
+| Restore a backup from before the upgrade, with `scripts/restaurer.sh` ([the procedure](sauvegarde-et-restauration.md#3-restaurer)) | you really need the old version, at the cost of the writes made since the upgrade. The script warns when the dump is newer than the image |
 
-`ALLOW_SCHEMA_AHEAD=true` forces startup anyway, with a `WARN` warning in the log and in Sentry, for those who know that the migration ahead is additive and that the old code copes with it. The readiness probe then stops counting the newer version's failed migrations, which the forced startup accepted: otherwise the instance would never be declared ready. **Set it back to `false` afterwards**, like the repair: left on `true`, it would silently let through the next rollback, the one nobody checked.
+`ALLOW_SCHEMA_AHEAD=true` forces the start, with a `WARN` in the log and to Sentry, for whoever knows the migration ahead is additive and the old code supports it; the readiness probe then no longer counts the failed migrations of the newer version, otherwise the instance would never be ready. **Set it back to `false` afterwards**: at `true`, it would silently let the next rollback through, the one nobody checked. The check rests on migrations, never on the version number: a local `999-SNAPSHOT` build on a copy of the production database follows the same rule. The *Debug* page lists the versions that opened the database, with the last migration applied at their first start.
 
-The check is based on migrations, never on the version number: a local `999-SNAPSHOT` build on a copy of the production database follows the same rule, and a maintenance-branch fix that added a migration `main` does not have would show up at the first startup of the next version.
-
-The *Debug* page lists the versions that have opened the database, with the last migration applied at the time of their first startup.
-
-![The Debug page: version, migrations and versions that have opened the database](/images/fr/docs/debug.webp "The Debug page")
+![The Debug page: version, migrations and versions that opened the database](/images/fr/docs/debug.webp "The Debug page")

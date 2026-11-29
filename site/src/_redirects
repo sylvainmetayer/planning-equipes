@@ -74,3 +74,9 @@
 /docs/comprendre/import-export /docs/comprendre/scenario-yaml/ 301
 /docs/comprendre/developpement/ /docs/comprendre/demarrer/ 301
 /docs/comprendre/developpement /docs/comprendre/demarrer/ 301
+
+# The processing agreement became a section of the GDPR guide.
+/docs/installer/rgpd-sous-traitance/ /docs/installer/rgpd/ 301
+/docs/installer/rgpd-sous-traitance /docs/installer/rgpd/ 301
+/en/docs/install/gdpr-processing-agreement/ /en/docs/install/gdpr/ 301
+/en/docs/install/gdpr-processing-agreement /en/docs/install/gdpr/ 301

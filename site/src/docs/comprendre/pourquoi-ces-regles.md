@@ -2,9 +2,7 @@
 
 Vous savez où lire la liste des {{ regles.total }} règles, comment elles se rangent par niveau, pourquoi l'écran et le code n'emploient pas le même mot pour un écart, et ce que deux champs de la fiche ne pilotent pas. Le tableau en fin de page est la liste complète, tenue à jour par un test.
 
-Un planning est valide quand aucune règle dure n'est violée, et bon quand les règles de qualité sont peu pénalisées. Les règles se rangent sur les trois niveaux du `HardMediumSoftScore` de Timefold : **dur** (bloquant), **medium** (fortement pénalisé, signalé à l'organisateur) et **soft** (préférence qui départage deux plannings valides).
-
-Les trois niveaux sont aussi racontés pour un organisateur dans [trois niveaux d'exigence](/comment-marche-le-calcul/), et le cadre juridique dans [le Code du travail](/code-du-travail/).
+Un planning est valide quand aucune règle dure n'est violée, et bon quand les règles de qualité sont peu pénalisées. Les règles se rangent sur les trois niveaux du `HardMediumSoftScore` de Timefold : **dur** (bloquant), **medium** (fortement pénalisé, signalé à l'organisateur) et **soft** (préférence qui départage deux plannings valides). Chaque règle est écrite deux fois : dans les flux de contraintes de Timefold, qui la définissent, et dans le moteur direct (`solver/handsearch`), qui doit la noter à l'identique ([comment le planning est calculé](comment-le-planning-est-calcule.md), [ajouter une règle](ajouter-une-regle.md)).
 
 > **Ne reclassez jamais une règle dure en medium ou soft sans validation explicite**, en particulier tout ce qui touche au cadre légal des mineurs.
 
@@ -12,56 +10,32 @@ Chaque règle est écrite deux fois : dans les flux de contraintes de Timefold, 
 
 ## Où se trouve la liste
 
-Le niveau, la catégorie, la description métier et l'article de loi de chaque règle vivent dans [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java). Le catalogue est servi par `GET /api/constraints` et affiché par l'écran Règles du planning (`/regles`). Cette partie de la documentation porte les mécanismes et les arbitrages que la description d'une ligne ne peut pas contenir :
+Le niveau, la catégorie, la description métier et l'article de loi de chaque règle vivent dans [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java), servi par `GET /api/constraints` et affiché par l'écran Règles du planning (`/regles`). Les pages suivantes portent les mécanismes et arbitrages qu'une description d'une ligne ne peut pas contenir : [règles légales et pauses](regles-legales-et-pauses.md), [couverture et confort](regles-de-couverture-et-de-confort.md), [doser et désactiver](doser-et-desactiver-les-regles.md), [exceptions ad hoc](exceptions-ad-hoc.md).
 
-| Question | Page |
-|---|---|
-| Pourquoi une règle légale, de pause, de repos ou de semaine est écrite ainsi | [Règles légales et pauses](regles-legales-et-pauses.md) |
-| Typologie polyvalente, quotas, trajet, covoiturage, seuils de qualité, stabilité du plan publié | [Règles de couverture et de confort](regles-de-couverture-et-de-confort.md) |
-| Éteindre, pondérer, lire un plancher, historique de dosage | [Doser et désactiver les règles](doser-et-desactiver-les-regles.md) |
-| Exceptions posées à la main et leurs contradictions | [Les exceptions ad hoc](exceptions-ad-hoc.md) |
-
-L'écran range les règles en tableau, une par ligne. L'onglet **Légal** porte les règles dures (la loi, la sécurité des mineurs, le repas, l'affectation), l'onglet **Qualité** les règles medium et soft. Une ligne nomme la règle par son **libellé court** (`libelleCourt`, par exemple « Places pourvues » ou « Coupure repas ») et jamais par son nom technique : `ConstraintCatalogShortLabelTest` tient ce dernier à l'écart de tout ce qu'un organisateur lit. Le détail (texte long, conseil en cas d'écart, poids exact, historique des réglages) s'ouvre dans un panneau.
-
-**Le nom d'une règle est son adresse** : `/regles?regle=coupureRepasObligatoire` ouvre le panneau de cette règle, sur son onglet. Renommer une règle casse donc les liens partagés, comme n'importe quelle rupture de contrat d'API.
-
-Les descriptions restent du texte brut côté serveur : la même chaîne part vers les outils MCP et se range dans une demande d'échange. Le frontend reconnaît à l'affichage les numéros d'article qu'elles citent et les lie vers Légifrance (`core/legifrance.ts`, rendu par `app-legal-text`) : écrire `art. L3162-1` dans une description suffit à obtenir le lien.
+L'onglet **Légal** de l'écran porte les règles dures, l'onglet **Qualité** les règles medium et soft. Une ligne nomme la règle par son **libellé court** (`libelleCourt`), jamais par son nom technique (`ConstraintCatalogShortLabelTest`). **Le nom d'une règle est son adresse** : `/regles?regle=coupureRepasObligatoire` ouvre son panneau, et renommer une règle casse les liens partagés. Les descriptions restent du texte brut côté serveur (la même chaîne part vers MCP et une demande d'échange) ; le frontend lie à l'affichage les numéros d'article vers Légifrance (`core/legifrance.ts`) : écrire `art. L3162-1` dans une description suffit.
 
 ## « Écart » à l'écran, `violation` dans le code
 
-Un cas où une règle n'est pas satisfaite se nomme un **écart** partout où l'organisateur le lit : libellés, aide en ligne, documentation. Le mot vaut pour les trois niveaux, ce que « infraction » ou « manquement » ne feraient pas sans accuser une préférence de confort d'un délit.
-
-Le code garde `violation` : identifiants Java et TypeScript, clés JSON (`violations`, `violationsParContrainte`, `violationsIntroduites`), `ViolationFormatter`. Le renommer romprait le contrat JSON et donc tout client MCP, pour un gain de lecture seulement. Le décalage est délibéré : ne « corrigez » ni un libellé vers `violation` ni un identifiant vers `écart`.
+Un cas où une règle n'est pas satisfaite se nomme un **écart** partout où l'organisateur le lit (le mot vaut pour les trois niveaux : « infraction » accuserait une préférence de confort d'un délit). Le code garde `violation` (identifiants, clés JSON `violations`, `violationsParContrainte`, `violationsIntroduites`, `ViolationFormatter`) : le renommer romprait le contrat JSON et tout client MCP. Le décalage est délibéré : ne « corrigez » ni un libellé vers `violation` ni un identifiant vers `écart`.
 
 ## La fenêtre effective : qui la lit, qui l'ignore
 
-Un poste issu d'un segment partiel porte une fenêtre horaire *effective* plus étroite que le créneau, sans créer de créneau : la clé étrangère reste le créneau réel ([le détail](horaires-et-fenetres-des-stands.md#fenêtre-effective)). Une journée sous consigne se lit par les mêmes fenêtres : aucune règle n'a à connaître la consigne, la règle de nuit des mineurs comprise.
-
-| Règle ou calcul qui lit la fenêtre effective | Pourquoi |
-|---|---|
-| `pasDeChevauchementHoraire` | deux postes dont les segments ne se recouvrent pas réellement ne sont plus signalés à tort |
-| les cumuls d'heures et les repos | un poste réduit ne compte que le temps réellement couvert, et le repos qui suit démarre à la fin de ce temps |
-
-`travailDeNuitInterditPourMineur` reste volontairement calée sur le créneau entier : une règle de sécurité des mineurs ne doit jamais devenir plus permissive par effet de bord d'une fonctionnalité de disponibilité de stand.
+Un poste issu d'un segment partiel porte une fenêtre horaire *effective* plus étroite que le créneau ([le détail](horaires-et-fenetres-des-stands.md#fenêtre-effective)). Une journée sous consigne se lit par les mêmes fenêtres : aucune règle n'a à connaître la consigne. `pasDeChevauchementHoraire` et les cumuls d'heures et repos les lisent (un poste réduit ne compte que le temps couvert, et le repos suivant démarre à la fin de ce temps) ; `travailDeNuitInterditPourMineur` reste calée sur le créneau entier : une règle de sécurité des mineurs ne doit jamais devenir plus permissive par effet de bord d'une fonctionnalité de stand.
 
 ## Les exclusions d'éligibilité pèsent plus lourd que tout
 
-Six règles disent qui ne peut **jamais** tenir un siège : `animateurDisponible`, `standReserveAuxMajeurs`, `travailDeNuitInterditPourMineur`, `travailInterditJourFerieMineur`, `dureeQuotidienneMax` et `travailContinuMax` (pour un mineur ; un majeur n'y est pas exclu mais seulement pénalisé à la minute). Ce sont les motifs de `EligibleAnimateurMoveFilter`. Une septième porte le même forfait sans être un motif du filtre, parce qu'elle dépend de qui d'autre tient le stand : `mineurNecessiteEncadrementMajeur`. Un mineur seul coûtait sinon exactement un siège vide, et sur une équipe de mineurs seul l'ordre de la recherche départageait ([ADR 0035](repo:docs/decisions/0035-mineur-seul-au-forfait.md)). Cette septième règle est éteinte par défaut ([ADR 0041](repo:docs/decisions/0041-encadrement-des-mineurs-eteint-par-defaut.md)) : le forfait n'est dû que si l'organisation l'a allumée.
-
-Chaque écart coûte donc un forfait de **10 000 points durs** (`ExclusionEligibilite.FORFAIT`), plus les minutes de dépassement pour les deux plafonds comptés à la minute. Un siège vide ou une exception non tenue se lit sur la page Problèmes et se traite ; un siège illégal ne doit pas sortir d'un solve quand une alternative existe. Le forfait est dans la pondération des correspondances : un poids d'édition le multiplie au lieu de le remplacer. Les options écartées sont dans l'[ADR 0034](repo:docs/decisions/0034-exclusions-eligibilite-plus-lourdes-que-tout.md).
+Six règles disent qui ne peut **jamais** tenir un siège : `animateurDisponible`, `standReserveAuxMajeurs`, `travailDeNuitInterditPourMineur`, `travailInterditJourFerieMineur`, `dureeQuotidienneMax` et `travailContinuMax` (pour un mineur ; un majeur n'est que pénalisé à la minute), les motifs de `EligibleAnimateurMoveFilter`. Une septième porte le même forfait parce qu'elle dépend de qui d'autre tient le stand : `mineurNecessiteEncadrementMajeur` (sinon un mineur seul coûtait exactement un siège vide, [ADR 0035](repo:docs/decisions/0035-mineur-seul-au-forfait.md)), éteinte par défaut ([ADR 0041](repo:docs/decisions/0041-encadrement-des-mineurs-eteint-par-defaut.md)). Chaque écart coûte un forfait de **10 000 points durs** (`ExclusionEligibilite.FORFAIT`), plus les minutes de dépassement pour les deux plafonds comptés à la minute : un siège vide se lit sur la page Problèmes et se traite, un siège illégal ne doit pas sortir d'un solve quand une alternative existe. Un poids d'édition multiplie le forfait au lieu de le remplacer ; options écartées : [ADR 0034](repo:docs/decisions/0034-exclusions-eligibilite-plus-lourdes-que-tout.md).
 
 ## Une règle par plafond, le plafond lu selon l'âge
 
-Le plafond d'une journée de travail et celui d'une période ininterrompue sont **une règle chacun**, `dureeQuotidienneMax` et `travailContinuMax` ; le plafond se lit sur l'âge de l'animateur **à la date du créneau** (jamais un drapeau stocké), dans `PlafondsLegauxMajeurs` et `PlafondsLegauxMineurs`, seuls endroits où ces chiffres sont écrits :
+Le plafond d'une journée de travail et celui d'une période ininterrompue sont **une règle chacun** (`dureeQuotidienneMax`, `travailContinuMax`), le plafond se lisant sur l'âge **à la date du créneau** (jamais un drapeau stocké) dans `PlafondsLegauxMajeurs` et `PlafondsLegauxMineurs`, seuls endroits où ces chiffres sont écrits :
 
 | Règle | Majeur | Mineur de 16 à moins de 18 ans | Mineur de moins de 16 ans |
 |---|---|---|---|
 | `dureeQuotidienneMax` | 10 h (art. L3121-18) | 8 h (art. L3162-1) | 7 h (art. D4153-3) |
 | `travailContinuMax` | 6 h, pause d'au moins 20 min (art. L3121-16) | 4 h 30, pause d'au moins 30 min (art. L3162-3) | 4 h 30, pause d'au moins 30 min (art. L3162-3) |
 
-Un réglage porte sur les deux âges à la fois : on ne peut pas éteindre le plafond des majeurs en laissant celui des mineurs. Une édition qui avait réglé les deux différemment est migrée sur la lecture la plus protectrice ([ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)).
-
-Le plafond hebdomadaire et le repos hebdomadaire suivent le même procédé ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)) : `dureeHebdomadaireMax` (48 h pour un majeur, 35 h pour un mineur, les deux durées de Paramètres › Légal) et `reposHebdomadaireMinimal` (35 h consécutives pour tous, et pour un mineur, en plus, deux jours de repos consécutifs dans chaque semaine civile, art. L3164-2). Une semaine à cheval sur un dix-huitième anniversaire reste jugée âge par âge, sur ses propres jours.
+Un réglage porte sur les deux âges à la fois (on ne peut pas éteindre le plafond des majeurs en laissant celui des mineurs ; une édition qui les avait réglés différemment est migrée sur la lecture la plus protectrice, [ADR 0114](repo:docs/decisions/0114-une-regle-par-plafond-lue-selon-l-age.md)). Le plafond hebdomadaire et le repos hebdomadaire suivent le même procédé ([ADR 0116](repo:docs/decisions/0116-une-regle-par-plafond-hebdomadaire-et-par-age.md)) : `dureeHebdomadaireMax` (48 h pour un majeur, 35 h pour un mineur, Paramètres › Légal) et `reposHebdomadaireMinimal` (35 h consécutives pour tous, et pour un mineur deux jours de repos consécutifs par semaine civile, art. L3164-2). Une semaine à cheval sur un dix-huitième anniversaire est jugée âge par âge.
 
 ## Les contraintes, telles que le catalogue les déclare
 

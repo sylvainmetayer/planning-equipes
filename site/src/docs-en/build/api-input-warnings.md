@@ -4,11 +4,11 @@ twin: comprendre/api-avertissements-de-saisie
 
 # Input warnings
 
-Some inconsistencies do not justify a refusal: the row is written and a warning travels in the success response, next to the entity. You will learn which routes return them, what each `type` means, when it is emitted and why it never names a person. The principle comes from the repository's doctrine, which refuses only what is certainly unsatisfiable ([ADR 0020](repo:docs/decisions/0020-avertir-dans-la-reponse-d-ecriture.md)). The writes that do fail are described in [writing the reference data](api-referentiels.md).
+Some inconsistencies do not justify a refusal: the row is written and a warning travels in the success response. You will know which routes return them, what each `type` means and why none names a person. The principle: refuse only what is certainly unsatisfiable ([ADR 0020](repo:docs/decisions/0020-avertir-dans-la-reponse-d-ecriture.md)). Writes that fail are in [writing the referentials](api-referentiels.md).
 
 ## Where they appear
 
-An organiser is allowed to enter an unavailability outside the edition's bounds, a minor staff member during the event, a timeslot that overflows the opening of all stands, or a stand schedule that overlaps no timeslot. The response then wraps the entity:
+The response wraps the entity, `avertissements` always being present and empty when all is well:
 
 ```json
 POST /api/animateurs  →  200
@@ -21,47 +21,33 @@ POST /api/animateurs  →  200
 }
 ```
 
-Five resources answer this way, with `avertissements` always present and empty when all is well:
-
-| Routes | Response |
-| --- | --- |
-| `POST /api/animateurs`, `PUT /api/animateurs/{id}` | `{ animateur, avertissements }` |
-| `POST /api/creneaux`, `PUT /api/creneaux/{id}` | `{ creneau, avertissements }` |
-| `POST /api/stands`, `PUT /api/stands/{id}` | `{ stand, avertissements }` |
-| `POST /api/contraintes-ad-hoc` | `{ contrainte, avertissements }` |
-| `POST /api/verrouillages` | `{ verrouillage, avertissements }` |
-
-The other reference data answer the bare entity: a missing `avertissements` key means nothing to report. Scenario import emits none (a file stands for itself and its impact report says what it changes), and the MCP tools call the bare writes and answer the entity alone, apart from the `RESOLUTION_EN_COURS` code described in [writing during a solve](api-referentiels.md#écrire-pendant-un-calcul). Bulk edit is covered: it emits one `PUT` per row and groups the batch's warnings into a single message.
+Five resources answer this way: animateurs, timeslots and stands (`POST` and `PUT`), ad hoc constraints and locks (`POST`), as `{ <entity>, avertissements }`. The other referentials answer the bare entity: an absent key means nothing to report. The scenario import emits none (its impact report says what it changes), and MCP tools answer the entity alone, apart from `RESOLUTION_EN_COURS` ([writing during a solve](api-referentiels.md#écrire-pendant-un-calcul)). Bulk edit emits one `PUT` per row and groups the warnings into a single message.
 
 ## The types
 
 | `type` | What triggers it |
 | --- | --- |
-| `INDISPONIBILITE_HORS_EVENEMENT` | An unavailability day outside the interval `[first timeslot, last timeslot]`: it covers no timeslot and protects nobody. |
-| `INDISPONIBILITE_JOUR_SANS_CRENEAU` | An unavailability day inside the interval but on a date with no timeslot (a Monday break between two weekends). The staff espace will not display it and the first availability declaration applied will erase it. CSV import refuses the row for this reason, manual entry warns. |
-| `MINEUR_PENDANT_EVENEMENT` | The staff member is a minor on at least one day of the event; the message says from which date they become an adult, or that they are a minor from start to finish. Emitted only when the write sets or changes the birth date: being a minor is a legitimate state, and repeating it at every edit of another column teaches people to ignore the message. |
-| `MINEUR_SANS_REPRESENTANT` | A minor's contacts are recorded without a legal representative. Optional, so never refused, but the compliance report lists these people and the sentence says so before it does. Emitted by the contacts write, not by the profile's. |
-| `CRENEAU_HORS_OUVERTURE_STANDS` | No stand is open for a single minute of the timeslot: it will open no seat. |
+| `INDISPONIBILITE_HORS_EVENEMENT` | An unavailability day outside `[first timeslot, last timeslot]`: it protects nobody. |
+| `INDISPONIBILITE_JOUR_SANS_CRENEAU` | An unavailability day inside the interval but with no timeslot (a break Monday): the animateur space will not show it and the first applied declaration will erase it. CSV import refuses the row, manual entry warns. |
+| `MINEUR_PENDANT_EVENEMENT` | The animateur is a minor at least one day of the event; the message says from when they are an adult. Emitted only when the write sets or changes the birth date: repeating it at every edit teaches people to ignore it. |
+| `MINEUR_SANS_REPRESENTANT` | A minor's contacts have no legal representative. Never refused (optional), but the compliance report lists these people. Emitted by the contacts write. |
+| `CRENEAU_HORS_OUVERTURE_STANDS` | No stand is open a single minute of the timeslot: it will open no seat. |
 | `CRENEAU_DEBORDE_OUVERTURE_STANDS` | The timeslot starts before all stands open, or ends after they have all closed, by at least a quarter of an hour. |
-| `STAND_FENETRE_SANS_EFFET` | A stand window, from an extended rule as from a dated exception, overlaps no timeslot of its day: saved, it changes nothing. The message cites up to five days. |
-| `STAND_EXCEPTION_HORS_EVENEMENT` | A dated stand exception names a day outside the interval `[first timeslot, last timeslot]`. The day after a timeslot that crosses midnight is not counted as outside the event: the domain really reads that date. |
+| `STAND_FENETRE_SANS_EFFET` | A stand window (extended rule or dated exception) overlaps no timeslot of its day. The message cites up to five days. |
+| `STAND_EXCEPTION_HORS_EVENEMENT` | A dated exception names a day outside `[first timeslot, last timeslot]` (the day after a timeslot crossing midnight is not). |
 | `STAND_JAMAIS_OUVERT` | After the write, the stand is open on no timeslot. |
-| `STAND_SANS_EMPLACEMENT` | The stand is saved with no location while its neighbours share one: same name root ("Buvette 3" and "Buvette B" have the root "Buvette"), failing that the same game categories offered. It takes at least two placed neighbours and a location held by more than half of them. Emitted only when the write changes the location, the name or the game categories, and never on an edition with no locations. A suggestion, never a write: `GET /api/stands/suggestions-emplacement` gives the same reading for the whole edition. |
-| `ARRIVEE_GROUPEE_JOURS_DIVERGENTS` | The members of a grouped arrival have not declared the same unavailability days: on those days, the group cannot arrive together. The message gives the number of days and the first one. |
-| `VERROUILLAGE_SUR_VIOLATION_DURE` | The lock written freezes situations that already break a hard rule in the last analysis. Written anyway: a lock freezes without exempting ([ADR 0003](repo:docs/decisions/0003-verrouillage-par-pin-natif.md)) and the seats are still judged. The message names the rules and the number of situations. Nothing is said on an edition that no solve has analysed: there is nothing to read, and nothing is guessed. |
-
-`ARRIVEE_GROUPEE_JOURS_DIVERGENTS` concerns an ad hoc exception; its business meaning is in [ad hoc exceptions](exceptions-ad-hoc.md).
+| `STAND_SANS_EMPLACEMENT` | The stand has no location while its neighbours share one: same name root ("Buvette 3", "Buvette B"), failing that same game categories; at least two placed neighbours and a location held by more than half. Emitted only when the write changes the location, name or categories, never on an edition without locations. A suggestion, never a write (`GET /api/stands/suggestions-emplacement` gives the same reading for the whole edition). |
+| `ARRIVEE_GROUPEE_JOURS_DIVERGENTS` | The members of a grouped arrival do not share the same unavailability days: those days, the group cannot arrive together ([ad hoc exceptions](exceptions-ad-hoc.md)). |
+| `VERROUILLAGE_SUR_VIOLATION_DURE` | The lock freezes situations that already break a hard rule in the last analysis. Written anyway: a lock freezes without exempting ([ADR 0003](repo:docs/decisions/0003-verrouillage-par-pin-natif.md)). Nothing is said on an edition no solve has analysed. |
 
 ## Only what the write changes is reported
 
-On an edit, each rule is read against the profile as it stood before: an unavailability day already saved and a birth date not touched produce nothing. Bulk edit sends one `PUT` per row carrying the whole merged profile; without this comparison, ticking thirty volunteers to add a skill to them would end in a message citing every minor in the selection. On creation, everything is new and everything is examined. A warning that fires on correct data stops being read.
-
-The three stand warnings about hours (`STAND_FENETRE_SANS_EFFET`, `STAND_EXCEPTION_HORS_EVENEMENT`, `STAND_JAMAIS_OUVERT`) are emitted only if the write touches the hours (rules, closures, openings): renaming a stand that has never opened is not the time to say so. The entry grid `PUT /api/ouvertures-stands/grille` emits none, its windows following the timeslots by construction.
+On a modification, each rule is read against the record as it was: an unavailability day already saved and an untouched birth date produce nothing. Bulk edit sends one `PUT` per row carrying the whole merged record; without this comparison, adding a competence to thirty volunteers would cite every minor of the selection. At creation, everything is examined. The three stand-hours warnings (`STAND_FENETRE_SANS_EFFET`, `STAND_EXCEPTION_HORS_EVENEMENT`, `STAND_JAMAIS_OUVERT`) are emitted only if the write touches the hours; the entry grid `PUT /api/ouvertures-stands/grille` emits none, its windows following the timeslots by construction.
 
 ## The event's bounds are derived
 
-An `Edition` carries neither dates nor an "ongoing" flag: the event runs from the first to the last timeslot, the same derivation as the availability collection. An edition with no timeslot at all therefore has no bounds and emits no warning: inventing one would produce a false positive on the very screen where a new edition begins.
+An `Edition` carries neither dates nor an "ongoing" flag: the event runs from the first to the last timeslot. An edition without timeslots has no bounds and emits no warning: inventing one would produce a false positive on the very screen a new edition starts with.
 
 ## What the messages do not say
 
-A warning names a staff member by their id alone, never by last name and first name or birth date. The browser copies every message into a `localStorage` log that survives the sign-out, and a minor's identity has no business there (see [data protection](../installer/rgpd.md)). The UI goes further on a single type: the `MINEUR_PENDANT_EVENEMENT` sentence is displayed but not logged, because by naming the day of their 18th birthday it would let someone recompute the birth date.
+A warning names an animateur by identifier alone, never by name, first name or birth date: the browser copies every message into a `localStorage` log that survives sign-out (see [data protection](../installer/rgpd.md)). On one type, the UI goes further: the `MINEUR_PENDANT_EVENEMENT` sentence is shown but not logged, since naming the 18th-birthday day would allow recomputing the birth date.

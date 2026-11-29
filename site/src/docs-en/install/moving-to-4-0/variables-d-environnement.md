@@ -6,9 +6,8 @@ ordre: 10
 
 #### White labelling and legal notices: twenty-six variables become eight
 
-- **Before (3.x)**: fourteen `BRANDING_*` variables (name, organisation, logos, mascots, colours, PDF palette, support address) and twelve `LEGAL_*` (legal notices, accessibility statement, demonstration flag).
-- **After (4.0)**: eight variables. `BRANDING_PRODUCT_NAME`, `BRANDING_ORGANISATION`, `BRANDING_SUPPORT_EMAIL` and `LEGAL_DEMO_INSTANCE` do not change. Four **grouped** variables, of the form `key=value;key=value` (a literal semicolon is written `\;`), replace the others: `BRANDING_IMAGES`, `BRANDING_COLORS`, `LEGAL_MENTIONS` and `LEGAL_ACCESSIBILITE`. The old names are **still read** throughout 4.x: startup warns for each one, the grouped key wins when both are set, and they will be removed in 5.0. The refusal to start without the five required notices now only applies to a public instance: see [the solve budget, the queue and the public instance](#le-budget-de-calcul-la-file-et-linstance-publique).
-- **What you do**: at your own pace before 5.0, replace each old variable with its key, then remove it from your environment (compose, `.env`, deployment CI).
+- **After (4.0)**: eight variables instead of twenty-six. `BRANDING_PRODUCT_NAME`, `BRANDING_ORGANISATION`, `BRANDING_SUPPORT_EMAIL` and `LEGAL_DEMO_INSTANCE` do not change; four **grouped** variables, of the form `key=value;key=value` (a literal semicolon is written `\;`), replace the others: `BRANDING_IMAGES`, `BRANDING_COLORS`, `LEGAL_MENTIONS` and `LEGAL_ACCESSIBILITE`. The old names are read for the whole 4.x, with one startup warning per variable, and the grouped key wins if both are set; 5.0 removes them. The refusal to start without the five required notices now applies to a public instance only ([see below](#le-budget-de-calcul-la-file-et-linstance-publique)).
+- **What you do**: before 5.0, replace each old variable with its key, then remove it from your environment.
 
 | Old variable | Grouped variable, key |
 | --- | --- |

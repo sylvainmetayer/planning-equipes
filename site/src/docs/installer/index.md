@@ -31,7 +31,6 @@ docs:
   - passer-a-la-4-0
   - conservation-des-donnees
   - rgpd
-  - rgpd-sous-traitance
   - rgpd-limites-a-consigner
   - rgpd-atteinte-aux-donnees
   - accessibilite
@@ -78,7 +77,7 @@ Vous hébergez Planning Équipes pour un organisateur, ou pour vous-même : une 
 ## Je dois tenir mes obligations
 
 - [Purger et conserver les données](conservation-des-donnees.md) : la purge annuelle.
-- [Tenir le registre RGPD de votre instance](rgpd.md), avec la [convention de sous-traitance](rgpd-sous-traitance.md).
+- [Tenir le registre RGPD de votre instance](rgpd.md), avec la [convention de sous-traitance](rgpd.md#signer-la-convention-de-sous-traitance).
 - [Publier votre déclaration d'accessibilité](accessibilite.md).
 
 ## Je cherche un réglage précis
