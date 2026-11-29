@@ -70,9 +70,9 @@ test("Relire : le carnet des journées, une page par journée, et « Toute l'éd
   // Inside the day book the left column lists the days.
   await expect(page.locator('app-colonne-gauche')).toContainText('Les journées');
   // The three renderings of the day's planning.
-  await page.getByRole('button', { name: 'Stand', exact: true }).click();
+  await page.getByRole('radio', { name: 'Stand', exact: true }).click();
   await expect(page).toHaveURL(/vue=stand/);
-  await page.getByRole('button', { name: 'Carte', exact: true }).click();
+  await page.getByRole('radio', { name: 'Carte', exact: true }).click();
   await expect(page).toHaveURL(/vue=carte/);
 
   // The reports of the whole edition are one entry, in three groups.

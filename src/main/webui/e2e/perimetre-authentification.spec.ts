@@ -50,7 +50,8 @@ test.describe('mur d’authentification', () => {
     await page.getByRole('button', { name: 'Se connecter' }).click();
 
     // The admin shell is up and the API answers with the session cookie.
-    await expect(page).toHaveURL(/\/$/);
+    // The application opens on the step in progress: any screen of the shell, not the login page.
+    await expect(page).not.toHaveURL(/\/login/);
     await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
     const statut = await page.request.get('/api/auth/me');
     expect(await statut.json()).toMatchObject({ authentifie: true, nom: 'admin' });

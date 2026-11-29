@@ -122,8 +122,13 @@
   font-weight: 600;
 }
 
+/* The green of a complete step is read on the sheet; on the current step's darker paper it falls under 4.5:1, so the ink says it. */
 .fil-etape[data-statut='complete'] .etape-statut {
   color: var(--app-positive);
+}
+
+.fil-etape.etape-courante .etape-statut {
+  color: var(--color-ink);
 }
 
 .fil-etape[data-statut='ferme'] {
