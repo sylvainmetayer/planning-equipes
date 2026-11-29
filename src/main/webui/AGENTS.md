@@ -25,9 +25,17 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   stores-check`, run in CI) refuses a public writable signal in `core/`; a
   spec that needs a store holding fixtures seeds it through
   `core/testing/seed-store.ts`, never by writing the signal.
-- UI built with **Angular Material** (Material Design 3). The theme lives in
-  `src/material-theme.scss` (`mat.theme()`, azure/blue palettes, Roboto); use the
-  `--mat-sys-*` tokens in custom CSS instead of hard-coded colours. The app has
+- UI built with **Angular Material** (Material Design 3), dressed in the
+  application's own system (Almanac: a slate desk, a pale sheet, blue-black
+  ink, square corners, one magenta signal, Hanken Grotesk). The **design
+  tokens** are `src/styles/tokens.css` (`--color-*`, `--font-*`, `--radius-*`,
+  `--rule-*`), each colour a `light-dark()` pair, and `src/material-theme.scss`
+  maps every `--mat-sys-*` colour, corner and head onto them after
+  `mat.theme()`. Custom CSS reads the `--mat-sys-*` tokens or the `--color-*`
+  ones, never a hard-coded colour or font. The accent marks the primary action
+  (the filled button), the current selection and a link's underline, and
+  nothing else: a text, outlined or tonal button is ink. Depth is a rule and a
+  paper step — no shadow, no boxed card. The app has
   no `@angular/animations` dependency: Material components animate through CSS,
   so don't add `provideAnimations*()` back.
 - **Light and dark come from the same `mat.theme()` call** (issue #317): with no

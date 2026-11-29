@@ -27,8 +27,128 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: #{"'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"},
+        brand-family: #{"'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"},
+        bold-weight: 600,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+
+  // The palette `mat.theme()` computes is only a base: every system colour a
+  // screen can show is mapped here onto the application's own tokens
+  // (`styles/tokens.css`), each already a `light-dark()` pair. A component
+  // reads `--mat-sys-*` as before and gets the slate desk, the pale sheet, the
+  // blue-black ink and the one magenta signal.
+  --mat-sys-primary: var(--color-accent);
+  --mat-sys-on-primary: var(--color-accent-ink);
+  --mat-sys-primary-container: var(--color-paper-3);
+  --mat-sys-on-primary-container: var(--color-ink);
+  --mat-sys-inverse-primary: var(--color-accent-2);
+  --mat-sys-secondary: var(--color-ink-2);
+  --mat-sys-on-secondary: var(--color-sheet);
+  --mat-sys-secondary-container: var(--color-paper-3);
+  --mat-sys-on-secondary-container: var(--color-ink);
+  --mat-sys-tertiary: var(--color-ink);
+  --mat-sys-on-tertiary: var(--color-sheet);
+  --mat-sys-tertiary-container: var(--color-paper-2);
+  --mat-sys-on-tertiary-container: var(--color-ink);
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-error-ink);
+  --mat-sys-error-container: var(--color-error-wash);
+  --mat-sys-on-error-container: var(--color-error-wash-ink);
+  --mat-sys-background: var(--color-sheet);
+  --mat-sys-on-background: var(--color-ink);
+  --mat-sys-surface: var(--color-sheet);
+  --mat-sys-on-surface: var(--color-ink);
+  --mat-sys-surface-variant: var(--color-paper-2);
+  --mat-sys-on-surface-variant: var(--color-muted);
+  --mat-sys-surface-dim: var(--color-paper);
+  --mat-sys-surface-bright: var(--color-sheet);
+  --mat-sys-surface-container-lowest: var(--color-sheet);
+  --mat-sys-surface-container-low: var(--color-well);
+  --mat-sys-surface-container: var(--color-well);
+  --mat-sys-surface-container-high: var(--color-paper-2);
+  --mat-sys-surface-container-highest: var(--color-paper-3);
+  --mat-sys-inverse-surface: var(--color-ink);
+  --mat-sys-inverse-on-surface: var(--color-sheet);
+  --mat-sys-outline: var(--color-muted);
+  --mat-sys-outline-variant: var(--color-rule);
+  --mat-sys-surface-tint: transparent;
+  --mat-sys-shadow: transparent;
+
+  // Heads in the display weight, on a fixed scale of ratio 1.2: a screen
+  // someone works in has no fluid head.
+  --mat-sys-headline-large: var(--display-weight) 2.074rem / 1.15 var(--font-display);
+  --mat-sys-headline-medium: var(--display-weight) 1.728rem / 1.2 var(--font-display);
+  --mat-sys-headline-small: var(--display-weight) 1.44rem / 1.25 var(--font-display);
+  --mat-sys-title-large: var(--display-weight) 1.2rem / 1.35 var(--font-display);
+  --mat-sys-title-medium: var(--display-weight) 1rem / 1.5 var(--font-display);
+  --mat-sys-title-small: var(--display-weight) 0.875rem / 1.4 var(--font-display);
+  --mat-sys-headline-large-weight: var(--display-weight);
+  --mat-sys-headline-medium-weight: var(--display-weight);
+  --mat-sys-headline-small-weight: var(--display-weight);
+  --mat-sys-title-large-weight: var(--display-weight);
+  --mat-sys-title-medium-weight: var(--display-weight);
+  --mat-sys-title-small-weight: var(--display-weight);
+
+  // Depth is a rule and a paper step, never a shadow.
+  --mat-sys-level0: none;
+  --mat-sys-level1: none;
+  --mat-sys-level2: none;
+  --mat-sys-level3: none;
+  --mat-sys-level4: none;
+  --mat-sys-level5: none;
+
+  // Square corners on every surface, two pixels at most on a control. `full`
+  // is left alone: a badge, a switch and a spinner are round by nature.
+  --mat-sys-corner-extra-small: var(--radius-control);
+  --mat-sys-corner-small: var(--radius-control);
+  --mat-sys-corner-medium: var(--radius-card);
+  --mat-sys-corner-large: var(--radius-card);
+  --mat-sys-corner-extra-large: var(--radius-card);
+
+  // The controls Material 3 draws as pills take the control radius.
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-control),
+      outlined-container-shape: var(--radius-control),
+      protected-container-shape: var(--radius-control),
+      text-container-shape: var(--radius-control),
+      tonal-container-shape: var(--radius-control),
+      // The accent is the filled control's alone: a text or outlined button is
+      // ink, or every toolbar of the application would be printed in magenta.
+      text-label-text-color: var(--color-ink),
+      text-state-layer-color: var(--color-ink),
+      outlined-label-text-color: var(--color-ink),
+      outlined-outline-color: var(--color-ink),
+      outlined-state-layer-color: var(--color-ink),
+      // A tonal button is the secondary action: ink on the sheet inside a
+      // hairline (drawn in `styles/tokens.css`), never a grey block that reads
+      // as a disabled control.
+      tonal-container-color: transparent,
+      tonal-label-text-color: var(--color-ink),
+      tonal-state-layer-color: var(--color-ink),
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: var(--radius-control),
+    )
+  );
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: var(--radius-control),
+    )
+  );
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+      container-background-color: var(--color-paper),
+      content-background-color: var(--color-paper),
     )
   );
 }

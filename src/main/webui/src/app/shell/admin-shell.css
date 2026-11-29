@@ -46,6 +46,8 @@
   gap: 0.5rem;
   background: var(--app-toolbar-background);
   color: var(--app-toolbar-foreground);
+  /* The band and the dark desk are both ink: a hairline parts them. */
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   /* A text button inside a toolbar takes its ink from this token, not from
      `color`: without it the language button was the theme's dark on-surface on
      the brand blue, at 3.79:1 (axe, issue #46). */
@@ -88,7 +90,7 @@
 
 .app-shell {
   flex: 1 1 auto;
-  background: var(--mat-sys-surface);
+  background: var(--color-paper);
 }
 
 /* The scrolling region is a column so the version footer lands at the foot of
@@ -100,13 +102,16 @@ mat-sidenav-content {
 
 .app-drawer {
   width: 16rem;
-  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-right: var(--rule-hair) solid var(--color-rule);
 }
 
+/* The sheet: the printed page laid on the desk, one firm rule at its head. */
 .app-page {
   padding: 1.25rem;
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 1rem auto;
+  background: var(--color-sheet);
+  border-top: var(--rule-bar) solid var(--color-ink);
   /* Flex item of that column since the footer joined it: the auto margins that
      centre the page switch the stretch off, so its full width has to be said
      again — padding included, or the page runs 40 px wider than the region

@@ -75,3 +75,6 @@ site/.wrangler/
 
 # Understand-Anything (/understand) : graphe et dossiers de travail
 /.ua/
+
+# Hallmark (/hallmark) : journal et captures de travail
+/.hallmark/

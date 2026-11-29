@@ -1,0 +1,113 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 3/3, seed outil-administration-pour-planifier-9fa0·0f556ab6·2026-11-29·r0) · redesign: restyle
+ * nav: the project's shell, a top band and a drawer of nine entries · signature: the planning rail on the sheet · states: the ones the screens have
+ * critique: the slate desk is a strong ground for an all-day tool; the sheet carries every table so the eye rests on the pale stock. */
+
+/* The design tokens of the application (see AGENTS.md of this folder). One
+   block, every colour a `light-dark()` pair: the scheme is picked by the
+   `color-scheme` of <html>, as for the Material tokens mapped onto these in
+   `material-theme.scss`. Hue 245 never moves between the two halves; the dark
+   half is re-derived (elevation steps lighter, the accent loses chroma). */
+:root {
+  /* The desk and its steps: the shell, the drawer, a selected row. */
+  --color-paper: light-dark(oklch(84% 0.012 245), oklch(15% 0.012 245));
+  --color-paper-2: light-dark(oklch(81% 0.012 245), oklch(23% 0.012 245));
+  --color-paper-3: light-dark(oklch(77% 0.012 245), oklch(27% 0.012 245));
+  /* The printed page laid on the desk: every table and form sits on it. */
+  --color-sheet: light-dark(oklch(93.5% 0.008 245), oklch(19% 0.012 245));
+  /* A well on the sheet: a card, a panel. */
+  --color-well: light-dark(oklch(90% 0.009 245), oklch(22% 0.012 245));
+  --color-ink: light-dark(oklch(16% 0.02 245), oklch(94% 0.008 245));
+  --color-ink-2: light-dark(oklch(24% 0.018 245), oklch(88% 0.008 245));
+  --color-muted: light-dark(oklch(38% 0.016 245), oklch(72% 0.012 245));
+  /* Two rule weights: the hairline parts rows, the bar sits under a head. */
+  --color-rule: light-dark(oklch(73% 0.013 240), oklch(33% 0.013 240));
+  --color-rule-2: light-dark(oklch(32% 0.018 240), oklch(62% 0.013 240));
+  /* The one signal: the primary action, the current selection, a link's underline. */
+  --color-accent: light-dark(oklch(45% 0.18 350), oklch(72% 0.14 350));
+  --color-accent-2: light-dark(oklch(37% 0.16 350), oklch(78% 0.12 350));
+  --color-accent-ink: light-dark(oklch(97% 0.006 245), oklch(17% 0.03 350));
+  --color-focus: light-dark(oklch(46% 0.19 350), oklch(74% 0.14 350));
+  --color-error: light-dark(oklch(47% 0.19 27), oklch(74% 0.14 27));
+  --color-error-ink: light-dark(oklch(98% 0.005 27), oklch(17% 0.03 27));
+  --color-error-wash: light-dark(oklch(88% 0.05 27), oklch(30% 0.08 27));
+  --color-error-wash-ink: light-dark(oklch(30% 0.12 27), oklch(90% 0.04 27));
+  /* The band of the shell: ink in both schemes, since a logo may sit on it. */
+  --color-band: oklch(16% 0.02 245);
+  --color-band-ink: oklch(93.5% 0.008 245);
+
+  --font-display: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+
+  --radius-card: 0;
+  --radius-control: 2px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --tracking-display: -0.02em;
+  --display-weight: 600;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* One ring for whatever takes the keyboard, instant, in the signal colour.
+   A field is left to its own outline, which Material thickens on focus. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A link is ink on a magenta underline that thickens under the pointer. */
+a {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+a:active {
+  text-decoration-thickness: 3px;
+}
+
+/* Figures that compare line up: every numeral of a table is tabular. */
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The secondary action: ink inside a hairline, beside the one filled control. */
+.mat-tonal-button:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-ink);
+}
+
+.mat-tonal-button:not(:disabled):active {
+  box-shadow: inset 0 0 0 var(--rule-bar) var(--color-ink);
+}
+
+/* An overlay has no shadow to lift it: one firm rule draws its edge. */
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-datepicker-content,
+.mat-mdc-dialog-surface,
+.mdc-snackbar__surface {
+  outline: var(--rule-hair) solid var(--color-rule-2);
+}
