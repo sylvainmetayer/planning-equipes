@@ -9,7 +9,9 @@ import dev.sylvain.planning.service.publication.PublicationDiffService.Vacation;
 import io.quarkus.mailer.Mailer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -217,6 +219,15 @@ public class MailService {
                 animateurId);
     }
 
+    /**
+     * The attachment's name: dated, ASCII, and carrying nobody's name — the mail
+     * is already theirs, and a file saved from it travels without that context.
+     * Two sends on two days are two files instead of one overwriting the other.
+     */
+    public static String planningAttachmentName(LocalDate day) {
+        return "planning-" + day + ".pdf";
+    }
+
     /** « votre planning a changé : mardi 10/08 », two days named at most, the rest counted. */
     static String subjectChanged(List<LocalDate> jours) {
         if (jours == null || jours.isEmpty()) {
@@ -231,13 +242,32 @@ public class MailService {
                 };
     }
 
-    /** Sends the espace access code — the second factor of the espace animateur. */
+    /**
+     * Sends the espace access code — the second factor of the espace animateur.
+     *
+     * @param lienEspace the espace the code opens, {@code null} without a public URL
+     * @param expireLe   when the code stops working, said as an hour rather than as a duration
+     */
     @RequiresActiveEdition
-    public void sendAccessCode(String animateurId, String emailAnimateur, String prenom, String code) {
+    public void sendAccessCode(
+            String animateurId,
+            String emailAnimateur,
+            String prenom,
+            String code,
+            String lienEspace,
+            Instant expireLe) {
         MailContent content = templates.render(
                 ACCESS_CODE,
                 productName.subject("votre code d'accès"),
-                MailTemplates.values(KEY_PRENOM, blankToNull(prenom), "code", code));
+                MailTemplates.values(
+                        KEY_PRENOM,
+                        blankToNull(prenom),
+                        "code",
+                        code,
+                        "lienEspace",
+                        blankToNull(lienEspace),
+                        "jusqua",
+                        PublicationDiffService.libelleHeure(LocalTime.ofInstant(expireLe, templates.zone()))));
         metrics.send(mailer, ACCESS_CODE, templates.toMail(emailAnimateur, content), animateurId);
     }
 

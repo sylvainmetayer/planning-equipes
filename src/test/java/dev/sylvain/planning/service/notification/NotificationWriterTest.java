@@ -122,21 +122,39 @@ class NotificationWriterTest {
 
     @Test
     void theTargetedColleagueIsSentToTheirEspace() {
-        MailDraft courrier = rediger(new Notification.TargetSolicited("A1", "bob@example.org", "Alice Dupont", 2));
+        String espace = "https://planning.example.org/animateur/jeton/echanges";
+        MailDraft courrier = rediger(new Notification.TargetSolicited(
+                "A1",
+                "bob@example.org",
+                "Alice Dupont",
+                2,
+                List.of(
+                        new Notification.ProposedSwap(
+                                "mardi 11/08, 14h-15h, Stand jeux", "mercredi 12/08, 9h-10h, Stand B"),
+                        new Notification.ProposedSwap("jeudi 13/08, 9h-10h, Stand jeux", null)),
+                espace));
 
         assertThat(courrier.destinataire()).isEqualTo("bob@example.org");
         assertThat(courrier.sujet()).contains("Alice Dupont").contains("des échanges de créneaux");
-        assertThat(courrier.corps()).contains("2 échanges de créneaux").contains("votre accord est nécessaire");
+        // It reads, and opens, from the mail alone: day, hours, stand, and the way in.
+        assertThat(courrier.corps())
+                .contains("2 échanges de créneaux")
+                .contains("- mardi 11/08, 14h-15h, Stand jeux, contre le vôtre : mercredi 12/08, 9h-10h, Stand B")
+                .contains("- jeudi 13/08, 9h-10h, Stand jeux\n")
+                .contains("Votre accord est nécessaire")
+                .contains("Répondre à la demande : " + espace);
+        assertThat(courrier.html()).contains("Répondre à la demande</a>").contains("href=\"" + espace + "\"");
     }
 
     @Test
     void aDeclineTellsTheRequesterTheyMayProposeElsewhere() {
-        MailDraft courrier =
-                rediger(new Notification.DemandeDeclinee("A1", "alice@example.org", "Bob Martin", "samedi 10h-12h"));
+        MailDraft courrier = rediger(new Notification.DemandeDeclinee(
+                "A1", "alice@example.org", "Bob Martin", "samedi 11/07, 10h-12h, Stand jeux", "https://x/e"));
 
         assertThat(courrier.corps())
                 .contains("Bob Martin a décliné")
-                .contains("(créneau samedi 10h-12h)")
+                .contains("(samedi 11/07, 10h-12h, Stand jeux)")
+                .contains("Voir mes échanges : https://x/e")
                 .contains("proposer l'échange à quelqu'un d'autre");
     }
 
@@ -152,8 +170,9 @@ class NotificationWriterTest {
         // opening the message, after starting a solve and leaving.
         assertThat(courrier.sujet()).contains("Année 2026").contains("planning faisable");
         assertThat(courrier.corps())
-                .contains("Édition : Année 2026")
-                .contains("Score : 0hard/-3medium/-120soft")
+                .startsWith("Voir le détail des règles : https://planning.example.org/diagnostic?onglet=problemes")
+                .contains("Le calcul de « Année 2026 » est terminé")
+                .doesNotContain("0hard")
                 .contains("toutes les règles impératives sont tenues")
                 .contains("https://planning.example.org/diagnostic?onglet=problemes");
     }
@@ -242,7 +261,7 @@ class NotificationWriterTest {
         // still goes out, and says so.
         MailDraft courrier = rediger(new Notification.ResolutionTerminee("Année 2026", null, false));
 
-        assertThat(courrier.corps()).contains("Score : non mesuré");
+        assertThat(courrier.corps()).contains("n'est pas utilisable en l'état").doesNotContain("Score");
     }
 
     @Test
@@ -278,7 +297,7 @@ class NotificationWriterTest {
         assertThat(courrier.sujet()).contains("Empêchement signalé par Alice Dupont");
         assertThat(courrier.corps())
                 .contains("samedi 11 juillet")
-                .contains("sur le poste Cirque 09:00-12:00")
+                .contains("sur la séance Cirque 09:00-12:00")
                 .contains("(motif : transport)")
                 .contains("Rien n'est modifié au planning")
                 .contains("https://planning.example.org/aujourdhui");
@@ -308,7 +327,7 @@ class NotificationWriterTest {
         assertThat(siege.sujet()).contains("Votre signalement a été classé");
         assertThat(siege.corps())
                 .contains("Bonjour Alice")
-                .contains("pour le poste Cirque 09:00-12:00 du samedi 11 juillet")
+                .contains("pour la séance Cirque 09:00-12:00 du samedi 11 juillet")
                 .contains("ne modifie pas votre planning")
                 .contains("https://planning.example.org/animateur/t0k");
         assertThat(siege.html()).contains("Cirque 09:00-12:00").contains("https://planning.example.org/animateur/t0k");
@@ -333,7 +352,7 @@ class NotificationWriterTest {
         assertThat(siege.destinataire()).isEqualTo("alice@example.org");
         assertThat(siege.sujet()).contains("Votre absence est prise en compte");
         assertThat(siege.corps())
-                .contains("sur le poste Cirque 09:00-12:00 du samedi 11 juillet")
+                .contains("sur la séance Cirque 09:00-12:00 du samedi 11 juillet")
                 .contains("plus attendu")
                 .contains("https://planning.example.org/animateur/t0k");
         assertThat(siege.html()).contains("Cirque 09:00-12:00");

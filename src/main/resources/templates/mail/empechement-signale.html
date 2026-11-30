@@ -1,6 +1,6 @@
 {#include mail/layout}
 {#body}
-<p style="margin:0 0 12px;">{nom} a signalé depuis son espace ne pas pouvoir être là {#if poste}le {jour}, sur le poste {poste}{#else}le {jour}, toute la journée{/if}{#if motif} (motif : {motif}){/if}.</p>
+<p style="margin:0 0 12px;">{nom} a signalé depuis son espace ne pas pouvoir être là {#if poste}le {jour}, sur la séance {poste}{#else}le {jour}, toute la journée{/if}{#if motif} (motif : {motif}){/if}.</p>
 <p style="margin:0 0 12px;">Rien n'est modifié au planning tant que vous n'avez pas constaté l'absence.</p>
 {#if lien}
 {#include mail/bouton href=lien libelle="Ouvrir la journée" /}

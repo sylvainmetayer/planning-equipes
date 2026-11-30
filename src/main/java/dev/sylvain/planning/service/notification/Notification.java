@@ -38,11 +38,24 @@ public sealed interface Notification {
      * The colleague a demande targets is waiting for THEIR agreement — the
      * step that spares the admin from asking both sides.
      */
-    record TargetSolicited(String animateurId, String emailCible, String demandeurNomComplet, int nombre)
+    record TargetSolicited(
+            String animateurId,
+            String emailCible,
+            String demandeurNomComplet,
+            int nombre,
+            List<ProposedSwap> echanges,
+            String espaceLink)
             implements ToAnimateur {}
 
+    /**
+     * One swap proposed, worded: the seat the requester gives up and, when the
+     * request is directed, the seat of the targeted colleague it asks for.
+     */
+    record ProposedSwap(String offre, String contre) {}
+
     /** The targeted colleague declined; the admin never had to arbitrate. */
-    record DemandeDeclinee(String animateurId, String emailDemandeur, String cibleNomComplet, String libelleCreneau)
+    record DemandeDeclinee(
+            String animateurId, String emailDemandeur, String cibleNomComplet, String libelleCreneau, String espaceLink)
             implements ToAnimateur {}
 
     /** One or more demandes reached the admin's desk — one notification per batch, not per demande. */

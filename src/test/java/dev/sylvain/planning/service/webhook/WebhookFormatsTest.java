@@ -158,8 +158,9 @@ class WebhookFormatsTest {
         demande.setId("D1");
         demande.setDemandeurId("A1");
         List<Notification> notifications = List.of(
-                new Notification.TargetSolicited("A1", "jeanne.dupont@example.org", "Jeanne Dupont", 2),
-                new Notification.DemandeDeclinee("A1", "jeanne.dupont@example.org", "Jeanne Dupont", "Stand 1"),
+                new Notification.TargetSolicited(
+                        "A1", "jeanne.dupont@example.org", "Jeanne Dupont", 2, List.of(), null),
+                new Notification.DemandeDeclinee("A1", "jeanne.dupont@example.org", "Jeanne Dupont", "Stand 1", null),
                 new Notification.DemandesSoumises("Jeanne Dupont", List.of(demande)),
                 new Notification.DeclarationSoumise("Jeanne Dupont", 3, 2),
                 new Notification.EmpechementSignale("Jeanne Dupont", LocalDate.of(2026, 7, 12), "Stand 1", null),

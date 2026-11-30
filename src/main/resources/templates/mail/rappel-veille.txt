@@ -2,13 +2,13 @@
 Bonjour {prenom},
 
 {/if}
-Petit rappel : vous êtes attendu·e demain, {jour}.
+Petit rappel : on vous attend demain, {jour}.
 
 {#for poste in postes}
 - {poste}
 {/for}
 
-C'est le planning qui vous a été communiqué ; s'il a changé depuis, vous auriez reçu un message le disant.
+Si quelque chose change, on vous prévient par mail.
 {#if lienEspace}
 
 Voir mon planning : {lienEspace}

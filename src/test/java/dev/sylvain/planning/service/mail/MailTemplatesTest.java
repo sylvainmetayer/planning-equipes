@@ -43,11 +43,11 @@ class MailTemplatesTest {
         MailContent content = templates.render(
                 "mail/code-acces",
                 "Planning Machin — votre code d'accès",
-                MailTemplates.values("prenom", "Alice", "code", "123456"));
+                MailTemplates.values("prenom", "Alice", "code", "123456", "lienEspace", null, "jusqua", "14h32"));
 
         assertThat(content.text())
                 .startsWith("Bonjour Alice,\n\n")
-                .contains("Voici votre code d'accès à votre espace animateur : 123456")
+                .contains("Voici votre code d'accès à votre espace : 123456")
                 .doesNotContain("<");
         assertThat(content.html())
                 // The subject is a value, so the layout escapes it like any other.
@@ -66,10 +66,18 @@ class MailTemplatesTest {
         MailContent content = templates.render(
                 "mail/echange-propose",
                 "sujet",
-                MailTemplates.values("demandeur", "<script>alert(1)</script> Dupont", "nombre", 2));
+                MailTemplates.values(
+                        "demandeur",
+                        "<script>alert(1)</script> Dupont",
+                        "nombre",
+                        2,
+                        "echanges",
+                        List.of(),
+                        "lienEspace",
+                        null));
 
         assertThat(content.html()).doesNotContain("<script>").contains("&lt;script&gt;");
-        assertThat(content.text()).contains("<script>alert(1)</script> Dupont vous propose 2 échanges de créneaux.");
+        assertThat(content.text()).contains("<script>alert(1)</script> Dupont vous propose 2 échanges de créneaux :");
     }
 
     @Test

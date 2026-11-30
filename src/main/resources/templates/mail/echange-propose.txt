@@ -1,3 +1,11 @@
-{demandeur} vous propose {#if nombre == 1}un échange de créneau{#else}{nombre} échanges de créneaux{/if}.
+{demandeur} vous propose {#if nombre == 1}un échange de créneau{#else}{nombre} échanges de créneaux{/if} :
 
-Acceptez ou déclinez depuis votre espace personnel (lien imprimé sur votre planning PDF), onglet Échanges : votre accord est nécessaire avant que l'organisation ne tranche.
+{#for echange in echanges}
+- {#if echange.offre}{echange.offre}{#else}un de ses créneaux{/if}{#if echange.contre}, contre le vôtre : {echange.contre}{/if}
+{/for}
+
+Votre accord est nécessaire avant que l'organisation ne tranche : acceptez ou déclinez depuis votre espace.
+{#if lienEspace}
+
+Répondre à la demande : {lienEspace}
+{/if}

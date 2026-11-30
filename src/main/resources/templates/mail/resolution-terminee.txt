@@ -1,7 +1,5 @@
-Édition : {edition}
-Score : {#if score}{score}{#else}non mesuré{/if}
-Faisabilité : {#if faisable}toutes les règles impératives sont tenues{#else}au moins une règle impérative n'est pas tenue — le planning n'est pas utilisable en l'état{/if}
 {#if lien}
+Voir le détail des règles : {lien}
 
-Détail des contraintes en défaut : {lien}
 {/if}
+Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles impératives sont tenues.{#else}le planning n'est pas utilisable en l'état, au moins une règle impérative n'est pas tenue.{/if}

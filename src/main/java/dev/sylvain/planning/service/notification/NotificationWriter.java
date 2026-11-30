@@ -299,11 +299,22 @@ public class NotificationWriter {
         }
         String sujet = productName.subject(n.demandeurNomComplet()
                 + (n.nombre() == 1 ? " vous propose un échange de créneau" : " vous propose des échanges de créneaux"));
+        List<Map<String, Object>> echanges = n.echanges().stream()
+                .map(echange -> MailTemplates.values("offre", echange.offre(), "contre", echange.contre()))
+                .toList();
         return Optional.of(draft(
                 n.emailCible(),
                 "mail/echange-propose",
                 sujet,
-                MailTemplates.values("demandeur", n.demandeurNomComplet(), KEY_NOMBRE, n.nombre())));
+                MailTemplates.values(
+                        "demandeur",
+                        n.demandeurNomComplet(),
+                        KEY_NOMBRE,
+                        n.nombre(),
+                        "echanges",
+                        echanges,
+                        KEY_LIEN_ESPACE,
+                        n.espaceLink())));
     }
 
     private Optional<MailDraft> demandeDeclinee(Notification.DemandeDeclinee n) {
@@ -315,8 +326,12 @@ public class NotificationWriter {
                 "mail/echange-decline",
                 productName.subject("votre demande d'échange a été déclinée"),
                 MailTemplates.values(
-                        "cible", n.cibleNomComplet(),
-                        "libelleCreneau", n.libelleCreneau())));
+                        "cible",
+                        n.cibleNomComplet(),
+                        "libelleCreneau",
+                        n.libelleCreneau(),
+                        KEY_LIEN_ESPACE,
+                        n.espaceLink())));
     }
 
     private Optional<MailDraft> demandesSoumises(Notification.DemandesSoumises n) {
@@ -361,8 +376,6 @@ public class NotificationWriter {
                 MailTemplates.values(
                         KEY_EDITION,
                         n.editionNom(),
-                        "score",
-                        n.score(),
                         "faisable",
                         n.faisable(),
                         "lien",

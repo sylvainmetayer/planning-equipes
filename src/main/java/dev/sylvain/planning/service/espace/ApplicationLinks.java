@@ -85,6 +85,9 @@ public class ApplicationLinks {
     /** Tab of the espace where an animateur declares — a child route of the above. */
     private static final String ESPACE_DISPONIBILITES = "disponibilites";
 
+    /** Tab of the espace where the swap requests, sent and received, are answered. */
+    private static final String ESPACE_ECHANGES = "echanges";
+
     /** Tab of the espace where an animateur asks for, and reads, their covoiturage. */
     private static final String ESPACE_COVOITURAGE = "covoiturage";
 
@@ -252,6 +255,11 @@ public class ApplicationLinks {
      */
     public Optional<String> espaceCovoiturage(String token) {
         return espaceTab(token, ESPACE_COVOITURAGE);
+    }
+
+    /** The Échanges tab of that espace — where a proposed swap is accepted or declined. */
+    public Optional<String> espaceEchanges(String token) {
+        return espaceTab(token, ESPACE_ECHANGES);
     }
 
     private Optional<String> espaceTab(String token, String tab) {

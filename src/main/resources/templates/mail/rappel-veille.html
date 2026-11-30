@@ -1,15 +1,16 @@
 {#include mail/layout}
+{#apercu}Demain, {jour} : {postes.0}{/apercu}
 {#body}
 {#if prenom}
 <p style="margin:0 0 12px;">Bonjour {prenom},</p>
 {/if}
-<p style="margin:0 0 12px;">Petit rappel : vous êtes attendu·e demain, <strong>{jour}</strong>.</p>
+<p style="margin:0 0 12px;">Petit rappel : on vous attend demain, <strong>{jour}</strong>.</p>
 <ul style="margin:0 0 12px;padding-left:20px;">
 {#for poste in postes}
 <li style="margin:0 0 4px;">{poste}</li>
 {/for}
 </ul>
-<p style="margin:0 0 12px;color:{muted};">C'est le planning qui vous a été communiqué ; s'il a changé depuis, vous auriez reçu un message le disant.</p>
+<p style="margin:0 0 12px;color:{muted};">Si quelque chose change, on vous prévient par mail.</p>
 {#if lienEspace}
 {#include mail/bouton href=lienEspace libelle="Voir mon planning" /}
 {/if}

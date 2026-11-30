@@ -17,7 +17,7 @@ Le planning à jour est en pièce jointe.
 {/if}
 {#if journeesModifiees}
 
-Journées aux horaires modifiés par décision de l'organisation :
+Jours dont les horaires ont changé sur décision de l'organisation :
 
 {#for journee in journeesModifiees}
 - {journee}
