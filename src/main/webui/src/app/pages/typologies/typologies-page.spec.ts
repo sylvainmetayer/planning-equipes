@@ -326,6 +326,31 @@ describe('TypologiesPage table', () => {
     });
   });
 
+  it('hands the focus to the row that took the place of the deleted one, else to the quick filter', async () => {
+    await rendre([
+      { id: 'T1', label: 'Ambiance' },
+      { id: 'T2', label: 'Expert' },
+    ]);
+    crud.remove.mockImplementationOnce(() => {
+      seedStore(referenceData, 'typologies', [{ id: 'T2', label: 'Expert' }]);
+      return Promise.resolve(true);
+    });
+
+    (await action(0, 'Supprimer')).click();
+    await vi.waitFor(() =>
+      expect(document.activeElement?.closest('tr')?.textContent).toContain('Expert'),
+    );
+
+    crud.remove.mockImplementationOnce(() => {
+      seedStore(referenceData, 'typologies', []);
+      return Promise.resolve(true);
+    });
+    (await action(0, 'Supprimer')).click();
+    await vi.waitFor(() =>
+      expect(document.activeElement?.hasAttribute('data-page-filter')).toBe(true),
+    );
+  });
+
   it('says plainly when nothing references the typologie', async () => {
     await rendre([{ id: 'ambiance', label: 'Ambiance' }]);
 

@@ -4,6 +4,7 @@ import {
   computed,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -12,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConsignesStore } from '../../core/consignes.store';
+import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { parseDateKey } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { PosteAffectation } from '../../core/models';
@@ -133,6 +135,7 @@ export class MiniMois {
   private readonly verrous = inject(VerrouillageStore);
   private readonly consignes = inject(ConsignesStore);
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   /** The days of the plan, in order. */
   readonly jours = input<readonly JourEvenement[]>([]);
@@ -215,9 +218,15 @@ export class MiniMois {
   }
 
   protected decaler(delta: number): void {
-    const target = this.jours()[this.index() + delta];
+    const index = this.index() + delta;
+    const target = this.jours()[index];
     if (target) {
       this.choisi.emit(target.key);
+      // The arrow just pressed is disabled at either end: the focus goes to the
+      // toggle beside it rather than falling to the top of the page.
+      if (index === 0 || index === this.jours().length - 1) {
+        focusApresSuppression(this.hote.nativeElement, '.mini-mois-bascule', this.injector);
+      }
     }
   }
 }

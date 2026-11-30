@@ -3,7 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
+  Injector,
   OnInit,
   signal,
   ViewEncapsulation,
@@ -17,6 +19,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { PostesApi } from '../../core/api/postes-api';
+import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { JourJService } from '../../core/jour-j.service';
 import {
   AbsenceJourJ,
@@ -110,6 +113,8 @@ export class JourJPage implements OnInit {
   private readonly postesApi = inject(PostesApi);
   private readonly notifications = inject(NotificationService);
   private readonly confirm = inject(ConfirmService);
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   /**
    * A solve holding the edition refuses this write in 409 — its landing
    * rewrites every seat from the plan it started on: the buttons wait for it.
@@ -123,6 +128,14 @@ export class JourJPage implements OnInit {
   /** The name typed in the search: the roster is found, never scrolled. */
   protected readonly recherche = signal('');
   protected readonly trouves = computed(() => searchPeople(this.etat(), this.recherche()));
+  /** The results change under the field without a word otherwise. */
+  protected readonly trouvesAnnonce = computed(() => {
+    if (this.recherche().trim().length < 2) {
+      return '';
+    }
+    const count = this.trouves().length;
+    return $localize`:@@aujourdhui.recherche.trouves:${count}:count: personne(s) trouvée(s)`;
+  });
 
   /** Which animateur's "marquer absent" panel is open. Only ever one at a time. */
   protected readonly candidatAbsence = signal<string | null>(null);
@@ -233,9 +246,25 @@ export class JourJPage implements OnInit {
 
   /* ------------------------------- Absence ------------------------------- */
 
+  protected absentLabel(nom: string): string {
+    return $localize`:@@aujourdhui.absent.label:Marquer absent : ${nom}:nom:`;
+  }
+
+  /** The button leaves for the confirmation: the focus goes to its « Raison ». */
   protected ouvrirAbsence(animateurId: string): void {
     this.candidatAbsence.set(animateurId);
     this.raison.set('');
+    this.focus(['[data-raison]']);
+  }
+
+  /** « Annuler » : the confirmation closes, the focus goes back to the button it replaced. */
+  protected annulerAbsenceOuverte(animateurId: string): void {
+    this.fermerAbsence();
+    this.focus([`[data-absent-pour="${animateurId}"]`]);
+  }
+
+  private focus(selecteurs: readonly string[]): void {
+    focusApresSuppression(this.hote.nativeElement, selecteurs, this.injector);
   }
 
   protected fermerAbsence(): void {
@@ -264,6 +293,13 @@ export class JourJPage implements OnInit {
         variant: 'success',
       });
       await this.recharger();
+      // The person's row left with the search: the focus goes to the first
+      // place freed — scrolled to by the focus — else back to the search.
+      const premier = marquee.postesLiberes[0]?.posteId;
+      this.focus([
+        ...(premier ? [`[data-poste="${premier}"] .jour-j-cible`] : []),
+        '[data-page-filter]',
+      ]);
       await Promise.all(
         marquee.postesLiberes.map((poste) => this.chercherRemplacants(poste.posteId)),
       );

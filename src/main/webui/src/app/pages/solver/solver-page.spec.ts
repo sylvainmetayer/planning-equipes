@@ -1207,6 +1207,20 @@ describe('SolverPage', () => {
       expect(jobs.cancel).toHaveBeenCalledWith('j1');
     });
 
+    it('hands the focus to « Calculer le planning » once stopped, the stop button leaving with the solve', async () => {
+      solverBusy.set(true);
+      activeJob.set(tracked({ feasibleAtSeconds: 42 }));
+      confirm.ask.mockResolvedValueOnce(true);
+      const page = createPage();
+      await fixture.whenStable();
+
+      await page['onArreterSolveur']();
+      solverBusy.set(false);
+      await fixture.whenStable();
+
+      expect(document.activeElement).toBe(racine().querySelector('.solver-modes button'));
+    });
+
     it('« Arrêter et garder ce plan » does nothing when the stop is declined', async () => {
       solverBusy.set(true);
       activeJob.set(tracked({ feasibleAtSeconds: 42 }));

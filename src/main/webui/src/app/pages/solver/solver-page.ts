@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   computed,
   effect,
   inject,
@@ -12,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -403,6 +406,8 @@ export class SolverPage implements OnInit {
   private readonly store = inject(ReferenceDataStore);
   private readonly machineApi = inject(MachineCalculApi);
   private readonly session = inject(SessionStore);
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   /** A lecteur of this edition: the launch card says who computes instead of offering it. */
   protected readonly lectureSeule = this.session.lectureSeule;
 
@@ -907,6 +912,8 @@ export class SolverPage implements OnInit {
     this.arretEnCours.set(true);
     try {
       await this.jobs.cancel(job.id);
+      // The stop button leaves with the solve: the focus goes to the launch it gives back.
+      focusApresSuppression(this.hote.nativeElement, '.solver-modes button', this.injector);
     } catch (error) {
       this.output.set(errorPrefix(error));
     } finally {
