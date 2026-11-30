@@ -78,7 +78,7 @@ The analysis lives in memory and the plan in the database. A restart is therefor
 
 ## Moving an assignment by hand
 
-Two routes: `GET /api/postes/{posteId}/simulation` computes ("Simulate a change" in the seat panel; a `GET`, hence open to a read-only user), `POST /api/postes/{posteId}/deplacement` writes. The former `POST` simulation left the API in 5.0. The gesture is designated by `?cible=P` (a seat) or `?animateur=A` (a person). The MCP tools are `simuler_affectation` and `modifier_affectation`.
+Two routes: `GET /api/postes/{posteId}/simulation` computes ("Preview" and "To another seat…" of "Replace" in the seat panel; a `GET`, hence open to a read-only user), `POST /api/postes/{posteId}/deplacement` writes. The former `POST` simulation left the API in 5.0. The gesture is designated by `?cible=P` (a seat) or `?animateur=A` (a person). The MCP tools are `simuler_affectation` and `modifier_affectation`.
 
 The simulation persists nothing. With no body, it reads the verdict on the edition's rules, those the organiser has disabled included: the caller does not have to supply them. The write applies to the saved plan; `&occupant=X` says who the caller believes to be on the origin seat, and if someone else holds it, the answer is `409` with no write.
 

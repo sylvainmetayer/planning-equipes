@@ -203,7 +203,7 @@ export function catalogueByName(
 export function levelLabel(niveau: NiveauContrainte | null): string {
   switch (niveau) {
     case 'HARD':
-      return $localize`:@@siege.niveau.dure:règle dure`;
+      return $localize`:@@siege.niveau.dure:règle obligatoire`;
     case 'MEDIUM':
       return $localize`:@@siege.niveau.moyenne:qualité`;
     case 'SOFT':
@@ -254,7 +254,7 @@ export function scoreEffect(delta: HardMediumSoftScore): string {
   const parts: string[] = [];
   if (delta.hardScore !== 0) {
     const value = signed(delta.hardScore);
-    parts.push($localize`:@@siege.effet.dur:${value}:value: règle dure`);
+    parts.push($localize`:@@siege.effet.dur:${value}:value: règle obligatoire`);
   }
   if (delta.mediumScore !== 0) {
     const value = signed(delta.mediumScore);

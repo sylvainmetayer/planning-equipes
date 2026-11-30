@@ -7,25 +7,27 @@ You review the schedule day by day, correct a seat by hand without breaking a ru
 
 ## Correct a seat with the Seat panel
 
-A click on any cell of the Planning page (a name or a free seat of the table, a shift of the rail, a stand of the map) opens the **panel of that seat** beside it: the stand, the timeslot, the person, the locks, and two gestures.
+A click on any cell of the Planning page (a name or a free seat of the table, a shift of the rail, a stand of the map) opens the **panel of that seat** beside it: the stand, the timeslot, the person, the locks, and its gestures.
 
-### Simulate a change
+### Replace
 
-"Simulate a change" tries a change without writing anything.
+"Replace" ("Fill" on an empty seat) looks for who can take this seat.
 
-1. The panel proposes the best replacements (on an empty seat, the best people to place), with their effect on the score. On a held seat, "To another seat…" chooses instead a free seat to move the person to, or that of a person to swap with: it is also the gesture of the *Table* and the *Rail*.
-2. "Simulate" shows **the before and the after**: the score, what the change fixes on this seat and what it damages there. A change that would break a hard rule is announced "Refused", naming it, and is not applied.
-3. "Apply" writes exactly this change. On an empty seat, the "Keep them there at the next solve" box (ticked by default) also protects it from the next solve.
+1. The panel proposes the best replacements (on an empty seat, the best people to place), with their effect on the score.
+2. "Assign" writes the change at once, in one click. If it costs quality, the panel says so. On an empty seat, the "Keep them at the next solve" box (ticked by default) also protects the person placed from the next solve. No e-mail leaves with this gesture.
+3. "Preview" first shows **the before and the after**: the score, what the change fixes on this seat and what it damages there; "Apply" then writes exactly this change.
+
+On a held seat, "To another seat…" chooses instead a free seat to move the person to, or that of a person to swap with: the preview shows, then "Apply". A change that would break a mandatory rule is announced "Refused", naming it, and is not applied.
 
 "See the whole bench" shows everyone: who is on duty nowhere, and which rule would prevent each from holding the seat. On an empty seat, "Place" assigns a person there directly.
 
 ### Explain, free, lock
 
-On a held seat, "Explain" says in sentences why this person is there: the rules in breach on this seat, read with the edition's settings. The panel also offers *Free* (keeping the person away from that timeslot at the next solve, box ticked by default), *Mark absent*, lock or unlock, and access to the person's fiche. Apply and free only touch the seat if it is still held by the person shown.
+On a held seat, "Explain" says in sentences why this person is there: the rules in breach on this seat, read with the edition's settings. The panel also offers *Free* (keeping the person away from that timeslot at the next solve, box ticked by default), *Mark absent*, lock or unlock, and access to the person's fiche. Assign, apply and free only touch the seat if it is still held by the person shown.
 
 ### What the application checks for you
 
-An applied change (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if it breaks a hard rule (named), on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired. Then the panel offers to notify the people concerned (the change is not published) and, if a seat stayed empty, to fix the rest with a partial re-solve.
+An applied change (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if it breaks a mandatory rule (named), on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired. Then the panel offers to notify the people concerned (the change is not published) and, if a seat stayed empty, to fix the rest with a partial re-solve.
 
 ## Change the state of a day
 

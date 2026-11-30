@@ -75,7 +75,7 @@ L'analyse vit en mémoire et le plan en base. Un redémarrage ne vaut donc pas �
 
 ## Déplacer une affectation à la main
 
-Deux routes : `GET /api/postes/{posteId}/simulation` chiffre (« Simuler un changement » du panneau du siège ; un `GET`, donc ouvert au lecteur), `POST /api/postes/{posteId}/deplacement` écrit. L'ancienne simulation en `POST` a quitté l'API en 5.0. Le geste se désigne par `?cible=P` (un siège) ou `?animateur=A` (une personne). Les outils MCP sont `simuler_affectation` et `modifier_affectation`.
+Deux routes : `GET /api/postes/{posteId}/simulation` chiffre (« Aperçu » et « Vers un autre siège… » de « Remplacer », dans le panneau du siège ; un `GET`, donc ouvert au lecteur), `POST /api/postes/{posteId}/deplacement` écrit. L'ancienne simulation en `POST` a quitté l'API en 5.0. Le geste se désigne par `?cible=P` (un siège) ou `?animateur=A` (une personne). Les outils MCP sont `simuler_affectation` et `modifier_affectation`.
 
 La simulation ne persiste rien. Sans corps, elle lit le verdict sur les règles de l'édition, celles que l'organisateur a désactivées comprises : l'appelant n'a pas à les fournir. L'écriture porte sur le plan enregistré ; `&occupant=X` dit qui l'appelant croit sur le siège de départ, et si quelqu'un d'autre l'occupe, c'est `409` sans écriture.
 

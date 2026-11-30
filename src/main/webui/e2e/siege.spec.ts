@@ -1,6 +1,7 @@
 // The Siège panel of the Planning page (#711), driven through the browser: its
-// two gestures, « Simuler un changement » — the suggestions, the before and
-// after, « Appliquer » — and « Expliquer », a lecteur's too; the bench became
+// gestures, « Remplacer » — the candidates, each « Affecter » or « Aperçu »
+// with the before and after, then « Appliquer » — and « Expliquer », a
+// lecteur's too; the bench became
 // its « Voir tout le banc », and a hole is filled from the screen that shows it.
 //
 // The bench shipped with a bug no unit test could have seen, because it lived
@@ -116,7 +117,7 @@ test('un siège vide se remplit depuis la Journée : « Placer » affecte et ver
       waitUntil: 'domcontentloaded',
     });
     await expect(panneau(page)).toContainText('Place vide');
-    await panneau(page).getByRole('button', { name: 'Simuler un changement' }).click();
+    await panneau(page).getByRole('button', { name: 'Pourvoir' }).click();
     await panneau(page).getByRole('button', { name: 'Voir tout le banc' }).click();
 
     const dialogue = page.getByRole('dialog', { name: 'Qui peut tenir ce siège ?' });
@@ -159,7 +160,7 @@ test('un siège vide se remplit depuis la Journée : « Placer » affecte et ver
   }
 });
 
-test('« Simuler un changement » montre l’avant et l’après, puis « Appliquer » écrit ce changement', async ({
+test('« Remplacer » puis « Aperçu » montre l’avant et l’après, puis « Appliquer » écrit ce changement', async ({
   browser,
 }) => {
   const page = await pageAdmin(browser, admin);
@@ -168,10 +169,10 @@ test('« Simuler un changement » montre l’avant et l’après, puis « Appliq
       waitUntil: 'domcontentloaded',
     });
     await expect(panneau(page)).toContainText('Alice');
-    await panneau(page).getByRole('button', { name: 'Simuler un changement' }).click();
+    await panneau(page).getByRole('button', { name: 'Remplacer' }).click();
     // Denis is free that day: a viable replacement, simulated before anything is written.
     await panneau(page)
-      .getByRole('button', { name: /^Simuler : Denis/ })
+      .getByRole('button', { name: /^Aperçu : Denis/ })
       .click();
     await expect(panneau(page)).toContainText('Donner ce siège à Denis');
     await expect(panneau(page)).toContainText('Score avant');
@@ -206,9 +207,9 @@ test('un lecteur simule et fait expliquer, sans pouvoir appliquer', async ({ pag
   await expect(panneau(page).getByRole('heading', { name: 'Pourquoi lui ?' })).toBeVisible();
   await expect(panneau(page)).not.toContainText('Erreur');
 
-  await panneau(page).getByRole('button', { name: 'Simuler un changement' }).click();
+  await panneau(page).getByRole('button', { name: 'Remplacer' }).click();
   await panneau(page)
-    .getByRole('button', { name: /^Simuler : Denis/ })
+    .getByRole('button', { name: /^Aperçu : Denis/ })
     .click();
   await expect(panneau(page)).toContainText('Score avant');
   await expect(panneau(page).getByRole('button', { name: 'Appliquer' })).toHaveCount(0);

@@ -175,7 +175,7 @@ describe('score wording', () => {
 
   it('words the levels that moved, signed', () => {
     expect(scoreEffect({ hardScore: 1, mediumScore: -2, softScore: 0 })).toBe(
-      '+1 règle dure · -2 qualité',
+      '+1 règle obligatoire · -2 qualité',
     );
     expect(scoreEffect({ hardScore: 0, mediumScore: 0, softScore: 0 })).toBe(
       'sans effet sur le score',

@@ -1,5 +1,5 @@
-// The Siège panel over mocked services: what it shows of a seat, its two
-// « et si » gestures — « Simuler un changement » and « Expliquer » — and the
+// The Siège panel over mocked services: what it shows of a seat, « Remplacer »
+// with its « Affecter » and « Aperçu », « Expliquer », and the
 // writes beside them, on a held seat and on an empty one, what each one calls,
 // what a lecteur may do, and what it says is left to do afterwards. The words themselves are
 // `seat.spec.ts`'s; the bench dialog is `bench-dialog.spec.ts`'s.
@@ -208,9 +208,9 @@ describe('SeatPanel', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  /** « Simuler un changement » opened, its suggestions read. */
+  /** « Remplacer » (« Pourvoir » on an empty seat) opened, its candidates read. */
   async function openSimulation(root: HTMLElement): Promise<void> {
-    button(root, 'Simuler un changement').click();
+    root.querySelector<HTMLButtonElement>('.siege-panel-actions button[aria-expanded]')!.click();
     await vi.waitFor(() => expect(postesApi.suggestions).toHaveBeenCalled());
     await fixture.whenStable();
   }
@@ -257,13 +257,7 @@ describe('SeatPanel', () => {
   it('offers the two gestures of a held seat and the writes beside them, the fiche among them', async () => {
     const root = await mount('P1');
 
-    for (const label of [
-      'Simuler un changement',
-      'Expliquer',
-      'Libérer',
-      'Marquer absent',
-      'Verrouiller',
-    ]) {
+    for (const label of ['Remplacer', 'Expliquer', 'Libérer', 'Marquer absent', 'Verrouiller']) {
       expect(button(root, label).disabled).toBe(false);
     }
     expect(root.querySelector('a[href="/animateurs/a1"]')).not.toBeNull();
@@ -364,7 +358,7 @@ describe('SeatPanel', () => {
 
     await openSimulation(root);
     expect(postesApi.suggestions).toHaveBeenCalledWith('P1');
-    byLabel(root, 'Simuler : Bruno Petit sur ce siège').click();
+    byLabel(root, 'Aperçu : Bruno Petit sur ce siège').click();
     await fixture.whenStable();
     expect(root.textContent).toContain('Donner ce siège à Bruno Petit');
     expect(root.textContent).toContain('Score avant : -1/0/0 · après : 0/-2/0');
@@ -409,11 +403,39 @@ describe('SeatPanel', () => {
     expect(button(root, 'Expliquer').disabled).toBe(false);
     expect(button(root, 'Libérer').disabled).toBe(true);
     await openSimulation(root);
-    byLabel(root, 'Simuler : Bruno Petit sur ce siège').click();
+    byLabel(root, 'Aperçu : Bruno Petit sur ce siège').click();
     await fixture.whenStable();
 
     expect(root.textContent).toContain('Donner ce siège à Bruno Petit');
     expect(() => button(root, 'Appliquer')).toThrow();
+    expect(byLabel(root, 'Affecter Bruno Petit à ce siège')).toBeNull();
+  });
+
+  it('« Affecter » hands the seat over at once, from the holder shown, and says what it cost', async () => {
+    postesApi.applyRepair.mockResolvedValue(undefined);
+    const root = await mount('P1');
+    expect(button(root, 'Remplacer')).toBeTruthy();
+
+    await openSimulation(root);
+    expect(root.textContent).not.toContain('évalué');
+    byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+
+    await vi.waitFor(() => expect(postesApi.applyRepair).toHaveBeenCalledWith('P1', 'b1', 'a1'));
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Bruno Petit prend ce siège.');
+    expect(root.textContent).toContain('perd 2');
+  });
+
+  it('« Affecter » on an empty seat places and keeps the person, unless unticked', async () => {
+    postesApi.place.mockResolvedValue({ delta: ZERO, animateurSourceId: null });
+    const root = await mount('P2');
+    expect(button(root, 'Pourvoir')).toBeTruthy();
+
+    await openSimulation(root);
+    byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+
+    await vi.waitFor(() => expect(postesApi.place).toHaveBeenCalledWith('P2', 'b1'));
+    await vi.waitFor(() => expect(verrous.create).toHaveBeenCalled());
   });
 
   it('says what the server wants read about a lock it laid', async () => {
@@ -562,7 +584,7 @@ describe('SeatPanel', () => {
     const root = await mount('P2');
 
     await openSimulation(root);
-    byLabel(root, 'Simuler : Bruno Petit sur ce siège').click();
+    byLabel(root, 'Aperçu : Bruno Petit sur ce siège').click();
     await fixture.whenStable();
     expect(root.textContent).toContain('Placer Bruno Petit sur ce siège');
     root.querySelector<HTMLInputElement>('mat-checkbox input')!.click();
@@ -582,7 +604,7 @@ describe('SeatPanel', () => {
     await openSimulation(root);
     button(root, 'Voir tout le banc').click();
     expect(dialog.open.mock.calls[0][1].data.offerPlacement).toBe(false);
-    byLabel(root, 'Simuler : Bruno Petit sur ce siège').click();
+    byLabel(root, 'Aperçu : Bruno Petit sur ce siège').click();
     await fixture.whenStable();
     expect(button(root, 'Appliquer').disabled).toBe(true);
     expect(root.textContent).toContain('Une résolution est en cours');

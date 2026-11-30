@@ -4,25 +4,27 @@ Vous relisez le planning journée par journée, vous corrigez un siège à la ma
 
 ## Corriger un siège avec le panneau Siège
 
-Un clic sur n'importe quelle case de la page Planning (un nom ou un siège libre du tableau, une vacation du rail, un stand de la carte) ouvre à côté le **panneau de ce siège** : le stand, le créneau, la personne, les verrous, et deux gestes.
+Un clic sur n'importe quelle case de la page Planning (un nom ou un siège libre du tableau, une vacation du rail, un stand de la carte) ouvre à côté le **panneau de ce siège** : le stand, le créneau, la personne, les verrous, et ses gestes.
 
-### Simuler un changement
+### Remplacer
 
-« Simuler un changement » essaie un changement sans rien écrire.
+« Remplacer » (« Pourvoir » sur un siège vide) cherche qui peut prendre ce siège.
 
-1. Le panneau propose les meilleurs remplaçants (sur un siège vide, les meilleures personnes à placer), avec leur effet sur le score. Sur un siège tenu, « Vers un autre siège… » choisit plutôt un siège libre où déplacer la personne, ou celui d'une personne avec qui l'échanger : c'est aussi le geste du *Tableau* et du *Rail*.
-2. « Simuler » montre **l'avant et l'après** : le score, ce que le changement règle sur ce siège et ce qu'il y abîme. Un changement qui casserait une règle impérative est annoncé « Refusé », en la nommant, et ne s'applique pas.
-3. « Appliquer » écrit exactement ce changement. Sur un siège vide, la case « La garder au prochain calcul » (cochée par défaut) le protège aussi du prochain calcul.
+1. Le panneau propose les meilleurs remplaçants (sur un siège vide, les meilleures personnes à placer), avec leur effet sur le score.
+2. « Affecter » écrit le changement aussitôt, en un clic. S'il coûte en qualité, le panneau le dit. Sur un siège vide, la case « La garder au prochain calcul » (cochée par défaut) protège aussi la personne placée du prochain calcul. Aucun e-mail ne part de ce geste.
+3. « Aperçu » montre d'abord **l'avant et l'après** : le score, ce que le changement règle sur ce siège et ce qu'il y abîme ; « Appliquer » écrit alors exactement ce changement.
+
+Sur un siège tenu, « Vers un autre siège… » choisit plutôt un siège libre où déplacer la personne, ou celui d'une personne avec qui l'échanger : l'aperçu s'affiche, puis « Appliquer ». Un changement qui casserait une règle obligatoire est annoncé « Refusé », en la nommant, et ne s'applique pas.
 
 « Voir tout le banc » montre tout le monde : qui n'est de service nulle part, et quelle règle empêcherait chacun de tenir la place. Sur un siège vide, « Placer » y affecte directement une personne.
 
 ### Expliquer, libérer, verrouiller
 
-Sur un siège tenu, « Expliquer » dit en phrases pourquoi cette personne est là : les règles en défaut sur ce siège, lues avec les réglages de l'édition. Le panneau offre aussi *Libérer* (en gardant la personne à l'écart de ce créneau au prochain calcul, case cochée par défaut), *Marquer absent*, verrouiller ou déverrouiller, et l'accès à la fiche de la personne. Appliquer et libérer ne touchent le siège que s'il est encore tenu par la personne affichée.
+Sur un siège tenu, « Expliquer » dit en phrases pourquoi cette personne est là : les règles en défaut sur ce siège, lues avec les réglages de l'édition. Le panneau offre aussi *Libérer* (en gardant la personne à l'écart de ce créneau au prochain calcul, case cochée par défaut), *Marquer absent*, verrouiller ou déverrouiller, et l'accès à la fiche de la personne. Affecter, appliquer et libérer ne touchent le siège que s'il est encore tenu par la personne affichée.
 
 ### Ce que l'application vérifie pour vous
 
-Un changement appliqué (depuis le panneau, l'écran Aujourd'hui ou un assistant) est **simulé à nouveau avant d'écrire**. Il est refusé s'il casse une règle impérative (nommée), sur un créneau déjà commencé, sur un siège verrouillé et pendant un calcul ; s'il coûte en qualité, l'application le dit. *Libérer* passe toujours : marquer une absence le jour J ne doit jamais être bloqué par le plan qu'on répare. Ensuite, le panneau propose de prévenir les personnes concernées (le changement n'est pas publié) et, si une place est restée vide, de corriger le reste par un recalcul partiel.
+Un changement appliqué (depuis le panneau, l'écran Aujourd'hui ou un assistant) est **simulé à nouveau avant d'écrire**. Il est refusé s'il casse une règle obligatoire (nommée), sur un créneau déjà commencé, sur un siège verrouillé et pendant un calcul ; s'il coûte en qualité, l'application le dit. *Libérer* passe toujours : marquer une absence le jour J ne doit jamais être bloqué par le plan qu'on répare. Ensuite, le panneau propose de prévenir les personnes concernées (le changement n'est pas publié) et, si une place est restée vide, de corriger le reste par un recalcul partiel.
 
 ## Changer l'état d'une journée
 

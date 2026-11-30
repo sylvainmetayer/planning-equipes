@@ -306,7 +306,7 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.results.term.pourquoiLui:« Expliquer »`,
-              text: $localize`:@@aide.results.def.pourquoiLui:« Expliquer », sur le siège d'un animateur affecté, explique cette affectation précise : les règles respectées ou non pour ce poste, dans le panneau du siège de la page Planning. « Simuler un changement » cherche aussi qui pourrait le remplacer, et ne propose que les remplacements qui n'introduisent aucun écart dur, chacun avec son effet sur le score. La recherche est bornée et annonce combien de candidats elle a évalués : une liste courte ne prouve pas qu'il n'existe rien d'autre.`,
+              text: $localize`:@@aide.results.def.pourquoiLui:« Expliquer », sur le siège d'un animateur affecté, explique cette affectation précise : les règles respectées ou non pour ce poste, dans le panneau du siège de la page Planning. « Remplacer » cherche aussi qui pourrait le remplacer, et ne propose que les remplacements qui n'enfreignent aucune règle obligatoire, chacun avec son effet sur le score. La recherche est bornée et annonce combien de candidats elle a évalués : une liste courte ne prouve pas qu'il n'existe rien d'autre.`,
             },
           ],
         },

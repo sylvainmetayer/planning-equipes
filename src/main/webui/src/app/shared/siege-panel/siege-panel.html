@@ -52,11 +52,15 @@
       </p>
     }
 
-    <!-- The two « et si » gestures: both read only, a lecteur's too. -->
+    <!-- « Remplacer » reads the candidates (a lecteur's too); « Affecter » on one writes. -->
     <div class="siege-panel-actions">
       <button matButton="tonal" type="button" [attr.aria-expanded]="simulating()" (click)="toggleSimulation()">
-        <mat-icon>science</mat-icon>
-        <ng-container i18n="@@siege.simuler">Simuler un changement</ng-container>
+        <mat-icon>person_search</mat-icon>
+        @if (seat.animateur) {
+          <ng-container i18n="@@siege.remplacer">Remplacer</ng-container>
+        } @else {
+          <ng-container i18n="@@siege.pourvoir">Pourvoir</ng-container>
+        }
       </button>
       @if (seat.animateur) {
         <button matButton="tonal" type="button" [attr.aria-expanded]="explaining()" (click)="toggleExplanation()">
@@ -99,21 +103,14 @@
 
     @if (simulating()) {
       <section class="siege-panel-section">
-        <h3 class="siege-panel-subtitle" i18n="@@siege.simuler.titre">Simuler un changement</h3>
+        <h3 class="siege-panel-subtitle" i18n="@@siege.remplacer.titre">Qui peut prendre ce siège ?</h3>
+        @if (!seat.animateur && !lectureSeule()) {
+          <mat-checkbox [checked]="keepPlacement()" (change)="keepPlacement.set($event.checked)"
+                        i18n="@@banc.dialog.garder">La garder au prochain calcul</mat-checkbox>
+        }
         @if (suggestions(); as found) {
-          <p class="siege-panel-muted" i18n="@@affectationExplanation.repairCost">
-            {{ found.suggestions.length }} remplacement(s) viable(s), sur
-            {{ found.candidatsEvalues }} candidat(s) évalué(s) parmi
-            {{ found.candidatsEligibles }} éligible(s).
-          </p>
-          @if (truncated()) {
-            <p class="siege-panel-muted" i18n="@@affectationExplanation.repairTruncated">
-              Recherche arrêtée au plafond de {{ found.plafond }} candidats : ce sont les
-              meilleurs de ceux évalués, pas une réponse exhaustive.
-            </p>
-          }
           @if (best().length === 0) {
-            <p i18n="@@affectationExplanation.repairNone">Aucun remplacement possible sans introduire d'écart dur.</p>
+            <p i18n="@@siege.remplacer.aucun">Personne ne peut prendre ce siège sans enfreindre une règle obligatoire.</p>
           } @else {
             <ul class="siege-panel-candidates">
               @for (suggestion of best(); track suggestion.animateurId) {
@@ -122,13 +119,22 @@
                     <strong>{{ name(suggestion.animateurId) }}</strong>
                     <span class="siege-panel-muted">{{ scoreText(suggestion) }}</span>
                   </span>
-                  <button matButton="tonal" type="button" [disabled]="simulationLoading()"
+                  @if (!lectureSeule()) {
+                    <button matButton="filled" type="button" [disabled]="writesDisabled() || simulationLoading()"
+                            [attr.aria-label]="assignLabel(suggestion)" (click)="assign(suggestion)">
+                      <ng-container i18n="@@jourJ.suggestions.affecter">Affecter</ng-container>
+                    </button>
+                  }
+                  <button matButton type="button" [disabled]="simulationLoading()"
                           [attr.aria-label]="simulateLabel(suggestion)" (click)="simulateSuggestion(suggestion)">
-                    <ng-container i18n="@@siege.simuler.voir">Simuler</ng-container>
+                    <ng-container i18n="@@siege.apercu">Aperçu</ng-container>
                   </button>
                 </li>
               }
             </ul>
+          }
+          @if (truncated()) {
+            <p class="siege-panel-muted" i18n="@@siege.remplacer.tronque">Les meilleurs des {{ found.candidatsEvalues }} premiers candidats examinés : « Voir tout le banc » montre tout le monde.</p>
           }
         }
         <div class="siege-panel-actions">
@@ -151,7 +157,7 @@
             @if (change.breaks.length > 0) {
               <p class="siege-panel-warning">
                 <mat-icon inline aria-hidden="true">block</mat-icon>
-                <ng-container i18n="@@siege.simuler.refuse">Refusé : ce changement casserait une règle dure.</ng-container>
+                <ng-container i18n="@@siege.simuler.refuse">Refusé : ce changement enfreindrait une règle obligatoire.</ng-container>
               </p>
               <ul class="siege-panel-rules">
                 @for (rule of change.breaks; track rule) {
@@ -166,10 +172,6 @@
               <p><ng-container i18n="@@siege.simuler.nouveau">Nouvel écart sur ce siège :</ng-container> {{ change.raised.join(', ') }}</p>
             }
             @if (change.breaks.length === 0 && !lectureSeule()) {
-              @if (!seat.animateur) {
-                <mat-checkbox [checked]="keepPlacement()" (change)="keepPlacement.set($event.checked)"
-                              i18n="@@banc.dialog.garder">La garder au prochain calcul</mat-checkbox>
-              }
               <div class="siege-panel-actions">
                 <button matButton="filled" type="button" [disabled]="writesDisabled()" (click)="applyPreview()">
                   <ng-container i18n="@@siege.simuler.appliquer">Appliquer</ng-container>

@@ -457,14 +457,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   the plan meanwhile —, Escape handled on the panel itself; on the rail, whose
   shift labels and names are out of the tab order, Enter or Space on a line
   opens it; the table is one tab stop too, its names, free seats and stands
-  walked by the arrows): two
-  « et si » gestures, reads a lecteur makes too — « Simuler un changement »
-  (the repair suggestions of `GET /api/postes/{id}/suggestions`, « Vers un
-  autre siège… » through the move dialog scored by `GET …/simulation`, the
-  before and after of the one chosen over the pure `suggestionPreview` and `movePreview` of
-  `seat.ts`, then « Appliquer » through the usual move, hand-over or
-  placement write — hidden to a lecteur, disabled while a solve or a lock
-  holds the seat —, and « Voir tout le banc », `bench-dialog.ts`, whose
+  walked by the arrows): « Remplacer » (« Pourvoir » on an empty seat; its
+  reads a lecteur makes too — the repair suggestions of
+  `GET /api/postes/{id}/suggestions`, each with « Affecter », written at once
+  through the usual hand-over or placement, and « Aperçu », the before and
+  after over the pure `suggestionPreview` of `seat.ts`, « Vers un autre
+  siège… » through the move dialog scored by `GET …/simulation` and shown by
+  `movePreview`, then « Appliquer » — the writes hidden to a lecteur, disabled
+  while a solve or a lock holds the seat —, and « Voir tout le banc », `bench-dialog.ts`, whose
   « Placer » on an empty seat — offered to nobody a lock or a started
   timeslot would refuse — seats and, ticked by default, locks) and
   « Expliquer » (the rules the holder breaks, read on demand); beside them
