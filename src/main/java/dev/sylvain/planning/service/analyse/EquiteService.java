@@ -70,7 +70,7 @@ import java.util.stream.Collectors;
 public class EquiteService {
 
     /** Column keys of the JSON line, as the screen and the CSV name them. */
-    static final String HEURES_TOTAL = "heuresTotal";
+    public static final String HEURES_TOTAL = "heuresTotal";
 
     static final String HEURES_SOIREE = "heuresSoiree";
     static final String HEURES_WEEK_END = "heuresWeekEnd";
@@ -118,10 +118,13 @@ public class EquiteService {
 
     /** The table over the persisted plan, under the organiser's current parameters and toggles. */
     public RapportEquite rapport() {
+        return rapport(persistenceService.loadPersistedPlanning());
+    }
+
+    /** The table over the given plan (the published one, say), under the organiser's current parameters and toggles. */
+    public RapportEquite rapport(PlanningEvenement planning) {
         return compute(
-                persistenceService.loadPersistedPlanning(),
-                referenceDataService.getParametresLegaux(),
-                referenceDataService.getContraintesDesactivees());
+                planning, referenceDataService.getParametresLegaux(), referenceDataService.getContraintesDesactivees());
     }
 
     /**

@@ -1795,6 +1795,7 @@ service.espace.TeammateRequestService$TeammateRequestView.nature
 service.espace.TeammateRequestService$TeammateRequestView.status
 service.espace.TeammateRequestService$ValidatedCarpool.avertissements
 service.espace.TeammateRequestService$ValidatedCarpool.request
+service.export.ArchiveEvenementService$ArchiveAvailability.bilanDisponible
 service.export.ArchiveEvenementService$ArchiveAvailability.planResolu
 service.export.ArchiveEvenementService$ArchiveAvailability.publie
 service.export.ArchiveEvenementService$ArchiveAvailability.resolutionEnCours

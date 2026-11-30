@@ -10,6 +10,7 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.export.ArchiveEvenementService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.testing.PhaseReset;
 import io.agroal.api.AgroalDataSource;
@@ -65,6 +66,12 @@ class ArchiveEvenementResourceTest {
 
     @Inject
     AgroalDataSource dataSource;
+
+    @Inject
+    ArchiveEvenementService archive;
+
+    @Inject
+    EditionContext editionContext;
 
     @BeforeEach
     void seed() throws SQLException {
@@ -189,6 +196,31 @@ class ArchiveEvenementResourceTest {
         assertThat(text(heures)).startsWith("\uFEFFSource : plan publié le ");
     }
 
+    /** Every figure of the summary reads the publication: a plan edited after it moves none of them. */
+    @Test
+    void theSummaryDoesNotMoveWhenThePlanIsEditedAfterThePublication() {
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .when()
+                .post("/api/planning/publication")
+                .then()
+                .statusCode(200);
+        int before =
+                editionContext.executeIn(defaultEdition, () -> archive.bilan().animateurs());
+        assertThat(before).isEqualTo(2);
+
+        Animateur alice = new Animateur("ARCH-A", "Alice", "Martin", LocalDate.of(1990, 1, 1), false);
+        Stand stand = new Stand("ARCH-S1", "Stand des archives", Set.of("STRATEGIE"), 1, 2, false);
+        Creneau matin = new Creneau(9701L, 1, SAMEDI, LocalTime.of(9, 0), LocalTime.of(12, 0));
+        PosteAffectation seat = new PosteAffectation("ARCH-P1", stand, matin);
+        seat.setAnimateur(alice);
+        persistence.persist(new PlanningEvenement(SAMEDI, List.of(alice), List.of(seat)));
+
+        assertThat(editionContext.executeIn(
+                        defaultEdition, () -> archive.bilan().animateurs()))
+                .isEqualTo(before);
+    }
+
     @Test
     void theScenarioOfTheArchiveImportsIntoAnEmptyEdition() throws IOException {
         byte[] scenario = unzip(given().header("X-Edition-Id", "E1")
@@ -296,6 +328,18 @@ class ArchiveEvenementResourceTest {
     }
 
     @Test
+    void theSummaryIsRefusedWhileNothingIsPublished() {
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get(ARCHIVE + "?bilan=true")
+                .then()
+                .statusCode(400)
+                .body(
+                        "message",
+                        equalTo("Le bilan n'est possible qu'une fois le dernier jour passé et un plan publié."));
+    }
+
+    @Test
     void theHistoryNamesThePartsTheArchiveCarried() {
         given().header("X-Edition-Id", "E1")
                 .when()
@@ -349,6 +393,7 @@ class ArchiveEvenementResourceTest {
                 .then()
                 .statusCode(200)
                 .body("planResolu", equalTo(true))
+                .body("bilanDisponible", equalTo(false))
                 .body("resolutionEnCours", equalTo(false));
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)

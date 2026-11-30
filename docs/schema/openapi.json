@@ -1250,11 +1250,14 @@
           "publie" : {
             "type" : "boolean"
           },
+          "bilanDisponible" : {
+            "type" : "boolean"
+          },
           "resolutionEnCours" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "planResolu", "publie", "resolutionEnCours" ]
+        "required" : [ "planResolu", "publie", "bilanDisponible", "resolutionEnCours" ]
       },
       "AuteurView" : {
         "type" : "object",
@@ -18136,6 +18139,12 @@
     "/api/exports/archive-evenement" : {
       "get" : {
         "parameters" : [ {
+          "name" : "bilan",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "name" : "equite",
           "in" : "query",
           "schema" : {

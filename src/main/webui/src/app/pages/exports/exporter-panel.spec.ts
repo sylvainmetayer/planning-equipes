@@ -32,7 +32,12 @@ describe('ExporterPanel', () => {
   // The archive card has its own spec; here it only has to render.
   const archiveApi = {
     availability: vi.fn(() =>
-      Promise.resolve({ planResolu: true, publie: true, resolutionEnCours: false }),
+      Promise.resolve({
+        planResolu: true,
+        publie: true,
+        bilanDisponible: true,
+        resolutionEnCours: false,
+      }),
     ),
     telecharger: vi.fn(),
   };
