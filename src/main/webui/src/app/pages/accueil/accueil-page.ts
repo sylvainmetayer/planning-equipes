@@ -42,7 +42,16 @@ import { ScoreReadingPanel } from '../../shared/lecture-score';
 import { PhaseEditionControl } from '../../shared/phase-edition-control';
 import { VoirPlanningButton } from '../../shared/voir-planning-button';
 import { entryOrder } from '../../shared/empty-state';
+import { editionScopedKey } from '../../core/edition-courante';
+import {
+  defaultPanelStorage,
+  readPanelCollapsed,
+  writePanelCollapsed,
+} from '../../core/panel-collapse';
 import { FilAccueil } from './fil-accueil';
+
+/** Folded state of « À traiter aujourd'hui »: a per-edition flag, nothing nominative. */
+export const A_TRAITER_FOLDED_STORAGE_KEY = 'planning-equipes.accueil.aTraiterReplie';
 
 /** The place of this page the bell lands on. */
 const ANCHOR = 'a-traiter';
@@ -177,6 +186,8 @@ export class AccueilPage {
     effect(() => {
       const anchor = this.fragment();
       if (anchor === ANCHOR) {
+        // A folded block cannot be scrolled to: a link naming it opens it.
+        this.aTraiterFolded.set(false);
         afterNextRender(() => this.scrollTo(anchor), { injector: this.injector });
       }
     });
@@ -238,6 +249,20 @@ export class AccueilPage {
 
   private scrollTo(anchor: string): void {
     this.document.getElementById(anchor)?.scrollIntoView?.({ block: 'start' });
+  }
+
+  protected readonly aTraiterFolded = signal(
+    readPanelCollapsed(defaultPanelStorage(), editionScopedKey(A_TRAITER_FOLDED_STORAGE_KEY)),
+  );
+
+  protected toggleATraiter(): void {
+    const folded = !this.aTraiterFolded();
+    this.aTraiterFolded.set(folded);
+    writePanelCollapsed(
+      defaultPanelStorage(),
+      editionScopedKey(A_TRAITER_FOLDED_STORAGE_KEY),
+      folded,
+    );
   }
 
   protected toggleChecklist(): void {

@@ -38,7 +38,7 @@ The home screen takes the shape of the moment. **During preparation**, it is a l
 
 At the top of the home screen, "To handle today" gathers what awaits a decision that day: availability declarations, swaps to rule on (flagged once past the configured age), unreviewed days of the coming week, silent people to remind, data modified since the solve, people to notify, and what could not go out as long as the cause remains (a day-before reminder to a fiche still without an address, a reminder to someone still silent, a failed night backup, a published schedule whose sending failed). Each line opens the screen with its filter set.
 
-The bell in the toolbar opens this area, which ends with **a single feed of alerts and messages**: the plan's alerts (night sends, weather alert, people to notify after a removed exclusion), blockers (the mandatory rules the last solve could not keep, with a link to Diagnostic › Problems), referential coherence anomalies and the history of the application's messages. It is sorted from most serious to most recent, and a filter by type, kept in the address, narrows it.
+The bell in the toolbar opens this area, which ends with **a single feed of alerts and messages**: the plan's alerts (night sends, weather alert, people to notify after a removed exclusion), blockers (the mandatory rules the last solve could not keep, with a link to Diagnostic › Problems), referential coherence anomalies and the history of the application's messages. It is sorted from most serious to most recent, and a filter by type, kept in the address, narrows it. A click on the title folds or unfolds the area; folded, its title keeps the item count, and this browser remembers the choice, edition by edition.
 
 ## Who uses it
 

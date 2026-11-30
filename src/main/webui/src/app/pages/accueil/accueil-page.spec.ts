@@ -406,6 +406,38 @@ describe('AccueilPage', () => {
     );
   });
 
+  it("folds « À traiter aujourd'hui » on a click, keeps the count, remembers it per edition", async () => {
+    localStorage.setItem('planning-equipes.editionId', '7');
+    editionsApi.etat.mockResolvedValue(
+      etat({ aTraiter: { ...etat().aTraiter, echangesAArbitrer: 2, echangesEnAlerte: 1 } }),
+    );
+    const page = createPage();
+    await vi.waitFor(() =>
+      expect(element().querySelector('.accueil-a-traiter-liste')).not.toBeNull(),
+    );
+    const bascule = () =>
+      element().querySelector<HTMLButtonElement>('#a-traiter button.accueil-a-traiter-bascule')!;
+    const corps = () => element().querySelector<HTMLElement>('#accueil-a-traiter-corps')!;
+    expect(bascule().getAttribute('aria-expanded')).toBe('true');
+    expect(corps().hidden).toBe(false);
+
+    const n = page['today']().length;
+    bascule().click();
+    expect(bascule().getAttribute('aria-expanded')).toBe('false');
+    expect(corps().hidden).toBe(true);
+    expect(bascule().textContent).toContain(`(${n})`);
+    expect(Object.entries(localStorage).filter(([k]) => k.includes('aTraiterReplie'))).toEqual([
+      [expect.stringMatching(/aTraiterReplie\.7$/), 'true'],
+    ]);
+
+    fixture.destroy();
+    createPage();
+    await vi.waitFor(() => expect(bascule()).not.toBeNull());
+    expect(bascule().getAttribute('aria-expanded')).toBe('false');
+    bascule().click();
+    expect(corps().hidden).toBe(false);
+  });
+
   it("keeps « À traiter aujourd'hui » where the bell lands, its list only when something waits", async () => {
     editionsApi.etat.mockResolvedValueOnce(etat());
     const page = createPage();
