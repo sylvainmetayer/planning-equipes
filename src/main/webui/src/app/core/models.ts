@@ -4810,6 +4810,18 @@ export interface AnimateurAffecte {
   nomAffiche: string;
   postesRestants: number;
   absent: boolean;
+  /** The seat under way, or the next one; `null` when none is left today. */
+  prochainPoste: PersonSeat | null;
+}
+
+/** Where somebody is now or goes next; the teammates are first names only. */
+export interface PersonSeat {
+  standNom: string;
+  lieu: string | null;
+  heureDebut: string;
+  heureFin: string;
+  enCours: boolean;
+  coequipiers: string[];
 }
 
 /** An unstaffed seat on a remaining timeslot. */

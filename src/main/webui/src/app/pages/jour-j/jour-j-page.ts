@@ -42,6 +42,7 @@ import {
   aucuneSuggestion,
   blocageDuPoste,
   chargeRestante,
+  positionPersonne,
   searchPeople,
   dayCounters,
   dejaDeService,
@@ -114,6 +115,7 @@ export class JourJPage implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
   protected readonly telHref = telHref;
+  protected readonly position = positionPersonne;
 
   private readonly jourJ = inject(JourJService);
   private readonly postesApi = inject(PostesApi);

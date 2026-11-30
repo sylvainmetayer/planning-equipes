@@ -42,7 +42,20 @@ function etat(overrides: Partial<EtatJourJ> = {}): EtatJourJ {
       { id: 2, date: '2026-07-08', heureDebut: '14:00:00', heureFin: '18:00:00', enCours: false },
     ],
     animateursDeService: [
-      { animateurId: 'A1', nomAffiche: 'Alice Referente', postesRestants: 1, absent: false },
+      {
+        animateurId: 'A1',
+        nomAffiche: 'Alice Referente',
+        postesRestants: 1,
+        absent: false,
+        prochainPoste: {
+          standNom: 'Stand stratégie',
+          lieu: 'Mairie',
+          heureDebut: '14:00:00',
+          heureFin: '18:00:00',
+          enCours: false,
+          coequipiers: ['Bruno'],
+        },
+      },
     ],
     postesAPourvoir: [],
     absences: [],
@@ -276,6 +289,37 @@ describe('JourJPage', () => {
     expect(jourJ.marquerAbsent).toHaveBeenCalledWith('A1', '', undefined);
     expect(jourJ.suggestions).toHaveBeenCalledWith('P2');
     expect(text()).toContain('Stand stratégie');
+  });
+
+  it('shows where the person found is, and their teammates on demand', async () => {
+    await rendre(etat());
+    await search('alice');
+
+    expect(text()).toContain('Ensuite : Stand stratégie · Mairie · 14:00 – 18:00');
+    expect(racine().querySelector('.jour-j-coequipiers')!.textContent).toContain('Bruno');
+    await search('bruno');
+    expect(text()).toContain('Rien de prévu pour la suite de la journée');
+  });
+
+  it('says an absent person is absent, never where they are now', async () => {
+    await rendre(
+      etat({
+        animateursDeService: [
+          {
+            animateurId: 'A1',
+            nomAffiche: 'Alice Referente',
+            postesRestants: 1,
+            absent: true,
+            prochainPoste: null,
+          },
+        ],
+      }),
+    );
+    await search('alice');
+
+    expect(text()).toContain('Déjà marqué absent');
+    expect(text()).not.toContain('En ce moment');
+    expect(text()).not.toContain('Rien de prévu');
   });
 
   it('marks and repairs an absence at the keyboard, the focus never thrown to the top', async () => {

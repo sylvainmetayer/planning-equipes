@@ -26,9 +26,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -176,7 +176,7 @@ public class JourJService {
                 restants.stream()
                         .map(creneau -> creneauJourJ(creneau, maintenant))
                         .toList(),
-                animateursAffectes(postesRestants, identites, absentIds),
+                animateursAffectes(postesRestants, identites, absentIds, maintenant),
                 postesAPourvoir(postesRestants, nouveaux),
                 absences,
                 nommes(identites),
@@ -625,20 +625,85 @@ public class JourJService {
                 isUnderWay(creneau, maintenant));
     }
 
-    private static List<AnimateurAffecte> animateursAffectes(
-            List<PosteAffectation> postesRestants, Map<String, Identite> identites, Set<String> absents) {
-        Map<String, Integer> comptes = new LinkedHashMap<>();
+    static List<AnimateurAffecte> animateursAffectes(
+            List<PosteAffectation> postesRestants,
+            Map<String, Identite> identites,
+            Set<String> absents,
+            LocalDateTime maintenant) {
+        Map<String, List<PosteAffectation>> parAnimateur = new LinkedHashMap<>();
         for (PosteAffectation poste : postesRestants) {
             if (poste.getAnimateur() != null) {
-                comptes.merge(poste.getAnimateur().getId(), 1, Integer::sum);
+                parAnimateur
+                        .computeIfAbsent(poste.getAnimateur().getId(), id -> new ArrayList<>())
+                        .add(poste);
             }
         }
-        Set<String> vus = new HashSet<>(comptes.keySet());
-        return vus.stream()
-                .map(id -> new AnimateurAffecte(
-                        id, nomAffiche(identites.get(id), id), comptes.getOrDefault(id, 0), absents.contains(id)))
+        return parAnimateur.entrySet().stream()
+                .map(entree -> new AnimateurAffecte(
+                        entree.getKey(),
+                        nomAffiche(identites.get(entree.getKey()), entree.getKey()),
+                        entree.getValue().size(),
+                        absents.contains(entree.getKey()),
+                        // An absent person is said absent by the screen, never « en ce moment : stand ».
+                        absents.contains(entree.getKey())
+                                ? null
+                                : prochainPoste(
+                                        entree.getKey(),
+                                        entree.getValue(),
+                                        postesRestants,
+                                        identites,
+                                        absents,
+                                        maintenant)))
                 .sorted(Comparator.comparing(AnimateurAffecte::nomAffiche))
                 .toList();
+    }
+
+    /**
+     * Where somebody is, or goes next: the earliest of their seats not over —
+     * under way when its window has started at {@code maintenant} — with the
+     * first names of the others on the same stand and timeslot at the same
+     * moment (the two halves of a split seat are not together), absentees left out.
+     */
+    private static PersonSeat prochainPoste(
+            String animateurId,
+            List<PosteAffectation> siens,
+            List<PosteAffectation> tousLesPostes,
+            Map<String, Identite> identites,
+            Set<String> absents,
+            LocalDateTime maintenant) {
+        return siens.stream()
+                .filter(poste -> SeatSplit.window(poste) != null)
+                .min(Comparator.comparing((PosteAffectation poste) -> SeatSplit.window(poste)[0])
+                        .thenComparing(PosteAffectation::getId))
+                .map(poste -> new PersonSeat(
+                        poste.getStand().getNom(),
+                        poste.getStand().getEmplacement() == null
+                                ? null
+                                : poste.getStand().getEmplacement().getNom(),
+                        poste.heureDebutEffectif(),
+                        poste.heureFinEffectif(),
+                        !SeatSplit.window(poste)[0].isAfter(maintenant),
+                        tousLesPostes.stream()
+                                .filter(autre -> autre.getAnimateur() != null
+                                        && !animateurId.equals(
+                                                autre.getAnimateur().getId())
+                                        && !absents.contains(
+                                                autre.getAnimateur().getId())
+                                        && autre.overlaps(poste)
+                                        && autre.getStand()
+                                                .getId()
+                                                .equals(poste.getStand().getId())
+                                        && autre.getCreneau()
+                                                .getId()
+                                                .equals(poste.getCreneau().getId()))
+                                .map(autre -> identites.get(autre.getAnimateur().getId()))
+                                .filter(identite -> identite != null
+                                        && identite.prenom() != null
+                                        && !identite.prenom().isBlank())
+                                .map(Identite::prenom)
+                                .sorted()
+                                .toList()))
+                .orElse(null);
     }
 
     private List<PosteAPourvoir> postesAPourvoir(List<PosteAffectation> postesRestants, Set<String> nouveaux) {
@@ -718,7 +783,7 @@ public class JourJService {
         return complet.isBlank() ? fallback : complet;
     }
 
-    private record Identite(String prenom, String nom, String telephone) {}
+    record Identite(String prenom, String nom, String telephone) {}
 
     /* -------------------------------- Payloads ----------------------------- */
 
@@ -809,7 +874,27 @@ public class JourJService {
      * Somebody holding at least one seat over the remaining timeslots — the
      * list the operator picks the missing person from.
      */
-    public record AnimateurAffecte(String animateurId, String nomAffiche, int postesRestants, boolean absent) {}
+    public record AnimateurAffecte(
+            String animateurId,
+            String nomAffiche,
+            int postesRestants,
+            boolean absent,
+            @Schema(nullable = true) PersonSeat prochainPoste) {}
+
+    /**
+     * Where somebody is now or goes next, on the admin screen only (never over
+     * MCP): the stand, its location when it has one, the seat's hours and the
+     * first names of the teammates on the same stand and timeslot.
+     *
+     * @param enCours the seat's window has started and not ended
+     */
+    public record PersonSeat(
+            String standNom,
+            @Schema(nullable = true) String lieu,
+            LocalTime heureDebut,
+            LocalTime heureFin,
+            boolean enCours,
+            List<String> coequipiers) {}
 
     /**
      * An unstaffed seat on a remaining timeslot.

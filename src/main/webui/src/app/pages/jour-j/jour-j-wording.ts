@@ -8,6 +8,7 @@
 
 import type {
   AnimateurAffecte,
+  PersonSeat,
   CreneauJourJ,
   EtatJourJ,
   MuralAlert,
@@ -217,6 +218,22 @@ export interface PersonneTrouvee {
   /** Seats held over the remaining timeslots, 0 for somebody not on duty. */
   postesRestants: number;
   absent: boolean;
+  /** The seat under way, or the next one; `null` when none is left today. */
+  prochainPoste: PersonSeat | null;
+}
+
+/**
+ * Where somebody is, or goes next: « En ce moment : Stand · Lieu · jusqu'à 18:00 »,
+ * « Ensuite : Stand · Lieu · 14:00 – 18:00 », or the sentence saying nothing is left.
+ */
+export function positionPersonne(poste: PersonSeat | null): string {
+  if (!poste) {
+    return $localize`:@@aujourdhui.position.aucun:Rien de prévu pour la suite de la journée`;
+  }
+  const lieu = poste.lieu ? ` · ${poste.lieu}` : '';
+  return poste.enCours
+    ? $localize`:@@aujourdhui.position.enCours:En ce moment : ${poste.standNom}:stand:${lieu}:lieu: · jusqu'à ${formatHeure(poste.heureFin)}:heure:`
+    : $localize`:@@aujourdhui.position.ensuite:Ensuite : ${poste.standNom}:stand:${lieu}:lieu: · ${plage(poste.heureDebut, poste.heureFin)}:heures:`;
 }
 
 /** Lower case, accents dropped: « Hélène » is found by « helene ». */
@@ -256,6 +273,7 @@ export function searchPeople(etat: EtatJourJ | null, requete: string): PersonneT
       telephone: animateur.telephone,
       postesRestants: onDuty.get(animateur.animateurId)?.postesRestants ?? 0,
       absent: onDuty.get(animateur.animateurId)?.absent ?? false,
+      prochainPoste: onDuty.get(animateur.animateurId)?.prochainPoste ?? null,
     }))
     .sort(
       (gauche, droite) =>

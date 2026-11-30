@@ -11,7 +11,7 @@ What these screens change during the event is told in [the event day of a festiv
 
 ## Handle the day on the Today screen
 
-*Today* (menu entry) is the screen of the day itself, designed for a phone. At the top, the server's date and time, then the search for a person, visible on opening; then the day in one line: day, open stands, remaining shifts; counters lead to where each is dealt with, those at zero gathered in "Nothing to report". The TV display, closing stands tomorrow and the measures are at the bottom. No solve is re-run. The day before, "Tomorrow" opens the same screen on the next day, read whole: its empty seats, its reported absences, and the absences to mark in advance; "Back to today" returns to the day itself.
+*Today* (menu entry) is the screen of the day itself, designed for a phone. At the top, the server's date and time, then the search for a person, visible on opening — under each result, where they are right now (stand, location, end time) or their next timeslot and, on a click on "With whom?", their teammates by first name; then the day in one line: day, open stands, remaining shifts; counters lead to where each is dealt with, those at zero gathered in "Nothing to report". The TV display, closing stands tomorrow and the measures are at the bottom. No solve is re-run. The day before, "Tomorrow" opens the same screen on the next day, read whole: its empty seats, its reported absences, and the absences to mark in advance; "Back to today" returns to the day itself.
 
 ![The Today screen](/images/fr/docs/aujourdhui.webp "The Today screen, on the day of the event")
 
