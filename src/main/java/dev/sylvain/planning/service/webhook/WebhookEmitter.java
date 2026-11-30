@@ -227,7 +227,11 @@ public class WebhookEmitter {
         String payload = WebhookFormats.envelopeJson(
                 mapper,
                 new WebhookMessage(
-                        occurrence.event().code(), Instant.now(), edition, occurrence.data(), occurrence.link()));
+                        occurrence.event().code(),
+                        Instant.now(),
+                        edition,
+                        occurrence.data(),
+                        ApplicationLinks.inEdition(occurrence.link(), edition == null ? null : edition.id())));
         for (Webhook webhook : subscribers) {
             UUID id = UUID.randomUUID();
             repository.enqueue(id, webhook.id(), occurrence.event().code(), payload);

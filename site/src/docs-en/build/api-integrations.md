@@ -98,7 +98,7 @@ X-Planning-Horodatage: 1752343380
 X-Planning-Signature: sha256=2c6d5dd0…
 
 {"id":"7d1e…","evenement":"planning.publie","survenuLe":"2026-07-12T18:03:00Z",
- "edition":{"id":"2026","nom":"Année 2026"},"donnees":{…},"lien":"https://…/publication"}
+ "edition":{"id":"2026","nom":"Année 2026"},"donnees":{…},"lien":"https://…/publication?edition=2026"}
 ```
 
 - `X-Planning-Signature` is `sha256=` followed by the hexadecimal HMAC-SHA256 of `horodatage + "." + corps`, with the secret shown **once** when the webhook is created or its secret regenerated. The signed body is, byte for byte, the one received: verify on the raw body, never on re-serialised JSON.

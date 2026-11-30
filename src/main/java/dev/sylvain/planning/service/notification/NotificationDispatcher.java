@@ -102,13 +102,14 @@ public class NotificationDispatcher {
         String animateurId =
                 notification instanceof Notification.ToAnimateur toAnimateur ? toAnimateur.animateurId() : null;
         try {
-            if (editionScoped(notification) && !fromActiveEdition()) {
+            String editionId = editionScoped(notification) ? editionContext.editionIdCourant() : null;
+            if (editionId != null && !editionContext.isActive(editionId)) {
                 Log.infof(
                         "Notification %s dropped: its edition is not the active one",
                         notification.getClass().getSimpleName());
                 return Optional.empty();
             }
-            Optional<MailDraft> draft = redacteur.rediger(notification);
+            Optional<MailDraft> draft = redacteur.rediger(notification, editionId);
             if (draft.isEmpty()) {
                 return Optional.empty();
             }
@@ -154,9 +155,5 @@ public class NotificationDispatcher {
                     Notification.WeatherAlert _,
                     Notification.WeatherUnreachable _ -> true;
         };
-    }
-
-    private boolean fromActiveEdition() {
-        return editionContext.isActive(editionContext.editionIdCourant());
     }
 }

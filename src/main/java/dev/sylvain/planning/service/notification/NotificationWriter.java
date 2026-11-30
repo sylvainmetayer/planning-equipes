@@ -75,29 +75,39 @@ public class NotificationWriter {
         this.templates = templates;
     }
 
+    /** The mail of a notification that names no edition: an instance's own, or a test's. */
     public Optional<MailDraft> rediger(Notification notification) {
+        return rediger(notification, null);
+    }
+
+    /**
+     * The mail of {@code notification}, fired in {@code editionId}: every link
+     * to an admin screen names that edition ({@link ApplicationLinks#inEdition}),
+     * so a reader whose browser works in another one is asked before switching.
+     */
+    public Optional<MailDraft> rediger(Notification notification, String editionId) {
         return switch (notification) {
             case Notification.TargetSolicited n -> targetSolicited(n);
             case Notification.DemandeDeclinee n -> demandeDeclinee(n);
-            case Notification.DemandesSoumises n -> demandesSoumises(n);
-            case Notification.DeclarationSoumise n -> declarationSoumise(n);
-            case Notification.EmpechementSignale n -> empechementSignale(n);
+            case Notification.DemandesSoumises n -> demandesSoumises(n, editionId);
+            case Notification.DeclarationSoumise n -> declarationSoumise(n, editionId);
+            case Notification.EmpechementSignale n -> empechementSignale(n, editionId);
             case Notification.AbsenceReportFiled n -> absenceReportFiled(n);
             case Notification.AbsenceReportAccepted n -> absenceReportAccepted(n);
             case Notification.CarpoolValidated n -> carpoolValidated(n);
-            case Notification.ResolutionTerminee n -> resolutionTerminee(n);
+            case Notification.ResolutionTerminee n -> resolutionTerminee(n, editionId);
             case Notification.RappelVeille n -> rappelVeille(n);
             case Notification.RelanceConfirmation n -> relanceConfirmation(n);
             case Notification.RelanceCollecte n -> relanceCollecte(n);
-            case Notification.PendingEchanges n -> pendingEchanges(n);
+            case Notification.PendingEchanges n -> pendingEchanges(n, editionId);
             case Notification.BackupFailed n -> backupFailed(n);
             case Notification.BackupRecovered n -> backupRecovered(n);
-            case Notification.WeatherAlert n -> weatherAlert(n);
-            case Notification.WeatherUnreachable n -> weatherUnreachable(n);
+            case Notification.WeatherAlert n -> weatherAlert(n, editionId);
+            case Notification.WeatherUnreachable n -> weatherUnreachable(n, editionId);
         };
     }
 
-    private Optional<MailDraft> declarationSoumise(Notification.DeclarationSoumise n) {
+    private Optional<MailDraft> declarationSoumise(Notification.DeclarationSoumise n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty()) {
             return Optional.empty();
@@ -111,7 +121,9 @@ public class NotificationWriter {
                         "nom", n.animateurNomComplet(),
                         "joursIndisponibles", n.joursIndisponibles(),
                         "souhaits", n.souhaits(),
-                        "lien", liens.disponibilitesScreen().orElse(null))));
+                        "lien",
+                                ApplicationLinks.inEdition(
+                                        liens.disponibilitesScreen().orElse(null), editionId))));
     }
 
     /**
@@ -119,7 +131,7 @@ public class NotificationWriter {
      * with the day, the seat and the reason when one was chosen, and where to
      * repair it.
      */
-    private Optional<MailDraft> empechementSignale(Notification.EmpechementSignale n) {
+    private Optional<MailDraft> empechementSignale(Notification.EmpechementSignale n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty()) {
             return Optional.empty();
@@ -139,7 +151,7 @@ public class NotificationWriter {
                         KEY_MOTIF,
                         n.motif(),
                         "lien",
-                        liens.jourScreen().orElse(null))));
+                        ApplicationLinks.inEdition(liens.jourScreen().orElse(null), editionId))));
     }
 
     /** The one who reported an absence hears it was filed, and that their planning was left as it was. */
@@ -271,7 +283,7 @@ public class NotificationWriter {
      * Counted, never named: the admin has to know a queue is ageing, and the
      * Échanges screen — one click away — is where the people are.
      */
-    private Optional<MailDraft> pendingEchanges(Notification.PendingEchanges n) {
+    private Optional<MailDraft> pendingEchanges(Notification.PendingEchanges n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty() || n.nombre() <= 0) {
             return Optional.empty();
@@ -290,7 +302,7 @@ public class NotificationWriter {
                         "joursMax",
                         n.joursMax(),
                         "lien",
-                        liens.echangesScreen().orElse(null))));
+                        ApplicationLinks.inEdition(liens.echangesScreen().orElse(null), editionId))));
     }
 
     private Optional<MailDraft> targetSolicited(Notification.TargetSolicited n) {
@@ -334,7 +346,7 @@ public class NotificationWriter {
                         n.espaceLink())));
     }
 
-    private Optional<MailDraft> demandesSoumises(Notification.DemandesSoumises n) {
+    private Optional<MailDraft> demandesSoumises(Notification.DemandesSoumises n, String editionId) {
         List<DemandeEchange> demandes = n.demandes();
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty() || demandes.isEmpty()) {
@@ -359,10 +371,10 @@ public class NotificationWriter {
                         "infaisables",
                         infaisables,
                         "lien",
-                        liens.echangesScreen().orElse(null))));
+                        ApplicationLinks.inEdition(liens.echangesScreen().orElse(null), editionId))));
     }
 
-    private Optional<MailDraft> resolutionTerminee(Notification.ResolutionTerminee n) {
+    private Optional<MailDraft> resolutionTerminee(Notification.ResolutionTerminee n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty() || !n.mailRequested()) {
             return Optional.empty();
@@ -379,7 +391,7 @@ public class NotificationWriter {
                         "faisable",
                         n.faisable(),
                         "lien",
-                        liens.problemesScreen().orElse(null))));
+                        ApplicationLinks.inEdition(liens.problemesScreen().orElse(null), editionId))));
     }
 
     /** « 8 mars 2026 à 04:00 », in the zone the backup runs in. */
@@ -434,13 +446,14 @@ public class NotificationWriter {
      * its date — a suggestion: the mail says that nothing was applied. The
      * Open-Meteo attribution travels with the data, as its licence asks.
      */
-    private Optional<MailDraft> weatherAlert(Notification.WeatherAlert n) {
+    private Optional<MailDraft> weatherAlert(Notification.WeatherAlert n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty() || n.lines().isEmpty()) {
             return Optional.empty();
         }
         List<Map<String, Object>> alertes = n.lines().stream()
-                .map(line -> MailTemplates.values("libelle", line.label(), "lien", line.link()))
+                .map(line -> MailTemplates.values(
+                        "libelle", line.label(), "lien", ApplicationLinks.inEdition(line.link(), editionId)))
                 .toList();
         String sujet = productName.subject(
                 n.lines().size() == 1
@@ -454,7 +467,7 @@ public class NotificationWriter {
                         KEY_EDITION, n.editionNom(), KEY_NOMBRE, n.lines().size(), "alertes", alertes)));
     }
 
-    private Optional<MailDraft> weatherUnreachable(Notification.WeatherUnreachable n) {
+    private Optional<MailDraft> weatherUnreachable(Notification.WeatherUnreachable n, String editionId) {
         Optional<String> admin = adminAddress.resolue();
         if (admin.isEmpty()) {
             return Optional.empty();
@@ -471,7 +484,7 @@ public class NotificationWriter {
                         "erreur",
                         n.error() == null || n.error().isBlank() ? "raison inconnue" : n.error(),
                         "lien",
-                        liens.parametresMeteoScreen().orElse(null))));
+                        ApplicationLinks.inEdition(liens.parametresMeteoScreen().orElse(null), editionId))));
     }
 
     private MailDraft draft(String destinataire, String template, String sujet, Map<String, Object> values) {

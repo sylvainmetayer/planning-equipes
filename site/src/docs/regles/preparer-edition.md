@@ -6,7 +6,7 @@ Le type d'événement change les priorités : voir [un planning de festival](/pl
 
 ## Avant de commencer
 
-- Choisissez l'édition de travail par son nom, dans la barre du haut de chaque page. Deux onglets du navigateur peuvent travailler sur deux éditions à la fois sans jamais les mélanger : chaque onglet garde l'édition qu'il a ouverte, et changer d'édition dans l'un ne déplace pas l'autre, qui porte alors la pastille « cet onglet ». Si un collègue supprime l'édition ouverte, l'onglet se recharge sur une autre et dit laquelle a disparu. Pour en créer une : [Enchaîner les éditions](enchainer-les-editions.md).
+- Choisissez l'édition de travail par son nom, dans la barre du haut de chaque page. Deux onglets du navigateur peuvent travailler sur deux éditions à la fois sans jamais les mélanger : chaque onglet garde l'édition qu'il a ouverte, et changer d'édition dans l'un ne déplace pas l'autre, qui porte alors la pastille « cet onglet ». Si un collègue supprime l'édition ouverte, l'onglet se recharge sur une autre et dit laquelle a disparu. Un lien reçu par courriel (fin de calcul, échanges, alerte météo) nomme son édition : ouvert dans un onglet qui travaille sur une autre, il demande « Ce lien concerne l'édition… : l'ouvrir ? », et refuser ramène à l'accueil de l'édition de l'onglet. Pour en créer une : [Enchaîner les éditions](enchainer-les-editions.md).
 - Sur une édition vide, l'accueil propose un bloc « Démarrer » : importer un fichier, repartir d'une édition précédente ou charger un exemple. Avec un tableur de bénévoles ou une édition à reprendre, [Importer et exporter des fichiers](importer-exporter.md) évite la saisie à la main.
 
 ## Créer vos typologies

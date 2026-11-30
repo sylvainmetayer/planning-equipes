@@ -3,12 +3,19 @@
 // no edition (ADR 0072): it refuses it, so the choice has to be made here,
 // once, before any screen fires a request.
 
-import { inject } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
+import { Injector, inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
 import { EditionsApi } from './api/editions-api';
 import { Edition } from './models';
-import { getStoredEditionId, setStoredEditionId } from './edition-courante';
+import {
+  getStoredEditionId,
+  setStoredEditionId,
+  setStoredEditionIdAndOpen,
+} from './edition-courante';
 import { SessionStore } from './session.store';
+
+/** The query parameter a link printed by the server names its edition with (`ApplicationLinks`). */
+export const EDITION_LINK_PARAM = 'edition';
 
 /**
  * The edition a browser that never chose lands in: the active one — the
@@ -26,9 +33,75 @@ export function firstEditionChoice(editions: readonly Edition[]): Edition | null
  * `EDITION_INCONNUE` and `editionInterceptor` starts over from here. A failed
  * listing (a 401 on an expired session) lets the navigation go on — the
  * auth interceptor is already on its way to /login.
+ *
+ * A link naming its edition (`?edition=`, a mail's) is settled here, before
+ * any screen reads or writes: the tab's own edition opens it as is; another
+ * one the account may read is asked first — « l'ouvrir ? » switches this tab,
+ * a refusal lands on the home screen of the tab's edition; one it may not read
+ * is said without naming it. Either way no screen opens in an edition the
+ * link is not about.
  */
-export const editionChosenGuard: CanActivateFn = () =>
-  chooseEditionIfNone(inject(EditionsApi), inject(SessionStore)).then(() => true);
+export const editionChosenGuard: CanActivateFn = (route, state) => {
+  const linked = route.queryParamMap.get(EDITION_LINK_PARAM);
+  if (!linked) {
+    return chooseEditionIfNone(inject(EditionsApi), inject(SessionStore)).then(() => true);
+  }
+  return openLink(linked, state.url, inject(Injector));
+};
+
+export async function openLink(
+  linked: string,
+  url: string,
+  injector: Injector,
+): Promise<UrlTree | false> {
+  const editionsApi = injector.get(EditionsApi);
+  const session = injector.get(SessionStore);
+  const router = injector.get(Router);
+  const sansEdition = router.parseUrl(url);
+  delete sansEdition.queryParams[EDITION_LINK_PARAM];
+  let editions: Edition[];
+  try {
+    editions = await editionsApi.list();
+  } catch {
+    return sansEdition; // Reported by the interceptors: nothing to compare.
+  }
+  const cible = editions.find((edition) => edition.id === linked);
+  const onglet = getStoredEditionId();
+  if (!cible) {
+    await chooseEditionIfNone(editionsApi, session);
+    const { NotificationService } = await import('./notification.service');
+    injector.get(NotificationService).notify({
+      title: $localize`:@@edition.lien.horsDroits.titre:Lien non ouvert`,
+      message: $localize`:@@edition.lien.horsDroits:Ce lien concerne une édition que ce compte ne peut pas ouvrir, ou qui n'existe plus.`,
+      variant: 'warning',
+    });
+    return router.parseUrl('/');
+  }
+  if (cible.id === onglet) {
+    return sansEdition;
+  }
+  if (!onglet) {
+    // A browser that never chose: the link chooses.
+    setStoredEditionId(cible.id);
+    await session.refresh();
+    return sansEdition;
+  }
+  const { ConfirmService } = await import('../shared/confirm-dialog');
+  const nom = cible.nom;
+  const courant = editions.find((edition) => edition.id === onglet)?.nom ?? '';
+  const ouvrir = await injector.get(ConfirmService).ask({
+    title: $localize`:@@edition.lien.question:Ce lien concerne l'édition ${nom}:nom: : l'ouvrir ?`,
+    message: $localize`:@@edition.lien.explication:Cet onglet travaille sur ${courant}:courant:. L'ouvrir fait passer cet onglet sur ${nom}:nom: ; sinon, vous restez sur l'accueil de ${courant}:courant:.`,
+    confirmLabel: $localize`:@@edition.lien.ouvrir:Ouvrir`,
+    cancelLabel: $localize`:@@edition.lien.rester:Rester`,
+  });
+  if (!ouvrir) {
+    return router.parseUrl('/');
+  }
+  // A full load, as any switch: no screen keeps the previous edition's rows.
+  setStoredEditionIdAndOpen(cible.id, router.serializeUrl(sansEdition));
+  return false;
+}
 
 /**
  * Stores a first choice when the browser holds none; never fails. The session

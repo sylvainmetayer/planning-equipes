@@ -47,6 +47,29 @@ class ApplicationLinksTest {
                 .contains("https://planning.example.org/publication");
     }
 
+    /**
+     * A link about an edition names it, the rest of the address untouched; an
+     * instance's own link, or one already printed without it, stays as it was.
+     */
+    @Test
+    void aLinkNamesItsEditionWithoutTouchingTheRest() {
+        LocalDate jour = LocalDate.of(2026, 7, 15);
+        String consigne = linksTo("https://planning.example.org")
+                .consigneScreen(jour, "P 1", true)
+                .orElseThrow();
+
+        assertThat(ApplicationLinks.inEdition(consigne, "ANNEE 2026"))
+                .isEqualTo("https://planning.example.org/regles?onglet=consignes&date=2026-07-15&nouvelle=1"
+                        + "&prereglage=P+1&edition=ANNEE+2026");
+        assertThat(ApplicationLinks.inEdition("https://planning.example.org/parametres?onglet=edition#meteo", "E1"))
+                .isEqualTo("https://planning.example.org/parametres?onglet=edition&edition=E1#meteo");
+        assertThat(ApplicationLinks.inEdition("https://planning.example.org/echanges?edition=E1", "E2"))
+                .isEqualTo("https://planning.example.org/echanges?edition=E2");
+        assertThat(ApplicationLinks.inEdition("https://planning.example.org/echanges", null))
+                .isEqualTo("https://planning.example.org/echanges");
+        assertThat(ApplicationLinks.inEdition(null, "E1")).isNull();
+    }
+
     /** The regression this component exists to prevent. */
     @Test
     void unSlashFinalDansLUrlPubliqueNeDonneJamaisUnDoubleSlash() {
