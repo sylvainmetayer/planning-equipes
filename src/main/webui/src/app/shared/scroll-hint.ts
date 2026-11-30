@@ -23,6 +23,9 @@ const SEUIL_PIXELS = 48;
 /** Share of the visible height one click travels: enough to move, little enough to keep one's bearings. */
 const PART_DEFILEE = 0.85;
 
+/** A table whose rows carry actions in their last column — the column the hint would cover. */
+const TABLE_A_ACTIONS = 'td.row-actions';
+
 /** The three numbers the decision rests on — an element supplies them as is. */
 export interface MetriquesDefilement {
   scrollHeight: number;
@@ -50,6 +53,10 @@ export function resteDuContenuPlusBas(metriques: MetriquesDefilement): boolean {
  * looks finished. The hint hopping in the corner says otherwise, and clicking
  * takes the reader there rather than asking them to find the scrollbar of an
  * inner container.</p>
+ *
+ * <p>Not on a page holding a table with row actions: the hint sits in the
+ * bottom-right corner, right over the last column of those tables, and a long
+ * table already says it goes on by its cut last row.</p>
  *
  * <p>Fed by the element that actually scrolls, handed in by the shell: in this
  * layout that is Material's drawer content, not the window, so watching
@@ -95,7 +102,8 @@ export function resteDuContenuPlusBas(metriques: MetriquesDefilement): boolean {
       flex-direction: column;
       align-items: center;
       line-height: 1;
-      animation: scroll-hint-saut 1.6s ease-in-out infinite;
+      /* One hop as it appears, then still: a hint moving forever is noise. */
+      animation: scroll-hint-saut 0.8s ease-in-out 1;
     }
     .scroll-hint-mascot {
       width: 20px;
@@ -163,7 +171,9 @@ export class ScrollHint {
   }
 
   private recalculer(element: HTMLElement): void {
-    this.visible.set(resteDuContenuPlusBas(element));
+    this.visible.set(
+      resteDuContenuPlusBas(element) && element.querySelector(TABLE_A_ACTIONS) === null,
+    );
   }
 
   protected descendre(): void {

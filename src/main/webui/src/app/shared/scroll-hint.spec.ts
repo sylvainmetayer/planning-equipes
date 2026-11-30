@@ -80,4 +80,18 @@ describe('ScrollHint', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('.scroll-hint')).toBeNull();
   });
+
+  it('se tait sur une page dont le tableau porte des actions de ligne, qu’il recouvrirait', async () => {
+    const fixture = TestBed.createComponent(HoteTest);
+    const zone = fixture.nativeElement.querySelector('div') as HTMLElement;
+    Object.defineProperty(zone, 'scrollHeight', { value: 1000, configurable: true });
+    Object.defineProperty(zone, 'clientHeight', { value: 100, configurable: true });
+    zone.firstElementChild!.innerHTML =
+      '<table><tr><td>Stand</td><td class="row-actions"></td></tr></table>';
+
+    await fixture.whenStable();
+    zone.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.scroll-hint')).toBeNull();
+  });
 });
