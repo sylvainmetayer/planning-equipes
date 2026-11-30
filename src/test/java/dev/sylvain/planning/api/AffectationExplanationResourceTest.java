@@ -351,6 +351,7 @@ class AffectationExplanationResourceTest {
         String occupantId = solved.getString("postes.find { it.id == '" + posteId + "' }.animateur.id");
         String remplacantId = solved.getString("animateurs.find { it.id != '" + occupantId + "' }.id");
         Map<String, String> avant = occupantsPersistes();
+        spy.clear();
 
         given().header("X-Edition-Id", "E1")
                 .when()
@@ -358,6 +359,10 @@ class AffectationExplanationResourceTest {
                 .then()
                 .statusCode(204);
 
+        // Told to the webhooks as a date and a seat, never as a person.
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.ReplacementApplied.class))
+                .singleElement()
+                .satisfies(fact -> assertThat(fact.poste()).doesNotContain(remplacantId, occupantId));
         Map<String, String> apres = occupantsPersistes();
         assertThat(apres).containsEntry(posteId, remplacantId).hasSameSizeAs(avant);
         apres.forEach((id, animateurId) -> {
@@ -367,11 +372,15 @@ class AffectationExplanationResourceTest {
         });
     }
 
+    @jakarta.inject.Inject
+    dev.sylvain.planning.testing.NotificationSpy spy;
+
     @Test
     void appliquerSansAnimateurLibereLePoste() {
         String solvedJson = solveScenario();
         JsonPath solved = JsonPath.from(solvedJson);
         String posteId = solved.getString("postes.find { it.animateur != null }.id");
+        spy.clear();
 
         given().header("X-Edition-Id", "E1")
                 .when()
@@ -380,6 +389,9 @@ class AffectationExplanationResourceTest {
                 .statusCode(204);
 
         assertThat(occupantsPersistes()).doesNotContainKey(posteId);
+        // Emptying a seat is not a replacement.
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.ReplacementApplied.class))
+                .isEmpty();
     }
 
     @Test

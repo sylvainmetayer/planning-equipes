@@ -385,6 +385,56 @@ class WebhookResourceTest {
     }
 
     /**
+     * The six events added in 5.2 reach a webhook that subscribed to them from the
+     * active edition, one message per fact (no grouping), and none from an
+     * edition being prepared.
+     */
+    @Test
+    void theNewEventsAreDeliveredOnePerFactAndOnlyFromTheActiveEdition() {
+        String id = create(
+                        "generic",
+                        "GENERIC",
+                        receiver.url("/n8n"),
+                        List.of(
+                                "absence.signalee",
+                                "absence.traitee",
+                                "echange.arbitre",
+                                "remplacement.applique",
+                                "consigne.posee",
+                                "envois.echec"))
+                .getString("webhook.id");
+        List<Notification> facts = List.of(
+                new Notification.EmpechementSignale("Jeanne Dupont", LocalDate.of(2026, 7, 12), null, null),
+                new Notification.AbsenceReportFiled(
+                        "A1", "jeanne@example.org", "Jeanne", LocalDate.of(2026, 7, 12), null, null),
+                new Notification.AbsenceReportAccepted(
+                        "A1", "jeanne@example.org", "Jeanne", LocalDate.of(2026, 7, 12), null, null),
+                new Notification.SwapArbitrated(true),
+                new Notification.ReplacementApplied(LocalDate.of(2026, 7, 12), "Stand 1 09:00-12:00"),
+                new Notification.ConsigneChanged(List.of(LocalDate.of(2026, 7, 12)), true),
+                new Notification.MailBatchFailed("publication", 1, 3));
+
+        editionContext.executeIn("WH-PREPAREE", () -> facts.forEach(notifications::fire));
+        facts.forEach(notifications::fire);
+
+        JsonPath livraisons = awaitDelivery(
+                id,
+                delivery -> delivery.getList("$").size() == facts.size()
+                        && delivery.getList("status").stream().allMatch("DELIVERED"::equals));
+        assertThat(livraisons.getList("event"))
+                .containsExactlyInAnyOrder(
+                        "absence.signalee",
+                        "absence.traitee",
+                        "absence.traitee",
+                        "echange.arbitre",
+                        "remplacement.applique",
+                        "consigne.posee",
+                        "envois.echec");
+        assertThat(receiver.receivedOn("/n8n"))
+                .allSatisfy(received -> assertThat(received.body()).doesNotContain("Jeanne", "example.org"));
+    }
+
+    /**
      * A retry asks again whether its edition may emit: one queued while the
      * edition was active, retried after it handed over, is given up.
      */

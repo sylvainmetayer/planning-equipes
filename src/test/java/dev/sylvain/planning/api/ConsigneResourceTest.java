@@ -352,6 +352,72 @@ class ConsigneResourceTest {
         assertThat(creneaux().getList("id")).hasSize(2);
     }
 
+    @Inject
+    dev.sylvain.planning.testing.NotificationSpy spy;
+
+    @Test
+    void layingAndLiftingAConsigneAnnounceTheirDatesToTheWebhooks() {
+        spy.clear();
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(demande(List.of(ouverture(standStrat))))
+                .when()
+                .post("/api/consignes")
+                .then()
+                .statusCode(200);
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.ConsigneChanged.class))
+                .containsExactly(new dev.sylvain.planning.service.notification.Notification.ConsigneChanged(
+                        List.of(LocalDate.parse(JOUR)), true));
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of(JOUR)))
+                .when()
+                .post("/api/consignes/levee")
+                .then()
+                .statusCode(204);
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.ConsigneChanged.class))
+                .hasSize(2)
+                .last()
+                .isEqualTo(new dev.sylvain.planning.service.notification.Notification.ConsigneChanged(
+                        List.of(LocalDate.parse(JOUR)), false));
+    }
+
+    /**
+     * Two dates lifted in one gesture, the second failing: the webhook announces the first only, never the date
+     * that is still under consigne.
+     */
+    @Test
+    void aFailedLiftIsNotAnnouncedForTheDatesThatStayUnderConsigne() {
+        LocalDate jour = LocalDate.parse(JOUR);
+        referenceData.createCreneau(new Creneau(null, 0, jour.plusDays(1), LocalTime.of(9, 0), LocalTime.of(13, 0)));
+        Map<String, Object> pose = demande(List.of(ouverture(standStrat)));
+        pose.put("dates", List.of(JOUR, jour.plusDays(1).toString()));
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(pose)
+                .when()
+                .post("/api/consignes")
+                .then()
+                .statusCode(200);
+        spy.clear();
+        FailingOnThirdSave failing = new FailingOnThirdSave(ClientProxy.unwrap(consigneRepository));
+        failing.failingDelete = 2;
+        QuarkusMock.installMockForType(failing, ConsigneRepository.class);
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of(JOUR, jour.plusDays(1).toString())))
+                .when()
+                .post("/api/consignes/levee")
+                .then()
+                .statusCode(500);
+
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.ConsigneChanged.class))
+                .containsExactly(new dev.sylvain.planning.service.notification.Notification.ConsigneChanged(
+                        List.of(jour), false));
+    }
+
     @Test
     void layingDownWritesTheConsigneAndAddsTheEveningCreneau() {
         given().header("X-Edition-Id", "E1")
@@ -1043,6 +1109,9 @@ class ConsigneResourceTest {
     private static final class FailingOnThirdSave extends ConsigneRepository {
         private final ConsigneRepository real;
         private int saves;
+        private int deletes;
+        /** The delete (in a transaction) that fails, counted from 1; 0 for none. */
+        private int failingDelete;
 
         FailingOnThirdSave(ConsigneRepository real) {
             super(null);
@@ -1084,6 +1153,9 @@ class ConsigneResourceTest {
 
         @Override
         public boolean delete(Connection connection, LocalDate date) throws SQLException {
+            if (failingDelete > 0 && ++deletes == failingDelete) {
+                throw new IllegalStateException("the lift of " + date + " fails");
+            }
             return real.delete(connection, date);
         }
 

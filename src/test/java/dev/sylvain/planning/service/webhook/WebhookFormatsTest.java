@@ -206,7 +206,11 @@ class WebhookFormatsTest {
                         "Année 2026",
                         List.of(new Notification.WeatherAlert.Line(
                                 LocalDate.of(2026, 7, 15), "orage", "Orage prévu.", 95, 95, 0, 1, null, null))),
-                new Notification.WeatherUnreachable("Année 2026", LocalDate.of(2026, 7, 11), "500"));
+                new Notification.WeatherUnreachable("Année 2026", LocalDate.of(2026, 7, 11), "500"),
+                new Notification.ReplacementApplied(LocalDate.of(2026, 7, 12), "Stand 1 09:00-12:00"),
+                new Notification.SwapArbitrated(true),
+                new Notification.ConsigneChanged(List.of(LocalDate.of(2026, 7, 12)), true),
+                new Notification.MailBatchFailed("publication", 2, 12));
 
         List<WebhookEmitter.Occurrence> occurrences = new ArrayList<>();
         for (Notification notification : notifications) {
@@ -222,7 +226,14 @@ class WebhookFormatsTest {
                         WebhookEvent.SWAPS_PENDING,
                         WebhookEvent.BACKUP_FAILED,
                         WebhookEvent.WEATHER_ALERT,
-                        WebhookEvent.PLANNING_PUBLISHED);
+                        WebhookEvent.PLANNING_PUBLISHED,
+                        WebhookEvent.ABSENCE_REPORTED,
+                        WebhookEvent.ABSENCE_HANDLED,
+                        WebhookEvent.ABSENCE_HANDLED,
+                        WebhookEvent.REPLACEMENT_APPLIED,
+                        WebhookEvent.SWAP_ARBITRATED,
+                        WebhookEvent.CONSIGNE_CHANGED,
+                        WebhookEvent.MAIL_BATCH_FAILED);
 
         for (WebhookEmitter.Occurrence occurrence : occurrences) {
             WebhookMessage message = new WebhookMessage(
@@ -236,6 +247,96 @@ class WebhookFormatsTest {
                         .as("%s en %s", occurrence.event(), format)
                         .doesNotContain("Jeanne", "Dupont", "Paul", "Durand", "@example.org", "TOKEN", "1990");
             }
+        }
+    }
+
+    /** A flow that filters on a published code keeps receiving exactly the same messages. */
+    @Test
+    void theCodesAlreadyPublishedAreUnchanged() {
+        assertThat(java.util.Arrays.stream(WebhookEvent.values()).map(WebhookEvent::code))
+                .startsWith(
+                        "planning.publie",
+                        "echange.soumis",
+                        "echanges.en_attente",
+                        "disponibilites.declaree",
+                        "resolution.terminee",
+                        "sauvegarde.echec",
+                        "meteo.alerte")
+                .contains("test")
+                .doesNotHaveDuplicates();
+        assertThat(WebhookEvent.subscribable().stream().map(WebhookEvent::code))
+                .containsSubsequence(
+                        "planning.publie",
+                        "echange.soumis",
+                        "echanges.en_attente",
+                        "disponibilites.declaree",
+                        "resolution.terminee",
+                        "sauvegarde.echec",
+                        "meteo.alerte")
+                .contains(
+                        "absence.signalee",
+                        "absence.traitee",
+                        "echange.arbitre",
+                        "remplacement.applique",
+                        "consigne.posee",
+                        "envois.echec");
+    }
+
+    /** The two ways a report is settled are two distinct events carrying their own issue, and no mail is born of them. */
+    @Test
+    void absenceEventsCarryTheDateTheSeatAndTheIssueOnly() {
+        LocalDate day = LocalDate.of(2026, 7, 12);
+        WebhookEmitter.Occurrence reported = WebhookEmitter.occurrence(
+                        new Notification.EmpechementSignale("Jeanne Dupont", day, null, "malade"), LINKS)
+                .orElseThrow();
+        WebhookEmitter.Occurrence filed = WebhookEmitter.occurrence(
+                        new Notification.AbsenceReportFiled(
+                                "A1", "jeanne.dupont@example.org", "Jeanne", day, "Stand 1 09:00-12:00", null),
+                        LINKS)
+                .orElseThrow();
+        WebhookEmitter.Occurrence accepted = WebhookEmitter.occurrence(
+                        new Notification.AbsenceReportAccepted(
+                                "A1", "jeanne.dupont@example.org", "Jeanne", day, null, null),
+                        LINKS)
+                .orElseThrow();
+
+        assertThat(reported.event()).isEqualTo(WebhookEvent.ABSENCE_REPORTED);
+        assertThat(reported.data()).containsEntry("jour", "2026-07-12").containsEntry("portee", "journee");
+        assertThat(reported.data().toString()).doesNotContain("malade", "Jeanne");
+        assertThat(filed.event()).isEqualTo(WebhookEvent.ABSENCE_HANDLED);
+        assertThat(filed.data()).containsEntry("issue", "classee").containsEntry("portee", "siege");
+        assertThat(accepted.event()).isEqualTo(WebhookEvent.ABSENCE_HANDLED);
+        assertThat(accepted.data()).containsEntry("issue", "acceptee");
+    }
+
+    @Test
+    void theNewEventsReadAsOneSentenceInEveryFormat() {
+        Notification[] facts = {
+            new Notification.EmpechementSignale("X", LocalDate.of(2026, 7, 12), "Stand 1 09:00-12:00", null),
+            new Notification.SwapArbitrated(false),
+            new Notification.ReplacementApplied(LocalDate.of(2026, 7, 12), "Stand 1 09:00-12:00"),
+            new Notification.ConsigneChanged(List.of(LocalDate.of(2026, 7, 12), LocalDate.of(2026, 7, 13)), false),
+            new Notification.MailBatchFailed("relance", 2, 5)
+        };
+        String[] titles = {
+            "Absence signalée", "Échange arbitré", "Remplacement appliqué", "Consigne levée", "Échec d'envoi"
+        };
+        for (int i = 0; i < facts.length; i++) {
+            WebhookEmitter.Occurrence occurrence =
+                    WebhookEmitter.occurrence(facts[i], LINKS).orElseThrow();
+            WebhookMessage message = new WebhookMessage(
+                    occurrence.event().code(),
+                    Instant.parse("2026-07-12T18:03:00Z"),
+                    new WebhookMessage.EditionRef("2026", "Année 2026"),
+                    occurrence.data(),
+                    occurrence.link());
+            for (WebhookFormat format : WebhookFormat.values()) {
+                if (format != WebhookFormat.GENERIC) {
+                    assertThat(render(format, message)).contains(titles[i]);
+                }
+            }
+            assertThat(render(WebhookFormat.GENERIC, message))
+                    .contains("\"evenement\":\"" + occurrence.event().code());
         }
     }
 

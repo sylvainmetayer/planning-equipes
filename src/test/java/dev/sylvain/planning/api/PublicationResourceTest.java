@@ -126,7 +126,11 @@ class PublicationResourceTest {
 
     @Test
     void laPremierePublicationEnvoieLePlanningEtRetientSaDate() {
+        spy.clear();
         JsonPath rapport = publier();
+        // A batch without a failure announces nothing.
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.MailBatchFailed.class))
+                .isEmpty();
 
         assertThat(rapport.getInt("envoyes")).isEqualTo(1);
         assertThat(rapport.getList("sansEmail")).containsExactly("Bruno Petit");
@@ -171,12 +175,23 @@ class PublicationResourceTest {
         assertThat(alertedIds()).containsExactly("PUB-B");
     }
 
+    @Inject
+    dev.sylvain.planning.testing.NotificationSpy spy;
+
     @Test
     void aFailedSendKeepsTheAlert() {
         QuarkusMock.installMockForType(new BouncingMailService(), MailService.class);
         raiseAlert("PUB-A");
+        spy.clear();
 
         assertThat(publier().getList("echecs")).hasSize(1);
+        // The batch said it failed, with counts and the template, no address.
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.MailBatchFailed.class))
+                .singleElement()
+                .satisfies(fact -> {
+                    assertThat(fact.modele()).isEqualTo("publication");
+                    assertThat(fact.echecs()).isEqualTo(1);
+                });
 
         assertThat(alertedIds()).containsExactly("PUB-A");
     }

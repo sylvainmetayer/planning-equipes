@@ -80,9 +80,15 @@ L'outil MCP `consulter_alertes_meteo` lit les mêmes alertes. Le choix de ces de
 | `resolution.terminee` | une résolution est finie (écran, MCP ou file) | `score`, `faisable` |
 | `sauvegarde.echec` | la sauvegarde nocturne a échoué (événement d'instance, `edition` vaut `null`) | `tentativeLe`, `raison`, `echecsConsecutifs` |
 | `meteo.alerte` | l'interrogation du matin a levé des alertes | `nombre`, `alertes` : pour chacune `date`, `phenomene` (`chaleur`, `rafales`, `orage`), `valeur`, `seuil`, `palier`, `lieux` (un nombre), `prereglageSuggere` |
+| `absence.signalee` | un animateur a signalé depuis son espace qu'il ne viendra pas | `jour`, `portee` (`journee` ou `siege`), `poste` (le stand et les horaires du siège, `null` pour la journée) |
+| `absence.traitee` | l'organisation a classé ou accepté un signalement (deux événements distincts si les deux arrivent) | `jour`, `portee`, `poste`, `issue` (`classee` ou `acceptee`) |
+| `echange.arbitre` | l'organisation a accepté ou refusé une demande d'échange | `issue` (`acceptee` ou `refusee`) |
+| `remplacement.applique` | un siège a été donné à quelqu'un à la main (assistant de réparation, panneau Siège, MCP) ; vider un siège n'en est pas un | `jour`, `poste` |
+| `consigne.posee` | des consignes ont été posées ou levées, un message par opération | `issue` (`posee` ou `levee`), `jours` |
+| `envois.echec` | un lot de courriels (publication, relance des confirmations) a eu des échecs ; un lot sans échec n'émet rien | `modele` (`publication` ou `relance`), `echecs`, `total` |
 | `test` | « Envoyer un test » | aucune |
 
-Un flux n8n filtre sur ces codes : ils ne se renomment pas. **Aucun ne porte de personne**, seulement des comptes et des identifiants. La `raison` d'une sauvegarde en échec est une **catégorie** (« pg_dump a échoué »), jamais le message de `pg_dump`, qui nomme l'hôte, l'utilisateur et des chemins du serveur.
+Un flux n8n filtre sur ces codes : ils ne se renomment pas. **Aucun ne porte de personne**, seulement des comptes et des identifiants. Un webhook choisit ses événements un par un : ceux ajoutés dans une version ne sont jamais envoyés à un webhook existant tant que l'organisateur ne les a pas cochés. Chaque fait part dans son propre message, sans regroupement des rafales ; l'échec d'un webhook n'empêche jamais l'action qu'il annonce. Le service météo injoignable n'émet aucun événement. La `raison` d'une sauvegarde en échec est une **catégorie** (« pg_dump a échoué »), jamais le message de `pg_dump`, qui nomme l'hôte, l'utilisateur et des chemins du serveur.
 
 ### Format générique et signature
 

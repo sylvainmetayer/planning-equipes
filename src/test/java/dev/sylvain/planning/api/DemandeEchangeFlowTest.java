@@ -589,6 +589,35 @@ class DemandeEchangeFlowTest {
         assertThat(listMeasured("repondues")).doesNotContain(demandeId);
     }
 
+    @Inject
+    dev.sylvain.planning.testing.NotificationSpy spy;
+
+    /** The organisation's arbitration is announced to the webhooks as an outcome, with no person. */
+    @Test
+    void anAdminRefusalIsAnnouncedAsAnArbitratedSwap() {
+        persistTwoSeatPlanning();
+        spy.clear();
+        String demandeId = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("[{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"ECH-S1\",\"cibleId\":\"ECH-B\"}]")
+                .when()
+                .post("/api/espace-animateur/" + tokenOf("ECH-A") + "/demandes")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].id");
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{\"commentaire\":\"non\"}")
+                .when()
+                .post("/api/echanges/" + demandeId + "/refus")
+                .then()
+                .statusCode(200);
+
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.SwapArbitrated.class))
+                .containsExactly(new dev.sylvain.planning.service.notification.Notification.SwapArbitrated(false));
+    }
+
     private List<String> listMeasured(String mesure) {
         return given().header("X-Edition-Id", "E1")
                 .queryParam("mesure", mesure)

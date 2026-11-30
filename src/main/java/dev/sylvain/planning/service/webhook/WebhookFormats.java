@@ -270,6 +270,43 @@ public final class WebhookFormats {
                                 + count(data, "echecsConsecutifs", "échec consécutif", "échecs consécutifs")
                                 + ").");
             case WEATHER_ALERT -> new Summary("Alerte météo", weatherSentence(data));
+            case ABSENCE_REPORTED ->
+                new Summary(
+                        "Absence signalée",
+                        "Le " + data.get("jour") + ", "
+                                + (data.get("poste") == null ? "toute la journée" : "siège " + data.get("poste"))
+                                + ".");
+            case ABSENCE_HANDLED ->
+                new Summary(
+                        "Absence traitée",
+                        "Le " + data.get("jour") + ", "
+                                + (data.get("poste") == null ? "toute la journée" : "siège " + data.get("poste"))
+                                + " : "
+                                + ("acceptee".equals(data.get("issue")) ? "acceptée, à remplacer." : "classée."));
+            case SWAP_ARBITRATED ->
+                new Summary(
+                        "Échange arbitré",
+                        "Une demande d'échange a été "
+                                + ("acceptee".equals(data.get("issue")) ? "acceptée." : "refusée."));
+            case REPLACEMENT_APPLIED ->
+                new Summary("Remplacement appliqué", "Le " + data.get("jour") + ", " + data.get("poste") + ".");
+            case CONSIGNE_CHANGED ->
+                new Summary(
+                        "posee".equals(data.get("issue")) ? "Consigne posée" : "Consigne levée",
+                        "Jours concernés : "
+                                + (data.get("jours") instanceof java.util.List<?> jours
+                                        ? jours.stream()
+                                                .map(String::valueOf)
+                                                .collect(java.util.stream.Collectors.joining(", "))
+                                        : "")
+                                + ".");
+            case MAIL_BATCH_FAILED ->
+                new Summary(
+                        "Échec d'envoi de courriels",
+                        count(data, "echecs", "envoi a échoué", "envois ont échoué")
+                                + " sur "
+                                + number(data, "total")
+                                + " (" + data.get("modele") + ").");
             case TEST -> new Summary("Test", "Ce webhook est bien relié à l'application.");
         };
     }

@@ -127,6 +127,30 @@ class RelanceResourceTest {
                 .body("find { it.animateurId == 'REL-A' }.statut", equalTo("RELANCE"));
     }
 
+    @Inject
+    dev.sylvain.planning.testing.NotificationSpy spy;
+
+    /** A reminder batch with a failed send says so to the webhooks: counts and the template, no address. */
+    @Test
+    void aFailedReminderIsAnnouncedAsAFailedBatch() {
+        io.quarkus.test.junit.QuarkusMock.installMockForType(
+                new dev.sylvain.planning.service.publication.MailService(null, null, null, null, null) {
+                    @Override
+                    public void sendRelanceConfirmation(
+                            String animateurId, String emailAnimateur, String prenom, String lienEspace) {
+                        throw new IllegalStateException("550 5.1.1 recipient refused");
+                    }
+                },
+                dev.sylvain.planning.service.publication.MailService.class);
+        spy.clear();
+
+        relancer("REL-A").statusCode(200).body("echecs", equalTo(List.of("REL-A")));
+
+        assertThat(spy.of(dev.sylvain.planning.service.notification.Notification.MailBatchFailed.class))
+                .containsExactly(
+                        new dev.sylvain.planning.service.notification.Notification.MailBatchFailed("relance", 1, 1));
+    }
+
     /** The whole point of the rule: a second click does not write a second mail. */
     @Test
     void aSecondReminderAboutTheSamePublicationIsRefused() {

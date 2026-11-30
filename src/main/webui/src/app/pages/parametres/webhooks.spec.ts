@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftComplete, toRequest, WebhookDraft } from './webhooks';
+import { draftComplete, SUBSCRIBABLE_EVENTS, toRequest, WebhookDraft } from './webhooks';
 
 const draft = (champs: Partial<WebhookDraft>): WebhookDraft => ({
   name: 'Salon orga',
@@ -10,6 +10,21 @@ const draft = (champs: Partial<WebhookDraft>): WebhookDraft => ({
   events: [],
   active: true,
   ...champs,
+});
+
+describe('webhook events', () => {
+  it('lists the events of 5.2 after the existing ones', () => {
+    expect(SUBSCRIBABLE_EVENTS.slice(0, 7)).toEqual([
+      'planning.publie',
+      'echange.soumis',
+      'echanges.en_attente',
+      'disponibilites.declaree',
+      'resolution.terminee',
+      'sauvegarde.echec',
+      'meteo.alerte',
+    ]);
+    expect(SUBSCRIBABLE_EVENTS.slice(7)).toContain('envois.echec');
+  });
 });
 
 describe('webhook form', () => {

@@ -756,8 +756,8 @@ public final class PlanningWhatIf {
      *
      * @param animateurId {@code null} empties the seat
      */
-    public void applyReparation(String posteId, String animateurId) {
-        applyReparation(posteId, animateurId, null);
+    public List<PosteAffectation> applyReparation(String posteId, String animateurId) {
+        return applyReparation(posteId, animateurId, null);
     }
 
     /**
@@ -772,21 +772,22 @@ public final class PlanningWhatIf {
      *                         {@code null} or blank means no precondition
      * @throws BusinessError.Conflict when somebody else holds it
      */
-    public void applyReparation(String posteId, String animateurId, String expectedHolderId) {
+    public List<PosteAffectation> applyReparation(String posteId, String animateurId, String expectedHolderId) {
         PlanningEvenement persiste = persistence.loadPersistedPlanning();
         // Prepared like a solve prepares it (ad hoc rules, toggles, weights):
         // the hard verdict below has to be read on the rules this edition runs
         // under, not on the catalogue's defaults — the same care
         // {@code DeplacementService} takes before scoring a drag-and-drop.
         preparation.accept(persiste);
-        writeSeating(
-                persiste,
-                List.of(posteId),
-                animateurId,
-                expectedHolderId == null || expectedHolderId.isBlank()
-                        ? null
-                        : SeatPrecondition.heldBy(expectedHolderId),
-                false);
+        return writeSeating(
+                        persiste,
+                        List.of(posteId),
+                        animateurId,
+                        expectedHolderId == null || expectedHolderId.isBlank()
+                                ? null
+                                : SeatPrecondition.heldBy(expectedHolderId),
+                        false)
+                .sieges();
     }
 
     /**

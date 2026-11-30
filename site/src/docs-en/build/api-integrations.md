@@ -83,9 +83,15 @@ The MCP tool `consulter_alertes_meteo` reads the same alerts. The choice of thes
 | `resolution.terminee` | a solve is finished (screen, MCP or queue) | `score`, `faisable` |
 | `sauvegarde.echec` | the overnight backup failed (instance event, `edition` is `null`) | `tentativeLe`, `raison`, `echecsConsecutifs` |
 | `meteo.alerte` | the morning query raised alerts | `nombre`, `alertes`: for each, `date`, `phenomene` (`chaleur`, `rafales`, `orage`), `valeur`, `seuil`, `palier`, `lieux` (a number), `prereglageSuggere` |
+| `absence.signalee` | an animateur reported from their espace that they will not come | `jour`, `portee` (`journee` or `siege`), `poste` (the stand and hours of the seat, `null` for the whole day) |
+| `absence.traitee` | the organisation filed or accepted a report (two distinct events if both happen) | `jour`, `portee`, `poste`, `issue` (`classee` or `acceptee`) |
+| `echange.arbitre` | the organisation accepted or refused a swap request | `issue` (`acceptee` or `refusee`) |
+| `remplacement.applique` | a seat was handed to somebody by hand (repair assistant, Seat panel, MCP); emptying a seat is not one | `jour`, `poste` |
+| `consigne.posee` | consignes were laid down or lifted, one message per operation | `issue` (`posee` or `levee`), `jours` |
+| `envois.echec` | a batch of e-mails (publication, confirmation reminders) had failures; a batch with none emits nothing | `modele` (`publication` or `relance`), `echecs`, `total` |
 | `test` | "Send a test" | none |
 
-An n8n flow filters on these codes: they are not renamed. **None carries a person**, only counts and identifiers. The `raison` of a failed backup is a **category** ("pg_dump failed"), never `pg_dump`'s message, which names the host, user and server paths.
+An n8n flow filters on these codes: they are not renamed. **None carries a person**, only counts and identifiers. A webhook picks its events one by one: those added in a release are never sent to an existing webhook until the organiser ticks them. Each fact leaves in a message of its own, bursts are not grouped; a failing webhook never prevents the action it announces. The weather service being unreachable emits no event. The `raison` of a failed backup is a **category** ("pg_dump failed"), never `pg_dump`'s message, which names the host, user and server paths.
 
 ### Generic format and signature
 
