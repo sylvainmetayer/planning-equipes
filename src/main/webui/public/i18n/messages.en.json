@@ -4590,6 +4590,7 @@
   "selectionRecherche.remove": "Remove {$label}",
   "shell.aide": "Help",
   "shell.collapseAll": "Collapse all",
+  "shell.compte": "Account",
   "shell.expandAll": "Expand all",
   "shell.lectureSeule": "Read-only account: the actions that change something are hidden, and the server refuses them.",
   "shell.logout": "Log out",

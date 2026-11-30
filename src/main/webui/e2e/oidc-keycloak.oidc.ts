@@ -77,7 +77,9 @@ test.describe('connexion par Keycloak', () => {
 
     // Signing out ends the provider's session too: the next sign-in asks again.
     await page.goto('/');
-    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    // Logout lives in the account menu of the bar.
+    await page.getByRole('button', { name: /^Compte/ }).click();
+    await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
     await expect(page).toHaveURL(/\/login(\?|$)/);
     expect((await statut(page)).authentifie).toBe(false);
     await page.goto('/api/auth/oidc/login');
