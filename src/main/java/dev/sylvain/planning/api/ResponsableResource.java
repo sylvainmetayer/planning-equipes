@@ -11,6 +11,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Response;
 
 /**
@@ -59,14 +60,18 @@ public class ResponsableResource {
         return responsables.contact(compte());
     }
 
-    /** The printable sheet of one of the caller's stands: the same names, or none, as the screen. */
+    /**
+     * The printable sheet of one of the caller's stands: the same names, or none, as the screen. One day —
+     * today by default, or {@code jour=AAAA-MM-JJ} — and {@code jour=tout} for the whole event.
+     */
     @GET
     @RolesAllowed(ROLE)
     @Path("/stands/{standId}/affichette.pdf")
     @Produces("application/pdf")
-    public Response affichette(@PathParam("standId") String standId) {
-        return Response.ok(responsables.affichette(compte(), standId))
-                .header("Content-Disposition", "inline; filename=\"affichette-stand.pdf\"")
+    public Response affichette(@PathParam("standId") String standId, @QueryParam("jour") String jour) {
+        var affichette = responsables.affichette(compte(), standId, jour);
+        return Response.ok(affichette.pdf())
+                .header("Content-Disposition", "inline; filename=\"" + affichette.fileName() + "\"")
                 .build();
     }
 

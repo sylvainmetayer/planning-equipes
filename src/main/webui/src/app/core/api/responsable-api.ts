@@ -19,10 +19,13 @@ export class ResponsableApi {
     return this.api.get<ContactResponsable>('/api/responsable/contact');
   }
 
-  /** Saves the sheet of one stand: names, or none, exactly as the screen shows them. */
-  affichette(standId: string): Promise<string> {
-    return this.api.downloadGet(
-      `/api/responsable/stands/${encodeURIComponent(standId)}/affichette.pdf`,
+  /**
+   * Saves the sheet of one stand: names, or none, exactly as the screen shows them.
+   * Today's, on the server's clock; `tout` is the whole event.
+   */
+  affichette(standId: string, jour?: 'tout'): Promise<string> {
+    return this.api.downloadGetNamedByServer(
+      `/api/responsable/stands/${encodeURIComponent(standId)}/affichette.pdf${jour ? `?jour=${jour}` : ''}`,
       'affichette-stand.pdf',
       'application/pdf',
     );

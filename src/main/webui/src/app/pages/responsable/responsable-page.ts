@@ -139,9 +139,9 @@ export class ResponsablePage {
     }
   }
 
-  protected async imprimer(stand: StandResponsable): Promise<void> {
+  protected async imprimer(stand: StandResponsable, jour?: 'tout'): Promise<void> {
     try {
-      await this.api.affichette(stand.standId);
+      await this.api.affichette(stand.standId, jour);
     } catch (error) {
       this.notifications.notify({
         title: $localize`:@@crud.error:Erreur`,

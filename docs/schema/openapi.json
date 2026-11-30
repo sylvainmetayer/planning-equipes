@@ -19708,6 +19708,12 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "name" : "jour",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {

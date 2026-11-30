@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
 import org.openpdf.text.PageSize;
 import org.openpdf.text.Paragraph;
@@ -38,7 +39,17 @@ public class StandAffichettePdf {
      */
     public record Vacation(LocalDateTime debut, LocalDateTime fin, int pourvus, int vides, List<String> personnes) {}
 
-    public record Contenu(String standNom, String emplacementNom, boolean nominatif, List<Vacation> vacations) {}
+    /**
+     * @param jour the one day the sheet is about, {@code null} for the whole event
+     */
+    public record Contenu(
+            String standNom, String emplacementNom, boolean nominatif, LocalDate jour, List<Vacation> vacations) {}
+
+    /** {@code affichette-Buvette.pdf}, then {@code -2026-07-11} for a day: one file per stand, never one for all, in plain ASCII so a header carries it. */
+    public static String fileName(String standNom, LocalDate jour) {
+        String nom = PlanningExportService.asciiSlug(standNom);
+        return "affichette-" + (nom.isEmpty() ? "stand" : nom) + (jour == null ? "" : "-" + jour) + ".pdf";
+    }
 
     public byte[] render(Contenu contenu, ExportProvenance.Provenance provenance) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -56,6 +67,19 @@ public class StandAffichettePdf {
             document.add(new Paragraph(contenu.emplacementNom(), theme.locationFont()));
         }
         document.add(new Paragraph(provenance.editionNom(), theme.editionFont()));
+        if (contenu.jour() != null) {
+            Paragraph titre = new Paragraph(PdfTheme.formatFrenchDayDate(contenu.jour()), theme.affichetteJourFont());
+            titre.setSpacingBefore(14f);
+            titre.setSpacingAfter(10f);
+            document.add(titre);
+            if (contenu.vacations().isEmpty()) {
+                document.add(new Paragraph("Aucune vacation ce jour-là.", theme.affichetteNomsFont()));
+            } else {
+                document.add(dayTable(contenu.vacations(), contenu.nominatif()));
+            }
+            document.close();
+            return output.toByteArray();
+        }
         if (contenu.vacations().isEmpty()) {
             document.add(theme.emptyState());
             document.close();
@@ -74,6 +98,37 @@ public class StandAffichettePdf {
         });
         document.close();
         return output.toByteArray();
+    }
+
+    /** One day on one page: the hours, then who is there and what is still to fill, large. */
+    private PdfPTable dayTable(List<Vacation> vacations, boolean nominatif) {
+        PdfPTable table = new PdfPTable(new float[] {40f, 60f});
+        table.setWidthPercentage(100f);
+        for (Vacation v : vacations) {
+            PdfPCell heure = cell(
+                    PdfTheme.TIME_FORMAT.format(v.debut()) + " – " + PdfTheme.TIME_FORMAT.format(v.fin()),
+                    theme.affichetteHeureFont());
+            heure.setPadding(8f);
+            table.addCell(heure);
+            Phrase detail = new Phrase();
+            if (nominatif) {
+                v.personnes().forEach(personne -> detail.add(new Chunk(personne + "\n", theme.affichetteNomsFont())));
+            }
+            detail.add(
+                    v.vides() > 0
+                            ? new Chunk(effectif(v), theme.affichetteAlerteFont())
+                            : new Chunk(effectif(v), theme.affichetteNomsFont()));
+            PdfPCell cell = new PdfPCell(detail);
+            cell.setBorder(Rectangle.BOTTOM);
+            cell.setPadding(8f);
+            table.addCell(cell);
+        }
+        return table;
+    }
+
+    /** « Complet » or « 1 place à pourvoir »: what is left to do, said the same on every sheet. */
+    static String effectif(Vacation v) {
+        return v.vides() == 0 ? "Complet" : v.vides() + (v.vides() > 1 ? " places" : " place") + " à pourvoir";
     }
 
     private PdfPTable table(List<Vacation> vacations, boolean nominatif) {
