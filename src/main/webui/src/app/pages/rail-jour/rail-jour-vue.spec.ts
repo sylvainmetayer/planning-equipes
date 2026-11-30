@@ -377,7 +377,9 @@ describe('RailJourView', () => {
     await rendre({ animateurs, postes, score: null });
 
     expect(racine().querySelectorAll('tbody tr')).toHaveLength(150);
-    expect(racine().querySelectorAll('.rail-track')).toHaveLength(150);
+    expect(racine().querySelectorAll('tbody .rail-track')).toHaveLength(150);
+    // The foot draws one case per hour, never one per line.
+    expect(racine().querySelectorAll('tfoot .rail-total')).toHaveLength(14);
     expect(racine().querySelectorAll('.rail-bloc')).toHaveLength(750);
     // The hour scale is drawn once, in the header, and never inside a line.
     expect(racine().querySelectorAll('tbody .rail-tick')).toHaveLength(0);

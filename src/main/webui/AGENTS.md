@@ -405,7 +405,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   empty seats in red, a closed timeslot in a neutral « fermé », a partial
   opening as its hours) or the rail animateur by animateur —, both with « À pourvoir » pinned under the
   hours: the day's empty seats read from the plan the page holds, each opening
-  the Siège panel —, « Carte », the
+  the Siège panel —, the rail with « Pourvus / besoin » pinned at its foot (the
+  seats held over the seats open at each hour's peak, the stand filter followed,
+  the animateur one ignored: `rail-jour.ts`' `pourvusParHeure`) —, « Carte », the
   day replayed on the emplacement map with one time cursor — and under it the
   load per emplacement, place × span or `?charge=evenement` place × day, over
   the pure `carte-jour/charge-emplacement.ts` —, and « Stand » and

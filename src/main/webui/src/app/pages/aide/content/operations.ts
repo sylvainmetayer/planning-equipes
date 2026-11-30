@@ -299,7 +299,7 @@ export function buildOperationsSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.views.term.railJour:Rail de la journée`,
-              text: $localize`:@@aide.views.def.railJour:Mode « Rail » de la vue Jour, celui qui s'ouvre par défaut : la même journée vue par personne : une ligne par animateur, les vacations placées dans le temps. Les trous, les amplitudes et les enchaînements sautent aux yeux, et les lignes vides disent qui reste mobilisable ; celles marquées « indisponible » disent de ne pas solliciter la personne. Un clic sur une vacation ouvre le panneau de son siège. Au clavier, Espace sur une ligne l'ouvre sur sa vacation (sur la suivante si on appuie de nouveau).`,
+              text: $localize`:@@aide.views.def.railJour:Mode « Rail » de la vue Jour, celui qui s'ouvre par défaut : la même journée vue par personne : une ligne par animateur, les vacations placées dans le temps. Les trous, les amplitudes et les enchaînements sautent aux yeux, et les lignes vides disent qui reste mobilisable ; celles marquées « indisponible » disent de ne pas solliciter la personne. Un clic sur une vacation ouvre le panneau de son siège. Au clavier, Espace sur une ligne l'ouvre sur sa vacation (sur la suivante si on appuie de nouveau). En pied, « Pourvus / besoin » donne heure par heure les sièges tenus sur les sièges ouverts, au plus fort de l'heure, comme le rapport de besoin les compte ; cette ligne suit le filtre Stand et ignore le filtre Animateur, et une heure sans siège ouvert reste vide.`,
             },
             {
               term: $localize`:@@aide.views.term.carteJour:Carte de la journée`,

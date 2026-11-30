@@ -168,6 +168,28 @@
               </tr>
             }
           </tbody>
+          <!-- « Pourvus / besoin », pinned at the foot: the seats held over the seats open, hour by hour. -->
+          <tfoot>
+            <tr class="rail-totaux">
+              <th scope="row" class="rail-nom">{{ totauxTitre }}</th>
+              <td class="rail-cell">
+                <span class="rail-track rail-totaux-piste" [style.background-size]="gridSize()">
+                  @for (total of totaux(); track total.minutes) {
+                    <span class="rail-total" [class.rail-total-manque]="total.pourvus < total.besoin"
+                          [style.left.%]="total.offsetPercent" [style.width.%]="total.widthPercent">
+                      @if (total.besoin > 0) {
+                        @if (total.pourvus < total.besoin) {
+                          <mat-icon inline aria-hidden="true">warning</mat-icon>
+                        }
+                        <span aria-hidden="true">{{ total.pourvus }}/{{ total.besoin }}</span>
+                      }
+                      <span class="visually-hidden">{{ total.label }}</span>
+                    </span>
+                  }
+                </span>
+              </td>
+            </tr>
+          </tfoot>
         </table>
         </div>
       }
