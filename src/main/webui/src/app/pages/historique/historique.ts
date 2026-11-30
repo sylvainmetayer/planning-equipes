@@ -321,7 +321,7 @@ export function qui(entree: EntreeHistorique): string {
     return $localize`:@@historique.acteur.systeme:Application`;
   }
   if (entree.acteur === 'ASSISTANT') {
-    return $localize`:@@historique.acteur.assistant:Assistant (MCP)`;
+    return entree.acteurNom ?? $localize`:@@historique.acteur.assistant:Assistant (MCP)`;
   }
   if (entree.acteur === 'ANIMATEUR') {
     return (

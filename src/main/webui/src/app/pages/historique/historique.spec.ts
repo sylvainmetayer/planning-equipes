@@ -132,6 +132,15 @@ describe('qui', () => {
   it('nomme les trois autres auteurs sans inventer d’identité', () => {
     expect(qui(entree({ acteur: 'SYSTEME', acteurId: null }))).toBe('Application');
     expect(qui(entree({ acteur: 'ASSISTANT', acteurId: 'mcp' }))).toBe('Assistant (MCP)');
+    expect(
+      qui(entree({ acteur: 'ASSISTANT', acteurId: 'cle:k1', acteurNom: 'Claude bureau' })),
+    ).toBe('Claude bureau');
+    expect(qui(entree({ acteur: 'ASSISTANT', acteurId: 'cle:k1', acteurNom: null }))).toBe(
+      'Assistant (MCP)',
+    );
+    expect(qui(entree({ acteur: 'ADMIN', acteurId: 'cle:k2', acteurNom: 'Export nocturne' }))).toBe(
+      'Export nocturne',
+    );
     expect(qui(entree({ acteur: 'ADMIN', acteurId: 'admin' }))).toBe('admin');
     expect(qui(entree({ acteur: 'ADMIN', acteurId: 'u1', acteurNom: 'Camille Durand' }))).toBe(
       'Camille Durand',

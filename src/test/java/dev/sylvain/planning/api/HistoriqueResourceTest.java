@@ -49,6 +49,9 @@ class HistoriqueResourceTest {
     @Inject
     Flyway flyway;
 
+    @Inject
+    dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;
+
     @Test
     void aWriteLeavesALineNamingWhatItTouched() {
         String id = given().header("X-Edition-Id", "E1")
@@ -807,5 +810,45 @@ class HistoriqueResourceTest {
                 .then()
                 .statusCode(200)
                 .body("fiableDepuis", notNullValue());
+    }
+
+    /** The name of a key is joined on read, like an account's: never stored, kept after a revocation. */
+    @Test
+    void aGestureOfANamedKeyCarriesTheKeyNameEvenRevokedAndAnUnknownKeyStaysAnId() {
+        var key = apiKeys.create("Assistant bureau", "LECTEUR", List.of("E1"), null)
+                .cle();
+        String principal = "cle:" + key.id();
+        editions.executeIn("E1", () -> {
+            for (String id : List.of(principal, "cle:disparue")) {
+                repository.append(new EntreeJournal(
+                        0,
+                        Instant.now(),
+                        Acteur.ASSISTANT,
+                        id,
+                        "NOTIFICATIONS_ENVOYEES",
+                        null,
+                        null,
+                        List.of(),
+                        EntreeJournal.Resultat.SUCCES,
+                        null));
+            }
+        });
+
+        for (int pass = 0; pass < 2; pass++) {
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/historique")
+                    .then()
+                    .statusCode(200)
+                    .body("find { it.acteurId == '" + principal + "' }.acteurNom", equalTo("Assistant bureau"))
+                    .body("find { it.acteurId == 'cle:disparue' }.acteurNom", nullValue());
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/historique/auteurs")
+                    .then()
+                    .statusCode(200)
+                    .body("auteurs.find { it.valeur == '" + principal + "' }.nom", equalTo("Assistant bureau"));
+            apiKeys.revoke(key.id());
+        }
     }
 }
