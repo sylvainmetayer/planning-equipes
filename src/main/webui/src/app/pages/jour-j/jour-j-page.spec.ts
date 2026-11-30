@@ -246,6 +246,37 @@ describe('JourJPage', () => {
     expect(text()).toContain('Stand stratégie');
   });
 
+  it('marks and repairs an absence at the keyboard, the focus never thrown to the top', async () => {
+    await rendre(etat(), etat({ postesAPourvoir: [posteLibere] }));
+    await search('alice');
+    // « / » lands in the search, the count is said, the button names the person.
+    expect(racine().querySelector('input[type=search]')!.hasAttribute('data-page-filter')).toBe(
+      true,
+    );
+    expect(text()).toContain('1 personne(s) trouvée(s)');
+    expect(bouton('Marquer absent').getAttribute('aria-label')).toBe(
+      'Marquer absent : Alice Referente',
+    );
+
+    await cliquer('Marquer absent');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(racine().querySelector('[data-raison]')),
+    );
+
+    await cliquer('Annuler');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(racine().querySelector('[data-absent-pour="A1"]')),
+    );
+
+    await cliquer('Marquer absent');
+    await cliquer("Confirmer l'absence");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        racine().querySelector('[data-poste="P2"] .jour-j-cible'),
+      ),
+    );
+  });
+
   /**
    * The timeslot under way: the rest of the split seat is offered as such, and
    * three taps — mark absent, confirm, assign — repair it.

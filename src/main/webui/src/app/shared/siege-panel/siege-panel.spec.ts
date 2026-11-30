@@ -335,6 +335,24 @@ describe('SeatPanel', () => {
     );
   });
 
+  it('puts the focus on the result once « Libérer » or « Verrouiller » left with the gesture', async () => {
+    postesApi.applyRepair.mockResolvedValue(undefined);
+    const root = await mount('P1');
+
+    button(root, 'Verrouiller').click();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(root.querySelector('[data-siege-resultat]')),
+    );
+
+    (document.activeElement as HTMLElement).blur();
+    button(root, 'Libérer').click();
+    await vi.waitFor(() => expect(postesApi.applyRepair).toHaveBeenCalled());
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(root.querySelector('[data-siege-resultat]')),
+    );
+    expect(document.activeElement?.textContent).toContain('Siège libéré');
+  });
+
   it('frees without a lock when the box was unticked, and not at all when cancelled', async () => {
     postesApi.applyRepair.mockResolvedValue(undefined);
     confirm.askWithOption.mockResolvedValueOnce({ checked: false });

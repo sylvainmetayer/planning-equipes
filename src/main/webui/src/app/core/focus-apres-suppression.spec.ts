@@ -43,6 +43,21 @@ describe('focusApresSuppression', () => {
     expect(document.activeElement).toBe(host.querySelector('.ajouter'));
   });
 
+  it('tries the selectors in order, a later one being the fallback', async () => {
+    const host = hostWith(
+      '<input data-page-filter="" /><div data-row-index="0" tabindex="0"></div>',
+    );
+
+    focusApresSuppression(host, ['[data-row-index][tabindex="0"]', '[data-page-filter]'], injector);
+    await render();
+    expect(document.activeElement).toBe(host.querySelector('[data-row-index]'));
+
+    host.querySelector('[data-row-index]')!.remove();
+    focusApresSuppression(host, ['[data-row-index][tabindex="0"]', '[data-page-filter]'], injector);
+    await render();
+    expect(document.activeElement).toBe(host.querySelector('[data-page-filter]'));
+  });
+
   it('focuses the first match when a section repeats the same button', async () => {
     const host = hostWith(
       '<button class="ajouter" id="premier"></button><button class="ajouter" id="second"></button>',

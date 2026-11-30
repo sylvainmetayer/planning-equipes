@@ -68,10 +68,12 @@
         [ngModel]="recherche()"
         (ngModelChange)="recherche.set($event)"
         name="recherche"
+        data-page-filter=""
       />
       <mat-hint i18n="@@aujourdhui.recherche.aide">Nom, prénom ou identifiant : deux lettres suffisent.</mat-hint>
     </mat-form-field>
 
+    <p class="visually-hidden" aria-live="polite">{{ trouvesAnnonce() }}</p>
     @if (recherche().trim().length >= 2 && trouves().length === 0) {
       <p class="jour-j-vide" i18n="@@aujourdhui.recherche.aucun">Personne ne porte ce nom dans l'édition.</p>
     }
@@ -88,7 +90,8 @@
           @if (personne.absent) {
             <span class="jour-j-badge" i18n="@@jourJ.absents.deja">Déjà marqué absent</span>
           } @else if (personne.postesRestants > 0 && candidatAbsence() !== personne.animateurId) {
-            <button matButton="tonal" type="button" class="jour-j-cible write-action" (click)="ouvrirAbsence(personne.animateurId)">
+            <button matButton="tonal" type="button" class="jour-j-cible write-action" [attr.data-absent-pour]="personne.animateurId"
+                    [attr.aria-label]="absentLabel(personne.nomAffiche)" (click)="ouvrirAbsence(personne.animateurId)">
               <mat-icon>person_off</mat-icon>
               <ng-container i18n="@@jourJ.absents.marquer">Marquer absent</ng-container>
             </button>
@@ -97,7 +100,7 @@
             <div class="jour-j-confirmation">
               <mat-form-field appearance="outline">
                 <mat-label i18n="@@jourJ.absents.raison">Raison (facultative)</mat-label>
-                <input matInput type="text" [ngModel]="raison()" (ngModelChange)="raison.set($event)" name="raison" />
+                <input matInput type="text" [ngModel]="raison()" (ngModelChange)="raison.set($event)" name="raison" data-raison="" />
               </mat-form-field>
               <div class="jour-j-confirmation-actions">
                 <button
@@ -110,7 +113,7 @@
                   <mat-icon>person_off</mat-icon>
                   <ng-container i18n="@@jourJ.absents.confirmer">Confirmer l'absence pour la suite de la journée</ng-container>
                 </button>
-                <button matButton type="button" [disabled]="enCoursDAbsence()" (click)="fermerAbsence()">
+                <button matButton type="button" [disabled]="enCoursDAbsence()" (click)="annulerAbsenceOuverte(personne.animateurId)">
                   <ng-container i18n="@@common.cancel">Annuler</ng-container>
                 </button>
               </div>
@@ -144,7 +147,7 @@
 
 <!-- Une place vide, nouvelle ou connue : même geste, « Qui peut tenir ce siège ? ». -->
 <ng-template #trouTemplate let-poste>
-  <li class="jour-j-poste" [class.aujourdhui-connu]="!poste.nouveau">
+  <li class="jour-j-poste" [class.aujourdhui-connu]="!poste.nouveau" [attr.data-poste]="poste.posteId">
     <div class="jour-j-personne-identite">
       <span class="jour-j-nom">{{ poste.standNom }}</span>
       <span class="jour-j-detail">{{ poste.plage }}</span>

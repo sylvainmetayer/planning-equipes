@@ -224,7 +224,8 @@
     <app-status-message [text]="gestureError()" tone="error" />
 
     @if (outcome(); as done) {
-      <output class="siege-panel-outcome">
+      <!-- Where the focus goes after a gesture: its button may be gone with it. -->
+      <output class="siege-panel-outcome" tabindex="-1" data-siege-resultat="">
         <p><mat-icon inline aria-hidden="true">check_circle</mat-icon> {{ done.message }}</p>
         @if (done.warning) {
           <p class="siege-panel-warning"><mat-icon inline aria-hidden="true">warning</mat-icon> {{ done.warning }}</p>

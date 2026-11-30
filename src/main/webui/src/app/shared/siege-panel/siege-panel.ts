@@ -38,6 +38,7 @@ import { firstValueFrom } from 'rxjs';
 import { ConstraintsApi } from '../../core/api/constraints-api';
 import { PostesApi } from '../../core/api/postes-api';
 import { errorMessage, errorPrefix } from '../../core/error-message';
+import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { JourJService } from '../../core/jour-j.service';
 import {
   ContrainteImpact,
@@ -146,6 +147,7 @@ export class SeatPanel {
   private readonly confirm = inject(ConfirmService);
   private readonly injector = inject(Injector);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly headingId = `siege-panel-title-${nextPanelId++}`;
   /** A solve holding the edition refuses every write here: the gestures wait for it. */
@@ -912,6 +914,8 @@ export class SeatPanel {
         steps,
         undo: done.undo ?? null,
       });
+      // « Libérer », « Verrouiller », « Affecter »… often leave with the gesture.
+      focusApresSuppression(this.hote.nativeElement, '[data-siege-resultat]', this.injector);
       if (steps.notify) {
         this.planChanged.emit();
       }

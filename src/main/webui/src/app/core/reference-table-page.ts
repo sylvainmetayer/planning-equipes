@@ -12,7 +12,8 @@ import { NotificationService } from './notification.service';
 import { ReferenceCrudService } from './reference-crud.service';
 import { ReferenceDataStore } from './reference-data.store';
 import { SolverJobService } from './solver-job.service';
-import { TableNavigation, trackRowById } from './table-navigation';
+import { ROW_INDEX_ATTRIBUTE, TableNavigation, trackRowById } from './table-navigation';
+import { focusApresSuppression } from './focus-apres-suppression';
 import { TableSelection } from './table-selection';
 import { CSV_CONTENT_TYPE, CsvColumn, csvFileName, toCsv } from './csv-export';
 import { PasteColumn, pastedText, planPaste } from './paste-rows';
@@ -205,6 +206,7 @@ export abstract class ReferenceTablePage<T> {
   protected readonly dialog = inject(MatDialog);
 
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   private readonly api = inject(ApiService);
   private readonly pastePreview = inject(PastePreviewService);
@@ -246,7 +248,7 @@ export abstract class ReferenceTablePage<T> {
       selection: this.selection,
       open: (ligne: T) => this.openRow(ligne),
       announcer: inject(LiveAnnouncer),
-      injector: inject(Injector),
+      injector: this.injector,
     });
     this.importedIds.set(readImportedIds(currentViewParams().get(IMPORTED_IDS_PARAM)));
     keepViewInQueryParams(() => ({ [IMPORTED_IDS_PARAM]: importedIdsParam(this.importedIds()) }));
@@ -409,16 +411,35 @@ export abstract class ReferenceTablePage<T> {
     // `detail` is left off entirely when the entity has no usages to report,
     // rather than passed as the empty string its default already is: a page
     // with nothing to say must not look like one saying nothing.
-    await (usages === undefined
+    const removed = await (usages === undefined
       ? this.crud.remove(ressource, id, libelle, { name })
       : this.crud.remove(ressource, id, libelle, { detail: usages, name }));
+    if (removed) {
+      this.focusAfterRemoval();
+    }
   }
 
   protected async removeSelection(): Promise<void> {
-    await this.crud.removeMany(
+    const removed = await this.crud.removeMany(
       this.config.ressource,
       this.selection.selectedIds(),
       this.config.libellePluriel(),
+    );
+    if (removed > 0) {
+      this.focusAfterRemoval();
+    }
+  }
+
+  /**
+   * The row menu or the bulk bar that held the focus is gone with the rows:
+   * the row that took their place takes it, else — an emptied table — the
+   * quick filter.
+   */
+  private focusAfterRemoval(): void {
+    focusApresSuppression(
+      this.hote.nativeElement,
+      [`[${ROW_INDEX_ATTRIBUTE}][tabindex="0"]`, '[data-page-filter]'],
+      this.injector,
     );
   }
 }
