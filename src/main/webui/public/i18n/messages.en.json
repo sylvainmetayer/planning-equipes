@@ -4120,6 +4120,8 @@
   "parametres.nom.saved": "Edition renamed",
   "parametres.nom.title": "Name of the edition",
   "parametres.nom.versEditions": "All editions",
+  "parametres.notifications.alarme": "Alarm before each shift (minutes)",
+  "parametres.notifications.alarmeAide": "From 5 to 120; 0: no alarm. Written in the calendar file and in the subscribed feed; some calendars ignore the alarms of a subscribed calendar.",
   "parametres.notifications.ancienneteEchange": "Swap alert after (days)",
   "parametres.notifications.ancienneteEchangeAide": "Counted from the colleague's agreement. Each request is reported only once.",
   "parametres.notifications.delaiRelance": "Delay before follow-up (hours)",

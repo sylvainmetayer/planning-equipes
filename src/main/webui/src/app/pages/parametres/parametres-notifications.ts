@@ -98,6 +98,14 @@ export class ParametresNotificationsPanel implements OnInit {
     }
   }
 
+  /** 0 switches the alarm off; the server refuses 1 to 4, so a typed 1 to 4 is raised to 5. */
+  protected majAlarme(valeur: string): void {
+    const minutes = this.borne(valeur, 0, 120);
+    if (minutes !== null) {
+      this.patch({ alarmeVacationMinutes: minutes > 0 && minutes < 5 ? 5 : minutes });
+    }
+  }
+
   /**
    * The `min`/`max` of an input are a hint the browser gives, not a rule it
    * enforces on a typed value — clamping here is what keeps the request within

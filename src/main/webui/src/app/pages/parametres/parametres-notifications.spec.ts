@@ -19,6 +19,7 @@ const NOTIFICATIONS = {
   heureRappelVeille: '18:00',
   delaiRelanceHeures: 48,
   ancienneteEchangeJours: 3,
+  alarmeVacationMinutes: 30,
 };
 
 describe('ParametresNotificationsPanel', () => {
@@ -84,6 +85,26 @@ describe('ParametresNotificationsPanel', () => {
       modifieLe: NEXT_STAMP,
     });
     expect(confirm.askThreeWay).not.toHaveBeenCalled();
+  });
+
+  it('sends the alarm as typed, raises 1 to 4 to 5 and keeps 0 for no alarm', async () => {
+    await open();
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      'input[type=number][max="120"]',
+    )!;
+    for (const [saisi, attendu] of [
+      ['45', 45],
+      ['3', 5],
+      ['0', 0],
+      ['500', 120],
+    ] as const) {
+      input.value = saisi;
+      input.dispatchEvent(new Event('change'));
+      await save();
+      expect(api['saveNotificationSettings']).toHaveBeenLastCalledWith(
+        expect.objectContaining({ alarmeVacationMinutes: attendu }),
+      );
+    }
   });
 
   it('overwrites a section written since: the same record, sent without a stamp', async () => {

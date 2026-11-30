@@ -20,23 +20,30 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                                reminder, counted from the publication
  * @param ancienneteEchangeJours  how long a swap request may wait for a
  *                                decision before the admin is alerted
+ * @param alarmeVacationMinutes  minutes before a shift starts that the calendar
+ *                                alarm of the ICS file and feed goes off, 5 to 120;
+ *                                0 writes no alarm at all
  * @param modifieLe               when the stored row was last written: sent back by a
  *                                write as its precondition ({@code null} checks nothing)
  */
-@Schema(requiredProperties = {"ancienneteEchangeJours", "delaiRelanceHeures"})
+@Schema(requiredProperties = {"alarmeVacationMinutes", "ancienneteEchangeJours", "delaiRelanceHeures"})
 public record ParametresNotifications(
         LocalTime heureRappelVeille,
         int delaiRelanceHeures,
         int ancienneteEchangeJours,
+        int alarmeVacationMinutes,
         @Schema(nullable = true) Instant modifieLe) {
 
     public ParametresNotifications(LocalTime heureRappelVeille, int delaiRelanceHeures, int ancienneteEchangeJours) {
-        this(heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, null);
+        this(heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, ALARME_VACATION_MINUTES_PAR_DEFAUT, null);
     }
 
     public ParametresNotifications withStamp(Instant modifieLe) {
-        return new ParametresNotifications(heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, modifieLe);
+        return new ParametresNotifications(
+                heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, alarmeVacationMinutes, modifieLe);
     }
+
+    public static final int ALARME_VACATION_MINUTES_PAR_DEFAUT = 30;
 
     /** Late enough that the next day's planning is settled, early enough to be read. */
     public static final LocalTime HEURE_RAPPEL_VEILLE_PAR_DEFAUT = LocalTime.of(18, 0);

@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.export;
 
 import dev.sylvain.planning.domain.ContactOrganisation;
+import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import java.time.Instant;
 
@@ -43,6 +44,14 @@ public interface ExportProvenance {
      */
     default ContactOrganisation contact() {
         return ContactOrganisation.empty();
+    }
+
+    /**
+     * Minutes before a shift that the calendar alarm of the ICS goes off, 0 for
+     * none — the édition's setting, read at every generation.
+     */
+    default int alarmeVacationMinutes() {
+        return ParametresNotifications.ALARME_VACATION_MINUTES_PAR_DEFAUT;
     }
 
     /** The working plan of the édition the current request works in. */

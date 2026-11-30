@@ -64,7 +64,7 @@ public class ParametresMcpTools {
                     + "repos, coupure repas), « organisation » (les seuils de qualité d'organisation lus par les règles "
                     + "moyennes dosables : emplacements et typologies distincts, jours d'affilée, services tardif et "
                     + "matinal, temps de trajet, arrivée groupée, placement préféré de la coupure repas), « notifications » (heure du rappel de la veille, "
-                    + "délai de relance, ancienneté d'un échange sans réponse ; rien ne part d'une édition qui n'est "
+                    + "délai de relance, ancienneté d'un échange sans réponse, alarme du calendrier ICS ; rien ne part d'une édition qui n'est "
                     + "pas l'édition active, voir lister_editions) ou « calcul » (le mail de fin de "
                     + "résolution de l'édition, avec le budget de calcul de l'instance : durée maximale d'une "
                     + "résolution, arrêt sur plateau et plafond, que fixe l'exploitant et que cet outil ne modifie "
@@ -189,6 +189,11 @@ public class ParametresMcpTools {
                             required = false)
                     Integer ancienneteEchangeJours,
             @ToolArg(
+                            description = "Alarme du calendrier ICS avant chaque vacation, en minutes (5 à 120) ; "
+                                    + "0 : aucune alarme",
+                            required = false)
+                    Integer alarmeVacationMinutes,
+            @ToolArg(
                             description = "modifieLe de la section lu avant la modification (précondition : refusé "
                                     + "si la section a changé depuis ; omis, pas de contrôle)",
                             required = false)
@@ -222,6 +227,7 @@ public class ParametresMcpTools {
         given.put("heureRappelVeille", heureRappelVeille);
         given.put("delaiRelanceHeures", delaiRelanceHeures);
         given.put("ancienneteEchangeJours", ancienneteEchangeJours);
+        given.put("alarmeVacationMinutes", alarmeVacationMinutes);
         String chosen = section(section);
         // The journal line names the section, as the REST route of that section does.
         switch (chosen) {
@@ -271,7 +277,11 @@ public class ParametresMcpTools {
                                 expected);
                     case "notifications" ->
                         updateParametresNotifications(
-                                heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, expected);
+                                heureRappelVeille,
+                                delaiRelanceHeures,
+                                ancienneteEchangeJours,
+                                alarmeVacationMinutes,
+                                expected);
                     default -> updateParametresSolveur(mailFinResolution, expected);
                 });
     }
@@ -304,7 +314,12 @@ public class ParametresMcpTools {
                             "toleranceTrajetMinutes",
                             "toleranceArriveeGroupeeMinutes",
                             "placementRepas"),
-            "notifications", Set.of("heureRappelVeille", "delaiRelanceHeures", "ancienneteEchangeJours"),
+            "notifications",
+                    Set.of(
+                            "heureRappelVeille",
+                            "delaiRelanceHeures",
+                            "ancienneteEchangeJours",
+                            "alarmeVacationMinutes"),
             "calcul", Set.of("mailFinResolution"));
 
     private static String section(String section) {
@@ -511,7 +526,11 @@ public class ParametresMcpTools {
     }
 
     ParametresNotifications updateParametresNotifications(
-            String heureRappelVeille, Integer delaiRelanceHeures, Integer ancienneteEchangeJours, Instant modifieLe) {
+            String heureRappelVeille,
+            Integer delaiRelanceHeures,
+            Integer ancienneteEchangeJours,
+            Integer alarmeVacationMinutes,
+            Instant modifieLe) {
         ParametresNotifications actuels = referenceDataService.getParametresNotifications();
         return referenceDataService.updateParametresNotifications(new ParametresNotifications(
                 heureRappelVeille == null
@@ -519,6 +538,7 @@ public class ParametresMcpTools {
                         : McpArgs.heure(heureRappelVeille, "heureRappelVeille"),
                 delaiRelanceHeures == null ? actuels.delaiRelanceHeures() : delaiRelanceHeures,
                 ancienneteEchangeJours == null ? actuels.ancienneteEchangeJours() : ancienneteEchangeJours,
+                alarmeVacationMinutes == null ? actuels.alarmeVacationMinutes() : alarmeVacationMinutes,
                 modifieLe));
     }
 

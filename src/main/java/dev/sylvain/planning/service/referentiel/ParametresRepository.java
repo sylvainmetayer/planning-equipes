@@ -270,7 +270,8 @@ public class ParametresRepository {
     public ParametresNotifications getParametresNotifications() {
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = scope.prepareScoped(connection, """
-                        SELECT heure_rappel_veille, delai_relance_heures, anciennete_echange_jours, modifie_le
+                        SELECT heure_rappel_veille, delai_relance_heures, anciennete_echange_jours,
+                        alarme_vacation_minutes, modifie_le
                         FROM parametres_notifications
                         WHERE edition_id = ?""");
                 ResultSet rs = ps.executeQuery()) {
@@ -279,6 +280,7 @@ public class ParametresRepository {
                         rs.getObject("heure_rappel_veille", LocalTime.class),
                         rs.getInt("delai_relance_heures"),
                         rs.getInt("anciennete_echange_jours"),
+                        rs.getInt("alarme_vacation_minutes"),
                         instant(rs));
             }
             return new ParametresNotifications();
@@ -292,12 +294,13 @@ public class ParametresRepository {
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = scope.prepareScoped(connection, """
                         INSERT INTO parametres_notifications (edition_id, heure_rappel_veille,
-                        delai_relance_heures, anciennete_echange_jours)
-                        VALUES (?, ?, ?, ?)
+                        delai_relance_heures, anciennete_echange_jours, alarme_vacation_minutes)
+                        VALUES (?, ?, ?, ?, ?)
                         ON CONFLICT (edition_id)
                         DO UPDATE SET heure_rappel_veille = EXCLUDED.heure_rappel_veille,
                         delai_relance_heures = EXCLUDED.delai_relance_heures,
                         anciennete_echange_jours = EXCLUDED.anciennete_echange_jours,
+                        alarme_vacation_minutes = EXCLUDED.alarme_vacation_minutes,
                         modifie_le = now()
                         WHERE CAST(? AS boolean)
                         AND (CAST(? AS timestamptz) IS NULL
@@ -307,7 +310,8 @@ public class ParametresRepository {
             ps.setObject(2, parametres.heureRappelVeille());
             ps.setInt(3, parametres.delaiRelanceHeures());
             ps.setInt(4, parametres.ancienneteEchangeJours());
-            WriteStamp.bindPrecondition(ps, 5, true, parametres.modifieLe());
+            ps.setInt(5, parametres.alarmeVacationMinutes());
+            WriteStamp.bindPrecondition(ps, 6, true, parametres.modifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save notification parameters", e);

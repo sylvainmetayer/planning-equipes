@@ -222,6 +222,10 @@ final class ParametresValidator {
         if (parametres.ancienneteEchangeJours() < 1 || parametres.ancienneteEchangeJours() > 60) {
             throw new BusinessError.Invalid("ancienneteEchangeJours must be between 1 and 60");
         }
+        int alarme = parametres.alarmeVacationMinutes();
+        if (alarme != 0 && (alarme < 5 || alarme > 120)) {
+            throw new BusinessError.Invalid("alarmeVacationMinutes must be 0 (no alarm) or between 5 and 120");
+        }
     }
 
     /**

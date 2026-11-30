@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.export;
 
 import dev.sylvain.planning.domain.Emplacement;
+import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.ProductName;
@@ -46,6 +47,7 @@ public class PlanningIcs {
     private static final DateTimeFormatter HORODATAGE_UTC =
             DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
     private static final DateTimeFormatter DATE_HEURE_LOCALE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+    private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_SEULE = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final String prodId;
@@ -101,12 +103,26 @@ public class PlanningIcs {
         return exportAnimateurIcs(planning, animateurId, pauses, EtiquetteEdition.INCONNUE);
     }
 
-    /** The same feed, named after the édition it belongs to (issue #608). */
+    /** The same feed, named after the édition it belongs to (issue #608), with the default alarm. */
     public String exportAnimateurIcs(
             PlanningEvenement planning,
             String animateurId,
             List<PauseAnalyzer.PauseAnimateurView> pauses,
             EtiquetteEdition edition) {
+        return exportAnimateurIcs(
+                planning, animateurId, pauses, edition, ParametresNotifications.ALARME_VACATION_MINUTES_PAR_DEFAUT);
+    }
+
+    /**
+     * The same feed with a display alarm {@code alarmeMinutes} before each
+     * shift ({@code 0}: none). Rest days never carry one: nothing starts.
+     */
+    public String exportAnimateurIcs(
+            PlanningEvenement planning,
+            String animateurId,
+            List<PauseAnalyzer.PauseAnimateurView> pauses,
+            EtiquetteEdition edition,
+            int alarmeMinutes) {
         List<PosteAffectation> postes = planning.getPostes().stream()
                 .filter(poste -> poste.getAnimateur() != null
                         && animateurId.equals(poste.getAnimateur().getId()))
@@ -181,6 +197,17 @@ public class PlanningIcs {
                         .append(emplacement.getLongitude())
                         .append("\r\n");
             }
+            if (alarmeMinutes > 0) {
+                builder.append("BEGIN:VALARM\r\n")
+                        .append("ACTION:DISPLAY\r\n")
+                        .append("TRIGGER:-PT")
+                        .append(alarmeMinutes)
+                        .append("M\r\n")
+                        .append("DESCRIPTION:")
+                        .append(escapeIcs(descriptionAlarme(poste, fenetre[0], emplacement)))
+                        .append("\r\n")
+                        .append("END:VALARM\r\n");
+            }
             builder.append("END:VEVENT\r\n");
         }
 
@@ -212,7 +239,41 @@ public class PlanningIcs {
         }
 
         builder.append("END:VCALENDAR\r\n");
-        return builder.toString();
+        return fold(builder.toString());
+    }
+
+    /** What the alarm says: stand, time and at most the place — never a name. */
+    private static String descriptionAlarme(PosteAffectation poste, LocalDateTime debut, Emplacement emplacement) {
+        String lieu = emplacement == null
+                        || emplacement.getNom() == null
+                        || emplacement.getNom().isBlank()
+                ? ""
+                : " (" + emplacement.getNom() + ")";
+        return "Stand " + poste.getStand().getNom() + " à " + debut.format(HEURE) + lieu;
+    }
+
+    /** RFC 5545 §3.1: no content line longer than 75 octets, continued by CRLF and one space. */
+    static String fold(String calendar) {
+        StringBuilder out = new StringBuilder(calendar.length());
+        for (String line : calendar.split("\r\n", -1)) {
+            int octets = 0;
+            for (int i = 0; i < line.length(); ) {
+                int cp = line.codePointAt(i);
+                int size = new String(Character.toChars(cp)).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+                // Continuation lines start with the space, which counts.
+                if (octets + size > 75) {
+                    out.append("\r\n ");
+                    octets = 1;
+                }
+                out.appendCodePoint(cp);
+                octets += size;
+                i += Character.charCount(cp);
+            }
+            out.append("\r\n");
+        }
+        // split() left a trailing empty element: drop the extra terminator.
+        out.setLength(out.length() - 2);
+        return out.toString();
     }
 
     private String escapeIcs(String value) {

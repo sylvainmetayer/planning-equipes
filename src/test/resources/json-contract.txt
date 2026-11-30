@@ -434,6 +434,7 @@ domain.ParametresMeteo.prereglageOrage
 domain.ParametresMeteo.prereglageVent
 domain.ParametresMeteo.seuilRafales
 domain.ParametresMeteo.seuilTemperature
+domain.ParametresNotifications.alarmeVacationMinutes
 domain.ParametresNotifications.ancienneteEchangeJours
 domain.ParametresNotifications.delaiRelanceHeures
 domain.ParametresNotifications.heureRappelVeille

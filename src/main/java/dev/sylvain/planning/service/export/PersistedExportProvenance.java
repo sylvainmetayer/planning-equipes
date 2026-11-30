@@ -50,6 +50,15 @@ public class PersistedExportProvenance implements ExportProvenance {
     }
 
     @Override
+    public int alarmeVacationMinutes() {
+        try {
+            return referenceData.getParametresNotifications().alarmeVacationMinutes();
+        } catch (RuntimeException e) {
+            return ExportProvenance.super.alarmeVacationMinutes();
+        }
+    }
+
+    @Override
     public Provenance courante() {
         return new Provenance(etiquette(), solvedAt(), Nature.RESOLUTION);
     }
