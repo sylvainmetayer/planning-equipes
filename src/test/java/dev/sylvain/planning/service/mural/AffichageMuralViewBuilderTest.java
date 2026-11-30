@@ -66,6 +66,17 @@ class AffichageMuralViewBuilderTest {
     }
 
     @Test
+    void standsRunInNaturalOrder() {
+        for (String nom : List.of("Ateliers 15", "ateliers 25", "Ateliers 5")) {
+            seat(stand(nom, nom, NORD), creneau(JOUR, "09:00", "13:00"), null);
+        }
+
+        assertThat(build(JOUR.atTime(10, 0), Settings.wholeEdition(false)).stands())
+                .extracting(MuralStand::standNom)
+                .containsExactly("Ateliers 5", "Ateliers 15", "ateliers 25");
+    }
+
+    @Test
     void fullNamesOnlyWhenTheLinkAsksForThem() {
         Stand jeux = stand("jeux", "Jeux", NORD);
         seat(jeux, creneau(JOUR, "09:00", "13:00"), animateur("a1", "Camille", "Dupont"));

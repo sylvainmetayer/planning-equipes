@@ -124,7 +124,10 @@ export function tilesPerPage(
     const lignes = Math.max(1, Math.floor((hauteur * 0.7) / 220));
     return colonnes * lignes;
   }
-  const colonnes = Math.max(1, Math.floor(mesure.largeurGrille / mesure.largeurTuile));
+  // Rounded, not floored: the grid stretches its columns to fill its width, so
+  // the ratio is a whole number the browser's rounding of a 394.67 px tile
+  // reads as 2.997 — which used to lay three columns out and count two.
+  const colonnes = Math.max(1, Math.round(mesure.largeurGrille / mesure.largeurTuile));
   const lignes = Math.max(1, Math.floor(mesure.hauteurDisponible / mesure.hauteurTuile));
   return colonnes * lignes;
 }
