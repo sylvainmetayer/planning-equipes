@@ -60,7 +60,7 @@ describe('buildFil', () => {
       'blocage:alertes|RAPPEL_VEILLE_INJOIGNABLE|dure',
       'avertissement:alertes|RAPPEL_VEILLE_INJOIGNABLE|recente',
       'avertissement:alertes|RAPPEL_VEILLE_INJOIGNABLE|vieille',
-      'avertissement:coherence|0',
+      'avertissement:coherence|ANIMATEURS',
       'message:messages|m1',
     ]);
   });
@@ -99,7 +99,10 @@ describe('buildFil', () => {
       [],
     );
     expect(meteo.href).toBe(lien);
-    expect(anomalie.lien).toMatchObject({ route: '/animateurs', queryParams: { edit: 'a-12' } });
+    expect(anomalie.enfants![0].lien).toMatchObject({
+      route: '/animateurs',
+      queryParams: { edit: 'a-12' },
+    });
   });
 });
 

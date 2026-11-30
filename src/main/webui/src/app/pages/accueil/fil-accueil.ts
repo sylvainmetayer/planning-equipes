@@ -22,7 +22,10 @@ import {
   writePanelCollapsed,
 } from '../../core/panel-collapse';
 import { errorText } from '../../core/resource-state';
-import { buildFil, filType, filterFeed, FilItem, FilType, graviteLabel } from './fil';
+import { buildFil, filType, filterFeed, FilItem, FilType, graviteLabel, poids } from './fil';
+
+/** How many lines the feed shows before « Voir les N autres ». */
+export const FIL_PLAFOND = 5;
 
 /** Where « messages open » is kept: stored as `true` when open, so unreadable means folded. */
 export const MESSAGES_OPEN_STORAGE_KEY = 'planning-equipes.accueil.messagesOpen';
@@ -93,9 +96,7 @@ export class FilAccueil {
   protected readonly messagesOpen = signal(
     readPanelCollapsed(defaultPanelStorage(), MESSAGES_OPEN_STORAGE_KEY),
   );
-  protected readonly messagesCount = computed(
-    () => this.tout().filter((item) => item.type === 'messages').length,
-  );
+  protected readonly messagesCount = computed(() => this.compte('messages'));
   private readonly unreadAlert = computed(() =>
     this.notifications.notifications().some((n) => n.severity === 'alert' && !n.read),
   );
@@ -106,13 +107,45 @@ export class FilAccueil {
   );
   /** What « Tout » and the title count: the folded messages are not in the list, so not in the count. */
   protected readonly visibles = computed(
-    () => this.tout().length - (this.messagesInTout() ? 0 : this.messagesCount()),
+    () =>
+      this.tout().reduce((total, item) => total + poids(item), 0) -
+      (this.messagesInTout() ? 0 : this.messagesCount()),
   );
-  protected readonly items = computed(() =>
+  /** Nothing to deal with: the page then says « Rien n'attend de décision » once, for both. */
+  readonly rien = computed(() => this.visibles() === 0);
+  private readonly filtered = computed(() =>
     filterFeed(this.tout(), this.type()).filter(
       (item) => item.type !== 'messages' || this.messagesShown(),
     ),
   );
+  /** Five lines, then « Voir les N autres ». */
+  private readonly toutVoir = signal(false);
+  protected readonly items = computed(() =>
+    this.toutVoir() ? this.filtered() : this.filtered().slice(0, FIL_PLAFOND),
+  );
+  protected readonly autres = computed(() => this.filtered().length - this.items().length);
+  protected voirTout(): void {
+    this.toutVoir.set(true);
+  }
+
+  /** The families unfolded, by line id. */
+  protected readonly ouverts = signal<ReadonlySet<string>>(new Set());
+  protected basculer(id: string): void {
+    const ouverts = new Set(this.ouverts());
+    if (!ouverts.delete(id)) {
+      ouverts.add(id);
+    }
+    this.ouverts.set(ouverts);
+  }
+
+  /** How a closed alert closes, said on demand rather than above every feed. */
+  protected readonly aideOuverte = signal(false);
+
+  private compte(type: FilType): number {
+    return this.tout()
+      .filter((item) => item.type === type)
+      .reduce((total, item) => total + poids(item), 0);
+  }
 
   protected toggleMessages(): void {
     const open = !this.messagesOpen();
@@ -122,8 +155,7 @@ export class FilAccueil {
 
   /** The filter's choices, each with how many items it holds. */
   protected readonly filtres = computed(() => {
-    const tout = this.tout();
-    const compte = (type: FilType) => tout.filter((item) => item.type === type).length;
+    const compte = (type: FilType) => this.compte(type);
     const filtres = [
       { type: null, libelle: $localize`:@@fil.filtre.tout:Tout`, compte: this.visibles() },
       {

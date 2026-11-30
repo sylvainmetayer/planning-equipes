@@ -65,6 +65,17 @@ describe('FilAccueil', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  /** Unfolds every family of anomalies. */
+  function unfold(): void {
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    element
+      .querySelectorAll<HTMLButtonElement>(
+        'li[data-type="coherence"] button[aria-expanded="false"]',
+      )
+      .forEach((bouton) => bouton.click());
+  }
+
   function text(): string {
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
@@ -78,6 +89,7 @@ describe('FilAccueil', () => {
 
     await vi.waitFor(() => expect(text()).toContain('Camille Dupont'));
     expect(text()).toContain('aucune adresse e-mail');
+    unfold();
     expect(text()).toContain("n'est ouvert pendant le créneau");
     expect(text()).toContain('Import terminé');
     expect(text()).toContain('Tout marquer comme lu');
@@ -121,6 +133,7 @@ describe('FilAccueil', () => {
     await vi.waitFor(() => expect(text()).toContain('Alertes du plan (1)'));
 
     expect(element.querySelectorAll('li.notification-item')).toHaveLength(1);
+    unfold();
     expect(text()).toContain("n'est ouvert pendant le créneau");
     expect(text()).not.toContain('Camille Dupont');
     expect(element.querySelector('a[aria-current="true"]')!.textContent).toContain(
@@ -247,11 +260,95 @@ describe('FilAccueil', () => {
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/diagnostic?onglet=problemes');
   });
 
-  it('says when nothing is to be reported', async () => {
+  // Unfiltered, the page says « Rien n'attend de décision » once for both;
+  // under a filter, the feed says it itself.
+  it('leaves the empty sentence to the page, and says it under a filter', async () => {
     analysesApi.alerts.mockResolvedValue([]);
     fixture = TestBed.createComponent(FilAccueil);
     await fixture.whenStable();
+    expect(text()).not.toContain('Rien à signaler.');
+    expect(fixture.componentInstance.rien()).toBe(true);
+
+    await TestBed.inject(Router).navigateByUrl('/?type=alertes');
+    await fixture.whenStable();
     expect(text()).toContain('Rien à signaler.');
+  });
+
+  it('gathers the anomalies of a family on one line that says its count and its fold', async () => {
+    analysesApi.alerts.mockResolvedValue([]);
+    const anomalie = rapport.anomalies[0];
+    fixture = TestBed.createComponent(FilAccueil);
+    fixture.componentRef.setInput('coherence', {
+      ...rapport,
+      anomalies: [
+        anomalie,
+        { ...anomalie, objetId: '8', message: 'Autre créneau sans stand.' },
+        {
+          ...anomalie,
+          famille: 'ANIMATEURS',
+          objet: 'ANIMATEUR',
+          objetId: 'a-1',
+          message: 'Sans compétence.',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    const lignes = element.querySelectorAll('li[data-type="coherence"]');
+    expect(lignes).toHaveLength(2);
+    expect(lignes[0].textContent).toContain('Créneaux');
+    const bouton = lignes[0].querySelector<HTMLButtonElement>('button')!;
+    expect(bouton.textContent).toContain('Voir les 2 anomalie(s)');
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(text()).not.toContain('Autre créneau sans stand.');
+    // The family is counted by its anomalies, not as one line.
+    expect(text()).toContain('Cohérence du référentiel (3)');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    const liste = element.querySelector(`#${bouton.getAttribute('aria-controls')}`)!;
+    expect(liste.querySelectorAll('li')).toHaveLength(2);
+    expect(liste.textContent).toContain('Autre créneau sans stand.');
+  });
+
+  it('shows five lines, then the rest on demand', async () => {
+    analysesApi.alerts.mockResolvedValue(
+      Array.from({ length: 8 }, (_, index) => ({
+        type: 'RAPPEL_VEILLE_INJOIGNABLE',
+        cle: `A${index}`,
+        declencheLe: '2026-07-10T18:00:00Z',
+        libelle: `Alerte ${index}`,
+        severite: 'WARNING',
+        animateurId: `A${index}`,
+        nomAffiche: null,
+      })),
+    );
+    const element = create();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(text()).toContain('Voir les 4 autres'));
+    expect(element.querySelectorAll('li.notification-item')).toHaveLength(5);
+
+    Array.from(element.querySelectorAll<HTMLButtonElement>('button'))
+      .find((bouton) => bouton.textContent!.includes('Voir les 4 autres'))!
+      .click();
+    expect(text()).not.toContain('autres');
+    expect(element.querySelectorAll('li.notification-item')).toHaveLength(9);
+  });
+
+  it('says how the feed empties only when asked', async () => {
+    const element = create();
+    await fixture.whenStable();
+    expect(text()).not.toContain('Du plus grave au plus récent');
+    const bouton = Array.from(element.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent!.includes('Comment ce fil se vide'),
+    )!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    bouton.click();
+    expect(text()).toContain('Du plus grave au plus récent');
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
   });
 });
 

@@ -335,7 +335,9 @@ describe('AccueilPage', () => {
       const page = createPage();
       await vi.waitFor(() => expect(page['etatEdition']()).not.toBeNull());
       await fixture.whenStable();
-      await vi.waitFor(() => expect(text()).toContain('sera mineur pendant'));
+      await vi.waitFor(() => expect(text()).toContain('1 anomalie(s)'));
+      element().querySelector<HTMLButtonElement>('li[data-type="coherence"] button')!.click();
+      expect(text()).toContain('sera mineur pendant');
       expect(setItem).not.toHaveBeenCalled();
     } finally {
       setItem.mockRestore();
@@ -392,8 +394,11 @@ describe('AccueilPage', () => {
     const fil = element().querySelector<HTMLElement>('app-fil-accueil')!;
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fil.textContent).toContain("n'est ouvert pendant le créneau");
+      expect(fil.querySelector('li[data-type="coherence"] button')).not.toBeNull();
     });
+    fil.querySelector<HTMLButtonElement>('li[data-type="coherence"] button')!.click();
+    fixture.detectChanges();
+    expect(fil.textContent).toContain("n'est ouvert pendant le créneau");
     expect(fil.querySelector('li[data-type="coherence"] a')!.getAttribute('href')).toBe(
       '/calendrier?edit=7',
     );
@@ -470,6 +475,9 @@ describe('AccueilPage', () => {
     );
     expect(element().querySelectorAll('li.accueil-ligne')).toHaveLength(0);
     expect(text()).not.toContain('Débogage');
+    // First on the page, the feed held back until there is something to feed it.
+    expect(element().querySelector('mat-card-content')!.firstElementChild).toBe(bloc);
+    expect(element().querySelector('app-fil-accueil')).toBeNull();
   });
 
   it('opens the event on the day under way, the checklist folded', async () => {
