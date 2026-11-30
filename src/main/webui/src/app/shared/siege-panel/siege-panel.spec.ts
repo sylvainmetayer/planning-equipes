@@ -106,7 +106,7 @@ describe('SeatPanel', () => {
     simulate: vi.fn(),
     suggestions: vi.fn(),
   };
-  const jourJ = { marquerAbsent: vi.fn() };
+  const jourJ = { marquerAbsent: vi.fn(), annulerAbsence: vi.fn() };
   const lectureSeule = signal(false);
   const verrous = fakeOf<VerrouillageStore>({
     verrouillages: locks,
@@ -146,6 +146,7 @@ describe('SeatPanel', () => {
       confirm.ask,
       confirm.askWithOption,
       jourJ.marquerAbsent,
+      jourJ.annulerAbsence,
     ]) {
       mock.mockReset();
     }
@@ -608,6 +609,189 @@ describe('SeatPanel', () => {
     await fixture.whenStable();
     expect(button(root, 'Appliquer').disabled).toBe(true);
     expect(root.textContent).toContain('Une résolution est en cours');
+  });
+
+  describe('« Défaire »', () => {
+    const LOCK_B1: VerrouillagePlanning = {
+      id: 'L9',
+      type: 'ANIMATEUR_CRENEAU',
+      animateurId: 'b1',
+      standId: null,
+      creneauId: 1,
+      jour: null,
+      raison: null,
+    };
+
+    it('gives the seat back to the person replaced, the newcomer as precondition', async () => {
+      postesApi.applyRepair.mockResolvedValue(undefined);
+      const root = await mount('P1');
+      await openSimulation(root);
+      byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+
+      button(root, 'Défaire').click();
+
+      await vi.waitFor(() =>
+        expect(postesApi.applyRepair).toHaveBeenLastCalledWith('P1', 'a1', 'b1'),
+      );
+      await fixture.whenStable();
+      expect(root.textContent).toContain('Défait');
+      // An undo is not undone in turn.
+      expect(() => button(root, 'Défaire')).toThrow();
+    });
+
+    it('moves the person back, and refuses when the seat left changed hands meanwhile', async () => {
+      dialog.open.mockReturnValue({ afterClosed: () => of({ source: null, target: 'P2' }) });
+      const moved = {
+        posteSourceId: 'P1',
+        posteCibleId: 'P2',
+        animateurSourceId: 'a1',
+        animateurCibleId: null,
+        scoreAvant: ZERO,
+        scoreApres: ZERO,
+        delta: ZERO,
+        casseContrainteDure: false,
+        nouvellesViolationsDures: [],
+      };
+      postesApi.simulate.mockResolvedValue(moved);
+      postesApi.move.mockResolvedValue(moved);
+      const root = await mount('P1');
+      await openSimulation(root);
+      button(root, 'Vers un autre siège').click();
+      await vi.waitFor(() => expect(button(root, 'Appliquer')).toBeTruthy());
+      button(root, 'Appliquer').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+
+      // The plan re-read: somebody else holds the seat Alice left.
+      const changed = planning();
+      changed.postes![0] = { ...changed.postes![0], animateur: bruno };
+      fixture.componentRef.setInput('planning', changed);
+      await fixture.whenStable();
+      button(root, 'Défaire').click();
+      await vi.waitFor(() => expect(root.textContent).toContain('ce siège a changé depuis'));
+      expect(postesApi.move).toHaveBeenCalledTimes(1);
+
+      // Left empty, as the move left it: Alice goes back.
+      fixture.componentRef.setInput('planning', {
+        ...planning(),
+        postes: [{ ...planning().postes![0], animateur: null }, planning().postes![1]],
+      });
+      await fixture.whenStable();
+      button(root, 'Défaire').click();
+      await vi.waitFor(() =>
+        expect(postesApi.move).toHaveBeenLastCalledWith('P2', { posteId: 'P1' }, 'a1'),
+      );
+    });
+
+    it('empties a placement and lifts the lock that kept it', async () => {
+      postesApi.place.mockResolvedValue({ delta: ZERO, animateurSourceId: null });
+      postesApi.applyRepair.mockResolvedValue(undefined);
+      const root = await mount('P2');
+      await openSimulation(root);
+      byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+      locks.set([LOCK_B1]);
+
+      button(root, 'Défaire').click();
+
+      await vi.waitFor(() => expect(postesApi.applyRepair).toHaveBeenCalledWith('P2', null, 'b1'));
+      expect(verrous.remove).toHaveBeenCalledWith('L9');
+    });
+
+    it('lays the lock again when the seat write of the undo is refused', async () => {
+      postesApi.place.mockResolvedValue({ delta: ZERO, animateurSourceId: null });
+      postesApi.applyRepair.mockRejectedValue(new Error('Quelqu’un d’autre tient ce siège.'));
+      const root = await mount('P2');
+      await openSimulation(root);
+      byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+      locks.set([LOCK_B1]);
+      verrous.create.mockClear();
+
+      button(root, 'Défaire').click();
+
+      await vi.waitFor(() =>
+        expect(root.textContent).toContain('Quelqu’un d’autre tient ce siège.'),
+      );
+      expect(verrous.create).toHaveBeenCalledWith({
+        type: 'ANIMATEUR_CRENEAU',
+        animateurId: 'b1',
+        creneauId: 1,
+      });
+    });
+
+    it('puts the person freed back, the lock that kept them off lifted first', async () => {
+      postesApi.applyRepair.mockResolvedValue(undefined);
+      postesApi.place.mockResolvedValue({ delta: ZERO });
+      const root = await mount('P1');
+      button(root, 'Libérer').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+      locks.set([{ ...LOCK_B1, animateurId: 'a1' }]);
+
+      button(root, 'Défaire').click();
+
+      await vi.waitFor(() => expect(postesApi.place).toHaveBeenCalledWith('P1', 'a1'));
+      expect(verrous.remove).toHaveBeenCalledWith('L9');
+    });
+
+    it('undoes an absence whole: the day off withdrawn, every seat freed given back', async () => {
+      jourJ.marquerAbsent.mockResolvedValue({
+        animateurId: 'a1',
+        nomAffiche: 'Alice Martin',
+        entrees: [],
+        postesLiberes: [{ posteId: 'P1' }, { posteId: 'P7' }],
+      });
+      jourJ.annulerAbsence.mockResolvedValue(undefined);
+      postesApi.place.mockResolvedValue({ delta: ZERO });
+      const root = await mount('P1');
+      button(root, 'Marquer absent').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+
+      button(root, 'Défaire').click();
+
+      await vi.waitFor(() => expect(postesApi.place).toHaveBeenCalledTimes(2));
+      expect(jourJ.annulerAbsence).toHaveBeenCalledWith('a1', '2026-07-18');
+      expect(postesApi.place).toHaveBeenCalledWith('P7', 'a1');
+    });
+
+    it('lifts a lock just laid, and lays again a lock just lifted', async () => {
+      const root = await mount('P1');
+      button(root, 'Verrouiller').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+      locks.set([{ ...LOCK_B1, animateurId: 'a1' }]);
+      await fixture.whenStable();
+
+      button(root, 'Défaire').click();
+      await vi.waitFor(() => expect(verrous.remove).toHaveBeenCalledWith('L9'));
+      // A lock rewrites nothing the animateurs read.
+      expect(root.querySelector('a[href="/publication"]')).toBeNull();
+
+      await fixture.whenStable();
+      verrous.create.mockClear();
+      button(root, 'Déverrouiller').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+      button(root, 'Défaire').click();
+      await vi.waitFor(() =>
+        expect(verrous.create).toHaveBeenCalledWith({
+          type: 'ANIMATEUR_CRENEAU',
+          animateurId: 'a1',
+          creneauId: 1,
+        }),
+      );
+    });
+
+    it('is gone once another seat is opened', async () => {
+      postesApi.applyRepair.mockResolvedValue(undefined);
+      const root = await mount('P1');
+      await openSimulation(root);
+      byLabel(root, 'Affecter Bruno Petit à ce siège').click();
+      await vi.waitFor(() => expect(button(root, 'Défaire')).toBeTruthy());
+
+      fixture.componentRef.setInput('posteId', 'P2');
+      await fixture.whenStable();
+
+      expect(() => button(root, 'Défaire')).toThrow();
+    });
   });
 
   it('closes on Escape, from the panel itself', async () => {

@@ -229,6 +229,12 @@
         @if (done.warning) {
           <p class="siege-panel-warning"><mat-icon inline aria-hidden="true">warning</mat-icon> {{ done.warning }}</p>
         }
+        @if (done.undo) {
+          <button matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="undoLast()">
+            <mat-icon>undo</mat-icon>
+            <ng-container i18n="@@siege.defaire">Défaire</ng-container>
+          </button>
+        }
         @if (done.steps.notify) {
           <p>
             <ng-container i18n="@@siege.nonPublie">Non publié :</ng-container>&ngsp;

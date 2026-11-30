@@ -14,7 +14,7 @@ A click on any cell of the Planning page (a name or a free seat of the table, a 
 "Replace" ("Fill" on an empty seat) looks for who can take this seat.
 
 1. The panel proposes the best replacements (on an empty seat, the best people to place), with their effect on the score.
-2. "Assign" writes the change at once, in one click. If it costs quality, the panel says so. On an empty seat, the "Keep them at the next solve" box (ticked by default) also protects the person placed from the next solve. No e-mail leaves with this gesture.
+2. "Assign" writes the change at once, in one click. If it costs quality, the panel says so, and "Undo" is right beside it. On an empty seat, the "Keep them at the next solve" box (ticked by default) also protects the person placed from the next solve. No e-mail leaves with this gesture.
 3. "Preview" first shows **the before and the after**: the score, what the change fixes on this seat and what it damages there; "Apply" then writes exactly this change.
 
 On a held seat, "To another seat…" chooses instead a free seat to move the person to, or that of a person to swap with: the preview shows, then "Apply". A change that would break a mandatory rule is announced "Refused", naming it, and is not applied.
@@ -24,6 +24,10 @@ On a held seat, "To another seat…" chooses instead a free seat to move the per
 ### Explain, free, lock
 
 On a held seat, "Explain" says in sentences why this person is there: the rules in breach on this seat, read with the edition's settings. The panel also offers *Free* (keeping the person away from that timeslot at the next solve, box ticked by default), *Mark absent*, lock or unlock, and access to the person's fiche. Assign, apply and free only touch the seat if it is still held by the person shown.
+
+### Undo the last gesture
+
+After each gesture of the panel (assign, move, place, free, mark absent, lock or unlock), "Undo" appears beside the result, as long as the panel stays on that seat. It replays the inverse gesture through the same checks: the former person gets their seat back, the lock laid is removed or the lock removed is laid again. "Mark absent" is undone whole: the day off leaves the fiche and the person gets their seats back. If the seat changed meanwhile (a colleague, a solve), "Undo" is refused and the panel says why. No e-mail leaves.
 
 ### What the application checks for you
 

@@ -471,7 +471,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   Libérer (ticked by default, it also locks the person off that timeslot, as
   an accepted échange does), Marquer absent, Verrouiller, the fiche; every
   write of the panel sends the holder shown as `occupant`, a precondition the
-  write holds.
+  write holds, and its result carries « Défaire » — the inverse gesture through
+  the same routes, the absence undone whole (day off withdrawn, seats given
+  back), valid while the panel stays on that seat and refused, with its
+  reason, on a seat changed since.
   It reads the plan the page loaded, never one per cell, and asks for the
   candidates on demand; the seat is `?siege=<poste id>`, and `?creneau=` (with
   `stand=`), the bench's old keys, is resolved to a seat once the plan is read),
