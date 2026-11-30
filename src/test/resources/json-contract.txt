@@ -255,13 +255,17 @@ api.ReferenceDataResource$ScenarioValidationResult.avertissements
 api.ReferenceDataResource$ScenarioValidationResult.erreurs
 api.ReferenceDataResource$ScenarioValidationResult.valide
 api.SolverJobResource$Heartbeat.at
+api.SolverJobResource$JobView.arreteLe
+api.SolverJobResource$JobView.arretePar
 api.SolverJobResource$JobView.editionId
 api.SolverJobResource$JobView.editionNom
+api.SolverJobResource$JobView.editionVisible
 api.SolverJobResource$JobView.elapsedSeconds
 api.SolverJobResource$JobView.error
 api.SolverJobResource$JobView.feasibleAtSeconds
 api.SolverJobResource$JobView.finishedAt
 api.SolverJobResource$JobView.id
+api.SolverJobResource$JobView.lancePar
 api.SolverJobResource$JobView.message
 api.SolverJobResource$JobView.plateauSeconds
 api.SolverJobResource$JobView.reamorcage

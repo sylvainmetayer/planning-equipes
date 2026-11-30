@@ -55,7 +55,7 @@
     chaque membre par e-mail ; écarter supprime la demande.
   </p>
   @if (editingLocked()) {
-    <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+    <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
   }
   @for (carpool of pendingCarpools(); track carpool.id) {
     <mat-card class="dispo-admin-declaration" appearance="outlined">
@@ -130,7 +130,7 @@
   <mat-checkbox [checked]="pendingOnly()" (change)="pendingOnly.set($event.checked)"
                 i18n="@@dispo.filtreEnAttente">En attente seulement, la plus ancienne d'abord</mat-checkbox>
   @if (editingLocked()) {
-    <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+    <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
   }
   @if (pending().length === 0) {
     <p class="espace-vide" i18n="@@dispo.aucuneEnAttente">Aucune déclaration en attente.</p>

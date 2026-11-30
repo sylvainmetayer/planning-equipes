@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.config.ConfigJobStream;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.solve.JobStreamBroadcaster;
 import dev.sylvain.planning.service.solve.Reamorcage;
 import dev.sylvain.planning.service.solve.ReplanificationScope;
@@ -35,6 +36,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import org.eclipse.microprofile.openapi.annotations.extensions.Extension;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -82,6 +84,9 @@ public class SolverJobResource {
     /** The application's mapper, the one {@link LecteurTokenMask} customises. */
     private final ObjectMapper objectMapper;
 
+    /** An account id as it reads on screen: the name the account carries, joined here and never stored. */
+    private final UnaryOperator<String> acteurs;
+
     @Inject
     public SolverJobResource(
             SolverJobService solverJobService,
@@ -90,7 +95,9 @@ public class SolverJobResource {
             SolverScoreTrace scoreTrace,
             EditionContext editionContext,
             StaffingVerificationService staffingVerification,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            CompteService comptes) {
+        this.acteurs = JobView.acteurs(comptes);
         this.staffingVerification = staffingVerification;
         this.objectMapper = objectMapper;
         this.solverJobService = solverJobService;
@@ -107,7 +114,7 @@ public class SolverJobResource {
     @Path("/solve/async")
     public Response solveAsync(PlanningEvenement planningEvenement, @QueryParam("seconds") Long secondsLimit) {
         SolverJob job = solverJobService.submitSolve(planningEvenement, secondsLimit);
-        return Response.accepted(JobView.withoutResult(job)).build();
+        return Response.accepted(JobView.withoutResult(job, acteurs)).build();
     }
 
     /**
@@ -146,7 +153,7 @@ public class SolverJobResource {
             @QueryParam("distant") Boolean remote) {
         SolverJob job = solverJobService.submitSolveFromReferenceData(
                 secondsLimit, enFile, Reamorcage.parse(reamorcage), remote);
-        return Response.accepted(JobView.withoutResult(job)).build();
+        return Response.accepted(JobView.withoutResult(job, acteurs)).build();
     }
 
     /**
@@ -168,7 +175,7 @@ public class SolverJobResource {
             @QueryParam("seconds") Long secondsLimit,
             @QueryParam("enFile") @DefaultValue("false") boolean enFile) {
         SolverJob job = solverJobService.submitSolveIncremental(secondsLimit, scope, enFile);
-        return Response.accepted(JobView.withoutResult(job)).build();
+        return Response.accepted(JobView.withoutResult(job, acteurs)).build();
     }
 
     @GET
@@ -177,7 +184,7 @@ public class SolverJobResource {
         var visible = editionContext.callerEditionFilter();
         return solverJobService.list().stream()
                 .filter(job -> visible.test(job.getEditionId()))
-                .map(JobView::withoutResult)
+                .map(job -> JobView.withoutResult(job, acteurs))
                 .toList();
     }
 
@@ -192,7 +199,7 @@ public class SolverJobResource {
     public List<JobView> fileAttente() {
         var visible = editionContext.callerEditionFilter();
         return solverJobService.fileAttente().stream()
-                .map(job -> JobView.sharedWith(job, visible))
+                .map(job -> JobView.sharedWith(job, visible, acteurs))
                 .toList();
     }
 
@@ -207,7 +214,8 @@ public class SolverJobResource {
         var visible = editionContext.callerEditionFilter();
         return solverJobService
                 .findActive()
-                .map(job -> Response.ok(JobView.sharedWith(job, visible)).build())
+                .map(job ->
+                        Response.ok(JobView.sharedWith(job, visible, acteurs)).build())
                 .orElseGet(() -> Response.noContent().build());
     }
 
@@ -425,10 +433,10 @@ public class SolverJobResource {
         JobsState state = new JobsState(
                 solverJobService
                         .findActive()
-                        .map(job -> JobView.sharedWith(job, visible))
+                        .map(job -> JobView.sharedWith(job, visible, acteurs))
                         .orElse(null),
                 solverJobService.fileAttente().stream()
-                        .map(job -> JobView.sharedWith(job, visible))
+                        .map(job -> JobView.sharedWith(job, visible, acteurs))
                         .toList(),
                 staffingVerification
                         .running()
@@ -471,7 +479,7 @@ public class SolverJobResource {
      * edition but organises the one they named would be handed its espace tokens (ADR 0099).
      */
     private Object inItsEdition(SolverJob job) {
-        JobView view = JobView.withResult(job);
+        JobView view = JobView.withResult(job, acteurs);
         if (job.getEditionId() == null) {
             return view;
         }
@@ -504,7 +512,7 @@ public class SolverJobResource {
                 .filter(job -> editionContext.visibleToCaller(job.getEditionId()))
                 .isPresent();
         return (mine ? solverJobService.cancel(id) : java.util.Optional.<SolverJob>empty())
-                .map(job -> Response.ok(JobView.withoutResult(job)).build())
+                .map(job -> Response.ok(JobView.withoutResult(job, acteurs)).build())
                 .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
     }
 
@@ -597,11 +605,33 @@ public class SolverJobResource {
              * problem; null for a solve run here, and once the job is over.
              */
             @Schema(nullable = true) String remoteStage,
+            /**
+             * Whether the caller may see the job's edition. When not, the job is
+             * the solver being busy for somebody else: no edition, no author, and
+             * nothing of the caller's own edition is held by it.
+             */
+            boolean editionVisible,
+            /** Who launched it, as an account name; null when unknown, and for a caller who cannot see the edition. */
+            @Schema(nullable = true) String lancePar,
+            /** Who stopped it, same rule; null while nobody did. */
+            @Schema(nullable = true) String arretePar,
+            @Schema(nullable = true) Instant arreteLe,
             @Schema(nullable = true) String error,
             @Schema(nullable = true) Object result) {
 
-        public static JobView withoutResult(SolverJob job) {
-            return build(job, null, null);
+        public static JobView withoutResult(SolverJob job, UnaryOperator<String> acteurs) {
+            return build(job, null, null, acteurs);
+        }
+
+        /** An account id read as its name, or as the id itself for the ones that are no account (the configuration's, the MCP key). */
+        static UnaryOperator<String> acteurs(CompteService comptes) {
+            return id -> {
+                if (id == null) {
+                    return null;
+                }
+                String nom = comptes.nomAffiche(id);
+                return nom == null ? id : nom;
+            };
         }
 
         /**
@@ -609,8 +639,8 @@ public class SolverJobResource {
          * not see the job's edition: that the solver is busy, and nothing of what
          * it works on — no edition, no error.
          */
-        static JobView sharedWith(SolverJob job, Predicate<String> visible) {
-            JobView full = withoutResult(job);
+        static JobView sharedWith(SolverJob job, Predicate<String> visible, UnaryOperator<String> acteurs) {
+            JobView full = withoutResult(job, acteurs);
             if (visible.test(job.getEditionId())) {
                 return full;
             }
@@ -630,6 +660,10 @@ public class SolverJobResource {
                     full.elapsedSeconds(),
                     null,
                     full.remote(),
+                    null,
+                    false,
+                    null,
+                    null,
                     null,
                     null,
                     null);
@@ -653,20 +687,24 @@ public class SolverJobResource {
                     feasibleAtSeconds,
                     remote,
                     remoteStage,
+                    editionVisible,
+                    lancePar,
+                    arretePar,
+                    arreteLe,
                     error,
                     result);
         }
 
-        static JobView withResult(SolverJob job) {
-            return build(job, job.getResult(), null);
+        static JobView withResult(SolverJob job, UnaryOperator<String> acteurs) {
+            return build(job, job.getResult(), null, acteurs);
         }
 
         /** The refused-because-busy form: same job, plus a sentence a human can read. */
-        public static JobView conflit(SolverJob job, String message) {
-            return build(job, null, message);
+        public static JobView conflit(SolverJob job, String message, UnaryOperator<String> acteurs) {
+            return build(job, null, message, acteurs);
         }
 
-        private static JobView build(SolverJob job, Object result, String message) {
+        private static JobView build(SolverJob job, Object result, String message, UnaryOperator<String> acteurs) {
             return new JobView(
                     message,
                     job.getId(),
@@ -684,6 +722,10 @@ public class SolverJobResource {
                     job.getFeasibleAtSeconds(),
                     job.isRemote(),
                     job.getRemoteStage(),
+                    true,
+                    acteurs.apply(job.getLancePar()),
+                    acteurs.apply(job.getArretePar()),
+                    job.getArreteLe(),
                     job.getError(),
                     result);
         }

@@ -115,6 +115,11 @@
     <mat-card-header>
       <h2 mat-card-title i18n="@@solver.resultat.title">Résultat du dernier calcul</h2>
     </mat-card-header>
+    @if (auteursDernierCalcul()) {
+      <mat-card-content>
+        <p class="calendar-meta">{{ auteursDernierCalcul() }}</p>
+      </mat-card-content>
+    }
     <app-solve-recap
       [lastRunAt]="lastRunAt()"
       [reamorcage]="reamorcageEffectue()"

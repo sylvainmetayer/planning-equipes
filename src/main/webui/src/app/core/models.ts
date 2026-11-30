@@ -1907,6 +1907,17 @@ export interface JobView {
   remote?: boolean;
   /** Where a remote solve under way stands; null for a solve run here, and once the job is over. */
   remoteStage?: RemoteStage | null;
+  /**
+   * Whether the reader may see the job's edition. False: the solver is busy for
+   * an edition outside their rights — no name, no author, and their own
+   * entries stay open.
+   */
+  editionVisible?: boolean;
+  /** Who launched it (an account's name); null when unknown or out of the reader's rights. */
+  lancePar?: string | null;
+  /** Who stopped it; null while nobody did. */
+  arretePar?: string | null;
+  arreteLe?: string | null;
   error: string | null;
   result: unknown;
 }

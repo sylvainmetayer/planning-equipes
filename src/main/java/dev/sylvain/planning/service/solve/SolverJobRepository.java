@@ -67,7 +67,10 @@ public class SolverJobRepository {
             String erreur,
             Instant soumisLe,
             Instant demarreLe,
-            Instant termineLe) {}
+            Instant termineLe,
+            String lancePar,
+            String arretePar,
+            Instant arreteLe) {}
 
     /**
      * Writes the job's current state, insert or update. Called on every status
@@ -79,11 +82,11 @@ public class SolverJobRepository {
     public void save(LigneJob ligne) {
         String sql = """
  INSERT INTO solver_job (id, edition_id, edition_nom, type, statut, seconds_limit,
- perimetre, reamorcage, rejouable, erreur, soumis_le, demarre_le, termine_le, plateau_seconds)
- VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?, ?)
+ perimetre, reamorcage, rejouable, erreur, soumis_le, demarre_le, termine_le, plateau_seconds, lance_par, arrete_par, arrete_le)
+ VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
  ON CONFLICT (id)
  DO UPDATE SET statut = EXCLUDED.statut, erreur = EXCLUDED.erreur, demarre_le = EXCLUDED.demarre_le,
- termine_le = EXCLUDED.termine_le""";
+ termine_le = EXCLUDED.termine_le, arrete_par = EXCLUDED.arrete_par, arrete_le = EXCLUDED.arrete_le""";
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, ligne.id());
@@ -101,6 +104,9 @@ public class SolverJobRepository {
             ps.setTimestamp(12, horodatage(ligne.demarreLe()));
             ps.setTimestamp(13, horodatage(ligne.termineLe()));
             setLong(ps, 14, ligne.plateauSeconds());
+            ps.setString(15, ligne.lancePar());
+            ps.setString(16, ligne.arretePar());
+            ps.setTimestamp(17, horodatage(ligne.arreteLe()));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to persist solver job " + ligne.id(), e);
@@ -114,7 +120,8 @@ public class SolverJobRepository {
     public List<LigneJob> list() {
         String sql = """
  SELECT id, edition_id, edition_nom, type, statut, seconds_limit, perimetre::text AS perimetre,
- reamorcage, rejouable, erreur, soumis_le, demarre_le, termine_le, plateau_seconds
+ reamorcage, rejouable, erreur, soumis_le, demarre_le, termine_le, plateau_seconds,
+ lance_par, arrete_par, arrete_le
  FROM solver_job
  ORDER BY ordre""";
         List<LigneJob> lignes = new ArrayList<>();
@@ -163,7 +170,10 @@ public class SolverJobRepository {
                 rs.getString("erreur"),
                 instant(rs.getTimestamp("soumis_le")),
                 instant(rs.getTimestamp("demarre_le")),
-                instant(rs.getTimestamp("termine_le")));
+                instant(rs.getTimestamp("termine_le")),
+                rs.getString("lance_par"),
+                rs.getString("arrete_par"),
+                instant(rs.getTimestamp("arrete_le")));
     }
 
     /** An unreadable value falls back to the default, like {@link #readScope}: the queue matters more than one word. */

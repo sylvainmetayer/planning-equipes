@@ -6671,12 +6671,29 @@
           "remoteStage" : {
             "type" : [ "string", "null" ]
           },
+          "editionVisible" : {
+            "type" : "boolean"
+          },
+          "lancePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "arretePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "arreteLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "error" : {
             "type" : [ "string", "null" ]
           },
           "result" : { }
         },
-        "required" : [ "id", "type", "status", "editionId", "editionNom", "secondsLimit", "plateauSeconds", "reamorcage", "submittedAt", "startedAt", "finishedAt", "elapsedSeconds", "feasibleAtSeconds", "remote", "remoteStage", "error", "result" ]
+        "required" : [ "id", "type", "status", "editionId", "editionNom", "secondsLimit", "plateauSeconds", "reamorcage", "submittedAt", "startedAt", "finishedAt", "elapsedSeconds", "feasibleAtSeconds", "remote", "remoteStage", "editionVisible", "lancePar", "arretePar", "arreteLe", "error", "result" ]
       },
       "JourAmplitude" : {
         "type" : "object",

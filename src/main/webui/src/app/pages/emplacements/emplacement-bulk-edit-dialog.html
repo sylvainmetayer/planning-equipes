@@ -3,7 +3,7 @@
 <mat-dialog-content>
 <fieldset class="form-fieldset" [disabled]="editingLocked()">
 @if (editingLocked()) {
-  <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+  <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
 }
 <p class="bulk-hint" i18n="@@emplacements.bulk.hint">
   Le point choisi est appliqué à tous les emplacements sélectionnés ; leurs noms restent inchangés.

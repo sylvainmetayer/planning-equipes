@@ -191,6 +191,9 @@ class RemoteSolvesTest {
                 null,
                 now,
                 now,
+                null,
+                null,
+                null,
                 null));
         assertThat(pollUntilFinished(first).getString("status")).isEqualTo("COMPLETED");
 

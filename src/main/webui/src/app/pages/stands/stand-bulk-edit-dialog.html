@@ -5,7 +5,7 @@
 <app-gel-notice family="STANDS" />
 <fieldset class="form-fieldset" [disabled]="locked()">
 @if (editingLocked()) {
-  <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+  <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
 }
 <p class="bulk-hint" i18n="@@bulk.hint">Seuls les champs renseignés ci-dessous sont modifiés ; les autres gardent la valeur propre à chaque ligne.</p>
 

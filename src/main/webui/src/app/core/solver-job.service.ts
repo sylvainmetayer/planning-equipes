@@ -21,6 +21,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiService, toError } from './api.service';
+import { intlLocale } from './locale';
 import { EditionStore } from './edition.store';
 import { NotificationService } from './notification.service';
 import {
@@ -82,6 +83,34 @@ function statusLabel(status: string): string {
 }
 
 /**
+ * Who launched and who stopped a job, in one sentence (« Lancé par Marie.
+ * Arrêté par Paul à 14:40. »), empty when the server named nobody. Called
+ * lazily, like the labels above.
+ */
+export function auteursLabel(job: Pick<JobView, 'lancePar' | 'arretePar' | 'arreteLe'>): string {
+  const phrases: string[] = [];
+  if (job.lancePar) {
+    const nom = job.lancePar;
+    phrases.push($localize`:@@job.lancePar:Lancé par ${nom}:nom:.`);
+  }
+  if (job.arretePar) {
+    const nom = job.arretePar;
+    const heure = job.arreteLe
+      ? new Date(job.arreteLe).toLocaleTimeString(intlLocale(), {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : '';
+    phrases.push(
+      heure
+        ? $localize`:@@job.arretePar:Arrêté par ${nom}:nom: à ${heure}:heure:.`
+        : $localize`:@@job.arreteParSansHeure:Arrêté par ${nom}:nom:.`,
+    );
+  }
+  return phrases.join(' ');
+}
+
+/**
  * Whether a 409 body is the job in the way (`SolverOccupeMapper`), rather than
  * the `{ message }` of any other refusal.
  */
@@ -109,6 +138,10 @@ export interface TrackedJob {
   editionId: string | null;
   /** Display name of that edition, for every message naming the job. */
   editionNom: string | null;
+  /** False when the edition is outside the reader's rights: the job then holds nothing of theirs. */
+  editionVisible?: boolean;
+  /** Who launched it, by account name; null when unknown. */
+  lancePar?: string | null;
   /**
    * Wall-clock budget the server gave this job, in seconds — `null` when it
    * runs on the server default and the client was never told. Drives the
@@ -203,12 +236,19 @@ export class SolverJobService {
    * editions during a long solve, data entry and scenario imports stay
    * available here — the job keeps reading and writing the edition it was
    * submitted for (see EditionContext.executeDans on the backend). Stays
-   * pessimistic whenever either side's edition is not known yet.
+   * pessimistic whenever either side's edition is not known yet — except
+   * when the server flags the job as outside the reader's rights, which
+   * `editionId == null` alone could not tell from « not known ».
    */
   readonly editingLocked = computed(() => {
     const job = this.activeJob();
     if (!job) {
       return !this.stateKnown();
+    }
+    // The server says the job is for an edition outside this reader's rights:
+    // it cannot be theirs, and their entries stay open.
+    if (job.editionVisible === false) {
+      return false;
     }
     const courante = this.editions.courant()?.id;
     return courante == null || job.editionId == null || job.editionId === courante;
@@ -284,11 +324,17 @@ export class SolverJobService {
         ? ''
         : $localize`:@@job.stateUnknown:L'état du solveur n'est pas encore connu.`;
     }
+    if (job.editionVisible === false) {
+      // The edition is outside the reader's rights: never named, and nothing of theirs is held.
+      return $localize`:@@job.runningAilleurs:Un calcul occupe le moteur pour une autre édition ; vos saisies restent ouvertes.`;
+    }
     const duration = formatDuration(elapsedSeconds(job, this.now()));
     const edition = job.editionNom ?? job.editionId ?? '?';
-    return job.mine
+    const base = job.mine
       ? $localize`:@@job.runningMine:${job.label}:jobLabel: est en cours sur l'édition « ${edition}:edition: » depuis ${duration}:duration:.`
       : $localize`:@@job.runningOther:${job.label}:jobLabel: est en cours sur l'édition « ${edition}:edition: » depuis ${duration}:duration: (démarré depuis une autre session).`;
+    const auteurs = auteursLabel(job);
+    return auteurs ? `${base} ${auteurs}` : base;
   });
 
   private readonly api = inject(ApiService);
@@ -781,6 +827,8 @@ export class SolverJobService {
       mine: mienne,
       editionId: job.editionId ?? null,
       editionNom: job.editionNom ?? null,
+      editionVisible: job.editionVisible !== false,
+      lancePar: job.lancePar ?? null,
       secondsLimit: job.secondsLimit == null ? null : Number(job.secondsLimit),
       plateauSeconds: job.plateauSeconds == null ? null : Number(job.plateauSeconds),
       feasibleAtSeconds: job.feasibleAtSeconds == null ? null : Number(job.feasibleAtSeconds),
@@ -803,7 +851,7 @@ export class SolverJobService {
       });
       return;
     }
-    if (!entry.mine) {
+    if (!entry.mine && entry.editionVisible !== false) {
       const duration = formatDuration(job.elapsedSeconds);
       const edition = entry.editionNom ?? entry.editionId ?? '?';
       this.notifications.notify({
@@ -826,7 +874,7 @@ export class SolverJobService {
     if (job.status !== 'COMPLETED') {
       this.notifications.notify({
         title: $localize`:@@job.notCompletedTitle:${entry.label}:jobLabel: ${statusLabel(job.status)}:status:`,
-        message: job.error ?? '',
+        message: [job.error, auteursLabel(job)].filter(Boolean).join(' '),
         variant: 'error',
         desktop: true,
         timeout: 0,
@@ -845,7 +893,7 @@ export class SolverJobService {
     const duration = formatDuration(job.elapsedSeconds);
     this.notifications.notify({
       title: $localize`:@@job.completedTitle:${entry.label}:jobLabel: terminée en ${duration}:duration:`,
-      message: describeResult(job.result),
+      message: [describeResult(job.result), auteursLabel(job)].filter(Boolean).join(' '),
       variant: 'success',
       desktop: true,
       // The result is read on the Planning page's « Calculer » tab.

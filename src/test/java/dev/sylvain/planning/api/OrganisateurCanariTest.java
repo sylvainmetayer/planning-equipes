@@ -147,4 +147,72 @@ class OrganisateurCanariTest {
             editions.delete(editionId);
         }
     }
+
+    /**
+     * The solver is global, but an edition is not: a solve of an edition the organiser has no right on
+     * is the solver being busy, said without its edition, its author or a way to tell it concerns them
+     * ({@code editionVisible}) — the screen then leaves their entries open. The administrator, who sees it,
+     * reads who launched it, by name, and who stopped it.
+     */
+    @Test
+    void unCalculHorsDroitsNeNommeNiSonEditionNiSonAuteur() {
+        String canari = "CANARI-" + UUID.randomUUID();
+        String editionId =
+                editions.create(new Edition(null, canari, false, null)).getId();
+        String email = "marie-" + UUID.randomUUID() + "@example.org";
+        Compte marie = comptes.create(email, "Marie Canari");
+        comptes.grant(marie.id(), RoleHabilitation.ADMIN, null, null);
+        String admin = token("s-" + UUID.randomUUID(), email, true);
+        String organisateur = bearerOf(RoleHabilitation.ORGANISATEUR, "E1");
+        try {
+            // A planning in the body, so the job runs whatever the canary edition holds.
+            String planning = given().header("X-Edition-Id", "E1")
+                    .header("Authorization", admin)
+                    .get("/api/planning/sample")
+                    .asString();
+            String id = given().header("X-Edition-Id", editionId)
+                    .header("Authorization", admin)
+                    .contentType("application/json")
+                    .body(planning)
+                    .post("/api/solve/async?seconds=60")
+                    .then()
+                    .statusCode(202)
+                    .extract()
+                    .path("id");
+            assertThat(given().header("X-Edition-Id", editionId)
+                            .header("Authorization", admin)
+                            .get("/api/jobs/" + id)
+                            .path("lancePar")
+                            .toString())
+                    .isEqualTo("Marie Canari");
+
+            var vue = given().header("X-Edition-Id", "E1")
+                    .header("Authorization", organisateur)
+                    .get("/api/jobs/active");
+            if (vue.statusCode() == 200) {
+                assertThat(vue.asString()).doesNotContain(canari).doesNotContain("Marie");
+                assertThat(vue.<Boolean>path("editionVisible")).isFalse();
+                assertThat(vue.<Object>path("editionId")).isNull();
+            }
+
+            given().header("X-Edition-Id", editionId)
+                    .header("Authorization", admin)
+                    .post("/api/jobs/" + id + "/cancel")
+                    .then()
+                    .statusCode(200);
+            var arrete = given().header("X-Edition-Id", editionId)
+                    .header("Authorization", admin)
+                    .get("/api/jobs/" + id);
+            assertThat(arrete.<String>path("arretePar")).isEqualTo("Marie Canari");
+            assertThat(arrete.<String>path("arreteLe")).isNotNull();
+        } finally {
+            jobs.list().stream()
+                    .filter(job -> editionId.equals(job.getEditionId()) && !job.isFinished())
+                    .forEach(job -> jobs.cancel(job.getId()));
+            org.awaitility.Awaitility.await()
+                    .atMost(java.time.Duration.ofSeconds(60))
+                    .untilAsserted(() -> assertThat(jobs.findActive()).isEmpty());
+            editions.delete(editionId);
+        }
+    }
 }

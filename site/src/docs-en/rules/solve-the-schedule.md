@@ -31,6 +31,7 @@ Two buttons, each with its sentence on the page, which says where the next solve
 - **The live score curve.** The three levels of the score (hard rules, seats to fill, quality) are plotted during the solve, each on its own scale: you see when the solve plateaus and can stop it at the right moment.
 - **Feasible plan since...** As soon as the solve holds a feasible schedule (all seats filled, all hard rules met), the page says so and counts how long ago; from then on the solve only improves quality. "Stop and keep this plan" saves that schedule without waiting for the end of the budget.
 - **The queue.** You can schedule a solve behind the one running: it starts by itself. The queue is **in memory**: a server restart loses the scheduled solves as well as the one that was running, flagged as interrupted; start them again.
+- **Who launched it, who stopped it.** The running solve, the result of the last solve and the end notification name the account that launched it and the one that stopped it, with the time of the stop. A solve of an edition outside your rights is never named: the screen only says a solve occupies the engine for another edition, and your entries stay open. While a solve of your edition runs, entry is suspended.
 - **The end e-mail**, enabled per edition (*Settings*, *Solve* tab), warns you as soon as a solve ends, with the edition, the score and the feasibility.
 
 ![Following a solve in progress](/images/fr/docs/solveur.webp "The Calculate tab during a solve")

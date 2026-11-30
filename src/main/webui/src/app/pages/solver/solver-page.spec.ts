@@ -408,6 +408,24 @@ describe('SolverPage', () => {
       });
     });
 
+    it('says who launched and who stopped the last run', async () => {
+      jobs.listJobs.mockResolvedValue([
+        jobView({
+          finishedAt: '2026-08-01T11:10:00Z',
+          lancePar: 'Marie',
+          arretePar: 'Paul',
+          arreteLe: '2026-08-01T11:09:00Z',
+        }),
+      ]);
+      createPage();
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(racine().textContent).toContain('Lancé par Marie.');
+      });
+
+      expect(racine().textContent).toMatch(/Arrêté par Paul à \d{2}[:h]\d{2}\./);
+    });
+
     it('puts the plan, its reading and its publication one click away after a run', async () => {
       jobs.listJobs.mockResolvedValue([jobView()]);
       createPage();

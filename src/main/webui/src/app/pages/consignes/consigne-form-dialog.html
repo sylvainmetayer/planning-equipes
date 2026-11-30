@@ -11,7 +11,7 @@
     @if (formDraft.lockNotice(); as notice) {
       <app-status-message [text]="notice" tone="warning" />
     } @else {
-      <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+      <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
     }
   }
   <fieldset class="form-fieldset" [disabled]="editingLocked()">

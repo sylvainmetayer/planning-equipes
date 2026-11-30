@@ -29,7 +29,7 @@
       <p class="empty-hint consignes-erreur" role="alert">{{ erreur() }}</p>
     }
     @if (editingLocked()) {
-      <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+      <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
     }
     <table mat-table class="consignes-table" [dataSource]="lignes()">
       <caption class="visually-hidden" i18n="@@consignes.table.caption">Journées sous consigne : date, bande fermée, motif, préréglage, stands rouverts, indicateurs et actions</caption>

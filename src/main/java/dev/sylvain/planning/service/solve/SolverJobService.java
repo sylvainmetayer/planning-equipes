@@ -6,6 +6,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService;
 import dev.sylvain.planning.service.edition.EditionRepository;
+import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.referentiel.RefusedWhileFrozen;
 import dev.sylvain.planning.service.solve.SolverJobRepository.LigneJob;
 import io.quarkus.runtime.StartupEvent;
@@ -152,6 +153,9 @@ public class SolverJobService {
     /** Where a solve runs when not here, and what a restart finds of one left on a worker. */
     private final RemoteSolves remoteSolves;
 
+    /** Who is calling, as an account id — the same identity the action journal records. */
+    private final JournalActionService journal;
+
     @Inject
     public SolverJobService(
             SolverJobTasks tasks,
@@ -165,8 +169,10 @@ public class SolverJobService {
             Event<SolveStarting> solveStarting,
             SolverQuota quota,
             RemoteSolves remoteSolves,
+            JournalActionService journal,
             @ConfigProperty(name = "planning.jobs.reprise-au-demarrage", defaultValue = "true")
                     boolean replayAtStartup) {
+        this.journal = journal;
         this.remoteSolves = remoteSolves;
         this.solveStarting = solveStarting;
         this.quota = quota;
@@ -425,6 +431,8 @@ public class SolverJobService {
         // hour. Only a public instance counts (ADR 0110).
         quota.consume();
         SolverJob job = new SolverJob(type, budget, editionId, nomEdition(editionId), scope, reamorcage, rejouable);
+        // On the request thread, like the edition: the worker has nobody to ask.
+        job.lancePar = journal.nomAdmin();
         job.remote = remote;
         jobs.put(job.getId(), job);
         if (actif.isPresent()) {
@@ -824,6 +832,10 @@ public class SolverJobService {
         if (job == null) {
             return Optional.empty();
         }
+        if (!job.isFinished() && job.arretePar == null) {
+            job.arretePar = journal.nomAdmin();
+            job.arreteLe = Instant.now();
+        }
         if (job.getStatus() == JobStatus.QUEUED) {
             job.markCancelledIfPending();
             file.removeIf(task -> task.job().getId().equals(jobId));
@@ -1051,6 +1063,11 @@ public class SolverJobService {
         private final AtomicReference<Object> result = new AtomicReference<>();
         private volatile String error;
         private volatile boolean cancelRequested;
+        /** Account ids (never names, joined at read time) of who launched and who stopped the job; {@code null} when nobody is known. */
+        private volatile String lancePar;
+
+        private volatile String arretePar;
+        private volatile Instant arreteLe;
         /** A cancel or a shutdown asked the solver to stop; honoured by {@link #attachSolver} if it is not built yet. */
         private volatile boolean stopRequested;
 
@@ -1111,6 +1128,9 @@ public class SolverJobService {
             this.startedAt = ligne.demarreLe();
             this.finishedAt = ligne.termineLe();
             this.error = ligne.erreur();
+            this.lancePar = ligne.lancePar();
+            this.arretePar = ligne.arretePar();
+            this.arreteLe = ligne.arreteLe();
         }
 
         private void markQueued() {
@@ -1334,6 +1354,18 @@ public class SolverJobService {
 
         public String getError() {
             return error;
+        }
+
+        public String getLancePar() {
+            return lancePar;
+        }
+
+        public String getArretePar() {
+            return arretePar;
+        }
+
+        public Instant getArreteLe() {
+            return arreteLe;
         }
     }
 }

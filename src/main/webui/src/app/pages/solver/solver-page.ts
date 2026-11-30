@@ -51,6 +51,7 @@ import { compareCodeUnits } from '../../core/string-order';
 import {
   JobResults,
   SolverJobService,
+  auteursLabel,
   extraireDiagnostic,
   extraireFeasibilityFirst,
   extraireImpactPublication,
@@ -243,6 +244,9 @@ export class SolverPage implements OnInit {
       ? $localize`:@@solver.distant.calcul:Calcul en cours sur la machine de calcul.`
       : '';
   });
+
+  /** Who launched and who stopped the last run, said with its result. */
+  protected readonly auteursDernierCalcul = signal('');
 
   /** The server-side lock, not a local flag: it also covers other browsers. */
   protected readonly solverBusy = computed(() => this.jobs.solverBusy());
@@ -907,9 +911,12 @@ export class SolverPage implements OnInit {
       const jobs = await this.jobs.listJobs();
       // listJobs() is submitted-desc and jobs never overlap (single solver
       // lock), so the first entry with a finishedAt is the most recent run.
-      this.lastRunAt.set(jobs.find((job) => job.finishedAt)?.finishedAt ?? null);
+      const dernier = jobs.find((job) => job.finishedAt);
+      this.lastRunAt.set(dernier?.finishedAt ?? null);
+      this.auteursDernierCalcul.set(dernier ? auteursLabel(dernier) : '');
     } catch {
       this.lastRunAt.set(null); // best-effort: the page still works without history
+      this.auteursDernierCalcul.set('');
     }
   }
 
