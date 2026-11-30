@@ -1,0 +1,175 @@
+/* The espace échanges page: the request form, the « Qui peut me remplacer ? »
+   suggestions and the requests received. A stylesheet of its own, like
+   `espace-planning-page.css`: what one route draws belongs to that route, and
+   the shell's `styles/espace-animateur.css` keeps what every espace page draws. */
+
+/* Closed swap fair: the space becomes read-only (issue #165). */
+.espace-foire-fermee {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.espace-foire-fermee p {
+  margin: 0;
+}
+
+/* ---------- Swap request form ---------- */
+
+/* The swap request form stacks until it has the room; the row is restored
+   past 40rem, further down. */
+.espace-form-champs {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+/*
+ * `flex-basis` applies to the main axis: in a column, a `1 1 14rem` written
+ * for a row becomes a 14 rem height, three empty fields as tall as cards.
+ * The bases therefore only hold once the row is restored.
+ */
+.espace-form-champs mat-form-field {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 40rem) {
+  .espace-form-champs mat-form-field {
+    flex: 1 1 14rem;
+  }
+
+  .espace-form-motif {
+    flex: 2 1 18rem;
+  }
+}
+
+/* « Envoyer » first, « Ajouter une autre demande » beside it; 44 px targets. */
+.espace-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  --mat-button-filled-container-height: 2.75rem;
+  --mat-button-text-container-height: 2.75rem;
+}
+
+.espace-brouillons {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.espace-brouillons li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+}
+
+.espace-brouillon-motif {
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+}
+
+/* ---------- "Who can replace me?" (swap assistant) ---------- */
+
+.espace-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.espace-suggestions-intro,
+.espace-suggestions-vide {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.espace-suggestions-famille {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.espace-suggestions-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.espace-suggestions-liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+}
+
+.espace-suggestion-detail {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.espace-section-titre {
+  margin: 0.5rem 0 0;
+}
+
+/* Deadline announced in the space while the fair is open and bounded. */
+.espace-foire-echeance {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (min-width: 40rem) {
+  .espace-form-champs {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.espace-recue-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Accept and decline side by side only when the width allows it:
+   for a finger, two buttons 4 mm apart are a mis-tap waiting to happen. */
+@media (min-width: 30rem) {
+  .espace-recue-actions {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}
+
+.espace-demande-explication {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}

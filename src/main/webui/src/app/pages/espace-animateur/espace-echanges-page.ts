@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -78,6 +85,10 @@ interface DemandeRow extends DemandeEchangeView {
     HhmmPipe,
   ],
   templateUrl: './espace-echanges-page.html',
+  styleUrl: './espace-echanges-page.css',
+  // Global by design (AGENTS.md): the espace's stylesheets are unscoped, like
+  // the shell's own, so a selector means here what it meant as a partial.
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EspaceEchangesPage {
