@@ -5,7 +5,7 @@
 <p style="margin:0 0 12px;font-weight:bold;color:{accent};">Attention : {infaisables} {#if infaisables == 1}demande casse{#else}demandes cassent{/if} une contrainte dure en l'état du planning.</p>
 {/if}
 {#if lien}
-<p style="margin:0;">À valider ou refuser depuis l'écran Échanges : <a href="{lien}" style="color:{accent};">{lien}</a></p>
+{#include mail/bouton href=lien libelle="Valider ou refuser" /}
 {/if}
 {/body}
 {/include}

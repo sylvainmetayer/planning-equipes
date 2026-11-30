@@ -169,10 +169,10 @@ class ChangementsJourneeServiceTest {
                 .containsExactly("camille", "dominique");
         assertThat(changements.parAnimateur().get(0).changements())
                 .extracting(change -> change.type(), change -> change.libelle())
-                .containsExactly(tuple(TypeChangement.RETRAIT, "samedi 11/07 : Cirque 14h-18h (retiré)"));
+                .containsExactly(tuple(TypeChangement.RETRAIT, "Samedi 11/07 — Cirque : séance retirée (14h-18h)"));
         assertThat(changements.parAnimateur().get(1).changements())
                 .extracting(change -> change.libelle())
-                .containsExactly("samedi 11/07 : Cirque 14h-18h (nouveau)");
+                .containsExactly("Samedi 11/07 — Cirque : séance ajoutée, de 14h à 18h");
     }
 
     @Test
@@ -228,8 +228,9 @@ class ChangementsJourneeServiceTest {
             assertThat(ligne.nomAffiche()).isEqualTo("Camille Durand");
             assertThat(ligne.changements())
                     .extracting(change -> change.type(), change -> change.libelle())
-                    .containsExactly(
-                            tuple(TypeChangement.DEPLACEMENT, "samedi 11/07 : Ninja 14h-18h remplace Cirque 14h-18h"));
+                    .containsExactly(tuple(
+                            TypeChangement.DEPLACEMENT,
+                            "Samedi 11/07 — 14h-18h : vous passez sur Ninja au lieu de Cirque"));
         });
     }
 
@@ -264,7 +265,8 @@ class ChangementsJourneeServiceTest {
                 .satisfies(ligne -> assertThat(ligne.changements())
                         .extracting(change -> change.type(), change -> change.libelle())
                         .containsExactly(tuple(
-                                TypeChangement.DEPLACEMENT, "samedi 11/07 : Cirque 16h-18h remplace Cirque 14h-18h")));
+                                TypeChangement.DEPLACEMENT,
+                                "Samedi 11/07 — Cirque : vous commencez à 16h au lieu de 14h")));
         assertThat(changements.animateursConcernes()).isEqualTo(1);
         // The two readings count the same day the same way.
         assertThat(changements.horairesModifies()).isEqualTo(countOf(changements, TypeChangement.DEPLACEMENT));

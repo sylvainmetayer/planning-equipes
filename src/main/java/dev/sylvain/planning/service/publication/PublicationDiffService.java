@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.publication;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.SeatPlaces;
+import dev.sylvain.planning.service.mail.MailTemplates;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -316,7 +317,7 @@ public class PublicationDiffService {
 
     /** « samedi 11/07 : Cirque 14h-18h » — one vacation, worded as the change lines word it. */
     public String libelleVacation(Vacation vacation) {
-        return jour(vacation) + " : " + creneau(vacation);
+        return libelleJour(vacation.date()) + " : " + creneau(vacation);
     }
 
     /**
@@ -434,25 +435,64 @@ public class PublicationDiffService {
     /* ------------------------------ Wording ------------------------------- */
 
     private String libelleAjout(Vacation vacation) {
-        return jour(vacation) + " : " + creneau(vacation) + " (nouveau)";
+        return MailTemplates.sentence(
+                "changement-ajout",
+                MailTemplates.values(
+                        "jour", jour(vacation),
+                        "stand", stand(vacation),
+                        "debut", heure(vacation.debut()),
+                        "fin", heure(vacation.fin())));
     }
 
     private String libelleRetrait(Vacation vacation) {
-        return jour(vacation) + " : " + creneau(vacation) + " (retiré)";
+        return MailTemplates.sentence(
+                "changement-retrait",
+                MailTemplates.values(
+                        "jour", jour(vacation),
+                        "stand", stand(vacation),
+                        "debut", heure(vacation.debut()),
+                        "fin", heure(vacation.fin())));
     }
 
+    /** Another stand at the same hours, or the same stand at other hours: the two ways a seat is replaced. */
     private String libelleDeplacement(Vacation ajout, Vacation retrait) {
-        return jour(ajout) + " : " + creneau(ajout) + " remplace " + creneau(retrait);
+        if (!Objects.equals(ajout.standId(), retrait.standId())) {
+            return MailTemplates.sentence(
+                    "changement-stand",
+                    MailTemplates.values(
+                            "jour", jour(ajout),
+                            "debut", heure(ajout.debut()),
+                            "fin", heure(ajout.fin()),
+                            "stand", stand(ajout),
+                            "ancienStand", stand(retrait)));
+        }
+        boolean memeDebut = Objects.equals(ajout.debut(), retrait.debut());
+        boolean memeFin = Objects.equals(ajout.fin(), retrait.fin());
+        return MailTemplates.sentence(
+                "changement-horaire",
+                MailTemplates.values(
+                        "jour", jour(ajout),
+                        "stand", stand(ajout),
+                        "debut", heure(ajout.debut()),
+                        "fin", heure(ajout.fin()),
+                        "ancienDebut", heure(retrait.debut()),
+                        "ancienneFin", heure(retrait.fin()),
+                        "finSeule", memeDebut && !memeFin,
+                        "debutSeul", memeFin && !memeDebut));
     }
 
+    /** « Samedi 11/07 » — a sentence opens with its day. */
     private static String jour(Vacation vacation) {
-        return vacation.date() == null ? "date inconnue" : JOUR.format(vacation.date());
+        String jour = vacation.date() == null ? "date inconnue" : JOUR.format(vacation.date());
+        return Character.toUpperCase(jour.charAt(0)) + jour.substring(1);
+    }
+
+    private static String stand(Vacation vacation) {
+        return vacation.standNom() == null || vacation.standNom().isBlank() ? vacation.standId() : vacation.standNom();
     }
 
     private static String creneau(Vacation vacation) {
-        String nom =
-                vacation.standNom() == null || vacation.standNom().isBlank() ? vacation.standId() : vacation.standNom();
-        return nom + " " + heure(vacation.debut()) + "-" + heure(vacation.fin());
+        return stand(vacation) + " " + heure(vacation.debut()) + "-" + heure(vacation.fin());
     }
 
     /** « 14h » rather than « 14h00 »: the quarter hours are the ones worth writing out. */

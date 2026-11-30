@@ -1,0 +1,1 @@
+{jour} — {stand} : {#if finSeule}vous finissez à {fin} au lieu de {ancienneFin}{#else if debutSeul}vous commencez à {debut} au lieu de {ancienDebut}{#else}vos horaires passent à {debut}-{fin} au lieu de {ancienDebut}-{ancienneFin}{/if}

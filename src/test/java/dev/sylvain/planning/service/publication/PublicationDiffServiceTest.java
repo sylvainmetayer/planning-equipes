@@ -67,7 +67,8 @@ class PublicationDiffServiceTest {
             assertThat(changement.premiereDiffusion()).isFalse();
             assertThat(changement.changements()).singleElement().satisfies(vacation -> {
                 assertThat(vacation.type()).isEqualTo(TypeChangement.DEPLACEMENT);
-                assertThat(vacation.libelle()).isEqualTo("samedi 11/07 : Ninja 14h-18h remplace Cirque 14h-18h");
+                assertThat(vacation.libelle())
+                        .isEqualTo("Samedi 11/07 — 14h-18h : vous passez sur Ninja au lieu de Cirque");
                 assertThat(vacation.precedente().standId()).isEqualTo("cirque");
             });
         });
@@ -87,8 +88,8 @@ class PublicationDiffServiceTest {
                 .asInstanceOf(list(ChangementVacation.class))
                 .extracting(ChangementVacation::type, ChangementVacation::libelle)
                 .containsExactly(
-                        tuple(TypeChangement.RETRAIT, "samedi 11/07 : Cirque 14h-18h (retiré)"),
-                        tuple(TypeChangement.AJOUT, "dimanche 12/07 : Jeux 10h-12h (nouveau)"));
+                        tuple(TypeChangement.RETRAIT, "Samedi 11/07 — Cirque : séance retirée (14h-18h)"),
+                        tuple(TypeChangement.AJOUT, "Dimanche 12/07 — Jeux : séance ajoutée, de 10h à 12h"));
     }
 
     @Test
@@ -107,7 +108,25 @@ class PublicationDiffServiceTest {
                 .asInstanceOf(list(ChangementVacation.class))
                 .singleElement()
                 .extracting(ChangementVacation::libelle)
-                .isEqualTo("samedi 11/07 : Ninja 14h30-18h remplace Ninja 14h-18h");
+                .isEqualTo("Samedi 11/07 — Ninja : vous commencez à 14h30 au lieu de 14h");
+    }
+
+    @Test
+    void unHoraireQuiSeRaccourcitDitOuLaPersonneFinitOuCommence() {
+        String fin = onlyChange(vacation(SAMEDI, 14, 18, "ninja", "Ninja"), vacation(SAMEDI, 14, 15, "ninja", "Ninja"));
+        String lesDeux =
+                onlyChange(vacation(SAMEDI, 14, 18, "ninja", "Ninja"), vacation(SAMEDI, 15, 17, "ninja", "Ninja"));
+
+        assertThat(fin).isEqualTo("Samedi 11/07 — Ninja : vous finissez à 15h au lieu de 18h");
+        assertThat(lesDeux).isEqualTo("Samedi 11/07 — Ninja : vos horaires passent à 15h-17h au lieu de 14h-18h");
+    }
+
+    private String onlyChange(Vacation avant, Vacation apres) {
+        return diff.comparer(Map.of("camille", List.of(avant)), Map.of("camille", List.of(apres)), IDENTITES, false)
+                .get(0)
+                .changements()
+                .get(0)
+                .libelle();
     }
 
     /* -------------------------------- Limites ------------------------------ */
@@ -239,7 +258,7 @@ class PublicationDiffServiceTest {
                 .asInstanceOf(list(ChangementVacation.class))
                 .singleElement()
                 .extracting(ChangementVacation::libelle)
-                .isEqualTo("samedi 11/07 : Cirque ?-? (nouveau)");
+                .isEqualTo("Samedi 11/07 — Cirque : séance ajoutée, de ? à ?");
     }
 
     /* --------------------------- Minor changes ----------------------------- */

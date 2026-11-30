@@ -96,7 +96,7 @@ class PublicationCibleeTest {
         assertThat(apercu.getList("destinataires.nomAffiche")).containsExactly("Bruno Petit");
         assertThat(apercu.getList("destinataires.reporte")).containsExactly(true);
         assertThat(apercu.getList("destinataires[0].changements", String.class))
-                .contains("samedi 11/07 : Stand excl un 14h-16h remplace Stand excl deux 14h-16h");
+                .contains("Samedi 11/07 — 14h-16h : vous passez sur Stand excl un au lieu de Stand excl deux");
     }
 
     /**
@@ -117,7 +117,7 @@ class PublicationCibleeTest {
         JsonPath apercu = apercu();
         assertThat(apercu.getList("destinataires.nomAffiche")).containsExactly("Bruno Petit");
         assertThat(apercu.getList("destinataires[0].changements", String.class))
-                .containsExactly("samedi 11/07 : Stand excl deux 14h-16h (retiré)");
+                .containsExactly("Samedi 11/07 — Stand excl deux : séance retirée (14h-16h)");
 
         publier();
         assertThat(mailbox.getMailsSentTo(EMAIL_BRUNO)).hasSize(1);

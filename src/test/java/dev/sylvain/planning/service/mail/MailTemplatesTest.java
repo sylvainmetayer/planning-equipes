@@ -176,7 +176,7 @@ class MailTemplatesTest {
                 .doesNotContain("Votre espace en ligne")
                 .endsWith("\nÀ bientôt,\nL'équipe d'organisation\n");
         assertThat(content.html())
-                .contains("<li style=\"margin:0 0 4px;\">samedi : A remplace B</li>")
+                .contains("<p style=\"margin:0 0 6px;\">samedi : A remplace B</p>")
                 .doesNotContain("Vos demandes d'échange")
                 .doesNotContain("href");
     }
@@ -290,5 +290,45 @@ class MailTemplatesTest {
                         .html())
                 .contains(
                         "overflow:hidden;opacity:0;font-size:1px;line-height:1px;mso-hide:all;\">Mail de test — X</div>");
+    }
+
+    @Test
+    void aMailAsksItsGestureWithAButtonAndKeepsTheLinkInClear() {
+        MailTemplates templates = MailTemplates.standalone(ProductName.neutral());
+        String lien = "https://planning.example.org/animateur/jeton";
+
+        MailContent content = templates.render(
+                "mail/rappel-veille",
+                "sujet",
+                MailTemplates.values(
+                        "prenom",
+                        "Alice",
+                        "jour",
+                        "mardi 11 août",
+                        "postes",
+                        List.of("Stand jeux 9h-12h"),
+                        "lienEspace",
+                        lien));
+
+        assertThat(content.html())
+                .contains("class=\"m-btn\" href=\"" + lien + "\"")
+                .contains("Voir mon planning</a>")
+                // 12 + 20 + 12 px: the 44 px of a finger.
+                .contains("padding:12px 24px;font-size:15px;line-height:20px")
+                .contains(">" + lien + "</p>");
+        assertThat(content.text()).contains("Voir mon planning : " + lien);
+    }
+
+    @Test
+    void theLayoutDeclaresBothColourSchemesAndRepaintsTheCardInTheDarkOne() {
+        String html = MailTemplates.standalone(ProductName.neutral())
+                .render("mail/test", "s", MailTemplates.values("horodatage", "x"))
+                .html();
+
+        assertThat(html)
+                .contains("<meta name=\"color-scheme\" content=\"light dark\">")
+                .contains("<meta name=\"supported-color-schemes\" content=\"light dark\">")
+                .contains("@media (prefers-color-scheme: dark)")
+                .contains(".m-card{ background:");
     }
 }

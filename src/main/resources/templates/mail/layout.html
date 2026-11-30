@@ -3,13 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<style>
+:root{ color-scheme:light dark;supported-color-schemes:light dark;}
+@media (prefers-color-scheme: dark){
+.m-bg{ background:#14181d !important;}
+.m-card{ background:#1d2329 !important;}
+.m-card td,.m-card p,.m-card li,.m-card div{ color:#e6e9ec !important;}
+.m-line{ border-color:#323a42 !important;}
+.m-card a{ color:#8fb8e8 !important;}
+.m-card a.m-btn{ background:#8fb8e8 !important;color:#10151a !important;}
+.m-card td.m-btn-cell{ background:#8fb8e8 !important;}
+.m-card td.m-block{ background:#262d35 !important;}
+}
+</style>
 <title>{sujet}</title>
 </head>
-<body style="margin:0;padding:0;background:{pill};font-family:Roboto,Helvetica,Arial,sans-serif;color:{headline};">
+<body class="m-bg" style="margin:0;padding:0;background:{pill};font-family:Roboto,Helvetica,Arial,sans-serif;color:{headline};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;mso-hide:all;">{#insert apercu}{sujet}{/insert}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:{pill};">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="m-bg" style="background:{pill};">
 <tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;border-top:4px solid {accent};">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" class="m-card" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;border-top:4px solid {accent};">
 <tr><td style="padding:24px 28px 4px;">
 {#if logoCid}
 <img src="cid:{logoCid}" alt="{productName}" style="display:block;max-height:56px;max-width:220px;margin:0 0 12px;">
@@ -19,7 +34,7 @@
 <tr><td style="padding:12px 28px 24px;font-size:15px;line-height:1.55;color:{headline};">
 {#insert body /}
 </td></tr>
-<tr><td style="padding:14px 28px 20px;font-size:12px;color:{muted};border-top:1px solid {highlight};">
+<tr><td style="padding:14px 28px 20px;font-size:12px;color:{muted};border-top:1px solid {highlight};" class="m-line">
 {#if organisation}{organisation} — {/if}{productName}
 {#if piedContact}<br>Vous recevez ce message car vous êtes dans l'équipe de {evenement}. Ce n'est pas vous, ou l'adresse a changé ? {#if contactEmail}Écrivez à <a href="mailto:{contactEmail}" style="color:{muted};">{contactEmail}</a>.{#else}Appelez le {contactTelephone}.{/if}{/if}
 </td></tr>

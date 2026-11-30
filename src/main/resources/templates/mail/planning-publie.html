@@ -10,11 +10,11 @@
 {/if}
 {#else}
 <p style="margin:0 0 12px;">Votre planning a changé depuis le dernier envoi. Voici ce qui vous concerne :</p>
-<ul style="margin:0 0 12px;padding-left:20px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;"><tr><td class="m-block" style="border-left:4px solid {accent};background:{pill};padding:10px 14px;">
 {#for changement in changements}
-<li style="margin:0 0 4px;">{changement}</li>
+<p style="margin:0 0 6px;">{changement}</p>
 {/for}
-</ul>
+</td></tr></table>
 <p style="margin:0 0 12px;">Le planning à jour est en pièce jointe.</p>
 {/if}
 {#if journeesModifiees}
@@ -34,7 +34,7 @@
 </ul>
 {/if}
 {#if lienEspace}
-<p style="margin:0 0 12px;">Votre espace (planning à jour, demandes d'échange) : <a href="{lienEspace}" style="color:{accent};">{lienEspace}</a></p>
+{#include mail/bouton href=lienEspace libelle="Voir mon planning à jour" /}
 {/if}
 <p style="margin:16px 0 0;">À bientôt,<br>L'équipe d'organisation</p>
 {/body}

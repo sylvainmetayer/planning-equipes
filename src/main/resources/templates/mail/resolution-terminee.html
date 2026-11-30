@@ -6,7 +6,7 @@
 <tr><td style="padding:2px 12px 2px 0;color:{muted};">Faisabilité</td><td style="padding:2px 0;">{#if faisable}toutes les règles impératives sont tenues{#else}<strong>au moins une règle impérative n'est pas tenue</strong> — le planning n'est pas utilisable en l'état{/if}</td></tr>
 </table>
 {#if lien}
-<p style="margin:0;">Détail des contraintes en défaut : <a href="{lien}" style="color:{accent};">{lien}</a></p>
+{#include mail/bouton href=lien libelle="Voir les contraintes en défaut" /}
 {/if}
 {/body}
 {/include}

@@ -7,5 +7,5 @@ L'organisation a pris en compte votre absence {#if poste}sur le poste {poste} du
 Votre espace montrera votre planning à jour dès que l'organisation vous l'aura communiqué.
 {#if lienEspace}
 
-{lienEspace}
+Voir mon planning : {lienEspace}
 {/if}
