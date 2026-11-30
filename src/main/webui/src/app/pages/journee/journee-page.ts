@@ -12,6 +12,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -220,6 +221,16 @@ export class JourneePage implements OnInit {
   private readonly validations = inject(ValidationsStore);
   private readonly consignes = inject(ConsignesStore);
 
+  /**
+   * The day's default mode: the rail, the table on a phone — under 600 px a
+   * shift of the rail is a few pixels wide and carries no name.
+   */
+  private readonly modeParDefaut: JourneeView = inject(BreakpointObserver).isMatched(
+    '(max-width: 600px)',
+  )
+    ? 'calendrier'
+    : 'rail';
+
   /** The plan (its four views), « Calculer » or « Versions du plan ». */
   protected readonly ongletsPage = ongletHote<OngletPlanning>(readOngletPlanning, 'plan');
 
@@ -402,6 +413,32 @@ export class JourneePage implements OnInit {
     filtersShown(this.axe(), this.standView(), this.view()),
   );
 
+  /** « Filtrer », on a phone: the filters unfolded. */
+  protected readonly filtresOuverts = signal(false);
+  /** What « Filtrer » names while folded: the filters in force, those the rendering reads. */
+  protected readonly filtresActifsLabel = computed(() => {
+    const shown = this.shownFilters();
+    const label = (options: Option[], id: string): string =>
+      options.find((option) => option.id === id)?.label ?? id;
+    const actifs: string[] = [];
+    if (shown.stand && this.stand()) {
+      actifs.push(label(this.stands(), this.stand()));
+    }
+    if (shown.animateur && this.animateur()) {
+      actifs.push(label(this.animateurs(), this.animateur()));
+    }
+    if (shown.emplacement && this.emplacement()) {
+      actifs.push(label(this.emplacementsOptions(), this.emplacement()));
+    }
+    if (shown.typologie && this.typologie()) {
+      actifs.push(label(this.typologiesOptions(), this.typologie()));
+    }
+    if (shown.name && this.filtre().trim()) {
+      actifs.push(`« ${this.filtre().trim()} »`);
+    }
+    return actifs.join(', ');
+  });
+
   /** The autocompletes speak in lists of ids; the page keeps one id, or none. */
   protected readonly standChoisi = computed(() => (this.stand() ? [this.stand()] : []));
   protected readonly animateurChoisi = computed(() => (this.animateur() ? [this.animateur()] : []));
@@ -414,7 +451,7 @@ export class JourneePage implements OnInit {
 
   /** What the `vue` param carries: the grid on screen, or the day's view (nothing on the rail). */
   private readonly viewParam = computed(() =>
-    this.axe() === 'jour' ? viewParams(this.view()).vue : this.axe(),
+    this.axe() === 'jour' ? viewParams(this.view(), this.modeParDefaut).vue : this.axe(),
   );
   /** What the `rendu` param carries: the rendering of the grid on screen, nothing on its default. */
   private readonly renduParam = computed(() => {
@@ -429,7 +466,7 @@ export class JourneePage implements OnInit {
   });
   /** What the `mode` param carries, in the day's view: the table; nothing on the rail. */
   private readonly modeParam = computed(() =>
-    this.axe() === 'jour' ? viewParams(this.view()).mode : null,
+    this.axe() === 'jour' ? viewParams(this.view(), this.modeParDefaut).mode : null,
   );
   /** What the `densite` param carries, on the two grids only. */
   private readonly densiteParam = computed(() => {
@@ -771,7 +808,7 @@ export class JourneePage implements OnInit {
   }
 
   /** The mode « Jour » was left in: coming back from the map or a grid restores it. */
-  private dayMode: JourneeView = 'rail';
+  private dayMode: JourneeView = this.modeParDefaut;
 
   /** The view toggle's value: the grid on screen, else « Jour » or the map. */
   protected readonly currentView = computed<PlanningView>(() =>
@@ -839,7 +876,7 @@ export class JourneePage implements OnInit {
       const personView = readPersonView(rendu);
       this.personView.set(personView === 'synthese' ? 'grille' : personView);
     } else {
-      this.view.set(readView(query.get('vue'), query.get('mode')));
+      this.view.set(readView(query.get('vue'), query.get('mode'), this.modeParDefaut));
     }
   }
 

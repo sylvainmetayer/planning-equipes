@@ -322,9 +322,11 @@
   .rail-nom-meta {
     display: none;
   }
+}
 
-  /* The name no longer fits; the button stays, filling the block. */
-  .rail-bloc-label {
-    color: transparent;
+/* The keyboard help says nothing to a finger. */
+@media (pointer: coarse) {
+  .rail-aide-clavier {
+    display: none;
   }
 }

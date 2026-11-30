@@ -233,3 +233,19 @@
   align-items: baseline;
   gap: 0.15rem;
 }
+
+/* Under a finger, a chip a few pixels high is a guess: names and free seats
+   of the table become targets of 36 px, 8 px apart. */
+@media (pointer: coarse) {
+  .jour-table .day-stand {
+    gap: 0.5rem;
+  }
+
+  .jour-table .affectation-link,
+  .jour-table .siege-libre {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+  }
+}

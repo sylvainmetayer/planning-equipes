@@ -248,6 +248,21 @@ describe('JourneePage', () => {
     expect(racine().querySelector('.journee-chargement')).toBeNull();
   });
 
+  it('names the filters in force on « Filtrer », the button a phone folds them behind', async () => {
+    const page = await mount({ stand: 'Tir', q: 'ali' });
+
+    expect(page['filtresActifsLabel']()).toBe('Tir, « ali »');
+    const bouton = racine().querySelector<HTMLButtonElement>('.planning-filtrer')!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(bouton.textContent).toContain('Tir, « ali »');
+    bouton.click();
+    await fixture.whenStable();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    expect(racine().querySelector('#planning-filtres')!.classList).toContain(
+      'planning-filtres-ouverts',
+    );
+  });
+
   // 5.0: `vue=calendrier`, the 3.x name of the table, is read like any unknown value.
   it('reads a 3.x value of `vue` as the default rail', async () => {
     const table = await mount({ vue: 'calendrier' }, { tableau: false });

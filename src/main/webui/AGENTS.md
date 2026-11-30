@@ -399,8 +399,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   plan » (below). Four views chosen by
   `?vue=jour|stand|personne|carte` (ADR 0018: written by the page's one
   `keepViewInQueryParams`, nothing for the default, the rail), « Jour » having
-  two modes in `?mode=rail|tableau` (the rail, the default, is the absence of
-  both, `journee.ts`' `readView`): « Jour », one day — the table stands ×
+  two modes in `?mode=rail|tableau` (the default — the rail, the table under 600 px,
+  where the filters fold behind « Filtrer » — is the absence of both, `journee.ts`' `readView`): « Jour », one day — the table stands ×
   timeslots across the whole width (`calendar-day-vue`, one name per chip,
   empty seats in red, a closed timeslot in a neutral « fermé », a partial
   opening as its hours) or the rail animateur by animateur —, « Carte », the

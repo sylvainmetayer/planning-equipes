@@ -70,6 +70,17 @@ describe('readView', () => {
     expect(viewParams('calendrier')).toEqual({ vue: 'jour', mode: 'tableau' });
     expect(JOURNEE_VIEWS.map(tabOf)).toEqual(['jour', 'jour', 'carte']);
   });
+
+  it('opens a phone on the table, and writes the rail it was asked for', () => {
+    expect(readView(null, null, 'calendrier')).toBe('calendrier');
+    expect(readView('jour', 'rail', 'calendrier')).toBe('rail');
+    for (const view of JOURNEE_VIEWS) {
+      const { vue, mode } = viewParams(view, 'calendrier');
+      expect(readView(vue, mode, 'calendrier')).toBe(view);
+    }
+    expect(viewParams('calendrier', 'calendrier')).toEqual({ vue: null, mode: null });
+    expect(viewParams('rail', 'calendrier')).toEqual({ vue: 'jour', mode: 'rail' });
+  });
 });
 
 describe('readOngletPlanning', () => {

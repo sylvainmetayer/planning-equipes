@@ -47,22 +47,36 @@ export interface JourEvenement {
 
 /**
  * Reads the `vue` and `mode` query params. The view « Jour » (`vue=jour`, or no
- * `vue`) is the rail unless `mode=tableau`; `vue=carte` is the map; anything
- * else is the day's rail.
+ * `vue`) is the table under `mode=tableau`, the rail under `mode=rail`, and
+ * `defaut` without a mode — the rail, the table on a phone, where a bar a few
+ * pixels wide carries no name; `vue=carte` is the map; anything else is the day.
  */
-export function readView(value: string | null, mode: string | null = null): JourneeView {
+export function readView(
+  value: string | null,
+  mode: string | null = null,
+  defaut: JourneeView = 'rail',
+): JourneeView {
   if (value === 'carte') {
     return 'carte';
   }
-  return mode === 'tableau' ? 'calendrier' : 'rail';
+  if (mode === 'tableau') {
+    return 'calendrier';
+  }
+  return mode === 'rail' ? 'rail' : defaut;
 }
 
-/** What the `vue` and `mode` params carry for a rendering: nothing on the default, the rail. */
-export function viewParams(view: JourneeView): { vue: string | null; mode: string | null } {
-  if (view === 'rail') {
+/** What the `vue` and `mode` params carry for a rendering: nothing on the default, `defaut`. */
+export function viewParams(
+  view: JourneeView,
+  defaut: JourneeView = 'rail',
+): { vue: string | null; mode: string | null } {
+  if (view === defaut) {
     return { vue: null, mode: null };
   }
-  return view === 'calendrier' ? { vue: 'jour', mode: 'tableau' } : { vue: view, mode: null };
+  if (view === 'carte') {
+    return { vue: 'carte', mode: null };
+  }
+  return { vue: 'jour', mode: view === 'calendrier' ? 'tableau' : 'rail' };
 }
 
 /**

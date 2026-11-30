@@ -56,6 +56,7 @@ import {
   nomAnimateur,
   suggestionsTronquees,
 } from '../affectation-explanation-rules';
+import { aUneAppreciationPour } from '../affectation-explanation-rules';
 import { ConfirmService } from '../confirm-dialog';
 import { moveTargets, resumeDeplacement, scoreLabel } from '../deplacement';
 import { openMoveDialog } from '../deplacement-dialog';
@@ -155,6 +156,35 @@ export class SeatPanel {
   protected readonly holder = computed(() => {
     const animateur = this.seat()?.animateur;
     return animateur ? animateurName(animateur) : '';
+  });
+
+  /**
+   * The seats of this stand line — same stand, timeslot and hours — and how
+   * many are held, when somebody holds one and not all: the table's warning
+   * icon, said here in words (an empty line is the hole the panel already names).
+   */
+  protected readonly sousEffectif = computed(() => {
+    const seat = this.seat();
+    if (!seat?.stand || !seat.creneau) {
+      return null;
+    }
+    const { start, end } = seatHours(seat);
+    const ligne = (this.planning()?.postes ?? []).filter((poste) => {
+      const hours = seatHours(poste);
+      return (
+        poste.stand?.id === seat.stand?.id &&
+        poste.creneau?.id === seat.creneau?.id &&
+        hours.start === start &&
+        hours.end === end
+      );
+    });
+    const pourvus = ligne.filter((poste) => poste.animateur).length;
+    return pourvus > 0 && pourvus < ligne.length ? { pourvus, sieges: ligne.length } : null;
+  });
+  /** The holder has no appreciation on the stand's game categories: the table's icon, in words. */
+  protected readonly sansAppreciation = computed(() => {
+    const seat = this.seat();
+    return !!seat?.animateur && !!seat.stand && !aUneAppreciationPour(seat.animateur, seat.stand);
   });
 
   protected readonly locks = computed<SeatLock[]>(() => {

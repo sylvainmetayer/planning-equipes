@@ -13,7 +13,7 @@ Vous lisez le planning calculé par jour, par stand, par personne ou sur la cart
 
 ## Jour
 
-La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **tableau** (`vue=jour&mode=tableau` dans l'adresse). La barre de relecture et l'état de la journée restent là dans les deux modes ([Relire et retoucher le planning](relire-et-retoucher.md)).
+La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **tableau** (`vue=jour&mode=tableau` dans l'adresse), ouvert par défaut sur un téléphone, où les filtres se replient derrière « Filtrer ». La barre de relecture et l'état de la journée restent là dans les deux modes ([Relire et retoucher le planning](relire-et-retoucher.md)).
 
 - **Tableau** : un stand par ligne avec son emplacement, un créneau par colonne, un nom par étiquette ; sièges vides en rouge, stand fermé en gris. Chaque nom et chaque siège vide ouvre le panneau du siège pour corriger à la main.
 - **Rail** : la même journée vue par personne, une ligne par animateur, ses vacations placées dans le temps, les pauses légales posées dessus (en rouge sans relais) et des lignes vides pour qui reste mobilisable. Chaque vacation ouvre le panneau du siège, d'où « Vers un autre siège… » la confie à une autre personne ou l'échange avec la sienne.
