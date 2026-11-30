@@ -2032,6 +2032,8 @@ service.referentiel.WrittenStand.avertissements
 service.referentiel.WrittenStand.stand
 service.referentiel.WrittenVerrouillage.avertissements
 service.referentiel.WrittenVerrouillage.verrouillage
+service.responsable.ContactResponsable.email
+service.responsable.ContactResponsable.telephone
 service.responsable.ReglageNoms.nomsVisibles
 service.responsable.ReglageNoms.ouvertureLe
 service.responsable.ReglagesResponsables.parDefaut

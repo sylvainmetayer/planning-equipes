@@ -1,9 +1,9 @@
-// The responsable de stand's two reads, and the setting the administration chooses
+// The responsable de stand's reads, and the setting the administration chooses
 // what they read with (`/api/reglage-responsables`).
 
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
-import { ReglagesResponsables, ResponsableView } from '../models';
+import { ContactResponsable, ReglagesResponsables, ResponsableView } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class ResponsableApi {
@@ -12,6 +12,11 @@ export class ResponsableApi {
   /** The caller's stands on the active edition, with their published shifts. */
   stands(): Promise<ResponsableView> {
     return this.api.get<ResponsableView>('/api/responsable/stands');
+  }
+
+  /** How to reach the organisation on the active edition. */
+  contact(): Promise<ContactResponsable> {
+    return this.api.get<ContactResponsable>('/api/responsable/contact');
   }
 
   /** Saves the sheet of one stand: names, or none, exactly as the screen shows them. */

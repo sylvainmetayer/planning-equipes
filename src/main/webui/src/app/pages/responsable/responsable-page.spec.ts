@@ -1,9 +1,10 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
-import { ResponsableView, StandResponsable } from '../../core/models';
+import { ContactResponsable, ResponsableView, StandResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { ResponsablePage } from './responsable-page';
@@ -28,8 +29,13 @@ describe('ResponsablePage', () => {
   function setup(
     stands: () => Promise<ResponsableView>,
     logout?: () => Promise<{ urlDeconnexion: string | null }>,
+    contact: ContactResponsable = { telephone: null, email: null },
   ) {
-    const api = fakeOf<ResponsableApi>({ stands, affichette: () => Promise.resolve('ok') });
+    const api = fakeOf<ResponsableApi>({
+      stands,
+      affichette: () => Promise.resolve('ok'),
+      contact: () => Promise.resolve(contact),
+    });
     const adminApi = fakeOf<AdminApi>({
       logout: logout ?? (() => Promise.resolve({ urlDeconnexion: null })),
     });
@@ -37,6 +43,7 @@ describe('ResponsablePage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         provideFake(ResponsableApi, api),
         provideFake(AdminApi, adminApi),
         provideFake(NotificationService, notifications),
@@ -113,7 +120,7 @@ describe('ResponsablePage', () => {
   it('tells a responsable with no stand that there is nothing to show', async () => {
     setup(() => Promise.resolve({ stands: [] }));
     const content = text(await render());
-    expect(content).toContain('Aucun stand à afficher');
+    expect(content).toContain('Aucun stand ne vous est confié');
     expect(content).not.toContain('Planning publié');
   });
 
@@ -181,6 +188,53 @@ describe('ResponsablePage', () => {
       document.dispatchEvent(new Event('visibilitychange'));
       await fixture.whenStable();
       expect(api.stands.mock.calls.length).toBeGreaterThan(calls);
+    });
+  });
+
+  describe('reaching the organisation, and what an empty screen says', () => {
+    const CONTACT = { telephone: '06 12 34 56 78', email: 'orga@example.org' };
+    const links = (fixture: { nativeElement: HTMLElement }) =>
+      [...fixture.nativeElement.querySelectorAll('.responsable-contact a')].map((a) =>
+        a.getAttribute('href'),
+      );
+
+    it('offers a phone and a mail link to touch', async () => {
+      setup(
+        () => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }),
+        undefined,
+        CONTACT,
+      );
+      const fixture = await render();
+      expect(text(fixture)).toContain('Un problème sur votre stand ?');
+      expect(links(fixture)).toEqual(['tel:06 12 34 56 78', 'mailto:orga@example.org']);
+    });
+
+    it('shows no contact line when the organisation gave none', async () => {
+      setup(() => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }));
+      const fixture = await render();
+      expect(text(fixture)).not.toContain('Un problème sur votre stand ?');
+    });
+
+    it('tells a responsable with no stand whom to contact', async () => {
+      setup(() => Promise.resolve({ stands: [] }), undefined, CONTACT);
+      const fixture = await render();
+      expect(text(fixture)).toContain('Aucun stand ne vous est confié pour le moment.');
+      expect(text(fixture)).toContain("Si c'est une erreur, contactez");
+      expect(links(fixture)).toEqual(['tel:06 12 34 56 78', 'mailto:orga@example.org']);
+    });
+
+    it('offers no sheet to print while nothing is published', async () => {
+      setup(() => Promise.resolve({ publieLe: null, stands: [STAND] }));
+      const fixture = await render();
+      expect(text(fixture)).not.toContain('Affichette à imprimer');
+    });
+
+    it('says the event is over once every shift has ended', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 1, 9, 0) });
+      setup(() => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }));
+      const fixture = await render();
+      expect(text(fixture)).toContain("L'événement est terminé.");
+      vi.useRealTimers();
     });
   });
 

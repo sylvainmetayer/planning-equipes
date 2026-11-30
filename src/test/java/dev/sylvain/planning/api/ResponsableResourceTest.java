@@ -78,10 +78,16 @@ class ResponsableResourceTest {
     ReglageResponsableService reglages;
 
     @Inject
+    dev.sylvain.planning.service.referentiel.ReferenceDataService referenceData;
+
+    @Inject
     dev.sylvain.planning.service.edition.EditionService editionService;
 
     @Inject
     dev.sylvain.planning.service.EditionContext editionContext;
+
+    @Inject
+    dev.sylvain.planning.service.responsable.ResponsableService responsables;
 
     @Inject
     DataSource dataSource;
@@ -142,6 +148,52 @@ class ResponsableResourceTest {
                 .then()
                 .statusCode(403);
         given().get("/api/responsable/stands").then().statusCode(401);
+    }
+
+    @Test
+    void theContactOfTheOrganisationIsServedToAResponsableAndToNobodyElse() {
+        editionContext.executeIn(
+                edition,
+                () -> referenceData.updateContactOrganisation(
+                        new dev.sylvain.planning.domain.ContactOrganisation("06 12 34 56 78", "orga@example.org")));
+        given().header("Authorization", bearer())
+                .get("/api/responsable/contact")
+                .then()
+                .statusCode(200)
+                .header("Cache-Control", equalTo("no-store"))
+                .body("telephone", equalTo("06 12 34 56 78"))
+                .body("email", equalTo("orga@example.org"));
+        given().header("Authorization", bearer(RoleHabilitation.ADMIN, null))
+                .get("/api/responsable/contact")
+                .then()
+                .statusCode(403);
+        given().get("/api/responsable/contact").then().statusCode(401);
+    }
+
+    @Test
+    void theContactIsRefusedToAResponsableOfAnotherEdition() {
+        editionContext.executeIn(
+                edition,
+                () -> referenceData.updateContactOrganisation(
+                        new dev.sylvain.planning.domain.ContactOrganisation("06 12 34 56 78", "orga@example.org")));
+        String copie = editionService
+                .duplicate(
+                        edition,
+                        new dev.sylvain.planning.domain.Edition(null, "Copie " + UUID.randomUUID(), false, null),
+                        false)
+                .getId();
+        try {
+            Compte autre = comptes.create("autre-" + UUID.randomUUID() + "@example.org", null);
+            autre = comptes.grant(autre.id(), RoleHabilitation.RESPONSABLE_STAND, copie, null, List.of("RESP-S1"));
+            var contact = responsables.contact(autre);
+            assertThat(contact.telephone()).isNull();
+            assertThat(contact.email()).isNull();
+            Compte ici = comptes.create("ici-" + UUID.randomUUID() + "@example.org", null);
+            ici = comptes.grant(ici.id(), RoleHabilitation.RESPONSABLE_STAND, edition, null, List.of("RESP-S1"));
+            assertThat(responsables.contact(ici).email()).isEqualTo("orga@example.org");
+        } finally {
+            editionService.delete(copie);
+        }
     }
 
     @Test

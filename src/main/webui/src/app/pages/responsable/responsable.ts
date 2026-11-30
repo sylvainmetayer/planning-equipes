@@ -84,6 +84,8 @@ export interface RepereStand {
   reste: VacationResponsable[];
   /** Today falls between the first and the last day of the stand: the block is worth showing. */
   actif: boolean;
+  /** Every shift of the stand is over: the event is done. */
+  termine: boolean;
   /** Active, with no shift at all today: an answer, not a hole. */
   ferme: boolean;
 }
@@ -105,6 +107,7 @@ export function repereOf(
     enCours,
     suivante: aVenir[0] ?? null,
     reste: aVenir.slice(1),
+    termine: vacations.length > 0 && vacations.every((v) => v.fin.slice(0, 16) <= now),
     actif: dansLEvenement,
     ferme: dansLEvenement && !enCours && !vacations.some((v) => dayOf(v) === today),
   };

@@ -2876,6 +2876,12 @@ export interface ResponsableView {
   stands: StandResponsable[];
 }
 
+/** `GET /api/responsable/contact`: how to reach the organisation, as the edition's settings give it. */
+export interface ContactResponsable {
+  telephone: string | null;
+  email: string | null;
+}
+
 /** Where a logout ends: the provider's own logout route, `null` when there is none. */
 export interface Deconnexion {
   urlDeconnexion: string | null;

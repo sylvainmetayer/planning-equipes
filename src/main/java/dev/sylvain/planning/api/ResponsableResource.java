@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.compte.Compte;
+import dev.sylvain.planning.service.responsable.ContactResponsable;
 import dev.sylvain.planning.service.responsable.ResponsableService;
 import dev.sylvain.planning.service.responsable.ResponsableView;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -47,6 +48,15 @@ public class ResponsableResource {
     @Produces("application/json")
     public ResponsableView stands() {
         return responsables.view(compte());
+    }
+
+    /** How to reach the organisation on the active edition: the contact Paramètres › Édition sets. */
+    @GET
+    @RolesAllowed(ROLE)
+    @Path("/contact")
+    @Produces("application/json")
+    public ContactResponsable contact() {
+        return responsables.contact(compte());
     }
 
     /** The printable sheet of one of the caller's stands: the same names, or none, as the screen. */

@@ -84,6 +84,28 @@ public class ResponsableService {
         return read(compte, null).map(Lecture::vue).orElseGet(() -> new ResponsableView(null, null, List.of()));
     }
 
+    /**
+     * The organisation's contact on the active edition, for a caller who may read it; empty when there is no
+     * active edition or the account is not active. Not scoped to a stand: it is how to reach the organisation,
+     * also when no stand is entrusted to the caller.
+     */
+    public ContactResponsable contact(Compte compte) {
+        Optional<String> active = editionContext.activeEditionId();
+        if (compte == null || active.isEmpty() || !CompteService.isActive(compte)) {
+            return new ContactResponsable(null, null);
+        }
+        Instant maintenant = Instant.now();
+        // The right of this very edition, as read() asks: a responsable of last year's event reads nothing here.
+        if (compte.habilitations().stream()
+                .noneMatch(h -> h.role() == RoleHabilitation.RESPONSABLE_STAND
+                        && active.get().equals(h.editionId())
+                        && inForce(h, maintenant))) {
+            return new ContactResponsable(null, null);
+        }
+        var contact = editionContext.executeIn(active.get(), referenceDataService::getContactOrganisation);
+        return new ContactResponsable(contact.telephone(), contact.email());
+    }
+
     /** The sheet of one stand of the caller's scope: 404 when it is not theirs, whatever the reason. */
     public byte[] affichette(Compte compte, String standId) {
         Lecture lecture = read(compte, standId).orElseThrow(ResponsableService::outOfScope);
