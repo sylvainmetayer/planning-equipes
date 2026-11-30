@@ -1,15 +1,17 @@
 import { HttpErrorResponse, HttpRequest, type HttpEvent } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
-import { Router } from '@angular/router';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
+import { DefaultUrlSerializer, Navigation, Router, UrlTree } from '@angular/router';
 import { throwError, of, firstValueFrom, type Observable } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authInterceptor } from './auth.interceptor';
+import { authInterceptor, loginUrl, safeReturnPath } from './auth.interceptor';
 import { SESSION_DRAFT_STORAGE, draftKey, writeDraft } from './brouillon-formulaire';
 import { memoryStorage } from './testing/brouillon';
 
 class FakeRouter {
   navigateByUrl = vi.fn(() => Promise.resolve(true));
+  readonly currentNavigation = signal<Navigation | null>(null);
+  serializeUrl = (url: UrlTree) => new DefaultUrlSerializer().serialize(url);
 }
 
 /** Runs the interceptor on `url` with a next handler answering `status`. */
@@ -52,6 +54,19 @@ describe('authInterceptor', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
+  it('carries the screen it was on, its tab and filters, to the login page', async () => {
+    history.replaceState(null, '', '/animateurs?onglet=disponibilites&q=dupont');
+    try {
+      await expect(firstValueFrom(interceptWithError('/api/stands', 401))).rejects.toBeTruthy();
+    } finally {
+      history.replaceState(null, '', '/');
+    }
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith(
+      '/login?retour=%2Fanimateurs%3Fonglet%3Ddisponibilites%26q%3Ddupont',
+    );
+  });
+
   it('ne renvoie pas vers /login sur un 403 : un organisateur refusé reste dans l’application', async () => {
     await expect(firstValueFrom(interceptWithError('/api/stands', 403))).rejects.toMatchObject({
       status: 403,
@@ -88,5 +103,31 @@ describe('authInterceptor', () => {
     );
     expect(event).toEqual({ type: 0 });
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+});
+
+// The return after signing in again: the screen, its tab and its filters —
+// and never another site.
+describe('the return address', () => {
+  it('keeps an internal path whole, query and fragment included', () => {
+    expect(safeReturnPath('/journee?date=2026-07-15&vue=stand#x')).toBe(
+      '/journee?date=2026-07-15&vue=stand#x',
+    );
+    expect(loginUrl('/animateurs?q=a')).toBe('/login?retour=%2Fanimateurs%3Fq%3Da');
+    expect(loginUrl('/')).toBe('/login');
+  });
+
+  it.each([
+    null,
+    '',
+    'https://evil.example/',
+    '//evil.example',
+    '/\\evil.example',
+    '/\tevil',
+    'javascript:alert(1)',
+    'animateurs',
+    '/login?retour=%2F',
+  ])('sends %s home', (retour) => {
+    expect(safeReturnPath(retour)).toBe('/');
   });
 });
