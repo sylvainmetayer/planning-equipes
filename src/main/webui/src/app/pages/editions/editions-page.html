@@ -7,6 +7,9 @@
   </mat-card-header>
   <mat-card-content>
     <p class="hint" i18n="@@editions.intro.active">Une seule édition est active : elle seule publie, envoie des courriels et ouvre l'espace animateur, les calendriers et l'affichage mural.</p>
+    @if (session.known() && !session.isAdmin()) {
+      <p class="hint" i18n="@@editions.intro.admin">Créer, renommer, comparer, activer ou supprimer une édition : demandez à un administrateur.</p>
+    }
   </mat-card-content>
 </mat-card>
 
@@ -35,6 +38,9 @@
   </mat-card>
 }
 
+<!-- Creating, renaming, comparing, activating and deleting an edition are the
+     administrators' (the server refuses them to anybody else): not offered. -->
+@if (session.isAdmin()) {
 <mat-card appearance="outlined" class="page-card">
   <mat-card-header>
     <h2 mat-card-title i18n="@@editions.create.title">Nouvelle édition</h2>
@@ -81,12 +87,13 @@
     </form>
   </mat-card-content>
 </mat-card>
+}
 
 <mat-card appearance="outlined" class="page-card">
   <mat-card-header>
     <h2 mat-card-title i18n="@@editions.list.title">Éditions ({{ store.editions().length }})</h2>
   </mat-card-header>
-  @if (store.editions().length > 1) {
+  @if (session.isAdmin() && store.editions().length > 1) {
     <mat-card-actions>
       <a matButton routerLink="/comparer" [queryParams]="{ vue: 'editions' }">
         <mat-icon>difference</mat-icon>
@@ -100,9 +107,13 @@
       <ng-container matColumnDef="nom">
         <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@editions.field.nom">Nom</th>
         <td mat-cell *matCellDef="let edition">
-          <input class="edition-nom-input" [value]="edition.nom" [disabled]="enCours()"
-                 i18n-aria-label="@@editions.field.nom" aria-label="Nom"
-                 (change)="renommer(edition, $any($event.target).value)" />
+          @if (session.isAdmin()) {
+            <input class="edition-nom-input" [value]="edition.nom" [disabled]="enCours()"
+                   i18n-aria-label="@@editions.field.nom" aria-label="Nom"
+                   (change)="renommer(edition, $any($event.target).value)" />
+          } @else {
+            {{ edition.nom }}
+          }
         </td>
       </ng-container>
       <ng-container matColumnDef="id">
@@ -132,6 +143,7 @@
                   [disabled]="enCours() || edition.id === courantId()" (click)="basculer(edition)">
             <mat-icon>login</mat-icon>
           </button>
+          @if (session.isAdmin()) {
           <a matIconButton i18n-matTooltip="@@editions.action.comparer" matTooltip="Comparer à l'édition consultée"
              i18n-aria-label="@@editions.action.comparer" aria-label="Comparer à l'édition consultée"
              [disabled]="edition.id === courantId()"
@@ -157,6 +169,7 @@
                   (click)="supprimer(edition)">
             <mat-icon>delete</mat-icon>
           </button>
+          }
         </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -165,4 +178,6 @@
   </mat-card-content>
 </mat-card>
 
-<app-empty-edition-card />
+@if (!session.lectureSeule()) {
+  <app-empty-edition-card />
+}

@@ -5,9 +5,14 @@
 /** The `code` of the 409 the server answers an outward call from an inactive edition with. */
 export const CODE_EDITION_INACTIVE = 'EDITION_INACTIVE';
 
-/** Called lazily (never at module scope): `$localize` needs the catalogue `main.ts` loads. */
-export function editionInactivePhrase(): string {
-  return $localize`:@@edition.inactive.phrase:Cette édition n'est pas active : seule l'édition active publie et écrit aux animateurs. Activez-la sur la page Éditions.`;
+/**
+ * Called lazily (never at module scope): `$localize` needs the catalogue `main.ts` loads. Only an
+ * administrator activates an edition: anybody else is sent to one.
+ */
+export function editionInactivePhrase(admin: boolean): string {
+  return admin
+    ? $localize`:@@edition.inactive.phrase:Cette édition n'est pas active : seule l'édition active publie et écrit aux animateurs. Activez-la sur la page Éditions.`
+    : $localize`:@@edition.inactive.phraseAutre:Cette édition n'est pas active : seule l'édition active publie et écrit aux animateurs. Demandez à un administrateur de l'activer.`;
 }
 
 /**

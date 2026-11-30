@@ -5,14 +5,21 @@
     <mat-icon>history</mat-icon>
     <ng-container i18n="@@comparer.vue.versions">Versions du plan</ng-container>
   </mat-button-toggle>
-  <mat-button-toggle value="editions">
-    <mat-icon>difference</mat-icon>
-    <ng-container i18n="@@comparer.vue.editions">Éditions</ng-container>
-  </mat-button-toggle>
+  <!-- Comparing editions is the administrators' (the server refuses it to anybody else). -->
+  @if (session.isAdmin()) {
+    <mat-button-toggle value="editions">
+      <mat-icon>difference</mat-icon>
+      <ng-container i18n="@@comparer.vue.editions">Éditions</ng-container>
+    </mat-button-toggle>
+  }
 </mat-button-toggle-group>
 
 @if (views.onglet() === 'editions') {
-  <app-comparer-editions-page />
+  @if (session.isAdmin()) {
+    <app-comparer-editions-page />
+  } @else if (session.known()) {
+    <p class="empty-hint">{{ reserve() }}</p>
+  }
 } @else {
   <app-comparer-versions-view />
 }

@@ -7,6 +7,11 @@
     </mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
+    <!-- The server answers every call of this page to an administrator only:
+         anybody else, landing here by its address, reads why instead. -->
+    @if (refuse()) {
+      <p>{{ reserve() }}</p>
+    } @else {
     <mat-button-toggle-group class="debug-onglets" [value]="onglet()" (change)="changerOnglet($event.value)"
                              aria-label="Onglet du débogage" i18n-aria-label="@@debug.onglet.label">
       <mat-button-toggle value="resolution">
@@ -18,8 +23,10 @@
         <ng-container i18n="@@debug.onglet.verifications">Vérifications</ng-container>
       </mat-button-toggle>
     </mat-button-toggle-group>
+    }
   </mat-card-content>
 </mat-card>
+@if (!refuse()) {
 
 @switch (onglet()) {
   @case ('verifications') {
@@ -218,3 +225,4 @@
 <!-- Outside the tabs: the raw output and the errors of an action are read
      after it, and a tab change is not a reason to lose them. -->
 <app-output-panel [text]="output()" />
+}

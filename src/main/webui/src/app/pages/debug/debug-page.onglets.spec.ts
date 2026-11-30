@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../../core/api.service';
 import { ApplicationVersion } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
+import { provideSession } from '../../core/testing/session';
 import { DebugPage } from './debug-page';
 
 describe('DebugPage — onglets', () => {
@@ -25,7 +26,7 @@ describe('DebugPage — onglets', () => {
     return Promise.resolve(path === '/api/debug/versions' ? versions : { adminEmail: null });
   }
 
-  async function rendre(options: { onglet?: string } = {}): Promise<void> {
+  async function rendre(options: { onglet?: string; admin?: boolean } = {}): Promise<void> {
     params = new BehaviorSubject<ParamMap>(
       convertToParamMap(options.onglet ? { onglet: options.onglet } : {}),
     );
@@ -33,6 +34,7 @@ describe('DebugPage — onglets', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideSession(options.admin ?? true),
         {
           provide: ApiService,
           useValue: {
@@ -82,6 +84,14 @@ describe('DebugPage — onglets', () => {
   beforeEach(async () => {
     versions = [];
     await rendre();
+  });
+
+  it('tells anybody but an administrator why, and asks the server nothing', async () => {
+    await rendre({ admin: false });
+    expect(onglets()).toEqual([]);
+    expect(textOf()).toContain('réservée aux administrateurs');
+    const get = TestBed.inject(ApiService).get as ReturnType<typeof vi.fn>;
+    expect(get).not.toHaveBeenCalled();
   });
 
   it('names its two tabs and opens on the raw analysis', () => {

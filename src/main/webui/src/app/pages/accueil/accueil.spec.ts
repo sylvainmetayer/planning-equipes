@@ -754,6 +754,69 @@ describe('the alerts of the night', () => {
   });
 });
 
+describe('what each account is offered (#854)', () => {
+  const organisateur = { admin: false, lecteur: false };
+  const lecteur = { admin: false, lecteur: true };
+  const tout = (compte: { admin: boolean; lecteur: boolean }) =>
+    buildToday(
+      etatComplet({
+        aTraiter: {
+          ...etatComplet().aTraiter,
+          declarationsEnAttente: 1,
+          echangesAArbitrer: 1,
+          journeesNonRelues: ['2026-07-10'],
+          donneesModifiees: true,
+          personnesAPrevenir: 1,
+          sauvegardeEnEchec: true,
+          sauvegardeEchecLe: '2026-07-10T02:00:00Z',
+        },
+      }),
+      compte,
+    );
+
+  it('shows the failed backup to an administrator only', () => {
+    expect(tout({ admin: true, lecteur: false }).map((item) => item.id)).toContain('sauvegarde');
+    expect(tout(organisateur).map((item) => item.id)).not.toContain('sauvegarde');
+    expect(tout(lecteur).map((item) => item.id)).not.toContain('sauvegarde');
+  });
+
+  it('words every link « Voir… » for a lecteur, to the same screens', () => {
+    const items = tout(lecteur);
+    expect(items.map((item) => item.lien.libelle)).toEqual([
+      'Voir les déclarations',
+      'Voir les échanges',
+      'Voir les journées',
+      'Voir le calcul',
+      'Voir qui prévenir',
+    ]);
+    expect(items.map((item) => item.lien.route)).toEqual(
+      tout(organisateur).map((item) => item.lien.route),
+    );
+    const lignes = buildLignes(etatVide(), null, null, lecteur);
+    expect(lignes.map((ligne) => ligne.lien?.libelle).filter(Boolean)).not.toContain('Publier');
+    expect(lignes.find((ligne) => ligne.id === 'resolution')!.lien!.libelle).toBe('Voir le calcul');
+  });
+
+  it('sends anybody but an administrator to one to activate the edition', () => {
+    const etat = etatComplet({
+      confirmations: {
+        confirmes: 10,
+        relances: 0,
+        silencieux: 143,
+        echecsEnvoi: 0,
+        statut: 'INFO',
+        relancesAutomatiques: false,
+        delaiRelanceHeures: 72,
+      },
+    });
+    const ligne = buildLignes(etat, null, null, organisateur).find(
+      (each) => each.id === 'confirmations',
+    )!;
+    expect(ligne.lienSecondaire).toBeUndefined();
+    expect(ligne.detail).toContain("demandez à un administrateur de l'activer");
+  });
+});
+
 describe('the forms of the home screen', () => {
   it('reads the day under way during the event only', () => {
     const pendant = etatComplet({

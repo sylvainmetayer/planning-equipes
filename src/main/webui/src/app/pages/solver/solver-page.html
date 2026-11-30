@@ -19,6 +19,10 @@
     <h2 mat-card-title i18n="@@solver.lancer.title">Lancer un calcul</h2>
   </mat-card-header>
   <mat-card-content>
+    <!-- A lecteur launches nothing: one sentence instead of two buttons hidden from it. -->
+    @if (lectureSeule()) {
+      <p class="solver-mode-phrase" i18n="@@solver.lecteur">Le calcul est lancé par un organisateur.</p>
+    } @else {
     <ul class="solver-modes">
       <li>
         <button matButton="filled" type="button" (click)="onTimefoldSolve()" aria-describedby="solver-mode-calculer">
@@ -39,6 +43,7 @@
         </p>
       </li>
     </ul>
+    }
     @if (machineConfiguree() && (avance.ouvert() || distant() !== remoteByDefault())) {
       <mat-button-toggle-group class="solver-lieu" [value]="distant()" (change)="distant.set($event.value)"
                                aria-label="Où calculer le planning" i18n-aria-label="@@solver.lieu.label">

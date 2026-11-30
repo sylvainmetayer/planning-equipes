@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
   resource,
@@ -27,6 +28,8 @@ import { keepViewInQueryParams } from '../../core/view-query-params';
 import { OngletDebug, readOngletDebug } from './debug';
 import { errorMessage, errorPrefix } from '../../core/error-message';
 import { errorText, retainedValue } from '../../core/resource-state';
+import { reserveAuxAdministrateurs } from '../../core/session';
+import { SessionStore } from '../../core/session.store';
 
 /**
  * Raw dump of the last constraint analysis (`GET /api/constraints`):
@@ -97,7 +100,14 @@ export class DebugPage implements OnInit {
    * opened by 1.2.4 »), and what the server's refusal to boot on a schema
    * ahead of it cites. Read once, with the page: it only moves on a restart.
    */
+  protected readonly session = inject(SessionStore);
+  protected readonly reserve = reserveAuxAdministrateurs;
+  /** Known not to be an administrator: the page says why instead of asking the server. */
+  protected readonly refuse = computed(() => this.session.known() && !this.session.isAdmin());
+
   private readonly versionsResource = resource({
+    // Idle until the session says an administrator reads the page.
+    params: () => (this.session.isAdmin() ? true : undefined),
     loader: () => this.adminApi.applicationVersions(),
   });
   protected readonly versions = retainedValue(this.versionsResource);
@@ -116,7 +126,11 @@ export class DebugPage implements OnInit {
     }));
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    await this.session.ready();
+    if (!this.session.isAdmin()) {
+      return;
+    }
     void this.chargerMailConfig();
     void this.refresh();
   }

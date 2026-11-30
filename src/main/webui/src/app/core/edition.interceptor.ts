@@ -67,16 +67,21 @@ export const editionInterceptor: HttpInterceptorFn = (request, next) => {
  * HttpClient, which runs this interceptor.
  */
 async function tellEditionInactive(injector: Injector): Promise<void> {
-  const [{ NotificationService }, { EditionStore }] = await Promise.all([
+  const [{ NotificationService }, { EditionStore }, { SessionStore }] = await Promise.all([
     import('./notification.service'),
     import('./edition.store'),
+    import('./session.store'),
   ]);
+  const admin = injector.get(SessionStore).isAdmin();
   injector.get(NotificationService).notify({
     title: $localize`:@@edition.inactive.titre:Action refusée`,
-    message: editionInactivePhrase(),
+    message: editionInactivePhrase(admin),
     variant: 'error',
     timeout: 0,
-    lien: { route: '/editions', libelle: $localize`:@@edition.inactive.ouvrir:Éditions` },
+    // The Éditions page activates an edition for an administrator only.
+    lien: admin
+      ? { route: '/editions', libelle: $localize`:@@edition.inactive.ouvrir:Éditions` }
+      : undefined,
   });
   await injector
     .get(EditionStore)

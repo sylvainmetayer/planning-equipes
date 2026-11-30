@@ -388,6 +388,8 @@ export class SolverPage implements OnInit {
   private readonly store = inject(ReferenceDataStore);
   private readonly machineApi = inject(MachineCalculApi);
   private readonly session = inject(SessionStore);
+  /** A lecteur of this edition: the launch card says who computes instead of offering it. */
+  protected readonly lectureSeule = this.session.lectureSeule;
 
   constructor() {
     // Instance settings: read once, nothing on this screen changes them.

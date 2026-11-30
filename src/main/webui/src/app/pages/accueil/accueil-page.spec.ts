@@ -5,6 +5,7 @@
 
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideSession } from '../../core/testing/session';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
@@ -139,6 +140,7 @@ describe('AccueilPage', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        provideSession(),
         { provide: EditionsApi, useValue: editionsApi },
         {
           provide: ConsignesStore,

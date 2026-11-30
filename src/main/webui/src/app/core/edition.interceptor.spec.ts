@@ -6,6 +6,7 @@ import { editionInterceptor } from './edition.interceptor';
 import { clearStoredEditionId, getStoredEditionId } from './edition-courante';
 import { EditionStore } from './edition.store';
 import { NotificationService } from './notification.service';
+import { SessionStore } from './session.store';
 
 /** Runs the interceptor and hands back the request that reached the next handler. */
 function intercept(url: string): HttpRequest<unknown> {
@@ -69,13 +70,17 @@ describe('editionInterceptor', () => {
     expect(getStoredEditionId()).toBe('E1');
   });
 
-  it('tells the user about an outward action refused by an inactive edition', async () => {
+  async function refuseInactive(admin: boolean): Promise<{
+    notify: ReturnType<typeof vi.fn>;
+    reload: ReturnType<typeof vi.fn>;
+  }> {
     const notify = vi.fn();
     const reload = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         { provide: NotificationService, useValue: { notify } },
         { provide: EditionStore, useValue: { reload } },
+        { provide: SessionStore, useValue: { isAdmin: () => admin } },
       ],
     });
     const refusal = new HttpErrorResponse({
@@ -92,6 +97,11 @@ describe('editionInterceptor', () => {
       ),
     ).rejects.toBe(refusal);
     await vi.waitFor(() => expect(reload).toHaveBeenCalled());
+    return { notify, reload };
+  }
+
+  it('tells the user about an outward action refused by an inactive edition', async () => {
+    const { notify, reload } = await refuseInactive(true);
     expect(notify).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][0]).toMatchObject({
       variant: 'error',
@@ -99,6 +109,12 @@ describe('editionInterceptor', () => {
     });
     // The tab missed the deactivation: the editions are read again, the buttons grey out.
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends anybody but an administrator to one, with no link to a page that refuses them', async () => {
+    const { notify } = await refuseInactive(false);
+    expect(notify.mock.calls[0][0].message).toContain('Demandez à un administrateur');
+    expect(notify.mock.calls[0][0].lien).toBeUndefined();
   });
 
   it('stays silent on any other 409', async () => {

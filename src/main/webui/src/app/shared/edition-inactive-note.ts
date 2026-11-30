@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { editionInactivePhrase } from '../core/edition-inactive';
 import { EditionStore } from '../core/edition.store';
+import { SessionStore } from '../core/session.store';
 import { StatusMessage } from './status-message';
 
 /**
@@ -16,12 +17,15 @@ import { StatusMessage } from './status-message';
   template: `
     @if (editions.inactive()) {
       <app-status-message tone="warning" [text]="phrase()" />
-      <a routerLink="/editions" i18n="@@edition.inactive.lien">Ouvrir la page Éditions</a>
+      @if (session.isAdmin()) {
+        <a routerLink="/editions" i18n="@@edition.inactive.lien">Ouvrir la page Éditions</a>
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditionInactiveNote {
   protected readonly editions = inject(EditionStore);
-  protected readonly phrase = computed(() => editionInactivePhrase());
+  protected readonly session = inject(SessionStore);
+  protected readonly phrase = computed(() => editionInactivePhrase(this.session.isAdmin()));
 }
