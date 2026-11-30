@@ -9,6 +9,23 @@
         <ng-container i18n="@@calendarDay.jourVerrouille">Journée verrouillée</ng-container>
       </span>
     }
+    <button matButton type="button" class="jour-table-legende-bouton" [attr.aria-expanded]="legendeOuverte()"
+            aria-controls="jour-table-legende" (click)="legendeOuverte.set(!legendeOuverte())">
+      <mat-icon>{{ legendeOuverte() ? 'expand_less' : 'info' }}</mat-icon>
+      <ng-container i18n="@@planning.legende">Légende</ng-container>
+    </button>
+  </div>
+  <div id="jour-table-legende" [hidden]="!legendeOuverte()">
+    <ul class="calendar-legende">
+      <li><span class="siege-libre siege-legende" aria-hidden="true">{{ siegeLibreLabel }}</span>
+        <span i18n="@@calendarDay.legend.siegeLibre">Siège sans animateur : un clic dit qui peut le tenir</span></li>
+      <li><mat-icon inline class="understaffed-icon" aria-hidden="true">warning</mat-icon>
+        <span i18n="@@calendarDay.legend.understaffed">Sous-effectif : moins d'animateurs que de sièges générés</span></li>
+      <li><mat-icon inline class="appreciation-mismatch-icon" aria-hidden="true">psychology</mat-icon>
+        <span i18n="@@calendarDay.legend.appreciation">L'appréciation de l'animateur ne couvre aucune typologie du stand</span></li>
+      <li><mat-icon inline class="verrouille-icon" aria-hidden="true">lock</mat-icon>
+        <span i18n="@@calendarDay.legend.verrouille">Ligne figée par un verrouillage</span></li>
+    </ul>
   </div>
   @if (tableau.lignes.length === 0) {
     <p class="empty-hint" i18n="@@calendarDay.aucuneLigne">Aucune ligne ne correspond aux filtres pour cette journée.</p>
@@ -82,16 +99,6 @@
     </div>
   }
 
-  <ul class="calendar-legende">
-    <li><span class="siege-libre siege-legende" aria-hidden="true">{{ siegeLibreLabel }}</span>
-      <span i18n="@@calendarDay.legend.siegeLibre">Siège sans animateur : un clic dit qui peut le tenir</span></li>
-    <li><mat-icon inline class="understaffed-icon" aria-hidden="true">warning</mat-icon>
-      <span i18n="@@calendarDay.legend.understaffed">Sous-effectif : moins d'animateurs que de sièges générés</span></li>
-    <li><mat-icon inline class="appreciation-mismatch-icon" aria-hidden="true">psychology</mat-icon>
-      <span i18n="@@calendarDay.legend.appreciation">L'appréciation de l'animateur ne couvre aucune typologie du stand</span></li>
-    <li><mat-icon inline class="verrouille-icon" aria-hidden="true">lock</mat-icon>
-      <span i18n="@@calendarDay.legend.verrouille">Ligne figée par un verrouillage</span></li>
-  </ul>
 } @else {
   <p class="empty-hint" i18n="@@calendarDay.empty">Aucune donnée de planning disponible pour le moment. Lancez une résolution depuis Planning › Calculer.</p>
 }

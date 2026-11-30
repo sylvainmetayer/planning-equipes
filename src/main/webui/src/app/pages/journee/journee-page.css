@@ -37,11 +37,19 @@
 }
 
 .planning-filtre {
-  width: 13rem;
+  width: 11rem;
 }
 
+/* The dense field height, and no room kept under a field for a hint: the bar
+   is one line, and the grid starts right under it. */
 .planning-filtre .mat-mdc-form-field {
   width: 100%;
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+}
+
+.planning-barre .mat-mdc-form-field-subscript-wrapper {
+  display: none;
 }
 
 @media (max-width: 600px) {

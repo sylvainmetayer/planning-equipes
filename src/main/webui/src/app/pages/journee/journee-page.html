@@ -125,26 +125,46 @@
     <app-reglages-avances [etat]="avance" [utile]="true" />
   }
   <span class="planning-barre-espace"></span>
-  @if (dateCourante(); as date) {
-    <a matButton [routerLink]="['/impression', date]" target="_blank" [title]="imprimerLabel">
-      <mat-icon>print</mat-icon>
-      <ng-container i18n="@@planning.imprimer">Imprimer cette journée</ng-container>
-    </a>
-  }
-  <a matButton routerLink="/parametres" [queryParams]="{ onglet: 'mural' }" [title]="tvLabel">
-    <mat-icon>tv</mat-icon>
-    <ng-container i18n="@@planning.tv">Afficher sur la TV</ng-container>
-  </a>
   @if (viewChanged()) {
     <button matButton type="button" (click)="resetView()">
       <mat-icon>filter_alt_off</mat-icon>
       <ng-container i18n="@@common.resetView">Réinitialiser la vue</ng-container>
     </button>
   }
-  <button matIconButton type="button" [disabled]="loading()" (click)="refresh()"
-          aria-label="Actualiser" i18n-aria-label="@@common.refresh" title="Actualiser" i18n-title="@@common.refresh">
-    <mat-icon>refresh</mat-icon>
+  @if (dateCourante(); as date) {
+    <a matButton [routerLink]="['/impression', date]" target="_blank" [title]="imprimerLabel">
+      <mat-icon>print</mat-icon>
+      <ng-container i18n="@@planning.imprimer.court">Imprimer</ng-container>
+    </a>
+  }
+  <!-- The page's secondary gestures, two clicks away: one line of bar for the day. -->
+  <button matButton type="button" class="planning-plus" [matMenuTriggerFor]="plus">
+    <mat-icon>more_horiz</mat-icon>
+    <ng-container i18n="@@planning.plus">Plus</ng-container>
   </button>
+  <mat-menu #plus="matMenu">
+    <a mat-menu-item routerLink="/parametres" [queryParams]="{ onglet: 'mural' }" [title]="tvLabel">
+      <mat-icon>tv</mat-icon>
+      <span i18n="@@planning.tv">Afficher sur la TV</span>
+    </a>
+    @if (axe() === 'jour' && dateCourante(); as jour) {
+      @if (peutPoserConsigne()) {
+        <a mat-menu-item routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: jour, nouvelle: '1' }">
+          <mat-icon>gavel</mat-icon>
+          <span i18n="@@journee.consigne.poser">Poser une consigne sur cette journée</span>
+        </a>
+      } @else {
+        <a mat-menu-item routerLink="/regles" [queryParams]="{ onglet: 'consignes' }">
+          <mat-icon>gavel</mat-icon>
+          <span i18n="@@journee.consigne.voir">Voir les consignes</span>
+        </a>
+      }
+    }
+    <button mat-menu-item type="button" [disabled]="loading()" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      <span i18n="@@common.refresh">Actualiser</span>
+    </button>
+  </mat-menu>
 </div>
 
 @if (axe() === 'jour' && jourDemandeInconnu(); as notice) {

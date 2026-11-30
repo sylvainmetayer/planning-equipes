@@ -61,7 +61,7 @@ One read, for **one** edition: the day's open stands, who holds them (first name
 
 The administrator creates links from **Settings → Wall display**, with a label, the full-names option and, if needed, the locations shown (one TV per zone). The token (256 bits of randomness) is shown **only once**: the database keeps only its SHA-256 fingerprint, like the space sessions, so a copy of the database reopens no screen, and a lost address is replaced by a new link. The list shows the date of last access, to the minute. Revoking cuts the screen at its next read; deleting the edition takes its links. An unknown token and a revoked one get the same `404`. Creation and revocation are logged, reads are not (one per minute per screen is not a trace).
 
-"Print this day", on the Schedule page, opens the same layout (`/impression/:date`) with no token: it reads `GET /api/affichage-mural/apercu` **under the admin session**. Nothing is added under `/api/mural/`.
+"Print", on the Schedule page, opens the same layout (`/impression/:date`) with no token: it reads `GET /api/affichage-mural/apercu` **under the admin session**. Nothing is added under `/api/mural/`.
 
 Links travel neither in the SQL export nor in an edition duplication: they are accesses of this instance. Expected downside: **importing a SQL dump deletes them all** (the import empties the editions, the links go in cascade, even for an edition recreated identically). Recreate them from Settings after each import; each TV reopens on its new address.
 

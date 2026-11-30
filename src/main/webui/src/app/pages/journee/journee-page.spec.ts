@@ -513,17 +513,25 @@ describe('JourneePage', () => {
     expect(racine().querySelector('app-consigne-ligne')).not.toBeNull();
   });
 
-  it('prints the day on screen and leads to the television link', async () => {
+  it('prints the day on screen, and leads to the television link from « Plus »', async () => {
     const page = await mount();
     page['selectJour']('2026-08-02');
     await fixture.whenStable();
 
     const liens = Array.from(racine().querySelectorAll<HTMLAnchorElement>('.planning-barre a'));
-    expect(liens.map((lien) => lien.getAttribute('href'))).toEqual([
-      '/impression/2026-08-02',
-      '/parametres?onglet=mural',
-    ]);
+    expect(liens.map((lien) => lien.getAttribute('href'))).toEqual(['/impression/2026-08-02']);
     expect(liens[0].getAttribute('target')).toBe('_blank');
+
+    racine().querySelector<HTMLButtonElement>('.planning-plus')!.click();
+    await fixture.whenStable();
+    const menu = document.querySelector('.mat-mdc-menu-panel')!;
+    const items = Array.from(menu.querySelectorAll('[mat-menu-item]'));
+    expect(items.map((item) => item.getAttribute('href'))).toEqual([
+      '/parametres?onglet=mural',
+      '/regles?onglet=consignes',
+      null,
+    ]);
+    expect(items[2].textContent).toContain('Actualiser');
   });
 
   // #713: the same page, its grids, the filters kept from one to the other.

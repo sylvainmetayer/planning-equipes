@@ -10,7 +10,7 @@ You read the solved schedule by day, by stand, by person or on the map, and find
 - The day is chosen on a collapsible mini-month where each cell shows its empty seats, its review, its lock and its consigne. "Today" is the server's date.
 - Four views: **Day**, **Stand**, **Person**, **Map**, with the same filters (stand, staff member, location, game category) from one view to the next; type two letters to search.
 - A review counter (empty seats and breaks with no relay) leads to the Diagnostic's problems. The day's consigne fits on one line.
-- "Print this day" puts the whole day on paper. "Show on the TV" leads to the wall display link.
+- "Print" puts the whole day on paper. The "More" menu leads to the wall display link ("Show on the TV"), lays a consigne on the day and refreshes. "Legend" unfolds what the colours and the keyboard keys mean.
 
 ![The rail of a day](/images/fr/rail.webp "The rail: one row per staff member")
 

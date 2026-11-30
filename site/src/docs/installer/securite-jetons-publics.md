@@ -57,7 +57,7 @@ Une lecture, pour **une** édition : les stands ouverts du jour, qui les tient (
 
 L'administrateur crée les liens depuis **Paramètres → Affichage mural**, avec un libellé, l'option des noms complets et, au besoin, les emplacements affichés (une TV par zone). Le jeton (256 bits d'aléa) n'est montré **qu'une fois** : la base n'en garde que l'empreinte SHA-256, comme les sessions de l'espace, donc une copie de la base ne rouvre aucun écran, et une adresse perdue se remplace par un nouveau lien. La liste montre la date du dernier accès, à la minute près. Révoquer coupe l'écran à sa lecture suivante ; supprimer l'édition emporte ses liens. Un jeton inconnu et un jeton révoqué reçoivent le même `404`. Création et révocation sont journalisées, les lectures non (une par minute et par écran n'est pas une trace).
 
-« Imprimer cette journée », sur la page Planning, ouvre la même mise en page (`/impression/:date`) sans aucun jeton : elle lit `GET /api/affichage-mural/apercu` **sous la session admin**. Rien ne s'ajoute sous `/api/mural/`.
+« Imprimer », sur la page Planning, ouvre la même mise en page (`/impression/:date`) sans aucun jeton : elle lit `GET /api/affichage-mural/apercu` **sous la session admin**. Rien ne s'ajoute sous `/api/mural/`.
 
 Les liens ne voyagent ni dans l'export SQL ni dans la duplication d'une édition : ce sont des accès de cette instance. Revers attendu : **importer un dump SQL les supprime tous** (l'import vide les éditions, les liens partent en cascade, même pour une édition recréée à l'identique). Recréez-les depuis Paramètres après chaque import ; chaque TV se rouvre sur sa nouvelle adresse.
 

@@ -453,7 +453,7 @@ describe('CalendarDayView rendering', () => {
     fixture.componentInstance.seatSelected.subscribe((id) => opened.push(id));
 
     (root(fixture).querySelector('.affectation-link') as HTMLButtonElement).click();
-    (root(fixture).querySelector('.siege-libre') as HTMLButtonElement).click();
+    (root(fixture).querySelector('.jour-table .siege-libre') as HTMLButtonElement).click();
 
     expect(opened).toEqual(['p1', 'p2']);
     expect(open).not.toHaveBeenCalled();
@@ -485,6 +485,17 @@ describe('CalendarDayView rendering', () => {
       planning: planning([poste('p1', AMBIANCE, C1, animateur('a1', 'Camille'))]),
     });
     await fixture.whenStable();
+
+    // Folded behind « Légende », a disclosure: the grid starts right under the line of tools.
+    const bouton = root(fixture).querySelector<HTMLButtonElement>('.jour-table-legende-bouton')!;
+    const region = root(fixture).querySelector<HTMLElement>('#jour-table-legende')!;
+    expect(bouton.getAttribute('aria-controls')).toBe('jour-table-legende');
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(region.hidden).toBe(true);
+    bouton.click();
+    await fixture.whenStable();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    expect(region.hidden).toBe(false);
 
     const legende = Array.from(root(fixture).querySelectorAll('.calendar-legende li'));
     expect(legende).toHaveLength(4);

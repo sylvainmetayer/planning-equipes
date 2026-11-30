@@ -6,10 +6,12 @@ import {
   input,
   model,
   output,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -172,6 +174,7 @@ export function tableauJour(day: DayCard, garde: (ligne: StandLine) => boolean):
   imports: [
     FormsModule,
     NgTemplateOutlet,
+    MatButtonModule,
     MatCheckboxModule,
     MatIconModule,
     MatTooltipModule,
@@ -209,6 +212,9 @@ export class CalendarDayView {
   readonly openSeatId = input<string | null>(null);
   /** A seat was clicked: the page opens its panel on it. */
   readonly seatSelected = output<string>();
+
+  /** « Légende »: what the chips and the icons mean, folded by default. */
+  protected readonly legendeOuverte = signal(false);
 
   protected readonly seatLabel = $localize`:@@calendarDay.siege.ouvrir:Ouvrir ce siège : pourquoi lui, le remplacer, le déplacer, le libérer`;
 

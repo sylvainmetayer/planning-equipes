@@ -12,8 +12,12 @@
 }
 
 .rail-compteurs {
-  margin: 0.25rem 0 0.5rem;
   font: var(--mat-sys-body-medium);
+}
+
+/* « Légende » at the end of the line of tools. */
+.rail-legende-bouton {
+  margin-left: auto;
 }
 
 .rail-legende {

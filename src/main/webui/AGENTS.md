@@ -125,7 +125,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   and `?impression=1` lays the whole day out for print as a table of stands ×
   shifts) render outside it — no admin navigation,
   no admin polling. So does `/impression/:date` (« Impression de la journée »
-  — « Imprimer cette journée » of the Planning page: the same print layout of
+  — « Imprimer » of the Planning page: the same print layout of
   `pages/mural`, route data `apercu`, read under the admin session from
   `GET /api/affichage-mural/apercu`, never through a token; a 401 sends to
   `/login` like any admin call). The espace has
@@ -377,9 +377,11 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   (the date) or Figée (ADR 0121) — as a button opening the three-valued
   control with the comment (`relecture-dialog.ts` over `validation-panel.ts`;
   « Figée » asks first; a lecteur sees the state and no button; written
-  through `PUT /api/etats-journee/{jour}`); the consigne in one line (`consigne-ligne.ts`); « Imprimer cette
-  journée » (`/impression/:date`) and « Afficher sur la TV » (Paramètres ›
-  Affichage mural). Beside the four views, two tabs in `?onglet=` through
+  through `PUT /api/etats-journee/{jour}`); the consigne in one line while the day has one (`consigne-ligne.ts`); « Imprimer »
+  (`/impression/:date`) and a « Plus » menu — « Afficher sur la TV » (Paramètres ›
+  Affichage mural), lay a consigne on the day, refresh —, the legend and the
+  keyboard help of the rail and the table folded behind their « Légende »; a
+  re-read keeps the rendering on screen, the bar over it. Beside the four views, two tabs in `?onglet=` through
   `ongletHote` (Q49, 4.0; the toggle carries both, and on either the plan is
   neither read nor written to the address, coming back re-reads it):
   `calculer`, « Calculer », `pages/solver/solver-page.ts`, the former
