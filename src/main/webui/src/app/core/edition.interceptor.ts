@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injector, inject } from '@angular/core';
 import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { clearStoredEditionId, getStoredEditionId } from './edition-courante';
+import { clearStoredEditionId, getStoredEditionId, rememberLostEdition } from './edition-courante';
 import { CODE_EDITION_INACTIVE, editionInactivePhrase } from './edition-inactive';
 
 /** The codes of a request refused because it names no edition, or a deleted one (ADR 0072). */
@@ -17,10 +17,11 @@ const RELOAD_KEY = 'planning-equipes.editionReload';
  *
  * The server never falls back on another edition (ADR 0072): a call that names
  * none, or one someone has since deleted, is refused with `EDITION_REQUISE` /
- * `EDITION_INCONNUE`. The stored choice is then forgotten and the page
+ * `EDITION_INCONNUE`. The tab's choice is then forgotten and the page
  * reloaded once, so `editionChosenGuard` picks again before any screen
  * loads — at most once a minute, so a refusal that persists is shown rather
- * than looped on.
+ * than looped on. The edition lost is noted first, so the shell can say
+ * which one went and where the tab now is.
  *
  * `EDITION_INACTIVE` (409) is the third refusal: the buttons are greyed out
  * upstream, so one that still gets here (a stale tab, a second window) is
@@ -46,7 +47,7 @@ export const editionInterceptor: HttpInterceptorFn = (request, next) => {
         !request.headers.has('X-Edition-Id') &&
         CODES_CHOIX_EDITION.has((error.error as { code?: unknown } | null)?.code as string)
       ) {
-        startOverEditionChoice();
+        startOverEditionChoice(injector);
       }
       if (
         error instanceof HttpErrorResponse &&
@@ -89,7 +90,8 @@ async function tellEditionInactive(injector: Injector): Promise<void> {
     .catch(() => undefined);
 }
 
-function startOverEditionChoice(): void {
+function startOverEditionChoice(injector: Injector): void {
+  const lost = getStoredEditionId();
   clearStoredEditionId();
   try {
     const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
@@ -100,5 +102,24 @@ function startOverEditionChoice(): void {
   } catch {
     return;
   }
-  location.reload();
+  void nameLostEdition(injector, lost).finally(() => location.reload());
+}
+
+/** The lost edition's name, when the shell had listed it: loaded lazily, as above. */
+async function nameLostEdition(injector: Injector, lost: string | null): Promise<void> {
+  if (!lost) {
+    return;
+  }
+  let nom: string | null = null;
+  try {
+    const { EditionStore } = await import('./edition.store');
+    nom =
+      injector
+        .get(EditionStore)
+        .editions()
+        .find((edition) => edition.id === lost)?.nom ?? null;
+  } catch {
+    // Unnamed: the shell says « l'édition de cet onglet ».
+  }
+  rememberLostEdition(nom);
 }

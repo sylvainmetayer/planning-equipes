@@ -107,10 +107,11 @@ test("pendant un solve, la saisie n'est verrouillée que sur l'édition du job",
     );
 
     // Switched to the other edition: its referential stays editable…
-    await page.evaluate(
-      (id) => localStorage.setItem('planning-equipes.editionId', id),
-      EDITION_B.id,
-    );
+    // The tab keeps its own edition (sessionStorage) over the browser's last choice.
+    await page.evaluate((id) => {
+      localStorage.setItem('planning-equipes.editionId', id);
+      sessionStorage.setItem('planning-equipes.editionId', id);
+    }, EDITION_B.id);
     await page.goto('/stands?onglet=typologies');
     await expect(page.getByRole('button', { name: 'Ajouter' })).toBeEnabled();
 

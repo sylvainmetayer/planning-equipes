@@ -42,6 +42,7 @@ import {
   purgeAllDrafts,
 } from '../core/brouillon-formulaire';
 import { EditionStore } from '../core/edition.store';
+import { takeLostEdition } from '../core/edition-courante';
 import { ROLE_RESPONSABLE, roleSurEdition } from '../core/session';
 import { SessionStore } from '../core/session.store';
 import { SESSION_END_BUS, announceLogout, onLogoutElsewhere } from '../core/session-end';
@@ -263,7 +264,7 @@ export class AdminShell {
     void this.resolution.reload();
     // Same reasoning for the "Édition actuelle" strip: it sits in the shell, so
     // the list of editions is loaded here rather than by any single page.
-    void this.editions.reload();
+    void this.editions.reload().then(() => this.tellLostEdition());
     void this.session.ready();
     // Both kinds of solve, not just the full one: an incremental replan rewrites
     // `planning_resolution` exactly the same way, so it clears the "reference
@@ -304,6 +305,27 @@ export class AdminShell {
     destroyRef.onDestroy(() => this.shortcuts.stop());
     this.ecouterKonami();
     this.ecarterLeBandeauDuMenu();
+  }
+
+  /**
+   * The edition this tab was on was deleted meanwhile (`EDITION_INCONNUE`):
+   * the page reloaded on another one, and says which went and which it is.
+   */
+  private tellLostEdition(): void {
+    const perdue = takeLostEdition();
+    const courant = this.editions.courant()?.nom ?? '';
+    if (perdue === null) {
+      return;
+    }
+    this.notifications.notify({
+      title: $localize`:@@shell.editionSupprimee.titre:Édition supprimée`,
+      message: perdue
+        ? $localize`:@@shell.editionSupprimee.nommee:L'édition ${perdue}:perdue: a été supprimée ; cet onglet est passé sur ${courant}:courant:.`
+        : $localize`:@@shell.editionSupprimee.anonyme:L'édition de cet onglet a été supprimée ; il est passé sur ${courant}:courant:.`,
+      variant: 'warning',
+      timeout: 0,
+      lien: { route: '/editions', libelle: $localize`:@@shell.editionSupprimee.lien:Éditions` },
+    });
   }
 
   /** The guide's section of the screen on display: its tab's own when `aideOnglets` names it, else the route's. */

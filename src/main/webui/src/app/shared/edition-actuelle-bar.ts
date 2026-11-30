@@ -64,12 +64,15 @@ const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
         class="edition-actuelle-bouton"
         [matMenuTriggerFor]="menu"
         [attr.aria-label]="nomAccessible()"
-        [matTooltip]="edition.active ? '' : explicationInactive()"
+        [matTooltip]="infobulle()"
       >
         <mat-icon aria-hidden="true">layers</mat-icon>
         <span class="edition-actuelle-nom">{{ edition.nom }}</span>
         @if (!edition.active) {
           <span class="edition-actuelle-pastille" i18n="@@editionActuelle.pastille">inactive</span>
+        }
+        @if (autreChoix()) {
+          <span class="edition-actuelle-pastille" i18n="@@editionActuelle.pastilleOnglet">cet onglet</span>
         }
         <mat-icon iconPositionEnd aria-hidden="true">expand_more</mat-icon>
       </button>
@@ -81,6 +84,9 @@ const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
           }
           @if (!edition.active) {
             <br /><span>{{ explicationInactive() }}</span>
+          }
+          @if (explicationOnglet(); as explication) {
+            <br /><span>{{ explication }}</span>
           }
         </p>
         @if (autresEditions().length > 0) {
@@ -275,15 +281,42 @@ export class EditionActuelleBar {
     return $localize`:@@editionActuelle.inactiveExplication:Édition inactive : rien n'en part vers l'extérieur (publication, courriels, espace animateur). Seule l'édition active le peut.`;
   }
 
-  /** The button's name: the edition, its phase, and the pill said in words. */
+  /** The edition last chosen in this browser, when this tab works in another one. */
+  protected readonly autreChoix = computed(() => this.store.autreChoixDuNavigateur());
+
+  /** Why the « cet onglet » pill: another tab chose another edition, this one keeps its own. */
+  protected readonly explicationOnglet = computed(() => {
+    const autre = this.autreChoix()?.nom;
+    const nom = this.store.courant()?.nom;
+    return autre && nom
+      ? $localize`:@@editionActuelle.ongletExplication:Cet onglet reste sur ${nom}:nom: : il lit et enregistre dans cette édition. La dernière choisie dans ce navigateur est ${autre}:autre:.`
+      : '';
+  });
+
+  protected readonly infobulle = computed(() =>
+    [
+      this.store.courant()?.active === false ? this.explicationInactive() : '',
+      this.explicationOnglet(),
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+
+  /** The button's name: the edition, its phase, and the pills said in words. */
   protected readonly nomAccessible = computed(() => {
     const edition = this.store.courant();
     const nom = edition?.nom ?? '';
     const phase = this.phase();
-    const base = $localize`:@@editionActuelle.nomAccessible:Édition ${nom}:nom:, phase ${phase}:phase:`;
-    return edition?.active === false
-      ? `${base}, ${$localize`:@@editionActuelle.inactiveCourt:inactive`}`
-      : base;
+    const parts = [
+      $localize`:@@editionActuelle.nomAccessible:Édition ${nom}:nom:, phase ${phase}:phase:`,
+    ];
+    if (edition?.active === false) {
+      parts.push($localize`:@@editionActuelle.inactiveCourt:inactive`);
+    }
+    if (this.autreChoix()) {
+      parts.push($localize`:@@editionActuelle.ongletCourt:propre à cet onglet`);
+    }
+    return parts.join(', ');
   });
 
   protected readonly libelleRappels = computed(() => {
