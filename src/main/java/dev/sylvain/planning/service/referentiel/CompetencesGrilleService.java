@@ -68,6 +68,9 @@ public class CompetencesGrilleService {
         if (saisies.size() > MAX_ROWS) {
             throw new BusinessError.Invalid("Trop de lignes envoyées : " + grouped(MAX_ROWS) + " lignes au maximum.");
         }
+        if (saisies.stream().anyMatch(saisie -> saisie == null || saisie.animateurId() == null)) {
+            throw new BusinessError.Invalid("Chaque ligne de la grille porte l'identifiant d'un animateur.");
+        }
         Map<String, Animateur> parId = new LinkedHashMap<>();
         animateurs.list().forEach(animateur -> parId.put(animateur.getId(), animateur));
         Set<String> dejaVus = new HashSet<>();

@@ -297,6 +297,7 @@ public class TypologieService implements TypologieLibelles {
         if (ids == null || ids.isEmpty()) {
             return;
         }
+        refuseEmptyId(ids);
         refuseUnknown(ids.stream()
                 .filter(id -> !repository.typologieExists(id))
                 .collect(Collectors.toCollection(TreeSet::new)));
@@ -312,6 +313,7 @@ public class TypologieService implements TypologieLibelles {
         if (ids == null || ids.isEmpty()) {
             return;
         }
+        refuseEmptyId(ids);
         Set<String> inconnues = new TreeSet<>();
         for (String id : ids) {
             if (!repository.typologieExists(connection, id)) {
@@ -319,6 +321,13 @@ public class TypologieService implements TypologieLibelles {
             }
         }
         refuseUnknown(inconnues);
+    }
+
+    /** A list naming no typologie at one of its places (a JSON {@code null}) is the caller's error, not a bug. */
+    private static void refuseEmptyId(Set<String> ids) {
+        if (ids.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new BusinessError.Invalid("Un identifiant de typologie est vide.");
+        }
     }
 
     private static void refuseUnknown(Set<String> inconnues) {
