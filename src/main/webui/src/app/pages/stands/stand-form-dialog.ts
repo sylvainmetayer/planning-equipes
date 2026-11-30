@@ -373,6 +373,8 @@ export class StandFormDialog {
         this.editingId(),
         $localize`:@@stands.entityLabel:Stand`,
         { text: stand.nom },
+        // Reloaded over a concurrent write: what was typed waits as the draft.
+        () => this.formDraft.keep(),
       )
     ) {
       this.formDraft.complete();

@@ -353,6 +353,23 @@ describe('FormDraft', () => {
       expect(close).not.toHaveBeenCalled();
     });
 
+    it('kept on a reload after a concurrent write: written at once, under the stamp it was typed against', () => {
+      const { formDraft, entry, storage } = mount();
+      entry.set({ nom: 'Saisie en cours' });
+      TestBed.tick();
+
+      formDraft.keep();
+      // The form then closes as after a save: the kept draft stays.
+      formDraft.complete();
+      entry.set({ nom: 'Après' });
+      TestBed.tick();
+      vi.advanceTimersByTime(1000);
+
+      const stored = JSON.parse(storage!.getItem(KEY)!);
+      expect(stored.draft).toEqual({ nom: 'Saisie en cours' });
+      expect(stored.modifieLe).toBe('2026-07-01T08:00:00Z');
+    });
+
     it('once saved, the draft is erased and nothing is written any more', () => {
       const { formDraft, entry, storage } = mount();
       entry.set({ nom: 'Autre' });

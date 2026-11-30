@@ -270,6 +270,8 @@ export class AnimateurFormDialog {
         $localize`:@@animateurs.entityLabel:Animateur`,
         // Shown in the snack bar, replaced by the id in the notifications log.
         { text: animateurName(animateur), personal: true },
+        // Reloaded over a concurrent write: what was typed waits as the draft.
+        () => this.formDraft.keep(),
       )
     ) {
       this.formDraft.complete();

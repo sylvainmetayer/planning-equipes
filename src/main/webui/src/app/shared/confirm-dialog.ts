@@ -10,6 +10,7 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 export interface ConfirmData {
@@ -34,6 +35,15 @@ export interface ConfirmData {
   detail?: Promise<string>;
   /** A box to tick alongside the answer — see {@link ConfirmService.askWithOption}. */
   option?: ConfirmOption;
+  /** A page to read before answering, opened in another tab so the dialog and what is behind it stay. */
+  lien?: ConfirmLink;
+}
+
+/** An in-app address the dialog offers beside its question. */
+export interface ConfirmLink {
+  route: string;
+  queryParams: Record<string, string>;
+  libelle: string;
 }
 
 /** One checkbox under the message: what else the confirmed gesture should do. */
@@ -56,7 +66,7 @@ let nextDialogId = 0;
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [MatDialogModule, MatButtonModule, MatCheckboxModule],
+  imports: [MatDialogModule, MatButtonModule, MatCheckboxModule, RouterLink],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>
@@ -67,6 +77,9 @@ let nextDialogId = 0;
           <p>{{ texte }}</p>
         }
       </div>
+      @if (data.lien; as lien) {
+        <p><a [routerLink]="lien.route" [queryParams]="lien.queryParams" target="_blank">{{ lien.libelle }}</a></p>
+      }
       @if (data.option; as option) {
         <mat-checkbox [checked]="optionChecked()" (change)="optionChecked.set($event.checked)">
           {{ option.label }}

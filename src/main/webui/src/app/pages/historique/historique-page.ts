@@ -140,6 +140,8 @@ export class HistoriquePage {
   protected readonly depuisLocal = computed(() => localInputValue(this.depuis()));
   protected readonly jusquaLocal = computed(() => localInputValue(this.jusqua()));
   protected readonly entite = signal('');
+  /** `?fiche=`: one record's lines, asked of the server with the `entite` beside it. */
+  protected readonly fiche = signal('');
   protected readonly recherche = signal('');
   /** The codes the server's catalogue flags as exports; empty until the inventory is read. */
   private readonly exports = signal<ReadonlySet<string>>(new Set());
@@ -168,6 +170,7 @@ export class HistoriquePage {
       this.depuis() !== '' ||
       this.jusqua() !== '' ||
       this.entite() !== '' ||
+      this.fiche() !== '' ||
       this.recherche().trim() !== '',
   );
 
@@ -181,6 +184,7 @@ export class HistoriquePage {
     this.depuis.set(readInstant(params.get('depuis')));
     this.jusqua.set(readInstant(params.get('jusqua')));
     this.entite.set(params.get('entite') ?? '');
+    this.fiche.set(params.get('fiche') ?? '');
     this.recherche.set(params.get('q') ?? '');
     // Followed rather than read once: the palette's link to the tab reuses
     // the component when the page is already open.
@@ -215,6 +219,7 @@ export class HistoriquePage {
       depuis: optionalParam(this.depuis()),
       jusqua: optionalParam(this.jusqua()),
       entite: optionalParam(this.entite()),
+      fiche: optionalParam(this.fiche()),
       q: optionalParam(this.recherche()),
     }));
   }
@@ -231,7 +236,14 @@ export class HistoriquePage {
     try {
       const page = cutPage(
         await this.analysesApi.actionHistory(
-          historyQuery(this.nature(), this.auteur(), this.depuis(), this.jusqua(), null),
+          historyQuery(
+            this.nature(),
+            this.auteur(),
+            this.depuis(),
+            this.jusqua(),
+            null,
+            this.ficheQuery(),
+          ),
         ),
       );
       if (ticket === this.currentLoad) {
@@ -270,7 +282,14 @@ export class HistoriquePage {
     try {
       const page = cutPage(
         await this.analysesApi.actionHistory(
-          historyQuery(this.nature(), this.auteur(), this.depuis(), this.jusqua(), before),
+          historyQuery(
+            this.nature(),
+            this.auteur(),
+            this.depuis(),
+            this.jusqua(),
+            before,
+            this.ficheQuery(),
+          ),
         ),
       );
       if (ticket === this.currentLoad) {
@@ -286,6 +305,17 @@ export class HistoriquePage {
         this.chargement.set(false);
       }
     }
+  }
+
+  /** The one fiche asked of the server, with the family the address names beside it. */
+  private ficheQuery(): { entite: string; id: string } | null {
+    return this.fiche() ? { entite: this.entite(), id: this.fiche() } : null;
+  }
+
+  /** Back to every fiche: the server is asked again. */
+  protected clearFiche(): void {
+    this.fiche.set('');
+    void this.recharger();
   }
 
   /** Asked of the server like the nature, so changing it reloads. */
@@ -411,7 +441,8 @@ export class HistoriquePage {
       this.nature() !== 'TOUTES' ||
       this.auteur() !== '' ||
       this.depuis() !== '' ||
-      this.jusqua() !== '';
+      this.jusqua() !== '' ||
+      this.fiche() !== '';
     this.acteur.set('TOUS');
     this.resultat.set('TOUS');
     this.nature.set('TOUTES');
@@ -419,6 +450,7 @@ export class HistoriquePage {
     this.depuis.set('');
     this.jusqua.set('');
     this.entite.set('');
+    this.fiche.set('');
     this.recherche.set('');
     if (serverSide) {
       void this.recharger();

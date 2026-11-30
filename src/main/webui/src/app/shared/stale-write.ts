@@ -4,9 +4,12 @@
 // meets one behaviour wherever a row was written by another session.
 
 import { ApiError } from '../core/api.service';
+import { AnalysesApi } from '../core/api/analyses-api';
 import { intlLocale } from '../core/locale';
+import { EntreeHistorique } from '../core/models';
+import { historiqueFiche, qui } from '../pages/historique/historique';
 import { NotificationService } from '../core/notification.service';
-import { ConfirmService } from './confirm-dialog';
+import { ConfirmLink, ConfirmService } from './confirm-dialog';
 
 /** « (dernière écriture le 06/09/2026 à 17:34) », in the reader's own time zone. */
 export function quand(modifieLe: string | null): string {
@@ -15,6 +18,51 @@ export function quand(modifieLe: string | null): string {
   }
   const moment = new Date(modifieLe).toLocaleString(intlLocale());
   return ' ' + $localize`:@@crud.concurrent.moment:(dernière écriture le ${moment}:moment:)`;
+}
+
+/**
+ * Who wrote the fiche since the form loaded it, and which fields — by their
+ * name, never their value: the last change the history keeps on that record.
+ * An animateur who wrote it is named by id, as every message of the
+ * application names one. Empty when the history says nothing.
+ */
+export function conflictSentence(entree: EntreeHistorique | undefined): string {
+  if (!entree) {
+    return '';
+  }
+  const auteur = entree.acteur === 'ANIMATEUR' ? (entree.acteurId ?? qui(entree)) : qui(entree);
+  const moment = new Date(entree.survenuLe).toLocaleString(intlLocale());
+  return entree.champs.length > 0
+    ? $localize`:@@crud.concurrent.auteurChamps:Écrite par ${auteur}:auteur: le ${moment}:moment:, champs modifiés : ${entree.champs.join(', ')}:champs:.`
+    : $localize`:@@crud.concurrent.auteur:Écrite par ${auteur}:auteur: le ${moment}:moment:.`;
+}
+
+/** The last change the history keeps on one fiche, worded by {@link conflictSentence}. */
+export async function lastChange(
+  analyses: Pick<AnalysesApi, 'actionHistory'>,
+  entite: string,
+  id: string,
+): Promise<string> {
+  const [entree] = await analyses.actionHistory({
+    nature: 'donnees',
+    auteur: null,
+    entite,
+    entiteId: id,
+    depuis: null,
+    jusqua: null,
+    avant: null,
+    limite: 1,
+  });
+  return conflictSentence(entree);
+}
+
+/** The link of the conflict dialog to the fiche's whole history, opened in another tab so the form stays as typed. */
+export function historyLink(entite: string, id: string): ConfirmLink {
+  return {
+    route: '/parametres',
+    queryParams: historiqueFiche(entite, id),
+    libelle: $localize`:@@crud.concurrent.historique:Voir l'historique de la fiche`,
+  };
 }
 
 /** What the user chose: send the write again without its precondition, reload, or neither. */
@@ -33,10 +81,13 @@ export function isStaleWrite(error: unknown): error is ApiError {
 export async function askStaleChoice(
   confirm: Pick<ConfirmService, 'askThreeWay'>,
   error: ApiError,
+  fiche?: { detail: Promise<string>; lien: ConfirmLink },
 ): Promise<StaleChoice> {
   const choix = await confirm.askThreeWay({
     title: $localize`:@@crud.error.conflit:Modifiée entre-temps`,
     message: error.message + quand(error.modifieLe),
+    detail: fiche?.detail,
+    lien: fiche?.lien,
     confirmLabel: $localize`:@@crud.concurrent.overwrite:Écraser quand même`,
     cancelLabel: $localize`:@@crud.concurrent.reload:Recharger`,
     danger: true,
@@ -47,11 +98,20 @@ export async function askStaleChoice(
   return choix === null ? 'dismiss' : 'reload';
 }
 
-/** What follows a « Recharger »: nothing was written, and the user is told how to carry their edit over. */
-export function notifyStaleReloaded(notifications: NotificationService): void {
+/**
+ * What follows a « Recharger »: nothing was written, and the user is told how
+ * to carry their edit over — the form that keeps a draft offers it back on
+ * the next opening.
+ */
+export function notifyStaleReloaded(
+  notifications: Pick<NotificationService, 'notify'>,
+  keepsDraft = false,
+): void {
   notifications.notify({
     title: $localize`:@@crud.concurrent.reloaded:Fiche rechargée, vos modifications n'ont pas été enregistrées.`,
-    message: $localize`:@@crud.concurrent.reloadedHint:Rouvrez-la pour les reporter sur la version actuelle.`,
+    message: keepsDraft
+      ? $localize`:@@crud.concurrent.reloadedDraft:Rouvrez-la : votre saisie vous est proposée en brouillon.`
+      : $localize`:@@crud.concurrent.reloadedHint:Rouvrez-la pour les reporter sur la version actuelle.`,
     variant: 'warning',
     timeout: 8000,
   });

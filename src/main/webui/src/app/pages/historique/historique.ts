@@ -70,10 +70,12 @@ export function historyQuery(
   depuis: string,
   jusqua: string,
   avant: number | null,
+  fiche: { entite: string; id: string } | null = null,
 ): HistoryQuery {
   return {
     nature: natureQuery(nature),
     auteur: auteur || null,
+    ...(fiche ? { entite: fiche.entite || null, entiteId: fiche.id } : {}),
     depuis: depuis || null,
     jusqua: jusqua || null,
     avant,
@@ -383,4 +385,14 @@ export function parJournee(
     }
   }
   return [...journees.entries()].map(([jour, lignes]) => ({ jour, entrees: lignes }));
+}
+
+/**
+ * The address of one fiche's history — Paramètres › Historique narrowed by
+ * the server to the lines of that record (`?entite=&fiche=`), however many
+ * the edition holds. `entite` is the journal's name of the family
+ * (`ANIMATEUR`, `STAND`, `CRENEAU`, `PLANNING` for a seat…).
+ */
+export function historiqueFiche(entite: string, id: string): Record<string, string> {
+  return { onglet: 'historique', entite, fiche: id };
 }

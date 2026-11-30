@@ -12,7 +12,13 @@ import { ReferenceUsageService } from './reference-usage.service';
 import { ConfirmService } from '../shared/confirm-dialog';
 import { errorMessage, isFrozenReferential } from './error-message';
 import { GelReferentielStore } from './gel-referentiel.store';
-import { quand } from '../shared/stale-write';
+import { AnalysesApi } from './api/analyses-api';
+import {
+  askStaleChoice,
+  historyLink,
+  lastChange,
+  notifyStaleReloaded,
+} from '../shared/stale-write';
 
 /** Failures detailed in the snack bar before it degrades to a plain count. */
 const MAX_ECHECS_DETAILLES = 3;
@@ -39,6 +45,16 @@ const MAX_AVERTISSEMENTS_DETAILLES = 3;
  */
 const ROUTE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
   'contraintes-ad-hoc': '/regles',
+};
+
+/** The journal's name of each resource's family: what the history of one fiche is asked by. */
+const ENTITE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
+  animateurs: 'ANIMATEUR',
+  stands: 'STAND',
+  creneaux: 'CRENEAU',
+  emplacements: 'EMPLACEMENT',
+  typologies: 'TYPOLOGIE',
+  'contraintes-ad-hoc': 'AJUSTEMENT',
 };
 
 /**
@@ -157,12 +173,14 @@ export class ReferenceCrudService {
     editingId: RecordId | null,
     label: string,
     name?: EntityName,
+    keepDraft?: () => void,
   ): Promise<boolean> {
     try {
       const { id, avertissements } = await this.persist(
         resource,
         withoutBlankId(payload),
         editingId,
+        keepDraft,
       );
       if (id === RECHARGE) {
         return true;
@@ -210,9 +228,26 @@ export class ReferenceCrudService {
       });
       return true;
     } catch (error) {
+      if (editingId !== null && error instanceof ApiError && error.kind === 'notFound') {
+        this.reportDeletedMeanwhile(label, editingId);
+        return false;
+      }
       this.reportError(error);
       return false;
     }
+  }
+
+  /**
+   * The fiche the form edits was deleted since it opened: said as such, by
+   * its id — rather than the server's bare « inconnu » —, the form left open
+   * with what was typed.
+   */
+  private reportDeletedMeanwhile(label: string, id: RecordId): void {
+    this.notifications.notify({
+      title: $localize`:@@crud.error.supprimeeEntreTemps:Fiche supprimée entre-temps`,
+      message: $localize`:@@crud.error.supprimeeEntreTempsDetail:${label}:label: ${id}:id: n'existe plus : elle a été supprimée depuis l'ouverture du formulaire. Votre saisie reste à l'écran, rien n'a été enregistré.`,
+      variant: 'error',
+    });
   }
 
   /**
@@ -238,6 +273,7 @@ export class ReferenceCrudService {
     resource: string,
     payload: T,
     editingId: RecordId | null,
+    keepDraft: (() => void) | undefined,
   ): Promise<SaveResult> {
     try {
       return await this.store.save(resource, payload, editingId);
@@ -245,27 +281,31 @@ export class ReferenceCrudService {
       if (!(error instanceof ApiError) || !error.modificationConcurrente) {
         throw error;
       }
-      const choix = await this.confirm.askThreeWay({
-        title: $localize`:@@crud.error.conflit:Modifiée entre-temps`,
-        message: error.message + quand(error.modifieLe),
-        confirmLabel: $localize`:@@crud.concurrent.overwrite:Écraser quand même`,
-        cancelLabel: $localize`:@@crud.concurrent.reload:Recharger`,
-        danger: true,
-      });
-      if (choix === true) {
+      // Who wrote it and which fields, read from the fiche's history while the dialog is open.
+      const entite = ENTITE_PAR_RESSOURCE[resource];
+      const choix = await askStaleChoice(
+        this.confirm,
+        error,
+        entite && editingId !== null
+          ? {
+              // Resolved lazily: a failure only leaves the paragraph out.
+              detail: Promise.resolve().then(() =>
+                lastChange(this.injector.get(AnalysesApi), entite, String(editingId)),
+              ),
+              lien: historyLink(entite, String(editingId)),
+            }
+          : undefined,
+      );
+      if (choix === 'overwrite') {
         return this.store.save(resource, { ...payload, modifieLe: null }, editingId);
       }
-      if (choix === null) {
+      if (choix === 'dismiss') {
         // Dismissed: nothing written, nothing reloaded, the form stays as typed.
         throw error;
       }
+      keepDraft?.();
       await this.store.reload();
-      this.notifications.notify({
-        title: $localize`:@@crud.concurrent.reloaded:Fiche rechargée, vos modifications n'ont pas été enregistrées.`,
-        message: $localize`:@@crud.concurrent.reloadedHint:Rouvrez-la pour les reporter sur la version actuelle.`,
-        variant: 'warning',
-        timeout: 8000,
-      });
+      notifyStaleReloaded(this.notifications, keepDraft !== undefined);
       return { id: RECHARGE, avertissements: [] };
     }
   }

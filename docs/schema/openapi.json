@@ -16926,6 +16926,18 @@
             "type" : "string"
           }
         }, {
+          "name" : "entite",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "entiteId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "jusqua",
           "in" : "query",
           "schema" : {
