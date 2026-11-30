@@ -11,6 +11,7 @@ En une heure environ, vous mettez en ligne Planning Équipes sur votre propre se
 | Un reverse proxy | Il termine le TLS et doit être le seul chemin vers l'application : [le durcissement du déploiement](securite.md) |
 | Les informations légales de l'organisateur | Éditeur, hébergeur, contact, base légale, durée de conservation ([les renseigner](mentions-legales.md)) |
 | 2,5 Go de mémoire pour la pile | 2 Go pour l'application, 512 Mo pour PostgreSQL ([pourquoi autant](calcul-du-planning.md#la-mémoire-de-lapplication)) |
+| Un seul exemplaire de l'application | Le verrou qui empêche deux publications à la fois, les plafonds de débit et la file des calculs vivent en mémoire : ne la lancez pas en plusieurs exemplaires derrière un répartiteur de charge |
 
 ## Ce que vous recevez
 

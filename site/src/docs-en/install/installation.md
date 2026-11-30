@@ -15,6 +15,7 @@ In about an hour, you put Planning Équipes online on your own server: the appli
 | A reverse proxy | It terminates TLS and must be the only path to the application: [hardening the deployment](securite.md) |
 | The organiser's legal information | Publisher, host, contact, legal basis, retention period ([fill them in](mentions-legales.md)) |
 | 2.5 GB of memory for the stack | 2 GB for the application, 512 MB for PostgreSQL ([why so much](calcul-du-planning.md#la-mémoire-de-lapplication)) |
+| A single copy of the application | The lock that keeps two publications from running at once, the rate limits and the solve queue live in memory: do not run it as several copies behind a load balancer |
 
 ## What you receive
 

@@ -3400,6 +3400,18 @@ export interface EspaceAnimateurView {
    * the first day of the event. A boolean, never the birth date.
    */
   representantLegalAttendu: boolean;
+  /**
+   * When the organisation chose the hour the message of the plan leaves at: the
+   * plan is already here, and the mail that details it follows. `null` when no
+   * message is waiting for me.
+   */
+  mailAnnonce: MailAnnonceView | null;
+}
+
+/** The hour the message of the published plan leaves at, an instant read in the instance's zone. */
+export interface MailAnnonceView {
+  le: string;
+  fuseau: string;
 }
 
 /** My latest planning delivery, as the Diffuser screen recorded it. */
@@ -4179,6 +4191,36 @@ export interface RapportPublication {
   echecs: string[];
   /** Who the admin took out of this send: they come back in the next count. */
   differes: string[];
+}
+
+/** Where a planned send stands (« Prévenir plus tard »). */
+export type PlannedPublicationState =
+  'EN_ATTENTE' | 'EN_COURS' | 'ENVOYEE' | 'ANNULEE' | 'MANQUEE' | 'EDITION_INACTIVE' | 'SANS_OBJET';
+
+/** The messages of a publication that was captured at once and leave later. */
+export interface PlannedPublication {
+  id: number;
+  snapshotId: number;
+  /** The instant they leave at, UTC: read it in {@link PlannedPublicationView.fuseau}. */
+  envoyerLe: string;
+  /** The only people to write to, `null` for everybody concerned. */
+  cibles: string[] | null;
+  etat: PlannedPublicationState;
+  envoyes: number | null;
+  echecs: number | null;
+  etatLe: string;
+}
+
+/** The latest planned send of the edition and the zone of the instance its hour is read in. */
+export interface PlannedPublicationView {
+  planifiee: PlannedPublication | null;
+  fuseau: string;
+}
+
+/** Plans the messages: a wall-clock time of the instance's zone, within seven days. */
+export interface ScheduleRequest {
+  quand: string;
+  cibles?: string[] | null;
 }
 
 /** Outcome of mailing the individual plannings (`/api/planning/envoi/*`): display names, ready to show. */

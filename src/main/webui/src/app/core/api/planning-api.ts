@@ -10,7 +10,9 @@ import { ApiService } from '../api.service';
 import { dropEmpty } from './drop-empty';
 import {
   ApercuPublication,
+  PlannedPublicationView,
   ProgressionPublication,
+  ScheduleRequest,
   EtatEnvois,
   ComparaisonSnapshots,
   CompteRenduEnvoi,
@@ -135,6 +137,29 @@ export class PlanningApi {
   /** How far the publication under way got; read while it sends and on coming back. */
   publicationProgress(): Promise<ProgressionPublication> {
     return this.api.get<ProgressionPublication>('/api/planning/publication/progression');
+  }
+
+  /** The planned send of the edition (« Prévenir plus tard »): the latest one and its zone. */
+  plannedPublication(): Promise<PlannedPublicationView> {
+    return this.api.get<PlannedPublicationView>('/api/planning/publication/planifiee');
+  }
+
+  /**
+   * Publishes now and plans the messages for `quand`, a wall-clock time of the
+   * instance's zone. Planning again before it moves the one pending send.
+   */
+  schedulePublication(request: ScheduleRequest): Promise<PlannedPublicationView> {
+    return this.api.post<PlannedPublicationView>('/api/planning/publication/planifiee', request);
+  }
+
+  /** Withdraws the pending send: the plan stays published, nobody is written to. */
+  cancelPlannedPublication(): Promise<PlannedPublicationView> {
+    return this.api.deleteReturning<PlannedPublicationView>('/api/planning/publication/planifiee');
+  }
+
+  /** « Envoyer maintenant »: carries the pending send out at once. */
+  sendPlannedPublicationNow(): Promise<PlannedPublicationView> {
+    return this.api.post<PlannedPublicationView>('/api/planning/publication/planifiee/envoi', {});
   }
 
   /** « Qui a reçu quelle version »: one line per person. Sends nothing. */

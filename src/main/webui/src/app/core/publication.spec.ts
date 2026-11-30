@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   libelleDernierePublication,
   libellePublier,
+  plannedSentence,
   raisonIndisponible,
   resumePublication,
 } from './publication';
-import type { ApercuPublication } from './models';
+import type { ApercuPublication, PlannedPublicationState } from './models';
 
 function apercu(patch: Partial<ApercuPublication> = {}): ApercuPublication {
   return {
@@ -121,5 +122,43 @@ describe('resumePublication', () => {
 
     expect(resume.details).toContain('Bruno Petit');
     expect(resume.details).toContain('prochaine publication');
+  });
+
+  describe('plannedSentence', () => {
+    const base = {
+      id: 1,
+      snapshotId: 2,
+      envoyerLe: '2026-12-02T08:00:00Z',
+      cibles: null,
+      envoyes: null,
+      echecs: null,
+      etatLe: '2026-12-01T20:00:00Z',
+    };
+
+    it("lit l'heure dans le fuseau de l'instance, pas dans celui du navigateur", () => {
+      const phrase = plannedSentence(
+        { planifiee: { ...base, etat: 'EN_ATTENTE' }, fuseau: 'Asia/Tokyo' },
+        'fr',
+      );
+
+      // 08:00 UTC is 17:00 in Tokyo.
+      expect(phrase).toContain('17:00');
+      expect(phrase).toContain('Asia/Tokyo');
+    });
+
+    it('distingue un envoi manqué, annulé faute d’édition active et sans objet', () => {
+      const dit = (etat: PlannedPublicationState): string =>
+        plannedSentence({ planifiee: { ...base, etat }, fuseau: 'Europe/Paris' }, 'fr');
+
+      expect(dit('MANQUEE')).toContain('manqué');
+      expect(dit('EDITION_INACTIVE')).toContain("l'édition n'était plus active");
+      expect(dit('SANS_OBJET')).toContain('sans objet');
+      expect(dit('ANNULEE')).toContain('annulé');
+    });
+
+    it('ne dit rien tant que rien n’a jamais été planifié', () => {
+      expect(plannedSentence({ planifiee: null, fuseau: 'Europe/Paris' }, 'fr')).toBe('');
+      expect(plannedSentence(null, 'fr')).toBe('');
+    });
   });
 });

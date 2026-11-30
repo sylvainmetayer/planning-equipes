@@ -521,17 +521,7 @@ public class PlanPublicationService {
         if (apercu.destinataires().isEmpty()) {
             throw new BusinessError.Conflict("Personne n'est concerné : le planning publié est déjà à jour.");
         }
-        Set<String> visees = cibles == null || cibles.isEmpty() ? null : new LinkedHashSet<>(cibles);
-        java.util.function.Predicate<DestinatairePublication> retenu =
-                destinataire -> visees == null || visees.contains(destinataire.animateurId());
-        List<DestinatairePublication> differes =
-                apercu.destinataires().stream().filter(retenu.negate()).toList();
-        List<DestinatairePublication> retenus =
-                apercu.destinataires().stream().filter(retenu).toList();
-        if (retenus.isEmpty()) {
-            throw new BusinessError.Conflict(
-                    "Aucune des personnes visées n'est concernée : cette publication ne préviendrait personne.");
-        }
+        Split parts = split(apercu.destinataires(), cibles);
 
         // The plan each person's diff was read against, kept before the
         // capture makes the working plan the published one: somebody the band
@@ -546,6 +536,30 @@ public class PlanPublicationService {
                         .map(DestinatairePublication::animateurId)
                         .collect(Collectors.toSet()));
         PlanningEvenement reference = planPublieService.planPublie();
+        PlanSnapshotService.SnapshotMeta meta = capture();
+
+        PlanningEvenement planning = persistenceService.loadPersistedPlanning();
+        return deliver(parts, planning, reference, referencesParAnimateur, meta, claim);
+    }
+
+    /** Who a publication writes to and who it leaves for the next one. */
+    private record Split(List<DestinatairePublication> retenus, List<DestinatairePublication> differes) {}
+
+    private static Split split(List<DestinatairePublication> destinataires, List<String> cibles) {
+        Set<String> visees = cibles == null || cibles.isEmpty() ? null : new LinkedHashSet<>(cibles);
+        java.util.function.Predicate<DestinatairePublication> retenu =
+                destinataire -> visees == null || visees.contains(destinataire.animateurId());
+        List<DestinatairePublication> retenus =
+                destinataires.stream().filter(retenu).toList();
+        if (retenus.isEmpty()) {
+            throw new BusinessError.Conflict(
+                    "Aucune des personnes visées n'est concernée : cette publication ne préviendrait personne.");
+        }
+        return new Split(retenus, destinataires.stream().filter(retenu.negate()).toList());
+    }
+
+    /** Captures the working plan as the published one and moves the edition to its published phase. */
+    private PlanSnapshotService.SnapshotMeta capture() {
         PlanSnapshotService.SnapshotMeta meta = snapshotService.capturePubliee(
                 "Publication du " + LIBELLE_FORMAT.format(ZonedDateTime.now(ZoneId.systemDefault())));
         if (meta == null) {
@@ -555,8 +569,98 @@ public class PlanPublicationService {
         // structure; a later one keeps it there and refreezes a structure
         // unblocked for a last-minute change (ADR 0115).
         phaseService.markPublished();
+        return meta;
+    }
 
-        PlanningEvenement planning = persistenceService.loadPersistedPlanning();
+    /**
+     * Publishes now and tells later: the same checks and the same capture as
+     * {@link #publier(List)} — the espace follows the plan at once — and
+     * nothing is written to anybody. The mails are sent by
+     * {@link #sendPublished(List)}, which reads the plan in force at that
+     * time, so a republication in between is the one that is announced.
+     *
+     * @return the version the capture left
+     */
+    @RequiresActiveEdition
+    public PlanSnapshotService.SnapshotMeta publishWithoutSending(List<String> cibles) {
+        String edition = editionContext.editionIdCourant();
+        OngoingPublication.Claim claim = enCours.begin(edition);
+        try {
+            ApercuPublication apercu = apercu();
+            if (apercu.solveEnCours()) {
+                throw new BusinessError.Conflict(
+                        "Un solve est en cours : publier maintenant figerait un plan sur le point d'être réécrit.");
+            }
+            if (apercu.planVide()) {
+                throw new BusinessError.Conflict("Aucun planning calculé à publier.");
+            }
+            if (apercu.destinataires().isEmpty()) {
+                throw new BusinessError.Conflict("Personne n'est concerné : le planning publié est déjà à jour.");
+            }
+            split(apercu.destinataires(), cibles);
+            return capture();
+        } finally {
+            enCours.end(edition, claim);
+        }
+    }
+
+    /**
+     * Writes to the people the published plan in force concerns, now, as of
+     * the moment of the call: the list is read again, so somebody who was told
+     * in between, removed, or left without an address since is not the one who
+     * was counted when the send was planned.
+     *
+     * @return {@code null} when there is nobody left to write to
+     */
+    public RapportPublication sendPublished(List<String> cibles) {
+        String edition = editionContext.editionIdCourant();
+        OngoingPublication.Claim claim = enCours.begin(edition);
+        try {
+            PlanSnapshotService.SnapshotMeta meta = planPublieService.lastPublication();
+            if (meta == null) {
+                return null;
+            }
+            PlanningEvenement planning = planPublieService.planPublie();
+            Map<String, Identite> identites = identites();
+            List<DestinatairePublication> destinataires = recipients(planning, identites, false);
+            Split parts;
+            try {
+                parts = split(destinataires, cibles);
+            } catch (BusinessError.Conflict nobody) {
+                return null;
+            }
+            Map<String, List<Vacation>> references = vacationsNotifiees(
+                    notifiedPlans.byAnimateur(),
+                    destinataires.stream()
+                            .map(DestinatairePublication::animateurId)
+                            .collect(Collectors.toSet()));
+            return deliver(parts, planning, planning, references, meta, claim);
+        } finally {
+            enCours.end(edition, claim);
+        }
+    }
+
+    /**
+     * Who {@link #sendPublished(List)} would write to if it left now, by id: the same recipients, read
+     * the same way, narrowed to {@code cibles} ({@code null} for everybody). Reads only.
+     */
+    public Set<String> pendingRecipients(List<String> cibles) {
+        Set<String> visees = cibles == null || cibles.isEmpty() ? null : new LinkedHashSet<>(cibles);
+        return recipients(planPublieService.planPublie(), identites(), false).stream()
+                .map(DestinatairePublication::animateurId)
+                .filter(id -> visees == null || visees.contains(id))
+                .collect(Collectors.toSet());
+    }
+
+    private RapportPublication deliver(
+            Split parts,
+            PlanningEvenement planning,
+            PlanningEvenement reference,
+            Map<String, List<Vacation>> referencesParAnimateur,
+            PlanSnapshotService.SnapshotMeta meta,
+            OngoingPublication.Claim claim) {
+        List<DestinatairePublication> retenus = parts.retenus();
+        List<DestinatairePublication> differes = parts.differes();
         Instant envoyeLe = Instant.now();
         claim.total(retenus.size());
         // Decisions to announce, read once: each person's is then marked as soon as

@@ -5,7 +5,7 @@
 // there. Kept apart from the component so the sentences can be pinned down
 // without a DOM.
 
-import type { ApercuPublication, RapportPublication } from './models';
+import type { ApercuPublication, PlannedPublicationView, RapportPublication } from './models';
 
 /**
  * The button's own label, count included: « Publier — 3 personnes concernées ».
@@ -88,4 +88,44 @@ export function resumePublication(rapport: RapportPublication): {
     );
   }
   return { titre, details: details.length > 0 ? details.join(' — ') : undefined };
+}
+
+/** An instant read in the instance's zone, with the zone's name beside it: « 12/12/2026 09:00 (Europe/Paris) ». */
+export function plannedHour(instant: string, zone: string, locale: string): string {
+  const quand = new Date(instant).toLocaleString(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: zone,
+  });
+  return `${quand} (${zone})`;
+}
+
+/**
+ * Where the planned send stands, in one sentence the Diffuser screen shows
+ * twice — above the button and over the table of the sends. Empty when there
+ * never was one.
+ */
+export function plannedSentence(view: PlannedPublicationView | null, locale: string): string {
+  const planned = view?.planifiee;
+  if (!view || !planned) {
+    return '';
+  }
+  const quand = plannedHour(planned.envoyerLe, view.fuseau, locale);
+  switch (planned.etat) {
+    case 'EN_ATTENTE':
+    case 'EN_COURS':
+      return $localize`:@@publication.planifiee.attente:Messages planifiés pour le ${quand}:quand:. Le plan est déjà publié ; les messages partent au premier passage horaire qui suit, avec le plan en vigueur alors.`;
+    case 'ENVOYEE': {
+      const envoyes = planned.envoyes ?? 0;
+      return $localize`:@@publication.planifiee.envoyee:Envoi planifié pour le ${quand}:quand: effectué : ${envoyes}:count: personne(s) jointe(s).`;
+    }
+    case 'ANNULEE':
+      return $localize`:@@publication.planifiee.annulee:Envoi planifié pour le ${quand}:quand: annulé : personne n'a été écrit.`;
+    case 'MANQUEE':
+      return $localize`:@@publication.planifiee.manquee:Envoi planifié pour le ${quand}:quand: manqué : le serveur était arrêté depuis plus de 12 h. Rien n'est parti.`;
+    case 'EDITION_INACTIVE':
+      return $localize`:@@publication.planifiee.inactive:Envoi planifié pour le ${quand}:quand: annulé : l'édition n'était plus active.`;
+    case 'SANS_OBJET':
+      return $localize`:@@publication.planifiee.sansObjet:Envoi planifié pour le ${quand}:quand: sans objet : tout le monde avait déjà été prévenu.`;
+  }
 }

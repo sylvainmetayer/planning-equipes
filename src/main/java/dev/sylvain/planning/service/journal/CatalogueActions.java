@@ -114,6 +114,9 @@ public final class CatalogueActions {
     private static final String INSTANTANE_RESTAURE = "INSTANTANE_RESTAURE";
     private static final String INSTANTANE_SUPPRIME = "INSTANTANE_SUPPRIME";
     private static final String PLANNING_PUBLIE = "PLANNING_PUBLIE";
+    private static final String PUBLICATION_PLANIFIEE = "PUBLICATION_PLANIFIEE";
+    private static final String PUBLICATION_PLANIFIEE_ANNULEE = "PUBLICATION_PLANIFIEE_ANNULEE";
+    private static final String PUBLICATION_PLANIFIEE_ENVOYEE = "PUBLICATION_PLANIFIEE_ENVOYEE";
     private static final String PLANNING_ENVOYE = "PLANNING_ENVOYE";
     private static final String MAIL_TEST_ENVOYE = "MAIL_TEST_ENVOYE";
     private static final String KPI_SUPPRIME = "KPI_SUPPRIME";
@@ -364,6 +367,13 @@ public final class CatalogueActions {
         action(INSTANTANE_RESTAURE, "Planning restauré depuis un instantané", Entite.INSTANTANE);
         action(INSTANTANE_SUPPRIME, "Instantané supprimé", Entite.INSTANTANE);
         action(PLANNING_PUBLIE, "Planning publié aux animateurs", Entite.PLANNING);
+        action(PUBLICATION_PLANIFIEE, "Messages de publication planifiés pour plus tard", Entite.PLANNING);
+        action(PUBLICATION_PLANIFIEE_ANNULEE, "Envoi planifié des messages de publication annulé", Entite.PLANNING);
+        action(PUBLICATION_PLANIFIEE_ENVOYEE, "Envoi planifié des messages de publication avancé", Entite.PLANNING);
+        action(
+                "PUBLICATION_PLANIFIEE_MANQUEE",
+                "Envoi planifié manqué : le serveur était arrêté trop longtemps",
+                Entite.PLANNING);
         action("PUBLICATION_DIFFEREE", "Message de publication différé pour une personne", Entite.ANIMATEUR);
         action("PUBLICATION_ECHEC", "Envoi du planning publié en échec pour une personne", Entite.ANIMATEUR);
         action(PLANNING_ENVOYE, "Planning envoyé à un animateur", Entite.ANIMATEUR);
@@ -627,6 +637,9 @@ public final class CatalogueActions {
         route("VersionPlanResource#restore", INSTANTANE_RESTAURE);
         route("VersionPlanResource#delete", INSTANTANE_SUPPRIME);
         route("PublicationResource#publier", PLANNING_PUBLIE);
+        route("PublicationResource#planifier", PUBLICATION_PLANIFIEE);
+        route("PublicationResource#cancelPlanned", PUBLICATION_PLANIFIEE_ANNULEE);
+        route("PublicationResource#sendPlannedNow", PUBLICATION_PLANIFIEE_ENVOYEE);
         route("EnvoiPlanningResource#sendToOneAnimateur", PLANNING_ENVOYE);
         route("DebugResource#sendTestMail", MAIL_TEST_ENVOYE);
         route("MesuresEditionResource#deleteIndicator", KPI_SUPPRIME);

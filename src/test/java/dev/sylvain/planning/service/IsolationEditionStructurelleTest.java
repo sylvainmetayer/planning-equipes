@@ -109,6 +109,7 @@ class IsolationEditionStructurelleTest {
             "version_plan",
             "publication_destinataire",
             "envoi_planning",
+            "publication_planifiee",
             "envoi_mail",
             "declaration_disponibilite",
             "declaration_coequipier",

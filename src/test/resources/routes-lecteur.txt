@@ -94,6 +94,7 @@ PlanningResource#wipeBackups GET /planning/sauvegardes-avant-vidage
 PublicationResource#apercu GET /planning/publication
 PublicationResource#destinataires GET /planning/publication/destinataires
 PublicationResource#etat GET /planning/publication/etat
+PublicationResource#planifieeEtat GET /planning/publication/planifiee
 PublicationResource#progression GET /planning/publication/progression
 ReferenceDataResource#impactImport GET /reference-data/impact-import
 ReferenceDataResource#scenarioTarget GET /reference-data/cible-scenario

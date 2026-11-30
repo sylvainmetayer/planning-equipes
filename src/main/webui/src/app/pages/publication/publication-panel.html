@@ -5,13 +5,42 @@
             aria-describedby="publier-edition-inactive"
             (click)="publish()">
       <mat-icon>forward_to_inbox</mat-icon>
-      <span>{{ publishLabel() }}</span>
+      <span>{{ publishLabelNow() }}</span>
     </button>
     <app-edition-inactive-note id="publier-edition-inactive" />
     @if (publishSentence(); as phrase) {
       <p class="diffuser-publier-phrase">{{ phrase }}</p>
     }
   </mat-card-content>
+
+  @if (publishable() || plannedPending()) {
+    <mat-card-content class="publication-plus-tard">
+      <mat-checkbox [checked]="later()" (change)="later.set($event.checked)"
+                    [disabled]="busy() || editingLocked() || editionInactive()">
+        <ng-container i18n="@@publication.plusTard.case">Prévenir plus tard</ng-container>
+      </mat-checkbox>
+      @if (later()) {
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label i18n="@@publication.plusTard.heure">Envoyer les messages le</mat-label>
+          <input matInput type="datetime-local" name="plus-tard" [value]="laterAt()"
+                 (input)="laterAt.set($any($event.target).value)" />
+          <mat-hint>{{ laterHint() }}</mat-hint>
+        </mat-form-field>
+      }
+    </mat-card-content>
+  }
+
+  @if (plannedSentence(); as phrase) {
+    <mat-card-content class="publication-planifiee">
+      <p class="publication-note" role="status">{{ phrase }}</p>
+      @if (plannedPending()) {
+        <button class="write-action" matButton [disabled]="busy() || editingLocked() || editionInactive()"
+                (click)="sendPlannedNow()" i18n="@@publication.plusTard.envoyerMaintenant">Envoyer maintenant</button>
+        <button class="write-action" matButton [disabled]="busy() || editingLocked() || editionInactive()"
+                (click)="cancelPlanned()" i18n="@@publication.plusTard.annuler">Annuler l'envoi planifié</button>
+      }
+    </mat-card-content>
+  }
 
   @if (inFlight()) {
     <mat-card-content>

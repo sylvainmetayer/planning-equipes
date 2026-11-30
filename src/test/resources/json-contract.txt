@@ -256,6 +256,8 @@ api.PlanningResource$ResetSummary.animateurs
 api.PlanningResource$ResetSummary.creneaux
 api.PlanningResource$ResetSummary.postes
 api.PlanningResource$ResetSummary.stands
+api.PublicationResource$DemandePlanification.cibles
+api.PublicationResource$DemandePlanification.quand
 api.PublicationResource$DemandePublication.cibles
 api.ReferenceDataResource$ImportScenarioResult.avertissements
 api.ReferenceDataResource$ImportScenarioResult.editionCreee
@@ -1590,6 +1592,7 @@ service.espace.EspaceAnimateurService$EspaceAnimateurView.foireOuverte
 service.espace.EspaceAnimateurService$EspaceAnimateurView.foireOuvreLe
 service.espace.EspaceAnimateurService$EspaceAnimateurView.heureDuJourFigee
 service.espace.EspaceAnimateurService$EspaceAnimateurView.joursRepos
+service.espace.EspaceAnimateurService$EspaceAnimateurView.mailAnnonce
 service.espace.EspaceAnimateurService$EspaceAnimateurView.nom
 service.espace.EspaceAnimateurService$EspaceAnimateurView.pauses
 service.espace.EspaceAnimateurService$EspaceAnimateurView.postes
@@ -1599,6 +1602,8 @@ service.espace.EspaceAnimateurService$EspaceAnimateurView.representantLegalAtten
 service.espace.EspaceAnimateurService$EspaceAnimateurView.signalements
 service.espace.EspaceAnimateurService$EspaceAnimateurView.signalementsActifs
 service.espace.EspaceAnimateurService$EspaceAnimateurView.statutConfirmation
+service.espace.EspaceAnimateurService$MailAnnonceView.fuseau
+service.espace.EspaceAnimateurService$MailAnnonceView.le
 service.espace.EspaceAnimateurService$PosteAnimateurView.coequipiers
 service.espace.EspaceAnimateurService$PosteAnimateurView.creneauId
 service.espace.EspaceAnimateurService$PosteAnimateurView.date
@@ -1943,6 +1948,16 @@ service.publication.PlanPublicationService$RapportPublication.envoyes
 service.publication.PlanPublicationService$RapportPublication.publieLe
 service.publication.PlanPublicationService$RapportPublication.sansEmail
 service.publication.PlanPublicationService$RapportPublication.snapshotId
+service.publication.PublicationPlanifieeRepository$Planifiee.cibles
+service.publication.PublicationPlanifieeRepository$Planifiee.echecs
+service.publication.PublicationPlanifieeRepository$Planifiee.envoyerLe
+service.publication.PublicationPlanifieeRepository$Planifiee.envoyes
+service.publication.PublicationPlanifieeRepository$Planifiee.etat
+service.publication.PublicationPlanifieeRepository$Planifiee.etatLe
+service.publication.PublicationPlanifieeRepository$Planifiee.id
+service.publication.PublicationPlanifieeRepository$Planifiee.snapshotId
+service.publication.PublicationPlanifieeService$EtatPlanifie.fuseau
+service.publication.PublicationPlanifieeService$EtatPlanifie.planifiee
 service.publication.PublicationTraceRepository$Destinataire.animateurId
 service.publication.PublicationTraceRepository$Destinataire.changements
 service.publication.PublicationTraceRepository$Destinataire.demandes

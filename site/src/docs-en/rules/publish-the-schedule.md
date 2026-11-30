@@ -17,6 +17,22 @@ Publication sends their schedule and the link to their espace only to the people
 
 **Notify only a few people.** After an accepted swap or a replacement on the event day, "Notify the N people" publishes for those people only; the others remain to be notified at the next publication.
 
+## Notify later
+
+So as not to wake a hundred and fifty people at 11 p.m., tick "Notify later" in the publication panel and choose the date and time. The plan is published right away: everybody's espace shows it, with a note that the e-mail detailing it follows at the stated time. The messages themselves leave at the chosen time.
+
+| To know | Behaviour |
+| --- | --- |
+| The time | In the future and within the next 7 days, read in the instance's zone, which is recalled beside the field. A time that does not exist on the night the clocks change moves to the first one that does |
+| The departure | The first hourly pass after the chosen time: a send set for 9 a.m. leaves within minutes after 9 a.m. |
+| Republishing before the time | Only one send stays pending, with the latest time chosen: the plan in force at that moment is the one announced, and everybody receives a single message |
+| Who is notified | The list is rebuilt at the stated time: somebody already notified in the meantime, removed from the plan or without an address is not written to |
+| Notify a few people | "Notify the N people" can be scheduled too, for those people only |
+| Edition inactive at the stated time | Nothing leaves, the send is marked "cancelled: the edition was no longer active" |
+| Server down | The send leaves at the first pass after it, unless it is more than 12 hours late: it is then marked "missed" and you see it in the panel, with a line in the history |
+
+The panel shows what is waiting, and offers "Send now" to bring the send forward, or "Cancel the scheduled send": the plan stays published, nobody is written to. Above the table of sends, a line says "Messages scheduled for …": it is a state of its own, distinct from a deferred or failed send.
+
 ## Follow who has received which version
 
 On the Share screen, a permanent table covers the whole edition: for each person, the version received, the send state (sent, failure with its cause, no e-mail, deferred), the day-before reminder, the chaser and the acknowledgement. Each row offers "Resend their schedule" and "Remind"; filters exist by state and by day. A failed send is visible and prevents the home screen from saying "up to date".
