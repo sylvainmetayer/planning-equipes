@@ -3,7 +3,7 @@
 
 import { parseDateKey, toDateKey } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
-import { PosteAffectation, RapportPauses } from '../../core/models';
+import { ApercuPublication, PosteAffectation, RapportPauses } from '../../core/models';
 import { continuedSeatIds } from '../../core/seat-places';
 
 /**
@@ -283,4 +283,32 @@ export function syntheseJournee(
     animateurs: animateurs.size,
     stands: new Set(daySeats.map((poste) => poste.stand?.id)).size,
   };
+}
+
+/**
+ * The plan's state against its last publication, as the Planning page's head
+ * says it: the people the publication preview counts as to be told — the very
+ * figure Diffuser shows —, « Jamais publié » before any publication, nothing
+ * when the plan in place is the one published or there is no plan at all. An
+ * inactive edition sends nothing outside, and says so.
+ */
+export function etatPublication(
+  apercu: Pick<ApercuPublication, 'planVide' | 'jamaisPublie' | 'nombreConcernes'> | null,
+  inactive: boolean,
+): string | null {
+  if (!apercu || apercu.planVide) {
+    return null;
+  }
+  const count = apercu.nombreConcernes;
+  let etat: string;
+  if (apercu.jamaisPublie) {
+    etat = $localize`:@@planning.publication.jamais:Jamais publié`;
+  } else if (count > 0) {
+    etat = $localize`:@@planning.publication.aPrevenir:${count}:count: personne(s) à prévenir`;
+  } else {
+    return null;
+  }
+  return inactive
+    ? $localize`:@@planning.publication.inactive:${etat}:etat: — édition inactive : rien ne part vers l'extérieur`
+    : etat;
 }

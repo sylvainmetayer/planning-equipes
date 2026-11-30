@@ -24,9 +24,13 @@ import { ongletHote } from '../../core/onglet-hote';
 import { reglagesAvances } from '../../core/reglages-avances';
 import { ReglagesAvancesToggle } from '../../shared/reglages-avances';
 import { AnalysesApi } from '../../core/api/analyses-api';
+import { PlanningApi } from '../../core/api/planning-api';
+import { EditionStore } from '../../core/edition.store';
+import { SessionStore } from '../../core/session.store';
 import { dayNavigation } from '../../core/day-navigation';
 import { errorPrefix } from '../../core/error-message';
 import {
+  ApercuPublication,
   Emplacement,
   PlanningEvenement,
   GroupedArrivalReport,
@@ -76,6 +80,7 @@ import {
   JourEvenement,
   OngletPlanning,
   dayKey,
+  etatPublication,
   JourneeView,
   PlanningView,
   readAxe,
@@ -220,6 +225,10 @@ export class JourneePage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly validations = inject(ValidationsStore);
   private readonly consignes = inject(ConsignesStore);
+  private readonly planningApi = inject(PlanningApi);
+  private readonly editions = inject(EditionStore);
+  /** A lecteur reads the publication state, with no « Publier ». */
+  protected readonly lectureSeule = inject(SessionStore).lectureSeule;
 
   /**
    * The day's default mode: the rail, the table on a phone — under 600 px a
@@ -252,6 +261,12 @@ export class JourneePage implements OnInit {
   protected readonly walks = signal<WalkSequenceReport | null>(null);
   /** The grouped arrivals (covoiturages), day by day; null when the request failed. */
   protected readonly groupedArrivals = signal<GroupedArrivalReport | null>(null);
+  /** The publication preview — who a publication would reach —, read with the plan; null when it failed. */
+  private readonly apercuPublication = signal<ApercuPublication | null>(null);
+  /** The head's « n personne(s) à prévenir », « Jamais publié », or nothing. */
+  protected readonly etatPublication = computed(() =>
+    etatPublication(this.apercuPublication(), this.editions.inactive()),
+  );
   /** Emplacement referential, for the map; empty when it could not be read. */
   protected readonly emplacements = signal<Emplacement[]>([]);
 
@@ -684,7 +699,9 @@ export class JourneePage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      const [planning, typologies, pauses, emplacements, walks, groupedArrivals] =
+      // The publication preview is read with the plan, after every gesture that
+      // re-reads it: a retouch, a solve, a restored version, a publication.
+      const [planning, typologies, pauses, emplacements, walks, groupedArrivals, apercu] =
         await Promise.all([
           this.planningState.loadForDisplay(),
           this.analysesApi.typologies().catch(() => []),
@@ -692,7 +709,9 @@ export class JourneePage implements OnInit {
           this.analysesApi.emplacements().catch(() => []),
           this.analysesApi.walks().catch(() => null),
           this.analysesApi.groupedArrivals().catch(() => null),
+          this.planningApi.publicationPreview().catch(() => null),
         ]);
+      this.apercuPublication.set(apercu);
       this.planning.set(planning);
       this.typologies.set(typologies);
       this.pauses.set(pauses && typeof pauses === 'object' && 'journees' in pauses ? pauses : null);

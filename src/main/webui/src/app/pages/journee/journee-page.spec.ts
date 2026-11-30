@@ -110,6 +110,18 @@ describe('JourneePage', () => {
       }),
     ),
     typologiesReport: vi.fn(() => Promise.resolve({ typologies: [], jours: [] })),
+    publicationPreview: vi.fn(() =>
+      Promise.resolve({
+        jamaisPublie: false,
+        planVide: false,
+        solveEnCours: false,
+        dernierePublicationLe: '2026-07-01T10:00:00Z',
+        nombreConcernes: 3,
+        journeesNonValidees: 0,
+        destinataires: [],
+        envoisEnEchec: 0,
+      }),
+    ),
   };
   let fixture: ComponentFixture<JourneePage>;
   /** The query params as the router emits them: a navigation to this same route pushes a new map. */
@@ -261,6 +273,20 @@ describe('JourneePage', () => {
     expect(racine().querySelector('#planning-filtres')!.classList).toContain(
       'planning-filtres-ouverts',
     );
+  });
+
+  it('says in its head who a publication would reach, re-read with the plan, and leads to Diffuser', async () => {
+    const page = await mount({}, { tableau: false });
+    const appels = planningApi.publicationPreview.mock.calls.length;
+
+    const etat = racine().querySelector('.planning-publication')!;
+    expect(etat.textContent).toContain('3 personne(s) à prévenir');
+    // « Publier » leads to the preview of Diffuser: nothing is sent from here.
+    expect(etat.querySelector('a')!.getAttribute('href')).toBe('/publication');
+    expect(etat.querySelector('button')).toBeNull();
+
+    await page['recharger']();
+    expect(planningApi.publicationPreview.mock.calls.length).toBe(appels + 1);
   });
 
   // 5.0: `vue=calendrier`, the 3.x name of the table, is read like any unknown value.

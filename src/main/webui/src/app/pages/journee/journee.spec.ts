@@ -8,6 +8,7 @@ import {
   planningDays,
   readAxe,
   readOngletPlanning,
+  etatPublication,
   readView,
   JOURNEE_VIEWS,
   viewParams,
@@ -144,5 +145,27 @@ describe('the day a link asks for', () => {
     expect(jourInconnu(jours, null)).toBeNull();
     // The plan not read yet: nothing is known to be missing.
     expect(jourInconnu([], '2026-10-05')).toBeNull();
+  });
+});
+
+describe('etatPublication', () => {
+  const apercu = { planVide: false, jamaisPublie: false, nombreConcernes: 0 };
+
+  it('counts the people to tell, says « Jamais publié », and says nothing once published', () => {
+    expect(etatPublication({ ...apercu, nombreConcernes: 4 }, false)).toBe(
+      '4 personne(s) à prévenir',
+    );
+    expect(etatPublication({ ...apercu, jamaisPublie: true, nombreConcernes: 9 }, false)).toBe(
+      'Jamais publié',
+    );
+    expect(etatPublication(apercu, false)).toBeNull();
+    expect(etatPublication({ ...apercu, planVide: true, jamaisPublie: true }, false)).toBeNull();
+    expect(etatPublication(null, false)).toBeNull();
+  });
+
+  it('says that an inactive edition sends nothing outside', () => {
+    expect(etatPublication({ ...apercu, nombreConcernes: 2 }, true)).toBe(
+      "2 personne(s) à prévenir — édition inactive : rien ne part vers l'extérieur",
+    );
   });
 });
