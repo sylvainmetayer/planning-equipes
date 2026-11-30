@@ -55,7 +55,9 @@ test.describe('mur d’authentification', () => {
     const statut = await page.request.get('/api/auth/me');
     expect(await statut.json()).toMatchObject({ authentifie: true, nom: 'admin' });
 
-    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    // Logout lives in the account menu of the bar.
+    await page.getByRole('button', { name: /^Compte/ }).click();
+    await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
     await expect(page).toHaveURL(/\/login$/);
     const apres = await page.request.get('/api/constraints', { maxRedirects: 0 });
     expect(apres.status()).toBe(401);

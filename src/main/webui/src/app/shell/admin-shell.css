@@ -210,3 +210,28 @@ mat-sidenav-content {
   color: var(--mat-sys-on-surface);
   font-weight: 600;
 }
+
+/* #868: on a phone the bar holds the menu, the edition, the indicators and
+   the icons only — the title goes, theme and language move into the account
+   menu — and should it still run out of room it wraps rather than pushing
+   the page sideways. */
+@media (min-width: 600px) {
+  .app-menu-narrow {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .app-title,
+  .app-toolbar-large {
+    display: none;
+  }
+
+  .app-toolbar {
+    gap: 0;
+    padding-inline: 0.25rem;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--mat-toolbar-mobile-height, 56px);
+  }
+}

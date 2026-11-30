@@ -33,7 +33,9 @@
       <mat-icon>storefront</mat-icon>
     </a>
   }
-  <button matIconButton class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="themeLabel()"
+  <!-- Theme and language stand in the bar from 600 px; under that they join
+       the account menu, so the bar never runs wider than a phone (#868). -->
+  <button matIconButton class="theme-toggle app-toolbar-large" (click)="toggleTheme()" [attr.aria-label]="themeLabel()"
           [attr.data-theme-preference]="theme.preference()">
     <mat-icon>{{ themeIcon() }}</mat-icon>
     @if (theme.preference() === 'system') {
@@ -42,13 +44,28 @@
   </button>
   <!-- The action is said in a hidden span rather than an aria-label, so the
        visible « EN » / « FR » stays part of the accessible name (WCAG 2.5.3). -->
-  <button matButton (click)="toggleLocale()">
+  <button matButton class="app-toolbar-large" (click)="toggleLocale()">
     <span class="visually-hidden" i18n="@@shell.switchLanguage">Changer de langue</span>
     {{ locale === 'fr' ? 'EN' : 'FR' }}
   </button>
-  <button matIconButton (click)="logout()" i18n-aria-label="@@shell.logout" aria-label="Se déconnecter">
-    <mat-icon>logout</mat-icon>
+  <button matIconButton [matMenuTriggerFor]="compteMenu" i18n-aria-label="@@shell.compte" aria-label="Compte">
+    <mat-icon>account_circle</mat-icon>
   </button>
+  <mat-menu #compteMenu="matMenu" xPosition="before">
+    <button mat-menu-item class="app-menu-narrow" (click)="toggleTheme()">
+      <mat-icon>{{ themeIcon() }}</mat-icon>
+      <span>{{ themeLabel() }}</span>
+    </button>
+    <button mat-menu-item class="app-menu-narrow" (click)="toggleLocale()">
+      <mat-icon>translate</mat-icon>
+      <span i18n="@@shell.switchLanguage">Changer de langue</span>
+      <span [attr.lang]="locale === 'fr' ? 'en' : 'fr'">&nbsp;({{ locale === 'fr' ? 'English' : 'Français' }})</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span i18n="@@shell.logout">Se déconnecter</span>
+    </button>
+  </mat-menu>
 </mat-toolbar>
 
 <mat-sidenav-container class="app-shell">
