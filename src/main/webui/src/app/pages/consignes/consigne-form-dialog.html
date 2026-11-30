@@ -271,12 +271,15 @@
   </fieldset>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
+  @if (requis.message(); as message) {
+    <p class="field-error form-refus">{{ message }}</p>
+  }
   <button matButton type="button" (click)="formDraft.close()" i18n="@@common.cancel">Annuler</button>
   <button matButton="tonal" type="button" [disabled]="invalide() || chargementApercu() || editingLocked()" (click)="preview()">
     <mat-icon>preview</mat-icon>
     <ng-container i18n="@@consignes.form.apercu">Aperçu</ng-container>
   </button>
-  <button matButton="filled" type="submit" [disabled]="invalide() || enregistrement() || editingLocked()">
+  <button matButton="filled" type="submit" [disabled]="enregistrement() || editingLocked()">
     <mat-icon>save</mat-icon>
     <ng-container i18n="@@consignes.form.enregistrer">Enregistrer</ng-container>
   </button>

@@ -12,6 +12,7 @@ import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { SolverJobService } from '../../core/solver-job.service';
 import { Gabarit } from '../../core/models';
 import { ErreurVacations, formatVacations, libelleVacation, parseVacations } from './gabarits';
+import { ChampsRequis } from '../../core/champs-requis';
 
 export interface GabaritDialogData {
   gabarit: Gabarit | null;
@@ -109,9 +110,26 @@ export class GabaritDialog {
     });
   }
 
+  /** A name and its timeslots: the submit names what is missing, never a greyed button. */
+  protected readonly requis = new ChampsRequis(
+    () => [
+      {
+        libelle: $localize`:@@gabarits.field.nom:Nom`,
+        manquant: this.nom().trim() === '',
+        nom: 'nom',
+      },
+      {
+        libelle: $localize`:@@gabarits.field.vacations:Vacations de la journée`,
+        manquant: this.ligne().trim() === '',
+        nom: 'vacations',
+      },
+    ],
+    () => this.invalide(),
+  );
+
   protected async save(): Promise<void> {
     const vacations = this.saisie().vacations;
-    if (this.invalide() || !vacations || this.enregistrement()) {
+    if (this.enregistrement() || !this.requis.verifier() || !vacations) {
       return;
     }
     const gabarit: Gabarit = {

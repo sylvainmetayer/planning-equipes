@@ -16,7 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { NotificationService } from '../../core/notification.service';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   PlanningEvenement,
   GroupedArrivalReport,
@@ -279,7 +279,7 @@ export class RailJourView {
 
   protected readonly animateurColumnLabel = $localize`:@@railJour.column.animateur:Animateur`;
 
-  private readonly notifications = inject(NotificationService);
+  private readonly announcer = inject(LiveAnnouncer);
 
   /** A shift was clicked: its Siège panel, on the page. */
   protected openSeat(bloc: RailBloc): void {
@@ -313,10 +313,10 @@ export class RailJourView {
       if (bloc) {
         this.openSeat(bloc);
       } else {
-        this.notifications.notify({
-          title: $localize`:@@railJour.siege.aucuneVacation:Aucune vacation sur cette ligne : pas de siège à ouvrir.`,
-          variant: 'info',
-        });
+        // Said, never logged: a key pressed on an empty line is not news for the history.
+        void this.announcer.announce(
+          $localize`:@@railJour.siege.aucuneVacation:Aucune vacation sur cette ligne : pas de siège à ouvrir.`,
+        );
       }
       return;
     }

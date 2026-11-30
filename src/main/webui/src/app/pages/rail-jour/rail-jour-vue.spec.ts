@@ -8,6 +8,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { NotificationService } from '../../core/notification.service';
 import {
   Animateur,
@@ -98,6 +99,7 @@ describe('RailJourView', () => {
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: NotificationService, useValue: { notify: vi.fn() } },
+        { provide: LiveAnnouncer, useValue: { announce: vi.fn(() => Promise.resolve()) } },
       ],
     });
     fixture = TestBed.createComponent(RailJourView);
@@ -264,7 +266,7 @@ describe('RailJourView', () => {
     expect(racine().querySelector('.rail-nom-label')!.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('says so on Space when the line holds no shift', async () => {
+  it('says so on Space when the line holds no shift, without writing it to the history', async () => {
     await rendre(planningDeuxJours());
     const opened: string[] = [];
     fixture.componentInstance.seatSelected.subscribe((id) => opened.push(id));
@@ -275,9 +277,10 @@ describe('RailJourView', () => {
     ligneBob.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
 
     expect(opened).toEqual([]);
-    expect(TestBed.inject(NotificationService).notify).toHaveBeenCalledWith(
-      expect.objectContaining({ title: expect.stringContaining('pas de siège à ouvrir') }),
+    expect(TestBed.inject(LiveAnnouncer).announce).toHaveBeenCalledWith(
+      expect.stringContaining('pas de siège à ouvrir'),
     );
+    expect(TestBed.inject(NotificationService).notify).not.toHaveBeenCalled();
   });
 
   it('pins « À pourvoir » under the hours, follows the stand filter, and walks into it from the arrows', async () => {

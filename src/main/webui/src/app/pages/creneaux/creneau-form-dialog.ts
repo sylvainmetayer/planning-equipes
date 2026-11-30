@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
+import { ChampsRequis } from '../../core/champs-requis';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { creneauName } from '../../core/reference-labels';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -96,25 +97,6 @@ export class CreneauFormDialog {
   );
 
   /**
-   * What the three `required` attributes were promising and not delivering:
-   * `(ngSubmit)` fires whatever the form's validity, so a créneau with empty
-   * fields used to leave for the server, whose `NOT NULL` columns rejected it —
-   * « Saisie refusée » instead of an error against the field. The stand dialog
-   * next door already gates its submit this way.
-   *
-   * <p>A missing field is the <b>only</b> thing refused here. In particular an
-   * end at or before the start is not an error: it is how the domain writes a
-   * slot running past midnight ({@code Creneau.getDureeMinutes} counts
-   * 20:00→00:00 as 240 minutes, and a stand window dated J+1 is only read by
-   * such a slot). Refusing it would make the night slot unwritable from the
-   * screen that exists to write slots.
-   */
-  protected readonly formulaireInvalide = computed(() => {
-    const { date, heureDebut, heureFin } = this.draft();
-    return !date || !heureDebut || !heureFin;
-  });
-
-  /**
    * Says out loud what an end before the start means, so a typo is caught by
    * the person who made it rather than accepted in silence — without refusing
    * the slot, which is legitimate. Only worth saying once both hours are
@@ -125,6 +107,30 @@ export class CreneauFormDialog {
     return Boolean(heureDebut) && Boolean(heureFin) && heureFin <= heureDebut;
   });
 
+  /**
+   * The three fields a timeslot cannot go without: the submit names the
+   * missing ones and focuses the first, never a greyed button. A missing field
+   * is the <b>only</b> thing refused here: an end at or before the start is
+   * how the domain writes a slot running past midnight.
+   */
+  protected readonly requis = new ChampsRequis(() => [
+    {
+      libelle: $localize`:@@creneaux.field.date:Date`,
+      manquant: !this.draft().date,
+      nom: 'date',
+    },
+    {
+      libelle: $localize`:@@creneaux.field.heureDebut:Début`,
+      manquant: !this.draft().heureDebut,
+      nom: 'heureDebut',
+    },
+    {
+      libelle: $localize`:@@creneaux.field.heureFin:Fin`,
+      manquant: !this.draft().heureFin,
+      nom: 'heureFin',
+    },
+  ]);
+
   protected patch(patch: Partial<CreneauDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...patch }));
   }
@@ -133,7 +139,7 @@ export class CreneauFormDialog {
     // Guarded here and not only on the button: pressing Enter in a field
     // submits the form, and a component that trusts its own template to hold
     // the rule has no rule.
-    if (this.formulaireInvalide()) {
+    if (!this.requis.verifier()) {
       return;
     }
     const draft = this.draft();

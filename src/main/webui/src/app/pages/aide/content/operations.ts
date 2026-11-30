@@ -422,7 +422,7 @@ export function buildOperationsSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.shortcuts.intro:Ctrl+K, ou « Rechercher » dans la barre du haut, ouvre la palette de commandes : une seule zone de saisie qui mène à n'importe quelle page et qui cherche aussi dans les données (un animateur, un stand, un créneau). Les flèches parcourent la liste, Entrée ouvre, Échap referme. C'est le point d'entrée à retenir ; les autres raccourcis ne sont que des abrégés.`,
+          text: $localize`:@@aide.shortcuts.intro:Ctrl+K, ou « Rechercher » dans la barre du haut, ouvre la palette de commandes : une seule zone de saisie qui mène à n'importe quelle page et qui cherche aussi dans les données (un animateur, un stand, un créneau). Elle lance aussi trois actions, « nouvel animateur », « lancer le calcul » et « publier » : chacune ouvre le bouton de sa page, avec ses confirmations. Les flèches parcourent la liste, Entrée ouvre, Échap referme. C'est le point d'entrée à retenir ; les autres raccourcis ne sont que des abrégés.`,
         },
         {
           kind: 'definitions',
@@ -441,7 +441,7 @@ export function buildOperationsSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.shortcuts.term.submit:Ctrl+Entrée`,
-              text: $localize`:@@aide.shortcuts.def.submit:Valide le formulaire en cours, comme un clic sur son bouton d'enregistrement. Une saisie incomplète n'est pas enregistrée pour autant.`,
+              text: $localize`:@@aide.shortcuts.def.submit:Valide le formulaire en cours, comme un clic sur son bouton d'enregistrement. Sur une saisie incomplète, dit ce qui manque et place le curseur sur le premier champ à compléter.`,
             },
             {
               term: $localize`:@@aide.shortcuts.term.escape:Échap`,
@@ -492,6 +492,10 @@ export function buildOperationsSections(): HelpSection[] {
               text: $localize`:@@aide.shortcuts.def.rowSelect:Coche ou décoche la ligne focalisée, et fait apparaître la barre d'actions groupées.`,
             },
           ],
+        },
+        {
+          kind: 'paragraph',
+          text: $localize`:@@aide.shortcuts.planning:Dans le Planning, « < » et « > » changent de jour. Le rail et le tableau du jour sont chacun un seul arrêt de tabulation : les flèches y circulent, Entrée ou Espace ouvre le siège dans son panneau, Échap le referme. Partout ailleurs, Entrée ouvre et Espace coche, là où il y a quelque chose à cocher.`,
         },
         {
           kind: 'paragraph',

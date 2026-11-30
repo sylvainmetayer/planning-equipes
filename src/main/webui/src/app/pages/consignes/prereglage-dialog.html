@@ -36,8 +36,11 @@
 </fieldset>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
+  @if (requis.message(); as message) {
+    <p class="field-error form-refus">{{ message }}</p>
+  }
   <button matButton type="button" (click)="dialogRef.close(null)" i18n="@@common.cancel">Annuler</button>
-  <button matButton="filled" type="submit" [disabled]="invalide() || enregistrement() || editingLocked()">
+  <button matButton="filled" type="submit" [disabled]="enregistrement() || editingLocked()">
     <mat-icon>save</mat-icon>
     @if (editingId !== null) {
       <ng-container i18n="@@consignes.prereglage.form.submit.edit">Modifier le préréglage</ng-container>

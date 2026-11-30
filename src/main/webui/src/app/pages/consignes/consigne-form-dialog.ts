@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { ChampsRequis } from '../../core/champs-requis';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -288,6 +289,31 @@ export class ConsigneFormDialog {
     ),
   );
   protected readonly invalide = computed(() => this.erreurs().length > 0);
+  /**
+   * The dates, the start of the band and the reason are what a consigne
+   * cannot go without; the rest the form says in its error line. The submit
+   * names what is missing, never a greyed button.
+   */
+  protected readonly requis = new ChampsRequis(
+    () => [
+      {
+        libelle: $localize`:@@consignes.form.dates:Dates`,
+        manquant: this.form().dates.length === 0,
+        nom: 'dates',
+      },
+      {
+        libelle: $localize`:@@consignes.form.fermetureDebut:Fermé à partir de`,
+        manquant: this.fermetureDebut().trim() === '',
+        nom: 'fermetureDebut',
+      },
+      {
+        libelle: $localize`:@@consignes.form.motif:Motif`,
+        manquant: this.motif().trim() === '',
+        nom: 'motif',
+      },
+    ],
+    () => this.invalide(),
+  );
   protected readonly messageErreur = computed(() => {
     const first = this.erreurs()[0];
     return first ? this.libelleErreur(first) : '';
@@ -480,7 +506,7 @@ export class ConsigneFormDialog {
   }
 
   protected async save(): Promise<void> {
-    if (this.invalide() || this.enregistrement()) {
+    if (this.enregistrement() || !this.requis.verifier()) {
       return;
     }
     this.enregistrement.set(true);

@@ -83,6 +83,8 @@ import { SolverQueue } from './solver-queue';
 import { errorPrefix } from '../../core/error-message';
 import { SessionStore } from '../../core/session.store';
 import { VoirPlanningButton } from '../../shared/voir-planning-button';
+import { consumeQueryParam } from '../../core/view-query-params';
+import { PALETTE_ACTION_PARAM } from '../../core/keyboard-shortcuts';
 
 /**
  * A constraint's raw score string looks like `-14hard/0medium/0soft`
@@ -452,6 +454,16 @@ export class SolverPage implements OnInit {
       // input and a new constraint analysis): re-read them for the summary.
       void this.problemes.reload();
     };
+    // « Lancer le calcul » of the palette: this tab's own « Calculer », its
+    // questions included — asked once the plan in place is counted, since
+    // whether to ask depends on it.
+    consumeQueryParam(PALETTE_ACTION_PARAM, async (action) => {
+      if (action !== 'calculer' || this.lectureSeule()) {
+        return;
+      }
+      await this.loadStartingPoint();
+      await this.onTimefoldSolve();
+    });
     const desabonner = [
       this.jobs.onResult('SOLVE', surResultatSolve),
       this.jobs.onResult('SOLVE_INCREMENTAL', surResultatSolve),
