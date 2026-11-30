@@ -1,0 +1,119 @@
+/* The design tokens of the application: the one stylesheet that writes a
+   colour. Every other sheet reads these, or the `--mat-sys-*` roles that
+   `material-theme.scss` maps onto them (`npm run colour-tokens-check` refuses
+   a colour literal anywhere else, and measures the text pairs below).
+
+   Each colour is a `light-dark(light, dark)` pair: the `color-scheme` of
+   <html> picks the half (`core/theme-preference.ts`), so the dark scheme is
+   derived from the same file and nothing is compiled twice. The values are
+   the azure theme the application always wore, with a white content sheet
+   and a faintly blue shell around it. */
+:root {
+  /* Primary: the azure blue of buttons, links and the active selection. */
+  --color-primary: light-dark(#005cbb, #abc7ff);
+  --color-on-primary: light-dark(#ffffff, #002f65);
+  --color-primary-container: light-dark(#d7e3ff, #00458f);
+  --color-on-primary-container: light-dark(#00458f, #d7e3ff);
+  --color-primary-fixed: light-dark(#d7e3ff, #d7e3ff);
+  --color-primary-fixed-dim: light-dark(#abc7ff, #abc7ff);
+  --color-on-primary-fixed: light-dark(#001b3f, #001b3f);
+  --color-on-primary-fixed-variant: light-dark(#00458f, #00458f);
+  --color-inverse-primary: light-dark(#abc7ff, #005cbb);
+
+  --color-secondary: light-dark(#565e71, #bec6dc);
+  --color-on-secondary: light-dark(#ffffff, #283041);
+  --color-secondary-container: light-dark(#dae2f9, #3e4759);
+  --color-on-secondary-container: light-dark(#3e4759, #dae2f9);
+  --color-secondary-fixed: light-dark(#dae2f9, #dae2f9);
+  --color-secondary-fixed-dim: light-dark(#bec6dc, #bec6dc);
+  --color-on-secondary-fixed: light-dark(#131c2b, #131c2b);
+  --color-on-secondary-fixed-variant: light-dark(#3e4759, #3e4759);
+
+  --color-tertiary: light-dark(#343dff, #bec2ff);
+  --color-on-tertiary: light-dark(#ffffff, #0001ac);
+  --color-tertiary-container: light-dark(#e0e0ff, #0000ef);
+  --color-on-tertiary-container: light-dark(#0000ef, #e0e0ff);
+  --color-tertiary-fixed: light-dark(#e0e0ff, #e0e0ff);
+  --color-tertiary-fixed-dim: light-dark(#bec2ff, #bec2ff);
+  --color-on-tertiary-fixed: light-dark(#00006e, #00006e);
+  --color-on-tertiary-fixed-variant: light-dark(#0000ef, #0000ef);
+
+  --color-error: light-dark(#ba1a1a, #ffb4ab);
+  --color-on-error: light-dark(#ffffff, #690005);
+  --color-error-container: light-dark(#ffdad6, #93000a);
+  --color-on-error-container: light-dark(#93000a, #ffdad6);
+
+  /* The content sheet: white, every table and form sits on it. */
+  --color-surface: light-dark(#ffffff, #121316);
+  --color-on-surface: light-dark(#1a1b1f, #e3e2e6);
+  --color-surface-variant: light-dark(#e0e2ec, #44474e);
+  --color-on-surface-variant: light-dark(#44474e, #e0e2ec);
+  --color-surface-dim: light-dark(#d8dde6, #121316);
+  --color-surface-bright: light-dark(#ffffff, #38393c);
+  /* Container steps, faintly blue like the shell they sit beside. */
+  --color-surface-container-lowest: light-dark(#ffffff, #0d0e11);
+  --color-surface-container-low: light-dark(#f5f7fb, #1a1b1f);
+  --color-surface-container: light-dark(#eff2f7, #1f2022);
+  --color-surface-container-high: light-dark(#e8ecf2, #292a2c);
+  --color-surface-container-highest: light-dark(#e1e6ee, #343537);
+  --color-inverse-surface: light-dark(#2f3033, #e3e2e6);
+  --color-inverse-on-surface: light-dark(#f2f0f4, #2f3033);
+  --color-outline: light-dark(#71747c, #8e9099);
+  --color-outline-variant: light-dark(#c4c6d0, #44474e);
+  --color-scrim: light-dark(#000000, #000000);
+  --color-shadow: light-dark(#000000, #000000);
+
+  /* The shell around the sheet: the drawer and the margin of the page. */
+  --color-shell: light-dark(#f3f6fb, #0e1014);
+
+  /* The brand band of both shells and of the public pages: the same in both
+     schemes, since a logo sits on it. White on #007eb2 reads 4.54:1 (RGAA
+     criterion 3.2). `styles/branding.css` reads these as the deployment's
+     overridable `--app-toolbar-*`. */
+  --color-band: light-dark(#007eb2, #007eb2);
+  --color-band-ink: light-dark(#ffffff, #ffffff);
+
+  /* The "better" green (an écart that improves, an affinity) and the amber of
+     a notice: Material 3 has no success or warning role. Text colours. */
+  --color-positive: light-dark(#1d6b2a, #8fd89a);
+  --color-notice: light-dark(#8a5000, #f0b357);
+
+  /* Categorical palette of the game typologies (`styles/typologie-colors.css`):
+     eight hues no one reads as "more" than the next, each ground with its ink. */
+  --color-typologie-0: light-dark(#d7e3fc, #1c2d4a);
+  --color-on-typologie-0: light-dark(#16305c, #c4d3ee);
+  --color-typologie-1: light-dark(#d9efd8, #1e4821);
+  --color-on-typologie-1: light-dark(#1d4620, #c9e9cb);
+  --color-typologie-2: light-dark(#fde3cf, #4a2e1c);
+  --color-on-typologie-2: light-dark(#6a3410, #eed5c4);
+  --color-typologie-3: light-dark(#ecdcf5, #3b1c4a);
+  --color-on-typologie-3: light-dark(#472159, #dfc7ea);
+  --color-typologie-4: light-dark(#fbdce4, #4a1c2a);
+  --color-on-typologie-4: light-dark(#6b1f36, #eec4d0);
+  --color-typologie-5: light-dark(#d2ecef, #1c444a);
+  --color-on-typologie-5: light-dark(#12454c, #c4e9ee);
+  --color-typologie-6: light-dark(#f6e7bf, #4a3c1c);
+  --color-on-typologie-6: light-dark(#5a4410, #eee1c4);
+  --color-typologie-7: light-dark(#e0e2e6, #2e3238);
+  --color-on-typologie-7: light-dark(#33373d, #cdd6e4);
+
+  /* The diverging scale of the margin heatmap: red short of need, green above. */
+  --color-deficit-strong: light-dark(#f3b7bf, #6b1520);
+  --color-on-deficit-strong: light-dark(#4e0f17, #f7d9dd);
+  --color-deficit: light-dark(#fbdee2, #4a1820);
+  --color-on-deficit: light-dark(#68202b, #f1cad0);
+  --color-surplus: light-dark(#ddf0dc, #1e4024);
+  --color-on-surplus: light-dark(#1d4620, #cbe9cc);
+  --color-surplus-strong: light-dark(#b4e0b4, #235c2b);
+  --color-on-surplus-strong: light-dark(#123617, #d9f2da);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  /* Heads in a heavier weight than the body, so a page reads by its titles. */
+  --font-weight-head: 600;
+
+  /* Buttons are pills, cards and the content sheet round their corners. */
+  --radius-pill: 9999px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+}

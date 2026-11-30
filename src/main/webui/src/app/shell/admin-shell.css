@@ -88,7 +88,7 @@
 
 .app-shell {
   flex: 1 1 auto;
-  background: var(--mat-sys-surface);
+  background: var(--color-shell);
 }
 
 /* The scrolling region is a column so the version footer lands at the foot of
@@ -103,15 +103,18 @@ mat-sidenav-content {
   border-right: 1px solid var(--mat-sys-outline-variant);
 }
 
+/* The white sheet the page is laid on, inside the faint blue of the shell. */
 .app-page {
   padding: 1.25rem;
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 1rem auto;
+  background: var(--mat-sys-surface);
+  border-radius: var(--radius-sheet);
   /* Flex item of that column since the footer joined it: the auto margins that
-     centre the page switch the stretch off, so its full width has to be said
-     again — padding included, or the page runs 40 px wider than the region
-     that scrolls it. */
-  width: 100%;
+     centre the page switch the stretch off, so its width has to be said
+     again — padding included, and the shell's margin left on both sides, or
+     the page runs wider than the region that scrolls it. */
+  width: calc(100% - 2rem);
   box-sizing: border-box;
 }
 
@@ -158,8 +161,12 @@ mat-sidenav-content {
 }
 
 @media (max-width: 740px) {
+  /* A phone has no margin to spare: the sheet takes the whole width. */
   .app-page {
     padding: 0.75rem;
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
   }
 }
 

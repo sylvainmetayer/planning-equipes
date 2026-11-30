@@ -11,9 +11,16 @@
 // then the WCAG relative luminance — and a spec measures the *policy* the code
 // emits rather than trusting the constant it was given.
 
-/** `--mat-sys-surface` on each scheme, as `mat.theme()` compiles it. */
+/**
+ * The light surface the accent clamps of `core/branding.ts` were set against
+ * (Material's former `--mat-sys-surface`), and the dark one. The figures of the
+ * specs are pinned on these; the light tokens now put text on the white sheet,
+ * lighter, and on the faint blue shell below, darker.
+ */
 export const LIGHT_SURFACE = '#faf9fd';
 export const DARK_SURFACE = '#121316';
+/** `--color-shell` of `styles/tokens.css`, light half: the darkest ground the accent inks. */
+export const LIGHT_SHELL = '#f3f6fb';
 
 /** A colour in OKLCH: lightness 0..1, chroma, hue in degrees. */
 export interface Oklch {

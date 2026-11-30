@@ -78,8 +78,9 @@ const ACCENT_DARK_CHROMA = 0.14;
  * Lightness ceiling of the light half, the mirror of the floor above.
  *
  * <p>0.53 is the highest lightness that keeps *every* hue and chroma at or
- * above 4.5:1 on the light surface (`--mat-sys-surface` is `#faf9fd` there);
- * the worst case is a saturated green around h=143, which still reads 4.69:1.
+ * above 4.5:1 on the light surface it was set against (`#faf9fd`); the worst
+ * case is a saturated green around h=143, which still reads 4.69:1 there, 4.92:1
+ * on today's white sheet and 4.54:1 on the faint blue shell (`--color-shell`).
  * 0.55 was measured too and rejected: it bottoms out at 4.30:1.</p>
  */
 const ACCENT_LIGHT_LIGHTNESS = 0.53;

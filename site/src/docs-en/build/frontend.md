@@ -36,16 +36,18 @@ To diagnose, remember this detail. SPA routing being active (`quarkus.quinoa.ena
 
 ## Light or dark theme
 
+**Every colour lives in one file**, [`styles/tokens.css`](repo:src/main/webui/src/styles/tokens.css): each one is a `light-dark(light, dark)` pair there, and `material-theme.scss` brings every `--mat-sys-*` system colour back to it. The look keeps the azure blue and the original layout: the page is a white sheet with rounded corners laid on the faintly blue ground of the shell, under the blue band; the font is Inter, self-hosted under the SIL OFL licence; headings are set in weight 600, buttons are pills and cards have rounded corners. `npm run colour-tokens-check` refuses a colour written in any other stylesheet and measures at 4.5:1 at least, in both schemes, the text/background pairs the file declares.
+
 `mat.theme()` compiles both palettes at once: each `--mat-sys-*` colour is a `light-dark(light, dark)` pair, and the CSS `color-scheme` property of the root element decides which one is painted. There is no second theme or parallel stylesheet, nothing to recompile. The application writes `light dark` ("follow the machine", the default), `light` or `dark` on `<html>`, and keeps the preference in `localStorage` with the other interface preferences. `main.ts` sets it before any network call, so as not to paint a frame in the wrong theme.
 
 Two colours escape `mat.theme()` and carry their own `light-dark()` pairs:
 
-- the categorical palette of the game categories, `styles/typologie-colors.css`: eight hues that no `--mat-sys-*` provides;
+- the categorical palette of the game categories, read by `styles/typologie-colors.css` from the token file: eight hues that no `--mat-sys-*` provides;
 - `--app-accent`, when the `accent` key of `BRANDING_COLORS` fills it in (otherwise it equals `--mat-sys-primary`, already a pair). It serves as a text colour on `--mat-sys-surface` and as a focus ring; [`core/branding.ts`](repo:src/main/webui/src/app/core/branding.ts) therefore sets it as a pair, each half bounded in OKLCH at constant hue: lightness capped in light, bounded from below in dark (with a chroma ceiling).
 
 Three surfaces deliberately stay outside the theme:
 
-- the brand toolbar (administration, staff espace) keeps its signage colour: an identity that changes with the time of day is no longer one. It carries text, so its `--app-toolbar-foreground` / `--app-toolbar-background` pair is measured like any colour written by the repository;
+- the brand toolbar (administration, staff espace) keeps its signage colour: an identity that changes with the time of day is no longer one. By default it is the `#007eb2` band under white text (4.54:1), the `--color-band` / `--color-band-ink` tokens, identical in both schemes. It carries text, so the `--app-toolbar-foreground` / `--app-toolbar-background` pair a deployment substitutes (`styles/branding.css`) is measured like any colour written by the repository;
 - the maps display OpenStreetMap tiles, content and not chrome; darkening them would require another tile provider.
 - the PDFs are composed server-side to be printed: they follow the brand, never the browser's theme.
 

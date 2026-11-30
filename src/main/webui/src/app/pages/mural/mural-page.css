@@ -233,18 +233,20 @@
     margin: 1cm;
   }
 
+  /* Paper is light whatever the screen's scheme: the tokens' light half. */
   .mural-ecran {
-    background: #fff;
-    color: #000;
+    color-scheme: light;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
     padding: 0;
   }
 
   .mural-tuile {
-    background: #fff;
-    border-color: #000;
+    background: var(--color-surface);
+    border-color: var(--color-on-surface);
   }
 
   .mural-place-libre {
-    color: #b00020;
+    color: var(--color-error);
   }
 }

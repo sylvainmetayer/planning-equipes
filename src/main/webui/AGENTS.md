@@ -26,8 +26,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   spec that needs a store holding fixtures seeds it through
   `core/testing/seed-store.ts`, never by writing the signal.
 - UI built with **Angular Material** (Material Design 3). The theme lives in
-  `src/material-theme.scss` (`mat.theme()`, azure/blue palettes, Roboto); use the
-  `--mat-sys-*` tokens in custom CSS instead of hard-coded colours. The app has
+  `src/material-theme.scss` (`mat.theme()`, azure/blue palettes, Inter
+  self-hosted under the OFL); **every colour is a `light-dark()` pair of
+  `src/styles/tokens.css`**, onto which that file maps every `--mat-sys-*`
+  colour, the head weight and the corners (pill buttons, rounded cards, the
+  white page sheet on the faint blue shell). Custom CSS reads `--mat-sys-*`
+  or `--color-*`, never a literal: `npm run colour-tokens-check` (CI) refuses
+  one outside the token file and measures its text pairs at 4.5:1 on both
+  schemes. The app has
   no `@angular/animations` dependency: Material components animate through CSS,
   so don't add `provideAnimations*()` back.
 - **Light and dark come from the same `mat.theme()` call** (issue #317): with no
@@ -39,8 +45,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   synchronously before bootstrap so no frame paints the wrong scheme. There is
   **no second theme block and no parallel stylesheet** — which is exactly why a
   hard-coded colour in `src/styles/` is now a dark-mode bug, not a nit. Three
-  colours are not `mat.theme()`'s to switch and carry their own `light-dark()`
-  pairs: `styles/typologie-colors.css` (a categorical palette has no
+  colours have no `--mat-sys-*` role and read their own tokens:
+  `styles/typologie-colors.css` (a categorical palette has no
   `--mat-sys-*` equivalent), `--app-positive` in `styles/branding.css` (the
   "better" green of an écart or an affinity: Material 3 has no success role,
   so a page needing it reads that variable instead of writing its own pair),
