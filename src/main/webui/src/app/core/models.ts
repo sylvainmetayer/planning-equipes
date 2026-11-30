@@ -2900,6 +2900,15 @@ export interface Deconnexion {
   urlDeconnexion: string | null;
 }
 
+/**
+ * How long the form session has left, read without extending it; `0` once
+ * over, `null` when the server cannot tell (an OIDC session, one opened
+ * before a restart).
+ */
+export interface SessionExpiration {
+  secondesRestantes: number | null;
+}
+
 /** Whether this deployment has an MCP API key at all, and the header it travels in. Never the key. */
 export interface StatutMcp {
   configuree: boolean;

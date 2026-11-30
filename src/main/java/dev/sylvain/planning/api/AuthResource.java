@@ -24,6 +24,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -174,6 +176,23 @@ public class AuthResource {
     }
 
     /**
+     * How long the form session this request carries has left, so the
+     * interface warns before it ends (RGAA 13.1). Read <b>without renewing
+     * it</b>: {@link SessionExpirationRoute} drops the cookie the form
+     * mechanism would reissue on this path, so asking does not extend the
+     * session it measures. {@code null} when unknown: no form session (an
+     * OIDC one, whose end is the provider's), or one issued before a restart.
+     */
+    @GET
+    @Path("/session/expiration")
+    public SessionExpiration expiration(@Context HttpHeaders headers) {
+        Cookie session = headers.getCookies().get(COOKIE_SESSION);
+        return new SessionExpiration(openings.expiresAt(session == null ? null : session.getValue())
+                .map(at -> Math.max(0, Duration.between(Instant.now(), at).toSeconds()))
+                .orElse(null));
+    }
+
+    /**
      * Entry point of the OIDC login, with no logic of its own: {@code @Authenticated}
      * makes an anonymous call fail the security check, Quarkus turns that into
      * the 302 to the authorization endpoint (PKCE, state cookie), and the
@@ -269,4 +288,7 @@ public class AuthResource {
 
     /** @param urlDeconnexion route ending the provider's session, {@code null} when there is none */
     public record Deconnexion(@Schema(nullable = true) String urlDeconnexion) {}
+
+    /** Seconds the form session has left, {@code 0} once over; {@code null} when unknown. */
+    public record SessionExpiration(@Schema(nullable = true) Long secondesRestantes) {}
 }
