@@ -25,7 +25,7 @@ A receiver that is down is retried several times and never delays the operation 
 
 ## Work faster
 
-- **Command palette**: Ctrl+K, or "Search" in the top bar, opens a single input area that leads to any screen (or tab, or view) and finds a staff member, a stand or a timeslot. "g" followed by a letter goes straight to a screen, "/" enters the page's filter, "<" and ">" change the day on the Planning page and "?" lists the shortcuts; single-key shortcuts can be turned off.
+- **Command palette**: Ctrl+K, or "Search" in the top bar, opens a single input area that leads to any screen (or tab, or view) and finds a staff member, a stand or a timeslot. "g" followed by a letter goes straight to a screen, "/" enters the page's filter, "<" and ">" change the day on the Planning page and "?" lists the shortcuts; single-key shortcuts can be turned off. The menu, the palette and "g" reopen each screen as you left it in this tab (day, view, filters, sort); a second click on the entry of the screen on display gives it bare. Empty, the palette first offers the tab's latest screens and records. Going back from a record to its list brings the row you left back on screen, with the focus. None of this is kept anywhere but in the tab's memory: signing out or switching edition clears it.
 - **Theme**: a toolbar button cycles the display between "automatic" (which follows the operating system live), "light" and "dark". An explicit choice survives a reload.
 
 ## The public pages and what they contain

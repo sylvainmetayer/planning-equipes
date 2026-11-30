@@ -21,17 +21,19 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDialog } from '@angular/material/dialog';
 import {
   ActivatedRouteSnapshot,
+  IsActiveMatchOptions,
   NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
+  UrlTree,
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AdminApi } from '../core/api/admin-api';
@@ -73,6 +75,7 @@ import { BRANDING } from '../core/branding';
 import { MascotDialog } from './mascot-dialog';
 import { NavGroup, buildLegalLinks, buildNavGroups, isFoldable } from './nav-groups';
 import { PageFocusService } from '../core/page-focus.service';
+import { DernieresAdresses, cheminDe, ficheQuittee } from '../core/dernieres-adresses';
 import { GelInvitation } from '../core/gel-invitation';
 import { PhaseEditionActions } from '../shared/phase-edition-actions';
 
@@ -146,6 +149,39 @@ export class AdminShell {
   /** Where the long forms keep their drafts: purged of the expired ones here, of all of them at logout. */
   private readonly draftStorages = [inject(LOCAL_DRAFT_STORAGE), inject(SESSION_DRAFT_STORAGE)];
   private readonly sessionEnd = inject(SESSION_END_BUS);
+
+  /** The last address of each screen in this tab: what the menu reopens. */
+  private readonly adresses = inject(DernieresAdresses);
+  /** The path on display, the address bar's: a view written in place moves it too. */
+  private readonly cheminEnCours = signal(cheminDe(this.location.path()));
+  private readonly zoneDefilante = viewChild('zoneDefilante', { read: MatSidenavContent });
+
+  /**
+   * Where each entry of the menu leads: the screen's last address in this
+   * tab, or the bare screen when it is the one on display — the second click
+   * clears what the first one restored.
+   */
+  protected readonly ciblesMenu = computed(() => {
+    const enCours = this.cheminEnCours();
+    this.adresses.parEcran();
+    const cibles: Record<string, UrlTree> = {};
+    for (const link of this.navGroups.flatMap((group) => group.links)) {
+      cibles[link.path] = this.router.parseUrl(this.adresses.cible(link.path, enCours));
+    }
+    return cibles;
+  });
+
+  /** An entry is lit by its path alone: the address it restores carries a view the screen may have changed. */
+  protected readonly actifExact: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'ignored',
+  };
+  protected readonly actifSousChemin: IsActiveMatchOptions = {
+    ...this.actifExact,
+    paths: 'subset',
+  };
 
   /** A lecteur: the actions that change something are hidden (global rule of `styles/pages.css`). */
   protected readonly lectureSeule = this.session.lectureSeule;
@@ -251,6 +287,7 @@ export class AdminShell {
       onLogoutElsewhere(() => {
         purgeAllDrafts(sessionDrafts);
         this.notifications.forgetAll();
+        this.adresses.oublier();
       }, this.sessionEnd),
     );
     // Starts polling the server-side solver lock for the whole session, and
@@ -297,12 +334,25 @@ export class AdminShell {
       )
       .subscribe(() => {
         this._aideSection.set(this.sectionAide());
-        queueMicrotask(() => this.annoncerNavigation());
+        const avant = this.cheminEnCours();
+        this.cheminEnCours.set(cheminDe(this.location.path()));
+        queueMicrotask(() => {
+          this.annoncerNavigation();
+          this.noterAdresse();
+          this.placerLaLecture(avant);
+        });
       });
     // A tab switched inside a page writes the address bar without navigating
-    // (`keepViewInQueryParams`, ADR 0018): the « ? » must follow it too.
-    const stopUrlWatch = this.location.onUrlChange(() => this._aideSection.set(this.sectionAide()));
+    // (`keepViewInQueryParams`, ADR 0018): the « ? » must follow it too, and
+    // the address the menu will reopen.
+    const stopUrlWatch = this.location.onUrlChange(() => {
+      this._aideSection.set(this.sectionAide());
+      this.cheminEnCours.set(cheminDe(this.location.path()));
+      this.noterAdresse();
+    });
     destroyRef.onDestroy(stopUrlWatch);
+    // Nothing of this tab's addresses outlives its session (a search may name somebody).
+    destroyRef.onDestroy(() => this.adresses.oublier());
     // Global keyboard shortcuts (issue #314), armed for the admin session only:
     // /login and the espace animateur render outside this shell and have
     // neither a palette nor any of these destinations.
@@ -483,6 +533,30 @@ export class AdminShell {
     this.pageFocus.arriveOn(this.contenu()?.nativeElement);
   }
 
+  private noterAdresse(): void {
+    this.adresses.noter(this.location.path(true), this.document.title);
+  }
+
+  /**
+   * Where the reading starts on a new screen: at the top — the content
+   * scrolls inside the drawer's container, which a navigation leaves where it
+   * was —, or, back from a fiche to its list, on the row of that fiche, given
+   * the focus once the list has drawn it. A change of view on the same screen
+   * moves nothing.
+   */
+  private placerLaLecture(avant: string): void {
+    const apres = this.cheminEnCours();
+    if (apres === avant) {
+      return;
+    }
+    const zone = this.zoneDefilante()?.getElementRef().nativeElement;
+    zone?.scrollTo?.({ top: 0 });
+    const fiche = ficheQuittee(avant, apres);
+    if (fiche && zone) {
+      focusRowWhenDrawn(zone, fiche);
+    }
+  }
+
   /** Skip link: `href="#contenu"` alone would move the caret but not the focus. */
   protected focusContenu(event: Event): void {
     this.pageFocus.skipTo(event, this.contenu()?.nativeElement);
@@ -579,4 +653,34 @@ export class AdminShell {
       window.location.assign(destination);
     }
   }
+}
+
+/** How long a list may take to draw the row of the fiche left, before giving up. */
+const ATTENTE_LIGNE_MS = 5000;
+
+/**
+ * Scrolls to the row marked `data-fiche="<id>"` and focuses it, as soon as the
+ * list has drawn it — its data is read after the navigation.
+ */
+function focusRowWhenDrawn(zone: HTMLElement, fiche: string): void {
+  const selecteur = `[data-fiche="${CSS.escape(fiche)}"]`;
+  const placer = (): boolean => {
+    const ligne = zone.querySelector<HTMLElement>(selecteur);
+    if (!ligne) {
+      return false;
+    }
+    ligne.scrollIntoView?.({ block: 'center' });
+    ligne.focus({ preventScroll: true });
+    return true;
+  };
+  if (placer()) {
+    return;
+  }
+  const observer = new MutationObserver(() => {
+    if (placer()) {
+      observer.disconnect();
+    }
+  });
+  observer.observe(zone, { childList: true, subtree: true });
+  setTimeout(() => observer.disconnect(), ATTENTE_LIGNE_MS);
 }

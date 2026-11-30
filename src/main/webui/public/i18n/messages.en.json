@@ -3767,6 +3767,7 @@
   "palette.creneau.jour": "Day {$jour}",
   "palette.label": "Go to, or search",
   "palette.placeholder": "Page, staff member, stand, time slot…",
+  "palette.recent.hint": "Recent · {$adresse}",
   "palette.results.count": "{$count} result(s) — ↑ ↓ to browse, Enter to open.",
   "palette.results.label": "Palette results",
   "palette.results.none": "No result. Try another term.",

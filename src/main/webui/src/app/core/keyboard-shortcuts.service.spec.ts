@@ -8,6 +8,7 @@ import { CommandPaletteDialog } from '../shared/command-palette-dialog';
 import { KeyboardShortcutsDialog } from '../shared/keyboard-shortcuts-dialog';
 import { KeyboardShortcutsService } from './keyboard-shortcuts.service';
 import { SingleKeyShortcutsService } from './single-key-shortcuts';
+import { DernieresAdresses } from './dernieres-adresses';
 
 /** The two things this service asks of `MatDialog`: opening one, and knowing whether one is open. */
 function fakeDialog() {
@@ -125,6 +126,23 @@ describe('KeyboardShortcutsService', () => {
     frapper('k', { ctrlKey: true });
     dialog.ferme.next(null);
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('reopens the last address of the page in this tab, the bare page from itself', () => {
+    const { router } = start();
+    TestBed.inject(DernieresAdresses).noter('/aujourdhui?q=martin', 'Aujourd’hui');
+    frapper('g');
+    frapper('a');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/aujourdhui?q=martin');
+
+    history.replaceState(null, '', '/aujourdhui?q=martin');
+    try {
+      frapper('g');
+      frapper('a');
+    } finally {
+      history.replaceState(null, '', '/');
+    }
+    expect(router.navigateByUrl).toHaveBeenLastCalledWith('/aujourdhui');
   });
 
   it('navigates on `g` then the letter of the page', () => {

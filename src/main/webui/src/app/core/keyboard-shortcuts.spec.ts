@@ -193,6 +193,24 @@ describe('chercherCommandes', () => {
     expect(resultats.some((commande) => commande.route === '/aide')).toBe(false);
   });
 
+  it('offers the screens and fiches of this tab first, on the address they were left at', () => {
+    const resultats = chercherCommandes('', {
+      ...sources,
+      recentes: [
+        {
+          chemin: '/animateurs/a1',
+          url: '/animateurs/a1?q=dur',
+          titre: 'Fiche animateur — Planning',
+        },
+      ],
+    });
+
+    expect(resultats[0]).toMatchObject({ label: 'Fiche animateur', url: '/animateurs/a1?q=dur' });
+    expect(resultats.slice(1).map((commande) => commande.route)).toEqual(
+      buildNavGroups().flatMap((group) => group.links.map((link) => link.path)),
+    );
+  });
+
   // Débogage, a page of Administrer, is refused to an organiser by the server.
   it('leaves Débogage out of an organiser’s palette', () => {
     const organiser = { ...sources, destinations: buildDestinationsNavigation(false, false) };

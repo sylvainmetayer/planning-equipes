@@ -27,6 +27,7 @@ import {
 import { SessionStore } from '../core/session.store';
 import { injectAppConfig } from '../core/app-config';
 import { ReferenceDataStore } from '../core/reference-data.store';
+import { DernieresAdresses } from '../core/dernieres-adresses';
 
 @Component({
   selector: 'app-command-palette-dialog',
@@ -157,6 +158,7 @@ import { ReferenceDataStore } from '../core/reference-data.store';
 export class CommandPaletteDialog {
   private readonly dialogRef = inject(MatDialogRef<CommandPaletteDialog, CommandePalette | null>);
   private readonly store = inject(ReferenceDataStore);
+  private readonly adresses = inject(DernieresAdresses);
 
   protected readonly query = signal('');
   private readonly destinations = buildDestinationsNavigation(
@@ -167,6 +169,7 @@ export class CommandPaletteDialog {
   protected readonly resultats = computed(() =>
     chercherCommandes(this.query(), {
       destinations: this.destinations,
+      recentes: this.adresses.precedentes(),
       animateurs: this.store.animateurs(),
       stands: this.store.stands(),
       creneaux: this.store.creneaux(),

@@ -11,6 +11,7 @@ import { NavLink, buildLegalLinks, buildNavGroups, buildOffMenuLinks } from '../
 import { correspondAuFiltre } from './text-filter';
 import { Animateur, Creneau, Stand } from './models';
 import { formatHeure } from './time-of-day';
+import { AdresseRecente } from './dernieres-adresses';
 
 /**
  * True when the key press is aimed at a field the user is typing in.
@@ -55,6 +56,8 @@ export interface CommandePalette {
   raccourci?: string;
   /** Served by the backend (the Quarkus Dev UI): opened in a new tab, never routed to. */
   externe?: boolean;
+  /** A whole address opened as is: a screen or a fiche visited in this tab. */
+  url?: string;
   /**
    * Proposed on an empty query: the menu's entries, in the menu's order. A
    * tab, a screen listed in no entry and a legal page only answer a query.
@@ -160,6 +163,8 @@ function linksWithShortcut(): NavLink[] {
 /** The referential the palette searches, as the store holds it. */
 export interface SourcesPalette {
   destinations: readonly CommandePalette[];
+  /** The screens and fiches this tab visited, the newest first: what an empty query offers first. */
+  recentes?: readonly AdresseRecente[];
   animateurs: readonly Animateur[];
   stands: readonly Stand[];
   creneaux: readonly Creneau[];
@@ -199,6 +204,19 @@ function commandeStand(stand: Stand): CommandePalette {
   };
 }
 
+/** A screen or a fiche of this tab, reopened on the address it was left at. */
+function commandeRecente(adresse: AdresseRecente): CommandePalette {
+  return {
+    id: `recent:${adresse.chemin}`,
+    famille: 'navigation',
+    label: adresse.titre.split('—')[0].trim() || adresse.chemin,
+    hint: $localize`:@@palette.recent.hint:Récent · ${adresse.url}:adresse:`,
+    icon: 'history',
+    route: adresse.chemin,
+    url: adresse.url,
+  };
+}
+
 /** A créneau leads to the Planning page opened on its day. */
 function commandeCreneau(creneau: Creneau): CommandePalette {
   return {
@@ -216,7 +234,8 @@ function commandeCreneau(creneau: Creneau): CommandePalette {
  * What the palette shows for a query: destinations first — the palette is
  * primarily a navigator — then the referential entries it matches.
  *
- * <p>An empty query lists the menu's entries only, in the menu's order:
+ * <p>An empty query lists the screens and fiches this tab last visited, then
+ * the menu's entries, in the menu's order:
  * proposing 24 animateurs, or the four legal pages, to someone who has just
  * pressed Ctrl+K and typed nothing says nothing about what they can do here.
  * The tabs, the screens listed in no entry and the legal pages answer a
@@ -224,7 +243,10 @@ function commandeCreneau(creneau: Creneau): CommandePalette {
  */
 export function chercherCommandes(query: string, sources: SourcesPalette): CommandePalette[] {
   if (!query.trim()) {
-    return sources.destinations.filter((destination) => destination.menu);
+    return [
+      ...(sources.recentes ?? []).map(commandeRecente),
+      ...sources.destinations.filter((destination) => destination.menu),
+    ];
   }
   const destinations = sources.destinations.filter((destination) =>
     correspondAuFiltre(query, [
