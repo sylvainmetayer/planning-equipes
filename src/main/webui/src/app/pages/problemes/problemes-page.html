@@ -60,6 +60,11 @@
   </mat-card>
 }
 
+<!-- The day the Planning sent: seen, and dropped in one click. -->
+<app-filter-chips [chips]="jourChips()" (remove)="removeJour()" (clear)="removeJour()" />
+@if (jourChips().length > 0 && problemes().length === 0) {
+  <p class="empty-hint" i18n="@@problemes.filtre.jour.aucun">Aucun problème ne touche ce jour.</p>
+}
 @for (probleme of problemes(); track probleme.id) {
   <mat-card appearance="outlined" class="page-card probleme-card">
     <mat-card-content>

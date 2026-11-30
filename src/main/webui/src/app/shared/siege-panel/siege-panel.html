@@ -247,7 +247,7 @@
         @if (done.steps.notify) {
           <p>
             <ng-container i18n="@@siege.nonPublie">Non publié :</ng-container>&ngsp;
-            <a routerLink="/publication" i18n="@@siege.prevenir">Prévenir</a>
+            <a routerLink="/publication" [queryParams]="{ jour: seat.creneau?.date }" i18n="@@siege.prevenir">Prévenir</a>
           </p>
         }
         @if (done.steps.repair) {

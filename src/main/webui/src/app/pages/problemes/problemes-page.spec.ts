@@ -280,6 +280,25 @@ describe('ProblemesPage — « Que faire ? »', () => {
     return cards().find((candidate) => candidate.textContent?.includes(text))!;
   }
 
+  it('narrows the cards to the day the Planning sent, a chip saying so and removing it', async () => {
+    const all = cards().length;
+    expect(all).toBeGreaterThan(0);
+    const page = fixture.componentInstance;
+
+    page['jour'].set('2026-01-01');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(cards()).toHaveLength(0);
+    expect(root.textContent).toContain('Aucun problème ne touche ce jour.');
+    const chip = root.querySelector('[data-filtre="jour"]')!;
+    expect(chip.textContent).toContain('Jour : jeudi 1 janvier');
+
+    chip.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(cards()).toHaveLength(all);
+    expect(root.querySelector('[data-filtre="jour"]')).toBeNull();
+  });
+
   // A feasible report may still carry warnings (a tight cap on days in a row):
   // « aucun problème de capacité » would contradict the card listed below it.
   it('says a feasible plan has points of attention when warnings remain', async () => {

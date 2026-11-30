@@ -99,9 +99,9 @@ test('a former screen address is an unknown one since 5.0, the mailed one apart'
   await expect(page).not.toHaveURL(/onglet=risques/);
 
   // A date in `jour` opens that day, where it used to be ignored in silence.
-  // Read as `date`, then left out of the address as the edition's first day.
+  // Read as `date`, and written back under it: the day is always in the address.
   await page.goto(`/journee?jour=${SEED.jour}`);
-  await expect(page).toHaveURL(/\/journee$/);
+  await expect(page).toHaveURL(new RegExp(`/journee\\?date=${SEED.jour}$`));
 
   // The end-of-solve mails already sent name `/problemes`: it still lands.
   await page.goto('/problemes');

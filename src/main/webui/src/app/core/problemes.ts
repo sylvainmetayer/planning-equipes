@@ -401,6 +401,30 @@ export interface LienProbleme {
   libelle: string;
 }
 
+/**
+ * Whether a problem bites on `date`, by the places its links name — the
+ * Planning's day carried to Problèmes (`?jour=`). Shortcut: « Où » keeps three
+ * places at most, so a problem biting the day only beyond them and in no
+ * reference is not kept — carry every date on the problem if that matters.
+ */
+export function touchesDay(
+  probleme: Pick<Probleme, 'ou' | 'liens' | 'references'>,
+  date: string,
+  creneauDate: (creneauId: number) => string | null | undefined,
+): boolean {
+  return [
+    ...probleme.ou,
+    ...probleme.liens,
+    ...probleme.references.flatMap((ref) => ref.liens),
+  ].some((lien) => {
+    const params = lien.queryParams ?? {};
+    return (
+      params['date'] === date ||
+      (params['creneau'] !== undefined && creneauDate(Number(params['creneau'])) === date)
+    );
+  });
+}
+
 export interface ComptageProblemes {
   bloquants: number;
   avertissements: number;

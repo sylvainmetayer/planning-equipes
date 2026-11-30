@@ -39,7 +39,7 @@ import { RelectureDialog, RelectureDialogData } from './relecture-dialog';
       <a
         matButton
         routerLink="/diagnostic"
-        [queryParams]="{ onglet: 'problemes' }"
+        [queryParams]="{ onglet: 'problemes', jour: jour() }"
         [class.relecture-compteur-alerte]="aRelire() > 0"
         >{{ aRelireLabel() }}</a
       >

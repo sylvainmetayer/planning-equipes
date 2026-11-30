@@ -140,7 +140,7 @@ test('un siège vide se remplit depuis la Journée : « Placer » affecte et ver
     await expect(panneau(page)).toContainText('y restera au prochain calcul');
     await expect(panneau(page).getByRole('link', { name: 'Prévenir' })).toHaveAttribute(
       'href',
-      '/publication',
+      `/publication?jour=${SEED.jour}`,
     );
     const plan = (await planEnregistre(admin)) as any;
     const siege = plan.postes.find((poste: { id: string }) => poste.id === 'E2E-P1');

@@ -4,7 +4,7 @@ Vous lisez le planning calculé par jour, par stand, par personne ou sur la cart
 
 ## Se repérer dans la page
 
-- Le jour se choisit sur un mini-mois dépliable dont chaque case dit ses sièges vides, sa relecture, son verrou et sa consigne. « Aujourd'hui » est la date du serveur.
+- Le jour se choisit sur un mini-mois dépliable dont chaque case dit ses sièges vides, sa relecture, son verrou et sa consigne. « Aujourd'hui » est la date du serveur : pendant l'événement, le Planning s'ouvre sur ce jour, sinon sur le premier, et la date reste écrite dans l'adresse. Les liens vers les problèmes du Diagnostic et vers Diffuser emportent le jour affiché ; dans Problèmes, une pastille « Jour : … » le dit et s'enlève d'un clic.
 - Quatre vues : **Jour**, **Stand**, **Personne**, **Carte**, avec les mêmes filtres (stand, animateur, lieu, typologie) d'une vue à l'autre ; saisissez deux lettres pour chercher.
 - Un compteur de relecture (sièges vides et pauses sans relais) mène aux problèmes du Diagnostic. La consigne du jour tient en une ligne.
 - En tête, l'état de la publication : « n personne(s) à prévenir » quand le plan enregistré a changé depuis la dernière publication (le chiffre de *Diffuser*), « Jamais publié » avant la première ; rien quand le plan en place est celui qui est publié. « Publier » mène à *Diffuser*, où l'envoi se confirme ; rien ne part depuis le Planning.

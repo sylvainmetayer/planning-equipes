@@ -78,7 +78,7 @@
       <mat-icon inline aria-hidden="true">campaign</mat-icon>
       <span>{{ etat }}</span>
       @if (!lectureSeule()) {
-        <a matButton routerLink="/publication" i18n="@@planning.publication.publier">Publier</a>
+        <a matButton routerLink="/publication" [queryParams]="{ jour: dateCourante() }" i18n="@@planning.publication.publier">Publier</a>
       }
     </p>
   }

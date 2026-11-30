@@ -423,7 +423,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   withdrew the redirections of their addresses and of every 3.x key (`axe`,
   `vue=calendrier|rail`, a rendering in `vue`), read like any unknown one. One
   day selector (`date`, and `jour` read as a date or as the number of the
-  former screens) and the
+  former screens; with neither, the server's today when the event holds it,
+  else the first day — and the date is always written back, the links to
+  Problèmes and Diffuser carrying it as `jour`) and the
   same `stand`, `animateur` and `q` filters in the URL — with `emplacement`
   and `typologie`, the four kept across the views: « Jour » and the two grids
   turn the page from one day to the whole event; the bar
@@ -490,7 +492,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   in place (`shared/siege-panel/seat-placement.ts`) and its « Placer » fills
   the seat without leaving — on a breach naming the seat's holder it reads
   « Qui peut remplacer ? » and opens the Planning page on that seat; « Où se concentrent les écarts »
-  (`pages/problemes/ecarts-pivot*`) sits under the cards, open, narrowed by
+  (`pages/problemes/ecarts-pivot*`) sits under the cards, open — `?jour=`,
+  sent by the Planning, keeping the cards whose places name that day, a
+  removable chip saying it —, narrowed by
   `?regle=` and read along `?axe=`. Besoin: every bound and every day links to
   the screen that changes it, the « avant » margin is a column and a grid
   (`pages/marge/margin-before-grid.ts`), the game category table a column

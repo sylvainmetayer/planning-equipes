@@ -126,8 +126,11 @@ describe('JourneePage', () => {
   let fixture: ComponentFixture<JourneePage>;
   /** The query params as the router emits them: a navigation to this same route pushes a new map. */
   let queryParams$: BehaviorSubject<ParamMap>;
+  /** The server's today (`ConsignesStore`): outside the event unless a test says otherwise. */
+  let aujourdhui: string | null;
 
   beforeEach(() => {
+    aujourdhui = null;
     loadForDisplay.mockReset();
     set.mockReset();
     analysesApi.typologies.mockClear();
@@ -159,7 +162,7 @@ describe('JourneePage', () => {
             reload: vi.fn(() => Promise.resolve(undefined)),
             etat: () => null,
             consignes: () => [],
-            aujourdhui: () => null,
+            aujourdhui: () => aujourdhui,
             byDate: () => new Map(),
             creneauxAjoutes: () => new Set(),
             consigneOf: () => null,
@@ -282,7 +285,7 @@ describe('JourneePage', () => {
     const etat = racine().querySelector('.planning-publication')!;
     expect(etat.textContent).toContain('3 personne(s) à prévenir');
     // « Publier » leads to the preview of Diffuser: nothing is sent from here.
-    expect(etat.querySelector('a')!.getAttribute('href')).toBe('/publication');
+    expect(etat.querySelector('a')!.getAttribute('href')).toBe('/publication?jour=2026-08-01');
     expect(etat.querySelector('button')).toBeNull();
 
     await page['recharger']();
@@ -502,15 +505,37 @@ describe('JourneePage', () => {
     expect(TestBed.inject(Location).path()).not.toContain('jour=');
   });
 
-  it('lands the day the selector chose in the URL, nothing on the first day', async () => {
+  it('lands the day the selector chose in the URL, the first day included', async () => {
     const page = await mount();
-    expect(TestBed.inject(Location).path()).not.toContain('date=');
+    // Written even on the default: a shared link must not change its meaning overnight.
+    expect(TestBed.inject(Location).path()).toContain('date=2026-08-01');
 
     page['selectJour']('2026-08-02');
     TestBed.tick();
     await fixture.whenStable();
     expect(page['jourCourant']()?.jour).toBe(2);
     expect(TestBed.inject(Location).path()).toContain('date=2026-08-02');
+  });
+
+  it('opens on today, by the clock of the server, when the event holds it — else on the first day', async () => {
+    aujourdhui = '2026-08-02';
+    const during = await mount();
+    expect(during['jourCourant']()?.jour).toBe(2);
+    expect(TestBed.inject(Location).path()).toContain('date=2026-08-02');
+
+    aujourdhui = '2026-09-30';
+    const after = await mount();
+    expect(after['jourCourant']()?.jour).toBe(1);
+  });
+
+  it('carries the day to Problèmes and to Diffuser', async () => {
+    await mount({ date: '2026-08-02' }, { tableau: false });
+
+    const liens = Array.from(racine().querySelectorAll<HTMLAnchorElement>('a')).map(
+      (lien) => lien.getAttribute('href') ?? '',
+    );
+    expect(liens).toContain('/diagnostic?onglet=problemes&jour=2026-08-02');
+    expect(liens).toContain('/publication?jour=2026-08-02');
   });
 
   // #712: `?jour=2026-09-05` was ignored in silence.
