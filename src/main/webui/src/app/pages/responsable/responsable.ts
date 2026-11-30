@@ -9,16 +9,36 @@ export function windowLabel(vacation: Pick<VacationResponsable, 'debut' | 'fin'>
   return `${vacation.debut.slice(11, 16)} – ${vacation.fin.slice(11, 16)}`;
 }
 
-/** The staffing of a shift: its seats, and how many are still to fill. */
+/** « 1 place à pourvoir », « 3 places à pourvoir ». */
+export function toFillLabel(vides: number): string {
+  return vides === 1
+    ? $localize`:@@responsable.aPourvoir.une:1 place à pourvoir`
+    : $localize`:@@responsable.aPourvoir.n:${vides}:vides: places à pourvoir`;
+}
+
+/** The staffing of a shift: « Complet (2/2) », or « 1 sur 2 — 1 place à pourvoir ». */
 export function staffingLabel(vacation: Pick<VacationResponsable, 'pourvus' | 'vides'>): string {
-  const places = vacation.pourvus + vacation.vides;
-  const base =
-    places === 1
-      ? $localize`:@@responsable.effectif.une:1 place`
-      : $localize`:@@responsable.effectif.n:${places}:places: places`;
-  return vacation.vides > 0
-    ? $localize`:@@responsable.effectif.vides:${base}:base: — ${vacation.vides}:vides: à pourvoir`
-    : base;
+  const { pourvus, vides } = vacation;
+  const places = pourvus + vides;
+  return vides > 0
+    ? $localize`:@@responsable.effectif.partiel:${pourvus}:pourvus: sur ${places}:places: — ${toFillLabel(vides)}:aPourvoir:`
+    : $localize`:@@responsable.effectif.complet:Complet (${pourvus}:pourvus:/${places}:places:)`;
+}
+
+/** The seats still to fill today and over the whole event, for the head of a stand. */
+export function vacancyLabel(stand: Pick<StandResponsable, 'vacations'>, today: string): string {
+  const total = stand.vacations.reduce((n, v) => n + v.vides, 0);
+  const aujourdhui = stand.vacations
+    .filter((v) => dayOf(v) === today)
+    .reduce((n, v) => n + v.vides, 0);
+  if (total === 0) {
+    return $localize`:@@responsable.bilan.aucune:Toutes les places sont pourvues`;
+  }
+  const jour =
+    aujourdhui === 0
+      ? $localize`:@@responsable.bilan.aucuneAujourdhui:Aucune place à pourvoir aujourd'hui`
+      : $localize`:@@responsable.bilan.aujourdhui:${toFillLabel(aujourdhui)}:aPourvoir: aujourd'hui`;
+  return $localize`:@@responsable.bilan.total:${jour}:aujourdhui:, ${total}:total: sur l'événement`;
 }
 
 /** « Prénom Nom », the only thing a name is. */

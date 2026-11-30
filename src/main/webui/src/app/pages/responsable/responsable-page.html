@@ -55,8 +55,13 @@
             </button>
           </mat-card-actions>
           <mat-card-content>
+            @if (stand.vacations.length > 0) {
+              <p class="responsable-bilan" [class.responsable-vide]="vacancies(stand) > 0">{{ vacancyLabel(stand, aujourdhui()) }}</p>
+            }
             @if (stand.nomsAttendus) {
               <p class="calendar-meta" i18n="@@responsable.nomsAttendus">Les noms s'afficheront à partir du {{ stand.nomsAttendus | date: 'short' }}.</p>
+            } @else if (!stand.nominatif) {
+              <p class="calendar-meta" i18n="@@responsable.sansNoms">Les noms de l'équipe ne sont pas communiqués pour ce stand. C'est l'organisation qui en décide.</p>
             }
             @if (repere.actif) {
               <section class="responsable-aujourdhui" aria-labelledby="responsable-aujourdhui-titre">
@@ -71,7 +76,12 @@
                       <li class="responsable-en-cours">
                         <span class="responsable-repere" i18n="@@responsable.enCours">En cours</span>
                         <strong>{{ windowLabel(vacation) }}</strong>
-                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        <span [class.responsable-vide]="vacation.vides > 0">
+                          @if (vacation.vides > 0) {
+                            <mat-icon inline aria-hidden="true">person_add</mat-icon>
+                          }
+                          {{ staffingLabel(vacation) }}
+                        </span>
                         @if (stand.nominatif && vacation.personnes.length > 0) {
                           <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                         }
@@ -81,7 +91,12 @@
                       <li>
                         <span class="responsable-repere" i18n="@@responsable.suivante">Ensuite</span>
                         <strong>{{ windowLabel(vacation) }}</strong>
-                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        <span [class.responsable-vide]="vacation.vides > 0">
+                          @if (vacation.vides > 0) {
+                            <mat-icon inline aria-hidden="true">person_add</mat-icon>
+                          }
+                          {{ staffingLabel(vacation) }}
+                        </span>
                         @if (stand.nominatif && vacation.personnes.length > 0) {
                           <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                         }
@@ -90,7 +105,12 @@
                     @for (vacation of repere.reste; track vacation.debut + vacation.fin) {
                       <li>
                         <strong>{{ windowLabel(vacation) }}</strong>
-                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        <span [class.responsable-vide]="vacation.vides > 0">
+                          @if (vacation.vides > 0) {
+                            <mat-icon inline aria-hidden="true">person_add</mat-icon>
+                          }
+                          {{ staffingLabel(vacation) }}
+                        </span>
                         @if (stand.nominatif && vacation.personnes.length > 0) {
                           <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                         }
@@ -106,7 +126,12 @@
                 @for (vacation of jour.vacations; track vacation.debut + vacation.fin) {
                   <li>
                     <strong>{{ windowLabel(vacation) }}</strong>
-                    <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                    <span [class.responsable-vide]="vacation.vides > 0">
+                          @if (vacation.vides > 0) {
+                            <mat-icon inline aria-hidden="true">person_add</mat-icon>
+                          }
+                          {{ staffingLabel(vacation) }}
+                        </span>
                     @if (stand.nominatif && vacation.personnes.length > 0) {
                       <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                     }
@@ -123,7 +148,12 @@
                     @for (vacation of jour.vacations; track vacation.debut + vacation.fin) {
                       <li>
                         <strong>{{ windowLabel(vacation) }}</strong>
-                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        <span [class.responsable-vide]="vacation.vides > 0">
+                          @if (vacation.vides > 0) {
+                            <mat-icon inline aria-hidden="true">person_add</mat-icon>
+                          }
+                          {{ staffingLabel(vacation) }}
+                        </span>
                         @if (stand.nominatif && vacation.personnes.length > 0) {
                           <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                         }

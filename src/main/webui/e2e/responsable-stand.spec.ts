@@ -57,7 +57,7 @@ test('horaires seuls : aucun nom, un seul stand, puis les noms une fois activés
   await expect(page).toHaveURL(/\/responsable$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Stand E2E un' })).toBeVisible();
   await expect(page.getByText(/10:00\s*–\s*12:00/)).toBeVisible();
-  await expect(page.getByText('1 place')).toBeVisible();
+  await expect(page.getByText('Complet (1/1)')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Affichette à imprimer' })).toBeVisible();
 
   const sansNoms = async () => {

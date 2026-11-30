@@ -69,7 +69,8 @@ describe('ResponsablePage', () => {
     expect(content).toContain('Buvette');
     expect(content).toContain('Hall A');
     expect(content).toContain('10:00 – 12:00');
-    expect(content).toContain('1 à pourvoir');
+    expect(content).toContain('1 sur 2 — 1 place à pourvoir');
+    expect(content).toContain("Aucune place à pourvoir aujourd'hui, 1 sur l'événement");
     expect(content).toContain('Ada Lovelace');
     expect(content).toContain('Planning publié le');
   });
@@ -85,6 +86,18 @@ describe('ResponsablePage', () => {
     const content = text(await render());
     expect(content).not.toContain('Ada Lovelace');
     expect(content).toContain("Les noms s'afficheront à partir du");
+  });
+
+  it('says why no name is shown when the organisation does not communicate them', async () => {
+    setup(() =>
+      Promise.resolve({
+        publieLe: '2026-07-01T08:00:00',
+        stands: [{ ...STAND, nominatif: false }],
+      }),
+    );
+    const content = text(await render());
+    expect(content).toContain("Les noms de l'équipe ne sont pas communiqués pour ce stand");
+    expect(content).not.toContain("Les noms s'afficheront");
   });
 
   it('says nothing is published yet, and that a stand has no shift', async () => {

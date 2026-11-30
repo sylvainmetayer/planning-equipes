@@ -7,6 +7,7 @@ import {
   repereOf,
   splitDays,
   staffingLabel,
+  vacancyLabel,
   windowLabel,
 } from './responsable';
 
@@ -21,10 +22,28 @@ describe('responsable', () => {
     );
   });
 
-  it('says the seats and, only when there are some, the empty ones', () => {
-    expect(staffingLabel(vacation('', '', 2, 0))).toBe('2 places');
-    expect(staffingLabel(vacation('', '', 0, 1))).toBe('1 place — 1 à pourvoir');
-    expect(staffingLabel(vacation('', '', 1, 2))).toBe('3 places — 2 à pourvoir');
+  it('says full, or how many of the seats are held and how many are left', () => {
+    expect(staffingLabel(vacation('', '', 2, 0))).toBe('Complet (2/2)');
+    expect(staffingLabel(vacation('', '', 1, 1))).toBe('1 sur 2 — 1 place à pourvoir');
+    expect(staffingLabel(vacation('', '', 1, 2))).toBe('1 sur 3 — 2 places à pourvoir');
+  });
+
+  it('counts the seats to fill today and over the whole event', () => {
+    const stand = {
+      vacations: [
+        vacation('2026-07-11T10:00:00', '2026-07-11T12:00:00', 1, 1),
+        vacation('2026-07-12T10:00:00', '2026-07-12T12:00:00', 0, 2),
+      ],
+    };
+    expect(vacancyLabel(stand, '2026-07-11')).toBe(
+      "1 place à pourvoir aujourd'hui, 3 sur l'événement",
+    );
+    expect(vacancyLabel(stand, '2026-07-10')).toBe(
+      "Aucune place à pourvoir aujourd'hui, 3 sur l'événement",
+    );
+    expect(vacancyLabel({ vacations: [vacation('2026-07-11T10:00:00', '', 2, 0)] }, '')).toBe(
+      'Toutes les places sont pourvues',
+    );
   });
 
   it('groups the shifts by day', () => {
