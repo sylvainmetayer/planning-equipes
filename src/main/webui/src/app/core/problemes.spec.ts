@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  touchesDay,
   actionsOfRule,
   compterProblemes,
   construireProblemes,
@@ -793,5 +794,33 @@ describe('rankedPlaces', () => {
 describe('mostNamed', () => {
   it('lists each person once, the most named first, a tie in order of first mention', () => {
     expect(mostNamed(['a3', 'a1', 'a2', 'a1', 'a2', 'a2'])).toEqual(['a2', 'a1', 'a3']);
+  });
+});
+
+describe('touchesDay', () => {
+  const lien = (queryParams: Record<string, string>) => ({
+    route: '/journee',
+    libelle: '',
+    queryParams,
+  });
+
+  it('reads the day of a place by its date, or by the date of its timeslot', () => {
+    const probleme = {
+      ou: [lien({ creneau: '7' })],
+      liens: [lien({ date: '2026-07-12' })],
+      references: [],
+    };
+    const dates = (id: number) => (id === 7 ? '2026-07-11' : null);
+
+    expect(touchesDay(probleme, '2026-07-11', dates)).toBe(true);
+    expect(touchesDay(probleme, '2026-07-12', dates)).toBe(true);
+    expect(touchesDay(probleme, '2026-07-13', dates)).toBe(false);
+    expect(
+      touchesDay(
+        { ou: [], liens: [], references: [{ texte: '', liens: [lien({ date: '2026-07-13' })] }] },
+        '2026-07-13',
+        dates,
+      ),
+    ).toBe(true);
   });
 });

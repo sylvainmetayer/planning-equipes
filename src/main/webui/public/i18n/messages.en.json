@@ -4242,6 +4242,8 @@
   "problemes.feasibility.ok": "No capacity problem detected on the current data.",
   "problemes.feasibility.unavailable": "The feasibility diagnostic could not be loaded.",
   "problemes.feasibility.vigilance": "The schedule is feasible, with {$count} point(s) of attention listed below.",
+  "problemes.filtre.jour": "Day: {$date}",
+  "problemes.filtre.jour.aucun": "No problem touches this day.",
   "problemes.lien.adHoc": "View manual adjustments",
   "problemes.lien.animateur": "Staff record",
   "problemes.lien.contraintes": "View the rule",

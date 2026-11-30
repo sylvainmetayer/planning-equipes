@@ -15,7 +15,8 @@ export interface DayNavigation<J, K extends string | number> {
   /**
    * The day actually displayed. Resolved rather than corrected by an effect:
    * a `jour` from the URL naming a day the plan no longer holds falls back to
-   * the first one instead of leaving the page blank.
+   * the `fallback` day when the plan holds it, else to the first one, instead
+   * of leaving the page blank.
    */
   readonly current: Signal<J | null>;
   readonly isFirst: Signal<boolean>;
@@ -30,13 +31,24 @@ export interface DayNavigation<J, K extends string | number> {
 export function dayNavigation<J, K extends string | number>(
   days: Signal<readonly J[]>,
   keyOf: (day: J) => K,
-  options: { initial?: K | null; onSelect?: (key: K) => void } = {},
+  options: {
+    initial?: K | null;
+    onSelect?: (key: K) => void;
+    /** The day shown when none was asked for — today, during the event; read as a signal. */
+    fallback?: () => K | null;
+  } = {},
 ): DayNavigation<J, K> {
   const selected = signal<K | null>(options.initial ?? null);
   const current = computed<J | null>(() => {
     const list = days();
     const wanted = selected();
-    return list.find((day) => keyOf(day) === wanted) ?? list[0] ?? null;
+    const fallback = options.fallback?.() ?? null;
+    return (
+      list.find((day) => keyOf(day) === wanted) ??
+      list.find((day) => keyOf(day) === fallback) ??
+      list[0] ??
+      null
+    );
   });
   const keyAt = (day: J | undefined): K | null => (day === undefined ? null : keyOf(day));
   const currentKey = computed(() => keyAt(current() ?? undefined));

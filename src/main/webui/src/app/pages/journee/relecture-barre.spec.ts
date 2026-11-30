@@ -107,7 +107,7 @@ describe('RelectureBarre', () => {
 
     expect(compteur().textContent!.trim()).toBe('2 point(s) à relire');
     expect(compteur().classList).toContain('relecture-compteur-alerte');
-    expect(compteur().getAttribute('href')).toBe('/diagnostic?onglet=problemes');
+    expect(compteur().getAttribute('href')).toBe('/diagnostic?onglet=problemes&jour=2026-09-05');
   });
 
   it('says whether the day was read, in the button of its menu', async () => {

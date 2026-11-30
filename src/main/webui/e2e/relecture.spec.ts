@@ -63,9 +63,10 @@ test('relire une journée la marque relue, sans rien figer', async ({ browser })
   await page.goto('/journee');
 
   const barre = page.locator('.relecture-barre');
+  // The day travels with the link: Problèmes opens narrowed to it.
   await expect(barre.getByRole('link', { name: /à relire/ })).toHaveAttribute(
     'href',
-    '/diagnostic?onglet=problemes',
+    /^\/diagnostic\?onglet=problemes&jour=\d{4}-\d{2}-\d{2}$/,
   );
   await expect(barre).toContainText('À relire');
 

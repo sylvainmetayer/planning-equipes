@@ -18,7 +18,14 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
 import { PlanningStateService } from '../../core/planning-state.service';
-import { ActionProbleme, NiveauProbleme, niveauProblemeLabel } from '../../core/problemes';
+import {
+  ActionProbleme,
+  NiveauProbleme,
+  niveauProblemeLabel,
+  touchesDay,
+} from '../../core/problemes';
+import { parseDateKey } from '../../core/date-utils';
+import { FilterChip, FilterChips } from '../../shared/filter-chips';
 import { ProblemesStore } from '../../core/problemes.store';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -61,6 +68,7 @@ import { EcartsPivotCard } from './ecarts-pivot-card';
     LegalText,
     ScoreReadingPanel,
     EcartsPivotCard,
+    FilterChips,
   ],
   templateUrl: './problemes-page.html',
   styleUrl: './problemes-page.css',
@@ -85,9 +93,24 @@ export class ProblemesPage {
   /** The rule the pivot is narrowed to (`?regle=`); empty for every rule in default. */
   protected readonly regle = signal(currentViewParams().get('regle') ?? '');
 
+  /** The day the Planning sent (`?jour=`, an ISO date): only the problems biting it. */
+  protected readonly jour = signal(currentViewParams().get('jour') ?? '');
+  protected readonly jourChips = computed<FilterChip[]>(() => {
+    const jour = this.jour();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) {
+      return [];
+    }
+    const date = parseDateKey(jour).toLocaleDateString(intlLocale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    return [{ key: 'jour', label: $localize`:@@problemes.filtre.jour:Jour : ${date}:date:` }];
+  });
+
   /** Pre-labelled rows, so the template never calls a function per row. */
   protected readonly problemes = computed(() =>
-    this.store.problemes().map((probleme) => ({
+    this.filtrerParJour(this.store.problemes()).map((probleme) => ({
       ...probleme,
       niveauLabel: niveauProblemeLabel(probleme.niveau),
       badgeClass: this.badgeClass(probleme.niveau),
@@ -149,12 +172,25 @@ export class ProblemesPage {
     // Cards name stands, people and timeslots by id: the referential gives
     // them their names and hours. A failure only leaves the ids on screen.
     void this.referentiel.reload(['stands', 'animateurs', 'creneaux']).catch(() => undefined);
-    keepViewInQueryParams(() => ({ regle: this.regle() || null }));
+    keepViewInQueryParams(() => ({ regle: this.regle() || null, jour: this.jour() || null }));
     // A solve started from anywhere (this browser or another) rewrites both
     // sources: refresh once it lands. Unregistered on destroy, like every
     // other lazy-loaded page's handler.
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(this.jobs.onResult('SOLVE', () => void this.store.reload()));
+  }
+
+  private filtrerParJour<T extends Parameters<typeof touchesDay>[0]>(problemes: readonly T[]): T[] {
+    const jour = this.jourChips().length > 0 ? this.jour() : '';
+    if (!jour) {
+      return [...problemes];
+    }
+    const dates = new Map(this.referentiel.creneaux().map((creneau) => [creneau.id, creneau.date]));
+    return problemes.filter((probleme) => touchesDay(probleme, jour, (id) => dates.get(id)));
+  }
+
+  protected removeJour(): void {
+    this.jour.set('');
   }
 
   protected refresh(): void {

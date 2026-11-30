@@ -317,7 +317,7 @@ describe('SeatPanel', () => {
     await fixture.whenStable();
 
     expect(changed).toBe(1);
-    expect(root.querySelector('a[href="/publication"]')?.textContent).toContain('Prévenir');
+    expect(root.querySelector('a[href^="/publication"]')?.textContent).toContain('Prévenir');
     expect(button(root, 'Corriger le reste')).toBeTruthy();
   });
 
@@ -515,7 +515,7 @@ describe('SeatPanel', () => {
     await fixture.whenStable();
 
     expect(root.textContent).toContain('marqué absent');
-    expect(root.querySelector('a[href="/publication"]')?.textContent).toContain('Prévenir');
+    expect(root.querySelector('a[href^="/publication"]')?.textContent).toContain('Prévenir');
     expect(button(root, 'Corriger le reste')).toBeTruthy();
   });
 
@@ -548,7 +548,7 @@ describe('SeatPanel', () => {
     button(root, 'Déverrouiller').click();
     await vi.waitFor(() => expect(verrous.remove).toHaveBeenCalledWith('L1'));
     // A lock rewrites nothing the animateurs read: nothing to announce.
-    expect(root.querySelector('a[href="/publication"]')).toBeNull();
+    expect(root.querySelector('a[href^="/publication"]')).toBeNull();
   });
 
   it('places somebody on an empty seat from the bench, and keeps them there by a lock', async () => {
@@ -584,7 +584,7 @@ describe('SeatPanel', () => {
     expect(root.textContent).toContain('Bruno Petit');
     // Accepted, but the medium level lost two points: said, not hidden.
     expect(root.textContent).toContain('perd 2');
-    expect(root.querySelector('a[href="/publication"]')).not.toBeNull();
+    expect(root.querySelector('a[href^="/publication"]')).not.toBeNull();
     expect(() => button(root, 'Corriger le reste')).toThrow();
   });
 
@@ -797,7 +797,7 @@ describe('SeatPanel', () => {
       button(root, 'Défaire').click();
       await vi.waitFor(() => expect(verrous.remove).toHaveBeenCalledWith('L9'));
       // A lock rewrites nothing the animateurs read.
-      expect(root.querySelector('a[href="/publication"]')).toBeNull();
+      expect(root.querySelector('a[href^="/publication"]')).toBeNull();
 
       await fixture.whenStable();
       verrous.create.mockClear();

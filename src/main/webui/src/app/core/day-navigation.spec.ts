@@ -25,6 +25,22 @@ describe('dayNavigation', () => {
     expect(navigation.current()).toBeNull();
   });
 
+  it('falls back on the fallback day the list holds — today — before the first one', () => {
+    const today = signal<number | null>(null);
+    const navigation = dayNavigation(signal<Day[]>(three()), (day) => day.jour, {
+      fallback: () => today(),
+    });
+    expect(navigation.current()?.jour).toBe(1);
+
+    today.set(3);
+    expect(navigation.current()?.jour).toBe(3);
+    today.set(8);
+    expect(navigation.current()?.jour).toBe(1);
+
+    navigation.select(2);
+    expect(navigation.current()?.jour).toBe(2);
+  });
+
   it('steps through the days and stops at both ends', () => {
     const navigation = dayNavigation(signal<Day[]>(three()), (day) => day.jour);
     expect(navigation.isFirst()).toBe(true);

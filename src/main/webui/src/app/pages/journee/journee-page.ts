@@ -306,6 +306,9 @@ export class JourneePage implements OnInit {
       this.route.snapshot.queryParamMap.get('date'),
       this.route.snapshot.queryParamMap.get('jour'),
     ),
+    // No day asked for: today when the event holds it — the server's clock,
+    // the Jour J one, never the browser's — else the first day.
+    fallback: () => this.consignes.aujourdhui(),
   });
   /**
    * The day on screen: the one the URL asked for — by its key, or by the
@@ -318,12 +321,11 @@ export class JourneePage implements OnInit {
   protected readonly jourDemandeInconnu = computed(() =>
     jourInconnu(this.jours(), this.navigation.selected()),
   );
-  /** What the `date` param carries: nothing on the first day, which is the default. */
-  private readonly dateParam = computed(() => {
-    const courant = this.jourCourant();
-    const premier = this.jours()[0];
-    return courant && premier && courant.key !== premier.key ? courant.key : null;
-  });
+  /**
+   * What the `date` param carries: always the day on screen, the default
+   * depending on today — a shared link must not change its meaning overnight.
+   */
+  private readonly dateParam = computed(() => this.jourCourant()?.key ?? null);
 
   protected readonly stands = computed<Option[]>(() => {
     const options = new Map<string, string>();
