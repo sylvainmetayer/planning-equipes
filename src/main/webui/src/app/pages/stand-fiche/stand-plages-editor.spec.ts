@@ -135,7 +135,7 @@ describe('StandPlagesEditor', () => {
   it('adds a plage typed by hand, and says what the server asks to check', async () => {
     api.addPlage.mockResolvedValue({
       stand: WRITTEN.stand,
-      avertissements: [{ type: 'STAND_FENETRE_SANS_EFFET', message: 'hors créneau' }],
+      avertissements: [{ type: 'STAND_FENETRE_SANS_EFFET', message: 'hors créneau', targets: [] }],
     });
     const instance = fixture.componentInstance;
     instance['patch']({ date: '2026-07-13', heureDebut: '09:00', mode: 'FERMETURE' });

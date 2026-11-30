@@ -14,7 +14,12 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DisponibilitesApi } from '../../core/api/disponibilites-api';
-import { DeclarationAdminView, StatutDeclaration, TeammateRequestView } from '../../core/models';
+import {
+  Avertissement,
+  DeclarationAdminView,
+  StatutDeclaration,
+  TeammateRequestView,
+} from '../../core/models';
 import { ApiError } from '../../core/api.service';
 import { CODE_EDITION_INACTIVE } from '../../core/edition-inactive';
 import { EditionStore } from '../../core/edition.store';
@@ -265,7 +270,9 @@ describe('DisponibilitesPage during a solve', () => {
       Promise.resolve({ collecteOuverte: true, ouverteAujourdhui: true, debut: null, fin: null }),
     ),
     carpools: vi.fn((): Promise<TeammateRequestView[]> => Promise.resolve([])),
-    validateCarpool: vi.fn(() => Promise.resolve({ request: null, avertissements: [] })),
+    validateCarpool: vi.fn((): Promise<{ request: null; avertissements: Avertissement[] }> =>
+      Promise.resolve({ request: null, avertissements: [] }),
+    ),
     setCarpoolAside: vi.fn(() => Promise.resolve(undefined)),
     cancelCarpool: vi.fn(() => Promise.resolve(undefined)),
     decide: vi.fn((_id: string): Promise<undefined> => Promise.resolve(undefined)),
@@ -418,6 +425,30 @@ describe('DisponibilitesPage during a solve', () => {
     await fixture.whenStable();
 
     expect(api.validateCarpool).toHaveBeenCalledWith('K1');
+  });
+
+  it('keeps the default duration of a notification that carries a link', async () => {
+    api.carpools.mockResolvedValueOnce([pendingCarpool()]);
+    api.validateCarpool.mockResolvedValueOnce({
+      request: null,
+      avertissements: [
+        {
+          type: 'MINEUR_SANS_REPRESENTANT',
+          message: 'À voir',
+          targets: [{ screen: 'ANIMATEURS', ids: ['D1'] }],
+        },
+      ],
+    });
+    const fixture = await mount({ onglet: 'covoiturage' });
+    await fixture.whenStable();
+    notify.mockClear();
+
+    button(fixture, "Valider l'arrivée groupée").click();
+    await fixture.whenStable();
+
+    const options = notify.mock.calls[0][0];
+    expect(options.lien).toBeDefined();
+    expect(options.timeout).toBeUndefined();
   });
 
   it('sets a carpool aside after a confirmation, and sends nothing when it is declined', async () => {

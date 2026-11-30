@@ -38,6 +38,7 @@ import {
   readDisponibilitesTab,
   readPendingOnly,
 } from './declarations-filter';
+import { linkOptionsOf } from '../../core/warning-links';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
@@ -376,13 +377,15 @@ export class DisponibilitesPage implements OnInit {
     this.decisionEnCours.set(carpool.id);
     try {
       const reponse = await this.disponibilitesApi.validateCarpool(carpool.id);
+      const liens = linkOptionsOf(reponse.avertissements ?? []);
       this.notifications.notify({
         title: $localize`:@@dispo.covoiturage.validee:Arrivée groupée créée, ses membres sont prévenus. Régénérez le planning pour qu'il en tienne compte.`,
         message:
           (reponse.avertissements ?? []).map((avertissement) => avertissement.message).join(' ') ||
           undefined,
         variant: (reponse.avertissements ?? []).length > 0 ? 'warning' : 'success',
-        timeout: 8000,
+        // A notification carrying a link keeps the service's longer default.
+        ...(liens.lien ? liens : { timeout: 8000 }),
       });
       await this.reload();
     } catch (error) {

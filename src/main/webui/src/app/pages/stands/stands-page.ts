@@ -180,8 +180,10 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
    */
   protected readonly typologieFilter = signal('');
   protected readonly emplacementFilter = signal('');
+  /** `?majeurs=1`: only the stands reserved to adults — where a minor's warning leads. */
+  protected readonly majeursFilter = signal(false);
 
-  /** The two filters as chips above the table, named rather than by their ids. */
+  /** The filters as chips above the table, named rather than by their ids. */
   protected readonly chips = computed<FilterChip[]>(() => {
     const chips: FilterChip[] = [];
     const typologie = this.typologieFilter();
@@ -202,6 +204,12 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
       chips.push({
         key: 'emplacement',
         label: $localize`:@@stands.chip.emplacement:Lieu : ${nom}:emplacement:`,
+      });
+    }
+    if (this.majeursFilter()) {
+      chips.push({
+        key: 'majeurs',
+        label: $localize`:@@stands.chip.majeurs:Réservés aux majeurs`,
       });
     }
     return chips;
@@ -374,6 +382,7 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
       onglet: this.onglet() === 'stands' ? null : this.onglet(),
       typologie: optionalParam(this.typologieFilter()),
       emplacement: optionalParam(this.emplacementFilter()),
+      majeurs: this.majeursFilter() ? '1' : null,
     }));
     void this.problemes.reloadFeasibility();
   }
@@ -387,6 +396,7 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
   private followAddress(params: ParamMap, again: boolean): void {
     this.typologieFilter.set(params.get('typologie') ?? '');
     this.emplacementFilter.set(params.get('emplacement') ?? '');
+    this.majeursFilter.set(params.get('majeurs') === '1');
     this.onglet.set(readOngletStands(params.get('onglet')));
     if (this.onglet() !== 'stands') {
       // The filter and the sort the address carries are the other tab's table's.
@@ -425,8 +435,10 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
   protected override refine(lignes: readonly Stand[]): readonly Stand[] {
     const typologie = this.typologieFilter();
     const emplacement = this.emplacementFilter();
+    const majeurs = this.majeursFilter();
     return lignes.filter(
       (stand) =>
+        (!majeurs || stand.reserveMajeurs) &&
         (!typologie || (stand.typologiesProposees ?? []).includes(typologie)) &&
         (!emplacement ||
           (emplacement === NO_EMPLACEMENT
@@ -438,12 +450,15 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
   protected removeChip(key: string): void {
     if (key === 'typologie') {
       this.typologieFilter.set('');
+    } else if (key === 'majeurs') {
+      this.majeursFilter.set(false);
     } else {
       this.emplacementFilter.set('');
     }
   }
 
   protected clearChips(): void {
+    this.majeursFilter.set(false);
     this.typologieFilter.set('');
     this.emplacementFilter.set('');
   }

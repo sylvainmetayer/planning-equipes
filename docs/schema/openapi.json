@@ -1272,9 +1272,15 @@
           },
           "message" : {
             "type" : "string"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WarningTarget"
+            }
           }
         },
-        "required" : [ "type", "message" ]
+        "required" : [ "type", "message", "targets" ]
       },
       "AvisDemande" : {
         "required" : [ "habilitationId", "standId", "resume", "alerte" ],
@@ -12347,6 +12353,10 @@
         },
         "required" : [ "personnes", "mineurs", "ecarts", "semainesEnDepassement", "heuresTravail", "heuresDimanche", "heuresFerie", "heuresNuit" ]
       },
+      "TargetScreen" : {
+        "type" : "string",
+        "enum" : [ "ANIMATEURS", "STAND", "CRENEAUX", "STANDS_RESERVE_MAJEURS", "VERROUILLAGES", "VERROUILLAGES_ANIMATEURS" ]
+      },
       "TeammateRequestView" : {
         "type" : "object",
         "properties" : {
@@ -12949,6 +12959,21 @@
           }
         },
         "required" : [ "animateurId", "date", "fromPosteId", "toPosteId", "fromCreneauId", "toCreneauId", "fromStandId", "toStandId", "fromEmplacementId", "toEmplacementId", "end", "start", "distanceMetres", "walkMinutes", "gapMinutes", "missingMinutes", "walkOnBreak" ]
+      },
+      "WarningTarget" : {
+        "type" : "object",
+        "properties" : {
+          "screen" : {
+            "$ref" : "#/components/schemas/TargetScreen"
+          },
+          "ids" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "screen", "ids" ]
       },
       "WeatherAlertsView" : {
         "type" : "object",

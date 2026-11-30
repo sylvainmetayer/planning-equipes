@@ -62,7 +62,9 @@ describe('EspaceContactsPage', () => {
       () =>
         Promise.resolve({
           contacts: { urgenceNom: 'Camille' },
-          avertissements: [{ type: 'MINEUR_SANS_REPRESENTANT', message: 'Représentant manquant' }],
+          avertissements: [
+            { type: 'MINEUR_SANS_REPRESENTANT', message: 'Représentant manquant', targets: [] },
+          ],
         }),
     );
     const fixture = await render();

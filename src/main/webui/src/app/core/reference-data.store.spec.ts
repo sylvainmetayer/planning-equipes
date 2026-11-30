@@ -82,7 +82,9 @@ describe('ReferenceDataStore bulk operations', () => {
   it('remonte les avertissements portés par la réponse d’écriture', async () => {
     api.post.mockResolvedValueOnce({
       animateur: { id: 'alice' },
-      avertissements: [{ type: 'MINEUR_PENDANT_EVENEMENT', message: 'majeur le 2026-07-09' }],
+      avertissements: [
+        { type: 'MINEUR_PENDANT_EVENEMENT', message: 'majeur le 2026-07-09', targets: [] },
+      ],
     });
 
     const { avertissements } = await store.save('animateurs', { id: 'alice' }, null);

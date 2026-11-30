@@ -135,7 +135,9 @@ describe('ReferenceCrudService', () => {
     it('signale un avertissement sans faire échouer la sauvegarde', async () => {
       store.save.mockResolvedValueOnce({
         id: 'A1',
-        avertissements: [{ type: 'MINEUR_PENDANT_EVENEMENT', message: 'majeur le 2026-07-09' }],
+        avertissements: [
+          { type: 'MINEUR_PENDANT_EVENEMENT', message: 'majeur le 2026-07-09', targets: [] },
+        ],
       });
 
       const ok = await service.save('animateurs', { id: 'A1' }, null, "l'animateur");
@@ -159,7 +161,9 @@ describe('ReferenceCrudService', () => {
     ])('relie l’avertissement de %s à la fiche sur son écran', async (resource, id, route) => {
       store.save.mockResolvedValueOnce({
         id,
-        avertissements: [{ type: 'ARRIVEE_GROUPEE_JOURS_DIVERGENTS', message: 'indisponible' }],
+        avertissements: [
+          { type: 'ARRIVEE_GROUPEE_JOURS_DIVERGENTS', message: 'indisponible', targets: [] },
+        ],
       });
 
       await service.save(resource, { id }, null, 'Fiche');
@@ -177,6 +181,7 @@ describe('ReferenceCrudService', () => {
         avertissements: ['un', 'deux', 'trois', 'quatre'].map((message) => ({
           type: 'INDISPONIBILITE_HORS_EVENEMENT' as const,
           message,
+          targets: [],
         })),
       });
 
@@ -201,7 +206,9 @@ describe('ReferenceCrudService', () => {
     it('keeps a personal name out of the notification of a save, warnings included', async () => {
       store.save.mockResolvedValueOnce({
         id: 'A1',
-        avertissements: [{ type: 'INDISPONIBILITE_HORS_EVENEMENT', message: 'le 2027-08-15' }],
+        avertissements: [
+          { type: 'INDISPONIBILITE_HORS_EVENEMENT', message: 'le 2027-08-15', targets: [] },
+        ],
       });
 
       await service.save('animateurs', { id: '' }, null, 'Animateur', {
@@ -234,7 +241,9 @@ describe('ReferenceCrudService', () => {
     it('affiche l’identifiant rendu par le serveur, pas celui du payload absent', async () => {
       store.save.mockResolvedValueOnce({
         id: 4242,
-        avertissements: [{ type: 'CRENEAU_DEBORDE_OUVERTURE_STANDS', message: 'déborde' }],
+        avertissements: [
+          { type: 'CRENEAU_DEBORDE_OUVERTURE_STANDS', message: 'déborde', targets: [] },
+        ],
       });
 
       await service.save('creneaux', { id: null }, null, 'Créneau');
@@ -264,8 +273,12 @@ describe('ReferenceCrudService', () => {
       store.save.mockResolvedValueOnce({
         id: 'A1',
         avertissements: [
-          { type: 'MINEUR_PENDANT_EVENEMENT', message: "L'animateur A1 est mineur" },
-          { type: 'INDISPONIBILITE_HORS_EVENEMENT', message: 'Indisponibilité le 2027-08-15' },
+          { type: 'MINEUR_PENDANT_EVENEMENT', message: "L'animateur A1 est mineur", targets: [] },
+          {
+            type: 'INDISPONIBILITE_HORS_EVENEMENT',
+            message: 'Indisponibilité le 2027-08-15',
+            targets: [],
+          },
         ],
       });
 
@@ -767,8 +780,8 @@ describe('ReferenceCrudService', () => {
         succes: ['a', 'b'],
         echecs: [],
         avertissements: [
-          { type: 'MINEUR_PENDANT_EVENEMENT', message: 'a est mineur' },
-          { type: 'MINEUR_PENDANT_EVENEMENT', message: 'b est mineur' },
+          { type: 'MINEUR_PENDANT_EVENEMENT', message: 'a est mineur', targets: [] },
+          { type: 'MINEUR_PENDANT_EVENEMENT', message: 'b est mineur', targets: [] },
         ],
       });
 
@@ -795,8 +808,12 @@ describe('ReferenceCrudService', () => {
         succes: ['a'],
         echecs: [{ id: 'b', message: 'calcul en cours' }],
         avertissements: [
-          { type: 'INDISPONIBILITE_HORS_EVENEMENT', message: 'Indisponibilité le 2027-08-15' },
-          { type: 'MINEUR_PENDANT_EVENEMENT', message: "L'animateur a est mineur" },
+          {
+            type: 'INDISPONIBILITE_HORS_EVENEMENT',
+            message: 'Indisponibilité le 2027-08-15',
+            targets: [],
+          },
+          { type: 'MINEUR_PENDANT_EVENEMENT', message: "L'animateur a est mineur", targets: [] },
         ],
       });
 

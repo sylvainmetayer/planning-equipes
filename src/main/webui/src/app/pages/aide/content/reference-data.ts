@@ -178,7 +178,7 @@ export function buildReferenceDataSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.data.avertissements:Certaines saisies sont enregistrées avec un avertissement à lire. Les plus fréquentes : une indisponibilité posée hors des dates de l'événement ou sur un jour sans créneau, une date de naissance qui rend l'animateur mineur pendant l'événement, un créneau qu'aucun stand n'est ouvert à couvrir, une fenêtre horaire qui ne recoupe aucun créneau. Une modification ne signale que ce qu'elle change, et tant que l'édition n'a aucun créneau ces avertissements se taisent.`,
+          text: $localize`:@@aide.data.avertissements:Certaines saisies sont enregistrées avec un avertissement à lire. Les plus fréquentes : une indisponibilité posée hors des dates de l'événement ou sur un jour sans créneau, une date de naissance qui rend l'animateur mineur pendant l'événement, un créneau qu'aucun stand n'est ouvert à couvrir, une fenêtre horaire qui ne recoupe aucun créneau. Une modification ne signale que ce qu'elle change, et tant que l'édition n'a aucun créneau ces avertissements se taisent. Le lien « Aller à… » du message ouvre l'écran concerné, filtré sur la ligne : il ne corrige rien à votre place.`,
         },
       ],
       links: [

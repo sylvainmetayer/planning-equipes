@@ -34,6 +34,14 @@ import {
   optionalParam,
 } from '../../core/view-query-params';
 import {
+  IMPORTED_IDS_PARAM,
+  importedIdsParam,
+  followImportedIds,
+  keptByImportedIds,
+  readImportedIds,
+} from '../../core/imported-rows';
+import { linkOptionsOf } from '../../core/warning-links';
+import {
   Avertissement,
   PlanningEvenement,
   TypeVerrouillage,
@@ -176,6 +184,13 @@ export class VerrouillagesPage implements OnInit {
       .join(', ');
   });
 
+  /** `?ids=`: the locks a warning points at, the others hidden until « Tout afficher ». */
+  private readonly onlyIds = signal(readImportedIds(currentViewParams().get(IMPORTED_IDS_PARAM)));
+
+  protected readonly narrowed = computed(
+    () => this.onlyAnimateurs().length > 0 || this.onlyIds() !== null,
+  );
+
   /** Every lock of the edition, whatever the narrowing — the other half of « 2 sur 5 ». */
   protected readonly totalCount = computed(() => this.verrous.verrouillages().length);
 
@@ -187,12 +202,14 @@ export class VerrouillagesPage implements OnInit {
    */
   protected showAll(): void {
     this.onlyAnimateurs.set([]);
+    this.onlyIds.set(null);
     afterNextRender(() => this.listTitle()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected readonly rows = computed<VerrouillageRow[]>(() =>
     this.verrous
       .verrouillages()
+      .filter((verrouillage) => keptByImportedIds(this.onlyIds(), verrouillage.id))
       .filter(
         (verrouillage) =>
           this.onlyAnimateurs().length === 0 ||
@@ -240,8 +257,10 @@ export class VerrouillagesPage implements OnInit {
   private readonly planningState = inject(PlanningStateService);
 
   constructor() {
+    followImportedIds((ids) => this.onlyIds.set(ids));
     keepViewInQueryParams(() => ({
       animateur: optionalParam(this.onlyAnimateurs().join(',')),
+      [IMPORTED_IDS_PARAM]: importedIdsParam(this.onlyIds()),
     }));
   }
 
@@ -373,6 +392,7 @@ export class VerrouillagesPage implements OnInit {
           messageJournal: phrases(avertissements.filter(estJournalisable)),
           variant: 'warning',
           timeout: 0,
+          ...linkOptionsOf(avertissements),
         });
         return;
       }

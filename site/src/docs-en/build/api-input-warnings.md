@@ -16,7 +16,10 @@ POST /api/animateurs  →  200
   "animateur": { "id": "A12", "prenom": "…", … },
   "avertissements": [
     { "type": "MINEUR_PENDANT_EVENEMENT",
-      "message": "L'animateur A12 est mineur du 2026-07-08 au 2026-07-08 et devient majeur le 2026-07-09 …" }
+      "message": "L'animateur A12 est mineur du 2026-07-08 au 2026-07-08 et devient majeur le 2026-07-09 …",
+      "targets": [ { "screen": "STANDS_RESERVE_MAJEURS", "ids": [] },
+                   { "screen": "VERROUILLAGES_ANIMATEURS", "ids": ["A12"] },
+                   { "screen": "ANIMATEURS", "ids": ["A12"] } ] }
   ]
 }
 ```
@@ -39,6 +42,10 @@ Five resources answer this way: staff members, timeslots and stands (`POST` and 
 | `STAND_SANS_EMPLACEMENT` | The stand has no location while its neighbours share one: same name root ("Buvette 3", "Buvette B"), failing that same game categories; at least two placed neighbours and a location held by more than half. Emitted only when the write changes the location, name or categories, never on an edition without locations. A suggestion, never a write (`GET /api/stands/suggestions-emplacement` gives the same reading for the whole edition). |
 | `ARRIVEE_GROUPEE_JOURS_DIVERGENTS` | The members of a grouped arrival do not share the same unavailability days: those days, the group cannot arrive together ([ad hoc exceptions](exceptions-ad-hoc.md)). |
 | `VERROUILLAGE_SUR_VIOLATION_DURE` | The lock freezes situations that already break a hard rule in the last analysis. Written anyway: a lock freezes without exempting ([ADR 0003](repo:docs/decisions/0003-verrouillage-par-pin-natif.md)). Nothing is said on an edition no solve has analysed. |
+
+## Where a warning leads
+
+`type` is the stable code. `targets` says where to look, as typed screens and row identifiers, never as a sentence to parse: the UI turns them into a « Go to… » link that opens the screen filtered on the row, and writes nothing on the user's behalf. Every type has at least one target (`ANIMATEURS`, `STAND`, `CRENEAUX`, `STANDS_RESERVE_MAJEURS`, `VERROUILLAGES`, `VERROUILLAGES_ANIMATEURS`); `MINEUR_PENDANT_EVENEMENT` leads to the adults-only stands, to the locks naming the person and to their fiche. Targets carry identifiers only, and MCP tools receive the code alone ([warning codes](mcp-outils.md)).
 
 ## Only what the write changes is reported
 

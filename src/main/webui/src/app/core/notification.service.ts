@@ -61,6 +61,8 @@ export interface NotifyOptions {
    * route and ids.
    */
   lien?: LienNotification;
+  /** Further destinations of the same message, offered next to `lien` (a warning with several places to look into). */
+  autresLiens?: LienNotification[];
 }
 
 /** An in-app destination a notification offers: a route and what to open there. */
@@ -118,6 +120,7 @@ export class NotificationService {
     messageJournal,
     variant = 'info',
     lien,
+    autresLiens,
     // An action that vanished in nine seconds was out of reach of a keyboard or a screen reader.
     timeout = lien ? 0 : SNACK_TIMEOUT_MS,
     desktop = false,
@@ -135,13 +138,21 @@ export class NotificationService {
         // Two actions — the link and « Fermer » — which the plain bar cannot hold.
         this.snackBar.openFromComponent(NotificationSnack, {
           ...config,
-          data: { message: text, lien } satisfies NotificationSnackData,
+          data: { message: text, lien, autresLiens } satisfies NotificationSnackData,
         });
       } else {
         this.snackBar.open(text, $localize`:@@notification.close:Fermer`, config);
       }
     }
-    this.push(severityOf(variant), titreJournal ?? title, messageJournal ?? message, lien);
+    // A journal that keeps less than what was shown keeps no link either: the
+    // link would say what the withheld sentence does not (a minor's warning).
+    const kept = messageJournal === undefined || messageJournal === message;
+    this.push(
+      severityOf(variant),
+      titreJournal ?? title,
+      messageJournal ?? message,
+      kept ? lien : undefined,
+    );
     if (desktop) {
       // Desktop notifications are handed to the operating system, which keeps
       // its own history: same restraint as the log.

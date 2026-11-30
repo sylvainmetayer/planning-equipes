@@ -402,7 +402,11 @@ class AvertissementsEcritureTest {
         reponse.body("avertissements[0].message", containsString(animateur))
                 .body("avertissements[0].message", not(containsString("Camille")))
                 .body("avertissements[0].message", not(containsString("Durand")))
-                .body("avertissements[0].message", not(containsString("2010-06-11")));
+                .body("avertissements[0].message", not(containsString("2010-06-11")))
+                // the target names the row by id as well, and nobody
+                .body("avertissements[0].targets.screen", hasItem("STANDS_RESERVE_MAJEURS"))
+                .body("avertissements[0].targets.find { it.screen == 'ANIMATEURS' }.ids", contains(animateur))
+                .body("avertissements[0].targets.toString()", not(containsString("Camille")));
     }
 
     /**

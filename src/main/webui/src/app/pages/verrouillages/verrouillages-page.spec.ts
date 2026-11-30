@@ -7,7 +7,7 @@
 
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationService } from '../../core/notification.service';
 import { PlanningStateService } from '../../core/planning-state.service';
@@ -336,6 +336,7 @@ describe('VerrouillagesPage impact and list', () => {
       {
         type: 'VERROUILLAGE_SUR_VIOLATION_DURE',
         message: 'Le verrouillage V1 fige 2 situation(s)…',
+        targets: [],
       },
     ]);
 
@@ -500,6 +501,17 @@ describe('VerrouillagesPage impact and list', () => {
     expect(racine().querySelector('.empty-hint')!.textContent!).toContain(
       'le prochain calcul peut tout changer',
     );
+  });
+
+  it('follows an ?ids= a warning link brings while the page is already on screen', async () => {
+    await rendre(planning(), [lock('V1', 'a1'), lock('V2', 'a2'), lock('V3', null)]);
+    expect(racine().querySelectorAll('tbody tr').length).toBe(3);
+
+    await TestBed.inject(Router).navigateByUrl('/?ids=V1,V3');
+    await fixture.whenStable();
+
+    expect(racine().querySelectorAll('tbody tr').length).toBe(2);
+    await TestBed.inject(Router).navigateByUrl('/');
   });
 
   it('disables locking and unlocking while a solve is running', async () => {

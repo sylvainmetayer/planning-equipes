@@ -1,5 +1,7 @@
 package dev.sylvain.planning.service.referentiel;
 
+import java.util.List;
+
 /**
  * Something the server wants read about a write it <b>accepted</b>.
  *
@@ -23,5 +25,23 @@ package dev.sylvain.planning.service.referentiel;
  *                naissance: these sentences are read on screens whose client
  *                keeps a log, and an identity has no business ending up there
  *                (see {@code site/src/docs/installer/rgpd.md} §7)
+ * @param targets where to look into it, as typed screens and ids — never parsed
+ *                from the message; the {@code type} is its stable code. Not
+ *                sent over MCP
  */
-public record Avertissement(TypeAvertissement type, String message) {}
+public record Avertissement(TypeAvertissement type, String message, List<WarningTarget> targets) {
+
+    public Avertissement {
+        targets = List.copyOf(targets);
+    }
+
+    /** A warning with no target: the ones a test writes by hand. */
+    public Avertissement(TypeAvertissement type, String message) {
+        this(type, message, List.of());
+    }
+
+    /** A warning about the rows {@code ids}, its targets decided by its type. */
+    public static Avertissement of(TypeAvertissement type, String message, List<String> ids) {
+        return new Avertissement(type, message, WarningTarget.of(type, ids));
+    }
+}

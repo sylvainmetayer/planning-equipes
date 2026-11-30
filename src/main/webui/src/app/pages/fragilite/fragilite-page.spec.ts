@@ -506,6 +506,7 @@ describe('FragilitePage gestures', () => {
       {
         type: 'VERROUILLAGE_SUR_VIOLATION_DURE',
         message: 'Le siège S1 du 2026-07-12 enfreint déjà une règle dure.',
+        targets: [],
       },
     ]);
     await TestBed.inject(Router).navigateByUrl('/');

@@ -697,10 +697,27 @@ export interface EmplacementsManquants {
   suggestions: SuggestionEmplacement[];
 }
 
+/** The screens a warning leads to (`WarningTarget.TargetScreen`). */
+export type TargetScreen =
+  | 'ANIMATEURS'
+  | 'STAND'
+  | 'CRENEAUX'
+  | 'STANDS_RESERVE_MAJEURS'
+  | 'VERROUILLAGES'
+  | 'VERROUILLAGES_ANIMATEURS';
+
+/** Where to look into a warning: a screen and the rows of it, by id — empty for the whole screen. */
+export interface WarningTarget {
+  screen: TargetScreen;
+  ids: string[];
+}
+
 export interface Avertissement {
   type: TypeAvertissement;
   /** Already names the dates and entities involved: shown as typed. */
   message: string;
+  /** Typed places to look into it, never parsed from the message. */
+  targets: WarningTarget[];
 }
 
 /**
