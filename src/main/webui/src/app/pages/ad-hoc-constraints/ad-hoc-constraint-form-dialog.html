@@ -1,9 +1,19 @@
 <h2 mat-dialog-title>{{ formTitle() }}</h2>
 <form (ngSubmit)="save()">
 <mat-dialog-content class="form-grid">
+@if (formDraft.found(); as found) {
+  @if (!editingLocked()) {
+    <app-draft-banner class="span-2" [savedAt]="found.savedAt" [conflict]="formDraft.conflict()"
+                      (resumeDraft)="formDraft.resume()" (ignoreDraft)="formDraft.ignore()" />
+  }
+}
 <fieldset class="form-fieldset" [disabled]="editingLocked()">
 @if (editingLocked()) {
-  <p class="locked-hint span-2" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
+  @if (formDraft.lockNotice(); as notice) {
+    <app-status-message class="span-2" [text]="notice" tone="warning" />
+  } @else {
+    <p class="locked-hint span-2" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
+  }
 }
 @if (editingId()) {
 <mat-form-field appearance="outline">
@@ -67,7 +77,7 @@
 </fieldset>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button matButton type="button" (click)="dialogRef.close(false)" i18n="@@common.cancel">Annuler</button>
+  <button matButton type="button" (click)="formDraft.close()" i18n="@@common.cancel">Annuler</button>
   <button matButton="filled" type="submit" [disabled]="editingLocked()">
     <mat-icon>save</mat-icon>
     <ng-container i18n="@@adHoc.submit">Enregistrer l'ajustement</ng-container>
