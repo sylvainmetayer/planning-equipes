@@ -153,6 +153,20 @@ export class ComptesCard implements OnInit {
     });
   }
 
+  /** For a person who lost the phone and the backup codes: the account signs in with the mailed code again. */
+  protected async resetTotp(compte: Compte): Promise<void> {
+    const nom = compte.nom || compte.email;
+    const ok = await this.confirm.ask({
+      title: $localize`:@@comptes.totp.reinitialiser.titre:Réinitialiser le second facteur ?`,
+      message: $localize`:@@comptes.totp.reinitialiser.message:« ${nom}:nom: » se connectera de nouveau avec son mot de passe et un code reçu par e-mail, et pourra activer un nouveau second facteur. Assurez-vous que c'est bien la personne qui le demande.`,
+      confirmLabel: $localize`:@@comptes.totp.reinitialiser.confirmer:Réinitialiser`,
+      danger: true,
+    });
+    if (ok) {
+      await this.run(() => this.api.resetTotp(compte.id));
+    }
+  }
+
   private notifyLinkSent(): void {
     this.notifications.notify({
       title: $localize`:@@comptes.lien.envoye.titre:Lien envoyé`,

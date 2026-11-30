@@ -235,6 +235,9 @@ public class DatabaseDumpService {
      *   <li>{@code cle_api}, {@code cle_api_edition} — the fingerprints of the
      *       named API keys of this instance (ADR 0136), credentials of this
      *       machine for the same reason as {@code mcp_cle}.</li>
+     *   <li>{@code compte_totp}, {@code compte_totp_secours} — the second
+     *       factor of the local accounts: an encrypted secret and the
+     *       fingerprints of backup codes, credentials of this machine.</li>
      *   <li>{@code journal_connexion} — the admin logins of this instance
      *       (ADR 0076), out for both reasons at once: like
      *       {@code journal_action}, an audit trail an import would erase,
@@ -280,6 +283,8 @@ public class DatabaseDumpService {
             "mcp_cle",
             "cle_api",
             "cle_api_edition",
+            "compte_totp",
+            "compte_totp_secours",
             "journal_connexion",
             "sauvegarde_avant_vidage",
             "resolution_distante",

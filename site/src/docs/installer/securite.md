@@ -64,6 +64,10 @@ Deux imports ont des bornes écrites dans le code :
 
 Ces plafonds ne remplacent pas ceux du reverse proxy, première ligne (débit par IP, connexions par client, délais d'attente). L'application **compresse** ses réponses JSON et les fichiers de l'interface (gzip) pour tout client qui l'annonce, jamais le flux de progression du calcul, qui doit partir événement par événement.
 
+## L'heure du serveur, pour le second facteur
+
+Le code d'une application d'authentification se calcule à partir de l'heure : **le serveur doit avoir une horloge juste**, synchronisée par NTP (`timedatectl status` doit afficher `System clock synchronized: yes`, avec `systemd-timesyncd` ou `chrony` actif sur l'hôte ; un conteneur lit l'horloge de son hôte). L'application accepte un décalage d'un pas de 30 secondes dans un sens ou dans l'autre ; au-delà, tous les codes sont refusés, et la panne ressemble à un mauvais code. Un compte qui ne passe plus : vérifiez d'abord l'heure du serveur, puis celle du téléphone. Le secret est chiffré avec `WEBHOOKS_SECRET_KEY` (la clé des secrets de webhooks) : sans elle, personne ne peut activer le second facteur, et la changer rend illisibles les secrets déjà enregistrés. Les comptes concernés se font alors réinitialiser le second facteur par un autre administrateur ([les comptes locaux](comptes-locaux.md#le-second-facteur-par-application)).
+
 ## Aller plus loin
 
 | Pour… | Lisez |

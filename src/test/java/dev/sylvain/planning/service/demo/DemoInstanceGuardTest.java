@@ -52,6 +52,9 @@ class DemoInstanceGuardTest {
     McpKeyService mcpKeys;
 
     @Inject
+    dev.sylvain.planning.service.compte.CompteTotpService totp;
+
+    @Inject
     dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;
 
     @Inject
@@ -100,6 +103,24 @@ class DemoInstanceGuardTest {
                 .isInstanceOf(BusinessError.Conflict.class)
                 .hasMessageStartingWith(REFUSAL);
         assertThatThrownBy(() -> comptes.deactivate("un-compte"))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+    }
+
+    @Test
+    void noSecondFactorIsChanged() {
+        var compte = new dev.sylvain.planning.service.compte.Compte(
+                "c-1", "a@example.org", null, null, null, null, null, java.util.List.of(), true, false);
+        assertThatThrownBy(() -> totp.begin(compte))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+        assertThatThrownBy(() -> totp.confirm(compte, "x", "123456"))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+        assertThatThrownBy(() -> totp.regenerateBackupCodes("c-1"))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+        assertThatThrownBy(() -> totp.remove("c-1"))
                 .isInstanceOf(BusinessError.Conflict.class)
                 .hasMessageStartingWith(REFUSAL);
     }

@@ -467,6 +467,13 @@ export function buildOffMenuLinks(devMode: boolean): NavLink[] {
         ),
       ],
     },
+    // Opened from the account menu of the toolbar: the second factor of the signed-in account.
+    {
+      path: '/compte',
+      label: $localize`:@@nav.link.compte:Mon compte`,
+      icon: 'manage_accounts',
+      keywords: $localize`:@@nav.keywords.compte:second facteur totp authentificateur code de secours sécurité mot de passe`,
+    },
     {
       path: '/nouveautes',
       label: $localize`:@@nav.link.nouveautes:Nouveautés`,

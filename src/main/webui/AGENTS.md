@@ -100,7 +100,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   by two), its letter and the tabs or views the palette indexes;
   `buildOffMenuLinks()` the **routes served but listed in no entry** —
   `/aide` (the toolbar's icon),
-  `/nouveautes` (the foot of the menu), `/comparer` (opened from the
+  `/nouveautes` (the foot of the menu), `/compte` (« Mon compte », opened from the
+  toolbar's account menu: the second factor by authenticator app of the signed-in local
+  account — the secret, the QR code and the backup codes live in signals only, and the
+  gestures that change the factor ask for a recent sign-in), `/comparer` (opened from the
   Versions and Éditions pages) and the Quarkus Dev UI in development; `buildLegalLinks()` the legal pages.
   `nav-groups.spec.ts` fails on a route of `app.routes.ts` that none of the
   three knows. The standalone routes `/login`, `/mot-de-passe` (the page of the mailed single-use link,

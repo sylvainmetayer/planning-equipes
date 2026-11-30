@@ -126,8 +126,9 @@ describe('app.routes', () => {
     // the nine screens that became tabs of another page gave theirs up;
     // `/mot-de-passe`, the page of a mailed link, and `/responsable` (« Mon stand »)
     // brought one each, and `/rh` (« Conformité RH ») and `/animateur/:jeton/contacts` one more each;
-    // `/solveur` gave its own up when it became the Planning's « Calculer » tab.
-    expect(titrees).toHaveLength(36);
+    // `/solveur` gave its own up when it became the Planning's « Calculer » tab;
+    // `/compte` (« Mon compte », the second factor) brought one.
+    expect(titrees).toHaveLength(37);
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideRouter([])],
     });

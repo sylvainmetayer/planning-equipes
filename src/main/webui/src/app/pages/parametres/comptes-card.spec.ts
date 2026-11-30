@@ -21,6 +21,7 @@ function compte(id: string, extra: Partial<Compte> = {}): Compte {
     desactivePar: null,
     habilitations: [],
     passwordSet: false,
+    totpActif: false,
     ...extra,
   };
 }

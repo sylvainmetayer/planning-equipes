@@ -78,6 +78,12 @@
         }
       </p>
     }
+    @if (session.statut()?.compteId) {
+      <a mat-menu-item class="app-menu-narrow" routerLink="/compte">
+        <mat-icon>manage_accounts</mat-icon>
+        <span i18n="@@shell.monCompte">Mon compte</span>
+      </a>
+    }
     <a mat-menu-item class="app-menu-narrow" routerLink="/aide" [fragment]="aideSection()">
       <mat-icon>help_outline</mat-icon>
       <span i18n="@@shell.aide">Aide</span>

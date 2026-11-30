@@ -49,6 +49,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
         },
         { route: '/debug', label: $localize`:@@nav.link.debug:Débogage` },
         { route: '/nouveautes', label: $localize`:@@nav.link.nouveautes:Nouveautés` },
+        { route: '/compte', label: $localize`:@@nav.link.compte:Mon compte` },
         {
           route: '/',
           fragment: 'a-traiter',

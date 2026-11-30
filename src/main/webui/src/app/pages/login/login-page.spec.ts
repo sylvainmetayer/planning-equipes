@@ -56,6 +56,7 @@ describe('LoginPage', () => {
       codeRequired: true,
       challenge: 'D',
       maskedEmail: 'a•••@x.fr',
+      secondStep: 'EMAIL',
     });
     const page = await rendre();
     page['utilisateur'].set('a@x.fr');
@@ -74,6 +75,26 @@ describe('LoginPage', () => {
     expect(navigate).toHaveBeenCalledWith('/');
   });
 
+  it('asks for the authenticator app, not the mailed code, when the account chose it', async () => {
+    api.localSignIn.mockResolvedValue({
+      codeRequired: true,
+      challenge: 'D',
+      maskedEmail: null,
+      secondStep: 'TOTP',
+    });
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page['utilisateur'].set('a@x.fr');
+    page['password'].set(crypto.randomUUID());
+    await page['connecter'](new Event('submit'));
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain("Code de l'application");
+    expect(text).not.toContain('Code reçu par e-mail');
+  });
+
   it('reads the configuration again once signed in: a visitor was not given its admin half', async () => {
     const fetchMock = vi
       .fn()
@@ -86,6 +107,7 @@ describe('LoginPage', () => {
         codeRequired: true,
         challenge: 'D',
         maskedEmail: 'a•••@x.fr',
+        secondStep: 'EMAIL',
       });
       const page = await rendre();
       page['utilisateur'].set('a@x.fr');
@@ -255,7 +277,7 @@ describe('LoginPage, through the real API layer', () => {
   it('says a lockout of the form post too, and forgets the challenge on restart', async () => {
     const { page, http } = await rendre();
     page['utilisateur'].set('a@x.fr');
-    page['defi'].set({ codeRequired: true, challenge: 'D', maskedEmail: null });
+    page['defi'].set({ codeRequired: true, challenge: 'D', maskedEmail: null, secondStep: 'TOTP' });
     page['code'].set('123456');
     const fin = page['submitCode'](new Event('submit'));
     const request = await vi.waitFor(() => http.expectOne('/api/auth/connexion/j_security_check'));

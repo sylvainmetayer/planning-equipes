@@ -14,6 +14,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *
  * @param desactivePar the id of the account that deactivated it, never an address
  * @param passwordSet whether a local password is set: <b>only whether</b>, the hash never leaves the repository
+ * @param totpActif whether the account asks for an authenticator code at sign-in: <b>only whether</b>, never the secret
  */
 public record Compte(
         String id,
@@ -24,7 +25,8 @@ public record Compte(
         @Schema(nullable = true) Instant desactiveLe,
         @Schema(nullable = true) String desactivePar,
         List<Habilitation> habilitations,
-        boolean passwordSet) {
+        boolean passwordSet,
+        boolean totpActif) {
 
     /** The id the journal gives the implicit account of the configuration. */
     public static final String CONFIG_ID = "admin";

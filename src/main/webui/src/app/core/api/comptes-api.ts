@@ -33,6 +33,14 @@ export class ComptesApi {
     );
   }
 
+  /** Takes the second factor off an account whose person lost the phone; behind a recent sign-in. */
+  resetTotp(compteId: string): Promise<void> {
+    return this.api.post<void>(
+      `/api/comptes/${encodeURIComponent(compteId)}/totp/reinitialisation`,
+      null,
+    );
+  }
+
   deactivate(compteId: string): Promise<Compte> {
     return this.api.post<Compte>(
       `/api/comptes/${encodeURIComponent(compteId)}/desactivation`,

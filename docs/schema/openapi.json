@@ -130,6 +130,17 @@
         },
         "required" : [ "code", "libelle", "entite", "export" ]
       },
+      "Activation" : {
+        "type" : "object",
+        "properties" : {
+          "enrolement" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActivationPreview" : {
         "type" : "object",
         "properties" : {
@@ -2340,9 +2351,12 @@
           },
           "passwordSet" : {
             "type" : "boolean"
+          },
+          "totpActif" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "id", "email", "nom", "creeLe", "derniereConnexionLe", "desactiveLe", "desactivePar", "habilitations", "passwordSet" ]
+        "required" : [ "id", "email", "nom", "creeLe", "derniereConnexionLe", "desactiveLe", "desactivePar", "habilitations", "passwordSet", "totpActif" ]
       },
       "CompteEntiteView" : {
         "type" : "object",
@@ -10847,6 +10861,10 @@
         "type" : "string",
         "enum" : [ "NO_PLAN", "NO_SEAT", "EVALUATED" ]
       },
+      "SecondStep" : {
+        "type" : "string",
+        "enum" : [ "NONE", "EMAIL", "TOTP" ]
+      },
       "SegmentCellule" : {
         "type" : "object",
         "properties" : {
@@ -10966,9 +10984,12 @@
           },
           "maskedEmail" : {
             "type" : [ "string", "null" ]
+          },
+          "secondStep" : {
+            "$ref" : "#/components/schemas/SecondStep"
           }
         },
-        "required" : [ "codeRequired", "challenge", "maskedEmail" ]
+        "required" : [ "codeRequired", "challenge", "maskedEmail", "secondStep" ]
       },
       "SignalementJourJ" : {
         "type" : "object",
@@ -11962,6 +11983,55 @@
           }
         },
         "required" : [ "id", "animateurId", "nature", "status", "members", "confirmedByAll", "divergentDayCount", "divergentDays", "contrainteId", "createdAt", "decidedAt" ]
+      },
+      "TotpBackupCodes" : {
+        "type" : "object",
+        "properties" : {
+          "codes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "codes" ]
+      },
+      "TotpEnrollment" : {
+        "type" : "object",
+        "properties" : {
+          "enrolement" : {
+            "type" : "string"
+          },
+          "cle" : {
+            "type" : "string"
+          },
+          "uri" : {
+            "type" : "string"
+          },
+          "qr" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "enrolement", "cle", "uri", "qr" ]
+      },
+      "TotpStatus" : {
+        "type" : "object",
+        "properties" : {
+          "eligible" : {
+            "type" : "boolean"
+          },
+          "actif" : {
+            "type" : "boolean"
+          },
+          "codesSecoursRestants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "disponible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "eligible", "actif", "codesSecoursRestants", "disponible" ]
       },
       "TrancheMarge" : {
         "type" : "object",
@@ -14293,6 +14363,40 @@
           }
         },
         "summary" : "Reset",
+        "tags" : [ "Compte Resource" ],
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    },
+    "/api/comptes/{id}/totp/reinitialisation" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "The second factor of the account is off"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "summary" : "Reset Totp",
         "tags" : [ "Compte Resource" ],
         "security" : [ {
           "SecurityScheme" : [ "admin" ]
@@ -18513,6 +18617,121 @@
         },
         "summary" : "Previous Edition",
         "tags" : [ "Mesures Edition Resource" ]
+      }
+    },
+    "/api/mon-compte/totp" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TotpStatus"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Status",
+        "tags" : [ "Compte Totp Resource" ]
+      },
+      "delete" : {
+        "parameters" : [ {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "The second factor is off"
+          }
+        },
+        "summary" : "Disable",
+        "tags" : [ "Compte Totp Resource" ]
+      }
+    },
+    "/api/mon-compte/totp/activation" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Activation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TotpBackupCodes"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Confirm",
+        "tags" : [ "Compte Totp Resource" ]
+      }
+    },
+    "/api/mon-compte/totp/codes-secours" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TotpBackupCodes"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Regenerate Backup Codes",
+        "tags" : [ "Compte Totp Resource" ]
+      }
+    },
+    "/api/mon-compte/totp/enrolement" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TotpEnrollment"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Begin",
+        "tags" : [ "Compte Totp Resource" ]
       }
     },
     "/api/mural/{token}" : {

@@ -51,3 +51,9 @@ secret:
     # pas un secret).
     - name: "vitrine, jeton public du beacon Cloudflare Web Analytics"
       match: cef3a416193a5cf2fced65a70b0ad0b2741c5d511087abd437e403d22356db10
+
+    # docs/schema/openapi.json : la liste `required` de CompteEntiteView range
+    # `passwordSet` et `totpActif` côte à côte ; le détecteur « Generic Password »
+    # lit ce couple de noms de champs comme un mot de passe.
+    - name: "contrat OpenAPI, clés passwordSet et totpActif côte à côte : des noms de champs, pas un secret"
+      match: 1716a198f1a849913dd2a713658eebbcf6addc2cb1c8eda16d619faa0769a963

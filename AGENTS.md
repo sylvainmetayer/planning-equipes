@@ -443,7 +443,7 @@ Single Quarkus service, no separate solver microservice. Package root:
   check beside the flag. A service method that changes an account, a right, a
   password or an MCP key, or configures or sends a webhook, carries `@RefusedOnDemoInstance` (`service/demo/`,
   `409`); `DemoInstanceStructuralTest` fails on a public method of
-  `CompteService`, `CompteAccesService`, `McpKeyService` or `WebhookService` that is neither
+  `CompteService`, `CompteAccesService`, `CompteTotpService` (the authenticator-app second factor, ADR 0137), `McpKeyService` or `WebhookService` that is neither
   annotated nor argued open.
 - **Mails follow two opposite failure policies, and the split is structural.**
   `MailService` holds only what an admin explicitly asks for (an animateur's

@@ -183,6 +183,9 @@ dev/sylvain/planning/service/apikey/ApiKeyLockoutTest.java
 dev/sylvain/planning/service/apikey/ApiKeyRequiredHeadersTest.java
 dev/sylvain/planning/service/backup/BackupServiceTest.java
 dev/sylvain/planning/service/backup/BackupWithoutAlertRecipientTest.java
+dev/sylvain/planning/service/compte/TotpChallengeThrottleTest.java
+dev/sylvain/planning/service/compte/TotpLockoutTest.java
+dev/sylvain/planning/service/compte/TotpSignInTest.java
 dev/sylvain/planning/service/consigne/ConsignePlagesMigrationTest.java
 dev/sylvain/planning/service/demo/DemoInstanceGuardTest.java
 dev/sylvain/planning/service/edition/EditionDuplicationStructurelleTest.java

@@ -10,6 +10,7 @@ import dev.sylvain.planning.service.demo.RefusedOnDemoInstance;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
 import dev.sylvain.planning.service.espace.CodeRequestLimiter;
 import dev.sylvain.planning.service.publication.MailService;
+import dev.sylvain.planning.service.webhook.SecretCipher;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.StartupEvent;
@@ -69,6 +70,8 @@ public class CompteAccesService {
     private final ConfigComptesLocaux config;
     private final CodeRequestLimiter limiteur;
     private final ConfigAdminLogin adminLogin;
+    private final CompteTotpRepository totp;
+    private final SecretCipher cipher;
 
     @Inject
     public CompteAccesService(
@@ -78,7 +81,9 @@ public class CompteAccesService {
             ApplicationLinks liens,
             ConfigComptesLocaux config,
             CodeRequestLimiter limiteur,
-            ConfigAdminLogin adminLogin) {
+            ConfigAdminLogin adminLogin,
+            CompteTotpRepository totp,
+            SecretCipher cipher) {
         this.acces = acces;
         this.comptes = comptes;
         this.mail = mail;
@@ -86,6 +91,8 @@ public class CompteAccesService {
         this.config = config;
         this.limiteur = limiteur;
         this.adminLogin = adminLogin;
+        this.totp = totp;
+        this.cipher = cipher;
     }
 
     /**
@@ -126,12 +133,23 @@ public class CompteAccesService {
         }
     }
 
-    /** What the password step answers: whether a code is now waited for, and where it went. */
+    /** What the second step of a sign-in asks for: nothing, the mailed code, or the account's authenticator app. */
+    public enum SecondStep {
+        NONE,
+        EMAIL,
+        TOTP
+    }
+
+    /**
+     * What the password step answers: whether a code is now waited for, from where ({@code secondStep}: the
+     * account's choice, never the instance's alone), and where a mailed one went.
+     */
     @Schema(name = "SignInChallenge")
     public record Challenge(
             boolean codeRequired,
             String challenge,
-            @Schema(nullable = true) String maskedEmail) {}
+            @Schema(nullable = true) String maskedEmail,
+            SecondStep secondStep) {}
 
     /** Too many codes asked without using one. */
     public static class TooManyRequests extends RuntimeException {
@@ -284,6 +302,23 @@ public class CompteAccesService {
         accountFailures.forget(key);
         CompteAccesRepository.Credentials c = compte.get();
         String challenge = token();
+        if (totp.active(c.id())) {
+            // Each challenge brings CODE_ATTEMPTS guesses: minting them is throttled per account, like the mailed
+            // code, or a known password would reset the count and the guessing never stop.
+            RateLimitVerdict issued = limiteur.request("connexion/" + c.id());
+            if (!issued.autorise()) {
+                throw new TooManyRequests("codes demandés", issued.secondsBeforeNextTry());
+            }
+            // The account's own choice, taking the place of the mailed code: no mail leaves, and an instance
+            // that turned the mailed step off still asks for it.
+            acces.replaceChallenge(
+                    c.id(),
+                    Sha256.hex(challenge),
+                    CompteTotpRepository.CHALLENGE_MARKER,
+                    CODE_ATTEMPTS,
+                    Instant.now().plus(CHALLENGE_VALIDITY));
+            return Optional.of(new Challenge(true, challenge, null, SecondStep.TOTP));
+        }
         if (!config.secondeEtape()) {
             acces.replaceChallenge(
                     c.id(),
@@ -291,7 +326,7 @@ public class CompteAccesService {
                     null,
                     CODE_ATTEMPTS,
                     Instant.now().plus(CHALLENGE_VALIDITY));
-            return Optional.of(new Challenge(false, challenge, null));
+            return Optional.of(new Challenge(false, challenge, null, SecondStep.NONE));
         }
         RateLimitVerdict verdict = limiteur.request("connexion/" + c.id());
         if (!verdict.autorise()) {
@@ -313,7 +348,7 @@ public class CompteAccesService {
             throw new BusinessError.Conflict("Le code de connexion n'a pas pu être envoyé par e-mail : "
                     + "réessayez, ou prévenez l'administrateur de l'instance.");
         }
-        return Optional.of(new Challenge(true, challenge, mask(c.email())));
+        return Optional.of(new Challenge(true, challenge, mask(c.email()), SecondStep.EMAIL));
     }
 
     /**
@@ -332,8 +367,15 @@ public class CompteAccesService {
         if (!CHALLENGE_SHAPE.matcher(challenge).matches()) {
             return Optional.empty();
         }
-        Optional<String> compteId = acces.redeemChallenge(
-                Sha256.hex(challenge), code == null || code.isEmpty() ? null : Sha256.hex(code + challenge));
+        CompteTotpRepository.Redeemed byApp =
+                totp.redeem(Sha256.hex(challenge), code, Instant.now().getEpochSecond(), cipher::decrypt);
+        if (byApp.kind() == CompteTotpRepository.Redeemed.Kind.REFUSED) {
+            return Optional.empty();
+        }
+        Optional<String> compteId = byApp.kind() == CompteTotpRepository.Redeemed.Kind.OK
+                ? Optional.of(byApp.compteId())
+                : acces.redeemChallenge(
+                        Sha256.hex(challenge), code == null || code.isEmpty() ? null : Sha256.hex(code + challenge));
         Optional<Compte> compte = compteId.flatMap(comptes::findById)
                 .filter(CompteService::isActive)
                 .filter(c -> c.email().equalsIgnoreCase(email.trim()));
