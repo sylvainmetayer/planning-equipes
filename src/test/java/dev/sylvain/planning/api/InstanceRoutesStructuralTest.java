@@ -118,7 +118,9 @@ class InstanceRoutesStructuralTest {
             "EditionResource#delete",
             "HistoriqueResource#connexions",
             "HorlogeResource#setDateJourJ",
-            "ReglageResponsablesResource#put");
+            "ReglageResponsablesResource#put",
+            "ReglageResponsablesResource#avis",
+            "ReglageResponsablesResource#putAvis");
 
     static Set<Class<?>> resources() throws IOException, ClassNotFoundException {
         Set<Class<?>> classes = new java.util.HashSet<>();

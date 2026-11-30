@@ -34,6 +34,8 @@ The **stand manager** sees, read-only, the hours and the seats to fill of their 
 
 They never see contact details or age.
 
+By e-mail, they can receive two messages, which you switch on stand by stand in Settings, *Edition* tab, "Mails to stand leads" card (nothing is sent until you do): the summary of their stand the day before, at the time of the day-before reminder and only when there is something the next day, and an alert when a publication changes a seat of their stand (one per publication; nothing when a seat is freed then taken again in the same publication). Names appear only if the setting above allows them at that moment, never for an empty seat; only the active edition sends. A send that fails leaves an alert message on the home screen, without stopping the others.
+
 ## Give access to a human resources person
 
 The **HR** right, granted in Settings, *Accounts* tab, gives access to an edition's **compliance report**, and nothing else; administrators have access too, and every consultation and every export is written to the journal.

@@ -2932,6 +2932,29 @@ export interface ReglagesResponsables {
   parStand: Record<string, ReglageNoms | null>;
 }
 
+/** `GET /api/reglage-responsables/avis`: one stand of one responsable right and what it is mailed. */
+export interface AvisResponsable {
+  habilitationId: string;
+  compteLibelle: string;
+  standId: string;
+  standNom: string;
+  /** « Mon stand demain », at the time of the day-before reminder. */
+  resume: boolean;
+  /** An alert when a publication moves a seat of the stand. */
+  alerte: boolean;
+  /** The stamp of the stored row, sent back with a save; `null` while nothing is stored. */
+  modifieLe: string | null;
+}
+
+/** `PUT /api/reglage-responsables/avis`: the two switches of one stand of one right. */
+export interface AvisResponsableDemande {
+  habilitationId: string;
+  standId: string;
+  resume: boolean;
+  alerte: boolean;
+  modifieLe?: string | null;
+}
+
 /** A name and nothing else: no address, no phone, no age. */
 export interface PersonneVacation {
   prenom: string;

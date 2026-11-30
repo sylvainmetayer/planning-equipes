@@ -1256,6 +1256,32 @@
         },
         "required" : [ "type", "message" ]
       },
+      "AvisDemande" : {
+        "required" : [ "habilitationId", "standId", "resume", "alerte" ],
+        "type" : "object",
+        "properties" : {
+          "habilitationId" : {
+            "type" : "string"
+          },
+          "standId" : {
+            "type" : "string"
+          },
+          "resume" : {
+            "type" : "boolean"
+          },
+          "alerte" : {
+            "type" : "boolean"
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
       "Axe" : {
         "type" : "string",
         "enum" : [ "JOUR", "STAND", "ANIMATEUR" ]
@@ -7287,6 +7313,38 @@
             }
           }
         }
+      },
+      "Ligne" : {
+        "type" : "object",
+        "properties" : {
+          "habilitationId" : {
+            "type" : "string"
+          },
+          "compteLibelle" : {
+            "type" : "string"
+          },
+          "standId" : {
+            "type" : "string"
+          },
+          "standNom" : {
+            "type" : "string"
+          },
+          "resume" : {
+            "type" : "boolean"
+          },
+          "alerte" : {
+            "type" : "boolean"
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "habilitationId", "compteLibelle", "standId", "standNom", "resume", "alerte", "modifieLe" ]
       },
       "LigneCompetences" : {
         "type" : "object",
@@ -20751,6 +20809,56 @@
           }
         },
         "summary" : "Get",
+        "tags" : [ "Reglage Responsables Resource" ]
+      }
+    },
+    "/api/reglage-responsables/avis" : {
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvisDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Ligne"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Put Avis",
+        "tags" : [ "Reglage Responsables Resource" ]
+      },
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Ligne"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Avis",
         "tags" : [ "Reglage Responsables Resource" ]
       }
     },

@@ -242,6 +242,12 @@ public class ApplicationLinks {
                 url -> UriBuilder.fromUri(url).path(ECRAN_PUBLICATION).build().toString());
     }
 
+    /** « Mon stand », the responsable de stand's screen, which their mails link to. */
+    public Optional<String> monStandScreen() {
+        return base.map(
+                url -> UriBuilder.fromUri(url).path("responsable").build().toString());
+    }
+
     /** The day under way, where the absences reported from the espaces wait. */
     public Optional<String> jourScreen() {
         return base.map(url -> UriBuilder.fromUri(url).path(ECRAN_JOUR).build().toString());

@@ -65,6 +65,10 @@ class IdColumnsInventoryStructuralTest {
                             + "habilitation.edition_id — a dump import recreates the stands, and a right "
                             + "naming a vanished stand opens nothing"),
             Map.entry(
+                    "avis_responsable.stand_id",
+                    "a stand a responsable's mails are set for; no key for the same reason as "
+                            + "habilitation_stand.stand_id"),
+            Map.entry(
                     "journal_action.acteur_id",
                     "an animateur id, or the id of the admin account (« admin » for the configuration's), or « mcp »"),
             Map.entry(

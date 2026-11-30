@@ -206,6 +206,8 @@ public class DatabaseDumpService {
      *       right covers: part of the right it hangs from, with the same reason.
      *       Not even a foreign key to {@code stand}, which a restore deletes and
      *       recreates.</li>
+     *   <li>{@code avis_responsable} — what those rights are mailed, with the
+     *       same reason: part of the right.</li>
      *   <li>{@code solver_job} — the solve history, and the remote solves
      *       followed again at startup. A restore would make the receiving
      *       instance follow somebody else's solves.</li>
@@ -273,6 +275,7 @@ public class DatabaseDumpService {
             "compte_jeton",
             "compte_defi",
             "habilitation_stand",
+            "avis_responsable",
             "solver_job",
             "journal_action",
             "verification_besoin",

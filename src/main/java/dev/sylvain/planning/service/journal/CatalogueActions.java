@@ -151,6 +151,7 @@ public final class CatalogueActions {
     private static final String PARAMETRES_METEO_MODIFIES = "PARAMETRES_METEO_MODIFIES";
     private static final String CONTACT_ORGANISATION_MODIFIE = "CONTACT_ORGANISATION_MODIFIE";
     private static final String REGLAGE_RESPONSABLES_MODIFIE = "REGLAGE_RESPONSABLES_MODIFIE";
+    private static final String AVIS_RESPONSABLES_MODIFIES = "AVIS_RESPONSABLES_MODIFIES";
     private static final String CONTRAINTE_ACTIVEE = "CONTRAINTE_ACTIVEE";
     private static final String CONTRAINTE_DESACTIVEE = "CONTRAINTE_DESACTIVEE";
     private static final String CONTRAINTE_PONDEREE = "CONTRAINTE_PONDEREE";
@@ -431,6 +432,7 @@ public final class CatalogueActions {
                 REGLAGE_RESPONSABLES_MODIFIE,
                 "Visibilité des noms pour les responsables de stand modifiée",
                 Entite.PARAMETRES);
+        action(AVIS_RESPONSABLES_MODIFIES, "Mails aux responsables de stand modifiés", Entite.PARAMETRES);
         changesData(CONTRAINTE_ACTIVEE, "Contrainte activée", Entite.PARAMETRES);
         changesData(CONTRAINTE_DESACTIVEE, "Contrainte désactivée", Entite.PARAMETRES);
         changesData(CONTRAINTE_PONDEREE, "Poids d'une contrainte modifié", Entite.PARAMETRES);
@@ -666,6 +668,7 @@ public final class CatalogueActions {
         route("WeatherResource#update", PARAMETRES_METEO_MODIFIES);
         route("ParametresResource#updateContactOrganisation", CONTACT_ORGANISATION_MODIFIE);
         route("ReglageResponsablesResource#put", REGLAGE_RESPONSABLES_MODIFIE);
+        route("ReglageResponsablesResource#putAvis", AVIS_RESPONSABLES_MODIFIES);
         route("ConstraintResource#setActif", CONTRAINTE_ACTIVEE);
         route("ConstraintResource#setPoids", CONTRAINTE_PONDEREE);
         route("ConstraintResource#setNiveau", CONTRAINTE_NIVEAU);

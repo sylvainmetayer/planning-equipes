@@ -269,6 +269,11 @@ api.ReferenceDataResource$ImportTargetView.existe
 api.ReferenceDataResource$ScenarioValidationResult.avertissements
 api.ReferenceDataResource$ScenarioValidationResult.erreurs
 api.ReferenceDataResource$ScenarioValidationResult.valide
+api.ReglageResponsablesResource$AvisDemande.alerte
+api.ReglageResponsablesResource$AvisDemande.habilitationId
+api.ReglageResponsablesResource$AvisDemande.modifieLe
+api.ReglageResponsablesResource$AvisDemande.resume
+api.ReglageResponsablesResource$AvisDemande.standId
 api.SolverJobResource$Heartbeat.at
 api.SolverJobResource$JobView.arreteLe
 api.SolverJobResource$JobView.arretePar
@@ -2111,6 +2116,13 @@ service.referentiel.WrittenStand.avertissements
 service.referentiel.WrittenStand.stand
 service.referentiel.WrittenVerrouillage.avertissements
 service.referentiel.WrittenVerrouillage.verrouillage
+service.responsable.AvisResponsableService$Ligne.alerte
+service.responsable.AvisResponsableService$Ligne.compteLibelle
+service.responsable.AvisResponsableService$Ligne.habilitationId
+service.responsable.AvisResponsableService$Ligne.modifieLe
+service.responsable.AvisResponsableService$Ligne.resume
+service.responsable.AvisResponsableService$Ligne.standId
+service.responsable.AvisResponsableService$Ligne.standNom
 service.responsable.ContactResponsable.email
 service.responsable.ContactResponsable.telephone
 service.responsable.ReglageNoms.nomsVisibles

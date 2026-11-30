@@ -121,6 +121,22 @@ public class EnvoiPlanningRepository {
         });
     }
 
+    /** The publications somebody was actually written to or deferred on: the ones the organisation announced. */
+    public java.util.Set<Long> announcedSnapshots() {
+        return scope.read("Failed to read the announced publications", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(connection, """
+                    SELECT DISTINCT snapshot_id FROM envoi_planning
+                    WHERE edition_id = ? AND nature = 'PUBLICATION' AND statut <> 'EXCLU' AND snapshot_id IS NOT NULL""");
+                    ResultSet rs = ps.executeQuery()) {
+                java.util.Set<Long> ids = new java.util.HashSet<>();
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+                return ids;
+            }
+        });
+    }
+
     /**
      * The delivery that stands for each person — what the Diffuser table shows
      * as « état de l'envoi », what the home screen counts as failures and what
