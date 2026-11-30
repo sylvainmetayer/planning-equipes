@@ -141,7 +141,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.planning.maintenant:Pendant l'événement, la page s'ouvre sur la journée du jour : en tête, votre poste en cours ou le prochain, et la pause qu'il vous reste à prendre. Les journées passées sont repliées derrière « Voir les journées passées ». Un poste qui passe minuit reste affiché comme en cours jusqu'à son heure de fin.`,
+          text: $localize`:@@espace.aide.planning.maintenant:Pendant l'événement, la page s'ouvre sur la journée de votre poste en cours ou du prochain : en tête, ce poste avec son heure de fin et son lieu — touchez-le pour ouvrir sa journée —, et la pause qu'il vous reste à prendre. Les journées passées restent dans la bande des jours. Un poste qui passe minuit reste affiché comme en cours jusqu'à son heure de fin.`,
         },
         {
           kind: 'paragraph',
@@ -329,7 +329,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.recues.intro:Les demandes qui vous sont adressées s'affichent en haut de « Mes échanges », sous « Demandes reçues ». Lisez le créneau qu'on vous propose de reprendre et, s'il y en a un, celui qu'on vous prend en contrepartie.`,
+          text: $localize`:@@espace.aide.recues.intro:Les demandes qui vous sont adressées s'affichent en haut de « Échanges », sous « Demandes reçues ». Lisez le créneau qu'on vous propose de reprendre et, s'il y en a un, celui qu'on vous prend en contrepartie.`,
         },
         {
           kind: 'list',
@@ -344,7 +344,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
       id: 'declarer-disponibilites',
       icon: 'event_available',
       question: $localize`:@@espace.aide.dispo.question:Comment je dis quand je ne peux pas venir ?`,
-      resume: $localize`:@@espace.aide.dispo.resume:Dans « Mes disponibilités », tant que l'organisation a ouvert la collecte.`,
+      resume: $localize`:@@espace.aide.dispo.resume:Dans « Disponibilités », tant que l'organisation a ouvert la collecte.`,
       cible: 'disponibilites',
       blocks: [
         {
@@ -354,8 +354,8 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         {
           kind: 'paragraph',
           text: signalements
-            ? $localize`:@@espace.aide.dispo.onglets:Les onglets « Mes disponibilités » et « Covoiturage » n'apparaissent que pendant la collecte, et un bandeau sous les onglets l'annonce quand elle s'ouvre. Le reste du temps, il n'y a rien à y faire : un empêchement se signale avec « Je ne pourrai pas venir ».`
-            : $localize`:@@espace.aide.dispo.ongletsSansSignalement:Les onglets « Mes disponibilités » et « Covoiturage » n'apparaissent que pendant la collecte, et un bandeau sous les onglets l'annonce quand elle s'ouvre. Le reste du temps, il n'y a rien à y faire : un empêchement se dit directement à l'organisation.`,
+            ? $localize`:@@espace.aide.dispo.onglets:Les onglets « Disponibilités » et « Covoiturage » n'apparaissent que pendant la collecte, et un bandeau sous les onglets l'annonce quand elle s'ouvre. Le reste du temps, il n'y a rien à y faire : un empêchement se signale avec « Je ne pourrai pas venir ».`
+            : $localize`:@@espace.aide.dispo.ongletsSansSignalement:Les onglets « Disponibilités » et « Covoiturage » n'apparaissent que pendant la collecte, et un bandeau sous les onglets l'annonce quand elle s'ouvre. Le reste du temps, il n'y a rien à y faire : un empêchement se dit directement à l'organisation.`,
         },
         {
           kind: 'steps',
@@ -417,7 +417,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.covoiturage.planning:Une fois le planning publié, « Mon planning » indique jour par jour si vos horaires sont les mêmes que ceux de votre covoiturage.`,
+          text: $localize`:@@espace.aide.covoiturage.planning:Une fois le planning publié, « Planning » indique jour par jour si vos horaires sont les mêmes que ceux de votre covoiturage.`,
         },
       ],
     },
@@ -432,7 +432,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
           blocks: [
             {
               kind: 'paragraph',
-              text: $localize`:@@espace.aide.empechement.geste:Dans « Mon planning », ouvrez la journée concernée : « Je ne pourrai pas venir » signale toute la journée, et le même bouton sur la carte d'un poste ne signale que celui-là. Un motif est proposé (raison personnelle, transport, autre), mais vous pouvez ne pas le préciser. Le geste reste ouvert toute l'édition, même quand la collecte et la foire sont fermées.`,
+              text: $localize`:@@espace.aide.empechement.geste:Dans « Planning », ouvrez la journée concernée : « Je ne pourrai pas venir sur ce poste », sur sa carte, signale ce poste ; quand la journée en compte plusieurs, « Je ne pourrai pas venir », sous les postes, signale toute la journée. Un motif est proposé (raison personnelle, transport, autre), mais vous pouvez ne pas le préciser. Le geste reste ouvert toute l'édition, même quand la collecte et la foire sont fermées.`,
             },
             {
               kind: 'paragraph',
@@ -462,7 +462,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
           ? [
               {
                 kind: 'paragraph' as const,
-                text: $localize`:@@espace.aide.foire.suite:Un empêchement après la fermeture ? « Je ne pourrai pas venir », dans « Mon planning », reste ouvert : l'organisation est prévenue aussitôt.`,
+                text: $localize`:@@espace.aide.foire.suite:Un empêchement après la fermeture ? « Je ne pourrai pas venir », dans « Planning », reste ouvert : l'organisation est prévenue aussitôt.`,
               },
             ]
           : []),

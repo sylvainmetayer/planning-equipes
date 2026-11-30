@@ -65,7 +65,7 @@ test.describe('espace animateur', () => {
       page.getByText("Ce lien n'est pas (ou plus) valide", { exact: false }),
     ).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Mon planning' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Planning' })).toHaveCount(0);
   });
 
   test("sans session, le lien mène à l'écran du code d'accès — pas au planning", async ({
@@ -124,7 +124,7 @@ test.describe('espace animateur', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('main#contenu')).toBeFocused();
 
-    await page.getByRole('link', { name: 'Mes échanges' }).click();
+    await page.getByRole('link', { name: 'Échanges', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Mes échanges' })).toBeVisible();
     await expect(page.locator('main#contenu')).toBeFocused();
   });
@@ -208,7 +208,7 @@ test.describe('espace animateur', () => {
     // (issue #245) : son espace montre toujours son stand d'origine.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Acceptée').first()).toBeVisible();
-    await page.getByRole('link', { name: 'Mon planning' }).click();
+    await page.getByRole('link', { name: 'Planning', exact: true }).click();
     // Sur les cartes de journée, et pas n'importe où sur la page : depuis
     // #532, le bandeau « Ce qui a changé pour vous » rejoue les phrases de la
     // publication, qui nomment le stand elles aussi. Ce qui se vérifie ici est
@@ -370,26 +370,32 @@ test.describe('espace animateur', () => {
   });
 
   /**
-   * Sur 390 px, le poste en cours ou le prochain est lisible sans défiler : en
-   * première ligne, au-dessus des onglets, et la première carte de la journée
-   * tient elle aussi dans l'écran — elle était à 735 px, sous la navigation, les
-   * onglets, trois boutons de téléchargement et la confirmation.
+   * Sur 360 × 640, le poste en cours ou le prochain est lisible sans défiler :
+   * en première ligne, au-dessus des onglets, et la première carte de la
+   * journée tient elle aussi dans l'écran, au-dessus de la barre épinglée —
+   * elle était sous le pli, derrière la navigation sur deux rangées et le
+   * bouton « Je ne pourrai pas venir ».
    */
-  test('sur un téléphone de 390 px, le prochain poste se lit sans défiler', async ({ page }) => {
+  test('sur un téléphone de 360 px, le prochain poste se lit sans défiler', async ({ page }) => {
     await ouvrirSessionEspace(page.request, jeton, EMAIL_ALICE);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/animateur/${jeton}`);
 
     const carte = page.locator('.espace-poste-carte').first();
     await expect(carte).toBeVisible();
     const boite = await carte.boundingBox();
     expect(boite, "la carte n'a pas de boîte").not.toBeNull();
-    expect(boite!.y).toBeLessThan(844);
-    // Hors collecte, ses deux guichets n'existent pas : une rangée, quatre onglets (dont « Mes contacts »).
+    // Son horaire au moins, au-dessus de la barre épinglée (environ 70 px).
+    expect(boite!.y + 40).toBeLessThan(640 - 70);
+    // Hors collecte, ses deux guichets n'existent pas : quatre onglets, sur une seule rangée.
     const nav = page.getByRole('navigation', { name: 'Espace animateur' });
     await expect(nav.getByRole('link')).toHaveCount(4);
-    await expect(nav.getByRole('link', { name: 'Mes contacts' })).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: 'Mes disponibilités' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Urgence' })).toHaveCount(1);
+    await expect(nav.getByRole('link', { name: 'Disponibilités' })).toHaveCount(0);
+    const liens = await nav
+      .getByRole('link')
+      .evaluateAll((all) => all.map((lien) => Math.round(lien.getBoundingClientRect().top)));
+    expect(new Set(liens).size, 'la navigation tient sur une rangée').toBe(1);
   });
 
   /** Le bouton épinglé ne recouvre rien : en bas de page, le dernier contenu est au-dessus de lui. */

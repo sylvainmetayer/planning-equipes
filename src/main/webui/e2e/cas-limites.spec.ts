@@ -205,7 +205,7 @@ test.describe('cas limites', () => {
     // under all three tabs since issue #615, so the day one answers here; the
     // ICS file is a fallback of the subscription's panel, one fold further.
     // The two PDF layouts sit in the « Emporter » menu of the tab row.
-    await page.getByRole('link', { name: 'Mon planning' }).click();
+    await page.getByRole('link', { name: 'Planning', exact: true }).click();
     await page.getByRole('button', { name: 'Emporter mon planning' }).click();
     await expect(page.getByRole('menuitem', { name: 'Livret PDF' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Feuille recto-verso' })).toBeVisible();
@@ -229,7 +229,7 @@ test.describe('cas limites', () => {
     await expect(pageEchanges.locator('.guichet-etat')).toContainText('Foire au planning ouverte');
     await pageEchanges.context().close();
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.getByRole('link', { name: 'Mes échanges' }).click();
+    await page.getByRole('link', { name: 'Échanges', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Ajouter à la liste' })).toBeVisible();
   });
 

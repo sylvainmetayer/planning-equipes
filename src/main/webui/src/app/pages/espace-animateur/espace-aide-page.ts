@@ -80,13 +80,13 @@ export class EspaceAidePage {
   protected targetLabel(target: EspaceHelpTarget): string {
     switch (target) {
       case 'echanges':
-        return $localize`:@@espace.nav.echanges:Mes échanges`;
+        return $localize`:@@espace.nav.echanges:Échanges`;
       case 'disponibilites':
-        return $localize`:@@espace.nav.disponibilites:Mes disponibilités`;
+        return $localize`:@@espace.nav.disponibilites:Disponibilités`;
       case 'covoiturage':
         return $localize`:@@espace.nav.covoiturage:Covoiturage`;
       default:
-        return $localize`:@@espace.nav.planning:Mon planning`;
+        return $localize`:@@espace.nav.planning:Planning`;
     }
   }
 }

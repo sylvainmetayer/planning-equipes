@@ -139,7 +139,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `/animateur/:jeton/covoiturage` (« Covoiturage » — « Je viens avec… », asked
   for apart from the declaration on the same collection window, read-only
   outside it) and `/animateur/:jeton/aide`. The espace's navigation is one row
-  — Mon planning · Mes échanges · Aide — and offers the two collection pages
+  — Planning · Échanges · Urgence · Aide, short labels so four fit a 360 px
+  phone, scrolling sideways beyond — and offers the two collection pages
   only while the collection is open (`collecteOuverte` of the espace view; the
   routes stay served, for a link already sent). « En ce moment / prochain
   poste », the confirmation band and what changed sit above the planning's
