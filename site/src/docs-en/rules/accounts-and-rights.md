@@ -21,7 +21,7 @@ The **reader** right gives the same view as an organiser, read-only: it consults
 
 ## Give access to a stand manager
 
-The **stand manager** sees, read-only, the hours and the seats to fill of their stand: the **published** schedule, of the active edition only. They have a screen of their own ("My stand"), which opens on the current day (the shift under way, the next one, the seats to fill), with one tab per stand when they have several, and a sheet to print. The organisation's phone number and address, those of Settings, *Edition* tab, are offered there as links to tap to say someone is missing.
+The **stand manager** sees, read-only, the hours and the seats to fill of their stand: the **published** schedule, of the active edition only. They have a screen of their own ("My stand"), which opens on the current day (the shift under way, the next one, the seats to fill), with one tab per stand when they have several, and a sheet to print: the day's (today by default), on one page and readable from two metres away, or the whole event's. The organisation's phone number and address, those of Settings, *Edition* tab, are offered there as links to tap to say someone is missing.
 
 ![The My stand screen of a stand manager](/images/fr/docs/responsable.webp "What a stand manager sees: their stand, their timeslots, their empty seats")
 

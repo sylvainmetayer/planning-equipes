@@ -91,7 +91,11 @@
             <mat-card-actions>
               <button matButton type="button" (click)="imprimer(stand)">
                 <mat-icon>print</mat-icon>
-                <ng-container i18n="@@responsable.affichette">Affichette à imprimer</ng-container>
+                <ng-container i18n="@@responsable.affichette">Affichette du jour à imprimer</ng-container>
+              </button>
+              <button matButton type="button" (click)="imprimer(stand, 'tout')">
+                <mat-icon>calendar_month</mat-icon>
+                <ng-container i18n="@@responsable.affichetteTout">Affichette de tout l'événement</ng-container>
               </button>
             </mat-card-actions>
           }

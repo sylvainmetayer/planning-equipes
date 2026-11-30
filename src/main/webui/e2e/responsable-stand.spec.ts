@@ -58,7 +58,7 @@ test('horaires seuls : aucun nom, un seul stand, puis les noms une fois activés
   await expect(page.getByRole('heading', { level: 2, name: 'Stand E2E un' })).toBeVisible();
   await expect(page.getByText(/10:00\s*–\s*12:00/)).toBeVisible();
   await expect(page.getByText('Complet (1/1)')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Affichette à imprimer' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Affichette du jour à imprimer' })).toBeVisible();
 
   const sansNoms = async () => {
     // Neither the screen nor the JSON the screen reads carries a name, nor the other stand.
@@ -104,9 +104,9 @@ test("l'affichette du stand se télécharge", async ({ page }) => {
   await connecterCompteLocal(page, compte);
   await expect(page.getByRole('heading', { level: 2, name: 'Stand E2E un' })).toBeVisible();
   const prevu = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Affichette à imprimer' }).click();
+  await page.getByRole('button', { name: 'Affichette du jour à imprimer' }).click();
   const fichier = await prevu;
-  expect(fichier.suggestedFilename()).toBe('affichette-stand.pdf');
+  expect(fichier.suggestedFilename()).toMatch(/^affichette-Stand-E2E-un-\d{4}-\d{2}-\d{2}\.pdf$/);
   const octets = readFileSync(await fichier.path());
   expect(octets.subarray(0, 4).toString('latin1')).toBe('%PDF');
   expect(octets.length).toBeGreaterThan(500);

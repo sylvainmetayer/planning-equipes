@@ -135,7 +135,14 @@ describe('ResponsablePage', () => {
     const { api } = setup(() => Promise.resolve({ stands: [STAND] }));
     const fixture = await render();
     await fixture.componentInstance['imprimer'](STAND);
-    expect(api.affichette).toHaveBeenCalledWith('S1');
+    expect(api.affichette).toHaveBeenCalledWith('S1', undefined);
+  });
+
+  it('prints the whole event as the second choice', async () => {
+    const { api } = setup(() => Promise.resolve({ stands: [STAND] }));
+    const fixture = await render();
+    await fixture.componentInstance['imprimer'](STAND, 'tout');
+    expect(api.affichette).toHaveBeenCalledWith('S1', 'tout');
   });
 
   it('notifies the error when the sheet cannot be printed', async () => {
@@ -226,7 +233,7 @@ describe('ResponsablePage', () => {
     it('offers no sheet to print while nothing is published', async () => {
       setup(() => Promise.resolve({ publieLe: null, stands: [STAND] }));
       const fixture = await render();
-      expect(text(fixture)).not.toContain('Affichette à imprimer');
+      expect(text(fixture)).not.toContain('Affichette du jour à imprimer');
     });
 
     it('says the event is over once every shift has ended', async () => {

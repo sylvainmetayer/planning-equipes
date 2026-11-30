@@ -119,6 +119,10 @@ public class PdfTheme {
     private final Font bandeauFont;
     private final Font compteurFont;
     private final Font effectifFont;
+    private final Font affichetteJourFont;
+    private final Font affichetteHeureFont;
+    private final Font affichetteNomsFont;
+    private final Font affichetteAlerteFont;
     private final Font lienFont;
     private final Font lienLabelFont;
     private final Font lienCourantFont;
@@ -200,6 +204,11 @@ public class PdfTheme {
         this.bandeauFont = new Font(Font.HELVETICA, 7.5f, Font.BOLD, this.accent);
         this.compteurFont = new Font(Font.HELVETICA, 11, Font.BOLD, this.accent);
         this.effectifFont = new Font(Font.HELVETICA, 20, Font.BOLD, this.headline);
+        // The stand sheet is read from two metres: hours at 24 points, names and staffing at 18.
+        this.affichetteJourFont = new Font(Font.HELVETICA, 20, Font.BOLD, this.headline);
+        this.affichetteHeureFont = new Font(Font.HELVETICA, 24, Font.BOLD, this.headline);
+        this.affichetteNomsFont = new Font(Font.HELVETICA, 18, Font.NORMAL, this.headline);
+        this.affichetteAlerteFont = new Font(Font.HELVETICA, 18, Font.BOLD, this.accent);
         this.lienFont = new Font(Font.HELVETICA, 9, Font.BOLD, this.accent);
         this.lienLabelFont = new Font(Font.HELVETICA, 7, Font.NORMAL, this.muted);
         this.lienCourantFont = new Font(Font.HELVETICA, 9, Font.BOLD, this.headline);
@@ -359,6 +368,22 @@ public class PdfTheme {
 
     Font compteurFont() {
         return compteurFont;
+    }
+
+    Font affichetteJourFont() {
+        return affichetteJourFont;
+    }
+
+    Font affichetteHeureFont() {
+        return affichetteHeureFont;
+    }
+
+    Font affichetteNomsFont() {
+        return affichetteNomsFont;
+    }
+
+    Font affichetteAlerteFont() {
+        return affichetteAlerteFont;
     }
 
     Font effectifFont() {

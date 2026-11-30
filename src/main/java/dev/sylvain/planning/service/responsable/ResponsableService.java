@@ -12,6 +12,7 @@ import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.Habilitation;
 import dev.sylvain.planning.service.compte.RoleHabilitation;
 import dev.sylvain.planning.service.edition.EditionRepository;
+import dev.sylvain.planning.service.espace.JourJClock;
 import dev.sylvain.planning.service.export.ExportProvenance;
 import dev.sylvain.planning.service.export.StandAffichettePdf;
 import dev.sylvain.planning.service.publication.PlanPublieService;
@@ -23,6 +24,7 @@ import dev.sylvain.planning.service.solve.SeatSplit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,6 +62,7 @@ public class ResponsableService {
     private final ReglageResponsableRepository reglages;
     private final ExportProvenance provenance;
     private final StandAffichettePdf affichette;
+    private final JourJClock clock;
 
     @Inject
     public ResponsableService(
@@ -69,7 +72,8 @@ public class ResponsableService {
             ReferenceDataService referenceDataService,
             ReglageResponsableRepository reglages,
             ExportProvenance provenance,
-            StandAffichettePdf affichette) {
+            StandAffichettePdf affichette,
+            JourJClock clock) {
         this.editions = editions;
         this.editionContext = editionContext;
         this.planPublieService = planPublieService;
@@ -77,6 +81,7 @@ public class ResponsableService {
         this.reglages = reglages;
         this.provenance = provenance;
         this.affichette = affichette;
+        this.clock = clock;
     }
 
     /** The stands of the caller's rights on the active edition, with their published shifts. */
@@ -106,18 +111,50 @@ public class ResponsableService {
         return new ContactResponsable(contact.telephone(), contact.email());
     }
 
-    /** The sheet of one stand of the caller's scope: 404 when it is not theirs, whatever the reason. */
-    public byte[] affichette(Compte compte, String standId) {
+    /** A sheet ready to serve, with the name its file is saved under. */
+    public record Affichette(byte[] pdf, String fileName) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Affichette autre
+                    && java.util.Arrays.equals(pdf, autre.pdf)
+                    && java.util.Objects.equals(fileName, autre.fileName);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * java.util.Arrays.hashCode(pdf) + java.util.Objects.hashCode(fileName);
+        }
+
+        @Override
+        public String toString() {
+            return "Affichette[" + fileName + ", " + pdf.length + " bytes]";
+        }
+    }
+
+    /**
+     * The sheet of one stand of the caller's scope: 404 when it is not theirs, whatever the reason.
+     *
+     * @param jour absent, the day the server's clock calls today; {@code tout} for the whole event;
+     *             otherwise an ISO date. Shifts come from the very view the screen shows.
+     */
+    public Affichette affichette(Compte compte, String standId, String jour) {
         Lecture lecture = read(compte, standId).orElseThrow(ResponsableService::outOfScope);
         if (lecture.vue().stands().isEmpty()) {
             throw outOfScope();
         }
         StandResponsable stand = lecture.vue().stands().getFirst();
+        LocalDate day = "tout".equals(jour)
+                ? null
+                : jour == null || jour.isBlank()
+                        ? editionContext.executeIn(lecture.editionId(), clock::today)
+                        : parseDay(jour);
         StandAffichettePdf.Contenu contenu = new StandAffichettePdf.Contenu(
                 stand.standNom(),
                 stand.emplacementNom(),
                 stand.nominatif(),
+                day,
                 stand.vacations().stream()
+                        .filter(v -> day == null || v.debut().toLocalDate().equals(day))
                         .map(v -> new StandAffichettePdf.Vacation(
                                 v.debut(),
                                 v.fin(),
@@ -127,7 +164,17 @@ public class ResponsableService {
                                         .map(p -> (nonNull(p.prenom()) + " " + nonNull(p.nom())).trim())
                                         .toList()))
                         .toList());
-        return editionContext.executeIn(lecture.editionId(), () -> affichette.render(contenu, provenance.publiee()));
+        return new Affichette(
+                editionContext.executeIn(lecture.editionId(), () -> affichette.render(contenu, provenance.publiee())),
+                StandAffichettePdf.fileName(stand.standNom(), day));
+    }
+
+    private static LocalDate parseDay(String jour) {
+        try {
+            return LocalDate.parse(jour);
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new BusinessError.Invalid("Jour illisible : attendu AAAA-MM-JJ, ou « tout ».");
+        }
     }
 
     private static BusinessError.NotFound outOfScope() {

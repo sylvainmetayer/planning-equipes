@@ -18,7 +18,7 @@ Le droit **lecteur** donne la même vue qu'un organisateur, en lecture seule : i
 
 ## Donner accès à un responsable de stand
 
-Le **responsable de stand** voit, en lecture seule, les horaires et les places à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand »), qui s'ouvre sur le jour en cours (la vacation en cours, la suivante, les places à pourvoir), avec un onglet par stand quand il en a plusieurs, et d'une affichette à imprimer. Un numéro et une adresse de l'organisation, ceux de Paramètres, onglet *Édition*, y sont proposés en liens à toucher pour dire qu'il manque quelqu'un.
+Le **responsable de stand** voit, en lecture seule, les horaires et les places à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand »), qui s'ouvre sur le jour en cours (la vacation en cours, la suivante, les places à pourvoir), avec un onglet par stand quand il en a plusieurs, et d'une affichette à imprimer : celle du jour (aujourd'hui par défaut), sur une page, lisible à deux mètres, ou celle de tout l'événement. Un numéro et une adresse de l'organisation, ceux de Paramètres, onglet *Édition*, y sont proposés en liens à toucher pour dire qu'il manque quelqu'un.
 
 ![L'écran Mon stand d'un responsable de stand](/images/fr/docs/responsable.webp "Ce que voit un responsable de stand : son stand, ses créneaux, ses places vides")
 

@@ -267,7 +267,7 @@ class ResponsableResourceTest {
     @Test
     void theSheetFollowsTheSameSettingAsTheScreen() throws Exception {
         byte[] sans = given().header("Authorization", bearer())
-                .get("/api/responsable/stands/RESP-S1/affichette.pdf")
+                .get("/api/responsable/stands/RESP-S1/affichette.pdf?jour=tout")
                 .then()
                 .statusCode(200)
                 .contentType("application/pdf")
@@ -277,7 +277,7 @@ class ResponsableResourceTest {
 
         reglages.replace(new ReglagesResponsables(new ReglageNoms(true, null), Map.of()));
         byte[] avec = given().header("Authorization", bearer())
-                .get("/api/responsable/stands/RESP-S1/affichette.pdf")
+                .get("/api/responsable/stands/RESP-S1/affichette.pdf?jour=tout")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -285,14 +285,14 @@ class ResponsableResourceTest {
         assertThat(textOf(avec)).contains("Alice Martin").doesNotContain("Bruno", S2);
 
         given().header("Authorization", bearer())
-                .get("/api/responsable/stands/RESP-S2/affichette.pdf")
+                .get("/api/responsable/stands/RESP-S2/affichette.pdf?jour=tout")
                 .then()
                 .statusCode(404);
 
         reglages.replace(new ReglagesResponsables(
                 new ReglageNoms(true, Instant.now().plus(1, ChronoUnit.DAYS)), Map.of()));
         byte[] attendu = given().header("Authorization", bearer())
-                .get("/api/responsable/stands/RESP-S1/affichette.pdf")
+                .get("/api/responsable/stands/RESP-S1/affichette.pdf?jour=tout")
                 .then()
                 .statusCode(200)
                 .extract()
@@ -371,7 +371,7 @@ class ResponsableResourceTest {
                 .then()
                 .header("Cache-Control", "no-store");
         given().header("Authorization", bearer())
-                .get("/api/responsable/stands/RESP-S1/affichette.pdf")
+                .get("/api/responsable/stands/RESP-S1/affichette.pdf?jour=tout")
                 .then()
                 .header("Cache-Control", "no-store");
     }
