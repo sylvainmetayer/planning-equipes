@@ -1,5 +1,5 @@
 // The auto-saved draft of the long admin forms — fiche animateur, stand,
-// consigne: a net against the accident (a tab closed, a session expired, a
+// consigne, manual adjustment: a net against the accident (a tab closed, a session expired, a
 // reload), never a workspace. Nothing here reaches the server, the history,
 // an export or the MCP; see site/src/docs/installer/rgpd.md §7 for where each draft lives and
 // how long.
@@ -22,7 +22,7 @@ export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 
 };
 
 /** The forms that keep a draft. */
-export type DraftFormType = 'animateur' | 'stand' | 'consigne';
+export type DraftFormType = 'animateur' | 'stand' | 'consigne' | 'ajustement';
 
 /**
  * Bumped whenever a draft's shape changes: an envelope of another version is
@@ -75,7 +75,8 @@ export const LOCAL_DRAFT_STORAGE = new InjectionToken<DraftStorage | null>('LOCA
 });
 
 /**
- * Where the fiche animateur's draft lives, and it alone: sessionStorage,
+ * Where the drafts naming people live — the fiche animateur's, and a manual
+ * adjustment's (the animateurs it concerns, a free-text reason): sessionStorage,
  * which dies with the tab. An identity, a birth date — hence a minor's status
  * — and an e-mail must not stay on a shared régie computer once the browser
  * is closed.

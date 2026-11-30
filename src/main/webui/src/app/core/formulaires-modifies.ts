@@ -37,7 +37,7 @@ export interface UnsavedEntry {
 /** A stored draft older than this is not « being typed » any more. */
 export const RECENT_DRAFT_MS = 10 * 60 * 1000;
 
-const DRAFT_TYPES: readonly DraftFormType[] = ['animateur', 'stand', 'consigne'];
+const DRAFT_TYPES: readonly DraftFormType[] = ['animateur', 'stand', 'consigne', 'ajustement'];
 
 /**
  * How an unsaved entry is named: the form and the record's id — never an
@@ -54,6 +54,10 @@ export function unsavedEntryLabel(type: DraftFormType, recordId: string | null):
       return isNew
         ? $localize`:@@saisies.label.standNouveau:un nouveau stand`
         : $localize`:@@saisies.label.stand:la fiche du stand ${recordId}:id:`;
+    case 'ajustement':
+      return isNew
+        ? $localize`:@@saisies.label.ajustementNouveau:un nouvel ajustement manuel`
+        : $localize`:@@saisies.label.ajustement:l'ajustement ${recordId}:id:`;
     default: {
       // A consigne's record id is `<mode>.<date>`: the date is what the user knows it by.
       const date = isNew ? '' : recordId.slice(recordId.indexOf('.') + 1);
@@ -173,6 +177,10 @@ export class ModifiedFormsRegistry {
       case 'stand': {
         const stands = this.injector.get(ReferenceDataStore).stands();
         return stands.length === 0 ? null : stands.some((row) => row.id === recordId);
+      }
+      case 'ajustement': {
+        const contraintes = this.injector.get(ReferenceDataStore).contraintes();
+        return contraintes.length === 0 ? null : contraintes.some((row) => row.id === recordId);
       }
       default: {
         const consignes = this.injector.get(ConsignesStore);

@@ -12,6 +12,8 @@ import { SolverJobService } from '../../core/solver-job.service';
 import { Animateur, ContrainteAdHoc, TypeContrainteAdHoc } from '../../core/models';
 import { animateurNames, labelsOf } from '../../core/reference-labels';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
+import { DraftBanner, FormDraft } from '../../shared/brouillon-dialog';
+import { StatusMessage } from '../../shared/status-message';
 
 const CONTRAINTE_TYPE_VALUES: TypeContrainteAdHoc[] = [
   'INCOMPATIBILITE',
@@ -51,7 +53,7 @@ export function adHocDescription(
   return names.length ? `${type} — ${names.join(', ')}` : type;
 }
 
-interface ContrainteDraft {
+export interface ContrainteDraft {
   id: string;
   type: TypeContrainteAdHoc;
   creneauId: number | '';
@@ -76,7 +78,9 @@ export interface AdHocConstraintFormData {
 @Component({
   selector: 'app-ad-hoc-constraint-form-dialog',
   imports: [
+    DraftBanner,
     HhmmPipe,
+    StatusMessage,
     FormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -101,7 +105,24 @@ export class AdHocConstraintFormDialog {
   private readonly crud = inject(ReferenceCrudService);
 
   protected readonly editingId = signal<string | null>(this.data.contrainte?.id ?? null);
-  protected readonly draft = signal<ContrainteDraft>(toDraft(this.data.contrainte));
+  private readonly initial = toDraft(this.data.contrainte);
+  protected readonly draft = signal<ContrainteDraft>(this.initial);
+  /**
+   * The interrupted entry — a session expired over a long reason — in
+   * sessionStorage: it names animateurs, like the fiche animateur's.
+   */
+  protected readonly formDraft = new FormDraft<ContrainteDraft>({
+    type: 'ajustement',
+    recordId: this.data.contrainte?.id ?? null,
+    modifieLe: this.initial.modifieLe,
+    state: () => this.draft(),
+    modified: () => JSON.stringify(this.draft()) !== JSON.stringify(this.initial),
+    read: (raw) => readContrainteDraft(raw, this.data.contrainte?.id ?? null),
+    precondition: (draft) => draft.modifieLe,
+    apply: (draft) => this.draft.set(draft),
+    dialogRef: this.dialogRef,
+    cancelResult: false,
+  });
   /** Describes the adjustment as it was loaded, since it has no name to show. */
   protected readonly formTitle = computed(() => {
     const contrainte = this.data.contrainte;
@@ -146,11 +167,38 @@ export class AdHocConstraintFormDialog {
         $localize`:@@adHoc.entityLabel:Ajustement`,
         // Names animateurs: shown in the snack bar, the id in the notifications log.
         { text: adHocDescription(contrainte, this.store.animateurs()), personal: true },
+        // Reloaded over a concurrent write: what was typed waits as the draft.
+        () => this.formDraft.keep(),
       )
     ) {
+      this.formDraft.complete();
       this.dialogRef.close(true);
     }
   }
+}
+
+/**
+ * What the storage hands back, checked on its shape: `null` for anything the
+ * form could not hold, or for another adjustment than the one opened.
+ */
+export function readContrainteDraft(raw: unknown, recordId: string | null): ContrainteDraft | null {
+  if (typeof raw !== 'object' || raw === null) {
+    return null;
+  }
+  const draft = raw as Record<string, unknown>;
+  const valid =
+    typeof draft['id'] === 'string' &&
+    CONTRAINTE_TYPE_VALUES.includes(draft['type'] as TypeContrainteAdHoc) &&
+    (draft['creneauId'] === '' || typeof draft['creneauId'] === 'number') &&
+    typeof draft['standId'] === 'string' &&
+    typeof draft['raison'] === 'string' &&
+    Array.isArray(draft['animateurIds']) &&
+    draft['animateurIds'].every((id) => typeof id === 'string') &&
+    (draft['modifieLe'] === null || typeof draft['modifieLe'] === 'string');
+  if (!valid || (recordId !== null && draft['id'] !== recordId)) {
+    return null;
+  }
+  return draft as unknown as ContrainteDraft;
 }
 
 function toDraft(contrainte: ContrainteAdHoc | null): ContrainteDraft {

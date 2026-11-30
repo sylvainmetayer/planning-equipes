@@ -714,8 +714,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   outside a field), a chrome preference in `core/single-key-shortcuts.ts`
   offered by the `?` dialog and by Paramètres. Escape is
   deliberately not implemented: `MatDialog` already closes the topmost dialog.
-  The three forms that keep an auto-saved draft (fiche animateur, stand,
-  consigne) are the one exception, and it stays inside the dialog: they set
+  The four forms that keep an auto-saved draft (fiche animateur, stand,
+  consigne, manual adjustment) are the one exception, and it stays inside the dialog: they set
   `disableClose` and route Escape and the backdrop through
   `shared/brouillon-dialog.ts`, which asks before throwing a modified form
   away — through the dialog's own `keydownEvents()`, never a `document`
@@ -752,9 +752,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `core/derniere-visite` (a screen's previous visit, what « depuis votre
   dernière visite » counts from) or `core/panel-collapse` (a page panel, e.g. the
   solver's score curve). An unsaved entry is neither, and has its own module:
-  `core/brouillon-formulaire.ts` keeps the draft of the three long forms,
+  `core/brouillon-formulaire.ts` keeps the draft of the four long forms,
   scoped by edition, 24 h at most, sessionStorage for the fiche animateur and
-  never localStorage — its bounds are `site/src/docs/installer/rgpd.md` §7. What is typed and not
+  the manual adjustment — they name people — and never localStorage — its bounds are `site/src/docs/installer/rgpd.md` §7. What is typed and not
   saved is asked of one place, `core/formulaires-modifies.ts`, which those
   forms register with and the « Calculer » tab reads before a solve. The default of a control is
   the *absence* of its param, reading is tolerant (an unknown value falls back

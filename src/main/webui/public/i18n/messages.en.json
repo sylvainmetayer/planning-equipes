@@ -4754,6 +4754,8 @@
   "rowMenu.edit": "Edit {$nom}",
   "rowMenu.label": "Actions on {$nom}",
   "rowWarning.label": "To check since the last save:",
+  "saisies.label.ajustement": "adjustment {$id}",
+  "saisies.label.ajustementNouveau": "a new manual adjustment",
   "saisies.label.animateur": "the record of staff member {$id}",
   "saisies.label.animateurNouveau": "a new staff member",
   "saisies.label.consigne": "the consigne of {$date}",

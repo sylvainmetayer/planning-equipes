@@ -89,7 +89,8 @@ export class FormDraft<T> {
   /**
    * Where the draft lives, decided by the form type and nothing else: a fiche
    * animateur carries an identity, a birth date and an e-mail, and goes to
-   * sessionStorage — no caller can send it to localStorage by mistake.
+   * sessionStorage, and so does a manual adjustment naming people — no
+   * caller can send it to localStorage by mistake.
    */
   private readonly storage: DraftStorage | null;
   private readonly _found = signal<DraftEnvelope<T> | null>(null);
@@ -127,7 +128,9 @@ export class FormDraft<T> {
   constructor(private readonly options: FormDraftOptions<T>) {
     this.key = draftKey(options.type, options.recordId);
     this.storage = inject(
-      options.type === 'animateur' ? SESSION_DRAFT_STORAGE : LOCAL_DRAFT_STORAGE,
+      options.type === 'animateur' || options.type === 'ajustement'
+        ? SESSION_DRAFT_STORAGE
+        : LOCAL_DRAFT_STORAGE,
     );
     this.modified = computed(() => options.modified());
     this.conflict = computed(() => {
