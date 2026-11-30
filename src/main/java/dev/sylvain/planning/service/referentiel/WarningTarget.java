@@ -43,8 +43,10 @@ public record WarningTarget(TargetScreen screen, List<String> ids) {
      */
     static List<WarningTarget> of(TypeAvertissement type, List<String> ids) {
         return switch (type) {
-            case INDISPONIBILITE_HORS_EVENEMENT, MINEUR_SANS_REPRESENTANT, ARRIVEE_GROUPEE_JOURS_DIVERGENTS ->
-                List.of(new WarningTarget(TargetScreen.ANIMATEURS, ids));
+            case INDISPONIBILITE_HORS_EVENEMENT,
+                    MINEUR_SANS_REPRESENTANT,
+                    ARRIVEE_GROUPEE_JOURS_DIVERGENTS,
+                    AGE_TRES_BAS -> List.of(new WarningTarget(TargetScreen.ANIMATEURS, ids));
             case INDISPONIBILITE_JOUR_SANS_CRENEAU ->
                 List.of(
                         new WarningTarget(TargetScreen.ANIMATEURS, ids),

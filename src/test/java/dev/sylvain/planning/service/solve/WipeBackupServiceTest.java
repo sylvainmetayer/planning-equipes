@@ -377,6 +377,32 @@ class WipeBackupServiceTest {
     }
 
     /**
+     * A copy holding a fiche whose birth date the application would refuse today (stored before the refusal
+     * existed) is put back whole: a restore puts back what was there, an ordinary import still refuses it.
+     */
+    @Test
+    void aRestoreKeepsAFicheWhoseBirthDateWouldBeRefusedToday() {
+        inANewEdition(() -> {
+            scenarioImportService.importBundled(SCENARIO);
+            List<String> animateurs = animateurNames();
+            persistenceService.clearDatabase();
+            long backup = wipeBackup.list().getFirst().id();
+            sql("UPDATE sauvegarde_avant_vidage SET contenu = regexp_replace(contenu,"
+                    + " 'dateNaissance: [\"'']?[0-9-]+[\"'']?', 'dateNaissance: 1900-01-01', 'g') WHERE id = "
+                    + backup);
+
+            assertThatThrownBy(() -> scenarioImportService.importYaml(wipeBackup.loadContent(backup)))
+                    .isInstanceOf(BusinessError.Invalid.class)
+                    .hasMessageContaining("Date de naissance invraisemblable")
+                    .hasMessageContaining("fiche ")
+                    .hasMessageNotContaining("1900");
+            wipeBackup.restore(backup);
+
+            assertThat(animateurNames()).isEqualTo(animateurs);
+        });
+    }
+
+    /**
      * Restored twice: the second is a restore like any other — the state the
      * first one left is backed up, nothing degrades, and the restored backup
      * and the state before the first restore both stay.

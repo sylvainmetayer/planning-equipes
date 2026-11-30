@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 class AnimateurResourceTest {
 
+    @jakarta.inject.Inject
+    javax.sql.DataSource dataSource;
+
     /** The id the application generated for the fiche a test created, if any. */
     private String createdId;
 
@@ -29,6 +32,45 @@ class AnimateurResourceTest {
         if (createdId != null) {
             given().header("X-Edition-Id", "E1").when().delete("/api/animateurs/" + createdId);
         }
+    }
+
+    /** A fiche stored with a birth date the check would refuse stays editable, until its date is changed. */
+    @Test
+    void aStoredImplausibleBirthDateIsOnlyRefusedWhenItChanges() {
+        createdId = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"Alice","nom":"AR-Ancienne","dateNaissance":"1990-01-01"}""")
+                .when()
+                .post("/api/animateurs")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("animateur.id");
+        try (var connection = dataSource.getConnection();
+                var statement = connection.createStatement()) {
+            statement.execute("UPDATE animateur SET date_naissance = DATE '1900-01-01' WHERE id = '" + createdId + "'");
+        } catch (java.sql.SQLException e) {
+            throw new IllegalStateException(e);
+        }
+
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"Alice","nom":"AR-Ancienne2","dateNaissance":"1900-01-01"}""")
+                .when()
+                .put("/api/animateurs/" + createdId)
+                .then()
+                .statusCode(200);
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"Alice","nom":"AR-Ancienne2","dateNaissance":"1901-01-01"}""")
+                .when()
+                .put("/api/animateurs/" + createdId)
+                .then()
+                .statusCode(400)
+                .body("message", containsString("Date de naissance invraisemblable"));
     }
 
     @Test
@@ -143,6 +185,17 @@ class AnimateurResourceTest {
                 .extract()
                 .path("animateur.id");
         String tropLong = "+33 6 12 34 56 78 poste 1234567890";
+
+        String futur = java.time.LocalDate.now().plusYears(1).toString();
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{\"prenom\":\"Alice\",\"nom\":\"AR-Telephone\",\"dateNaissance\":\"" + futur + "\"}")
+                .when()
+                .put("/api/animateurs/" + createdId)
+                .then()
+                .statusCode(400)
+                .body("message", containsString("Date de naissance invraisemblable"))
+                .body("message", not(containsString(futur)));
 
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)

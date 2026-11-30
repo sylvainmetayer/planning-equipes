@@ -542,4 +542,20 @@ class ScenarioYamlWriterTest {
                 .isInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("animateurs.telephone");
     }
+
+    /** The refusal of the fiche holds for the file too, and never quotes the date. */
+    @Test
+    void aScenarioFileWithAnImplausibleBirthDateIsRefused() {
+        String yaml =
+                ScenarioYamlWriter.buildScenarioYaml(List.of(animateur), List.of(stand), List.of(creneau), List.of());
+        String birth = animateur.getDateNaissance().toString();
+        assertThat(yaml).contains(birth);
+        String future = yaml.replace(birth, LocalDate.now().plusYears(1).toString());
+
+        assertThatThrownBy(() -> ScenarioYamlReader.buildFromScenarioText(future, ParametresLegaux::new))
+                .isInstanceOf(BusinessError.Invalid.class)
+                .hasMessageContaining("Date de naissance invraisemblable")
+                .hasMessageContaining("animateurs.dateNaissance")
+                .hasMessageNotContaining(LocalDate.now().plusYears(1).toString());
+    }
 }

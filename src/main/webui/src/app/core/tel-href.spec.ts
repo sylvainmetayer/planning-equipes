@@ -8,6 +8,11 @@ describe('telHref', () => {
     expect(telHref('06 12 +34')).toBe('tel:061234');
   });
 
+  it('gives no link to a number too long to be one', () => {
+    expect(telHref('06 12 34 56 78 06 12 34 56 78')).toBeNull();
+    expect(telHref('+33 6 12 34 56 78')).not.toBeNull();
+  });
+
   it('gives no link when no digit is left', () => {
     expect(telHref('')).toBeNull();
     expect(telHref('+')).toBeNull();

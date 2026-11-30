@@ -107,7 +107,29 @@ public final class CoherenceAnalyzer {
         List<Avertissement> avertissements = new ArrayList<>();
         indisponibilites(avant, apres, jours, avertissements);
         minoriteSurLEvenement(avant, apres, jours).ifPresent(avertissements::add);
+        ageTresBas(avant, apres, jours).ifPresent(avertissements::add);
         return List.copyOf(avertissements);
+    }
+
+    /** Below this age on the first day of the event, a birth date is more likely a typo than a child. */
+    static final int AGE_MINIMAL_ATTENDU = 8;
+
+    /**
+     * Raised, like the minority warning, only when this write set or changed
+     * the birth date. Names the animateur by id and never says the date.
+     */
+    private static Optional<Avertissement> ageTresBas(Animateur avant, Animateur apres, JoursEvenement jours) {
+        if (apres.getDateNaissance() == null
+                || (avant != null && Objects.equals(avant.getDateNaissance(), apres.getDateNaissance()))
+                || !apres.getDateNaissance().plusYears(AGE_MINIMAL_ATTENDU).isAfter(jours.first())) {
+            return Optional.empty();
+        }
+        return Optional.of(Avertissement.of(
+                TypeAvertissement.AGE_TRES_BAS,
+                "L'animateur " + apres.getId() + " aurait moins de " + AGE_MINIMAL_ATTENDU
+                        + " ans au début de l'événement : si la date de naissance est une erreur de saisie, "
+                        + "corrigez-la. La saisie est enregistrée.",
+                List.of(apres.getId())));
     }
 
     /**

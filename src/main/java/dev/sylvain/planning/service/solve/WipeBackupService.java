@@ -365,7 +365,7 @@ public class WipeBackupService {
     public Restoration restore(long id) {
         ScenarioBinder.Bound bound = load(id);
         referenceDataService.checkImportable(
-                ScenarioYamlReader.fromDto(bound.scenario(), referenceDataService::getParametresLegaux)
+                ScenarioYamlReader.fromDto(bound.scenario(), referenceDataService::getParametresLegaux, false)
                         .planning());
         gel.refuseIfFrozen();
 

@@ -50,4 +50,26 @@ class AnimateurServiceTest {
 
         assertThatCode(() -> AnimateurService.requireIdentity(animateur)).doesNotThrowAnyException();
     }
+
+    @Test
+    void refusesAFutureOrCenturyOldBirthDateWithoutQuotingIt() {
+        LocalDate future = LocalDate.now().plusDays(1);
+        LocalDate tooOld = LocalDate.now().minusYears(121);
+
+        for (LocalDate bad : new LocalDate[] {future, tooOld}) {
+            assertThatThrownBy(() -> AnimateurService.requirePlausibleBirthDate(bad, null))
+                    .isInstanceOf(BusinessError.Invalid.class)
+                    .hasMessageStartingWith(AnimateurService.IMPLAUSIBLE_BIRTH_DATE)
+                    .hasMessageNotContaining(String.valueOf(bad.getYear()));
+        }
+    }
+
+    @Test
+    void acceptsTodayAndTheOldestPlausibleBirthDate() {
+        assertThatCode(() -> AnimateurService.requirePlausibleBirthDate(LocalDate.now(), null))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> AnimateurService.requirePlausibleBirthDate(
+                        LocalDate.now().minusYears(120), null))
+                .doesNotThrowAnyException();
+    }
 }

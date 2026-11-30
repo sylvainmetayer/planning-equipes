@@ -33,6 +33,7 @@ Five resources answer this way: staff members, timeslots and stands (`POST` and 
 | `INDISPONIBILITE_HORS_EVENEMENT` | An unavailability day outside `[first timeslot, last timeslot]`: it protects nobody. |
 | `INDISPONIBILITE_JOUR_SANS_CRENEAU` | An unavailability day inside the interval but with no timeslot (a break Monday): the animateur space will not show it and the first applied declaration will erase it. CSV import refuses the row, manual entry warns. |
 | `MINEUR_PENDANT_EVENEMENT` | The animateur is a minor at least one day of the event; the message says from when they are an adult. Emitted only when the write sets or changes the birth date: repeating it at every edit teaches people to ignore it. |
+| `AGE_TRES_BAS` | The animateur would be under 8 on the first day of the event: almost always a year typo. Emitted only when the write sets or changes the birth date; the message says the identifier only. A birth date in the future or more than 120 years back is refused (400) instead, by the screen, the API, the MCP tool and the scenario file. |
 | `MINEUR_SANS_REPRESENTANT` | A minor's contacts have no legal representative. Never refused (optional), but the compliance report lists these people. Emitted by the contacts write. |
 | `CRENEAU_HORS_OUVERTURE_STANDS` | No stand is open a single minute of the timeslot: it will open no seat. |
 | `CRENEAU_DEBORDE_OUVERTURE_STANDS` | The timeslot starts before all stands open, or ends after they have all closed, by at least a quarter of an hour. |

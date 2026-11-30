@@ -57,7 +57,7 @@ public class AnimateurService {
      * id is the one thing about an animateur that leaves over MCP.
      */
     public Animateur create(Animateur animateur) {
-        validate(animateur);
+        validate(animateur, () -> null);
         animateur.setId(ids.next(IdGenerator.Kind.ANIMATEUR));
         repository.saveAnimateur(animateur, true);
         changeTracker.markModified();
@@ -108,7 +108,7 @@ public class AnimateurService {
         animateur.setId(id);
         // Before the freeze compares: a competence may be named by the code of
         // its game category, and the stored fiche holds ids.
-        validate(animateur);
+        validate(animateur, avant);
         gel.refuseIfFrozen(
                 ReferentialFamily.COMPETENCES, () -> GelReferentielService.changesCompetences(avant.get(), animateur));
         repository.saveAnimateur(animateur, false);
@@ -155,9 +155,18 @@ public class AnimateurService {
      * The identity first, then the typologie ids. Competences and wishes are
      * both typologie ids, checked against the same referential.
      */
-    private void validate(Animateur animateur) {
+    private void validate(Animateur animateur, Supplier<Animateur> avant) {
         requireIdentity(animateur);
         requirePhoneFits(animateur.getTelephone(), null);
+        // Refused only when the date is created or changes: a fiche stored before the check existed stays
+        // editable for every other field. The stored fiche is read only when the date is implausible.
+        LocalDate birth = animateur.getDateNaissance();
+        if (birth != null && !isPlausibleBirthDate(birth, LocalDate.now())) {
+            Animateur stored = avant.get();
+            if (stored == null || !birth.equals(stored.getDateNaissance())) {
+                requirePlausibleBirthDate(birth, null);
+            }
+        }
         // A typologie may be named by its code (ADR 0050): stored by its id.
         // One read of the referential for both lists, none when both are empty.
         boolean sansCompetences =
@@ -226,6 +235,32 @@ public class AnimateurService {
         if (telephone != null && telephone.trim().length() > Animateur.TELEPHONE_MAX) {
             throw new BusinessError.Invalid("Numéro de téléphone trop long : " + Animateur.TELEPHONE_MAX
                     + " caractères au plus" + (champ == null ? "" : " (" + champ + ")") + ".");
+        }
+    }
+
+    /** The oldest an animateur can be: a year typo that makes someone older is refused. */
+    static final int MAX_AGE_YEARS = 120;
+
+    /** The sentence every refusal of an implausible birth date starts with, the CSV import's included. */
+    static final String IMPLAUSIBLE_BIRTH_DATE = "Date de naissance invraisemblable";
+
+    /** Whether {@code birth} is neither in the future nor more than {@link #MAX_AGE_YEARS} years back. */
+    static boolean isPlausibleBirthDate(LocalDate birth, LocalDate today) {
+        return !birth.isAfter(today) && !birth.isBefore(today.minusYears(MAX_AGE_YEARS));
+    }
+
+    /**
+     * Refuses a birth date in the future or more than {@link #MAX_AGE_YEARS}
+     * years back: a year typo flips someone between minor and adult. Shared by
+     * REST, MCP and the scenario file — the CSV import applies the same
+     * {@link #isPlausibleBirthDate} per row. The date is never quoted back.
+     *
+     * @param champ the field named in a file being read, {@code null} for a fiche
+     */
+    public static void requirePlausibleBirthDate(LocalDate birth, String champ) {
+        if (birth != null && !isPlausibleBirthDate(birth, LocalDate.now())) {
+            throw new BusinessError.Invalid(IMPLAUSIBLE_BIRTH_DATE + (champ == null ? "" : " (" + champ + ")")
+                    + " : elle est dans le futur ou remonte à plus de " + MAX_AGE_YEARS + " ans.");
         }
     }
 

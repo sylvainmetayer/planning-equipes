@@ -207,6 +207,37 @@ class CoherenceAnalyzerTest {
                 .contains("mineur du 2026-07-08 au 2026-07-08");
     }
 
+    @Test
+    void aVeryYoungAgeIsWarnedAboutByIdAndNeverQuotesTheDate() {
+        Animateur bebe = animateur(JOUR_1.minusYears(8).plusDays(1));
+
+        List<Avertissement> avertissements = CoherenceAnalyzer.onAnimateur(bebe, JoursEvenement.of(troisJours()));
+
+        assertThat(types(avertissements)).contains(TypeAvertissement.AGE_TRES_BAS);
+        assertThat(avertissements)
+                .filteredOn(a -> a.type() == TypeAvertissement.AGE_TRES_BAS)
+                .singleElement()
+                .satisfies(a -> assertThat(a.message())
+                        .contains(bebe.getId())
+                        .doesNotContain(String.valueOf(bebe.getDateNaissance().getYear())));
+    }
+
+    @Test
+    void eightYearsOldOnTheFirstDayIsSilent() {
+        Animateur huitAns = animateur(JOUR_1.minusYears(8));
+
+        assertThat(types(CoherenceAnalyzer.onAnimateur(huitAns, JoursEvenement.of(troisJours()))))
+                .doesNotContain(TypeAvertissement.AGE_TRES_BAS);
+    }
+
+    @Test
+    void anUnchangedVeryYoungBirthDateIsNotReportedAgain() {
+        Animateur bebe = animateur(JOUR_1.minusYears(5));
+
+        assertThat(types(CoherenceAnalyzer.onAnimateur(bebe, bebe, JoursEvenement.of(troisJours()))))
+                .doesNotContain(TypeAvertissement.AGE_TRES_BAS);
+    }
+
     /** Eighteen exactly on the first day: adult all along, nothing to say. */
     @Test
     void anEighteenthBirthdayOnTheFirstDayIsSilent() {

@@ -1189,8 +1189,8 @@ public class AnimateurCsvImportService {
             return existant != null ? existant.getDateNaissance() : null;
         }
         boolean shortYear = hasShortYear(dateCell);
-        if (parsed.isAfter(today) || parsed.isBefore(today.minusYears(120))) {
-            reasons.add("Date de naissance invraisemblable : « " + dateCell + " »"
+        if (!AnimateurService.isPlausibleBirthDate(parsed, today)) {
+            reasons.add(AnimateurService.IMPLAUSIBLE_BIRTH_DATE + " : « " + dateCell + " »"
                     + (shortYear ? ", lue comme le " + parsed + SHORT_YEAR_READING : "") + ".");
             return existant != null ? existant.getDateNaissance() : null;
         }

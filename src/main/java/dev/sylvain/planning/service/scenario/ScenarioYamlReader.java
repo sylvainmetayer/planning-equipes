@@ -15,6 +15,7 @@ import dev.sylvain.planning.scenario.dto.EditionCibleDto;
 import dev.sylvain.planning.scenario.dto.ScenarioDto;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.consigne.ConsigneService;
+import dev.sylvain.planning.service.referentiel.AnimateurService;
 import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation;
 import dev.sylvain.planning.service.referentiel.TypologieItem;
 import java.io.IOException;
@@ -284,9 +285,26 @@ public final class ScenarioYamlReader {
      * as a bug.
      */
     public static ScenarioImporte fromDto(ScenarioDto scenario, Supplier<ParametresLegaux> parametresLegauxParDefaut) {
+        return fromDto(scenario, parametresLegauxParDefaut, true);
+    }
+
+    /**
+     * @param refuseImplausibleBirthDates {@code false} for the restore of a backup, which puts back what was
+     *     there: a fiche stored with such a date before the refusal existed must not make the whole copy fail
+     */
+    public static ScenarioImporte fromDto(
+            ScenarioDto scenario,
+            Supplier<ParametresLegaux> parametresLegauxParDefaut,
+            boolean refuseImplausibleBirthDates) {
         Objects.requireNonNull(parametresLegauxParDefaut, PARAMETRES_LEGAUX_PAR_DEFAUT);
         PlanningEvenement planning;
         try {
+            if (refuseImplausibleBirthDates && scenario.animateurs() != null) {
+                // Named by the fiche's id, never by name or date.
+                scenario.animateurs()
+                        .forEach(dto -> AnimateurService.requirePlausibleBirthDate(
+                                dto.dateNaissance(), "animateurs.dateNaissance, fiche " + dto.id()));
+            }
             planning = ScenarioDomainMapper.planning(scenario, parametresLegauxParDefaut);
         } catch (RuntimeException e) {
             throw new BusinessError.Invalid("Scénario invalide : " + messageOr(e), e);
