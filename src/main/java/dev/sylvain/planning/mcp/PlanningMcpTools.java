@@ -145,14 +145,14 @@ public class PlanningMcpTools {
             throw new BusinessError.Invalid("Les filtres ne valent que pour la vue affectations");
         }
         return switch (choisie) {
-            case "etat" -> new PlanningConsultationView(choisie, planningState(edition), null, null);
-            case "synthese" -> new PlanningConsultationView(choisie, null, summarizeAffectations(edition), null);
+            case "etat" -> new PlanningConsultationView(choisie, planningState(), null, null);
+            case "synthese" -> new PlanningConsultationView(choisie, null, summarizeAffectations(), null);
             default ->
                 new PlanningConsultationView(
                         choisie,
                         null,
                         null,
-                        listAffectations(standId, creneauId, animateurId, seulementNonPourvus, limite, edition));
+                        listAffectations(standId, creneauId, animateurId, seulementNonPourvus, limite));
         };
     }
 
@@ -171,7 +171,7 @@ public class PlanningMcpTools {
     ExplicationView analyzeAffectation(
             @ToolArg(description = "Id du poste") String posteId,
             @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return explainAffectation(posteId, edition);
+        return explainAffectation(posteId);
     }
 
     @Computes
@@ -216,15 +216,10 @@ public class PlanningMcpTools {
         return switch (choisi) {
             case AFFECTER ->
                 new SimulationAffectationView(
-                        choisi,
-                        simulateSwap(posteId, required(animateurId, "animateurId", choisi), edition),
-                        null,
-                        null);
+                        choisi, simulateSwap(posteId, required(animateurId, "animateurId", choisi)), null, null);
             case DEPLACER ->
-                new SimulationAffectationView(
-                        choisi, null, simulateMove(posteId, posteCibleId, animateurId, edition), null);
-            default ->
-                new SimulationAffectationView(choisi, null, null, suggestRepairs(posteId, plafond, depuis, edition));
+                new SimulationAffectationView(choisi, null, simulateMove(posteId, posteCibleId, animateurId), null);
+            default -> new SimulationAffectationView(choisi, null, null, suggestRepairs(posteId, plafond, depuis));
         };
     }
 
@@ -291,7 +286,7 @@ public class PlanningMcpTools {
         return valeur;
     }
 
-    private EtatPlanningView planningState(String edition) {
+    private EtatPlanningView planningState() {
         PlanningPersistenceService.PlanningResolution resolution = persistenceService.loadResolution();
         int affectations = persistenceService.countPersistedAssignments();
         Instant derniereModificationDonnees = changeTracker.lastModifiedAt();
@@ -302,12 +297,7 @@ public class PlanningMcpTools {
     }
 
     private AffectationsView listAffectations(
-            String standId,
-            Long creneauId,
-            String animateurId,
-            Boolean seulementNonPourvus,
-            Integer limite,
-            String edition) {
+            String standId, Long creneauId, String animateurId, Boolean seulementNonPourvus, Integer limite) {
         List<PosteAffectation> retenus = postesFiltres(standId, creneauId, animateurId, seulementNonPourvus);
         return new AffectationsView(
                 retenus.size(),
@@ -323,7 +313,7 @@ public class PlanningMcpTools {
      * with the {@code affectations} view costs an assistant its whole context
      * before it can even see that one stand is short on Saturday.
      */
-    private SyntheseView summarizeAffectations(String edition) {
+    private SyntheseView summarizeAffectations() {
         List<PosteAffectation> postes = postesFiltres(null, null, null, null);
         Map<String, LigneSynthese> parStand = new LinkedHashMap<>();
         Map<LocalDate, LigneSynthese> parJour = new TreeMap<>();
@@ -422,12 +412,12 @@ public class PlanningMcpTools {
             if (source != null && !source.isBlank()) {
                 throw new BusinessError.Invalid("source ne vaut que pour la vue heures");
             }
-            return new ChargeView(choisie, planningFairness(edition), null);
+            return new ChargeView(choisie, planningFairness(), null);
         }
-        return new ChargeView(choisie, null, workedHours(edition, source));
+        return new ChargeView(choisie, null, workedHours(source));
     }
 
-    private HeuresView workedHours(String edition, String source) {
+    private HeuresView workedHours(String source) {
         HoursReading reading = hoursReader.read(Source.parse(source).orElse(Source.PERSISTE));
         return new HeuresView(
                 reading.source(),
@@ -438,11 +428,11 @@ public class PlanningMcpTools {
                         .toList());
     }
 
-    private EquiteView planningFairness(String edition) {
+    private EquiteView planningFairness() {
         return toView(equiteService.rapport());
     }
 
-    private ExplicationView explainAffectation(String posteId, String edition) {
+    private ExplicationView explainAffectation(String posteId) {
         AffectationExplanation explication = planningService.persistedExplainAffectation(posteId);
         return new ExplicationView(
                 explication.posteId(),
@@ -452,7 +442,7 @@ public class PlanningMcpTools {
                 toViews(explication.contraintesRespectees()));
     }
 
-    private SwapView simulateSwap(String posteId, String animateurId, String edition) {
+    private SwapView simulateSwap(String posteId, String animateurId) {
         SwapSimulation simulation = planningService.simulateSwap(persistedPlanning(), posteId, animateurId);
         return new SwapView(
                 simulation.posteId(),
@@ -465,7 +455,7 @@ public class PlanningMcpTools {
                 toViews(simulation.contraintesVioleesApres()));
     }
 
-    private SuggestionsView suggestRepairs(String posteId, Integer plafond, Integer depuis, String edition) {
+    private SuggestionsView suggestRepairs(String posteId, Integer plafond, Integer depuis) {
         SuggestionsReparation suggestions = planningService.persistedSuggererReparations(posteId, plafond, depuis);
         return new SuggestionsView(
                 suggestions.posteId(),
@@ -499,7 +489,7 @@ public class PlanningMcpTools {
         return new ReaffectationView(posteId, precedent, animateurId);
     }
 
-    private DeplacementView simulateMove(String posteId, String posteCibleId, String animateurId, String edition) {
+    private DeplacementView simulateMove(String posteId, String posteCibleId, String animateurId) {
         return toView(deplacementService.simulate(posteId, posteCibleId, animateurId));
     }
 

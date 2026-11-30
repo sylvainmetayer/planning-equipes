@@ -103,10 +103,9 @@ public class DisponibiliteMcpTools {
             McpArgs.onlyFor("la section declarations", "statut", statut);
         }
         return switch (choisie) {
-            case DECLARATIONS ->
-                new DisponibilitesView(choisie, null, listAvailabilityDeclarations(statut, edition), null);
-            case COVOITURAGE -> new DisponibilitesView(choisie, null, null, listCarpoolRequests(edition));
-            default -> new DisponibilitesView(choisie, getAvailabilityCollection(edition), null, null);
+            case DECLARATIONS -> new DisponibilitesView(choisie, null, listAvailabilityDeclarations(statut), null);
+            case COVOITURAGE -> new DisponibilitesView(choisie, null, null, listCarpoolRequests());
+            default -> new DisponibilitesView(choisie, getAvailabilityCollection(), null, null);
         };
     }
 
@@ -154,7 +153,7 @@ public class DisponibiliteMcpTools {
                 view(appliquee.declaration()), WarningCodes.of(appliquee.avertissements()));
     }
 
-    private List<CarpoolRequestMcpView> listCarpoolRequests(String edition) {
+    private List<CarpoolRequestMcpView> listCarpoolRequests() {
         return teammateRequestService.list().stream()
                 .map(demande -> new CarpoolRequestMcpView(
                         demande.id(),
@@ -183,7 +182,7 @@ public class DisponibiliteMcpTools {
             Instant createdAt,
             Instant decidedAt) {}
 
-    private List<DeclarationMcpView> listAvailabilityDeclarations(String statut, String edition) {
+    private List<DeclarationMcpView> listAvailabilityDeclarations(String statut) {
         StatutDeclaration filtre =
                 statut == null ? null : McpArgs.enumeration(StatutDeclaration.class, statut, "statut");
         return espaceAnimateurService.toDeclarationViews(declarationService.list()).stream()
@@ -192,7 +191,7 @@ public class DisponibiliteMcpTools {
                 .toList();
     }
 
-    private CollecteView getAvailabilityCollection(String edition) {
+    private CollecteView getAvailabilityCollection() {
         return toView(declarationService.fenetre(), null);
     }
 

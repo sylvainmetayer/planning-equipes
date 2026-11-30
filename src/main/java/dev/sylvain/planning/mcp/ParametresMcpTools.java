@@ -81,7 +81,7 @@ public class ParametresMcpTools {
         return new ParametresSectionView(
                 section,
                 switch (section(section)) {
-                    case "legal" -> getParametresLegaux(edition);
+                    case "legal" -> getParametresLegaux();
                     case "organisation" -> ParametresQualiteView.of(referenceDataService.getParametresQualite());
                     case "notifications" -> referenceDataService.getParametresNotifications();
                     default ->
@@ -254,8 +254,7 @@ public class ParametresMcpTools {
                                 coupureRepasSoirDebut,
                                 coupureRepasSoirFin,
                                 heureDebutSoiree,
-                                expected,
-                                edition);
+                                expected);
                     case "organisation" ->
                         updateParametresQualite(
                                 maxEmplacementsDistinctsParJour,
@@ -269,12 +268,11 @@ public class ParametresMcpTools {
                                 toleranceTrajetMinutes,
                                 toleranceArriveeGroupeeMinutes,
                                 placementRepas,
-                                expected,
-                                edition);
+                                expected);
                     case "notifications" ->
                         updateParametresNotifications(
-                                heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, expected, edition);
-                    default -> updateParametresSolveur(mailFinResolution, expected, edition);
+                                heureRappelVeille, delaiRelanceHeures, ancienneteEchangeJours, expected);
+                    default -> updateParametresSolveur(mailFinResolution, expected);
                 });
     }
 
@@ -335,7 +333,7 @@ public class ParametresMcpTools {
 
     /* ----------------------------- Per-section helpers ------------------------- */
 
-    ParametresLegauxView getParametresLegaux(String edition) {
+    ParametresLegauxView getParametresLegaux() {
         return toView(referenceDataService.getParametresLegaux());
     }
 
@@ -351,8 +349,7 @@ public class ParametresMcpTools {
             String coupureRepasSoirDebut,
             String coupureRepasSoirFin,
             String heureDebutSoiree,
-            Instant modifieLe,
-            String edition) {
+            Instant modifieLe) {
         ParametresLegaux parametres = referenceDataService.getParametresLegaux();
         // The stamp read here is not the caller's: only the one it sent is a precondition.
         parametres.setModifieLe(modifieLe);
@@ -394,7 +391,7 @@ public class ParametresMcpTools {
 
     /* ---------------------------- Quality parameters ------------------------ */
 
-    ParametresQualiteView getParametresQualite(String edition) {
+    ParametresQualiteView getParametresQualite() {
         return ParametresQualiteView.of(referenceDataService.getParametresQualite());
     }
 
@@ -410,8 +407,7 @@ public class ParametresMcpTools {
             Integer toleranceTrajetMinutes,
             Integer toleranceArriveeGroupeeMinutes,
             String placementRepas,
-            Instant modifieLe,
-            String edition) {
+            Instant modifieLe) {
         ParametresQualite actuels = referenceDataService.getParametresQualite();
         ParametresQualite nouveaux = new ParametresQualite(
                 maxEmplacementsDistinctsParJour == null
@@ -496,11 +492,11 @@ public class ParametresMcpTools {
 
     /* ---------------------------- Solver parameters ------------------------- */
 
-    ParametresSolveurView getParametresSolveur(String edition) {
+    ParametresSolveurView getParametresSolveur() {
         return toView(referenceDataService.getParametresSolveur(), referenceDataService.getSolverBudgetBounds());
     }
 
-    ParametresSolveurView updateParametresSolveur(Boolean mailFinResolution, Instant modifieLe, String edition) {
+    ParametresSolveurView updateParametresSolveur(Boolean mailFinResolution, Instant modifieLe) {
         ParametresSolveur actuels = referenceDataService.getParametresSolveur();
         ParametresSolveur voulus =
                 new ParametresSolveur(givenOr(mailFinResolution, actuels.mailFinResolution()), modifieLe);
@@ -510,16 +506,12 @@ public class ParametresMcpTools {
 
     /* ------------------------- Notification parameters ---------------------- */
 
-    ParametresNotifications getParametresNotifications(String edition) {
+    ParametresNotifications getParametresNotifications() {
         return referenceDataService.getParametresNotifications();
     }
 
     ParametresNotifications updateParametresNotifications(
-            String heureRappelVeille,
-            Integer delaiRelanceHeures,
-            Integer ancienneteEchangeJours,
-            Instant modifieLe,
-            String edition) {
+            String heureRappelVeille, Integer delaiRelanceHeures, Integer ancienneteEchangeJours, Instant modifieLe) {
         ParametresNotifications actuels = referenceDataService.getParametresNotifications();
         return referenceDataService.updateParametresNotifications(new ParametresNotifications(
                 heureRappelVeille == null

@@ -176,15 +176,15 @@ public class DiagnosticMcpTools {
             throw new BusinessError.Invalid("mode ne vaut que pour la section marge");
         }
         return switch (choisie) {
-            case "borne" -> new BesoinView(choisie, analyzeEffectifs(edition), null, null, null, null);
+            case "borne" -> new BesoinView(choisie, analyzeEffectifs(), null, null, null, null);
             case MARGE -> {
                 // Tension is a section of Risques: refused here rather than answered under the wrong tab.
                 String lu = McpArgs.choix(mode, "mode", "avant", "avant", "apres");
-                yield new BesoinView(choisie, null, analyzeMargin(lu, edition), null, null, null);
+                yield new BesoinView(choisie, null, analyzeMargin(lu), null, null, null);
             }
-            case "typologie" -> new BesoinView(choisie, null, null, analyzeGameCategories(edition), null, null);
-            case "volumetrie" -> new BesoinView(choisie, null, null, null, volumes(edition), null);
-            default -> new BesoinView(choisie, null, null, null, null, analyzeFeasibility(edition));
+            case "typologie" -> new BesoinView(choisie, null, null, analyzeGameCategories(), null, null);
+            case "volumetrie" -> new BesoinView(choisie, null, null, null, volumes(), null);
+            default -> new BesoinView(choisie, null, null, null, null, analyzeFeasibility());
         };
     }
 
@@ -223,7 +223,7 @@ public class DiagnosticMcpTools {
                         FragiliteView.of(fragiliteAnalyzer.analyze(persistenceService.loadPersistedPlanning())),
                         null,
                         null);
-            case "former" -> new RisquesView(choisie, null, suggestTrainingPlan(edition), null);
+            case "former" -> new RisquesView(choisie, null, suggestTrainingPlan(), null);
             default -> new RisquesView(choisie, null, null, margeService.tension());
         };
     }
@@ -262,19 +262,19 @@ public class DiagnosticMcpTools {
             @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
         String choisie = McpArgs.choix(section, "section", PAUSES, PAUSES, "enchainements");
         if (PAUSES.equals(choisie)) {
-            return new RepasPausesView(choisie, analyzePauses(date, standId, sansRelaisSeulement, edition), null);
+            return new RepasPausesView(choisie, analyzePauses(date, standId, sansRelaisSeulement), null);
         }
         if ((standId != null && !standId.isBlank()) || Boolean.TRUE.equals(sansRelaisSeulement)) {
             throw new BusinessError.Invalid("standId et sansRelaisSeulement ne valent que pour la section pauses");
         }
-        return new RepasPausesView(choisie, null, analyzeWalks(date, edition));
+        return new RepasPausesView(choisie, null, analyzeWalks(date));
     }
 
-    private ProblemScaleService.ProblemScale volumes(String edition) {
+    private ProblemScaleService.ProblemScale volumes() {
         return problemScaleService.compute();
     }
 
-    private FeasibilityReport analyzeFeasibility(String edition) {
+    private FeasibilityReport analyzeFeasibility() {
         return feasibilityAnalyzer.analyze(
                 referenceDataService.listAnimateurs(),
                 referenceDataService.listSolvedStands(),
@@ -316,7 +316,7 @@ public class DiagnosticMcpTools {
      * The same reading as {@code GET /api/planning/enchainements}: animateurs
      * by id, stands and emplacements by id, nothing else about a person.
      */
-    private WalkSequenceAnalyzer.WalkSequenceReport analyzeWalks(String date, String edition) {
+    private WalkSequenceAnalyzer.WalkSequenceReport analyzeWalks(String date) {
         WalkSequenceAnalyzer.WalkSequenceReport rapport = walkSequenceAnalyzer.analyze(
                 persistenceService.loadPersistedPlanning(),
                 referenceDataService.getParametresQualite(),
@@ -342,7 +342,7 @@ public class DiagnosticMcpTools {
      * caller drifted from the real problem, badly — recurring horaires and the
      * reduced effectif during meal windows both change the count.
      */
-    private StaffingSummary analyzeEffectifs(String edition) {
+    private StaffingSummary analyzeEffectifs() {
         return staffingService.analyzeEdition();
     }
 
@@ -352,7 +352,7 @@ public class DiagnosticMcpTools {
      * screen and the CSV name them, an assistant reads who they are through
      * the tools that anonymise.
      */
-    private PlanFormationView suggestTrainingPlan(String edition) {
+    private PlanFormationView suggestTrainingPlan() {
         return PlanFormationView.of(formationService.plan());
     }
 
@@ -362,7 +362,7 @@ public class DiagnosticMcpTools {
      * a count: the screen names who holds a game, an assistant reads who they
      * are through the tools that anonymise.
      */
-    private TypologiesView analyzeGameCategories(String edition) {
+    private TypologiesView analyzeGameCategories() {
         return TypologiesView.of(typologieAnalyzer.rapport());
     }
 
@@ -373,7 +373,7 @@ public class DiagnosticMcpTools {
      * capacity is tight — which is the question a withdrawal, a recruitment or
      * one opening window fewer actually turns on.
      */
-    private MarginReading analyzeMargin(String mode, String edition) {
+    private MarginReading analyzeMargin(String mode) {
         return margeService.analyzeEdition("apres".equalsIgnoreCase(mode) ? Mode.APRES : Mode.AVANT);
     }
 
@@ -520,7 +520,7 @@ public class DiagnosticMcpTools {
      * its own so that no name crosses MCP — the analyzer's own views carry the
      * animateur's display name for the screens.
      */
-    private PausesView analyzePauses(String date, String standId, Boolean sansRelaisSeulement, String edition) {
+    private PausesView analyzePauses(String date, String standId, Boolean sansRelaisSeulement) {
         PauseAnalyzer.RapportPauses rapport = pauseAnalyzer.analyze(
                 persistenceService.loadPersistedPlanning(),
                 referenceDataService.getParametresLegaux(),
