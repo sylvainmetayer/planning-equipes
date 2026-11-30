@@ -62,7 +62,7 @@ export function lectureSeule(statut: StatutSession | null): boolean {
 }
 
 /** What a page reserved to the administrators says to anybody else, instead of failing call by call. */
-export function reserveAuxAdministrateurs(): string {
+export function adminsOnly(): string {
   return $localize`:@@session.reserveAdmin:Cette page est réservée aux administrateurs de l'instance : demandez à l'un d'eux.`;
 }
 

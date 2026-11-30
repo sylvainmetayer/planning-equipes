@@ -45,7 +45,7 @@ import {
   tableRows,
   withOthers,
 } from './treemap';
-import { SansPlanning } from '../../shared/sans-planning';
+import { NoPlanning } from '../../shared/no-planning';
 
 /**
  * Size the tiles are laid out in until the treemap has been measured — and
@@ -87,7 +87,7 @@ interface PeriodOption {
 @Component({
   selector: 'app-repartition-heures-vue',
   imports: [
-    SansPlanning,
+    NoPlanning,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,

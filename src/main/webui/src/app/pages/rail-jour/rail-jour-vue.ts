@@ -32,12 +32,12 @@ import {
   RailLigne,
   buildRailJours,
   compterStatuts,
-  enVoies,
-  pourvusParHeure,
+  intoLanes,
+  filledByHour,
   shiftToOpen,
 } from './rail-jour';
 import { RouterLink } from '@angular/router';
-import { SansPlanning } from '../../shared/sans-planning';
+import { NoPlanning } from '../../shared/no-planning';
 
 /** Which lines the rail keeps: everyone, only the mobilisable ones, only the working ones. */
 export type RailVue = 'tous' | 'libres' | 'affectes';
@@ -64,7 +64,7 @@ interface RailLegendItem {
 @Component({
   selector: 'app-rail-jour-vue',
   imports: [
-    SansPlanning,
+    NoPlanning,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,
@@ -102,7 +102,7 @@ export class RailJourView {
   readonly seatSelected = output<string>();
 
   /** « Légende »: the legend and the keyboard help, folded by default. */
-  protected readonly legendeOuverte = signal(false);
+  protected readonly legendOpen = signal(false);
 
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -159,15 +159,15 @@ export class RailJourView {
   protected readonly aPourvoir = computed(() => {
     const stand = this.stand();
     const animateur = this.animateur();
-    const blocsDeLaPersonne = animateur
+    const personBlocks = animateur
       ? (this.lignes().find((ligne) => ligne.animateurId === animateur)?.blocs ?? [])
       : null;
-    return enVoies(
+    return intoLanes(
       (this.jourCourant()?.trous ?? []).filter(
         (trou) =>
           (!stand || trou.standId === stand) &&
-          (blocsDeLaPersonne === null ||
-            blocsDeLaPersonne.some(
+          (personBlocks === null ||
+            personBlocks.some(
               (bloc) =>
                 bloc.standId === trou.standId &&
                 bloc.heureDebut < trou.heureFin &&
@@ -199,7 +199,7 @@ export class RailJourView {
    */
   protected readonly totaux = computed(() => {
     const jour = this.jourCourant();
-    return jour ? pourvusParHeure(jour, this.stand()) : [];
+    return jour ? filledByHour(jour, this.stand()) : [];
   });
   protected readonly totauxTitre = $localize`:@@railJour.totaux:Pourvus / besoin`;
 
@@ -267,14 +267,14 @@ export class RailJourView {
   });
 
   /** The first line the arrows reach: « À pourvoir » (-1) while it is drawn. */
-  private readonly premiereLigne = computed(() => (this.aPourvoir().trous.length > 0 ? -1 : 0));
+  private readonly firstRow = computed(() => (this.aPourvoir().trous.length > 0 ? -1 : 0));
 
   protected readonly ligneCourante = computed(() => {
     const lignes = this.lignesAffichees();
     if (lignes.length === 0) {
-      return this.premiereLigne();
+      return this.firstRow();
     }
-    return Math.min(Math.max(this.ligneFocus(), this.premiereLigne()), lignes.length - 1);
+    return Math.min(Math.max(this.ligneFocus(), this.firstRow()), lignes.length - 1);
   });
 
   protected readonly animateurColumnLabel = $localize`:@@railJour.column.animateur:Animateur`;
@@ -327,10 +327,10 @@ export class RailJourView {
         target = Math.min(index + 1, last);
         break;
       case 'ArrowUp':
-        target = Math.max(index - 1, this.premiereLigne());
+        target = Math.max(index - 1, this.firstRow());
         break;
       case 'Home':
-        target = this.premiereLigne();
+        target = this.firstRow();
         break;
       case 'End':
         target = last;

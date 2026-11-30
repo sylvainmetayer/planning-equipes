@@ -26,7 +26,7 @@ export interface PreviousStep {
 }
 
 /** The one sentence that says the order, on every empty screen and on the home's « Démarrer ». */
-export function ordreDeSaisie(): string {
+export function entryOrder(): string {
   return $localize`:@@emptyState.ordre:Ordre de saisie, celui du menu Préparer : typologies et stands, puis calendrier, puis animateurs.`;
 }
 
@@ -99,7 +99,7 @@ export class EmptyState {
   readonly addDisabled = input(false);
   readonly add = output<void>();
 
-  protected readonly ordre = ordreDeSaisie();
+  protected readonly ordre = entryOrder();
 
   protected readonly previous = computed(() => {
     const etape = this.etape();

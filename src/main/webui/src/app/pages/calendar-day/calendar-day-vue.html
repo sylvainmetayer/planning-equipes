@@ -9,13 +9,13 @@
         <ng-container i18n="@@calendarDay.jourVerrouille">Journée verrouillée</ng-container>
       </span>
     }
-    <button matButton type="button" class="jour-table-legende-bouton" [attr.aria-expanded]="legendeOuverte()"
-            aria-controls="jour-table-legende" (click)="legendeOuverte.set(!legendeOuverte())">
-      <mat-icon>{{ legendeOuverte() ? 'expand_less' : 'info' }}</mat-icon>
+    <button matButton type="button" class="jour-table-legende-bouton" [attr.aria-expanded]="legendOpen()"
+            aria-controls="jour-table-legende" (click)="legendOpen.set(!legendOpen())">
+      <mat-icon>{{ legendOpen() ? 'expand_less' : 'info' }}</mat-icon>
       <ng-container i18n="@@planning.legende">Légende</ng-container>
     </button>
   </div>
-  <div id="jour-table-legende" [hidden]="!legendeOuverte()">
+  <div id="jour-table-legende" [hidden]="!legendOpen()">
     <ul class="calendar-legende">
       <li><span class="siege-libre siege-legende" aria-hidden="true">{{ siegeLibreLabel }}</span>
         <span i18n="@@calendarDay.legend.siegeLibre">Siège sans animateur : un clic dit qui peut le tenir</span></li>
@@ -53,7 +53,7 @@
                   @for (trou of trous; track trou.posteId) {
                     <button type="button" class="siege-libre" [attr.data-poste-id]="trou.posteId"
                             data-nav-ligne="-1" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'t|' + trou.posteId"
-                            [tabindex]="cleCourante() === 't|' + trou.posteId ? 0 : -1" (focus)="navCourant.set('t|' + trou.posteId)" (keydown)="naviguer($event)"
+                            [tabindex]="currentKey() === 't|' + trou.posteId ? 0 : -1" (focus)="navCourant.set('t|' + trou.posteId)" (keydown)="naviguer($event)"
                             [attr.aria-current]="openSeatId() === trou.posteId ? 'true' : null"
                             [attr.aria-label]="nomSiege(siegeLibreLabel, trou.standNom, trou.heures ?? tableau.colonnes[indexColonne].label)"
                             [class.siege-ouvert]="openSeatId() === trou.posteId" [title]="freeSeatTooltip"
@@ -70,7 +70,7 @@
               <th scope="row" class="jour-table-stand">
                 <a class="jour-table-stand-lien" [routerLink]="['/stands', ligne.standId]"
                    [attr.data-nav-ligne]="indexLigne" data-nav-colonne="-1" [attr.data-nav-cle]="'s|' + ligne.standId"
-                   [tabindex]="cleCourante() === 's|' + ligne.standId ? 0 : -1" (focus)="navCourant.set('s|' + ligne.standId)" (keydown)="naviguer($event)"
+                   [tabindex]="currentKey() === 's|' + ligne.standId ? 0 : -1" (focus)="navCourant.set('s|' + ligne.standId)" (keydown)="naviguer($event)"
                    [title]="ficheStandLabel">{{ ligne.standNom }}</a>
                 @if (ligne.emplacementNom) {
                   <span class="jour-table-emplacement">{{ ligne.emplacementNom }}</span>
@@ -104,7 +104,7 @@
                         <span class="affectation-glissable" [attr.data-poste-id]="entry.poste.id"
                           ><button type="button" class="affectation-link" [attr.data-siege-cle]="entry.poste.id"
                                    [attr.data-nav-ligne]="indexLigne" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'p|' + entry.poste.id"
-                                   [tabindex]="cleCourante() === 'p|' + entry.poste.id ? 0 : -1" (focus)="navCourant.set('p|' + entry.poste.id)" (keydown)="naviguer($event)"
+                                   [tabindex]="currentKey() === 'p|' + entry.poste.id ? 0 : -1" (focus)="navCourant.set('p|' + entry.poste.id)" (keydown)="naviguer($event)"
                                    [class.siege-ouvert]="openSeatId() === entry.poste.id"
                                    [attr.aria-current]="openSeatId() === entry.poste.id ? 'true' : null"
                                    [attr.aria-label]="nomSiege(entry.label, ligne.standNom, heures)"
@@ -114,7 +114,7 @@
                         <!-- A button: the Siège panel says who could take the seat, and places them. -->
                         <button type="button" class="siege-libre" [attr.data-poste-id]="libre.id" [attr.data-siege-cle]="libre.id" [title]="freeSeatTooltip"
                                 [attr.data-nav-ligne]="indexLigne" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'p|' + libre.id"
-                                [tabindex]="cleCourante() === 'p|' + libre.id ? 0 : -1" (focus)="navCourant.set('p|' + libre.id)" (keydown)="naviguer($event)"
+                                [tabindex]="currentKey() === 'p|' + libre.id ? 0 : -1" (focus)="navCourant.set('p|' + libre.id)" (keydown)="naviguer($event)"
                                 [attr.aria-current]="openSeatId() === libre.id ? 'true' : null"
                                 [attr.aria-label]="nomSiege(siegeLibreLabel, ligne.standNom, heures)"
                                 [class.siege-ouvert]="openSeatId() === libre.id"
@@ -134,5 +134,5 @@
   }
 
 } @else {
-  <app-sans-planning />
+  <app-no-planning />
 }

@@ -276,15 +276,15 @@ describe('FilAccueil', () => {
 
   it('gathers the anomalies of a family on one line that says its count and its fold', async () => {
     analysesApi.alerts.mockResolvedValue([]);
-    const anomalie = rapport.anomalies[0];
+    const anomaly = rapport.anomalies[0];
     fixture = TestBed.createComponent(FilAccueil);
     fixture.componentRef.setInput('coherence', {
       ...rapport,
       anomalies: [
-        anomalie,
-        { ...anomalie, objetId: '8', message: 'Autre créneau sans stand.' },
+        anomaly,
+        { ...anomaly, objetId: '8', message: 'Autre créneau sans stand.' },
         {
-          ...anomalie,
+          ...anomaly,
           famille: 'ANIMATEURS',
           objet: 'ANIMATEUR',
           objetId: 'a-1',

@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ChampsRequis } from '../../core/champs-requis';
+import { RequiredFields } from '../../core/required-fields';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -74,7 +74,7 @@ import {
   readConsigneDraft,
 } from './consigne-brouillon';
 import { compareCodeUnits } from '../../core/string-order';
-import { EnSavoirPlus } from '../../shared/en-savoir-plus';
+import { LearnMore } from '../../shared/learn-more';
 
 /** Poser a new consigne, modifier the one a row carries, or prolonger it on other dates. */
 export type ModeConsigne = 'poser' | 'modifier' | 'prolonger';
@@ -114,7 +114,7 @@ export interface ConsigneFormData {
 @Component({
   selector: 'app-consigne-form-dialog',
   imports: [
-    EnSavoirPlus,
+    LearnMore,
     FormsModule,
     MatDialogModule,
     MatButtonModule,
@@ -294,7 +294,7 @@ export class ConsigneFormDialog {
    * cannot go without; the rest the form says in its error line. The submit
    * names what is missing, never a greyed button.
    */
-  protected readonly requis = new ChampsRequis(
+  protected readonly requiredFields = new RequiredFields(
     () => [
       {
         libelle: $localize`:@@consignes.form.dates:Dates`,
@@ -506,7 +506,7 @@ export class ConsigneFormDialog {
   }
 
   protected async save(): Promise<void> {
-    if (this.enregistrement() || !this.requis.verifier()) {
+    if (this.enregistrement() || !this.requiredFields.check()) {
       return;
     }
     this.enregistrement.set(true);

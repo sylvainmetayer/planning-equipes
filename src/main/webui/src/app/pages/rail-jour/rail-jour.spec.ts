@@ -5,8 +5,8 @@ import {
   RailLigne,
   buildRailJours,
   compterStatuts,
-  enVoies,
-  pourvusParHeure,
+  intoLanes,
+  filledByHour,
   shiftToOpen,
 } from './rail-jour';
 
@@ -601,14 +601,14 @@ describe('« À pourvoir »', () => {
 
   it('lays two holes at the same hour on two lanes, and reuses a lane once free', () => {
     const [jour] = buildRailJours(postes, []);
-    const { trous, voies } = enVoies(jour.trous);
+    const { trous, voies } = intoLanes(jour.trous);
     expect(trous.map((trou) => trou.voie)).toEqual([0, 1]);
     expect(voies).toBe(2);
-    expect(enVoies([]).voies).toBe(1);
+    expect(intoLanes([]).voies).toBe(1);
   });
 });
 
-describe('pourvusParHeure', () => {
+describe('filledByHour', () => {
   it('counts the seats held over the seats open at the busiest instant of each hour', () => {
     const [jour] = buildRailJours(
       [
@@ -637,7 +637,7 @@ describe('pourvusParHeure', () => {
       [],
     );
 
-    const totaux = pourvusParHeure(jour);
+    const totaux = filledByHour(jour);
     expect(totaux.map((total) => [total.pourvus, total.besoin])).toEqual([
       [2, 3],
       [2, 3],
@@ -648,7 +648,7 @@ describe('pourvusParHeure', () => {
     expect(totaux[0].label).toBe('10:00 : 2 pourvu(s) sur 3');
     expect(totaux[2].label).toBe('12:00 : aucun siège ouvert');
     // The stand filter narrows the count; the animateur filter has no say in it.
-    expect(pourvusParHeure(jour, 'Tir').map((total) => total.besoin)).toEqual([2, 2, 0, 0, 1]);
+    expect(filledByHour(jour, 'Tir').map((total) => total.besoin)).toEqual([2, 2, 0, 0, 1]);
   });
 
   it('counts a handover once: a shift ending as the next starts', () => {
@@ -667,6 +667,6 @@ describe('pourvusParHeure', () => {
       ],
       [],
     );
-    expect(pourvusParHeure(jour).map((total) => total.besoin)).toEqual([1, 1]);
+    expect(filledByHour(jour).map((total) => total.besoin)).toEqual([1, 1]);
   });
 });

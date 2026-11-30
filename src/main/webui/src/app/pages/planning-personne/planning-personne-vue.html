@@ -81,7 +81,7 @@
   @if (planning()?.postes?.length) {
     <p class="empty-hint" i18n="@@repos.emptyFiltre">Aucun animateur ne correspond au filtre.</p>
   } @else {
-    <app-sans-planning />
+    <app-no-planning />
   }
 } @else if (view() === 'frise') {
   <div class="personne-frise">

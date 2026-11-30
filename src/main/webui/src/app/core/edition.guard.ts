@@ -57,17 +57,17 @@ export async function openLink(
   const editionsApi = injector.get(EditionsApi);
   const session = injector.get(SessionStore);
   const router = injector.get(Router);
-  const sansEdition = router.parseUrl(url);
-  delete sansEdition.queryParams[EDITION_LINK_PARAM];
+  const withoutEdition = router.parseUrl(url);
+  delete withoutEdition.queryParams[EDITION_LINK_PARAM];
   let editions: Edition[];
   try {
     editions = await editionsApi.list();
   } catch {
-    return sansEdition; // Reported by the interceptors: nothing to compare.
+    return withoutEdition; // Reported by the interceptors: nothing to compare.
   }
-  const cible = editions.find((edition) => edition.id === linked);
+  const target = editions.find((edition) => edition.id === linked);
   const onglet = getStoredEditionId();
-  if (!cible) {
+  if (!target) {
     await chooseEditionIfNone(editionsApi, session);
     const { NotificationService } = await import('./notification.service');
     injector.get(NotificationService).notify({
@@ -77,29 +77,29 @@ export async function openLink(
     });
     return router.parseUrl('/');
   }
-  if (cible.id === onglet) {
-    return sansEdition;
+  if (target.id === onglet) {
+    return withoutEdition;
   }
   if (!onglet) {
     // A browser that never chose: the link chooses.
-    setStoredEditionId(cible.id);
+    setStoredEditionId(target.id);
     await session.refresh();
-    return sansEdition;
+    return withoutEdition;
   }
   const { ConfirmService } = await import('../shared/confirm-dialog');
-  const nom = cible.nom;
+  const nom = target.nom;
   const courant = editions.find((edition) => edition.id === onglet)?.nom ?? '';
-  const ouvrir = await injector.get(ConfirmService).ask({
+  const confirmed = await injector.get(ConfirmService).ask({
     title: $localize`:@@edition.lien.question:Ce lien concerne l'édition ${nom}:nom: : l'ouvrir ?`,
     message: $localize`:@@edition.lien.explication:Cet onglet travaille sur ${courant}:courant:. L'ouvrir fait passer cet onglet sur ${nom}:nom: ; sinon, vous restez sur l'accueil de ${courant}:courant:.`,
     confirmLabel: $localize`:@@edition.lien.ouvrir:Ouvrir`,
     cancelLabel: $localize`:@@edition.lien.rester:Rester`,
   });
-  if (!ouvrir) {
+  if (!confirmed) {
     return router.parseUrl('/');
   }
   // A full load, as any switch: no screen keeps the previous edition's rows.
-  setStoredEditionIdAndOpen(cible.id, router.serializeUrl(sansEdition));
+  setStoredEditionIdAndOpen(target.id, router.serializeUrl(withoutEdition));
   return false;
 }
 

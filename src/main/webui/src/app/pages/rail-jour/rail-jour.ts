@@ -371,7 +371,7 @@ function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources)
     finMinutes,
     heures,
     lignes,
-    trous: trousDuJour(libres, echelle),
+    trous: holesOfDay(libres, echelle),
     sieges: contenu.sieges,
   };
 }
@@ -383,7 +383,7 @@ function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources)
  * effectif its stand asks for. A handover, where one shift ends as the next
  * starts, is counted once. Narrowed to one stand when `stand` names one.
  */
-export function pourvusParHeure(jour: RailJour, stand = ''): RailTotal[] {
+export function filledByHour(jour: RailJour, stand = ''): RailTotal[] {
   const sieges = jour.sieges.filter((siege) => !stand || siege.standId === stand);
   const amplitude = jour.finMinutes - jour.debutMinutes;
   return jour.heures.slice(0, -1).map((heure) => {
@@ -420,11 +420,11 @@ export function pourvusParHeure(jour: RailJour, stand = ''): RailTotal[] {
 }
 
 /** The empty seats grouped by stand and hours, positioned on the day's scale, in time order. */
-function trousDuJour(libres: Span[], echelle: Echelle): RailTrou[] {
+function holesOfDay(libres: Span[], echelle: Echelle): RailTrou[] {
   const groupes = new Map<string, Span[]>();
   for (const span of libres) {
-    const cle = `${span.standId}|${span.debutMinutes}|${span.finMinutes}`;
-    groupes.set(cle, [...(groupes.get(cle) ?? []), span]);
+    const spanKey = `${span.standId}|${span.debutMinutes}|${span.finMinutes}`;
+    groupes.set(spanKey, [...(groupes.get(spanKey) ?? []), span]);
   }
   return Array.from(groupes.values())
     .map((spans) => {
@@ -460,20 +460,20 @@ function trousDuJour(libres: Span[], echelle: Echelle): RailTrou[] {
  * stands short at the same hour sit one above the other — and says how many
  * lanes the line needs.
  */
-export function enVoies(trous: readonly RailTrou[]): { trous: RailTrouPose[]; voies: number } {
-  const finsDesVoies: number[] = [];
+export function intoLanes(trous: readonly RailTrou[]): { trous: RailTrouPose[]; voies: number } {
+  const laneEnds: number[] = [];
   const poses = trous.map((trou) => {
     const fin = trou.offsetPercent + trou.widthPercent;
-    let voie = finsDesVoies.findIndex((finVoie) => finVoie <= trou.offsetPercent + 1e-9);
+    let voie = laneEnds.findIndex((finVoie) => finVoie <= trou.offsetPercent + 1e-9);
     if (voie === -1) {
-      voie = finsDesVoies.length;
-      finsDesVoies.push(fin);
+      voie = laneEnds.length;
+      laneEnds.push(fin);
     } else {
-      finsDesVoies[voie] = fin;
+      laneEnds[voie] = fin;
     }
     return { ...trou, voie };
   });
-  return { trous: poses, voies: Math.max(1, finsDesVoies.length) };
+  return { trous: poses, voies: Math.max(1, laneEnds.length) };
 }
 
 /** One person's day besides their seats: the breaks due, the walks, the shared ride. */

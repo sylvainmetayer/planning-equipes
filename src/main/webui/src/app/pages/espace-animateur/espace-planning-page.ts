@@ -235,10 +235,10 @@ export class EspacePlanningPage {
     }
   }
 
-  /* ------------------------- Échanges ------------------------- */
+  /* ------------------------- Swap requests ------------------------- */
 
   /** The demandes received still waiting for my answer — said at the top of every tab. */
-  protected readonly demandesEnAttente = computed(
+  protected readonly pendingRequests = computed(
     () =>
       this.espace.demandesRecues().filter((demande) => demande.statut === 'EN_ATTENTE_CIBLE')
         .length,

@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { EditionsApi } from '../core/api/editions-api';
-import { SansPlanning } from './sans-planning';
+import { NoPlanning } from './no-planning';
 
 async function render(stands: number): Promise<HTMLElement> {
   TestBed.resetTestingModule();
@@ -22,13 +22,13 @@ async function render(stands: number): Promise<HTMLElement> {
       },
     ],
   });
-  const fixture = TestBed.createComponent(SansPlanning);
+  const fixture = TestBed.createComponent(NoPlanning);
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
-describe('SansPlanning', () => {
+describe('NoPlanning', () => {
   it('leads to Calculer once the edition holds something', async () => {
     const element = await render(3);
     expect(element.querySelector('a')!.getAttribute('href')).toBe('/journee?onglet=calculer');

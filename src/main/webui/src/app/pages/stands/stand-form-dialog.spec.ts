@@ -180,11 +180,13 @@ async function refuse(
   fixture: ComponentFixture<StandFormDialog>,
   save: Fake<ReferenceCrudService>['save'],
 ): Promise<boolean> {
-  const avant = save.mock.calls.length;
+  const callsBefore = save.mock.calls.length;
   expect(submit(fixture).disabled, 'le bouton reste actif').toBe(false);
   root(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
   await fixture.whenStable();
-  return save.mock.calls.length === avant && root(fixture).querySelector('.form-refus') !== null;
+  return (
+    save.mock.calls.length === callsBefore && root(fixture).querySelector('.form-refus') !== null
+  );
 }
 
 function submit(fixture: ComponentFixture<StandFormDialog>): HTMLButtonElement {

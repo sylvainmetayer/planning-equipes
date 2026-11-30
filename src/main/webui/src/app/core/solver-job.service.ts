@@ -389,7 +389,7 @@ export class SolverJobService {
    */
   private readonly resultHandlers = new Map<JobType, ResultHandler<JobType>[]>();
   /** Jobs planned from this browser, as the queue held them when last read: what a disappearance is judged against. */
-  private vusEnFile = new Map<string, JobView>();
+  private seenQueued = new Map<string, JobView>();
   private readonly _perdus = signal<JobView[]>([]);
   /**
    * Jobs planned from this browser that left the queue without ever starting
@@ -808,7 +808,7 @@ export class SolverJobService {
       // next tick is still a run somebody was waiting for.
       file
         .filter((job) => this.mesJobs.has(job.id))
-        .forEach((job) => this.vusEnFile.set(job.id, job));
+        .forEach((job) => this.seenQueued.set(job.id, job));
       this.schedulePolling();
     }
   }
@@ -847,14 +847,14 @@ export class SolverJobService {
    * knows them interrupted. A failed read proves nothing and says nothing.
    */
   private async noterFile(activeId: string | null): Promise<void> {
-    const avant = this.vusEnFile;
-    this.vusEnFile = new Map(
+    const previous = this.seenQueued;
+    this.seenQueued = new Map(
       this.file()
         .filter((job) => this.mesJobs.has(job.id))
         .map((job) => [job.id, job]),
     );
-    for (const [id, job] of avant) {
-      if (this.vusEnFile.has(id) || id === activeId || !this.mesJobs.has(id)) {
+    for (const [id, job] of previous) {
+      if (this.seenQueued.has(id) || id === activeId || !this.mesJobs.has(id)) {
         continue;
       }
       const perdu = await this.api

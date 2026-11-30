@@ -23,7 +23,7 @@
       @if (v.stands.length > 0) {
         @if (v.publieLe) {
           <p class="calendar-meta" i18n="@@responsable.publie">Planning publié le {{ v.publieLe | date: 'short' }}</p>
-          @if (majLe(); as maj) {
+          @if (updatedAt(); as maj) {
             <p class="calendar-meta" i18n="@@responsable.majLe">À jour à {{ maj | date: 'HH:mm' }}</p>
           }
         } @else {

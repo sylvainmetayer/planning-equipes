@@ -11,7 +11,7 @@ import { NavLink, buildLegalLinks, buildNavGroups, buildOffMenuLinks } from '../
 import { correspondAuFiltre } from './text-filter';
 import { Animateur, Creneau, Stand } from './models';
 import { formatHeure } from './time-of-day';
-import { AdresseRecente } from './dernieres-adresses';
+import { RecentAddress } from './dernieres-adresses';
 
 /**
  * True when the key press is aimed at a field the user is typing in.
@@ -164,7 +164,7 @@ function linksWithShortcut(): NavLink[] {
 export interface SourcesPalette {
   destinations: readonly CommandePalette[];
   /** The screens and fiches this tab visited, the newest first: what an empty query offers first. */
-  recentes?: readonly AdresseRecente[];
+  recentes?: readonly RecentAddress[];
   animateurs: readonly Animateur[];
   stands: readonly Stand[];
   creneaux: readonly Creneau[];
@@ -205,7 +205,7 @@ function commandeStand(stand: Stand): CommandePalette {
 }
 
 /** A screen or a fiche of this tab, reopened on the address it was left at. */
-function commandeRecente(adresse: AdresseRecente): CommandePalette {
+function commandeRecente(adresse: RecentAddress): CommandePalette {
   return {
     id: `recent:${adresse.chemin}`,
     famille: 'navigation',

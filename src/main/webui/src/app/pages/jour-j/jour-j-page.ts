@@ -279,7 +279,7 @@ export class JourJPage implements OnInit {
   }
 
   /** « Annuler » : the confirmation closes, the focus goes back to the button it replaced. */
-  protected annulerAbsenceOuverte(animateurId: string): void {
+  protected cancelOpenAbsence(animateurId: string): void {
     this.fermerAbsence();
     this.focus([`[data-absent-pour="${animateurId}"]`]);
   }

@@ -28,7 +28,7 @@ import { keepViewInQueryParams } from '../../core/view-query-params';
 import { OngletDebug, readOngletDebug } from './debug';
 import { errorMessage, errorPrefix } from '../../core/error-message';
 import { errorText, retainedValue } from '../../core/resource-state';
-import { reserveAuxAdministrateurs } from '../../core/session';
+import { adminsOnly } from '../../core/session';
 import { SessionStore } from '../../core/session.store';
 
 /**
@@ -101,7 +101,7 @@ export class DebugPage implements OnInit {
    * ahead of it cites. Read once, with the page: it only moves on a restart.
    */
   protected readonly session = inject(SessionStore);
-  protected readonly reserve = reserveAuxAdministrateurs;
+  protected readonly reserve = adminsOnly;
   /** Known not to be an administrator: the page says why instead of asking the server. */
   protected readonly refuse = computed(() => this.session.known() && !this.session.isAdmin());
 

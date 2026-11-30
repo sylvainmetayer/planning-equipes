@@ -52,18 +52,18 @@ export function messageApercuImport(
   apercu: ApercuImport,
   nomAnimateur: (id: string) => string = (id) => id,
 ): string {
-  const standsSupprimes = apercu.standsSupprimes.length;
-  const animateursSupprimes = apercu.animateursSupprimes.length;
+  const deletedStands = apercu.standsSupprimes.length;
+  const deletedAnimateurs = apercu.animateursSupprimes.length;
   const lignes = [
-    $localize`:@@dataSetup.apercu.stands:Le fichier porte ${apercu.stands}:stands: stand(s) (${apercu.standsNouveaux}:nouveaux: nouveau(x), ${standsSupprimes}:supprimes: supprimé(s)).`,
-    $localize`:@@dataSetup.apercu.animateurs:Il porte ${apercu.animateurs}:animateurs: animateur(s) (${apercu.animateursNouveaux}:nouveaux: nouveau(x), ${animateursSupprimes}:supprimes: supprimé(s)).`,
+    $localize`:@@dataSetup.apercu.stands:Le fichier porte ${apercu.stands}:stands: stand(s) (${apercu.standsNouveaux}:nouveaux: nouveau(x), ${deletedStands}:supprimes: supprimé(s)).`,
+    $localize`:@@dataSetup.apercu.animateurs:Il porte ${apercu.animateurs}:animateurs: animateur(s) (${apercu.animateursNouveaux}:nouveaux: nouveau(x), ${deletedAnimateurs}:supprimes: supprimé(s)).`,
   ];
-  if (standsSupprimes > 0) {
+  if (deletedStands > 0) {
     lignes.push(
       $localize`:@@dataSetup.apercu.standsSupprimes:Stands supprimés : ${noms(apercu.standsSupprimes)}:noms:.`,
     );
   }
-  if (animateursSupprimes > 0) {
+  if (deletedAnimateurs > 0) {
     lignes.push(
       $localize`:@@dataSetup.apercu.animateursSupprimes:Animateurs supprimés : ${noms(apercu.animateursSupprimes.map(nomAnimateur))}:noms:.`,
     );

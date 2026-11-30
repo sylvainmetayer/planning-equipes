@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>{{ formTitle() }}</h2>
 <form (ngSubmit)="save()">
 <mat-dialog-content class="consigne-form">
-  <p class="calendar-meta"><app-en-savoir-plus section="consignes" /></p>
+  <p class="calendar-meta"><app-learn-more section="consignes" /></p>
   @if (formDraft.found(); as found) {
     @if (!editingLocked()) {
       <app-draft-banner [savedAt]="found.savedAt" [conflict]="formDraft.conflict()"
@@ -271,7 +271,7 @@
   </fieldset>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  @if (requis.message(); as message) {
+  @if (requiredFields.message(); as message) {
     <p class="field-error form-refus" role="alert">{{ message }}</p>
   }
   <button matButton type="button" (click)="formDraft.close()" i18n="@@common.cancel">Annuler</button>

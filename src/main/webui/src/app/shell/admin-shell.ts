@@ -76,7 +76,7 @@ import { NavGroup, buildLegalLinks, buildNavGroups, isFoldable } from './nav-gro
 import { iconePastille, pastillesEtapes } from './pastilles-etapes';
 import { EtatEditionStore } from '../core/etat-edition.store';
 import { PageFocusService } from '../core/page-focus.service';
-import { DernieresAdresses, cheminDe, ficheQuittee } from '../core/dernieres-adresses';
+import { DernieresAdresses, pathOf, ficheQuittee } from '../core/dernieres-adresses';
 import { GelInvitation } from '../core/gel-invitation';
 import { PhaseEditionActions } from '../shared/phase-edition-actions';
 import { aideSectionOf } from '../core/aide-section';
@@ -155,7 +155,7 @@ export class AdminShell {
   /** The last address of each screen in this tab: what the menu reopens. */
   private readonly adresses = inject(DernieresAdresses);
   /** The path on display, the address bar's: a view written in place moves it too. */
-  private readonly cheminEnCours = signal(cheminDe(this.location.path()));
+  private readonly currentPath = signal(pathOf(this.location.path()));
   private readonly zoneDefilante = viewChild('zoneDefilante', { read: MatSidenavContent });
 
   /**
@@ -164,11 +164,11 @@ export class AdminShell {
    * clears what the first one restored.
    */
   protected readonly ciblesMenu = computed(() => {
-    const enCours = this.cheminEnCours();
-    this.adresses.parEcran();
+    const pathNow = this.currentPath();
+    this.adresses.byScreen();
     const cibles: Record<string, UrlTree> = {};
     for (const link of this.navGroups.flatMap((group) => group.links)) {
-      cibles[link.path] = this.router.parseUrl(this.adresses.cible(link.path, enCours));
+      cibles[link.path] = this.router.parseUrl(this.adresses.target(link.path, pathNow));
     }
     return cibles;
   });
@@ -349,12 +349,12 @@ export class AdminShell {
       )
       .subscribe(() => {
         this._aideSection.set(this.sectionAide());
-        const avant = this.cheminEnCours();
-        this.cheminEnCours.set(cheminDe(this.location.path()));
+        const previousPath = this.currentPath();
+        this.currentPath.set(pathOf(this.location.path()));
         queueMicrotask(() => {
           this.annoncerNavigation();
-          this.noterAdresse();
-          this.placerLaLecture(avant);
+          this.recordAddress();
+          this.placeReading(previousPath);
         });
       });
     // A tab switched inside a page writes the address bar without navigating
@@ -362,8 +362,8 @@ export class AdminShell {
     // the address the menu will reopen.
     const stopUrlWatch = this.location.onUrlChange(() => {
       this._aideSection.set(this.sectionAide());
-      this.cheminEnCours.set(cheminDe(this.location.path()));
-      this.noterAdresse();
+      this.currentPath.set(pathOf(this.location.path()));
+      this.recordAddress();
     });
     destroyRef.onDestroy(stopUrlWatch);
     // Nothing of this tab's addresses outlives its session (a search may name somebody).
@@ -536,7 +536,7 @@ export class AdminShell {
     this.pageFocus.arriveOn(this.contenu()?.nativeElement);
   }
 
-  private noterAdresse(): void {
+  private recordAddress(): void {
     this.adresses.noter(this.location.path(true), this.document.title);
   }
 
@@ -547,14 +547,14 @@ export class AdminShell {
    * the focus once the list has drawn it. A change of view on the same screen
    * moves nothing.
    */
-  private placerLaLecture(avant: string): void {
-    const apres = this.cheminEnCours();
-    if (apres === avant) {
+  private placeReading(avant: string): void {
+    const newPath = this.currentPath();
+    if (newPath === avant) {
       return;
     }
     const zone = this.zoneDefilante()?.getElementRef().nativeElement;
     zone?.scrollTo?.({ top: 0 });
-    const fiche = ficheQuittee(avant, apres);
+    const fiche = ficheQuittee(avant, newPath);
     if (fiche && zone) {
       focusRowWhenDrawn(zone, fiche);
     }

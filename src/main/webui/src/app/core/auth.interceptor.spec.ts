@@ -25,6 +25,9 @@ describe('authInterceptor', () => {
   let sessionDrafts: ReturnType<typeof memoryStorage>;
 
   beforeEach(() => {
+    // The interceptor reads the page's address for `?retour=`: start at the
+    // root, whatever an earlier spec run in the same worker left there.
+    window.history.replaceState(null, '', '/');
     router = new FakeRouter();
     sessionDrafts = memoryStorage();
     TestBed.configureTestingModule({

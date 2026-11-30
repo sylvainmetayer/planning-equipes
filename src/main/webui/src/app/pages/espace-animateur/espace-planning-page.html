@@ -49,7 +49,7 @@
   Une demande reçue attend la réponse de la personne : le collègue attend, et
   l'organisation ne peut rien valider avant. Dès le premier écran, donc.
 -->
-@if (demandesEnAttente(); as nombre) {
+@if (pendingRequests(); as nombre) {
   <a class="espace-recues-bandeau" [routerLink]="['/animateur', espace.jeton(), 'echanges']">
     <mat-icon inline>swap_horiz</mat-icon>
     @if (nombre === 1) {

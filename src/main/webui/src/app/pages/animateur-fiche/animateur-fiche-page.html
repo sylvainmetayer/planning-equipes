@@ -49,7 +49,7 @@
         @if (fiche.animateur.telephone; as tel) {
           <a [href]="telHref(tel)"><mat-icon inline aria-hidden="true">call</mat-icon> {{ tel }}</a>
         }
-        @if (ouEstElle(); as ou) {
+        @if (whereNow(); as ou) {
           <span>{{ ou }}</span>
         }
       </mat-card-subtitle>

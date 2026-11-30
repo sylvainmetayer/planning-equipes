@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReadingLink, ScoreSentence } from '../core/models';
-import { EnSavoirPlus } from './en-savoir-plus';
+import { LearnMore } from './learn-more';
 
 /** A piece of a sentence: plain words, or the words a link sits on. */
 export interface ReadingSegment {
@@ -49,7 +49,7 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
  */
 @Component({
   selector: 'app-lecture-score',
-  imports: [RouterLink, EnSavoirPlus],
+  imports: [RouterLink, LearnMore],
   template: `
     <div class="lecture-score" [attr.role]="hideHeading() ? null : 'region'" [attr.aria-labelledby]="hideHeading() ? null : headingId">
       @if (!hideHeading()) {
@@ -75,7 +75,7 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
           }
         </ul>
         @if (!hideHeading()) {
-          <app-en-savoir-plus section="lire-les-resultats" />
+          <app-learn-more section="lire-les-resultats" />
         }
       }
     </div>

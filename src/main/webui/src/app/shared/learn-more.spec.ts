@@ -3,12 +3,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { buildHelpSections } from '../pages/aide/aide-content';
-import { SECTIONS_EN_SAVOIR_PLUS } from './en-savoir-plus';
+import { LEARN_MORE_SECTIONS } from './learn-more';
 
-describe('SECTIONS_EN_SAVOIR_PLUS', () => {
+describe('LEARN_MORE_SECTIONS', () => {
   it('names only sections the guide has', () => {
     const ids = buildHelpSections().map((section) => section.id);
-    for (const section of SECTIONS_EN_SAVOIR_PLUS) {
+    for (const section of LEARN_MORE_SECTIONS) {
       expect(ids, section).toContain(section);
     }
   });

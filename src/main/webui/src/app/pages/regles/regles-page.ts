@@ -76,7 +76,7 @@ import {
   readOngletRegles,
   rulesOfBloc,
 } from './regles';
-import { EnSavoirPlus } from '../../shared/en-savoir-plus';
+import { LearnMore } from '../../shared/learn-more';
 
 /** Called lazily (never at module scope): the level of a rule in the words of the screen. */
 function niveauLabel(niveau: NiveauContrainte): string {
@@ -155,7 +155,7 @@ function importanceLabel(importance: Importance): string {
 @Component({
   selector: 'app-regles-page',
   imports: [
-    EnSavoirPlus,
+    LearnMore,
     AdHocConstraintsPage,
     ConsignesPage,
     FeasibilityBanner,
@@ -197,7 +197,7 @@ export class ReglesPage implements OnInit {
   protected readonly saving = signal(false);
   private readonly lectureSeule = inject(SessionStore).lectureSeule;
   /** The settings read without changing: during a save, a solve, or for a lecteur (ADR 0135). */
-  protected readonly figee = computed(
+  protected readonly frozen = computed(
     () => this.saving() || this.jobs.editingLocked() || this.lectureSeule(),
   );
   protected readonly error = signal('');

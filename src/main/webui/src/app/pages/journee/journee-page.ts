@@ -234,7 +234,7 @@ export class JourneePage implements OnInit {
    * The day's default mode: the rail, the table on a phone — under 600 px a
    * shift of the rail is a few pixels wide and carries no name.
    */
-  private readonly modeParDefaut: JourneeView = inject(BreakpointObserver).isMatched(
+  private readonly defaultMode: JourneeView = inject(BreakpointObserver).isMatched(
     '(max-width: 600px)',
   )
     ? 'calendrier'
@@ -468,7 +468,7 @@ export class JourneePage implements OnInit {
 
   /** What the `vue` param carries: the grid on screen, or the day's view (nothing on the rail). */
   private readonly viewParam = computed(() =>
-    this.axe() === 'jour' ? viewParams(this.view(), this.modeParDefaut).vue : this.axe(),
+    this.axe() === 'jour' ? viewParams(this.view(), this.defaultMode).vue : this.axe(),
   );
   /** What the `rendu` param carries: the rendering of the grid on screen, nothing on its default. */
   private readonly renduParam = computed(() => {
@@ -483,7 +483,7 @@ export class JourneePage implements OnInit {
   });
   /** What the `mode` param carries, in the day's view: the table; nothing on the rail. */
   private readonly modeParam = computed(() =>
-    this.axe() === 'jour' ? viewParams(this.view(), this.modeParDefaut).mode : null,
+    this.axe() === 'jour' ? viewParams(this.view(), this.defaultMode).mode : null,
   );
   /** What the `densite` param carries, on the two grids only. */
   private readonly densiteParam = computed(() => {
@@ -829,7 +829,7 @@ export class JourneePage implements OnInit {
   }
 
   /** The mode « Jour » was left in: coming back from the map or a grid restores it. */
-  private dayMode: JourneeView = this.modeParDefaut;
+  private dayMode: JourneeView = this.defaultMode;
 
   /** The view toggle's value: the grid on screen, else « Jour » or the map. */
   protected readonly currentView = computed<PlanningView>(() =>
@@ -897,7 +897,7 @@ export class JourneePage implements OnInit {
       const personView = readPersonView(rendu);
       this.personView.set(personView === 'synthese' ? 'grille' : personView);
     } else {
-      this.view.set(readView(query.get('vue'), query.get('mode'), this.modeParDefaut));
+      this.view.set(readView(query.get('vue'), query.get('mode'), this.defaultMode));
     }
   }
 

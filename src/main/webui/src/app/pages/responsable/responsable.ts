@@ -105,18 +105,18 @@ export function repereOf(
   const now = minuteKey(maintenant);
   const today = toDateKey(maintenant);
   const vacations = stand.vacations;
-  const enCours =
+  const current =
     vacations.find((v) => v.debut.slice(0, 16) <= now && now < v.fin.slice(0, 16)) ?? null;
   const aVenir = vacations.filter((v) => dayOf(v) === today && v.debut.slice(0, 16) > now);
   const jours = vacations.map(dayOf).sort((a, b) => a.localeCompare(b));
-  const dansLEvenement = jours.length > 0 && jours[0] <= today && today <= jours[jours.length - 1];
+  const duringEvent = jours.length > 0 && jours[0] <= today && today <= jours[jours.length - 1];
   return {
-    enCours,
+    enCours: current,
     suivante: aVenir[0] ?? null,
     reste: aVenir.slice(1),
     termine: vacations.length > 0 && vacations.every((v) => v.fin.slice(0, 16) <= now),
-    actif: dansLEvenement,
-    ferme: dansLEvenement && !enCours && !vacations.some((v) => dayOf(v) === today),
+    actif: duringEvent,
+    ferme: duringEvent && !current && !vacations.some((v) => dayOf(v) === today),
   };
 }
 

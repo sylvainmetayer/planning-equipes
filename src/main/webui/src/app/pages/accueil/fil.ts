@@ -130,7 +130,7 @@ export function buildFil(
   }
   // One line per family, its anomalies folded under it: the family is named
   // once, not repeated on every anomaly.
-  const familles = new Map<CoherenceFamily, FilEnfant[]>();
+  const families = new Map<CoherenceFamily, FilEnfant[]>();
   for (const ligne of coherenceLines(coherence?.anomalies ?? [])) {
     const gravite: FilGravite =
       ligne.gravite === 'BLOQUANT'
@@ -138,11 +138,11 @@ export function buildFil(
         : ligne.gravite === 'A_VERIFIER'
           ? 'avertissement'
           : 'message';
-    const enfants = familles.get(ligne.famille) ?? [];
+    const enfants = families.get(ligne.famille) ?? [];
     enfants.push({ gravite, texte: ligne.sentence, lien: ligne.lien });
-    familles.set(ligne.famille, enfants);
+    families.set(ligne.famille, enfants);
   }
-  for (const [famille, enfants] of familles) {
+  for (const [famille, enfants] of families) {
     enfants.sort((gauche, droite) => RANG[gauche.gravite] - RANG[droite.gravite]);
     const gravite = enfants[0].gravite;
     const count = enfants.length;

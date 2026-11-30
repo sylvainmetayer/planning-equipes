@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DernieresAdresses, cheminDe, ficheQuittee } from './dernieres-adresses';
+import { DernieresAdresses, pathOf, ficheQuittee } from './dernieres-adresses';
 
 describe('DernieresAdresses', () => {
   it('reopens the last address of a screen, and the bare screen from itself', () => {
@@ -7,9 +7,9 @@ describe('DernieresAdresses', () => {
     adresses.noter('/journee?date=2026-07-15&vue=stand', 'Planning');
     adresses.noter('/diagnostic?onglet=problemes', 'Diagnostic');
 
-    expect(adresses.cible('/journee', '/diagnostic')).toBe('/journee?date=2026-07-15&vue=stand');
-    expect(adresses.cible('/journee', '/journee')).toBe('/journee');
-    expect(adresses.cible('/stands', '/journee')).toBe('/stands');
+    expect(adresses.target('/journee', '/diagnostic')).toBe('/journee?date=2026-07-15&vue=stand');
+    expect(adresses.target('/journee', '/journee')).toBe('/journee');
+    expect(adresses.target('/stands', '/journee')).toBe('/stands');
   });
 
   it('offers the screens and fiches of the tab, newest first, once each, the one on display aside', () => {
@@ -29,14 +29,14 @@ describe('DernieresAdresses', () => {
     adresses.oublier();
 
     expect(adresses.recentes()).toEqual([]);
-    expect(adresses.cible('/animateurs', '/')).toBe('/animateurs');
+    expect(adresses.target('/animateurs', '/')).toBe('/animateurs');
   });
 
   it('keeps nothing in the browser storage: an address may name somebody', () => {
-    const avant = JSON.stringify({ ...localStorage, ...sessionStorage });
+    const before = JSON.stringify({ ...localStorage, ...sessionStorage });
     new DernieresAdresses().noter('/animateurs?q=martin', 'Animateurs');
 
-    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).toBe(avant);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).toBe(before);
   });
 });
 
@@ -47,6 +47,6 @@ describe('ficheQuittee', () => {
     expect(ficheQuittee('/animateurs', '/stands')).toBeNull();
     expect(ficheQuittee('/stands/S1/x', '/stands')).toBeNull();
     expect(ficheQuittee(null, '/stands')).toBeNull();
-    expect(cheminDe('/journee?date=x#y')).toBe('/journee');
+    expect(pathOf('/journee?date=x#y')).toBe('/journee');
   });
 });

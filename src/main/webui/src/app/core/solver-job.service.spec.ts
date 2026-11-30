@@ -472,7 +472,7 @@ describe('SolverJobService', () => {
       api.file = [job({ id: 'job-9', status: 'QUEUED' })];
       await service.submitSolveFromReferenceData(120, true);
       expect(service.file()).toHaveLength(1);
-      // Le serveur a redémarré : plus de file, et il ne connaît plus job-9.
+      // The server restarted: no queue any more, and it no longer knows job-9.
       api.file = [];
       api.activeResponses = [{ status: 204, body: null }];
       await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
@@ -541,10 +541,10 @@ describe('SolverJobService', () => {
       expect(service.serverSilentMessage()).toMatch(
         /ne répond plus depuis .*l'issue du calcul s'affichera à son retour/,
       );
-      const figee = service.remainingSeconds();
+      const frozen = service.remainingSeconds();
       await vi.advanceTimersByTimeAsync(30_000);
 
-      expect(service.remainingSeconds()).toBe(figee);
+      expect(service.remainingSeconds()).toBe(frozen);
     });
 
     it('se tait dès que le serveur répond de nouveau', async () => {
@@ -567,7 +567,7 @@ describe('SolverJobService', () => {
   describe('une vérification du besoin qui se termine', () => {
     it('est notifiée, avec un lien vers son résultat, où que se trouve le lecteur', () => {
       const ecoute = service['stream']['listener'];
-      const enCours = {
+      const runningJob = {
         editionId: 'ed-1',
         id: 4,
         effectif: 20,
@@ -575,7 +575,7 @@ describe('SolverJobService', () => {
         plafondSecondes: 600,
       };
 
-      ecoute.onState({ active: null, file: [], verification: enCours });
+      ecoute.onState({ active: null, file: [], verification: runningJob });
       expect(notifications.notify).not.toHaveBeenCalled();
       ecoute.onState({ active: null, file: [], verification: null });
 

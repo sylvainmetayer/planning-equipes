@@ -75,8 +75,8 @@ describe('RhPage', () => {
 
   it('offers the way to « Mon stand » only to an account that is also a responsable', async () => {
     setup([{ id: 'E1', nom: 'Première', active: true }], ['rh', 'responsable_stand']);
-    const avec = await render();
-    expect(avec.nativeElement.textContent).toContain('Mon stand');
+    const withResponsable = await render();
+    expect(withResponsable.nativeElement.textContent).toContain('Mon stand');
     TestBed.resetTestingModule();
     setup([{ id: 'E1', nom: 'Première', active: true }]);
     expect((await render()).nativeElement.textContent).not.toContain('Mon stand');

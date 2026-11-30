@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ChampsRequis } from '../../core/champs-requis';
+import { RequiredFields } from '../../core/required-fields';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { animateurName } from '../../core/reference-labels';
@@ -194,7 +194,7 @@ export class AnimateurFormDialog {
    * rather than the button greying out — the server still checks, and its
    * message is shown as is when it does refuse.
    */
-  protected readonly requis = new ChampsRequis(() => {
+  protected readonly requiredFields = new RequiredFields(() => {
     const draft = this.draft();
     return [
       {
@@ -239,7 +239,7 @@ export class AnimateurFormDialog {
   }
 
   protected async save(): Promise<void> {
-    if (!this.requis.verifier()) {
+    if (!this.requiredFields.check()) {
       return;
     }
     const draft = this.draft();

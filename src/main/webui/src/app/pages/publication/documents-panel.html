@@ -11,7 +11,7 @@
         <ng-container i18n="@@diffuser.doc.telecharger">Télécharger</ng-container>
       </button>
     </mat-card-actions>
-    @if (enCours() === 'feuilles') {
+    @if (running() === 'feuilles') {
       <mat-card-content>
         <mat-progress-bar mode="indeterminate" i18n-aria-label="@@diffuser.doc.enCours" aria-label="Construction du document" />
         <p class="empty-hint" role="status">{{ duree }}</p>
@@ -31,7 +31,7 @@
         <ng-container i18n="@@diffuser.doc.telecharger">Télécharger</ng-container>
       </button>
     </mat-card-actions>
-    @if (enCours() === 'archive') {
+    @if (running() === 'archive') {
       <mat-card-content>
         <mat-progress-bar mode="indeterminate" i18n-aria-label="@@diffuser.doc.enCours" aria-label="Construction du document" />
         <p class="empty-hint" role="status">{{ duree }}</p>
@@ -51,7 +51,7 @@
         <ng-container i18n="@@diffuser.doc.telecharger">Télécharger</ng-container>
       </button>
     </mat-card-actions>
-    @if (enCours() === 'classeur') {
+    @if (running() === 'classeur') {
       <mat-card-content>
         <mat-progress-bar mode="indeterminate" i18n-aria-label="@@diffuser.doc.enCours" aria-label="Construction du document" />
         <p class="empty-hint" role="status">{{ duree }}</p>

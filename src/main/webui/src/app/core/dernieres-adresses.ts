@@ -13,7 +13,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 
 /** A screen or a fiche visited in this tab, the newest first. */
-export interface AdresseRecente {
+export interface RecentAddress {
   /** The path alone: one entry per screen or fiche. */
   chemin: string;
   /** The whole address, query and fragment included. */
@@ -26,7 +26,7 @@ export interface AdresseRecente {
 const MAX_RECENTES = 8;
 
 /** `/journee?date=…#x` → `/journee`. */
-export function cheminDe(url: string): string {
+export function pathOf(url: string): string {
   return url.split(/[?#]/)[0] || '/';
 }
 
@@ -44,11 +44,11 @@ export function ficheQuittee(avant: string | null, apres: string): string | null
 
 @Injectable({ providedIn: 'root' })
 export class DernieresAdresses {
-  private readonly _parEcran = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly _byScreen = signal<ReadonlyMap<string, string>>(new Map());
   /** The last address of each path, the path as key. */
-  readonly parEcran = this._parEcran.asReadonly();
+  readonly byScreen = this._byScreen.asReadonly();
 
-  private readonly _recentes = signal<readonly AdresseRecente[]>([]);
+  private readonly _recentes = signal<readonly RecentAddress[]>([]);
   /** The screens and fiches of this tab, the newest first, the one on display included. */
   readonly recentes = this._recentes.asReadonly();
 
@@ -57,8 +57,8 @@ export class DernieresAdresses {
 
   /** Notes the address on display — after a navigation, or a view written in place. */
   noter(url: string, titre: string): void {
-    const chemin = cheminDe(url);
-    this._parEcran.update((avant) => new Map(avant).set(chemin, url));
+    const chemin = pathOf(url);
+    this._byScreen.update((avant) => new Map(avant).set(chemin, url));
     this._recentes.update((avant) =>
       [{ chemin, url, titre }, ...avant.filter((adresse) => adresse.chemin !== chemin)].slice(
         0,
@@ -71,12 +71,12 @@ export class DernieresAdresses {
    * Where an entry for `chemin` leads: its last address in this tab — or the
    * bare screen when it is the one on display, the second click that clears.
    */
-  cible(chemin: string, enCours: string): string {
-    return chemin === enCours ? chemin : (this._parEcran().get(chemin) ?? chemin);
+  target(chemin: string, enCours: string): string {
+    return chemin === enCours ? chemin : (this._byScreen().get(chemin) ?? chemin);
   }
 
   oublier(): void {
-    this._parEcran.set(new Map());
+    this._byScreen.set(new Map());
     this._recentes.set([]);
   }
 }

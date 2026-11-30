@@ -41,7 +41,7 @@ import { bandeLabel, libelleDate } from '../../core/consigne-wording';
 import { ScoreReadingPanel } from '../../shared/lecture-score';
 import { PhaseEditionControl } from '../../shared/phase-edition-control';
 import { VoirPlanningButton } from '../../shared/voir-planning-button';
-import { ordreDeSaisie } from '../../shared/empty-state';
+import { entryOrder } from '../../shared/empty-state';
 import { FilAccueil } from './fil-accueil';
 
 /** The place of this page the bell lands on. */
@@ -138,7 +138,7 @@ export class AccueilPage {
   /** « Repartir d'une édition » needs another one to start from. */
   protected readonly autresEditions = computed(() => this.editions.autres().length > 0);
   /** An empty edition, read by someone who can fill it: « Démarrer » comes first, and the feed waits. */
-  protected readonly demarrer = computed(() => this.vide() && !this.compte().lecteur);
+  protected readonly showGetStarted = computed(() => this.vide() && !this.compte().lecteur);
   /** Folded during the event, where the day comes first; open otherwise. */
   private readonly checklistToggled = signal<boolean | null>(null);
   protected readonly checklistOpen = computed(
@@ -161,7 +161,7 @@ export class AccueilPage {
   protected readonly coherenceError = errorText(this.coherence);
 
   /** The order of the preparation, word for word as every empty screen says it. */
-  protected readonly ordreDeSaisie = ordreDeSaisie();
+  protected readonly entryOrder = entryOrder();
 
   protected readonly statutLabel = statutLabel;
   protected readonly statutIcon = statutIcon;

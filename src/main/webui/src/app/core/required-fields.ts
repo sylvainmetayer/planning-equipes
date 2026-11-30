@@ -2,13 +2,13 @@
 // — a greyed button says that something is missing, never what — and the
 // submit, refused, names the missing fields aloud and on screen, then puts
 // the focus on the first one. A form adopts the rule by listing its required
-// fields and calling `verifier()` at the head of its save.
+// fields and calling `check()` at the head of its save.
 
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ElementRef, computed, inject, signal } from '@angular/core';
 
 /** One required field of a form. */
-export interface ChampRequis {
+export interface RequiredField {
   /** Its label, as the form shows it. */
   libelle: string;
   /** Still empty. */
@@ -18,7 +18,7 @@ export interface ChampRequis {
 }
 
 /** The sentence naming the missing fields; `null` when none is. */
-export function phraseChampsManquants(champs: readonly ChampRequis[]): string | null {
+export function phraseChampsManquants(champs: readonly RequiredField[]): string | null {
   const manquants = champs.filter((champ) => champ.manquant).map((champ) => champ.libelle);
   if (manquants.length === 0) {
     return null;
@@ -35,7 +35,7 @@ export function phraseChampsManquants(champs: readonly ChampRequis[]): string | 
  * above a maximum, a malformed line): the submit then says so in one sentence
  * and goes to the first field marked invalid.
  */
-export class ChampsRequis {
+export class RequiredFields {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly announcer = inject(LiveAnnouncer);
   /** Set by a refused submit: from then on the message follows the fields as they are filled. */
@@ -45,12 +45,12 @@ export class ChampsRequis {
   readonly message = computed(() => (this.refuse() ? this.phrase() : null));
 
   constructor(
-    private readonly champs: () => readonly ChampRequis[],
+    private readonly champs: () => readonly RequiredField[],
     private readonly autresErreurs: () => boolean = () => false,
   ) {}
 
   /** At the head of the save: answers whether the form may be sent, and says why not. */
-  verifier(): boolean {
+  check(): boolean {
     const phrase = this.phrase();
     this.refuse.set(phrase !== null);
     if (phrase === null) {
@@ -58,13 +58,13 @@ export class ChampsRequis {
     }
     void this.announcer.announce(phrase, 'assertive');
     const premier = this.champs().find((champ) => champ.manquant);
-    const cible = premier
+    const target = premier
       ? this.host.nativeElement.querySelector<HTMLElement>(`[name="${premier.nom}"]`)
       : this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"], .field-error');
-    if (cible?.matches('.field-error')) {
-      cible.scrollIntoView?.({ block: 'center' });
+    if (target?.matches('.field-error')) {
+      target.scrollIntoView?.({ block: 'center' });
     } else {
-      cible?.focus();
+      target?.focus();
     }
     return false;
   }
