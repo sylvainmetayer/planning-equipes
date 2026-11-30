@@ -14,6 +14,8 @@ import {
   searchPeople,
   dejaDeService,
   dayHeader,
+  dayCounters,
+  dateLongue,
   mergeSuggestions,
   heureDe,
   libelleCreneau,
@@ -372,5 +374,27 @@ describe('dejaDeService', () => {
     expect(dejaDeService(charge, 'A1')).toBe(true);
     expect(dejaDeService(charge, 'A2')).toBe(false);
     expect(dejaDeService(null, 'A1')).toBe(false);
+  });
+});
+
+describe('the header of a day on a phone', () => {
+  it('keeps a control for what counts something, and folds the zeros into one sentence', () => {
+    const counters = dayCounters(etat({ echangesAArbitrer: 2 }), 1, 0);
+
+    expect(counters.actifs).toEqual([
+      { libelle: '1 place vide nouvelle', section: 'aujourdhui-nouveau' },
+      { libelle: '2 échanges à arbitrer', lien: '/echanges' },
+    ]);
+    expect(counters.calme).toBe(
+      'Rien à signaler : aucun absent, aucune place vide connue, personne à prévenir',
+    );
+    expect(dayCounters(etat({ echangesAArbitrer: 1 }), 1, 1).calme).toContain('aucun absent');
+  });
+
+  it('writes the day and hour of the server and hour in words', () => {
+    expect(dateLongue(etat({ date: '2027-08-10', maintenant: '2027-08-10T15:00:00' }))).toBe(
+      'mardi 10 août, 15 h 00',
+    );
+    expect(dateLongue(null)).toBe('');
   });
 });

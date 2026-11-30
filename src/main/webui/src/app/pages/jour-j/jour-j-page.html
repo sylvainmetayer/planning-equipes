@@ -1,63 +1,14 @@
 <h1 class="page-title" i18n="@@nav.link.aujourdhui">Aujourd'hui</h1>
-<!-- Where the « Réalisé vs planifié » tab stood until 4.0: the measure lives in the Mesures d'édition now. -->
-<p class="jour-j-mesures">
-  <a matButton routerLink="/mesures">
-    <mat-icon>balance</mat-icon>
-    <ng-container i18n="@@aujourdhui.lienMesures">Réalisé vs planifié, dans les Mesures d'édition</ng-container>
-  </a>
-</p>
+<!-- Phone first: the search right under the title, visible with the keyboard closed. -->
 <mat-card appearance="outlined" class="page-card jour-j-entete">
   <mat-card-header>
     <mat-card-subtitle>
-      @if (etat(); as etat) {
-        <span class="aujourdhui-date" i18n="@@aujourdhui.date">{{ etat.date }} · {{ heureServeur() }} (heure du serveur)</span>
+      @if (etat()) {
+        <span class="aujourdhui-date">{{ dateLongue() }}</span>
       }
     </mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
-    <p class="jour-j-resume">{{ entete() }}</p>
-    <p class="jour-j-detail">{{ resume() }}</p>
-
-    @if (etat(); as etat) {
-      <ul class="aujourdhui-compteurs">
-        @if (compteurs(); as compteurs) {
-          <li>
-            <button matButton type="button" (click)="allerA('aujourdhui-absences')">{{ compteurs.missing }}</button>
-          </li>
-          <li>
-            <button matButton type="button" (click)="allerA('aujourdhui-nouveau')">{{ compteurs.nouvelles }}</button>
-          </li>
-          <li>
-            <button matButton type="button" (click)="allerA('aujourdhui-connues')">{{ compteurs.connues }}</button>
-          </li>
-          <li>
-            <a matButton routerLink="/echanges">{{ compteurs.echanges }}</a>
-          </li>
-          <li>
-            <a matButton routerLink="/publication">{{ compteurs.aPrevenir }}</a>
-          </li>
-        }
-        @if (consigne()) {
-          <li>
-            <a matButton routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: etat.date }" i18n="@@aujourdhui.compteur.consigne">Consigne du jour</a>
-          </li>
-        }
-      </ul>
-      <div class="aujourdhui-actions">
-        <app-aujourdhui-tv />
-        <!-- A consigne cannot touch a day already begun: tomorrow is the nearest
-             date it can close (issue #719). -->
-        <a matButton="tonal" class="write-action" routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: 'demain', nouvelle: '1' }">
-          <mat-icon>gavel</mat-icon>
-          <ng-container i18n="@@consignes.fermerDemain">Fermer des stands demain</ng-container>
-        </a>
-        <button matButton type="button" [disabled]="chargement()" (click)="recharger()">
-          <mat-icon>refresh</mat-icon>
-          <ng-container i18n="@@common.refresh">Actualiser</ng-container>
-        </button>
-      </div>
-    }
-
     <mat-form-field appearance="outline" class="aujourdhui-recherche" subscriptSizing="dynamic">
       <mat-label i18n="@@aujourdhui.recherche">Chercher une personne</mat-label>
       <mat-icon matPrefix>search</mat-icon>
@@ -72,7 +23,6 @@
       />
       <mat-hint i18n="@@aujourdhui.recherche.aide">Nom, prénom ou identifiant : deux lettres suffisent.</mat-hint>
     </mat-form-field>
-
     <p class="visually-hidden" aria-live="polite">{{ trouvesAnnonce() }}</p>
     @if (recherche().trim().length >= 2 && trouves().length === 0) {
       <p class="jour-j-vide" i18n="@@aujourdhui.recherche.aucun">Personne ne porte ce nom dans l'édition.</p>
@@ -81,7 +31,7 @@
       @for (personne of trouves(); track personne.animateurId) {
         <li class="jour-j-personne" [class.est-absent]="personne.absent">
           <div class="jour-j-personne-identite">
-            <span class="jour-j-nom">{{ personne.nomAffiche }}</span>
+            <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.nomAffiche }}</a>
             <span class="jour-j-detail">{{ charge(personne.postesRestants) }}</span>
             @if (personne.telephone) {
               <a class="jour-j-detail" [href]="'tel:' + personne.telephone">{{ personne.telephone }}</a>
@@ -122,6 +72,32 @@
         </li>
       }
     </ul>
+
+    <p class="jour-j-resume">{{ entete() }}</p>
+    <p class="jour-j-detail">{{ resume() }}</p>
+    @if (etat(); as etat) {
+      <ul class="aujourdhui-compteurs">
+        @if (compteurs(); as compteurs) {
+          @for (compteur of compteurs.actifs; track compteur.libelle) {
+            <li>
+              @if (compteur.section; as section) {
+                <button matButton type="button" (click)="allerA(section)">{{ compteur.libelle }}</button>
+              } @else {
+                <a matButton [routerLink]="compteur.lien">{{ compteur.libelle }}</a>
+              }
+            </li>
+          }
+          @if (compteurs.calme) {
+            <li class="jour-j-detail">{{ compteurs.calme }}</li>
+          }
+        }
+        @if (consigne()) {
+          <li>
+            <a matButton routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: etat.date }" i18n="@@aujourdhui.compteur.consigne">Consigne du jour</a>
+          </li>
+        }
+      </ul>
+    }
 
     @if (chargement()) {
       <mat-progress-bar mode="indeterminate" />
@@ -331,7 +307,7 @@
         @for (absence of absences(); track absence.animateurId) {
           <li class="jour-j-absence">
             <div class="jour-j-personne-identite">
-              <span class="jour-j-nom">{{ absence.nomAffiche }}</span>
+              <a class="jour-j-nom" [routerLink]="['/animateurs', absence.animateurId]">{{ absence.nomAffiche }}</a>
             </div>
             <ul class="jour-j-entrees">
               @for (entree of absence.entrees; track entree.contrainteId) {
@@ -383,4 +359,25 @@
       </ul>
     </mat-card-content>
   </mat-card>
+}
+
+<!-- Less urgent on the day: below the work. -->
+@if (etat()) {
+  <div class="aujourdhui-actions">
+    <a matButton routerLink="/mesures">
+      <mat-icon>balance</mat-icon>
+      <ng-container i18n="@@aujourdhui.lienMesures">Réalisé vs planifié, dans les Mesures d'édition</ng-container>
+    </a>
+    <app-aujourdhui-tv />
+    <!-- A consigne cannot touch a day already begun: tomorrow is the nearest
+         date it can close (issue #719). -->
+    <a matButton="tonal" class="write-action" routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: 'demain', nouvelle: '1' }">
+      <mat-icon>gavel</mat-icon>
+      <ng-container i18n="@@consignes.fermerDemain">Fermer des stands demain</ng-container>
+    </a>
+    <button matButton type="button" [disabled]="chargement()" (click)="recharger()">
+      <mat-icon>refresh</mat-icon>
+      <ng-container i18n="@@common.refresh">Actualiser</ng-container>
+    </button>
+  </div>
 }

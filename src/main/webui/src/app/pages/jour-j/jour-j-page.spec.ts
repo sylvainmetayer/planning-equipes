@@ -214,6 +214,19 @@ describe('JourJPage', () => {
     expect(text()).toContain('13:30');
   });
 
+  it('puts the search under the title, and leads a name to its fiche', async () => {
+    const champ = racine().querySelector('input[type=search]')!;
+    const compteurs = racine().querySelector('.aujourdhui-compteurs')!;
+    expect(
+      champ.compareDocumentPosition(compteurs) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // A calm day: one sentence, no button saying zero.
+    expect(text()).toContain('Rien à signaler : aucun absent');
+
+    await search('alice');
+    expect(racine().querySelector('a.jour-j-nom')?.getAttribute('href')).toBe('/animateurs/A1');
+  });
+
   /** 153 people are found by a search: nobody is listed, no button is shown, before one. */
   it('lists nobody until a name is searched, then the person with their phone', async () => {
     expect(boutons('Marquer absent')).toHaveLength(0);
