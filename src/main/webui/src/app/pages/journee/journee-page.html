@@ -85,6 +85,16 @@
 <div class="planning-barre">
   <app-mini-mois [jours]="jours()" [courant]="jourCourant()" [postes]="planning()?.postes ?? []"
                  (choisi)="selectJour($event)" />
+  <!-- On a phone the filters fold behind « Filtrer », which names the one in force. -->
+  <button matButton type="button" class="planning-filtrer" [attr.aria-expanded]="filtresOuverts()"
+          aria-controls="planning-filtres" (click)="filtresOuverts.set(!filtresOuverts())">
+    <mat-icon>filter_list</mat-icon>
+    <ng-container i18n="@@planning.filtrer">Filtrer</ng-container>
+    @if (filtresActifsLabel(); as actifs) {
+      <span class="planning-filtrer-actif">· {{ actifs }}</span>
+    }
+  </button>
+  <div id="planning-filtres" class="planning-filtres" [class.planning-filtres-ouverts]="filtresOuverts()">
   <!-- Only the filters the rendering on screen reads: one drawn and ignored would narrow nothing. -->
   @if (shownFilters().stand) {
     <app-selection-recherche class="planning-filtre" [compact]="true" [options]="stands()" [valeurs]="standChoisi()"
@@ -124,6 +134,7 @@
   @if (shownFilters().emplacement || shownFilters().typologie) {
     <app-reglages-avances [etat]="avance" [utile]="true" />
   }
+  </div>
   <span class="planning-barre-espace"></span>
   @if (viewChanged()) {
     <button matButton type="button" (click)="resetView()">

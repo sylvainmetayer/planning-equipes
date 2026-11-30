@@ -27,6 +27,19 @@
       </p>
     }
 
+    <!-- What the table's icons say on hover, in words: a finger has no hover. -->
+    @if (sousEffectif(); as manque) {
+      <p class="siege-panel-alerte">
+        <mat-icon inline aria-hidden="true">warning</mat-icon>
+        <ng-container i18n="@@siege.sousEffectif">Sous-effectif : {{ manque.pourvus }} sur {{ manque.sieges }} sièges tenus sur cette ligne</ng-container>
+      </p>
+    }
+    @if (sansAppreciation()) {
+      <p class="siege-panel-alerte">
+        <mat-icon inline aria-hidden="true">psychology</mat-icon>
+        <ng-container i18n="@@siege.sansAppreciation">Appréciation non couverte : cette personne n'en a sur aucune typologie du stand</ng-container>
+      </p>
+    }
     @for (lock of locks(); track lock.lock.id) {
       <p class="siege-panel-lock">
         <mat-icon inline aria-hidden="true">lock</mat-icon>

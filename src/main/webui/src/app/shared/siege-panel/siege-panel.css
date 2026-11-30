@@ -33,8 +33,13 @@
 .siege-panel-when,
 .siege-panel-holder,
 .siege-panel-hole,
+.siege-panel-alerte,
 .siege-panel-lock {
   margin: 0;
+}
+
+.siege-panel-alerte {
+  color: var(--mat-sys-error);
 }
 
 .siege-panel-hole {

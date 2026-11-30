@@ -1,6 +1,7 @@
 /* « Règles du planning »: one compact table per tab, a detail panel beside it. */
 
 .regles-onglets {
+  flex-wrap: wrap;
   margin-bottom: 1rem;
 }
 

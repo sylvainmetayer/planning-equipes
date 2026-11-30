@@ -20,6 +20,13 @@
   margin-right: 0.35rem;
 }
 
+/* The views wrap on a narrow screen, as the other pages' tabs do, rather than
+   cutting the last ones (« Car… »). */
+.planning-axes,
+.journee-vues {
+  flex-wrap: wrap;
+}
+
 /* The four views read as the page's tabs: the one on screen in bold. */
 .planning-axes .mat-button-toggle-checked {
   font-weight: 600;
@@ -52,11 +59,42 @@
   display: none;
 }
 
+/* On a wide screen the filters sit in the bar as if the box were not there. */
+.planning-filtres {
+  display: contents;
+}
+
+.planning-filtrer {
+  display: none;
+}
+
+/* On a phone, behind « Filtrer », which says the filter in force: three
+   fields the width of the screen pushed the day out of the first screen. */
 @media (max-width: 600px) {
+  .planning-filtrer {
+    display: inline-flex;
+  }
+
+  .planning-filtres {
+    display: none;
+  }
+
+  .planning-filtres-ouverts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    width: 100%;
+  }
+
   .planning-filtre {
     width: 100%;
     min-width: 100%;
   }
+}
+
+.planning-filtrer-actif {
+  margin-left: 0.25rem;
+  font-weight: 400;
 }
 
 /* The relecture chips and the consigne, one line under the bar. */

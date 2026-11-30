@@ -230,6 +230,16 @@ describe('SeatPanel', () => {
     expect(root.textContent).toContain('Alice Martin');
   });
 
+  it('says in words what the table only shows as icons: understaffed, no appreciation', async () => {
+    const root = await mount('P1');
+
+    const alertes = Array.from(root.querySelectorAll('.siege-panel-alerte')).map(
+      (alerte) => alerte.textContent ?? '',
+    );
+    expect(alertes[0]).toContain('Sous-effectif : 1 sur 2 sièges');
+    expect(alertes[1]).toContain('Appréciation non couverte');
+  });
+
   it('explains the held seat on « Expliquer », in the words of the catalogue, never a Java name', async () => {
     const root = await mount('P1');
     // Nothing read before the gesture is asked for.
