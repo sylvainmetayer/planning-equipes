@@ -57,8 +57,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   brand toolbar, the OpenStreetMap tiles of the maps, and the
   server-side PDFs — see `site/src/docs/comprendre/frontend.md`.
 - Shell: `app/app.ts` is a bare `<router-outlet/>`; the admin chrome
-  (`mat-toolbar` + `mat-sidenav`, the solver `app-job-monitor`, the logout
-  button) lives in `app/shell/admin-shell.ts`, a layout route wrapping every
+  (`mat-toolbar` + `mat-sidenav`, the solver `app-job-monitor`, the account
+  menu holding the logout) lives in `app/shell/admin-shell.ts`, a layout route wrapping every
   admin page. The drawer is **one menu for everybody** in **nine entries**,
   in the order of the edition's cycle (Q48, 4.0) — Accueil, Préparer
   (`/stands`, `/calendrier`, `/animateurs`), Fichiers, Planning (with its
@@ -76,7 +76,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   before it is left — on the tab as on the route's `canDeactivate`; a hosted
   screen whose own tabs write `onglet` names the host's tab instead of the
   bare address). The help is the toolbar's « ? » icon, the editions open from
-  « Gérer » of the edition bar too. **An expert's setting is folded, never
+  the edition's menu in the top bar too — its name, an « inactive » pill and
+  the counter of the reminders that unfold under the bar
+  (`shared/edition-actuelle-bar.ts`); at most one band sits above the content. **An expert's setting is folded, never
   unreachable** (ADR 0090): each screen puts what only an expert sets —
   thresholds and weights, the compute machine, the instance's plumbing, a
   grid's layers — behind its « Réglages avancés » button
@@ -162,8 +164,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   edition a line that unfolds `shared/phase-edition-control` — the same
   component as Administrer › Éditions, whose gestures (change the phase,
   « Débloquer la structure », « Refiger ») `PhaseEditionActions` confirms and
-  runs, a lecteur seeing the phase and no button, and the edition bar showing
-  a banner while a published edition's structure is unblocked; during the event, the day under way first, opening
+  runs, a lecteur seeing the phase and no button, and the shell showing
+  a band while a published edition's structure is unblocked; during the event, the day under way first, opening
   `/aujourdhui`, and the checklist folded; after it, the archive first; on an
   empty edition, a « Démarrer » block. « À traiter aujourd'hui »
   (`#a-traiter`, where the toolbar's bell lands) is always drawn, and carries

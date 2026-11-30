@@ -27,7 +27,7 @@ The application opens on the **edition status**, which tells you where you stand
 The home screen takes the shape of the moment. **During preparation**, it is a list of steps: reference data, phase of the edition, referential coherence, availability collection, openings, staffing need, solve, problems, review, publication, acknowledgements, swap fair. Each line says whether the step is done, to check, for information or to do, with the figure that matters and the link to the screen concerned. A few lines in detail:
 
 - the last solve is read as sentences, never as a raw score;
-- the phase of the edition (Preparation, Solving, Published, Finished), which decides what the reference data lets you edit, is read and changed there, with "Unblock the structure" and "Freeze again" in Published;
+- the phase of the edition (Preparation, Ready to compute, Published, Finished), which decides what the reference data lets you edit, is read and changed there, with "Unblock the structure" and "Freeze again" in Published;
 - the acknowledgements say whether the automatic reminders are active and only alert beyond the reminder delay;
 - "Referential coherence" gathers the anomalies detected elsewhere, identical ones merged into one line with their count ("16 days: nothing between 12:00 and 13:00"); each line leads to the fiche that fixes it, and "See in the feed" opens the detail in the alert feed;
 - two lines count without listing: the fiches with no phone number and, if the edition enters locations, the stands with no location.

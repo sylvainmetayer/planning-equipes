@@ -36,6 +36,7 @@ import { SESSION_END_BUS, SessionEndBus } from '../core/session-end';
 import { AdminShell } from './admin-shell';
 import { NavGroup } from './nav-groups';
 import { GelInvitation } from '../core/gel-invitation';
+import { seedStore } from '../core/testing/seed-store';
 
 const NAV_STORAGE_KEY = 'planning-equipes.nav.collapsedGroups';
 const THEME_STORAGE_KEY = 'planning-equipes.theme';
@@ -324,6 +325,35 @@ describe('AdminShell', () => {
       fixture.destroy();
 
       expect(unregisterResult).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('the band above the content', () => {
+    const publiee = {
+      id: 'A',
+      nom: 'Année 2025',
+      active: true,
+      creeLe: null,
+      phase: 'PUBLIEE' as const,
+    };
+    const bandeau = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-bandeau="structure-debloquee"]');
+
+    it('says an unblocked structure with its Refiger, and nothing outside Publiée', async () => {
+      const store = TestBed.inject(EditionStore);
+      createFixture();
+      seedStore(store, 'courant', publiee);
+      await fixture.whenStable();
+      expect(bandeau()).toBeNull();
+
+      seedStore(store, 'courant', { ...publiee, structureDebloquee: true });
+      await fixture.whenStable();
+      expect(bandeau()?.textContent).toContain('Structure débloquée');
+      expect(bandeau()?.textContent).toContain('Refiger');
+
+      seedStore(store, 'courant', { ...publiee, phase: 'CALCUL', structureDebloquee: true });
+      await fixture.whenStable();
+      expect(bandeau()).toBeNull();
     });
   });
 

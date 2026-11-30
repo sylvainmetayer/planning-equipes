@@ -7,7 +7,7 @@ You create an edition, activate the one that starts, start again from the previo
 
 ## Create an edition
 
-1. Click "Manage" in the edition bar, above every page: the *Editions* page opens.
+1. Click the name of the edition, in the top bar of every page, then "Manage editions": the *Editions* page opens.
 2. In "New edition", give a name (not shaped like an edition identifier: the application refuses it).
 3. Choose "Copy from" an existing edition (with or without the staff), or "Empty edition".
 4. Click "Add".
@@ -24,7 +24,7 @@ Only one edition is **active**. Only it publishes, writes to staff, and opens th
 2. Read the preview of what the switch closes: the espace and calendar links and the wall displays of the old edition stop answering, its swap requests stay unanswered, and the solves queued on these editions are counted.
 3. Confirm with "Activate".
 
-Activation is refused while a solve runs on either edition. The "Action required" banner carries one line per situation: it names the edition and offers the action (Activate, Deactivate, Activate the next one) with the confirmation of the Editions screen; a reader only gets the link to that screen, and "Do not show again" hides a line, for that edition and situation, in that browser. Deactivating an edition closes everything: no edition is active any more, nothing is published or sent, and the espace links, calendars and the wall display stop answering. To work in another edition without activating it, use "Work in this edition" on its row: the edition bar shows the one you are viewing.
+Activation is refused while a solve runs on either edition. A counter, in the top bar, says how many situations await a decision; it unfolds one "Action required" line per situation: it names the edition and offers the action (Activate, Deactivate, Activate the next one) with the confirmation of the Editions screen; a reader only gets the link to that screen, and "Do not show again" hides a line, for that edition and situation, in that browser. Deactivating an edition closes everything: no edition is active any more, nothing is published or sent, and the espace links, calendars and the wall display stop answering. To work in another edition without activating it, use "Work in this edition" on its row: the top bar names the one you are viewing, with an "inactive" pill as long as it is not the active one.
 
 ## Compare two editions
 

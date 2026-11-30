@@ -34,7 +34,7 @@ class GelReferentielServiceTest {
     @Test
     void theRefusalSaysHowToReopen() {
         assertThat(GelReferentielService.message(EditionPhase.CALCUL, EnumSet.of(STANDS)))
-                .contains("phase « Calcul »", "« Stands »", "Repassez-la en Préparation");
+                .contains("phase « Prêt à calculer »", "« Stands »", "Repassez-la en Préparation");
         assertThat(GelReferentielService.message(EditionPhase.PUBLIEE, EnumSet.of(CRENEAUX)))
                 .contains("publiée", "« Créneaux »", "Débloquez la structure");
         assertThat(GelReferentielService.message(EditionPhase.TERMINEE, EnumSet.of(COMPETENCES)))

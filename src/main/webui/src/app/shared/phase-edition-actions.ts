@@ -49,7 +49,7 @@ export class PhaseEditionActions {
     return this.run({
       title: $localize`:@@phase.confirmer.titre:Passer l'édition en phase « ${label}:phase: » ?`,
       message: phaseEffect(phase),
-      confirmLabel: $localize`:@@phase.confirmer.bouton:Passer en ${label}:phase:`,
+      confirmLabel: $localize`:@@phase.confirmer.bouton:Passer à « ${label}:phase: »`,
       danger: opens,
       withReminder: opens,
       gesture: () => this.editionsApi.setPhase(phase),

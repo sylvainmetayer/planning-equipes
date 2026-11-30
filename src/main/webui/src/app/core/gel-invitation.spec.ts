@@ -40,7 +40,7 @@ describe('GelInvitation', () => {
     invitation.offer('resolution');
 
     expect(notify).toHaveBeenCalledOnce();
-    expect(notify.mock.calls[0][0].title).toBe("Passer l'édition en phase Calcul ?");
+    expect(notify.mock.calls[0][0].title).toBe("Passer l'édition en phase « Prêt à calculer » ?");
     expect(notify.mock.calls[0][0].lien.route).toBe('/');
     expect(alreadyOffered('resolution')).toBe(true);
   });

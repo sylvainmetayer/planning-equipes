@@ -392,7 +392,7 @@ export function buildNavGroups(): NavGroup[] {
             tab('onglet', 'mcp', $localize`:@@nav.link.mcp:MCP`, 'assistant ia'),
           ],
         },
-        // Reached by « Gérer » of the edition bar too, above every page.
+        // Reached from the edition's menu in the top bar too, on every page.
         {
           path: '/editions',
           label: $localize`:@@nav.link.editions:Éditions`,

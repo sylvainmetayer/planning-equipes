@@ -42,25 +42,16 @@ describe('EditionActuelleBar', () => {
   it('renders nothing until the current edition is known', async () => {
     seedStore(store, 'editions', [edition('A', 'Année 2025')]);
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('.edition-actuelle-bar')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.edition-actuelle-bouton')).toBeNull();
   });
 
   it('names the edition this tab is reading', async () => {
     seedStore(store, 'editions', [edition('A', 'Année 2025'), edition('B', 'Année 2026')]);
     seedStore(store, 'courant', edition('B', 'Année 2026'));
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('.edition-actuelle-bar')).not.toBeNull();
-    expect(text()).toContain('Année 2026');
-  });
-
-  it('hides the switcher when there is nothing to switch to', async () => {
-    seedStore(store, 'editions', [edition('B', 'Année 2026', true)]);
-    seedStore(store, 'courant', edition('B', 'Année 2026', true));
-    await fixture.whenStable();
-    expect(
-      fixture.nativeElement.querySelector('[mat-menu-trigger-for], [matMenuTriggerFor]'),
-    ).toBeNull();
-    expect(text()).not.toContain('Changer');
+    const bouton = fixture.nativeElement.querySelector('.edition-actuelle-bouton');
+    expect(bouton.textContent).toContain('Année 2026');
+    expect(bouton.getAttribute('aria-label')).toContain('Édition Année 2026');
   });
 
   it('delegates switching to the store', async () => {
@@ -81,17 +72,21 @@ describe('EditionActuelleBar', () => {
     seedStore(store, 'courant', edition('B', 'Année 2026'));
     await fixture.whenStable();
     expect(text()).toContain('inactive');
+    expect(
+      fixture.nativeElement.querySelector('.edition-actuelle-bouton').getAttribute('aria-label'),
+    ).toContain('inactive');
 
     seedStore(store, 'courant', edition('A', 'Année 2025', true));
     await fixture.whenStable();
     expect(text()).not.toContain('inactive');
   });
 
-  it('shows the banner only when the editions state asks for a decision', async () => {
+  it('counts the reminders in the bar, folded until asked', async () => {
     seedStore(store, 'editions', [edition('A', 'Année 2025', true)]);
     seedStore(store, 'courant', edition('A', 'Année 2025', true));
     await fixture.whenStable();
     expect(text()).not.toContain('Action requise');
+    expect(fixture.nativeElement.querySelector('.edition-actuelle-rappels')).toBeNull();
 
     seedStore(store, 'situations', [
       {
@@ -102,6 +97,14 @@ describe('EditionActuelleBar', () => {
       },
     ]);
     await fixture.whenStable();
+    const compteur = fixture.nativeElement.querySelector('.edition-actuelle-rappels');
+    expect(compteur.textContent).toContain('1');
+    expect(compteur.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.nativeElement.querySelector('#edition-actuelle-rappels').hidden).toBe(true);
+    compteur.click();
+    await fixture.whenStable();
+    expect(compteur.getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.nativeElement.querySelector('#edition-actuelle-rappels').hidden).toBe(false);
     expect(text()).toContain('Action requise');
     expect(text()).toContain('Année 2025 est terminée depuis le 12/07/2025 et reste active.');
     expect(text()).toContain('Désactiver');
@@ -208,21 +211,11 @@ describe('EditionActuelleBar', () => {
     expect(el.querySelector('[aria-label^="Ne plus afficher"]')).not.toBeNull();
   });
 
-  it('names the phase of the edition, and bannerises an unblocked structure', async () => {
-    const publiee = { ...edition('A', 'Année 2025', true), phase: 'PUBLIEE' as const };
-    seedStore(store, 'courant', publiee);
+  it('names the phase of the edition in the button, as the screens call it', async () => {
+    seedStore(store, 'courant', { ...edition('A', 'Année 2025', true), phase: 'CALCUL' as const });
     await fixture.whenStable();
-    expect(text()).toContain('phase Publiée');
-    expect(fixture.nativeElement.querySelector('[data-bandeau="structure-debloquee"]')).toBeNull();
-
-    seedStore(store, 'courant', { ...publiee, structureDebloquee: true });
-    await fixture.whenStable();
-    expect(text()).toContain('Structure débloquée');
-    expect(text()).toContain('Refiger');
-
-    // The flag means nothing outside Publiée.
-    seedStore(store, 'courant', { ...publiee, phase: 'CALCUL', structureDebloquee: true });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('[data-bandeau="structure-debloquee"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.edition-actuelle-bouton').getAttribute('aria-label'),
+    ).toBe('Édition Année 2025, phase Prêt à calculer');
   });
 });

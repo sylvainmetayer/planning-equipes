@@ -72,6 +72,7 @@ import { MascotDialog } from './mascot-dialog';
 import { NavGroup, buildLegalLinks, buildNavGroups, isFoldable } from './nav-groups';
 import { PageFocusService } from '../core/page-focus.service';
 import { GelInvitation } from '../core/gel-invitation';
+import { PhaseEditionActions } from '../shared/phase-edition-actions';
 
 /**
  * Admin shell: Material toolbar, navigation drawer listing every admin page,
@@ -146,6 +147,11 @@ export class AdminShell {
 
   /** A lecteur: the actions that change something are hidden (global rule of `styles/pages.css`). */
   protected readonly lectureSeule = this.session.lectureSeule;
+  protected readonly phaseActions = inject(PhaseEditionActions);
+
+  protected refiger(): void {
+    void this.phaseActions.refreezeStructure();
+  }
 
   /**
    * The entries as drawn: the same for everybody, a lecteur included, but for

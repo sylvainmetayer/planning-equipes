@@ -235,3 +235,15 @@ mat-sidenav-content {
     min-height: var(--mat-toolbar-mobile-height, 56px);
   }
 }
+
+/* The one full-width band above the content (#817): an unblocked structure. */
+.app-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.25rem 1.25rem;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font: var(--mat-sys-body-medium);
+}

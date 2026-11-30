@@ -6,6 +6,8 @@
     <mat-icon>menu</mat-icon>
   </button>
   <span class="app-title" i18n="@@shell.title">Planning</span>
+  <!-- The edition, its menu and the reminders counter (#817): said once, in the bar. -->
+  <app-edition-actuelle-bar />
   <span class="app-toolbar-spacer"></span>
   <app-date-mock-indicator />
   <app-solver-running-indicator />
@@ -25,7 +27,7 @@
     >notifications</mat-icon>
   </a>
   <!-- The help, out of the menu: one icon on every admin page. -->
-  <a matIconButton routerLink="/aide" [fragment]="aideSection()" i18n-aria-label="@@shell.aide" aria-label="Aide">
+  <a matIconButton class="app-toolbar-large" routerLink="/aide" [fragment]="aideSection()" i18n-aria-label="@@shell.aide" aria-label="Aide">
     <mat-icon>help_outline</mat-icon>
   </a>
   @if (hasStandRight()) {
@@ -52,6 +54,10 @@
     <mat-icon>account_circle</mat-icon>
   </button>
   <mat-menu #compteMenu="matMenu" xPosition="before">
+    <a mat-menu-item class="app-menu-narrow" routerLink="/aide" [fragment]="aideSection()">
+      <mat-icon>help_outline</mat-icon>
+      <span i18n="@@shell.aide">Aide</span>
+    </a>
     <button mat-menu-item class="app-menu-narrow" (click)="toggleTheme()">
       <mat-icon>{{ themeIcon() }}</mat-icon>
       <span>{{ themeLabel() }}</span>
@@ -142,7 +148,18 @@
   </mat-sidenav>
 
   <mat-sidenav-content #zoneDefilante>
-    <app-edition-actuelle-bar />
+    <!-- At most one band above the content: the one state that must not be
+         forgotten open, or the read-only notice. -->
+    @if (editions.structureDebloquee()) {
+      <div class="app-bandeau" role="status" data-bandeau="structure-debloquee">
+        <mat-icon aria-hidden="true">lock_open</mat-icon>
+        <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et emplacements se modifient. La publication suivante la refige.</span>
+        @if (!lectureSeule()) {
+          <button matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
+                  i18n="@@phase.refiger.geste">Refiger</button>
+        }
+      </div>
+    }
     @if (lectureSeule()) {
       <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Compte en lecture seule : les actions qui modifient quelque chose sont masquées, et le serveur les refuse.</p>
     }

@@ -31,13 +31,13 @@ The lock freezes **seats** of a solved plan; the phase of the edition freezes th
 | Phase | Stands, timeslots, game categories and locations | Staff skills |
 | --- | --- | --- |
 | Preparation (`PREPARATION`) | editable | editable |
-| Solving (`CALCUL`) | frozen | frozen |
+| Ready to compute (`CALCUL`) | frozen | frozen |
 | Published (`PUBLIEE`) | frozen, unless the structure is unblocked | editable |
 | Finished (`TERMINEE`) | frozen | frozen |
 
 A frozen family refuses writes **by every path** (form, bulk edit, staff CSV import, competence grid, MCP) with a `409` carrying the code `REFERENTIEL_FIGE`, and the message says how to reopen it. Still free in every phase: a stand's name, place and effort level, a game category's label and description, a location's name and position, personal data other than skills (availability, wishes, declarations, e-mail), the **creation** of a staff member with their skills, adjustments, locks and **consignes**, and the tool provided to close a band late without destroying anything. Scenario import, restoring a copy taken before a wipe and the reset, which replace everything, are refused as soon as a family is frozen.
 
-**The first publication moves the edition to Published**, from Preparation as from Solving; a later publication keeps it there, and a finished edition stays finished. Every other change of phase is an explicit gesture, going back included (`PUT /api/editions/courant/phase`). In Published, the structure can be **unblocked** for a last-minute change without leaving the phase (`PUT /api/editions/courant/deblocage-structure`), and is frozen again by `DELETE` on the same route or, automatically, by the next publication. These gestures are journalled.
+**The first publication moves the edition to Published**, from Preparation as from "Ready to compute"; a later publication keeps it there, and a finished edition stays finished. Every other change of phase is an explicit gesture, going back included (`PUT /api/editions/courant/phase`). In Published, the structure can be **unblocked** for a last-minute change without leaving the phase (`PUT /api/editions/courant/deblocage-structure`), and is frozen again by `DELETE` on the same route or, automatically, by the next publication. These gestures are journalled.
 
 ## Incremental replanning
 

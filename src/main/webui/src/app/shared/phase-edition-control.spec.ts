@@ -54,8 +54,14 @@ describe('PhaseEditionControl', () => {
   it('marks the current phase and offers the three others', async () => {
     await show(edition({ phase: 'CALCUL', phaseDepuis: '2026-07-01T08:00:00Z' }));
 
-    expect(root().querySelector('li[aria-current="step"]')!.textContent).toContain('Calcul');
-    expect(buttons()).toEqual(['Passer en Préparation', 'Passer en Publiée', 'Passer en Terminée']);
+    expect(root().querySelector('li[aria-current="step"]')!.textContent).toContain(
+      'Prêt à calculer',
+    );
+    expect(buttons()).toEqual([
+      'Passer à « Préparation »',
+      'Passer à « Publiée »',
+      'Passer à « Terminée »',
+    ]);
     expect(root().textContent).toContain('figés');
   });
 

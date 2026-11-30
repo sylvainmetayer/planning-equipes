@@ -30,14 +30,14 @@ test("la phase se change depuis l'accueil et la structure se débloque sous band
 
   await expect(ligne).toContainText("Phase de l'édition : Préparation");
 
-  await ligne.getByRole('button', { name: 'Passer en Calcul' }).click();
+  await ligne.getByRole('button', { name: 'Passer à « Prêt à calculer »' }).click();
   await expect(dialogue).toContainText('sont figés');
-  await dialogue.getByRole('button', { name: 'Passer en Calcul' }).click();
-  await expect(ligne).toContainText("Phase de l'édition : Calcul");
+  await dialogue.getByRole('button', { name: 'Passer à « Prêt à calculer »' }).click();
+  await expect(ligne).toContainText("Phase de l'édition : Prêt à calculer");
   await expect(ligne).toContainText('Figé :');
 
-  await ligne.getByRole('button', { name: 'Passer en Publiée' }).click();
-  await dialogue.getByRole('button', { name: 'Passer en Publiée' }).click();
+  await ligne.getByRole('button', { name: 'Passer à « Publiée »' }).click();
+  await dialogue.getByRole('button', { name: 'Passer à « Publiée »' }).click();
   await expect(ligne).toContainText("Phase de l'édition : Publiée");
   await expect(bandeau).toBeHidden();
 
