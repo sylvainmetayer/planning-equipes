@@ -75,8 +75,7 @@ class InstanceRoutesStructuralTest {
             "DayStateResource",
             "NoteSiegeResource",
             "WeatherResource",
-            "ReglageResponsablesResource",
-            "CompteTotpResource");
+            "ReglageResponsablesResource");
 
     /** Open to anybody on purpose (a token is the credential, or the route is public). */
     private static final Set<String> PUBLIQUES = Set.of(
@@ -91,6 +90,12 @@ class InstanceRoutesStructuralTest {
 
     /** Opened by a right of its own, and by nothing else: the responsable de stand's reads. */
     static final Set<String> RESPONSABLE = Set.of("ResponsableResource");
+
+    /**
+     * Open to every local account, whatever rights it holds, on its own second factor and nothing else: not an
+     * organiser's resource (no edition), so the lecteur filter steps aside and the policy names its own roles.
+     */
+    private static final Set<String> SON_PROPRE_COMPTE = Set.of("CompteTotpResource");
 
     /** Opened by the RH right (or an administrator), edition named in the path: the compliance report. */
     private static final Set<String> RH = Set.of("RhResource");
@@ -145,7 +150,7 @@ class InstanceRoutesStructuralTest {
 
     @Test
     void everyResourceIsClassified() throws Exception {
-        Set<String> classified = Stream.of(PAR_EDITION, PUBLIQUES, INSTANCE, RESPONSABLE, RH)
+        Set<String> classified = Stream.of(PAR_EDITION, PUBLIQUES, INSTANCE, RESPONSABLE, RH, SON_PROPRE_COMPTE)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
         Set<String> unclassified = resources().stream()

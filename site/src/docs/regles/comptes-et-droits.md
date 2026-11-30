@@ -4,7 +4,7 @@ Vous donnez accès à l'application à d'autres personnes (un responsable de sta
 
 ## Qui se connecte et comment
 
-La connexion se fait au choix par un **mot de passe** d'administrateur, par des **comptes nominatifs** invités par e-mail (lien à usage unique, code reçu par e-mail en seconde étape, ou application d'authentification si un compte administrateur ou organisateur la choisit dans *Mon compte*) ou par la connexion déléguée au portail d'accès de l'hébergeur. Les comptes se gèrent dans Paramètres, onglet *Comptes* ; les espaces animateurs restent joignables par leur lien ([L'espace des animateurs](espace-animateur.md)).
+La connexion se fait au choix par un **mot de passe** d'administrateur, par des **comptes nominatifs** invités par e-mail (lien à usage unique, code reçu par e-mail en seconde étape, ou application d'authentification si le compte la choisit dans *Mon compte*, quels que soient ses droits : un compte qui n'a que le droit RH ou celui de responsable de stand y accède par le lien *Mon compte* de sa page, et n'y gagne l'accès à rien d'autre) ou par la connexion déléguée au portail d'accès de l'hébergeur. Les comptes se gèrent dans Paramètres, onglet *Comptes* ; les espaces animateurs restent joignables par leur lien ([L'espace des animateurs](espace-animateur.md)).
 
 ![Paramètres, onglet Comptes : la liste des comptes et de leurs droits](/images/fr/docs/comptes.webp "Les comptes de l'administration et leurs droits")
 

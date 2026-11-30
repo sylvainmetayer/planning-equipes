@@ -8,6 +8,10 @@
       <ng-container i18n="@@rh.title">Conformité RH</ng-container>
     </a>
   }
+  <a matButton routerLink="/mon-compte">
+    <mat-icon>manage_accounts</mat-icon>
+    <ng-container i18n="@@route.compte">Mon compte</ng-container>
+  </a>
   <app-language-toggle />
   <button matButton type="button" (click)="logout()">
     <mat-icon>logout</mat-icon>

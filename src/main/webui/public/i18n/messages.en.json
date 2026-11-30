@@ -1619,6 +1619,7 @@
   "competences.table.caption": "Skills: one row per staff member, one column per game category, the appreciation in each cell",
   "competences.title": "Skills",
   "competences.versTypologies": "Go to categories",
+  "compte.retour": "Back",
   "compte.totp.actif": "On: the app replaces the code by e-mail. Backup codes left: {$INTERPOLATION}.",
   "compte.totp.activer": "Turn on",
   "compte.totp.annuler": "Cancel",

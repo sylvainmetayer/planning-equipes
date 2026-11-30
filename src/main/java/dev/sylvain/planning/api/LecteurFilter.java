@@ -42,7 +42,8 @@ public class LecteurFilter implements ContainerRequestFilter {
      * The resources behind another door than the organiser's ({@code role-gestion}): the session's own
      * routes (logout, password), the token-opened ones, and the RH and responsable prefixes, whose rights
      * a lecteur right neither gives nor takes away. Refusing a lecteur there would lock it out of its own
-     * logout, of an espace it is the animateur of, and of the contacts its RH right writes.
+     * logout, of an espace it is the animateur of, and of the contacts its RH right writes. The account's
+     * own second factor is there too: switching it on writes nothing in an edition.
      */
     static final Set<Class<?>> OTHER_DOORS = Set.of(
             AuthResource.class,
@@ -50,7 +51,8 @@ public class LecteurFilter implements ContainerRequestFilter {
             AbonnementIcsResource.class,
             MuralResource.class,
             RhResource.class,
-            ResponsableResource.class);
+            ResponsableResource.class,
+            CompteTotpResource.class);
 
     static final String MESSAGE = "Ce compte lit cette édition sans pouvoir la modifier ni lancer de calcul.";
 

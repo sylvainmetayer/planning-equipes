@@ -23,6 +23,8 @@ export function pageRoutes(): string[] {
         route.path !== 'responsable' &&
         // The RH screen is the same kind of single door.
         route.path !== 'rh' &&
+        // « Mon compte » outside the shell, for those two doors: `/compte` is the menu's.
+        route.path !== 'mon-compte' &&
         !route.path.includes(':') &&
         !route.path.includes('*'),
     )

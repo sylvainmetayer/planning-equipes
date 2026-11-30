@@ -55,6 +55,7 @@ class LecteurCanariTest {
             "/api/mentions-legales",
             "/api/responsable/",
             "/api/rh/",
+            "/api/mon-compte/",
             "/api/jobs/stream");
 
     /** The renders the lecteur is allowed to ask for (the only open non-GET). */

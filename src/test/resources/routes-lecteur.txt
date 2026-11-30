@@ -17,7 +17,6 @@ AnimateurResource#profile GET /animateurs/{id}/fiche
 AnimateurResource#syntheseConfirmations GET /animateurs/confirmations/synthese
 ArchiveEvenementResource#availability GET /exports/archive-evenement/disponibilite
 ChangementsJourneeResource#changements GET /journees/{jour}/changements
-CompteTotpResource#status GET /mon-compte/totp
 ConsigneResource#etat GET /consignes
 ConsigneResource#prereglages GET /consignes/prereglages
 ConstraintResource#list GET /constraints
