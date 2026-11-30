@@ -173,7 +173,7 @@
     @if (editions.structureDebloquee()) {
       <div class="app-bandeau" role="status" data-bandeau="structure-debloquee">
         <mat-icon aria-hidden="true">lock_open</mat-icon>
-        <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et emplacements se modifient. La publication suivante la refige.</span>
+        <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et lieux se modifient. La publication suivante la refige.</span>
         @if (!lectureSeule()) {
           <button matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
                   i18n="@@phase.refiger.geste">Refiger</button>

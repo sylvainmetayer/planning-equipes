@@ -25,7 +25,7 @@ L'activation est refusée tant qu'une résolution tourne sur l'une des deux édi
 
 ## Comparer deux éditions
 
-La vue *Éditions* de l'écran *Comparer deux versions* (bouton « Comparer deux éditions » de la page Éditions ; la vue *Versions du plan* compare deux plans) montre ce qui a changé dans le référentiel d'une édition à l'autre, l'an dernier et cette année ou une édition et sa variante : un résumé chiffré en tête (« +3 stands, −12 animateurs, +410 heures à pourvoir »), puis le détail (stands, animateurs arrivés et partis, typologies, emplacements, gabarits, créneaux alignés sur le rang du jour d'ouverture, paramètres, ajustements par type, volumétrie côte à côte). Chaque ligne dit sur quoi elle a été rapprochée (code, nom à vérifier, e-mail, identité), jamais sur l'identifiant, et ouvre sa fiche ; une duplication sans les personnes est dite en tête plutôt que de lister toute l'équipe comme partie.
+La vue *Éditions* de l'écran *Comparer deux versions* (bouton « Comparer deux éditions » de la page Éditions ; la vue *Versions du plan* compare deux plans) montre ce qui a changé dans le référentiel d'une édition à l'autre, l'an dernier et cette année ou une édition et sa variante : un résumé chiffré en tête (« +3 stands, −12 animateurs, +410 heures à pourvoir »), puis le détail (stands, animateurs arrivés et partis, typologies, lieux, gabarits, créneaux alignés sur le rang du jour d'ouverture, paramètres, ajustements par type, volumétrie côte à côte). Chaque ligne dit sur quoi elle a été rapprochée (code, nom à vérifier, e-mail, identité), jamais sur l'identifiant, et ouvre sa fiche ; une duplication sans les personnes est dite en tête plutôt que de lister toute l'équipe comme partie.
 
 ## Repartir de zéro
 

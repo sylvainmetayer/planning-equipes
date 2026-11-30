@@ -127,7 +127,7 @@
             </mat-slide-toggle>
 
             <dl class="parametres-faits">
-              <dt i18n="@@parametres.sauvegarde.emplacement">Emplacement</dt>
+              <dt i18n="@@parametres.sauvegarde.emplacement">Dossier</dt>
               <dd>{{ etat.directory }}</dd>
               <dt i18n="@@parametres.sauvegarde.conservation">Copies conservées</dt>
               <dd i18n="@@parametres.sauvegarde.conservationValeur">{{ etat.retention }} sauvegardes, la plus ancienne étant effacée à chaque nouvelle</dd>
@@ -138,7 +138,7 @@
             </dl>
 
             <p class="calendar-meta" i18n="@@parametres.sauvegarde.reglage">
-              Emplacement et nombre de copies sont réglés par l'hébergeur (variables BACKUP_DIR et
+              Dossier et nombre de copies sont réglés par l'hébergeur (variables BACKUP_DIR et
               BACKUP_RETENTION).
             </p>
 
@@ -191,7 +191,7 @@
             }
           } @else {
             <p class="locked-hint" i18n="@@parametres.sauvegarde.nonConfiguree">
-              Aucun emplacement de sauvegarde n'est configuré (variable BACKUP_DIR) : rien n'est planifié.
+              Aucun dossier de sauvegarde n'est configuré (variable BACKUP_DIR) : rien n'est planifié.
             </p>
           }
         }

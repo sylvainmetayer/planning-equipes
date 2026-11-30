@@ -61,7 +61,7 @@ public class EmplacementService {
         validate(emplacement);
         emplacement.setCode(Codes.normalise(emplacement.getCode(), IdGenerator.Kind.EMPLACEMENT));
         Codes.refuseTaken(
-                emplacement.getCode(), repository.idByCode(connection, emplacement.getCode()), null, "l'emplacement");
+                emplacement.getCode(), repository.idByCode(connection, emplacement.getCode()), null, "le lieu");
         emplacement.setId(ids.next(connection, IdGenerator.Kind.EMPLACEMENT));
         repository.saveEmplacement(connection, emplacement, true);
         return emplacement;
@@ -69,12 +69,12 @@ public class EmplacementService {
 
     public Emplacement update(String id, Emplacement emplacement) {
         if (!repository.emplacementExists(id)) {
-            throw new BusinessError.NotFound("Emplacement inconnu : " + id);
+            throw new BusinessError.NotFound("Lieu inconnu : " + id);
         }
         emplacement.setId(id);
         validate(emplacement);
         emplacement.setCode(Codes.normalise(emplacement.getCode(), IdGenerator.Kind.EMPLACEMENT));
-        Codes.refuseTaken(emplacement.getCode(), repository.idByCode(emplacement.getCode()), id, "l'emplacement");
+        Codes.refuseTaken(emplacement.getCode(), repository.idByCode(emplacement.getCode()), id, "le lieu");
         repository.saveEmplacement(emplacement, false);
         changeTracker.markModified();
         return emplacement;
@@ -93,7 +93,7 @@ public class EmplacementService {
 
     private void validate(Emplacement emplacement) {
         if (emplacement.getNom() == null || emplacement.getNom().isBlank()) {
-            throw new BusinessError.Invalid("Le nom de l'emplacement est obligatoire.");
+            throw new BusinessError.Invalid("Le nom du lieu est obligatoire.");
         }
         Double latitude = emplacement.getLatitude();
         Double longitude = emplacement.getLongitude();

@@ -111,7 +111,7 @@
     </mat-menu>
     <button matButton type="button" [disabled]="sortedAnimateurs().length === 0" (click)="exportList()">
       <mat-icon>download</mat-icon>
-      <ng-container i18n="@@referentiel.exporterListe">Exporter cette liste</ng-container>
+      <ng-container i18n="@@referentiel.exporterListe">Exporter les lignes affichées</ng-container>
     </button>
     @if (viewChanged()) {
       <button matButton type="button" (click)="resetView()">

@@ -35,7 +35,7 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ### Follow the backup status
 
-*Settings › Instance* shows the location, the retention, the next backup, the files present and the report of the last attempt, success or failure. A switch **suspends** it; only `BACKUP_DIR` turns it on.
+*Settings › Instance* shows the folder, the retention, the next backup, the files present and the report of the last attempt, success or failure. A switch **suspends** it; only `BACKUP_DIR` turns it on.
 
 **A failed night warns the administration by e-mail**: `MAIL_ADMIN` receives the date of the attempt, the reason, the date of the last successful backup and the number of consecutive failed nights. A second message goes out at the next success.
 

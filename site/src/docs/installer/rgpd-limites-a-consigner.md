@@ -21,7 +21,7 @@ C'est le point le plus exposant après la purge manuelle : une adresse permanent
 
 L'écran montre des noms à quiconque passe devant : qui tient quel stand, maintenant et ensuite, pour la journée du jour.
 
-- **Ce qui le borne** : par défaut le **prénom et l'initiale du nom** (le nom complet est un choix de l'organisation, lien par lien) ; ni téléphone, ni adresse, ni âge, ni motif d'absence ; la journée en cours seulement, et les emplacements du lien s'il en est restreint. Le jeton n'ouvre que cette lecture, est **haché** en base, **révocable** depuis les Paramètres, rattaché à une édition et purgé avec elle. Il ne voyage ni dans l'export SQL ni dans l'archive de fin d'événement ; la mesure d'audience n'est pas chargée sur l'écran et le suivi d'erreurs le reçoit masqué.
+- **Ce qui le borne** : par défaut le **prénom et l'initiale du nom** (le nom complet est un choix de l'organisation, lien par lien) ; ni téléphone, ni adresse, ni âge, ni motif d'absence ; la journée en cours seulement, et les lieux du lien s'il en est restreint. Le jeton n'ouvre que cette lecture, est **haché** en base, **révocable** depuis les Paramètres, rattaché à une édition et purgé avec elle. Il ne voyage ni dans l'export SQL ni dans l'archive de fin d'événement ; la mesure d'audience n'est pas chargée sur l'écran et le suivi d'erreurs le reçoit masqué.
 - **Ce qui ne le borne pas** : l'écran lui-même. Une adresse photographiée sur la TV ou relevée dans un journal d'accès montre la même chose ailleurs jusqu'à sa révocation ; la date du dernier accès, dans la liste des liens, permet de le remarquer. Si l'écran est visible du public, la politique de confidentialité de l'instance doit le dire.
 
 ## Le numéro de téléphone

@@ -240,7 +240,7 @@ describe('instantCarte', () => {
     const instant = instantCarte(journee, 11 * 60, [anonyme]);
     expect(instant.nonSitues[0].emplacementNom).toBe('FLOU');
     expect(instant.nonSitues[0].resume).toContain("qui n'a pas de coordonnées");
-    expect(instant.nonSitues[0].resume).not.toContain('rattaché à aucun emplacement');
+    expect(instant.nonSitues[0].resume).not.toContain('rattaché à aucun lieu');
   });
 
   it('does the same for a stand tied to an emplacement nobody geolocated', () => {

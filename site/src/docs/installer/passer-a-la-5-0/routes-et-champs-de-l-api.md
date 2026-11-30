@@ -31,4 +31,4 @@ ordre: 65
 | `GET` et `PUT /api/parametres-notifications` | `GET` et `PUT /api/parametres/notifications` |
 | `POST /api/postes/{posteId}/simulation-swap` | `GET /api/postes/{posteId}/simulation?animateur=`, sur le plan enregistré, sans corps |
 | `POST /api/postes/{posteId}/deplacement/simulation` | `GET /api/postes/{posteId}/simulation`, mêmes paramètres |
-| les imports CSV des typologies, emplacements, stands, créneaux et journées types, et la matrice des stands (`410` en 4.x) | aucune : `POST /api/reference-data/import-scenario-fichier` |
+| les imports CSV des typologies, lieux, stands, créneaux et journées types, et la matrice des stands (`410` en 4.x) | aucune : `POST /api/reference-data/import-scenario-fichier` |

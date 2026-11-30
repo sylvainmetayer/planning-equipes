@@ -160,7 +160,7 @@ export class RepartitionHeuresView {
       typologieLabels: typologieLabels(this.reference.typologies()),
       labels: {
         root: $localize`:@@repartitionHeures.root:Édition`,
-        noEmplacement: $localize`:@@repartitionHeures.noEmplacement:Sans emplacement`,
+        noEmplacement: $localize`:@@repartitionHeures.noEmplacement:Sans lieu`,
         noTypologie: $localize`:@@repartitionHeures.noTypologie:Sans typologie`,
       },
     }),

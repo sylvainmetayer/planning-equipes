@@ -154,7 +154,7 @@ export function libelleColonne(colonne: string): string {
     case 'typologiesDistinctes':
       return $localize`:@@equite.column.typologiesDistinctes:Typologies`;
     case 'emplacementsDistinctsParJourMax':
-      return $localize`:@@equite.column.emplacementsDistinctsParJourMax:Emplacements / jour (max)`;
+      return $localize`:@@equite.column.emplacementsDistinctsParJourMax:Lieux / jour (max)`;
     case 'tauxSouhaits':
       return $localize`:@@equite.column.tauxSouhaits:Souhaits satisfaits`;
     case 'tauxAppreciation':

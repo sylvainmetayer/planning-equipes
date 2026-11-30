@@ -81,7 +81,7 @@
             <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatHorsPrevision">Hors prévision : aucune date de l'événement dans les jours prévus.</output>
           }
           @case ('NO_PLACE') {
-            <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatAucunLieu">Aucun lieu à interroger : aucun stand ouvert n'a d'emplacement géolocalisé.</output>
+            <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatAucunLieu">Aucun lieu à interroger : aucun stand ouvert n'a de lieu géolocalisé.</output>
           }
           @case ('UNREACHABLE') {
             <p class="locked-hint" role="alert" i18n="@@parametres.meteo.etatInjoignable">Service météo injoignable depuis le {{ etat.state.unreachableSince | date: 'd MMMM à HH:mm' }} : {{ etat.state.error }}</p>

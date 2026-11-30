@@ -106,7 +106,7 @@ export interface ReferenceTableConfig<T> {
    */
   sortValues?: Record<string, (row: T, store: ReferenceDataStore) => SortValue>;
 
-  /** « Exporter cette liste »: the file's name, and its columns in the table's order. */
+  /** « Exporter les lignes affichées »: the file's name, and its columns in the table's order. */
   export?: { name: string; columns: (store: ReferenceDataStore) => CsvColumn<T>[] };
 
   /** The columns a block copied from a spreadsheet can fill, previewed before anything is saved. */
@@ -325,7 +325,7 @@ export abstract class ReferenceTablePage<T> {
     return this.crud.warningsOf(this.config.ressource, this.config.id(ligne));
   }
 
-  /** « Exporter cette liste »: the rows as displayed — filtered, sorted — in the columns shown. */
+  /** « Exporter les lignes affichées »: the rows as displayed — filtered, sorted — in the columns shown. */
   protected exportList(): void {
     const exportConfig = this.config.export;
     if (!exportConfig) {

@@ -621,13 +621,7 @@ describe('JourneePage', () => {
       await fixture.whenStable();
     };
 
-    expect(filtres()).toEqual([
-      'Stand',
-      'Animateur',
-      'Emplacement',
-      'Typologie',
-      'Filtrer par nom',
-    ]);
+    expect(filtres()).toEqual(['Stand', 'Animateur', 'Lieu', 'Typologie', 'Filtrer par nom']);
     expect(page['filtreActif']()).toBe(true);
 
     page['changeView']('rail');
@@ -642,7 +636,7 @@ describe('JourneePage', () => {
     page['selectView']('stand');
     page['standView'].set('treemap');
     await redraw();
-    expect(filtres()).toEqual(['Emplacement']);
+    expect(filtres()).toEqual(['Lieu']);
   });
 
   // 5.0: the 3.x `axe`, and the `vue` that carried a grid's rendering, name nothing.

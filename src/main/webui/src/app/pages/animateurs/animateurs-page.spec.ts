@@ -375,10 +375,10 @@ describe('AnimateursPage table', () => {
     expect(ids()).toEqual(['majeur', 'mineur', 'inconnu']);
   });
 
-  it('announces « Exporter cette liste » to the history before saving the file, and saves nothing when refused', async () => {
+  it('announces « Exporter les lignes affichées » to the history before saving the file, and saves nothing when refused', async () => {
     await rendre([person('alice'), person('bob')]);
     const bouton = Array.from(racine().querySelectorAll('button')).find((each) =>
-      each.textContent!.includes('Exporter cette liste'),
+      each.textContent!.includes('Exporter les lignes affichées'),
     ) as HTMLButtonElement;
 
     bouton.click();

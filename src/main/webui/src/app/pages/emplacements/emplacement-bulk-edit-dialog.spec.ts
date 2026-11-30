@@ -111,9 +111,7 @@ describe('EmplacementBulkEditDialog', () => {
     const { fixture } = monter(EMPLACEMENTS);
     await fixture.whenStable();
 
-    expect(racine(fixture).querySelector('h2')!.textContent!.trim()).toBe(
-      'Modifier 2 emplacements',
-    );
+    expect(racine(fixture).querySelector('h2')!.textContent!.trim()).toBe('Modifier 2 lieux');
     expect(modeAffiche(fixture)).toBe('Ne pas modifier');
     expect(bouton(fixture).disabled).toBe(true);
   });

@@ -6,14 +6,14 @@ Vous remplissez une édition depuis vos tableurs, vous exportez ce que vous voul
 
 L'onglet *Importer* propose quatre cartes :
 
-1. le **scénario YAML**, le classeur complet d'une édition (typologies, emplacements, stands et leurs horaires, créneaux, gabarits, animateurs, ajustements, paramètres), **le seul qui remplace l'édition** au lieu de la compléter ;
+1. le **scénario YAML**, le classeur complet d'une édition (typologies, lieux, stands et leurs horaires, créneaux, gabarits, animateurs, ajustements, paramètres), **le seul qui remplace l'édition** au lieu de la compléter ;
 2. les **animateurs**, depuis un tableur CSV ;
 3. les **exemples** livrés avec l'application, rangés « pour découvrir » et « pour tester un cas » ;
 4. la **vérification d'un fichier** scénario, qui n'écrit rien.
 
 ![L'écran d'import de fichiers](/images/fr/docs/fichiers.webp "L'écran Fichiers, onglet Importer")
 
-Les imports CSV des typologies, des emplacements, des stands, des créneaux et des journées types, et celui de la grille des stands, n'existent plus depuis la 4.0 : le fichier YAML les remplace. Pour reprendre votre grille de stands, exportez l'édition en YAML, réécrivez les horaires des stands dans ce fichier, puis réimportez-le : [Passer de la 3.x à la 4.0](../installer/passer-a-la-4-0.md#les-imports-csv-des-référentiels-et-de-la-grille-des-stands-sont-retirés) donne l'écriture exacte. Avant de remplacer une édition par un scénario, l'application en garde une copie ([Enchaîner les éditions](enchainer-les-editions.md#repartir-de-zéro)).
+Les imports CSV des typologies, des lieux, des stands, des créneaux et des journées types, et celui de la grille des stands, n'existent plus depuis la 4.0 : le fichier YAML les remplace. Pour reprendre votre grille de stands, exportez l'édition en YAML, réécrivez les horaires des stands dans ce fichier, puis réimportez-le : [Passer de la 3.x à la 4.0](../installer/passer-a-la-4-0.md#les-imports-csv-des-référentiels-et-de-la-grille-des-stands-sont-retirés) donne l'écriture exacte. Avant de remplacer une édition par un scénario, l'application en garde une copie ([Enchaîner les éditions](enchainer-les-editions.md#repartir-de-zéro)).
 
 Les règles communes : aucun identifiant n'est saisi ni lu dans un CSV, l'application attribue les siens (A1, A2… pour les animateurs, S1… pour les stands) dans chaque édition, et un animateur se désigne par son adresse e-mail, sinon par ses nom et prénom ; une colonne absente n'efface rien et une ligne déjà connue est mise à jour.
 
@@ -29,7 +29,7 @@ Par défaut l'import ajoute et met à jour sans supprimer personne, et complète
 
 ## Exporter
 
-L'onglet *Exporter* offre deux formes : l'archive ZIP, un CSV par référentiel (typologies, emplacements, stands, créneaux, gabarits, animateurs), chacun à cocher, dont seul celui des animateurs se réimporte ; et le fichier scénario, l'édition entière dans un seul fichier, qui permet de recopier une édition sur l'autre, de rejouer le calendrier d'une année sur l'autre, ou de corriger en masse puis de réimporter. Chaque liste de référentiel offre aussi « Exporter cette liste », qui télécharge en CSV ce que le tableau montre.
+L'onglet *Exporter* offre deux formes : l'archive ZIP, un CSV par référentiel (typologies, lieux, stands, créneaux, gabarits, animateurs), chacun à cocher, dont seul celui des animateurs se réimporte ; et le fichier scénario, l'édition entière dans un seul fichier, qui permet de recopier une édition sur l'autre, de rejouer le calendrier d'une année sur l'autre, ou de corriger en masse puis de réimporter. Chaque liste de référentiel offre aussi « Exporter les lignes affichées », qui télécharge en CSV ce que le tableau montre, filtres compris.
 
 ## Archiver une édition terminée
 

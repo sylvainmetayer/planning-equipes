@@ -14,6 +14,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
@@ -103,6 +104,7 @@ const SORTED_COLUMNS = [
     MatButtonToggleModule,
     MatCheckboxModule,
     MatIconModule,
+    MatMenuModule,
     MatSortModule,
     MatTableModule,
     MatTooltipModule,
@@ -199,7 +201,7 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
           : (this.store.emplacements().find((each) => each.id === emplacement)?.nom ?? emplacement);
       chips.push({
         key: 'emplacement',
-        label: $localize`:@@stands.chip.emplacement:Emplacement : ${nom}:emplacement:`,
+        label: $localize`:@@stands.chip.emplacement:Lieu : ${nom}:emplacement:`,
       });
     }
     return chips;

@@ -13,7 +13,7 @@ export function labelStandsPluriel(): string {
 }
 
 export function labelEmplacementsPluriel(): string {
-  return $localize`:@@emplacements.entityLabelPluriel:emplacements`;
+  return $localize`:@@emplacements.entityLabelPluriel:lieux`;
 }
 
 export function labelCreneauxPluriel(): string {

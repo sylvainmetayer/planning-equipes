@@ -69,7 +69,7 @@
       @if (!hasPlan()) {
         <p class="empty-hint" i18n="@@repartitionHeures.noPlan">Aucun planning enregistré pour le moment. Lancez une résolution depuis Planning › Calculer.</p>
       } @else if (tree().requiredMinutes === 0) {
-        <p class="empty-hint" i18n="@@repartitionHeures.emptyPeriod">Aucun siège à pourvoir sur cette période ou cet emplacement.</p>
+        <p class="empty-hint" i18n="@@repartitionHeures.emptyPeriod">Aucun siège à pourvoir sur cette période ou ce lieu.</p>
       } @else {
         <nav class="repartition-breadcrumb" aria-label="Fil d'Ariane" i18n-aria-label="@@repartitionHeures.breadcrumb">
           @for (node of path(); track node.id; let last = $last) {

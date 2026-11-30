@@ -53,7 +53,7 @@ class RefusInconnuResourceTest {
                 .put("/api/emplacements/INCONNU-EMP")
                 .then()
                 .statusCode(404)
-                .body("message", equalTo("Emplacement inconnu : INCONNU-EMP"));
+                .body("message", equalTo("Lieu inconnu : INCONNU-EMP"));
     }
 
     @Test

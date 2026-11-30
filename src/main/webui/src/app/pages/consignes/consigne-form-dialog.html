@@ -120,7 +120,7 @@
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label i18n="@@consignes.form.filtre.emplacement">Emplacement</mat-label>
+            <mat-label i18n="@@consignes.form.filtre.emplacement">Lieu</mat-label>
             <mat-select name="emplacement" [ngModel]="filtres().emplacement" (ngModelChange)="patchFiltres({ emplacement: $event })">
               <mat-option value="" i18n="@@consignes.form.filtre.tous">Tous</mat-option>
               @for (emplacement of data.emplacements; track emplacement.id) {

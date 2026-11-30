@@ -63,7 +63,7 @@ export class EmplacementBulkEditDialog {
     { value: 'EFFACER', label: $localize`:@@bulk.mode.effacer:Effacer` },
   ];
 
-  protected readonly formTitle = $localize`:@@emplacements.bulk.title:Modifier ${this.data.emplacements.length}:count: emplacements`;
+  protected readonly formTitle = $localize`:@@emplacements.bulk.title:Modifier ${this.data.emplacements.length}:count: lieux`;
 
   protected updateCoordonnees(patch: Partial<EmplacementBulkPatch['coordonnees']>): void {
     this.patch.update((courant) => ({ coordonnees: { ...courant.coordonnees, ...patch } }));

@@ -61,7 +61,7 @@ export class PhaseEditionActions {
   async unblockStructure(): Promise<boolean> {
     return this.run({
       title: $localize`:@@phase.debloquer.titre:Débloquer la structure ?`,
-      message: $localize`:@@phase.debloquer.message:Stands, créneaux, typologies et emplacements redeviennent modifiables par tous les chemins. L'édition reste publiée ; la publication suivante refige la structure.`,
+      message: $localize`:@@phase.debloquer.message:Stands, créneaux, typologies et lieux redeviennent modifiables par tous les chemins. L'édition reste publiée ; la publication suivante refige la structure.`,
       confirmLabel: $localize`:@@phase.debloquer.bouton:Débloquer la structure`,
       danger: true,
       withReminder: true,
@@ -74,7 +74,7 @@ export class PhaseEditionActions {
   async refreezeStructure(): Promise<boolean> {
     return this.run({
       title: $localize`:@@phase.refiger.titre:Refiger la structure ?`,
-      message: $localize`:@@phase.refiger.message:Les stands, créneaux, typologies et emplacements ne se modifient plus, par aucun chemin, jusqu'à un nouveau déblocage ou un changement de phase.`,
+      message: $localize`:@@phase.refiger.message:Les stands, créneaux, typologies et lieux ne se modifient plus, par aucun chemin, jusqu'à un nouveau déblocage ou un changement de phase.`,
       confirmLabel: $localize`:@@phase.refiger.bouton:Refiger`,
       danger: false,
       withReminder: false,

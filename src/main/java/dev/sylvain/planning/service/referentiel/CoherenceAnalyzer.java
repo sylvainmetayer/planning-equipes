@@ -519,7 +519,7 @@ public final class CoherenceAnalyzer {
         return suggestion(apres, others).stream()
                 .map(suggestion -> new Avertissement(
                         TypeAvertissement.STAND_SANS_EMPLACEMENT,
-                        STAND_PREFIX + standLabel(apres) + " n'a pas d'emplacement : " + suggestion.raison()
+                        STAND_PREFIX + standLabel(apres) + " n'a pas de lieu : " + suggestion.raison()
                                 + ". Rattacher celui-ci aussi ? Le stand est enregistré."))
                 .toList();
     }

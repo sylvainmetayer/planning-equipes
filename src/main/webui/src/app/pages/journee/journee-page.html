@@ -122,7 +122,7 @@
   @if (shownFilters().emplacement && (avance.ouvert() || emplacement() !== '')) {
     <app-selection-recherche class="planning-filtre" [compact]="true" [options]="emplacementsOptions()"
                              [valeurs]="emplacementChoisi()" (valeursChange)="choisirEmplacement($event)"
-                             label="Emplacement" i18n-label="@@planning.filter.emplacement"
+                             label="Lieu" i18n-label="@@planning.filter.emplacement"
                              placeholder="Tous" i18n-placeholder="@@journee.filter.tous" />
   }
   @if (shownFilters().typologie && (avance.ouvert() || typologie() !== '')) {

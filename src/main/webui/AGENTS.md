@@ -234,7 +234,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   link to),
   `/stands` (« Stands » — three tabs chosen by `?onglet=`, the third
   `?onglet=typologies`, « Typologies » (described below): the table, filtered
-  by `q` and by the `?typologie=` and `?emplacement=` chips, every column
+  by `q` and by the `?typologie=` and `?emplacement=` chips its « Filtrer » menu sets, every column
   sorted by `?sort=&dir=`, a name — or Entrée — leading to the fiche with
   that sort, a game category to `?onglet=typologies`, a location to the other tab,
   « Ouvert » the open days and seats read from the openings report and, once

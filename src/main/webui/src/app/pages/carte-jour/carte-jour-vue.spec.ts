@@ -259,7 +259,7 @@ describe('CarteJourView', () => {
 
     const nonSitues = racine().querySelector('[data-test="carte-jour-non-situes"]')!;
     expect(nonSitues.textContent).toContain('Dixit');
-    expect(nonSitues.textContent).toContain('rattaché à aucun emplacement');
+    expect(nonSitues.textContent).toContain('rattaché à aucun lieu');
   });
 
   function grille(): HTMLTableElement {
@@ -279,10 +279,10 @@ describe('CarteJourView', () => {
     const entetes = Array.from(grille().querySelectorAll('thead th')).map((th) =>
       th.textContent!.trim(),
     );
-    expect(entetes).toEqual(['Emplacement', '10:00 – 12:00', '14:00 – 16:00']);
-    expect(grille().querySelector('caption')!.textContent).toContain('Charge par emplacement');
+    expect(entetes).toEqual(['Lieu', '10:00 – 12:00', '14:00 – 16:00']);
+    expect(grille().querySelector('caption')!.textContent).toContain('Charge par lieu');
     expect(cellule('Place du Drapeau', 0).textContent!.trim()).toBe('1/1');
-    expect(cellule('Sans emplacement', 1).textContent!.trim()).toBe('0/1');
+    expect(cellule('Sans lieu', 1).textContent!.trim()).toBe('0/1');
     expect(cellule('Total sur le site', 1).getAttribute('aria-label')).toContain(
       '0 personne(s) présente(s) sur 1 place(s)',
     );
@@ -291,7 +291,7 @@ describe('CarteJourView', () => {
   it('moves the map cursor to the span of a cell, by click or by Enter', async () => {
     await rendre(planningDeuxJours());
 
-    cellule('Sans emplacement', 1).click();
+    cellule('Sans lieu', 1).click();
     await fixture.whenStable();
     expect(heure()).toBe('14:00');
     expect(fixture.componentInstance.minutesSelectionnees()).toBe(14 * 60);
@@ -323,7 +323,7 @@ describe('CarteJourView', () => {
     const entetes = Array.from(grille().querySelectorAll('thead th')).map((th) =>
       th.textContent!.trim(),
     );
-    expect(entetes).toEqual(['Emplacement', 'Jour 1 — 2026-08-01', 'Jour 2 — 2026-08-02']);
+    expect(entetes).toEqual(['Lieu', 'Jour 1 — 2026-08-01', 'Jour 2 — 2026-08-02']);
     expect(cellule('Place du Drapeau', 1).textContent!.trim()).toBe('1/1');
 
     cellule('Place du Drapeau', 1).click();

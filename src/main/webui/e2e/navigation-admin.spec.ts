@@ -119,7 +119,7 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
   { path: '/journee?vue=jour&mode=rail', marker: 'Mobilisables', sheet: 'rail-toolbar' },
   {
     path: '/journee?vue=carte',
-    marker: 'Emplacements à cette heure-là',
+    marker: 'Lieux à cette heure-là',
     sheet: 'carte-jour-curseur',
   },
   { path: '/parametres?onglet=historique', sheet: 'historique-controles' },

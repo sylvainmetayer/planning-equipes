@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 public enum ReferentialFamily {
     STANDS("Stands"),
     CRENEAUX("Créneaux"),
-    TYPOLOGIES_EMPLACEMENTS("Typologies & emplacements"),
+    TYPOLOGIES_EMPLACEMENTS("Typologies & lieux"),
     COMPETENCES("Compétences des animateurs");
 
     private final String libelle;

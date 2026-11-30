@@ -14,7 +14,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label i18n="@@parametres.mural.emplacements">Emplacements affichés</mat-label>
+        <mat-label i18n="@@parametres.mural.emplacements">Lieux affichés</mat-label>
         <mat-select name="emplacements" multiple [(ngModel)]="emplacements">
           @for (emplacement of referenceData.emplacements(); track emplacement.id) {
             <mat-option [value]="emplacement.id">{{ emplacement.nom }}</mat-option>
@@ -93,7 +93,7 @@
             </td>
           </ng-container>
           <ng-container matColumnDef="emplacements">
-            <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@parametres.mural.colEmplacements">Emplacements</th>
+            <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@parametres.mural.colEmplacements">Lieux</th>
             <td mat-cell *matCellDef="let lien">{{ emplacementsOf(lien) }}</td>
           </ng-container>
           <ng-container matColumnDef="createdAt">

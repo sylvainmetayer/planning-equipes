@@ -27,7 +27,7 @@ L'accueil prend la forme du moment. **En préparation**, c'est une liste d'étap
 - la phase de l'édition (Préparation, Prêt à calculer, Publiée, Terminée), qui décide ce que le référentiel laisse modifier, s'y lit et s'y change, avec « Débloquer la structure » et « Refiger » en Publiée ;
 - les accusés de réception disent si les relances automatiques sont actives et n'alertent qu'au-delà du délai de relance ;
 - « Cohérence du référentiel » rassemble les anomalies détectées ailleurs, les identiques réunies en une ligne avec leur compte (« 16 jours : rien entre 12:00 et 13:00 ») ; chaque ligne mène à la fiche qui la corrige, et « Voir dans le fil » ouvre le détail dans le fil d'alertes ;
-- deux lignes comptent sans lister : les fiches sans téléphone et, si l'édition saisit des emplacements, les stands sans emplacement.
+- deux lignes comptent sans lister : les fiches sans téléphone et, si l'édition saisit des lieux, les stands sans lieu.
 
 **Pendant l'événement**, la première ligne est celle du jour : son numéro (J5 pour le cinquième), les stands ouverts, les places vides, les absents, les échanges à arbitrer. **Après**, l'archive vient en tête. **Sur une édition vide**, un bloc « Démarrer » propose d'importer un fichier, de repartir d'une édition ou de charger un exemple.
 

@@ -135,7 +135,7 @@ public final class ConstraintParameters {
             Map.entry(
                     "maxEmplacementsDistinctsParJour",
                     new Reference(
-                            "Emplacements distincts par jour",
+                            "Lieux distincts par jour",
                             contexte -> count(contexte.qualite().maxEmplacementsDistinctsParJour()))),
             Map.entry(
                     "typologiesDistinctesMax",

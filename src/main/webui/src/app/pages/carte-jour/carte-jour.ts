@@ -405,7 +405,7 @@ function resumeNonSitue(instant: StandInstant): string {
   const emplacement = instant.emplacementNom;
   return emplacement
     ? $localize`:@@carteJour.nonSitue.sansCoordonnees:${stand}:stand: — rattaché à « ${emplacement}:emplacement: », qui n'a pas de coordonnées`
-    : $localize`:@@carteJour.nonSitue.sansEmplacement:${stand}:stand: — rattaché à aucun emplacement`;
+    : $localize`:@@carteJour.nonSitue.sansEmplacement:${stand}:stand: — rattaché à aucun lieu`;
 }
 
 /** Worst state first, then alphabetically — the order of the list next to the map. */

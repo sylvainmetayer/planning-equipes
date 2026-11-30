@@ -592,7 +592,7 @@ export class CreneauxPage implements OnInit {
     return this.crud.warningsOf('creneaux', creneau.id);
   }
 
-  /** What « Exporter cette liste » writes: the columns the table shows. */
+  /** What « Exporter les lignes affichées » writes: the columns the table shows. */
   private colonnesExport(): CsvColumn<Creneau>[] {
     return [
       { title: $localize`:@@creneaux.column.jour:Jour`, value: (creneau) => `J${creneau.jour}` },
@@ -613,7 +613,7 @@ export class CreneauxPage implements OnInit {
     ];
   }
 
-  /** « Exporter cette liste »: the timeslots as displayed, sorted as they are. */
+  /** « Exporter les lignes affichées »: the timeslots as displayed, sorted as they are. */
   protected exportList(): void {
     const status = this.api.saveText(
       toCsv(this.creneauxAffiches(), this.colonnesExport()),

@@ -112,7 +112,7 @@ function placeOf(stand: StandJour, referentiel: Map<string, Emplacement>): Lieu 
   if (!porte) {
     return {
       id: null,
-      nom: $localize`:@@carteJour.charge.sansEmplacement:Sans emplacement`,
+      nom: $localize`:@@carteJour.charge.sansEmplacement:Sans lieu`,
       situe: false,
     };
   }

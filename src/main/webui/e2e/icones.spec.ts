@@ -13,7 +13,7 @@
 //   1. the file is served, and is a font rather than a page pretending to be one;
 //   2. the browser reports the face as loaded and usable;
 //   3. the rendered icons are single square glyphs, not clipped words — asserted
-//      on a one-word ligature (`download`, the icon of « Exporter cette liste »)
+//      on a one-word ligature (`download`, the icon of « Exporter les lignes affichées »)
 //      and on a two-word one (`grid_view`), whose underscore is its own failure
 //      mode.
 // A screenshot of the toolbar is attached either way, so the report shows what

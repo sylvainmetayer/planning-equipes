@@ -40,7 +40,7 @@ Columns where everyone is at zero stay hidden until you tick "Always-empty colum
 The *Meals and breaks* tab says where the legal breaks and the meals of a given day (chosen at the top, kept in the address) fall, read on the saved plan without recomputing anything.
 
 - **The breaks**, stand by stand: who steps out, at what time at the latest, and who relays. A break nobody can relay is a hard breach; "Open the seat" leads to the seat to look for who could come. Below, the meal break owed to anyone working on both sides of a meal window.
-- **The catering**: how many people are on their meal break, hour by hour and emplacement by emplacement, to know what to prepare and where to bring it. Minors are counted in brackets, never named; "The whole event as CSV" exports every day.
+- **The catering**: how many people are on their meal break, hour by hour and location by location, to know what to prepare and where to bring it. Minors are counted in brackets, never named; "The whole event as CSV" exports every day.
 - **The tight walks**: the trips between two consecutive seats that leave little time, with the walking time and what is missing.
 
 ## When a solve degrades the plan

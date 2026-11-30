@@ -37,7 +37,7 @@ Les colonnes où tout le monde est à zéro sont masquées tant que vous ne coch
 L'onglet *Repas et pauses* dit où tombent, un jour donné (choisi en tête, gardé dans l'adresse), les pauses légales et les repas, lus sur le planning enregistré sans rien recalculer.
 
 - **Les pauses**, stand par stand : qui s'arrête, à quelle heure au plus tard, et qui relaie. Une pause que personne ne peut relayer est un écart dur ; « Ouvrir le siège » mène au siège pour chercher qui peut venir. Dessous, la coupure repas due à qui travaille de part et d'autre d'une fenêtre de repas.
-- **L'intendance** : combien de personnes sont en coupure repas, heure par heure et emplacement par emplacement, pour savoir quoi préparer et où le porter. Les mineurs sont comptés entre parenthèses, jamais nommés ; « Tout l'événement en CSV » exporte tous les jours.
+- **L'intendance** : combien de personnes sont en coupure repas, heure par heure et lieu par lieu, pour savoir quoi préparer et où le porter. Les mineurs sont comptés entre parenthèses, jamais nommés ; « Tout l'événement en CSV » exporte tous les jours.
 - **Les enchaînements serrés** : les trajets entre deux postes consécutifs qui laissent peu de temps, avec le temps de marche et ce qu'il manque.
 
 ## Quand un calcul dégrade le plan

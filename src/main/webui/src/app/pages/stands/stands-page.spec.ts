@@ -12,6 +12,7 @@ import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
+import { Location } from '@angular/common';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../../core/api.service';
@@ -736,6 +737,34 @@ describe('StandsPage table', () => {
     expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou']);
     const chip = racine().querySelector('app-filter-chips mat-chip')!;
     expect(chip.textContent).toContain('Typologie : Ambiance');
+    (chip.querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou', 'Dixit']);
+  });
+
+  it('filters by lieu from the « Filtrer » menu, into the address and a removable chip', async () => {
+    const halle = emplacement('halle', 'Halle');
+    seedStore(referenceData, 'emplacements', [halle]);
+    await rendre([
+      stand({ id: 's1', nom: 'Loup-Garou', emplacement: halle }),
+      stand({ id: 's2', nom: 'Dixit' }),
+    ]);
+    const bouton = (texte: string) =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((each) =>
+        each.textContent!.trim().endsWith(texte),
+      )!;
+
+    bouton('Filtrer').click();
+    await fixture.whenStable();
+    bouton('Par lieu').click();
+    await fixture.whenStable();
+    bouton('Halle').click();
+    await fixture.whenStable();
+
+    expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou']);
+    expect(TestBed.inject(Location).path()).toContain('emplacement=halle');
+    const chip = racine().querySelector('app-filter-chips mat-chip')!;
+    expect(chip.textContent).toContain('Lieu : Halle');
     (chip.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou', 'Dixit']);

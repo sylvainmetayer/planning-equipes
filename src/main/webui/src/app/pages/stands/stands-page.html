@@ -45,7 +45,7 @@
     </button>
     <button matButton type="button" [disabled]="standsFiltres().length === 0" (click)="exportList()">
       <mat-icon>download</mat-icon>
-      <ng-container i18n="@@referentiel.exporterListe">Exporter cette liste</ng-container>
+      <ng-container i18n="@@referentiel.exporterListe">Exporter les lignes affichées</ng-container>
     </button>
     @if (store.stands().length > 0) {
       <button matIconButton type="button" matTooltipClass="tooltip-multiligne"
@@ -56,6 +56,31 @@
     }
     <app-table-filter [(value)]="filtre" [matches]="standsFiltres().length" [total]="store.stands().length"
                       (enterTable)="navigation.focusCurrent()" />
+    <button matButton type="button" [matMenuTriggerFor]="menuFiltres">
+      <mat-icon>filter_list</mat-icon>
+      <ng-container i18n="@@animateurs.filtrer">Filtrer</ng-container>
+    </button>
+    <mat-menu #menuFiltres="matMenu">
+      <button mat-menu-item type="button" [matMenuTriggerFor]="menuTypologies" [disabled]="store.typologies().length === 0">
+        <mat-icon>category</mat-icon>
+        <span i18n="@@stands.filtrer.typologie">Par typologie</span>
+      </button>
+      <button mat-menu-item type="button" [matMenuTriggerFor]="menuLieux">
+        <mat-icon>place</mat-icon>
+        <span i18n="@@stands.filtrer.lieu">Par lieu</span>
+      </button>
+    </mat-menu>
+    <mat-menu #menuTypologies="matMenu">
+      @for (typologie of store.typologies(); track typologie.id) {
+        <button mat-menu-item type="button" (click)="typologieFilter.set(typologie.id)">{{ typologie.label || typologie.id }}</button>
+      }
+    </mat-menu>
+    <mat-menu #menuLieux="matMenu">
+      @for (lieu of store.emplacements(); track lieu.id) {
+        <button mat-menu-item type="button" (click)="emplacementFilter.set(lieu.id)">{{ lieu.nom || lieu.id }}</button>
+      }
+      <button mat-menu-item type="button" (click)="emplacementFilter.set('aucun')" i18n="@@stands.filtrer.sansLieu">Sans lieu</button>
+    </mat-menu>
     @if (importedIds(); as ids) {
       <app-imported-rows-filter [count]="ids.size" (cleared)="showAllRows()" />
     }
