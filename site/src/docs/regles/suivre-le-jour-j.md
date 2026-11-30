@@ -35,6 +35,8 @@ Pour le brancher :
 2. Ouvrez-le sur le téléviseur : l'écran n'utilise jamais une session d'administration laissée ouverte.
 3. Si besoin, limitez le lien à quelques emplacements : une TV par zone.
 
+L'écran est sombre, quel que soit le réglage du téléviseur, et se décale de quelques pixels chaque heure pour ne pas marquer la dalle ; ajoutez `?clair=1` à l'adresse pour le passer en clair. L'impression reste claire.
+
 Par défaut l'écran montre le prénom et l'initiale ; une lettre de plus, puis le nom entier, là où deux personnes se liraient pareil. « Afficher sur la TV », depuis les pages Planning et Aujourd'hui, mène à ce lien.
 
 ## Mesurer le réalisé contre le prévu

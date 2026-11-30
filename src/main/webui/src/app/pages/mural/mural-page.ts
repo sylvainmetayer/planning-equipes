@@ -17,6 +17,7 @@ import { AffichageMuralView, MuralAlert, MuralShift } from '../../core/models';
 import {
   advance,
   DEAD_LINK_AFTER,
+  decalageHoraire,
   DEAD_LINK_RETRY_MS,
   groupByEmplacement,
   heureOf,
@@ -85,6 +86,8 @@ export class MuralPage implements OnInit, OnDestroy {
   private timers: ReturnType<typeof setInterval>[] = [];
 
   protected readonly impression = signal(false);
+  /** `?clair=1`: the light scheme, the wall being dark by default. */
+  protected readonly clair = signal(false);
   protected readonly view = signal<AffichageMuralView | null>(null);
   /** The link answered 404 {@link DEAD_LINK_AFTER} times in a row: unknown or revoked. */
   protected readonly lienMort = signal(false);
@@ -118,6 +121,11 @@ export class MuralPage implements OnInit, OnDestroy {
     const lueA = this.lueA();
     return view && lueA !== null ? advance(view.now, this.tick() - lueA) : null;
   });
+
+  /** A few pixels' shift once an hour, so the fixed header does not mark the panel. */
+  protected readonly decalage = computed(() =>
+    this.impression() ? null : decalageHoraire(this.tick()),
+  );
 
   protected readonly heure = computed(() => {
     const now = this.now();
@@ -222,6 +230,7 @@ export class MuralPage implements OnInit, OnDestroy {
     this.apercu = this.route.snapshot.data?.['apercu'] === true;
     this.date = this.route.snapshot.paramMap.get('date') ?? '';
     this.impression.set(this.apercu || this.route.snapshot.queryParamMap.get('impression') === '1');
+    this.clair.set(this.route.snapshot.queryParamMap.get('clair') === '1');
     void this.read();
     if (this.impression()) {
       return;

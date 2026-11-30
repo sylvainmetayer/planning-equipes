@@ -38,6 +38,8 @@ To connect it:
 2. Open it on the television: the screen never uses an administration session left open.
 3. If need be, limit the link to a few locations: one TV per zone.
 
+The screen is dark, whatever the television's setting, and shifts by a few pixels every hour so as not to mark the panel; add `?clair=1` to the address to switch it to light. The print stays light.
+
 By default the screen shows the first name and the initial; one more letter, then the full name, where two people would read the same. "Show on the TV", from the Planning and Today pages, leads to this link.
 
 ## Measure the realised against the planned

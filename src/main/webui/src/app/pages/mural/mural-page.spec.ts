@@ -388,6 +388,18 @@ describe('MuralPage', () => {
     expect(text()).toContain('Nouvelle place libre');
   });
 
+  it('is dark unless the address asks for light', async () => {
+    await rendre();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.mural-clair')).toBeNull();
+
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await rendre({ clair: '1' });
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.mural-ecran.mural-clair'),
+    ).not.toBeNull();
+  });
+
   it('lays out the day for print as a table of stands × shifts, with neither clock nor band', async () => {
     await rendre({ impression: '1' });
 
