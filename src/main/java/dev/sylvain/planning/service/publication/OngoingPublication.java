@@ -1,14 +1,16 @@
 package dev.sylvain.planning.service.publication;
 
 import dev.sylvain.planning.service.BusinessError;
-import dev.sylvain.planning.service.export.PdfTheme;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -51,6 +53,18 @@ public class OngoingPublication {
         }
     }
 
+    private final ZoneId zone;
+
+    @Inject
+    public OngoingPublication(@ConfigProperty(name = "planning.notifications.zone") String zone) {
+        this.zone = ZoneId.of(zone);
+    }
+
+    /** Outside CDI (the unit tests): Paris time. */
+    public OngoingPublication() {
+        this("Europe/Paris");
+    }
+
     private final Map<String, Claim> claims = new ConcurrentHashMap<>();
 
     /** @throws BusinessError.Conflict when this edition already has a publication under way */
@@ -59,7 +73,7 @@ public class OngoingPublication {
         Claim existing = claims.putIfAbsent(editionId, claim);
         if (existing != null) {
             throw new BusinessError.Conflict("Publication en cours depuis "
-                    + HEURE.format(ZonedDateTime.ofInstant(existing.depuis, PdfTheme.EVENT_ZONE))
+                    + HEURE.format(ZonedDateTime.ofInstant(existing.depuis, zone))
                     + " : attendez qu'elle se termine.");
         }
         return claim;

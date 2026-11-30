@@ -2,7 +2,6 @@ package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.service.export.FormatPlanning;
-import dev.sylvain.planning.service.export.PdfTheme;
 import dev.sylvain.planning.service.export.PlanningExportService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import jakarta.inject.Inject;
@@ -16,7 +15,6 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 @Path("/planning/export")
@@ -47,8 +45,8 @@ public class PlanningExportResource {
     @Produces("application/pdf")
     public Response exportGlobalPdf() {
         byte[] content = planningExportService.exportGlobalPdf(persistenceService.loadPersistedPlanning());
-        String filename = "planning-global-"
-                + LocalDate.now(PdfTheme.EVENT_ZONE).format(DateTimeFormatter.ISO_LOCAL_DATE) + ".pdf";
+        String filename =
+                "planning-global-" + planningExportService.today().format(DateTimeFormatter.ISO_LOCAL_DATE) + ".pdf";
         return Response.ok(content)
                 .header(HttpHeaders.CONTENT_DISPOSITION, attachment(filename))
                 .build();

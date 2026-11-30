@@ -18,18 +18,18 @@ public final class RapportConformiteCsv {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
 
     private RapportConformiteCsv() {}
 
-    public static String write(RapportConformite rapport) {
+    /** @param zone the instance's zone, the one every printed time is read in */
+    public static String write(RapportConformite rapport, ZoneId zone) {
         StringBuilder csv = new StringBuilder();
         csv.append("Rapport de conformité : plan publié le ")
-                .append(DATE.format(rapport.publieLe().atZone(PARIS)))
+                .append(DATE.format(rapport.publieLe().atZone(zone)))
                 .append(", édité le ")
-                .append(DATE.format(rapport.genereLe().atZone(PARIS)))
+                .append(DATE.format(rapport.genereLe().atZone(zone)))
                 .append(", plafonds en vigueur au ")
-                .append(DAY.format(rapport.genereLe().atZone(PARIS)))
+                .append(DAY.format(rapport.genereLe().atZone(zone)))
                 .append('\n');
         csv.append("animateur;mineur");
         for (String semaine : rapport.semaines()) {

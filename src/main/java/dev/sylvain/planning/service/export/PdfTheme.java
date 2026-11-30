@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
@@ -58,9 +59,8 @@ import org.openpdf.text.pdf.PdfWriter;
 @ApplicationScoped
 public class PdfTheme {
 
-    static final String EVENT_TIMEZONE = "Europe/Paris";
-    /** Every time a document prints is read in the event's zone, never the server's: the screen does the same. */
-    public static final ZoneId EVENT_ZONE = ZoneId.of(EVENT_TIMEZONE);
+    /** Every time a document prints is read in the instance's zone, never the server's: the screen does the same. */
+    private final ZoneId zone;
 
     static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
     static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
@@ -135,8 +135,12 @@ public class PdfTheme {
     private final Font tableAlertFont;
 
     @Inject
-    PdfTheme(ConfigBranding branding, ProductName productName) {
+    PdfTheme(
+            ConfigBranding branding,
+            ProductName productName,
+            @ConfigProperty(name = "planning.notifications.zone") String zone) {
         this(
+                ZoneId.of(zone),
                 productName.value(),
                 branding.organisation().orElse(""),
                 new Couleurs(
@@ -154,7 +158,13 @@ public class PdfTheme {
      * tests, which assert on content and not on a customer's colours.
      */
     PdfTheme() {
+        this(ZoneId.of("Europe/Paris"));
+    }
+
+    /** Neutral defaults in another zone: the export tests of an instance that is not on Paris time. */
+    PdfTheme(ZoneId zone) {
         this(
+                zone,
                 ProductName.neutral().value(),
                 "",
                 new Couleurs("#1f2933", "#6b7280", "#3a6ea5", "#e4eaf1", "#f1f4f8"),
@@ -166,7 +176,13 @@ public class PdfTheme {
     private record Couleurs(String headline, String muted, String accent, String highlight, String pill) {}
 
     private PdfTheme(
-            String productName, String organisation, Couleurs couleurs, String logoResource, String stripResource) {
+            ZoneId zone,
+            String productName,
+            String organisation,
+            Couleurs couleurs,
+            String logoResource,
+            String stripResource) {
+        this.zone = zone;
         this.productName = productName.trim();
         this.organisation = organisation.trim();
         this.logoResource = logoResource.trim();
@@ -482,10 +498,13 @@ public class PdfTheme {
      * else to go on. Which date that is depends on which plan the document
      * carries: see {@link ExportProvenance}.</p>
      */
+    ZoneId zone() {
+        return zone;
+    }
+
     FooterEvent footerEvent(String what, Instant generatedAt, ExportProvenance.Provenance provenance) {
         Objects.requireNonNull(provenance, "provenance");
-        String text =
-                footerOwner() + " · " + what + " le " + GENERATED_AT_FORMAT.format(generatedAt.atZone(EVENT_ZONE));
+        String text = footerOwner() + " · " + what + " le " + GENERATED_AT_FORMAT.format(generatedAt.atZone(zone));
         return new FooterEvent(text, provenanceText(provenance), footerFont, muted);
     }
 
@@ -494,11 +513,11 @@ public class PdfTheme {
      * document, or {@code null} when the plan has no date: the line that
      * tells a stale paper from a current one without hunting for the footer.
      */
-    static String versionLine(ExportProvenance.Provenance provenance) {
+    String versionLine(ExportProvenance.Provenance provenance) {
         if (provenance.date() == null) {
             return null;
         }
-        var date = provenance.date().atZone(EVENT_ZONE);
+        var date = provenance.date().atZone(zone);
         boolean publiee = provenance.nature() == ExportProvenance.Nature.PUBLICATION;
         return (publiee ? "Version publiée le " : "Plan calculé le ")
                 + date.format(DateTimeFormatter.ofPattern("dd/MM")) + " à " + heureParlee(date.toLocalTime());
@@ -510,16 +529,16 @@ public class PdfTheme {
      * its publication — saying « résolue le » there would name a version they
      * do not hold (issue #245).
      */
-    private static String datation(ExportProvenance.Provenance provenance) {
+    private String datation(ExportProvenance.Provenance provenance) {
         boolean publiee = provenance.nature() == ExportProvenance.Nature.PUBLICATION;
         if (provenance.date() == null) {
             return publiee ? ", jamais publiée" : ", jamais résolue";
         }
         return (publiee ? ", publiée le " : ", résolue le ")
-                + GENERATED_AT_FORMAT.format(provenance.date().atZone(EVENT_ZONE));
+                + GENERATED_AT_FORMAT.format(provenance.date().atZone(zone));
     }
 
-    private static String provenanceText(ExportProvenance.Provenance provenance) {
+    private String provenanceText(ExportProvenance.Provenance provenance) {
         String edition =
                 provenance.editionNom() == null || provenance.editionNom().isBlank()
                         ? "à partir des données de l'édition courante"

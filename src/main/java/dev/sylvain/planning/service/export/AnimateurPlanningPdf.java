@@ -155,7 +155,7 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         document.add(theme.brandHeader(document, 320f, "PLANNING INDIVIDUEL", view.nom(), edition, 4f));
 
         Paragraph periode = new Paragraph(view.periode(), theme.periodeFont());
-        String version = PdfTheme.versionLine(provenance);
+        String version = theme.versionLine(provenance);
         periode.setSpacingAfter(version == null ? 14f : 2f);
         document.add(periode);
         if (version != null) {

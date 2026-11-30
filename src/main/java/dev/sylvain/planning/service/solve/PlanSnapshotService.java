@@ -96,7 +96,9 @@ public class PlanSnapshotService {
             ConsigneRepository consigneRepository,
             RealisedVsPlannedService realisedService,
             ObjectMapper objectMapper,
-            ValidationJourneeService validations) {
+            ValidationJourneeService validations,
+            @ConfigProperty(name = "planning.notifications.zone") String zone) {
+        this.zone = ZoneId.of(zone);
         this.validations = validations;
         this.automatiquesConservees = automatiquesConservees;
         this.dataSource = dataSource;
@@ -107,6 +109,33 @@ public class PlanSnapshotService {
         this.realisedService = realisedService;
         this.objectMapper = objectMapper;
     }
+
+    /** Paris time: the services of the tests that do not care for the instance's zone. */
+    public PlanSnapshotService(
+            int automatiquesConservees,
+            DataSource dataSource,
+            JdbcEditionScope scope,
+            ConstraintAnalysisStore analysisStore,
+            PlanningKpiService kpiService,
+            ConsigneRepository consigneRepository,
+            RealisedVsPlannedService realisedService,
+            ObjectMapper objectMapper,
+            ValidationJourneeService validations) {
+        this(
+                automatiquesConservees,
+                dataSource,
+                scope,
+                analysisStore,
+                kpiService,
+                consigneRepository,
+                realisedService,
+                objectMapper,
+                validations,
+                "Europe/Paris");
+    }
+
+    /** The instance's zone, the one every printed time is read in. */
+    private final ZoneId zone;
 
     /**
      * One seat of a snapshotted plan, carrying everything needed to put it back
@@ -381,8 +410,7 @@ public class PlanSnapshotService {
      */
     public SnapshotMeta captureBeforeSolve() {
         try {
-            return capture(
-                    "Avant solve du " + LIBELLE_AUTO_FORMAT.format(ZonedDateTime.now(ZoneId.systemDefault())), true);
+            return capture("Avant solve du " + LIBELLE_AUTO_FORMAT.format(ZonedDateTime.now(zone)), true);
         } catch (RuntimeException _) {
             // Deliberately swallowed: see javadoc.
             return null;

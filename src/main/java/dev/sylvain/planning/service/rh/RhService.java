@@ -14,9 +14,11 @@ import dev.sylvain.planning.service.journal.JournalActionService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * What the RH right opens: the compliance report of an edition, on screen, as a
@@ -43,6 +45,7 @@ public class RhService {
     private final RapportConformitePdf pdf;
     private final JournalActionService journal;
     private final ContactsService contacts;
+    private final ZoneId zone;
 
     @Inject
     public RhService(
@@ -51,7 +54,9 @@ public class RhService {
             RapportConformiteService rapports,
             RapportConformitePdf pdf,
             JournalActionService journal,
-            ContactsService contacts) {
+            ContactsService contacts,
+            @ConfigProperty(name = "planning.notifications.zone") String zone) {
+        this.zone = ZoneId.of(zone);
         this.editions = editions;
         this.editionContext = editionContext;
         this.rapports = rapports;
@@ -89,7 +94,8 @@ public class RhService {
 
     public String csv(Compte compte, boolean admin, String editionId) {
         return authorized(compte, admin, editionId, edition -> {
-            String fichier = RapportConformiteCsv.write(withContacts(rapports.build(editionId, edition.getNom())));
+            String fichier =
+                    RapportConformiteCsv.write(withContacts(rapports.build(editionId, edition.getNom())), zone);
             journal.recordAdminAction("EXPORT_CONFORMITE_CSV", null);
             return fichier;
         });

@@ -186,7 +186,7 @@ compose file, in the following cases, each detailed on its line further down:
 | `BACKUP_TIMEOUT` | `PT30M` | Time allowed for a dump |
 | `JOURNAL_RETENTION` | `P90D` | Retention period of the action history, the login journal and the result of the mails sent to staff members |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Wake-up rhythm of the night sends (day-before reminders, reminders of the unconfirmed) |
-| `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Time zone of the event, for these sends and for the weather alert |
+| `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Time zone of the instance: the time of these sends and of the weather alert, and every time printed outside the browser (PDFs, calendar feed, archive, e-mails, "Publication under way since …") |
 | `EDITIONS_RAPPEL_JOURS` | `7` | Number of days before the first timeslot at which a reminder to activate the edition is sent |
 | `HORLOGE_SIMULEE_AUTORISEE` | `false` | `true`: Settings can freeze the date and time read by "Today" and the staff espace. Demonstration or acceptance testing only |
 

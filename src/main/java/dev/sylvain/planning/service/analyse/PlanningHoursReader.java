@@ -13,6 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -79,14 +80,27 @@ public class PlanningHoursReader {
     private final PlanningPersistenceService persistenceService;
     private final PlanPublieService planPublieService;
 
+    /** The instance's zone, the one every printed time is read in. */
+    private final ZoneId zone;
+
     @Inject
     public PlanningHoursReader(
             PlanningHoursService hoursService,
             PlanningPersistenceService persistenceService,
-            PlanPublieService planPublieService) {
+            PlanPublieService planPublieService,
+            @ConfigProperty(name = "planning.notifications.zone") String zone) {
         this.hoursService = hoursService;
         this.persistenceService = persistenceService;
         this.planPublieService = planPublieService;
+        this.zone = ZoneId.of(zone);
+    }
+
+    /** Paris time: the readers of the tests that do not care for the instance's zone. */
+    public PlanningHoursReader(
+            PlanningHoursService hoursService,
+            PlanningPersistenceService persistenceService,
+            PlanPublieService planPublieService) {
+        this(hoursService, persistenceService, planPublieService, "Europe/Paris");
     }
 
     /**
@@ -161,7 +175,7 @@ public class PlanningHoursReader {
 
     /** The CSV of one reading: the sentence naming its plan, then the report as {@link PlanningHoursService#generateCsv}. */
     public String csv(HoursReading reading) {
-        return "Source : " + provenance(reading) + "\n" + hoursService.generateCsv(reading.report());
+        return "Source : " + provenance(reading, zone) + "\n" + hoursService.generateCsv(reading.report());
     }
 
     /**
@@ -171,13 +185,13 @@ public class PlanningHoursReader {
      * so the sentence says what the date is rather than passing it off as the
      * plan's last change.
      */
-    static String provenance(HoursReading reading) {
+    static String provenance(HoursReading reading, ZoneId zone) {
         boolean published = Source.PUBLIE.param().equals(reading.source());
         if (reading.planDate() == null) {
             // Only the persisted plan can lack a date: a publication is its date.
             return published ? "plan publié" : "plan enregistré, jamais résolu";
         }
-        String date = DATE_PLAN.format(reading.planDate().atZone(ZoneId.systemDefault()));
+        String date = DATE_PLAN.format(reading.planDate().atZone(zone));
         return published ? "plan publié le " + date : "plan enregistré, calculé le " + date;
     }
 
