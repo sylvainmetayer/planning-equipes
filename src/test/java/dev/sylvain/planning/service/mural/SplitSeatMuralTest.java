@@ -73,7 +73,8 @@ class SplitSeatMuralTest {
                         null,
                         null,
                         fixture.publishedBefore().getPostes(),
-                        0),
+                        0,
+                        "5.1.0"),
                 AffichageMuralViewBuilder.Settings.wholeEdition(true));
     }
 }

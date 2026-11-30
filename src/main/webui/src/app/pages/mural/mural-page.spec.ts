@@ -66,6 +66,7 @@ const VIEW: AffichageMuralView = {
   ],
   consigne: null,
   unpublishedChanges: 0,
+  version: '5.1.0',
 };
 
 /** Six stands open at 10:00, for the pages to turn over. */
@@ -187,7 +188,7 @@ describe('MuralPage', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.mural-tuile h3'),
     );
     expect(tuiles.map((titre) => titre.textContent)).toEqual(['Jeux géants']);
-    expect(text()).toContain("Fermés jusqu'à 15:00 : Buvette");
+    expect(text()).toContain("1 stand fermé jusqu'à 15:00 : Buvette");
   });
 
   /** « Peut différer » only when something differs, and with how many people. */
@@ -225,6 +226,65 @@ describe('MuralPage', () => {
 
     expect(text()).toContain('Camille D.');
     expect(text()).toContain('Hors ligne depuis');
+  });
+
+  /** At 8:00 nothing is open: the 10:00 team, its empty seats with it. */
+  it('shows the next shift before the opening, titled with its hour', async () => {
+    view.mockResolvedValue({ ...VIEW, now: `${JOUR}T08:00:00` });
+    await rendre();
+
+    expect(text()).toContain('À 09:00');
+    expect(text()).toContain('Camille D.');
+    expect(text()).toContain('1 à venir · 2 places libres');
+    expect(text()).toContain("1 stand fermé jusqu'à 15:00 : Buvette");
+    expect(text()).not.toContain('Ensuite 09:00');
+  });
+
+  it('says the day is over after its last shift, and when the next one is', async () => {
+    view.mockResolvedValue({ ...VIEW, now: `${JOUR}T20:00:00`, nextDay: '2026-07-09' });
+    await rendre();
+
+    expect(text()).toContain('Journée terminée — demain');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.mural-tuile')).toBeNull();
+  });
+
+  it('says « Lien non reconnu » when the very first read is refused', async () => {
+    view.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+    await rendre();
+
+    expect(text()).toContain('Lien non reconnu');
+    expect(text()).not.toContain('Serveur injoignable');
+  });
+
+  /** Three minutes without a read: greyed, and the hour of the data in a band. */
+  it('never lets data older than three minutes pass for fresh', async () => {
+    await rendre();
+    expect(text()).toContain('Mis à jour à 10:00');
+    view.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
+
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    fixture.detectChanges();
+    expect(text()).not.toContain('Données de');
+
+    await vi.advanceTimersByTimeAsync(60_000 + 1000);
+    fixture.detectChanges();
+    const racine = fixture.nativeElement as HTMLElement;
+    expect(racine.querySelector('.mural-ecran')?.classList).toContain('mural-perime');
+    expect(text()).toContain('Données de 10:00 — serveur injoignable');
+    expect(text()).not.toContain('Mis à jour');
+  });
+
+  it('reloads itself when the application answers with another version', async () => {
+    await rendre();
+    const recharger = vi.fn();
+    fixture.componentInstance.recharger = recharger;
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(recharger).not.toHaveBeenCalled();
+
+    view.mockResolvedValue({ ...VIEW, version: '5.2.0' });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(recharger).toHaveBeenCalledOnce();
   });
 
   it('concludes the link is dead only after three 404s in a row, then asks every five minutes', async () => {

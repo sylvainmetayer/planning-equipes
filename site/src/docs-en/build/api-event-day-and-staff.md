@@ -94,6 +94,7 @@ The control room screen (`/mural/:jeton`) reads `GET /api/mural/{token}` every m
 - The alerts are the free seats of a shift in progress or starting within two hours, and the breaks without relay for the day not yet finished, read in the breaks report.
 - A consigne "until midnight" has no end: `closedUntil` is `null` and the screen writes "midnight".
 - A link restricted to certain locations stays so: if those locations are deleted, the screen shows nothing, never the whole edition without warning.
+- `version` is the application's version: a screen left on reloads itself when it changes, its only way to get the new frontend.
 - `lastAccessAt` is stamped at most once a minute: it says that a screen is reading, not how many times.
 - Importing a SQL dump deletes all the links: they do not travel in the export and the import empties the `edition` table, whose cascading deletion takes them away. After an import, each screen displays "unknown or revoked link"; recreate the links from Settings.
 

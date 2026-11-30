@@ -70,7 +70,9 @@ class AffichageMuralSecurityTest {
                 .when()
                 .get("/api/mural/" + token)
                 .then()
-                .statusCode(200);
+                .statusCode(200)
+                // The one extra the screen gets: the version it reloads on, nothing personal.
+                .body("version", org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyOrNullString()));
         given().header("X-Edition-Id", "E1")
                 .when()
                 .get("/api/mural/jeton-inconnu")

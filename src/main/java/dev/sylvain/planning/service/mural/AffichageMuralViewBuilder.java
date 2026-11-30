@@ -110,6 +110,7 @@ public final class AffichageMuralViewBuilder {
      *                  first publication: then no hole is new
      * @param unpublishedChanges people whose schedule differs from the
      *                  published plan
+     * @param version   the application's version, passed through
      */
     public record Inputs(
             String edition,
@@ -121,7 +122,8 @@ public final class AffichageMuralViewBuilder {
             RapportPauses pauses,
             ConsigneEdition consigne,
             List<PosteAffectation> published,
-            int unpublishedChanges) {}
+            int unpublishedChanges,
+            String version) {}
 
     public static AffichageMuralView build(Inputs inputs, Settings settings) {
         LocalDateTime now = inputs.now();
@@ -164,7 +166,8 @@ public final class AffichageMuralViewBuilder {
                 consigne == null
                         ? null
                         : new MuralConsigne(consigne.fermetureDebut(), consigne.fermetureFin(), consigne.motif()),
-                inputs.unpublishedChanges());
+                inputs.unpublishedChanges(),
+                inputs.version());
     }
 
     /**

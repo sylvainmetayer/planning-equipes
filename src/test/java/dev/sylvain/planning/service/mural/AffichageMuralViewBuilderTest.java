@@ -426,7 +426,8 @@ class AffichageMuralViewBuilderTest {
                 pauses,
                 consigne,
                 published,
-                unpublishedChanges);
+                unpublishedChanges,
+                "5.1.0");
     }
 
     /** The seats as published: the same cells, held by {@code holder} (or empty). */

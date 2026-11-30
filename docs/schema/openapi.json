@@ -363,9 +363,12 @@
           "unpublishedChanges" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "version" : {
+            "type" : "string"
           }
         },
-        "required" : [ "edition", "libelle", "jour", "now", "nextDay", "stands", "alerts", "consigne", "unpublishedChanges" ]
+        "required" : [ "edition", "libelle", "jour", "now", "nextDay", "stands", "alerts", "consigne", "unpublishedChanges", "version" ]
       },
       "AlerteView" : {
         "type" : "object",

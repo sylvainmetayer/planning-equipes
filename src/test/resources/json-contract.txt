@@ -1724,6 +1724,7 @@ service.mural.AffichageMuralView.nextDay
 service.mural.AffichageMuralView.now
 service.mural.AffichageMuralView.stands
 service.mural.AffichageMuralView.unpublishedChanges
+service.mural.AffichageMuralView.version
 service.mural.CreatedAffichageMuralLink.link
 service.mural.CreatedAffichageMuralLink.token
 service.mural.QrCodeRequest.link

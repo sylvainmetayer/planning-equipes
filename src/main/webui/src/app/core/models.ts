@@ -5572,6 +5572,8 @@ export interface AffichageMuralView {
    * celui envoyé » is said only when this is not zero, with the number.
    */
   unpublishedChanges: number;
+  /** The application's version: the wall display reloads itself when it changes. */
+  version: string;
 }
 
 /* ---------------------- Delta between two editions ---------------------- */

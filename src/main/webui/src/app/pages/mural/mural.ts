@@ -26,6 +26,12 @@ export const DEAD_LINK_RETRY_MS = 5 * 60_000;
 /** Consecutive 404s before the screen concludes the link is unknown or revoked. */
 export const DEAD_LINK_AFTER = 3;
 
+/**
+ * Past this age the data on screen is said to be stale — tiles greyed, the
+ * hour of the data in a band: three missed reads, never one hiccup.
+ */
+export const STALE_AFTER_MS = 3 * 60_000;
+
 /** How long a page of tiles stays on screen before the next one. */
 export const ROTATION_MS = 15_000;
 
@@ -85,6 +91,31 @@ export function momentOf(stand: MuralStand, now: string): StandMoment {
   );
   const next = shifts.find((shift) => minutesOf(shift.start) > at) ?? null;
   return { stand, current, next };
+}
+
+/**
+ * Nothing under way anywhere — before the opening, between two shifts —: the
+ * stands of the next shift to start, as if it were under way, so the screen
+ * shows who takes their post at 10:00 and the seats still empty. `null` when a
+ * shift is under way or none is left today.
+ */
+export function prochaineVague(
+  moments: readonly StandMoment[],
+): { heure: string; moments: StandMoment[] } | null {
+  if (moments.some((moment) => moment.current.length > 0)) {
+    return null;
+  }
+  const debuts = moments.flatMap((moment) => (moment.next ? [moment.next.start] : []));
+  if (debuts.length === 0) {
+    return null;
+  }
+  const premier = Math.min(...debuts.map(minutesOf));
+  const vague = moments.flatMap((moment) =>
+    moment.next && minutesOf(moment.next.start) === premier
+      ? [{ stand: moment.stand, current: [moment.next], next: null }]
+      : [],
+  );
+  return { heure: heureOf(vague[0].current[0].start), moments: vague };
 }
 
 /** The seats nobody holds on the shifts under way of one stand. */
@@ -267,9 +298,4 @@ export function groupByEmplacement(moments: readonly StandMoment[]): GroupeEmpla
 /** Whole minutes since the last successful read, for « hors ligne depuis … ». */
 export function minutesSince(sinceMs: number, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - sinceMs) / 60_000));
-}
-
-/** Whole seconds since the last successful read, for « mis à jour il y a … ». */
-export function secondsSince(sinceMs: number, nowMs: number): number {
-  return Math.max(0, Math.floor((nowMs - sinceMs) / 1000));
 }
