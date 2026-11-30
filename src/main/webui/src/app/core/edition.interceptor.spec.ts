@@ -3,7 +3,7 @@ import { firstValueFrom, of, throwError } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { editionInterceptor } from './edition.interceptor';
-import { clearStoredEditionId, getStoredEditionId } from './edition-courante';
+import { clearStoredEditionId, getStoredEditionId, setStoredEditionId } from './edition-courante';
 import { EditionStore } from './edition.store';
 import { NotificationService } from './notification.service';
 import { SessionStore } from './session.store';
@@ -19,6 +19,7 @@ describe('editionInterceptor', () => {
   afterEach(() => {
     clearStoredEditionId();
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it('sends no header until an edition has been picked', () => {
@@ -28,6 +29,21 @@ describe('editionInterceptor', () => {
   it('tags backend calls with the stored edition', () => {
     localStorage.setItem('planning-equipes.editionId', 'ANNEE-2026');
     expect(intercept('/api/stands').headers.get('X-Edition-Id')).toBe('ANNEE-2026');
+  });
+
+  it('writes in the edition this tab shows, whatever another tab chose since', () => {
+    setStoredEditionId('ANNEE-2026');
+    // Another tab of this browser switches to 2025.
+    localStorage.setItem('planning-equipes.editionId', 'ANNEE-2025');
+
+    const next = vi.fn().mockReturnValue(of(new HttpResponse()));
+    TestBed.runInInjectionContext(() =>
+      editionInterceptor(new HttpRequest('PUT', '/api/stands/S1', {}), next),
+    );
+
+    expect((next.mock.calls[0][0] as HttpRequest<unknown>).headers.get('X-Edition-Id')).toBe(
+      'ANNEE-2026',
+    );
   });
 
   it('leaves non-API requests alone', () => {

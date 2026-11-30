@@ -3,15 +3,20 @@
 //
 // Loaded once in the app shell rather than per page: the "Édition actuelle"
 // strip sits in the shell and is shown on every screen. Which edition is
-// current is not server state — it is this browser's own choice, persisted in
-// localStorage and sent as `X-Edition-Id` (see `edition-courante.ts`), so two
-// tabs can work on two editions at the same time.
+// current is not server state — it is this tab's own choice, sent as
+// `X-Edition-Id` (see `edition-courante.ts`), so two tabs can work on two
+// editions at the same time.
 
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { SessionStore } from './session.store';
 import { EditionsApi } from './api/editions-api';
 import { Edition, EditionSituation } from './models';
-import { setStoredEditionIdAndOpen, setStoredEditionIdAndReload } from './edition-courante';
+import {
+  EDITION_STORAGE_KEY,
+  lastBrowserChoice,
+  setStoredEditionIdAndOpen,
+  setStoredEditionIdAndReload,
+} from './edition-courante';
 
 @Injectable({ providedIn: 'root' })
 export class EditionStore {
@@ -60,8 +65,40 @@ export class EditionStore {
     return courant !== null && !courant.active;
   });
 
+  private readonly _dernierChoix = signal<string | null>(lastBrowserChoice());
+  /** The browser's last choice (another tab's, typically), heard as it changes. */
+  readonly dernierChoix = this._dernierChoix.asReadonly();
+
+  /**
+   * The edition last chosen in this browser — in another tab, typically — when
+   * it is not the one this tab works in: this tab keeps its own, and says so.
+   * `null` when they agree, or while this tab's edition is not known yet.
+   */
+  readonly autreChoixDuNavigateur = computed(() => {
+    const courant = this.courant();
+    const dernier = this.dernierChoix();
+    if (!courant || !dernier || dernier === courant.id) {
+      return null;
+    }
+    return this.editions().find((edition) => edition.id === dernier) ?? null;
+  });
+
   private readonly editionsApi = inject(EditionsApi);
   private readonly session = inject(SessionStore);
+
+  constructor() {
+    // Another tab switching edition writes the browser's last choice: this
+    // tab hears it, keeps its own edition, and shows the difference.
+    try {
+      window.addEventListener('storage', (event) => {
+        if (event.key === EDITION_STORAGE_KEY || event.key === null) {
+          this._dernierChoix.set(lastBrowserChoice());
+        }
+      });
+    } catch {
+      // No window (a test without a DOM): the difference shows on the next load.
+    }
+  }
 
   async reload(): Promise<void> {
     const [editions, courant] = await Promise.all([

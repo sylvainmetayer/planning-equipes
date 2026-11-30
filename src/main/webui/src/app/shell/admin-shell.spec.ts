@@ -286,6 +286,21 @@ describe('AdminShell', () => {
       expect(editionsReload).toHaveBeenCalledOnce();
     });
 
+    it('says which edition a deletion took from this tab, and where it now is', async () => {
+      sessionStorage.setItem('planning-equipes.editionDisparue', 'Année 2026');
+      const notify = vi
+        .spyOn(TestBed.inject(NotificationService), 'notify')
+        .mockImplementation(() => undefined);
+
+      createShell();
+      await Promise.resolve();
+
+      expect(notify).toHaveBeenCalledOnce();
+      expect(notify.mock.calls[0][0].message).toContain('Année 2026');
+      expect(notify.mock.calls[0][0].lien?.route).toBe('/editions');
+      expect(sessionStorage.getItem('planning-equipes.editionDisparue')).toBeNull();
+    });
+
     it('re-reads the resolution state after a full solve, wherever it was started', () => {
       createShell();
       resolutionReload.mockClear();

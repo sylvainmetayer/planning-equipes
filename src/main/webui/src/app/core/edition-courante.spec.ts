@@ -7,19 +7,73 @@ import {
   clearStoredEditionId,
   editionScopedKey,
   getStoredEditionId,
+  lastBrowserChoice,
+  rememberLostEdition,
+  setStoredEditionId,
   setStoredEditionIdAndReload,
+  takeLostEdition,
 } from './edition-courante';
 
 const STORAGE_KEY = 'planning-equipes.editionId';
 
 describe('edition courante', () => {
   beforeEach(() => {
+    clearStoredEditionId();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
+    clearStoredEditionId();
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  // Regarding one edition in a tab while working on another is the announced
+  // use: a switch in one tab must never move the writes of the other.
+  describe('two tabs on two editions', () => {
+    it('each reads and writes in its own', async () => {
+      setStoredEditionId('ed-2026');
+      // Another tab: a page of its own, its own sessionStorage.
+      vi.resetModules();
+      const tabA = sessionStorage.getItem(STORAGE_KEY);
+      sessionStorage.clear();
+      const autreOnglet = await import('./edition-courante');
+      expect(autreOnglet.getStoredEditionId()).toBe('ed-2026');
+
+      autreOnglet.setStoredEditionId('ed-2025');
+      sessionStorage.setItem(STORAGE_KEY, tabA ?? '');
+
+      expect(getStoredEditionId()).toBe('ed-2026');
+      expect(autreOnglet.getStoredEditionId()).toBe('ed-2025');
+      expect(lastBrowserChoice()).toBe('ed-2025');
+    });
+
+    it('starts a new tab from the browser last choice, then keeps its own', () => {
+      localStorage.setItem(STORAGE_KEY, 'ed-2026');
+      expect(getStoredEditionId()).toBe('ed-2026');
+
+      localStorage.setItem(STORAGE_KEY, 'ed-2025');
+
+      expect(getStoredEditionId()).toBe('ed-2026');
+    });
+
+    it('keeps its edition across a reload, from its sessionStorage', () => {
+      sessionStorage.setItem(STORAGE_KEY, 'ed-2026');
+      localStorage.setItem(STORAGE_KEY, 'ed-2025');
+
+      expect(getStoredEditionId()).toBe('ed-2026');
+    });
+  });
+
+  describe('the edition lost to a deletion', () => {
+    it('is said once after the reload', () => {
+      rememberLostEdition('Année 2026');
+
+      expect(takeLostEdition()).toBe('Année 2026');
+      expect(takeLostEdition()).toBeNull();
+    });
   });
 
   describe('getStoredEditionId', () => {
@@ -98,9 +152,9 @@ describe('edition courante', () => {
     });
 
     it('gives two different editions two different keys', () => {
-      localStorage.setItem(STORAGE_KEY, 'ed-2025');
+      setStoredEditionId('ed-2025');
       const anPasse = editionScopedKey('planning-equipes.notifications');
-      localStorage.setItem(STORAGE_KEY, 'ed-2026');
+      setStoredEditionId('ed-2026');
       const anCourant = editionScopedKey('planning-equipes.notifications');
 
       expect(anPasse).not.toBe(anCourant);
