@@ -179,6 +179,26 @@ public class JournalActionService {
         return page(HistoryNature.ALL, null, null, null, null, null, null, limite);
     }
 
+    /**
+     * The whole period, oldest first, for the CSV: every page of the keyset
+     * read is walked, so nothing is cut at a screen's 500 lines.
+     */
+    public List<EntreeJournal> period(Instant since, Instant until) {
+        java.util.ArrayList<EntreeJournal> lines = new java.util.ArrayList<>();
+        Long before = null;
+        while (true) {
+            List<EntreeJournal> page = page(HistoryNature.ALL, null, null, null, since, until, before, 500);
+            lines.addAll(page);
+            JournalCsv.checkSize(lines.size());
+            if (page.size() < 500) {
+                break;
+            }
+            before = page.get(page.size() - 1).id();
+        }
+        java.util.Collections.reverse(lines);
+        return lines;
+    }
+
     /** Which family of actions a read of the history keeps. */
     public enum HistoryNature {
         /** Every action. */

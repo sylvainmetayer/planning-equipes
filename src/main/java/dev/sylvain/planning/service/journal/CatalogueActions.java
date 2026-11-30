@@ -147,6 +147,8 @@ public final class CatalogueActions {
     private static final String EXPORT_LISTE_ANIMATEURS = "EXPORT_LISTE_ANIMATEURS";
     private static final String EXPORT_REALISE = "EXPORT_REALISE";
     private static final String EXPORT_DELTA_EDITIONS = "EXPORT_DELTA_EDITIONS";
+    private static final String EXPORT_JOURNAL_ACTIONS = "EXPORT_JOURNAL_ACTIONS";
+    private static final String EXPORT_JOURNAL_CONNEXIONS = "EXPORT_JOURNAL_CONNEXIONS";
     private static final String SCENARIO_IMPORTE = "SCENARIO_IMPORTE";
     private static final String BASE_IMPORTEE = "BASE_IMPORTEE";
     private static final String PARAMETRES_MODIFIES = "PARAMETRES_MODIFIES";
@@ -437,6 +439,10 @@ public final class CatalogueActions {
         // Ids and field names, no person named: journalled like every file
         // that leaves, against the edition compared from.
         export(EXPORT_DELTA_EDITIONS, "Différences entre deux éditions exportées en CSV", Entite.EDITION);
+        // The journals themselves, leaving the purge: the line carries the
+        // period asked for, never a line of what was exported.
+        export(EXPORT_JOURNAL_ACTIONS, "Historique des actions exporté en CSV", null);
+        export(EXPORT_JOURNAL_CONNEXIONS, "Journal des connexions exporté en CSV", null);
 
         /* ------------------ Imports and scenarios ------------------- */
         changesData(SCENARIO_IMPORTE, "Scénario importé", Entite.PLANNING);
@@ -683,6 +689,8 @@ public final class CatalogueActions {
         route("AnimateurResource#recordListExport", EXPORT_LISTE_ANIMATEURS);
         route("MesuresEditionResource#exportCsv", EXPORT_REALISE);
         route("EditionResource#exportDeltaCsv", EXPORT_DELTA_EDITIONS);
+        route("HistoriqueResource#exportActions", EXPORT_JOURNAL_ACTIONS);
+        route("HistoriqueResource#exportConnexions", EXPORT_JOURNAL_CONNEXIONS);
         route("DatabaseResource#importDump", BASE_IMPORTEE);
         route("ReferenceDataResource#importScenario", SCENARIO_IMPORTE);
         route("ReferenceDataResource#importScenarioFile", SCENARIO_IMPORTE);

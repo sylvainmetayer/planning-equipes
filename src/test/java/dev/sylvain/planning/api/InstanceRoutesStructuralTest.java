@@ -119,6 +119,8 @@ class InstanceRoutesStructuralTest {
             "EditionResource#situations",
             "EditionResource#delete",
             "HistoriqueResource#connexions",
+            "HistoriqueResource#exportActions",
+            "HistoriqueResource#exportConnexions",
             "HorlogeResource#setDateJourJ",
             "ReglageResponsablesResource#put",
             "ReglageResponsablesResource#avis",

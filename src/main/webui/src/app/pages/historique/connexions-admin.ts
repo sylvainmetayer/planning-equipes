@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
+import { SessionStore } from '../../core/session.store';
 import { AdminLoginView } from '../../core/models';
 import { StatusMessage } from '../../shared/status-message';
 import { PAGE_HISTORIQUE, loginLabel, cutPage } from './historique';
@@ -17,7 +19,7 @@ import { PAGE_HISTORIQUE, loginLabel, cutPage } from './historique';
  */
 @Component({
   selector: 'app-connexions-admin',
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, StatusMessage],
+  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, StatusMessage],
   template: `
     <p class="historique-connexions-intro" i18n="@@historique.connexions.intro">
       Les connexions à l'administration, quelle que soit l'édition : réussies, échouées, et les adresses verrouillées
@@ -30,6 +32,21 @@ import { PAGE_HISTORIQUE, loginLabel, cutPage } from './historique';
     @if (chargement()) {
       <mat-progress-bar mode="indeterminate" />
     }
+    @if (session.isAdmin()) {
+      <button
+        class="write-action"
+        matButton
+        type="button"
+        (click)="exporter()"
+        [disabled]="exportBusy()"
+        i18n-matTooltip="@@historique.connexions.export.tooltip"
+        matTooltip="Un fichier CSV de toute la conservation, adresses tronquées (dernier octet d'une IPv4, 80 derniers bits d'une IPv6). Il sort ces lignes de la purge : à conserver comme les autres données."
+      >
+        <mat-icon>download</mat-icon>
+        <ng-container i18n="@@historique.export">Exporter en CSV</ng-container>
+      </button>
+    }
+    <app-status-message [text]="exportMessage()" />
     <app-status-message [text]="erreur()" tone="error" />
     @if (!chargement() && lignes().length === 0) {
       <p class="empty-hint" i18n="@@historique.connexions.vide">Aucune connexion enregistrée.</p>
@@ -75,6 +92,22 @@ export class ConnexionsAdmin implements OnInit {
   protected readonly suivant = signal<number | null>(null);
   /** Which load the list shows: an answer to an older one never overwrites a newer one. */
   private currentLoad = 0;
+
+  protected readonly session = inject(SessionStore);
+  protected readonly exportBusy = signal(false);
+  protected readonly exportMessage = signal('');
+
+  protected async exporter(): Promise<void> {
+    this.exportBusy.set(true);
+    this.exportMessage.set($localize`:@@historique.exporting:Construction de l'export CSV...`);
+    try {
+      this.exportMessage.set(await this.analysesApi.exportLoginJournal());
+    } catch (error) {
+      this.exportMessage.set(errorPrefix(error));
+    } finally {
+      this.exportBusy.set(false);
+    }
+  }
 
   ngOnInit(): void {
     void this.recharger();

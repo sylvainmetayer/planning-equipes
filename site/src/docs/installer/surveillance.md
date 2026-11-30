@@ -68,4 +68,6 @@ docker compose -f docker-compose.prod.yml -f docker-compose.override.yml \
   --env-file .env.prod up -d
 ```
 
+Ces journaux de conteneur ne portent ni l'historique des actions ni le journal des connexions administrateur, qui vivent en base. Pour les verser dans un collecteur ou les garder plus longtemps que `JOURNAL_RETENTION`, l'administrateur les exporte en CSV, par période, depuis la page *Historique* (*Exporter en CSV*, dans l'onglet *Actions* puis dans l'onglet *Connexions*). L'application n'émet rien d'elle-même sur ses journaux : c'est vous qui sortez le fichier. Ni valeur, ni nom, ni jeton n'y figurent, et les adresses de connexion sont tronquées (dernier octet d'une IPv4, 80 derniers bits d'une IPv6).
+
 `docker compose logs` continue de fonctionner avec un pilote distant grâce au cache local du moteur (*dual logging*, Docker 20.10 et suivants), mais ce cache a ses propres plafonds (`cache-max-size`, `cache-max-file`) : `LOG_MAX_SIZE` et `LOG_MAX_FILE` ne s'appliquent plus.

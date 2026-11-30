@@ -224,6 +224,24 @@ export class HistoriquePage {
     }));
   }
 
+  protected readonly exportBusy = signal(false);
+  protected readonly exportMessage = signal('');
+
+  /** The period on screen as a file (administrator only): the server names the file, the screen says it left. */
+  protected async exporter(): Promise<void> {
+    this.exportBusy.set(true);
+    this.exportMessage.set($localize`:@@historique.exporting:Construction de l'export CSV...`);
+    try {
+      this.exportMessage.set(
+        await this.analysesApi.exportActionHistory(this.depuis(), this.jusqua()),
+      );
+    } catch (error) {
+      this.exportMessage.set(errorPrefix(error));
+    } finally {
+      this.exportBusy.set(false);
+    }
+  }
+
   protected changeOnglet(onglet: HistoriqueTab): void {
     this.onglet.set(onglet);
   }

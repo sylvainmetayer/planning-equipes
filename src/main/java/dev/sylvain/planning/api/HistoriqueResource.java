@@ -6,9 +6,12 @@ import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.journal.ActionJournalisee;
 import dev.sylvain.planning.service.journal.CatalogueActions;
+import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.journal.EntreeJournal;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.JournalActionService.HistoryNature;
+import dev.sylvain.planning.service.journal.JournalCsv;
+import dev.sylvain.planning.service.journal.LoginJournalEntry;
 import dev.sylvain.planning.service.journal.LoginJournalService;
 import dev.sylvain.planning.service.journal.ReferenceDataChanges;
 import dev.sylvain.planning.service.journal.ReliableAuthorSince;
@@ -21,6 +24,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -76,6 +80,8 @@ public class HistoriqueResource {
 
     private final ReliableAuthorSince reliableSince;
 
+    private final CurrentAction currentAction;
+
     @Inject
     public HistoriqueResource(
             JournalActionService journal,
@@ -84,7 +90,9 @@ public class HistoriqueResource {
             LoginJournalService connexions,
             CompteService comptes,
             ApiKeyService apiKeys,
-            ReliableAuthorSince reliableSince) {
+            ReliableAuthorSince reliableSince,
+            CurrentAction currentAction) {
+        this.currentAction = currentAction;
         this.comptes = comptes;
         this.apiKeys = apiKeys;
         this.reliableSince = reliableSince;
@@ -332,6 +340,50 @@ public class HistoriqueResource {
             String evenement,
 
             String adresse) {}
+
+    /**
+     * The edition's whole history over a period, as a CSV — what an auditor
+     * keeps beyond the retention. Administrator only; the export is itself a
+     * line of the history, carrying the period and nothing of the file.
+     *
+     * @param depuis exclusive lower bound, ISO-8601, absent for the whole retention
+     * @param jusqua inclusive upper bound, ISO-8601
+     */
+    @InstanceOnly
+    @GET
+    @Path("/export")
+    @NotForLecteur
+    @Produces("text/csv")
+    public Response exportActions(@QueryParam("depuis") String depuis, @QueryParam("jusqua") String jusqua) {
+        Instant since = optionalInstant(depuis, "depuis");
+        Instant until = optionalInstant(jusqua, "jusqua");
+        List<EntreeJournal> lines = journal.period(since, until);
+        recordPeriod(since, until);
+        return CsvDownload.attachment(JournalCsv.actions(lines), "historique-des-actions.csv");
+    }
+
+    /**
+     * The admin logins of the instance over a period, as a CSV; the client
+     * address is truncated ({@link JournalCsv#truncateAddress}).
+     */
+    @InstanceOnly
+    @GET
+    @Path("/connexions/export")
+    @NotForLecteur
+    @Produces("text/csv")
+    public Response exportConnexions(@QueryParam("depuis") String depuis, @QueryParam("jusqua") String jusqua) {
+        Instant since = optionalInstant(depuis, "depuis");
+        Instant until = optionalInstant(jusqua, "jusqua");
+        List<LoginJournalEntry> lines = connexions.period(since, until);
+        recordPeriod(since, until);
+        return CsvDownload.attachment(JournalCsv.connexions(lines), "journal-des-connexions.csv");
+    }
+
+    /** The period asked for, as the only thing the export's own line says. */
+    private void recordPeriod(Instant since, Instant until) {
+        currentAction.champsModifies(
+                List.of("depuis=" + (since == null ? "" : since), "jusqua=" + (until == null ? "" : until)));
+    }
 
     /** The inventory of actions, so the screen can offer a filter it did not invent. */
     @GET

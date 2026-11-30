@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { AdminLoginView } from '../../core/models';
+import { SessionStore } from '../../core/session.store';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { ConnexionsAdmin } from './connexions-admin';
 import { PAGE_HISTORIQUE, loginLabel } from './historique';
@@ -22,13 +23,20 @@ function adminLogin(partial: Partial<AdminLoginView> = {}): AdminLoginView {
 }
 
 describe('ConnexionsAdmin', () => {
-  const api = fakeOf<AnalysesApi>({ loginJournal: () => Promise.resolve([adminLogin()]) });
+  const api = fakeOf<AnalysesApi>({
+    loginJournal: () => Promise.resolve([adminLogin()]),
+    exportLoginJournal: () => Promise.resolve('Fichier enregistré'),
+  });
 
   beforeEach(() => {
     api.loginJournal.mockReset();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideFake(AnalysesApi, api)],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideFake(AnalysesApi, api),
+        { provide: SessionStore, useValue: { isAdmin: () => true } },
+      ],
     });
   });
 
@@ -37,6 +45,16 @@ describe('ConnexionsAdmin', () => {
     fixture.detectChanges();
     return fixture.componentInstance;
   }
+
+  it('exports the whole journal and shows what the browser saved', async () => {
+    const component = create();
+    await vi.waitFor(() => expect(component['chargement']()).toBe(false));
+
+    await component['exporter']();
+
+    expect(api.exportLoginJournal).toHaveBeenCalledOnce();
+    expect(component['exportMessage']()).toBe('Fichier enregistré');
+  });
 
   it('reads the first page, one line more than it shows', async () => {
     api.loginJournal.mockResolvedValue([adminLogin()]);

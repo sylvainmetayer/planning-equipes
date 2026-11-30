@@ -359,6 +359,60 @@ class HistoriqueResourceTest {
     }
 
     /**
+     * The two journals leave as CSV, an export is itself a line carrying the
+     * period and nothing of the file, and neither file names a person or
+     * writes a whole address.
+     */
+    @Test
+    void theJournalsLeaveAsCsvAndTheExportIsItselfJournalled() {
+        String depuis = Instant.now().minusSeconds(3600).toString();
+        String actions = given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", depuis)
+                .when()
+                .get("/api/historique/export")
+                .then()
+                .statusCode(200)
+                .contentType("text/csv")
+                .header("Content-Disposition", org.hamcrest.Matchers.containsString("historique-des-actions.csv"))
+                .extract()
+                .asString();
+        assertThat(actions).startsWith("\uFEFFid;survenu_le;acteur;acteur_id;action;libelle;entite;entite_id;");
+        String connexions = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/historique/connexions/export")
+                .then()
+                .statusCode(200)
+                .contentType("text/csv")
+                .extract()
+                .asString();
+        assertThat(connexions).startsWith("\uFEFFid;survenu_le;evenement;adresse\n");
+        assertThat(connexions.lines().skip(1).map(l -> l.split(";", -1)[3]))
+                .allSatisfy(adresse -> assertThat(adresse).doesNotMatch(".*\\.[1-9]\\d*$"));
+
+        JsonPath historique = given().header("X-Edition-Id", "E1")
+                .queryParam("limite", 50)
+                .when()
+                .get("/api/historique")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath();
+        assertThat((List<String>) historique
+                        .getMap("find { it.action == 'EXPORT_JOURNAL_ACTIONS' }")
+                        .get("champs"))
+                .containsExactly("depuis=" + depuis, "jusqua=");
+        assertThat(historique.getMap("find { it.action == 'EXPORT_JOURNAL_CONNEXIONS' }"))
+                .isNotNull();
+        given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", "2026-02-01T00:00:00Z")
+                .queryParam("jusqua", "2026-01-01T00:00:00Z")
+                .when()
+                .get("/api/historique/export")
+                .then()
+                .statusCode(400);
+    }
+
+    /**
      * The list the Animateurs screen builds in the browser never reaches the
      * server: the screen announces it first, and that call alone writes the
      * export line — naming nothing of what left, changing no data.
