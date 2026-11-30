@@ -695,6 +695,8 @@ describe('CreneauxPage rendering', () => {
     it('says so when there is nothing to report', async () => {
       await renderAndRead([creneau({ id: 1, jour: 1 })]);
       expect(racine().textContent).toContain('Rien à signaler');
+      expect(text(racine(), '.controle-bandeau')).not.toContain('erreur(s)');
+      expect(text(racine(), '.controle-bandeau')).not.toContain('avertissement(s)');
     });
 
     it('opens the série dialog on the timeslots a day template handed over, with the current verdict', async () => {

@@ -2,7 +2,6 @@
 
 <!-- Pre-solve diagnostic: silent while the dataset is theoretically solvable.
      Above the tabs on purpose — it speaks of the edition, not of a tab. -->
-<app-feasibility-banner [report]="problemes.report()" />
 
 <mat-button-toggle-group class="parametres-onglets" [value]="onglet()" (change)="changerOnglet($event.value)"
                          aria-label="Onglet des paramètres" i18n-aria-label="@@parametres.onglet.label">

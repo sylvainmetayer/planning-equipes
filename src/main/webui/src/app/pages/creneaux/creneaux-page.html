@@ -10,9 +10,16 @@
   @if (bilan(); as bilan) {
     <mat-icon aria-hidden="true">{{ bilan.erreurs > 0 ? 'error' : 'fact_check' }}</mat-icon>
     <span class="controle-bandeau-titre" i18n="@@creneaux.controle.title">Contrôle de la grille</span>
-    <span [class.synthese-alerte]="bilan.erreurs > 0"><strong>{{ bilan.erreurs }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.erreurs">erreur(s)</ng-container></span>
-    <span [class.synthese-partiel]="bilan.avertissements > 0"><strong>{{ bilan.avertissements }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.avertissements">avertissement(s)</ng-container></span>
-    <span><strong>{{ bilan.ouvertures }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.ouvertures">anomalie(s) d'ouverture de stand</ng-container></span>
+    <!-- A counter at zero is not drawn: the one sentence below says everything is clear. -->
+    @if (bilan.erreurs > 0) {
+      <span class="synthese-alerte"><strong>{{ bilan.erreurs }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.erreurs">erreur(s)</ng-container></span>
+    }
+    @if (bilan.avertissements > 0) {
+      <span class="synthese-partiel"><strong>{{ bilan.avertissements }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.avertissements">avertissement(s)</ng-container></span>
+    }
+    @if (bilan.ouvertures > 0) {
+      <span><strong>{{ bilan.ouvertures }}</strong>&nbsp;<ng-container i18n="@@creneaux.controle.ouvertures">anomalie(s) d'ouverture de stand</ng-container></span>
+    }
     @if (controle()!.faisabilite; as faisabilite) {
       <span [class.synthese-alerte]="!faisabilite.feasible">{{ faisabilite.message }}</span>
     }

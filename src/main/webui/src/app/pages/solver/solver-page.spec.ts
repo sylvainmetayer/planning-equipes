@@ -354,14 +354,14 @@ describe('SolverPage', () => {
 
   /** The order of the page, and the words on it (issue #719). */
   describe('the page as it reads', () => {
-    it('puts the feasibility first, then what the solve receives, then the buttons', async () => {
+    it('puts the buttons first, then what the solve receives, the blocking warnings staying above', async () => {
       createPage();
       await fixture.whenStable();
 
       const order = Array.from(
         racine().querySelectorAll('app-feasibility-banner, app-solve-inputs, .solver-modes'),
       ).map((element) => element.tagName.toLowerCase());
-      expect(order).toEqual(['app-feasibility-banner', 'app-solve-inputs', 'ul']);
+      expect(order).toEqual(['app-feasibility-banner', 'ul', 'app-solve-inputs']);
     });
 
     // Q50: « Calculer » and « Corriger »; starting over is a box of the first one's confirmation.
@@ -377,7 +377,7 @@ describe('SolverPage', () => {
         expect(phrase?.textContent?.trim()).not.toBe('');
         expect(button.hasAttribute('mattooltip')).toBe(false);
       }
-      expect(modes[0].textContent).toContain('le passé figé sont respectés');
+      expect(modes[0].textContent).toContain('passé figé respectés');
       expect(modes[1].textContent).toContain('Ne rouvre que ce que les changements ont invalidé');
       expect(racine().textContent).not.toContain('Recommencer de zéro');
     });

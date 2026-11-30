@@ -1,16 +1,8 @@
-<!-- (1) What stands in the way, before anything is launched (issue #719). -->
+<!-- (1) The launch comes first; what stands in the way sits above it only
+     when it is blocking (each of these is silent otherwise), the rest below. -->
 <app-feasibility-banner [report]="feasibility()" [hardScore]="hardScore()" [hardIssues]="hardIssues()" />
 <app-problem-summary-banner [problemes]="problemes.problemes()" />
 <app-status-message [text]="alerteReglesLegales()" tone="error" />
-<app-status-message [text]="problemes.alertePausesSansRelais()" tone="warning" />
-
-<!-- Where the relecture stands, as soon as a plan exists, solved here or not. -->
-@if (planEnregistre()) {
-  <app-validation-banner />
-}
-
-<!-- (2) What the next solve receives (issue #704). -->
-<app-solve-inputs [version]="solvesLanded()" />
 
 <!-- (3) The two ways to launch, each said in words on the page; starting
      over is a box of « Calculer »'s confirmation. -->
@@ -30,7 +22,7 @@
           {{ libelleSolve() }}
         </button>
         <p id="solver-mode-calculer" class="solver-mode-phrase" i18n="@@solver.mode.calculer">
-          Repart du plan enregistré, s'il existe, et cherche à l'améliorer ; les verrouillages et le passé figé sont respectés.
+          Améliore le plan enregistré, s'il existe ; verrouillages et passé figé respectés.
         </p>
       </li>
       <li>
@@ -39,7 +31,7 @@
           {{ libelleIncremental() }}
         </button>
         <p id="solver-mode-corriger" class="solver-mode-phrase" i18n="@@solver.mode.corriger">
-          Ne rouvre que ce que les changements ont invalidé ; le reste du plan est garanti inchangé.
+          Ne rouvre que ce que les changements ont invalidé.
         </p>
       </li>
     </ul>
@@ -100,6 +92,16 @@
   }
   <app-solver-queue (failed)="output.set($event)" />
 </mat-card>
+
+<app-status-message [text]="problemes.alertePausesSansRelais()" tone="warning" />
+
+<!-- Where the relecture stands, as soon as a plan exists, solved here or not. -->
+@if (planEnregistre()) {
+  <app-validation-banner />
+}
+
+<!-- (2) What the next solve receives (issue #704). -->
+<app-solve-inputs [version]="solvesLanded()" />
 
 <!-- The live curve sits by the progress while a solve runs; once it is over
      it steps below the result, foldable, rather than ahead of it. -->

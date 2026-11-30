@@ -36,10 +36,6 @@ app-solve-recap > .mat-mdc-card-content:last-child {
   gap: 0.25rem;
 }
 
-.solve-inputs-zero {
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .solve-inputs-warning {
   color: var(--mat-sys-error);
 }

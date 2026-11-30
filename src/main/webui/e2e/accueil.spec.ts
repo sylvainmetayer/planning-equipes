@@ -112,9 +112,12 @@ test("la cloche mène au fil d'alertes et de messages, que le type dans l'adress
   // The messages are folded in the plain feed but always open under their filter.
   await expect(page.getByRole('button', { name: 'Tout marquer comme lu' })).toBeVisible();
 
-  // Another type: the address follows, and "Tout" drops the filter.
-  await page.locator('#fil-accueil nav a', { hasText: 'Alertes du plan' }).click();
-  await expect(page).toHaveURL(/\/\?type=alertes#a-traiter$/);
+  // A filter holding nothing is not offered, but the address can still select it,
+  // and "Tout" drops the filter.
+  await page.goto('/?type=alertes#a-traiter');
+  await expect(page.locator('#fil-accueil nav a[aria-current="true"]')).toContainText(
+    'Alertes du plan',
+  );
   await page.locator('#fil-accueil nav a', { hasText: 'Tout' }).click();
   await expect(page).toHaveURL(/\/#a-traiter$/);
   await page.context().close();
