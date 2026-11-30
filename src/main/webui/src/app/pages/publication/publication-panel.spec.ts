@@ -41,6 +41,7 @@ describe('PublicationPanel', () => {
   const planningApi = {
     publicationPreview: vi.fn(),
     publish: vi.fn(),
+    publicationProgress: vi.fn(),
   };
   const confirm = { ask: vi.fn() };
   const editingLocked = signal(false);
@@ -65,10 +66,21 @@ describe('PublicationPanel', () => {
   beforeEach(() => {
     editingLocked.set(false);
     editionInactive.set(false);
-    for (const stub of [planningApi.publicationPreview, planningApi.publish, confirm.ask]) {
+    for (const stub of [
+      planningApi.publicationPreview,
+      planningApi.publish,
+      planningApi.publicationProgress,
+      confirm.ask,
+    ]) {
       stub.mockReset();
     }
     planningApi.publicationPreview.mockResolvedValue({});
+    planningApi.publicationProgress.mockResolvedValue({
+      enCours: false,
+      depuis: null,
+      envoyes: 0,
+      total: 0,
+    });
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -153,6 +165,43 @@ describe('PublicationPanel', () => {
     expect(panel['busy']()).toBe(false);
     // And the preview was re-read once the mail went out.
     expect(planningApi.publicationPreview).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the bar only after the confirmation, with the server count', async () => {
+    let confirmer = (): void => undefined;
+    confirm.ask.mockImplementation(
+      () =>
+        new Promise<boolean>((resolve) => {
+          confirmer = () => resolve(true);
+        }),
+    );
+    const envoi = envoiSuspendu();
+    const panel = await panelPret();
+    planningApi.publicationProgress.mockResolvedValue({
+      enCours: true,
+      depuis: '2026-07-01T12:02:00Z',
+      envoyes: 63,
+      total: 150,
+    });
+    const publication = panel['publish']();
+    await vi.waitFor(() => expect(confirm.ask).toHaveBeenCalledTimes(1));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-progress-bar')).toBeNull();
+
+    confirmer();
+    await vi.waitFor(() => expect(panel['progressLabel']()).toContain('63'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-progress-bar')).not.toBeNull();
+    expect(panel['progressLabel']()).toBe('63 / 150 envoyés');
+
+    planningApi.publicationProgress.mockResolvedValue({
+      enCours: false,
+      depuis: null,
+      envoyes: 0,
+      total: 0,
+    });
+    envoi.terminer();
+    await publication;
   });
 
   it('is inert while the send is in flight, rather than firing a second wave', async () => {

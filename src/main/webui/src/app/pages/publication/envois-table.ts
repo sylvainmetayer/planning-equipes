@@ -23,6 +23,7 @@ import { LigneEnvoi } from '../../core/models';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { SolverJobService } from '../../core/solver-job.service';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
+import { ConfirmService } from '../../shared/confirm-dialog';
 import { StatusMessage } from '../../shared/status-message';
 import {
   FiltreEnvois,
@@ -75,6 +76,7 @@ export class EnvoisTable {
   protected readonly editionInactive = inject(EditionStore).inactive;
   private readonly planningApi = inject(PlanningApi);
   private readonly animateursApi = inject(AnimateursApi);
+  private readonly confirm = inject(ConfirmService);
   private readonly params = currentViewParams();
 
   /** Bumped by the page after a publication: the states have moved. */
@@ -96,6 +98,8 @@ export class EnvoisTable {
   protected readonly filtre = signal<FiltreEnvois>(readFiltreEnvois(this.params.get('filtre')));
   protected readonly jour = signal<string | null>(readJourEnvois(this.params.get('jour')));
   protected readonly busy = signal<string | null>(null);
+  /** The outcome of the last « Relancer les N silencieux », kept beside the button. */
+  protected readonly relanceBilan = signal('');
 
   private readonly lignes = computed(() => this.state()?.personnes ?? []);
   protected readonly comptes = computed(() => countByFilter(this.lignes()));
@@ -198,7 +202,21 @@ export class EnvoisTable {
     if (ids.length === 0) {
       return;
     }
-    await this.act('*', async () => this.remindReport(ids));
+    const count = ids.length;
+    const confirmed = await this.confirm.ask({
+      title: $localize`:@@diffuser.relancerTous.titre:Relancer les silencieux ?`,
+      message: $localize`:@@diffuser.relancerTous.message:${count}:count: personne(s) recevront un mail de relance leur demandant de confirmer leur planning.`,
+      confirmLabel: $localize`:@@diffuser.relancerTous.action:Relancer`,
+    });
+    if (!confirmed) {
+      return;
+    }
+    this.relanceBilan.set('');
+    await this.act('*', async () => {
+      const bilan = await this.remindReport(ids);
+      this.relanceBilan.set(bilan);
+      return bilan;
+    });
   }
 
   private async remindReport(ids: string[]): Promise<string> {

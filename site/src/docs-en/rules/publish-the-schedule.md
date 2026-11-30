@@ -21,6 +21,8 @@ Publication sends their schedule and the link to their espace only to the people
 
 On the Share screen, a permanent table covers the whole edition: for each person, the version received, the send state (sent, failure with its cause, no e-mail, deferred), the day-before reminder, the chaser and the acknowledgement. Each row offers "Resend their schedule" and "Remind"; filters exist by state and by day. A failed send is visible and prevents the home screen from saying "up to date".
 
+Only one publication runs at a time per edition: if somebody else publishes at the same moment, your request is refused with the start time ("Publication under way since 14:02"). While it sends, the bar reads "63 / 150 sent"; you can leave the screen, the sending carries on, and the bar comes back when you return. Each person is entered in the register as soon as their mail has left: an interrupted publication leaves only the people already served, and the next one writes to the others only. "Remind the N silent" asks for confirmation with the number of people, then shows its outcome next to the button.
+
 ### When a send fails
 
 An e-mail that the mail server refused is not mistaken for a silence: the acknowledgement column says "failed to send", with the date and the reason (server unreachable, credentials refused, address refused, temporary refusal). The summary counts it apart, a filter of the Staff page gathers them and the fiche flags it until you edit it. A refused address is no longer chased, neither at night nor by hand, until the fiche is corrected; a night reminder or chaser that fails leaves an alert on the home screen and does not count as a chaser. It is a send state, not read tracking; a server that really sends nothing says "simulated".

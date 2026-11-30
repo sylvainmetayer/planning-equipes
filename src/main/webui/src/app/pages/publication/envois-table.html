@@ -20,6 +20,9 @@
         <ng-container i18n="@@diffuser.relancerTous">Relancer les {{ silentReachable().length }} silencieux</ng-container>
       </button>
     }
+    @if (relanceBilan(); as bilan) {
+      <span class="diffuser-relance-bilan" role="status">{{ bilan }}</span>
+    }
   </div>
 
   <app-edition-inactive-note id="envois-edition-inactive" />

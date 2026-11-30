@@ -10,6 +10,7 @@ import { ApiService } from '../api.service';
 import { dropEmpty } from './drop-empty';
 import {
   ApercuPublication,
+  ProgressionPublication,
   EtatEnvois,
   ComparaisonSnapshots,
   CompteRenduEnvoi,
@@ -131,6 +132,11 @@ export class PlanningApi {
     return this.api.post<RapportPublication>('/api/planning/publication', {
       cibles,
     });
+  }
+
+  /** How far the publication under way got; read while it sends and on coming back. */
+  publicationProgress(): Promise<ProgressionPublication> {
+    return this.api.get<ProgressionPublication>('/api/planning/publication/progression');
   }
 
   /** « Qui a reçu quelle version »: one line per person. Sends nothing. */

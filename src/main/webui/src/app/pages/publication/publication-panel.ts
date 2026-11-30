@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
   output,
@@ -17,7 +18,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { PlanningApi } from '../../core/api/planning-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
-import { ApercuPublication, DestinatairePublication } from '../../core/models';
+import {
+  ApercuPublication,
+  DestinatairePublication,
+  ProgressionPublication,
+} from '../../core/models';
 import {
   libelleDernierePublication,
   libellePublier,
@@ -98,14 +103,35 @@ export class PublicationPanel implements OnInit {
    * pending work to look at, not an alarm to be pushed.
    */
   readonly preview = signal<ApercuPublication | null>(null);
+  /** The gesture is under way — confirmation included: a second click must open nothing. */
   protected readonly busy = signal(false);
+  /** This screen sent the request, so the bar is shown: raised after the confirmation only. */
+  private readonly sending = signal(false);
+  /** How far the server's publication got, read every two seconds while one is under way. */
+  protected readonly progress = signal<ProgressionPublication | null>(null);
+  private readonly destroyed = inject(DestroyRef);
+  private gone = false;
   /**
    * How many people the send under way concerns, frozen when it starts: the
    * preview reloads at the end and would otherwise drop to zero mid-sentence.
-   * Real information rather than a fabricated percentage — the server answers
-   * once, when everything has gone out.
    */
   protected readonly recipientsInFlight = signal(0);
+  /** A publication is sending, started here or found under way on arrival. */
+  protected readonly inFlight = computed(() => this.sending() || this.progress() !== null);
+  /** « 63 / 150 envoyés » once the server knows who it writes to. */
+  protected readonly progressLabel = computed(() => {
+    const progress = this.progress();
+    if (!progress || progress.total === 0) {
+      return $localize`:@@publication.preparation:Préparation de l'envoi…`;
+    }
+    const done = progress.envoyes;
+    const total = progress.total;
+    return $localize`:@@publication.progression:${done}:done: / ${total}:total: envoyés`;
+  });
+  protected readonly progressPercent = computed(() => {
+    const progress = this.progress();
+    return progress && progress.total > 0 ? (100 * progress.envoyes) / progress.total : 0;
+  });
   protected readonly listOpen = signal(false);
 
   /**
@@ -159,7 +185,13 @@ export class PublicationPanel implements OnInit {
 
   protected readonly publishable = computed(() => {
     const preview = this.preview();
-    return !!preview && this.notifiedCount() > 0 && !preview.solveEnCours && !preview.planVide;
+    return (
+      !!preview &&
+      this.notifiedCount() > 0 &&
+      !preview.solveEnCours &&
+      !preview.planVide &&
+      this.progress() === null
+    );
   });
 
   constructor() {
@@ -170,7 +202,35 @@ export class PublicationPanel implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyed.onDestroy(() => (this.gone = true));
     void this.reloadPreview();
+    // Back on the screen while a publication is still sending: show where it is.
+    void this.follow();
+  }
+
+  /**
+   * Reads the server's progress every two seconds while a publication of this
+   * edition is sending — the one this screen started or one found under way
+   * after leaving and coming back. Found under way, it reads the states again
+   * when it ends; the one this screen started does it itself.
+   */
+  private async follow(): Promise<void> {
+    const resumed = !this.sending();
+    let seen = false;
+    while (!this.gone) {
+      const progress = await this.planningApi.publicationProgress().catch(() => null);
+      if (this.gone || (!progress?.enCours && !this.sending())) {
+        break;
+      }
+      seen ||= !!progress?.enCours;
+      this.progress.set(progress?.enCours ? progress : null);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    this.progress.set(null);
+    if (resumed && seen && !this.gone) {
+      await this.reloadPreview();
+      this.published.emit();
+    }
   }
 
   protected changeSummaryOf(destinataire: DestinatairePublication): string {
@@ -220,6 +280,8 @@ export class PublicationPanel implements OnInit {
         return;
       }
       this.reported.emit($localize`:@@publication.enCours:Publication du planning...`);
+      this.sending.set(true);
+      void this.follow();
       try {
         const report = await this.planningApi.publish();
         const summary = resumePublication(report);
@@ -234,6 +296,7 @@ export class PublicationPanel implements OnInit {
         // An inactive edition is told by the interceptor; '' clears « en cours ».
         this.reported.emit(isEditionInactive(error) ? '' : errorPrefix(error));
       } finally {
+        this.sending.set(false);
         await this.reloadPreview();
       }
     } finally {
