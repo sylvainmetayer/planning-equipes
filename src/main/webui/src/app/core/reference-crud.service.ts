@@ -50,7 +50,7 @@ export interface EntityName {
   /**
    * The name is personal data (an animateur's identity): the confirmation
    * shows it, but a notification names the id instead — every one is copied
-   * into a `localStorage` log that outlives the logout (`site/src/docs/installer/rgpd.md` §7).
+   * into a `localStorage` log that stays until the next logout (`site/src/docs/installer/rgpd.md` §7).
    */
   personal?: boolean;
 }
@@ -447,7 +447,7 @@ export class ReferenceCrudService {
  * store — the planning locks — so every table words its bulk outcome alike.
  * `name` says what a failure line calls its row; the id by default, and
  * never a person's identity: every notification is copied into a log that
- * outlives the logout (`site/src/docs/installer/rgpd.md` §7).</p>
+ * stays until the next logout (`site/src/docs/installer/rgpd.md` §7).</p>
  */
 export function bulkNotifications(
   result: BulkResult,
@@ -526,8 +526,8 @@ function shownName(id: RecordId, name: EntityName | undefined): string {
 /**
  * The notification's title naming the entity — by its id when that name is
  * personal: a write-time notification never names a person (AGENTS.md), since
- * the browser copies every one into a `localStorage` log that outlives the
- * logout (site/src/docs/installer/rgpd.md §7). Only the confirmation, which is never logged,
+ * the browser copies every one into a `localStorage` log that stays until the
+ * next logout (site/src/docs/installer/rgpd.md §7). Only the confirmation, which is never logged,
  * shows the person's name.
  */
 function namedTitles(

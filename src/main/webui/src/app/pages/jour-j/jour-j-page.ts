@@ -258,6 +258,8 @@ export class JourJPage implements OnInit {
       this.recherche.set('');
       this.notifications.notify({
         title: $localize`:@@jourJ.absence.faite:${marquee.nomAffiche}:nom: est marqué absent`,
+        // The log outlives the session on a shared computer: it keeps the id.
+        titreJournal: $localize`:@@jourJ.absence.faite.journal:${marquee.animateurId}:id: est marqué absent`,
         message: $localize`:@@jourJ.absence.detail:${marquee.entrees.length}:creneaux: créneau(x) indisponibles, ${marquee.postesLiberes.length}:postes: poste(s) libéré(s).`,
         variant: 'success',
       });
@@ -305,6 +307,8 @@ export class JourJPage implements OnInit {
       const marquee = await this.jourJ.traiterSignalement(signalementId);
       this.notifications.notify({
         title: $localize`:@@jourJ.absence.faite:${marquee.nomAffiche}:nom: est marqué absent`,
+        // The log outlives the session on a shared computer: it keeps the id.
+        titreJournal: $localize`:@@jourJ.absence.faite.journal:${marquee.animateurId}:id: est marqué absent`,
         message: $localize`:@@jourJ.absence.detail:${marquee.entrees.length}:creneaux: créneau(x) indisponibles, ${marquee.postesLiberes.length}:postes: poste(s) libéré(s).`,
         variant: 'success',
       });
@@ -479,6 +483,7 @@ export class JourJPage implements OnInit {
       this.notifications.notify({
         title: $localize`:@@jourJ.affectation.faite:Poste pourvu`,
         message: $localize`:@@aujourdhui.affectation.detail:${nomDuCandidat(this.etat(), animateurId)}:nom: prend ce poste. Prévenez les personnes concernées depuis cet écran.`,
+        messageJournal: $localize`:@@aujourdhui.affectation.detail.journal:${animateurId}:id: prend ce poste.`,
         variant: 'success',
       });
       await this.recharger();
@@ -526,6 +531,7 @@ export class JourJPage implements OnInit {
       this.notifications.notify({
         title: $localize`:@@aujourdhui.prevenir.fait:${rapport.envoyes}:count: planning(s) envoyé(s)`,
         message: [...rapport.sansEmail, ...rapport.echecs].join(', '),
+        messageJournal: $localize`:@@aujourdhui.prevenir.fait.journal:${rapport.sansEmail.length + rapport.echecs.length}:count: personne(s) non prévenue(s)`,
         variant: rapport.echecs.length > 0 || rapport.sansEmail.length > 0 ? 'warning' : 'success',
       });
       await this.recharger();

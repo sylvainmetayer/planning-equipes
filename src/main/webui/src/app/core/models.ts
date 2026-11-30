@@ -671,7 +671,7 @@ export interface Avertissement {
  * Warning types whose sentence must not be written to the notification log.
  *
  * Every notification is appended to a 200-entry journal kept in `localStorage`,
- * which outlives the logout and is readable from the recent messages of the home page by
+ * which stays until the next logout and is readable from the recent messages of the home page by
  * anyone reopening that browser profile. A sentence saying that a named person
  * is a minor — and, when they turn 18 during the event, saying exactly when —
  * has no business surviving the screen it was shown on (`site/src/docs/installer/rgpd.md` §7).

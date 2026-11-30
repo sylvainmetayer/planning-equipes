@@ -243,8 +243,14 @@ export class AdminShell {
     this.draftStorages.forEach((storage) => purgeExpiredDrafts(storage));
     // A logout in another tab reaches this one's sessionStorage only through
     // this tab: its fiche animateur draft goes too (site/src/docs/installer/rgpd.md §7).
+    // The messages' log too, which this tab would otherwise write back.
     const sessionDrafts = this.draftStorages[1];
-    destroyRef.onDestroy(onLogoutElsewhere(() => purgeAllDrafts(sessionDrafts), this.sessionEnd));
+    destroyRef.onDestroy(
+      onLogoutElsewhere(() => {
+        purgeAllDrafts(sessionDrafts);
+        this.notifications.forgetAll();
+      }, this.sessionEnd),
+    );
     // Starts polling the server-side solver lock for the whole session, and
     // stops it with this shell: the service is `providedIn: 'root'`, so a
     // session expiring (401 -> /login destroys this shell) would otherwise
@@ -532,8 +538,10 @@ export class AdminShell {
    */
   protected async logout(): Promise<void> {
     // Before anything that could fail: on a shared régie computer, the next
-    // person must not be offered the previous one's unsaved entries.
+    // person must not be offered the previous one's unsaved entries, nor read
+    // the messages' log.
     this.draftStorages.forEach((storage) => purgeAllDrafts(storage));
+    this.notifications.forgetAll();
     announceLogout(this.sessionEnd);
     // Under an OIDC provider the server names the route ending its session
     // too: dropping our cookie alone would let the next click sign back in.

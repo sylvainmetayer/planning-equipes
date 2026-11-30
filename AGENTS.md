@@ -840,7 +840,7 @@ i18n rule at the top of this file:
 - **A write-time warning names an animateur by their id, never by their
   identity.** No nom, no prénom, no date de naissance in an `Avertissement`
   message: the browser copies every notification into a `localStorage` log that
-  outlives the logout (`site/src/docs/installer/rgpd.md` §7). The sentence saying somebody is a
+  stays until the next logout (`site/src/docs/installer/rgpd.md` §7). The sentence saying somebody is a
   minor goes one step further — shown, never logged
   (`models.ts`/`AVERTISSEMENTS_HORS_JOURNAL`).
 - **A warning is only raised on what the write changed.** An edit compares

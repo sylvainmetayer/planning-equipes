@@ -18,6 +18,18 @@ describe('derniere-visite', () => {
     expect(readLastVisit(storage, 'autre')).toBeNull();
   });
 
+  it('keeps one visit per edition: reading 2025 leaves the count of 2026 alone', () => {
+    const storage = memory();
+    const in2025 = (base: string) => `${base}.ed-2025`;
+    const in2026 = (base: string) => `${base}.ed-2026`;
+    writeLastVisit(storage, 'echanges', '2026-09-05T08:00:00.000Z', in2026);
+
+    writeLastVisit(storage, 'echanges', '2026-09-06T08:00:00.000Z', in2025);
+
+    expect(readLastVisit(storage, 'echanges', in2026)).toBe('2026-09-05T08:00:00.000Z');
+    expect(readLastVisit(storage, 'echanges', in2025)).toBe('2026-09-06T08:00:00.000Z');
+  });
+
   it('survives a storage that refuses everything', () => {
     const hostile = {
       getItem: () => {

@@ -4,7 +4,10 @@
 // Every call also appends to a persisted log (localStorage) so warnings that
 // would otherwise vanish with the snack bar — post-solve feasibility issues,
 // failed constraints, solver job status, CRUD errors — stay reviewable from
-// the recent messages of the home page.
+// the recent messages of the home page. What the log keeps names nobody: a
+// caller whose title or message names a person gives a version by id
+// (`titreJournal`, `messageJournal`), and the logout empties the log of every
+// edition (site/src/docs/installer/rgpd-limites-a-consigner.md).
 
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
@@ -35,6 +38,8 @@ export type NotificationSeverity = 'info' | 'warning' | 'alert';
 
 export interface NotifyOptions {
   title: string;
+  /** What the persisted log keeps instead of `title`, when the title names a person: see `messageJournal`. */
+  titreJournal?: string;
   message?: string;
   /**
    * What the persisted log keeps instead of `message`, when what is shown must
@@ -104,6 +109,7 @@ export class NotificationService {
 
   notify({
     title,
+    titreJournal,
     message = '',
     messageJournal,
     variant = 'info',
@@ -130,11 +136,11 @@ export class NotificationService {
         this.snackBar.open(text, $localize`:@@notification.close:Fermer`, config);
       }
     }
-    this.push(severityOf(variant), title, messageJournal ?? message);
+    this.push(severityOf(variant), titreJournal ?? title, messageJournal ?? message);
     if (desktop) {
       // Desktop notifications are handed to the operating system, which keeps
       // its own history: same restraint as the log.
-      this.showDesktopNotification(title, messageJournal ?? message);
+      this.showDesktopNotification(titreJournal ?? title, messageJournal ?? message);
     }
   }
 
@@ -217,6 +223,23 @@ export class NotificationService {
   clear(): void {
     this._notifications.set([]);
     this.persist();
+  }
+
+  /**
+   * The logout: the log of every edition goes, from memory and from the
+   * browser — the next person at a shared computer reads nothing of it.
+   */
+  forgetAll(): void {
+    this._notifications.set([]);
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key === STORAGE_KEY_BASE || key.startsWith(`${STORAGE_KEY_BASE}.`)) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      /* storage unavailable: nothing was kept there */
+    }
   }
 
   /** Asks once, from a user gesture, so a long job can notify a backgrounded tab. */
