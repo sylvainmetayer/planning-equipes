@@ -20,6 +20,8 @@ import {
   DEAD_LINK_RETRY_MS,
   groupByEmplacement,
   heureOf,
+  libresDabord,
+  placesLibres,
   ScreenMeasure,
   minutesSince,
   momentOf,
@@ -33,6 +35,7 @@ import {
   shiftKey,
   StandMoment,
   standsFermes,
+  synthese,
   tableauImpression,
   tilesPerPage,
 } from './mural';
@@ -119,10 +122,25 @@ export class MuralPage implements OnInit, OnDestroy {
     return view && now ? view.stands.map((stand) => momentOf(stand, now)) : [];
   });
 
-  /** The stands with a shift under way: the only ones the pages turn over. */
+  /** The stands with a shift under way: the only ones the pages turn over, an empty seat first. */
   private readonly ouverts = computed(() =>
-    this.moments().filter((moment) => moment.current.length > 0),
+    libresDabord(this.moments().filter((moment) => moment.current.length > 0)),
   );
+
+  /** « 46 en poste · 2 places libres », or « Tout est pourvu »: read from six metres. */
+  protected readonly synthese = computed(() => {
+    const { enPoste, libres } = synthese(this.ouverts());
+    if (libres === 0) {
+      return { texte: $localize`:@@mural.synthese.pourvu:Tout est pourvu`, manque: false };
+    }
+    return {
+      texte:
+        libres === 1
+          ? $localize`:@@mural.synthese.une:${enPoste}:enPoste: en poste · 1 place libre`
+          : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: places libres`,
+      manque: true,
+    };
+  });
 
   /** The others, on one line: « fermés jusqu'à 18:00 : … ». */
   protected readonly fermes = computed(() => standsFermes(this.moments()));
@@ -189,6 +207,17 @@ export class MuralPage implements OnInit, OnDestroy {
   }
 
   protected readonly shiftKey = shiftKey;
+
+  /** A tile's title line when a seat of its shifts under way is empty; `null` when none is. */
+  protected libresText(moment: StandMoment): string | null {
+    const libres = placesLibres(moment);
+    if (libres === 0) {
+      return null;
+    }
+    return libres === 1
+      ? $localize`:@@mural.tuile.libre:1 place libre`
+      : $localize`:@@mural.tuile.libres:${libres}:nombre: places libres`;
+  }
 
   /** One entry per seat opened since the publication: « Place libre », in red. */
   protected placesNouvelles(shift: MuralShift): number[] {
