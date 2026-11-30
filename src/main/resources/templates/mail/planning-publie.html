@@ -1,8 +1,13 @@
 {#include mail/layout}
+{#apercu}{#if premiereDiffusion}{#if premierJour}Votre premier créneau : {premierJour} à {premiereHeure}, {premierStand}.{#else}Votre planning est en pièce jointe.{/if}{#else if changements}{changements.0}{#else}Votre planning à jour est en pièce jointe.{/if}{/apercu}
 {#body}
 <p style="margin:0 0 12px;">Bonjour{#if prenom} {prenom}{/if},</p>
 {#if premiereDiffusion}
-<p style="margin:0 0 12px;">Vous trouverez en pièce jointe votre planning individuel pour l'événement.</p>
+{#if premierJour}
+<p style="margin:0 0 12px;">Votre premier créneau : <strong>{premierJour} à {premiereHeure}, {premierStand}</strong>. Tout le planning est en pièce jointe.</p>
+{#else}
+<p style="margin:0 0 12px;">Votre planning est en pièce jointe.</p>
+{/if}
 {#else}
 <p style="margin:0 0 12px;">Votre planning a changé depuis le dernier envoi. Voici ce qui vous concerne :</p>
 <ul style="margin:0 0 12px;padding-left:20px;">
@@ -29,7 +34,7 @@
 </ul>
 {/if}
 {#if lienEspace}
-<p style="margin:0 0 12px;">Votre espace en ligne (planning à jour, demandes d'échange) : <a href="{lienEspace}" style="color:{accent};">{lienEspace}</a></p>
+<p style="margin:0 0 12px;">Votre espace (planning à jour, demandes d'échange) : <a href="{lienEspace}" style="color:{accent};">{lienEspace}</a></p>
 {/if}
 <p style="margin:16px 0 0;">À bientôt,<br>L'équipe d'organisation</p>
 {/body}

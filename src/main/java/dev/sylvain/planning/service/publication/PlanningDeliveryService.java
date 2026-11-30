@@ -132,6 +132,8 @@ public class PlanningDeliveryService {
                 animateur.getEmail(),
                 animateur.getPrenom(),
                 planningExportService.lienEspaceAnimateur(planning, animateur.getId()),
+                MailService.PremierCreneau.of(PublicationDiffService.premiereVacation(planning, animateur.getId())
+                        .orElse(null)),
                 pdf,
                 PlanningExportService.planningFileName(animateur.nomAffiche(), "pdf"));
     }

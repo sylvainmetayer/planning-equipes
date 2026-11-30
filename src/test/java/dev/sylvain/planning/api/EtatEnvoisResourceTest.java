@@ -233,6 +233,7 @@ class EtatEnvoisResourceTest {
                 String emailAnimateur,
                 String prenom,
                 String lienEspace,
+                PremierCreneau premier,
                 byte[] pdf,
                 String fileName) {
             throw new IllegalStateException("550 5.1.1 recipient refused");

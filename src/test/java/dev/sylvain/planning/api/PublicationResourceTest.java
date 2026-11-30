@@ -135,7 +135,7 @@ class PublicationResourceTest {
 
         List<Mail> mails = mailbox.getMailsSentTo(EMAIL_ALICE);
         assertThat(mails).hasSize(1);
-        assertThat(mails.get(0).getSubject()).contains("votre planning individuel");
+        assertThat(mails.get(0).getSubject()).contains("Votre planning est prêt");
         assertThat(mails.get(0).getAttachments()).hasSize(1);
         // Chloé holds no seat: publishing must leave her alone.
         assertThat(mailbox.getMailsSentTo(EMAIL_CHLOE)).isEmpty();
@@ -231,7 +231,7 @@ class PublicationResourceTest {
         // it is her planning.
         List<Mail> versChloe = mailbox.getMailsSentTo(EMAIL_CHLOE);
         assertThat(versChloe).hasSize(1);
-        assertThat(versChloe.get(0).getSubject()).contains("votre planning individuel");
+        assertThat(versChloe.get(0).getSubject()).contains("Votre planning est prêt");
 
         assertThat(lignesTracees("PUB-B")).contains("samedi 11/07 : Stand pub deux 14h-16h (retiré)");
     }
@@ -248,7 +248,7 @@ class PublicationResourceTest {
         assertThat(rapport.getInt("envoyes")).isEqualTo(1);
 
         Mail versAlice = mailbox.getMailsSentTo(EMAIL_ALICE).get(0);
-        assertThat(versAlice.getSubject()).contains("votre planning a changé");
+        assertThat(versAlice.getSubject()).contains("Votre planning a changé");
         assertThat(versAlice.getText()).contains("samedi 11/07 : Stand pub deux 14h-16h remplace Stand pub un 14h-16h");
     }
 

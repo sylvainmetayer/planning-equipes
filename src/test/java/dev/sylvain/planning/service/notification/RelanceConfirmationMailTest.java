@@ -68,7 +68,7 @@ class RelanceConfirmationMailTest {
     void theSharedRenderingSaysWhatIsExpectedAndWhere() {
         MailContent partage = RelanceConfirmationMail.render(templates, ProductName.neutral(), "Alice", LIEN);
 
-        assertThat(partage.subject()).contains("confirmez-vous votre planning ?");
+        assertThat(partage.subject()).contains("Merci de confirmer votre planning");
         assertThat(partage.text())
                 .contains("Bonjour Alice,")
                 .contains("J'ai lu et je serai là")

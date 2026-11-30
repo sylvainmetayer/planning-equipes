@@ -95,7 +95,7 @@ class NotificationWriterTest {
     void uneDemandeUniqueEstAnnonceeAuSingulier() {
         MailDraft courrier = rediger(new Notification.DemandesSoumises("Alice Dupont", List.of(demande(true))));
 
-        assertThat(courrier.sujet()).contains("nouvelle demande d'échange de Alice Dupont");
+        assertThat(courrier.sujet()).contains("Nouvelle demande d'échange de Alice Dupont");
         assertThat(courrier.corps()).doesNotContain("Attention");
     }
 
@@ -229,7 +229,7 @@ class NotificationWriterTest {
         MailDraft courrier = rediger(new Notification.WeatherUnreachable(
                 "Année 2026", LocalDate.of(2026, 7, 11), "Le service météo a répondu 500."));
 
-        assertThat(courrier.sujet()).contains("le service météo ne répond plus");
+        assertThat(courrier.sujet()).contains("Le service météo ne répond plus");
         assertThat(courrier.corps())
                 .contains("samedi 11 juillet")
                 .contains("Le service météo a répondu 500.")
@@ -249,7 +249,7 @@ class NotificationWriterTest {
     void uneDeclarationSoumiseCompteLesJoursEtLesSouhaitsSansLesNommer() {
         MailDraft courrier = rediger(new Notification.DeclarationSoumise("Alice Dupont", 3, 2));
 
-        assertThat(courrier.sujet()).contains("déclaration de disponibilités de Alice Dupont");
+        assertThat(courrier.sujet()).contains("Déclaration de disponibilités de Alice Dupont");
         assertThat(courrier.corps()).contains("3 jours d'indisponibilité");
         assertThat(courrier.corps()).contains("2 souhaits");
         assertThat(courrier.corps()).contains("Rien n'est appliqué");
@@ -275,7 +275,7 @@ class NotificationWriterTest {
                 "Alice Dupont", java.time.LocalDate.of(2026, 7, 11), "Cirque 09:00-12:00", "transport"));
 
         assertThat(courrier.destinataire()).isEqualTo("admin@example.org");
-        assertThat(courrier.sujet()).contains("empêchement signalé par Alice Dupont");
+        assertThat(courrier.sujet()).contains("Empêchement signalé par Alice Dupont");
         assertThat(courrier.corps())
                 .contains("samedi 11 juillet")
                 .contains("sur le poste Cirque 09:00-12:00")
@@ -305,7 +305,7 @@ class NotificationWriterTest {
                 "A1", "alice@example.org", " ", java.time.LocalDate.of(2026, 7, 12), null, null));
 
         assertThat(siege.destinataire()).isEqualTo("alice@example.org");
-        assertThat(siege.sujet()).contains("votre signalement a été classé");
+        assertThat(siege.sujet()).contains("Votre signalement a été classé");
         assertThat(siege.corps())
                 .contains("Bonjour Alice")
                 .contains("pour le poste Cirque 09:00-12:00 du samedi 11 juillet")
@@ -331,7 +331,7 @@ class NotificationWriterTest {
                 "A1", "alice@example.org", "Alice", java.time.LocalDate.of(2026, 7, 12), null, null));
 
         assertThat(siege.destinataire()).isEqualTo("alice@example.org");
-        assertThat(siege.sujet()).contains("votre absence est prise en compte");
+        assertThat(siege.sujet()).contains("Votre absence est prise en compte");
         assertThat(siege.corps())
                 .contains("sur le poste Cirque 09:00-12:00 du samedi 11 juillet")
                 .contains("plus attendu")
@@ -386,7 +386,7 @@ class NotificationWriterTest {
                 rediger(new Notification.BackupFailed(NUIT, "No space left on device", NUIT.minusDays(1), 1));
 
         assertThat(courrier.destinataire()).isEqualTo("admin@example.org");
-        assertThat(courrier.sujet()).contains("échec de la sauvegarde nocturne");
+        assertThat(courrier.sujet()).contains("Échec de la sauvegarde nocturne");
         assertThat(courrier.corps())
                 .contains("8 mars 2026 à 04:00")
                 .contains("No space left on device")
@@ -464,5 +464,19 @@ class NotificationWriterTest {
         assertThat(redacteur.rediger(new Notification.AbsenceReportAccepted(
                         "A1", " ", "Alice", java.time.LocalDate.of(2026, 7, 11), null, null)))
                 .isEmpty();
+    }
+
+    @Test
+    void theDayBeforeReminderSaysTheDayAndWelcomesInTheSubject() {
+        MailDraft rappel = rediger(new Notification.RappelVeille(
+                "A1",
+                "alice@example.org",
+                "Alice",
+                LocalDate.of(2026, 8, 11),
+                List.of("Stand jeux 9h-12h"),
+                "https://planning.example.org/animateur/jeton"));
+
+        assertThat(rappel.sujet()).isEqualTo("Demain, mardi 11/08 : on vous attend — Planning Équipes");
+        assertThat(rappel.html()).contains("Stand jeux 9h-12h");
     }
 }

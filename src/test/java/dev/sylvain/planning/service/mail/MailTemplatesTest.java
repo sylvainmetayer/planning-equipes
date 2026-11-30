@@ -258,4 +258,37 @@ class MailTemplatesTest {
                 .toMail("a@example.org", content);
         assertThat(own.getFrom()).isNull();
     }
+
+    @Test
+    void theHiddenPreviewTextSaysTheNewsInsteadOfRepeatingTheProductName() {
+        MailTemplates templates = MailTemplates.standalone(ProductName.neutral());
+
+        MailContent first = templates.render(
+                "mail/planning-individuel",
+                "sujet",
+                MailTemplates.values(
+                        "prenom",
+                        "Alice",
+                        "lienEspace",
+                        null,
+                        "premierJour",
+                        "mardi 11/08",
+                        "premiereHeure",
+                        "9h",
+                        "premierStand",
+                        "Stand jeux"));
+
+        assertThat(first.html())
+                .contains("display:none")
+                .contains("Votre premier créneau : mardi 11/08 à 9h, Stand jeux.");
+        assertThat(first.text())
+                .contains(
+                        "Votre premier créneau : mardi 11/08 à 9h, Stand jeux. Tout le planning est en pièce jointe.");
+        // A mail with no preview of its own falls back on its subject, never on the product line.
+        assertThat(templates
+                        .render("mail/test", "Mail de test — X", MailTemplates.values("horodatage", "x"))
+                        .html())
+                .contains(
+                        "overflow:hidden;opacity:0;font-size:1px;line-height:1px;mso-hide:all;\">Mail de test — X</div>");
+    }
 }

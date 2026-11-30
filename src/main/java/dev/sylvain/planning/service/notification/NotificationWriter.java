@@ -6,6 +6,7 @@ import dev.sylvain.planning.service.espace.ApplicationLinks;
 import dev.sylvain.planning.service.mail.MailTemplates;
 import dev.sylvain.planning.service.mail.MailTemplates.MailContent;
 import dev.sylvain.planning.service.publication.AdminAddress;
+import dev.sylvain.planning.service.publication.PublicationDiffService;
 import dev.sylvain.planning.service.publication.RelanceConfirmationMail;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -211,7 +212,8 @@ public class NotificationWriter {
         if (withoutRecipient(n.email()) || n.postes().isEmpty()) {
             return Optional.empty();
         }
-        String sujet = productName.subject("demain, " + JOUR.format(n.date()) + " — votre planning");
+        String sujet =
+                productName.subject("demain, " + PublicationDiffService.libelleJour(n.date()) + " : on vous attend");
         return Optional.of(draft(
                 n.email(),
                 "mail/rappel-veille",

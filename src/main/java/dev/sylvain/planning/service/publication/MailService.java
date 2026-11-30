@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.mail.MailMetrics;
 import dev.sylvain.planning.service.mail.MailTemplates;
 import dev.sylvain.planning.service.mail.MailTemplates.MailContent;
+import dev.sylvain.planning.service.publication.PublicationDiffService.Vacation;
 import io.quarkus.mailer.Mailer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The mails an administrator <b>asks for</b>, and only those: sending an
@@ -96,16 +98,55 @@ public class MailService {
     }
 
     /**
+     * The seat a person starts with, worded for the first sentence of a mail
+     * so that it reads without opening the attachment.
+     *
+     * @param jour  « mardi 10/08 »
+     * @param heure « 9h » or « 9h30 »
+     */
+    public record PremierCreneau(String jour, String heure, String stand) {
+
+        /** {@code null} for nobody's seat: the sentence is then left out of the mail. */
+        public static PremierCreneau of(Vacation vacation) {
+            if (vacation == null) {
+                return null;
+            }
+            String stand = vacation.standNom() == null || vacation.standNom().isBlank()
+                    ? vacation.standId()
+                    : vacation.standNom();
+            return new PremierCreneau(
+                    PublicationDiffService.libelleJour(vacation.date()),
+                    PublicationDiffService.libelleHeure(vacation.debut()),
+                    stand);
+        }
+    }
+
+    /** The template values of the first-seat sentence, absent when there is none. */
+    private static Map<String, Object> premierCreneau(PremierCreneau premier) {
+        return MailTemplates.values(
+                "premierJour", premier == null ? null : premier.jour(),
+                "premiereHeure", premier == null ? null : premier.heure(),
+                "premierStand", premier == null ? null : premier.stand());
+    }
+
+    /**
      * Sends one animateur their individual planning: the PDF attached, the
      * espace link in the body.
      */
     @RequiresActiveEdition
     public void sendIndividualPlanning(
-            String animateurId, String emailAnimateur, String prenom, String lienEspace, byte[] pdf, String fileName) {
-        MailContent content = templates.render(
-                INDIVIDUAL_PLANNING,
-                productName.subject("votre planning individuel"),
-                MailTemplates.values(KEY_PRENOM, blankToNull(prenom), "lienEspace", blankToNull(lienEspace)));
+            String animateurId,
+            String emailAnimateur,
+            String prenom,
+            String lienEspace,
+            PremierCreneau premier,
+            byte[] pdf,
+            String fileName) {
+        Map<String, Object> values = premierCreneau(premier);
+        values.put(KEY_PRENOM, blankToNull(prenom));
+        values.put("lienEspace", blankToNull(lienEspace));
+        MailContent content =
+                templates.render(INDIVIDUAL_PLANNING, productName.subject("votre planning est prêt"), values);
         metrics.send(
                 mailer,
                 INDIVIDUAL_PLANNING,
@@ -122,6 +163,8 @@ public class MailService {
      *                          corrections, and is left out of the body
      * @param changements       one sentence per moved vacation, in reading order
      * @param demandes          where their échange requests stand, if any
+     * @param jours             the days those changes belong to, which the subject names
+     * @param premierCreneau    their first seat, {@code null} when they hold none
      * @param journeesModifiees the days of their planning a consigne governs
      *                          (issue #4), each with its motif — an arrêté is
      *                          the one reason a vacation moves that the person
@@ -133,7 +176,9 @@ public class MailService {
             boolean premiereDiffusion,
             List<String> changements,
             List<String> demandes,
-            List<String> journeesModifiees) {}
+            List<String> journeesModifiees,
+            List<LocalDate> jours,
+            PremierCreneau premierCreneau) {}
 
     private static List<String> orEmpty(List<String> lignes) {
         return lignes == null ? List.of() : lignes;
@@ -153,28 +198,37 @@ public class MailService {
     @RequiresActiveEdition
     public void sendPlanningPublie(
             String animateurId, String emailAnimateur, byte[] pdf, String fileName, PlanningPublie message) {
+        Map<String, Object> values = premierCreneau(message.premierCreneau());
+        values.put(KEY_PRENOM, blankToNull(message.prenom()));
+        values.put("lienEspace", blankToNull(message.lienEspace()));
+        values.put("premiereDiffusion", message.premiereDiffusion());
+        values.put("changements", orEmpty(message.changements()));
+        values.put("demandes", orEmpty(message.demandes()));
+        values.put("journeesModifiees", orEmpty(message.journeesModifiees()));
         MailContent content = templates.render(
                 PUBLISHED_PLANNING,
                 productName.subject(
-                        message.premiereDiffusion() ? "votre planning individuel" : "votre planning a changé"),
-                MailTemplates.values(
-                        KEY_PRENOM,
-                        blankToNull(message.prenom()),
-                        "lienEspace",
-                        blankToNull(message.lienEspace()),
-                        "premiereDiffusion",
-                        message.premiereDiffusion(),
-                        "changements",
-                        orEmpty(message.changements()),
-                        "demandes",
-                        orEmpty(message.demandes()),
-                        "journeesModifiees",
-                        orEmpty(message.journeesModifiees())));
+                        message.premiereDiffusion() ? "votre planning est prêt" : subjectChanged(message.jours())),
+                values);
         metrics.send(
                 mailer,
                 PUBLISHED_PLANNING,
                 templates.toMail(emailAnimateur, content).addAttachment(fileName, pdf, "application/pdf"),
                 animateurId);
+    }
+
+    /** « votre planning a changé : mardi 10/08 », two days named at most, the rest counted. */
+    static String subjectChanged(List<LocalDate> jours) {
+        if (jours == null || jours.isEmpty()) {
+            return "votre planning est à jour";
+        }
+        String first = PublicationDiffService.libelleJour(jours.get(0));
+        return "votre planning a changé : "
+                + switch (jours.size()) {
+                    case 1 -> first;
+                    case 2 -> first + " et " + PublicationDiffService.libelleJour(jours.get(1));
+                    default -> first + " et " + (jours.size() - 1) + " autres jours";
+                };
     }
 
     /** Sends the espace access code — the second factor of the espace animateur. */

@@ -42,16 +42,18 @@ class ProductNameTest {
     }
 
     @Test
-    void unSujetPorteLeNomDuProduitPuisSonObjet() {
-        assertThat(new ProductName("Festival Machin").subject("votre planning individuel"))
-                .isEqualTo("Festival Machin — votre planning individuel");
+    void unSujetDitSonObjetPuisLEvenementEtNeCommenceJamaisParLeProduit() {
+        assertThat(new ProductName("Festival Machin").subject("votre planning est prêt"))
+                .isEqualTo("Votre planning est prêt — Festival Machin");
+        assertThat(new ProductName("Festival Machin", () -> "Fête du jeu").subject("votre planning est prêt"))
+                .isEqualTo("Votre planning est prêt — Fête du jeu");
     }
 
     @Test
     void unSujetConstruitSurUnNomVideNeCommencePasParUnTiret() {
         // The very case this fallback exists to prevent.
         assertThat(new ProductName("").subject("mail de test"))
-                .isEqualTo(NEUTRE + " — mail de test")
+                .isEqualTo("Mail de test — " + NEUTRE)
                 .doesNotStartWith("—");
     }
 }

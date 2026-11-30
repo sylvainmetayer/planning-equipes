@@ -116,7 +116,7 @@ class RelanceResourceTest {
 
         List<Mail> mails = mailbox.getMailsSentTo(EMAIL_ALICE);
         assertThat(mails).hasSize(1);
-        assertThat(mails.get(0).getSubject()).contains("confirmez-vous votre planning ?");
+        assertThat(mails.get(0).getSubject()).contains("Merci de confirmer votre planning");
         assertThat(mails.get(0).getText()).contains("Bonjour Alice").contains("/animateur/" + tokenOf("REL-A"));
 
         given().header("X-Edition-Id", "E1")

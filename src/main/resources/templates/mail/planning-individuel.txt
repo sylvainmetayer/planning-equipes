@@ -1,9 +1,13 @@
 Bonjour{#if prenom} {prenom}{/if},
 
-Vous trouverez en pièce jointe votre planning individuel pour l'événement.
+{#if premierJour}
+Votre premier créneau : {premierJour} à {premiereHeure}, {premierStand}. Tout le planning est en pièce jointe.
+{#else}
+Votre planning est en pièce jointe.
+{/if}
 {#if lienEspace}
 
-Votre espace en ligne (planning à jour, demandes d'échange) : {lienEspace}
+Votre espace (planning à jour, demandes d'échange) : {lienEspace}
 {/if}
 
 À bientôt,
