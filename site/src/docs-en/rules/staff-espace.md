@@ -21,6 +21,10 @@ The espace is read standing up, on a phone. Three tabs: the **day** (a strip of 
 
 During the event, the espace opens on the present moment: the day of the current or next seat — a rest day opens on the next one —, the current or next seat with the break still to be taken, past seats faded. A night seat stays "in progress" after midnight. Before the first day and after the last, the espace opens on the first day and says nothing about "now". Each seat and each break names its stand's location when it has one, opens it on a map when it is geolocated, and the calendar file and the PDF say it too.
 
+## Keeping it on the home screen
+
+From the phone browser's menu ("Add to home screen" or "Install app"), the staff member pins their espace under the instance's name and icon; it then opens with no address bar. It is only a shortcut: the espace does not work offline, and no service worker is installed. The shortcut remembers an address carrying the personal link, like the link in the mail: keep it away from a lent phone, and know that if the link is renewed, the shortcut stops working (the espace then says to use the link received again). The name comes from `BRANDING_PRODUCT_NAME`; an icon is set by the host ([environment variables](../installer/variables-environnement.md)).
+
 ## What changed for you
 
 Above their days, the staff member rereads the exact sentences of the last publication that moved their timetable, the same as their e-mail, folded behind a title giving their number. A first broadcast announces a schedule and not a list of corrections, and the banner goes to the background once presence is confirmed.

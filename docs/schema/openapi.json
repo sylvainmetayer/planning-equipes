@@ -6846,6 +6846,24 @@
         },
         "required" : [ "source", "planDate", "publicationAvailable", "report" ]
       },
+      "Icon" : {
+        "type" : "object",
+        "properties" : {
+          "src" : {
+            "type" : "string"
+          },
+          "sizes" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "src", "sizes", "type", "purpose" ]
+      },
       "IdReference" : {
         "required" : [ "id" ],
         "type" : "object",
@@ -7906,6 +7924,42 @@
           }
         },
         "required" : [ "adminEmail" ]
+      },
+      "Manifest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "short_name" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "start_url" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : "string"
+          },
+          "display" : {
+            "type" : "string"
+          },
+          "theme_color" : {
+            "type" : "string"
+          },
+          "background_color" : {
+            "type" : "string"
+          },
+          "icons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Icon"
+            }
+          }
+        },
+        "required" : [ "name", "short_name", "id", "start_url", "scope", "display", "theme_color", "background_color", "icons" ]
       },
       "MediaType" : {
         "type" : "object",
@@ -14278,6 +14332,29 @@
         "tags" : [ "Branding Resource" ]
       }
     },
+    "/api/branding/icone/{taille}" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "taille",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "image/png" : { }
+            }
+          }
+        },
+        "summary" : "Icon",
+        "tags" : [ "Branding Resource" ]
+      }
+    },
     "/api/cles-api" : {
       "get" : {
         "responses" : {
@@ -17112,6 +17189,32 @@
             "type" : "string"
           }
         } ]
+      }
+    },
+    "/api/espace-animateur/{jeton}/manifeste.webmanifest" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/manifest+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Manifest",
+        "tags" : [ "Espace Animateur Resource" ]
       }
     },
     "/api/espace-animateur/{jeton}/planning.ics" : {

@@ -78,6 +78,14 @@ public interface ConfigBranding {
      */
     Optional<String> supportEmail();
 
+    /**
+     * Picture the home-screen shortcut of the espace is drawn with: a PNG file
+     * (a path, or {@code classpath:/branding/xxx.png}), square for the best
+     * result, scaled to 192 and 512 pixels. Blank uses a neutral icon shipped
+     * with the application; an SVG or a remote logo is never used as is.
+     */
+    Optional<String> pwaIcon();
+
     Pdf pdf();
 
     /** What the exported documents are drawn with. */

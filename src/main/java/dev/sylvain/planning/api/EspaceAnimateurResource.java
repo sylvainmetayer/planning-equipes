@@ -11,6 +11,7 @@ import dev.sylvain.planning.service.espace.EspaceAccesService;
 import dev.sylvain.planning.service.espace.EspaceAnimateurService;
 import dev.sylvain.planning.service.espace.EspaceAnimateurService.DemandeEchangeView;
 import dev.sylvain.planning.service.espace.EspaceAnimateurService.EspaceAnimateurView;
+import dev.sylvain.planning.service.espace.EspaceInstallation;
 import dev.sylvain.planning.service.espace.SignalementAbsenceService;
 import dev.sylvain.planning.service.espace.TeammateRequestService;
 import dev.sylvain.planning.service.espace.TeammateRequestService.NewCarpoolRequest;
@@ -39,6 +40,7 @@ import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
+import org.jboss.resteasy.reactive.RestResponse;
 
 /**
  * The animateur self-service espace (issue #165), one of the two parts of the
@@ -88,6 +90,8 @@ public class EspaceAnimateurResource {
 
     private final ContactsService contactsService;
 
+    private final EspaceInstallation installation;
+
     @Inject
     public EspaceAnimateurResource(
             EspaceAccesService espaceAccesService,
@@ -101,7 +105,9 @@ public class EspaceAnimateurResource {
             ReferenceDataService referenceDataService,
             TeammateRequestService teammateRequestService,
             SignalementAbsenceService signalementService,
-            ContactsService contactsService) {
+            ContactsService contactsService,
+            EspaceInstallation installation) {
+        this.installation = installation;
         this.espaceAccesService = espaceAccesService;
         this.espaceAnimateurService = espaceAnimateurService;
         this.demandeEchangeService = demandeEchangeService;
@@ -114,6 +120,22 @@ public class EspaceAnimateurResource {
         this.teammateRequestService = teammateRequestService;
         this.signalementService = signalementService;
         this.contactsService = contactsService;
+    }
+
+    /**
+     * The manifest that lets this espace be added to the phone's home screen. Under the person's own
+     * address, as every call of the espace, so it opens nothing more than they already hold: the same
+     * token filter answers an unknown or inactive-edition token like any other route. Token only, no
+     * session — a browser fetches a manifest without credentials. Private, never shared by a cache.
+     */
+    @GET
+    @Path("/{jeton}/manifeste.webmanifest")
+    @Produces("application/manifest+json")
+    @TokenRequired
+    public RestResponse<EspaceInstallation.Manifest> manifest(@PathParam("jeton") String jeton) {
+        return RestResponse.ResponseBuilder.ok(installation.manifest(jeton))
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-cache")
+                .build();
     }
 
     /** Who I am, my persisted planning (with teammates) and the colleagues I can swap with. */
