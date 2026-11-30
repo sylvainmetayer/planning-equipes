@@ -63,6 +63,7 @@ dev/sylvain/planning/api/EspaceInstallableTest.java
 dev/sylvain/planning/api/EspacePushTest.java
 dev/sylvain/planning/api/EtatEditionResourceTest.java
 dev/sylvain/planning/api/EtatEnvoisResourceTest.java
+dev/sylvain/planning/api/EtatEnvoisTelephoneTest.java
 dev/sylvain/planning/api/EtatsJourneeBatchTest.java
 dev/sylvain/planning/api/FeasibilityResourceTest.java
 dev/sylvain/planning/api/FoireAndEspaceExportsTest.java

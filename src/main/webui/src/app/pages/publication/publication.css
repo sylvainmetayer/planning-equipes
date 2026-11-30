@@ -241,6 +241,10 @@
   white-space: nowrap;
 }
 
+.diffuser-appel {
+  margin-inline: 0.5rem;
+}
+
 .diffuser-vide {
   color: var(--mat-sys-on-surface-variant);
 }

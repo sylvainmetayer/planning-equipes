@@ -4346,6 +4346,11 @@ export interface LigneEnvoi {
   differe: boolean;
   /** The days their pending changes belong to. */
   joursAPrevenir: string[];
+  /**
+   * The fiche's number, only on a silent or failed line and never for a read-only
+   * account — the one to call; `null` otherwise or when the fiche has none.
+   */
+  telephone: string | null;
 }
 
 /** « Qui a reçu quelle version » — the whole Diffuser table. */

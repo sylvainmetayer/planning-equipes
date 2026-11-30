@@ -7763,9 +7763,12 @@
               "format" : "date",
               "examples" : [ "2022-03-10" ]
             }
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "animateurId", "nomAffiche", "email", "affecte", "version", "envoi", "rappelVeilleLe", "rappelVeilleEchec", "relanceLe", "relanceEchec", "confirmation", "confirmeLe", "aPrevenir", "differe", "joursAPrevenir" ]
+        "required" : [ "animateurId", "nomAffiche", "email", "affecte", "version", "envoi", "rappelVeilleLe", "rappelVeilleEchec", "relanceLe", "relanceEchec", "confirmation", "confirmeLe", "aPrevenir", "differe", "joursAPrevenir", "telephone" ]
       },
       "LigneEquite" : {
         "type" : "object",
