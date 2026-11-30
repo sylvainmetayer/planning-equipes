@@ -227,3 +227,15 @@
 .dispo-onglet-compte {
   margin-left: 0.25rem;
 }
+
+/* « En cas d'urgence » (the espace's contacts page): one column, every field
+   the full width so its label is never cut, the button under them. */
+.espace-contacts-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.espace-contacts-form button {
+  align-self: flex-start;
+}

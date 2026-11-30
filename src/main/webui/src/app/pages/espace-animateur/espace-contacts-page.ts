@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
   signal,
@@ -15,10 +16,17 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
 import { errorMessage } from '../../core/error-message';
 import { StatusMessage } from '../../shared/status-message';
-import { BrouillonContacts, ChampContact, contactsOf, draftOf, staleStamp } from '../rh/contacts';
+import {
+  BrouillonContacts,
+  ChampContact,
+  contactsOf,
+  draftOf,
+  hasRepresentative,
+  staleStamp,
+} from '../rh/contacts';
 
 /**
- * « Mes contacts »: the animateur's own emergency contact and, for a minor, their legal
+ * « En cas d'urgence »: the animateur's own emergency contact and, for a minor, their legal
  * representative. Optional, and read by the organisation's administrators and RH right only —
  * never by a colleague.
  */
@@ -48,13 +56,25 @@ export class EspaceContactsPage implements OnInit {
   protected readonly saved = signal(false);
   protected readonly brouillon = signal<BrouillonContacts>(draftOf(null));
 
+  /**
+   * The legal representative's two fields: asked of a minor, and kept for
+   * whoever already holds one — an adult must be able to clear it.
+   */
+  protected readonly representantOffert = computed(
+    () => (this.espace.view()?.representantLegalAttendu ?? false) || this.representantEnregistre(),
+  );
+  /** Read once on loading, so clearing the fields does not make them vanish mid-edit. */
+  private readonly representantEnregistre = signal(false);
+
   ngOnInit(): void {
     void this.load();
   }
 
   private async load(): Promise<void> {
     try {
-      this.brouillon.set(draftOf(await this.espace.contacts()));
+      const contacts = await this.espace.contacts();
+      this.representantEnregistre.set(hasRepresentative(contacts));
+      this.brouillon.set(draftOf(contacts));
     } catch (error) {
       this.error.set(errorMessage(error));
     } finally {

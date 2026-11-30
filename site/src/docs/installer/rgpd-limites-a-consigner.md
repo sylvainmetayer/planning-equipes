@@ -128,7 +128,7 @@ Un animateur (ou son représentant légal) peut déposer le nom et le téléphon
 | Question | Réponse |
 | --- | --- |
 | Où ça vit | Table `animateur_contact`, à part de la fiche : l'animateur est lu par le scénario, les exports, le MCP et l'espace des collègues, et rien de tout cela ne doit en porter une ligne |
-| Qui lit | Les administrateurs et le droit `RH` de l'édition ; l'animateur lit et modifie les siens dans son espace (*Mes contacts*) |
+| Qui lit | Les administrateurs et le droit `RH` de l'édition ; l'animateur lit et modifie les siens dans son espace (*En cas d'urgence*) |
 | Jamais dans | Scénario YAML, CSV et PDF d'export, ICS, archive, mails, MCP, espace d'un collègue, responsable de stand, liste des fiches |
 | Journal | Chaque lecture et modification par l'organisation (`CONTACTS_CONSULTES`, `CONTACTS_MODIFIES`) et par l'animateur (`CONTACTS_MODIFIES_PAR_ANIMATEUR`) : des identifiants, jamais une valeur |
 | Mineur sans représentant | Facultatif : un avertissement à la saisie (par identifiant, absent du journal des notifications du navigateur) et une ligne dans le rapport de conformité |

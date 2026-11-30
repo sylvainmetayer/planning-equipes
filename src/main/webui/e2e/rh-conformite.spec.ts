@@ -150,11 +150,13 @@ test("le RH renseigne le représentant légal d'un mineur, absent du CSV export�
   expect(csv).not.toContain(representant.tel);
 });
 
-test("l'animateur dépose ses contacts dans « Mes contacts », le RH les lit", async ({ page }) => {
+test("l'animateur dépose ses contacts dans « En cas d'urgence », le RH les lit", async ({
+  page,
+}) => {
   const jeton = await jetonDe(admin, SEED.demandeur);
   await ouvrirSessionEspace(page.request, jeton, EMAIL_ALICE);
   await page.goto(`/animateur/${jeton}/contacts`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes contacts' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: "En cas d'urgence" })).toBeVisible();
   await page.getByLabel('Personne à prévenir : nom').fill(urgenceAlice.nom);
   await page.getByLabel('Personne à prévenir : téléphone').fill(urgenceAlice.tel);
   await page.getByRole('button', { name: 'Enregistrer' }).click();

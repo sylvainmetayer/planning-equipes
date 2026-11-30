@@ -166,6 +166,20 @@ export class EspacePlanningPage {
     );
   }
 
+  /**
+   * The day « Un empêchement ? » opens on: the first one with a seat still
+   * ahead and not already reported whole — `null` when there is none, or when
+   * the edition switched the gesture off.
+   */
+  protected readonly jourEmpechement = computed(() =>
+    this.reportsEnabled()
+      ? (this.jours().find(
+          (jour) =>
+            this.signalables(jour).length > 0 && !dayReported(this.signalements(), jour.date),
+        ) ?? null)
+      : null,
+  );
+
   protected reportObject(signalement: SignalementView): string {
     return objectLabel(signalement);
   }
@@ -253,6 +267,21 @@ export class EspacePlanningPage {
   protected readonly confirmationDemandee = computed(() => {
     const view = this.espace.view();
     return !!view?.publieLe && view.postes.length > 0 && view.statutConfirmation !== 'CONFIRME';
+  });
+
+  /**
+   * Confirmed before the last publication, and still confirmed: that
+   * publication changed nothing for this person — a republication that does
+   * sends the question back — so the date says the answer still holds.
+   */
+  protected readonly confirmationToujoursValable = computed(() => {
+    const view = this.espace.view();
+    return (
+      view?.statutConfirmation === 'CONFIRME' &&
+      !!view.publieLe &&
+      !!view.confirmeLe &&
+      Date.parse(view.publieLe) > Date.parse(view.confirmeLe)
+    );
   });
 
   /**

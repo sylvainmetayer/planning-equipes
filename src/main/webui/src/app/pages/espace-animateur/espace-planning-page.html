@@ -46,21 +46,36 @@
 }
 
 <!--
-  La confirmation, en bandeau d'une ligne et sur les trois onglets tant
-  qu'elle est due : ce qu'on redemande de confirmer ne doit pas dépendre de
-  l'onglet qu'on lit.
+  La confirmation, sur les trois onglets : le bouton tant qu'elle est due, puis
+  sa date — « toujours valable » quand une publication plus récente n'a rien
+  changé pour la personne —, avec le geste d'empêchement à côté.
 -->
 @if (confirmationDemandee()) {
   <div class="espace-confirmation espace-confirmation-bande">
     <button matButton="filled" type="button" [disabled]="confirmationEnCours()" (click)="confirmer()">
       <mat-icon>check_circle</mat-icon>
-      <span i18n="@@espace.planning.confirmer">J'ai lu et je serai là</span>
+      <span i18n="@@espace.planning.confirmer">J'ai lu mon planning et je serai là</span>
     </button>
-    <span class="espace-confirmation-aide" i18n="@@espace.planning.confirmerBande">L'organisation saura que vous l'avez lu.</span>
     @if (erreurConfirmation(); as erreur) {
       <app-status-message [text]="erreur" tone="error" />
     }
   </div>
+} @else if (espace.view()?.confirmeLe; as confirme) {
+  <p class="espace-confirmation-faite">
+    <mat-icon inline>check_circle</mat-icon>
+    @if (confirmationToujoursValable()) {
+      <span i18n="@@espace.planning.confirmeLeValable">Confirmé le {{ confirme | date: 'short' }}, toujours valable</span>
+    } @else {
+      <span i18n="@@espace.planning.confirmeLe">Confirmé le {{ confirme | date: 'short' }}</span>
+    }
+    @if (jourEmpechement(); as jour) {
+      <button matButton type="button" [disabled]="reportBusy()" (click)="signaler(jour)"
+              i18n="@@espace.planning.empechement">Un empêchement ?</button>
+    }
+  </p>
+}
+@if (erreurSignalement(); as erreur) {
+  <app-status-message [text]="erreur" tone="error" />
 }
 
 <!--
@@ -200,12 +215,6 @@
           </p>
         }
       }
-    }
-    @if (!confirmationDemandee() && espace.view()?.confirmeLe; as confirme) {
-      <p class="espace-confirmation-faite">
-        <mat-icon inline>check_circle</mat-icon>
-        <span i18n="@@espace.planning.confirmeLe">Présence confirmée le {{ confirme | date: 'short' }}</span>
-      </p>
     }
 
     <!--
@@ -423,9 +432,6 @@
             <mat-icon>event_busy</mat-icon>
             <span i18n="@@espace.signalement.bouton">Je ne pourrai pas venir</span>
           </button>
-        }
-        @if (erreurSignalement(); as erreur) {
-          <app-status-message [text]="erreur" tone="error" />
         }
 
       <nav class="espace-journee-nav" i18n-aria-label="@@espace.planning.navJourLabel" aria-label="Journée précédente ou suivante">

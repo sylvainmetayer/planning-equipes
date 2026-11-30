@@ -37,6 +37,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
     collecteOuverte: false,
     collecteFermeLe: null,
     dernierEnvoi: null,
+    representantLegalAttendu: false,
     joursRepos: [],
     animateurId: 'alice',
     prenom: 'Alice',
@@ -337,7 +338,39 @@ describe('EspacePlanningPage — les trois onglets', () => {
       'En ce moment',
     );
     expect(racine().querySelector('.espace-confirmation-bande')!.textContent).toContain(
-      "J'ai lu et je serai là",
+      "J'ai lu mon planning et je serai là",
+    );
+  });
+
+  /**
+   * Once answered, the date shows on every tab, says when a later publication
+   * changed nothing for this person, and sits next to the way to say an
+   * impediment.
+   */
+  it('keeps the confirmation date on every tab, still valid after an unchanged republication', async () => {
+    await rendre(
+      view({
+        statutConfirmation: 'CONFIRME',
+        confirmeLe: '2026-07-01T08:00:00Z',
+        publieLe: '2026-07-01T10:00:00Z',
+      }),
+      { onglet: 'apercu' },
+    );
+
+    const faite = racine().querySelector('.espace-confirmation-faite')!;
+    expect(faite.textContent).toContain('Confirmé le');
+    expect(faite.textContent).toContain('toujours valable');
+    expect(faite.textContent).toContain('Un empêchement ?');
+
+    await rendre(
+      view({
+        statutConfirmation: 'CONFIRME',
+        confirmeLe: '2026-07-01T12:00:00Z',
+        publieLe: '2026-07-01T10:00:00Z',
+      }),
+    );
+    expect(racine().querySelector('.espace-confirmation-faite')!.textContent).not.toContain(
+      'toujours valable',
     );
   });
 

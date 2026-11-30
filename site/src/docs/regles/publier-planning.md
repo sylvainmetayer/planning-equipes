@@ -24,7 +24,7 @@ Un courriel que le serveur de messagerie a refusé ne se confond pas avec un sil
 
 ## Les accusés de réception
 
-Sur le planning publié, l'animateur dispose d'un bouton « J'ai lu et je serai là ». Côté organisation, une colonne affiche confirmé, relancé ou silencieux, avec la synthèse en tête de page. Republier ne redemande une confirmation qu'aux personnes dont l'emploi du temps a réellement changé.
+Sur le planning publié, l'animateur dispose d'un bouton « J'ai lu mon planning et je serai là », puis la date de sa réponse sur chaque onglet, « toujours valable » tant qu'une republication ne change rien pour lui. Côté organisation, une colonne affiche confirmé, relancé ou silencieux, avec la synthèse en tête de page. Republier ne redemande une confirmation qu'aux personnes dont l'emploi du temps a réellement changé.
 
 ### Relancer ceux qui n'ont pas confirmé
 

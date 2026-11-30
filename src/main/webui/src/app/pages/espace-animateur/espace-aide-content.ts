@@ -152,7 +152,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
     {
       id: 'confirmer',
       icon: 'check_circle',
-      question: $localize`:@@espace.aide.confirmer.question:Que veut dire « J'ai lu et je serai là » ?`,
+      question: $localize`:@@espace.aide.confirmer.question:Que veut dire « J'ai lu mon planning et je serai là » ?`,
       resume: $localize`:@@espace.aide.confirmer.resume:Un clic qui dit à l'organisation que vous avez vu votre planning.`,
       cible: 'planning',
       blocks: [
@@ -162,15 +162,15 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.confirmer.deuxFois:Cliquer deux fois ne change rien : c'est la première date qui compte, et le bouton laisse ensuite la place à « Présence confirmée le… ».`,
+          text: $localize`:@@espace.aide.confirmer.deuxFois:Cliquer deux fois ne change rien : c'est la première date qui compte, et le bouton laisse ensuite la place à « Confirmé le… », sur chaque onglet de « Planning ».`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.confirmer.republication:Si l'organisation publie une nouvelle version et que vos journées changent, la question vous est reposée. Si rien n'a bougé pour vous, votre confirmation reste acquise.`,
+          text: $localize`:@@espace.aide.confirmer.republication:Si l'organisation publie une nouvelle version et que vos journées changent, la question vous est reposée. Si rien n'a bougé pour vous, votre confirmation reste acquise : elle se lit « toujours valable ».`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.confirmer.probleme:Confirmer ne vous engage pas définitivement, et ce n'est pas le bon endroit pour signaler un souci. Si un créneau ne va pas, passez par l'onglet Échanges ou contactez l'organisation.`,
+          text: $localize`:@@espace.aide.confirmer.probleme:Confirmer ne vous engage pas définitivement, et ce n'est pas le bon endroit pour signaler un souci. Si un poste ne va pas, touchez « Un empêchement ? », à côté de la date de confirmation : l'organisation est prévenue.`,
         },
       ],
     },

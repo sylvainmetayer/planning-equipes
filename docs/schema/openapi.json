@@ -5003,9 +5003,12 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "representantLegalAttendu" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi" ]
+        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi", "representantLegalAttendu" ]
       },
       "EtatATraiter" : {
         "type" : "object",

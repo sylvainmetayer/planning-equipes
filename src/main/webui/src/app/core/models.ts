@@ -3236,6 +3236,11 @@ export interface EspaceAnimateurView {
    * was ever sent.
    */
   dernierEnvoi: EnvoiEspaceView | null;
+  /**
+   * Whether « En cas d'urgence » asks for a legal representative: a minor on
+   * the first day of the event. A boolean, never the birth date.
+   */
+  representantLegalAttendu: boolean;
 }
 
 /** My latest planning delivery, as the Diffuser screen recorded it. */

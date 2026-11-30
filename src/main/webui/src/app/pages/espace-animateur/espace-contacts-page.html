@@ -1,13 +1,15 @@
-<h1 class="espace-page-titre" i18n="@@espace.contacts.titrePage">Mes contacts</h1>
+<h1 class="espace-page-titre" i18n="@@espace.contacts.titrePage">En cas d'urgence</h1>
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
 } @else {
   <mat-card class="espace-dispo-intro" appearance="outlined">
     <mat-card-content>
-      <p i18n="@@espace.contacts.intro">
-        Qui prévenir en cas de malaise ? Pour un mineur, son représentant légal aussi. Tout est facultatif. Seuls les administrateurs et la personne RH peuvent le lire.
-      </p>
+      @if (representantOffert()) {
+        <p i18n="@@espace.contacts.introMineur">Qui prévenir en cas de malaise ? Et votre représentant légal. Tout est facultatif ; seule l'équipe d'organisation peut le lire.</p>
+      } @else {
+        <p i18n="@@espace.contacts.intro">Qui prévenir en cas de malaise ? C'est facultatif ; seule l'équipe d'organisation peut le lire.</p>
+      }
     </mat-card-content>
   </mat-card>
   <form class="espace-contacts-form" (submit)="$event.preventDefault(); save()">
@@ -19,6 +21,8 @@
       <mat-label i18n="@@espace.contacts.urgenceTel">Personne à prévenir : téléphone</mat-label>
       <input matInput type="tel" maxlength="30" [ngModel]="brouillon().urgenceTelephone" (ngModelChange)="set('urgenceTelephone', $event)" name="urgenceTelephone" />
     </mat-form-field>
+    <!-- Offert à un mineur, et à qui en a déjà un d'enregistré : il doit pouvoir l'effacer. -->
+    @if (representantOffert()) {
     <mat-form-field appearance="outline">
       <mat-label i18n="@@espace.contacts.representantNom">Représentant légal : nom</mat-label>
       <input matInput maxlength="100" [ngModel]="brouillon().representantNom" (ngModelChange)="set('representantNom', $event)" name="representantNom" />
@@ -27,6 +31,7 @@
       <mat-label i18n="@@espace.contacts.representantTel">Représentant légal : téléphone</mat-label>
       <input matInput type="tel" maxlength="30" [ngModel]="brouillon().representantTelephone" (ngModelChange)="set('representantTelephone', $event)" name="representantTelephone" />
     </mat-form-field>
+    }
     <button matButton="filled" type="submit" [disabled]="sending()" i18n="@@espace.contacts.enregistrer">Enregistrer</button>
   </form>
   <app-status-message [text]="error()" tone="error" />

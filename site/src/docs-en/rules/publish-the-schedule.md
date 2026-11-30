@@ -27,7 +27,7 @@ An e-mail that the mail server refused is not mistaken for a silence: the acknow
 
 ## The acknowledgements
 
-On the published schedule, the staff member has an "I have read it and I will be there" button. On the organisation side, a column shows confirmed, reminded or silent, with the summary at the top of the page. Republishing only asks again for a confirmation from people whose timetable really changed.
+On the published schedule, the staff member has an "I have read my schedule and I will be there" button, then the date of their answer on every tab, "still valid" as long as a republication changes nothing for them. On the organisation side, a column shows confirmed, reminded or silent, with the summary at the top of the page. Republishing only asks again for a confirmation from people whose timetable really changed.
 
 ### Remind those who have not confirmed
 
