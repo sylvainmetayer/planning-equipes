@@ -136,6 +136,11 @@ class OidcSignInTest {
         call(bearer, "E1", "/api/comptes").statusCode(403);
         call(bearer, "E1", "/api/webhooks").statusCode(403);
         call(bearer, "E1", "/api/backups").statusCode(403);
+        given().header("X-Edition-Id", "E1")
+                .header("Authorization", bearer)
+                .post("/api/backups/manual")
+                .then()
+                .statusCode(403);
         call(bearer, "E1", "/api/historique/connexions").statusCode(403);
         given().header("X-Edition-Id", "E1")
                 .header("Authorization", bearer)

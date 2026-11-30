@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.demo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sylvain.planning.service.apikey.ApiKeyService;
+import dev.sylvain.planning.service.backup.BackupService;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.CompteTotpService;
@@ -28,7 +29,8 @@ class DemoInstanceStructuralTest {
             CompteTotpService.class,
             McpKeyService.class,
             ApiKeyService.class,
-            WebhookService.class);
+            WebhookService.class,
+            BackupService.class);
 
     /** Methods a demo instance keeps open, with the reason. */
     private static final Map<String, String> OPEN = Map.ofEntries(
@@ -56,6 +58,11 @@ class DemoInstanceStructuralTest {
             Map.entry("ApiKeyService#revoke", "removes a right, grants none"),
             Map.entry("ApiKeyService#invalidate", "forgets an in-memory cache"),
             Map.entry("ApiKeyService#withdrawForEdition", "removes a scope: an edition is gone, a key opens less"),
+            Map.entry("BackupService#scheduledBackup", "the nightly run, no caller"),
+            Map.entry("BackupService#run", "the nightly run's body, called by tests and the scheduler only"),
+            Map.entry("BackupService#lastConfiguredRun", "reads"),
+            Map.entry("BackupService#state", "reads"),
+            Map.entry("BackupService#setActive", "suspends the nightly run, changes no account nor right"),
             Map.entry("WebhookService#list", "reads"),
             Map.entry("WebhookService#deliveries", "reads"),
             Map.entry("WebhookService#delete", "removes, sends nothing"),

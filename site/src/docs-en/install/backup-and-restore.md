@@ -56,6 +56,10 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ## 2. Back up by hand
 
+Before an update or a risky step, the **"Back up now"** button of *Settings › Instance* takes a copy at once, without touching the server. It only appears when `BACKUP_DIR` names a directory, it is reserved for the instance administrators and refused on a demo instance. The copy is written in the background: you can leave the screen, which says "in progress" and then the success or the reason for the failure. It has a name of its own, `planning-manuel.dump`, which the nightly rotation neither counts nor removes; a new manual backup replaces the previous one, **only the last one is kept**. One backup is written at a time, the nightly one included: if the night falls during a manual backup, it waits for it for up to 30 minutes and then runs; past that delay, the night counts as a failed backup (shown, counted in the streak, alerted). Like the nightly copies, it is never downloadable: `scripts/restaurer.sh` lists it.
+
+From the server, by hand:
+
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T postgres \
   pg_dump -U festival -d festival --format=custom \

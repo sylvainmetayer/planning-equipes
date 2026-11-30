@@ -1233,6 +1233,9 @@ service.backup.BackupState.directory
 service.backup.BackupState.directoryError
 service.backup.BackupState.files
 service.backup.BackupState.lastRun
+service.backup.BackupState.manualFile
+service.backup.BackupState.manualRun
+service.backup.BackupState.manualRunning
 service.backup.BackupState.nextRun
 service.backup.BackupState.retention
 service.backup.BackupState.zone

@@ -101,6 +101,9 @@ describe('ParametresPage rendering', () => {
     ],
     directoryError: null,
     alertRecipientMissing: false,
+    manualRunning: false,
+    manualRun: { attemptedAt: null, succeeded: false, file: null, message: null },
+    manualFile: null,
   };
 
   async function rendre(
@@ -132,6 +135,16 @@ describe('ParametresPage rendering', () => {
           adminEmail: options.adminEmail === undefined ? 'admin@exemple.test' : options.adminEmail,
         }),
       backups: () => Promise.resolve(options.sauvegarde ?? SAUVEGARDE),
+      startManualBackup: () =>
+        Promise.resolve({
+          ...(options.sauvegarde ?? SAUVEGARDE),
+          manualRun: {
+            attemptedAt: '2026-03-09T10:00:00Z',
+            succeeded: false,
+            file: null,
+            message: 'pg_dump failed (exit 1): connection refused',
+          },
+        }),
       setBackupsActive: (active) =>
         Promise.resolve({
           ...(options.sauvegarde ?? SAUVEGARDE),
@@ -464,5 +477,39 @@ describe('ParametresPage rendering', () => {
 
     expect(adminApi.setBackupsActive).toHaveBeenCalledExactlyOnceWith(false);
     expect(notify).toHaveBeenCalled();
+  });
+
+  it('starts a manual backup through the server and shows why it failed', async () => {
+    await rendre({ onglet: 'Instance' });
+
+    const bouton = Array.from(carte('Sauvegarde automatique').querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('Sauvegarder maintenant'),
+    ) as HTMLButtonElement;
+    expect(bouton.classList.contains('write-action')).toBe(true);
+    bouton.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(adminApi.startManualBackup).toHaveBeenCalledOnce();
+    expect(text(carte('Sauvegarde automatique'))).toContain('connection refused');
+  });
+
+  it('offers no manual backup when the deployment configured no directory', async () => {
+    await rendre({
+      onglet: 'Instance',
+      sauvegarde: { ...SAUVEGARDE, configured: false, directory: null, files: [], nextRun: null },
+    });
+
+    expect(text(carte('Sauvegarde automatique'))).not.toContain('Sauvegarder maintenant');
+  });
+
+  it('disables the button while a manual backup is being written', async () => {
+    await rendre({ onglet: 'Instance', sauvegarde: { ...SAUVEGARDE, manualRunning: true } });
+
+    const bouton = Array.from(carte('Sauvegarde automatique').querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('Sauvegarder maintenant'),
+    ) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    expect(text(carte('Sauvegarde automatique'))).toContain('Sauvegarde en cours');
   });
 });

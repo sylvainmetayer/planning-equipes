@@ -21,6 +21,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param files          the dumps currently on disk, most recent first
  * @param directoryError why the directory could not be listed, {@code null}
  *                       when it could
+ * @param manualRunning  a « Sauvegarder maintenant » is being written
+ * @param manualRun      outcome of the last manual attempt since the process
+ *                       started ({@code attemptedAt} null when none)
+ * @param manualFile     the manual dump on disk, {@code null} when none
  * @param alertRecipientMissing a backup is configured but {@code MAIL_ADMIN} is
  *                       empty: a failed night alerts nobody, only this
  *                       screen shows it
@@ -36,4 +40,7 @@ public record BackupState(
         BackupRun lastRun,
         List<BackupFile> files,
         @Schema(nullable = true) String directoryError,
-        boolean alertRecipientMissing) {}
+        boolean alertRecipientMissing,
+        boolean manualRunning,
+        BackupRun manualRun,
+        @Schema(nullable = true) BackupFile manualFile) {}

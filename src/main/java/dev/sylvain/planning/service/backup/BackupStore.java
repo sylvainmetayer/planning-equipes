@@ -47,6 +47,13 @@ public record BackupStore(Path directory) {
     private static final Pattern PATTERN =
             Pattern.compile(Pattern.quote(PREFIX) + "\\d{8}-\\d{6}" + Pattern.quote(SUFFIX));
 
+    /**
+     * The manual backup: one file under a name the nightly pattern does not
+     * match, so the rotation never counts it nor removes it, and a new manual
+     * run replaces it — only the last one is kept.
+     */
+    static final String MANUAL_NAME = PREFIX + "manuel" + SUFFIX;
+
     static String fileName(LocalDateTime at) {
         return PREFIX + STAMP.format(at) + SUFFIX;
     }
@@ -77,7 +84,26 @@ public record BackupStore(Path directory) {
      * so a failed run leaves the directory exactly as it found it.
      */
     Path publish(LocalDateTime at, DumpWriter write) throws IOException {
-        Path target = directory.resolve(fileName(at));
+        return publishAs(fileName(at), write);
+    }
+
+    /** {@link #publish} under the manual name, replacing the previous manual dump. */
+    Path publishManual(DumpWriter write) throws IOException {
+        return publishAs(MANUAL_NAME, write);
+    }
+
+    /** The manual dump, empty when none was taken. */
+    Optional<BackupFile> manual() throws IOException {
+        Path path = directory.resolve(MANUAL_NAME);
+        if (!Files.isRegularFile(path)) {
+            return Optional.empty();
+        }
+        return Optional.of(new BackupFile(
+                MANUAL_NAME, Files.size(path), Files.getLastModifiedTime(path).toInstant()));
+    }
+
+    private Path publishAs(String name, DumpWriter write) throws IOException {
+        Path target = directory.resolve(name);
         Path partial = directory.resolve(target.getFileName() + PARTIAL_SUFFIX);
         try {
             write.writeTo(partial);
