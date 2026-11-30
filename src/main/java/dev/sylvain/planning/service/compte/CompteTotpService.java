@@ -13,7 +13,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -51,8 +50,15 @@ public class CompteTotpService {
     private final SecretCipher cipher;
     private final ConfigBranding branding;
 
+    private final java.time.InstantSource clock;
+
     @Inject
-    public CompteTotpService(CompteTotpRepository repository, SecretCipher cipher, ConfigBranding branding) {
+    public CompteTotpService(
+            CompteTotpRepository repository,
+            SecretCipher cipher,
+            ConfigBranding branding,
+            java.time.InstantSource clock) {
+        this.clock = clock;
         this.repository = repository;
         this.cipher = cipher;
         this.branding = branding;
@@ -104,7 +110,7 @@ public class CompteTotpService {
         }
         byte[] secret = Totp.newSecret();
         String sealed = cipher.encrypt(compte.id() + "|"
-                + Instant.now().plus(ENROLLMENT_VALIDITY).getEpochSecond() + "|" + Totp.base32(secret));
+                + clock.instant().plus(ENROLLMENT_VALIDITY).getEpochSecond() + "|" + Totp.base32(secret));
         String uri = Totp.uri(branding.productName(), compte.email(), secret);
         return new Enrollment(sealed, groups(Totp.base32(secret), 4), uri, qrPng(uri));
     }
@@ -114,13 +120,13 @@ public class CompteTotpService {
     public BackupCodes confirm(Compte compte, String enrolement, String code) {
         requireKey();
         String[] parts = open(enrolement);
-        if (!parts[0].equals(compte.id()) || Instant.now().getEpochSecond() > Long.parseLong(parts[1])) {
+        if (!parts[0].equals(compte.id()) || clock.instant().getEpochSecond() > Long.parseLong(parts[1])) {
             throw new BusinessError.Invalid("L'enrôlement a expiré : recommencez-le.");
         }
         long step = Totp.match(
                 Totp.fromBase32(parts[2]),
                 code == null ? "" : code.replaceAll("\\s", ""),
-                Instant.now().getEpochSecond(),
+                clock.instant().getEpochSecond(),
                 -1);
         if (step < 0) {
             throw new BusinessError.Invalid(
