@@ -99,6 +99,11 @@ export class AdminApi {
     return this.api.getPreservingHttpError<StatutSession>('/api/auth/me');
   }
 
+  /** The one read that renews the session: sent after a real gesture, never by a polling loop. */
+  keepAlive(): Promise<StatutSession> {
+    return this.api.getAsGesture<StatutSession>('/api/auth/me');
+  }
+
   /** The session's remaining time — a read that does not extend it (`SessionExpirationRoute`). */
   sessionExpiration(): Promise<SessionExpiration> {
     return this.api.get<SessionExpiration>('/api/auth/session/expiration');

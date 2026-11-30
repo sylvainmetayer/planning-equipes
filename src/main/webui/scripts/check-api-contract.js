@@ -42,6 +42,7 @@ const ts = require(join(RACINE, 'node_modules/typescript/lib/typescript.js'));
 const VERBES = {
   get: 'get',
   getPreservingHttpError: 'get',
+  getAsGesture: 'get',
   getResponse: 'get',
   downloadGet: 'get',
   downloadGetNamedByServer: 'get',

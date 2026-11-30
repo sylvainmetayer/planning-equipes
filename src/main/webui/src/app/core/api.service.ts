@@ -24,6 +24,14 @@ export class ApiService {
   }
 
   /**
+   * GET carrying the header that says a person's gesture asked for it: the
+   * only kind of read that renews the session (`SessionExpirationRoute`).
+   */
+  getAsGesture<T>(url: string): Promise<T> {
+    return this.run(this.http.get<T>(url, { headers: { 'X-User-Gesture': '1' } }));
+  }
+
+  /**
    * GET scoped to an explicit edition, bypassing the browser's ambient one —
    * the edition interceptor leaves a pre-set `X-Edition-Id` untouched.
    */

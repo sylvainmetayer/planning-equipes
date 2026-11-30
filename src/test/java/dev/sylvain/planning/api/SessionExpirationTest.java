@@ -65,9 +65,62 @@ class SessionExpirationTest {
         assertThat(lecture.statusCode()).isEqualTo(200);
         assertThat(lecture.jsonPath().getLong("secondesRestantes")).isBetween(8 * 3600L - 60, 8 * 3600L);
         assertThat(lecture.getHeaders().getValues("Set-Cookie")).noneMatch(c -> c.startsWith("planning-session="));
-        // The control: an ordinary call past the interval does renew it.
-        assertThat(get("/api/auth/me", cookie).getHeaders().getValues("Set-Cookie"))
+        // The control: a read a person's gesture triggered, past the interval, does renew it.
+        assertThat(gesture("/api/auth/me", cookie).getHeaders().getValues("Set-Cookie"))
                 .anyMatch(c -> c.startsWith("planning-session="));
+    }
+
+    /** The screen left open: its polling reads carry no gesture, so no answer renews the session. */
+    @Test
+    void anAutomaticReadDoesNotRenewTheSession() throws InterruptedException {
+        String cookie = signIn();
+        Thread.sleep(1500);
+
+        for (String path : new String[] {"/api/auth/me", "/api/machine-calcul", "/api/editions"}) {
+            Response lecture = get(path, cookie);
+            assertThat(lecture.statusCode()).as(path).isLessThan(500);
+            assertThat(lecture.getHeaders().getValues("Set-Cookie"))
+                    .as(path)
+                    .noneMatch(c -> c.startsWith("planning-session="));
+        }
+        // The cookie kept its value, so it is still the session's: nothing was lost by not renewing.
+        assertThat(get("/api/auth/me", cookie).statusCode()).isEqualTo(200);
+    }
+
+    /** A session that was only polled runs out at the deadline of the value it was given, not later. */
+    @Test
+    void theDeadlineOfAPolledSessionDoesNotMove() throws InterruptedException {
+        String cookie = signIn();
+        long first = get("/api/auth/session/expiration", cookie).jsonPath().getLong("secondesRestantes");
+        Thread.sleep(2500);
+        get("/api/auth/me", cookie);
+        long later = get("/api/auth/session/expiration", cookie).jsonPath().getLong("secondesRestantes");
+
+        assertThat(later).isLessThan(first);
+    }
+
+    @Test
+    void aWriteStillRenewsTheSession() throws InterruptedException {
+        String cookie = signIn();
+        Thread.sleep(1500);
+
+        Response ecriture = given().header("X-Edition-Id", "E1")
+                .cookie("planning-session", cookie)
+                .contentType("application/json")
+                .body("{}")
+                .when()
+                .put("/api/parametres/organisation");
+
+        // Whatever the answer (the body is empty on purpose), the write renewed the cookie.
+        assertThat(ecriture.getHeaders().getValues("Set-Cookie")).anyMatch(c -> c.startsWith("planning-session="));
+    }
+
+    private static Response gesture(String path, String cookie) {
+        return given().header("X-Edition-Id", "E1")
+                .header(SessionExpirationRoute.GESTURE_HEADER, "1")
+                .cookie("planning-session", cookie)
+                .when()
+                .get(path);
     }
 
     /** Behind the admin wall like the rest of the API: nothing to read without a session. */

@@ -48,6 +48,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `DB_PASSWORD` | *(aucun : obligatoire)* | Mot de passe PostgreSQL, partagé par l'application et le conteneur de base. Le mot de passe d'exemple refuse le démarrage. Défaut hors compose : `festival` (en dev : celui du `docker-compose.yml`) |
 | `ADMIN_PASSWORD` | *(aucun : obligatoire)* | Mot de passe du compte `admin`. Défaut hors compose : `admin`, qui refuse le démarrage en production, comme une valeur vide |
 | `SESSION_ENCRYPTION_KEY` | *(aucun : obligatoire)* | Clé d'au moins 16 caractères qui chiffre le cookie de session. Le compose la transmet à l'application sous le nom `QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY` ; sans clé fixe, les sessions tombent à chaque redémarrage |
+| `SESSION_IDLE_TIMEOUT` | `8H` | Délai sans geste de la personne au-delà duquel la session du formulaire se ferme (`8H`, `90M`…). L'interrogation automatique d'un écran ouvert ne la prolonge pas |
 | `PUBLIC_URL` | `http://localhost:8080` | URL publique de l'instance, imprimée comme lien « espace animateur » sur les PDF et dans les mails. Obligatoire dans le compose de production |
 | `MAIL_HOST` | `localhost` | Serveur SMTP. Obligatoire dans le compose de production |
 | `MAIL_FROM` | `planning-equipes@localhost` | Adresse expéditrice. Obligatoire dans le compose de production |
