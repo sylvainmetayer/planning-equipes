@@ -167,9 +167,8 @@ test.describe('espace animateur', () => {
     await page.getByRole('option').first().click();
     await ouvrirSelect(page, 'Échanger avec');
     await page.getByRole('option', { name: 'Bruno E2E' }).click();
-    await page.getByLabel('Motif').fill('rendez-vous médical');
-    await page.getByRole('button', { name: 'Ajouter à la liste' }).click();
-    await page.getByRole('button', { name: 'Soumettre mes demandes' }).click();
+    await page.getByLabel('Pourquoi ? (facultatif)').fill('rendez-vous médical');
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
     await expect(page.getByText('En attente du collègue').first()).toBeVisible();
 
     // --- Colleague side: Bruno agrees, the demande enters the admin queue. ---
@@ -234,8 +233,7 @@ test.describe('espace animateur', () => {
     await page.getByRole('option').first().click();
     await ouvrirSelect(page, 'Échanger avec');
     await page.getByRole('option', { name: 'Bruno E2E' }).click();
-    await page.getByRole('button', { name: 'Ajouter à la liste' }).click();
-    await page.getByRole('button', { name: 'Soumettre mes demandes' }).click();
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
     await expect(page.getByText('En attente du collègue').first()).toBeVisible();
 
     // Bruno agrees, then the admin refuses, with a reason.
@@ -264,8 +262,7 @@ test.describe('espace animateur', () => {
     await page.getByRole('option').first().click();
     await ouvrirSelect(page, 'Échanger avec');
     await page.getByRole('option', { name: 'Bruno E2E' }).click();
-    await page.getByRole('button', { name: 'Ajouter à la liste' }).click();
-    await page.getByRole('button', { name: 'Soumettre mes demandes' }).click();
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
     await page.getByRole('button', { name: 'Annuler cette demande' }).first().click();
     await expect(page.getByText('Demande annulée.')).toBeVisible();
     await expect(page.getByText('Annulée').first()).toBeVisible();

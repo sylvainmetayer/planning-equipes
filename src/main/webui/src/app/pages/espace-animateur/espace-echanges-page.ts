@@ -50,8 +50,8 @@ interface DemandeRow extends DemandeEchangeView {
 
 /**
  * The échange request form of the espace animateur (issue #165): the
- * animateur lists the créneaux they want to trade (poste + colleague + motif),
- * then submits the whole list at once. When they have nobody in mind — they
+ * animateur picks a créneau and a colleague and sends it in one gesture, or
+ * lists several (poste + colleague + motif) and sends them all at once. When they have nobody in mind — they
  * simply do not want that créneau — « qui peut me remplacer ? » searches every
  * viable way out (being freed, swapping on that same créneau, or trading it
  * against a colleague's seat on another day) and fills the form from the one
@@ -123,6 +123,11 @@ export class EspaceEchangesPage {
 
   protected readonly formulaireComplet = computed(() =>
     brouillonComplet(this.posteChoisi(), this.cibleId()),
+  );
+
+  /** What « Envoyer » sends: the list, and the form when it holds a demande. */
+  protected readonly aEnvoyer = computed(
+    () => this.brouillons().length + (this.formulaireComplet() ? 1 : 0),
   );
 
   /** True when the search stopped at its ceiling: the list is the best of what was tried, not everyone. */
@@ -319,8 +324,15 @@ export class EspaceEchangesPage {
     this.brouillons.set(retirerBrouillon(this.brouillons(), index));
   }
 
+  /** Sends the list, with the demande the form holds: one demande is one gesture. */
   protected async soumettre(): Promise<void> {
-    if (this.brouillons().length === 0 || this.envoiEnCours()) {
+    if (this.envoiEnCours()) {
+      return;
+    }
+    if (this.formulaireComplet()) {
+      this.ajouter();
+    }
+    if (this.brouillons().length === 0) {
       return;
     }
     this.envoiEnCours.set(true);

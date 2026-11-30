@@ -24,6 +24,19 @@
   font-weight: 500;
 }
 
+/* A demande received waits for my answer: a link to it, a 44 px target. */
+.espace-recues-bandeau {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font-weight: 500;
+}
+
 /* The marker itself is the way to its day: a text button, a 44 px target. */
 .espace-maintenant-lien {
   min-height: 2.75rem;

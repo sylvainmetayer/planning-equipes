@@ -216,7 +216,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
       id: 'demander-echange',
       icon: 'swap_horiz',
       question: $localize`:@@espace.aide.echange.question:Comment demander un échange ?`,
-      resume: $localize`:@@espace.aide.echange.resume:Depuis « Mes échanges » : montez votre liste de demandes, puis soumettez-la.`,
+      resume: $localize`:@@espace.aide.echange.resume:Depuis « Échanges » : une demande s'envoie d'un geste, plusieurs d'une liste.`,
       cible: 'echanges',
       blocks: [
         {
@@ -225,14 +225,14 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
             $localize`:@@espace.aide.echange.step1:Choisissez le créneau dont vous voulez vous libérer.`,
             $localize`:@@espace.aide.echange.step2:Choisissez le ou la collègue avec qui échanger.`,
             $localize`:@@espace.aide.echange.step3:Pour reprendre un de ses créneaux en contrepartie, désignez-le. Sans ce choix, l'échange ne porte que sur le vôtre.`,
-            $localize`:@@espace.aide.echange.step4:Indiquez un motif : c'est ce que lira l'organisation pour trancher.`,
-            $localize`:@@espace.aide.echange.step5:« Ajouter à la liste », puis recommencez si plusieurs créneaux sont concernés.`,
-            $localize`:@@espace.aide.echange.step6:« Soumettre mes demandes » : rien ne part avant ce bouton.`,
+            $localize`:@@espace.aide.echange.step4:Si vous le souhaitez, dites pourquoi : c'est ce que lira l'organisation pour trancher.`,
+            $localize`:@@espace.aide.echange.step5:Plusieurs créneaux concernés ? « Ajouter une autre demande », puis recommencez.`,
+            $localize`:@@espace.aide.echange.step6:« Envoyer » : rien ne part avant ce bouton, qui envoie aussi celle en cours de saisie.`,
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.echange.brouillon:Tant que vous n'avez pas soumis, la liste n'est qu'un brouillon : la croix retire une demande, et personne n'a encore rien reçu.`,
+          text: $localize`:@@espace.aide.echange.brouillon:Tant que vous n'avez pas envoyé, la liste n'est qu'un brouillon : la croix retire une demande, et personne n'a encore rien reçu.`,
         },
       ],
     },
@@ -329,7 +329,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.recues.intro:Les demandes qui vous sont adressées s'affichent en haut de « Échanges », sous « Demandes reçues ». Lisez le créneau qu'on vous propose de reprendre et, s'il y en a un, celui qu'on vous prend en contrepartie.`,
+          text: $localize`:@@espace.aide.recues.intro:Les demandes qui vous sont adressées s'affichent en haut de « Échanges », avant le formulaire, et « Planning » les annonce dès l'ouverture. Lisez le créneau qu'on vous propose de reprendre et, s'il y en a un, celui qu'on vous prend en contrepartie.`,
         },
         {
           kind: 'list',

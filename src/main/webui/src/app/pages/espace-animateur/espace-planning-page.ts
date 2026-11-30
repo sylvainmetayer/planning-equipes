@@ -236,6 +236,21 @@ export class EspacePlanningPage {
     }
   }
 
+  /* ------------------------- Échanges ------------------------- */
+
+  /** The demandes received still waiting for my answer — said at the top of every tab. */
+  protected readonly demandesEnAttente = computed(
+    () =>
+      this.espace.demandesRecues().filter((demande) => demande.statut === 'EN_ATTENTE_CIBLE')
+        .length,
+  );
+
+  /** The pinned « proposer un échange » leads somewhere: the foire is open and I hold a seat. */
+  protected readonly echangePossible = computed(() => {
+    const view = this.espace.view();
+    return !!view?.foireOuverte && view.postes.length > 0;
+  });
+
   /* ------------- Days with hours modified by a consigne (issue #4) ------------- */
 
   /** One line per consigne on a day this person works: the band, worded, and the motif. */

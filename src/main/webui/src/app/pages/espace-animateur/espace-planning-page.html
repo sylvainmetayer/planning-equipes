@@ -46,6 +46,21 @@
 }
 
 <!--
+  Une demande reçue attend la réponse de la personne : le collègue attend, et
+  l'organisation ne peut rien valider avant. Dès le premier écran, donc.
+-->
+@if (demandesEnAttente(); as nombre) {
+  <a class="espace-recues-bandeau" [routerLink]="['/animateur', espace.jeton(), 'echanges']">
+    <mat-icon inline>swap_horiz</mat-icon>
+    @if (nombre === 1) {
+      <span i18n="@@espace.planning.recuesUne">1 demande d'échange attend votre réponse</span>
+    } @else {
+      <span i18n="@@espace.planning.recues">{{ nombre }} demandes d'échange attendent votre réponse</span>
+    }
+  </a>
+}
+
+<!--
   La confirmation, sur les trois onglets : le bouton tant qu'elle est due, puis
   sa date — « toujours valable » quand une publication plus récente n'a rien
   changé pour la personne —, avec le geste d'empêchement à côté.
@@ -692,11 +707,14 @@
 <!--
   Épinglé en bas, à portée de pouce, sous les trois onglets : proposer un
   échange est l'action de cet espace, et elle ne doit pas dépendre de
-  l'onglet qu'on lit.
+  l'onglet qu'on lit. Seulement quand elle mène quelque part : la foire
+  ouverte et un poste à échanger.
 -->
-<div class="espace-action-epinglee">
-  <a matButton="filled" [routerLink]="['/animateur', espace.jeton(), 'echanges']">
-    <mat-icon>swap_horiz</mat-icon>
-    <span i18n="@@espace.planning.proposerEchange">Proposer un échange de créneau</span>
-  </a>
-</div>
+@if (echangePossible()) {
+  <div class="espace-action-epinglee">
+    <a matButton="filled" [routerLink]="['/animateur', espace.jeton(), 'echanges']">
+      <mat-icon>swap_horiz</mat-icon>
+      <span i18n="@@espace.planning.proposerEchange">Proposer un échange de créneau</span>
+    </a>
+  </div>
+}

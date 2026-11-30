@@ -20,7 +20,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
-import { EspaceAnimateurView, PauseAnimateurView, PosteAnimateurView } from '../../core/models';
+import {
+  DemandeEchangeView,
+  EspaceAnimateurView,
+  PauseAnimateurView,
+  PosteAnimateurView,
+} from '../../core/models';
 import { EspacePlanningPage } from './espace-planning-page';
 
 function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView {
@@ -89,6 +94,7 @@ function pause(overrides: Partial<PauseAnimateurView> = {}): PauseAnimateurView 
 
 describe('EspacePlanningPage — « Emporter mon planning »', () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
+  const recues = signal<DemandeEchangeView[]>([]);
   const espaceJeton = signal<string | null>('jeton-1');
   const regenerateSubscription = vi.fn(() => Promise.resolve(undefined));
   let fixture: ComponentFixture<EspacePlanningPage>;
@@ -117,6 +123,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
             jeton: espaceJeton,
             regenererAbonnement: regenerateSubscription,
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
+            demandesRecues: recues,
           },
         },
       ],
@@ -400,6 +407,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
  */
 describe("EspacePlanningPage — la page pendant l'événement", () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
+  const recues = signal<DemandeEchangeView[]>([]);
   let fixture: ComponentFixture<EspacePlanningPage>;
 
   async function rendre(quand: Date, vue: EspaceAnimateurView): Promise<void> {
@@ -419,6 +427,7 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
             jeton: signal<string | null>('jeton-1'),
             regenererAbonnement: vi.fn(() => Promise.resolve(undefined)),
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
+            demandesRecues: recues,
           },
         },
       ],

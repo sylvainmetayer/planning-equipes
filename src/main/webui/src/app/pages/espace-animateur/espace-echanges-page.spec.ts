@@ -545,6 +545,19 @@ describe('EspaceEchangesPage', () => {
       expect(espace.soumettre).not.toHaveBeenCalled();
     });
 
+    it('sends the one demande the form holds in a single gesture', async () => {
+      const page = createPage();
+      page['choisirPoste'](poste());
+      await page['choisirCible']('bob');
+
+      await page['soumettre']();
+
+      expect(espace.soumettre).toHaveBeenCalledExactlyOnceWith([
+        expect.objectContaining({ creneauId: 1, standId: 'tir', cibleId: 'bob' }),
+      ]);
+      expect(page['brouillons']()).toEqual([]);
+    });
+
     it('sends the batch as new demandes and clears it', async () => {
       const page = withOneDraft();
 
@@ -846,8 +859,20 @@ describe('EspaceEchangesPage rendering', () => {
 
     expect(racine().querySelector('.espace-form')).not.toBeNull();
     expect(racine().querySelector('.espace-foire-fermee')).toBeNull();
-    // Nothing picked yet: adding to the list must not be possible.
-    expect(bouton('Ajouter à la liste')!.disabled).toBe(true);
+    // Nothing picked yet: neither sending nor adding to the list is possible.
+    expect(bouton('Envoyer ma demande')!.disabled).toBe(true);
+    expect(bouton('Ajouter une autre demande')!.disabled).toBe(true);
+  });
+
+  it('puts the demandes received above the form', async () => {
+    espaceRecues.set([demande('d2', 'EN_ATTENTE_CIBLE', { demandeurId: 'bob', cibleId: 'alice' })]);
+    await rendre();
+
+    const recue = racine().querySelector('.espace-demande-recue')!;
+    const formulaire = racine().querySelector('.espace-form')!;
+    expect(
+      recue.compareDocumentPosition(formulaire) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('withdraws every action once the foire is closed, and says so', async () => {

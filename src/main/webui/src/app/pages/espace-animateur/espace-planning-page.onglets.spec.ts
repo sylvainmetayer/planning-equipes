@@ -8,7 +8,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@ang
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
-import { EspaceAnimateurView, PosteAnimateurView } from '../../core/models';
+import { DemandeEchangeView, EspaceAnimateurView, PosteAnimateurView } from '../../core/models';
 import { typologieColorClass } from '../../core/typologie-colors';
 import { EspacePlanningPage } from './espace-planning-page';
 
@@ -63,6 +63,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
 
 describe('EspacePlanningPage — les trois onglets', () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
+  const recues = signal<DemandeEchangeView[]>([]);
   let fixture: ComponentFixture<EspacePlanningPage>;
   let params: BehaviorSubject<ParamMap>;
 
@@ -91,6 +92,7 @@ describe('EspacePlanningPage — les trois onglets', () => {
             jeton: signal<string | null>('jeton-1'),
             regenererAbonnement: vi.fn(() => Promise.resolve(undefined)),
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
+            demandesRecues: recues,
           },
         },
         {
@@ -311,6 +313,31 @@ describe('EspacePlanningPage — les trois onglets', () => {
         '/animateur/jeton-1/echanges',
       );
     }
+  });
+
+  it('shows the pinned swap button only when the foire is open and a seat can be traded', async () => {
+    await rendre(view({ foireOuverte: false }));
+    expect(racine().querySelector('.espace-action-epinglee')).toBeNull();
+
+    await rendre(view({ postes: [], joursRepos: [] }));
+    expect(racine().querySelector('.espace-action-epinglee')).toBeNull();
+  });
+
+  /** A colleague waits for my answer: said on the first screen, with the way to it. */
+  it('says on the first screen that a demande received waits for my answer', async () => {
+    recues.set([
+      { id: 'd1', statut: 'EN_ATTENTE_CIBLE' } as DemandeEchangeView,
+      { id: 'd2', statut: 'ACCEPTEE' } as DemandeEchangeView,
+    ]);
+    await rendre(view(), { onglet: 'apercu' });
+
+    const bandeau = racine().querySelector('.espace-recues-bandeau')!;
+    expect(bandeau.textContent).toContain("1 demande d'échange attend votre réponse");
+    expect(bandeau.getAttribute('href')).toBe('/animateur/jeton-1/echanges');
+
+    recues.set([]);
+    await rendre(view());
+    expect(racine().querySelector('.espace-recues-bandeau')).toBeNull();
   });
 
   /**
