@@ -59,8 +59,8 @@ interface RaccourciGeneral {
 
       <h3 class="raccourcis-titre" i18n="@@shortcuts.grille.title">Dans une grille de saisie</h3>
       <p class="raccourcis-intro" i18n="@@shortcuts.grille.intro">
-        Les grilles « Horaires des stands » et « Compétences ». Rien n'est enregistré avant
-        « Enregistrer » : une reprise de trop s'annule avec les modifications.
+        La grille « Compétences ». Rien n'est enregistré avant « Enregistrer » : une reprise de
+        trop s'annule avec les modifications.
       </p>
       <dl class="raccourcis-liste">
         @for (raccourci of grille; track raccourci.touches) {
@@ -174,7 +174,7 @@ export class KeyboardShortcutsDialog {
   /**
    * Local to an entry grid, and only while the focus is in a cell — same
    * reasoning as the table ones above. The moves themselves are in
-   * `core/grille-saisie.ts`, shared by the two grids.
+   * `core/grille-saisie.ts`.
    */
   protected readonly grille: RaccourciGeneral[] = [
     {

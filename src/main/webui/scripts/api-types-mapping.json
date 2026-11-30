@@ -35,6 +35,7 @@
     "DeclarationAccessibilite": "AccessibiliteView",
     "AnimateurBanc": "AnimateurAvailability",
     "BancDeTouche": "CreneauAvailability",
+    "ApercuImport": "ImportPreview",
     "CibleImport": "ImportTargetView",
     "AppConfig": "ConfigView",
     "PerimetreReplanification": "ReplanificationScope",

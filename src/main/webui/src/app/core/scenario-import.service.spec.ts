@@ -28,6 +28,14 @@ function target(overrides: Partial<CibleImport> = {}): CibleImport {
     existe: false,
     editionNomFichier: null,
     editionNomExistant: null,
+    apercu: {
+      stands: 2,
+      standsNouveaux: 1,
+      standsSupprimes: ['Loup-Garou'],
+      animateurs: 3,
+      animateursNouveaux: 0,
+      animateursSupprimes: ['A7'],
+    },
     ...overrides,
   };
 }
@@ -111,7 +119,10 @@ describe('ScenarioImportService', () => {
         },
         {
           provide: ReferenceDataStore,
-          useValue: { reload: vi.fn(() => Promise.resolve(refreshed.push('referenceData'))) },
+          useValue: {
+            reload: vi.fn(() => Promise.resolve(refreshed.push('referenceData'))),
+            animateurs: signal([{ id: 'A7', prenom: 'Alice', nom: 'Martin' }]),
+          },
         },
         {
           provide: PlanningResolutionStore,
@@ -212,6 +223,16 @@ describe('ScenarioImportService', () => {
 
       expect(confirm.ask.mock.calls[0][0].message).toContain('Année 2026');
       expect(confirm.ask.mock.calls[0][0].danger).toBe(true);
+    });
+
+    it('says what the file brings and names what disappears with it', async () => {
+      await service.importer({ kind: 'name', name: 'edition-1708' });
+
+      const message = confirm.ask.mock.calls[0][0].message as string;
+      expect(message).toContain('Le fichier porte 2 stand(s) (1 nouveau(x), 1 supprimé(s)).');
+      expect(message).toContain('Il porte 3 animateur(s) (0 nouveau(x), 1 supprimé(s)).');
+      expect(message).toContain('Stands supprimés : Loup-Garou.');
+      expect(message).toContain('Animateurs supprimés : Alice Martin.');
     });
 
     it('announces an edition the file names but that has no id yet as one to create', async () => {

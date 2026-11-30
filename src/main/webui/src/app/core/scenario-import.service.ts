@@ -18,7 +18,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from './api.service';
 import { EditionStore } from './edition.store';
 import { errorMessage } from './error-message';
-import { messageImpactImport } from './impact-import';
+import { messageApercuImport, messageImpactImport } from './impact-import';
 import { NotificationService } from './notification.service';
 import { PlanSnapshotStore } from './plan-snapshot.store';
 import { PlanningResolutionStore } from './planning-resolution.store';
@@ -206,6 +206,14 @@ export class ScenarioImportService {
         // Counting is comfort, not safety: without it the dialog still warns.
       }
     }
+    // What the file brings first, then what the edition loses; the names of
+    // this browser's edition only — another edition's are not loaded here.
+    const animateurs = new Map(
+      importDansEditionCourante
+        ? this.referenceData.animateurs().map((each) => [each.id, `${each.prenom} ${each.nom}`])
+        : [],
+    );
+    lignes.push(messageApercuImport(target.apercu, (id) => animateurs.get(id) ?? id));
     lignes.push(messageImpactImport(impact, intitule, importDansEditionCourante));
     const confirme = await this.confirm.ask({
       title: $localize`:@@dataSetup.impact.titre:Importer et remplacer les données ?`,

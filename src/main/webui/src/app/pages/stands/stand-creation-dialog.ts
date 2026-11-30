@@ -6,6 +6,7 @@ import {
   inject,
   resource,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +17,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatStepperModule } from '@angular/material/stepper';
+import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { StandsApi } from '../../core/api/stands-api';
 import { injectGelReferentiel } from '../../core/gel-referentiel.store';
 import { NotificationService } from '../../core/notification.service';
@@ -84,6 +85,7 @@ export class StandCreationDialog {
   protected readonly editingLocked = inject(SolverJobService).editingLocked;
   protected readonly locationsFrozen = computed(() => this.gel.isFrozen('TYPOLOGIES_EMPLACEMENTS'));
   protected readonly newLocation = NEW_LOCATION;
+  private readonly stepper = viewChild(MatStepper);
 
   protected readonly nom = signal('');
   protected readonly code = signal('');
@@ -198,8 +200,12 @@ export class StandCreationDialog {
    * Writes the stand, then its row of the grid — unless the last step was left
    * as laid, which a new stand already is. Two calls: when the second fails,
    * the stand is kept and a retry sends its hours alone.
+   *
+   * `another`, « Créer et en ajouter un autre »: the wizard stays open on its
+   * first step for the next stand, its location, categories, headcounts and
+   * hours kept — ten similar stands are typed without laying them again.
    */
-  protected async create(): Promise<void> {
+  protected async create(another = false): Promise<void> {
     if (!this.identityValid() || !this.typologiesValid() || this.saving()) {
       return;
     }
@@ -229,7 +235,11 @@ export class StandCreationDialog {
         variant: 'success',
         timeout: 4000,
       });
-      this.dialogRef.close(id);
+      if (another) {
+        this.startAnother();
+      } else {
+        this.dialogRef.close(id);
+      }
     } catch (error) {
       if (id !== null) {
         this.hoursError.set(
@@ -239,6 +249,17 @@ export class StandCreationDialog {
       this.crud.reportError(error);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Back to the first step, the name and the code emptied, everything else kept. */
+  private startAnother(): void {
+    this.nom.set('');
+    this.code.set('');
+    this.createdId.set(null);
+    const stepper = this.stepper();
+    if (stepper) {
+      stepper.selectedIndex = 0;
     }
   }
 

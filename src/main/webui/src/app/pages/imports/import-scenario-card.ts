@@ -12,6 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
+import { PlanningApi } from '../../core/api/planning-api';
 import { errorPrefix } from '../../core/error-message';
 import { ScenarioImportService } from '../../core/scenario-import.service';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -55,6 +56,7 @@ export class ImportScenarioCard {
     viewChild.required<ElementRef<HTMLInputElement>>('scenarioFileInput');
   private readonly scenarioImport = inject(ScenarioImportService);
   private readonly jobs = inject(SolverJobService);
+  private readonly planningApi = inject(PlanningApi);
 
   protected pickScenarioFile(): void {
     this.fileInput().nativeElement.click();
@@ -67,10 +69,22 @@ export class ImportScenarioCard {
     }
     const content = await file.text();
     this.importing.set(true);
-    this.output.set(
-      $localize`:@@dataSetup.importingScenarioFile:Import de ${file.name}:fileName: en cours...`,
-    );
     try {
+      // Checked as soon as it is picked: a file the import would refuse says
+      // so here, and the one choice of a file serves both the check and the import.
+      const check = await this.planningApi.validateScenarioFile(content);
+      if (!check.valide) {
+        this.output.set(
+          [
+            $localize`:@@yamlValidator.invalid:${file.name}:fileName: contient ${check.erreurs.length}:count: erreur(s) :`,
+            ...check.erreurs,
+          ].join('\n'),
+        );
+        return;
+      }
+      this.output.set(
+        $localize`:@@dataSetup.importingScenarioFile:Import de ${file.name}:fileName: en cours...`,
+      );
       const outcome = await this.scenarioImport.importer({
         kind: 'file',
         fileName: file.name,
@@ -81,10 +95,13 @@ export class ImportScenarioCard {
         return;
       }
       this.output.set(
-        this.scenarioImport.recapitulatif(
-          outcome.result,
-          $localize`:@@dataSetup.scenarioFileImported:Scénario ${file.name}:fileName: importé : les données de référence sont peuplées.`,
-        ),
+        [
+          this.scenarioImport.recapitulatif(
+            outcome.result,
+            $localize`:@@dataSetup.scenarioFileImported:Scénario ${file.name}:fileName: importé : les données de référence sont peuplées.`,
+          ),
+          ...check.avertissements,
+        ].join('\n'),
       );
     } catch (error) {
       this.output.set(errorPrefix(error));

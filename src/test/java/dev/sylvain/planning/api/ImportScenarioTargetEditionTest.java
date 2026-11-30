@@ -2,8 +2,10 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
@@ -203,7 +205,13 @@ class ImportScenarioTargetEditionTest {
                 .statusCode(200)
                 .body("editionId", nullValue())
                 .body("editionNomFichier", equalTo(NOM_EDITION_CIBLE))
-                .body("existe", equalTo(false));
+                .body("existe", equalTo(false))
+                // An edition still to create holds nothing: everything the file carries is new.
+                .body("apercu.stands", equalTo(1))
+                .body("apercu.standsNouveaux", equalTo(1))
+                .body("apercu.animateurs", equalTo(1))
+                .body("apercu.animateursNouveaux", equalTo(1))
+                .body("apercu.standsSupprimes", empty());
         given().header("X-Edition-Id", "E1")
                 .when()
                 .get("/api/editions")
@@ -223,7 +231,30 @@ class ImportScenarioTargetEditionTest {
                 .statusCode(200)
                 .body("editionId", equalTo(editionId))
                 .body("existe", equalTo(true))
-                .body("editionNomExistant", equalTo(NOM_EDITION_CIBLE));
+                .body("editionNomExistant", equalTo(NOM_EDITION_CIBLE))
+                // The same file again: nothing new, nothing deleted.
+                .body("apercu.standsNouveaux", equalTo(0))
+                .body("apercu.animateursNouveaux", equalTo(0))
+                .body("apercu.animateursSupprimes", empty());
+
+        // Without its animateur, the file deletes the one the edition holds, named by id.
+        String sansAnimateur = SCENARIO.substring(0, SCENARIO.indexOf("animateurs:")) + "animateurs: []\n";
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/x-yaml; charset=UTF-8")
+                .body(sansAnimateur.getBytes(StandardCharsets.UTF_8))
+                .when()
+                .post("/api/reference-data/cible-scenario-fichier")
+                .then()
+                .statusCode(200)
+                .body("apercu.animateurs", equalTo(0))
+                .body("apercu.animateursSupprimes", hasSize(1));
+        // A preview draws no id: the edition still holds its one animateur, under the same id.
+        given().header("X-Edition-Id", editionId)
+                .when()
+                .get("/api/animateurs")
+                .then()
+                .statusCode(200)
+                .body("", hasSize(1));
     }
 
     @Test

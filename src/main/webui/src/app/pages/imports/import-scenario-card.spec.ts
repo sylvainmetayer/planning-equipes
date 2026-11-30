@@ -8,6 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditionsApi } from '../../core/api/editions-api';
+import { PlanningApi } from '../../core/api/planning-api';
 import { EtatGel } from '../../core/models';
 import { ScenarioImportService } from '../../core/scenario-import.service';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -38,6 +39,7 @@ describe('ImportScenarioCard', () => {
   const scenarioImport = { importer: vi.fn(), recapitulatif: vi.fn() };
   const editingLocked = signal(false);
   const gel = vi.fn<() => Promise<EtatGel[]>>();
+  const validateScenarioFile = vi.fn();
 
   let fixture: ComponentFixture<ImportScenarioCard>;
 
@@ -45,6 +47,8 @@ describe('ImportScenarioCard', () => {
     editingLocked.set(false);
     gel.mockReset();
     gel.mockResolvedValue([]);
+    validateScenarioFile.mockReset();
+    validateScenarioFile.mockResolvedValue({ valide: true, erreurs: [], avertissements: [] });
     scenarioImport.importer.mockReset();
     scenarioImport.recapitulatif.mockReset();
     scenarioImport.importer.mockResolvedValue({ status: 'imported', result: null });
@@ -60,6 +64,7 @@ describe('ImportScenarioCard', () => {
         { provide: ScenarioImportService, useValue: scenarioImport },
         { provide: SolverJobService, useValue: { editingLocked } },
         { provide: EditionsApi, useValue: { gel } },
+        { provide: PlanningApi, useValue: { validateScenarioFile } },
       ],
     });
   });
@@ -99,6 +104,21 @@ describe('ImportScenarioCard', () => {
       content: 'festival: {}',
     });
     expect(racine.textContent).toContain('festival.yaml');
+  });
+
+  it('checks the file as soon as it is picked, and imports nothing it would refuse', async () => {
+    validateScenarioFile.mockResolvedValue({
+      valide: false,
+      erreurs: ['stands[2] : typologie inconnue'],
+      avertissements: [],
+    });
+    const racine = await monter();
+
+    await choisirFichier(racine);
+
+    expect(validateScenarioFile).toHaveBeenCalledExactlyOnceWith('festival: {}');
+    expect(scenarioImport.importer).not.toHaveBeenCalled();
+    expect(racine.textContent).toContain('typologie inconnue');
   });
 
   it('says nothing when the operator declines the confirmation', async () => {

@@ -63,6 +63,7 @@ import {
   wishesOf,
   moveFrom,
   nextLevel,
+  planPasteByPerson,
   readTypologiesParam,
   saisie,
   writeCell,
@@ -386,15 +387,25 @@ export class CompetencesPage implements OnInit {
       return;
     }
     event.preventDefault();
-    const plan = planCollage(
+    // A first column naming people pairs each line with its person; otherwise by position.
+    const plan = planPasteByPerson(
       this.cells(),
       text,
-      { ligneId: active.animateurId, colonneId: active.typologieId },
-      this.animateurIdsAffiches(),
+      active.typologieId,
       this.typologieIdsAffiches(),
-      levelFromText,
-      accesGrilleCompetences,
-    );
+      this.store.animateurs(),
+    ) ?? {
+      ...planCollage(
+        this.cells(),
+        text,
+        { ligneId: active.animateurId, colonneId: active.typologieId },
+        this.animateurIdsAffiches(),
+        this.typologieIdsAffiches(),
+        levelFromText,
+        accesGrilleCompetences,
+      ),
+      inconnus: [] as string[],
+    };
     const noms = new Map(
       this.store.animateurs().map((animateur) => [animateur.id, animateurName(animateur)]),
     );
@@ -409,12 +420,21 @@ export class CompetencesPage implements OnInit {
         before: cellule.before ? this.libelleNiveau(cellule.before) : '',
         after: cellule.after ? this.libelleNiveau(cellule.after) : '',
       })),
-      refusals: plan.illisibles.map((value) => ({
-        row: '',
-        column: colonne,
-        value,
-        reason: $localize`:@@competences.collage.illisible:un niveau s'écrit 0 à 3, D, A, R ou en toutes lettres`,
-      })),
+      refusals: plan.illisibles
+        .map((value) => ({
+          row: '',
+          column: colonne,
+          value,
+          reason: $localize`:@@competences.collage.illisible:un niveau s'écrit 0 à 3, D, A, R, x ou en toutes lettres`,
+        }))
+        .concat(
+          plan.inconnus.map((value) => ({
+            row: value,
+            column: $localize`:@@competences.collage.personne:Personne`,
+            value,
+            reason: $localize`:@@competences.collage.inconnu:aucun animateur de ce nom ou de cette adresse, ligne laissée de côté`,
+          })),
+        ),
       unplaced: plan.horsGrille,
     });
     if (confirme) {

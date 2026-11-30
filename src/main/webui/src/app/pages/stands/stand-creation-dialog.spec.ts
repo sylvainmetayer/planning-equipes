@@ -103,4 +103,23 @@ describe('StandCreationDialog', () => {
     expect(standsApi.saveOpeningsGrid).not.toHaveBeenCalled();
     expect(dialogRef.close).toHaveBeenCalledWith('S9');
   });
+
+  it('stays open for another stand, keeping categories, location and hours', async () => {
+    const dialog = filled();
+    dialog['emplacementId'].set('E1');
+
+    await dialog['create'](true);
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(dialog['nom']()).toBe('');
+    expect(dialog['createdId']()).toBeNull();
+    expect(dialog['typologies']()).toEqual(['T1']);
+    expect(dialog['emplacementId']()).toBe('E1');
+    expect(dialog['windows']()[0].effectif).toBe(3);
+
+    dialog['nom'].set('Dixit');
+    await dialog['create'](true);
+    expect(store.save).toHaveBeenCalledTimes(2);
+    expect(standsApi.saveOpeningsGrid).toHaveBeenCalledTimes(2);
+  });
 });

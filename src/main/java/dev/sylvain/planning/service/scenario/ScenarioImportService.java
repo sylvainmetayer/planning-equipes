@@ -483,4 +483,84 @@ public class ScenarioImportService {
      */
     public record ScenarioImportOutcome(
             String editionId, String editionNom, Boolean editionCreee, List<String> avertissements) {}
+
+    /**
+     * What an import of {@code scenario} would do to the stands and animateurs
+     * of the edition it designates, nothing written: the figures of the
+     * confirmation, read the way the import reads them — the file's ids turned
+     * into the edition's by the same remap, no id drawn from a counter, and the
+     * stands kept those a seat names. An edition the file would create holds
+     * nothing yet, so everything in it is new.
+     */
+    public ImportPreview preview(ScenarioDto scenario) {
+        Optional<EditionCibleDto> cible = ScenarioYamlReader.edition(scenario);
+        if (cible.isEmpty()) {
+            return previewHere(scenario);
+        }
+        return editionService
+                .findForImport(cible.get().id(), cible.get().nom())
+                .map(edition -> editionContext.executeIn(edition.getId(), () -> previewHere(scenario)))
+                .orElseGet(() -> previewAgainst(scenario, ScenarioTargetIds.emptyPreview(), List.of(), Set.of()));
+    }
+
+    private ImportPreview previewHere(ScenarioDto scenario) {
+        Set<String> animateurs = new HashSet<>();
+        referenceDataService.listAnimateurs().forEach(animateur -> animateurs.add(animateur.getId()));
+        return previewAgainst(scenario, identifiants.preview(), referenceDataService.listStands(), animateurs);
+    }
+
+    private ImportPreview previewAgainst(
+            ScenarioDto scenario, ScenarioIdRemap.Edition edition, List<Stand> stands, Set<String> animateurs) {
+        var planning = ScenarioYamlReader.fromDto(
+                        ScenarioIdRemap.remap(scenario, edition), referenceDataService::getParametresLegaux)
+                .planning();
+        Set<String> standsFichier = new HashSet<>();
+        if (planning.getPostes() != null) {
+            planning.getPostes().stream()
+                    .filter(poste -> poste.getStand() != null)
+                    .forEach(poste -> standsFichier.add(poste.getStand().getId()));
+        }
+        Set<String> animateursFichier = new HashSet<>();
+        if (planning.getAnimateurs() != null) {
+            planning.getAnimateurs().forEach(animateur -> animateursFichier.add(animateur.getId()));
+        }
+        Set<String> standsExistants = new HashSet<>();
+        List<String> standsSupprimes = new ArrayList<>();
+        for (Stand stand : stands) {
+            standsExistants.add(stand.getId());
+            if (!standsFichier.contains(stand.getId())) {
+                standsSupprimes.add(
+                        stand.getNom() == null || stand.getNom().isBlank() ? stand.getId() : stand.getNom());
+            }
+        }
+        List<String> animateursSupprimes = animateurs.stream()
+                .filter(id -> !animateursFichier.contains(id))
+                .sorted()
+                .toList();
+        return new ImportPreview(
+                standsFichier.size(),
+                (int) standsFichier.stream()
+                        .filter(id -> !standsExistants.contains(id))
+                        .count(),
+                standsSupprimes.stream().sorted().toList(),
+                animateursFichier.size(),
+                (int) animateursFichier.stream()
+                        .filter(id -> !animateurs.contains(id))
+                        .count(),
+                animateursSupprimes);
+    }
+
+    /**
+     * What the file brings to its target edition, read before the import: how
+     * many stands and animateurs it carries, how many are new, and the ones
+     * the import deletes — stands by name, animateurs by id only, since the
+     * answer reaches the browser.
+     */
+    public record ImportPreview(
+            int stands,
+            int standsNouveaux,
+            List<String> standsSupprimes,
+            int animateurs,
+            int animateursNouveaux,
+            List<String> animateursSupprimes) {}
 }

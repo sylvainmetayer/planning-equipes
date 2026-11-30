@@ -6467,6 +6467,40 @@
         },
         "required" : [ "animateurs", "stands", "postes", "planningResolu", "demandesEchange", "demandesEnAttente", "verrous" ]
       },
+      "ImportPreview" : {
+        "type" : "object",
+        "properties" : {
+          "stands" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "standsNouveaux" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "standsSupprimes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "animateurs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "animateursNouveaux" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "animateursSupprimes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "stands", "standsNouveaux", "standsSupprimes", "animateurs", "animateursNouveaux", "animateursSupprimes" ]
+      },
       "ImportTargetView" : {
         "type" : "object",
         "properties" : {
@@ -6481,9 +6515,12 @@
           },
           "editionNomExistant" : {
             "type" : [ "string", "null" ]
+          },
+          "apercu" : {
+            "$ref" : "#/components/schemas/ImportPreview"
           }
         },
-        "required" : [ "editionId", "editionNomFichier", "existe", "editionNomExistant" ]
+        "required" : [ "editionId", "editionNomFichier", "existe", "editionNomExistant", "apercu" ]
       },
       "ImportedRow" : {
         "type" : "object",
