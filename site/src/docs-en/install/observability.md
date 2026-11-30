@@ -17,7 +17,8 @@ The **operating metrics**, in Prometheus format, are served on a separate port t
 The espace URL carries the access token, **a unique identifier of a person, often a minor**. The wall display's URL carries its own, which opens the day's named schedule to whoever holds it. Three safeguards, for both:
 
 - the Cloudflare beacon **is not loaded at all** on `/animateur/*` or `/mural/*`;
-- error reports are scrubbed **on both sides**, for pages (`/animateur/…`, `/mural/…`) and API calls (`/api/espace-animateur/…`, `/api/mural/…`). In the browser, `maskTokensEverywhere` walks the **whole** report (`beforeSend`, `beforeBreadcrumb`) rather than a list of fields: masking only `request.url` and `data.url` let through an internal page change (`data.from` / `data.to`) and an HTTP failure whose message contains the URL. On the server, `maskTokensInReport` does the same;
+- error reports are scrubbed **on both sides**, for pages (`/animateur/…`, `/mural/…`) and API calls (`/api/espace-animateur/…`, `/api/mural/…`). In the browser, `maskTokensEverywhere` walks the **whole** report (`beforeSend`, `beforeBreadcrumb`) rather than a list of fields: masking only `request.url` and `data.url` let through an internal page change (`data.from` / `data.to`) and an HTTP failure whose message contains the URL. On the server, `maskTokensInReport` does the same, and also masks any e-mail address (a relay's refusal often quotes the recipient's);
+- a refused send logs **its category** (address refused, relay unreachable…), never the exception's trace and so never the address the relay quotes in it; a failure that is not a relay's refusal (a bug) keeps its class and trace, without the exception's message;
 - `Referrer-Policy: same-origin` closes the outgoing-link channel.
 
 This is what makes true the sentence the privacy policy addresses to staff. **Every new sending path must preserve this property.**

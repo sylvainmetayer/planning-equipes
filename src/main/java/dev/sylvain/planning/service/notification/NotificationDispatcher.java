@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.notification;
 
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.mail.MailDeliveryOutcome;
+import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.mail.MailMetrics;
 import dev.sylvain.planning.service.mail.MailTemplates;
 import dev.sylvain.planning.service.push.PushChannel;
@@ -142,11 +143,12 @@ public class NotificationDispatcher {
                     animateurId);
             return Optional.of(MailDeliveryOutcome.SENT);
         } catch (RuntimeException e) {
-            Log.errorf(
+            MailDeliveryOutcome failed = MailDeliveryOutcome.failed(e);
+            MailFailureCategory.logFailure(
                     e,
-                    "Notification %s could not be delivered; the operation it describes stands",
+                    "Notification %s could not be delivered",
                     notification.getClass().getSimpleName());
-            return Optional.of(MailDeliveryOutcome.failed(e));
+            return Optional.of(failed);
         }
     }
 

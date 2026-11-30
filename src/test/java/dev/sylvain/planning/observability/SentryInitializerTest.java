@@ -39,6 +39,36 @@ class SentryInitializerTest {
     }
 
     @Test
+    void masksAnyEmailAddressInTheReport() {
+        assertThat(SentryInitializer.maskToken("550 5.1.1 <jean.dupont+x@mail.example.org>: rejected"))
+                .isEqualTo("550 5.1.1 <<adresse>>: rejected");
+        SentryEvent rapport = new SentryEvent();
+        SentryException exception = new SentryException();
+        exception.setValue("SMTPException: jean@example.org refused");
+        rapport.setExceptions(List.of(exception));
+
+        SentryInitializer.maskTokensInReport(rapport);
+
+        assertThat(rapport.getExceptions().get(0).getValue()).isEqualTo("SMTPException: <adresse> refused");
+    }
+
+    /** A long run of address characters with no {@code @} must not make the scrub quadratic. */
+    @Test
+    void theAddressMaskReturnsQuicklyOnAMegabyteWithoutAnAt() {
+        String huge = "a.b-c".repeat(200_000);
+
+        assertThat(java.time.Duration.ofNanos(timeNanos(() -> SentryInitializer.maskToken(huge))))
+                .isLessThan(java.time.Duration.ofSeconds(1));
+        assertThat(SentryInitializer.maskToken(huge)).isEqualTo(huge);
+    }
+
+    private static long timeNanos(Runnable action) {
+        long start = System.nanoTime();
+        action.run();
+        return System.nanoTime() - start;
+    }
+
+    @Test
     void laisseIntactCeQuiNePorteAucunJeton() {
         assertThat(SentryInitializer.maskToken("Connexion à la base perdue")).isEqualTo("Connexion à la base perdue");
         assertThat(SentryInitializer.maskToken((String) null)).isNull();

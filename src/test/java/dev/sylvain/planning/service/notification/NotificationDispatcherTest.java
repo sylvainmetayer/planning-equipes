@@ -107,6 +107,49 @@ class NotificationDispatcherTest {
         assertThatCode(() -> expediteur.surNotification(oneSubmission())).doesNotThrowAnyException();
     }
 
+    /**
+     * A relay's refusal quotes the recipient's address: the log line carries
+     * the category of the failure, never the exception and so never the address.
+     */
+    @Test
+    void aRefusedSendLogsItsCategoryButNotTheAddressItQuotes() {
+        expediteur = new NotificationDispatcher(
+                mails -> {
+                    throw new IllegalStateException("550 5.1.1 <jean.dupont@example.org>: Recipient address rejected");
+                },
+                redacteur,
+                MailTemplates.standalone(ProductName.neutral()),
+                new MailMetrics(registry),
+                ACTIVE_EDITION);
+        List<String> logged = new ArrayList<>();
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                logged.add(new java.util.logging.SimpleFormatter().format(record));
+                if (record.getThrown() != null) {
+                    logged.add(String.valueOf(record.getThrown().getMessage()));
+                }
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+        root.addHandler(handler);
+        try {
+            expediteur.surNotification(oneSubmission());
+        } finally {
+            root.removeHandler(handler);
+        }
+
+        String everything = String.join("\n", logged);
+        assertThat(everything).contains(MailFailureCategory.ADRESSE_REFUSEE.name());
+        assertThat(everything).doesNotContain("jean.dupont@example.org");
+    }
+
     /** Swallowed is not uncounted: the failure shows on the metrics, under the notification's template. */
     @Test
     void aSwallowedFailureIsStillCounted() {

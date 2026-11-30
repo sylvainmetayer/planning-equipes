@@ -151,4 +151,47 @@ class MailFailureCategoryTest {
         assertThat(MailFailureCategory.of(new IllegalStateException("could not open localhost:2525 in 2026")))
                 .isEqualTo(MailFailureCategory.AUTRE);
     }
+
+    /** What a failed send leaves in the log: the class and stack of a bug, never a mail server's quoted address. */
+    @Test
+    void aBugKeepsItsClassAndStackInTheLogButARefusalLeavesOnlyItsCategory() {
+        java.util.List<String> logged = new java.util.ArrayList<>();
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                logged.add(new java.util.logging.SimpleFormatter().format(record));
+                for (Throwable t = record.getThrown(); t != null; t = t.getCause()) {
+                    logged.add(t.toString());
+                }
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+        root.addHandler(handler);
+        try {
+            MailFailureCategory.logFailure(
+                    new IllegalStateException("render failed for jean.dupont@example.org", new NullPointerException()),
+                    "Failed to mail %s",
+                    "A1");
+            String bug = String.join("\n", logged);
+            logged.clear();
+            MailFailureCategory.logFailure(
+                    new IllegalStateException("550 5.1.1 <jean.dupont@example.org>: Recipient address rejected"),
+                    "Failed to mail %s",
+                    "A1");
+            String refusal = String.join("\n", logged);
+
+            assertThat(bug).contains("java.lang.IllegalStateException", "java.lang.NullPointerException");
+            assertThat(bug).contains("AUTRE").doesNotContain("jean.dupont@example.org");
+            assertThat(refusal).contains("ADRESSE_REFUSEE").doesNotContain("jean.dupont@example.org");
+            assertThat(refusal).doesNotContain("IllegalStateException");
+        } finally {
+            root.removeHandler(handler);
+        }
+    }
 }
