@@ -2,6 +2,7 @@ package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.journal.ActionJournalisee;
 import dev.sylvain.planning.service.journal.CatalogueActions;
@@ -71,6 +72,8 @@ public class HistoriqueResource {
 
     private final CompteService comptes;
 
+    private final ApiKeyService apiKeys;
+
     private final ReliableAuthorSince reliableSince;
 
     @Inject
@@ -80,8 +83,10 @@ public class HistoriqueResource {
             StaffingVerificationService verifications,
             LoginJournalService connexions,
             CompteService comptes,
+            ApiKeyService apiKeys,
             ReliableAuthorSince reliableSince) {
         this.comptes = comptes;
+        this.apiKeys = apiKeys;
         this.reliableSince = reliableSince;
         this.journal = journal;
         this.referenceData = referenceData;
@@ -342,11 +347,13 @@ public class HistoriqueResource {
                 .toList();
     }
 
-    /** Names joined at read time: animateurs, and the accounts an admin actor id designates. */
+    /** Names joined at read time: animateurs, the accounts an admin actor id designates, and the named API keys. */
     private Map<String, String> noms() {
         Map<String, String> noms = referenceData.listAnimateurs().stream()
                 .collect(Collectors.toMap(Animateur::getId, Animateur::nomAffiche, (a, b) -> a));
         comptes.list().forEach(c -> noms.putIfAbsent(c.id(), c.nom() != null ? c.nom() : c.email()));
+        // Revoked keys stay listed, so the line of a gesture they made keeps its name.
+        apiKeys.list().forEach(k -> noms.put(ApiKeyService.PRINCIPAL_PREFIX + k.id(), k.nom()));
         return noms;
     }
 
@@ -374,7 +381,7 @@ public class HistoriqueResource {
      * One line, ready to read.
      *
      * @param acteurNom  the actor's display name when they are an animateur
-     *                   still on the roster, {@code null} otherwise — resolved
+     *                   still on the roster, an account or a named API key, {@code null} otherwise — resolved
      *                   here and never stored
      * @param libelle    what the action says in French, from the catalogue
      * @param entiteNom  same as {@code acteurNom}, for what the action bore upon
