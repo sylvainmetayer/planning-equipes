@@ -856,7 +856,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   loaded may import it and the map view is never referenced outside that
   `@defer`; the tile
   layer, the attribution and the bundled icon paths are shared by
-  `shared/leaflet-base.ts`).
+  `shared/leaflet-base.ts`, which also links Leaflet's stylesheet — a
+  non-injected `leaflet.css` bundle of `angular.json`, out of the initial one).
   Dev-only: `@playwright/test`, `@axe-core/playwright` (the axe-core sweep of
   `e2e/accessibilite.spec.ts`, against a frozen per-screen baseline — see
   `site/src/docs/installer/accessibilite.md`), `vitest`, `@vitest/coverage-v8`
