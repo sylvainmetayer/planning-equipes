@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FeasibilityReport } from '../core/models';
 import { niveauDeCause, niveauProblemeLabel } from '../core/problemes';
 import { causesRestantesMessage, hardScoreNegativeMessage } from './feasibility-messages';
+import { EnSavoirPlus } from './en-savoir-plus';
 
 /** A still-violated hard constraint to list under the post-solve warning. */
 export interface HardIssue {
@@ -32,7 +33,7 @@ const MAX_CAUSES_AFFICHEES = 5;
  */
 @Component({
   selector: 'app-feasibility-banner',
-  imports: [MatCardModule, MatIconModule],
+  imports: [MatCardModule, MatIconModule, EnSavoirPlus],
   template: `
     @if (infeasibleReport(); as report) {
       <mat-card appearance="outlined" class="feasibility-banner">
@@ -57,6 +58,7 @@ const MAX_CAUSES_AFFICHEES = 5;
             @if (causesRestantes(); as restantes) {
               <p class="feasibility-restantes">{{ restantes }}</p>
             }
+            <app-en-savoir-plus section="lire-les-resultats" />
           </div>
         </mat-card-content>
       </mat-card>
@@ -73,6 +75,7 @@ const MAX_CAUSES_AFFICHEES = 5;
                 }
               </ul>
             }
+            <app-en-savoir-plus section="lire-les-resultats" />
           </div>
         </mat-card-content>
       </mat-card>

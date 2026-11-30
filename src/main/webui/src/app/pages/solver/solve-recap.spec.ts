@@ -13,6 +13,7 @@ import { ProblemesStore } from '../../core/problemes.store';
 import { SolverJobService } from '../../core/solver-job.service';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { SolveRecap } from './solve-recap';
+import { provideRouter } from '@angular/router';
 
 describe('SolveRecap', () => {
   const snapshots = { restaurer: vi.fn() };
@@ -40,6 +41,7 @@ describe('SolveRecap', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: PlanSnapshotStore, useValue: snapshots },
         { provide: PlanningResolutionStore, useValue: resolution },
         { provide: PlanningStateService, useValue: planningState },

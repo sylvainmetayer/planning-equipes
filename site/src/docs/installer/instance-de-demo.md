@@ -27,7 +27,7 @@ Le mode refuse aussi, avec un message qui commence par « Instance de démonstra
 
 Comme aucun e-mail ne part, l'espace animateur affiche à l'écran le code d'accès qu'il aurait envoyé : le lien de l'espace, son jeton, reste la seule clé.
 
-Il accepte les mots de passe d'exemple (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) qu'une instance ordinaire refuse au démarrage. Chaque page, la connexion comprise, porte un bandeau qui dit que les données sont fictives et remises à zéro à :00 et :30.
+Il accepte les mots de passe d'exemple (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) qu'une instance ordinaire refuse au démarrage. Chaque page, la connexion comprise, porte un bandeau qui dit que les données sont fictives et remises à zéro à :00 et :30, et qui mène au guide [Découvrir en dix minutes](../regles/decouvrir-en-dix-minutes.md), écrit sur ces mêmes données.
 
 ## Les variables
 

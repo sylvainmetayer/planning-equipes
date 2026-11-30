@@ -75,6 +75,7 @@ import {
   readOngletRegles,
   rulesOfBloc,
 } from './regles';
+import { EnSavoirPlus } from '../../shared/en-savoir-plus';
 
 /** Called lazily (never at module scope): the level of a rule in the words of the screen. */
 function niveauLabel(niveau: NiveauContrainte): string {
@@ -153,6 +154,7 @@ function importanceLabel(importance: Importance): string {
 @Component({
   selector: 'app-regles-page',
   imports: [
+    EnSavoirPlus,
     AdHocConstraintsPage,
     ConsignesPage,
     FeasibilityBanner,

@@ -26,7 +26,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDialog } from '@angular/material/dialog';
 import {
-  ActivatedRouteSnapshot,
   IsActiveMatchOptions,
   NavigationEnd,
   Router,
@@ -78,6 +77,7 @@ import { PageFocusService } from '../core/page-focus.service';
 import { DernieresAdresses, cheminDe, ficheQuittee } from '../core/dernieres-adresses';
 import { GelInvitation } from '../core/gel-invitation';
 import { PhaseEditionActions } from '../shared/phase-edition-actions';
+import { aideSectionOf } from '../core/aide-section';
 
 /**
  * Admin shell: Material toolbar, navigation drawer listing every admin page,
@@ -385,19 +385,7 @@ export class AdminShell {
 
   /** The guide's section of the screen on display: its tab's own when `aideOnglets` names it, else the route's. */
   private sectionAide(): string | undefined {
-    let snapshot: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
-    let section: string | undefined;
-    // The address bar, not the snapshot: an in-page tab switch only replaces the URL.
-    const onglet =
-      new URLSearchParams(this.location.path().split('?')[1] ?? '').get('onglet') ?? undefined;
-    while (snapshot) {
-      const byTab = (snapshot.data['aideOnglets'] as Record<string, string> | undefined)?.[
-        onglet ?? ''
-      ];
-      section = byTab ?? (snapshot.data['aide'] as string | undefined) ?? section;
-      snapshot = snapshot.firstChild;
-    }
-    return section;
+    return aideSectionOf(this.router.routerState.snapshot.root, this.location.path());
   }
 
   /**

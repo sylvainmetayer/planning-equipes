@@ -8,14 +8,25 @@
 // Built from a function, never a constant: `$localize` only resolves once
 // `main.ts` has loaded the translation catalog.
 
+import { APP_VERSION } from '../../../version';
 import { HelpLink, HelpSection } from '../help-section';
 
 /** The id of the short help of a screen (or of a tab): what the routes' `data` names. */
 export const SCREEN_PREFIX = 'ecran-';
 
-/** The guide of the site a screen is written up in, one message per page since its address differs per language. */
-function guide(page: string): HelpLink {
-  return { href: page, label: $localize`:@@aide.ecran.guide:Guide du site` };
+/**
+ * The guide of the site a screen is written up in, one message per page since its
+ * address differs per language. The site follows the latest version: the label
+ * says so, and which one runs here.
+ */
+export function guide(page: string, titre?: string): HelpLink {
+  const version = APP_VERSION;
+  return {
+    href: page,
+    label: titre
+      ? $localize`:@@aide.ecran.guide.nomme:Guide du site : ${titre}:titre: (dernière version ; ici ${version}:version:)`
+      : $localize`:@@aide.ecran.guide:Guide du site (dernière version ; ici ${version}:version:)`,
+  };
 }
 
 const guides = {
@@ -91,6 +102,16 @@ const guides = {
     guide(
       $localize`:@@aide.ecran.guide.editions:https://planning.sylvain.dev/docs/regles/enchainer-les-editions/`,
     ),
+  relire: () =>
+    guide(
+      $localize`:@@aide.ecran.guide.relire:https://planning.sylvain.dev/docs/regles/relire-et-retoucher/`,
+      $localize`:@@aide.ecran.guide.relire.titre:Relire et retoucher le planning`,
+    ),
+  espace: () =>
+    guide(
+      $localize`:@@aide.ecran.guide.espace:https://planning.sylvain.dev/docs/regles/espace-animateur/`,
+      $localize`:@@aide.ecran.guide.espace.titre:L'espace des animateurs`,
+    ),
   outils: () =>
     guide(
       $localize`:@@aide.ecran.guide.outils:https://planning.sylvain.dev/docs/regles/outils-de-l-organisateur/`,
@@ -104,7 +125,7 @@ type Row = [
   route: string,
   queryParams: Record<string, string> | undefined,
   detail: string[],
-  guide: GuideKey,
+  guide: GuideKey | GuideKey[],
   title: string,
   answers: string,
   gesture: string,
@@ -121,7 +142,9 @@ function screenHelp(key: string, row: Row): HelpSection {
       label: $localize`:@@aide.ecran.detail:Guide détaillé`,
     });
   }
-  links.push(guides[guideKey]());
+  for (const key of [guideKey].flat()) {
+    links.push(guides[key]());
+  }
   return {
     id: SCREEN_PREFIX + key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase()),
     icon,
@@ -259,7 +282,7 @@ export function buildScreenSections(): HelpSection[] {
       '/journee',
       undefined,
       ['consulter'],
-      'consulter',
+      ['consulter', 'relire'],
       $localize`:@@aide.ecran.planning.title:Planning`,
       $localize`:@@aide.ecran.planning.repond:Qui est où : le plan calculé, jour par jour, par stand, par personne ou sur la carte.`,
       $localize`:@@aide.ecran.planning.geste:Choisissez le jour et la vue ; cliquez sur un siège pour le relire ou le retoucher sans casser une règle.`,
@@ -389,7 +412,7 @@ export function buildScreenSections(): HelpSection[] {
       '/publication',
       { onglet: 'envoyer' },
       ['relecture'],
-      'publier',
+      ['publier', 'espace'],
       $localize`:@@aide.ecran.envoyer.title:Envoyer`,
       $localize`:@@aide.ecran.envoyer.repond:Qui a reçu quelle version du planning, et qui l'a confirmée.`,
       $localize`:@@aide.ecran.envoyer.geste:Publiez, envoyez à tous ou à quelques personnes seulement, puis relancez ceux qui n'ont pas confirmé.`,

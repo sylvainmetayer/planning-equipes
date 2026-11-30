@@ -3,6 +3,7 @@ titre: Les règles du jeu
 pour: Organisez votre équipe, de la préparation au jour J, tâche par tâche.
 docs:
   - fil-d-une-edition
+  - decouvrir-en-dix-minutes
   - preparer-edition
   - calendrier-et-horaires
   - animateurs-et-competences
@@ -28,7 +29,7 @@ docs:
 
 Vous organisez une équipe pour un événement : ces guides vous accompagnent de la première édition au jour J, une tâche à la fois.
 
-Si vous découvrez Planning Équipes, commencez par [le fil d'une édition](fil-d-une-edition.md) : il montre les six moments d'une édition et dit où se trouve chaque écran. Sinon, partez de ce que vous voulez faire.
+Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en [dix minutes](decouvrir-en-dix-minutes.md), puis lisez [le fil d'une édition](fil-d-une-edition.md) : il montre les six moments d'une édition et dit où se trouve chaque écran. Sinon, partez de ce que vous voulez faire.
 
 ## Je prépare mon événement
 

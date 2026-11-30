@@ -45,8 +45,10 @@ for (const { adresse, section, titre } of ECRANS) {
     const carte = page.locator(`#${section}`);
     await expect(carte).toBeVisible();
     await expect(carte.getByRole('heading', { name: titre, exact: true })).toBeVisible();
-    // The way on: the guide of the site, in a new tab.
-    await expect(carte.getByRole('link', { name: 'Guide du site' })).toHaveAttribute(
+    // The way on: the guide of the site, in a new tab, which says it follows the latest version.
+    await expect(
+      carte.getByRole('link', { name: /^Guide du site \(dernière version ; ici / }),
+    ).toHaveAttribute(
       'href',
       /^https:\/\/planning\.sylvain\.dev\/(en\/)?docs\/(regles|rules)\/[a-z-]+\/$/,
     );

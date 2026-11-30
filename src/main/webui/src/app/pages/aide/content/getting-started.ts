@@ -6,6 +6,7 @@
 // only resolves once `main.ts` has loaded the translation catalog.
 
 import { HelpSection } from '../help-section';
+import { guide } from './ecrans';
 import { lienSolve, lienDisponibilites } from './liens';
 
 export function buildGettingStartedSections(): HelpSection[] {
@@ -89,6 +90,10 @@ export function buildGettingStartedSections(): HelpSection[] {
         lienSolve(),
         { route: '/echanges', label: $localize`:@@nav.link.echanges:Échanges` },
         { route: '/parametres', label: $localize`:@@nav.link.parametres:Paramètres` },
+        guide(
+          $localize`:@@aide.ecran.guide.decouvrir:https://planning.sylvain.dev/docs/regles/decouvrir-en-dix-minutes/`,
+          $localize`:@@demo.decouvrir:Découvrir en dix minutes`,
+        ),
       ],
     },
     {

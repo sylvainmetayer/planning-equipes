@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FeasibilityBanner } from './feasibility-banner';
 import type { CauseInfaisabilite, FeasibilityReport } from '../core/models';
+import { provideRouter } from '@angular/router';
 
 function cause(overrides: Partial<CauseInfaisabilite> = {}): CauseInfaisabilite {
   return {
@@ -42,7 +43,9 @@ describe('FeasibilityBanner', () => {
   let fixture: ComponentFixture<FeasibilityBanner>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection(), provideRouter([])],
+    });
     fixture = TestBed.createComponent(FeasibilityBanner);
   });
 

@@ -1,6 +1,7 @@
 <h2 mat-dialog-title>{{ formTitle() }}</h2>
 <form (ngSubmit)="save()">
 <mat-dialog-content class="consigne-form">
+  <p class="calendar-meta"><app-en-savoir-plus section="consignes" /></p>
   @if (formDraft.found(); as found) {
     @if (!editingLocked()) {
       <app-draft-banner [savedAt]="found.savedAt" [conflict]="formDraft.conflict()"
