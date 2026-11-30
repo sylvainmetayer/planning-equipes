@@ -15,7 +15,7 @@
     }
     <button matButton type="button" [disabled]="typologiesFiltrees().length === 0" (click)="exportList()">
       <mat-icon>download</mat-icon>
-      <ng-container i18n="@@referentiel.exporterListe">Exporter cette liste</ng-container>
+      <ng-container i18n="@@referentiel.exporterListe">Exporter les lignes affichées</ng-container>
     </button>
     <app-table-filter [(value)]="filtre" [matches]="typologiesFiltrees().length" [total]="store.typologies().length"
                       (enterTable)="navigation.focusCurrent()" />

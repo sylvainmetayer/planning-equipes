@@ -5,7 +5,7 @@ Vous lisez le planning calculé par jour, par stand, par personne ou sur la cart
 ## Se repérer dans la page
 
 - Le jour se choisit sur un mini-mois dépliable dont chaque case dit ses sièges vides, sa relecture, son verrou et sa consigne. « Aujourd'hui » est la date du serveur.
-- Quatre vues : **Jour**, **Stand**, **Personne**, **Carte**, avec les mêmes filtres (stand, animateur, emplacement, typologie) d'une vue à l'autre ; saisissez deux lettres pour chercher.
+- Quatre vues : **Jour**, **Stand**, **Personne**, **Carte**, avec les mêmes filtres (stand, animateur, lieu, typologie) d'une vue à l'autre ; saisissez deux lettres pour chercher.
 - Un compteur de relecture (sièges vides et pauses sans relais) mène aux problèmes du Diagnostic. La consigne du jour tient en une ligne.
 - En tête, l'état de la publication : « n personne(s) à prévenir » quand le plan enregistré a changé depuis la dernière publication (le chiffre de *Diffuser*), « Jamais publié » avant la première ; rien quand le plan en place est celui qui est publié. « Publier » mène à *Diffuser*, où l'envoi se confirme ; rien ne part depuis le Planning.
 - « Imprimer » met la journée entière sur papier. Le menu « Plus » mène au lien de l'affichage mural (« Afficher sur la TV »), pose une consigne sur la journée et actualise. « Légende » déplie ce que disent les couleurs et les touches du clavier.
@@ -16,7 +16,7 @@ Vous lisez le planning calculé par jour, par stand, par personne ou sur la cart
 
 La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **tableau** (`vue=jour&mode=tableau` dans l'adresse), ouvert par défaut sur un téléphone, où les filtres se replient derrière « Filtrer ». La barre de relecture et l'état de la journée restent là dans les deux modes ([Relire et retoucher le planning](relire-et-retoucher.md)).
 
-- **Tableau** : un stand par ligne avec son emplacement, un créneau par colonne, un nom par étiquette ; sièges vides en rouge, stand fermé en gris. Chaque nom et chaque siège vide ouvre le panneau du siège pour corriger à la main ; au clavier, le tableau est un seul arrêt de tabulation, les flèches le parcourent et Entrée ouvre.
+- **Tableau** : un stand par ligne avec son lieu, un créneau par colonne, un nom par étiquette ; sièges vides en rouge, stand fermé en gris. Chaque nom et chaque siège vide ouvre le panneau du siège pour corriger à la main ; au clavier, le tableau est un seul arrêt de tabulation, les flèches le parcourent et Entrée ouvre.
 - **Rail** : la même journée vue par personne, une ligne par animateur, ses vacations placées dans le temps, les pauses légales posées dessus (en rouge sans relais) et des lignes vides pour qui reste mobilisable. Chaque vacation ouvre le panneau du siège, d'où « Vers un autre siège… » la confie à une autre personne ou l'échange avec la sienne.
 - **À pourvoir** : dans les deux modes, une ligne épinglée sous les heures liste les sièges vides du jour, chacun à son horaire avec son stand, et reste visible quand les lignes défilent. Un clic ouvre le panneau du siège, qui cherche qui peut le tenir. Elle suit les filtres Stand et Animateur, et disparaît quand tout est pourvu.
 - **Pourvus / besoin** : en pied du rail, heure par heure, les sièges tenus sur les sièges ouverts au plus fort de l'heure, ceux que compte le besoin en animateurs ; une case où il manque du monde est en rouge, marquée d'un triangle. La ligne suit le filtre Stand et ignore le filtre Animateur.
@@ -25,7 +25,7 @@ La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **
 
 Une ligne par stand, une colonne par journée (la semaine du jour choisi, ce jour seul, ou tout l'événement en couleur seule). Chaque case montre les personnes qui tiennent les sièges, ou leurs compteurs (2/2), colorée selon sa couverture (pourvue, partielle, vide) ; un stand fermé ce jour-là se distingue d'un stand vide. À droite, les sièges à pourvoir et pourvus, la part des heures-sièges tenue et les heures ; en pied, les totaux de chaque journée.
 
-Second rendu, la **répartition des heures** : un rectangle par stand, d'autant plus grand que le stand demande d'heures-sièges, coloré selon la part tenue (rayé sous 80 %), que l'on regroupe par emplacement ou par typologie et que l'on restreint à une semaine ou à un jour. Un clic agrandit un groupe, un second ouvre la journée du stand.
+Second rendu, la **répartition des heures** : un rectangle par stand, d'autant plus grand que le stand demande d'heures-sièges, coloré selon la part tenue (rayé sous 80 %), que l'on regroupe par lieu ou par typologie et que l'on restreint à une semaine ou à un jour. Un clic agrandit un groupe, un second ouvre la journée du stand.
 
 ## Personne
 
@@ -35,6 +35,6 @@ Une ligne par animateur, une colonne par journée (comme dans la vue Stand). Cha
 
 ## Carte
 
-La journée sur la carte des emplacements, avec un curseur temporel. Chaque lieu est coloré selon que ses stands y sont ouverts et pourvus, ouverts avec des places vides, ou ouverts sans personne, et porte le nombre de personnes présentes à cette heure-là. Une grille lieu × tranche horaire (ou lieu × jour, au pic de chaque journée) dit combien de monde se trouve où, pour dimensionner l'encadrement et la logistique d'un lieu.
+La journée sur la carte des lieux, avec un curseur temporel. Chaque lieu est coloré selon que ses stands y sont ouverts et pourvus, ouverts avec des places vides, ou ouverts sans personne, et porte le nombre de personnes présentes à cette heure-là. Une grille lieu × tranche horaire (ou lieu × jour, au pic de chaque journée) dit combien de monde se trouve où, pour dimensionner l'encadrement et la logistique d'un lieu.
 
 Le planning par typologie, les pauses et repas et la synthèse par personne ne sont plus sur cette page : ils sont dans les onglets *Besoin en animateurs*, *Repas et pauses* et *Charge* du Diagnostic. Ce qui a bougé depuis la dernière publication se lit dans *Diffuser*, onglet *Envoyer*, et ce que le dernier calcul a réécrit dans le résultat de l'onglet *Calculer*.

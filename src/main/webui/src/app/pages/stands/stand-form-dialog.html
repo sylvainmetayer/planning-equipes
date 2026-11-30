@@ -60,7 +60,7 @@
   <p class="field-error span-2" id="stand-typologies-erreur" role="alert" i18n="@@stands.typologiesRequises">Un stand est toujours rattaché à au moins une typologie de jeu : choisissez-en une.</p>
 }
 <mat-form-field appearance="outline" class="span-2">
-  <mat-label i18n="@@stands.field.emplacement">Emplacement</mat-label>
+  <mat-label i18n="@@stands.field.emplacement">Lieu</mat-label>
   <mat-select name="emplacement" [disabled]="editingLocked()"
               [ngModel]="draft().emplacementId" (ngModelChange)="chooseLocation($event)">
     <mat-option [value]="null" i18n="@@stands.field.noEmplacement">Aucun</mat-option>

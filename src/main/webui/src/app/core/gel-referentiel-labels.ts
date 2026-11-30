@@ -12,7 +12,7 @@ export function familyLabel(family: FreezeFamily): string {
     case 'CRENEAUX':
       return $localize`:@@gel.famille.creneaux:Créneaux`;
     case 'TYPOLOGIES_EMPLACEMENTS':
-      return $localize`:@@gel.famille.typologiesEmplacements:Typologies et emplacements`;
+      return $localize`:@@gel.famille.typologiesEmplacements:Typologies et lieux`;
     case 'COMPETENCES':
       return $localize`:@@gel.famille.competences:Compétences des animateurs`;
   }

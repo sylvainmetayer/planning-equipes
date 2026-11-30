@@ -814,7 +814,7 @@ export class AnimateursPage implements OnInit {
     });
   }
 
-  /** What « Exporter cette liste » writes: the people as displayed, never their birth date. */
+  /** What « Exporter les lignes affichées » writes: the people as displayed, never their birth date. */
   private exportColumns(): CsvColumn<Animateur>[] {
     const typologies = typologieLabels(this.store.typologies());
     return [
@@ -865,7 +865,7 @@ export class AnimateursPage implements OnInit {
   }
 
   /**
-   * « Exporter cette liste »: the rows as displayed — filtered, sorted — built
+   * « Exporter les lignes affichées »: the rows as displayed — filtered, sorted — built
    * in the browser. A nominative export leaves a line in the history
    * (`site/src/docs/installer/rgpd.md`), and the server never sees this file: the export is
    * announced first, and nothing is saved when the announcement fails.

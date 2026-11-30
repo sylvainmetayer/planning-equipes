@@ -65,7 +65,7 @@ public class IntendanceRepasAnalyzer {
     private static Emplacement emplacementInconnu() {
         Emplacement emplacement = new Emplacement();
         emplacement.setId("");
-        emplacement.setNom("Emplacement non renseigné");
+        emplacement.setNom("Lieu non renseigné");
         return emplacement;
     }
 

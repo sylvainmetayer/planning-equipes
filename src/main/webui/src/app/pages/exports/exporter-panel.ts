@@ -85,7 +85,7 @@ export class ExporterPanel implements OnInit {
       },
       {
         target: 'EMPLACEMENTS' as const,
-        libelle: $localize`:@@nav.link.emplacements:Emplacements`,
+        libelle: $localize`:@@nav.link.emplacements:Lieux`,
         fichier: 'emplacements.csv',
         total: volumes.EMPLACEMENTS ?? 0,
       },

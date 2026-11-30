@@ -132,7 +132,7 @@ export function coherenceLink(ligne: CoherenceIssue): LienEtat {
     return {
       route: '/stands',
       queryParams: { emplacement: 'aucun' },
-      libelle: $localize`:@@accueil.coherence.lien.sansEmplacement:Stands sans emplacement`,
+      libelle: $localize`:@@accueil.coherence.lien.sansEmplacement:Stands sans lieu`,
     };
   }
   const id = ligne.objetId;

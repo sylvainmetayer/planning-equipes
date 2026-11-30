@@ -246,7 +246,7 @@ public final class ConstraintCatalog {
                             + "re-annoncer. Verrouillez ce qui doit tenir, ou montez l'importance de la règle."),
             Map.entry(
                     LIMITER_EMPLACEMENTS_PAR_JOUR,
-                    "Trop d'allers-retours entre emplacements dans la journée : relevez le plafond dans "
+                    "Trop d'allers-retours entre lieux dans la journée : relevez le plafond dans "
                             + "Paramètres › Organisation, ou baissez son importance."),
             Map.entry(
                     ARRIVEE_GROUPEE,
@@ -255,7 +255,7 @@ public final class ConstraintCatalog {
                             + "Paramètres › Organisation, ou montez son importance."),
             Map.entry(
                     TRAJET_INSUFFISANT_ENTRE_POSTES,
-                    "Le battement ne laisse pas le temps de marcher d'un emplacement à l'autre : élargissez "
+                    "Le battement ne laisse pas le temps de marcher d'un lieu à l'autre : élargissez "
                             + "le battement ou rapprochez les stands — ou ajustez la vitesse de marche, le facteur "
                             + "de détour et la tolérance dans Paramètres › Organisation."),
             Map.entry(
@@ -735,14 +735,14 @@ public final class ConstraintCatalog {
                     Niveau.MEDIUM,
                     CATEGORIE_QUALITE,
                     "Entre deux créneaux consécutifs, éviter de faire basculer un animateur vers un stand dont "
-                            + "l'emplacement est éloigné (> 300 m à vol d'oiseau) de celui du créneau précédent.",
-                    "Changements d'emplacement éloignés"),
+                            + "le lieu est éloigné (> 300 m à vol d'oiseau) de celui du créneau précédent.",
+                    "Changements de lieu éloignés"),
             new ConstraintDefinition(
                     TRAJET_INSUFFISANT_ENTRE_POSTES,
                     Niveau.MEDIUM,
                     CATEGORIE_QUALITE,
                     "Entre deux postes d'un même animateur le même jour, séparés par un battement, sur deux "
-                            + "emplacements différents : le battement doit laisser le temps d'aller de l'un à "
+                            + "lieux différents : le battement doit laisser le temps d'aller de l'un à "
                             + "l'autre à pied (distance à vol d'oiseau × facteur de détour ÷ vitesse de marche). "
                             + "Chaque minute manquante au-delà de la tolérance est pénalisée. Deux postes qui se "
                             + "touchent restent l'affaire de eviterChangementEmplacementEloigne : une paire n'est "
@@ -752,10 +752,10 @@ public final class ConstraintCatalog {
                     LIMITER_EMPLACEMENTS_PAR_JOUR,
                     Niveau.MEDIUM,
                     CATEGORIE_QUALITE,
-                    "Sur une même journée, limiter le nombre d'emplacements distincts visités par un animateur "
+                    "Sur une même journée, limiter le nombre de lieux distincts visités par un animateur "
                             + "(plafond réglable, 3 par défaut) : au-delà, la journée est dispersée quelles que "
                             + "soient les distances.",
-                    "Emplacements visités dans la journée"),
+                    "Lieux visités dans la journée"),
             new ConstraintDefinition(
                     "eviterEnchainementStandsEpuisants",
                     Niveau.MEDIUM,

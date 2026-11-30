@@ -19,7 +19,7 @@
     }
     <button matButton type="button" [disabled]="emplacementsFiltres().length === 0" (click)="exportList()">
       <mat-icon>download</mat-icon>
-      <ng-container i18n="@@referentiel.exporterListe">Exporter cette liste</ng-container>
+      <ng-container i18n="@@referentiel.exporterListe">Exporter les lignes affichées</ng-container>
     </button>
     <app-table-filter [(value)]="filtre" [matches]="emplacementsFiltres().length"
                       [total]="store.emplacements().length"
@@ -108,7 +108,7 @@
     }
     @if (store.emplacements().length === 0) {
       <app-empty-state [addDisabled]="creationLocked()" (add)="openCreate()">
-        <ng-container i18n="@@emplacements.empty">Un emplacement est le lieu où se tient un stand, repéré sur la carte : saisissez-les avant de les rattacher aux stands.</ng-container>
+        <ng-container i18n="@@emplacements.empty">Un lieu est l'endroit où se tient un stand, repéré sur la carte : saisissez-les avant de les rattacher aux stands.</ng-container>
       </app-empty-state>
     } @else if (emplacementsFiltres().length === 0) {
       <p class="empty-hint" i18n="@@filter.noMatch">Aucune ligne ne correspond au filtre.</p>

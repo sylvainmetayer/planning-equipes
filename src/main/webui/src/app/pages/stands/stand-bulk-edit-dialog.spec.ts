@@ -239,7 +239,7 @@ describe('StandBulkEditDialog', () => {
     );
     expect(champs.map((champ) => nomAccessible(root(fixture), champ))).toEqual([
       'Action',
-      'Emplacement',
+      'Lieu',
       'Action',
       'Typologies de jeu',
       'Effectif minimum',

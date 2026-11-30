@@ -21,7 +21,7 @@ Un badge signale une typologie **orpheline** (proposée par un stand, maîtrisé
 
 ## Placer vos stands sur la carte (les lieux)
 
-Les **lieux** sont les emplacements géolocalisés rattachés aux stands, pour éviter les déplacements lointains d'un créneau à l'autre. Dans *Stands*, onglet *Lieux*, une carte les montre avec leurs stands ; déplacez un marqueur à la souris pour enregistrer sa position. Un lieu se crée aussi depuis le formulaire d'un stand.
+Les **lieux** sont les endroits géolocalisés rattachés aux stands, pour éviter les déplacements lointains d'un créneau à l'autre. Dans *Stands*, onglet *Lieux*, une carte les montre avec leurs stands ; déplacez un marqueur à la souris pour enregistrer sa position. Un lieu se crée aussi depuis le formulaire d'un stand.
 
 ## Ajouter un stand
 
@@ -37,11 +37,11 @@ La fiche d'un stand réunit aussi ses sièges après calcul et l'historique de s
 
 ## Changer de phase quand la préparation est terminée
 
-Une édition avance par phases : Préparation, Prêt à calculer, Publiée, Terminée. En Préparation, tout se modifie. Dès « Prêt à calculer », le référentiel est figé : stands, créneaux, typologies, emplacements et compétences des animateurs ne se modifient plus par aucun chemin (formulaire, modification en masse, import, assistant), et les champs figés s'affichent en lecture seule avec un cadenas.
+Une édition avance par phases : Préparation, Prêt à calculer, Publiée, Terminée. En Préparation, tout se modifie. Dès « Prêt à calculer », le référentiel est figé : stands, créneaux, typologies, lieux et compétences des animateurs ne se modifient plus par aucun chemin (formulaire, modification en masse, import, assistant), et les champs figés s'affichent en lecture seule avec un cadenas.
 
 Pour changer de phase, ouvrez l'accueil (ligne « Phase de l'édition ») ou Administrer › Éditions : les quatre phases y sont côte à côte, et chaque changement demande une confirmation qui dit ce que la nouvelle phase fige ou ouvre. Tout retour en arrière est permis : repasser en Préparation rouvre le référentiel, et l'application rappelle si le planning est déjà publié.
 
-La première publication fait passer l'édition en Publiée : la structure (stands, créneaux, typologies, emplacements) y reste figée, mais les fiches des animateurs se modifient de nouveau. Pour un changement de dernière minute, comme ajouter un stand la veille, « Débloquer la structure » la rouvre sans quitter la phase (un bandeau le rappelle) ; la publication suivante la refige d'elle-même, ou « Refiger » à la main. Dans toutes les phases, les disponibilités, les ajustements, les verrous et les consignes restent libres.
+La première publication fait passer l'édition en Publiée : la structure (stands, créneaux, typologies, lieux) y reste figée, mais les fiches des animateurs se modifient de nouveau. Pour un changement de dernière minute, comme ajouter un stand la veille, « Débloquer la structure » la rouvre sans quitter la phase (un bandeau le rappelle) ; la publication suivante la refige d'elle-même, ou « Refiger » à la main. Dans toutes les phases, les disponibilités, les ajustements, les verrous et les consignes restent libres.
 
 ## Et ensuite
 

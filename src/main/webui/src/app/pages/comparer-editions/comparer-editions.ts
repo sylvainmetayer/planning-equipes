@@ -47,7 +47,7 @@ export function familyTitle(family: DeltaFamily): string {
     case 'TYPOLOGIE':
       return $localize`:@@comparerEditions.famille.typologies:Typologies`;
     case 'EMPLACEMENT':
-      return $localize`:@@comparerEditions.famille.emplacements:Emplacements`;
+      return $localize`:@@comparerEditions.famille.emplacements:Lieux`;
     case 'JOURNEE_TYPE':
       return $localize`:@@comparerEditions.famille.journeesTypes:Gabarits`;
     case 'CRENEAU':
@@ -127,7 +127,7 @@ export function fieldLabel(field: string): string {
     reserveMajeurs: $localize`:@@comparerEditions.champ.reserveMajeurs:majeurs seulement`,
     premium: $localize`:@@comparerEditions.champ.premium:premium`,
     niveauEffort: $localize`:@@comparerEditions.champ.effort:effort`,
-    emplacement: $localize`:@@comparerEditions.champ.emplacement:emplacement`,
+    emplacement: $localize`:@@comparerEditions.champ.emplacement:lieu`,
     indisponibilites: $localize`:@@comparerEditions.champ.fermetures:fermetures datées`,
     ouvertures: $localize`:@@comparerEditions.champ.ouvertures:ouvertures datées`,
     horaires: $localize`:@@comparerEditions.champ.horaires:horaires`,
@@ -214,7 +214,7 @@ function familyPart(
     case 'TYPOLOGIE':
       return $localize`:@@comparerEditions.resume.typologies:${signed(net)}:n: typologies`;
     case 'EMPLACEMENT':
-      return $localize`:@@comparerEditions.resume.emplacements:${signed(net)}:n: emplacements`;
+      return $localize`:@@comparerEditions.resume.emplacements:${signed(net)}:n: lieux`;
     default:
       return null;
   }

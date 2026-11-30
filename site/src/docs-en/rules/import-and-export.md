@@ -32,7 +32,7 @@ By default the import adds and updates without deleting anyone, and completes th
 
 ## Export
 
-The *Export* tab offers two forms: the ZIP archive, one CSV per reference set (game categories, locations, stands, timeslots, templates, staff), each one tickable, of which only the staff's can be imported again; and the scenario file, the whole edition in a single file, which allows copying an edition onto another, replaying one year's calendar the next, or correcting in bulk then importing again. Each reference data list also offers "Export this list", which downloads as CSV what the table shows.
+The *Export* tab offers two forms: the ZIP archive, one CSV per reference set (game categories, locations, stands, timeslots, templates, staff), each one tickable, of which only the staff's can be imported again; and the scenario file, the whole edition in a single file, which allows copying an edition onto another, replaying one year's calendar the next, or correcting in bulk then importing again. Each reference data list also offers "Export the rows shown", which downloads as CSV what the table shows, filters included.
 
 ## Archive a finished edition
 

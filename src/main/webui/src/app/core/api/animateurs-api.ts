@@ -52,7 +52,7 @@ export class AnimateursApi {
   }
 
   /**
-   * Announces « Exporter cette liste » before the browser saves the file: the
+   * Announces « Exporter les lignes affichées » before the browser saves the file: the
    * CSV is built on screen and never reaches the server, so this call is what
    * leaves the history its export line.
    */

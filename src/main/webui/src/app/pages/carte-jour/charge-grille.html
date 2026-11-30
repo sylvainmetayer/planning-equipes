@@ -19,7 +19,7 @@
       <caption class="visually-hidden">{{ caption() }}</caption>
       <thead>
         <tr>
-          <th scope="col" class="charge-grille-lieu" i18n="@@carteJour.charge.column.emplacement">Emplacement</th>
+          <th scope="col" class="charge-grille-lieu" i18n="@@carteJour.charge.column.emplacement">Lieu</th>
           @for (colonne of colonnes(); track colonne.cle) {
             <th scope="col" [class.charge-grille-courante]="colonne.courante"
                 [attr.aria-current]="colonne.courante ? 'time' : null">{{ colonne.libelle }}</th>

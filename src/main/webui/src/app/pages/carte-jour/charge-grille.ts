@@ -183,8 +183,8 @@ export class ChargeGrille {
 
   protected readonly caption = computed(() =>
     this.portee() === 'evenement'
-      ? $localize`:@@carteJour.charge.caption.evenement:Charge par emplacement : une ligne par emplacement, une colonne par journée, chaque case le pic de la journée`
-      : $localize`:@@carteJour.charge.caption.jour:Charge par emplacement : une ligne par emplacement, une colonne par tranche horaire de la journée`,
+      ? $localize`:@@carteJour.charge.caption.evenement:Charge par lieu : une ligne par lieu, une colonne par journée, chaque case le pic de la journée`
+      : $localize`:@@carteJour.charge.caption.jour:Charge par lieu : une ligne par lieu, une colonne par tranche horaire de la journée`,
   );
 
   /** Roving tabindex: one Tab stop for the table, the arrows inside it. */

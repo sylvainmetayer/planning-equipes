@@ -118,7 +118,7 @@ test("la carte de la journée change d'état quand le curseur se déplace", asyn
   const contenu = page.locator('#contenu');
   // The day opens at 09:00 — its first opening, rounded to the hour.
   await ouvrirJourDeLaFixture(page);
-  await expect(contenu).toContainText('Emplacements à cette heure-là');
+  await expect(contenu).toContainText('Lieux à cette heure-là');
 
   // 10:00: the morning stand and the unlocated one are open and staffed, the
   // evening one is closed — but only one of the two has a place on the map.
@@ -169,7 +169,7 @@ test('la carte dessine les emplacements et garde les stands non situés à côt�
   // The stand tied to no emplacement is listed, with the reason.
   const nonSitues = page.locator('[data-test="carte-jour-non-situes"]');
   await expect(nonSitues).toContainText('Stand nomade');
-  await expect(nonSitues).toContainText('rattaché à aucun emplacement');
+  await expect(nonSitues).toContainText('rattaché à aucun lieu');
 
   await page.context().close();
 });

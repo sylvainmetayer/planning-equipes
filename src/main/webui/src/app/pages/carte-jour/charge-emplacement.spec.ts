@@ -116,7 +116,7 @@ describe('loadByEmplacement', () => {
   it('keeps the stands with no emplacement in a row of their own, last', () => {
     const charges = loadByEmplacement(journee(), 10 * 60, [PLACE, HALLE]);
     expect(charges.map((charge) => charge.emplacementId)).toEqual(['HALLE', 'PLACE', null]);
-    expect(charges[2]).toMatchObject({ nom: 'Sans emplacement', presents: 1, situe: false });
+    expect(charges[2]).toMatchObject({ nom: 'Sans lieu', presents: 1, situe: false });
   });
 
   it('says a place without coordinates is off the map, and still counts it', () => {

@@ -29,11 +29,11 @@ export function phaseLabel(phase: EditionPhase): string {
 export function phaseEffect(phase: EditionPhase): string {
   switch (phase) {
     case 'PREPARATION':
-      return $localize`:@@phase.effet.preparation:Tout est modifiable : stands, créneaux, typologies, emplacements et compétences des animateurs.`;
+      return $localize`:@@phase.effet.preparation:Tout est modifiable : stands, créneaux, typologies, lieux et compétences des animateurs.`;
     case 'CALCUL':
-      return $localize`:@@phase.effet.calcul:Stands, créneaux, typologies, emplacements et compétences des animateurs sont figés. Disponibilités, souhaits, ajustements, verrous et consignes restent ouverts.`;
+      return $localize`:@@phase.effet.calcul:Stands, créneaux, typologies, lieux et compétences des animateurs sont figés. Disponibilités, souhaits, ajustements, verrous et consignes restent ouverts.`;
     case 'PUBLIEE':
-      return $localize`:@@phase.effet.publiee:Structure figée (stands, créneaux, typologies, emplacements), compétences des animateurs modifiables. « Débloquer la structure » la rouvre jusqu'à la prochaine publication.`;
+      return $localize`:@@phase.effet.publiee:Structure figée (stands, créneaux, typologies, lieux), compétences des animateurs modifiables. « Débloquer la structure » la rouvre jusqu'à la prochaine publication.`;
     case 'TERMINEE':
       return $localize`:@@phase.effet.terminee:L'événement est fini : tout est figé, comme en « Prêt à calculer ».`;
   }

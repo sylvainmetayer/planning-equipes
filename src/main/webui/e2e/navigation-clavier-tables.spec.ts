@@ -134,7 +134,7 @@ test.describe('navigation clavier des tables de référence', () => {
 
     // Tab still works, and how far away the first row sits is measured rather
     // than assumed. Thirteen stops, in order: « Effacer le filtre »,
-    // « Filtrer », « Exporter cette liste », « Réinitialiser la vue »,
+    // « Filtrer », « Exporter les lignes affichées », « Réinitialiser la vue »,
     // « Tout sélectionner », the six sortable headers (Nom, Âge / régime,
     // Compétences, Indispos, Postes — the seeded plan shows it —, Accusé de
     // réception), the acknowledgement help button, then the row.

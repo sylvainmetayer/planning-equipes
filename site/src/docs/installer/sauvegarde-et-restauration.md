@@ -31,7 +31,7 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ### Suivre l'état de la sauvegarde
 
-*Paramètres › Instance* montre l'emplacement, la rétention, la prochaine sauvegarde, les fichiers présents et le compte rendu de la dernière tentative, succès comme échec. Un interrupteur la **suspend** ; seul `BACKUP_DIR` la met en service.
+*Paramètres › Instance* montre le dossier, la rétention, la prochaine sauvegarde, les fichiers présents et le compte rendu de la dernière tentative, succès comme échec. Un interrupteur la **suspend** ; seul `BACKUP_DIR` la met en service.
 
 **Une nuit en échec prévient l'administration par e-mail** : `MAIL_ADMIN` reçoit la date de la tentative, la raison, la date de la dernière sauvegarde réussie et le nombre de nuits consécutives en échec. Un second message part à la première réussite suivante.
 

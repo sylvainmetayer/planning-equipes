@@ -453,7 +453,7 @@ describe('EmplacementsPage table', () => {
     // Its actions are the empty state's alone: the header leaves them out.
     expectOnlyInEmptyState(racine(), ['Ajouter']);
     expect(racine().querySelector('.empty-state')!.textContent).toContain(
-      'Un emplacement est le lieu où se tient un stand',
+      "Un lieu est l'endroit où se tient un stand",
     );
 
     await rendre([emplacement('hall', { nom: 'Hall A' })]);
@@ -481,7 +481,7 @@ describe('EmplacementsPage table', () => {
     gel = [
       {
         famille: 'TYPOLOGIES_EMPLACEMENTS',
-        libelle: 'Typologies & emplacements',
+        libelle: 'Typologies & lieux',
         fige: true,
         figeLe: '2026-07-01T08:00:00Z',
       },

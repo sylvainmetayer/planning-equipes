@@ -715,7 +715,7 @@ export function construireProblemes(
       niveau: 'AVERTISSEMENT',
       source: 'TRAJETS',
       titre: $localize`:@@problemes.trajets.titre:Enchaînements serrés`,
-      message: $localize`:@@problemes.trajets.message:${count}:count: enchaînement(s) entre deux emplacements ne laissent pas le temps de marcher de l'un à l'autre, ou le prennent sur la pause. Élargissez le battement, ou rapprochez les stands.`,
+      message: $localize`:@@problemes.trajets.message:${count}:count: enchaînement(s) entre deux lieux ne laissent pas le temps de marcher de l'un à l'autre, ou le prennent sur la pause. Élargissez le battement, ou rapprochez les stands.`,
       details: tightWalks.map(
         (walk) =>
           `${walk.date ?? ''} · ${labelOf(nomsAnimateurs, walk.animateurId ?? '')} · ${labelOf(nomsStands, walk.fromStandId ?? '')} → ${labelOf(nomsStands, walk.toStandId ?? '')} · ${walkLabel(walk)}`,

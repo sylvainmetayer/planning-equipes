@@ -180,7 +180,7 @@ export class EmplacementsPage extends ReferenceTablePage<Emplacement> implements
         });
       },
       ressource: 'emplacements',
-      libelle: () => $localize`:@@emplacements.entityLabel:Emplacement`,
+      libelle: () => $localize`:@@emplacements.entityLabel:Lieu`,
       name: (emplacement) => emplacement.nom,
       libellePluriel: labelEmplacementsPluriel,
       sortValues: {
@@ -277,7 +277,7 @@ export class EmplacementsPage extends ReferenceTablePage<Emplacement> implements
       'emplacements',
       { ...emplacement, latitude: move.latitude, longitude: move.longitude },
       emplacement.id,
-      $localize`:@@emplacements.entityLabel:Emplacement`,
+      $localize`:@@emplacements.entityLabel:Lieu`,
       { text: emplacement.nom || emplacement.id },
     );
     if (!saved) {

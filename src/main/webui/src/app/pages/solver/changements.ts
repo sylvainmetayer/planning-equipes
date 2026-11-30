@@ -19,8 +19,8 @@ const FAMILY_LABELS: Record<string, () => [singulier: string, pluriel: string]> 
     $localize`:@@changements.famille.creneaux:créneaux`,
   ],
   EMPLACEMENT: () => [
-    $localize`:@@changements.famille.emplacement:emplacement`,
-    $localize`:@@changements.famille.emplacements:emplacements`,
+    $localize`:@@changements.famille.emplacement:lieu`,
+    $localize`:@@changements.famille.emplacements:lieux`,
   ],
   TYPOLOGIE: () => [
     $localize`:@@changements.famille.typologie:typologie`,

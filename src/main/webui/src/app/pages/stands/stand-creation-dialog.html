@@ -49,7 +49,7 @@
     <mat-step>
       <ng-template matStepLabel><ng-container i18n="@@stands.creation.lieu">Lieu</ng-container></ng-template>
       <mat-form-field appearance="outline" class="stand-creation-lieu">
-        <mat-label i18n="@@stands.field.emplacement">Emplacement</mat-label>
+        <mat-label i18n="@@stands.field.emplacement">Lieu</mat-label>
         <mat-select [value]="emplacementId()" (valueChange)="chooseLocation($event)">
           <mat-option [value]="null" i18n="@@stands.field.noEmplacement">Aucun</mat-option>
           @for (emplacement of store.emplacements(); track emplacement.id) {

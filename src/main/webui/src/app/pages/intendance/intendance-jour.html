@@ -32,11 +32,11 @@
     <div class="table-wrapper">
       <table class="heatmap-table intendance-table">
         <caption class="visually-hidden" i18n="@@intendance.caption">
-          Personnes en coupure repas, par emplacement et par heure
+          Personnes en coupure repas, par lieu et par heure
         </caption>
         <thead>
           <tr>
-            <th scope="col" class="heatmap-row-header intendance-sticky" i18n="@@intendance.column.emplacement">Emplacement</th>
+            <th scope="col" class="heatmap-row-header intendance-sticky" i18n="@@intendance.column.emplacement">Lieu</th>
             @for (tranche of tableau.tranches; track tranche) {
               <th scope="col" class="heatmap-day-header intendance-sticky">{{ tranche }}</th>
             }

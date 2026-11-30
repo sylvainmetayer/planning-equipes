@@ -363,7 +363,7 @@ describe('TypologiesPage table', () => {
     gel = [
       {
         famille: 'TYPOLOGIES_EMPLACEMENTS',
-        libelle: 'Typologies & emplacements',
+        libelle: 'Typologies & lieux',
         fige: true,
         figeLe: '2026-07-01T08:00:00Z',
       },

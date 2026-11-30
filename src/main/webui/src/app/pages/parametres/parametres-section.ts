@@ -75,7 +75,7 @@ function fieldsOf(section: SectionReglages): Champ[] {
           dureeVacationMaxMinutes: $localize`:@@constraints.legal.field.dureeVacationMax:Durée maximale d'une vacation (heures)`,
         }
       : {
-          maxEmplacementsDistinctsParJour: $localize`:@@parametres.section.maxEmplacements:Emplacements distincts par jour`,
+          maxEmplacementsDistinctsParJour: $localize`:@@parametres.section.maxEmplacements:Lieux distincts par jour`,
           typologiesDistinctesMax: $localize`:@@parametres.section.typologiesDistinctes:Typologies distinctes par animateur`,
           joursConsecutifsMax: $localize`:@@parametres.section.joursConsecutifs:Jours travaillés d'affilée`,
           vitesseMarcheKmH: $localize`:@@parametres.section.vitesseMarche:Vitesse de marche (km/h)`,

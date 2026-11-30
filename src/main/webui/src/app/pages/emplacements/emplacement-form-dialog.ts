@@ -71,13 +71,13 @@ export class EmplacementFormDialog {
     const id = this.editingId();
     const name = this.data.emplacement?.nom?.trim() || id;
     return id
-      ? $localize`:@@emplacements.form.editTitle:Modifier l'emplacement ${name}:nom:`
-      : $localize`:@@emplacements.form.newTitle:Nouvel emplacement`;
+      ? $localize`:@@emplacements.form.editTitle:Modifier le lieu ${name}:nom:`
+      : $localize`:@@emplacements.form.newTitle:Nouveau lieu`;
   });
   protected readonly submitLabel = computed(() =>
     this.editingId()
-      ? $localize`:@@emplacements.submit.edit:Modifier l'emplacement`
-      : $localize`:@@emplacements.submit.create:Créer l'emplacement`,
+      ? $localize`:@@emplacements.submit.edit:Modifier le lieu`
+      : $localize`:@@emplacements.submit.create:Créer le lieu`,
   );
 
   protected patch(patch: Partial<EmplacementDraft>): void {
@@ -116,7 +116,7 @@ export class EmplacementFormDialog {
         'emplacements',
         emplacement,
         this.editingId(),
-        $localize`:@@emplacements.entityLabel:Emplacement`,
+        $localize`:@@emplacements.entityLabel:Lieu`,
         { text: emplacement.nom },
       )
     ) {

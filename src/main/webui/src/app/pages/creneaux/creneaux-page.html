@@ -116,7 +116,7 @@
     </button>
     <button matButton type="button" [disabled]="creneauxAffiches().length === 0" (click)="exportList()">
       <mat-icon>download</mat-icon>
-      <ng-container i18n="@@referentiel.exporterListe">Exporter cette liste</ng-container>
+      <ng-container i18n="@@referentiel.exporterListe">Exporter les lignes affichées</ng-container>
     </button>
     @if (importedIds(); as ids) {
       <app-imported-rows-filter [count]="ids.size" (cleared)="showAllRows()" />

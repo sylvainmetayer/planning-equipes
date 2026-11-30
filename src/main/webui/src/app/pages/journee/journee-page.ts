@@ -365,7 +365,7 @@ export class JourneePage implements OnInit {
           ...triees,
           {
             id: NO_LOCATION,
-            label: $localize`:@@repartitionHeures.noEmplacement:Sans emplacement`,
+            label: $localize`:@@repartitionHeures.noEmplacement:Sans lieu`,
           },
         ]
       : triees;

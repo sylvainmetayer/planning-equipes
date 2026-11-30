@@ -114,7 +114,7 @@ final class ParametresValidator {
      */
     static void checkParametresQualite(ParametresQualite parametres) {
         if (parametres.maxEmplacementsDistinctsParJour() < 1) {
-            throw new BusinessError.Invalid("Le plafond d'emplacements distincts par jour doit valoir au moins 1 : "
+            throw new BusinessError.Invalid("Le plafond de lieux distincts par jour doit valoir au moins 1 : "
                     + "à zéro, toute journée serait en écart.");
         }
         if (parametres.typologiesDistinctesMax() < 1) {

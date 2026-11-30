@@ -1,4 +1,4 @@
-// « Exporter cette liste »: the rows a referential table displays — filtered,
+// « Exporter les lignes affichées »: the rows a referential table displays — filtered,
 // sorted, the columns it shows — written as the CSV a spreadsheet opens, built
 // in the browser. Same conventions as the server's own exports
 // (`api/CsvDownload.java`, `ReferentielCsvExportService`): a semicolon between

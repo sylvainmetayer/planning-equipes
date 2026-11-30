@@ -161,7 +161,7 @@ export function buildScreenSections(): HelpSection[] {
       [],
       'preparer',
       $localize`:@@aide.ecran.lieux.title:Lieux`,
-      $localize`:@@aide.ecran.lieux.repond:Où se trouvent les emplacements des stands sur le site.`,
+      $localize`:@@aide.ecran.lieux.repond:Où se trouvent les lieux des stands sur le site.`,
       $localize`:@@aide.ecran.lieux.geste:Créez un lieu, nommez-le et placez-le sur la carte ; la vue Carte du Planning les montre.`,
     ],
     typologies: [

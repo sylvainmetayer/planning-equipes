@@ -158,12 +158,12 @@ export class CarteJourView {
 
   protected readonly nonSituesLabel = computed(() => {
     const nonSitues = this.instant().compteurs.nonSitues;
-    return $localize`:@@carteJour.nonSitues.count:${nonSitues}:nonSitues: stand(s) sans emplacement géolocalisé — absents de la carte`;
+    return $localize`:@@carteJour.nonSitues.count:${nonSitues}:nonSitues: stand(s) sans lieu géolocalisé — absents de la carte`;
   });
 
   protected readonly carteAriaLabel = computed(
     () =>
-      $localize`:@@carteJour.map.ariaLabel:Carte des emplacements à ${this.instant().heure}:heure:. La liste sous la carte en donne l'équivalent lisible.`,
+      $localize`:@@carteJour.map.ariaLabel:Carte des lieux à ${this.instant().heure}:heure:. La liste sous la carte en donne l'équivalent lisible.`,
   );
 
   protected readonly reculerLabel = $localize`:@@carteJour.stepBack:Reculer d'un quart d'heure`;

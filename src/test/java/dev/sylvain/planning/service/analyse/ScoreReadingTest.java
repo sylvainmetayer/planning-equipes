@@ -339,7 +339,7 @@ class ScoreReadingTest {
         assertThat(comparaison.texte())
                 .isEqualTo("Par rapport au plan précédent : 3 places vides en moins, 2 règles impératives en défaut "
                         + "en moins, « Équilibre de la charge » en progrès (20 cas en moins) et "
-                        + "« Changements d'emplacement éloignés » en recul (2 cas en plus).");
+                        + "« Changements de lieu éloignés » en recul (2 cas en plus).");
         assertThat(comparaison.niveau()).isEqualTo(ReadingTone.OK);
     }
 

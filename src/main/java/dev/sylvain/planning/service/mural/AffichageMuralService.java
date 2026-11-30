@@ -364,7 +364,7 @@ public class AffichageMuralService {
                 continue;
             }
             if (!known.contains(id)) {
-                throw new BusinessError.Invalid("Emplacement inconnu : " + id);
+                throw new BusinessError.Invalid("Lieu inconnu : " + id);
             }
             kept.add(id);
         }
