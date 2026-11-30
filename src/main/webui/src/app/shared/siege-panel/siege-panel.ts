@@ -2,12 +2,13 @@
 // beside the rendering that showed it — not a full-screen dialog in front of
 // it. Opened by a click on any cell of the Planning page (a name or a free
 // seat of the calendar, a shift of the rail, a stand of the map), it reads the
-// plan the page already loaded: nothing is fetched per cell. Its two « et si »
-// gestures (ADR 0127's « simuler » and « expliquer » on the screen) are
-// « Simuler un changement » — the repair suggestions, a move, the before and
-// after of the one chosen, then « Appliquer » — and « Expliquer »; both read
-// only, a lecteur's too. The writes that need no simulation (free, absent,
-// lock) stay beside them.
+// plan the page already loaded: nothing is fetched per cell. « Remplacer »
+// (« Pourvoir » on an empty seat) lists the candidates the server already
+// scored, each with « Affecter » — one click, written through the usual routes,
+// what it cost said after — and « Aperçu », the before and after then
+// « Appliquer »; a move goes through that preview too. « Expliquer » reads why
+// the holder is there. The reads are a lecteur's too. Free, absent and lock
+// stay beside them.
 
 import {
   afterNextRender,
@@ -343,7 +344,12 @@ export class SeatPanel {
 
   protected simulateLabel(suggestion: SuggestionReparation): string {
     const nom = this.name(suggestion.animateurId);
-    return $localize`:@@siege.simuler.suggestion.label:Simuler : ${nom}:nom: sur ce siège`;
+    return $localize`:@@siege.apercu.label:Aperçu : ${nom}:nom: sur ce siège`;
+  }
+
+  protected assignLabel(suggestion: SuggestionReparation): string {
+    const nom = this.name(suggestion.animateurId);
+    return $localize`:@@siege.affecter.label:Affecter ${nom}:nom: à ce siège`;
   }
 
   protected effectText(preview: SeatPreview): string {
@@ -398,6 +404,16 @@ export class SeatPanel {
     this.preview.set(
       suggestionPreview(found, suggestion, this.name(suggestion.animateurId), this.catalogue()),
     );
+  }
+
+  /**
+   * « Affecter » : the candidate written at once, no preview asked — the
+   * search already scored it, and the write scores it again and refuses a
+   * broken obligatory rule. What it cost is said after, with « Défaire » beside.
+   */
+  protected async assign(suggestion: SuggestionReparation): Promise<void> {
+    this.simulateSuggestion(suggestion);
+    await this.applyPreview();
   }
 
   /**
