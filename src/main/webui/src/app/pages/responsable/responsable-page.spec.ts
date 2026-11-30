@@ -128,6 +128,49 @@ describe('ResponsablePage', () => {
     );
   });
 
+  describe('today first, one tab per stand', () => {
+    const second = { ...STAND, standId: 'S2', standNom: 'Tombola', vacations: [] };
+
+    it('puts today block first and folds the days already gone', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 7, 1, 11, 0) });
+      setup(() => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }));
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('.responsable-aujourdhui')?.textContent).toContain('10:00 – 12:00');
+      expect(root.querySelector('.responsable-en-cours')).not.toBeNull();
+      expect(text(fixture)).toContain('À jour à');
+      vi.useRealTimers();
+    });
+
+    it('shows tabs only from two stands, one stand at a time', async () => {
+      setup(() => Promise.resolve({ stands: [STAND, second] }));
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll('.responsable-onglets mat-button-toggle')).toHaveLength(2);
+      expect(root.querySelectorAll('.responsable-stand')).toHaveLength(1);
+      fixture.componentInstance['choisirStand']('S2');
+      fixture.detectChanges();
+      expect(text(fixture)).toContain('Aucune vacation publiée');
+    });
+
+    it('has no tabs for a single stand', async () => {
+      setup(() => Promise.resolve({ stands: [STAND] }));
+      const fixture = await render();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.responsable-onglets'),
+      ).toBeNull();
+    });
+
+    it('reads the stands again when the page comes back to the foreground', async () => {
+      const { api } = setup(() => Promise.resolve({ stands: [STAND] }));
+      const fixture = await render();
+      const calls = api.stands.mock.calls.length;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(api.stands.mock.calls.length).toBeGreaterThan(calls);
+    });
+  });
+
   describe('logging out', () => {
     it("leaves for the provider's route when it names one", async () => {
       const assign = vi.fn();
