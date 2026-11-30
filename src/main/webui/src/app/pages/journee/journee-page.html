@@ -94,7 +94,7 @@
 @default {
 <div class="planning-barre">
   <app-mini-mois [jours]="jours()" [courant]="jourCourant()" [postes]="planning()?.postes ?? []"
-                 (choisi)="selectJour($event)" />
+                 (choisi)="selectJour($event)" (plage)="openBatch($event)" />
   <!-- On a phone the filters fold behind « Filtrer », which names the one in force. -->
   <button matButton type="button" class="planning-filtrer" [attr.aria-expanded]="filtresOuverts()"
           aria-controls="planning-filtres" (click)="filtresOuverts.set(!filtresOuverts())">

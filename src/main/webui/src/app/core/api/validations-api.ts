@@ -5,7 +5,10 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
 import {
+  BatchReport,
+  DayPreview,
   DayState,
+  DayStateBatch,
   DayStateView,
   KeptReading,
   PrerequisJournee,
@@ -36,6 +39,18 @@ export class ValidationsApi {
     return this.api.get<PrerequisJournee>(
       `/api/validations/prerequis?jour=${encodeURIComponent(jour)}`,
     );
+  }
+
+  /** The days from `debut` to `fin` with their state and prerequisites, before any write. */
+  previewRange(debut: string, fin: string): Promise<DayPreview[]> {
+    return this.api.get<DayPreview[]>(
+      `/api/etats-journee/${encodeURIComponent(debut)}/apercu?jusqua=${encodeURIComponent(fin)}`,
+    );
+  }
+
+  /** Moves the days of a range to one state, each by the rules of a single day; not atomic. */
+  setRange(debut: string, batch: DayStateBatch): Promise<BatchReport> {
+    return this.api.post<BatchReport>(`/api/etats-journee/${encodeURIComponent(debut)}/lot`, batch);
   }
 
   /** Moves one day; only `FIGEE` lays the day lock down. */

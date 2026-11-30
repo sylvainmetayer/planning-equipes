@@ -5074,6 +5074,46 @@ export interface NoteSiegeWrite {
   modifieLe: string | null;
 }
 
+/** What a screen sends to move the days of a range to one state, from the day the path names. */
+export interface DayStateBatch {
+  etat: DayState;
+  /** The last day of the range, `AAAA-MM-JJ`. */
+  jusqua: string;
+  commentaire: string | null;
+  /** The days of the range to leave alone. */
+  passer: string[];
+}
+
+/** A day of a range before anything is written: its state and what to check on it. */
+export interface DayPreview {
+  jour: string;
+  etat: DayState;
+  /** No timeslot that day: it cannot be read or frozen, and is passed. */
+  sansCreneau: boolean;
+  tousSatisfaits: boolean;
+  prerequis: PrerequisValidation[];
+}
+
+/** What became of a day of a range. */
+export type DayBatchIssue = 'POSEE' | 'DEJA' | 'REFUSEE' | 'PASSEE';
+
+export interface DayResult {
+  jour: string;
+  issue: DayBatchIssue;
+  /** The refusal's sentence, or `sans_creneau` / `choisie` for a passed day; null otherwise. */
+  raison: string | null;
+}
+
+/** The outcome of a range, counted and day by day. */
+export interface BatchReport {
+  etat: DayState;
+  posees: number;
+  dejaDansCetEtat: number;
+  refusees: number;
+  passees: number;
+  jours: DayResult[];
+}
+
 /** The state of a day: to be read, read, frozen (ADR 0121). */
 export type DayState = 'A_RELIRE' | 'RELUE' | 'FIGEE';
 

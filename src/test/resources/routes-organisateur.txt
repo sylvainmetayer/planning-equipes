@@ -62,7 +62,9 @@ CreneauResource#listCreneaux GET /creneaux
 CreneauResource#updateCreneau PUT /creneaux/{id}
 CreneauResource#validateGrid GET /creneaux/controle
 DayStateResource#list GET /etats-journee
+DayStateResource#previewBatch GET /etats-journee/{jour}/apercu
 DayStateResource#set PUT /etats-journee/{jour}
+DayStateResource#setBatch POST /etats-journee/{jour}/lot
 DeclarationDisponibiliteResource#apply POST /disponibilites/{id}/application
 DeclarationDisponibiliteResource#cancelCarpool POST /disponibilites/coequipiers/{id}/annulation
 DeclarationDisponibiliteResource#carpools GET /disponibilites/coequipiers

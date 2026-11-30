@@ -149,31 +149,41 @@ public class ValidationPrerequisService {
 
     /** What the panel shows before accepting {@code jour}. */
     public PrerequisJournee prerequis(LocalDate jour) {
+        return prerequis(List.of(jour)).getFirst();
+    }
+
+    /**
+     * The same, for several days: the plan and its reports are read and analysed once, not once
+     * per day — what the preview of a batch needs, over a week.
+     */
+    public List<PrerequisJournee> prerequis(Collection<LocalDate> jours) {
         PlanningEvenement plan = persistenceService.loadPersistedPlanning();
         ConstraintAnalysisStore.StoredAnalysis analyse = analysisStore.latest();
-        ValidationJournee validation = validationService.list().stream()
-                .filter(candidate -> jour.equals(candidate.jour()))
-                .findFirst()
-                .orElse(null);
-        PrerequisJournee lu = assemble(
-                jour,
-                validation,
-                plan,
-                analyse == null ? null : analyse.diagnostic(),
-                pauseAnalyzer.analyze(plan),
-                fragiliteAnalyzer.analyze(plan));
-        // The name is read, never stored: the pure assembly above knows no account.
-        return new PrerequisJournee(
-                lu.jour(),
-                lu.validee(),
-                lu.validationId(),
-                lu.valideeLe(),
-                lu.validePar(),
-                comptes.nomAffiche(lu.validePar()),
-                lu.commentaire(),
-                lu.prerequis(),
-                lu.tousSatisfaits(),
-                validationService.stateOf(jour));
+        RapportPauses pauses = pauseAnalyzer.analyze(plan);
+        RapportFragilite fragilite = fragiliteAnalyzer.analyze(plan);
+        List<ValidationJournee> validations = validationService.list();
+        return jours.stream()
+                .map(jour -> {
+                    ValidationJournee validation = validations.stream()
+                            .filter(candidate -> jour.equals(candidate.jour()))
+                            .findFirst()
+                            .orElse(null);
+                    PrerequisJournee lu = assemble(
+                            jour, validation, plan, analyse == null ? null : analyse.diagnostic(), pauses, fragilite);
+                    // The name is read, never stored: the pure assembly above knows no account.
+                    return new PrerequisJournee(
+                            lu.jour(),
+                            lu.validee(),
+                            lu.validationId(),
+                            lu.valideeLe(),
+                            lu.validePar(),
+                            comptes.nomAffiche(lu.validePar()),
+                            lu.commentaire(),
+                            lu.prerequis(),
+                            lu.tousSatisfaits(),
+                            validationService.stateOf(jour));
+                })
+                .toList();
     }
 
     /**

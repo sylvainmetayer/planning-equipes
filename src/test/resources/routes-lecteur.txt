@@ -27,6 +27,7 @@ CreneauResource#diagnoseGrid GET /creneaux/diagnostic
 CreneauResource#listCreneaux GET /creneaux
 CreneauResource#validateGrid GET /creneaux/controle
 DayStateResource#list GET /etats-journee
+DayStateResource#previewBatch GET /etats-journee/{jour}/apercu
 DeclarationDisponibiliteResource#carpools GET /disponibilites/coequipiers
 DeclarationDisponibiliteResource#configuration GET /disponibilites/configuration
 DeclarationDisponibiliteResource#list GET /disponibilites
