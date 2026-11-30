@@ -113,6 +113,18 @@ public class SessionOpenings {
     }
 
     /**
+     * When {@code cookieValue} stops opening its session: Quarkus writes into
+     * each value it issues the instant it was issued plus the form timeout, and
+     * that instant is the one noted here. Empty when the value was never noted
+     * (issued before a restart), or belongs to a session that was logged out.
+     */
+    public Optional<Instant> expiresAt(String cookieValue) {
+        return entry(cookieValue)
+                .filter(e -> !e.session().loggedOut)
+                .map(e -> e.recordedAt().plus(retention));
+    }
+
+    /**
      * Logs out the session {@code cookieValue} belongs to: every value it took,
      * before and after this one, stops opening it. A value this instance never
      * noted is left alone — the route is public, and junk values would crowd

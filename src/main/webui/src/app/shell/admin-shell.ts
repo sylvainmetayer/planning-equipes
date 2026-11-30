@@ -60,6 +60,7 @@ import { ThemeService } from '../core/theme.service';
 import { NewsSeenService } from '../core/news-seen';
 import { ThemePreference } from '../core/theme-preference';
 import { SolverJobService } from '../core/solver-job.service';
+import { SessionExpirationService } from '../core/session-expiration.service';
 import { BrandLogo } from '../shared/brand-logo';
 import { DataStaleIndicator } from '../shared/data-stale-indicator';
 import { DateMockIndicator } from '../shared/date-mock-indicator';
@@ -258,6 +259,10 @@ export class AdminShell {
     // leave the loop polling forever, each tick redirecting again.
     this.jobs.start();
     destroyRef.onDestroy(() => this.jobs.stop());
+    // The warning before the session ends, for the session's lifetime too.
+    const expiration = inject(SessionExpirationService);
+    expiration.start();
+    destroyRef.onDestroy(() => expiration.stop());
     // Loaded once here (not per-page) so the mismatch banner is correct on
     // every screen, including ones that never touch ReferenceDataStore (e.g.
     // the calendars). Refreshed after every solve, wherever it was started.

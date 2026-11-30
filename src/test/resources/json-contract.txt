@@ -16,6 +16,7 @@ api.AuthResource$Deconnexion.urlDeconnexion
 api.AuthResource$ForgotRequest.email
 api.AuthResource$PasswordChoice.password
 api.AuthResource$PasswordChoice.token
+api.AuthResource$SessionExpiration.secondesRestantes
 api.AuthResource$StatutSession.authentifie
 api.AuthResource$StatutSession.compteId
 api.AuthResource$StatutSession.lectureSeule

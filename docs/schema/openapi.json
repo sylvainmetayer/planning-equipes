@@ -10596,6 +10596,16 @@
         },
         "required" : [ "debut", "fin", "minutes", "pausesDues" ]
       },
+      "SessionExpiration" : {
+        "type" : "object",
+        "properties" : {
+          "secondesRestantes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        },
+        "required" : [ "secondesRestantes" ]
+      },
       "SeveriteFragilite" : {
         "type" : "string",
         "enum" : [ "CRITIQUE", "ELEVEE", "MODEREE" ]
@@ -13322,6 +13332,24 @@
         "security" : [ {
           "SecurityScheme" : [ ]
         } ]
+      }
+    },
+    "/api/auth/session/expiration" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionExpiration"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Expiration",
+        "tags" : [ "Auth Resource" ]
       }
     },
     "/api/backups" : {

@@ -11,6 +11,7 @@ import {
   MentionsLegales,
   ParametresNotifications,
   Deconnexion,
+  SessionExpiration,
   SignInChallenge,
   StatutSession,
 } from '../models';
@@ -86,6 +87,11 @@ export class AdminApi {
    */
   session(): Promise<StatutSession> {
     return this.api.getPreservingHttpError<StatutSession>('/api/auth/me');
+  }
+
+  /** The session's remaining time — a read that does not extend it (`SessionExpirationRoute`). */
+  sessionExpiration(): Promise<SessionExpiration> {
+    return this.api.get<SessionExpiration>('/api/auth/session/expiration');
   }
 
   /** The route that hands the browser over to the identity provider; a navigation, not a call. */
