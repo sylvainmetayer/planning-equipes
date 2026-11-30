@@ -64,6 +64,7 @@ import { readStatisticsPeriod, statisticsPeriodParams } from './statistics-forma
 import { HhmmPipe } from '../../shared/hhmm-pipe';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
+import { EtatEditionStore } from '../../core/etat-edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
 
 interface DemandeRow extends DemandeEchangeView {
@@ -132,6 +133,7 @@ export class EchangesPage implements OnInit {
   protected readonly editionInactive = inject(EditionStore).inactive;
   private readonly echangesApi = inject(EchangesApi);
   private readonly planningApi = inject(PlanningApi);
+  private readonly etatEdition = inject(EtatEditionStore);
   private readonly jobs = inject(SolverJobService);
   private readonly visitStorage = defaultVisitStorage();
   /** This browser's previous visit, read once: the count below is against it. */
@@ -411,6 +413,7 @@ export class EchangesPage implements OnInit {
     this.followUpBusy.set(demande.id);
     try {
       const rapport = await this.planningApi.publishTo(cibles);
+      void this.etatEdition.reload();
       const resume = resumePublication(rapport);
       this.followUpDone.set({ ...this.followUpDone(), [demande.id]: resume.titre });
       this.notifications.notify({

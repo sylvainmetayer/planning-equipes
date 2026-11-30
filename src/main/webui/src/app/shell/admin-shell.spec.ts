@@ -39,6 +39,8 @@ import { GelInvitation } from '../core/gel-invitation';
 import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
 import { seedStore } from '../core/testing/seed-store';
 import { DernieresAdresses } from '../core/dernieres-adresses';
+import { EtatEditionStore } from '../core/etat-edition.store';
+import { etatEditionVide } from '../core/testing/etat-edition';
 
 const NAV_STORAGE_KEY = 'planning-equipes.nav.collapsedGroups';
 const THEME_STORAGE_KEY = 'planning-equipes.theme';
@@ -142,6 +144,7 @@ describe('AdminShell', () => {
   // to be kept in step with both templates.
   let resolutionReload: ReturnType<typeof vi.spyOn>;
   let editionsReload: ReturnType<typeof vi.spyOn>;
+  let etatReload: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     // jsdom implements no ResizeObserver, and the shell renders `ScrollHint`,
@@ -232,6 +235,7 @@ describe('AdminShell', () => {
       .spyOn(TestBed.inject(PlanningResolutionStore), 'reload')
       .mockResolvedValue(undefined);
     editionsReload = vi.spyOn(TestBed.inject(EditionStore), 'reload').mockResolvedValue(undefined);
+    etatReload = vi.spyOn(TestBed.inject(EtatEditionStore), 'reload').mockResolvedValue(undefined);
   });
 
   // The global stub outlives this file otherwise, and the next spec in the
@@ -711,6 +715,82 @@ describe('AdminShell', () => {
       expect(JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) ?? '[]')).toHaveLength(
         shell['foldableGroups'].length,
       );
+    });
+  });
+
+  describe('the step marks (#813)', () => {
+    const etatPlanning = etatEditionVide({
+      referentiels: {
+        stands: 3,
+        animateurs: 12,
+        creneaux: 8,
+        typologiesOrphelines: 0,
+        statut: 'FAIT',
+      },
+      resolution: { ...etatEditionVide().resolution, resolue: true },
+      relecture: { journees: 14, journeesValidees: 3, statut: 'INFO' },
+    });
+    const racine = () => fixture.nativeElement as HTMLElement;
+    const lienPlanning = () =>
+      Array.from(racine().querySelectorAll<HTMLElement>('.app-drawer a')).find((lien) =>
+        lien.textContent!.includes('Planning'),
+      )!;
+
+    it('reads the checklist state on arrival, and again once a solve lands', () => {
+      createShell();
+      expect(etatReload).toHaveBeenCalledOnce();
+
+      onResultByType.get('SOLVE_INCREMENTAL')?.();
+
+      expect(etatReload).toHaveBeenCalledTimes(2);
+    });
+
+    it('marks the five entries, the name of each saying its state whole', async () => {
+      createFixture();
+      seedStore(TestBed.inject(EtatEditionStore), 'etat', etatPlanning);
+      await fixture.whenStable();
+
+      expect(racine().querySelectorAll('.nav-pastille')).toHaveLength(5);
+      expect(lienPlanning().textContent).toContain('3/14 relues');
+      // What a screen reader names the link: its text, the hidden parts left out.
+      const lu = lienPlanning().cloneNode(true) as HTMLElement;
+      lu.querySelectorAll('[aria-hidden="true"]').forEach((cache) => cache.remove());
+      expect(lu.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        'Planning, en cours, 3 journée(s) relue(s) sur 14',
+      );
+      // Préparer folded keeps its mark: it sits on the heading, not in the sub-pages.
+      const preparer = racine().querySelector('button[aria-controls="nav-group-preparer"]')!;
+      expect(preparer.querySelector('[data-pastille="fait"]')).not.toBeNull();
+    });
+
+    it('moves without a reload when the state is read again', async () => {
+      createFixture();
+      const store = TestBed.inject(EtatEditionStore);
+      seedStore(store, 'etat', etatPlanning);
+      await fixture.whenStable();
+
+      seedStore(store, 'etat', {
+        ...etatPlanning,
+        relecture: { journees: 14, journeesValidees: 14, statut: 'FAIT' },
+      });
+      await fixture.whenStable();
+
+      expect(lienPlanning().querySelector('[data-pastille="fait"]')).not.toBeNull();
+    });
+
+    it('shows a lecteur the same marks', async () => {
+      adminApi.session.mockResolvedValue({
+        authentifie: true,
+        nom: 'lecteur@example.org',
+        roles: ['lecteur'],
+        compteId: 'c1',
+        lectureSeule: true,
+      });
+      createFixture();
+      seedStore(TestBed.inject(EtatEditionStore), 'etat', etatPlanning);
+      await fixture.whenStable();
+
+      expect(racine().querySelectorAll('.nav-pastille')).toHaveLength(5);
     });
   });
 

@@ -142,6 +142,7 @@
             >
               <mat-icon aria-hidden="true">{{ group.icon }}</mat-icon>
               <span class="nav-group-title">{{ group.title }}</span>
+              <ng-container *ngTemplateOutlet="marque; context: { $implicit: pastilles()[group.id] }" />
               <mat-icon aria-hidden="true">{{ isCollapsed(group) ? 'expand_more' : 'expand_less' }}</mat-icon>
             </button>
             <div class="nav-sub" role="group" [attr.aria-label]="group.title" [id]="'nav-group-' + group.id" [hidden]="isCollapsed(group)">
@@ -150,11 +151,11 @@
               }
             </div>
           } @else {
-            <ng-container *ngTemplateOutlet="entry; context: { $implicit: group.links[0] }" />
+            <ng-container *ngTemplateOutlet="entry; context: { $implicit: group.links[0], pastille: pastilles()[group.id] }" />
           }
         }
       </mat-nav-list>
-      <ng-template #entry let-link>
+      <ng-template #entry let-link let-pastille="pastille">
         <div class="nav-entry">
           <!-- The screen's last address in this tab, or the bare screen when it is on display. -->
           <a mat-list-item [routerLink]="ciblesMenu()[link.path]" routerLinkActive="active-link"
@@ -162,9 +163,22 @@
              [attr.aria-current]="rla.isActive ? 'page' : null"
              [routerLinkActiveOptions]="link.path === '/' ? actifExact : actifSousChemin" (click)="onNavigate()">
             <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
-            <span matListItemTitle>{{ link.label }}</span>
+            <span matListItemTitle>{{ link.label }}<ng-container *ngTemplateOutlet="marque; context: { $implicit: pastille }" /></span>
           </a>
         </div>
+      </ng-template>
+      <!-- The step mark (#813): its shape says the state as much as its colour,
+           and the name of the entry carries it whole, « Planning, en cours, … ». -->
+      <ng-template #marque let-pastille>
+        @if (pastille) {
+          <span class="nav-pastille" [attr.data-pastille]="pastille.etat">
+            <mat-icon aria-hidden="true">{{ iconePastille(pastille.etat) }}</mat-icon>
+            @if (pastille.texte) {
+              <span aria-hidden="true">{{ pastille.texte }}</span>
+            }
+            <span class="visually-hidden">, {{ pastille.description }}</span>
+          </span>
+        }
       </ng-template>
       <!-- The foot of the menu (#706): the news and the four legal pages, in
            text — reachable in one click from every admin page, the

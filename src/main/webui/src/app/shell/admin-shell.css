@@ -167,6 +167,32 @@ mat-sidenav-content {
   color: var(--mat-sys-on-surface-variant);
 }
 
+/* The step marks (#813): a shape per state, its colour a second cue. */
+.nav-pastille {
+  float: inline-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-inline-start: 0.5rem;
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.nav-pastille mat-icon.mat-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  color: inherit;
+}
+
+.nav-pastille[data-pastille='fait'] {
+  color: var(--app-positive);
+}
+
+.nav-pastille[data-pastille='en-cours'] {
+  color: var(--mat-sys-tertiary);
+}
+
 .active-link {
   --mat-list-list-item-label-text-color: var(--app-accent);
   --mat-list-list-item-leading-icon-color: var(--app-accent);

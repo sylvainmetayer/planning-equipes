@@ -73,6 +73,8 @@ import { VersionFooter } from '../shared/version-footer';
 import { BRANDING } from '../core/branding';
 import { MascotDialog } from './mascot-dialog';
 import { NavGroup, buildLegalLinks, buildNavGroups, isFoldable } from './nav-groups';
+import { iconePastille, pastillesEtapes } from './pastilles-etapes';
+import { EtatEditionStore } from '../core/etat-edition.store';
 import { PageFocusService } from '../core/page-focus.service';
 import { DernieresAdresses, cheminDe, ficheQuittee } from '../core/dernieres-adresses';
 import { GelInvitation } from '../core/gel-invitation';
@@ -216,6 +218,17 @@ export class AdminShell {
         })),
   );
 
+  /**
+   * The step marks of five entries, read from the home checklist's own state
+   * (#813) — the same for a lecteur, who reads the same menu.
+   */
+  private readonly etatEdition = inject(EtatEditionStore);
+  protected readonly pastilles = computed(() => {
+    const etat = this.etatEdition.etat();
+    return etat ? pastillesEtapes(etat) : {};
+  });
+  protected readonly iconePastille = iconePastille;
+
   /** Whether this account also holds a responsable de stand's right: « Mon stand » is one click away. */
   protected readonly hasStandRight = computed(
     () => this.session.statut()?.roles.includes(ROLE_RESPONSABLE) ?? false,
@@ -316,10 +329,12 @@ export class AdminShell {
     // plan was stale.
     // A landed solve is also the milestone at which the Calcul phase, which
     // freezes the stands and the timeslots, is offered (ADR 0115), once per edition.
+    void this.etatEdition.reload();
     for (const type of ['SOLVE', 'SOLVE_INCREMENTAL'] as const) {
       destroyRef.onDestroy(
         this.jobs.onResult(type, () => {
           void this.resolution.reload();
+          void this.etatEdition.reload();
           this.gelInvitation.offer('resolution');
         }),
       );

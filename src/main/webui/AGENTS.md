@@ -68,7 +68,11 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   palette): an entry that is one page is drawn as its link, one gathering
   several as a disclosure button (`aria-expanded`, `aria-controls`) over a
   `role="group"` named after it, folded and remembered by `core/nav-collapse`;
-  a lecteur sees the same entries. The pages kept their 3.x addresses, so no
+  a lecteur sees the same entries. Préparer, Planning, Diagnostic, Diffuser
+  and Aujourd'hui carry a step mark — done, under way, to do, a shape each —
+  read by `shell/pastilles-etapes.ts` from the home checklist's own states
+  (`core/etat-edition.store`, re-read after a solve, a day read, a
+  publication), never judged a second time. The pages kept their 3.x addresses, so no
   bookmark moved; `nav-groups.spec.ts` holds the nine and their sub-pages, and
   a screen answering a variant of another's question is one of its tabs, hosted through
   `core/onglet-hote.ts` (the tab read from `?onglet=` and followed, written

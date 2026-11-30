@@ -8,11 +8,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ValidationsApi } from './api/validations-api';
 import { errorMessage } from './error-message';
+import { EtatEditionStore } from './etat-edition.store';
 import { DayState, DayStateView, KeptReading, ProgressionValidations } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ValidationsStore {
   private readonly api = inject(ValidationsApi);
+  private readonly etatEdition = inject(EtatEditionStore);
 
   /** `null` until loaded, or when the request failed (see `error`). */
   private readonly _progression = signal<ProgressionValidations | null>(null);
@@ -75,6 +77,8 @@ export class ValidationsStore {
   /** Moves one day, then re-reads: the banner and the panel must not drift. */
   async setEtat(jour: string, etat: DayState, commentaire: string | null): Promise<DayStateView> {
     const dayState = await this.api.setEtat(jour, etat, commentaire);
+    // The menu's Planning mark counts the days read.
+    void this.etatEdition.reload();
     await this.reload();
     return dayState;
   }
