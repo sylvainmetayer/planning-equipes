@@ -3,10 +3,10 @@ package dev.sylvain.planning.api;
 import static io.restassured.RestAssured.given;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItems;
 
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -132,6 +132,8 @@ class StaffingResourceTest {
         figures = figures.replace("'", "''");
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement()) {
+            // The database is shared: what another class's solves recorded would enter the median.
+            statement.executeUpdate("DELETE FROM mesure_edition WHERE edition_id <> 'E1'");
             statement.executeUpdate("INSERT INTO mesure_edition (nature, edition_id, edition_nom, kpi) VALUES "
                     + "('INDICATEURS', 'HIST-A', 'Hist A', '" + figures + "'::jsonb), "
                     + "('INDICATEURS', 'HIST-B', 'Hist B', '" + figures + "'::jsonb), "
@@ -154,7 +156,7 @@ class StaffingResourceTest {
                     .body("parTypologie.find { it.typologie == '" + typologie + "' }.alerte", equalTo(true))
                     .body(
                             "parTypologie.find { it.typologie == '" + typologie + "' }.editionsReference",
-                            hasItems("Hist A", "Hist B"))
+                            containsInAnyOrder("Hist A", "Hist B"))
                     .body("typologiesEnRetrait", greaterThanOrEqualTo(1))
                     .body("absence.tauxMedian", equalTo(0.15f))
                     .body("absence.minimumTotal", equalTo(minimum));
