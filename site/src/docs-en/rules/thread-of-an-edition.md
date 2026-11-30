@@ -9,7 +9,7 @@ If you are new to the tool, [can you trust it with a team of volunteers?](/organ
 
 ## The six moments
 
-The application opens on the **edition status**, which tells you where you stand. The menu follows the same thread in nine entries: *Home*, *Prepare* (stands, calendar, staff), *Files*, *Planning* (with its *Calculate* tab), *Diagnostic*, *Rules*, *Share* (with the *Swaps*), *Today* and *Administer* (with the *Editions*).
+The application opens on the **edition status**, which tells you where you stand. The menu follows the same thread in nine entries: *Home*, *Prepare* (stands, calendar, staff), *Files*, *Planning* (with its *Calculate* tab), *Diagnostic*, *Rules*, *Share* (with the *Swaps*), *Today* and *Administer* (with the *Editions*). A mark to the right of *Prepare*, *Planning*, *Diagnostic*, *Share* and *Today* gives the state of the step, done, under way or to do, with a figure when it helps: the days read, the blocking problems, the people to notify.
 
 | Moment | What you do | Guides |
 | --- | --- | --- |

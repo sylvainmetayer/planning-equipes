@@ -6,7 +6,7 @@ Si vous découvrez l'outil, [peut-on le confier à une équipe de bénévoles ?]
 
 ## Les six moments
 
-L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. Le menu suit le même fil en neuf entrées : *Accueil*, *Préparer* (stands, calendrier, animateurs), *Fichiers*, *Planning* (avec son onglet *Calculer*), *Diagnostic*, *Règles*, *Diffuser* (avec les *Échanges*), *Aujourd'hui* et *Administrer* (avec les *Éditions*).
+L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. Le menu suit le même fil en neuf entrées : *Accueil*, *Préparer* (stands, calendrier, animateurs), *Fichiers*, *Planning* (avec son onglet *Calculer*), *Diagnostic*, *Règles*, *Diffuser* (avec les *Échanges*), *Aujourd'hui* et *Administrer* (avec les *Éditions*). Une pastille à droite de *Préparer*, *Planning*, *Diagnostic*, *Diffuser* et *Aujourd'hui* dit l'état de l'étape, fait, en cours ou à faire, avec un chiffre quand il aide : les journées relues, les problèmes bloquants, les personnes à prévenir.
 
 | Moment | Ce que vous faites | Guides |
 | --- | --- | --- |

@@ -158,6 +158,11 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
 ];
 
 /** True when a loaded stylesheet has a rule naming `.${classe}` — the route's chunk brought its CSS. */
+/** A menu entry's name: its label, then the step mark some carry (« Planning, en cours, … »). */
+function nomEntree(entree: string): RegExp {
+  return new RegExp(`^${entree}(, (fait|en cours|à faire)(, .+)?)?$`);
+}
+
 function feuilleChargee(page: import('@playwright/test').Page, classe: string): Promise<boolean> {
   return page.evaluate((selecteur) => {
     return Array.from(document.styleSheets).some((feuille) => {
@@ -287,10 +292,10 @@ test('un menu à neuf entrées, les pages rangées sous la leur', async ({ brows
   await page.goto('/stands');
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
   for (const entree of ['Accueil', 'Fichiers', 'Planning', 'Diagnostic', 'Règles', "Aujourd'hui"]) {
-    await expect(navigation.getByRole('link', { name: entree, exact: true })).toBeVisible();
+    await expect(navigation.getByRole('link', { name: nomEntree(entree) })).toBeVisible();
   }
   for (const entree of ['Préparer', 'Diffuser', 'Administrer']) {
-    const bouton = navigation.getByRole('button', { name: entree, exact: true });
+    const bouton = navigation.getByRole('button', { name: nomEntree(entree) });
     await expect(bouton).toHaveAttribute('aria-expanded', 'true');
   }
   await expect(
@@ -309,7 +314,7 @@ test('un menu à neuf entrées, les pages rangées sous la leur', async ({ brows
   await expect(navigation.getByRole('link', { name: 'Accessibilité' })).toBeVisible();
 
   // Folding an entry hides its pages, and says so; the keyboard does it too.
-  const preparer = navigation.getByRole('button', { name: 'Préparer', exact: true });
+  const preparer = navigation.getByRole('button', { name: nomEntree('Préparer') });
   await preparer.focus();
   await page.keyboard.press('Enter');
   await expect(preparer).toHaveAttribute('aria-expanded', 'false');

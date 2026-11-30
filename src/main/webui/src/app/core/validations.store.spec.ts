@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ValidationsApi } from './api/validations-api';
 import { DayStateView, ProgressionValidations } from './models';
 import { ValidationsStore } from './validations.store';
+import { EtatEditionStore } from './etat-edition.store';
+import { Fake, fakeOf, provideFake } from './testing/fake';
 
 function injectStore(): ValidationsStore {
   return TestBed.inject(ValidationsStore);
@@ -25,15 +27,21 @@ describe('ValidationsStore', () => {
     etats: ReturnType<typeof vi.fn>;
     setEtat: ReturnType<typeof vi.fn>;
   };
+  let etatEdition: Fake<EtatEditionStore>;
 
   beforeEach(() => {
+    etatEdition = fakeOf<EtatEditionStore>({ reload: vi.fn(() => Promise.resolve()) });
     api = {
       progression: vi.fn().mockResolvedValue(progression({})),
       etats: vi.fn().mockResolvedValue([]),
       setEtat: vi.fn(),
     };
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: ValidationsApi, useValue: api }],
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: ValidationsApi, useValue: api },
+        provideFake(EtatEditionStore, etatEdition),
+      ],
     });
   });
 
@@ -75,6 +83,8 @@ describe('ValidationsStore', () => {
     expect(api.setEtat).toHaveBeenCalledWith('2026-07-08', 'FIGEE', null);
     expect(api.progression).toHaveBeenCalled();
     expect(api.etats).toHaveBeenCalled();
+    // The menu's Planning mark counts the days read: it moves with them.
+    expect(etatEdition.reload).toHaveBeenCalledOnce();
   });
 
   it('garde le message d’erreur quand la lecture échoue', async () => {

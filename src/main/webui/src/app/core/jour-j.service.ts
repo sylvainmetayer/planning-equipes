@@ -19,11 +19,13 @@ import {
 } from './models';
 import { ApiService } from './api.service';
 import { PlanningApi } from './api/planning-api';
+import { EtatEditionStore } from './etat-edition.store';
 
 @Injectable({ providedIn: 'root' })
 export class JourJService {
   private readonly api = inject(ApiService);
   private readonly planningApi = inject(PlanningApi);
+  private readonly etatEdition = inject(EtatEditionStore);
 
   /**
    * The whole screen in one answer. `date`/`heure` default server-side to today
@@ -117,8 +119,11 @@ export class JourJService {
    * screen, to the people whose schedule moved and to nobody else — the one
    * write path, never a mail of this screen's own.
    */
-  prevenir(animateurIds: readonly string[]): Promise<RapportPublication> {
-    return this.planningApi.publishTo(animateurIds);
+  async prevenir(animateurIds: readonly string[]): Promise<RapportPublication> {
+    const rapport = await this.planningApi.publishTo(animateurIds);
+    // The menu's Diffuser mark counts the people still to warn.
+    void this.etatEdition.reload();
+    return rapport;
   }
 }
 

@@ -47,6 +47,7 @@ import {
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { PhaseEditionActions } from '../../shared/phase-edition-actions';
 import { EditionStore } from '../../core/edition.store';
+import { EtatEditionStore } from '../../core/etat-edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
 
 /**
@@ -79,6 +80,7 @@ export class PublicationPanel implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
   private readonly planningApi = inject(PlanningApi);
+  private readonly etatEdition = inject(EtatEditionStore);
   private readonly phaseActions = inject(PhaseEditionActions);
   private readonly confirm = inject(ConfirmService);
   private readonly params = currentViewParams();
@@ -229,6 +231,8 @@ export class PublicationPanel implements OnInit {
     this.progress.set(null);
     if (resumed && seen && !this.gone) {
       await this.reloadPreview();
+      // The menu's Diffuser mark counts the people still to warn.
+      void this.etatEdition.reload();
       this.published.emit();
     }
   }
@@ -289,6 +293,8 @@ export class PublicationPanel implements OnInit {
           summary.details ? `${summary.titre} — ${summary.details}` : summary.titre,
         );
         this.listOpen.set(false);
+        // The menu's Diffuser mark counts the people still to warn.
+        void this.etatEdition.reload();
         this.published.emit();
         // Publishing moved the edition to Publiée, which freezes its structure (ADR 0115).
         void this.phaseActions.refresh().catch(() => undefined);
