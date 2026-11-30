@@ -36,3 +36,5 @@ Each staff member can indicate, in their espace (*In an emergency*), whom to war
 ## The staff member's calendar
 
 They can download their schedule as ICS, or subscribe to a permanent address that their calendar updates at every republication, and which they replace themselves in one click if it leaked ([Publish the schedule](publier-planning.md#envoyer-les-documents)).
+
+Each shift carries a calendar alarm ("Stand X à 09:00", at most the place, never a name), set per edition in *Settings › Notifications*: 5 to 120 minutes before the start, 30 by default, or 0 to write none. Rest days have none. The alarm is the same in the downloaded file and in the subscription. What happens depends on the calendar: some apply the calendar's alarm, others ignore the alarms of a subscribed calendar and apply their own reminders. A changed delay reaches a subscriber only at the next refresh of the feed, at the calendar's own pace; a file already downloaded keeps the old one.

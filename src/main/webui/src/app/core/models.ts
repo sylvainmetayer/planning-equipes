@@ -4779,6 +4779,8 @@ export interface ParametresNotifications {
   heureRappelVeille: string;
   delaiRelanceHeures: number;
   ancienneteEchangeJours: number;
+  /** Minutes before each shift that the calendar alarm goes off, 5 to 120; 0 writes none. */
+  alarmeVacationMinutes: number;
 }
 
 /** What `/api/reference-data/valider-scenario-fichier` says of an uploaded scenario. */

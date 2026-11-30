@@ -72,6 +72,7 @@ describe('ParametresPage — onglets', () => {
                 heureRappelVeille: '18:00:00',
                 delaiRelanceHeures: 72,
                 ancienneteEchangeJours: 3,
+                alarmeVacationMinutes: 30,
               }),
             ),
             organisationContact: vi.fn(() => Promise.resolve({ telephone: null, email: null })),

@@ -361,7 +361,8 @@ public class PlanningExportService {
                 planning,
                 animateurId,
                 pauses.pausesAnimateur(planning, animateurId),
-                provenance.publiee().edition());
+                provenance.publiee().edition(),
+                provenance.alarmeVacationMinutes());
     }
 
     /**
@@ -404,7 +405,8 @@ public class PlanningExportService {
                                         planning,
                                         id,
                                         parAnimateur.getOrDefault(id, List.of()),
-                                        provenance.courante().edition())
+                                        provenance.courante().edition(),
+                                        provenance.alarmeVacationMinutes())
                                 .getBytes(StandardCharsets.UTF_8))));
     }
 
@@ -455,7 +457,8 @@ public class PlanningExportService {
                                                 planning,
                                                 id,
                                                 parAnimateur.getOrDefault(id, List.of()),
-                                                provenance.courante().edition())
+                                                provenance.courante().edition(),
+                                                provenance.alarmeVacationMinutes())
                                         .getBytes(StandardCharsets.UTF_8))),
                 zip,
                 prefix);

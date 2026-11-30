@@ -8283,7 +8283,7 @@
         }
       },
       "ParametresNotifications" : {
-        "required" : [ "ancienneteEchangeJours", "delaiRelanceHeures" ],
+        "required" : [ "alarmeVacationMinutes", "ancienneteEchangeJours", "delaiRelanceHeures" ],
         "type" : "object",
         "properties" : {
           "heureRappelVeille" : {
@@ -8294,6 +8294,10 @@
             "format" : "int32"
           },
           "ancienneteEchangeJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "alarmeVacationMinutes" : {
             "type" : "integer",
             "format" : "int32"
           },

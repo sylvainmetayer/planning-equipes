@@ -33,3 +33,5 @@ Chaque animateur peut indiquer, dans son espace (*En cas d'urgence*), qui préve
 ## Le calendrier de l'animateur
 
 Il peut télécharger son planning au format ICS, ou s'abonner à une adresse permanente que son agenda met à jour à chaque republication, et qu'il remplace lui-même en un clic si elle a fuité ([Publier le planning](publier-planning.md#envoyer-les-documents)).
+
+Chaque poste porte une alarme d'agenda (« Stand X à 09:00 », au plus le lieu, jamais un nom), réglée par l'édition dans *Paramètres › Notifications* : de 5 à 120 minutes avant le début, 30 par défaut, ou 0 pour n'en écrire aucune. Les jours de repos n'en ont pas. C'est la même alarme dans le fichier téléchargé et dans l'abonnement. Le comportement dépend de l'agenda : certains appliquent l'alarme du calendrier, d'autres ignorent celles d'un calendrier abonné et appliquent leurs propres rappels. Un délai modifié n'atteint un abonné qu'à sa prochaine actualisation du flux, à son rythme ; le fichier déjà téléchargé garde l'ancien.

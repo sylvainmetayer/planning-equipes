@@ -143,6 +143,7 @@ describe('ParametresPage rendering', () => {
           heureRappelVeille: '18:00:00',
           delaiRelanceHeures: 72,
           ancienneteEchangeJours: 3,
+          alarmeVacationMinutes: 30,
         }),
       organisationContact: () => Promise.resolve({ telephone: '01 23 45 67 89', email: null }),
       saveOrganisationContact: (contact) => Promise.resolve(contact),

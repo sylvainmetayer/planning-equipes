@@ -97,6 +97,20 @@ class ParametresValidatorTest {
     }
 
     @Test
+    void theShiftAlarmIsZeroOrFiveToOneTwentyMinutes() {
+        for (int ok : new int[] {0, 5, 30, 120}) {
+            assertThatCode(() -> ParametresValidator.checkParametresNotifications(
+                            new ParametresNotifications(LocalTime.of(18, 0), 72, 3, ok, null)))
+                    .doesNotThrowAnyException();
+        }
+        for (int ko : new int[] {-1, 1, 4, 121}) {
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> ParametresValidator.checkParametresNotifications(
+                            new ParametresNotifications(LocalTime.of(18, 0), 72, 3, ko, null)));
+        }
+    }
+
+    @Test
     void aReminderDelayOfZeroIsRefused() {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ParametresValidator.checkParametresNotifications(

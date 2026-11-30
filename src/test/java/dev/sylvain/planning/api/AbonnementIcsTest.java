@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.containsString;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Edition;
+import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
@@ -109,6 +110,63 @@ class AbonnementIcsTest {
                 .findFirst()
                 .orElseThrow()
                 .getAccessToken();
+    }
+
+    /** The shift alarm is the same line in the downloaded file and in the feed, and follows the setting. */
+    @Test
+    void theFileAndTheFeedCarryTheSameAlarmAndFollowTheSetting() {
+        String feed = "/api/abonnements/" + abonnementToken() + "/planning.ics";
+        String fichier = "/api/espace-animateur/" + accessToken() + "/planning.ics";
+        var avant = referenceData.getParametresNotifications();
+        try {
+            referenceData.updateParametresNotifications(new ParametresNotifications(
+                    avant.heureRappelVeille(),
+                    avant.delaiRelanceHeures(),
+                    avant.ancienneteEchangeJours(),
+                    45,
+                    avant.modifieLe()));
+            String viaFeed = given().header("X-Edition-Id", "E1")
+                    .get(feed)
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .asString();
+            String session = EspaceSessions.open(mailbox, accessToken(), EMAIL);
+            String viaFichier = given().header("X-Edition-Id", "E1")
+                    .cookie("planning-espace", session)
+                    .get(fichier)
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .asString();
+            String alarme = "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT45M\r\n"
+                    + "DESCRIPTION:Stand Stand abonnement un à 10:00\r\nEND:VALARM\r\n";
+            assertThat(viaFeed).contains(alarme);
+            assertThat(viaFichier).contains(alarme);
+
+            var courant = referenceData.getParametresNotifications();
+            referenceData.updateParametresNotifications(new ParametresNotifications(
+                    courant.heureRappelVeille(),
+                    courant.delaiRelanceHeures(),
+                    courant.ancienneteEchangeJours(),
+                    0,
+                    courant.modifieLe()));
+            assertThat(given().header("X-Edition-Id", "E1")
+                            .get(feed)
+                            .then()
+                            .statusCode(200)
+                            .extract()
+                            .asString())
+                    .doesNotContain("VALARM");
+        } finally {
+            var courant = referenceData.getParametresNotifications();
+            referenceData.updateParametresNotifications(new ParametresNotifications(
+                    avant.heureRappelVeille(),
+                    avant.delaiRelanceHeures(),
+                    avant.ancienneteEchangeJours(),
+                    avant.alarmeVacationMinutes(),
+                    courant.modifieLe()));
+        }
     }
 
     /**
