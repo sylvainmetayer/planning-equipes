@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { VacationResponsable } from '../../core/models';
-import { daysOf, personLabel, personLabels, staffingLabel, windowLabel } from './responsable';
+import {
+  daysOf,
+  personLabel,
+  personLabels,
+  repereOf,
+  splitDays,
+  staffingLabel,
+  windowLabel,
+} from './responsable';
 
 function vacation(debut: string, fin: string, pourvus = 1, vides = 0): VacationResponsable {
   return { debut, fin, pourvus, vides, personnes: [] };
@@ -43,5 +51,46 @@ describe('responsable', () => {
         ],
       }),
     ).toBe('Alice Martin, Bruno Petit');
+  });
+
+  describe('around now', () => {
+    const stand = {
+      vacations: [
+        vacation('2026-07-10T10:00:00', '2026-07-10T12:00:00'),
+        vacation('2026-07-11T10:00:00', '2026-07-11T12:00:00'),
+        vacation('2026-07-11T14:00:00', '2026-07-11T16:00:00'),
+        vacation('2026-07-11T17:00:00', '2026-07-11T19:00:00'),
+        vacation('2026-07-13T10:00:00', '2026-07-13T12:00:00'),
+      ],
+    };
+
+    it('names the shift under way, the next one and the rest of the day', () => {
+      const repere = repereOf(stand, new Date(2026, 6, 11, 11, 0));
+      expect(repere.enCours?.debut).toBe('2026-07-11T10:00:00');
+      expect(repere.suivante?.debut).toBe('2026-07-11T14:00:00');
+      expect(repere.reste.map((v) => v.debut)).toEqual(['2026-07-11T17:00:00']);
+      expect(repere.ferme).toBe(false);
+    });
+
+    it('says the stand is closed on a day inside the event without a shift', () => {
+      const repere = repereOf(stand, new Date(2026, 6, 12, 9, 0));
+      expect(repere).toMatchObject({ actif: true, ferme: true, enCours: null, suivante: null });
+    });
+
+    it('stays silent outside the days of the stand', () => {
+      expect(repereOf(stand, new Date(2026, 5, 1, 9, 0)).actif).toBe(false);
+      expect(repereOf(stand, new Date(2026, 8, 1, 9, 0)).actif).toBe(false);
+    });
+
+    it('still names a shift that started yesterday and runs past midnight', () => {
+      const nuit = { vacations: [vacation('2026-07-11T22:00:00', '2026-07-12T02:00:00')] };
+      expect(repereOf(nuit, new Date(2026, 6, 12, 1, 0)).enCours).not.toBeNull();
+    });
+
+    it('folds the days before today and keeps the ones after', () => {
+      const { passes, avenir } = splitDays(stand, '2026-07-11');
+      expect(passes.map((j) => j.jour)).toEqual(['2026-07-10']);
+      expect(avenir.map((j) => j.jour)).toEqual(['2026-07-13']);
+    });
   });
 });

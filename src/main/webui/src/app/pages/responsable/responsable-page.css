@@ -48,3 +48,36 @@
 .responsable-vide {
   color: var(--mat-sys-error);
 }
+
+.responsable-onglets {
+  align-self: stretch;
+}
+
+.responsable-onglets .mat-button-toggle {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.responsable-onglets .mat-button-toggle-label-content {
+  padding: 0 0.5rem;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.responsable-aujourdhui .responsable-jour {
+  margin-top: 0.5rem;
+}
+
+.responsable-repere {
+  font: var(--mat-sys-label-large);
+  min-width: 5rem;
+}
+
+.responsable-en-cours {
+  font-weight: 500;
+}
+
+.responsable-passes summary {
+  cursor: pointer;
+  margin-top: 1rem;
+}

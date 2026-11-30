@@ -16,6 +16,9 @@
       @if (v.stands.length > 0) {
         @if (v.publieLe) {
           <p class="calendar-meta" i18n="@@responsable.publie">Planning publié le {{ v.publieLe | date: 'short' }}</p>
+          @if (majLe(); as maj) {
+            <p class="calendar-meta" i18n="@@responsable.majLe">À jour à {{ maj | date: 'HH:mm' }}</p>
+          }
         } @else {
           <p class="calendar-meta" i18n="@@responsable.nonPublie">Le planning n'est pas encore publié : aucun horaire à montrer.</p>
         }
@@ -26,7 +29,18 @@
         Aucun stand à afficher pour l'instant : vos droits ne s'appliquent qu'à l'édition en cours.
       </output>
     } @else {
-      @for (stand of v.stands; track stand.standId) {
+      @if (v.stands.length > 1) {
+        <mat-button-toggle-group class="responsable-onglets" [value]="standAffiche().standId" (change)="choisirStand($event.value)"
+                                 hideSingleSelectionIndicator
+                                 aria-label="Mes stands" i18n-aria-label="@@responsable.onglets">
+          @for (s of v.stands; track s.standId) {
+            <mat-button-toggle [value]="s.standId">{{ s.standNom }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      }
+      @if (standAffiche(); as stand) {
+        @let repere = repereOf(stand, maintenant());
+        @let jours = splitDays(stand, aujourdhui());
         <mat-card appearance="outlined" class="responsable-stand">
           <mat-card-header>
             <h2 mat-card-title>{{ stand.standNom }}</h2>
@@ -34,11 +48,59 @@
               <mat-card-subtitle>{{ stand.emplacementNom }}</mat-card-subtitle>
             }
           </mat-card-header>
+          <mat-card-actions>
+            <button matButton type="button" (click)="imprimer(stand)">
+              <mat-icon>print</mat-icon>
+              <ng-container i18n="@@responsable.affichette">Affichette à imprimer</ng-container>
+            </button>
+          </mat-card-actions>
           <mat-card-content>
             @if (stand.nomsAttendus) {
               <p class="calendar-meta" i18n="@@responsable.nomsAttendus">Les noms s'afficheront à partir du {{ stand.nomsAttendus | date: 'short' }}.</p>
             }
-            @for (jour of daysOf(stand); track jour.jour) {
+            @if (repere.actif) {
+              <section class="responsable-aujourdhui" aria-labelledby="responsable-aujourdhui-titre">
+                <h3 id="responsable-aujourdhui-titre" class="responsable-jour" i18n="@@responsable.aujourdhui">Aujourd'hui</h3>
+                @if (repere.ferme) {
+                  <p i18n="@@responsable.ferme">Votre stand est fermé aujourd'hui.</p>
+                } @else if (!repere.enCours && !repere.suivante) {
+                  <p i18n="@@responsable.finiAujourdhui">Plus de vacation aujourd'hui.</p>
+                } @else {
+                  <ul class="responsable-vacations">
+                    @if (repere.enCours; as vacation) {
+                      <li class="responsable-en-cours">
+                        <span class="responsable-repere" i18n="@@responsable.enCours">En cours</span>
+                        <strong>{{ windowLabel(vacation) }}</strong>
+                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        @if (stand.nominatif && vacation.personnes.length > 0) {
+                          <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
+                        }
+                      </li>
+                    }
+                    @if (repere.suivante; as vacation) {
+                      <li>
+                        <span class="responsable-repere" i18n="@@responsable.suivante">Ensuite</span>
+                        <strong>{{ windowLabel(vacation) }}</strong>
+                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        @if (stand.nominatif && vacation.personnes.length > 0) {
+                          <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
+                        }
+                      </li>
+                    }
+                    @for (vacation of repere.reste; track vacation.debut + vacation.fin) {
+                      <li>
+                        <strong>{{ windowLabel(vacation) }}</strong>
+                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        @if (stand.nominatif && vacation.personnes.length > 0) {
+                          <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+            @for (jour of jours.avenir; track jour.jour) {
               <h3 class="responsable-jour">{{ jour.jour | date: 'fullDate' }}</h3>
               <ul class="responsable-vacations">
                 @for (vacation of jour.vacations; track vacation.debut + vacation.fin) {
@@ -51,16 +113,30 @@
                   </li>
                 }
               </ul>
-            } @empty {
+            }
+            @if (jours.passes.length > 0) {
+              <details class="responsable-passes">
+                <summary i18n="@@responsable.passes">Jours passés ({{ jours.passes.length }})</summary>
+                @for (jour of jours.passes; track jour.jour) {
+                  <h3 class="responsable-jour">{{ jour.jour | date: 'fullDate' }}</h3>
+                  <ul class="responsable-vacations">
+                    @for (vacation of jour.vacations; track vacation.debut + vacation.fin) {
+                      <li>
+                        <strong>{{ windowLabel(vacation) }}</strong>
+                        <span [class.responsable-vide]="vacation.vides > 0">{{ staffingLabel(vacation) }}</span>
+                        @if (stand.nominatif && vacation.personnes.length > 0) {
+                          <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </details>
+            }
+            @if (stand.vacations.length === 0) {
               <p class="empty-hint" i18n="@@responsable.sansVacation">Aucune vacation publiée pour ce stand.</p>
             }
           </mat-card-content>
-          <mat-card-actions>
-            <button matButton type="button" (click)="imprimer(stand)">
-              <mat-icon>print</mat-icon>
-              <ng-container i18n="@@responsable.affichette">Affichette à imprimer</ng-container>
-            </button>
-          </mat-card-actions>
         </mat-card>
       }
     }

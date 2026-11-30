@@ -2,23 +2,30 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  DestroyRef,
+  effect,
   inject,
   resource,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
+import { toDateKey } from '../../core/date-utils';
 import { errorMessage } from '../../core/error-message';
 import { StandResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
+import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { BrandLogo } from '../../shared/brand-logo';
 import { StatusMessage } from '../../shared/status-message';
-import { daysOf, personLabels, staffingLabel, windowLabel } from './responsable';
+import { personLabels, repereOf, splitDays, staffingLabel, windowLabel } from './responsable';
 
 /**
  * « Mon stand » (`/responsable`): what a responsable de stand reads, outside the
@@ -33,6 +40,7 @@ import { daysOf, personLabels, staffingLabel, windowLabel } from './responsable'
     BrandLogo,
     DatePipe,
     MatButtonModule,
+    MatButtonToggleModule,
     MatCardModule,
     MatIconModule,
     MatToolbarModule,
@@ -42,6 +50,8 @@ import { daysOf, personLabels, staffingLabel, windowLabel } from './responsable'
   styleUrl: './responsable-page.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // A phone left open on the stand is read again when it comes back to the foreground.
+  host: { '(document:visibilitychange)': 'revenu()' },
 })
 export class ResponsablePage {
   private readonly api = inject(ResponsableApi);
@@ -55,8 +65,47 @@ export class ResponsablePage {
   protected readonly monStand = $localize`:@@responsable.title:Mon stand`;
   protected readonly windowLabel = windowLabel;
   protected readonly staffingLabel = staffingLabel;
-  protected readonly daysOf = daysOf;
+  protected readonly repereOf = repereOf;
+  protected readonly splitDays = splitDays;
   protected readonly personLabelList = personLabels;
+
+  /** The moment the page reads « today » and « now » on: the phone's clock, refreshed each minute. */
+  protected readonly maintenant = signal(new Date());
+  protected readonly aujourdhui = computed(() => toDateKey(this.maintenant()));
+  /** When the stands were last read, for « À jour à 10:42 ». */
+  protected readonly majLe = signal<Date | null>(null);
+
+  private readonly choisi = signal<string | null>(currentViewParams().get('stand'));
+  /** The stand on screen: the one the address names, else the first. */
+  protected readonly standAffiche = computed(() => {
+    const stands = this.view()?.stands ?? [];
+    return stands.find((s) => s.standId === this.choisi()) ?? stands[0] ?? null;
+  });
+
+  constructor() {
+    const minute = setInterval(() => this.maintenant.set(new Date()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(minute));
+    effect(() => {
+      if (this.stands.hasValue()) {
+        this.stands.value();
+        this.majLe.set(new Date());
+        this.maintenant.set(new Date());
+      }
+    });
+    keepViewInQueryParams(() => ({
+      stand: (this.view()?.stands.length ?? 0) > 1 ? (this.standAffiche()?.standId ?? null) : null,
+    }));
+  }
+
+  protected choisirStand(standId: string): void {
+    this.choisi.set(standId);
+  }
+
+  protected revenu(): void {
+    if (document.visibilityState === 'visible') {
+      this.stands.reload();
+    }
+  }
 
   protected async imprimer(stand: StandResponsable): Promise<void> {
     try {
