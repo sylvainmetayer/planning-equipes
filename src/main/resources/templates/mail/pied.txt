@@ -1,0 +1,4 @@
+{#if piedContact}
+--
+Vous recevez ce message car vous êtes dans l'équipe de {evenement}. Ce n'est pas vous, ou l'adresse a changé ? {#if contactEmail}Écrivez à {contactEmail}.{#else}Appelez le {contactTelephone}.{/if}
+{/if}

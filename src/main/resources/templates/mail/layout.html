@@ -20,6 +20,7 @@
 </td></tr>
 <tr><td style="padding:14px 28px 20px;font-size:12px;color:{muted};border-top:1px solid {highlight};">
 {#if organisation}{organisation} — {/if}{productName}
+{#if piedContact}<br>Vous recevez ce message car vous êtes dans l'équipe de {evenement}. Ce n'est pas vous, ou l'adresse a changé ? {#if contactEmail}Écrivez à <a href="mailto:{contactEmail}" style="color:{muted};">{contactEmail}</a>.{#else}Appelez le {contactTelephone}.{/if}{/if}
 </td></tr>
 </table>
 </td></tr>
