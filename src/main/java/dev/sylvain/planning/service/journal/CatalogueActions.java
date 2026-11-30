@@ -894,6 +894,9 @@ public final class CatalogueActions {
         untracked(
                 "AbonnementIcsResource#planningIcs",
                 "relu par l'agenda de l'animateur toutes les quelques heures, sans geste de sa part");
+        untracked(
+                "BrandingResource#icon",
+                "the instance's own mark at two sizes, public and read by the browser to draw a shortcut: nobody's data");
         untracked("GenerateurCreneauxResource#preview", PREVISUALISATION);
         untracked("GenerateurCreneauxResource#previewReconnaissance", PREVISUALISATION);
         untracked("ConsigneResource#preselection", "lit les stands contre une bande, n'écrit rien");

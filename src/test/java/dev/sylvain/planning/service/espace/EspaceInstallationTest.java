@@ -1,0 +1,70 @@
+package dev.sylvain.planning.service.espace;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+
+class EspaceInstallationTest {
+
+    /** A logo that is not square is fitted inside the icon, centred, never stretched. */
+    @Test
+    void aWideLogoIsFittedInASquareNotStretched() throws Exception {
+        BufferedImage wide = new BufferedImage(400, 100, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 400; x++) {
+            for (int y = 0; y < 100; y++) {
+                wide.setRGB(x, y, 0xFFFF0000);
+            }
+        }
+        ByteArrayOutputStream source = new ByteArrayOutputStream();
+        ImageIO.write(wide, "png", source);
+
+        BufferedImage icon =
+                ImageIO.read(new ByteArrayInputStream(EspaceInstallation.scale(source.toByteArray(), 192)));
+
+        assertThat(icon.getWidth()).isEqualTo(192);
+        assertThat(icon.getHeight()).isEqualTo(192);
+        assertThat(icon.getRGB(96, 96) >>> 24).as("the centre is painted").isEqualTo(255);
+        assertThat(icon.getRGB(96, 5) >>> 24)
+                .as("above the fitted band is transparent")
+                .isZero();
+    }
+
+    @Test
+    void somethingThatIsNotAnImageIsRefused() {
+        assertThatThrownBy(() -> EspaceInstallation.scale("<svg/>".getBytes(), 192))
+                .isInstanceOf(IOException.class);
+    }
+
+    /** The shortcut only opens the espace: no service worker, no cache, no offline mode, and no manifest elsewhere. */
+    @Test
+    void noServiceWorkerIsRegisteredAndOnlyTheEspaceLaysAManifest() throws IOException {
+        Path sources = Path.of("src/main/webui/src");
+        try (Stream<Path> files = Files.walk(sources)) {
+            assertThat(files.filter(f -> f.toString().endsWith(".ts")
+                                    && !f.toString().endsWith(".spec.ts"))
+                            .filter(f -> read(f).contains("serviceWorker"))
+                            .toList())
+                    .as("a service worker would give the espace a cache nobody asked for")
+                    .isEmpty();
+        }
+        assertThat(Path.of("src/main/webui/public/sw.js")).doesNotExist();
+        assertThat(read(sources.resolve("index.html"))).doesNotContain("rel=\"manifest\"");
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+}

@@ -86,3 +86,27 @@ La réponse porte `Cache-Control: no-store` (elle nomme des personnes et change 
 | Ce qu'il ne faut pas faire | élargir l'exception à `/api/affichage-mural/*` : c'est la gestion des liens, réservée à l'admin |
 
 Côté application : `quarkus.http.auth.permission.affichage-mural`.
+
+## Le raccourci sur l'écran d'accueil : un manifeste sous le jeton de l'espace
+
+« Ajouter à l'écran d'accueil » donne un raccourci au nom et à l'icône de l'instance, qui ouvre l'espace de la personne dans une fenêtre sans barre d'adresse. Il ne demande aucun service worker, aucun cache et ne fonctionne pas hors ligne ([décision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
+
+Le navigateur exige que le manifeste dise où le raccourci démarre, et la seule adresse qui ouvre l'espace de quelqu'un est celle qui porte son jeton. Le manifeste est donc **propre à chaque espace**, servi sous l'adresse de l'espace : `GET /api/espace-animateur/{jeton}/manifeste.webmanifest`. Il ne crée aucune route publique de plus (le préfixe `/api/espace-animateur/*` est déjà celui de l'espace, et le jeton est déjà dans le chemin de chaque appel), et répond exactement comme les autres routes de l'espace à un jeton inconnu ou d'une édition inactive : le même `404`. Il se lit sans session, un navigateur ne portant pas de cookie pour un manifeste.
+
+| Ce que dit le manifeste | Origine |
+| --- | --- |
+| `name`, `short_name` | `BRANDING_PRODUCT_NAME` |
+| `theme_color` | clé `accent` de `BRANDING_COLORS`, sinon un bleu neutre |
+| `start_url`, `scope` | l'espace de la personne (`/animateur/{jeton}`) |
+| `display` | `standalone` |
+| `icons` | `/api/branding/icone/192` et `/api/branding/icone/512` |
+
+Il ne contient aucune donnée de la personne, sa réponse est `Cache-Control: private` et `Referrer-Policy: no-referrer` comme le reste de l'application. Les **icônes** sont celles de l'instance et se servent sans jeton : ce sont, avec `/api/branding`, les deux seules adresses publiques de ce préfixe, désignées une à une dans `quarkus.http.auth.permission.auth-public`. Elles viennent de la clé `pwa-icon` de `BRANDING_IMAGES` (un fichier PNG, mis à l'échelle en 192 et 512 pixels), à défaut d'une icône neutre livrée avec l'application ; un logo SVG ou distant n'est jamais repris tel quel. La balise `<link rel="manifest">` n'est posée que sur les écrans de l'espace.
+
+Le raccourci mémorise **l'adresse porteuse du jeton**, comme le lien du mail : un jeton renouvelé le rend inutile, et la personne rouvre alors le lien reçu.
+
+### La règle côté proxy d'accès
+
+| À configurer | Valeur |
+| --- | --- |
+| Exception d'authentification | `/api/espace-animateur/*` (déjà exceptée pour l'espace) et `/api/branding/icone/*`, **sans** étendre le préfixe `/api/branding` |

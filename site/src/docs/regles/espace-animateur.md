@@ -18,6 +18,10 @@ L'espace se lit debout, sur un téléphone. Trois onglets : la **journée** (une
 
 Pendant l'événement, l'espace s'ouvre sur l'instant : la journée du poste en cours ou du prochain — un jour de repos ouvre sur le suivant —, le poste en cours ou le prochain avec la pause qui reste à prendre, les postes écoulés estompés. Un poste de nuit reste « en cours » après minuit. Avant le premier jour et après le dernier, l'espace ouvre sur la première journée et ne raconte rien de « maintenant ». Chaque poste et chaque pause nomme le lieu de son stand quand il en a un, l'ouvre sur une carte quand il est géolocalisé, et le fichier d'agenda et le PDF le disent aussi.
 
+## L'avoir sur l'écran d'accueil
+
+Depuis le menu du navigateur du téléphone (« Ajouter à l'écran d'accueil » ou « Installer l'application »), l'animateur épingle son espace sous le nom et l'icône de l'instance ; il s'ouvre ensuite sans barre d'adresse. Ce n'est qu'un raccourci : l'espace ne fonctionne pas hors ligne, et aucun service worker n'est installé. Le raccourci mémorise une adresse porteuse du lien personnel, comme le lien du mail : le garder à l'abri d'un téléphone prêté, et savoir que si le lien est renouvelé, le raccourci ne marche plus (l'espace dit alors de reprendre le lien reçu). Le nom vient de `BRANDING_PRODUCT_NAME` ; une icône se règle par l'hébergeur ([variables d'environnement](../installer/variables-environnement.md)).
+
 ## Ce qui a changé pour vous
 
 Au-dessus de ses journées, l'animateur relit les phrases exactes de la dernière publication qui a déplacé son emploi du temps, les mêmes que son e-mail, repliées derrière un titre qui en donne le nombre. Une première diffusion annonce un planning et non une liste de corrections, et le bandeau passe en arrière-plan une fois la présence confirmée.

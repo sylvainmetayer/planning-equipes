@@ -230,6 +230,40 @@ class AuthentificationAdminTest {
         given().header("X-Edition-Id", "E1").when().get("/api/branding").then().statusCode(200);
     }
 
+    /**
+     * The home-screen shortcut adds two public routes — the instance's icon at 192 and 512 pixels, nothing
+     * personal — and no other: the {@code /api/branding} prefix is not opened, and the manifest, under the
+     * person's token, answers like any other route of the espace (404 on an unknown one, never a 401).
+     */
+    @Test
+    void theShortcutOpensItsTwoIconsAndNothingElseUnderBranding() {
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/branding/icone/192")
+                .then()
+                .statusCode(200);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/branding/icone/512")
+                .then()
+                .statusCode(200);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/branding/icone/256")
+                .then()
+                .statusCode(401);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/branding/autre")
+                .then()
+                .statusCode(401);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/espace-animateur/jeton-invente/manifeste.webmanifest")
+                .then()
+                .statusCode(404);
+    }
+
     @Test
     void leStatutDeSessionEstPublicEtAnonymeParDefaut() {
         given().header("X-Edition-Id", "E1")

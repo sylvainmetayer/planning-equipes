@@ -2,11 +2,15 @@ package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.config.ConfigBranding;
 import dev.sylvain.planning.service.ProductName;
+import dev.sylvain.planning.service.espace.EspaceInstallation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import java.util.Optional;
 
 /**
@@ -34,10 +38,30 @@ public class BrandingResource {
     /** Same reader as the mail subjects and the PDFs: one fallback, not two. */
     private final ProductName productName;
 
+    private final EspaceInstallation installation;
+
     @Inject
-    public BrandingResource(ConfigBranding branding, ProductName productName) {
+    public BrandingResource(ConfigBranding branding, ProductName productName, EspaceInstallation installation) {
         this.branding = branding;
         this.productName = productName;
+        this.installation = installation;
+    }
+
+    /**
+     * The icon of the home-screen shortcut, at 192 or 512 pixels: the mark of the instance and nothing
+     * personal, served without a token. Exactly those two paths are public ({@code auth-public}); any
+     * other size answers 404.
+     */
+    @GET
+    @Path("/icone/{taille}")
+    @Produces("image/png")
+    public Response icon(@PathParam("taille") int size) {
+        return installation
+                .icon(size)
+                .map(png -> Response.ok(png)
+                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                        .build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
     }
 
     @GET

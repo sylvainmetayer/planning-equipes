@@ -42,6 +42,8 @@ class RetiredVariablesTest {
     @Test
     void everyGroupedNameIsRetiredAndTheKeptOnesAreNot() {
         assertThat(GroupedVariables.ENTRIES)
+                .hasSize(23)
+                .filteredOn(entry -> entry.retired() != null)
                 .hasSize(22)
                 .allSatisfy(entry -> assertThat(RetiredVariables.warnings(Map.of(entry.retired(), "x")::get))
                         .hasSize(1));

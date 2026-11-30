@@ -29,6 +29,7 @@ public class RetiredVariables {
     /** The retired variables {@code env} sets to a non-blank value, as warning lines. Never a value. */
     static List<String> warnings(UnaryOperator<String> env) {
         return GroupedVariables.ENTRIES.stream()
+                .filter(e -> e.retired() != null)
                 .filter(e -> {
                     String value = env.apply(e.retired());
                     return value != null && !value.isBlank();

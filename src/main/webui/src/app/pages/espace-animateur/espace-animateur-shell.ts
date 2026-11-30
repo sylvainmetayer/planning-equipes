@@ -1,8 +1,9 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   signal,
@@ -37,6 +38,7 @@ import { StatusMessage } from '../../shared/status-message';
 import { VersionFooter } from '../../shared/version-footer';
 import { EspaceContact } from './espace-contact';
 import { codeRefusal } from './espace-code-refus';
+import { linkManifest } from './espace-manifeste';
 
 /**
  * Standalone layout of the espace animateur (issue #165): a minimal toolbar
@@ -99,6 +101,10 @@ export class EspaceAnimateurShell {
     const jeton = this.route.snapshot.paramMap.get('jeton');
     if (jeton) {
       void this.espace.charger(jeton);
+      // Only the espace screens may be added to the home screen: the link is
+      // laid on entering and taken off on leaving.
+      const unlink = linkManifest(inject(DOCUMENT), jeton);
+      inject(DestroyRef).onDestroy(unlink);
     }
     // Same contract as the admin shell: moving to another tab of the espace
     // hands the focus to <main> and speaks the new page's title, instead of

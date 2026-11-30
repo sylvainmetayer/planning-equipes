@@ -90,3 +90,27 @@ The response carries `Cache-Control: no-store` (it names people and changes ever
 | What not to do | widen the exception to `/api/affichage-mural/*`: that is link management, reserved to the admin |
 
 On the application side: `quarkus.http.auth.permission.affichage-mural`.
+
+## The home-screen shortcut: a manifest under the space's token
+
+"Add to home screen" gives a shortcut with the instance's name and icon that opens the person's space in a window with no address bar. It needs no service worker, no cache and does not work offline ([decision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
+
+The browser requires the manifest to say where the shortcut starts, and the only address that opens somebody's space is the one carrying their token. The manifest is therefore **specific to each space**, served under the space's address: `GET /api/espace-animateur/{jeton}/manifeste.webmanifest`. It adds no public route (the `/api/espace-animateur/*` prefix is already the space's, and the token is already in the path of every call), and answers exactly as the other space routes do to an unknown token or one of an inactive edition: the same `404`. It is read without a session, a browser sending no cookie for a manifest.
+
+| What the manifest says | Source |
+| --- | --- |
+| `name`, `short_name` | `BRANDING_PRODUCT_NAME` |
+| `theme_color` | the `accent` key of `BRANDING_COLORS`, else a neutral blue |
+| `start_url`, `scope` | the person's space (`/animateur/{jeton}`) |
+| `display` | `standalone` |
+| `icons` | `/api/branding/icone/192` and `/api/branding/icone/512` |
+
+It holds no data about the person, its response is `Cache-Control: private` and `Referrer-Policy: no-referrer` like the rest of the application. The **icons** are the instance's and are served without a token: with `/api/branding`, they are the only two public addresses of that prefix, named one by one in `quarkus.http.auth.permission.auth-public`. They come from the `pwa-icon` key of `BRANDING_IMAGES` (a PNG file, scaled to 192 and 512 pixels), failing that a neutral icon shipped with the application; an SVG or remote logo is never used as is. The `<link rel="manifest">` tag is laid on the space screens only.
+
+The shortcut remembers **the address carrying the token**, like the link in the mail: a renewed token makes it useless, and the person then reopens the link they received.
+
+### The rule on the access-proxy side
+
+| To configure | Value |
+| --- | --- |
+| Authentication exception | `/api/espace-animateur/*` (already excepted for the space) and `/api/branding/icone/*`, **without** widening the `/api/branding` prefix |

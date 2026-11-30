@@ -24,7 +24,8 @@ final class GroupedVariables {
 
     /**
      * One property, the grouped variable and key that carry it, and the variable
-     * that did until 5.0 — kept only to be named by {@link RetiredVariables}.
+     * that did until 5.0 — kept only to be named by {@link RetiredVariables}
+     * ({@code null} for a key born after the grouping, which no variable preceded).
      */
     record Entry(String property, String group, String key, String retired) {}
 
@@ -68,6 +69,7 @@ final class GroupedVariables {
             new Entry("planning.branding.logo-url", IMAGES, "logo", "BRANDING_LOGO_URL"),
             new Entry("planning.branding.mascot-url", IMAGES, "mascot", "BRANDING_MASCOT_URL"),
             new Entry("planning.branding.mascot-icon-url", IMAGES, "mascot-icon", "BRANDING_MASCOT_ICON_URL"),
+            new Entry("planning.branding.pwa-icon", IMAGES, "pwa-icon", null),
             new Entry("planning.branding.pdf.logo", IMAGES, "pdf-logo", "BRANDING_PDF_LOGO"),
             new Entry("planning.branding.pdf.strip", IMAGES, "pdf-strip", "BRANDING_PDF_STRIP"),
             new Entry("planning.branding.accent-color", COLORS, "accent", "BRANDING_ACCENT_COLOR"),
