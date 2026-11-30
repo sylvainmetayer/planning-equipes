@@ -27,11 +27,11 @@ Above their days, the staff member rereads the exact sentences of the last publi
 
 ## "I will not be able to come"
 
-From their espace, over the whole edition (swap fair and collection closed included), the staff member reports that they cannot be there, on a day or a seat, with an optional reason chosen from a short list. You are warned at once by e-mail; nothing changes in the schedule until you have confirmed the absence and replaced, or dismissed the report. The staff member rereads what they reported and where it stands, cancels it while nothing is decided, and receives an e-mail when you rule. Offered by default, this gesture can be disabled for an edition: it then disappears from the espaces, with the reports already received.
+From their espace, over the whole edition (swap fair and collection closed included), the staff member reports that they cannot be there, on a day or a seat, with an optional reason chosen from a short list; "Something came up?", next to their confirmation, leads there in one touch, and the dialog tells them to call the organisation as well when it is for the same day. You are warned at once by e-mail; nothing changes in the schedule until you have confirmed the absence and replaced, or dismissed the report. The staff member rereads what they reported and where it stands, cancels it while nothing is decided, and receives an e-mail when you rule. Offered by default, this gesture can be disabled for an edition: it then disappears from the espaces, with the reports already received.
 
 ## Emergency contact and legal representative
 
-Each staff member can indicate, in their espace (*My contacts*), whom to warn in case of illness and, for a minor, their legal representative (name and phone; everything is optional). You (administrators and the *HR* right) read them and can enter them; a minor with no representative is flagged on entry and in the compliance report. These third-party data appear in no export, no scenario, no assistant tool nor a colleague's espace, and do not carry over from one edition to the next.
+Each staff member can indicate, in their espace (*In an emergency*), whom to warn in case of illness and, if they are a minor, their legal representative: only a minor is asked for this second contact (name and phone; everything is optional). You (administrators and the *HR* right) read them and can enter them; a minor with no representative is flagged on entry and in the compliance report. These third-party data appear in no export, no scenario, no assistant tool nor a colleague's espace, and do not carry over from one edition to the next.
 
 ## The staff member's calendar
 

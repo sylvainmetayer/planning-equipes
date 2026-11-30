@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatRadioModule } from '@angular/material/radio';
 import { MotifSignalement, NouveauSignalement } from '../../core/models';
 import { motifLabel } from '../../core/signalement-wording';
+import { EspaceAnimateurService } from '../../core/espace-animateur.service';
+import { contactOf, EspaceContact } from './espace-contact';
 
 /** A seat of the day that can still be reported: not over yet. */
 export interface PosteSignalable {
@@ -24,12 +26,12 @@ export interface SignalementDialogData {
 /**
  * « Je ne pourrai pas venir » — two taps: the whole day or one seat, then an
  * optional reason from a closed list, never a free text field. Says, before the
- * click, that it changes nothing by itself: the organisation is told and
- * decides.
+ * click, that it changes nothing by itself — the organisation is told and
+ * decides — and, for today, to call the organisation as well.
  */
 @Component({
   selector: 'app-espace-signalement-dialog',
-  imports: [DatePipe, MatButtonModule, MatDialogModule, MatRadioModule],
+  imports: [DatePipe, EspaceContact, MatButtonModule, MatDialogModule, MatRadioModule],
   template: `
     <h2 mat-dialog-title i18n="@@espace.signalement.titre">Je ne pourrai pas venir</h2>
     <mat-dialog-content>
@@ -59,7 +61,13 @@ export interface SignalementDialogData {
           <mat-radio-button [value]="candidat">{{ libelleMotif(candidat) }}</mat-radio-button>
         }
       </mat-radio-group>
-      <p class="espace-signalement-aide" i18n="@@espace.signalement.aide">Rien ne change à votre planning tant que l'organisation ne l'a pas constaté.</p>
+      <p class="espace-signalement-aide">
+        <span i18n="@@espace.signalement.aide">Votre planning reste le même tant que l'organisation n'a pas répondu.</span>
+        @if (contact()) {
+          <span i18n="@@espace.signalement.aideAujourdhui">Si c'est pour aujourd'hui, appelez-la aussi :</span>
+          <app-espace-contact [inline]="true" />
+        }
+      </p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button matButton mat-dialog-close i18n="@@espace.signalement.renoncer">Renoncer</button>
@@ -75,6 +83,9 @@ export class EspaceSignalementDialog {
   protected readonly motifs: readonly MotifSignalement[] = ['PERSONNEL', 'TRANSPORT', 'AUTRE'];
   protected readonly choix = signal(this.data.choix);
   protected readonly motif = signal<MotifSignalement | null>(null);
+  /** The organisation's contact, to call as well when it is for today. */
+  private readonly espace = inject(EspaceAnimateurService);
+  protected readonly contact = computed(() => contactOf(this.espace.view()));
 
   protected libelleMotif(motif: MotifSignalement): string {
     return motifLabel(motif);

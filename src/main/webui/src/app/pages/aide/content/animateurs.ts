@@ -153,7 +153,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.rappels.intro:Une fois le planning publié, chaque animateur voit dans son espace un bouton « J'ai lu et je serai là ». La colonne « Accusé de réception » de la page Animateurs vous rend la réponse, et le filtre de la table accepte « confirmé », « relancé », « silencieux » ou « échec d'envoi ».`,
+          text: $localize`:@@aide.rappels.intro:Une fois le planning publié, chaque animateur voit dans son espace un bouton « J'ai lu mon planning et je serai là ». La colonne « Accusé de réception » de la page Animateurs vous rend la réponse, et le filtre de la table accepte « confirmé », « relancé », « silencieux » ou « échec d'envoi ».`,
         },
         {
           kind: 'definitions',

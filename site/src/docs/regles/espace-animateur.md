@@ -24,11 +24,11 @@ Au-dessus de ses journées, l'animateur relit les phrases exactes de la dernièr
 
 ## « Je ne pourrai pas venir »
 
-Depuis son espace, sur toute l'édition (foire et collecte fermées comprises), l'animateur signale qu'il ne pourra pas être là, sur une journée ou sur un poste, avec un motif facultatif choisi dans une courte liste. Vous êtes prévenu aussitôt par e-mail ; rien ne change au planning tant que vous n'avez pas constaté l'absence et remplacé, ou classé le signalement. L'animateur relit ce qu'il a signalé et où cela en est, l'annule tant que rien n'est décidé, et reçoit un e-mail quand vous tranchez. Proposé par défaut, ce geste se désactive pour une édition : il disparaît des espaces, avec les signalements déjà reçus.
+Depuis son espace, sur toute l'édition (foire et collecte fermées comprises), l'animateur signale qu'il ne pourra pas être là, sur une journée ou sur un poste, avec un motif facultatif choisi dans une courte liste ; « Un empêchement ? », à côté de sa confirmation, y mène d'un toucher, et la fenêtre lui dit d'appeler aussi l'organisation quand c'est pour le jour même. Vous êtes prévenu aussitôt par e-mail ; rien ne change au planning tant que vous n'avez pas constaté l'absence et remplacé, ou classé le signalement. L'animateur relit ce qu'il a signalé et où cela en est, l'annule tant que rien n'est décidé, et reçoit un e-mail quand vous tranchez. Proposé par défaut, ce geste se désactive pour une édition : il disparaît des espaces, avec les signalements déjà reçus.
 
 ## Contact d'urgence et représentant légal
 
-Chaque animateur peut indiquer, dans son espace (*Mes contacts*), qui prévenir en cas de malaise et, pour un mineur, son représentant légal (nom et téléphone ; tout est facultatif). Vous (administrateurs et droit *RH*) les lisez et pouvez les saisir ; un mineur sans représentant est signalé à la saisie et dans le rapport de conformité. Ces données d'un tiers ne figurent dans aucun export, aucun scénario, aucun outil d'assistant ni l'espace d'un collègue, et ne passent pas d'une édition à la suivante.
+Chaque animateur peut indiquer, dans son espace (*En cas d'urgence*), qui prévenir en cas de malaise et, s'il est mineur, son représentant légal : seul un mineur se voit demander ce second contact (nom et téléphone ; tout est facultatif). Vous (administrateurs et droit *RH*) les lisez et pouvez les saisir ; un mineur sans représentant est signalé à la saisie et dans le rapport de conformité. Ces données d'un tiers ne figurent dans aucun export, aucun scénario, aucun outil d'assistant ni l'espace d'un collègue, et ne passent pas d'une édition à la suivante.
 
 ## Le calendrier de l'animateur
 

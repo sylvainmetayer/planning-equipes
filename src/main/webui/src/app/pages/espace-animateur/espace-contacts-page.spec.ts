@@ -1,9 +1,9 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ApiError, CODE_MODIFICATION_CONCURRENTE } from '../../core/api.service';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
-import { ContactsAnimateur, ContactsEnregistres } from '../../core/models';
+import { ContactsAnimateur, ContactsEnregistres, EspaceAnimateurView } from '../../core/models';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { EspaceContactsPage } from './espace-contacts-page';
 
@@ -12,8 +12,10 @@ describe('EspaceContactsPage', () => {
     contacts: () => Promise<ContactsAnimateur>,
     saveContacts: () => Promise<ContactsEnregistres> = () =>
       Promise.resolve({ contacts: { urgenceNom: 'Camille' }, avertissements: [] }),
+    representantLegalAttendu = false,
   ) {
-    const service = fakeOf<EspaceAnimateurService>({ contacts, saveContacts });
+    const view = signal({ representantLegalAttendu } as EspaceAnimateurView);
+    const service = fakeOf<EspaceAnimateurService>({ contacts, saveContacts, view });
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideFake(EspaceAnimateurService, service)],
     });
@@ -34,6 +36,24 @@ describe('EspaceContactsPage', () => {
     setup(() => Promise.resolve({ urgenceNom: 'Camille' }));
     const fixture = await render();
     expect(fixture.nativeElement.querySelector('input[name="urgenceNom"]').value).toBe('Camille');
+  });
+
+  it('asks a minor for a legal representative, and an adult only to keep or clear one', async () => {
+    const champ = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector<HTMLInputElement>('input[name="representantNom"]');
+
+    setup(() => Promise.resolve({}));
+    const adulte = await render();
+    expect(champ(adulte)).toBeNull();
+    expect(text(adulte)).toContain("seule l'équipe d'organisation peut le lire");
+
+    TestBed.resetTestingModule();
+    setup(() => Promise.resolve({}), undefined, true);
+    expect(champ(await render())).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    setup(() => Promise.resolve({ representantNom: 'Paul' }));
+    expect(champ(await render())?.value).toBe('Paul');
   });
 
   it('saves them, and says the warning for a minor without a representative', async () => {

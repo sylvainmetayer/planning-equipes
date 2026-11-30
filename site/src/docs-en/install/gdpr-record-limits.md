@@ -132,7 +132,7 @@ A staff member (or their legal representative) can enter the name and phone of t
 | Question | Answer |
 | --- | --- |
 | Where it lives | Table `animateur_contact`, apart from the record: the staff member is read by the scenario, the exports, MCP and colleagues' space, and none of these must carry a line of it |
-| Who reads | Administrators and the edition's `RH` right; the staff member reads and edits their own in their space (*My contacts*) |
+| Who reads | Administrators and the edition's `RH` right; the staff member reads and edits their own in their space (*In an emergency*) |
 | Never in | YAML scenario, export CSV and PDF, ICS, archive, e-mails, MCP, a colleague's space, stand lead, record list |
 | Log | Each read and edit by the organisation (`CONTACTS_CONSULTES`, `CONTACTS_MODIFIES`) and by the staff member (`CONTACTS_MODIFIES_PAR_ANIMATEUR`): ids, never a value |
 | Minor without representative | Optional: a warning on entry (by id, absent from the browser's notification log) and a line in the compliance report |

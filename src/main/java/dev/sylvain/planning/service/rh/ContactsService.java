@@ -54,10 +54,9 @@ public class ContactsService {
     /** Every animateur with something recorded, and every minor — the ones whose gap is worth seeing. */
     public List<ContactView> list() {
         Map<String, ContactsAnimateur> rows = repository.all();
-        LocalDate reference = referenceDay();
         List<ContactView> vues = new ArrayList<>();
         for (Animateur animateur : referenceData.listAnimateurs()) {
-            boolean mineur = animateur.isMineurOn(reference);
+            boolean mineur = representativeExpected(animateur);
             ContactsAnimateur contacts = rows.get(animateur.getId());
             if (contacts != null || mineur) {
                 vues.add(new ContactView(
@@ -70,6 +69,15 @@ public class ContactsService {
         vues.sort(Comparator.comparing(ContactView::nom, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(ContactView::animateurId));
         return vues;
+    }
+
+    /**
+     * Whether a legal representative is expected of this animateur: a minor on the
+     * first day of the event — the reading the list, the warning of a save and the
+     * espace's form all share.
+     */
+    public boolean representativeExpected(Animateur animateur) {
+        return animateur.isMineurOn(referenceDay());
     }
 
     /** The minors of {@code planned} whose legal representative is not recorded. */
@@ -113,7 +121,7 @@ public class ContactsService {
         ContactsAnimateur contacts = normalize(sent);
         ContactsAnimateur stored = contacts.stamped(repository.replace(animateurId, contacts));
         List<Avertissement> warnings = new ArrayList<>();
-        if (animateur.isMineurOn(referenceDay()) && !stored.hasRepresentative()) {
+        if (representativeExpected(animateur) && !stored.hasRepresentative()) {
             warnings.add(new Avertissement(TypeAvertissement.MINEUR_SANS_REPRESENTANT, warningMinor));
         }
         return new Saved(stored, warnings);

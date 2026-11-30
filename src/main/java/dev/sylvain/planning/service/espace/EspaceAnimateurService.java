@@ -28,6 +28,7 @@ import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieService;
+import dev.sylvain.planning.service.rh.ContactsService;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf;
@@ -99,6 +100,8 @@ public class EspaceAnimateurService {
 
     private final EnvoiPlanningRepository envois;
 
+    private final ContactsService contactsService;
+
     @Inject
     public EspaceAnimateurService(
             ReferenceDataService referenceDataService,
@@ -116,7 +119,8 @@ public class EspaceAnimateurService {
             JourJClock clock,
             TeammateRequestService teammateRequestService,
             SignalementAbsenceService signalementService,
-            EnvoiPlanningRepository envois) {
+            EnvoiPlanningRepository envois,
+            ContactsService contactsService) {
         this.referenceDataService = referenceDataService;
         this.planPublieService = planPublieService;
         this.consigneService = consigneService;
@@ -133,6 +137,7 @@ public class EspaceAnimateurService {
         this.teammateRequestService = teammateRequestService;
         this.signalementService = signalementService;
         this.envois = envois;
+        this.contactsService = contactsService;
     }
 
     /**
@@ -290,6 +295,11 @@ public class EspaceAnimateurService {
      *                 planning, and how it went — what « Planning communiqué
      *                 le … » can only claim when the mail actually left;
      *                 {@code null} when nothing was ever sent
+     * @param representantLegalAttendu whether the espace asks for a legal
+     *                 representative — a minor on the first day of the event,
+     *                 as {@link ContactsService#representativeExpected} reads
+     *                 it. A boolean and never the birth date: the form only
+     *                 needs to know which fields to offer
      */
     public record EspaceAnimateurView(
             String animateurId,
@@ -320,7 +330,8 @@ public class EspaceAnimateurService {
             boolean signalementsActifs,
             boolean collecteOuverte,
             @Schema(nullable = true) LocalDate collecteFermeLe,
-            @Schema(nullable = true) EnvoiEspaceView dernierEnvoi) {}
+            @Schema(nullable = true) EnvoiEspaceView dernierEnvoi,
+            boolean representantLegalAttendu) {}
 
     /**
      * The last delivery of my planning, as the Diffuser screen records it:
@@ -492,7 +503,8 @@ public class EspaceAnimateurService {
                 signalementService.enabled(),
                 collecteOuverte,
                 collecteOuverte ? collecte.fin() : null,
-                lastDelivery(animateurId));
+                lastDelivery(animateurId),
+                contactsService.representativeExpected(animateur));
     }
 
     /** My latest delivery, {@code null} when the organisation never mailed me my planning. */

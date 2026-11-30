@@ -14,6 +14,7 @@ function view(): EspaceAnimateurView {
     collecteOuverte: false,
     collecteFermeLe: null,
     dernierEnvoi: null,
+    representantLegalAttendu: false,
     animateurId: 'A1',
     prenom: 'Alice',
     nom: 'Martin',

@@ -284,18 +284,13 @@ app-espace-animateur-shell {
   background: var(--mat-sys-surface-container-high);
 }
 
-.espace-confirmation-aide {
-  margin: 0;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.9em;
-}
-
 /* Une fois confirmé, la même information redevient une ligne d'état discrète. */
 .espace-confirmation-faite {
   display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  margin: 0 0 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4rem;
+  margin: 0;
   color: var(--mat-sys-on-surface-variant);
 }
 
