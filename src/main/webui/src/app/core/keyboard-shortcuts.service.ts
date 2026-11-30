@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 import { CommandPaletteDialog } from '../shared/command-palette-dialog';
 import { KeyboardShortcutsDialog } from '../shared/keyboard-shortcuts-dialog';
 import { CommandePalette, isInputField, routePourTouche } from './keyboard-shortcuts';
+import { DernieresAdresses, cheminDe } from './dernieres-adresses';
 import { SingleKeyShortcutsService } from './single-key-shortcuts';
 
 /**
@@ -45,6 +46,7 @@ const SELECTEUR_SUIVANT = 'button[data-page-suivant]';
 @Injectable({ providedIn: 'root' })
 export class KeyboardShortcutsService {
   private readonly dialog = inject(MatDialog);
+  private readonly adresses = inject(DernieresAdresses);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly singleKey = inject(SingleKeyShortcutsService);
@@ -135,7 +137,7 @@ export class KeyboardShortcutsService {
       const route = routePourTouche(event.key.toLowerCase());
       if (route) {
         event.preventDefault();
-        void this.router.navigateByUrl(route);
+        void this.router.navigateByUrl(this.cible(route));
       }
       return;
     }
@@ -208,10 +210,23 @@ export class KeyboardShortcutsService {
         // Served by the backend (the Quarkus Dev UI): the router would only
         // produce a client-side 404.
         window.open(commande.route, '_blank', 'noopener');
+      } else if (commande?.url) {
+        void this.router.navigateByUrl(commande.url);
+      } else if (commande?.famille === 'navigation' && !commande.queryParams) {
+        void this.router.navigateByUrl(this.cible(commande.route));
       } else if (commande) {
         void this.router.navigate([commande.route], { queryParams: commande.queryParams ?? {} });
       }
     });
+  }
+
+  /**
+   * A screen as the menu opens it: its last address in this tab, or the bare
+   * screen when it is the one on display. The address bar, not the router's
+   * URL: a view written in place only replaced the former.
+   */
+  private cible(route: string): string {
+    return this.adresses.cible(route, cheminDe(location.pathname));
   }
 
   /**

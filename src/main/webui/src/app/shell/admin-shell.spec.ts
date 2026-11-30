@@ -38,6 +38,7 @@ import { NavGroup } from './nav-groups';
 import { GelInvitation } from '../core/gel-invitation';
 import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
 import { seedStore } from '../core/testing/seed-store';
+import { DernieresAdresses } from '../core/dernieres-adresses';
 
 const NAV_STORAGE_KEY = 'planning-equipes.nav.collapsedGroups';
 const THEME_STORAGE_KEY = 'planning-equipes.theme';
@@ -299,6 +300,27 @@ describe('AdminShell', () => {
       expect(notify.mock.calls[0][0].message).toContain('Année 2026');
       expect(notify.mock.calls[0][0].lien?.route).toBe('/editions');
       expect(sessionStorage.getItem('planning-equipes.editionDisparue')).toBeNull();
+    });
+
+    it('points each menu entry at the last address of its screen in this tab', () => {
+      const shell = createShell();
+      TestBed.inject(DernieresAdresses).noter('/journee?date=2026-07-15&vue=stand', 'Planning');
+
+      const router = TestBed.inject(Router);
+      expect(router.serializeUrl(shell['ciblesMenu']()['/journee'])).toBe(
+        '/journee?date=2026-07-15&vue=stand',
+      );
+      expect(router.serializeUrl(shell['ciblesMenu']()['/stands'])).toBe('/stands');
+    });
+
+    it('forgets the addresses of the tab with the session', () => {
+      createShell();
+      const adresses = TestBed.inject(DernieresAdresses);
+      adresses.noter('/animateurs?q=martin', 'Animateurs');
+
+      fixture.destroy();
+
+      expect(adresses.recentes()).toEqual([]);
     });
 
     it('re-reads the resolution state after a full solve, wherever it was started', () => {

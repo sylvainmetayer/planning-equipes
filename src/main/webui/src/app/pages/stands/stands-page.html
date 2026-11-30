@@ -148,7 +148,7 @@
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="columns()"></tr>
       <tr mat-row *matRowDef="let row; columns: columns(); let i = index"
-          [attr.data-row-index]="i"
+          [attr.data-row-index]="i" [attr.data-fiche]="row.id"
           [tabindex]="navigation.isCurrent(i) ? 0 : -1"
           [class.row-selected]="selection.isSelected(row.id)"
           (focus)="navigation.onFocus(i)"
