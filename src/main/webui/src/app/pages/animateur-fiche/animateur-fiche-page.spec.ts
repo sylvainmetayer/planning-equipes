@@ -203,7 +203,12 @@ describe('AnimateurFichePage', () => {
         },
         {
           provide: ConsignesStore,
-          useValue: { reload: vi.fn(() => Promise.resolve(undefined)), consigneOf: () => null },
+          useValue: {
+            reload: vi.fn(() => Promise.resolve(undefined)),
+            consigneOf: () => null,
+            etat: signal(null),
+            aujourdhui: signal(null),
+          },
         },
         { provide: Location, useValue: { path: () => '/animateurs/a1', replaceState: vi.fn() } },
         {
@@ -328,6 +333,20 @@ describe('AnimateurFichePage', () => {
     expect(equite.open).toBe(true);
     expect(text()).toContain('+2');
     expect(root().querySelector('app-equite-radar')).not.toBeNull();
+  });
+
+  it('gives the number to call under the name, before the buttons, normalised', async () => {
+    const base = profile();
+    api.profile.mockResolvedValue({
+      ...base,
+      animateur: { ...base.animateur, telephone: '+33 6 12 34 56 78' },
+    });
+    await render();
+
+    const call = root().querySelector<HTMLAnchorElement>('.fiche-joindre a')!;
+    expect(call.getAttribute('href')).toBe('tel:+33612345678');
+    const actions = root().querySelector('.fiche-actions')!;
+    expect(call.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('carries the head of actions', async () => {

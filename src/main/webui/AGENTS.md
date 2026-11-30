@@ -259,7 +259,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   identity, `?modifier=1` opening it on arrival; its recurring model and its
   dated plages edited in place (`stand-modele-editor.ts`, `stand-plages-editor.ts`);
   its seats after a solve, an empty one opened in the Siège panel of the
-  Planning page; its
+  Planning page — on a day of the event once the grid is frozen, the day's
+  seats and who holds them first; its
   history; « Règles », folded, the condensed form, and the whole stand form
   behind « Modifier les règles ». « précédent / suivant » walk the table in
   the order of its `?sort=`, over the pure `pages/stands/stand-order.ts` the

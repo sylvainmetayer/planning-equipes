@@ -14,6 +14,8 @@ import {
   TypeContrainteAdHoc,
   TypologieItem,
 } from '../../core/models';
+import { parseDateKey } from '../../core/date-utils';
+import { intlLocale } from '../../core/locale';
 import { formatHeure } from '../../core/time-of-day';
 
 /** Wording of a legal regime, age included. */
@@ -139,6 +141,39 @@ export function confirmationLabel(statut: StatutConfirmation): string {
     case 'RELANCE':
       return $localize`:@@animateurs.confirmation.relance:Relancé`;
   }
+}
+
+/**
+ * « En ce moment » and « Prochain poste » under the name: the seat started on
+ * the server's today and not over at `heure`, and the first one the server
+ * says has not started. Shortcut: a night seat ending after midnight is not
+ * « en ce moment » past midnight — fine until such a seat is asked about.
+ */
+export function nowAndNext(
+  affectations: readonly ProfileSeat[],
+  aujourdhui: string | null,
+  heure: string,
+): string {
+  const enCours = affectations.find(
+    (seat) => seat.passe && seat.date === aujourdhui && formatHeure(seat.heureFin) > heure,
+  );
+  if (enCours) {
+    const poste = seatLabel(enCours);
+    return $localize`:@@fiche.maintenant.enCours:En ce moment : ${poste}:poste:`;
+  }
+  const prochain = affectations.find((seat) => !seat.passe);
+  if (!prochain) {
+    return '';
+  }
+  const poste = seatLabel(prochain);
+  const date = prochain.date
+    ? parseDateKey(prochain.date).toLocaleDateString(intlLocale(), {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      })
+    : '';
+  return $localize`:@@fiche.maintenant.prochain:Prochain poste : ${poste}:poste:, ${date}:date:`;
 }
 
 /** How many seats are still ahead, the ones already started being listed dimmed. */

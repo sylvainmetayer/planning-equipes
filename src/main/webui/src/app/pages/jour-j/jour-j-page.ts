@@ -20,6 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { PostesApi } from '../../core/api/postes-api';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
+import { telHref } from '../../core/tel-href';
 import { JourJService } from '../../core/jour-j.service';
 import {
   AbsenceJourJ,
@@ -108,6 +109,7 @@ interface Trou extends PosteAPourvoir {
 export class JourJPage implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
+  protected readonly telHref = telHref;
 
   private readonly jourJ = inject(JourJService);
   private readonly postesApi = inject(PostesApi);

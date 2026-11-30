@@ -39,6 +39,9 @@ import { ConstraintsApi } from '../../core/api/constraints-api';
 import { PostesApi } from '../../core/api/postes-api';
 import { errorMessage, errorPrefix } from '../../core/error-message';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
+import { parseDateKey } from '../../core/date-utils';
+import { intlLocale } from '../../core/locale';
+import { telHref } from '../../core/tel-href';
 import { JourJService } from '../../core/jour-j.service';
 import {
   ContrainteImpact,
@@ -162,7 +165,7 @@ export class SeatPanel {
     const stand = this.seat()?.stand;
     return stand?.nom || stand?.id || '';
   });
-  /** « Jour 5 — 2026-09-05 · 18:00–22:00 ». */
+  /** « Jour 5 — samedi 5 septembre · 18:00–22:00 ». */
   protected readonly when = computed(() => {
     const seat = this.seat();
     if (!seat?.creneau) {
@@ -170,7 +173,13 @@ export class SeatPanel {
     }
     const { start, end } = seatHours(seat);
     const jour = seat.creneau.jour;
-    const date = seat.creneau.date;
+    const date = seat.creneau.date
+      ? parseDateKey(seat.creneau.date).toLocaleDateString(intlLocale(), {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
+      : null;
     return date
       ? $localize`:@@siege.quand.date:Jour ${jour}:jour: — ${date}:date: · ${start}:debut:–${end}:fin:`
       : $localize`:@@siege.quand:Jour ${jour}:jour: · ${start}:debut:–${end}:fin:`;
@@ -312,6 +321,13 @@ export class SeatPanel {
   });
 
   protected readonly closeLabel = $localize`:@@siege.fermer:Fermer le panneau du siège`;
+  /** The plan the page read carries the number: shown to whoever already reads it there. */
+  protected readonly telHref = telHref;
+
+  protected callLabel(tel: string): string {
+    const nom = this.holder();
+    return $localize`:@@siege.appeler:Appeler ${nom}:nom: au ${tel}:tel:`;
+  }
 
   constructor() {
     // The padlocks are read from the store the calendars already fill: a

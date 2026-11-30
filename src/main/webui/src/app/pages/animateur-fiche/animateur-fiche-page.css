@@ -101,6 +101,25 @@
   align-items: center;
 }
 
+/* On a phone the neighbours' names crowded the person's own: the chevrons stay, the names are read. */
+@media (max-width: 599.98px) {
+  .fiche-voisin-nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+.fiche-joindre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0;
+}
+
 .fiche-actions {
   flex-wrap: wrap;
   gap: 0.5rem;

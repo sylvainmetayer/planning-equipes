@@ -72,6 +72,27 @@
     }
 
     @if (stand(); as current) {
+      @if (siegesDuJour().length > 0) {
+        <!-- 0. On a day of a published edition: who holds the stand, before the frozen grid -->
+        <details class="fiche-section" id="stand-section-aujourdhui" open>
+          <summary><h2 i18n="@@standFiche.section.aujourdhui">Aujourd'hui</h2></summary>
+          <ul class="fiche-liste">
+            @for (ligne of siegesDuJour(); track ligne.seat.posteId) {
+              <li>
+                {{ ligne.seat.heureDebut }}–{{ ligne.seat.heureFin }} ·
+                @if (ligne.animateur; as titulaire) {
+                  <a [routerLink]="['/animateurs', titulaire.id]">{{ ligne.nom }}</a>
+                  @if (titulaire.telephone; as tel) {
+                    · <a [href]="telHref(tel)">{{ tel }}</a>
+                  }
+                } @else {
+                  <a routerLink="/journee" [queryParams]="seatQuery(ligne.seat)" i18n="@@standFiche.aujourdhui.vide">Place vide</a>
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
       <app-gel-notice family="STANDS" />
 
       <!-- 1. The recurring model, edited in place: the rule the stand keeps -->

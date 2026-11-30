@@ -62,13 +62,14 @@
       <thead>
         <tr>
           <th scope="col" i18n="@@diffuser.col.personne">Personne</th>
+          <!-- The actions right after the person: « Renvoyer son planning » no longer scrolls out of a narrow screen. -->
+          <th scope="col" i18n="@@diffuser.col.actions">Actions</th>
           <th scope="col" i18n="@@diffuser.col.version">Version envoyée</th>
           <th scope="col" i18n="@@diffuser.col.etat">État de l'envoi</th>
           <th scope="col" i18n="@@diffuser.col.rappel">Rappel J-1</th>
           <th scope="col" i18n="@@diffuser.col.relance">Relance</th>
           <th scope="col" i18n="@@diffuser.col.accuse">Accusé</th>
           <th scope="col" i18n="@@diffuser.col.change">Prochaine publication</th>
-          <th scope="col" i18n="@@diffuser.col.actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -76,12 +77,6 @@
           @let etat = delivery(ligne);
           <tr [class.diffuser-ligne-a-prevenir]="ligne.aPrevenir">
             <th scope="row"><a [routerLink]="['/animateurs', ligne.animateurId]">{{ ligne.nomAffiche }}</a></th>
-            <td>{{ versionOf(ligne) }}</td>
-            <td [class]="'diffuser-etat diffuser-etat-' + etat.ton">{{ etat.texte }}</td>
-            <td>{{ reminder(ligne) }}</td>
-            <td>{{ relance(ligne) }}</td>
-            <td>{{ acknowledgement(ligne) }}</td>
-            <td>{{ pending(ligne) }}</td>
             <td class="diffuser-actions">
               @if (canResend(ligne)) {
                 <button matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="resend(ligne)"
@@ -92,6 +87,12 @@
                         i18n="@@diffuser.action.relancer">Relancer</button>
               }
             </td>
+            <td>{{ versionOf(ligne) }}</td>
+            <td [class]="'diffuser-etat diffuser-etat-' + etat.ton">{{ etat.texte }}</td>
+            <td>{{ reminder(ligne) }}</td>
+            <td>{{ relance(ligne) }}</td>
+            <td>{{ acknowledgement(ligne) }}</td>
+            <td>{{ pending(ligne) }}</td>
           </tr>
         }
       </tbody>

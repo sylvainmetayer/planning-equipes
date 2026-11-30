@@ -14,12 +14,12 @@
       @if (neighbours().previous; as previous) {
         <a class="fiche-voisin" [routerLink]="['/animateurs', previous.id]" [queryParams]="rosterParams" rel="prev">
           <mat-icon aria-hidden="true">chevron_left</mat-icon>
-          <ng-container i18n="@@fiche.precedent">Précédent : {{ previous.prenom }} {{ previous.nom }}</ng-container>
+          <span class="fiche-voisin-nom" i18n="@@fiche.precedent">Précédent : {{ previous.prenom }} {{ previous.nom }}</span>
         </a>
       }
       @if (neighbours().next; as next) {
         <a class="fiche-voisin" [routerLink]="['/animateurs', next.id]" [queryParams]="rosterParams" rel="next">
-          <ng-container i18n="@@fiche.suivant">Suivant : {{ next.prenom }} {{ next.nom }}</ng-container>
+          <span class="fiche-voisin-nom" i18n="@@fiche.suivant">Suivant : {{ next.prenom }} {{ next.nom }}</span>
           <mat-icon aria-hidden="true">chevron_right</mat-icon>
         </a>
       }
@@ -40,6 +40,17 @@
         <ng-container i18n="@@fiche.resume.postes">{{ fiche.affectations.length }} poste(s)</ng-container>
         @if (hours(fiche); as heures) {
           · {{ heures | number: '1.0-1' }} h
+        }
+      </mat-card-subtitle>
+    }
+    @if (profile(); as fiche) {
+      <!-- On the day, a phone in hand: the number to call, then where the person is. -->
+      <mat-card-subtitle class="fiche-joindre">
+        @if (fiche.animateur.telephone; as tel) {
+          <a [href]="telHref(tel)"><mat-icon inline aria-hidden="true">call</mat-icon> {{ tel }}</a>
+        }
+        @if (ouEstElle(); as ou) {
+          <span>{{ ou }}</span>
         }
       </mat-card-subtitle>
     }
@@ -148,7 +159,7 @@
           <dt i18n="@@animateurs.field.telephone">Téléphone</dt>
           <dd>
             @if (fiche.animateur.telephone) {
-              <a [href]="'tel:' + fiche.animateur.telephone">{{ fiche.animateur.telephone }}</a>
+              <a [href]="telHref(fiche.animateur.telephone)">{{ fiche.animateur.telephone }}</a>
             } @else {
               <span class="detail-muted" i18n="@@fiche.telephone.absent">Aucun</span>
             }

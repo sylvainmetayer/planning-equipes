@@ -235,7 +235,7 @@ describe('JourJPage', () => {
 
     expect(text()).toContain('Alice Referente');
     const tel = racine().querySelector('a[href^="tel:"]');
-    expect(tel?.getAttribute('href')).toBe('tel:06 11 22 33 44');
+    expect(tel?.getAttribute('href')).toBe('tel:0611223344');
     expect(boutons('Marquer absent')).toHaveLength(1);
   });
 
