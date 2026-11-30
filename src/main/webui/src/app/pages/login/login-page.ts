@@ -17,12 +17,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { APP_CONFIG } from '../../core/app-config';
 import { BRANDING } from '../../core/branding';
 import { errorMessage } from '../../core/error-message';
 import { loadAppConfig } from '../../core/observability';
+import { safeReturnPath } from '../../core/auth.interceptor';
 import { SignInChallenge } from '../../core/models';
 import { signedInWithoutAccess } from '../../core/session';
 import { BrandLogo } from '../../shared/brand-logo';
@@ -80,6 +81,10 @@ export class LoginPage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly adminApi = inject(AdminApi);
   private readonly router = inject(Router);
+  /** Where the visitor was when the session ended (`authInterceptor`), checked internal; `/` otherwise. */
+  private readonly retour = safeReturnPath(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('retour'),
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
@@ -167,7 +172,12 @@ export class LoginPage implements OnInit {
 
   /** Leaves the application for the authorization server; nothing to await. */
   protected signInWithProvider(): void {
-    window.location.assign(this.adminApi.providerSignInUrl);
+    // The server checks the return again (`AuthResource.safeReturn`) once the provider is done.
+    window.location.assign(
+      this.retour === '/'
+        ? this.adminApi.providerSignInUrl
+        : `${this.adminApi.providerSignInUrl}?retour=${encodeURIComponent(this.retour)}`,
+    );
   }
 
   /** Ends the session that opens nothing here — at the provider too. */
@@ -286,7 +296,7 @@ export class LoginPage implements OnInit {
     if (statut.authentifie) {
       // Read before sign-in, the answer left out what only a session sees.
       Object.assign(this.config, await loadAppConfig());
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl(this.retour);
     } else {
       this.echec.set({ fermee: false, message: null });
     }

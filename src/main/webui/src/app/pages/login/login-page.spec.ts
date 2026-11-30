@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '../../core/api/admin-api';
 import { APP_CONFIG, DEFAULT_APP_CONFIG } from '../../core/app-config';
@@ -16,8 +16,11 @@ describe('LoginPage', () => {
     logout: vi.fn(),
   };
   const navigate = vi.fn();
+  /** The page's address: `?retour=` when the session ended on a screen. */
+  let query: Record<string, string> = {};
 
   beforeEach(() => {
+    query = {};
     Object.values(api).forEach((f) => f.mockReset());
     navigate.mockReset();
     api.session.mockResolvedValue({ authentifie: false, nom: null, roles: [] });
@@ -32,6 +35,10 @@ describe('LoginPage', () => {
           useValue: { ...api, localFormPath: '/api/auth/connexion/j_security_check' },
         },
         { provide: Router, useValue: { navigateByUrl: navigate } },
+        {
+          provide: ActivatedRoute,
+          useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }),
+        },
         { provide: APP_CONFIG, useValue: { ...DEFAULT_APP_CONFIG } },
       ],
     });
@@ -108,6 +115,64 @@ describe('LoginPage', () => {
     expect(api.localSignIn).not.toHaveBeenCalled();
   });
 
+  // A session that expired on a screen: signing in again lands back on it,
+  // its tab and filters included — for the configuration account, the local
+  // accounts and the identity provider alike, and never on another site.
+  describe('the return after signing in again', () => {
+    async function signInAsAdmin(): Promise<void> {
+      const page = await rendre();
+      page['utilisateur'].set('admin');
+      page['password'].set(crypto.randomUUID());
+      api.session.mockResolvedValue({ authentifie: true, nom: 'admin', roles: ['admin'] });
+      const http = TestBed.inject(HttpTestingController);
+      const fin = page['connecter'](new Event('submit'));
+      (await vi.waitFor(() => http.expectOne('/j_security_check'))).flush('');
+      await fin;
+    }
+
+    it('comes back to the address of origin, with its tab and filters', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
+      query = { retour: '/animateurs?onglet=disponibilites&q=dupont' };
+      try {
+        await signInAsAdmin();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      expect(navigate).toHaveBeenCalledWith('/animateurs?onglet=disponibilites&q=dupont');
+    });
+
+    it.each(['https://evil.example/x', '//evil.example', '/\\evil.example', 'javascript:alert(1)'])(
+      'goes home rather than to %s',
+      async (retour) => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
+        query = { retour };
+        try {
+          await signInAsAdmin();
+        } finally {
+          vi.unstubAllGlobals();
+        }
+        expect(navigate).toHaveBeenCalledWith('/');
+      },
+    );
+
+    it('hands the return to the identity provider round trip', async () => {
+      const assign = vi.fn();
+      vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign });
+      query = { retour: '/journee?date=2026-07-15&vue=stand' };
+      TestBed.overrideProvider(AdminApi, {
+        useValue: { ...api, providerSignInUrl: '/api/auth/oidc/login' },
+      });
+      const page = await rendre();
+
+      page['signInWithProvider']();
+
+      expect(assign).toHaveBeenCalledWith(
+        '/api/auth/oidc/login?retour=%2Fjournee%3Fdate%3D2026-07-15%26vue%3Dstand',
+      );
+      vi.restoreAllMocks();
+    });
+  });
+
   it('shows the sentence of a refused password step', async () => {
     api.localSignIn.mockRejectedValue(new Error('Adresse ou mot de passe incorrect.'));
     const page = await rendre();
@@ -135,6 +200,10 @@ describe('LoginPage, through the real API layer', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Router, useValue: { navigateByUrl: vi.fn() } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
         { provide: APP_CONFIG, useValue: { ...DEFAULT_APP_CONFIG } },
       ],
     });

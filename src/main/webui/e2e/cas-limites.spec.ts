@@ -236,7 +236,8 @@ test.describe('cas limites', () => {
     const contexteAnonyme = await browser.newContext();
     const page = await contexteAnonyme.newPage();
     await page.goto('/animateurs');
-    await expect(page).toHaveURL(/\/login$/);
+    // The address it asked for rides along, for the return after signing in.
+    await expect(page).toHaveURL(/\/login\?retour=%2Fanimateurs$/);
     await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
     await contexteAnonyme.close();
   });
