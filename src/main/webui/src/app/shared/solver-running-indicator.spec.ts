@@ -18,6 +18,7 @@ function rendre(branding: Partial<Branding>) {
     activeJob: signal({ id: 'j1' }),
     file: signal([]),
     activeJobDescription: signal('Résolution en cours'),
+    serverSilentSinceMs: signal<number | null>(null),
   };
   TestBed.configureTestingModule({
     providers: [

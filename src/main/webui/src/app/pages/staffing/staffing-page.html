@@ -145,7 +145,7 @@
             <input matInput type="number" min="0" name="minorsToCheck" placeholder="0"
                    [ngModel]="minorsToCheck()" (ngModelChange)="setMinors($event)" [disabled]="verificationRunning()" />
           </mat-form-field>
-          <button mat-flat-button type="button" [disabled]="verificationRunning()" (click)="lancerVerification()">
+          <button mat-flat-button type="button" [disabled]="verificationRunning() || verificationEnvoi()" (click)="lancerVerification()">
             <mat-icon aria-hidden="true">play_arrow</mat-icon>
             <ng-container i18n="@@staffing.verification.lancer">Vérifier</ng-container>
           </button>
@@ -178,6 +178,7 @@
           @if (verif.etat === 'EN_COURS') {
             <mat-progress-bar mode="indeterminate" />
             <p class="empty-hint" i18n="@@staffing.verification.enCours">Calcul en cours avec {{ verificationTeam() }}, {{ verif.plafondSecondes }} s au plus…</p>
+            <p class="empty-hint">{{ verificationHoraires() }}</p>
           } @else {
             <p class="staffing-caveat" [class.staffing-critical]="!verif.realisable">
               <mat-icon inline aria-hidden="true">{{ verif.realisable ? 'check_circle' : 'error' }}</mat-icon>

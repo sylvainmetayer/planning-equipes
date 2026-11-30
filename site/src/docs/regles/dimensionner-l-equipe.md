@@ -10,7 +10,7 @@ L'effectif minimum est **prouvé** : aucune équipe plus petite ne tient les si�
 
 1. Dans l'onglet *Besoin en animateurs*, lancez la vérification.
 2. Choisissez le nombre de majeurs et de mineurs de l'équipe fictive. Dans les *Réglages avancés*, « Confirmer par un calcul » est coché : décochée, seule la borne exacte répond, tout de suite, par « au moins N » ; la durée du calcul se règle au même endroit.
-3. Lisez le résultat. Le planning de l'édition n'est pas touché.
+3. Lisez le résultat. Le planning de l'édition n'est pas touché. Pendant le calcul, l'écran dit à quelle heure il a commencé et à quelle heure il finit au plus tard ; il suit l'état du serveur même après une coupure passagère, et une notification vous prévient à la fin, où que vous soyez.
 
 Chaque essai est consigné dans l'historique avec son équipe, sa durée et son résultat, pour comparer les tailles essayées.
 

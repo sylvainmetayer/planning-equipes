@@ -13,7 +13,7 @@ The minimum headcount is **proven**: no smaller team holds the seats, even when 
 
 1. In the *Staffing need* tab, start the check.
 2. Choose the number of adults and minors of the made-up team. In *Advanced settings*, "Confirm with a solve" is ticked: unticked, only the exact bound answers, at once, with "at least N"; the solve duration is set in the same place.
-3. Read the result. The edition's schedule is not touched.
+3. Read the result. The edition's schedule is not touched. While it runs, the screen says when it began and when it ends at the latest; it keeps following the server through a passing outage, and a notification tells you when it is over, wherever you are.
 
 Each trial is recorded in the history with its team, its duration and its result, to compare the sizes tried.
 

@@ -29,6 +29,7 @@ import { SolverJobService } from '../core/solver-job.service';
         matIconButton
         routerLink="/journee" [queryParams]="{ onglet: 'calculer' }"
         class="solver-running-indicator"
+        [class.solver-running-silent]="jobs.serverSilentSinceMs() !== null"
         [matTooltip]="description()"
         matTooltipPosition="below"
         [attr.aria-label]="description()"
@@ -96,6 +97,10 @@ import { SolverJobService } from '../core/solver-job.service';
       to {
         transform: rotate(360deg);
       }
+    }
+    /* The server stopped answering: nothing is known to be turning any more. */
+    .solver-running-silent .solver-running-icon {
+      animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
       .solver-running-icon {

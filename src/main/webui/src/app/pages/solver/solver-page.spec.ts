@@ -181,6 +181,7 @@ describe('SolverPage', () => {
     editingLocked: () => editingLocked(),
     verification: () => verification(),
     file: () => [],
+    perdus: () => [],
     scoreTraceEdition,
     chargerCourbeScore: vi.fn(() => Promise.resolve(undefined)),
     activeJobDescription: vi.fn(() => 'Une résolution est en cours (autre navigateur).'),
@@ -810,6 +811,40 @@ describe('SolverPage', () => {
       // The date only feeds the « Recommencer de zéro » warning, and a solve
       // does not change when the plan was last published.
       expect(planningApi.publicationPreview).toHaveBeenCalledOnce();
+    });
+
+    it('says under the button how long it may take, and that one may work elsewhere', async () => {
+      createPage();
+      await fixture.whenStable();
+
+      expect(racine().querySelector('.solver-modes li')?.textContent).toContain(
+        "Jusqu'à 10 min ; vous pouvez travailler ailleurs, vous serez prévenu à la fin.",
+      );
+    });
+
+    it('lets a double click plan the run once, and greys the buttons until the server answered', async () => {
+      persistedCount(0);
+      let repondre: (valeur: object) => void = () => undefined;
+      jobs.submitSolveFromReferenceData.mockImplementationOnce(
+        () => new Promise<object>((resolve) => (repondre = resolve)),
+      );
+      const page = createPage();
+      await fixture.whenStable();
+
+      const premier = page['onTimefoldSolve']();
+      const second = page['onTimefoldSolve']();
+      await fixture.whenStable();
+      const boutons = Array.from(
+        racine().querySelectorAll<HTMLButtonElement>('.solver-modes button'),
+      );
+      expect(boutons.every((bouton) => bouton.disabled)).toBe(true);
+
+      repondre({});
+      await Promise.all([premier, second]);
+      await fixture.whenStable();
+
+      expect(jobs.submitSolveFromReferenceData).toHaveBeenCalledOnce();
+      expect(boutons.some((bouton) => bouton.disabled)).toBe(false);
     });
 
     it('sends the default start with the everyday button, and nothing else', async () => {
