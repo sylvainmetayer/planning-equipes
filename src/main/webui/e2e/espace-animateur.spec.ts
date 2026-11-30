@@ -323,7 +323,7 @@ test.describe('espace animateur', () => {
     // L'adresse elle-même est repliée : elle se règle une fois et occuperait,
     // dépliée, la place que le planning doit garder.
     await expect(page.getByText('/api/abonnements/')).toBeHidden();
-    await page.getByRole('button', { name: "Copier l'adresse, ou la remplacer" }).click();
+    await page.getByRole('button', { name: "Abonnement agenda : copier l'adresse" }).click();
     await expect(page.getByText('/api/abonnements/')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Fichier ICS' })).toBeVisible();
     await expect(page.getByText('ne suivra aucune republication')).toBeVisible();

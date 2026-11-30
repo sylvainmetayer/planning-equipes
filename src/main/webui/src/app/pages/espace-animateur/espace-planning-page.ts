@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   signal,
   ViewEncapsulation,
@@ -17,7 +18,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   abonnementIcsUrl,
@@ -105,7 +105,6 @@ import { formatHeure } from '../../core/time-of-day';
     MatIconModule,
     MatInputModule,
     MatMenuModule,
-    MatTooltipModule,
     RouterLink,
     EspaceContact,
     HhmmPipe,
@@ -481,11 +480,12 @@ export class EspacePlanningPage {
   /* ---------- The « now » marker (issue #535) ---------- */
 
   /**
-   * The browser's clock, read once.
+   * The browser's clock, read when the page opens and again whenever it comes
+   * back to the foreground.
    *
-   * The page has no polling and takes none (the espace shell's own choice), so
-   * this is a photograph taken when the page opened — which is what a planning
-   * read while walking to a stand needs. A reload moves it.
+   * The page has no polling and takes none (the espace shell's own choice): a
+   * phone left open on it is a phone put back in a pocket, and « en ce moment »
+   * must have moved by the time it is taken out again — not only on a reload.
    */
   private readonly maintenant = signal(new Date());
 
@@ -519,6 +519,11 @@ export class EspacePlanningPage {
   private readonly jourChoisi = signal<string | null>(null);
 
   constructor() {
+    const relireHeure = (): void => this.maintenant.set(new Date());
+    document.addEventListener('visibilitychange', relireHeure);
+    inject(DestroyRef).onDestroy(() =>
+      document.removeEventListener('visibilitychange', relireHeure),
+    );
     // Followed rather than read once, like every other tabbed page here: the
     // router reuses this component when one navigates to the espace again with
     // another tab — from the frieze, from a link printed on a PDF.

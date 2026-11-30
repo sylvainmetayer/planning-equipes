@@ -51,6 +51,18 @@ public class EspaceAccesService {
     public static final Duration VALIDITE_SESSION = Duration.ofDays(30);
     private static final int TENTATIVES_MAX = 5;
 
+    /*
+     * The refusals of the access code, as stable codes: the screen asking for
+     * the code is the one page read before anything else, and it words each of
+     * them in the reader's language rather than showing the French message.
+     */
+    public static final String NO_EMAIL = "ESPACE_SANS_EMAIL";
+    public static final String MISSING_CODE = "ESPACE_CODE_MANQUANT";
+    public static final String EXPIRED_CODE = "ESPACE_CODE_EXPIRE";
+    public static final String WRONG_CODE = "ESPACE_CODE_INCORRECT";
+    public static final String TOO_MANY_CODES = "ESPACE_TROP_DE_CODES";
+    public static final String SENDING_FAILED = "ESPACE_ENVOI_ECHOUE";
+
     private final SecureRandom random = new SecureRandom();
 
     private final DataSource dataSource;
@@ -130,7 +142,8 @@ public class EspaceAccesService {
     public CodeEnvoye requestCode(String animateurId) {
         Animateur animateur = requiredAnimateur(animateurId);
         if (animateur.getEmail() == null || animateur.getEmail().isBlank()) {
-            throw new BusinessError.Invalid(
+            throw BusinessError.Invalid.coded(
+                    NO_EMAIL,
                     "Aucune adresse e-mail n'est enregistrée pour vous : contactez l'organisation "
                             + "pour la faire ajouter à votre fiche.");
         }
@@ -228,7 +241,7 @@ public class EspaceAccesService {
 
     private void checkCode(String animateurId, String code, String token) {
         if (code == null || code.isBlank()) {
-            throw new BusinessError.Invalid("Code manquant");
+            throw BusinessError.Invalid.coded(MISSING_CODE, "Code manquant");
         }
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = scope.prepareScoped(connection, """
@@ -239,12 +252,13 @@ public class EspaceAccesService {
             ps.setString(2, animateurId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
-                    throw new BusinessError.Invalid("Code expiré ou trop d'essais : demandez un nouveau code.");
+                    throw BusinessError.Invalid.coded(
+                            EXPIRED_CODE, "Code expiré ou trop d'essais : demandez un nouveau code.");
                 }
                 if (!MessageDigest.isEqual(
                         rs.getString("code_hash").getBytes(StandardCharsets.UTF_8),
                         Sha256.hex(code.trim() + token).getBytes(StandardCharsets.UTF_8))) {
-                    throw new BusinessError.Invalid("Code incorrect.");
+                    throw BusinessError.Invalid.coded(WRONG_CODE, "Code incorrect.");
                 }
             }
         } catch (SQLException e) {

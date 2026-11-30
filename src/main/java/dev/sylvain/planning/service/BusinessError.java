@@ -47,12 +47,34 @@ public abstract sealed class BusinessError extends IllegalArgumentException {
     /** The request is malformed or breaks a business rule — {@code 400}. */
     public static final class Invalid extends BusinessError {
 
+        private final String code;
+
         public Invalid(String message) {
-            super(message);
+            this(message, (String) null);
         }
 
         public Invalid(String message, Throwable cause) {
             super(message, cause);
+            this.code = null;
+        }
+
+        private Invalid(String message, String code) {
+            super(message);
+            this.code = code;
+        }
+
+        /**
+         * A refusal the screen words itself, in the reader's language: the
+         * {@code code} of the body is what it switches on, the message only the
+         * French fallback.
+         */
+        public static Invalid coded(String code, String message) {
+            return new Invalid(message, code);
+        }
+
+        /** The stable code of the refusal, {@code null} when the message is all there is. */
+        public String getCode() {
+            return code;
         }
     }
 

@@ -91,6 +91,9 @@
               <span i18n="@@espace.code.renvoyer">Renvoyer un code</span>
             </button>
           </form>
+          <!-- Pas de contact de l'organisation ici : il serait lisible de
+               quiconque tient le lien, sans le code. -->
+          <p class="espace-code-aide" i18n="@@espace.code.rienRecu">Rien reçu ? Regardez vos indésirables, puis redemandez un code. Sinon prévenez la personne qui vous a transmis ce lien.</p>
         } @else {
           <button matButton="filled" [disabled]="authEnCours()" (click)="demanderCode()">
             <mat-icon>outgoing_mail</mat-icon>

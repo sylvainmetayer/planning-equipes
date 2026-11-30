@@ -160,9 +160,10 @@ export class ApiError extends Error {
     readonly kind: ApiErrorKind,
     message: string,
     /**
-     * The discriminator the body carries when a status is not enough — today
-     * only {@link CODE_MODIFICATION_CONCURRENTE}, the one 409 the client
-     * answers with a choice rather than with a banner.
+     * The discriminator the body carries when a status is not enough — such as
+     * {@link CODE_MODIFICATION_CONCURRENTE}, the one 409 the client answers
+     * with a choice rather than with a banner, or a refusal a screen words in
+     * the reader's language.
      */
     readonly code: string | null = null,
     /**

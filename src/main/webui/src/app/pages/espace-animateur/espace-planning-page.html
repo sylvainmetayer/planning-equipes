@@ -153,39 +153,57 @@
     </mat-button-toggle>
   </mat-button-toggle-group>
   @if (urlAbonnement() || telechargementsOfferts()) {
-    <button matIconButton type="button" class="espace-emporter" [matMenuTriggerFor]="menuEmporter"
-            aria-label="Emporter mon planning" i18n-aria-label="@@espace.planning.agendaTitre"
-            matTooltip="Emporter mon planning" i18n-matTooltip="@@espace.planning.agendaTitre">
+    <!-- Un libellé sous l'icône : une icône seule ne disait pas ce qu'elle
+         emporte, et une ligne de plus coûtait une ligne de planning. -->
+    <button type="button" class="espace-emporter" [matMenuTriggerFor]="menuEmporter"
+            aria-label="Emporter mon planning" i18n-aria-label="@@espace.planning.agendaTitre">
       <mat-icon>download</mat-icon>
+      <span i18n="@@espace.planning.emporter">Emporter</span>
     </button>
     <mat-menu #menuEmporter="matMenu">
       @if (lienWebcal(); as webcal) {
         <a mat-menu-item [href]="webcal">
           <mat-icon>event_repeat</mat-icon>
-          <span i18n="@@espace.planning.abonnementSouscrire">S'abonner dans mon agenda</span>
+          <span>
+            <span i18n="@@espace.planning.abonnementSouscrire">S'abonner dans mon agenda</span>
+            <span class="espace-emporter-detail" i18n="@@espace.planning.abonnementSouscrireDetail">se met à jour tout seul</span>
+          </span>
         </a>
       }
       @if (telechargementsOfferts()) {
         <a mat-menu-item [href]="lienPdf()" download>
           <mat-icon>picture_as_pdf</mat-icon>
-          <span i18n="@@espace.planning.telechargerPdf">Livret PDF</span>
+          <span>
+            <span i18n="@@espace.planning.telechargerPdf">Livret PDF</span>
+            <span class="espace-emporter-detail" i18n="@@espace.planning.telechargerPdfDetail">une page par journée, à lire en détail</span>
+          </span>
         </a>
         <a mat-menu-item [href]="lienPdfFeuille()" download>
           <mat-icon>description</mat-icon>
-          <span i18n="@@espace.planning.telechargerFeuille">Feuille recto-verso</span>
+          <span>
+            <span i18n="@@espace.planning.telechargerFeuille">Feuille recto-verso</span>
+            <span class="espace-emporter-detail" i18n="@@espace.planning.telechargerFeuilleDetail">tout sur une feuille</span>
+          </span>
         </a>
       }
     </mat-menu>
   }
 </div>
 
+<!-- Jour et Aperçu vides disent pourquoi : rien de publié, ou rien pour moi
+     dans ce qui l'est — deux réponses différentes à la même page blanche. -->
+@if (jours().length === 0 && onglet() !== 'coequipiers') {
+  @if (espace.view()?.publieLe) {
+    <p class="espace-vide" i18n="@@espace.planning.aucunPoste">Vous n'avez aucun poste dans ce planning.</p>
+  } @else {
+    <p class="espace-vide" i18n="@@espace.planning.vide">
+      Aucune affectation pour le moment : le planning n'a pas encore été publié.
+    </p>
+  }
+}
+
 @switch (onglet()) {
   @case ('jour') {
-    @if (jours().length === 0) {
-      <p class="espace-vide" i18n="@@espace.planning.vide">
-        Aucune affectation pour le moment : le planning n'a pas encore été publié.
-      </p>
-    }
     <!--
       Ce qui est dû avant d'être lu : la consigne qui explique des horaires
       inhabituels, les changements annoncés, puis la confirmation de présence.
@@ -635,7 +653,7 @@
               [attr.aria-expanded]="abonnementDeplie()" aria-controls="espace-abonnement-details"
               (click)="basculerDetailsAbonnement()">
         <mat-icon>{{ abonnementDeplie() ? 'expand_less' : 'expand_more' }}</mat-icon>
-        <span i18n="@@espace.planning.abonnementDetails">Copier l'adresse, ou la remplacer</span>
+        <span i18n="@@espace.planning.abonnementDetails">Abonnement agenda : copier l'adresse</span>
       </button>
       <!-- Le conteneur reste dans le DOM une fois replié : c'est lui que
            désigne l'`aria-controls` du bouton ci-dessus. -->

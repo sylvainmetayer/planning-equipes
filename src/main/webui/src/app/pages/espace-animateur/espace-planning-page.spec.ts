@@ -159,7 +159,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
 
   /** The address and its buttons are folded away until this is clicked. */
   async function deplier(): Promise<void> {
-    bouton("Copier l'adresse, ou la remplacer").click();
+    bouton("Abonnement agenda : copier l'adresse").click();
     await fixture.whenStable();
   }
 
@@ -235,14 +235,21 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
       bouton!.compareDocumentPosition(contenu) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
+    // Labelled, not an icon alone.
+    expect(bouton!.textContent).toContain('Emporter');
+
     const actions = await openTakeAway();
+    // Each item names what it is, then says in half a sentence what it gives.
     const libelle = (item: HTMLElement): string =>
-      item.textContent!.replace(item.querySelector('mat-icon')!.textContent!, '').trim();
+      item.querySelector('.espace-emporter-detail')!.previousElementSibling!.textContent!.trim();
     expect(actions.map(libelle)).toEqual([
       "S'abonner dans mon agenda",
       'Livret PDF',
       'Feuille recto-verso',
     ]);
+    expect(actions[2].querySelector('.espace-emporter-detail')!.textContent).toContain(
+      'une feuille',
+    );
     // The two layouts are one route and a parameter: the booklet is what the
     // address alone answers, the double-sided sheet is asked for by name.
     expect(actions[1].getAttribute('href')).toBe('/api/espace-animateur/jeton-1/planning.pdf');
@@ -257,7 +264,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
     // Unfolded, they would push the planning below the fold on a phone —
     // trading the defect for its mirror image.
     expect(racine().querySelector('.espace-abonnement')).toBeNull();
-    const declencheur = bouton("Copier l'adresse, ou la remplacer");
+    const declencheur = bouton("Abonnement agenda : copier l'adresse");
     expect(declencheur.getAttribute('aria-expanded')).toBe('false');
     expect(declencheur.getAttribute('aria-controls')).toBe('espace-abonnement-details');
     // The container the button points at exists even folded.
@@ -266,7 +273,9 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
     await deplier();
 
     expect(racine().querySelector('.espace-abonnement')).not.toBeNull();
-    expect(bouton("Copier l'adresse, ou la remplacer").getAttribute('aria-expanded')).toBe('true');
+    expect(bouton("Abonnement agenda : copier l'adresse").getAttribute('aria-expanded')).toBe(
+      'true',
+    );
   });
 
   it('drops a pending replacement when the panel is folded back', async () => {
@@ -678,6 +687,21 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
 
     expect(racine().querySelector('.espace-signaler')).toBeNull();
     expect(racine().querySelector('.espace-poste-signaler')).toBeNull();
+  });
+
+  it('reads the clock again when the page comes back to the foreground', async () => {
+    await rendre(new Date(2026, 6, 10, 8, 0), view({ postes: [poste()] }));
+    expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
+      'Prochain poste',
+    );
+
+    vi.setSystemTime(new Date(2026, 6, 10, 11, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await fixture.whenStable();
+
+    expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
+      'En ce moment',
+    );
   });
 
   it("annonce le prochain poste quand aucun n'est en cours", async () => {

@@ -187,18 +187,19 @@ class EspaceAccesTest {
     }
 
     @Test
-    void sansAdresseEmailAucunCodeNEstPossible() {
+    void noEmailAddressMeansNoCode() {
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)
                 .when()
                 .post("/api/espace-animateur/" + tokenOf("ACCES-B") + "/code")
                 .then()
                 .statusCode(400)
-                .body("message", containsString("Aucune adresse e-mail"));
+                .body("message", containsString("Aucune adresse e-mail"))
+                .body("code", equalTo("ESPACE_SANS_EMAIL"));
     }
 
     @Test
-    void unMauvaisCodeEpuiseSesTentativesPuisExigeUnNouveauCode() {
+    void wrongCodeExhaustsItsAttemptsThenAsksForANewOne() {
         String token = tokenOf("ACCES-A");
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)
@@ -216,7 +217,8 @@ class EspaceAccesTest {
                     .post("/api/espace-animateur/" + token + "/session")
                     .then()
                     .statusCode(400)
-                    .body("message", containsString("Code incorrect"));
+                    .body("message", containsString("Code incorrect"))
+                    .body("code", equalTo("ESPACE_CODE_INCORRECT"));
         }
         given().header("X-Edition-Id", "E1")
                 .contentType(ContentType.JSON)
@@ -225,7 +227,8 @@ class EspaceAccesTest {
                 .post("/api/espace-animateur/" + token + "/session")
                 .then()
                 .statusCode(400)
-                .body("message", containsString("nouveau code"));
+                .body("message", containsString("nouveau code"))
+                .body("code", equalTo("ESPACE_CODE_EXPIRE"));
     }
 
     /**

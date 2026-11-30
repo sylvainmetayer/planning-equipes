@@ -290,6 +290,7 @@ api.StaffingResource$VerificationRequest.mineurs
 api.StaleWriteError.code
 api.StaleWriteError.message
 api.StaleWriteError.modifieLe
+api.ValidationError.code
 api.ValidationError.message
 api.VersionPlanResource$CaptureRequest.libelle
 api.VersionPlanResource$ErreurRestauration.message

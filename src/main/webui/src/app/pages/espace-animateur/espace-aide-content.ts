@@ -145,7 +145,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.planning.vide:Si rien ne s'affiche, le planning n'a pas encore été publié. Rien à faire de votre côté.`,
+          text: $localize`:@@espace.aide.planning.vide:Si la page le dit, soit le planning n'a pas encore été publié, soit vous n'y avez aucun poste. Rien à faire de votre côté.`,
         },
       ],
     },
@@ -183,7 +183,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.emporter.menu:En haut de « Mon planning », le bouton de téléchargement, à droite des onglets, propose trois sorties ; la quatrième est en bas de la page.`,
+          text: $localize`:@@espace.aide.emporter.menu:En haut de « Planning », le bouton « Emporter », à droite des onglets, propose trois sorties, chacune avec ce qu'elle donne ; la quatrième est en bas de la page.`,
         },
         {
           kind: 'list',
@@ -204,7 +204,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@espace.aide.emporter.abonnementColler:Certaines applications, Google Agenda en premier, demandent qu'on leur colle l'adresse au lieu de cliquer. Elle est alors sous « Copier l'adresse, ou la remplacer », dans la même bande.`,
+          text: $localize`:@@espace.aide.emporter.abonnementColler:Certaines applications, Google Agenda en premier, demandent qu'on leur colle l'adresse au lieu de cliquer. Elle est alors sous « Abonnement agenda : copier l'adresse », en bas de la page.`,
         },
         {
           kind: 'paragraph',

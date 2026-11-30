@@ -209,7 +209,7 @@ test.describe('cas limites', () => {
     await expect(page.getByRole('menuitem', { name: 'Livret PDF' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Feuille recto-verso' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: "Copier l'adresse, ou la remplacer" }).click();
+    await page.getByRole('button', { name: "Abonnement agenda : copier l'adresse" }).click();
     await expect(page.getByRole('link', { name: 'Fichier ICS' })).toBeVisible();
     const pdf = await page.request.get(`/api/espace-animateur/${jeton}/planning.pdf`);
     expect(pdf.status()).toBe(200);
