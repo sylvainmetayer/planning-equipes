@@ -116,6 +116,9 @@ public class PlanPublicationService {
     /** A publication moves the edition to its published phase (ADR 0115). */
     private final EditionPhaseService phaseService;
 
+    /** One publication at a time per edition, and how far it got. */
+    private final OngoingPublication enCours;
+
     @Inject
     public PlanPublicationService(
             PlanningPersistenceService persistenceService,
@@ -137,7 +140,8 @@ public class PlanPublicationService {
             EnvoiPlanningRepository envois,
             JournalNotificationsRepository alertes,
             Event<PlanningPublished> published,
-            EditionPhaseService phaseService) {
+            EditionPhaseService phaseService,
+            OngoingPublication enCours) {
         this.persistenceService = persistenceService;
         this.planPublieService = planPublieService;
         this.snapshotService = snapshotService;
@@ -158,6 +162,7 @@ public class PlanPublicationService {
         this.alertes = alertes;
         this.published = published;
         this.phaseService = phaseService;
+        this.enCours = enCours;
     }
 
     /**
@@ -484,6 +489,23 @@ public class PlanPublicationService {
      */
     @RequiresActiveEdition
     public RapportPublication publier(List<String> cibles) {
+        String edition = editionContext.editionIdCourant();
+        // Claimed before anything is read or sent: a second click, from another
+        // tab or another account, is refused here instead of mailing everybody twice.
+        OngoingPublication.Claim claim = enCours.begin(edition);
+        try {
+            return publier(cibles, claim);
+        } finally {
+            enCours.end(edition, claim);
+        }
+    }
+
+    /** How far the publication of the current edition got, for the screen to read while it sends. */
+    public OngoingPublication.ProgressionPublication progression() {
+        return enCours.of(editionContext.editionIdCourant());
+    }
+
+    private RapportPublication publier(List<String> cibles, OngoingPublication.Claim claim) {
         ApercuPublication apercu = apercu();
         if (apercu.solveEnCours()) {
             throw new BusinessError.Conflict(
@@ -532,26 +554,35 @@ public class PlanPublicationService {
 
         PlanningEvenement planning = persistenceService.loadPersistedPlanning();
         Instant envoyeLe = Instant.now();
-        List<Destinataire> trace = new ArrayList<>();
-        List<EnvoiPlanningRepository.Envoi> livraisons = new ArrayList<>();
+        claim.total(retenus.size());
+        // Decisions to announce, read once: each person's is then marked as soon as
+        // they are written to, so an interrupted publication leaves no decision
+        // announced twice.
+        List<DemandeEchange> decisions = decisionsAnnoncees(
+                retenus.stream().map(DestinatairePublication::animateurId).collect(Collectors.toSet()));
         List<String> sansEmail = new ArrayList<>();
         List<String> echecs = new ArrayList<>();
-        List<String> envoyesA = new ArrayList<>();
         int envoyes = 0;
         for (DestinatairePublication destinataire : retenus) {
             Issue issue = send(planning, reference, referencesParAnimateur, destinataire);
             StatutEnvoi statut = issue.statut();
-            livraisons.add(new EnvoiPlanningRepository.Envoi(
+            // Written person by person: a publication cut short leaves a ledger
+            // that is exact, and the next one writes to the others only.
+            envois.recordAll(List.of(new EnvoiPlanningRepository.Envoi(
                     destinataire.animateurId(),
                     meta.id(),
                     EnvoiPlanningRepository.NatureEnvoi.PUBLICATION,
                     statut,
                     issue.cause(),
-                    envoyeLe));
+                    envoyeLe)));
             switch (statut) {
                 case ENVOYE -> {
                     envoyes++;
-                    envoyesA.add(destinataire.animateurId());
+                    // V160's alert says who the next publication will write to: it
+                    // closes for the people this one really told, and for them only.
+                    alertes.release(
+                            JournalNotificationsRepository.Type.EXCLUSION_PUBLICATION_RETIREE,
+                            destinataire.animateurId());
                 }
                 case SANS_EMAIL -> sansEmail.add(destinataire.nomAffiche());
                 case ECHEC -> {
@@ -564,17 +595,43 @@ public class PlanPublicationService {
                     // Never an outcome of a send: deferred recipients are traced apart, unsent.
                 }
             }
-            trace.add(new Destinataire(
+            traceRepository.recordRecipients(
                     meta.id(),
-                    destinataire.animateurId(),
-                    destinataire.nomAffiche(),
-                    destinataire.email(),
-                    statut,
-                    envoyeLe,
-                    destinataire.changements(),
-                    destinataire.demandes(),
-                    destinataire.premiereDiffusion()));
+                    List.of(new Destinataire(
+                            meta.id(),
+                            destinataire.animateurId(),
+                            destinataire.nomAffiche(),
+                            destinataire.email(),
+                            statut,
+                            envoyeLe,
+                            destinataire.changements(),
+                            destinataire.demandes(),
+                            destinataire.premiereDiffusion())));
+            // The marker moves for the people this publication addressed, and for
+            // them only. Somebody it had nothing to say to was told nothing, so
+            // claiming they know this plan would turn their next message from
+            // « voici votre planning » into « votre planning a changé » — and
+            // somebody deferred keeps theirs, which is what brings them back in
+            // the next count with their own écart rather than with nothing.
+            notifiedPlans.mark(List.of(destinataire.animateurId()), meta.id());
+            demandeEchangeService.markAsCommunicated(
+                    decisions.stream()
+                            .filter(demande -> destinataire.animateurId().equals(demande.getDemandeurId()))
+                            .map(DemandeEchange::getId)
+                            .toList(),
+                    envoyeLe);
+            // Back to NON_VU for the people whose own schedule moved, and for
+            // nobody else (issue #293): a recipient who is only being told that an
+            // échange was decided reads the same days as before, and asking them to
+            // re-confirm an unchanged planning is how a confirmation button becomes
+            // a reflex instead of an answer.
+            if (!destinataire.changements().isEmpty()) {
+                confirmationService.reset(List.of(destinataire.animateurId()));
+            }
+            claim.advance();
         }
+        List<Destinataire> trace = new ArrayList<>();
+        List<EnvoiPlanningRepository.Envoi> livraisons = new ArrayList<>();
         for (DestinatairePublication differe : differes) {
             trace.add(new Destinataire(
                     meta.id(),
@@ -597,32 +654,6 @@ public class PlanPublicationService {
         }
         traceRepository.recordRecipients(meta.id(), trace);
         envois.recordAll(livraisons);
-        // V160's alert says who the next publication will write to: it closes
-        // for the people this one really told, and for them only — somebody
-        // deferred, without an address or whose mail failed keeps it.
-        envoyesA.forEach(id -> alertes.release(JournalNotificationsRepository.Type.EXCLUSION_PUBLICATION_RETIREE, id));
-        // The marker moves for the people this publication addressed, and for
-        // them only. Somebody it had nothing to say to was told nothing, so
-        // claiming they know this plan would turn their next message from
-        // « voici votre planning » into « votre planning a changé » — and
-        // somebody deferred keeps theirs, which is what brings them back in
-        // the next count with their own écart rather than with nothing.
-        notifiedPlans.mark(
-                retenus.stream().map(DestinatairePublication::animateurId).toList(), meta.id());
-        demandeEchangeService.markAsCommunicated(
-                decisionsAnnoncees(retenus.stream()
-                        .map(DestinatairePublication::animateurId)
-                        .collect(Collectors.toSet())),
-                envoyeLe);
-        // Back to NON_VU for the people whose own schedule moved, and for
-        // nobody else (issue #293): a recipient who is only being told that an
-        // échange was decided reads the same days as before, and asking them to
-        // re-confirm an unchanged planning is how a confirmation button becomes
-        // a reflex instead of an answer.
-        confirmationService.reset(retenus.stream()
-                .filter(destinataire -> !destinataire.changements().isEmpty())
-                .map(DestinatairePublication::animateurId)
-                .toList());
         // Told to whoever observes it — the webhooks — once everything above is
         // written. Counts only: the observer's policy is not to fail us.
         published.fire(new PlanningPublished(
@@ -748,11 +779,10 @@ public class PlanPublicationService {
      * (issue #503), so it waits for the publication that carries their
      * message.
      */
-    private Set<String> decisionsAnnoncees(Set<String> destinataires) {
+    private List<DemandeEchange> decisionsAnnoncees(Set<String> destinataires) {
         return demandeEchangeService.decisionsNonCommuniquees().stream()
                 .filter(demande -> libelleDecision(demande) != null && destinataires.contains(demande.getDemandeurId()))
-                .map(DemandeEchange::getId)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+                .toList();
     }
 
     /** Wording of the decisions taken since the last publication, per demandeur. */

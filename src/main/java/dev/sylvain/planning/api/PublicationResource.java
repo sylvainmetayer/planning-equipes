@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.publication.EtatEnvoisService;
+import dev.sylvain.planning.service.publication.OngoingPublication;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.publication.PlanPublicationService.ApercuPublication;
 import dev.sylvain.planning.service.publication.PlanPublicationService.RapportPublication;
@@ -95,6 +96,13 @@ public class PublicationResource {
     public Response exportCsv() {
         return CsvDownload.attachment(
                 PlanPublicationService.generateCsv(publicationService.apercu()), "diff-publication.csv");
+    }
+
+    /** How far a publication under way got: what the screen reads while it sends, and after a reload. */
+    @GET
+    @Path("/progression")
+    public OngoingPublication.ProgressionPublication progression() {
+        return publicationService.progression();
     }
 
     /**

@@ -175,6 +175,7 @@ PublicationResource#apercu GET /planning/publication
 PublicationResource#destinataires GET /planning/publication/destinataires
 PublicationResource#etat GET /planning/publication/etat
 PublicationResource#exportCsv GET /planning/publication/export
+PublicationResource#progression GET /planning/publication/progression
 PublicationResource#publier POST /planning/publication
 ReferenceDataResource#exportCsv GET /reference-data/export-csv
 ReferenceDataResource#fileScenarioTarget POST /reference-data/cible-scenario-fichier

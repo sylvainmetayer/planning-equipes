@@ -9115,6 +9115,31 @@
         },
         "required" : [ "posteId", "standId", "standNom", "creneauId", "date", "heureDebut", "heureFin", "emplacementId", "emplacementNom", "passe", "verrouille" ]
       },
+      "ProgressionPublication" : {
+        "type" : "object",
+        "properties" : {
+          "enCours" : {
+            "type" : "boolean"
+          },
+          "depuis" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "envoyes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "enCours", "depuis", "envoyes", "total" ]
+      },
       "ProgressionValidations" : {
         "type" : "object",
         "properties" : {
@@ -18744,6 +18769,24 @@
           }
         },
         "summary" : "Export Csv",
+        "tags" : [ "Publication Resource" ]
+      }
+    },
+    "/api/planning/publication/progression" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProgressionPublication"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Progression",
         "tags" : [ "Publication Resource" ]
       }
     },

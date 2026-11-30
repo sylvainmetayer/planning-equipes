@@ -4005,6 +4005,14 @@ export interface EtatEnvois {
   personnes: LigneEnvoi[];
 }
 
+/** How far the publication of the edition got: the count of people handled so far. */
+export interface ProgressionPublication {
+  enCours: boolean;
+  depuis: string | null;
+  envoyes: number;
+  total: number;
+}
+
 /** Outcome of a publication: display names, ready to show. */
 export interface RapportPublication {
   snapshotId: number;

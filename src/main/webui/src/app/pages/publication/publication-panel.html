@@ -13,19 +13,19 @@
     }
   </mat-card-content>
 
-  @if (busy()) {
+  @if (inFlight()) {
     <mat-card-content>
-      <!-- Tens of seconds with no sign at all, on the one action that writes to
-           real people: the natural reflex is to click again. The bar is
-           indeterminate on purpose — the server answers once, at the end, and a
-           fabricated percentage would be a lie. -->
+      <!-- Shown once the confirmation is given, and again on coming back to the
+           screen while the server is still sending: the bar and « 63 / 150 »
+           come from the server's own count, not from this request. -->
       <p class="publication-envoi" aria-live="polite">
         <ng-container i18n="@@publication.envoiEnCours">
-          Envoi en cours vers {{ recipientsInFlight() }} personne(s) ; cela peut prendre plusieurs dizaines de
-          secondes. Laissez cet écran ouvert.
+          Envoi en cours. Vous pouvez quitter cet écran : l'envoi continue.
         </ng-container>
+        {{ progressLabel() }}
       </p>
-      <mat-progress-bar mode="indeterminate"
+      <mat-progress-bar [mode]="progress()?.total ? 'determinate' : 'indeterminate'"
+                        [value]="progressPercent()"
                         i18n-aria-label="@@publication.envoi.label" aria-label="Publication en cours" />
     </mat-card-content>
   }
