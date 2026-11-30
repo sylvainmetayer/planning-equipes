@@ -41,6 +41,7 @@ public class CompteTotpRepository {
         public enum Kind {
             /** Not a challenge waiting for an authenticator code: the mailed-code path judges it. */
             NOT_TOTP,
+            /** Refused; {@code compteId} is set when a code was actually judged and failed. */
             REFUSED,
             OK
         }
@@ -197,7 +198,7 @@ public class CompteTotpRepository {
                     ps.executeUpdate();
                 }
             }
-            return good ? new Redeemed(Redeemed.Kind.OK, compteId) : new Redeemed(Redeemed.Kind.REFUSED, null);
+            return new Redeemed(good ? Redeemed.Kind.OK : Redeemed.Kind.REFUSED, compteId);
         });
     }
 

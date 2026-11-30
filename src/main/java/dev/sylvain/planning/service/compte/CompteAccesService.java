@@ -121,6 +121,11 @@ public class CompteAccesService {
      */
     private final SlidingWindowCounter accountFailures = SlidingWindowCounter.bounded(1_000);
 
+    /** Wrong authenticator or backup codes per account: three challenges' worth, like the mailed code's ceiling. */
+    static final int CODE_FAILURES_MAX = 3 * CODE_ATTEMPTS;
+
+    private final SlidingWindowCounter totpFailures = SlidingWindowCounter.bounded(1_000);
+
     /** Multiple of the form's ceiling the account lock engages at; the address alone locks at the same multiple. */
     public static final int ACCOUNT_FACTOR = 10;
 
@@ -306,11 +311,11 @@ public class CompteAccesService {
         CompteAccesRepository.Credentials c = compte.get();
         String challenge = token();
         if (totp.active(c.id())) {
-            // Each challenge brings CODE_ATTEMPTS guesses: minting them is throttled per account, like the mailed
-            // code, or a known password would reset the count and the guessing never stop.
-            RateLimitVerdict issued = limiteur.request("connexion/" + c.id());
-            if (!issued.autorise()) {
-                throw new TooManyRequests("codes demandés", issued.secondsBeforeNextTry());
+            // Only wrong codes count, per account whatever the address: a right sign-in is never refused, and a
+            // known password cannot mint guesses without end.
+            long blocked = totpFailures.blockedSeconds(c.id(), CODE_FAILURES_MAX, adminLogin.dureeBlocage());
+            if (blocked > 0) {
+                throw new TooManyRequests("codes erronés sur ce compte", blocked);
             }
             // The account's own choice, taking the place of the mailed code: no mail leaves, and an instance
             // that turned the mailed step off still asks for it.
@@ -373,6 +378,14 @@ public class CompteAccesService {
         CompteTotpRepository.Redeemed byApp =
                 totp.redeem(Sha256.hex(challenge), code, clock.instant().getEpochSecond(), cipher::decrypt);
         if (byApp.kind() == CompteTotpRepository.Redeemed.Kind.REFUSED) {
+            if (byApp.compteId() != null) {
+                totpFailures.use(byApp.compteId(), CODE_FAILURES_MAX, adminLogin.dureeBlocage());
+            }
+            return Optional.empty();
+        }
+        // A challenge opened below the ceiling does not outlive it: the same refusal as at the opening.
+        if (byApp.kind() == CompteTotpRepository.Redeemed.Kind.OK
+                && totpFailures.blockedSeconds(byApp.compteId(), CODE_FAILURES_MAX, adminLogin.dureeBlocage()) > 0) {
             return Optional.empty();
         }
         Optional<String> compteId = byApp.kind() == CompteTotpRepository.Redeemed.Kind.OK
@@ -384,6 +397,7 @@ public class CompteAccesService {
                 .filter(c -> c.email().equalsIgnoreCase(email.trim()));
         compte.ifPresent(c -> {
             limiteur.oublier("connexion/" + c.id());
+            totpFailures.forget(c.id());
             comptes.touchSignIn(c.id());
         });
         return compte;

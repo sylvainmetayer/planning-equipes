@@ -29,9 +29,7 @@ class TotpLockoutTest {
         public Map<String, String> getConfigOverrides() {
             return Map.of(
                     "quarkus.http.auth.permission.admin-api.policy", "role-gestion",
-                    "planning.auth.connexion.max-echecs", "1",
-                    // Ten challenges in a row: the per-account throttle of new ones has its own test.
-                    "planning.espace.code.max-demandes", "1000");
+                    "planning.auth.connexion.max-echecs", "1");
         }
     }
 

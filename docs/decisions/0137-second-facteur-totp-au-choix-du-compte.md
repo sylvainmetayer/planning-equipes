@@ -54,7 +54,9 @@ là où va le code de l'application.
 **Les échecs passent par le verrou existant.** Un code faux est un échec de
 formulaire de connexion comme un faux code par e-mail : même compteur par
 adresse, même journal des connexions (l'heure et l'adresse, jamais la valeur),
-cinq essais par défi.
+cinq essais par défi. Un plafond par compte, indépendant de l'adresse, compte en
+plus les codes faux (quinze par fenêtre, remis à zéro par un code juste) ; une
+connexion réussie n'est jamais refusée.
 
 **Le mot de passe oublié ne contourne rien**, parce qu'il ne change que le mot
 de passe. Activer, désactiver, régénérer les codes ou réinitialiser le second
