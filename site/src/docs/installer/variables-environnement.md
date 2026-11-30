@@ -160,6 +160,8 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `MAIL_START_TLS` | `DISABLED` | `DISABLED`, `OPTIONAL` ou `REQUIRED` (`REQUIRED` dans le compose de production) |
 | `MAIL_MOCK` | `false` | `true` : les mails sont journalisés au lieu d'être envoyés |
 | `MAIL_FROM` | `planning-equipes@localhost` | Adresse expéditrice |
+| `MAIL_FROM_NAME` | *(vide)* | Nom affiché de l'expéditeur ; vide : « <événement> – organisation », le nom de l'édition en cours. Ignoré (avec un avertissement au démarrage) quand `MAIL_FROM` porte déjà un nom, « Nom <adresse> » |
+| `MAIL_REPLY_TO` | *(vide)* | Adresse où part « Répondre » à un mail de planning ; vide : celle de `MAIL_FROM` |
 | `MAIL_ADMIN` | *(vide)* | Adresse de l'administrateur : demandes d'échange, fin de résolution si l'édition le demande, alerte météo, sauvegarde de nuit en échec puis rétablie ; vide : désactivé, et un échec de sauvegarde ne se voit que sur l'écran des paramètres |
 
 ## Sauvegarde, tâches de nuit et conservation

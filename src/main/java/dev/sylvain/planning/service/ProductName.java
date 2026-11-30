@@ -1,8 +1,11 @@
 package dev.sylvain.planning.service;
 
 import dev.sylvain.planning.config.ConfigBranding;
+import dev.sylvain.planning.service.edition.EditionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * The name this deployment answers to, and the single reader of
@@ -23,15 +26,31 @@ public class ProductName {
 
     private final String value;
 
+    /** The name of the edition being served, {@code null} outside one. */
+    private final Supplier<String> event;
+
     @Inject
-    public ProductName(ConfigBranding branding) {
-        this(branding.productName());
+    public ProductName(ConfigBranding branding, EditionContext context, EditionRepository editions) {
+        this(branding.productName(), () -> {
+            try {
+                return editions.nameOf(context.editionIdCourant());
+            } catch (RuntimeException e) {
+                // A mail of the instance (account, backup) is written outside any edition.
+                return null;
+            }
+        });
     }
 
     /** Direct constructor, for the callers that live outside CDI (the service tests). */
     public ProductName(String value) {
+        this(value, () -> null);
+    }
+
+    /** Direct constructor naming the event, for the tests of the mails that speak of it. */
+    public ProductName(String value, Supplier<String> event) {
         String trimmed = value == null ? "" : value.trim();
         this.value = trimmed.isEmpty() ? NEUTRAL : trimmed;
+        this.event = event;
     }
 
     /** Neutral default, for the callers that have no configuration at hand. */
@@ -41,6 +60,15 @@ public class ProductName {
 
     public String value() {
         return value;
+    }
+
+    /**
+     * The event the mail is about: the name of the edition being served, empty
+     * outside one (the instance's own mails).
+     */
+    public Optional<String> event() {
+        String name = event.get();
+        return name == null || name.isBlank() ? Optional.empty() : Optional.of(name.trim());
     }
 
     /**

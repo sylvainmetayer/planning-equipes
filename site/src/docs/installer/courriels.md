@@ -17,6 +17,8 @@ MAIL_FROM=planning@<domaine>
 
 `MAIL_HOST` et `MAIL_FROM` sont obligatoires. Le compose de production prend `587` et `REQUIRED` par défaut, là où l'application seule part sur un Mailpit local (`1025`, sans TLS). Renseignez aussi `MAIL_ADMIN` : c'est l'adresse qui reçoit les demandes d'échange, la fin de résolution si l'édition le demande, l'alerte météo et l'échec de la sauvegarde de nuit.
 
+Les mails partent au nom de « <événement> – organisation » (`MAIL_FROM_NAME` pour en choisir un autre). Pour que « Répondre » atteigne une personne et non la boîte technique, renseignez `MAIL_REPLY_TO`. Le pied des mails adressés aux animateurs nomme l'événement et, si l'édition a un contact (Paramètres, carte « Contact de l'organisation »), dit qui prévenir quand l'adresse n'est plus la bonne.
+
 ## 2. Régler le domaine
 
 Côté domaine, l'application n'y peut rien, et c'est pourtant ce qui décide si le message est accepté : SPF (autorisez le relais utilisé), DKIM (signez, et publiez la clé) et DMARC (au minimum une politique de surveillance, alignée sur le domaine de `MAIL_FROM`).

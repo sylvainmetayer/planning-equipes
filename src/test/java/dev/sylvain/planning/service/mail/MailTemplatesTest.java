@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.sylvain.planning.domain.ContactOrganisation;
 import dev.sylvain.planning.service.ProductName;
 import dev.sylvain.planning.service.mail.MailTemplates.MailContent;
 import io.quarkus.mailer.Mail;
@@ -127,7 +128,8 @@ class MailTemplatesTest {
         try (Stream<Path> files = Files.list(folder)) {
             for (Path file : files.toList()) {
                 String fileName = file.getFileName().toString();
-                if (fileName.equals("layout.html")) {
+                // Shared pieces with one variant only: the HTML frame, its button, the text footer.
+                if (Set.of("layout.html", "bouton.html", "pied.txt").contains(fileName) || Files.isDirectory(file)) {
                     continue;
                 }
                 String twin = fileName.endsWith(".txt")
@@ -177,5 +179,83 @@ class MailTemplatesTest {
                 .contains("<li style=\"margin:0 0 4px;\">samedi : A remplace B</li>")
                 .doesNotContain("Vos demandes d'échange")
                 .doesNotContain("href");
+    }
+
+    private static MailTemplates templatesFor(String event, ContactOrganisation contact, MailSender sender) {
+        return MailTemplates.standalone(
+                new ProductName("Planning", () -> event), MailBranding.NEUTRAL, () -> contact, sender);
+    }
+
+    @Test
+    void theFooterSaysWhyYouReceiveItAndWhoToTellOnlyWhenAContactExists() {
+        MailTemplates templates = templatesFor(
+                "Fête du jeu", new ContactOrganisation("01 02 03 04 05", "equipe@example.org"), MailSender.NONE);
+
+        MailContent content = templates.render(
+                "mail/code-acces",
+                "s",
+                MailTemplates.values("prenom", "Ada", "code", "123456", "jusqua", "12:00", "lienEspace", null));
+
+        String phrase = "Vous recevez ce message car vous êtes dans l'équipe de Fête du jeu. "
+                + "Ce n'est pas vous, ou l'adresse a changé ? Écrivez à equipe@example.org.";
+        assertThat(content.text()).contains(phrase);
+        assertThat(content.html())
+                .contains("Vous recevez ce message car vous êtes dans l'équipe de Fête du jeu.")
+                .contains("<a href=\"mailto:equipe@example.org\"");
+        // A telephone alone is called, not written to.
+        assertThat(templatesFor("Fête du jeu", new ContactOrganisation("01 02 03 04 05", null), MailSender.NONE)
+                        .render(
+                                "mail/code-acces",
+                                "s",
+                                MailTemplates.values(
+                                        "prenom", "Ada", "code", "123456", "jusqua", "12:00", "lienEspace", null))
+                        .text())
+                .contains("Appelez le 01 02 03 04 05.");
+        // No contact, or no event: no sentence at all, in either part.
+        for (MailTemplates silent : List.of(
+                templatesFor("Fête du jeu", ContactOrganisation.empty(), MailSender.NONE),
+                templatesFor(null, new ContactOrganisation(null, "equipe@example.org"), MailSender.NONE))) {
+            MailContent none = silent.render(
+                    "mail/code-acces",
+                    "s",
+                    MailTemplates.values("prenom", "Ada", "code", "123456", "jusqua", "12:00", "lienEspace", null));
+            assertThat(none.text()).doesNotContain("Vous recevez ce message");
+            assertThat(none.html()).doesNotContain("Vous recevez ce message");
+        }
+
+        // A mail to an administrator is not "from the team": no footer, whatever the contact.
+        MailTemplates withContact = templatesFor(
+                "Fête du jeu", new ContactOrganisation("01 02 03 04 05", "equipe@example.org"), MailSender.NONE);
+        for (String adminMail : List.of("mail/test")) {
+            MailContent adminContent = withContact.render(adminMail, "s", MailTemplates.values("horodatage", "x"));
+            assertThat(adminContent.text()).as(adminMail).doesNotContain("Vous recevez ce message");
+            assertThat(adminContent.html()).as(adminMail).doesNotContain("Vous recevez ce message");
+        }
+    }
+
+    @Test
+    void theSenderNamesTheEventAndRepliesGoWhereTheInstanceSaidAndNowhereElse() {
+        MailContent content = new MailContent("sujet", "texte", null);
+        MailSender sender = new MailSender("planning@example.org", null, "humain@example.org");
+
+        Mail mail =
+                templatesFor("Fête du jeu", ContactOrganisation.empty(), sender).toMail("a@example.org", content);
+        assertThat(mail.getFrom()).isEqualTo("\"Fête du jeu – organisation\" <planning@example.org>");
+        assertThat(mail.getReplyTo()).isEqualTo("humain@example.org");
+
+        // A name the operator chose wins, stripped of what would end its quote or its line.
+        Mail named = templatesFor(
+                        "Fête du jeu",
+                        ContactOrganisation.empty(),
+                        new MailSender("planning@example.org", "L'équipe \"Jeu\"\r\nBcc: x", null))
+                .toMail("a@example.org", content);
+        assertThat(named.getFrom()).isEqualTo("\"L'équipe JeuBcc: x\" <planning@example.org>");
+        assertThat(named.getReplyTo()).isNull();
+
+        // An address the operator already wrote with a name is left to the mailer.
+        Mail own = templatesFor(
+                        "Fête du jeu", ContactOrganisation.empty(), new MailSender("Moi <m@example.org>", null, null))
+                .toMail("a@example.org", content);
+        assertThat(own.getFrom()).isNull();
     }
 }

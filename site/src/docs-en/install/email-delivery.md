@@ -21,6 +21,8 @@ MAIL_FROM=planning@<domain>
 
 `MAIL_HOST` and `MAIL_FROM` are mandatory. The production compose file defaults to `587` and `REQUIRED`, where the application alone goes to a local Mailpit (`1025`, no TLS). Also set `MAIL_ADMIN`: it is the address that receives swap requests, the end of a solve if the edition asks for it, the weather alert and the failure of the nightly backup.
 
+Mails go out in the name of "<event> – organisation" (`MAIL_FROM_NAME` to choose another). For "Reply" to reach a person rather than the technical mailbox, set `MAIL_REPLY_TO`. The foot of the mails written to staff members names the event and, if the edition has a contact (Settings, the "Organisation contact" card), says whom to tell when the address is no longer the right one.
+
 ## 2. Set up the domain
 
 On the domain side, the application can do nothing, and yet it decides whether the message is accepted: SPF (authorise the relay used), DKIM (sign, and publish the key) and DMARC (at least a monitoring policy, aligned with the domain of `MAIL_FROM`).

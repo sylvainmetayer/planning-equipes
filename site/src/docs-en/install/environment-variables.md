@@ -164,6 +164,8 @@ compose file, in the following cases, each detailed on its line further down:
 | `MAIL_START_TLS` | `DISABLED` | `DISABLED`, `OPTIONAL` or `REQUIRED` (`REQUIRED` in the production compose file) |
 | `MAIL_MOCK` | `false` | `true`: mails are logged instead of being sent |
 | `MAIL_FROM` | `planning-equipes@localhost` | Sender address |
+| `MAIL_FROM_NAME` | *(empty)* | Display name of the sender; empty: "<event> – organisation", the name of the current edition. Ignored (with a warning at startup) when `MAIL_FROM` already carries a name, "Name <address>" |
+| `MAIL_REPLY_TO` | *(empty)* | Address « Reply » goes to on a planning mail; empty: that of `MAIL_FROM` |
 | `MAIL_ADMIN` | *(empty)* | Administrator's address: swap requests, end of solve if the edition asks for it, weather alert, nightly backup failed then restored; empty: turned off, and a backup failure shows only on the settings screen |
 
 ## Backup, night tasks and retention
