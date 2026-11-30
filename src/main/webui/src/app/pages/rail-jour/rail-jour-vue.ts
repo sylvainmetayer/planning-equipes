@@ -37,6 +37,7 @@ import {
   shiftToOpen,
 } from './rail-jour';
 import { RouterLink } from '@angular/router';
+import { SansPlanning } from '../../shared/sans-planning';
 
 /** Which lines the rail keeps: everyone, only the mobilisable ones, only the working ones. */
 export type RailVue = 'tous' | 'libres' | 'affectes';
@@ -63,6 +64,7 @@ interface RailLegendItem {
 @Component({
   selector: 'app-rail-jour-vue',
   imports: [
+    SansPlanning,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,

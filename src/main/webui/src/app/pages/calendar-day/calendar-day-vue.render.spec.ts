@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../../core/api.service';
+import { EditionsApi } from '../../core/api/editions-api';
 import { provideRouter } from '@angular/router';
 import { VerrouillageStore } from '../../core/verrouillage.store';
 import { Animateur, Creneau, PlanningEvenement, PosteAffectation, Stand } from '../../core/models';
@@ -89,6 +90,13 @@ function mount(options: Options = {}) {
       provideZonelessChangeDetection(),
       provideRouter([]),
       { provide: ApiService, useValue: { get } },
+      // The edition's state, read by the empty state: filled, so it offers Calculer.
+      {
+        provide: EditionsApi,
+        useValue: {
+          etat: () => Promise.resolve({ referentiels: { stands: 1, animateurs: 1, creneaux: 1 } }),
+        },
+      },
       {
         provide: VerrouillageStore,
         useValue: {
@@ -154,8 +162,8 @@ describe('CalendarDayView rendering', () => {
     const { fixture } = mount({ planning: planning([]) });
     await fixture.whenStable();
 
-    expect(root(fixture).querySelector('.empty-hint')).not.toBeNull();
-    expect(text(fixture)).toContain('Aucune donnée de planning disponible');
+    expect(text(fixture)).toContain('Aucun planning pour le moment');
+    expect(root(fixture).querySelector('a[href="/journee?onglet=calculer"]')).not.toBeNull();
     expect(root(fixture).querySelectorAll('.jour-table')).toHaveLength(0);
   });
 

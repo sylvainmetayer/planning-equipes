@@ -43,6 +43,7 @@ import { TableSelection } from '../../core/table-selection';
 import { TableNavigation, trackRowById } from '../../core/table-navigation';
 import { adjustmentsPluralLabel } from '../../core/entity-labels';
 import { BulkActionsBar } from '../../shared/bulk-actions-bar';
+import { EmptyState } from '../../shared/empty-state';
 
 /** Called lazily (never at module scope, see `app.ts`'s `buildNavGroups`). */
 function contrainteTypeLabel(value: TypeContrainteAdHoc): string {
@@ -79,6 +80,7 @@ function contrainteTypeLabel(value: TypeContrainteAdHoc): string {
   selector: 'app-ad-hoc-constraints-page',
   imports: [
     BulkActionsBar,
+    EmptyState,
     MatCardModule,
     MatButtonModule,
     MatCheckboxModule,

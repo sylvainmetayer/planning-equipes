@@ -498,7 +498,7 @@ describe('VerrouillagesPage impact and list', () => {
     await rendre(planning());
 
     expect(racine().querySelector('.empty-hint')!.textContent!).toContain(
-      'le solveur peut réoptimiser tout le planning',
+      'le prochain calcul peut tout changer',
     );
   });
 

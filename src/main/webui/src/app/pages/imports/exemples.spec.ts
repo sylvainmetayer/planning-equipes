@@ -48,7 +48,15 @@ describe('groupExamples', () => {
     expect(all.some((exemple) => exemple.name.endsWith('.csv'))).toBe(false);
   });
 
-  it('offers the realistic example first, and the first to discover without it', () => {
+  it('offers the example of the guides first, and the first to discover without it', () => {
+    const vitrine = 'vitrine-fete-du-jeu-de-pierrefeuille.yaml';
+    const groupes = groupExamples([...names, vitrine]);
+    expect(groupes[0].exemples[0]).toMatchObject({
+      name: vitrine,
+      libelle: 'Fête du jeu de Pierrefeuille',
+    });
+    expect(groupes[0].exemples[0].phrase).toContain("l'exemple des guides");
+    expect(defaultExample(groupes)).toBe(vitrine);
     expect(defaultExample(groupExamples(names))).toBe('festival-realiste-canicule.yaml');
     expect(defaultExample(groupExamples(['scenario-continu.yaml']))).toBe('scenario-continu.yaml');
     expect(defaultExample([])).toBeNull();

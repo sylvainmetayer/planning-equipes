@@ -6,6 +6,8 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { EditionsApi } from '../../core/api/editions-api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Creneau, Emplacement, PosteAffectation, Stand } from '../../core/models';
 import { PlanningStateService } from '../../core/planning-state.service';
@@ -73,6 +75,13 @@ async function setUp(
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
+      provideRouter([]),
+      {
+        provide: EditionsApi,
+        useValue: {
+          etat: () => Promise.resolve({ referentiels: { stands: 1, animateurs: 1, creneaux: 1 } }),
+        },
+      },
       {
         provide: PlanningStateService,
         useValue: {
@@ -265,7 +274,7 @@ describe('RepartitionHeuresView', () => {
 
   it('says so when no plan is saved, and when the period holds no seat', async () => {
     const empty = await setUp({}, []);
-    expect(empty.element.textContent).toContain('Aucun planning enregistré');
+    expect(empty.element.textContent).toContain('Aucun planning pour le moment');
     TestBed.resetTestingModule();
     const otherDay = await setUp({ jourTreemap: '2026-07-09' });
     expect(otherDay.element.textContent).toContain('Aucun siège à pourvoir');

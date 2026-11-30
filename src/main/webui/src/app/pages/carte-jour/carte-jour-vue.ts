@@ -22,6 +22,7 @@ import { CarteJourMap } from './carte-jour-map';
 import { JourneeCarte, buildJourneesCarte, formatMinutes, instantCarte } from './carte-jour';
 import { ChargeGrille, PicDemande } from './charge-grille';
 import { PorteeCharge, grilleCharge } from './charge-emplacement';
+import { SansPlanning } from '../../shared/sans-planning';
 
 /** Step of the cursor, of the two arrow buttons and of the replay, in minutes. */
 const PAS_MINUTES = 15;
@@ -46,6 +47,7 @@ const CADENCE_MS = 700;
 @Component({
   selector: 'app-carte-jour-vue',
   imports: [
+    SansPlanning,
     MatButtonModule,
     MatCardModule,
     MatIconModule,

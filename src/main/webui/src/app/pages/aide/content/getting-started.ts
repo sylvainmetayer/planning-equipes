@@ -41,7 +41,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.demo:Pour découvrir l'application sans rien saisir, chargez un exemple : page Fichiers, onglet Importer, carte « Exemples ». « Festival réaliste — canicule » est une édition réelle anonymisée de seize jours ; elle arrive dans une édition à son nom, sans toucher la vôtre.`,
+          text: $localize`:@@aide.start.demo:Pour découvrir l'application sans rien saisir, chargez un exemple : page Fichiers, onglet Importer, carte « Exemples ». « Fête du jeu de Pierrefeuille », en tête de liste, est l'exemple des guides et de la démo : quatorze jours, vingt-cinq stands, soixante-douze animateurs. Il arrive dans une édition à son nom, sans toucher la vôtre.`,
         },
         {
           kind: 'paragraph',
@@ -53,7 +53,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. La dernière résolution s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · places vides · absents · échanges à arbitrer ») et ouvre le mode jour J ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » propose d'importer un fichier, de repartir d'une édition ou de charger un exemple.`,
+          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. La dernière résolution s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · places vides · absents · échanges à arbitrer ») et ouvre le mode jour J ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » vient en tête : importer un fichier, saisir à la main, repartir d'une autre édition (s'il en existe une) ou charger un exemple.`,
         },
         {
           kind: 'paragraph',
