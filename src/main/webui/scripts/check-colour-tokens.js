@@ -68,7 +68,8 @@ const failures = [];
 
 for (const file of sourceFiles(ROOT, ['.css', '.scss'])) {
   if (file === TOKENS) continue;
-  const text = stripComments(readFileSync(file, 'utf8'));
+  // A Sass variable (`mat.$blue-palette`) names a palette, it is no colour literal.
+  const text = stripComments(readFileSync(file, 'utf8')).replace(/\$[\w-]+/g, ' ');
   // Declaration values only: a selector such as `#contenu` is not a colour.
   for (const [, value] of text.matchAll(/:\s*([^;{}]+)[;}]/g)) {
     const hit = value.match(LITERAL);

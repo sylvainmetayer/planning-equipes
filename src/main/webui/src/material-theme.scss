@@ -28,83 +28,86 @@ html {
         tertiary: mat.$blue-palette,
       ),
       typography: (
-        plain-family: #{"'Inter', ui-sans-serif, system-ui, sans-serif"},
-        brand-family: #{"'Inter', ui-sans-serif, system-ui, sans-serif"},
+        plain-family: var(--font-sans),
+        brand-family: var(--font-sans),
       ),
       density: 0,
-    )
+    ),
+    // Overrides, not declarations after the mixin: each token is then emitted
+    // once, instead of a computed value immediately shadowed by ours.
+    (
+        // The palette `mat.theme()` computes is only a base: every system colour is
+        // brought back to the one token file (`styles/tokens.css`), each already a
+        // `light-dark()` pair. A component reads `--mat-sys-*` as before.
+        primary: var(--color-primary),
+        on-primary: var(--color-on-primary),
+        primary-container: var(--color-primary-container),
+        on-primary-container: var(--color-on-primary-container),
+        primary-fixed: var(--color-primary-fixed),
+        primary-fixed-dim: var(--color-primary-fixed-dim),
+        on-primary-fixed: var(--color-on-primary-fixed),
+        on-primary-fixed-variant: var(--color-on-primary-fixed-variant),
+        inverse-primary: var(--color-inverse-primary),
+        secondary: var(--color-secondary),
+        on-secondary: var(--color-on-secondary),
+        secondary-container: var(--color-secondary-container),
+        on-secondary-container: var(--color-on-secondary-container),
+        secondary-fixed: var(--color-secondary-fixed),
+        secondary-fixed-dim: var(--color-secondary-fixed-dim),
+        on-secondary-fixed: var(--color-on-secondary-fixed),
+        on-secondary-fixed-variant: var(--color-on-secondary-fixed-variant),
+        tertiary: var(--color-tertiary),
+        on-tertiary: var(--color-on-tertiary),
+        tertiary-container: var(--color-tertiary-container),
+        on-tertiary-container: var(--color-on-tertiary-container),
+        tertiary-fixed: var(--color-tertiary-fixed),
+        tertiary-fixed-dim: var(--color-tertiary-fixed-dim),
+        on-tertiary-fixed: var(--color-on-tertiary-fixed),
+        on-tertiary-fixed-variant: var(--color-on-tertiary-fixed-variant),
+        error: var(--color-error),
+        on-error: var(--color-on-error),
+        error-container: var(--color-error-container),
+        on-error-container: var(--color-on-error-container),
+        surface: var(--color-surface),
+        on-surface: var(--color-on-surface),
+        surface-variant: var(--color-surface-variant),
+        on-surface-variant: var(--color-on-surface-variant),
+        surface-dim: var(--color-surface-dim),
+        surface-bright: var(--color-surface-bright),
+        surface-container-lowest: var(--color-surface-container-lowest),
+        surface-container-low: var(--color-surface-container-low),
+        surface-container: var(--color-surface-container),
+        surface-container-high: var(--color-surface-container-high),
+        surface-container-highest: var(--color-surface-container-highest),
+        inverse-surface: var(--color-inverse-surface),
+        inverse-on-surface: var(--color-inverse-on-surface),
+        outline: var(--color-outline),
+        outline-variant: var(--color-outline-variant),
+        scrim: var(--color-scrim),
+        shadow: var(--color-shadow),
+        background: var(--color-surface),
+        on-background: var(--color-on-surface),
+        surface-tint: var(--color-primary),
+
+        // Heads in the head weight: a page title, a card title and a dialog title
+        // stand out of the body instead of differing by size alone.
+        headline-large: var(--font-weight-head) 2rem / 2.5rem var(--font-sans),
+        headline-medium: var(--font-weight-head) 1.75rem / 2.25rem var(--font-sans),
+        headline-small: var(--font-weight-head) 1.5rem / 2rem var(--font-sans),
+        title-large: var(--font-weight-head) 1.375rem / 1.75rem var(--font-sans),
+        title-medium: var(--font-weight-head) 1rem / 1.5rem var(--font-sans),
+        headline-large-weight: var(--font-weight-head),
+        headline-medium-weight: var(--font-weight-head),
+        headline-small-weight: var(--font-weight-head),
+        title-large-weight: var(--font-weight-head),
+        title-medium-weight: var(--font-weight-head),
+
+        // Buttons are pills (Material 3's `full` corner), cards round theirs.
+        corner-full: var(--radius-pill),
+        corner-medium: var(--radius-card),
+        corner-large: var(--radius-sheet)
+      )
   );
-
-  // The palette `mat.theme()` computes is only a base: every system colour is
-  // brought back to the one token file (`styles/tokens.css`), each already a
-  // `light-dark()` pair. A component reads `--mat-sys-*` as before.
-  --mat-sys-primary: var(--color-primary);
-  --mat-sys-on-primary: var(--color-on-primary);
-  --mat-sys-primary-container: var(--color-primary-container);
-  --mat-sys-on-primary-container: var(--color-on-primary-container);
-  --mat-sys-primary-fixed: var(--color-primary-fixed);
-  --mat-sys-primary-fixed-dim: var(--color-primary-fixed-dim);
-  --mat-sys-on-primary-fixed: var(--color-on-primary-fixed);
-  --mat-sys-on-primary-fixed-variant: var(--color-on-primary-fixed-variant);
-  --mat-sys-inverse-primary: var(--color-inverse-primary);
-  --mat-sys-secondary: var(--color-secondary);
-  --mat-sys-on-secondary: var(--color-on-secondary);
-  --mat-sys-secondary-container: var(--color-secondary-container);
-  --mat-sys-on-secondary-container: var(--color-on-secondary-container);
-  --mat-sys-secondary-fixed: var(--color-secondary-fixed);
-  --mat-sys-secondary-fixed-dim: var(--color-secondary-fixed-dim);
-  --mat-sys-on-secondary-fixed: var(--color-on-secondary-fixed);
-  --mat-sys-on-secondary-fixed-variant: var(--color-on-secondary-fixed-variant);
-  --mat-sys-tertiary: var(--color-tertiary);
-  --mat-sys-on-tertiary: var(--color-on-tertiary);
-  --mat-sys-tertiary-container: var(--color-tertiary-container);
-  --mat-sys-on-tertiary-container: var(--color-on-tertiary-container);
-  --mat-sys-tertiary-fixed: var(--color-tertiary-fixed);
-  --mat-sys-tertiary-fixed-dim: var(--color-tertiary-fixed-dim);
-  --mat-sys-on-tertiary-fixed: var(--color-on-tertiary-fixed);
-  --mat-sys-on-tertiary-fixed-variant: var(--color-on-tertiary-fixed-variant);
-  --mat-sys-error: var(--color-error);
-  --mat-sys-on-error: var(--color-on-error);
-  --mat-sys-error-container: var(--color-error-container);
-  --mat-sys-on-error-container: var(--color-on-error-container);
-  --mat-sys-surface: var(--color-surface);
-  --mat-sys-on-surface: var(--color-on-surface);
-  --mat-sys-surface-variant: var(--color-surface-variant);
-  --mat-sys-on-surface-variant: var(--color-on-surface-variant);
-  --mat-sys-surface-dim: var(--color-surface-dim);
-  --mat-sys-surface-bright: var(--color-surface-bright);
-  --mat-sys-surface-container-lowest: var(--color-surface-container-lowest);
-  --mat-sys-surface-container-low: var(--color-surface-container-low);
-  --mat-sys-surface-container: var(--color-surface-container);
-  --mat-sys-surface-container-high: var(--color-surface-container-high);
-  --mat-sys-surface-container-highest: var(--color-surface-container-highest);
-  --mat-sys-inverse-surface: var(--color-inverse-surface);
-  --mat-sys-inverse-on-surface: var(--color-inverse-on-surface);
-  --mat-sys-outline: var(--color-outline);
-  --mat-sys-outline-variant: var(--color-outline-variant);
-  --mat-sys-scrim: var(--color-scrim);
-  --mat-sys-shadow: var(--color-shadow);
-  --mat-sys-background: var(--color-surface);
-  --mat-sys-on-background: var(--color-on-surface);
-  --mat-sys-surface-tint: var(--color-primary);
-
-  // Heads in the head weight: a page title, a card title and a dialog title
-  // stand out of the body instead of differing by size alone.
-  --mat-sys-headline-large: var(--font-weight-head) 2rem / 2.5rem var(--font-sans);
-  --mat-sys-headline-medium: var(--font-weight-head) 1.75rem / 2.25rem var(--font-sans);
-  --mat-sys-headline-small: var(--font-weight-head) 1.5rem / 2rem var(--font-sans);
-  --mat-sys-title-large: var(--font-weight-head) 1.375rem / 1.75rem var(--font-sans);
-  --mat-sys-title-medium: var(--font-weight-head) 1rem / 1.5rem var(--font-sans);
-  --mat-sys-headline-large-weight: var(--font-weight-head);
-  --mat-sys-headline-medium-weight: var(--font-weight-head);
-  --mat-sys-headline-small-weight: var(--font-weight-head);
-  --mat-sys-title-large-weight: var(--font-weight-head);
-  --mat-sys-title-medium-weight: var(--font-weight-head);
-
-  // Buttons are pills (Material 3's `full` corner), cards round theirs.
-  --mat-sys-corner-full: var(--radius-pill);
-  --mat-sys-corner-medium: var(--radius-card);
-  --mat-sys-corner-large: var(--radius-sheet);
 
   // The shell — drawer and the margin around the page — is the faint blue; the
   // page itself is the white sheet (`shell/admin-shell.css`).
