@@ -35,7 +35,7 @@ L'accueil prend la forme du moment. **En préparation**, c'est une liste d'étap
 
 En haut de l'accueil, « À traiter aujourd'hui » rassemble ce qui attend une décision ce jour-là : déclarations de disponibilité, échanges à arbitrer (en alerte au-delà de l'ancienneté réglée), journées non relues de la semaine qui vient, silencieux à relancer, données modifiées depuis la résolution, personnes à prévenir, et ce qui n'a pas pu partir tant que la cause demeure (rappel de la veille à une fiche sans adresse, relance à quelqu'un toujours silencieux, sauvegarde de nuit en échec, planning publié dont l'envoi a échoué). Chaque ligne ouvre l'écran avec son filtre posé.
 
-La cloche de la barre d'outils ouvre cette zone, qui se termine par **un seul fil d'alertes et de messages** : alertes du plan (envois de nuit, alerte météo, personnes à prévenir après une exclusion retirée), blocages (les règles dures que le dernier calcul n'a pas pu tenir, avec un lien vers Diagnostic › Problèmes), anomalies de cohérence du référentiel et historique des messages de l'application. Il est trié du plus grave au plus récent, et un filtre par type, gardé dans l'adresse, le restreint.
+La cloche de la barre d'outils ouvre cette zone, qui se termine par **un seul fil d'alertes et de messages** : alertes du plan (envois de nuit, alerte météo, personnes à prévenir après une exclusion retirée), blocages (les règles obligatoires que le dernier calcul n'a pas pu tenir, avec un lien vers Diagnostic › Problèmes), anomalies de cohérence du référentiel et historique des messages de l'application. Il est trié du plus grave au plus récent, et un filtre par type, gardé dans l'adresse, le restreint.
 
 ## Qui s'en sert
 
@@ -52,17 +52,25 @@ Les deux derniers comptes s'accordent dans [Gérer les comptes et les droits](co
 
 | Mot | Ce qu'il veut dire |
 | --- | --- |
-| Édition | Une occurrence de l'événement (« Année 2026 ») : ses stands, son équipe, son planning. Les éditions ne se mélangent jamais |
-| Créneau, vacation | Une tranche horaire d'une journée ; une vacation est une tranche de travail réelle sur un stand |
-| Siège, place | Une personne à trouver pour un stand sur un créneau : un stand qui demande trois animateurs a trois sièges |
-| Solveur | Le nom de l'écran qui lance le **calcul automatique** du planning ; « résolution » veut dire un calcul |
-| Règle impérative | Une règle que le planning ne doit jamais enfreindre (règles légales, mineurs, indisponibilité). Les autres sont des préférences : le calcul fait de son mieux |
-| Score, note | Le bilan d'un planning en trois niveaux : les règles impératives, les places vides, puis la qualité (équité, souhaits, continuité). L'application le traduit toujours en phrases |
+| Édition | Une occurrence de l'événement (« Année 2026 ») avec ses stands, son équipe et son planning ; les éditions ne se mélangent jamais |
+| Phase | L'étape où en est l'édition (En préparation, Prêt à calculer, Publiée, Terminée), qui décide ce qui est figé |
+| Figé | Se dit d'un référentiel que la phase bloque : ses stands, créneaux, typologies ou lieux ne se modifient plus tant qu'on ne le débloque pas |
+| Typologie | Une famille de jeux ou d'activités : un stand en propose, un animateur en maîtrise |
+| Polyvalent | Un animateur qui détient la typologie polyvalente : il peut tenir n'importe quel stand, en renfort |
+| Lieu | L'endroit, placé sur la carte, où se tient un stand |
+| Créneau, vacation | Un créneau est une tranche horaire d'une journée ; une vacation est une tranche de travail réelle d'une personne sur un stand |
+| Gabarit | Le modèle des créneaux d'une journée type, posé sur des dates du calendrier pour générer leurs créneaux |
+| Siège | Une personne à trouver pour un stand sur un créneau : un stand qui demande trois animateurs a trois sièges |
+| Calcul | La recherche automatique du planning, lancée depuis *Planning*, onglet *Calculer* |
+| Recalcul partiel | Un calcul qui garde le planning en place et ne refait que ce qu'un changement a cassé : « Corriger après un changement » |
+| Règle obligatoire | Une règle que le planning ne peut jamais enfreindre (règles légales, mineurs, indisponibilités) ; les autres sont des préférences, que le calcul respecte au mieux |
+| Écart | Une fois où le planning ne respecte pas une règle ; le *Diagnostic* les compte règle par règle |
+| Score | Le bilan d'un planning en trois niveaux (les règles obligatoires, les sièges vides, puis la qualité), que l'application traduit toujours en phrases |
 | Plancher | La part d'une règle qu'aucun calcul ne peut améliorer, parce qu'une donnée manque |
-| Recalcul partiel | Un calcul qui garde le planning en place et ne refait que ce qu'un changement a cassé |
-| Verrou | Le planning d'une personne, d'un stand ou d'une journée, qu'aucun calcul ne touchera plus |
-| Ajustement manuel | Une exception posée à la main : deux personnes à ne pas mettre ensemble, une paire à privilégier, un covoiturage |
-| Consigne | Une fermeture imposée de l'extérieur (un arrêté préfectoral, une canicule) appliquée à tous les stands pour quelques dates |
+| Verrou | Ce qu'un calcul a placé pour une personne, un stand ou une journée, et qu'aucun calcul suivant ne touchera plus ; ils se listent dans *Règles du planning*, onglet *Verrouillages* |
+| Relue, figée | L'état d'une journée après relecture : « Relue » quand vous l'avez vérifiée, « Figée » quand vous l'avez aussi verrouillée, ce qui pose un verrou de journée |
+| Ajustement manuel | Une exception posée à la main sur qui travaille avec qui : deux personnes à séparer, une paire à rapprocher, un groupe qui arrive ensemble |
+| Consigne | Une fermeture imposée de l'extérieur (un arrêté, une canicule), appliquée à tous les stands pour une date |
 | Version | Une copie du planning mise de côté (à la main, avant un calcul ou à la publication), qu'on peut remettre en place |
 
 ## Ce qu'elle ne fait pas

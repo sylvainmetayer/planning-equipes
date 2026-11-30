@@ -195,7 +195,7 @@ function editionLink(famille: CoherenceFamily): LienEtat {
     case 'STANDS':
       return {
         route: '/stands',
-        libelle: $localize`:@@accueil.coherence.lien.ouvertures:Horaires des stands`,
+        libelle: $localize`:@@accueil.coherence.lien.ouvertures:Stands`,
       };
     case 'ANIMATEURS':
       return {

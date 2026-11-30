@@ -256,12 +256,12 @@ function ouvertures(etat: EtatEdition): LigneEtat {
   }
   return {
     id: 'ouvertures',
-    titre: $localize`:@@accueil.ligne.ouvertures:Horaires des stands`,
+    titre: $localize`:@@accueil.ligne.ouvertures:Ouvertures des stands`,
     statut,
     detail,
     lien: {
       route: '/stands',
-      libelle: $localize`:@@accueil.lien.ouvertures:Voir les ouvertures`,
+      libelle: $localize`:@@accueil.lien.ouvertures:Voir les stands`,
     },
   };
 }
@@ -323,7 +323,7 @@ function resolution(etat: EtatEdition): LigneEtat {
   const quand = formatInstant(bloc.resoluLe);
   const parts = [$localize`:@@accueil.detail.resolution.date:Résolue le ${quand}:date:`];
   if (bloc.faisable === false && bloc.lecture.length === 0) {
-    parts.push($localize`:@@accueil.detail.resolution.infaisable:règles dures en défaut`);
+    parts.push($localize`:@@accueil.detail.resolution.infaisable:règles obligatoires en défaut`);
   }
   if (bloc.dataStale) {
     parts.push($localize`:@@accueil.detail.resolution.stale:données modifiées depuis`);

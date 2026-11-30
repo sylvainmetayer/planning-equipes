@@ -13,7 +13,7 @@ The solve assigns staff to the seats to fill under three levels of requirement, 
 
 As soon as a plan exists, solved or imported, the tab also opens on how far the review has got (days reviewed or frozen, see [Review and adjust the schedule](relire-et-retoucher.md#changer-létat-dune-journée)). The screen says what the solve will take into account: the locks, manual adjustments, consignes and their dates, the disabled rules, the changes made since the last solve, and the availability declarations still pending, which the solve **will not see** until they are applied. The two launch buttons open the tab, ahead of this summary; a counter at zero is not shown, and when everything is zero one sentence says so. Each counter leads to the screen that lists it; only actions that change what the solve receives are counted (a send or an export makes nothing outdated).
 
-If exceptions set by hand contradict each other, or if a cap on days in a row cannot hold, "Calculate the schedule" asks for confirmation before spending solve time on a problem that will end up breaking a hard rule. Lack of people asks for nothing: the solve still mitigates it.
+If exceptions set by hand contradict each other, or if a cap on days in a row cannot hold, "Calculate the schedule" asks for confirmation before spending solve time on a problem that will end up breaking a mandatory rule. Lack of people asks for nothing: the solve still mitigates it.
 
 ## Choose how to start
 
@@ -28,8 +28,8 @@ Two buttons, each with its sentence on the page, which says where the next solve
 
 ## Follow the solve
 
-- **The live score curve.** The three levels of the score (hard rules, seats to fill, quality) are plotted during the solve, each on its own scale: you see when the solve plateaus and can stop it at the right moment.
-- **Feasible plan since...** As soon as the solve holds a feasible schedule (all seats filled, all hard rules met), the page says so and counts how long ago; from then on the solve only improves quality. "Stop and keep this plan" saves that schedule without waiting for the end of the budget.
+- **The live score curve.** The three levels of the score (mandatory rules, seats to fill, quality) are plotted during the solve, each on its own scale: you see when the solve plateaus and can stop it at the right moment.
+- **Feasible plan since...** As soon as the solve holds a feasible schedule (all seats filled, all mandatory rules met), the page says so and counts how long ago; from then on the solve only improves quality. "Stop and keep this plan" saves that schedule without waiting for the end of the budget.
 - **The queue.** You can schedule a solve behind the one running: it starts by itself. The queue is **in memory**: a server restart loses the scheduled solves as well as the one that was running, flagged as interrupted; start them again. A solve scheduled from your browser that leaves the queue without starting is flagged, with a button to schedule it again.
 - **Who launched it, who stopped it.** The running solve, the result of the last solve and the end notification name the account that launched it and the one that stopped it, with the time of the stop. A solve of an edition outside your rights is never named: the screen only says a solve occupies the engine for another edition, and your entries stay open. While a solve of your edition runs, entry is suspended.
 - **A server that stops answering.** After forty-five seconds of silence the screen says so and freezes the bar; the outcome of the solve shows when the server is back.

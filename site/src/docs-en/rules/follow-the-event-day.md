@@ -22,7 +22,7 @@ What these screens change during the event is told in [the event day of a festiv
 3. Read the list of those who can take over their seats, with their phone number.
 4. Apply the replacement.
 
-If the first candidates evaluated do not fit, "Search further" continues until it finds someone, or says that nobody can hold the seat without breaking a hard rule. A marked absence appears under "Today's absences" and can be cancelled, even before any publication. The current timeslot can also be repaired: the seat is cut at the current time, what was held stays in the absentee's name, the rest of the timeslot is replaced. Seats opened since this morning are told apart from the gaps already known at publication.
+If the first candidates evaluated do not fit, "Search further" continues until it finds someone, or says that nobody can hold the seat without breaking a mandatory rule. A marked absence appears under "Today's absences" and can be cancelled, even before any publication. The current timeslot can also be repaired: the seat is cut at the current time, what was held stays in the absentee's name, the rest of the timeslot is replaced. Seats opened since this morning are told apart from the gaps already known at publication.
 
 ### Notify the people concerned
 

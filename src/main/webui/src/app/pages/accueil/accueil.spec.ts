@@ -479,7 +479,7 @@ describe('buildLignes', () => {
     expect(resolution.detail).toContain('Résolue le ');
     expect(resolution.detail).not.toMatch(/hard|medium|soft/);
     // Without a reading to say it, the broken hard rules are said in words.
-    expect(resolution.detail).toContain('règles dures en défaut');
+    expect(resolution.detail).toContain('règles obligatoires en défaut');
     expect(resolution.detail).toContain('données modifiées depuis');
 
     const lecture = [
@@ -491,7 +491,7 @@ describe('buildLignes', () => {
       (ligne) => ligne.id === 'resolution',
     )!;
     expect(lue.lecture).toEqual(lecture.slice(0, 2));
-    expect(lue.detail).not.toContain('règles dures en défaut');
+    expect(lue.detail).not.toContain('règles obligatoires en défaut');
   });
 
   it('omits the floor-free score when it equals the score, and the score when there is no analysis', () => {
