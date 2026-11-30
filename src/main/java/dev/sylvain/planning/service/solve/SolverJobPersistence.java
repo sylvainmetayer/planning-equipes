@@ -52,7 +52,10 @@ public class SolverJobPersistence {
                     job.getError(),
                     job.getSubmittedAt(),
                     job.getStartedAt(),
-                    job.getFinishedAt()));
+                    job.getFinishedAt(),
+                    job.getLancePar(),
+                    job.getArretePar(),
+                    job.getArreteLe()));
         } catch (RuntimeException e) {
             LOG.warnf(e, "Solver job %s could not be persisted; the run itself is unaffected", job.getId());
         }

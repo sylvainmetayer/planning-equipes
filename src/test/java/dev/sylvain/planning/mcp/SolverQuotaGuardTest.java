@@ -166,6 +166,9 @@ class SolverQuotaGuardTest {
                 null,
                 Instant.now(),
                 null,
+                null,
+                null,
+                null,
                 null));
         assertThat(QueueReplay.replay(solverJobService)).isZero();
         assertThat(solverJobService.find(left).orElseThrow().getStatus()).isEqualTo(JobStatus.INTERROMPU);

@@ -1,7 +1,7 @@
 <h2 mat-dialog-title i18n="@@consignes.levee.title">Lever une consigne</h2>
 <mat-dialog-content class="consigne-levee">
   @if (editingLocked()) {
-    <p class="locked-hint" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+    <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
   }
   <p class="empty-hint" i18n="@@consignes.levee.hint">Les créneaux ajoutés par la consigne partent avec leurs sièges ; les créneaux nominaux restent.</p>
   <mat-form-field appearance="outline" class="consigne-levee-dates">

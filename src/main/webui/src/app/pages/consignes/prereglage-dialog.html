@@ -3,7 +3,7 @@
 <mat-dialog-content class="form-grid">
 <fieldset class="form-fieldset" [disabled]="editingLocked()">
 @if (editingLocked()) {
-  <p class="locked-hint span-2" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+  <p class="locked-hint span-2" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
 }
 <mat-form-field appearance="outline" class="span-2">
   <mat-label i18n="@@consignes.prereglage.field.nom">Nom</mat-label>

@@ -1,12 +1,14 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.solve.SolverJobService.SolverBusyException;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import java.util.function.UnaryOperator;
 
 /**
  * A solve was asked for — or the referential was written — while another solve
@@ -32,9 +34,12 @@ public class SolverOccupeMapper implements ExceptionMapper<SolverBusyException> 
 
     private final EditionContext editionContext;
 
+    private final UnaryOperator<String> acteurs;
+
     @Inject
-    public SolverOccupeMapper(EditionContext editionContext) {
+    public SolverOccupeMapper(EditionContext editionContext, CompteService comptes) {
         this.editionContext = editionContext;
+        this.acteurs = SolverJobResource.JobView.acteurs(comptes);
     }
 
     @Override
@@ -43,8 +48,8 @@ public class SolverOccupeMapper implements ExceptionMapper<SolverBusyException> 
         return Response.status(Response.Status.CONFLICT)
                 .entity(
                         visible
-                                ? SolverJobResource.JobView.conflit(occupe.getActiveJob(), message(occupe))
-                                : SolverJobResource.JobView.sharedWith(occupe.getActiveJob(), id -> false)
+                                ? SolverJobResource.JobView.conflit(occupe.getActiveJob(), message(occupe), acteurs)
+                                : SolverJobResource.JobView.sharedWith(occupe.getActiveJob(), id -> false, acteurs)
                                         .withMessage(MESSAGE_AILLEURS))
                 .type(MediaType.APPLICATION_JSON)
                 .build();

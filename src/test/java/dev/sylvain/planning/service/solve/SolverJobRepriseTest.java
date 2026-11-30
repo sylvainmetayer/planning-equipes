@@ -212,6 +212,9 @@ class SolverJobRepriseTest {
                     null,
                     Instant.now(),
                     null,
+                    null,
+                    null,
+                    null,
                     null));
             assertThat(jobRepository.list().stream().filter(ligne -> ligne.id().equals(id)))
                     .as("reamorcage %s read back from the database", demande)
@@ -242,6 +245,9 @@ class SolverJobRepriseTest {
                 null,
                 maintenant,
                 statut == JobStatus.RUNNING ? maintenant : null,
+                null,
+                null,
+                null,
                 null));
         return id;
     }

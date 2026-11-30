@@ -392,6 +392,70 @@ describe('SolverJobService', () => {
     });
   });
 
+  describe('une édition hors des droits du lecteur', () => {
+    const masque = (): JobView =>
+      job({ editionId: null, editionNom: null, editionVisible: false, lancePar: null });
+
+    it('ne gèle pas la saisie : le serveur dit que le calcul ne la concerne pas', async () => {
+      api.activeResponses = [{ status: 200, body: masque() }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.solverBusy()).toBe(true);
+      expect(service.editingLocked()).toBe(false);
+    });
+
+    it('le dit sans nommer d’édition, ni « ? »', async () => {
+      api.activeResponses = [{ status: 200, body: masque() }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.activeJobDescription()).toBe(
+        'Un calcul occupe le moteur pour une autre édition ; vos saisies restent ouvertes.',
+      );
+    });
+
+    it('un calcul sans édition sans ce drapeau reste pessimiste', async () => {
+      api.activeResponses = [{ status: 200, body: job({ editionId: null, editionNom: null }) }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.editingLocked()).toBe(true);
+    });
+  });
+
+  describe('qui a lancé, qui a arrêté', () => {
+    it('nomme le compte qui a lancé le calcul en cours', async () => {
+      api.activeResponses = [{ status: 200, body: job({ lancePar: 'Marie' }) }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.activeJobDescription()).toContain('Lancé par Marie.');
+    });
+
+    it('nomme, dans la notification de fin, celui qui l’a lancé et celui qui l’a arrêté', async () => {
+      api.activeResponses = [
+        { status: 200, body: job({ lancePar: 'Marie' }) },
+        { status: 204, body: null },
+      ];
+      api.jobsById['job-1'] = job({
+        status: 'CANCELLED',
+        lancePar: 'Marie',
+        arretePar: 'Paul',
+        arreteLe: '2026-07-01T10:00:30Z',
+        finishedAt: '2026-07-01T10:00:31Z',
+      });
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+      await vi.advanceTimersByTimeAsync(0);
+
+      const message = notifications.notify.mock.calls.at(-1)?.[0].message as string;
+      expect(message).toContain('Lancé par Marie.');
+      expect(message).toMatch(/Arrêté par Paul à \d{2}[:h]\d{2}\./);
+    });
+  });
+
   describe('duration ticker', () => {
     it('does not tick while the solver is idle', async () => {
       api.activeResponses = [{ status: 204, body: null }];

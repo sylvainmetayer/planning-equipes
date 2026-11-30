@@ -12,7 +12,7 @@
   @if (formDraft.lockNotice(); as notice) {
     <app-status-message class="span-2" [text]="notice" tone="warning" />
   } @else {
-    <p class="locked-hint span-2" i18n="@@stands.lockedHint">L'édition est verrouillée pendant que le solveur est en cours d'exécution.</p>
+    <p class="locked-hint span-2" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
   }
 }
 @if (editingId()) {
