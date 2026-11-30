@@ -128,12 +128,23 @@ class NotificationDispatcherTest {
                 .isEqualTo(1.0);
     }
 
+    /** A link of an admin mail names its edition: a reader working in another one is asked before switching. */
+    @Test
+    void anAdminMailLinkNamesItsEdition() {
+        expediteur.surNotification(oneSubmission());
+
+        assertThat(envoyes)
+                .singleElement()
+                .satisfies(mail ->
+                        assertThat(mail.getText()).contains("https://planning.example.org/echanges?edition=E1"));
+    }
+
     /** The {@code catch} covers the writing as much as the sending. */
     @Test
     void aFailedWritingIsSwallowedToo() {
         NotificationWriter failing = new NotificationWriter(null, null, null, null) {
             @Override
-            public Optional<MailDraft> rediger(Notification notification) {
+            public Optional<MailDraft> rediger(Notification notification, String editionId) {
                 throw new IllegalStateException("rédaction impossible");
             }
         };

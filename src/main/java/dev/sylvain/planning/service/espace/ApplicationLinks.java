@@ -91,6 +91,15 @@ public class ApplicationLinks {
     /** Tab of the espace where an animateur asks for, and reads, their covoiturage. */
     private static final String ESPACE_COVOITURAGE = "covoiturage";
 
+    /**
+     * The query parameter naming the edition an admin screen's link is about:
+     * read before the screen loads, so a link opened in a tab working in
+     * another edition asks before switching rather than opening the screen in
+     * the wrong one. A link printed before it, without the parameter, opens in
+     * the tab's edition as it always did.
+     */
+    private static final String EDITION_PARAM = "edition";
+
     /** Configured base URL, trimmed, or empty when unset or blank. */
     private final Optional<String> base;
 
@@ -120,6 +129,21 @@ public class ApplicationLinks {
                     return host == null || host.equals("localhost") || host.equals("127.0.0.1") || host.equals("[::1]");
                 })
                 .orElse(false);
+    }
+
+    /**
+     * {@code link} naming the edition it is about. Left as it is without a
+     * link, or without an edition — an instance's own message (the backup)
+     * belongs to none. The id travels as a template value, encoded.
+     */
+    public static String inEdition(String link, String editionId) {
+        if (link == null || editionId == null) {
+            return link;
+        }
+        return UriBuilder.fromUri(link)
+                .replaceQueryParam(EDITION_PARAM, "{edition}")
+                .build(editionId)
+                .toString();
     }
 
     /** Whether links can be printed at all — false when no base URL is configured. */

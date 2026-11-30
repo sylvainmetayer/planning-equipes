@@ -9,7 +9,7 @@ The type of event changes the priorities: see [a festival schedule](/planning-fe
 
 ## Before you start
 
-- Choose the working edition by its name, in the top bar of every page. Two browser tabs can work on two editions at once without ever mixing them: each tab keeps the edition it opened, and switching edition in one does not move the other, which then carries the "this tab" pill. If a colleague deletes the open edition, the tab reloads on another one and says which one went. To create one: [Chain editions](enchainer-les-editions.md).
+- Choose the working edition by its name, in the top bar of every page. Two browser tabs can work on two editions at once without ever mixing them: each tab keeps the edition it opened, and switching edition in one does not move the other, which then carries the "this tab" pill. If a colleague deletes the open edition, the tab reloads on another one and says which one went. A link received by e-mail (end of a solve, swaps, weather alert) names its edition: opened in a tab working on another one, it asks "This link is about edition…: open it?", and declining takes you to the home screen of the tab's edition. To create one: [Chain editions](enchainer-les-editions.md).
 - On an empty edition, the home screen offers a "Get started" block: import a file, start from a previous edition or load an example. With a volunteers' spreadsheet or an edition to take over, [Import and export files](importer-exporter.md) saves typing by hand.
 
 ## Create your game categories
