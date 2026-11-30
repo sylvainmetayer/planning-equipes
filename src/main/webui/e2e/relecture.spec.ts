@@ -174,10 +174,14 @@ test('un seul compteur dit ce qui reste à relire, et mène aux problèmes', asy
   const page = await pageAdmin(browser, admin);
   await page.goto('/journee?vue=jour&mode=rail');
 
+  // The page writes the day it shows into its address; the counter carries it along.
+  await expect(page).toHaveURL(/[?&]date=\d{4}-\d{2}-\d{2}/);
+  const jour = new URL(page.url()).searchParams.get('date');
   const compteur = page.locator('.relecture-barre').getByRole('link', { name: /à relire/ });
   await compteur.click();
-  // « Problèmes » is the Diagnostic's default tab, which the URL does not spell out.
-  await expect(page).toHaveURL(/\/diagnostic(\?onglet=problemes)?$/);
+  // « Problèmes » is the Diagnostic's default tab, which the URL does not spell
+  // out; the day follows, so the problems listed are that day's.
+  await expect(page).toHaveURL(new RegExp(`/diagnostic\\?(onglet=problemes&)?jour=${jour}$`));
 
   await page.context().close();
 });

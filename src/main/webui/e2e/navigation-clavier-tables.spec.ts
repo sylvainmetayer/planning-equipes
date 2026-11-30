@@ -136,7 +136,7 @@ test.describe('navigation clavier des tables de référence', () => {
     // than assumed. Thirteen stops, in order: « Effacer le filtre »,
     // « Filtrer », « Exporter les lignes affichées », « Réinitialiser la vue »,
     // « Tout sélectionner », the six sortable headers (Nom, Âge / régime,
-    // Compétences, Indispos, Postes — the seeded plan shows it —, Accusé de
+    // Compétences, Indispos, Sièges — the seeded plan shows it —, Accusé de
     // réception), the acknowledgement help button, then the row.
     await page.getByLabel('Filtrer').focus();
     expect(await tabulerJusquAUneLigne(page), 'tabulations depuis le filtre').toBe(13);
@@ -165,9 +165,9 @@ test.describe('navigation clavier des tables de référence', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.goBack();
     await expect(page.locator('tr[data-row-index]')).toHaveCount(4);
-    // The Postes column lands with the plan, and a new column set rebuilds the
+    // The Sièges column lands with the plan, and a new column set rebuilds the
     // rows: the focus is put on one once the table has its final shape.
-    await expect(page.getByRole('columnheader', { name: 'Postes' })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Sièges' })).toBeVisible();
 
     // Back on the list, Espace on that same row ticks it and the bulk actions
     // bar follows.
