@@ -224,5 +224,6 @@
 
 <!-- Outside the tabs: the raw output and the errors of an action are read
      after it, and a tab change is not a reason to lose them. -->
-<app-output-panel [text]="output()" />
+<!-- A journal by choice: the Débogage page shows the technical objects themselves (JSON). -->
+<app-output-panel [text]="output()" [journal]="true" />
 }

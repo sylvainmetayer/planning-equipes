@@ -249,6 +249,15 @@ tr.mat-mdc-row.row-selected {
   margin-bottom: 1.25rem;
 }
 
+.output-panel-phrase {
+  margin: 0;
+  font: var(--mat-sys-body-large);
+}
+
+.output-panel-detail {
+  margin-top: 0.5rem;
+}
+
 .output-panel pre {
   margin: 0;
   max-height: 24rem;
