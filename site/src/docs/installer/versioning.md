@@ -26,7 +26,7 @@ Les autres ruptures d'exploitation non majeures (un réglage dont l'échelle cha
 
 ## Combien de temps une ligne est corrigée
 
-Une seule ligne de maintenance existe à la fois : la dernière `MAJOR.MINOR` publiée avant la courante ([comment elle se tient](publier-une-version.md#3-patcher-une-version-antérieure)). Pour la 3.x, c'est la branche `release/3.5`. **Depuis la sortie de la 4.0.0, la 3.x reçoit des correctifs de sécurité pendant six mois** à partir de la date de cette release, puis plus rien : la réponse devient « montez de version ». Seules les failles de sécurité sont corrigées, pas les anomalies fonctionnelles ni les dépendances sans faille connue.
+Seule la ligne courante est corrigée : aujourd'hui la `5.x`, sur `main`. **Aucune version antérieure ne reçoit de correctif, même de sécurité** : la réponse est « montez de version ». Le projet est tenu par une seule personne, sans engagement de maintenance pour l'instant ; [le mécanisme d'une branche de maintenance](publier-une-version.md#3-patcher-une-version-antérieure) existe, il n'est promis à personne.
 
 ## Ce que la release attend pour une majeure
 

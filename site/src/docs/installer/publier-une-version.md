@@ -73,4 +73,4 @@ git push origin release/1.2
 - `release/1.2` ne fusionne jamais dans `main` ;
 - `:latest` ne bouge pas : `v1.2.1` n'est pas le tag le plus récent du dépôt.
 
-Le nom de la branche est `release/X.Y`, exactement : `release.yml` n'accepte pas `release/3.x`. La ligne 3.x vit sur `release/3.5`, créée depuis `v3.5.0`, ses correctifs sortant en `v3.5.1`, `v3.5.2`… La durée de vie d'une ligne après une majeure est dans [les numéros de version](versioning.md#combien-de-temps-une-ligne-est-corrigée). On ne maintient qu'**une** ligne : la dernière `MAJOR.MINOR` publiée hors de la ligne courante, tant qu'un exploitant réel y est ; au-delà, la réponse est « montez de version ».
+Le nom de la branche est `release/X.Y`, exactement : `release.yml` n'accepte pas `release/4.x`. Aucune ligne antérieure n'est maintenue aujourd'hui ([les numéros de version](versioning.md#combien-de-temps-une-ligne-est-corrigée)) : cette procédure est le mécanisme, pas un engagement.
