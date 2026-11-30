@@ -92,6 +92,12 @@ class PdfApercuTest {
         Files.write(dossier.resolve("global.pdf"), global);
 
         assertThat(pages(livret)).as("livret").isPositive();
+        // A lightly loaded person's booklet is three or four pages, not the five of a full one.
+        for (String id : List.of("A-2", "A-30", "A-60", "A-100")) {
+            assertThat(pages(service.exportAnimateurPdf(planning, id, FormatPlanning.LIVRET)))
+                    .as("livret de " + id)
+                    .isBetween(3, 4);
+        }
         // The sheet is the one-glance layout: spilling onto a third page defeats it.
         assertThat(pages(feuille)).as("feuille").isBetween(1, 2);
         assertThat(pages(global)).as("global").isPositive();

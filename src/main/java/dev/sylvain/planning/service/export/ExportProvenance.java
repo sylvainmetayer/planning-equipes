@@ -1,5 +1,6 @@
 package dev.sylvain.planning.service.export;
 
+import dev.sylvain.planning.domain.ContactOrganisation;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import java.time.Instant;
 
@@ -33,6 +34,15 @@ public interface ExportProvenance {
 
         /** The published plan — what the animateurs were sent: dated by its publication. */
         PUBLICATION
+    }
+
+    /**
+     * Who the organisation says to call about this édition, as its espace
+     * shows it — empty when none was set, or when it cannot be read: a document
+     * is still worth producing without it.
+     */
+    default ContactOrganisation contact() {
+        return ContactOrganisation.empty();
     }
 
     /** The working plan of the édition the current request works in. */

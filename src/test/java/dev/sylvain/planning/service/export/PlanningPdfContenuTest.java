@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.export;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.ContactOrganisation;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.PlanningEvenement;
@@ -212,11 +213,10 @@ class PlanningPdfContenuTest {
                 .containsSubsequence(
                         "PLANNING INDIVIDUEL",
                         "Vos 2 jours en un coup d'œil",
-                        "1 / 3",
+                        "1 / 2",
                         "Vos journées",
-                        "2 / 3",
                         "Avec qui, et où",
-                        "3 / 3")
+                        "2 / 2")
                 // The four figures of the overview, hours first: what the animateur
                 // checks against what they agreed to.
                 .containsSubsequence("8", "heures travaillées", "1", "créneaux", "2", "stands")
@@ -327,7 +327,10 @@ class PlanningPdfContenuTest {
                 .contains("lundi")
                 .contains("dimanche")
                 .contains("Repères")
-                .contains("Avec qui, et où")
+                // No stand of this plan sits at a known place: the back says nothing of places.
+                .contains("Avec qui")
+                .doesNotContain("Avec qui, et où")
+                .doesNotContain("Lieu non précisé")
                 .contains("Vos coéquipiers sur les stands")
                 .contains("Avec 9 personnes")
                 .doesNotContain("null");
@@ -494,6 +497,60 @@ class PlanningPdfContenuTest {
         }
     }
 
+    /** Whom to warn and where to start are on page one of the booklet and on the sheet, from the same view. */
+    @Test
+    void lePapierDitQuiPrevenirEtPuisParOuCommencer() throws IOException {
+        PlanningExportService avecContact = withContact(new ContactOrganisation("06 11 22 33 44", "orga@exemple.org"));
+
+        for (FormatPlanning format : FormatPlanning.values()) {
+            String texte = flat(avecContact.exportAnimateurPdf(planning(), "A-ADA", format));
+            assertThat(texte)
+                    .as(format.toString())
+                    .contains("Un empêchement ? Prévenez l'organisation (06 11 22 33 44, orga@exemple.org), puis "
+                            + "proposez un échange depuis votre espace.")
+                    .contains("Premier jour : vendredi 14 août, 9 h, Stratèges Associés, avec Alan Turing");
+            // Nothing about the person that the document did not already print.
+            assertThat(texte).doesNotContain("1990");
+        }
+        // An édition that set no contact still says what to do.
+        assertThat(flat(service.exportAnimateurPdf(planning(), "A-ADA")))
+                .contains("Un empêchement ? Prévenez l'organisation, puis proposez un échange depuis votre espace.");
+    }
+
+    /** A young person's papers carry what protects their breaks — in plain words, never the word that says why. */
+    @Test
+    void lePapierDUnJeuneDitSesPausesSansLeNommer() throws IOException {
+        PlanningEvenement planning = planning();
+        planning.getAnimateurs().stream()
+                .filter(animateur -> "A-ADA".equals(animateur.getId()))
+                .forEach(animateur -> animateur.setDateNaissance(LocalDate.of(2010, 1, 1)));
+
+        for (FormatPlanning format : FormatPlanning.values()) {
+            String texte = flat(service.exportAnimateurPdf(planning, "A-ADA", format));
+            assertThat(texte)
+                    .as(format.toString())
+                    .contains("Vos pauses : une pause d'au moins 30 minutes après 4 h 30 de travail d'affilée")
+                    .contains("12 heures de repos")
+                    .containsIgnoringCase("8 heures de travail au plus")
+                    .doesNotContainIgnoringCase("mineur");
+            assertThat(textOf(service.exportAnimateurPdf(planning(), "A-ADA", format)))
+                    .as("an adult's " + format)
+                    .doesNotContain("Vos pauses :");
+        }
+    }
+
+    /** « Lieu non précisé » says nothing: with no known place, no place is named, in either layout. */
+    @Test
+    void sansLieuConnuLePapierNeParleDAucunLieu() throws IOException {
+        for (FormatPlanning format : FormatPlanning.values()) {
+            assertThat(textOf(service.exportAnimateurPdf(planningFestival(), "A-ADA", format)))
+                    .as(format.toString())
+                    .doesNotContain("Lieu non précisé")
+                    .doesNotContain("par lieu")
+                    .doesNotContain("Vos lieux");
+        }
+    }
+
     /** An édition never solved says so rather than leaving the reader to guess. */
     @Test
     void uneEditionJamaisResolueLeDitDansLePied() throws IOException {
@@ -593,6 +650,33 @@ class PlanningPdfContenuTest {
         }
     }
 
+    private static PlanningExportService withContact(ContactOrganisation contact) {
+        ExportProvenance avecContact = new ExportProvenance() {
+            @Override
+            public ContactOrganisation contact() {
+                return contact;
+            }
+
+            @Override
+            public Provenance courante() {
+                return PROVENANCE.courante();
+            }
+
+            @Override
+            public Provenance publiee() {
+                return PROVENANCE.publiee();
+            }
+        };
+        return new PlanningExportService(
+                new ApplicationLinks(Optional.empty()),
+                new AnimateurPlanningPdf(new PdfTheme(), TYPOLOGIES),
+                new AnimateurFeuillePdf(new PdfTheme(), TYPOLOGIES),
+                new GlobalPlanningPdf(new PdfTheme(), TYPOLOGIES),
+                new PlanningIcs(),
+                avecContact,
+                null);
+    }
+
     /** A provenance carrying no date at all, whichever plan is asked for. */
     private static PlanningExportService withoutDate() {
         return new PlanningExportService(
@@ -648,6 +732,11 @@ class PlanningPdfContenuTest {
         } finally {
             reader.close();
         }
+    }
+
+    /** The text with every line break read as a space: a sentence wraps wherever the page does. */
+    private static String flat(byte[] pdf) throws IOException {
+        return textOf(pdf).replaceAll("\\s+", " ");
     }
 
     private static String textOf(byte[] pdf) throws IOException {
