@@ -29,6 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * Opening and closing the foire au planning, and the espace downloads
@@ -238,7 +239,8 @@ class FoireAndEspaceExportsTest {
         assertThat(pages(feuille)).isEqualTo(2);
         assertThat(pages(feuilleAlias)).isEqualTo(2);
         assertThat(pages(livret)).isEqualTo(pages(inconnu));
-        assertThat(pages(livret)).isNotEqualTo(pages(feuille));
+        // A light booklet now fits in as many pages as the sheet: the layouts differ by their text.
+        assertThat(firstPage(livret)).isNotEqualTo(firstPage(feuille));
     }
 
     private static byte[] telecharge(String token, String requete) {
@@ -250,6 +252,14 @@ class FoireAndEspaceExportsTest {
                 .contentType("application/pdf")
                 .extract()
                 .asByteArray();
+    }
+
+    private static String firstPage(byte[] pdf) {
+        try {
+            return new PdfTextExtractor(new PdfReader(pdf)).getTextFromPage(1);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private static int pages(byte[] pdf) {

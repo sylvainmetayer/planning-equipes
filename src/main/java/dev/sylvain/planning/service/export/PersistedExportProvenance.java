@@ -1,7 +1,9 @@
 package dev.sylvain.planning.service.export;
 
+import dev.sylvain.planning.domain.ContactOrganisation;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import dev.sylvain.planning.service.edition.EtiquetteEditionService;
+import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -23,13 +25,28 @@ public class PersistedExportProvenance implements ExportProvenance {
     private final EtiquetteEditionService etiquettes;
     private final PlanningPersistenceService persistence;
     private final PlanSnapshotService snapshots;
+    private final ReferenceDataService referenceData;
 
     @Inject
     public PersistedExportProvenance(
-            EtiquetteEditionService etiquettes, PlanningPersistenceService persistence, PlanSnapshotService snapshots) {
+            EtiquetteEditionService etiquettes,
+            PlanningPersistenceService persistence,
+            PlanSnapshotService snapshots,
+            ReferenceDataService referenceData) {
         this.etiquettes = etiquettes;
         this.persistence = persistence;
         this.snapshots = snapshots;
+        this.referenceData = referenceData;
+    }
+
+    @Override
+    public ContactOrganisation contact() {
+        try {
+            return referenceData.getContactOrganisation();
+        } catch (RuntimeException e) {
+            // No lookup is allowed to sink an export.
+            return ContactOrganisation.empty();
+        }
     }
 
     @Override

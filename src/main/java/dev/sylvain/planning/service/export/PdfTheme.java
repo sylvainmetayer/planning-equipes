@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -91,6 +92,7 @@ public class PdfTheme {
     private final Font editionFont;
     private final Font calloutTitleFont;
     private final Font calloutTextFont;
+    private final Font calloutTextBoldFont;
     private final Font standFont;
     private final Font locationFont;
     /** Teammates line under the stand name: present but secondary to the stand itself. */
@@ -117,8 +119,6 @@ public class PdfTheme {
     private final Font bandeauFont;
     private final Font compteurFont;
     private final Font effectifFont;
-    private final Font tableMiniFont;
-    private final Font tableMiniHeaderFont;
     private final Font lienFont;
     private final Font lienLabelFont;
     private final Font lienCourantFont;
@@ -126,6 +126,8 @@ public class PdfTheme {
     private final Font emptyStateFont;
     private final Font footerFont;
     // --- Global (organiser) export: dense tables rather than per-seat cards ---
+    private final Font tableMiniFont;
+    private final Font tableMiniHeaderFont;
     private final Font tableHeaderFont;
     private final Font tableBodyFont;
     private final Font tableAlertFont;
@@ -178,6 +180,7 @@ public class PdfTheme {
         this.editionFont = new Font(Font.HELVETICA, 10.5f, Font.NORMAL, this.muted);
         this.calloutTitleFont = new Font(Font.HELVETICA, 8.5f, Font.BOLD, this.accent);
         this.calloutTextFont = new Font(Font.HELVETICA, 10.5f, Font.NORMAL, this.headline);
+        this.calloutTextBoldFont = new Font(Font.HELVETICA, 10.5f, Font.BOLD, this.headline);
         this.standFont = new Font(Font.HELVETICA, 10.5f, Font.BOLD, this.headline);
         this.locationFont = new Font(Font.HELVETICA, 9, Font.NORMAL, this.muted);
         this.teamFont = new Font(Font.HELVETICA, 9, Font.ITALIC, this.muted);
@@ -199,13 +202,13 @@ public class PdfTheme {
         this.bandeauFont = new Font(Font.HELVETICA, 7.5f, Font.BOLD, this.accent);
         this.compteurFont = new Font(Font.HELVETICA, 11, Font.BOLD, this.accent);
         this.effectifFont = new Font(Font.HELVETICA, 20, Font.BOLD, this.headline);
-        this.tableMiniFont = new Font(Font.HELVETICA, 6, Font.NORMAL, this.headline);
-        this.tableMiniHeaderFont = new Font(Font.HELVETICA, 6, Font.BOLD, this.headline);
         this.lienFont = new Font(Font.HELVETICA, 9, Font.BOLD, this.accent);
         this.lienLabelFont = new Font(Font.HELVETICA, 7, Font.NORMAL, this.muted);
         this.lienCourantFont = new Font(Font.HELVETICA, 9, Font.BOLD, this.headline);
         this.emptyStateFont = new Font(Font.HELVETICA, 10, Font.ITALIC, this.muted);
         this.footerFont = new Font(Font.HELVETICA, 8, Font.NORMAL, this.muted);
+        this.tableMiniFont = new Font(Font.HELVETICA, 6, Font.NORMAL, this.headline);
+        this.tableMiniHeaderFont = new Font(Font.HELVETICA, 6, Font.BOLD, this.headline);
         this.tableHeaderFont = new Font(Font.HELVETICA, 8, Font.BOLD, this.headline);
         this.tableBodyFont = new Font(Font.HELVETICA, 8, Font.NORMAL, this.headline);
         this.tableAlertFont = new Font(Font.HELVETICA, 8, Font.BOLD, this.accent);
@@ -267,6 +270,10 @@ public class PdfTheme {
 
     Font calloutTextFont() {
         return calloutTextFont;
+    }
+
+    Font calloutTextBoldFont() {
+        return calloutTextBoldFont;
     }
 
     Font standFont() {
@@ -362,14 +369,6 @@ public class PdfTheme {
         return effectifFont;
     }
 
-    Font tableMiniFont() {
-        return tableMiniFont;
-    }
-
-    Font tableMiniHeaderFont() {
-        return tableMiniHeaderFont;
-    }
-
     Font lienFont() {
         return lienFont;
     }
@@ -439,6 +438,14 @@ public class PdfTheme {
         return luminance > 0.62 ? Color.BLACK : Color.WHITE;
     }
 
+    Font tableMiniFont() {
+        return tableMiniFont;
+    }
+
+    Font tableMiniHeaderFont() {
+        return tableMiniHeaderFont;
+    }
+
     Font tableHeaderFont() {
         return tableHeaderFont;
     }
@@ -479,12 +486,9 @@ public class PdfTheme {
             return null;
         }
         var date = provenance.date().atZone(EVENT_ZONE);
-        String heure = date.getMinute() == 0
-                ? date.getHour() + " h"
-                : date.getHour() + " h " + "%02d".formatted(date.getMinute());
         boolean publiee = provenance.nature() == ExportProvenance.Nature.PUBLICATION;
         return (publiee ? "Version publiée le " : "Plan calculé le ")
-                + date.format(DateTimeFormatter.ofPattern("dd/MM")) + " à " + heure;
+                + date.format(DateTimeFormatter.ofPattern("dd/MM")) + " à " + heureParlee(date.toLocalTime());
     }
 
     /**
@@ -593,6 +597,13 @@ public class PdfTheme {
         boolean memeMois = premier.getMonthValue() == dernier.getMonthValue() && premier.getYear() == dernier.getYear();
         String debut = memeMois ? JOUR_SANS_MOIS.format(premier) : FRENCH_DAY_DATE_FORMAT.format(premier);
         return "Du " + debut + " au " + FRENCH_DAY_DATE_FORMAT.format(dernier) + " " + dernier.getYear();
+    }
+
+    /** « 14 h », « 14 h 30 » — the hour as people say it, for a sentence rather than a table. */
+    static String heureParlee(LocalTime heure) {
+        return heure.getMinute() == 0
+                ? heure.getHour() + " h"
+                : heure.getHour() + " h " + "%02d".formatted(heure.getMinute());
     }
 
     static String formatFrenchDayDate(LocalDate date) {
@@ -946,6 +957,28 @@ public class PdfTheme {
                     position.getLeft() + 5f,
                     position.getBottom() + (position.getHeight() - font.getCalculatedSize()) / 2f + 0.8f,
                     0);
+        }
+    }
+
+    /** An empty box in the corner of a day, to tick it off once it is done. */
+    static final class CaseEvent implements PdfPCellEvent {
+        private final float cote;
+        private final Color couleur;
+
+        CaseEvent(float cote, Color couleur) {
+            this.cote = cote;
+            this.couleur = couleur;
+        }
+
+        @Override
+        public void cellLayout(PdfPCell cell, Rectangle position, PdfContentByte[] canvases) {
+            PdfContentByte canvas = canvases[PdfPTable.LINECANVAS];
+            canvas.saveState();
+            canvas.setLineWidth(0.7f);
+            canvas.setColorStroke(couleur);
+            canvas.rectangle(position.getRight() - cote - 3f, position.getTop() - cote - 3f, cote, cote);
+            canvas.stroke();
+            canvas.restoreState();
         }
     }
 

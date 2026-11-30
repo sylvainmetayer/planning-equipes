@@ -173,7 +173,14 @@ public class PlanningExportService {
         DocumentAnimateur document = format == FormatPlanning.FEUILLE ? feuilleAnimateur : pdfAnimateur;
         return document.render(
                 new DocumentAnimateur.Contenu(
-                        nom, animateurPostes, coequipiers, joursRepos, pausesDuJour, coupuresDuJour, notes),
+                        nom,
+                        animateurPostes,
+                        coequipiers,
+                        joursRepos,
+                        pausesDuJour,
+                        coupuresDuJour,
+                        notes,
+                        provenance.contact()),
                 lien,
                 provenanceDuPlan);
     }

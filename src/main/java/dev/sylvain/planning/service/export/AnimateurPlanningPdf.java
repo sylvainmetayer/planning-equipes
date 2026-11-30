@@ -44,6 +44,7 @@ import org.openpdf.text.pdf.PdfWriter;
 public class AnimateurPlanningPdf implements DocumentAnimateur {
     private static final String YOUR_DAYS = "Vos journées";
     private static final String WITH_WHOM = "Avec qui, et où";
+    private static final String WITH_WHOM_ONLY = "Avec qui";
 
     /** Content width of an A4 portrait page with the margins below. */
     private static final float LARGEUR = PageSize.A4.getWidth() - 80f;
@@ -106,14 +107,22 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
             PdfTheme.bookmark(journees, destJour(jour), PdfTheme.formatFrenchDayDate(jour.date()));
         }
 
-        document.newPage();
-        document.add(titreSection(WITH_WHOM, "Les personnes et les lieux de votre édition"));
-        PdfTheme.bookmark(writer.getRootOutline(), WITH_WHOM, WITH_WHOM);
+        // No page break: a light planning's teams follow its days on the same
+        // page instead of costing a sheet of their own.
+        String avecQui = view.aucunLieuConnu() ? WITH_WHOM_ONLY : WITH_WHOM;
+        document.add(titreSection(
+                avecQui,
+                view.aucunLieuConnu()
+                        ? "Les personnes de votre édition"
+                        : "Les personnes et les lieux de votre édition"));
+        PdfTheme.bookmark(writer.getRootOutline(), avecQui, avecQui);
         document.add(blocCoequipiers(view));
         if (!view.equipesNombreuses().isEmpty()) {
             document.add(blocEquipesNombreuses(view));
         }
-        document.add(lieuxBlock(view));
+        if (!view.aucunLieuConnu()) {
+            document.add(lieuxBlock(view));
+        }
         if (espace != null && !espacePlace) {
             document.add(espace);
         }
@@ -156,6 +165,37 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         }
 
         document.add(chiffres(view));
+        document.add(aRetenir(view));
+    }
+
+    /**
+     * What a person must not have to look for: where to start, whom to warn,
+     * and — for a young person only — what protects their breaks. The same
+     * three sentences, from the same view, as the back of the folded sheet.
+     */
+    private PdfPTable aRetenir(AnimateurPlanningView view) {
+        PdfPTable table = new PdfPTable(1);
+        table.setTotalWidth(LARGEUR);
+        table.setLockedWidth(true);
+        table.setSpacingAfter(12f);
+        PdfPCell cell = new PdfPCell();
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setBackgroundColor(theme.voile());
+        cell.setPadding(8f);
+        String premier = view.premierJourTexte();
+        if (premier != null) {
+            cell.addElement(new Paragraph(premier, theme.calloutTextBoldFont()));
+        }
+        Paragraph empechement = new Paragraph(view.empechement(), theme.calloutTextFont());
+        empechement.setSpacingBefore(3f);
+        cell.addElement(empechement);
+        if (view.pausesProtegees() != null) {
+            Paragraph pauses = new Paragraph(view.pausesProtegees(), theme.calloutTextFont());
+            pauses.setSpacingBefore(3f);
+            cell.addElement(pauses);
+        }
+        table.addCell(cell);
+        return table;
     }
 
     /**
@@ -166,7 +206,7 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
     private PdfPTable chiffres(AnimateurPlanningView view) {
         PdfPTable table = new PdfPTable(4);
         table.setWidthPercentage(100);
-        table.setSpacingAfter(16f);
+        table.setSpacingAfter(10f);
         table.addCell(chiffre(heures(view.minutesTravaillees()), "heures travaillées", true));
         table.addCell(chiffre(String.valueOf(view.creneaux()), "créneaux", false));
         table.addCell(chiffre(String.valueOf(view.standsDistincts()), "stands", false));
@@ -338,18 +378,22 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         titre.setBorder(Rectangle.NO_BORDER);
         titre.setColspan(3);
         titre.setPaddingBottom(6f);
-        titre.addElement(new Paragraph("Vos " + view.standsDistincts() + " stands, par lieu", theme.sectionFont()));
+        titre.addElement(new Paragraph(
+                "Vos " + view.standsDistincts() + (view.aucunLieuConnu() ? " stands" : " stands, par lieu"),
+                theme.sectionFont()));
         table.addCell(titre);
 
         for (AnimateurPlanningView.Lieu lieu : view.lieux()) {
-            PdfPCell entete = new PdfPCell(new Phrase(lieu.nom(), theme.calloutTitleFont()));
-            entete.setColspan(3);
-            entete.setBorder(Rectangle.NO_BORDER);
-            entete.setBackgroundColor(theme.voile());
-            entete.setPadding(4f);
-            entete.setPaddingLeft(14f);
-            entete.setCellEvent(new PdfTheme.IconeEvent(PdfTheme.Icone.REPERE, theme.muted(), false));
-            table.addCell(entete);
+            if (!view.aucunLieuConnu()) {
+                PdfPCell entete = new PdfPCell(new Phrase(lieu.nom(), theme.calloutTitleFont()));
+                entete.setColspan(3);
+                entete.setBorder(Rectangle.NO_BORDER);
+                entete.setBackgroundColor(theme.voile());
+                entete.setPadding(4f);
+                entete.setPaddingLeft(14f);
+                entete.setCellEvent(new PdfTheme.IconeEvent(PdfTheme.Icone.REPERE, theme.muted(), false));
+                table.addCell(entete);
+            }
             for (AnimateurPlanningView.StandUsage stand : lieu.stands()) {
                 PdfPCell nom = new PdfPCell(new Phrase(stand.nom(), theme.standFont()));
                 nom.setBorder(Rectangle.NO_BORDER);
@@ -476,6 +520,9 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
     }
 
     private PdfPTable blocJour(AnimateurPlanningView.Jour jour) {
+        if (jour.repos() && !jour.sousConsigne()) {
+            return restDayLine(jour);
+        }
         PdfPTable table = new PdfPTable(new float[] {70f, 375f, 45f});
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
@@ -499,6 +546,7 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         total.setHorizontalAlignment(Element.ALIGN_RIGHT);
         total.setVerticalAlignment(Element.ALIGN_BOTTOM);
         total.setPaddingBottom(4f);
+        total.setCellEvent(new PdfTheme.CaseEvent(9f, theme.muted()));
         table.addCell(total);
 
         // A day a consigne governs (issue #4) says so under its date: the hours
@@ -543,6 +591,26 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         return table;
     }
 
+    /** A rest day is one line, not a block: « Mardi 15 août · Jour 2 · Repos ». */
+    private PdfPTable restDayLine(AnimateurPlanningView.Jour jour) {
+        PdfPTable table = new PdfPTable(1);
+        table.setTotalWidth(LARGEUR);
+        table.setLockedWidth(true);
+        table.setSpacingAfter(6f);
+        Chunk ancre = new Chunk(PdfTheme.formatFrenchDayDate(jour.date()), theme.standFont());
+        ancre.setLocalDestination(destJour(jour));
+        Phrase phrase = new Phrase();
+        phrase.add(ancre);
+        phrase.add(new Chunk("  ·  Jour " + jour.numero() + "  ·  Repos", theme.emptyStateFont()));
+        PdfPCell cell = new PdfPCell(phrase);
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setBackgroundColor(theme.voile());
+        cell.setPadding(6f);
+        cell.setPaddingLeft(10f);
+        table.addCell(cell);
+        return table;
+    }
+
     private PdfPCell celluleHeures(AnimateurPlanningView.Vacation vacation) {
         PdfPCell cell = new PdfPCell();
         // Three cells, one card: the outline is drawn around the row and never
@@ -576,9 +644,12 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         if (vacation.typologieLibelle() != null) {
             details.add(vacation.typologieLibelle());
         }
-        details.add(vacation.lieu());
+        boolean lieuConnu = !AnimateurPlanningView.LIEU_INCONNU.equals(vacation.lieu());
+        if (lieuConnu) {
+            details.add(vacation.lieu());
+        }
         Paragraph ligneDetail = new Paragraph(String.join("  ·  ", details), theme.locationFont());
-        if (vacation.urlLieu() != null) {
+        if (lieuConnu && vacation.urlLieu() != null) {
             // The location stays clickable to OpenStreetMap when the stand's
             // emplacement is geocoded.
             ligneDetail = new Paragraph();

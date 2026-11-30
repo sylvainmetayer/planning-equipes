@@ -145,6 +145,13 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         chiffres.add(new Chunk(view.joursTravailles() + "  ", theme.chiffreFont()));
         chiffres.add(new Chunk("jours travaillés", theme.chiffreLabelFont()));
         droite.addElement(chiffres);
+        String premier = view.premierJourTexte();
+        if (premier != null) {
+            Paragraph premierJour = new Paragraph(premier, theme.calloutTextBoldFont());
+            premierJour.setAlignment(Element.ALIGN_RIGHT);
+            premierJour.setSpacingBefore(4f);
+            droite.addElement(premierJour);
+        }
         if (lien != null) {
             Paragraph lienParagraphe = new Paragraph();
             lienParagraphe.setAlignment(Element.ALIGN_RIGHT);
@@ -238,6 +245,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         if (!jour.repos()) {
             entete.add(new Chunk(
                     "   " + AnimateurPlanningPdf.heures(jour.minutesTravaillees()) + " h", theme.friseTotalFont()));
+            cell.setCellEvent(new PdfTheme.CaseEvent(7f, theme.muted()));
         }
         entete.setSpacingAfter(1f);
         cell.addElement(entete);
@@ -382,10 +390,19 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         cell.setBorderColorBottom(theme.headline());
         cell.setBorderWidthBottom(1f);
         cell.setPaddingBottom(5f);
-        Chunk ancre = new Chunk("Avec qui, et où", theme.nameFont());
+        Chunk ancre = new Chunk(view.aucunLieuConnu() ? "Avec qui" : "Avec qui, et où", theme.nameFont());
         ancre.setLocalDestination(DEST_VERSO);
         cell.addElement(new Paragraph(ancre));
         cell.addElement(new Paragraph(view.nom() + " · " + view.periode(), theme.sousTitreFont()));
+        // The same sentences as the booklet's first page, from the same view.
+        Paragraph empechement = new Paragraph(view.empechement(), theme.calloutTextFont());
+        empechement.setSpacingBefore(4f);
+        cell.addElement(empechement);
+        if (view.pausesProtegees() != null) {
+            Paragraph pauses = new Paragraph(view.pausesProtegees(), theme.calloutTextFont());
+            pauses.setSpacingBefore(2f);
+            cell.addElement(pauses);
+        }
         table.addCell(cell);
         return table;
     }
@@ -426,13 +443,16 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
                 droite.addElement(quand);
             }
         }
+        boolean lieux = !view.aucunLieuConnu();
         droite.addElement(sousTitre(
-                "Vos stands et vos lieux",
+                lieux ? "Vos stands et vos lieux" : "Vos stands",
                 view.standsDistincts() + (view.standsDistincts() > 1 ? " stands" : " stand")));
         for (AnimateurPlanningView.Lieu lieu : view.lieux()) {
-            Paragraph nomLieu = new Paragraph(lieu.nom(), theme.tableMiniHeaderFont());
-            nomLieu.setSpacingBefore(4f);
-            droite.addElement(nomLieu);
+            if (lieux) {
+                Paragraph nomLieu = new Paragraph(lieu.nom(), theme.tableMiniHeaderFont());
+                nomLieu.setSpacingBefore(4f);
+                droite.addElement(nomLieu);
+            }
             for (AnimateurPlanningView.StandUsage stand : lieu.stands()) {
                 Paragraph ligne = new Paragraph();
                 ligne.add(new Chunk(stand.nom(), theme.tableMiniFont()));
@@ -444,14 +464,16 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
                 droite.addElement(ligne);
             }
         }
-        Paragraph jours = new Paragraph();
-        jours.setSpacingBefore(6f);
-        for (AnimateurPlanningView.LieuJours lieu : view.daysByLieu()) {
-            jours.add(new Chunk(
-                    lieu.nom() + " : " + lieu.dates().size() + (lieu.dates().size() > 1 ? " jours\n" : " jour\n"),
-                    theme.legendeFont()));
+        if (lieux) {
+            Paragraph jours = new Paragraph();
+            jours.setSpacingBefore(6f);
+            for (AnimateurPlanningView.LieuJours lieu : view.daysByLieu()) {
+                jours.add(new Chunk(
+                        lieu.nom() + " : " + lieu.dates().size() + (lieu.dates().size() > 1 ? " jours\n" : " jour\n"),
+                        theme.legendeFont()));
+            }
+            droite.addElement(jours);
         }
-        droite.addElement(jours);
         table.addCell(droite);
         return table;
     }

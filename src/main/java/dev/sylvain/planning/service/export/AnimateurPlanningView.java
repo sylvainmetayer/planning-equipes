@@ -1,6 +1,9 @@
 package dev.sylvain.planning.service.export;
 
+import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.ContactOrganisation;
 import dev.sylvain.planning.domain.Emplacement;
+import dev.sylvain.planning.domain.PlafondsLegauxMineurs;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer;
@@ -47,7 +50,9 @@ record AnimateurPlanningView(
         List<LieuJours> daysByLieu,
         List<TypologiePalette.Entree> legende,
         int amplitudeDebutMinutes,
-        int amplitudeFinMinutes) {
+        int amplitudeFinMinutes,
+        ContactOrganisation contact,
+        String pausesProtegees) {
 
     /**
      * Beyond eight people on the same stand and the same window, the document
@@ -121,6 +126,49 @@ record AnimateurPlanningView(
         return jours.isEmpty();
     }
 
+    /**
+     * « Un empêchement ? Prévenez l'organisation (06 …, orga@…), puis proposez
+     * un échange depuis votre espace. » — the organisation's contact is the one
+     * the espace already shows, and nothing about the person.
+     */
+    String empechement() {
+        List<String> coordonnees = new ArrayList<>();
+        if (contact != null
+                && contact.telephone() != null
+                && !contact.telephone().isBlank()) {
+            coordonnees.add(contact.telephone());
+        }
+        if (contact != null && contact.email() != null && !contact.email().isBlank()) {
+            coordonnees.add(contact.email());
+        }
+        return "Un empêchement ? Prévenez l'organisation"
+                + (coordonnees.isEmpty() ? "" : " (" + String.join(", ", coordonnees) + ")")
+                + ", puis proposez un échange depuis votre espace.";
+    }
+
+    /** « Premier jour : lundi 9 août, 10 h, Stand X, avec Y », or {@code null} when no day is worked. */
+    String premierJourTexte() {
+        for (Jour jour : jours) {
+            if (jour.repos()) {
+                continue;
+            }
+            Vacation premiere = jour.vacations().get(0);
+            String equipe = premiere.coequipiers().isEmpty()
+                    ? "seul(e) sur ce stand"
+                    : premiere.nomme()
+                            ? "avec " + String.join(", ", premiere.coequipiers())
+                            : "avec " + premiere.coequipiers().size() + " personnes";
+            return "Premier jour : " + PdfTheme.FRENCH_DAY_DATE_FORMAT.format(jour.date()) + ", "
+                    + PdfTheme.heureParlee(premiere.debut()) + ", " + premiere.standNom() + ", " + equipe;
+        }
+        return null;
+    }
+
+    /** Whether no stand of the plan sits at a known place: the places then say nothing and are left out. */
+    boolean aucunLieuConnu() {
+        return lieux.stream().allMatch(lieu -> LIEU_INCONNU.equals(lieu.nom()));
+    }
+
     /** « Du lundi 14 au mardi 29 septembre 2026 · 16 jours, dont 3 de repos ». */
     String periode() {
         if (premierJour == null || dernierJour == null) {
@@ -149,6 +197,28 @@ record AnimateurPlanningView(
             List<PauseAnalyzer.CoupureAnimateurView> coupures,
             Map<LocalDate, String> notes,
             TypologiePalette palette) {
+        return build(
+                nom,
+                postes,
+                teammatesByPoste,
+                joursRepos,
+                pauses,
+                coupures,
+                notes,
+                palette,
+                ContactOrganisation.empty());
+    }
+
+    static AnimateurPlanningView build(
+            String nom,
+            List<PosteAffectation> postes,
+            Map<String, List<String>> teammatesByPoste,
+            List<PlanningExportService.JourRepos> joursRepos,
+            List<PauseAnalyzer.PauseAnimateurView> pauses,
+            List<PauseAnalyzer.CoupureAnimateurView> coupures,
+            Map<LocalDate, String> notes,
+            TypologiePalette palette,
+            ContactOrganisation contact) {
         Map<LocalDate, String> consignes = notes == null ? Map.of() : notes;
         Map<PosteAffectation, List<PauseAnalyzer.CoupureAnimateurView>> coupuresParPoste =
                 ancrerCoupures(postes, coupures, pauses);
@@ -209,7 +279,45 @@ record AnimateurPlanningView(
                 daysByLieu(jours),
                 palette.legende(stands),
                 amplitudeDebut(jours),
-                amplitudeFin(jours));
+                amplitudeFin(jours),
+                contact == null ? ContactOrganisation.empty() : contact,
+                pausesProtegees(postes));
+    }
+
+    /**
+     * What protects a young person, in plain words, or {@code null} for
+     * everybody else — and never the word that says why: the sheet is read by
+     * the person, in front of others. Chosen on the age bracket at the dates
+     * they actually work.
+     */
+    private static String pausesProtegees(List<PosteAffectation> postes) {
+        boolean jeune = false;
+        boolean moinsDe16 = false;
+        for (PosteAffectation poste : postes) {
+            Animateur animateur = poste.getAnimateur();
+            LocalDate date =
+                    poste.getCreneau() == null ? null : poste.getCreneau().getDate();
+            if (animateur == null || date == null || !animateur.isMineurOn(date)) {
+                continue;
+            }
+            jeune = true;
+            moinsDe16 |= animateur.isUnder16On(date);
+        }
+        if (!jeune) {
+            return null;
+        }
+        int reposMinutes = moinsDe16
+                ? PlafondsLegauxMineurs.REPOS_QUOTIDIEN_MIN_MOINS_DE_16_ANS_MINUTES
+                : PlafondsLegauxMineurs.REPOS_QUOTIDIEN_MIN_MINUTES;
+        int dureeMinutes = moinsDe16
+                ? PlafondsLegauxMineurs.DUREE_QUOTIDIENNE_MAX_MOINS_DE_16_ANS_MINUTES
+                : PlafondsLegauxMineurs.DUREE_QUOTIDIENNE_MAX_MINUTES;
+        return "Vos pauses : une pause d'au moins " + PlafondsLegauxMineurs.PAUSE_MINIMALE_MINUTES
+                + " minutes après " + (PlafondsLegauxMineurs.TRAVAIL_CONTINU_MAX_MINUTES / 60) + " h "
+                + (PlafondsLegauxMineurs.TRAVAIL_CONTINU_MAX_MINUTES % 60)
+                + " de travail d'affilée. Entre deux journées, "
+                + (reposMinutes / 60) + " heures de repos au moins ; chaque journée, " + (dureeMinutes / 60)
+                + " heures de travail au plus.";
     }
 
     private static Vacation vacation(
