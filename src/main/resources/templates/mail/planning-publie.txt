@@ -33,7 +33,7 @@ Vos demandes d'échange :
 {/if}
 {#if lienEspace}
 
-Votre espace (planning à jour, demandes d'échange) : {lienEspace}
+Voir mon planning à jour, et mes demandes d'échange : {lienEspace}
 {/if}
 
 À bientôt,

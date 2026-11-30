@@ -233,7 +233,7 @@ class PublicationResourceTest {
         assertThat(versChloe).hasSize(1);
         assertThat(versChloe.get(0).getSubject()).contains("Votre planning est prêt");
 
-        assertThat(lignesTracees("PUB-B")).contains("samedi 11/07 : Stand pub deux 14h-16h (retiré)");
+        assertThat(lignesTracees("PUB-B")).contains("Samedi 11/07 — Stand pub deux : séance retirée (14h-16h)");
     }
 
     @Test
@@ -249,7 +249,8 @@ class PublicationResourceTest {
 
         Mail versAlice = mailbox.getMailsSentTo(EMAIL_ALICE).get(0);
         assertThat(versAlice.getSubject()).contains("Votre planning a changé");
-        assertThat(versAlice.getText()).contains("samedi 11/07 : Stand pub deux 14h-16h remplace Stand pub un 14h-16h");
+        assertThat(versAlice.getText())
+                .contains("Samedi 11/07 — 14h-16h : vous passez sur Stand pub deux au lieu de Stand pub un");
     }
 
     @Test
@@ -269,7 +270,7 @@ class PublicationResourceTest {
         assertThat(trace.getList("envoyeLe", String.class))
                 .allSatisfy(date -> assertThat(date).isNotBlank());
         assertThat(trace.getList("changements[0]", String.class))
-                .contains("samedi 11/07 : Stand pub un 14h-16h (nouveau)");
+                .contains("Samedi 11/07 — Stand pub un : séance ajoutée, de 14h à 16h");
     }
 
     /* ------------------------- The edition's phase -------------------------- */

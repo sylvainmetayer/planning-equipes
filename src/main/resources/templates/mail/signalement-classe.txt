@@ -7,5 +7,5 @@ L'organisation a lu votre signalement {#if poste}pour le poste {poste} du {jour}
 Votre espace montre vos postes tels qu'ils sont ; en cas de doute, contactez l'organisation.
 {#if lienEspace}
 
-{lienEspace}
+Voir mon planning : {lienEspace}
 {/if}

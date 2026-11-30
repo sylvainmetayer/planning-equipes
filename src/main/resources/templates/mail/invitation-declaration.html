@@ -5,7 +5,7 @@
 {#if fenetre}
 <p style="margin:0 0 12px;font-weight:bold;">{fenetre}</p>
 {/if}
-<p style="margin:0 0 12px;">Votre espace personnel, onglet « Mes disponibilités » : <a href="{lienDeclaration}" style="color:{accent};">{lienDeclaration}</a></p>
+{#include mail/bouton href=lienDeclaration libelle="Déclarer mes disponibilités" /}
 <p style="margin:0 0 12px;color:{muted};">Ce lien est personnel. Un code vous sera demandé par e-mail à la première ouverture sur un appareil.</p>
 <p style="margin:0 0 12px;">Ce que vous déclarez est une proposition : l'organisation la relit avant de l'appliquer.</p>
 <p style="margin:16px 0 0;">Merci,<br>L'équipe d'organisation</p>

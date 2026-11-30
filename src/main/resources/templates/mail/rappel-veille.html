@@ -11,7 +11,7 @@
 </ul>
 <p style="margin:0 0 12px;color:{muted};">C'est le planning qui vous a été communiqué ; s'il a changé depuis, vous auriez reçu un message le disant.</p>
 {#if lienEspace}
-<p style="margin:0;">Votre espace personnel : <a href="{lienEspace}" style="color:{accent};">{lienEspace}</a></p>
+{#include mail/bouton href=lienEspace libelle="Voir mon planning" /}
 {/if}
 {/body}
 {/include}

@@ -9,6 +9,5 @@ Le planning cherchera à vous donner les mêmes jours, avec des arrivées et des
 Ce groupe est désormais celui de l'organisation : pour le modifier ou le retirer, adressez-vous à elle.
 {#if lienEspace}
 
-Votre covoiturage, dans votre espace :
-{lienEspace}
+Voir mon covoiturage : {lienEspace}
 {/if}

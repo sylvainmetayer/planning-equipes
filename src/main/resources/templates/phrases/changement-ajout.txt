@@ -1,0 +1,1 @@
+{jour} — {stand} : séance ajoutée, de {debut} à {fin}

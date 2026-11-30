@@ -230,6 +230,21 @@ public class MailTemplates {
         return mail;
     }
 
+    /** The one engine of {@link #sentence}: the sentences need no bean, no branding and no edition. */
+    private static final Engine SENTENCES = standaloneEngine();
+
+    /**
+     * Renders one sentence of {@code templates/phrases/} — a line of a
+     * message that is also shown on a screen, such as the changes of a
+     * planning — from its own template, never from a string built in Java.
+     */
+    public static String sentence(String template, Map<String, Object> values) {
+        TemplateInstance instance =
+                SENTENCES.getTemplate("phrases/" + template + TEXT_SUFFIX).instance();
+        values.forEach(instance::data);
+        return instance.render().strip();
+    }
+
     private static Engine standaloneEngine() {
         return Engine.builder()
                 .addDefaults()
