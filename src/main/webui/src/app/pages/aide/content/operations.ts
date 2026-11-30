@@ -147,7 +147,7 @@ export function buildOperationsSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.aujourdhui.intro:Tous les autres écrans travaillent en amont. Celui-ci est pensé pour le jour même, debout dans l'allée, sur un téléphone. En tête s'affichent la date et l'heure du serveur, le numéro du jour, les stands ouverts et les vacations restantes, puis des compteurs qui mènent chacun là où l'on s'en occupe : absents, places vides nouvelles et connues, échanges à arbitrer, personnes à prévenir, consigne du jour. « Afficher sur la TV » crée un lien d'affichage mural et montre son QR code ; « Fermer des stands demain » ouvre une consigne préremplie.`,
+          text: $localize`:@@aide.aujourdhui.intro:Tous les autres écrans travaillent en amont. Celui-ci est pensé pour le jour même, debout dans l'allée, sur un téléphone. En tête s'affichent la date et l'heure du serveur, puis la recherche d'une personne, le numéro du jour, les stands ouverts et les vacations restantes, et des compteurs qui mènent chacun là où l'on s'en occupe : absents, places vides nouvelles et connues, échanges à arbitrer, personnes à prévenir, consigne du jour ; ceux qui sont à zéro tiennent en une phrase, « Rien à signaler ». En bas, « Afficher sur la TV » crée un lien d'affichage mural et montre son QR code ; « Fermer des stands demain » ouvre une consigne préremplie.`,
         },
         {
           kind: 'paragraph',

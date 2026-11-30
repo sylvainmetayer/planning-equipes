@@ -15,6 +15,8 @@ import type {
   SuggestionReparation,
   SuggestionsReparation,
 } from '../../core/models';
+import { parseDateKey } from '../../core/date-utils';
+import { intlLocale } from '../../core/locale';
 import { formatHeure } from '../../core/time-of-day';
 
 /**
@@ -76,21 +78,24 @@ export function dayHeader(etat: EtatJourJ | null): string {
   return parties.join(' · ');
 }
 
-/** The counters of the header of Aujourd'hui, each one a link to where it is dealt with. */
-export interface DayCounters {
-  missing: string;
-  nouvelles: string;
-  connues: string;
-  echanges: string;
-  aPrevenir: string;
+/** One counter of the header of Aujourd'hui that is not zero: a link to where it is dealt with. */
+export interface DayCounter {
+  libelle: string;
+  /** A section of this very page… */
+  section?: string;
+  /** …or another screen. */
+  lien?: string;
 }
 
-/** The wording of a count: none, one, or more — each built only when it is the one said. */
-function byCount(count: number, none: () => string, one: () => string, many: () => string): string {
-  if (count === 0) {
-    return none();
-  }
-  return count === 1 ? one() : many();
+/**
+ * The counters of the header: those that count something, each a control; the
+ * zeros folded into one sentence, « Rien à signaler : aucun absent, … », so a
+ * calm day reads in one line on a phone rather than five buttons saying zero.
+ */
+export interface DayCounters {
+  actifs: DayCounter[];
+  /** Empty when every counter counts something. */
+  calme: string;
 }
 
 /** « 3 absents », « 1 place vide nouvelle »…: singular and plural said whole, never « (s) ». */
@@ -98,38 +103,86 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
   const missing = etat.absences.length;
   const echanges = etat.echangesAArbitrer;
   const aPrevenir = etat.aPrevenir.length;
+  const all: {
+    count: number;
+    none: () => string;
+    some: () => string;
+    at: Omit<DayCounter, 'libelle'>;
+  }[] = [
+    {
+      count: missing,
+      none: () => $localize`:@@aujourdhui.compteur.absents.aucun:aucun absent`,
+      some: () =>
+        missing === 1
+          ? $localize`:@@aujourdhui.compteur.absents.un:1 absent`
+          : $localize`:@@aujourdhui.compteur.absents:${missing}:count: absents`,
+      at: { section: 'aujourdhui-absences' },
+    },
+    {
+      count: nouvelles,
+      none: () => $localize`:@@aujourdhui.compteur.nouvelles.aucune:aucune place vide nouvelle`,
+      some: () =>
+        nouvelles === 1
+          ? $localize`:@@aujourdhui.compteur.nouvelles.une:1 place vide nouvelle`
+          : $localize`:@@aujourdhui.compteur.nouvelles:${nouvelles}:count: places vides nouvelles`,
+      at: { section: 'aujourdhui-nouveau' },
+    },
+    {
+      count: connues,
+      none: () => $localize`:@@aujourdhui.compteur.connues.aucune:aucune place vide connue`,
+      some: () =>
+        connues === 1
+          ? $localize`:@@aujourdhui.compteur.connues.une:1 place vide connue`
+          : $localize`:@@aujourdhui.compteur.connues:${connues}:count: places vides connues`,
+      at: { section: 'aujourdhui-connues' },
+    },
+    {
+      count: echanges,
+      none: () => $localize`:@@aujourdhui.compteur.echanges.aucun:aucun échange à arbitrer`,
+      some: () =>
+        echanges === 1
+          ? $localize`:@@aujourdhui.compteur.echanges.un:1 échange à arbitrer`
+          : $localize`:@@aujourdhui.compteur.echanges:${echanges}:count: échanges à arbitrer`,
+      at: { lien: '/echanges' },
+    },
+    {
+      count: aPrevenir,
+      none: () => $localize`:@@aujourdhui.compteur.aPrevenir.aucun:personne à prévenir`,
+      some: () =>
+        aPrevenir === 1
+          ? $localize`:@@aujourdhui.compteur.aPrevenir.un:1 personne à prévenir`
+          : $localize`:@@aujourdhui.compteur.aPrevenir:${aPrevenir}:count: personnes à prévenir`,
+      at: { lien: '/publication' },
+    },
+  ];
+  const zeros = all.filter((counter) => counter.count === 0).map((counter) => counter.none());
+  const liste = zeros.join(', ');
   return {
-    missing: byCount(
-      missing,
-      () => $localize`:@@aujourdhui.compteur.absents.aucun:Aucun absent`,
-      () => $localize`:@@aujourdhui.compteur.absents.un:1 absent`,
-      () => $localize`:@@aujourdhui.compteur.absents:${missing}:count: absents`,
-    ),
-    nouvelles: byCount(
-      nouvelles,
-      () => $localize`:@@aujourdhui.compteur.nouvelles.aucune:Aucune place vide nouvelle`,
-      () => $localize`:@@aujourdhui.compteur.nouvelles.une:1 place vide nouvelle`,
-      () => $localize`:@@aujourdhui.compteur.nouvelles:${nouvelles}:count: places vides nouvelles`,
-    ),
-    connues: byCount(
-      connues,
-      () => $localize`:@@aujourdhui.compteur.connues.aucune:Aucune place vide connue`,
-      () => $localize`:@@aujourdhui.compteur.connues.une:1 place vide connue`,
-      () => $localize`:@@aujourdhui.compteur.connues:${connues}:count: places vides connues`,
-    ),
-    echanges: byCount(
-      echanges,
-      () => $localize`:@@aujourdhui.compteur.echanges.aucun:Aucun échange à arbitrer`,
-      () => $localize`:@@aujourdhui.compteur.echanges.un:1 échange à arbitrer`,
-      () => $localize`:@@aujourdhui.compteur.echanges:${echanges}:count: échanges à arbitrer`,
-    ),
-    aPrevenir: byCount(
-      aPrevenir,
-      () => $localize`:@@aujourdhui.compteur.aPrevenir.aucun:Rien de non publié`,
-      () => $localize`:@@aujourdhui.compteur.aPrevenir.un:1 personne à prévenir`,
-      () => $localize`:@@aujourdhui.compteur.aPrevenir:${aPrevenir}:count: personnes à prévenir`,
-    ),
+    actifs: all
+      .filter((counter) => counter.count > 0)
+      .map((counter) => ({ ...counter.at, libelle: counter.some() })),
+    calme:
+      zeros.length > 0
+        ? $localize`:@@aujourdhui.compteur.rien:Rien à signaler : ${liste}:liste:`
+        : '',
   };
+}
+
+/**
+ * « mardi 10 août, 15 h 00 »: the server's day and hour in words, the clock
+ * the whole screen is read against — never the phone's.
+ */
+export function dateLongue(etat: EtatJourJ | null): string {
+  if (!etat) {
+    return '';
+  }
+  const jour = parseDateKey(etat.date).toLocaleDateString(intlLocale(), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  const [h, m] = heureDe(etat.maintenant).split(':');
+  return h && m ? $localize`:@@aujourdhui.dateLongue:${jour}:jour:, ${h}:h: h ${m}:m:` : jour;
 }
 
 /**

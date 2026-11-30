@@ -44,7 +44,7 @@ import {
   dejaDeService,
   dayHeader,
   mergeSuggestions,
-  heureDe,
+  dateLongue,
   nextBatch,
   nomDuCandidat,
   nonPublieLibelle,
@@ -153,7 +153,7 @@ export class JourJPage implements OnInit {
 
   protected readonly resume = computed(() => resumeDuJour(this.etat()));
   protected readonly entete = computed(() => dayHeader(this.etat()));
-  protected readonly heureServeur = computed(() => heureDe(this.etat()?.maintenant));
+  protected readonly dateLongue = computed(() => dateLongue(this.etat()));
   /** The day's consigne (issue #4), worded for the banner; empty on an ordinary day. */
   protected readonly consigne = computed(() => {
     const consigne = this.etat()?.consigne ?? null;

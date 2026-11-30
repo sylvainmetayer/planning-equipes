@@ -8,14 +8,14 @@ Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d
 
 ## Gérer la journée sur l'écran Aujourd'hui
 
-*Aujourd'hui* (entrée du menu) est l'écran du jour même, pensé pour un téléphone. En tête, la journée en une ligne : jour, stands ouverts, vacations restantes ; des compteurs mènent là où l'on s'en occupe. Aucun calcul n'est relancé.
+*Aujourd'hui* (entrée du menu) est l'écran du jour même, pensé pour un téléphone. En tête, la date et l'heure du serveur, puis la recherche d'une personne, visible dès l'ouverture ; ensuite la journée en une ligne : jour, stands ouverts, vacations restantes ; des compteurs mènent là où l'on s'en occupe, ceux qui sont à zéro réunis en « Rien à signaler ». L'affichage TV, la fermeture de stands du lendemain et les mesures sont en bas. Aucun calcul n'est relancé.
 
 ![L'écran Aujourd'hui](/images/fr/docs/aujourdhui.webp "L'écran Aujourd'hui, le jour de l'événement")
 
 ### Remplacer un absent
 
 1. Cherchez la personne par son nom ou son numéro, parmi tout l'effectif.
-2. Marquez-la absente pour la suite de la journée.
+2. Marquez-la absente pour la suite de la journée : l'écran va de lui-même à la première place libérée.
 3. Lisez la liste de ceux qui peuvent reprendre ses postes, avec leur numéro de téléphone.
 4. Appliquez le remplacement.
 

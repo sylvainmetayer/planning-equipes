@@ -11,14 +11,14 @@ What these screens change during the event is told in [the event day of a festiv
 
 ## Handle the day on the Today screen
 
-*Today* (menu entry) is the screen of the day itself, designed for a phone. At the top, the day in one line: day, open stands, remaining shifts; counters lead to where each is dealt with. No solve is re-run.
+*Today* (menu entry) is the screen of the day itself, designed for a phone. At the top, the server's date and time, then the search for a person, visible on opening; then the day in one line: day, open stands, remaining shifts; counters lead to where each is dealt with, those at zero gathered in "Nothing to report". The TV display, closing stands tomorrow and the measures are at the bottom. No solve is re-run.
 
 ![The Today screen](/images/fr/docs/aujourdhui.webp "The Today screen, on the day of the event")
 
 ### Replace an absentee
 
 1. Look the person up by name or number, among the whole staff.
-2. Mark them absent for the rest of the day.
+2. Mark them absent for the rest of the day: the screen goes by itself to the first seat freed.
 3. Read the list of those who can take over their seats, with their phone number.
 4. Apply the replacement.
 
