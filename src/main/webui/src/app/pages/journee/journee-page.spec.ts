@@ -232,6 +232,22 @@ describe('JourneePage', () => {
     expect(TestBed.inject(Location).path()).not.toMatch(/vue=|mode=/);
   });
 
+  it('keeps the day on screen while a gesture re-reads the plan, the bar over it', async () => {
+    const page = await mount({}, { tableau: false });
+    let resolve!: (planning: PlanningEvenement) => void;
+    loadForDisplay.mockReturnValueOnce(new Promise((done) => (resolve = done)));
+
+    const reread = page['recharger']();
+    fixture.detectChanges();
+    expect(racine().querySelector('.journee-chargement')).not.toBeNull();
+    expect(racine().querySelector('app-rail-jour-vue')).not.toBeNull();
+
+    resolve(planningDeuxJours());
+    await reread;
+    fixture.detectChanges();
+    expect(racine().querySelector('.journee-chargement')).toBeNull();
+  });
+
   // 5.0: `vue=calendrier`, the 3.x name of the table, is read like any unknown value.
   it('reads a 3.x value of `vue` as the default rail', async () => {
     const table = await mount({ vue: 'calendrier' }, { tableau: false });
@@ -320,9 +336,9 @@ describe('JourneePage', () => {
     expect(TestBed.inject(Location).path()).not.toContain('siege=');
   });
 
-  // A gesture re-reads the plan: the rendering is drawn again and the cell the
-  // focus came from is gone. The focus goes to the one drawn in its place.
-  it('gives the focus back to the cell drawn anew when the panel closes during a re-read', async () => {
+  // A gesture re-reads the plan: the rendering stays on screen meanwhile, so
+  // the cell the focus came from is still there to take it back.
+  it('gives the focus back to the cell that opened the panel when it closes during a re-read', async () => {
     const page = await mount();
     const opener = racine().querySelector<HTMLElement>('[data-siege-cle="p1"]')!;
     opener.focus();
@@ -337,16 +353,14 @@ describe('JourneePage', () => {
     );
     const reread = page['recharger']();
     await fixture.whenStable();
-    expect(opener.isConnected).toBe(false);
+    expect(opener.isConnected).toBe(true);
 
     page['closeSeat']();
     deliver(planningDeuxJours());
     await reread;
     await fixture.whenStable();
 
-    const redrawn = racine().querySelector<HTMLElement>('[data-siege-cle="p1"]')!;
-    expect(redrawn).not.toBe(opener);
-    expect(document.activeElement).toBe(redrawn);
+    expect(document.activeElement).toBe(racine().querySelector('[data-siege-cle="p1"]'));
   });
 
   it('gives the focus back to the cell drawn anew when the panel closes after a re-read', async () => {

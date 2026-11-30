@@ -1,6 +1,15 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { ApiError, CODE_MODIFICATION_CONCURRENTE, attachmentName, toError } from './api.service';
+import {
+  ApiError,
+  ApiService,
+  CODE_MODIFICATION_CONCURRENTE,
+  attachmentName,
+  toError,
+} from './api.service';
 
 describe('toError', () => {
   it('uses the server-provided message when the error body carries one', () => {
@@ -64,5 +73,48 @@ describe('attachmentName', () => {
     );
     expect(attachmentName('attachment')).toBeNull();
     expect(attachmentName(null)).toBeNull();
+  });
+});
+
+describe('a refused download', () => {
+  it('shows the sentence the server wrote, read out of the Blob it arrived as', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    const api = TestBed.inject(ApiService);
+    const http = TestBed.inject(HttpTestingController);
+    const download = api.downloadGet('/api/export', 'x.zip', 'application/zip');
+    http.expectOne('/api/export').flush(
+      new Blob([JSON.stringify({ message: 'Aucun plan publié', code: 'X' })], {
+        type: 'application/json',
+      }),
+      { status: 409, statusText: 'Conflict' },
+    );
+    const error = await download.catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).message).toBe('Aucun plan publié');
+    expect((error as ApiError).kind).toBe('conflict');
+  });
+
+  it('words the status when the Blob holds no JSON', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    const api = TestBed.inject(ApiService);
+    const http = TestBed.inject(HttpTestingController);
+    const download = api.downloadPost('/api/export', 'x.pdf', {}, 'application/pdf');
+    http
+      .expectOne('/api/export')
+      .flush(new Blob(['<html>Bad gateway</html>']), { status: 502, statusText: 'Bad Gateway' });
+    const error = await download.catch((caught: unknown) => caught);
+    expect((error as Error).message).toBe('Échec de la requête (code 502)');
   });
 });

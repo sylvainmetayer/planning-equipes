@@ -163,9 +163,6 @@
   </div>
 }
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate" />
-}
 <app-status-message [text]="error()" tone="error" />
 @if (message()) {
   <p class="calendar-meta" aria-live="polite">{{ message() }}</p>
@@ -175,8 +172,12 @@
      The panel stays mounted while the plan reloads after a gesture: what it
      says was done, and what is left, must survive the re-read. -->
 <div class="journee-corps" [class.journee-corps-siege]="seatPanelShown()">
+  <!-- Over the rendering, never in its place: a re-read after a gesture keeps the day and its scroll on screen. -->
+  @if (loading()) {
+    <mat-progress-bar class="journee-chargement" mode="indeterminate" />
+  }
   <div class="journee-rendu">
-    @if (!error() && !loading() && axe() !== 'jour') {
+    @if (renduAffiche() && axe() !== 'jour') {
       @switch (axe()) {
         @case ('stand') {
           @if (standView() === 'treemap') {
@@ -212,7 +213,7 @@
           />
         }
       }
-    } @else if (!error() && !loading()) {
+    } @else if (renduAffiche()) {
       @switch (view()) {
         @case ('rail') {
           <app-rail-jour-vue
