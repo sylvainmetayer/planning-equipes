@@ -230,9 +230,13 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
     const actions = await openTakeAway();
     const libelle = (item: HTMLElement): string =>
       item.textContent!.replace(item.querySelector('mat-icon')!.textContent!, '').trim();
-    expect(actions.map(libelle)).toEqual(["S'abonner dans mon agenda", 'Livret PDF', 'Feuille A4']);
+    expect(actions.map(libelle)).toEqual([
+      "S'abonner dans mon agenda",
+      'Livret PDF',
+      'Feuille recto-verso',
+    ]);
     // The two layouts are one route and a parameter: the booklet is what the
-    // address alone answers, the folded sheet is asked for by name.
+    // address alone answers, the double-sided sheet is asked for by name.
     expect(actions[1].getAttribute('href')).toBe('/api/espace-animateur/jeton-1/planning.pdf');
     expect(actions[2].getAttribute('href')).toBe(
       '/api/espace-animateur/jeton-1/planning.pdf?feuille=true',

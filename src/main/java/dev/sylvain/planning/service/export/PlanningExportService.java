@@ -169,7 +169,7 @@ public class PlanningExportService {
         String lien = lienEspaceAnimateur(planning, animateurId);
         Map<LocalDate, String> notes = journeesModifiees(animateurPostes, joursRepos, consignesByDate());
         // Two layouts of one content: the booklet an animateur reads from their
-        // espace, the folded sheet the organisation prints by the hundred.
+        // espace, the double-sided sheet the organisation prints by the hundred.
         DocumentAnimateur document = format == FormatPlanning.FEUILLE ? feuilleAnimateur : pdfAnimateur;
         return document.render(
                 new DocumentAnimateur.Contenu(
@@ -355,7 +355,7 @@ public class PlanningExportService {
     }
 
     /**
-     * The same ZIP in the asked-for layout: the folded sheet is what a mass
+     * The same ZIP in the asked-for layout: the double-sided sheet is what a mass
      * print run wants, one page per person rather than five.
      */
     public byte[] exportAllPdfZip(PlanningEvenement planning, FormatPlanning format) {
@@ -482,6 +482,23 @@ public class PlanningExportService {
     }
 
     /**
+     * The name an administrator's download of one animateur's PDF is saved
+     * under: the person and the édition, so that a folder of them — two years,
+     * a hundred and fifty people — is searched by name. Nothing more than the
+     * ZIP entries already carry: the administrator holds the roster anyway.
+     */
+    public String animateurPdfFileName(PlanningEvenement planning, String animateurId, FormatPlanning format) {
+        String edition = provenance.courante().edition().nom();
+        // A name with no Latin letter at all leaves nothing to read: the id still tells the files apart.
+        String nom = resolveAnimateurName(planning, animateurId);
+        if (asciiSlug(nom).isEmpty()) {
+            nom = animateurId;
+        }
+        String affiche = edition == null || edition.isBlank() ? nom : nom + " " + edition;
+        return planningFileName(affiche, "pdf", format);
+    }
+
+    /**
      * File name of an individual planning, one layout apart from the other:
      * {@code planning-Prenom-Nom.pdf} and {@code planning-Prenom-Nom-feuille.pdf}.
      * Somebody downloading both must end up with two files, not one overwriting
@@ -499,8 +516,31 @@ public class PlanningExportService {
      * same name.
      */
     public static String planningFileName(String nomAffiche, String extension) {
-        String sansAccroc = trimHyphens(nomAffiche.replaceAll("[^\\p{L}\\p{N}]+", "-"));
+        String sansAccroc = asciiSlug(nomAffiche);
         return "planning-" + (sansAccroc.isEmpty() ? "animateur" : sansAccroc) + "." + extension;
+    }
+
+    /**
+     * The Latin letters and digits of a name, words joined by hyphens, accents removed
+     * ({@code Éléonore} gives {@code Eleonore}): a file name travels in a header that only
+     * carries ASCII, and the frontend reads it back from there. Empty when no such character remains.
+     */
+    public static String asciiSlug(String text) {
+        String plain = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                // The letters Unicode does not build from a base and a mark.
+                .replace("ł", "l")
+                .replace("Ł", "L")
+                .replace("ø", "o")
+                .replace("Ø", "O")
+                .replace("đ", "d")
+                .replace("Đ", "D")
+                .replace("ß", "ss")
+                .replace("æ", "ae")
+                .replace("Æ", "AE")
+                .replace("œ", "oe")
+                .replace("Œ", "OE");
+        return trimHyphens(plain.replaceAll("[^A-Za-z0-9]+", "-"));
     }
 
     /** The text without its leading and trailing hyphens — a loop, where a regex anchored at the end backtracks. */

@@ -25,11 +25,11 @@ import org.openpdf.text.pdf.PdfPTable;
 import org.openpdf.text.pdf.PdfWriter;
 
 /**
- * The same planning as {@link AnimateurPlanningPdf}, folded onto <b>one</b>
+ * The same planning as {@link AnimateurPlanningPdf}, laid on <b>one</b>
  * landscape sheet printed on both sides: a calendar on the front, the teams and
  * the places on the back.
  *
- * <p>The booklet is more comfortable to read; this one fits in a pocket and
+ * <p>The booklet is more comfortable to read; this one
  * costs the organisation one print per person instead of five. Both render the
  * same {@link AnimateurPlanningView}, so neither can say something the other
  * does not.</p>
@@ -39,6 +39,9 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
 
     private static final String DEST_CALENDRIER = "section-calendrier";
     private static final String DEST_VERSO = "section-verso";
+    /** 21 mm: the least a code scans from on a home printer's output. */
+    static final float QR_COTE = 60f;
+
     private static final float LARGEUR = PageSize.A4.getHeight() - 60f;
 
     private static final List<DayOfWeek> SEMAINE = List.of(
@@ -99,8 +102,11 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
 
     private PdfPTable entete(AnimateurPlanningView view, String lien, ExportProvenance.Provenance provenance) {
         String edition = provenance.edition().nom();
-        PdfPTable qr = QrCodeEspace.bloc(lien, 48f, theme.headline());
-        PdfPTable table = new PdfPTable(qr == null ? new float[] {346f, 436f} : new float[] {330f, 396f, 56f});
+        // 21 mm, 0.4 mm a module on the longest links: what a family printer
+        // and a sheet kept in a pocket for two weeks can still be scanned from.
+        PdfPTable qr = QrCodeEspace.bloc(lien, QR_COTE, theme.headline());
+        PdfPTable table =
+                new PdfPTable(qr == null ? new float[] {346f, 436f} : new float[] {318f, 390f, QR_COTE + 14f});
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
         table.setSpacingAfter(10f);
@@ -170,7 +176,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         table.addCell(droite);
 
         if (qr != null) {
-            // Scanned off the folded sheet: the link underneath is long, and
+            // Scanned off the sheet: the link underneath is long, and
             // the sheet is read standing up between two shifts.
             PdfPCell code = new PdfPCell();
             code.setBorder(Rectangle.NO_BORDER);
@@ -198,19 +204,19 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         PdfPTable table = new PdfPTable(7);
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
-        table.setSpacingAfter(8f);
+        table.setSpacingAfter(4f);
         // A long édition runs to more weeks than one side holds: the last row
         // then splits rather than jumping whole and leaving a blank page.
         table.setSplitLate(false);
         for (String jour : JOURS_SEMAINE) {
-            PdfPCell entete = new PdfPCell(new Phrase(jour, theme.tableMiniHeaderFont()));
+            PdfPCell entete = new PdfPCell(new Phrase(jour, theme.tableHeaderFont()));
             entete.setBorder(Rectangle.BOTTOM);
             entete.setBorderColorBottom(theme.headline());
             entete.setPadding(3f);
             table.addCell(entete);
         }
 
-        float hauteur = Math.clamp(330f / semaines, 52f, 120f);
+        float hauteur = Math.clamp(300f / semaines, 52f, 120f);
         for (int semaine = 0; semaine < semaines; semaine++) {
             for (int index = 0; index < SEMAINE.size(); index++) {
                 LocalDate date = premierLundi.plusWeeks(semaine).plusDays(index);
@@ -235,16 +241,16 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             // A day outside the event: the box exists so the weeks line up,
             // and says nothing.
             cell.setBackgroundColor(theme.voile());
-            cell.addElement(new Paragraph(String.valueOf(date.getDayOfMonth()), theme.friseLabelFont()));
+            cell.addElement(new Paragraph(String.valueOf(date.getDayOfMonth()), theme.sousTitreFont()));
             return cell;
         }
 
         Paragraph entete = new Paragraph();
-        entete.add(new Chunk("J" + jour.numero() + " ", theme.friseLabelFont()));
-        entete.add(new Chunk(AnimateurPlanningView.jourCourt(jour.date()), theme.friseJourFont()));
+        entete.add(new Chunk("J" + jour.numero() + " ", theme.sousTitreFont()));
+        entete.add(new Chunk(AnimateurPlanningView.jourCourt(jour.date()), theme.tableHeaderFont()));
         if (!jour.repos()) {
             entete.add(new Chunk(
-                    "   " + AnimateurPlanningPdf.heures(jour.minutesTravaillees()) + " h", theme.friseTotalFont()));
+                    "   " + AnimateurPlanningPdf.heures(jour.minutesTravaillees()) + " h", theme.tableHeaderFont()));
             cell.setCellEvent(new PdfTheme.CaseEvent(7f, theme.muted()));
         }
         entete.setSpacingAfter(1f);
@@ -287,16 +293,16 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             Paragraph ligne = new Paragraph();
             ligne.add(new Chunk(
                     heureCompacte(vacation.debut()) + "–" + heureCompacte(vacation.fin()) + " ",
-                    theme.tableMiniHeaderFont()));
-            ligne.add(new Chunk(vacation.standNom(), theme.tableMiniFont()));
+                    theme.tableHeaderFont()));
+            ligne.add(new Chunk(vacation.standNom(), theme.tableBodyFont()));
             ligne.setSpacingAfter(0.5f);
             cell.addElement(ligne);
-            Paragraph equipe = new Paragraph(vacation.equipeTexte(), theme.friseLabelFont());
+            Paragraph equipe = new Paragraph(vacation.equipeTexte(), theme.sousTitreFont());
             equipe.setIndentationLeft(4f);
             equipe.setSpacingAfter(1f);
             cell.addElement(equipe);
             for (String note : vacation.notes()) {
-                Paragraph pause = new Paragraph(note, theme.legendeFont());
+                Paragraph pause = new Paragraph(note, theme.tableBodyFont());
                 pause.setIndentationLeft(4f);
                 pause.setSpacingAfter(1f);
                 cell.addElement(pause);
@@ -322,7 +328,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
 
     /** The key to the sheet: what the mini timeline shows, the colours, and the days a consigne moved. */
     private PdfPTable reperes(AnimateurPlanningView view) {
-        PdfPTable table = new PdfPTable(new float[] {150f, 632f});
+        PdfPTable table = new PdfPTable(new float[] {260f, 522f});
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
 
@@ -330,9 +336,9 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         titre.setBorder(Rectangle.NO_BORDER);
         titre.addElement(new Paragraph("Repères", theme.sectionFont()));
         titre.addElement(new Paragraph(
-                "La barre sous la date couvre "
+                "La barre couvre "
                         + (view.amplitudeDebutMinutes() / 60 % 24) + "h – " + (view.amplitudeFinMinutes() / 60 % 24)
-                        + "h ; chaque segment est un créneau.",
+                        + "h ; un segment est un créneau.",
                 theme.sousTitreFont()));
         table.addCell(titre);
 
@@ -341,7 +347,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         PdfPTable legende = new PdfPTable(6);
         legende.setWidthPercentage(100);
         for (TypologiePalette.Entree entree : view.legende()) {
-            PdfPCell cell = new PdfPCell(new Phrase(entree.libelle(), theme.legendeFont()));
+            PdfPCell cell = new PdfPCell(new Phrase(entree.libelle(), theme.sousTitreFont()));
             cell.setBorder(Rectangle.NO_BORDER);
             cell.setPaddingLeft(10f);
             cell.setPaddingBottom(2f);
@@ -432,13 +438,13 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             for (AnimateurPlanningView.EquipeNombreuse equipe : view.equipesNombreuses()) {
                 Paragraph ligne = new Paragraph();
                 ligne.add(new Chunk(equipe.effectif() + "  ", theme.compteurFont()));
-                ligne.add(new Chunk(equipe.standNom(), theme.tableMiniHeaderFont()));
+                ligne.add(new Chunk(equipe.standNom(), theme.tableHeaderFont()));
                 ligne.setSpacingBefore(2f);
                 droite.addElement(ligne);
                 Paragraph quand = new Paragraph(
                         AnimateurPlanningView.jourCourt(equipe.date()) + " · " + heureCompacte(equipe.debut()) + " → "
                                 + heureCompacte(equipe.fin()) + " · personnes présentes",
-                        theme.legendeFont());
+                        theme.sousTitreFont());
                 quand.setIndentationLeft(18f);
                 droite.addElement(quand);
             }
@@ -449,17 +455,17 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
                 view.standsDistincts() + (view.standsDistincts() > 1 ? " stands" : " stand")));
         for (AnimateurPlanningView.Lieu lieu : view.lieux()) {
             if (lieux) {
-                Paragraph nomLieu = new Paragraph(lieu.nom(), theme.tableMiniHeaderFont());
+                Paragraph nomLieu = new Paragraph(lieu.nom(), theme.tableHeaderFont());
                 nomLieu.setSpacingBefore(4f);
                 droite.addElement(nomLieu);
             }
             for (AnimateurPlanningView.StandUsage stand : lieu.stands()) {
                 Paragraph ligne = new Paragraph();
-                ligne.add(new Chunk(stand.nom(), theme.tableMiniFont()));
+                ligne.add(new Chunk(stand.nom(), theme.tableBodyFont()));
                 ligne.add(new Chunk(
                         "  " + (stand.typologieLibelle() == null ? "" : stand.typologieLibelle() + " · ")
                                 + stand.creneaux() + " × · " + AnimateurPlanningPdf.heures(stand.minutes()) + " h",
-                        theme.legendeFont()));
+                        theme.sousTitreFont()));
                 ligne.setIndentationLeft(8f);
                 droite.addElement(ligne);
             }
@@ -470,7 +476,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             for (AnimateurPlanningView.LieuJours lieu : view.daysByLieu()) {
                 jours.add(new Chunk(
                         lieu.nom() + " : " + lieu.dates().size() + (lieu.dates().size() > 1 ? " jours\n" : " jour\n"),
-                        theme.legendeFont()));
+                        theme.sousTitreFont()));
             }
             droite.addElement(jours);
         }
@@ -492,10 +498,10 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         for (AnimateurPlanningView.Coequipier coequipier : coequipiers) {
             Paragraph ligne = new Paragraph();
             ligne.add(new Chunk(coequipier.fois() + "×  ", theme.compteurFont()));
-            ligne.add(new Chunk(coequipier.nom(), theme.tableMiniHeaderFont()));
+            ligne.add(new Chunk(coequipier.nom(), theme.tableHeaderFont()));
             ligne.setSpacingBefore(2f);
             cell.addElement(ligne);
-            Paragraph moments = new Paragraph(String.join(" · ", coequipier.moments()), theme.legendeFont());
+            Paragraph moments = new Paragraph(String.join(" · ", coequipier.moments()), theme.sousTitreFont());
             moments.setIndentationLeft(18f);
             cell.addElement(moments);
         }

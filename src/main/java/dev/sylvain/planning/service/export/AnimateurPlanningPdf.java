@@ -38,7 +38,7 @@ import org.openpdf.text.pdf.PdfWriter;
  * ({@link TypologiePalette}), never the stand: twelve stands over six
  * categories give a legend that fits under the timeline.</p>
  *
- * @see AnimateurFeuillePdf the same view folded onto one landscape sheet
+ * @see AnimateurFeuillePdf the same view on one landscape sheet
  */
 @ApplicationScoped
 public class AnimateurPlanningPdf implements DocumentAnimateur {
@@ -171,7 +171,7 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
     /**
      * What a person must not have to look for: where to start, whom to warn,
      * and — for a young person only — what protects their breaks. The same
-     * three sentences, from the same view, as the back of the folded sheet.
+     * three sentences, from the same view, as the back of the double-sided sheet.
      */
     private PdfPTable aRetenir(AnimateurPlanningView view) {
         PdfPTable table = new PdfPTable(1);

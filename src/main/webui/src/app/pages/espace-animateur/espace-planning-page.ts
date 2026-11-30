@@ -280,10 +280,10 @@ export class EspacePlanningPage {
   });
 
   /**
-   * The same planning folded onto one landscape sheet: a calendar on the
+   * The same planning on one landscape sheet, printed on both sides: a calendar on the
    * front, team-mates and places on the back. Offered beside the booklet
-   * rather than instead of it — one is read page by page, the other fits in
-   * a pocket, and which one that person wants is theirs to say.
+   * rather than instead of it — one is read page by page, the other is one
+   * sheet, and which one that person wants is theirs to say.
    */
   protected readonly lienPdfFeuille = computed(() => {
     const jeton = this.espace.jeton();

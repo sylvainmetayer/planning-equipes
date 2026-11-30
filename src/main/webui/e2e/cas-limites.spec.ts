@@ -208,7 +208,7 @@ test.describe('cas limites', () => {
     await page.getByRole('link', { name: 'Mon planning' }).click();
     await page.getByRole('button', { name: 'Emporter mon planning' }).click();
     await expect(page.getByRole('menuitem', { name: 'Livret PDF' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Feuille A4' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Feuille recto-verso' })).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: "Copier l'adresse, ou la remplacer" }).click();
     await expect(page.getByRole('link', { name: 'Fichier ICS' })).toBeVisible();

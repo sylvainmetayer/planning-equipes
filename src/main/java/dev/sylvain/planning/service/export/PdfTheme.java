@@ -126,8 +126,6 @@ public class PdfTheme {
     private final Font emptyStateFont;
     private final Font footerFont;
     // --- Global (organiser) export: dense tables rather than per-seat cards ---
-    private final Font tableMiniFont;
-    private final Font tableMiniHeaderFont;
     private final Font tableHeaderFont;
     private final Font tableBodyFont;
     private final Font tableAlertFont;
@@ -207,8 +205,6 @@ public class PdfTheme {
         this.lienCourantFont = new Font(Font.HELVETICA, 9, Font.BOLD, this.headline);
         this.emptyStateFont = new Font(Font.HELVETICA, 10, Font.ITALIC, this.muted);
         this.footerFont = new Font(Font.HELVETICA, 8, Font.NORMAL, this.muted);
-        this.tableMiniFont = new Font(Font.HELVETICA, 6, Font.NORMAL, this.headline);
-        this.tableMiniHeaderFont = new Font(Font.HELVETICA, 6, Font.BOLD, this.headline);
         this.tableHeaderFont = new Font(Font.HELVETICA, 8, Font.BOLD, this.headline);
         this.tableBodyFont = new Font(Font.HELVETICA, 8, Font.NORMAL, this.headline);
         this.tableAlertFont = new Font(Font.HELVETICA, 8, Font.BOLD, this.accent);
@@ -436,14 +432,6 @@ public class PdfTheme {
     static Color lisibleSur(Color fond) {
         double luminance = (0.2126 * fond.getRed() + 0.7152 * fond.getGreen() + 0.0722 * fond.getBlue()) / 255.0;
         return luminance > 0.62 ? Color.BLACK : Color.WHITE;
-    }
-
-    Font tableMiniFont() {
-        return tableMiniFont;
-    }
-
-    Font tableMiniHeaderFont() {
-        return tableMiniHeaderFont;
     }
 
     Font tableHeaderFont() {

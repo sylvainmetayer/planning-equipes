@@ -317,7 +317,7 @@ test.describe('espace animateur', () => {
     await expect(sorties.first()).toHaveText(/S'abonner dans mon agenda/);
     // En complément, pas à la place : le PDF sous ses deux mises en page.
     await expect(page.getByRole('menuitem', { name: 'Livret PDF' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Feuille A4' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Feuille recto-verso' })).toBeVisible();
     await page.keyboard.press('Escape');
     // Le fichier ICS n'est pas une quatrième sortie : il attend dans le
     // dépliant, avec ce qu'il faut savoir avant de le prendre.

@@ -74,7 +74,7 @@ export class PlanningApi {
   }
 
   /**
-   * One folded A4 sheet per animateur, in one archive: the recto is a
+   * One double-sided A4 sheet per animateur, in one archive: the recto is a
    * calendar, the verso the teams and the places. Same content as the booklet
    * the espace hands out — one print per person instead of five, which is what
    * a mass print run wants.

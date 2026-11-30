@@ -44,7 +44,7 @@ La veille au soir, chacun reçoit la liste de ses postes du lendemain ; les sile
 | --- | --- |
 | PDF global | Toutes les affectations dans un seul document : sommaire cliquable, grille « qui tient quel stand chaque jour », puis le détail journée par journée, stand par stand et animateur par animateur, places vides signalées |
 | PDF individuel | Le planning d'un animateur, ou de tous en une archive : ses journées sur une frise, le détail de chaque jour, ses coéquipiers et ses lieux ; les journées sans affectation y figurent comme jours de repos |
-| Feuille recto-verso | Le même planning plié sur une feuille A4 paysage : calendrier au recto, coéquipiers et lieux au verso. L'animateur choisit son format depuis son espace, vous depuis l'écran de diffusion |
+| Feuille recto-verso | Le même planning sur une feuille A4 paysage : calendrier au recto, coéquipiers et lieux au verso. L'animateur choisit son format depuis son espace, vous depuis l'écran de diffusion |
 | QR code | Les deux PDF individuels portent un QR code vers l'espace personnel |
 | Fichier ICS | Le planning individuel, importable dans Google Calendar, Apple Calendar ou Outlook |
 | Abonnement au calendrier | Une adresse d'abonnement permanente, donnée une fois à son agenda, qui se met à jour à chaque republication. Elle est personnelle, et l'animateur la remplace en un clic si elle a fuité |

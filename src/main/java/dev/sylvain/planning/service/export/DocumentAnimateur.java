@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * One layout of one animateur's planning: the A4 booklet
- * ({@link AnimateurPlanningPdf}) or the folded landscape sheet
+ * ({@link AnimateurPlanningPdf}) or the double-sided landscape sheet
  * ({@link AnimateurFeuillePdf}).
  *
  * <p>An interface so {@link PlanningExportService} picks the document by

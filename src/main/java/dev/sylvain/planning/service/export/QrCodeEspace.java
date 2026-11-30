@@ -32,7 +32,7 @@ public final class QrCodeEspace {
     /**
      * Correction level M — a quarter of the code may be lost and still read.
      * L would make the grid coarser (easier to scan, less robust); a planning
-     * folded in a pocket for two weeks is exactly what M is for.
+     * kept in a pocket for two weeks is exactly what M is for.
      */
     private static final ErrorCorrectionLevel CORRECTION = ErrorCorrectionLevel.M;
 
