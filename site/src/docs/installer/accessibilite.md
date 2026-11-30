@@ -32,7 +32,7 @@ Un audit statique critère par critère a couvert tous les gabarits, complété 
 | Thématique RGAA | Écart relevé | Correction |
 | --- | --- | --- |
 | 1 — Images | `aria-label` d'icônes jamais restitués (`MatIcon` les masque) | `aria-hidden="false"` en dur |
-| 3 — Couleurs | barre de marque à 3,24:1 ; accent de déploiement sans plafond en clair | `#007eb2` (4,54:1) ; clarté OKLCH bornée dans les deux schémas (`branding.spec.ts`) |
+| 3 — Couleurs | barre de marque à 3,24:1 ; accent de déploiement sans plafond en clair | bandeau `#007eb2` sous un texte blanc (4,54:1), le même en clair et en sombre ; clarté OKLCH bornée dans les deux schémas (`branding.spec.ts`) |
 | 5 — Tableaux | `role="grid"` sans clavier, tables sans `caption`, `scope` absent | grille réelle ou tableau natif ; `caption` ; `scope` |
 | 7 — Scripts | glisser-déposer sans équivalent clavier ; cellule du pivot inatteignable ; raccourcis mono-touche | dialogue « Déplacer … vers » ; tabindex itinérant ; interrupteur des raccourcis |
 | 7.5 — Messages de statut | une trentaine d'erreurs et de verdicts inertes | `app-status-message` |
@@ -52,6 +52,7 @@ Conformes sans correction : les **formulaires** (thématique 11 : un `mat-label`
 | `status-messages-check` | job `frontend` | une erreur ou un verdict dans un élément sans `role` |
 | `table-headers-check` | job `frontend` | un `<th>` sans `scope` |
 | `new-window-check` | job `frontend` | un lien `target="_blank"` qui ne l'annonce pas |
+| `colour-tokens-check` | job `frontend` | une couleur écrite ailleurs que dans le fichier de jetons, une couleur sans sa paire clair/sombre, une paire texte/fond des jetons sous 4,5:1 dans l'un des deux schémas (bandeau compris) |
 | `e2e/accessibilite.spec.ts` | job `e2e` de `tests.yml` | toute anomalie *serious* ou *critical* d'axe-core hors ligne de base, sur les écrans représentatifs (les quatre de l'espace animateur rejoués sur téléphone) |
 
 La spec axe mesure ce qu'aucun linter ne voit : le contraste une fois les thèmes appliqués, les régions, les noms accessibles calculés à l'exécution. Elle part d'une **ligne de base gelée** écran par écran (`LIGNE_DE_BASE`) qui ne peut que décroître : une règle d'axe-core qui ne remonte plus fait échouer la spec tant qu'elle n'est pas retirée de la liste.
@@ -61,4 +62,4 @@ La spec axe mesure ce qu'aucun linter ne voit : le contraste une fois les thème
 - **Aucun parcours n'a été joué sous lecteur d'écran** (NVDA, JAWS, VoiceOver) : ordre de lecture et verbosité ne sont couverts ni par l'audit statique ni par axe. Une déclaration de conformité demande un audit humain sur la grille complète.
 - **Les PDF** portent un titre et une langue mais **ne sont pas balisés** : OpenPDF ne construit aucune structure sur ce que `Document.add` écrit, et un PDF déclaré balisé sur un arbre vide se lit comme une page blanche, pire qu'un PDF non balisé lu comme un flux de texte. L'espace animateur est la version accessible du même planning (critère 13.3, « si nécessaire »).
 - **La redirection vers `/login` sur une session expirée est silencieuse** et perd un formulaire en cours de saisie : aucune limite de temps n'est imposée, mais l'expiration de session en tient lieu de fait.
-- **Les jetons `--mat-sys-*`** de `mat.theme()` ne sont pas recalculés : réputés conformes par construction, seul axe les mesure une fois appliqués.
+- **Les couleurs sont mesurées deux à deux, pas en situation** : `colour-tokens-check` calcule le contraste des paires texte/fond que le fichier de jetons déclare, dans les deux schémas ; une page qui pose un texte sur un autre fond que celui de sa paire n'est mesurée que par axe, une fois le thème appliqué.

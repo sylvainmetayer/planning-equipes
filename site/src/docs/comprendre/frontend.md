@@ -33,16 +33,18 @@ Pour diagnostiquer, retenez ce détail. Le routage SPA étant actif (`quarkus.qu
 
 ## Thème clair ou sombre
 
+**Toutes les couleurs sont dans un seul fichier**, [`styles/tokens.css`](repo:src/main/webui/src/styles/tokens.css) : chacune y est une paire `light-dark(clair, sombre)`, et `material-theme.scss` y ramène chaque couleur système `--mat-sys-*`. L'habillage garde le bleu azur et la disposition d'origine : la page est une feuille blanche aux coins arrondis posée sur le fond très légèrement bleuté de la coquille, sous le bandeau bleu ; la police est Inter, auto-hébergée sous licence SIL OFL ; les titres sont en graisse 600, les boutons en pilule et les cartes aux coins arrondis. `npm run colour-tokens-check` refuse une couleur écrite dans une autre feuille de style et mesure à 4,5:1 au moins, dans les deux schémas, les paires texte/fond que le fichier déclare.
+
 `mat.theme()` compile les deux palettes d'un coup : chaque couleur `--mat-sys-*` est une paire `light-dark(clair, sombre)`, et la propriété CSS `color-scheme` de l'élément racine décide laquelle est peinte. Il n'y a ni second thème ni feuille parallèle, rien à recompiler. L'application écrit `light dark` (« suivre la machine », le défaut), `light` ou `dark` sur `<html>`, et retient la préférence dans `localStorage` avec les autres préférences d'interface. `main.ts` la pose avant tout appel réseau, pour ne pas peindre une image dans le mauvais thème.
 
 Deux couleurs échappent à `mat.theme()` et portent leurs propres paires `light-dark()` :
 
-- la palette catégorielle des typologies, `styles/typologie-colors.css` : huit teintes qu'aucun `--mat-sys-*` ne fournit ;
+- la palette catégorielle des typologies, lue par `styles/typologie-colors.css` dans le fichier de jetons : huit teintes qu'aucun `--mat-sys-*` ne fournit ;
 - `--app-accent`, quand la clé `accent` de `BRANDING_COLORS` la renseigne (sinon elle vaut `--mat-sys-primary`, déjà une paire). Elle sert de couleur de texte sur `--mat-sys-surface` et d'anneau de focus ; [`core/branding.ts`](repo:src/main/webui/src/app/core/branding.ts) la pose donc en paire, chaque moitié bornée en OKLCH à teinte constante : clarté plafonnée en clair, bornée par le bas en sombre (avec un plafond de chroma).
 
 Trois surfaces restent volontairement hors du thème :
 
-- la barre d'outils de marque (administration, espace animateur) garde sa couleur d'enseigne : une identité qui change selon l'heure n'en est plus une. Elle porte du texte, donc sa paire `--app-toolbar-foreground` / `--app-toolbar-background` se mesure comme toute couleur écrite par le dépôt ;
+- la barre d'outils de marque (administration, espace animateur) garde sa couleur d'enseigne : une identité qui change selon l'heure n'en est plus une. Par défaut, c'est le bandeau `#007eb2` sous un texte blanc (4,54:1), les jetons `--color-band` / `--color-band-ink`, identiques dans les deux schémas. Elle porte du texte, donc la paire `--app-toolbar-foreground` / `--app-toolbar-background` qu'un déploiement substitue (`styles/branding.css`) se mesure comme toute couleur écrite par le dépôt ;
 - les cartes affichent des tuiles OpenStreetMap, du contenu et non du chrome ; les assombrir demanderait un autre fournisseur de tuiles.
 - les PDF sont composés côté serveur pour être imprimés : ils suivent la marque, jamais le thème du navigateur.
 

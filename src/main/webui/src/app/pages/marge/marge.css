@@ -35,14 +35,14 @@
 }
 
 .marge-cell-deficitFort {
-  background: light-dark(#f3b7bf, #6b1520);
-  color: light-dark(#4e0f17, #f7d9dd);
+  background: var(--color-deficit-strong);
+  color: var(--color-on-deficit-strong);
   font-weight: 600;
 }
 
 .marge-cell-deficit {
-  background: light-dark(#fbdee2, #4a1820);
-  color: light-dark(#68202b, #f1cad0);
+  background: var(--color-deficit);
+  color: var(--color-on-deficit);
   font-weight: 500;
 }
 
@@ -52,13 +52,13 @@
 }
 
 .marge-cell-surplus {
-  background: light-dark(#ddf0dc, #1e4024);
-  color: light-dark(#1d4620, #cbe9cc);
+  background: var(--color-surplus);
+  color: var(--color-on-surplus);
 }
 
 .marge-cell-surplusFort {
-  background: light-dark(#b4e0b4, #235c2b);
-  color: light-dark(#123617, #d9f2da);
+  background: var(--color-surplus-strong);
+  color: var(--color-on-surplus-strong);
   font-weight: 600;
 }
 

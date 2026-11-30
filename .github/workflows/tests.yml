@@ -602,6 +602,12 @@ jobs:
       - name: CSS scope check
         run: npm run css-scope-check
 
+      # Every colour is a light/dark pair of styles/tokens.css, and its text
+      # pairs read at 4.5:1 on both schemes: a colour written anywhere else
+      # does not follow the theme button, and nobody measured it.
+      - name: Colour tokens check
+        run: npm run colour-tokens-check
+
       # The stores of core/ are read by the pages and written by themselves: a
       # public writable signal is a state nobody owns.
       - name: Read-only stores check

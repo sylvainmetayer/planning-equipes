@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BRANDING_NEUTRE, accentForBothSchemes, appliquerBranding, loadBranding } from './branding';
-import { DARK_SURFACE, LIGHT_SURFACE, hexToOklch, oklchContrast } from './testing/contrast';
+import {
+  DARK_SURFACE,
+  LIGHT_SHELL,
+  LIGHT_SURFACE,
+  hexToOklch,
+  oklchContrast,
+} from './testing/contrast';
 
 /** What `core/branding.ts` must produce for `#8b1e3f`: one clamped half per scheme. */
 const PAIR_8B1E3F =
@@ -187,9 +193,12 @@ describe('branding', () => {
         const { light } = clamps(accentForBothSchemes('#8b1e3f'));
 
         let worst = Infinity;
-        for (let h = 0; h < 360; h += 3) {
-          for (let c = 0; c <= 0.4; c += 0.02) {
-            worst = Math.min(worst, oklchContrast({ l: light, c, h }, LIGHT_SURFACE));
+        // The shell around the sheet is the darker of the two light grounds.
+        for (const ground of [LIGHT_SURFACE, LIGHT_SHELL]) {
+          for (let h = 0; h < 360; h += 3) {
+            for (let c = 0; c <= 0.4; c += 0.02) {
+              worst = Math.min(worst, oklchContrast({ l: light, c, h }, ground));
+            }
           }
         }
 

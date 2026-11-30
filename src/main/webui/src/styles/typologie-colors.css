@@ -7,52 +7,51 @@
    Categorical colours cannot come from `--mat-sys-*`: the Material palette is
    one hue plus its neutrals, and a category axis needs eight that no one reads
    as "more" or "less" than the next. So this is the one place declaring
-   colours of its own — and therefore the one place a dark scheme does not get
-   for free, which is why every pair here goes through `light-dark()` (issue
-   #317). The dark half keeps the hue of its light twin and swaps the
+   colours of its own — written, like every colour, as `light-dark()` pairs in
+   `styles/tokens.css` (issue #317). The dark half keeps the hue of its light twin and swaps the
    lightnesses: a deep, low-saturation ground under a pale text, every pair
    above 7.9:1 and every ground clearly off the dark surface. Same mechanism as
    the whole Material theme, whose `--mat-sys-*` colours are `light-dark()`
    pairs too, so all of it follows the same `color-scheme`. */
 
 .typologie-color-0 {
-  background: light-dark(#d7e3fc, #1c2d4a);
-  color: light-dark(#16305c, #c4d3ee);
+  background: var(--color-typologie-0);
+  color: var(--color-on-typologie-0);
 }
 
 .typologie-color-1 {
-  background: light-dark(#d9efd8, #1e4821);
-  color: light-dark(#1d4620, #c9e9cb);
+  background: var(--color-typologie-1);
+  color: var(--color-on-typologie-1);
 }
 
 .typologie-color-2 {
-  background: light-dark(#fde3cf, #4a2e1c);
-  color: light-dark(#6a3410, #eed5c4);
+  background: var(--color-typologie-2);
+  color: var(--color-on-typologie-2);
 }
 
 .typologie-color-3 {
-  background: light-dark(#ecdcf5, #3b1c4a);
-  color: light-dark(#472159, #dfc7ea);
+  background: var(--color-typologie-3);
+  color: var(--color-on-typologie-3);
 }
 
 .typologie-color-4 {
-  background: light-dark(#fbdce4, #4a1c2a);
-  color: light-dark(#6b1f36, #eec4d0);
+  background: var(--color-typologie-4);
+  color: var(--color-on-typologie-4);
 }
 
 .typologie-color-5 {
-  background: light-dark(#d2ecef, #1c444a);
-  color: light-dark(#12454c, #c4e9ee);
+  background: var(--color-typologie-5);
+  color: var(--color-on-typologie-5);
 }
 
 .typologie-color-6 {
-  background: light-dark(#f6e7bf, #4a3c1c);
-  color: light-dark(#5a4410, #eee1c4);
+  background: var(--color-typologie-6);
+  color: var(--color-on-typologie-6);
 }
 
 .typologie-color-7 {
-  background: light-dark(#e0e2e6, #2e3238);
-  color: light-dark(#33373d, #cdd6e4);
+  background: var(--color-typologie-7);
+  color: var(--color-on-typologie-7);
 }
 
 .typologie-color-none {

@@ -57,13 +57,12 @@
 
    Amber rather than a `--mat-sys-*` token: the theme's tertiary is the blue
    palette (see material-theme.scss) and is already what « Fait » is drawn in,
-   so it would say nothing here. A pair written by hand, like
-   styles/typologie-colors.css does, because the two halves must each hold
+   so it would say nothing here. The notice pair of styles/tokens.css, because the two halves must each hold
    their contrast on their own surface: the dark ink reaches ~6:1 on the light
    card, the light one ~9:1 on the dark card. */
 .accueil-ligne-info .accueil-icone,
 .accueil-ligne-info .accueil-statut {
-  color: light-dark(#8a5000, #f0b357);
+  color: var(--color-notice);
 }
 
 .accueil-ligne-fait .accueil-icone,

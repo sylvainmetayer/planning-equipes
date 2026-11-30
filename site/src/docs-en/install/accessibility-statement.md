@@ -36,7 +36,7 @@ A static criterion-by-criterion audit covered every template, completed by four 
 | RGAA theme | Gap found | Fix |
 | --- | --- | --- |
 | 1 — Images | icon `aria-label`s never rendered (`MatIcon` hides them) | `aria-hidden="false"` hard-set |
-| 3 — Colours | brand bar at 3.24:1; deployment accent with no cap in light mode | `#007eb2` (4.54:1); OKLCH lightness bounded in both schemes (`branding.spec.ts`) |
+| 3 — Colours | brand bar at 3.24:1; deployment accent with no cap in light mode | `#007eb2` band under white text (4.54:1), the same in light and dark; OKLCH lightness bounded in both schemes (`branding.spec.ts`) |
 | 5 — Tables | `role="grid"` without keyboard, tables without `caption`, no `scope` | real grid or native table; `caption`; `scope` |
 | 7 — Scripts | drag and drop with no keyboard equivalent; unreachable pivot cell; single-key shortcuts | "Move … to" dialog; roving tabindex; shortcut switch |
 | 7.5 — Status messages | about thirty inert errors and verdicts | `app-status-message` |
@@ -56,6 +56,7 @@ Compliant with no fix: **forms** (theme 11: one `mat-label` per field, errors in
 | `status-messages-check` | `frontend` job | an error or verdict in an element with no `role` |
 | `table-headers-check` | `frontend` job | a `<th>` without `scope` |
 | `new-window-check` | `frontend` job | a `target="_blank"` link that does not announce it |
+| `colour-tokens-check` | `frontend` job | a colour written anywhere but the token file, a colour without its light/dark pair, a text/background pair of the tokens under 4.5:1 in either scheme (the band included) |
 | `e2e/accessibilite.spec.ts` | `e2e` job of `tests.yml` | any *serious* or *critical* axe-core finding outside the baseline, on the representative screens (the four of the staff space replayed on a phone) |
 
 The axe spec measures what no linter sees: contrast once the themes are applied, regions, accessible names computed at run time. It starts from a **frozen baseline** per screen (`LIGNE_DE_BASE`) that can only shrink: an axe-core rule that no longer fires fails the spec until it is removed from the list.
@@ -65,4 +66,4 @@ The axe spec measures what no linter sees: contrast once the themes are applied,
 - **No journey has been played under a screen reader** (NVDA, JAWS, VoiceOver): reading order and verbosity are covered neither by the static audit nor by axe. A compliance statement calls for a human audit on the full grid.
 - **PDFs** carry a title and a language but **are not tagged**: OpenPDF builds no structure on what `Document.add` writes, and a PDF declared tagged over an empty tree reads as a blank page, worse than an untagged PDF read as a text stream. The staff space is the accessible version of the same schedule (criterion 13.3, "if necessary").
 - **The redirect to `/login` on an expired session is silent** and loses a form being filled in: no time limit is imposed, but session expiry stands in for one.
-- **The `--mat-sys-*` tokens** of `mat.theme()` are not recomputed: deemed compliant by construction, only axe measures them once applied.
+- **Colours are measured in pairs, not in place**: `colour-tokens-check` computes the contrast of the text/background pairs the token file declares, in both schemes; a page that sets a text on a ground other than its pair's is measured by axe alone, once the theme is applied.

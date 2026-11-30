@@ -21,22 +21,20 @@
 :root {
   --app-accent: var(--mat-sys-primary);
   /* The brand bar of both shells and of the public pages: the one colour that
-     stays the same in light and dark, since the logo sits on it.
-
-     #007eb2 rather than the #0098d7 this bar wore until the RGAA audit
-     (issue #40) measured it: white on #0098d7 reads 3,24:1, under the 4,5:1
-     of criterion 3.2, and this bar carries real text — the product name, the
-     signed-in animateur's own name in the espace, the language button, the
-     "Retour" of the legal pages. Same hue to the eye, 4,54:1 measured. A
-     deployment that overrides these two values owes itself the same
+     stays the same in light and dark, since the logo sits on it. Its default
+     is the band pair of `styles/tokens.css` (#007eb2 under white, 4,54:1 —
+     the #0098d7 it wore until the RGAA audit, issue #40, read 3,24:1), and
+     this bar carries real text — the product name, the signed-in animateur's
+     own name in the espace, the language button, the "Retour" of the legal
+     pages. A deployment that overrides these two values owes itself the same
      measurement: see site/src/docs/comprendre/demarrer.md. */
-  --app-toolbar-background: #007eb2;
-  --app-toolbar-foreground: #fff;
+  --app-toolbar-background: var(--color-band);
+  --app-toolbar-foreground: var(--color-band-ink);
   /* The "better" colour: an écart that improves, an affinity. Material 3 has
      no success role, so this is the one pair of its kind — shared here rather
      than hard-coded page by page. Both halves read above 4.5:1 on
      `--mat-sys-surface`, since it colours text as well as strokes. */
-  --app-positive: light-dark(#1d6b2a, #8fd89a);
+  --app-positive: var(--color-positive);
 }
 
 /* Le logo est rendu par <app-brand-logo> : `display: contents` laisse l'image
