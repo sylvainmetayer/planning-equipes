@@ -30,6 +30,13 @@ public enum TypeAvertissement {
     MINEUR_PENDANT_EVENEMENT,
 
     /**
+     * The birth date makes the animateur younger than
+     * {@link CoherenceAnalyzer#AGE_MINIMAL_ATTENDU} on the first day of the
+     * event: almost always a year typo, which would also make them a minor.
+     */
+    AGE_TRES_BAS,
+
+    /**
      * A minor's contacts were saved with no legal representative. Optional, so never a refusal — but the
      * compliance report lists these people, and the sentence says so before the report does.
      */

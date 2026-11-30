@@ -36,7 +36,9 @@ A stand's fiche also gathers its seats after a solve and the history of its chan
 
 ## What the application flags as you enter
 
-On creation as on edit, the entry is saved, then a message flags what deserves a second look: an unavailability outside the event dates or on a day with no timeslot, a birth date that makes the staff member a minor during the event (the message says from when they become an adult), a timeslot that no open stand covers. If two people open the same fiche, the second to save is warned that the fiche moved and chooses to reload or overwrite knowingly: nothing is overwritten silently.
+A birth date in the future or more than 120 years back is refused, on entry as on import: a year typo would turn someone from a minor into an adult, or the reverse. A phone number of more than 15 digits (two numbers in the same box) is still shown but is no longer a call link.
+
+On creation as on edit, the entry is saved, then a message flags what deserves a second look: an unavailability outside the event dates or on a day with no timeslot, a birth date that makes the staff member a minor during the event (the message says from when they become an adult) or that makes them younger than 8, a timeslot that no open stand covers. If two people open the same fiche, the second to save is warned that the fiche moved and chooses to reload or overwrite knowingly: nothing is overwritten silently.
 
 ## Change phase when preparation is over
 

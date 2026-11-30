@@ -180,7 +180,7 @@ public class ScenarioImportService {
     private ScenarioImportOutcome importScenario(ScenarioDto scenario, Landing landing) {
         // Built once before anything is written, so that a file the mapper
         // refuses is refused before its edition: section is acted upon.
-        ScenarioYamlReader.fromDto(scenario, referenceDataService::getParametresLegaux);
+        ScenarioYamlReader.fromDto(scenario, referenceDataService::getParametresLegaux, !landing.restore);
         return importIntoTarget(ScenarioYamlReader.edition(scenario), () -> {
             gel.refuseIfFrozen();
             // Before the first write, the parameters: the backup must hold the
@@ -194,7 +194,7 @@ public class ScenarioImportService {
             // decided here, inside it (ADR 0050).
             ScenarioDto remappe = ScenarioIdRemap.remap(scenario, identifiants.of());
             ScenarioYamlReader.ScenarioImporte importe =
-                    ScenarioYamlReader.fromDto(remappe, referenceDataService::getParametresLegaux);
+                    ScenarioYamlReader.fromDto(remappe, referenceDataService::getParametresLegaux, !landing.restore);
             ScenarioYamlReader.ScenarioSections sections = importe.sections();
             // A file names no author: the ajustements it creates are the
             // importer's, like any other creation.

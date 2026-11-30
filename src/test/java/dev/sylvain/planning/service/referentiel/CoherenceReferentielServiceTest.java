@@ -233,6 +233,19 @@ class CoherenceReferentielServiceTest {
     }
 
     @Test
+    void aVeryYoungAgeIsReplayedAsAToCheck() {
+        Animateur bebe = new Animateur("A9", "Prénom", "Nom", SAMEDI.minusYears(5), false);
+        bebe.setTelephone("0600000000");
+
+        assertThat(lines(build(List.of(bebe), List.of(stand("PLATEAU", false)), grille())))
+                .contains(new Line(
+                        CoherenceFamily.ANIMATEURS,
+                        CoherenceSeverity.A_VERIFIER,
+                        TypeAvertissement.AGE_TRES_BAS.name(),
+                        "A9"));
+    }
+
+    @Test
     void aTimeslotStartingBeforeEveryStandOpensIsListed() {
         Stand stand = stand("PLATEAU", false);
         List<Creneau> creneaux =
@@ -430,6 +443,8 @@ class CoherenceReferentielServiceTest {
                 TypeAvertissement.INDISPONIBILITE_HORS_EVENEMENT,
                 TypeAvertissement.INDISPONIBILITE_JOUR_SANS_CRENEAU,
                 TypeAvertissement.MINEUR_PENDANT_EVENEMENT,
+                // aVeryYoungAgeIsReplayedAsAToCheck below.
+                TypeAvertissement.AGE_TRES_BAS,
                 TypeAvertissement.CRENEAU_HORS_OUVERTURE_STANDS,
                 TypeAvertissement.CRENEAU_DEBORDE_OUVERTURE_STANDS,
                 TypeAvertissement.STAND_EXCEPTION_HORS_EVENEMENT,
