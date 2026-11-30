@@ -121,7 +121,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   compliance report, which administrators and RH rights read in the Diagnostic's
   Conformité tab; the same `ConformiteRapport` component, the edition in the
   path of `/api/rh/*`, never `X-Edition-Id`; `responsableGuard` sends an RH-only
-  session here),
+  session here), `/mon-compte` (« Mon compte » for those two doors: the same page as
+  `/compte` without the shell, linked from `/rh` and `/responsable`; the one route of
+  the API they open besides their own prefix is `/api/mon-compte/totp`, a dedicated
+  permission naming no other path),
   `/animateur/:jeton` (espace animateur, issue
   #165) and `/mural/:jeton` (« Affichage mural » — the control room's
   television, opened by a dedicated token and no session, ADR 0053: the stands

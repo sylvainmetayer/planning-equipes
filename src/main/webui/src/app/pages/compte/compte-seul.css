@@ -1,0 +1,12 @@
+.compte-seul-toolbar {
+  gap: 0.5rem;
+}
+
+.compte-seul-title {
+  font: var(--mat-sys-title-medium);
+  margin: 0;
+}
+
+.compte-seul-spacer {
+  flex: 1 1 auto;
+}

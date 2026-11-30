@@ -198,6 +198,7 @@ dev/sylvain/planning/service/backup/BackupWithoutAlertRecipientTest.java
 dev/sylvain/planning/service/compte/TotpFailureCeilingTest.java
 dev/sylvain/planning/service/compte/TotpLockoutTest.java
 dev/sylvain/planning/service/compte/TotpSignInTest.java
+dev/sylvain/planning/service/compte/TotpOtherRightsTest.java
 dev/sylvain/planning/service/consigne/ConsignePlagesMigrationTest.java
 dev/sylvain/planning/service/demo/DemoInstanceGuardTest.java
 dev/sylvain/planning/service/edition/EditionDuplicationStructurelleTest.java

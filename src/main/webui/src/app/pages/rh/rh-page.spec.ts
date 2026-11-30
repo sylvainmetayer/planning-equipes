@@ -82,6 +82,13 @@ describe('RhPage', () => {
     expect((await render()).nativeElement.textContent).not.toContain('Mon stand');
   });
 
+  it('links « Mon compte », where the second factor is set up outside the administration', async () => {
+    setup([{ id: 'E1', nom: 'Première', active: true }]);
+    const fixture = await render();
+    const link = fixture.nativeElement.querySelector('a[href="/mon-compte"]');
+    expect(link?.textContent).toContain('Mon compte');
+  });
+
   it('says so when no edition is named', async () => {
     const { api } = setup([]);
     const fixture = await render();

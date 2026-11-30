@@ -395,6 +395,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/rh/rh-page').then((m) => m.RhPage),
   },
   {
+    // « Mon compte » for an account the admin shell refuses (RH or responsable de stand only): the
+    // same page as `/compte`, its one route `/api/mon-compte/totp` open to those rights.
+    path: 'mon-compte',
+    title: () => $localize`:@@route.compte:Mon compte`,
+    loadComponent: () => import('./pages/compte/compte-seul').then((m) => m.CompteSeul),
+  },
+  {
     // The control room's television (ADR 0053): outside both shells, no
     // session — the token in the URL opens this one read and nothing else.
     path: 'mural/:jeton',

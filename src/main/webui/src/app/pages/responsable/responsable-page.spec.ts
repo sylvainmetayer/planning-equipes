@@ -82,6 +82,14 @@ describe('ResponsablePage', () => {
     expect(content).toContain('Planning publié le');
   });
 
+  it('links « Mon compte », where the second factor is set up outside the administration', async () => {
+    setup(() => Promise.resolve({ stands: [STAND] }));
+    const fixture = await render();
+    expect(fixture.nativeElement.querySelector('a[href="/mon-compte"]')?.textContent).toContain(
+      'Mon compte',
+    );
+  });
+
   it('hides the names when the stand is not nominative and says when they come', async () => {
     setup(() =>
       Promise.resolve({
