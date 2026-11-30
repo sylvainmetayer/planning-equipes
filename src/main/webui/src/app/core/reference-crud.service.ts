@@ -543,7 +543,7 @@ export function bulkNotifications(
   const suite =
     concurrentes > 0
       ? ' ' +
-        $localize`:@@crud.bulkConcurrent:${concurrentes}:count: ligne(s) modifiées par une autre session : la liste a été rechargée, refaites la sélection.`
+        $localize`:@@crud.bulkConcurrent:${concurrentes}:count: ligne(s) modifiées par une autre session : la liste a été actualisée, refaites la sélection.`
       : '';
   // What did go through, before what did not: a partly refused batch still
   // wrote those rows, and the reader must not take the red for « nothing ».

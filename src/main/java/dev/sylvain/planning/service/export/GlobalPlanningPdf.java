@@ -786,7 +786,7 @@ public class GlobalPlanningPdf {
             int pourvus =
                     duJour.stream().mapToInt(ligne -> ligne.animateurs().size()).sum();
             String etat =
-                    sieges == pourvus ? "tous les postes pourvus" : (sieges - pourvus) + " siège(s) non pourvu(s)";
+                    sieges == pourvus ? "tous les sièges pourvus" : (sieges - pourvus) + " siège(s) non pourvu(s)";
             document.add(titreSection(
                     plan,
                     "Jour " + plan.numeroDuJour.get(date) + " — " + PdfTheme.formatFrenchDayDate(date),

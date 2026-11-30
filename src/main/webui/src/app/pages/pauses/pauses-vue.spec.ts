@@ -16,7 +16,7 @@ function rapport(overrides: Partial<RapportPauses> = {}): RapportPauses {
     relaisManquants: 1,
     coupuresRepasDues: 0,
     coupuresRepasManquantes: 0,
-    message: '2 pauses à prendre sur le poste, dont 1 sans relais possible sur le stand.',
+    message: '2 pauses à prendre sur le siège, dont 1 sans relais possible sur le stand.',
     journees: [
       {
         animateurId: 'alice',
@@ -172,7 +172,7 @@ describe('PausesView', () => {
         '.pauses-alerte',
       );
 
-    expect((await alerte(2))?.textContent).toContain('écart dur');
+    expect((await alerte(2))?.textContent).toContain('écart à une règle obligatoire');
     expect(await alerte(0)).toBeNull();
   });
 

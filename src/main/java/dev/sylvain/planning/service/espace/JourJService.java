@@ -560,7 +560,7 @@ public class JourJService {
                         poste.getStand().getId() + " (" + poste.getCreneau().getHeureDebut() + ")")
                 .toList();
         if (!bloques.isEmpty()) {
-            throw new BusinessError.Invalid("Ces postes sont verrouillés et ne peuvent pas être libérés : "
+            throw new BusinessError.Invalid("Ces sièges sont verrouillés et ne peuvent pas être libérés : "
                     + String.join(", ", bloques) + ". Déverrouillez-les avant de marquer l'absence.");
         }
     }

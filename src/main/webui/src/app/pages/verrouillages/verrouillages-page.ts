@@ -340,7 +340,7 @@ export class VerrouillagesPage implements OnInit {
       return '';
     }
     return sieges === 0
-      ? $localize`:@@verrouillages.impact.aucun:Aucune affectation enregistrée ne correspond à cette cible : le verrouillage ne figera rien tant qu'une résolution ne l'aura pas pourvue.`
+      ? $localize`:@@verrouillages.impact.aucun:Aucune affectation enregistrée ne correspond à cette cible : le verrouillage ne figera rien tant qu'un calcul ne l'aura pas pourvue.`
       : $localize`:@@verrouillages.impact:${sieges}:count: affectation(s) déjà enregistrée(s) seront figées par ce verrouillage.`;
   });
 
@@ -389,7 +389,7 @@ export class VerrouillagesPage implements OnInit {
   protected async deverrouiller(row: VerrouillageRow): Promise<void> {
     const confirmed = await this.confirm.ask({
       title: $localize`:@@verrouillages.deleteTitle:Déverrouiller ${row.cibleLabel}:cible: ?`,
-      message: $localize`:@@verrouillages.deleteMessage:La prochaine résolution pourra de nouveau modifier ces affectations.`,
+      message: $localize`:@@verrouillages.deleteMessage:Le prochain calcul pourra de nouveau modifier ces affectations.`,
       confirmLabel: $localize`:@@verrouillages.deleteConfirm:Déverrouiller`,
       danger: true,
     });
@@ -444,7 +444,7 @@ export class VerrouillagesPage implements OnInit {
     const count = ids.length;
     const confirmed = await this.confirm.ask({
       title: $localize`:@@verrouillages.bulk.confirmTitle:Déverrouiller ${count}:count: verrouillage(s) ?`,
-      message: $localize`:@@verrouillages.deleteMessage:La prochaine résolution pourra de nouveau modifier ces affectations.`,
+      message: $localize`:@@verrouillages.deleteMessage:Le prochain calcul pourra de nouveau modifier ces affectations.`,
       confirmLabel: $localize`:@@verrouillages.deleteConfirm:Déverrouiller`,
       danger: true,
     });

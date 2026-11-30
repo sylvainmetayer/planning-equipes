@@ -44,7 +44,7 @@ import { DefautEdition, LigneStand, defaultOf, rowsOf, toSettings } from './regl
       <mat-card-header>
         <h2 mat-card-title i18n="@@parametres.responsables.title">Responsables de stand</h2>
         <mat-card-subtitle i18n="@@parametres.responsables.subtitle"
-          >Les horaires et les places à pourvoir de leur stand, toujours ; les prénoms et noms
+          >Les horaires et les sièges à pourvoir de leur stand, toujours ; les prénoms et noms
           seulement si vous le décidez.</mat-card-subtitle
         >
       </mat-card-header>

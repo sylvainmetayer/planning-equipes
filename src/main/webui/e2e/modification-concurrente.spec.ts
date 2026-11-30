@@ -92,7 +92,7 @@ test.describe('modification concurrente', () => {
       // says who, and the browser adds when (review of #362).
       await expect(conflit).toContainText('par une autre session');
       await expect(conflit).toContainText('dernière écriture le');
-      await conflit.getByRole('button', { name: 'Recharger' }).click();
+      await conflit.getByRole('button', { name: 'Actualiser' }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(ligneStand(page, STAND_ID)).toContainText('Renommé ailleurs');

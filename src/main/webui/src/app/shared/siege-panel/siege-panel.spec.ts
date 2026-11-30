@@ -474,14 +474,17 @@ describe('SeatPanel', () => {
 
   it('says what the server wants read about a lock it laid', async () => {
     verrous.create.mockResolvedValue([
-      { type: 'VERROUILLAGE_SUR_VIOLATION_DURE', message: 'Un siège gelé casse une règle dure.' },
+      {
+        type: 'VERROUILLAGE_SUR_VIOLATION_DURE',
+        message: 'Un siège gelé casse une règle obligatoire.',
+      },
     ]);
     const root = await mount('P1');
 
     button(root, 'Verrouiller').click();
 
     await vi.waitFor(() =>
-      expect(root.textContent).toContain('Un siège gelé casse une règle dure.'),
+      expect(root.textContent).toContain('Un siège gelé casse une règle obligatoire.'),
     );
   });
 
@@ -565,7 +568,7 @@ describe('SeatPanel', () => {
       nouvellesViolationsDures: [],
     });
     const root = await mount('P2');
-    expect(root.textContent).toContain('Place vide');
+    expect(root.textContent).toContain('Siège vide');
     expect(() => button(root, 'Expliquer')).toThrow();
 
     await openSimulation(root);
@@ -641,7 +644,7 @@ describe('SeatPanel', () => {
     byLabel(root, 'Aperçu : Bruno Petit sur ce siège').click();
     await fixture.whenStable();
     expect(button(root, 'Appliquer').disabled).toBe(true);
-    expect(root.textContent).toContain('Une résolution est en cours');
+    expect(root.textContent).toContain('Un calcul est en cours');
   });
 
   describe('« Défaire »', () => {

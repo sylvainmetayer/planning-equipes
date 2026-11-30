@@ -92,7 +92,7 @@ class RefusedWhileSolvingDoorsTest {
                     .then()
                     .statusCode(409)
                     .body("id", equalTo(job))
-                    .body("message", containsString("résolution est en cours"));
+                    .body("message", containsString("calcul est en cours"));
             given().header("X-Edition-Id", edition)
                     .when()
                     .post("/api/planning/versions/" + snapshot + "/restore")

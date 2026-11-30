@@ -143,13 +143,13 @@ export class FormDraft<T> {
       }
       const end = this.jobs.estimatedEndMs();
       if (end === null) {
-        return $localize`:@@brouillon.verrou.sansFin:Une résolution vient de démarrer. Votre saisie est conservée à l'écran ; vous pourrez l'enregistrer à la fin du calcul.`;
+        return $localize`:@@brouillon.verrou.sansFin:Un calcul vient de démarrer. Votre saisie est conservée à l'écran ; vous pourrez l'enregistrer à la fin du calcul.`;
       }
       const time = new Date(end).toLocaleTimeString(intlLocale(), {
         hour: '2-digit',
         minute: '2-digit',
       });
-      return $localize`:@@brouillon.verrou.fin:Une résolution vient de démarrer (fin au plus tard vers ${time}:heure:). Votre saisie est conservée à l'écran ; vous pourrez l'enregistrer à la fin du calcul.`;
+      return $localize`:@@brouillon.verrou.fin:Un calcul vient de démarrer (fin au plus tard vers ${time}:heure:). Votre saisie est conservée à l'écran ; vous pourrez l'enregistrer à la fin du calcul.`;
     });
     this._found.set(this.lookUp());
     // Declared to the one registry of unsaved entries, which the Solveur
@@ -441,7 +441,7 @@ export class DraftBanner {
   protected readonly conflictText = computed(
     () =>
       this.conflictMessage() ??
-      $localize`:@@brouillon.banner.conflit:La fiche a été modifiée depuis : à l'enregistrement, vous choisirez entre recharger et écraser.`,
+      $localize`:@@brouillon.banner.conflit:La fiche a été modifiée depuis : à l'enregistrement, vous choisirez entre actualiser et écraser.`,
   );
 
   protected readonly foundText = computed(() => {

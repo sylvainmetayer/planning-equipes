@@ -277,7 +277,7 @@ public final class OuvertureStandsAnalyzer {
                                 stand.getId(),
                                 stand.getNom(),
                                 null,
-                                "Le stand n'est ouvert aucun jour du groupe de créneaux actif : aucun poste ne sera à pourvoir."));
+                                "Le stand n'est ouvert aucun jour du groupe de créneaux actif : aucun siège ne sera à pourvoir."));
             }
             anomalies.addAll(fenetresWithoutEffect(stand, creneauxParJour));
             postesTotal += postesStand;

@@ -29,7 +29,7 @@ final class ScenarioParametresLink {
         }
         Map<String, Object> result = new LinkedHashMap<>(document);
         if (result.remove(DROPPED) != null) {
-            warnings.add("« " + DROPPED + " » ignoré : la durée de résolution et l'arrêt sur plateau sont un réglage "
+            warnings.add("« " + DROPPED + " » ignoré : la durée de calcul et l'arrêt sur plateau sont un réglage "
                     + "de l'instance (SOLVER_SECONDS_LIMIT), un fichier ne peut plus les fixer.");
         }
         Map<String, Object> parametres = new LinkedHashMap<>();

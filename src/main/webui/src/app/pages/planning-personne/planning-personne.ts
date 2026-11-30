@@ -142,7 +142,7 @@ export function libelleSynthese(cle: string): string {
     case JOURS_AMPLITUDE:
       return $localize`:@@planningPersonne.col.joursAmplitude:Jours en amplitude élevée`;
     case 'postesPenibles':
-      return $localize`:@@planningPersonne.col.exigeants:Postes exigeants`;
+      return $localize`:@@planningPersonne.col.exigeants:Sièges exigeants`;
     default:
       return libelleColonne(cle);
   }

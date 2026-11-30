@@ -297,7 +297,7 @@ describe('buildAnimateurTimeline', () => {
     expect(days.map((day) => day.jour)).toEqual([1, 2]);
   });
 
-  it('excludes other animateurs and unassigned postes', () => {
+  it('excludes other animateurs and unassigned sièges', () => {
     const days = buildAnimateurTimeline(
       [
         poste({
@@ -607,7 +607,7 @@ describe('AnimateurTimeline', () => {
     await rendre(planningOf([]));
 
     expect(racine().textContent!).toContain(
-      "Cet animateur n'a aucun poste dans le planning actuel.",
+      "Cet animateur n'a aucun siège dans le planning actuel.",
     );
   });
 

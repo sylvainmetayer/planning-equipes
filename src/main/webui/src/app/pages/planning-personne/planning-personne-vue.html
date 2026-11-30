@@ -29,7 +29,7 @@
         @if (hoursReading()?.source === 'publie') {
           <ng-container i18n="@@planningPersonne.source.publieLe">publié le {{ planDate | date: 'short' }}</ng-container>
         } @else {
-          <ng-container i18n="@@planningPersonne.source.resoluLe">résolu le {{ planDate | date: 'short' }}</ng-container>
+          <ng-container i18n="@@planningPersonne.source.resoluLe">calculé le {{ planDate | date: 'short' }}</ng-container>
         }
       </span>
     }

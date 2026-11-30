@@ -91,7 +91,7 @@ public class ConcurrentModificationGuard {
 
     private static String staleMessage(String table) {
         return sujet(table) + " a été modifié" + accord(table)
-                + " par une autre session après son ouverture ici. Rechargez pour voir ce qui a changé, "
+                + " par une autre session après son ouverture ici. Actualisez pour voir ce qui a changé, "
                 + "ou enregistrez à nouveau pour écraser cette modification.";
     }
 

@@ -95,7 +95,7 @@ describe('DebugPage — onglets', () => {
   });
 
   it('names its two tabs and opens on the raw analysis', () => {
-    expect(onglets()).toEqual(['Résolution', 'Vérifications']);
+    expect(onglets()).toEqual(['Calcul', 'Vérifications']);
     expect(textOf()).toContain('Dernière analyse');
     expect(textOf()).toContain("Documentation de l'API");
     expect(textOf()).not.toContain('Envoyer un mail de test');
@@ -110,7 +110,7 @@ describe('DebugPage — onglets', () => {
 
   /** Each has a screen of its own now: Fichiers, Éditions, Paramètres › Instance. */
   it('no longer carries the gestures of an organiser or an operator', async () => {
-    for (const nom of ['Résolution', 'Vérifications']) {
+    for (const nom of ['Calcul', 'Vérifications']) {
       await cliquerOnglet(nom);
       expect(textOf()).not.toContain('Vider');
       expect(textOf()).not.toContain('Scénarios');

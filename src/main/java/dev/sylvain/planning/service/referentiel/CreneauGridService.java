@@ -298,7 +298,7 @@ public class CreneauGridService {
                     libelle(creneau) + " : vacation de " + duree + " min alors que le repos "
                             + "quotidien minimal de " + legaux.getReposQuotidienMinimalMinutes()
                             + " min plafonne une journée travaillée à " + amplitudeMaximaleLegale
-                            + " min. Toute affectation sur ce créneau ferait un écart à une règle impérative."));
+                            + " min. Toute affectation sur ce créneau ferait un écart à une règle obligatoire."));
         }
         return anomalies;
     }

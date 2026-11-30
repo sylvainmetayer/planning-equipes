@@ -303,7 +303,7 @@ describe('ReferenceCrudService', () => {
         expect(confirm.demandeTroisEtats()).toEqual(
           expect.objectContaining({
             confirmLabel: 'Écraser quand même',
-            cancelLabel: 'Recharger',
+            cancelLabel: 'Actualiser',
             danger: true,
           }),
         );
@@ -340,7 +340,7 @@ describe('ReferenceCrudService', () => {
         });
       });
 
-      it('keeps the draft on « Recharger », and says it waits there', async () => {
+      it('keeps the draft on « Actualiser », and says it waits there', async () => {
         store.save.mockRejectedValueOnce(conflit());
         confirm.reponseTroisEtats = false;
         const keepDraft = vi.fn();
@@ -377,7 +377,7 @@ describe('ReferenceCrudService', () => {
         expect(notifications.notify).toHaveBeenCalledWith(
           expect.objectContaining({
             variant: 'warning',
-            title: expect.stringContaining('rechargée'),
+            title: expect.stringContaining('actualisée'),
           }),
         );
         expect(notifications.notify).not.toHaveBeenCalledWith(
@@ -433,7 +433,7 @@ describe('ReferenceCrudService', () => {
       });
 
       it('laisse un 409 sans code suivre le chemin d’erreur ordinaire', async () => {
-        store.save.mockRejectedValueOnce(new ApiError(409, 'conflict', 'Solveur occupé'));
+        store.save.mockRejectedValueOnce(new ApiError(409, 'conflict', 'Calcul occupé'));
 
         const ok = await service.save('stands', { id: 'S1' }, 'S1', 'le stand');
 
@@ -475,7 +475,7 @@ describe('ReferenceCrudService', () => {
      * dernière résolution » est un simple indice : son échec ne doit jamais
      * faire échouer l'enregistrement que l'utilisateur vient de réussir.
      */
-    it('reste un succès même si le rafraîchissement de résolution échoue', async () => {
+    it('reste un succès même si le rafraîchissement de calcul échoue', async () => {
       resolution.reload.mockRejectedValueOnce(new Error('réseau'));
 
       const ok = await service.save('stands', { id: 'S1' }, null, 'le stand');
@@ -686,7 +686,7 @@ describe('ReferenceCrudService', () => {
       const [report, ...rest] = bulkNotifications(
         {
           succes: ['S1', 'S2'],
-          echecs: [{ id: 'S3', message: 'Une résolution est en cours.' }],
+          echecs: [{ id: 'S3', message: 'Un calcul est en cours.' }],
           avertissements: [],
         },
         success,
@@ -697,7 +697,7 @@ describe('ReferenceCrudService', () => {
       expect(report.variant).toBe('error');
       expect(report.title).toBe("1 stands n'ont pas pu être supprimés.");
       expect(report.message).toBe(
-        'Suppression de 2 stands effectuée. S3 : Une résolution est en cours.',
+        'Suppression de 2 stands effectuée. S3 : Un calcul est en cours.',
       );
     });
 
@@ -793,7 +793,7 @@ describe('ReferenceCrudService', () => {
     it('conserve les avertissements des lignes écrites quand une ligne échoue', async () => {
       store.saveMany.mockResolvedValueOnce({
         succes: ['a'],
-        echecs: [{ id: 'b', message: 'résolution en cours' }],
+        echecs: [{ id: 'b', message: 'calcul en cours' }],
         avertissements: [
           { type: 'INDISPONIBILITE_HORS_EVENEMENT', message: 'Indisponibilité le 2027-08-15' },
           { type: 'MINEUR_PENDANT_EVENEMENT', message: "L'animateur a est mineur" },
@@ -805,7 +805,7 @@ describe('ReferenceCrudService', () => {
       expect(notifications.notify).toHaveBeenCalledWith(
         expect.objectContaining({
           variant: 'error',
-          message: expect.stringContaining('résolution en cours'),
+          message: expect.stringContaining('calcul en cours'),
         }),
       );
       const journal = notifications.notify.mock.calls[1][0] as { message: string; silent: boolean };

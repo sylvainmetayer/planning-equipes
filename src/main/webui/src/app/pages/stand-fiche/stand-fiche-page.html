@@ -44,7 +44,7 @@
           · <ng-container i18n="@@standFiche.epuisant">épuisant</ng-container>
         }
         @if (ligne(); as row) {
-          · <ng-container i18n="@@standFiche.ouverture">{{ joursOuverts() }} jour(s) ouvert(s) · {{ row.postes }} poste(s)</ng-container>
+          · <ng-container i18n="@@standFiche.ouverture">{{ joursOuverts() }} jour(s) ouvert(s) · {{ row.postes }} siège(s)</ng-container>
         }
       </mat-card-subtitle>
     }
@@ -86,7 +86,7 @@
                     · <a [href]="telHref(tel)">{{ tel }}</a>
                   }
                 } @else {
-                  <a routerLink="/journee" [queryParams]="seatQuery(ligne.seat)" i18n="@@standFiche.aujourdhui.vide">Place vide</a>
+                  <a routerLink="/journee" [queryParams]="seatQuery(ligne.seat)" i18n="@@standFiche.aujourdhui.vide">Siège vide</a>
                 }
               </li>
             }
@@ -116,10 +116,10 @@
           <p class="fiche-alerte">{{ probleme.message }}</p>
         }
         @if (!planComputed()) {
-          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'une résolution n'a pas été enregistrée.</p>
+          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'un calcul n'a pas été enregistré.</p>
         } @else {
           <p>
-            <ng-container i18n="@@standFiche.plan.resume">{{ filled() + emptySeats().length }} poste(s) · {{ filled() }} pourvu(s) · {{ emptySeats().length }} vide(s)</ng-container>
+            <ng-container i18n="@@standFiche.plan.resume">{{ filled() + emptySeats().length }} siège(s) · {{ filled() }} pourvu(s) · {{ emptySeats().length }} vide(s)</ng-container>
             ·
             <a routerLink="/journee" [queryParams]="{ vue: 'jour', mode: 'tableau', stand: current.id }" i18n="@@standFiche.plan.voir">Voir dans Planning</a>
           </p>

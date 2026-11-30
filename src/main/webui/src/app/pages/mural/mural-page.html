@@ -73,7 +73,7 @@
                   @if (cellule) {
                     {{ cellule.noms.join(', ') }}
                     @for (libre of placesNouvelles(cellule); track libre) {
-                      <span class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouvelle place libre</span>
+                      <span class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouveau siège libre</span>
                     }
                     @for (libre of placesConnues(cellule); track libre) {
                       <span class="mural-place-connue" i18n="@@mural.placeLibre">Place libre</span>
@@ -122,7 +122,7 @@
                         <li>{{ nom }}</li>
                       }
                       @for (libre of placesNouvelles(current); track libre) {
-                        <li class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouvelle place libre</li>
+                        <li class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouveau siège libre</li>
                       }
                       @for (libre of placesConnues(current); track libre) {
                         <li class="mural-place-connue" i18n="@@mural.placeLibre">Place libre</li>
@@ -140,7 +140,7 @@
                         <li>{{ nom }}</li>
                       }
                       @for (libre of placesNouvelles(next); track libre) {
-                        <li class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouvelle place libre</li>
+                        <li class="mural-place-libre" i18n="@@mural.placeLibreNouvelle">Nouveau siège libre</li>
                       }
                       @for (libre of placesConnues(next); track libre) {
                         <li class="mural-place-connue" i18n="@@mural.placeLibre">Place libre</li>

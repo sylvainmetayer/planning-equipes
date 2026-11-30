@@ -410,7 +410,7 @@ export function buildNavGroups(): NavGroup[] {
             tab(
               'vue',
               'indicateurs',
-              $localize`:@@mesures.vue.indicateurs:Indicateurs des résolutions`,
+              $localize`:@@mesures.vue.indicateurs:Indicateurs des calculs`,
               $localize`:@@nav.keywords.mesuresIndicateurs:historique kpi résolutions score couverture comparer éditions`,
             ),
           ],
@@ -426,7 +426,7 @@ export function buildNavGroups(): NavGroup[] {
             tab(
               'onglet',
               'resolution',
-              $localize`:@@debug.onglet.resolution:Résolution`,
+              $localize`:@@debug.onglet.resolution:Calcul`,
               $localize`:@@nav.keywords.debugResolution:json swagger api version analyse`,
             ),
             tab(

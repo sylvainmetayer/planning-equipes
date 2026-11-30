@@ -23,7 +23,7 @@ export class InstantaneAvantAction {
   async proposer(intitule: string): Promise<void> {
     const veut = await this.confirm.ask({
       title: $localize`:@@dataSetup.snapshotBefore.title:Enregistrer le plan actuel d'abord ?`,
-      message: $localize`:@@dataSetup.snapshotBefore.message:${intitule}:action: va remplacer les données, et avec elles le planning résolu. Une version permet de le retrouver ensuite.`,
+      message: $localize`:@@dataSetup.snapshotBefore.message:${intitule}:action: va remplacer les données, et avec elles le planning calculé. Une version permet de le retrouver ensuite.`,
       confirmLabel: $localize`:@@dataSetup.snapshotBefore.confirm:Enregistrer une version`,
     });
     if (!veut) {

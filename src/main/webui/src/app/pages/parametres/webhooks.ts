@@ -36,7 +36,7 @@ export function eventLabel(code: string): string {
     case 'disponibilites.declaree':
       return $localize`:@@parametres.webhooks.evenement.disponibilitesDeclaree:Disponibilités déclarées`;
     case 'resolution.terminee':
-      return $localize`:@@parametres.webhooks.evenement.resolutionTerminee:Résolution terminée`;
+      return $localize`:@@parametres.webhooks.evenement.resolutionTerminee:Calcul terminé`;
     case 'sauvegarde.echec':
       return $localize`:@@parametres.webhooks.evenement.sauvegardeEchec:Échec de la sauvegarde nocturne`;
     case 'meteo.alerte':

@@ -107,7 +107,7 @@ public class PlanningExportService {
      */
     public static void requireExportable(PlanningEvenement planning) {
         if (planning == null || planning.getAnimateurs() == null || planning.getPostes() == null) {
-            throw new BusinessError.Invalid("Le planning à exporter doit porter ses animateurs et ses postes.");
+            throw new BusinessError.Invalid("Le planning à exporter doit porter ses animateurs et ses sièges.");
         }
         if (planning.getAnimateurs().stream().anyMatch(animateur -> animateur == null || animateur.getId() == null)) {
             throw new BusinessError.Invalid("Chaque animateur du planning à exporter doit porter son identifiant.");
@@ -122,13 +122,13 @@ public class PlanningExportService {
                         || poste.getCreneau().getHeureFin() == null);
         if (posteIncomplet) {
             throw new BusinessError.Invalid(
-                    "Chaque poste du planning à exporter doit porter son stand et un créneau daté.");
+                    "Chaque siège du planning à exporter doit porter son stand et un créneau daté.");
         }
         if (planning.getPostes().stream()
                 .anyMatch(poste ->
                         poste.getAnimateur() != null && poste.getAnimateur().getId() == null)) {
             throw new BusinessError.Invalid(
-                    "Chaque animateur affecté à un poste du planning à exporter doit porter son identifiant.");
+                    "Chaque animateur affecté à un siège du planning à exporter doit porter son identifiant.");
         }
     }
 

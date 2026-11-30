@@ -30,7 +30,7 @@ export function raisonIndisponible(apercu: ApercuPublication | null): string {
     return '';
   }
   if (apercu.solveEnCours) {
-    return $localize`:@@publication.bloque.solve:Une résolution est en cours sur cette édition : publier maintenant figerait un plan sur le point d'être réécrit.`;
+    return $localize`:@@publication.bloque.solve:Un calcul est en cours sur cette édition : la publication est suspendue pendant le calcul, elle figerait un plan sur le point d'être réécrit.`;
   }
   if (apercu.planVide) {
     return $localize`:@@publication.bloque.vide:Aucun planning enregistré à publier.`;

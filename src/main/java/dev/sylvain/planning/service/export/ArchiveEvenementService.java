@@ -352,18 +352,15 @@ public class ArchiveEvenementService {
         PlanningPersistenceService.PlanningResolution resolution = persistence.loadResolution();
         boolean planResolu = persistence.countPersistedAssignments() > 0;
         if (!planResolu) {
-            line(text, "- Aucun plan résolu : les fichiers tirés du plan (PDF, équité, heures) sont vides.");
+            line(text, "- Aucun plan calculé : les fichiers tirés du plan (PDF, équité, heures) sont vides.");
         } else {
             String date = resolution == null || resolution.resoluLe() == null
                     ? "date inconnue"
                     : format(resolution.resoluLe());
-            line(text, "- Dernière résolution : " + date + ", score " + score());
+            line(text, "- Dernier calcul : " + date + ", score " + score());
         }
         if (solveRunning(editionId)) {
-            line(
-                    text,
-                    "- Une résolution était en cours : l'archive porte sur le dernier plan enregistré"
-                            + " avant elle.");
+            line(text, "- Un calcul était en cours : l'archive porte sur le dernier plan enregistré" + " avant elle.");
         }
         PlanSnapshotService.SnapshotMeta derniere = snapshots.lastPublication();
         line(

@@ -91,7 +91,7 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
     {
       key: 'changes',
       count: inputs.changesSinceSolve,
-      text: $localize`:@@solver.entrees.modifications:${inputs.changesSinceSolve}:count: modification(s) depuis la dernière résolution`,
+      text: $localize`:@@solver.entrees.modifications:${inputs.changesSinceSolve}:count: modification(s) depuis le dernier calcul`,
       route: '/parametres',
       // The very selection the server counted: the changes a solve is given,
       // after the instant the plan was written — the history then shows
@@ -128,7 +128,7 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
         @if (lines(); as items) {
           @if (items.length === 0) {
             <p class="solve-inputs-rien" i18n="@@solver.entrees.rien">
-              Rien de particulier : aucun verrouillage, ajustement, consigne ni modification depuis la dernière résolution.
+              Rien de particulier : aucun verrouillage, ajustement, consigne ni modification depuis le dernier calcul.
             </p>
           } @else {
             <ul class="solve-inputs-list">

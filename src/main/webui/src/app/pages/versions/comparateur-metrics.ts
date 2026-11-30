@@ -84,7 +84,7 @@ export function construireLignesMetriques(
   );
   add(
     'couverture',
-    $localize`:@@comparateur.metric.couverture:Couverture (postes pourvus)`,
+    $localize`:@@comparateur.metric.couverture:Couverture (sièges pourvus)`,
     couverturePourcent(base),
     couverturePourcent(variante),
     'plus',
@@ -124,7 +124,7 @@ export function construireLignesMetriques(
   );
   add(
     'postesTotal',
-    $localize`:@@comparateur.metric.postesTotal:Postes`,
+    $localize`:@@comparateur.metric.postesTotal:Sièges`,
     base.postesTotal,
     variante.postesTotal,
     null,
@@ -159,7 +159,7 @@ export function construireLignesMetriques(
   );
   add(
     'dureeSolve',
-    $localize`:@@comparateur.metric.dureeSolve:Durée de résolution`,
+    $localize`:@@comparateur.metric.dureeSolve:Durée de calcul`,
     base.dureeSolveSecondes,
     variante.dureeSolveSecondes,
     null,

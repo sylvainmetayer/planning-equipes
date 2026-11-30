@@ -52,7 +52,7 @@ export function roleSentence(role: RoleHabilitation): string {
     case 'LECTEUR':
       return $localize`:@@comptes.phrase.lecteur:Lit tout ce que voit un organisateur, sans rien modifier.`;
     case 'RESPONSABLE_STAND':
-      return $localize`:@@comptes.phrase.responsable:Lit les horaires et les places à pourvoir de ses stands dans le planning publié ; les noms selon le réglage de l'édition. Seule l'édition active lui ouvre quelque chose.`;
+      return $localize`:@@comptes.phrase.responsable:Lit les horaires et les sièges à pourvoir de ses stands dans le planning publié ; les noms selon le réglage de l'édition. Seule l'édition active lui ouvre quelque chose.`;
     case 'RH':
       return $localize`:@@comptes.phrase.rh:Lit le rapport de conformité et complète les contacts d'urgence et représentants légaux ; rien d'autre.`;
   }

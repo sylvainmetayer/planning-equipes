@@ -385,7 +385,7 @@ public class MargeAnalyzer {
         if (jours.isEmpty()) {
             return mode == Mode.AVANT
                     ? "Aucun siège à couvrir : vérifiez les horaires des stands et la grille de créneaux."
-                    : "Aucun planning persisté : lancez une résolution pour lire la marge réelle.";
+                    : "Aucun planning persisté : lancez un calcul pour lire la marge réelle.";
         }
         if (deficitaires == 0) {
             return "Aucune tranche en déficit : la plus tendue est %s, marge %+d.".formatted(situe(pire), pire.marge());

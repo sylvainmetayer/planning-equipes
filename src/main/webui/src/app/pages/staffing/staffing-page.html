@@ -4,7 +4,7 @@
       <h1 mat-card-title i18n="@@staffing.title">Besoin minimum en effectif</h1>
       <mat-card-subtitle i18n="@@staffing.description">
         Combien d'animateurs recruter, et lesquels, pour tenir tous les sièges : la plus haute des bornes, chacune
-        issue d'une règle du solveur.
+        issue d'une règle du planning.
       </mat-card-subtitle>
     </mat-card-header>
   }
@@ -161,13 +161,13 @@
               <ng-container i18n="@@staffing.verification.calcul">Confirmer par un calcul</ng-container>
             </mat-checkbox>
             <p class="empty-hint" i18n="@@staffing.verification.calculAide">
-              Décochée, seule la borne exacte répond, sans calcul : « au moins N ». Cochée, une équipe fictive libre tous
-              les jours est résolue ; ses mineurs ont seize ans, et le calcul cède à toute résolution.
+              Décochée, seule la borne exacte répond, sans calcul : « au moins N ». Cochée, le calcul place une équipe fictive libre
+              tous les jours ; ses mineurs ont seize ans, et tout autre calcul passe avant.
             </p>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label i18n="@@staffing.verification.duree">Durée max (s)</mat-label>
               <input matInput type="number" min="10" name="secondsToCheck"
-                     i18n-placeholder="@@staffing.verification.dureeDefaut" placeholder="comme une résolution"
+                     i18n-placeholder="@@staffing.verification.dureeDefaut" placeholder="comme un calcul"
                      [ngModel]="secondsToCheck()" (ngModelChange)="setSeconds($event)"
                      [disabled]="verificationRunning() || !byCalculation()" />
             </mat-form-field>
@@ -298,7 +298,7 @@
         @if (rapportMarge(); as marge) {
           <details class="staffing-marge-detail">
             <summary i18n="@@staffing.marge.detail">Disponibles − sièges, tranche par tranche</summary>
-            <p class="empty-hint" i18n="@@marge.hint.avant">Capacité brute — qui n'a pas déclaré cette date indisponible — face aux sièges qu'une résolution devrait pourvoir.</p>
+            <p class="empty-hint" i18n="@@marge.hint.avant">Capacité brute — qui n'a pas déclaré cette date indisponible — face aux sièges qu'un calcul devrait pourvoir.</p>
             <app-margin-before-grid [rapport]="marge" />
           </details>
         }
@@ -436,8 +436,8 @@
 <section id="besoin-par-typologie" class="staffing-section" aria-labelledby="besoin-par-typologie-titre">
   <h2 id="besoin-par-typologie-titre" class="staffing-section-titre" i18n="@@staffing.parTypologie.title">Le planning, typologie par typologie</h2>
   <p class="empty-hint" i18n="@@staffing.parTypologie.description">
-    Le planning enregistré lu par typologie de jeu : postes, heures, compétents, et affectés sans la compétence. Un
-    stand qui propose plusieurs typologies compte un poste dans chacune.
+    Le planning enregistré lu par typologie de jeu : sièges, heures, compétents, et affectés sans la compétence. Un
+    stand qui propose plusieurs typologies compte un siège dans chacune.
   </p>
   <app-besoin-typologie />
 </section>

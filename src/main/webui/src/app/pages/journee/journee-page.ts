@@ -761,7 +761,7 @@ export class JourneePage implements OnInit {
     if (!poste?.creneau) {
       this.openSeatId.set(null);
       this.message.set(
-        $localize`:@@journee.siege.introuvable:Ce siège n'est pas dans le planning enregistré : aucun siège sur ce créneau, ou créneau créé après la dernière résolution.`,
+        $localize`:@@journee.siege.introuvable:Ce siège n'est pas dans le planning enregistré : aucun siège sur ce créneau, ou créneau créé après le dernier calcul.`,
       );
       return;
     }

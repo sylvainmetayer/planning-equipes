@@ -359,11 +359,14 @@ describe('AnimateurFichePage', () => {
       'Relancer',
       'PDF',
       'ICS',
-      'Verrouiller tout son planning',
       'Modifier la fiche',
     ]) {
       expect(button(label)).toBeDefined();
     }
+    // Locking is a planning gesture, not an export: it sits in the Planning section.
+    expect(
+      button('Verrouiller tout son planning').closest('#fiche-section-timeline'),
+    ).not.toBeNull();
   });
 
   it('sends the planning after asking, and locks the whole planning in one gesture', async () => {
@@ -479,7 +482,7 @@ describe('AnimateurFichePage', () => {
     const jour = Array.from(root().querySelectorAll<HTMLButtonElement>('button.fiche-jour'))[0];
     jour.click();
     await fixture.whenStable();
-    expect(text()).toContain('1 poste(s) : Échecs 14:00–18:00');
+    expect(text()).toContain('1 siège(s) : Échecs 14:00–18:00');
 
     button('Indisponible ce jour').click();
     await vi.waitFor(() => {
@@ -532,7 +535,7 @@ describe('AnimateurFichePage', () => {
 
     root().querySelector<HTMLButtonElement>('button.fiche-jour')!.click();
     await fixture.whenStable();
-    expect(text()).toContain('1 poste(s) verrouillé(s), gardé(s) en place : Échecs 14:00–18:00');
+    expect(text()).toContain('1 siège(s) verrouillé(s), gardé(s) en place : Échecs 14:00–18:00');
 
     button('Indisponible ce jour').click();
     await vi.waitFor(() => {

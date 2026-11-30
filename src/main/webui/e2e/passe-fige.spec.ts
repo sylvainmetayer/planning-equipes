@@ -187,7 +187,7 @@ test('les journées déjà travaillées sortent de chaque résolution telles qu�
     await calculerDepuisLEcran(page);
     // The recap first, or the absence below would hold before it is drawn.
     await expect(page.locator('#contenu')).toContainText('Point de départ');
-    await expect(page.locator('#contenu')).not.toContainText('postes déjà commencés');
+    await expect(page.locator('#contenu')).not.toContainText('sièges déjà commencés');
     expect(await scoreDurPersiste()).toBe(0);
     const passeAttendu = await siegesPasses();
     const postesPasses = Object.values(passeAttendu).reduce(
@@ -209,7 +209,7 @@ test('les journées déjà travaillées sortent de chaque résolution telles qu�
     //    past is identical, and it costs nothing.
     await calculerDepuisLEcran(page);
     await expect(page.locator('#contenu')).toContainText(
-      `${postesPasses} postes déjà commencés, figés tels que travaillés.`,
+      `${postesPasses} sièges déjà commencés, figés tels que travaillés.`,
     );
     expect(await siegesPasses()).toEqual(passeAttendu);
     expect(await scoreDurPersiste()).toBe(0);

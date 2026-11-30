@@ -101,7 +101,7 @@ export class EmptyEditionCard {
     if (this.solverBusy()) {
       const description = this.jobs.activeJobDescription();
       this.notifications.notify({
-        title: $localize`:@@dataSetup.lockedByJob:${description}:description: La configuration des données est verrouillée jusqu'à la fin.`,
+        title: $localize`:@@dataSetup.lockedByJob:${description}:description: La saisie est suspendue pendant le calcul.`,
         variant: 'warning',
       });
       return;

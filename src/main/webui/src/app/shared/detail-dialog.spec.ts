@@ -124,7 +124,7 @@ describe('DetailDialog', () => {
     expect(actions(racine)[1].disabled).toBe(true);
     // A disabled button with no explanation reads as a bug; the tooltip is the
     // only thing that tells the user to wait for the solve.
-    expect(infobulle(fixture)).toContain('résolution du solveur');
+    expect(infobulle(fixture)).toContain('La saisie est suspendue pendant le calcul.');
   });
 
   it('leaves the edit button available, and unexplained, when no solve is running', () => {

@@ -1,7 +1,7 @@
 <h2 class="page-title" i18n="@@nav.link.versions">Versions du plan</h2>
 <p class="versions-sous-titre" i18n="@@versions.subtitle">
-  Les résolutions terminées et les versions de l'édition, du plus récent au plus ancien. Une version est
-  enregistrée à la main, prise automatiquement avant chaque résolution, ou publiée.
+  Les calculs terminés et les versions de l'édition, du plus récent au plus ancien. Une version est
+  enregistrée à la main, prise automatiquement avant chaque calcul, ou publiée.
 </p>
 
 <div class="versions-toolbar">
@@ -29,7 +29,7 @@
 <app-status-message [text]="message()" tone="success" />
 @if (locked()) {
   <p class="locked-hint" i18n="@@snapshots.lockedHint">
-    Une résolution est en cours : la restauration est désactivée, elle serait écrasée à la fin du calcul.
+    Un calcul est en cours : la restauration est suspendue pendant le calcul, elle serait écrasée à sa fin.
   </p>
 }
 
@@ -176,7 +176,7 @@
     </table>
     @if (rows().length === 1 && !chargement()) {
       <p class="empty-hint" i18n="@@versions.empty">
-        Aucune résolution ni aucune version pour l'instant : chaque résolution terminée ajoute une ligne, et
+        Aucun calcul ni aucune version pour l'instant : chaque calcul terminé ajoute une ligne, et
         « Enregistrer cet état » met le plan en place de côté.
       </p>
     }

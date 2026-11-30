@@ -405,7 +405,7 @@ public class StaffingVerificationService {
             // would take the cores a running solve was budgeted on.
             if (solverJobService.findActive().isPresent()) {
                 throw new BusinessError.Conflict(
-                        "Une résolution est en cours : lancez la vérification du besoin une fois qu'elle est terminée.");
+                        "Un calcul est en cours : lancez la vérification du besoin une fois qu'il est terminé.");
             }
             // A check is a real solve, up to the instance's duration ceiling,
             // on the same cores: it counts against the operator's hourly
@@ -557,12 +557,11 @@ public class StaffingVerificationService {
                     });
             outcome = solved == null || yielded.get()
                     ? started.failed(
-                            "La vérification a été interrompue : une résolution a démarré, elle passe avant.",
-                            Instant.now())
+                            "La vérification a été interrompue : un calcul a démarré, il passe avant.", Instant.now())
                     : finished(started, solved);
         } catch (YieldedBeforeStart _) {
             outcome = started.failed(
-                    "La vérification a été interrompue : une résolution a démarré, elle passe avant.", Instant.now());
+                    "La vérification a été interrompue : un calcul a démarré, il passe avant.", Instant.now());
         } catch (RuntimeException e) {
             LOG.warnf(e, "Staffing check of edition %s failed", edition);
             String cause =

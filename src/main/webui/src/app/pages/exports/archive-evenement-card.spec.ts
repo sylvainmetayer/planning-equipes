@@ -76,7 +76,7 @@ describe('ArchiveEvenementCard', () => {
     });
 
     const pdf = racine.querySelector('li[data-part="pdfGlobal"]')!;
-    expect(pdf.textContent).toContain('aucun plan résolu');
+    expect(pdf.textContent).toContain('aucun plan calculé');
     expect(pdf.querySelector('input')!.disabled).toBe(true);
     expect(racine.querySelector('li[data-part="publication"]')!.textContent).toContain(
       'aucune publication',
@@ -115,6 +115,6 @@ describe('ArchiveEvenementCard', () => {
   it('says the archive carries the last persisted plan while a solve runs', async () => {
     const { racine } = await mount({ planResolu: true, publie: false, resolutionEnCours: true });
 
-    expect(racine.textContent).toContain('Une résolution est en cours');
+    expect(racine.textContent).toContain('Un calcul est en cours');
   });
 });

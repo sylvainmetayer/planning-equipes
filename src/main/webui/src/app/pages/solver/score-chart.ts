@@ -88,7 +88,7 @@ import {
       <!-- Not while folded: the point of folding is to give the room back, and
            a paragraph explaining an empty chart is exactly the room in question. -->
       <p class="score-curve-vide" i18n="@@solver.scoreCurve.attente">
-        Le solveur n'a pas encore annoncé de première solution complète : la courbe démarre dès
+        Le calcul n'a pas encore annoncé de première solution complète : la courbe démarre dès
         qu'il en tient une.
       </p>
     }
@@ -126,7 +126,7 @@ export class ScoreChart {
    */
   protected titre(niveau: NiveauScore): string {
     if (niveau === 'hard') {
-      return $localize`:@@solver.scoreCurve.niveau.hard:Contraintes dures`;
+      return $localize`:@@solver.scoreCurve.niveau.hard:Règles obligatoires`;
     }
     if (niveau === 'medium') {
       return $localize`:@@solver.scoreCurve.niveau.medium:Contraintes moyennes`;

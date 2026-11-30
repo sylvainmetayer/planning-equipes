@@ -428,12 +428,10 @@ describe('buildLignes', () => {
     const lignes = buildLignes(etat);
     const resolution = lignes.find((ligne) => ligne.id === 'resolution')!;
     expect(resolution.statut).toBe('ATTENTION');
-    expect(resolution.detail).toBe('Résolution en cours');
+    expect(resolution.detail).toBe('Calcul en cours');
     // And the publication line waits with it: the server refuses to publish
     // during a solve, and the count would describe a plan about to be rewritten.
-    expect(lignes.find((ligne) => ligne.id === 'publication')!.detail).toContain(
-      'Résolution en cours',
-    );
+    expect(lignes.find((ligne) => ligne.id === 'publication')!.detail).toContain('Calcul en cours');
   });
 
   // The rule analysis lives in memory: after a restart nothing has measured the
@@ -476,14 +474,14 @@ describe('buildLignes', () => {
       },
     });
     const resolution = buildLignes(etat).find((ligne) => ligne.id === 'resolution')!;
-    expect(resolution.detail).toContain('Résolue le ');
+    expect(resolution.detail).toContain('Calculé le ');
     expect(resolution.detail).not.toMatch(/hard|medium|soft/);
     // Without a reading to say it, the broken hard rules are said in words.
     expect(resolution.detail).toContain('règles obligatoires en défaut');
     expect(resolution.detail).toContain('données modifiées depuis');
 
     const lecture = [
-      { sujet: 'VERDICT', niveau: 'BLOQUANT', texte: '2 règles impératives…', liens: [] },
+      { sujet: 'VERDICT', niveau: 'BLOQUANT', texte: '2 règles obligatoires…', liens: [] },
       { sujet: 'COUVERTURE', niveau: 'ATTENTION', texte: '3 sièges vides…', liens: [] },
       { sujet: 'CONFORT', niveau: 'INFO', texte: 'Le confort…', liens: [] },
     ] as EtatEdition['resolution']['lecture'];
@@ -509,7 +507,7 @@ describe('buildLignes', () => {
       },
     });
     expect(buildLignes(withoutAnalysis)[6].detail).not.toContain('score');
-    expect(buildLignes(withoutAnalysis)[6].detail).toContain('Résolue le ');
+    expect(buildLignes(withoutAnalysis)[6].detail).toContain('Calculé le ');
   });
 
   it('counts what asks for attention on the lines that carry a figure', () => {
@@ -837,7 +835,7 @@ describe('the forms of the home screen', () => {
       },
     });
     expect(buildJour(pendant)).toBe(
-      "Aujourd'hui — J5 · 60 stand(s) ouvert(s) · 23 place(s) vide(s) · 0 absent(s) · 2 échange(s) à arbitrer",
+      "Aujourd'hui — J5 · 60 stand(s) ouvert(s) · 23 siège(s) vide(s) · 0 absent(s) · 2 échange(s) à arbitrer",
     );
     expect(buildJour(etatComplet())).toBeNull();
   });

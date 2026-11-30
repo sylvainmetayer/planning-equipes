@@ -233,7 +233,7 @@ describe('StandFichePage', () => {
     expect(sections[0]).toBe('stand-section-aujourdhui');
     const today = root().querySelector('#stand-section-aujourdhui')!.textContent!;
     expect(today).toContain('Alice Martin');
-    expect(today).toContain('Place vide');
+    expect(today).toContain('Siège vide');
   });
 
   it('keeps the grid first while preparing', async () => {
@@ -249,7 +249,7 @@ describe('StandFichePage', () => {
     expect(root().querySelector('h1')!.textContent!.trim()).toBe('Stand 2');
     expect(text()).toContain('2 à 3 personne(s)');
     expect(text()).toContain('réservé aux majeurs');
-    expect(text()).toContain('56 poste(s)');
+    expect(text()).toContain('56 siège(s)');
     const liens = Array.from(root().querySelectorAll<HTMLAnchorElement>('mat-card-subtitle a')).map(
       (lien) => lien.getAttribute('href'),
     );
@@ -261,7 +261,7 @@ describe('StandFichePage', () => {
     await render('S2');
 
     expect(text()).not.toContain('Fenêtre 07:00-08:00 hors de tout créneau');
-    expect(text()).toContain('2 poste(s) · 1 pourvu(s) · 1 vide(s)');
+    expect(text()).toContain('2 siège(s) · 1 pourvu(s) · 1 vide(s)');
     const vides = Array.from(
       root().querySelectorAll<HTMLAnchorElement>('#stand-section-plan li a'),
     );

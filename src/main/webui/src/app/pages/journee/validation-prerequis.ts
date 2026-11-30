@@ -12,8 +12,8 @@ export function libellePrerequis(prerequis: PrerequisValidation): string {
   switch (prerequis.code) {
     case 'ECARTS_DURS':
       return prerequis.satisfait
-        ? $localize`:@@journee.validation.ecarts.ok:Aucun écart dur ce jour-là.`
-        : $localize`:@@journee.validation.ecarts.ko:${prerequis.nombre}:count: écart(s) dur(s) ce jour-là.`;
+        ? $localize`:@@journee.validation.ecarts.ok:Aucun écart aux règles obligatoires ce jour-là.`
+        : $localize`:@@journee.validation.ecarts.ko:${prerequis.nombre}:count: écart(s) aux règles obligatoires ce jour-là.`;
     case 'SIEGES_VIDES':
       return prerequis.satisfait
         ? $localize`:@@journee.validation.sieges.ok:Aucun siège vide.`
@@ -24,8 +24,8 @@ export function libellePrerequis(prerequis: PrerequisValidation): string {
         : $localize`:@@journee.validation.pauses.ko:${prerequis.nombre}:count: pause(s) sans personne pour prendre le relais.`;
     default:
       return prerequis.satisfait
-        ? $localize`:@@journee.validation.irremplacables.ok:Aucun poste irremplaçable.`
-        : $localize`:@@journee.validation.irremplacables.ko:${prerequis.nombre}:count: poste(s) reposant sur quelqu'un d'irremplaçable.`;
+        ? $localize`:@@journee.validation.irremplacables.ok:Aucun siège irremplaçable.`
+        : $localize`:@@journee.validation.irremplacables.ko:${prerequis.nombre}:count: siège(s) reposant sur quelqu'un d'irremplaçable.`;
   }
 }
 
@@ -41,7 +41,7 @@ function notChecked(prerequis: PrerequisValidation): string {
     case 'PAUSES_NON_RELAYEES':
       return $localize`:@@journee.validation.pauses.inconnu:Pauses relayées : non vérifié.`;
     case 'POSTES_IRREMPLACABLES':
-      return $localize`:@@journee.validation.irremplacables.inconnu:Postes irremplaçables : non vérifié.`;
+      return $localize`:@@journee.validation.irremplacables.inconnu:Sièges irremplaçables : non vérifié.`;
     default:
       return $localize`:@@journee.validation.sieges.inconnu:Sièges vides : non vérifié.`;
   }

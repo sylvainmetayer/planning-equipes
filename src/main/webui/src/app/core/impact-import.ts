@@ -28,8 +28,8 @@ export function messageImpactImport(
     if (impact.planningResolu) {
       lignes.push(
         avecInstantane
-          ? $localize`:@@dataSetup.impact.planning:Le planning résolu (${impact.postes}:postes: affectation(s)) sera effacé, ainsi que ${impact.verrous}:verrous: verrouillage(s) ; une version sera enregistrée automatiquement avant l'import.`
-          : $localize`:@@dataSetup.impact.planningSansInstantane:Le planning résolu de cette édition (${impact.postes}:postes: affectation(s)) sera effacé, ainsi que ${impact.verrous}:verrous: verrouillage(s).`,
+          ? $localize`:@@dataSetup.impact.planning:Le planning calculé (${impact.postes}:postes: affectation(s)) sera effacé, ainsi que ${impact.verrous}:verrous: verrouillage(s) ; une version sera enregistrée automatiquement avant l'import.`
+          : $localize`:@@dataSetup.impact.planningSansInstantane:Le planning calculé de cette édition (${impact.postes}:postes: affectation(s)) sera effacé, ainsi que ${impact.verrous}:verrous: verrouillage(s).`,
       );
     }
     if (impact.demandesEchange > 0) {

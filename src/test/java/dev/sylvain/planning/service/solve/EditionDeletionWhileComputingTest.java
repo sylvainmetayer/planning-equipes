@@ -78,7 +78,7 @@ class EditionDeletionWhileComputingTest {
 
     @Test
     void aQueuedSolveOfTheEditionRefusesItsDeletionAndAnotherEditionsSolveDoesNot() {
-        String occupee = editionThatSolvesLong("Édition qui tient le solveur");
+        String occupee = editionThatSolvesLong("Édition qui tient le calcul");
         String enFile = emptyEdition("Édition en file");
         launchLongSolve(occupee);
         String attente = editionContext.executeIn(

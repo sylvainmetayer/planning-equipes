@@ -291,11 +291,11 @@ function resumeStand(
     case 'ferme':
       return $localize`:@@carteJour.stand.ferme:${nom}:stand: — fermé à cette heure-là`;
     case 'decouvert':
-      return $localize`:@@carteJour.stand.decouvert:${nom}:stand: — ouvert ${horaire}:horaire:, ${sieges}:sieges: place(s) et aucune pourvue`;
+      return $localize`:@@carteJour.stand.decouvert:${nom}:stand: — ouvert ${horaire}:horaire:, ${sieges}:sieges: siège(s) et aucun pourvu`;
     case 'partiel':
-      return $localize`:@@carteJour.stand.partiel:${nom}:stand: — ouvert ${horaire}:horaire:, ${pourvus}:pourvus: place(s) pourvue(s) sur ${sieges}:sieges:`;
+      return $localize`:@@carteJour.stand.partiel:${nom}:stand: — ouvert ${horaire}:horaire:, ${pourvus}:pourvus: siège(s) pourvu(s) sur ${sieges}:sieges:`;
     case 'pourvu':
-      return $localize`:@@carteJour.stand.pourvu:${nom}:stand: — ouvert ${horaire}:horaire:, ${sieges}:sieges: place(s), toutes pourvues`;
+      return $localize`:@@carteJour.stand.pourvu:${nom}:stand: — ouvert ${horaire}:horaire:, ${sieges}:sieges: siège(s), tous pourvus`;
   }
 }
 
@@ -452,7 +452,7 @@ function marqueur(point: PointEmplacement, stands: StandInstant[]): MarqueurJour
   const pourvus = ordonnes.reduce((total, stand) => total + stand.pourvus, 0);
   const etat: EtatEmplacement = ordonnes.length === 0 ? 'sansStand' : etatAgrege(ordonnes);
   const total = ordonnes.length;
-  let resume = $localize`:@@carteJour.marqueur.ouvert:${point.nom}:emplacement: : ${ouverts}:ouverts: stand(s) ouvert(s) sur ${total}:total:, ${pourvus}:pourvus: place(s) pourvue(s) sur ${sieges}:sieges:`;
+  let resume = $localize`:@@carteJour.marqueur.ouvert:${point.nom}:emplacement: : ${ouverts}:ouverts: stand(s) ouvert(s) sur ${total}:total:, ${pourvus}:pourvus: siège(s) pourvu(s) sur ${sieges}:sieges:`;
   if (etat === 'sansStand') {
     resume = $localize`:@@carteJour.marqueur.sansStand:${point.nom}:emplacement: : aucun stand rattaché ce jour-là`;
   } else if (ouverts === 0) {

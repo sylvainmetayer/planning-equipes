@@ -196,7 +196,7 @@ export class CreneauDerivationDialog {
     if (remplacer) {
       const confirme = await this.confirm.ask({
         title: $localize`:@@creneaux.derivation.remplacer.title:Remplacer la grille ?`,
-        message: $localize`:@@creneaux.derivation.remplacer.confirm:Les créneaux actuels de l'édition seront remplacés par les créneaux dérivés, et le planning résolu sera effacé avec eux.`,
+        message: $localize`:@@creneaux.derivation.remplacer.confirm:Les créneaux actuels de l'édition seront remplacés par les créneaux dérivés, et le planning calculé sera effacé avec eux.`,
         confirmLabel: $localize`:@@creneaux.derivation.remplacer.label:Remplacer`,
         danger: true,
       });

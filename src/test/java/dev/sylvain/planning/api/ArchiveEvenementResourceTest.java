@@ -161,7 +161,7 @@ class ArchiveEvenementResourceTest {
         // The hours export's own default: nothing published here, so the persisted plan.
         byte[] heures = download("/api/planning/hours/export");
         assertThat(archive).containsEntry("heures.csv", heures);
-        assertThat(text(heures)).startsWith("\uFEFFSource : plan enregistré, résolu le ");
+        assertThat(text(heures)).startsWith("\uFEFFSource : plan enregistré, calculé le ");
 
         Map<String, byte[]> referentiels = unzip(download("/api/reference-data/export-csv?typologies=true"
                 + "&emplacements=true&stands=true&creneaux=true&journeesTypes=true&animateurs=true"));
@@ -322,7 +322,7 @@ class ArchiveEvenementResourceTest {
         assertThat(avant)
                 .contains("Édition : ")
                 .contains("Générée le : ")
-                .containsPattern("Dernière résolution : \\d{2}/\\d{2}/\\d{4} à \\d{2}:\\d{2} .*, score ")
+                .containsPattern("Dernier calcul : \\d{2}/\\d{2}/\\d{4} à \\d{2}:\\d{2} .*, score ")
                 .contains("Dernière publication : ")
                 .contains("Journées relues : 0 sur 1")
                 .contains("- LISEZMOI.txt : ")
@@ -381,7 +381,7 @@ class ArchiveEvenementResourceTest {
                                 .extract()
                                 .asByteArray())
                         .get("LISEZMOI.txt")))
-                .contains("Aucun plan résolu");
+                .contains("Aucun plan calculé");
     }
 
     /* ------------------------------------------------------------------------ */

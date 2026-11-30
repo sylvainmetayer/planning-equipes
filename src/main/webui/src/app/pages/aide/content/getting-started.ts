@@ -15,11 +15,11 @@ export function buildGettingStartedSections(): HelpSection[] {
       id: 'prise-en-main',
       icon: 'rocket_launch',
       title: $localize`:@@aide.start.title:Prise en main`,
-      summary: $localize`:@@aide.start.summary:Le cycle complet d'une édition : collecter, construire, résoudre, publier, suivre.`,
+      summary: $localize`:@@aide.start.summary:Le cycle complet d'une édition : collecter, construire, calculer, publier, suivre.`,
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.intro:L'application place vos animateurs sur des postes. Un poste, c'est une place à tenir sur un stand pendant un créneau. Le solveur n'en crée aucun : il choisit qui occupe ceux que vos stands et vos créneaux décrivent déjà. Tout se joue donc dans la saisie.`,
+          text: $localize`:@@aide.start.intro:L'application place vos animateurs sur des sièges. Un siège, c'est une personne à placer sur un stand pendant un créneau. Le calcul n'en crée aucun : il choisit qui occupe ceux que vos stands et vos créneaux décrivent déjà. Tout se joue donc dans la saisie.`,
         },
         {
           kind: 'paragraph',
@@ -34,7 +34,7 @@ export function buildGettingStartedSections(): HelpSection[] {
             $localize`:@@aide.start.step4:Appliquer ou refuser les déclarations reçues, puis fermer la collecte.`,
             $localize`:@@aide.start.step5:Vérifier les ouvertures des stands, puis le besoin en animateurs. Ces deux écrans répondent avant tout calcul.`,
             $localize`:@@aide.start.step6:Si vos journées ne sont décrites que par une amplitude d'ouverture, générer le découpage en vacations. Avec des gabarits, la grille est déjà prête.`,
-            $localize`:@@aide.start.step7:Lancer une résolution courte, lire l'onglet Problèmes du Diagnostic, corriger, puis relancer sur une durée longue. Ne changez qu'une chose à la fois entre deux essais.`,
+            $localize`:@@aide.start.step7:Lancer un calcul court, lire l'onglet Problèmes du Diagnostic, corriger, puis relancer sur une durée longue. Ne changez qu'une chose à la fois entre deux essais.`,
             $localize`:@@aide.start.step8:Publier : seules les personnes dont l'emploi du temps a changé reçoivent un message. C'est aussi le seul moment où les agendas abonnés bougent.`,
             $localize`:@@aide.start.step9:Suivre les accusés de réception sur la page Animateurs : les envois de nuit de l'édition active relancent une fois les silencieux, et « Relancer » le fait à la main.`,
             $localize`:@@aide.start.step10:Vérifier que la foire au planning est ouverte (elle l'est par défaut), puis la fermer quand le planning ne doit plus bouger. Le jour même, l'écran Aujourd'hui prend le relais.`,
@@ -54,7 +54,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. La dernière résolution s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · places vides · absents · échanges à arbitrer ») et ouvre l'écran Aujourd'hui ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » vient en tête : importer un fichier, saisir à la main, repartir d'une autre édition (s'il en existe une) ou charger un exemple.`,
+          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. Le dernier calcul s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · sièges vides · absents · échanges à arbitrer ») et ouvre l'écran Aujourd'hui ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » vient en tête : importer un fichier, saisir à la main, repartir d'une autre édition (s'il en existe une) ou charger un exemple.`,
         },
         {
           kind: 'paragraph',
@@ -62,7 +62,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.aTraiter.accueil:En tête de page, l'encadré « À traiter aujourd'hui » liste ce qui attend une décision : déclarations de disponibilité à appliquer, demandes d'échange à arbitrer (en alerte au-delà de l'ancienneté réglée dans les paramètres de notifications), journées pas encore relues dans la semaine qui vient, personnes silencieuses depuis la publication et jamais relancées, données modifiées depuis la dernière résolution, personnes à prévenir. S'y ajoute ce qui n'a pas pu partir, tant que la cause demeure : un rappel de la veille à une fiche toujours sans adresse, une relance (de la nuit ou à la main) à quelqu'un toujours silencieux, une sauvegarde de nuit en échec, un planning publié ou renvoyé dont l'envoi a échoué. Chaque ligne ouvre son écran avec le filtre déjà appliqué. Dessous, un seul fil réunit les alertes du plan (dont celles des envois de nuit, nommément), les anomalies de la « Cohérence du référentiel » et l'historique des messages de l'application, trié du plus grave au plus récent : bloquants, puis à vérifier, puis messages. Un filtre par type, gardé dans l'adresse, le restreint ; seuls les messages se marquent comme lus ou s'effacent, et le fil les garde repliés derrière un bouton « Messages (n) » dont le choix est retenu par le navigateur. La cloche de la barre du haut mène à cet encadré. « Aujourd'hui » est celui du serveur, la date simulée quand elle est posée.`,
+          text: $localize`:@@aide.start.aTraiter.accueil:En tête de page, l'encadré « À traiter aujourd'hui » liste ce qui attend une décision : déclarations de disponibilité à appliquer, demandes d'échange à arbitrer (en alerte au-delà de l'ancienneté réglée dans les paramètres de notifications), journées pas encore relues dans la semaine qui vient, personnes silencieuses depuis la publication et jamais relancées, données modifiées depuis le dernier calcul, personnes à prévenir. S'y ajoute ce qui n'a pas pu partir, tant que la cause demeure : un rappel de la veille à une fiche toujours sans adresse, une relance (de la nuit ou à la main) à quelqu'un toujours silencieux, une sauvegarde de nuit en échec, un planning publié ou renvoyé dont l'envoi a échoué. Chaque ligne ouvre son écran avec le filtre déjà appliqué. Dessous, un seul fil réunit les alertes du plan (dont celles des envois de nuit, nommément), les anomalies de la « Cohérence du référentiel » et l'historique des messages de l'application, trié du plus grave au plus récent : bloquants, puis à vérifier, puis messages. Un filtre par type, gardé dans l'adresse, le restreint ; seuls les messages se marquent comme lus ou s'effacent, et le fil les garde repliés derrière un bouton « Messages (n) » dont le choix est retenu par le navigateur. La cloche de la barre du haut mène à cet encadré. « Aujourd'hui » est celui du serveur, la date simulée quand elle est posée.`,
         },
         {
           kind: 'paragraph',

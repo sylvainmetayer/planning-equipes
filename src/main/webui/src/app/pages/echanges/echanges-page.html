@@ -5,7 +5,7 @@
   }
   <button matButton (click)="refresh()" [disabled]="reloading()">
     <mat-icon>refresh</mat-icon>
-    <span i18n="@@echanges.recharger">Recharger</span>
+    <span i18n="@@echanges.recharger">Actualiser</span>
   </button>
 </div>
 
@@ -74,9 +74,9 @@
           <div class="echanges-impact" [class.echanges-impact-casse]="impact.casseContrainteDure">
             <p>
               @if (impact.echangeCroise) {
-                <span i18n="@@echanges.impactCroise">Échange croisé : les deux animateurs permutent leurs postes sur ce créneau.</span>
+                <span i18n="@@echanges.impactCroise">Échange croisé : les deux animateurs permutent leurs sièges sur ce créneau.</span>
               } @else {
-                <span i18n="@@echanges.impactReprise">Reprise simple : le ou la collègue est libre sur ce créneau et reprend le poste.</span>
+                <span i18n="@@echanges.impactReprise">Reprise simple : le ou la collègue est libre sur ce créneau et reprend le siège.</span>
               }
             </p>
             <p>
@@ -90,7 +90,7 @@
                 }
               </ul>
             } @else {
-              <p i18n="@@echanges.impactSansViolation">Aucun écart dur supplémentaire.</p>
+              <p i18n="@@echanges.impactSansViolation">Aucun écart supplémentaire à une règle obligatoire.</p>
             }
           </div>
         } @else {

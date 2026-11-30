@@ -84,7 +84,7 @@ describe('SolveRecap', () => {
       },
     });
     expect(recap['feasibilityFirstLabel']()).toContain('Deux étapes');
-    expect(recap['feasibilityFirstLabel']()).toContain('rendu 35 place(s)');
+    expect(recap['feasibilityFirstLabel']()).toContain('rendu 35 siège(s)');
 
     fixture.componentRef.setInput('feasibilityFirst', {
       feasibilityReached: false,
@@ -116,7 +116,7 @@ describe('SolveRecap', () => {
       reamorcage: { mode: 'PLAN_COURANT', postes: 12, postesLiberes: 0, postesPasses: 0 },
     });
     expect(recap['reamorcageLabel']()).toBe(
-      'Point de départ : le plan enregistré, 12 postes repris.',
+      'Point de départ : le plan enregistré, 12 sièges repris.',
     );
 
     fixture.componentRef.setInput('reamorcage', {
@@ -125,24 +125,24 @@ describe('SolveRecap', () => {
       postesLiberes: 2,
       postesPasses: 0,
     });
-    expect(recap['reamorcageLabel']()).toContain('10 postes repris et 2 laissés libres');
+    expect(recap['reamorcageLabel']()).toContain('10 sièges repris et 2 laissés libres');
   });
 
   it('reads the score out first, and says there is nothing to read before any solve', () => {
     createRecap();
-    expect(text()).toContain('Aucune résolution à lire.');
+    expect(text()).toContain('Aucun calcul à lire.');
 
     fixture.componentRef.setInput('reading', [
       {
         sujet: 'VERDICT',
         niveau: 'OK',
-        texte: 'Le planning respecte toutes les règles impératives.',
+        texte: 'Le planning respecte toutes les règles obligatoires.',
         liens: [],
       },
     ]);
     fixture.detectChanges();
     expect(text()).toContain('Lecture du score');
-    expect(text()).toContain('Le planning respecte toutes les règles impératives.');
+    expect(text()).toContain('Le planning respecte toutes les règles obligatoires.');
   });
 
   it('names the past seats frozen as worked, only when the event is under way', () => {
@@ -157,7 +157,7 @@ describe('SolveRecap', () => {
       postesPasses: 7,
     });
     expect(recap['reamorcageLabel']()).toContain(
-      '7 postes déjà commencés, figés tels que travaillés.',
+      '7 sièges déjà commencés, figés tels que travaillés.',
     );
   });
 
@@ -192,7 +192,7 @@ describe('SolveRecap', () => {
       reamorcage: { mode: 'PLAN_COURANT', postes: 12, postesLiberes: 0 },
     });
     expect(recap['reamorcageLabel']()).toBe(
-      'Point de départ : le plan enregistré, 12 postes repris.',
+      'Point de départ : le plan enregistré, 12 sièges repris.',
     );
     expect(recap['passesVidesLabel']()).toBe('');
   });
@@ -262,7 +262,7 @@ describe('SolveRecap', () => {
         avant: '0hard/-6232medium/-920soft',
         apres: '0hard/-7434medium/-564soft',
       });
-      expect(text()).toContain('Cette résolution a dégradé le plan enregistré.');
+      expect(text()).toContain('Ce calcul a dégradé le plan enregistré.');
     });
 
     // The whole point is to be believed: flagging a solve that improved things
@@ -365,7 +365,7 @@ describe('SolveRecap', () => {
       expect(planningState.set).toHaveBeenCalledExactlyOnceWith(null);
       expect(problemes.reload).toHaveBeenCalledOnce();
       expect(restored).toEqual([
-        "148 affectation(s) restaurée(s) : le plan d'avant la résolution est de nouveau enregistré.",
+        "148 affectation(s) restaurée(s) : le plan d'avant le calcul est de nouveau enregistré.",
       ]);
       expect(recap['restoring']()).toBe(false);
     });
@@ -402,7 +402,7 @@ describe('SolveRecap', () => {
       expect(snapshots.restaurer).toHaveBeenNthCalledWith(1, 12);
       expect(snapshots.restaurer).toHaveBeenNthCalledWith(2, 12, true);
       expect(restored).toEqual([
-        "148 affectation(s) restaurée(s) : le plan d'avant la résolution est de nouveau enregistré.",
+        "148 affectation(s) restaurée(s) : le plan d'avant le calcul est de nouveau enregistré.",
       ]);
     });
 

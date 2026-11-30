@@ -138,7 +138,7 @@
         } @else if (rule.niveau === 'HARD' && rule.poids !== poidsDur) {
           <h3 i18n="@@regles.panneau.poidsDur">Poids personnalisé</h3>
           <p class="regles-panneau-poids">
-            <span i18n="@@regles.panneau.poidsDurTexte">Cette règle obligatoire porte un poids de {{ poidsOf(rule) }}, enregistré avant qu'une règle dure cesse de se doser : chacun de ses écarts compte pour autant dans le score.</span>
+            <span i18n="@@regles.panneau.poidsDurTexte">Cette règle obligatoire porte un poids de {{ poidsOf(rule) }}, enregistré avant qu'une règle obligatoire cesse de se doser : chacun de ses écarts compte pour autant dans le score.</span>
             <button matButton type="button" [disabled]="poidsOf(rule) === poidsDur || figee()"
                     (click)="resetHardWeight(rule)" i18n="@@regles.panneau.poidsDurRevenir">Revenir à 1</button>
           </p>

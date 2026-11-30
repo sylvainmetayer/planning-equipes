@@ -2,9 +2,9 @@
   <mat-card-header>
     <h1 mat-card-title i18n="@@aide.intro.title">Aide à l'utilisation</h1>
     <mat-card-subtitle i18n="@@aide.intro.subtitle">
-      Guide d'utilisation de l'application : à quoi sert chaque écran, comment configurer le solveur, comment lire un
+      Guide d'utilisation de l'application : à quoi sert chaque écran, comment configurer le calcul, comment lire un
       résultat et quoi corriger quand un planning n'est pas réalisable. Cette page ne lit aucune donnée et reste
-      consultable pendant qu'une résolution tourne.
+      consultable pendant qu'un calcul tourne.
     </mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
@@ -18,7 +18,7 @@
         [ngModel]="query()"
         (ngModelChange)="query.set($event)"
         i18n-placeholder="@@aide.search.placeholder"
-        placeholder="score dur, découpage, mineurs…"
+        placeholder="score hard, découpage, mineurs…"
       />
       @if (query()) {
         <button matIconButton matSuffix type="button" (click)="query.set('')"

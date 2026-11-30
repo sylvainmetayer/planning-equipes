@@ -130,7 +130,7 @@ function fixtures(): Record<string, Fiche> {
       famille: 'tester',
       rang: 6,
       libelle: $localize`:@@exemples.parametres.libelle:Paramètres facultatifs`,
-      sujet: $localize`:@@exemples.parametres.sujet:paramètres légaux et du solveur écrits dans le fichier`,
+      sujet: $localize`:@@exemples.parametres.sujet:paramètres légaux et du calcul écrits dans le fichier`,
       size: [1, 1, 1],
     },
     'scenario-sans-postes.yaml': {

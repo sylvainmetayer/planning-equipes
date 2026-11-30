@@ -415,7 +415,7 @@ public class SolverJobService {
         purgeExpiredJobs();
         Optional<SolverJob> actif = findActive();
         if (actif.isPresent() && !enFile) {
-            throw new SolverBusyException(actif.get());
+            throw new SolverBusyException(actif.get(), SolverBusyException.Refus.LANCEMENT);
         }
         // Captured here, on the request thread: the worker has no request of
         // its own to read the X-Edition-Id header from, and the job must keep
@@ -469,7 +469,7 @@ public class SolverJobService {
                 .filter(job -> job.getType() == type && job.getEditionId().equals(editionId))
                 .findFirst()
                 .ifPresent(dejaPlanifie -> {
-                    throw new SolverBusyException(dejaPlanifie);
+                    throw new SolverBusyException(dejaPlanifie, SolverBusyException.Refus.DEJA_EN_FILE);
                 });
     }
 
@@ -743,7 +743,7 @@ public class SolverJobService {
         // hold per call — 200 of them behind a 200-row bulk delete, serialising
         // the referential screen against job submission for nothing.
         activeJobForCurrentEdition().ifPresent(job -> {
-            throw new SolverBusyException(job);
+            throw new SolverBusyException(job, SolverBusyException.Refus.SAISIE);
         });
     }
 
@@ -810,7 +810,7 @@ public class SolverJobService {
         } else if (job.getStatus() == JobStatus.PENDING) {
             job.markCancelledIfPending();
         } else if (!job.isFinished()) {
-            throw new SolverBusyException(job);
+            throw new SolverBusyException(job, SolverBusyException.Refus.SUPPRESSION);
         }
         jobs.remove(jobId);
         persistence.forget(jobId);
@@ -1014,11 +1014,26 @@ public class SolverJobService {
     /** Raised when a solve or analyze is requested while another one runs. */
     public static final class SolverBusyException extends RuntimeException {
 
+        /** What was refused, so the 409 can say why in the words of that gesture. */
+        public enum Refus {
+            LANCEMENT,
+            DEJA_EN_FILE,
+            SAISIE,
+            SUPPRESSION
+        }
+
         private final transient SolverJob activeJob;
 
-        SolverBusyException(SolverJob activeJob) {
+        private final Refus refus;
+
+        SolverBusyException(SolverJob activeJob, Refus refus) {
             super("A solver job is already running (" + activeJob.getType() + ", id " + activeJob.getId() + ")");
             this.activeJob = activeJob;
+            this.refus = refus;
+        }
+
+        public Refus getRefus() {
+            return refus;
         }
 
         public SolverJob getActiveJob() {

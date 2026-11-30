@@ -151,13 +151,13 @@ describe('MuralPage', () => {
     expect(racine.querySelectorAll('.mural-tuile .mural-place-connue')).toHaveLength(1);
     // Told apart in words, not by colour alone: a television across a room.
     expect(racine.querySelector('.mural-tuile .mural-place-libre')?.textContent).toContain(
-      'Nouvelle place libre',
+      'Nouveau siège libre',
     );
     expect(racine.querySelector('.mural-tuile .mural-place-connue')?.textContent?.trim()).toBe(
       'Place libre',
     );
     expect(text()).toContain('Ensuite 14:00–18:00');
-    expect(text()).toContain('Jeux géants : 1 × place libre depuis ce matin 09:00–13:00');
+    expect(text()).toContain('Jeux géants : 1 × siège libre depuis ce matin 09:00–13:00');
   });
 
   /** Read from six metres: the summary by the clock, the stand short of people framed and titled. */
@@ -166,11 +166,11 @@ describe('MuralPage', () => {
 
     const racine = fixture.nativeElement as HTMLElement;
     expect(racine.querySelector('.mural-synthese')?.textContent).toContain(
-      '1 en poste · 2 places libres',
+      '1 en poste · 2 sièges libres',
     );
     const tuile = racine.querySelector('.mural-tuile');
     expect(tuile?.classList).toContain('mural-tuile-manque');
-    expect(tuile?.querySelector('.mural-tuile-libres')?.textContent).toBe('2 places libres');
+    expect(tuile?.querySelector('.mural-tuile-libres')?.textContent).toBe('2 sièges libres');
 
     fixture.destroy();
     TestBed.resetTestingModule();
@@ -235,7 +235,7 @@ describe('MuralPage', () => {
 
     expect(text()).toContain('À 09:00');
     expect(text()).toContain('Camille D.');
-    expect(text()).toContain('1 à venir · 2 places libres');
+    expect(text()).toContain('1 à venir · 2 sièges libres');
     expect(text()).toContain("1 stand fermé jusqu'à 15:00 : Buvette");
     expect(text()).not.toContain('Ensuite 09:00');
   });
@@ -294,7 +294,7 @@ describe('MuralPage', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     fixture.detectChanges();
     // One 404 may be a restart or a proxy hiccup: the last state stays.
-    expect(text()).toContain('Jeux géants : 1 × place libre');
+    expect(text()).toContain('Jeux géants : 1 × siège libre');
     expect(text()).not.toContain('Lien inconnu, révoqué, ou édition terminée');
 
     await vi.advanceTimersByTimeAsync(120_000);
@@ -308,7 +308,7 @@ describe('MuralPage', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     fixture.detectChanges();
     expect(view).toHaveBeenCalledTimes(5);
-    expect(text()).toContain('Jeux géants : 1 × place libre');
+    expect(text()).toContain('Jeux géants : 1 × siège libre');
   });
 
   it('gives up on a read that hangs, and says the screen is offline', async () => {
@@ -318,7 +318,7 @@ describe('MuralPage', () => {
     await vi.advanceTimersByTimeAsync(60_000 + 20_000);
     fixture.detectChanges();
 
-    expect(text()).toContain('Jeux géants : 1 × place libre');
+    expect(text()).toContain('Jeux géants : 1 × siège libre');
     expect(text()).toContain('Hors ligne depuis');
   });
 
@@ -385,7 +385,7 @@ describe('MuralPage', () => {
     expect(text()).toContain('Camille D.');
     expect(text()).toContain('12:00–16:00');
     expect(text()).toContain('Léo M.');
-    expect(text()).toContain('Nouvelle place libre');
+    expect(text()).toContain('Nouveau siège libre');
   });
 
   it('is dark unless the address asks for light', async () => {

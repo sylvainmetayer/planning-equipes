@@ -9,7 +9,7 @@
  * notification logged to the recent messages of the home page.
  */
 export function hardScoreNegativeMessage(hardScore: number): string {
-  return $localize`:@@feasibility.hardScoreNegative:Ce planning n'est pas totalement réalisable (score dur ${hardScore}:hardScore:) : augmentez l'effectif, raccourcissez les vacations ou revoyez les disponibilités, puis relancez une résolution.`;
+  return $localize`:@@feasibility.hardScoreNegative:Ce planning n'est pas totalement réalisable (score hard ${hardScore}:hardScore:) : augmentez l'effectif, raccourcissez les vacations ou revoyez les disponibilités, puis relancez un calcul.`;
 }
 
 /**

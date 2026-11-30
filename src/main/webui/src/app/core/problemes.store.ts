@@ -140,7 +140,7 @@ export class ProblemesStore {
       return '';
     }
     const noms = disabled.map((contrainte) => contrainte.name).join(', ');
-    return $localize`:@@constraints.legalDisabled:${disabled.length}:count: règle(s) légale(s) ou de sécurité désactivée(s) : ${noms}:noms:. Le solveur peut produire un planning contraire au Code du travail tout en affichant un score dur à zéro.`;
+    return $localize`:@@constraints.legalDisabled:${disabled.length}:count: règle(s) légale(s) ou de sécurité désactivée(s) : ${noms}:noms:. Le calcul peut produire un planning contraire au Code du travail tout en n'affichant aucun écart aux règles obligatoires.`;
   });
 
   /**

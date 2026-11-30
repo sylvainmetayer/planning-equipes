@@ -23,7 +23,7 @@ export function buildSolverSections(): HelpSection[] {
       id: 'calculer',
       icon: 'play_arrow',
       title: $localize`:@@aide.calculer.title:Calculer et corriger`,
-      summary: $localize`:@@aide.calculer.summary:Les deux façons de lancer le solveur, laquelle choisir, et quand recommencer de zéro.`,
+      summary: $localize`:@@aide.calculer.summary:Les deux façons de lancer le calcul, laquelle choisir, et quand recommencer de zéro.`,
       blocks: [
         {
           kind: 'paragraph',
@@ -38,7 +38,7 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.calculer.term.corriger:Corriger après un changement`,
-              text: $localize`:@@aide.calculer.def.corriger:Un désistement, une indisponibilité saisie tard, un stand ajouté : le planning est déjà diffusé et vous voulez bouger le moins possible. Tout ce qui reste valable est gardé, seuls les postes que le changement a invalidés sont recalculés, en quelques dizaines de secondes. La fenêtre montre d'abord ce qui a changé depuis le plan, puis propose d'en rouvrir davantage : des animateurs, des journées, des stands. Le compte rendu nomme qui a bougé. Ne réoptimise rien.`,
+              text: $localize`:@@aide.calculer.def.corriger:Un désistement, une indisponibilité saisie tard, un stand ajouté : le planning est déjà diffusé et vous voulez bouger le moins possible. Tout ce qui reste valable est gardé, seuls les sièges que le changement a invalidés sont recalculés, en quelques dizaines de secondes. La fenêtre montre d'abord ce qui a changé depuis le plan, puis propose d'en rouvrir davantage : des animateurs, des journées, des stands. Le compte rendu nomme qui a bougé. Ne réoptimise rien.`,
             },
             {
               term: $localize`:@@aide.calculer.term.recommencer:Recommencer de zéro`,
@@ -48,7 +48,7 @@ export function buildSolverSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.calculer.entrees:L'onglet s'ouvre sur ce qui empêche un planning sans écart (faisabilité et alertes), puis, dès qu'un plan existe, sur l'avancement de la relecture (journées relues ou figées). Vient « Ce calcul tiendra compte de » : les verrouillages, les ajustements manuels, les consignes et leurs dates, les déclarations de disponibilité encore en attente (le calcul ne les verra pas), les règles désactivées et les modifications faites depuis la dernière résolution. Chaque compteur mène à l'écran qui les liste ; un compteur à zéro reste affiché, en retrait. Viennent ensuite les deux boutons, chacun avec sa phrase. Après un calcul, son résultat se lit en phrases. Juste dessous se trouvent « Voir le planning », « Relire » (la première journée pas encore relue) et « Publier », puis, en bas, « Réglages avancés » : le lieu du calcul et la machine distante, la courbe de score (la machine reste affichée tant qu'elle est allumée). Le bouton n'apparaît que si l'un des deux existe : sans machine de calcul ni courbe d'un calcul terminé, il n'y a rien à déplier. Les versions du plan sont dans l'onglet voisin, « Versions du plan » ; le budget de calcul se consulte dans Paramètres, onglet Calcul.`,
+          text: $localize`:@@aide.calculer.entrees:L'onglet s'ouvre sur ce qui empêche un planning sans écart (faisabilité et alertes), puis, dès qu'un plan existe, sur l'avancement de la relecture (journées relues ou figées). Vient « Ce calcul tiendra compte de » : les verrouillages, les ajustements manuels, les consignes et leurs dates, les déclarations de disponibilité encore en attente (le calcul ne les verra pas), les règles désactivées et les modifications faites depuis le dernier calcul. Chaque compteur mène à l'écran qui les liste ; un compteur à zéro reste affiché, en retrait. Viennent ensuite les deux boutons, chacun avec sa phrase. Après un calcul, son résultat se lit en phrases. Juste dessous se trouvent « Voir le planning », « Relire » (la première journée pas encore relue) et « Publier », puis, en bas, « Réglages avancés » : le lieu du calcul et la machine distante, la courbe de score (la machine reste affichée tant qu'elle est allumée). Le bouton n'apparaît que si l'un des deux existe : sans machine de calcul ni courbe d'un calcul terminé, il n'y a rien à déplier. Les versions du plan sont dans l'onglet voisin, « Versions du plan » ; le budget de calcul se consulte dans Paramètres, onglet Calcul.`,
         },
         {
           kind: 'paragraph',
@@ -59,29 +59,29 @@ export function buildSolverSections(): HelpSection[] {
           items: [
             {
               term: $localize`:@@aide.calculer.term.passe:Le passé ne bouge plus`,
-              text: $localize`:@@aide.calculer.def.passe.instance:Pendant l'événement, les trois calculs reprennent du planning enregistré les postes des créneaux déjà commencés (journée passée, ou créneau d'aujourd'hui dont l'heure est atteinte) et les gardent tels qu'ils ont été travaillés, même si la personne a depuis déclaré la journée indisponible, même si le poste est resté vide. Ces postes comptent dans les repos, les cumuls et les jours d'affilée, mais aucune règle ne les reproche : le zéro dur se lit sur ce qui reste à jouer. Le compte rendu les annonce (« postes déjà commencés »). En développement, en démonstration ou en recette, la date que lit cette règle se pose depuis Paramètres, onglet Instance ; en exploitation, la variable PASSE_FIGE=false la coupe, pour rejouer une édition ancienne.`,
+              text: $localize`:@@aide.calculer.def.passe.instance:Pendant l'événement, les trois calculs reprennent du planning enregistré les sièges des créneaux déjà commencés (journée passée, ou créneau d'aujourd'hui dont l'heure est atteinte) et les gardent tels qu'ils ont été travaillés, même si la personne a depuis déclaré la journée indisponible, même si le siège est resté vide. Ces sièges comptent dans les repos, les cumuls et les jours d'affilée, mais aucune règle ne les reproche : le zéro hard se lit sur ce qui reste à jouer. Le compte rendu les annonce (« sièges déjà commencés »). En développement, en démonstration ou en recette, la date que lit cette règle se pose depuis Paramètres, onglet Instance ; en exploitation, la variable PASSE_FIGE=false la coupe, pour rejouer une édition ancienne.`,
             },
             {
               term: $localize`:@@aide.calculer.term.passeGestes:Le passé ne se modifie plus`,
-              text: $localize`:@@aide.calculer.def.passeGestes:Les gestes à la main suivent la même règle. Déplacer une affectation sur une vue journalière, accepter un échange, appliquer ou demander une réparation sur un poste dont le créneau est déjà commencé est refusé depuis l'écran, l'API ou un assistant, avec le message « Ce créneau est déjà commencé : le passé ne se modifie plus ». L'écran Aujourd'hui continue d'agir sur les créneaux restants de la journée ; le siège d'un créneau en cours reste tel qu'il est, l'absence y est seulement enregistrée. Une instance peut lever cette règle : rien n'est alors refusé.`,
+              text: $localize`:@@aide.calculer.def.passeGestes:Les gestes à la main suivent la même règle. Déplacer une affectation sur une vue journalière, accepter un échange, appliquer ou demander une réparation sur un siège dont le créneau est déjà commencé est refusé depuis l'écran, l'API ou un assistant, avec le message « Ce créneau est déjà commencé : le passé ne se modifie plus ». L'écran Aujourd'hui continue d'agir sur les créneaux restants de la journée ; le siège d'un créneau en cours reste tel qu'il est, l'absence y est seulement enregistrée. Une instance peut lever cette règle : rien n'est alors refusé.`,
             },
             {
               term: $localize`:@@aide.calculer.term.rienAPlanifier:Rien à planifier`,
-              text: $localize`:@@aide.calculer.def.rienAPlanifier:Un calcul lancé alors que tous les créneaux sont déjà commencés (l'édition est terminée, ou la date simulée est après l'événement) est refusé au lieu de produire un planning vide à zéro dur ; le job le dit dans son erreur. Quand des postes passés sont restés vides (aucun titulaire enregistré, par exemple au premier calcul lancé pendant l'événement), le calcul a lieu et le compte rendu l'annonce : « N sièges passés sont restés vides ».`,
+              text: $localize`:@@aide.calculer.def.rienAPlanifier:Un calcul lancé alors que tous les créneaux sont déjà commencés (l'édition est terminée, ou la date simulée est après l'événement) est refusé au lieu de produire un planning vide à zéro hard ; le job le dit dans son erreur. Quand des sièges passés sont restés vides (aucun titulaire enregistré, par exemple au premier calcul lancé pendant l'événement), le calcul a lieu et le compte rendu l'annonce : « N sièges passés sont restés vides ».`,
             },
             {
               term: $localize`:@@aide.calculer.term.plancherPasse:Un plancher pendant l'événement`,
-              text: $localize`:@@aide.calculer.def.plancherPasse:Les équilibres de charge et de créneaux pénibles mesurent l'édition entière, postes passés compris, et le calcul ne peut plus bouger que l'avenir : un écart déjà creusé avant aujourd'hui ne se rattrape pas et laisse un score medium qu'aucun calcul ne ramènera à zéro. C'est attendu, et c'est pourquoi le score se compare d'un calcul à l'autre plutôt qu'au zéro.`,
+              text: $localize`:@@aide.calculer.def.plancherPasse:Les équilibres de charge et de créneaux pénibles mesurent l'édition entière, sièges passés compris, et le calcul ne peut plus bouger que l'avenir : un écart déjà creusé avant aujourd'hui ne se rattrape pas et laisse un score medium qu'aucun calcul ne ramènera à zéro. C'est attendu, et c'est pourquoi le score se compare d'un calcul à l'autre plutôt qu'au zéro.`,
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.calculer.bloquants:Quand le bandeau de faisabilité porte un problème qu'aucun calcul ne peut résoudre (deux ajustements manuels qui se contredisent, un plafond de jours d'affilée intenable), les deux boutons demandent confirmation avant de partir et nomment la cause : le calcul finirait en score dur négatif quel que soit le temps qu'il tourne. Vous pouvez lancer quand même, et le reste du planning s'améliore. Un manque d'animateurs ne demande aucune confirmation : le solveur remplit encore ce qu'il peut.`,
+          text: $localize`:@@aide.calculer.bloquants:Quand le bandeau de faisabilité porte un problème qu'aucun calcul ne peut résoudre (deux ajustements manuels qui se contredisent, un plafond de jours d'affilée intenable), les deux boutons demandent confirmation avant de partir et nomment la cause : le calcul finirait avec des écarts aux règles obligatoires quel que soit le temps qu'il tourne. Vous pouvez lancer quand même, et le reste du planning s'améliore. Un manque d'animateurs ne demande aucune confirmation : le calcul remplit encore ce qu'il peut.`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.calculer.attente:Quand le solveur est occupé, chacun des deux boutons planifie le calcul au lieu de le refuser : il démarrera de lui-même dès que la tâche en cours sera terminée.`,
+          text: $localize`:@@aide.calculer.attente:Quand un calcul est déjà en cours, chacun des deux boutons planifie le calcul au lieu de le refuser : il démarrera de lui-même dès que la tâche en cours sera terminée.`,
         },
       ],
       links: [lienSolve(), lienVerrouillages()],
@@ -89,23 +89,23 @@ export function buildSolverSections(): HelpSection[] {
     {
       id: 'configuration-solveur',
       icon: 'tune',
-      title: $localize`:@@aide.config.title:Configuration du solveur`,
-      summary: $localize`:@@aide.config.summary:Les réglages qui changent le comportement du solveur, et lequel toucher en premier.`,
+      title: $localize`:@@aide.config.title:Configuration du calcul`,
+      summary: $localize`:@@aide.config.summary:Les réglages qui changent le comportement du calcul, et lequel toucher en premier.`,
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.config.intro:Le solveur n'a pas de « niveau de qualité » à régler : il cherche, dans le temps qu'on lui donne, le meilleur planning au sens des contraintes actives. Les réglages agissent donc soit sur le temps accordé, soit sur les règles à respecter.`,
+          text: $localize`:@@aide.config.intro:Le calcul n'a pas de « niveau de qualité » à régler : il cherche, dans le temps qu'on lui donne, le meilleur planning au sens des contraintes actives. Les réglages agissent donc soit sur le temps accordé, soit sur les règles à respecter.`,
         },
         {
           kind: 'definitions',
           items: [
             {
               term: $localize`:@@aide.config.term.duree:Budget de calcul`,
-              text: $localize`:@@aide.config.def.budget:Réglé par l'exploitant de l'instance et le même pour toutes les éditions : la page Paramètres, onglet Calcul, l'affiche sans le modifier, et le serveur l'applique à tout calcul, depuis l'écran comme depuis l'assistant. Deux réglages. La durée maximale (15 min par défaut) est celui qui compte le plus : commencez court (1 à 3 min) pour révéler les blocages structurels, puis passez à 15 ou 30 min, voire davantage, pour la résolution finale. L'arrêt sans amélioration (5 min par défaut, 0 pour jamais) écourte un calcul qui ne progresse plus ; il ne compte qu'une fois le score dur à zéro, de sorte qu'un calcul n'abandonne jamais tant que des places restent à pourvoir. Pour les changer, l'exploitant modifie la configuration du serveur et redémarre ; un script ou l'assistant peut demander une durée plus courte à un lancement, jusqu'à un plafond que fixe l'exploitant.`,
+              text: $localize`:@@aide.config.def.budget:Réglé par l'exploitant de l'instance et le même pour toutes les éditions : la page Paramètres, onglet Calcul, l'affiche sans le modifier, et le serveur l'applique à tout calcul, depuis l'écran comme depuis l'assistant. Deux réglages. La durée maximale (15 min par défaut) est celui qui compte le plus : commencez court (1 à 3 min) pour révéler les blocages structurels, puis passez à 15 ou 30 min, voire davantage, pour le calcul final. L'arrêt sans amélioration (5 min par défaut, 0 pour jamais) écourte un calcul qui ne progresse plus ; il ne compte qu'une fois le score hard à zéro, de sorte qu'un calcul n'abandonne jamais tant que des places restent à pourvoir. Pour les changer, l'exploitant modifie la configuration du serveur et redémarre ; un script ou l'assistant peut demander une durée plus courte à un lancement, jusqu'à un plafond que fixe l'exploitant.`,
             },
             {
-              term: $localize`:@@aide.config.term.mailFin:Prévenir à la fin d'une résolution`,
-              text: $localize`:@@aide.config.def.mailFin:Un interrupteur de Paramètres, onglet Calcul, fait écrire à l'administrateur dès qu'une résolution de cette édition se termine : l'édition, le score, et si le planning est faisable. De quoi lancer un calcul de trente minutes et partir. Il reste sans effet tant qu'aucune adresse administrateur n'est configurée sur le serveur.`,
+              term: $localize`:@@aide.config.term.mailFin:Prévenir à la fin d'un calcul`,
+              text: $localize`:@@aide.config.def.mailFin:Un interrupteur de Paramètres, onglet Calcul, fait écrire à l'administrateur dès qu'un calcul de cette édition se termine : l'édition, le score, et si le planning est faisable. De quoi lancer un calcul de trente minutes et partir. Il reste sans effet tant qu'aucune adresse administrateur n'est configurée sur le serveur.`,
             },
             {
               term: $localize`:@@aide.config.term.legaux:Paramètres légaux`,
@@ -121,21 +121,21 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.config.term.historique:Historique des réglages`,
-              text: $localize`:@@aide.config.def.historique:Chaque changement d'activation, de poids ou de niveau d'une règle entre dans le journal des actions de l'édition : quelle règle, quand, par qui, jamais la valeur. Le panneau d'une règle, qui s'ouvre d'un clic sur son nom dans Règles du planning, y renvoie (Paramètres, onglet Historique, filtre « Règles »). Le dosage sous lequel chaque résolution a tourné reste lisible dans les mesures de l'édition et dans la comparaison de Versions du plan.`,
+              text: $localize`:@@aide.config.def.historique:Chaque changement d'activation, de poids ou de niveau d'une règle entre dans le journal des actions de l'édition : quelle règle, quand, par qui, jamais la valeur. Le panneau d'une règle, qui s'ouvre d'un clic sur son nom dans Règles du planning, y renvoie (Paramètres, onglet Historique, filtre « Règles »). Le dosage sous lequel chaque calcul a tourné reste lisible dans les mesures de l'édition et dans la comparaison de Versions du plan.`,
             },
             {
               term: $localize`:@@aide.config.term.adhoc:Ajustements manuels`,
-              text: $localize`:@@aide.config.def.adhoc:Exceptions saisies au cas par cas, avec une raison tracée : incompatibilité, affinité, arrivée groupée. L'incompatibilité est traitée au même niveau que les contraintes obligatoires, donc jamais contournée, et retire des possibilités au solveur : un ajustement mal posé bloque un planning aussi sûrement qu'un manque d'effectif.`,
+              text: $localize`:@@aide.config.def.adhoc:Exceptions saisies au cas par cas, avec une raison tracée : incompatibilité, affinité, arrivée groupée. L'incompatibilité est traitée au même niveau que les contraintes obligatoires, donc jamais contournée, et retire des possibilités au calcul : un ajustement mal posé bloque un planning aussi sûrement qu'un manque d'effectif.`,
             },
             {
               term: $localize`:@@aide.config.term.verrouillages:Verrouillages`,
-              text: $localize`:@@aide.config.def.verrouillages:Verrouiller un animateur sur un créneau, un stand sur une journée ou une journée entière pour que la prochaine résolution n'y touche plus et optimise le reste. Une place non pourvue n'est jamais verrouillée, et les places verrouillées continuent d'être évaluées : un verrou laisse donc une alerte visible au lieu de masquer un problème. Quand ce que vous verrouillez casse déjà une règle obligatoire, l'enregistrement le dit, pour que le score dur négatif du prochain calcul ne soit pas une surprise. Ils se posent sur l'onglet Verrouillages de la page Règles du planning, sur un animateur et un créneau par défaut ; avant d'enregistrer, l'aperçu compte les affectations que le verrou conservera et mène au Planning qui les montre. Ce n'est pas un ajustement manuel : voir l'encart « Ajustement manuel ou verrouillage ? ».`,
+              text: $localize`:@@aide.config.def.verrouillages:Verrouiller un animateur sur un créneau, un stand sur une journée ou une journée entière pour que le prochain calcul n'y touche plus et optimise le reste. Un siège non pourvu n'est jamais verrouillé, et les places verrouillées continuent d'être évaluées : un verrou laisse donc une alerte visible au lieu de masquer un problème. Quand ce que vous verrouillez casse déjà une règle obligatoire, l'enregistrement le dit, pour que le score hard négatif du prochain calcul ne soit pas une surprise. Ils se posent sur l'onglet Verrouillages de la page Règles du planning, sur un animateur et un créneau par défaut ; avant d'enregistrer, l'aperçu compte les affectations que le verrou conservera et mène au Planning qui les montre. Ce n'est pas un ajustement manuel : voir l'encart « Ajustement manuel ou verrouillage ? ».`,
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.config.lock:Une seule résolution tourne à la fois pour tout le serveur, éventuellement lancée depuis un autre poste ; le moniteur de la barre d'outils indique laquelle et depuis combien de temps. Seule l'édition d'où le calcul a été lancé est verrouillée en saisie : sur une autre, vous continuez à travailler.`,
+          text: $localize`:@@aide.config.lock:Un seul calcul tourne à la fois pour tout le serveur, éventuellement lancé depuis un autre poste ; le moniteur de la barre d'outils indique laquelle et depuis combien de temps. Seule l'édition d'où le calcul a été lancé est verrouillée en saisie : sur une autre, vous continuez à travailler.`,
         },
         {
           kind: 'paragraph',
@@ -175,20 +175,20 @@ export function buildSolverSections(): HelpSection[] {
               text: $localize`:@@aide.setup.def.stands:L'effectif minimum du stand s'applique à toute la journée. Si un stand tient à deux le matin et à quatre l'après-midi, saisir « 2 » sous-dote l'après-midi et saisir « 4 » sur-dote le matin. Donnez à chaque fenêtre d'ouverture son effectif, et laissez vides celles qui reprennent le minimum.`,
             },
             {
-              term: $localize`:@@aide.setup.term.ouvertures:Vérifier ce que le solveur lira`,
-              text: $localize`:@@aide.setup.def.ouvertures2:La fiche d'un stand donne ses jours ouverts et ses postes. Un stand jamais ouvert, une fenêtre hors des créneaux, un segment trop court pour valoir une vacation se comptent sur l'accueil avant tout calcul. Un stand dont personne ne doit s'occuper à une heure donnée se déclare fermé, jamais à effectif zéro.`,
+              term: $localize`:@@aide.setup.term.ouvertures:Vérifier ce que le calcul lira`,
+              text: $localize`:@@aide.setup.def.ouvertures2:La fiche d'un stand donne ses jours ouverts et ses sièges. Un stand jamais ouvert, une fenêtre hors des créneaux, un segment trop court pour valoir une vacation se comptent sur l'accueil avant tout calcul. Un stand dont personne ne doit s'occuper à une heure donnée se déclare fermé, jamais à effectif zéro.`,
             },
             {
               term: $localize`:@@aide.setup.term.creneaux:Des blocs, et ce que coûte une coupe`,
-              text: $localize`:@@aide.setup.def.creneaux:Le solveur affecte une personne par créneau et par siège. Des vacations qui se touchent s'enchaînent librement : rien n'impose d'écart entre deux d'entre elles, et un trou plus court que la pause légale compte comme du travail. Préférez tout de même des blocs (matin, midi, après-midi, nocturne) et gardez la relève de midi comme trou planifié : c'est la pause déjeuner. Découper un après-midi en deux sessions ne réduit jamais le besoin en personnes.`,
+              text: $localize`:@@aide.setup.def.creneaux:Le calcul affecte une personne par créneau et par siège. Des vacations qui se touchent s'enchaînent librement : rien n'impose d'écart entre deux d'entre elles, et un trou plus court que la pause légale compte comme du travail. Préférez tout de même des blocs (matin, midi, après-midi, nocturne) et gardez la relève de midi comme trou planifié : c'est la pause déjeuner. Découper un après-midi en deux sessions ne réduit jamais le besoin en personnes.`,
             },
             {
               term: $localize`:@@aide.setup.term.pause:La pause légale : un trou, ou un relais`,
-              text: $localize`:@@aide.setup.def.pause:Le Code du travail impose une pause dès six heures d'affilée (quatre heures et demie pour un mineur). L'outil la reconnaît de deux manières seulement. Soit un trou d'au moins la durée réglée dans la grille, qui coupe la séquence : plus rien n'est dû. Soit un relais : un collègue du même stand tient une place pendant toute la pause. Une pause que personne ne peut prendre est un écart dur.`,
+              text: $localize`:@@aide.setup.def.pause:Le Code du travail impose une pause dès six heures d'affilée (quatre heures et demie pour un mineur). L'outil la reconnaît de deux manières seulement. Soit un trou d'au moins la durée réglée dans la grille, qui coupe la séquence : plus rien n'est dû. Soit un relais : un collègue du même stand tient un siège pendant toute la pause. Une pause que personne ne peut prendre est un écart à une règle obligatoire.`,
             },
             {
               term: $localize`:@@aide.setup.term.surPoste:Une relève enchaînée à l'après-midi reste possible`,
-              text: $localize`:@@aide.setup.def.surPoste:Une relève de 13 h à 20 h est sept heures d'affilée : elle doit une pause vers la sixième heure, et il suffit qu'un collègue tienne le stand à ce moment-là pour qu'elle soit légale. Rien à déclarer : ouvrez la place, le solveur s'en sert. Le Diagnostic nomme ensuite, dans ses Problèmes, les pauses où le relais manque. La pause est du repos, donc déduite des plafonds et de tous les compteurs d'heures.`,
+              text: $localize`:@@aide.setup.def.surPoste:Une relève de 13 h à 20 h est sept heures d'affilée : elle doit une pause vers la sixième heure, et il suffit qu'un collègue tienne le stand à ce moment-là pour qu'elle soit légale. Rien à déclarer : ouvrez un siège de relais, le calcul s'en sert. Le Diagnostic nomme ensuite, dans ses Problèmes, les pauses où le relais manque. La pause est du repos, donc déduite des plafonds et de tous les compteurs d'heures.`,
             },
             {
               term: $localize`:@@aide.setup.term.repos:Le repos hebdomadaire, lu d'un tenant`,
@@ -200,7 +200,7 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.setup.term.coupureRepas:La coupure repas, une règle à part`,
-              text: $localize`:@@aide.setup.def.coupureRepas:Elle ne se confond pas avec la pause légale, et un relais ne la lève pas. Toute personne qui travaille de part et d'autre d'une fenêtre repas doit disposer, entièrement dans cette fenêtre, d'un trou libre de la durée demandée. Commencer son service à l'ouverture de la fenêtre ou le terminer à sa fermeture ne doit rien. À savoir avant de découper : si un seul créneau couvre toute la fenêtre, son titulaire ne peut pas s'absenter, et aucune résolution n'atteindra zéro écart dur tant que la grille n'est pas recoupée.`,
+              text: $localize`:@@aide.setup.def.coupureRepas:Elle ne se confond pas avec la pause légale, et un relais ne la lève pas. Toute personne qui travaille de part et d'autre d'une fenêtre repas doit disposer, entièrement dans cette fenêtre, d'un trou libre de la durée demandée. Commencer son service à l'ouverture de la fenêtre ou le terminer à sa fermeture ne doit rien. À savoir avant de découper : si un seul créneau couvre toute la fenêtre, son titulaire ne peut pas s'absenter, et aucun calcul n'atteindra zéro écart aux règles obligatoires tant que la grille n'est pas recoupée.`,
             },
           ],
         },
@@ -209,14 +209,14 @@ export function buildSolverSections(): HelpSection[] {
           items: [
             $localize`:@@aide.setup.step1:Besoin en animateurs : les bornes disent le plancher. Sous le plancher, aucun réglage n'y changera rien.`,
             $localize`:@@aide.setup.step2:Les horaires sur la fiche de chaque stand, puis la faisabilité : le besoin fenêtre par fenêtre, la capacité jour par jour, sans calcul.`,
-            $localize`:@@aide.setup.step3:Une résolution courte, puis l'onglet Problèmes du Diagnostic : les écarts restants disent quelle règle tient les sièges vides.`,
-            $localize`:@@aide.setup.step4:Une résolution longue, une fois la configuration stable, en ne changeant qu'une chose à la fois.`,
+            $localize`:@@aide.setup.step3:Un calcul court, puis l'onglet Problèmes du Diagnostic : les écarts restants disent quelle règle tient les sièges vides.`,
+            $localize`:@@aide.setup.step4:Un calcul long, une fois la configuration stable, en ne changeant qu'une chose à la fois.`,
             $localize`:@@aide.setup.step5:Fragilité, puis Problèmes : qui est irremplaçable, et quels relais organiser avant de publier.`,
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.setup.repere:Un repère pour arbitrer : une grille dont la borne d'effectif est plus basse ne se résout pas forcément mieux. La borne dit ce qui est impossible, jamais ce qui est faisable : seule la résolution tranche.`,
+          text: $localize`:@@aide.setup.repere:Un repère pour arbitrer : une grille dont la borne d'effectif est plus basse ne se calcule pas forcément mieux. La borne dit ce qui est impossible, jamais ce qui est faisable : seul le calcul tranche.`,
         },
       ],
       links: [
@@ -237,14 +237,14 @@ export function buildSolverSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.score:Une résolution rend un score à trois composantes, de la forme « 0hard / -6675medium / -120soft ». Elles ne se compensent jamais : le solveur préfère toujours un planning meilleur en dur, quel que soit le prix payé ailleurs.`,
+          text: $localize`:@@aide.results.score:Un calcul rend un score à trois composantes, de la forme « 0hard / -6675medium / -120soft ». Elles ne se compensent jamais : le calcul préfère toujours un planning meilleur en hard, quel que soit le prix payé ailleurs.`,
         },
         {
           kind: 'definitions',
           items: [
             {
-              term: $localize`:@@aide.results.term.hard:Score dur (hard)`,
-              text: $localize`:@@aide.results.def.hard:La seule composante à regarder d'abord. À zéro, le planning est valide : toutes les places sont pourvues, aucune indisponibilité ni compétence manquante, et tout le cadre légal est respecté. Négatif, le planning n'est pas utilisable tel quel.`,
+              term: $localize`:@@aide.results.term.hard:Score hard`,
+              text: $localize`:@@aide.results.def.hard:La seule composante à regarder d'abord. À zéro, le planning est valide : tous les sièges sont pourvus, aucune indisponibilité ni compétence manquante, et tout le cadre légal est respecté. Négatif, le planning n'est pas utilisable tel quel.`,
             },
             {
               term: $localize`:@@aide.results.term.medium:Score medium`,
@@ -252,49 +252,49 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.results.term.soft:Score souple (soft)`,
-              text: $localize`:@@aide.results.def.soft:Ce qui départage deux plannings valides : rotation des stands, mixité des niveaux, équité des créneaux pénibles. Ne l'optimisez jamais avant d'avoir un dur à zéro.`,
+              text: $localize`:@@aide.results.def.soft:Ce qui départage deux plannings valides : rotation des stands, mixité des niveaux, équité des créneaux pénibles. Ne l'optimisez jamais avant d'avoir un hard à zéro.`,
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.lecture:La « Lecture du score », en tête de l'onglet Calculer et du Diagnostic et pour chaque plan comparé dans Versions du plan, dit la même chose en quelques phrases : si les règles obligatoires sont respectées, combien de places restent vides et quel jour, quelles règles pèsent le plus sur l'organisation et pour quelle part, ce qui vient d'une donnée absente et quels ajustements manuels sont en cause. Juste après une résolution, une dernière phrase dit ce qui a changé par rapport au plan d'avant. Chaque règle citée mène à son panneau dans Règles du planning, chaque jour à sa Journée ; aucune personne n'y est nommée.`,
+          text: $localize`:@@aide.results.lecture:La « Lecture du score », en tête de l'onglet Calculer et du Diagnostic et pour chaque plan comparé dans Versions du plan, dit la même chose en quelques phrases : si les règles obligatoires sont respectées, combien de places restent vides et quel jour, quelles règles pèsent le plus sur l'organisation et pour quelle part, ce qui vient d'une donnée absente et quels ajustements manuels sont en cause. Juste après un calcul, une dernière phrase dit ce qui a changé par rapport au plan d'avant. Chaque règle citée mène à son panneau dans Règles du planning, chaque jour à sa Journée ; aucune personne n'y est nommée.`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.courbe:Pendant la résolution, l'onglet Calculer trace les trois composantes en direct, chacune dans son cadre. Le haut d'un cadre est le zéro : une courbe qui vient s'y coller veut dire « plus rien à corriger à ce niveau-là ». Quand le dur est à zéro depuis plusieurs minutes et que le souple ne bouge plus, la résolution plafonne : « Arrêter le solveur » ne vous coûtera rien, un solveur arrêté enregistre et analyse ce qu'il a trouvé. Seule la résolution en cours est tracée.`,
+          text: $localize`:@@aide.results.courbe:Pendant le calcul, l'onglet Calculer trace les trois composantes en direct, chacune dans son cadre. Le haut d'un cadre est le zéro : une courbe qui vient s'y coller veut dire « plus rien à corriger à ce niveau-là ». Quand le hard est à zéro depuis plusieurs minutes et que le souple ne bouge plus, le calcul plafonne : « Arrêter le calcul » ne vous coûtera rien, un calcul arrêté enregistre et analyse ce qu'il a trouvé. Seul le calcul en cours est tracé.`,
         },
         {
           kind: 'callout',
           title: $localize`:@@aide.results.callout.title:Des points qui ne mesurent rien`,
-          text: $localize`:@@aide.results.callout.text:Une contrainte qui pénalise chaque poste faute de donnée saisie (aucun souhait déclaré, aucun référent) produit un plancher constant, parfois l'essentiel du total. Sur la page Règles du planning, une règle qui pénalise au moins 95 % de ce qu'elle évalue porte une marque dans sa colonne Écarts ; son panneau nomme la donnée manquante et renvoie vers l'écran où la saisir. Rien n'est désactivé à votre place. Comparez des scores entre deux résolutions du même jeu de données, jamais leur valeur absolue.`,
+          text: $localize`:@@aide.results.callout.text:Une contrainte qui pénalise chaque siège faute de donnée saisie (aucun souhait déclaré, aucun référent) produit un plancher constant, parfois l'essentiel du total. Sur la page Règles du planning, une règle qui pénalise au moins 95 % de ce qu'elle évalue porte une marque dans sa colonne Écarts ; son panneau nomme la donnée manquante et renvoie vers l'écran où la saisir. Rien n'est désactivé à votre place. Comparez des scores entre deux calculs du même jeu de données, jamais leur valeur absolue.`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.previousPlan:Un calcul relancé repart du plan enregistré et ne peut pas finir en dessous de lui à données égales. Il peut quand même le dégrader si le référentiel a changé entre-temps, ou si vous avez recommencé de zéro. L'onglet Calculer affiche donc le score d'avant à côté de celui d'après et signale une résolution moins bonne. Un dur toujours à zéro ne veut pas dire que rien n'a été perdu : l'écart se lit sur le medium. « Revenir au plan d'avant » remet le planning précédent ; ne tardez pas, seules les cinq dernières versions prises avant un calcul sont conservés par édition.`,
+          text: $localize`:@@aide.results.previousPlan:Un calcul relancé repart du plan enregistré et ne peut pas finir en dessous de lui à données égales. Il peut quand même le dégrader si le référentiel a changé entre-temps, ou si vous avez recommencé de zéro. L'onglet Calculer affiche donc le score d'avant à côté de celui d'après et signale un calcul moins bon. Un hard toujours à zéro ne veut pas dire que rien n'a été perdu : l'écart se lit sur le medium. « Revenir au plan d'avant » remet le planning précédent ; ne tardez pas, seules les cinq dernières versions prises avant un calcul sont conservés par édition.`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.instantanes:Un seul planning est enregistré à la fois, et chaque résolution écrase le précédent : ce sont les versions, sur la page Versions du plan, qui gardent les autres. Une version est prise automatiquement avant chaque résolution. Un plan que vous voulez garder se met de côté explicitement, avec « Enregistrer cet état » et un libellé : celle-là n'est jamais purgée, et sert de terme de comparaison. Restaurer pendant une résolution est refusé par le serveur : la résolution écraserait le plan qu'on vient de remettre en place.`,
+          text: $localize`:@@aide.results.instantanes:Un seul planning est enregistré à la fois, et chaque calcul écrase le précédent : ce sont les versions, sur la page Versions du plan, qui gardent les autres. Une version est prise automatiquement avant chaque calcul. Un plan que vous voulez garder se met de côté explicitement, avec « Enregistrer cet état » et un libellé : celle-là n'est jamais purgée, et sert de terme de comparaison. Restaurer pendant un calcul est refusé par le serveur : le calcul écraserait le plan qu'on vient de remettre en place.`,
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.results.fraicheur:Chaque version indique s'il est encore à jour. « Périmé » veut dire que les données (stands, animateurs, créneaux, paramètres, règles) ont été modifiées après la capture, et l'infobulle donne la date. Le restaurer reste possible, avec une confirmation à part : remettre ce plan en place annulerait la prise en compte de ce qui a changé depuis. Le plus souvent, mieux vaut relancer une résolution.`,
+          text: $localize`:@@aide.results.fraicheur:Chaque version indique s'il est encore à jour. « Périmé » veut dire que les données (stands, animateurs, créneaux, paramètres, règles) ont été modifiées après la capture, et l'infobulle donne la date. Le restaurer reste possible, avec une confirmation à part : remettre ce plan en place annulerait la prise en compte de ce qui a changé depuis. Le plus souvent, mieux vaut relancer un calcul.`,
         },
         {
           kind: 'definitions',
           items: [
             {
               term: $localize`:@@aide.results.term.faisabilite:Bandeau de faisabilité`,
-              text: $localize`:@@aide.results.def.faisabilite:Estimation de capacité calculée sans résoudre, en haut de l'onglet Calculer et de la page Règles du planning, qui nomme les créneaux et stands en cause. Elle est optimiste : elle ignore le découpage en vacations et le cadre légal des mineurs, donc elle peut annoncer « réalisable » un planning que le solveur n'amènera pas à zéro. L'inverse n'arrive pas : si elle signale un manque de capacité, il est réel.`,
+              text: $localize`:@@aide.results.def.faisabilite:Estimation de capacité calculée sans lancer de calcul, en haut de l'onglet Calculer et de la page Règles du planning, qui nomme les créneaux et stands en cause. Elle est optimiste : elle ignore le découpage en vacations et le cadre légal des mineurs, donc elle peut annoncer « réalisable » un planning que le calcul n'amènera pas à zéro. L'inverse n'arrive pas : si elle signale un manque de capacité, il est réel.`,
             },
             {
               term: $localize`:@@aide.results.term.problemes:Diagnostic, onglet Problèmes`,
-              text: $localize`:@@aide.results.def.problemes:La liste complète et hiérarchisée des causes. Elle mêle deux sources : les infaisabilités structurelles, calculées sans résolution et visibles dès la saisie (capacité insuffisante sur une tranche, typologie que personne ne maîtrise, stand réservé aux majeurs sans majeur disponible), et les règles en défaut de la dernière analyse. Chaque ligne pointe vers l'écran où corriger. C'est le premier écran à ouvrir quand une résolution ne donne pas zéro, et un bon réflexe avant même de lancer la première.`,
+              text: $localize`:@@aide.results.def.problemes:La liste complète et hiérarchisée des causes. Elle mêle deux sources : les infaisabilités structurelles, calculées sans lancer de calcul et visibles dès la saisie (capacité insuffisante sur une tranche, typologie que personne ne maîtrise, stand réservé aux majeurs sans majeur disponible), et les règles en défaut de la dernière analyse. Chaque ligne pointe vers l'écran où corriger. C'est le premier écran à ouvrir quand un calcul ne donne pas zéro, et un bon réflexe avant même de lancer la première.`,
             },
             {
               term: $localize`:@@aide.results.term.contraintes:Page Règles du planning`,
-              text: $localize`:@@aide.results.def.contraintes:Le catalogue des règles, onglet « Liste des règles », en trois blocs (Obligations légales, Politique de l'organisation, Avancé), chaque règle sur une ligne avec son fondement, son état, ses réglages et le résultat de la dernière analyse : combien de fois elle n'est pas respectée, et le détail des écarts dans son panneau. C'est ce qui transforme « -14 hard » en « quatorze postes non pourvus sur tel stand ».`,
+              text: $localize`:@@aide.results.def.contraintes:Le catalogue des règles, onglet « Liste des règles », en trois blocs (Obligations légales, Politique de l'organisation, Avancé), chaque règle sur une ligne avec son fondement, son état, ses réglages et le résultat de la dernière analyse : combien de fois elle n'est pas respectée, et le détail des écarts dans son panneau. C'est ce qui transforme « -14 hard » en « quatorze sièges non pourvus sur tel stand ».`,
             },
             {
               term: $localize`:@@aide.results.term.stabilite:Stabilité du plan publié`,
@@ -302,11 +302,11 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.results.term.recalculApresPublication:Recalculer après une publication`,
-              text: $localize`:@@aide.results.def.recalculApresPublication:Dès qu'un planning est publié, le calcul se fait en deux étapes dans le même job : d'abord trouver un planning sans écart dur, sans tenir compte de la stabilité, puis un polissage qui ramène sur leur siège publié autant de personnes que les règles obligatoires et le temps restant le permettent. Sans cela, la stabilité pouvait empêcher d'atteindre zéro en dur. Le récapitulatif du calcul dit combien de places publiées la seconde étape a rendues à leur titulaire. Resserrer une règle après publication, comme allumer la règle obligatoire des jours d'affilée ou baisser un seuil, déplace forcément du monde, et la prochaine publication préviendra chacun. Pour déplacer moins de monde, resserrez avant la première publication, ou verrouillez les journées qui ne doivent plus bouger.`,
+              text: $localize`:@@aide.results.def.recalculApresPublication:Dès qu'un planning est publié, le calcul se fait en deux étapes dans le même job : d'abord trouver un planning sans écart aux règles obligatoires, sans tenir compte de la stabilité, puis un polissage qui ramène sur leur siège publié autant de personnes que les règles obligatoires et le temps restant le permettent. Sans cela, la stabilité pouvait empêcher d'atteindre zéro en hard. Le récapitulatif du calcul dit combien de sièges publiés la seconde étape a rendues à leur titulaire. Resserrer une règle après publication, comme allumer la règle obligatoire des jours d'affilée ou baisser un seuil, déplace forcément du monde, et la prochaine publication préviendra chacun. Pour déplacer moins de monde, resserrez avant la première publication, ou verrouillez les journées qui ne doivent plus bouger.`,
             },
             {
               term: $localize`:@@aide.results.term.pourquoiLui:« Expliquer »`,
-              text: $localize`:@@aide.results.def.pourquoiLui:« Expliquer », sur le siège d'un animateur affecté, explique cette affectation précise : les règles respectées ou non pour ce poste, dans le panneau du siège de la page Planning. « Remplacer » cherche aussi qui pourrait le remplacer, et ne propose que les remplacements qui n'enfreignent aucune règle obligatoire, chacun avec son effet sur le score. La recherche est bornée et annonce combien de candidats elle a évalués : une liste courte ne prouve pas qu'il n'existe rien d'autre.`,
+              text: $localize`:@@aide.results.def.pourquoiLui:« Expliquer », sur le siège d'un animateur affecté, explique cette affectation précise : les règles respectées ou non pour ce siège, dans le panneau du siège de la page Planning. « Remplacer » cherche aussi qui pourrait le remplacer, et ne propose que les remplacements qui n'enfreignent aucune règle obligatoire, chacun avec son effet sur le score. La recherche est bornée et annonce combien de candidats elle a évalués : une liste courte ne prouve pas qu'il n'existe rien d'autre.`,
             },
           ],
         },
@@ -329,7 +329,7 @@ export function buildSolverSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.tuning.order:Réglez toujours dans cet ordre : d'abord les données, ensuite la durée de résolution, et seulement en dernier les contraintes. Désactiver une règle est un outil de diagnostic, pas une méthode de production.`,
+          text: $localize`:@@aide.tuning.order:Réglez toujours dans cet ordre : d'abord les données, ensuite la durée de calcul, et seulement en dernier les contraintes. Désactiver une règle est un outil de diagnostic, pas une méthode de production.`,
         },
         {
           kind: 'paragraph',
@@ -339,16 +339,16 @@ export function buildSolverSections(): HelpSection[] {
           kind: 'definitions',
           items: [
             {
-              term: $localize`:@@aide.tuning.term.postesVides:Des postes restent non pourvus`,
+              term: $localize`:@@aide.tuning.term.postesVides:Des sièges restent non pourvus`,
               text: $localize`:@@aide.tuning.def.postesVides:Regardez d'abord le besoin en animateurs : si l'effectif saisi est sous le minimum estimé, il manque des animateurs, pas du temps de calcul. Sinon, l'onglet Problèmes du Diagnostic dit quels créneaux sont concernés : c'est souvent une poignée de créneaux de pointe, un stand ouvert par erreur, ou une typologie que presque personne ne maîtrise.`,
             },
             {
-              term: $localize`:@@aide.tuning.term.plateau:Le score dur stagne près de zéro`,
-              text: $localize`:@@aide.tuning.def.plateau:C'est le cas typique où allonger la durée paie : doublez-la et relancez. Si deux résolutions longues s'arrêtent exactement au même score, c'est la structure qui bloque : identifiez la contrainte en défaut et regardez ses écarts un par un.`,
+              term: $localize`:@@aide.tuning.term.plateau:Le score hard stagne près de zéro`,
+              text: $localize`:@@aide.tuning.def.plateau:C'est le cas typique où allonger la durée paie : doublez-la et relancez. Si deux calculs longs s'arrêtent exactement au même score, c'est la structure qui bloque : identifiez la contrainte en défaut et regardez ses écarts un par un.`,
             },
             {
               term: $localize`:@@aide.tuning.term.legal:Les écarts portent sur le temps de travail`,
-              text: $localize`:@@aide.tuning.def.legal:Les plafonds hebdomadaires et le repos entre journées se heurtent au découpage. Revoyez la grille plutôt que les plafonds légaux. Quand une séquence de plus de six heures bloque, la réponse est presque toujours une place de plus sur le stand à l'heure de la pause, ou un trou dans la grille, plutôt qu'un plafond relevé.`,
+              text: $localize`:@@aide.tuning.def.legal:Les plafonds hebdomadaires et le repos entre journées se heurtent au découpage. Revoyez la grille plutôt que les plafonds légaux. Quand une séquence de plus de six heures bloque, la réponse est presque toujours un siège de plus sur le stand à l'heure de la pause, ou un trou dans la grille, plutôt qu'un plafond relevé.`,
             },
             {
               term: $localize`:@@aide.tuning.term.mineurs:Les écarts concernent les mineurs`,
@@ -356,25 +356,25 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.tuning.term.adhoc:Le planning est devenu infaisable après une modification`,
-              text: $localize`:@@aide.tuning.def.adhoc:Cherchez du côté des ajustements manuels et des verrouillages ajoutés depuis la dernière résolution réussie : ils ont le poids d'une contrainte obligatoire. Supprimez temporairement le dernier ajout et relancez pour confirmer. Si deux ajustements se contredisent franchement, l'onglet Problèmes du Diagnostic les nomme sans aucune résolution.`,
+              text: $localize`:@@aide.tuning.def.adhoc:Cherchez du côté des ajustements manuels et des verrouillages ajoutés depuis le dernier calcul réussi : ils ont le poids d'une contrainte obligatoire. Supprimez temporairement le dernier ajout et relancez pour confirmer. Si deux ajustements se contredisent franchement, l'onglet Problèmes du Diagnostic les nomme sans aucun calcul.`,
             },
             {
               term: $localize`:@@aide.tuning.term.gelerBloc:Une part du planning est acquise et ralentit la recherche`,
-              text: $localize`:@@aide.tuning.def.gelerBloc:Le montage et le démontage sont volumineux et sans difficulté, mais le solveur y consacre une part de ses mouvements proportionnelle à leur nombre de places. Une fois qu'une résolution les a correctement pourvus, posez un verrouillage de type Stand : les places restent au planning, nominatives et comptées dans les plafonds légaux, mais le solveur concentre son budget ailleurs. À ne faire qu'après vérification, puisque le verrou garde ces personnes sur ces places ; il se retire à tout moment.`,
+              text: $localize`:@@aide.tuning.def.gelerBloc:Le montage et le démontage sont volumineux et sans difficulté, mais le calcul y consacre une part de ses mouvements proportionnelle à leur nombre de sièges. Une fois qu'un calcul les a correctement pourvus, posez un verrouillage de type Stand : les places restent au planning, nominatives et comptées dans les plafonds légaux, mais le calcul concentre son budget ailleurs. À ne faire qu'après vérification, puisque le verrou garde ces personnes sur ces sièges ; il se retire à tout moment.`,
             },
             {
               term: $localize`:@@aide.tuning.term.incremental:Un changement tombe après validation du planning`,
-              text: $localize`:@@aide.tuning.def.incremental:Ne relancez pas une résolution complète : « Corriger après un changement » repart du planning enregistré, garde tout ce qui reste valable et ne recalcule que les postes qu'un changement a invalidés, plus ceux restés vides. Vous pouvez rouvrir davantage en désignant un animateur, une journée ou un stand. Saisissez d'abord l'indisponibilité, puis replanifiez : c'est elle qui ouvre les postes concernés.`,
+              text: $localize`:@@aide.tuning.def.incremental:Ne relancez pas un calcul complet : « Corriger après un changement » repart du planning enregistré, garde tout ce qui reste valable et ne recalcule que les sièges qu'un changement a invalidés, plus ceux restés vides. Vous pouvez rouvrir davantage en désignant un animateur, une journée ou un stand. Saisissez d'abord l'indisponibilité, puis replanifiez : c'est elle qui ouvre les sièges concernés.`,
             },
             {
               term: $localize`:@@aide.tuning.term.mediumEleve:Le score medium ou souple paraît énorme`,
-              text: $localize`:@@aide.tuning.def.mediumEleve:Vérifiez d'abord qu'il ne s'agit pas d'un plancher lié à une donnée absente (souhaits, niveau référent). Enrichir les compétences et les souhaits améliore ces composantes bien plus que n'importe quel réglage du solveur.`,
+              text: $localize`:@@aide.tuning.def.mediumEleve:Vérifiez d'abord qu'il ne s'agit pas d'un plancher lié à une donnée absente (souhaits, niveau référent). Enrichir les compétences et les souhaits améliore ces composantes bien plus que n'importe quel réglage du calcul.`,
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.tuning.method:Ne changez qu'une chose à la fois entre deux résolutions, et relancez toujours sur la même durée pour que les scores restent comparables. Le nombre de postes affiché en haut de l'onglet Calculer permet de vérifier qu'une modification de données a bien eu l'effet attendu, avant même de relancer.`,
+          text: $localize`:@@aide.tuning.method:Ne changez qu'une chose à la fois entre deux calculs, et relancez toujours sur la même durée pour que les scores restent comparables. Le nombre de sièges affiché en haut de l'onglet Calculer permet de vérifier qu'une modification de données a bien eu l'effet attendu, avant même de relancer.`,
         },
       ],
       links: [
@@ -393,12 +393,12 @@ export function buildSolverSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.adHoc.intro:Un ajustement manuel est une exception que vous saisissez sur vos propres données, à côté des règles du catalogue. Il se saisit sur le premier onglet de la page Règles du planning, qui porte aussi les verrouillages et les consignes. Il n'en reste que trois types : l'incompatibilité est appliquée au même niveau que le cadre légal, le solveur ne la contournera jamais, quitte à rendre un planning en défaut ; l'affinité et l'arrivée groupée sont des préférences. Chacun se saisit avec une raison, lisible partout où l'ajustement est cité. L'affectation forcée et l'indisponibilité forcée n'existent plus depuis la 4.0 : voir « Comment faire sans affectation forcée ».`,
+          text: $localize`:@@aide.adHoc.intro:Un ajustement manuel est une exception que vous saisissez sur vos propres données, à côté des règles du catalogue. Il se saisit sur le premier onglet de la page Règles du planning, qui porte aussi les verrouillages et les consignes. Il n'en reste que trois types : l'incompatibilité est appliquée au même niveau que le cadre légal, le calcul ne la contournera jamais, quitte à rendre un planning en défaut ; l'affinité et l'arrivée groupée sont des préférences. Chacun se saisit avec une raison, lisible partout où l'ajustement est cité. L'affectation forcée et l'indisponibilité forcée n'existent plus depuis la 4.0 : voir « Comment faire sans affectation forcée ».`,
         },
         {
           kind: 'callout',
           title: $localize`:@@aide.adHoc.callout.title:Ajustement manuel ou verrouillage ?`,
-          text: $localize`:@@aide.adHoc.callout.text:Les deux retirent de la liberté au solveur, mais pas au même moment. Un ajustement manuel est une règle sur mesure, posée avant le calcul, qui dit qui ne doit pas travailler avec qui : « ces deux-là ne travaillent pas ensemble ». Le solveur en tient compte à chaque résolution, y compris en repartant de zéro. Un verrouillage est un geste sur un plan déjà calculé : il conserve ce qu'une résolution a produit pour que la suivante n'y touche plus ; il ne dit rien de ce qui devrait s'y trouver, et ne verrouille jamais une place vide. En pratique : pour interdire que deux personnes travaillent ensemble, un ajustement ; pour garder quelqu'un sur un créneau ou protéger une partie validée, un verrouillage ; pour écarter quelqu'un d'un jour, les indisponibilités de sa fiche.`,
+          text: $localize`:@@aide.adHoc.callout.text:Les deux retirent de la liberté au calcul, mais pas au même moment. Un ajustement manuel est une règle sur mesure, posée avant le calcul, qui dit qui ne doit pas travailler avec qui : « ces deux-là ne travaillent pas ensemble ». Le calcul en tient compte à chaque calcul, y compris en repartant de zéro. Un verrouillage est un geste sur un plan déjà calculé : il conserve ce qu'un calcul a produit pour que la suivante n'y touche plus ; il ne dit rien de ce qui devrait s'y trouver, et ne verrouille jamais un siège vide. En pratique : pour interdire que deux personnes travaillent ensemble, un ajustement ; pour garder quelqu'un sur un créneau ou protéger une partie validée, un verrouillage ; pour écarter quelqu'un d'un jour, les indisponibilités de sa fiche.`,
         },
         {
           kind: 'definitions',
@@ -409,11 +409,11 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.adHoc.term.affinite:Affinité (paire à privilégier)`,
-              text: $localize`:@@aide.adHoc.def.affinite:Une préférence, pas une règle obligatoire : elle est récompensée chaque fois que les deux personnes tiennent un poste sur le même stand au même créneau, sans rien forcer.`,
+              text: $localize`:@@aide.adHoc.def.affinite:Une préférence, pas une règle obligatoire : elle est récompensée chaque fois que les deux personnes tiennent un siège sur le même stand au même créneau, sans rien forcer.`,
             },
             {
               term: $localize`:@@aide.adHoc.term.arriveeGroupee:Arrivée groupée (covoiturage)`,
-              text: $localize`:@@aide.adHoc.def.arriveeGroupee:De 2 à 4 personnes qui arrivent et repartent ensemble. Une préférence, pas une règle obligatoire : le solveur cherche à leur donner les mêmes jours, et des premières arrivées et derniers départs à la tolérance près (réglage « Tolérance d'une arrivée groupée », 30 min par défaut, sur la ligne de la règle dans Règles du planning, onglet Liste des règles). Au-delà, chaque minute d'écart et chaque jour où un membre travaille sans les autres coûtent. Chacun peut tenir un stand différent : elle ne désigne ni créneau ni stand. Elle naît le plus souvent d'une demande « Je viens avec… » envoyée depuis l'onglet Covoiturage de l'espace et validée dans Animateurs, onglet Disponibilités, sous-onglet Covoiturage ; elle se crée aussi à la main ici. Celle qui vient d'une demande validée ne se modifie ni ne se supprime ici : ses boutons sont grisés et mènent à Disponibilités, onglet Covoiturage, où l'annuler prévient le groupe ; celle écrite à la main reste modifiable. Elle est refusée si deux de ses membres forment une incompatibilité sans stand ni créneau : on ne fait pas arriver ensemble deux personnes qu'on refuse de faire travailler ensemble.`,
+              text: $localize`:@@aide.adHoc.def.arriveeGroupee:De 2 à 4 personnes qui arrivent et repartent ensemble. Une préférence, pas une règle obligatoire : le calcul cherche à leur donner les mêmes jours, et des premières arrivées et derniers départs à la tolérance près (réglage « Tolérance d'une arrivée groupée », 30 min par défaut, sur la ligne de la règle dans Règles du planning, onglet Liste des règles). Au-delà, chaque minute d'écart et chaque jour où un membre travaille sans les autres coûtent. Chacun peut tenir un stand différent : elle ne désigne ni créneau ni stand. Elle naît le plus souvent d'une demande « Je viens avec… » envoyée depuis l'onglet Covoiturage de l'espace et validée dans Animateurs, onglet Disponibilités, sous-onglet Covoiturage ; elle se crée aussi à la main ici. Celle qui vient d'une demande validée ne se modifie ni ne se supprime ici : ses boutons sont grisés et mènent à Disponibilités, onglet Covoiturage, où l'annuler prévient le groupe ; celle écrite à la main reste modifiable. Elle est refusée si deux de ses membres forment une incompatibilité sans stand ni créneau : on ne fait pas arriver ensemble deux personnes qu'on refuse de faire travailler ensemble.`,
             },
           ],
         },
@@ -442,7 +442,7 @@ export function buildSolverSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.adHoc.apres:Quand une résolution se termine malgré tout en défaut, l'onglet Problèmes du Diagnostic nomme les ajustements que le solveur n'a pas pu honorer, avec le nombre d'écarts de chacun. C'est ce qui distingue « le solveur n'y arrive pas » de « ces trois exceptions-là sont à arbitrer ».`,
+          text: $localize`:@@aide.adHoc.apres:Quand un calcul se termine malgré tout en défaut, l'onglet Problèmes du Diagnostic nomme les ajustements que le calcul n'a pas pu honorer, avec le nombre d'écarts de chacun. C'est ce qui distingue « le calcul n'y arrive pas » de « ces trois exceptions-là sont à arbitrer ».`,
         },
         {
           kind: 'paragraph',
@@ -450,7 +450,7 @@ export function buildSolverSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.consignesSolveur.selection:Sur les onglets Ajustements et Verrouillages, cochez plusieurs lignes (« Tout sélectionner » suit le filtre, Espace coche la ligne au clavier) pour les supprimer ou les déverrouiller d'un geste, après une seule confirmation. Chaque ligne part seule : un refus, celui d'une résolution en cours par exemple, n'arrête pas les autres, et le message final dit ce qui est passé et ce qui a été refusé. Une arrivée groupée issue d'un covoiturage ne se coche pas.`,
+          text: $localize`:@@aide.consignesSolveur.selection:Sur les onglets Ajustements et Verrouillages, cochez plusieurs lignes (« Tout sélectionner » suit le filtre, Espace coche la ligne au clavier) pour les supprimer ou les déverrouiller d'un geste, après une seule confirmation. Chaque ligne part seule : un refus, celui d'un calcul en cours par exemple, n'arrête pas les autres, et le message final dit ce qui est passé et ce qui a été refusé. Une arrivée groupée issue d'un covoiturage ne se coche pas.`,
         },
         {
           kind: 'paragraph',
@@ -478,7 +478,7 @@ export function buildSolverSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.sansForcee.quand:Les affectations et indisponibilités forcées d'avant la 4.0 ont été converties à la migration : un verrou animateur + créneau sur la place tenue, un jour indisponible sur la fiche. Ce qui ne se convertissait pas (une indisponibilité visant un stand, une affectation que personne ne tenait) a été signalé au démarrage par la 4.x et n'est plus gardé depuis la 5.0. Un verrou conserve ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau.`,
+          text: $localize`:@@aide.sansForcee.quand:Les affectations et indisponibilités forcées d'avant la 4.0 ont été converties à la migration : un verrou animateur + créneau sur le siège tenu, un jour indisponible sur la fiche. Ce qui ne se convertissait pas (une indisponibilité visant un stand, une affectation que personne ne tenait) a été signalé au démarrage par la 4.x et n'est plus gardé depuis la 5.0. Un verrou conserve ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau.`,
         },
       ],
       links: [lienVerrouillages(), lienAjustements()],

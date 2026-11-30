@@ -56,7 +56,7 @@ export function resumeRelance(
   }
   if (rapport.sansPoste.length > 0) {
     details.push(
-      $localize`:@@animateurs.relancer.sansPoste:Sans poste au planning publié : ${noms(rapport.sansPoste)}:noms:`,
+      $localize`:@@animateurs.relancer.sansPoste:Sans siège au planning publié : ${noms(rapport.sansPoste)}:noms:`,
     );
   }
   if (rapport.echecs.length > 0) {
@@ -81,5 +81,5 @@ export function resumeRelance(
 /** The same report without a single name: counts only, for the persisted journal. */
 function comptes(rapport: RapportRelance): string {
   const refusedCount = rapport.adresseRefusee.length;
-  return $localize`:@@animateurs.relancer.journal:${rapport.dejaConfirmes.length}:confirmes: déjà confirmé(s), ${rapport.dejaRelancesPourCettePublication.length}:relances: déjà relancé(s), ${rapport.sansEmail.length}:sansEmail: sans adresse, ${rapport.sansPoste.length}:sansPoste: sans poste, ${rapport.echecs.length}:echecs: en échec, ${refusedCount}:adresseRefusee: adresse(s) refusée(s)`;
+  return $localize`:@@animateurs.relancer.journal:${rapport.dejaConfirmes.length}:confirmes: déjà confirmé(s), ${rapport.dejaRelancesPourCettePublication.length}:relances: déjà relancé(s), ${rapport.sansEmail.length}:sansEmail: sans adresse, ${rapport.sansPoste.length}:sansPoste: sans siège, ${rapport.echecs.length}:echecs: en échec, ${refusedCount}:adresseRefusee: adresse(s) refusée(s)`;
 }

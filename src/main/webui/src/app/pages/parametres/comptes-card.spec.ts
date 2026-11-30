@@ -187,7 +187,7 @@ describe('ComptesCard', () => {
     for (const [role, sentence] of [
       ['RH', 'rapport de conformité'],
       ['LECTEUR', 'sans rien modifier'],
-      ['RESPONSABLE_STAND', 'places à pourvoir'],
+      ['RESPONSABLE_STAND', 'sièges à pourvoir'],
     ] as const) {
       card['role'].set(role);
       fixture.detectChanges();

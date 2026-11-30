@@ -125,5 +125,5 @@ export class DetailDialog {
 
   protected readonly closeLabel = $localize`:@@violationDetails.close:Fermer`;
   protected readonly editLabel = $localize`:@@common.edit:Modifier`;
-  protected readonly lockedTooltip = $localize`:@@detail.lockedBySolver:Modification impossible pendant une résolution du solveur.`;
+  protected readonly lockedTooltip = $localize`:@@detail.lockedBySolver:La saisie est suspendue pendant le calcul.`;
 }

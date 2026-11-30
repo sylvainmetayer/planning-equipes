@@ -855,7 +855,7 @@ public class AnimateurCsvImportService {
         }
         ReferenceUsage usage = usages.forAnimateurs(toDelete);
         return "Remplacement complet : " + toDelete.size() + " animateur(s) absent(s) du fichier "
-                + "seront supprimés. Cela libère " + usage.affectations() + " place(s) du planning "
+                + "seront supprimés. Cela libère " + usage.affectations() + " siège(s) du planning "
                 + "persisté, supprime " + usage.verrouillages() + " verrouillage(s) et retire ces "
                 + "personnes de " + usage.contraintesAdHoc() + " contrainte(s) ad hoc. La "
                 + "suppression emporte aussi, définitivement, ce qu'elles ont saisi : déclaration "

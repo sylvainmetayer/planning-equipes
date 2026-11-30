@@ -686,7 +686,7 @@ public class PauseAnalyzer {
                 + ".";
         return (relaisManquants > 0
                         ? base
-                                + " Ouvrez une place de plus sur le stand à ce moment-là, ou coupez la séquence par un trou."
+                                + " Ouvrez un siège de plus sur le stand à ce moment-là, ou coupez la séquence par un trou."
                         : base)
                 + repas;
     }

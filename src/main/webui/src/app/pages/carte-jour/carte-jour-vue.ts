@@ -146,7 +146,7 @@ export class CarteJourView {
   protected readonly compteursLabel = computed(() => {
     const { standsOuverts, standsTotal, pourvus, sieges } = this.instant().compteurs;
     const heure = this.instant().heure;
-    return $localize`:@@carteJour.compteurs:À ${heure}:heure: : ${standsOuverts}:ouverts: stand(s) ouvert(s) sur ${standsTotal}:total:, ${pourvus}:pourvus: place(s) pourvue(s) sur ${sieges}:sieges:`;
+    return $localize`:@@carteJour.compteurs:À ${heure}:heure: : ${standsOuverts}:ouverts: stand(s) ouvert(s) sur ${standsTotal}:total:, ${pourvus}:pourvus: siège(s) pourvu(s) sur ${sieges}:sieges:`;
   });
 
   /** Said separately from the counters: it is the line the reader is looking for. */

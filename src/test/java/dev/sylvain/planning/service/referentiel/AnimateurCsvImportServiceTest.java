@@ -1087,7 +1087,7 @@ class AnimateurCsvImportServiceTest {
         assertThat(rapport.warnings())
                 .anySatisfy(avis -> assertThat(avis)
                         .contains("Remplacement complet")
-                        .contains("place(s) du planning persisté")
+                        .contains("siège(s) du planning persisté")
                         .contains("déclaration de disponibilités")
                         .contains("accusé de réception")
                         .contains("code d'accès à l'espace animateur"));

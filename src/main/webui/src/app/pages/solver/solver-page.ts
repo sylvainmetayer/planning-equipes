@@ -483,7 +483,7 @@ export class SolverPage implements OnInit {
       if (job && !job.mine) {
         const description = untracked(() => this.jobs.activeJobDescription());
         this.output.set(
-          $localize`:@@solver.lockedByOther:${description}:description: Les actions du solveur sont verrouillées jusqu'à la fin.`,
+          $localize`:@@solver.lockedByOther:${description}:description: La saisie est suspendue pendant le calcul.`,
         );
       }
     });
@@ -513,7 +513,7 @@ export class SolverPage implements OnInit {
     }
     return this.jobs.activeJob()
       ? this.jobs.activeJobDescription()
-      : $localize`:@@solver.locked.unknown:L'état du solveur n'est pas encore connu : les actions se débloquent dès la première réponse du serveur.`;
+      : $localize`:@@solver.locked.unknown:L'état du calcul n'est pas encore connu : les actions se débloquent dès la première réponse du serveur.`;
   });
 
   /**
@@ -580,7 +580,7 @@ export class SolverPage implements OnInit {
     this.output.set(
       enFile
         ? $localize`:@@solver.incremental.planning:Planification de la replanification incrémentale...`
-        : $localize`:@@solver.incremental.submitting:Envoi de la replanification incrémentale au solveur...`,
+        : $localize`:@@solver.incremental.submitting:Envoi du calcul incrémental...`,
     );
     try {
       // No duration passed on purpose: the server applies its own short budget,
@@ -589,7 +589,7 @@ export class SolverPage implements OnInit {
       this.output.set(
         enFile
           ? $localize`:@@solver.incremental.planned:Replanification planifiée : elle démarrera d'elle-même sur cette édition dès que la tâche en cours sera terminée.`
-          : $localize`:@@solver.incremental.submitted:Replanification incrémentale en cours : seuls les postes rouverts sont recalculés.`,
+          : $localize`:@@solver.incremental.submitted:Replanification incrémentale en cours : seuls les sièges rouverts sont recalculés.`,
       );
     } catch (error) {
       this.output.set(errorPrefix(error));
@@ -827,7 +827,7 @@ export class SolverPage implements OnInit {
     return (
       (await this.confirm.ask({
         title: $localize`:@@solver.verification.confirm.title:Interrompre la vérification du besoin ?`,
-        message: $localize`:@@solver.verification.confirm.message:Une vérification du besoin tourne avec ${effectif}:effectif: personnes. Le solveur ne fait qu'un calcul à la fois : lancer cette résolution l'interrompra, et la vérification se terminera en échec.`,
+        message: $localize`:@@solver.verification.confirm.message:Une vérification du besoin tourne avec ${effectif}:effectif: personnes. Un seul calcul tourne à la fois : lancer ce calcul l'interrompra, et la vérification se terminera en échec.`,
         confirmLabel: $localize`:@@solver.verification.confirm.action:Lancer et interrompre`,
         danger: true,
       })) === true
@@ -841,8 +841,8 @@ export class SolverPage implements OnInit {
     }
     const message =
       bloquantes.length === 1
-        ? $localize`:@@solver.bloquantes.confirm.message.une:Un problème rend ce planning impossible à résoudre sans écart : le calcul finira avec un score dur négatif quel que soit le temps qu'il tourne.`
-        : $localize`:@@solver.bloquantes.confirm.message.plusieurs:${bloquantes.length}:count: problèmes rendent ce planning impossible à résoudre sans écart : le calcul finira avec un score dur négatif quel que soit le temps qu'il tourne.`;
+        ? $localize`:@@solver.bloquantes.confirm.message.une:Un problème rend ce planning impossible à calculer sans écart : le calcul finira avec des écarts aux règles obligatoires quel que soit le temps qu'il tourne.`
+        : $localize`:@@solver.bloquantes.confirm.message.plusieurs:${bloquantes.length}:count: problèmes rendent ce planning impossible à calculer sans écart : le calcul finira avec des écarts aux règles obligatoires quel que soit le temps qu'il tourne.`;
     return (
       (await this.confirm.ask({
         title: $localize`:@@solver.bloquantes.confirm.title:Lancer malgré un problème bloquant ?`,
@@ -859,7 +859,7 @@ export class SolverPage implements OnInit {
     this.output.set(
       enFile
         ? $localize`:@@solver.planning:Planification du calcul...`
-        : $localize`:@@solver.submitting:Envoi du calcul au solveur en arrière-plan...`,
+        : $localize`:@@solver.submitting:Envoi du calcul en arrière-plan...`,
     );
     this.feasibility.set(null);
     this.hardScore.set(null);
@@ -898,9 +898,9 @@ export class SolverPage implements OnInit {
       return;
     }
     await this.stopJob({
-      title: $localize`:@@solver.arreter:Arrêter le solveur`,
+      title: $localize`:@@solver.arreter:Arrêter le calcul`,
       message: $localize`:@@solver.arreterConfirm:Arrêter ${job.label}:jobLabel: en cours ? Le résultat partiel sera tout de même analysé et enregistré.`,
-      confirmLabel: $localize`:@@solver.arreter:Arrêter le solveur`,
+      confirmLabel: $localize`:@@solver.arreter:Arrêter le calcul`,
       danger: true,
     });
   }
@@ -1008,8 +1008,8 @@ export class SolverPage implements OnInit {
     // this one panel. The full object stays available on the Débogage page.
     this.output.set(
       diagnostic.faisabilite?.feasible === false
-        ? $localize`:@@solver.solved.infeasible:Résolution terminée : le planning n'est pas encore faisable, les écarts sont détaillés ci-dessus.`
-        : $localize`:@@solver.solved.feasible:Résolution terminée : le planning est faisable.`,
+        ? $localize`:@@solver.solved.infeasible:Calcul terminé : le planning n'est pas encore faisable, les écarts sont détaillés ci-dessus.`
+        : $localize`:@@solver.solved.feasible:Calcul terminé : le planning est faisable.`,
     );
     // SolverJobService.reportFinishedJob already raised the feasibility
     // notification (it must run whether or not this page is mounted); this

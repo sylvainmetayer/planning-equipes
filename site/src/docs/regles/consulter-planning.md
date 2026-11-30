@@ -35,6 +35,6 @@ Une ligne par animateur, une colonne par journée (comme dans la vue Stand). Cha
 
 ## Carte
 
-La journée sur la carte des lieux, avec un curseur temporel. Chaque lieu est coloré selon que ses stands y sont ouverts et pourvus, ouverts avec des places vides, ou ouverts sans personne, et porte le nombre de personnes présentes à cette heure-là. Une grille lieu × tranche horaire (ou lieu × jour, au pic de chaque journée) dit combien de monde se trouve où, pour dimensionner l'encadrement et la logistique d'un lieu.
+La journée sur la carte des lieux, avec un curseur temporel. Chaque lieu est coloré selon que ses stands y sont ouverts et pourvus, ouverts avec des sièges vides, ou ouverts sans personne, et porte le nombre de personnes présentes à cette heure-là. Une grille lieu × tranche horaire (ou lieu × jour, au pic de chaque journée) dit combien de monde se trouve où, pour dimensionner l'encadrement et la logistique d'un lieu.
 
 Le planning par typologie, les pauses et repas et la synthèse par personne ne sont plus sur cette page : ils sont dans les onglets *Besoin en animateurs*, *Repas et pauses* et *Charge* du Diagnostic. Ce qui a bougé depuis la dernière publication se lit dans *Diffuser*, onglet *Envoyer*, et ce que le dernier calcul a réécrit dans le résultat de l'onglet *Calculer*.

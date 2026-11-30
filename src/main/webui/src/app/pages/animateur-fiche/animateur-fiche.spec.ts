@@ -208,7 +208,7 @@ describe('nowAndNext', () => {
   it('says the seat held now on the today of the server, else the next one the server says is ahead', () => {
     expect(nowAndNext([seat, later], '2027-08-10', '11:00')).toBe('En ce moment : Tir 10:00–12:00');
     expect(nowAndNext([seat, later], '2027-08-10', '12:30')).toBe(
-      'Prochain poste : Tir 14:00–18:00, mercredi 11 août',
+      'Prochain siège : Tir 14:00–18:00, mercredi 11 août',
     );
     expect(nowAndNext([seat], '2027-08-10', '12:30')).toBe('');
   });

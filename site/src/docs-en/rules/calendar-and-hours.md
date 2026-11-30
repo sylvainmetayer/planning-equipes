@@ -31,6 +31,6 @@ A stand's hours are set on its fiche (*Stands*, then its name), and nowhere else
 - Its **recurring model**, at the top, says its normal regime ("every Saturday and Sunday from 10 am to 6 pm, headcount 2"); once saved, it is laid as plages on the days of the event.
 - Its **dated plages**, below, are what the solve reads: one line per opening or closure, marked *model* or *entered* (added by hand). You add one, remove a plage or a whole day, and a plage laid by the model then removed by hand does not come back until the model changes. On a day with no plage, the stand is open all day.
 - The fiche says how many open days and seats the stand carries, before any solve. A stand never open or a window outside every timeslot is counted on the home screen and in the calendar check.
-- If someone edited the stand in the meantime, saving the model offers to reload or overwrite knowingly.
+- If someone edited the stand in the meantime, saving the model offers to refresh or overwrite knowingly.
 
 An order or a heatwave that closes stands is laid by a consigne, not by editing the grid: [Apply a consigne from the authority](appliquer-une-consigne.md).

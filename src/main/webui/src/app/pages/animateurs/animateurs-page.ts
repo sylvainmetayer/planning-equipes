@@ -671,7 +671,7 @@ export class AnimateursPage implements OnInit {
    * `main.ts` has loaded the translations.
    */
   protected confirmationAide(): string {
-    return $localize`:@@animateurs.confirmation.aide:Ce que l'animateur a répondu.\n• Relancé : un seul rappel, de nuit ou à la main.\n• — : aucun poste au planning publié.\nRepublier ne remet à « silencieux » que ceux dont le planning a changé.`;
+    return $localize`:@@animateurs.confirmation.aide:Ce que l'animateur a répondu.\n• Relancé : un seul rappel, de nuit ou à la main.\n• — : aucun siège au planning publié.\nRepublier ne remet à « silencieux » que ceux dont le planning a changé.`;
   }
 
   /** Wording of the acknowledgement column, and the text its quick filter matches on. */
@@ -859,7 +859,7 @@ export class AnimateursPage implements OnInit {
         ? []
         : [
             {
-              title: $localize`:@@animateurs.column.postes:Postes`,
+              title: $localize`:@@animateurs.column.postes:Sièges`,
               value: (animateur: Animateur) => this.seatsByAnimateur()?.get(animateur.id) ?? 0,
             },
           ]),

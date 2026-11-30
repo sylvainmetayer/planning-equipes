@@ -126,7 +126,7 @@ export class SolverRunningIndicator {
     }
     const size = verification.effectif;
     const limit = verification.plafondSecondes;
-    return $localize`:@@job.verificationIndicator:Vérification du besoin en cours : ${size}:effectif: personnes, ${limit}:plafond: s au plus. Lancer une résolution l'interrompra.`;
+    return $localize`:@@job.verificationIndicator:Vérification du besoin en cours : ${size}:effectif: personnes, ${limit}:plafond: s au plus. Lancer un calcul l'interrompra.`;
   });
 
   /** The running job, plus how many are planned behind it. */

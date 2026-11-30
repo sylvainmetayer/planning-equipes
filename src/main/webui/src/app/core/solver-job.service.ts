@@ -358,7 +358,7 @@ export class SolverJobService {
     if (!job) {
       return this.stateKnown()
         ? ''
-        : $localize`:@@job.stateUnknown:L'état du solveur n'est pas encore connu.`;
+        : $localize`:@@job.stateUnknown:L'état du calcul n'est pas encore connu.`;
     }
     if (job.editionVisible === false) {
       // The edition is outside the reader's rights: never named, and nothing of theirs is held.
@@ -983,7 +983,7 @@ export class SolverJobService {
       const edition = entry.editionNom ?? entry.editionId ?? '?';
       this.notifications.notify({
         title: $localize`:@@job.queuedStartedTitle:${entry.label}:jobLabel: planifiée : c'est parti`,
-        message: $localize`:@@job.queuedStartedMessage:La tâche en attente vient de prendre le solveur, sur l'édition « ${edition}:edition: ».`,
+        message: $localize`:@@job.queuedStartedMessage:La tâche en attente vient de démarrer, sur l'édition « ${edition}:edition: ».`,
         timeout: 6000,
       });
       return;
@@ -993,7 +993,7 @@ export class SolverJobService {
       const edition = entry.editionNom ?? entry.editionId ?? '?';
       this.notifications.notify({
         title: $localize`:@@job.alreadyRunningTitle:${entry.label}:jobLabel: déjà en cours`,
-        message: $localize`:@@job.alreadyRunningMessage:Démarrée depuis une autre session il y a ${duration}:duration:, sur l'édition « ${edition}:edition: » ; les actions du solveur sont verrouillées jusqu'à la fin.`,
+        message: $localize`:@@job.alreadyRunningMessage:Démarré depuis une autre session il y a ${duration}:duration:, sur l'édition « ${edition}:edition: » ; la saisie est suspendue pendant le calcul.`,
       });
     }
   }
@@ -1150,5 +1150,5 @@ function describeResult(result: unknown): string {
   }
   const score = diagnostic.score;
   const postesNonPourvus = diagnostic.postesNonPourvus;
-  return $localize`:@@job.result:Score ${score}:score: — ${postesNonPourvus}:count: poste(s) non pourvu(s).`;
+  return $localize`:@@job.result:Score ${score}:score: — ${postesNonPourvus}:count: siège(s) non pourvu(s).`;
 }

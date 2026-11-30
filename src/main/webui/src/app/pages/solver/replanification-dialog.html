@@ -5,7 +5,7 @@
     <app-changements-donnees [depuis]="depuis" />
   }
   <p i18n="@@solver.incremental.dialog.hint">
-    Le planning enregistré est figé : seuls les postes invalidés par un changement tardif et les postes vides sont
+    Le planning enregistré est figé : seuls les sièges invalidés par un changement tardif et les sièges vides sont
     recalculés, en quelques dizaines de secondes.
   </p>
   <p i18n="@@solver.incremental.dialog.perimetre">
@@ -39,7 +39,7 @@
   </div>
   @if (perimetreVide()) {
     <p class="calendar-meta" i18n="@@solver.incremental.dialog.automatique">
-      Périmètre automatique : seuls les postes invalidés par un changement et les postes vides seront recalculés.
+      Périmètre automatique : seuls les sièges invalidés par un changement et les sièges vides seront recalculés.
     </p>
   }
 </mat-dialog-content>

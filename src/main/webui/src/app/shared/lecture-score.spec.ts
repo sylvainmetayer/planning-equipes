@@ -9,7 +9,7 @@ const VERDICT: ScoreSentence = {
   sujet: 'VERDICT',
   niveau: 'BLOQUANT',
   texte:
-    '1 règle impérative n’est pas respectée : le planning ne devrait pas être publié en l’état (« Places pourvues », 3 écarts).',
+    '1 règle obligatoire n’est pas respectée : le planning ne devrait pas être publié en l’état (« Places pourvues », 3 écarts).',
   liens: [
     {
       texte: 'Places pourvues',
@@ -23,7 +23,7 @@ const VERDICT: ScoreSentence = {
 const COVERAGE: ScoreSentence = {
   sujet: 'COUVERTURE',
   niveau: 'BLOQUANT',
-  texte: '3 places restent vides, dont 2 le dimanche 12/07.',
+  texte: '3 sièges restent vides, dont 2 le dimanche 12/07.',
   liens: [
     {
       texte: 'dimanche 12/07',
@@ -66,7 +66,7 @@ describe('ScoreReadingPanel', () => {
 
   it('says there is nothing to read before any solve', async () => {
     await fixture.whenStable();
-    expect(element().textContent).toContain('Aucune résolution à lire.');
+    expect(element().textContent).toContain('Aucun calcul à lire.');
     expect(element().querySelectorAll('li')).toHaveLength(0);
   });
 

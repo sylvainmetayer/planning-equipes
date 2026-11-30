@@ -36,7 +36,7 @@ describe('solveInputLines', () => {
       '2 consigne(s) (02/08, 03/08)',
       '2 déclaration(s) de disponibilité non traitée(s), que le calcul ne verra pas',
       '0 règle(s) désactivée(s)',
-      '5 modification(s) depuis la dernière résolution',
+      '5 modification(s) depuis le dernier calcul',
     ]);
     expect(lines[0]).toMatchObject({
       route: '/regles',

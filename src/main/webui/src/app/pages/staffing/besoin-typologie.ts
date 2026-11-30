@@ -38,12 +38,12 @@ import { StatusMessage } from '../../shared/status-message';
         <div class="table-wrapper">
           <table class="besoin-typologie-table">
             <caption class="visually-hidden" i18n="@@besoinTypologie.caption">
-              Le planning enregistré par typologie de jeu : postes, heures, compétents, et affectés sans la compétence
+              Le planning enregistré par typologie de jeu : sièges, heures, compétents, et affectés sans la compétence
             </caption>
             <thead>
               <tr>
                 <th scope="col" i18n="@@besoinTypologie.col.typologie">Typologie</th>
-                <th scope="col" class="besoin-typologie-nombre" i18n="@@besoinTypologie.col.postes">Postes</th>
+                <th scope="col" class="besoin-typologie-nombre" i18n="@@besoinTypologie.col.postes">Sièges</th>
                 <th scope="col" class="besoin-typologie-nombre" i18n="@@besoinTypologie.col.heures">Heures</th>
                 <th scope="col" class="besoin-typologie-nombre" i18n="@@besoinTypologie.col.plafond">Plafond par animateur</th>
                 <th scope="col" class="besoin-typologie-nombre" i18n="@@besoinTypologie.col.affectes">Affectés</th>

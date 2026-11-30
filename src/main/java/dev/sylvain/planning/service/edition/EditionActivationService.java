@@ -147,9 +147,10 @@ public class EditionActivationService {
                 .findActive()
                 .filter(job -> concernees.contains(job.getEditionId()))
                 .ifPresent(job -> {
-                    throw new BusinessError.Conflict("Une résolution est en cours sur l'édition « "
-                            + (job.getEditionNom() == null ? job.getEditionId() : job.getEditionNom())
-                            + " » : attendez qu'elle se termine, ou arrêtez-la, avant de changer d'édition active.");
+                    throw new BusinessError.Conflict(
+                            "Un calcul est en cours sur l'édition « "
+                                    + (job.getEditionNom() == null ? job.getEditionId() : job.getEditionNom())
+                                    + " » : l'activation est suspendue pendant le calcul. Attendez qu'il se termine, ou arrêtez-le, avant de changer d'édition active.");
                 });
         repository.activate(id);
         editionContext.invaliderCache();
@@ -164,7 +165,7 @@ public class EditionActivationService {
         }
         solverJobs.findActive().filter(job -> job.getEditionId().equals(id)).ifPresent(job -> {
             throw new BusinessError.Conflict(
-                    "Une résolution est en cours sur cette édition : attendez qu'elle se termine avant de la"
+                    "Un calcul est en cours sur cette édition : attendez qu'il se termine avant de la"
                             + " désactiver.");
         });
         repository.deactivate(id);

@@ -126,7 +126,7 @@ class FragiliteAnalyzerTest {
         assertThat(ligne.severite()).isEqualTo(SeveriteFragilite.CRITIQUE);
         assertThat(ligne.postes().getFirst().remplacants()).isZero();
         assertThat(rapport.animateursIrremplacables()).isEqualTo(1);
-        assertThat(rapport.message()).contains("1 animateur laisserait au moins un poste");
+        assertThat(rapport.message()).contains("1 animateur laisserait au moins un siège");
     }
 
     @Test

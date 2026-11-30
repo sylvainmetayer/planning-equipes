@@ -97,12 +97,12 @@ export function activationMessage(apercu: ActivationPreview): string {
   if (apercu.jobsEnFile > 0) {
     const jobs = apercu.jobsEnFile;
     lignes.push(
-      $localize`:@@editions.activer.jobs:${jobs}:jobs: résolution(s) en file sur ces éditions.`,
+      $localize`:@@editions.activer.jobs:${jobs}:jobs: calcul(s) en file sur ces éditions.`,
     );
   }
   if (apercu.resolutionEnCours) {
     lignes.push(
-      $localize`:@@editions.activer.refus:Une résolution est en cours sur l'une des deux éditions : l'activation sera refusée tant qu'elle n'est pas terminée.`,
+      $localize`:@@editions.activer.refus:Un calcul est en cours sur l'une des deux éditions : l'activation est suspendue pendant le calcul.`,
     );
   }
   return lignes.join(' ');

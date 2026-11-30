@@ -144,7 +144,7 @@ test.describe('écriture du référentiel pendant une résolution', () => {
       // 3. …with a message an operator can act on, which is what reaches the
       //    snack bar: the frontend reads body.message and nothing else.
       const corps = (await refus.json()) as { message?: string; id?: string; status?: string };
-      expect(corps.message ?? '').toMatch(/résolution est en cours/i);
+      expect(corps.message ?? '').toMatch(/calcul est en cours/i);
       expect(corps.message ?? '').toMatch(/Planning › Calculer/);
       // The blocking run is still named, for whoever wants to act on it.
       expect(corps.id).toBe(jobId);
@@ -187,7 +187,7 @@ test.describe('écriture du référentiel pendant une résolution', () => {
       // way out — not "Échec de la requête (code 409)".
       const bandeau = page.locator('mat-snack-bar-container');
       await expect(bandeau).toBeVisible();
-      await expect(bandeau).toContainText('résolution est en cours');
+      await expect(bandeau).toContainText('calcul est en cours');
       await expect(bandeau).toContainText('Planning › Calculer');
 
       // And nothing was saved.

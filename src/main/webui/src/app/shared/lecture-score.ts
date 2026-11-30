@@ -56,10 +56,10 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
         <h2 class="lecture-score-titre" [id]="headingId" i18n="@@lectureScore.title">Lecture du score</h2>
       }
       @if (renderedSentences().length === 0) {
-        <p class="lecture-score-vide" i18n="@@lectureScore.empty">Aucune résolution à lire.</p>
+        <p class="lecture-score-vide" i18n="@@lectureScore.empty">Aucun calcul à lire.</p>
       } @else {
         @if (running()) {
-          <p class="lecture-score-note" i18n="@@lectureScore.running">Une résolution est en cours : cette lecture porte sur le dernier plan analysé.</p>
+          <p class="lecture-score-note" i18n="@@lectureScore.running">Un calcul est en cours : cette lecture porte sur le dernier plan analysé.</p>
         }
         <ul class="lecture-score-phrases" lang="fr">
           @for (sentence of renderedSentences(); track $index) {

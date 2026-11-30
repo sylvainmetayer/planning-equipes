@@ -87,7 +87,7 @@ class DiagnosticPlanMcpToolsTest {
         assertThat(vue.lecture())
                 .isNotEmpty()
                 .allSatisfy(phrase -> assertThat(phrase).doesNotContainPattern("\\b\\p{Ll}+\\p{Lu}"));
-        assertThat(vue.lecture().getFirst()).containsPattern("règles? impératives?");
+        assertThat(vue.lecture().getFirst()).containsPattern("règles? obligatoires?");
         assertThat(referenceDataService.listAnimateurs())
                 .isNotEmpty()
                 .allSatisfy(animateur -> assertThat(vue.lecture())

@@ -58,7 +58,7 @@ import { StatusMessage } from '../../shared/status-message';
         </ul>
       } @else {
         <p class="calendar-meta" i18n="@@solver.changements.aucun">
-          Aucune donnée modifiée depuis ce plan : seuls les postes vides seront recalculés.
+          Aucune donnée modifiée depuis ce plan : seuls les sièges vides seront recalculés.
         </p>
       }
     }

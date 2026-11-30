@@ -23,7 +23,7 @@ The list shows age and regime, skills as chips, unavailabilities and, once a sch
 
 ## A staff member's fiche
 
-The fiche gathers everything known about a person, and what you do for them: copy the link to their espace, send them their schedule by e-mail, chase them; download their PDF or ICS file; lock or free their whole schedule, set an adjustment already in their name; edit their skills and wishes. It also shows their schedule day by day (opening span, shifts, breaks, walks, each shift leading to the Planning page), their workload and fairness with a radar and "Compare with…", their fragility (lock, train) and their follow-up.
+The fiche gathers everything known about a person, and what you do for them: copy the link to their espace, send them their schedule by e-mail, chase them; download their PDF or ICS file; lock or unlock their whole schedule, set an adjustment already in their name; edit their skills and wishes. It also shows their schedule day by day (opening span, shifts, breaks, walks, each shift leading to the Planning page), their workload and fairness with a radar and "Compare with…", their fragility (lock, train) and their follow-up.
 
 ### Declare an absence from the fiche
 

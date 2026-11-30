@@ -3,7 +3,7 @@
     <mat-card-header>
       <h1 mat-card-title i18n="@@fragilite.title">Fragilité du planning</h1>
       <mat-card-subtitle i18n="@@fragilite.subtitle">
-        Qui est un point de défaillance unique : les postes qui passeraient sous l'effectif minimum si un animateur se
+        Qui est un point de défaillance unique : les sièges qui passeraient sous l'effectif minimum si un animateur se
         désiste, et les stands tenus par une seule personne compétente.
       </mat-card-subtitle>
     </mat-card-header>
@@ -29,11 +29,11 @@
     } @else if (rapport()?.aucunAnimateur) {
       <p class="empty-hint" i18n="@@fragilite.aucunAnimateur">
         Aucun animateur saisi : la fragilité du planning ne peut pas être mesurée. Renseignez la liste des animateurs
-        avant de lancer une résolution.
+        avant de lancer un calcul.
       </p>
     } @else if (!rapport() || rapport()!.groupesAnalyses === 0) {
       <p class="empty-hint" i18n="@@fragilite.empty">
-        Aucun planning persisté : lancez une résolution, puis revenez ici pour savoir qui est irremplaçable.
+        Aucun planning persisté : lancez un calcul, puis revenez ici pour savoir qui est irremplaçable.
       </p>
     } @else {
       <output class="fragilite-message status-paragraph">{{ rapport()!.message }}</output>
@@ -86,7 +86,7 @@
               <tr>
                 <th scope="col" i18n="@@fragilite.colonne.animateur">Animateur</th>
                 <th scope="col" i18n="@@fragilite.colonne.affectations">Affectations</th>
-                <th scope="col" i18n="@@fragilite.colonne.effondres">Postes sous l'effectif</th>
+                <th scope="col" i18n="@@fragilite.colonne.effondres">Sièges sous l'effectif</th>
                 <th scope="col" i18n="@@fragilite.colonne.irremplacables">Sans remplaçant</th>
                 <th scope="col" i18n="@@fragilite.colonne.competencesRares">Seul compétent</th>
                 <th scope="col" i18n="@@fragilite.colonne.severite">Criticité</th>
@@ -143,7 +143,7 @@
                     <td colspan="7">
                       @if (ligne.postes.length === 0) {
                         <p class="empty-hint" i18n="@@fragilite.detail.aucun">
-                          Aucun poste ne passerait sous l'effectif minimum : les créneaux tenus par cette personne sont
+                          Aucun siège ne passerait sous l'effectif minimum : les créneaux tenus par cette personne sont
                           déjà en sous-effectif.
                         </p>
                       } @else {
@@ -162,7 +162,7 @@
                           }
                         </ul>
                         @if (ligne.postesNonDetailles > 0) {
-                          <p class="empty-hint" i18n="@@fragilite.detail.reste">… et {{ ligne.postesNonDetailles }} autres postes non détaillés.</p>
+                          <p class="empty-hint" i18n="@@fragilite.detail.reste">… et {{ ligne.postesNonDetailles }} autres sièges non détaillés.</p>
                         }
                       }
                     </td>

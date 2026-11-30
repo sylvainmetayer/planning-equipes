@@ -177,8 +177,8 @@ export class ChargeGrille {
 
   protected readonly legende = computed(() =>
     this.portee() === 'evenement'
-      ? $localize`:@@carteJour.charge.legend.evenement:Chaque case donne le pic de la journée : personnes présentes / places prévues. Un clic ouvre ce jour à cette heure-là.`
-      : $localize`:@@carteJour.charge.legend.jour:Chaque case : personnes présentes / places prévues. Un clic place le curseur de la carte sur cette tranche.`,
+      ? $localize`:@@carteJour.charge.legend.evenement:Chaque case donne le pic de la journée : personnes présentes / sièges prévus. Un clic ouvre ce jour à cette heure-là.`
+      : $localize`:@@carteJour.charge.legend.jour:Chaque case : personnes présentes / sièges prévus. Un clic place le curseur de la carte sur cette tranche.`,
   );
 
   protected readonly caption = computed(() =>
@@ -216,8 +216,8 @@ export class ChargeGrille {
       texte: sieges === 0 ? '—' : `${presents}/${sieges}`,
       aria:
         sieges === 0
-          ? $localize`:@@carteJour.charge.cell.vide:${nom}:emplacement:, ${libelle}:tranche: : aucune place prévue`
-          : $localize`:@@carteJour.charge.cell:${nom}:emplacement:, ${libelle}:tranche: : ${presents}:presents: personne(s) présente(s) sur ${sieges}:sieges: place(s)`,
+          ? $localize`:@@carteJour.charge.cell.vide:${nom}:emplacement:, ${libelle}:tranche: : aucun siège prévu`
+          : $localize`:@@carteJour.charge.cell:${nom}:emplacement:, ${libelle}:tranche: : ${presents}:presents: personne(s) présente(s) sur ${sieges}:sieges: siège(s)`,
       niveau: niveauDensite(presents, presentsMax),
       courante: colonne.courante,
       minutes: cible.minutes,

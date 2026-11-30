@@ -249,7 +249,7 @@ class StaffingResourceTest {
                     .then()
                     .statusCode(200)
                     .body("etat", equalTo("ECHEC"))
-                    .body("erreur", containsString("une résolution a démarré"));
+                    .body("erreur", containsString("un calcul a démarré"));
         } finally {
             given().header("X-Edition-Id", "E1").when().post("/api/jobs/" + jobId + "/cancel");
             await().atMost(Duration.ofSeconds(60))

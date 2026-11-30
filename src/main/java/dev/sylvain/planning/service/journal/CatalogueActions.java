@@ -315,10 +315,10 @@ public final class CatalogueActions {
         action(STRUCTURE_REFIGEE, "Structure de l'édition publiée refigée", Entite.EDITION);
 
         /* ------------------- The planning itself -------------------- */
-        action(SOLVE_LANCE, "Résolution lancée", Entite.PLANNING);
+        action(SOLVE_LANCE, "Calcul lancé", Entite.PLANNING);
         action(SOLVE_INCREMENTAL_LANCE, "Replanification incrémentale lancée", Entite.PLANNING);
-        action(SOLVE_ARRETE, "Résolution arrêtée", Entite.PLANNING);
-        action(JOB_SUPPRIME, "Tâche de résolution retirée", Entite.PLANNING);
+        action(SOLVE_ARRETE, "Calcul arrêté", Entite.PLANNING);
+        action(JOB_SUPPRIME, "Tâche de calcul retirée", Entite.PLANNING);
         // The machine a solve runs on instead of here (ADR 0086): the two
         // gestures of an operator. What the application does to it on its own
         // — started for a solve, stopped once idle — belongs to no edition
@@ -334,7 +334,7 @@ public final class CatalogueActions {
         changesData(PLANNING_RESTAURE_SAUVEGARDE, "Sauvegarde avant vidage restaurée", Entite.PLANNING);
         action(SAUVEGARDE_VIDAGE_SUPPRIMEE, "Sauvegarde avant vidage supprimée", Entite.PLANNING);
         action(AFFECTATION_DEPLACEE, "Affectation déplacée à la main", Entite.PLANNING);
-        action(AFFECTATION_POSEE, "Poste attribué à la main", Entite.PLANNING);
+        action(AFFECTATION_POSEE, "Siège attribué à la main", Entite.PLANNING);
         action(ABSENCE_ENREGISTREE, "Absence déclarée en mode jour J", Entite.PLANNING);
         action(ABSENCE_ANNULEE, "Absence levée en mode jour J", Entite.PLANNING);
         action(EMPECHEMENT_SIGNALE, "Empêchement signalé depuis l'espace", Entite.PLANNING);
@@ -408,7 +408,7 @@ public final class CatalogueActions {
         changesData(PARAMETRES_MODIFIES, "Paramètres modifiés", Entite.PARAMETRES);
         changesData(PARAMETRES_LEGAUX_MODIFIES, "Paramètres légaux modifiés", Entite.PARAMETRES);
         changesData(PARAMETRES_QUALITE_MODIFIES, "Paramètres de qualité modifiés", Entite.PARAMETRES);
-        changesData(PARAMETRES_SOLVEUR_MODIFIES, "Paramètres du solveur modifiés", Entite.PARAMETRES);
+        changesData(PARAMETRES_SOLVEUR_MODIFIES, "Paramètres du calcul modifiés", Entite.PARAMETRES);
         action(PARAMETRES_NOTIFICATIONS_MODIFIES, "Paramètres de notifications modifiés", Entite.PARAMETRES);
         action(PARAMETRES_METEO_MODIFIES, "Réglages de l'alerte météo modifiés", Entite.PARAMETRES);
         action(CONTACT_ORGANISATION_MODIFIE, "Contact de l'organisation modifié", Entite.PARAMETRES);

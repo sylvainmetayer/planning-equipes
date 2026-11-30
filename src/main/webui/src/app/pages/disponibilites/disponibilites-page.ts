@@ -466,7 +466,7 @@ export class DisponibilitesPage implements OnInit {
       return false;
     }
     this.notifications.notify({
-      title: $localize`:@@dispo.verrouDemarre:Une résolution vient de démarrer : rien n'a été envoyé. Décidez à la fin du calcul.`,
+      title: $localize`:@@dispo.verrouDemarre:Un calcul vient de démarrer : rien n'a été envoyé. Décidez à la fin du calcul.`,
       variant: 'warning',
       timeout: 8000,
     });

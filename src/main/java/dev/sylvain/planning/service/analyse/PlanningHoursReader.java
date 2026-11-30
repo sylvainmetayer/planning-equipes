@@ -178,7 +178,7 @@ public class PlanningHoursReader {
             return published ? "plan publié" : "plan enregistré, jamais résolu";
         }
         String date = DATE_PLAN.format(reading.planDate().atZone(ZoneId.systemDefault()));
-        return published ? "plan publié le " + date : "plan enregistré, résolu le " + date;
+        return published ? "plan publié le " + date : "plan enregistré, calculé le " + date;
     }
 
     /**

@@ -57,7 +57,7 @@ class SolverQuotaGuardTest {
     private static final Duration POLL_INTERVAL = Duration.ofMillis(250);
 
     private static final String QUOTA_SPENT =
-            "Cette instance limite le calcul à 3 résolutions par heure\\. Prochaine résolution possible à \\d\\d:\\d\\d\\.";
+            "Cette instance n'accepte que 3 calculs par heure\\. Prochain calcul possible à \\d\\d:\\d\\d\\.";
 
     @Inject
     SolveurMcpTools solveurTools;
@@ -97,8 +97,8 @@ class SolverQuotaGuardTest {
                 .statusCode(409)
                 .body(
                         "message",
-                        matchesPattern("Cette instance limite la file d'attente du solveur à 1 résolution "
-                                + "planifiée\\. .*"))
+                        matchesPattern(
+                                "Cette instance limite la file d'attente des calculs à 1 calcul " + "planifié\\. .*"))
                 .body("id", nullValue());
 
         given().header("X-Edition-Id", "E1").when().delete("/api/jobs/" + queued);

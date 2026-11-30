@@ -275,7 +275,7 @@ public final class CoherenceAnalyzer {
             return List.of(new Avertissement(
                     TypeAvertissement.CRENEAU_HORS_OUVERTURE_STANDS,
                     "Aucun des " + stands.size() + " stands de l'édition n'est ouvert pendant le créneau "
-                            + libelle(creneau) + " : il n'ouvrira aucun poste et le solveur n'y placera personne. "
+                            + libelle(creneau) + " : il n'ouvrira aucun siège et le calcul n'y placera personne. "
                             + "Vérifiez les horaires d'ouverture des stands sur cette date. Le créneau est "
                             + "enregistré."));
         }
@@ -386,7 +386,7 @@ public final class CoherenceAnalyzer {
             avertissements.add(new Avertissement(
                     TypeAvertissement.STAND_JAMAIS_OUVERT,
                     STAND_PREFIX + standLabel(apres) + " n'est ouvert sur aucun des " + creneaux.size()
-                            + " créneaux de l'édition : il n'ouvrira aucun poste et le solveur n'y placera personne. "
+                            + " créneaux de l'édition : il n'ouvrira aucun siège et le calcul n'y placera personne. "
                             + "Le stand est enregistré."));
         }
         return List.copyOf(avertissements);
@@ -674,10 +674,10 @@ public final class CoherenceAnalyzer {
         return List.of(new Avertissement(
                 TypeAvertissement.VERROUILLAGE_SUR_VIOLATION_DURE,
                 "Le verrouillage " + verrouillage.getId() + " fige au moins " + places + " situation(s) qui "
-                        + (places == 1 ? "casse" : "cassent") + " déjà une règle dure ("
+                        + (places == 1 ? "casse" : "cassent") + " déjà une règle obligatoire ("
                         + String.join(", ", regles)
-                        + "). Un verrou n'exempte pas de ces règles : la prochaine résolution les comptera toujours, "
-                        + "et le score dur restera négatif tant que le verrou tient. Le verrouillage est enregistré."));
+                        + "). Un verrou n'exempte pas de ces règles : le prochain calcul les comptera toujours, "
+                        + "et ces écarts resteront comptés tant que le verrou tient. Le verrouillage est enregistré."));
     }
 
     /**

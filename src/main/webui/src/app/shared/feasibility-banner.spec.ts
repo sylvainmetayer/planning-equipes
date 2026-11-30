@@ -116,7 +116,7 @@ describe('FeasibilityBanner', () => {
     fixture.componentRef.setInput('hardIssues', [{ name: 'dureeHebdomadaireMax', matchCount: 3 }]);
     await fixture.whenStable();
 
-    expect(text()).toContain('score dur');
+    expect(text()).toContain('score hard');
     expect(text()).toContain('dureeHebdomadaireMax');
   });
 
@@ -127,7 +127,7 @@ describe('FeasibilityBanner', () => {
 
     expect(fixture.nativeElement.querySelectorAll('.feasibility-banner')).toHaveLength(1);
     expect(text()).toContain('Planning non réalisable');
-    expect(text()).not.toContain('score dur');
+    expect(text()).not.toContain('score hard');
   });
 
   it('stays silent when the solve reached a zero hard score', async () => {

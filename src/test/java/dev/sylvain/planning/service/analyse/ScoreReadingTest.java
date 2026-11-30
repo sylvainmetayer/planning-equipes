@@ -86,7 +86,7 @@ class ScoreReadingTest {
                                 "souhaitsIncompatibles",
                                 "0hard/-5000medium/0soft",
                                 500,
-                                "Aucun souhait déclaré sur les fiches animateur : la règle pénalise chaque poste pourvu."),
+                                "Aucun souhait déclaré sur les fiches animateur : la règle pénalise chaque siège pourvu."),
                         rule("favoriserMixiteDesNiveaux", "0hard/0medium/-70soft", 7),
                         rule("equilibrerCreneauxPenibles", "0hard/0medium/-10soft", 1)),
                 List.of(new ContributionAdHoc(
@@ -107,7 +107,7 @@ class ScoreReadingTest {
         List<ScoreSentence> lecture = ScoreReading.read(clean());
 
         assertThat(lecture.getFirst().sujet()).isEqualTo(ReadingSubject.VERDICT);
-        assertThat(lecture.getFirst().texte()).isEqualTo("Le planning respecte toutes les règles impératives.");
+        assertThat(lecture.getFirst().texte()).isEqualTo("Le planning respecte toutes les règles obligatoires.");
         assertThat(lecture.getFirst().niveau()).isEqualTo(ReadingTone.OK);
         assertThat(phrase(lecture, ReadingSubject.COUVERTURE)).isEmpty();
         assertThat(phrase(lecture, ReadingSubject.ORGANISATION))
@@ -122,7 +122,7 @@ class ScoreReadingTest {
         assertThat(verdict.sujet()).isEqualTo(ReadingSubject.VERDICT);
         assertThat(verdict.niveau()).isEqualTo(ReadingTone.BLOQUANT);
         assertThat(verdict.texte())
-                .startsWith("2 règles impératives ne sont pas respectées")
+                .startsWith("2 règles obligatoires ne sont pas respectées")
                 .contains("surtout « Places pourvues », 3 écarts");
         assertThat(verdict.liens())
                 .containsExactly(new ReadingLink(
@@ -135,7 +135,7 @@ class ScoreReadingTest {
         ScoreSentence couverture =
                 phrase(ScoreReading.read(busy()), ReadingSubject.COUVERTURE).orElseThrow();
 
-        assertThat(couverture.texte()).isEqualTo("3 places restent vides, dont 2 le dimanche 12/07.");
+        assertThat(couverture.texte()).isEqualTo("3 sièges restent vides, dont 2 le dimanche 12/07.");
         assertThat(couverture.liens().getFirst().route()).isEqualTo("/journee");
         assertThat(couverture.liens().getFirst().parametres()).containsEntry("date", "2026-07-12");
     }
@@ -167,7 +167,7 @@ class ScoreReadingTest {
 
         ScoreSentence plancher = phrase(lecture, ReadingSubject.PLANCHER).orElseThrow();
         assertThat(plancher.texte())
-                .startsWith("5 000 points d'organisation viennent de règles qu'aucune résolution ne fera bouger")
+                .startsWith("5 000 points d'organisation viennent de règles qu'aucun calcul ne fera bouger")
                 .contains("« Souhaits non couverts » (aucun souhait déclaré sur les fiches animateur)");
         assertThat(phrase(lecture, ReadingSubject.ORGANISATION).orElseThrow().texte())
                 .doesNotContain("Souhaits non couverts");
@@ -237,7 +237,7 @@ class ScoreReadingTest {
         ScoreSentence parDefaut = ScoreReading.read(
                         clean(), Optional.empty(), Set.of("mineurNecessiteEncadrementMajeur"))
                 .getFirst();
-        assertThat(parDefaut.texte()).isEqualTo("Le planning respecte toutes les règles impératives.");
+        assertThat(parDefaut.texte()).isEqualTo("Le planning respecte toutes les règles obligatoires.");
     }
 
     /**
@@ -252,8 +252,8 @@ class ScoreReadingTest {
                 .getFirst();
 
         assertThat(verdict.texte())
-                .doesNotContain("toutes les règles impératives")
-                .contains("2 règles impératives sont désactivées pour cette édition");
+                .doesNotContain("toutes les règles obligatoires")
+                .contains("2 règles obligatoires sont désactivées pour cette édition");
         assertThat(verdict.niveau()).isEqualTo(ReadingTone.ATTENTION);
 
         ScoreSentence both = ScoreReading.read(
@@ -261,7 +261,7 @@ class ScoreReadingTest {
                 .getFirst();
         assertThat(both.texte())
                 .contains("1 règle légale est désactivée")
-                .contains("1 autre règle impérative est désactivée");
+                .contains("1 autre règle obligatoire est désactivée");
 
         ScoreSentence soft = ScoreReading.read(clean(), Optional.empty(), Set.of("equilibrerCharge"))
                 .getFirst();
@@ -337,7 +337,7 @@ class ScoreReadingTest {
         ScoreSentence comparaison = ScoreReading.compare(apres, avant).orElseThrow();
 
         assertThat(comparaison.texte())
-                .isEqualTo("Par rapport au plan précédent : 3 places vides en moins, 2 règles impératives en défaut "
+                .isEqualTo("Par rapport au plan précédent : 3 sièges vides en moins, 2 règles obligatoires en défaut "
                         + "en moins, « Équilibre de la charge » en progrès (20 cas en moins) et "
                         + "« Changements de lieu éloignés » en recul (2 cas en plus).");
         assertThat(comparaison.niveau()).isEqualTo(ReadingTone.OK);

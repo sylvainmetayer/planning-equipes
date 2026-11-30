@@ -88,6 +88,6 @@ describe('EditionActivationActions', () => {
 
   it('warns that a running solve will refuse the switch', () => {
     expect(activationMessage(apercu)).toContain("demande(s) d'échange");
-    expect(activationMessage(apercu)).toContain('sera refusée');
+    expect(activationMessage(apercu)).toContain('suspendue pendant le calcul');
   });
 });

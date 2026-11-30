@@ -117,7 +117,7 @@ function tracked(overrides: Partial<TrackedJob> = {}): TrackedJob {
   return {
     id: 'j1',
     type: 'SOLVE',
-    label: 'Résolution',
+    label: 'Calcul',
     startedAtMs: Date.now(),
     mine: true,
     editionId: 'festival-2026',
@@ -186,7 +186,7 @@ describe('SolverPage', () => {
     perdus: () => [],
     scoreTraceEdition,
     chargerCourbeScore: vi.fn(() => Promise.resolve(undefined)),
-    activeJobDescription: vi.fn(() => 'Une résolution est en cours (autre navigateur).'),
+    activeJobDescription: vi.fn(() => 'Un calcul est en cours (autre navigateur).'),
     estimatedEndMs: () => estimatedEnd(),
     remainingSeconds: () => (estimatedEnd() === null ? null : 192),
     cancel: vi.fn(() => Promise.resolve()),
@@ -387,7 +387,7 @@ describe('SolverPage', () => {
     });
 
     // A tab of the Planning page now: the page's title is the Planning's.
-    it('names no « Solveur » page any more, and no search space', async () => {
+    it('names no « Calcul » page any more, and no search space', async () => {
       createPage();
       await fixture.whenStable();
 
@@ -579,7 +579,7 @@ describe('SolverPage', () => {
       expect(page['output']()).not.toContain('postesNonPourvus');
       expect(page['output']()).not.toContain('-3hard/0medium/-120soft');
       expect(page['output']()).not.toContain('{');
-      expect(page['output']()).toContain('Résolution terminée');
+      expect(page['output']()).toContain('Calcul terminé');
     });
 
     /** The sentence says which of the two it was, since the panel no longer shows the numbers. */
@@ -1275,7 +1275,7 @@ describe('SolverPage', () => {
       activeJob.set(tracked());
       const page = createPage();
 
-      expect(page['raisonVerrou']()).toBe('Une résolution est en cours (autre navigateur).');
+      expect(page['raisonVerrou']()).toBe('Un calcul est en cours (autre navigateur).');
     });
 
     // Pessimistic before the first server answer: the service reports busy
@@ -1369,7 +1369,7 @@ describe('SolverPage', () => {
       activeJob.set(tracked({ mine: false }));
       TestBed.tick();
 
-      expect(page['output']()).toContain('verrouillées');
+      expect(page['output']()).toContain('La saisie est suspendue pendant le calcul.');
       expect(page['output']()).toContain('autre navigateur');
     });
 

@@ -173,7 +173,7 @@ class NotificationWriterTest {
                 .startsWith("Voir le détail des règles : https://planning.example.org/diagnostic?onglet=problemes")
                 .contains("Le calcul de « Année 2026 » est terminé")
                 .doesNotContain("0hard")
-                .contains("toutes les règles impératives sont tenues")
+                .contains("toutes les règles obligatoires sont tenues")
                 .contains("https://planning.example.org/diagnostic?onglet=problemes");
     }
 

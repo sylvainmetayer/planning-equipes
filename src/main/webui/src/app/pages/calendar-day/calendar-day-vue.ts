@@ -413,7 +413,7 @@ export class CalendarDayView {
     return this.verrous.isAnimateurCreneauVerrouille(poste.animateur?.id, poste.creneau?.id);
   }
 
-  protected readonly verrouilleTooltip = $localize`:@@verrouillages.indicator:Verrouillé : ces affectations ne bougeront plus à la prochaine résolution`;
+  protected readonly verrouilleTooltip = $localize`:@@verrouillages.indicator:Verrouillé : ces affectations ne bougeront plus au prochain calcul`;
   protected readonly siegeLibreLabel = $localize`:@@calendarDay.siegeLibre:siège libre`;
   protected aPourvoirLabel(sieges: number): string {
     return $localize`:@@railJour.aPourvoir:À pourvoir (${sieges}:count:)`;

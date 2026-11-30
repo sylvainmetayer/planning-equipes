@@ -104,14 +104,14 @@ export class SolveRecap {
     }
     const depart =
       reamorcage.postesLiberes > 0
-        ? $localize`:@@solver.reamorcage.planAvecLiberes:Point de départ : le plan enregistré, ${reamorcage.postes}:count: postes repris et ${reamorcage.postesLiberes}:liberes: laissés libres (animateur disparu ou devenu indisponible).`
-        : $localize`:@@solver.reamorcage.plan:Point de départ : le plan enregistré, ${reamorcage.postes}:count: postes repris.`;
+        ? $localize`:@@solver.reamorcage.planAvecLiberes:Point de départ : le plan enregistré, ${reamorcage.postes}:count: sièges repris et ${reamorcage.postesLiberes}:liberes: laissés libres (animateur disparu ou devenu indisponible).`
+        : $localize`:@@solver.reamorcage.plan:Point de départ : le plan enregistré, ${reamorcage.postes}:count: sièges repris.`;
     return postesPasses > 0 ? `${depart} ${this.passesLabel(postesPasses)}` : depart;
   });
 
   /** « Le passé est figé » : said only when the event is under way, which is when it means something. */
   private passesLabel(postesPasses: number): string {
-    return $localize`:@@solver.reamorcage.passes:${postesPasses}:count: postes déjà commencés, figés tels que travaillés.`;
+    return $localize`:@@solver.reamorcage.passes:${postesPasses}:count: sièges déjà commencés, figés tels que travaillés.`;
   }
 
   /**
@@ -133,7 +133,7 @@ export class SolveRecap {
       return $localize`:@@solver.feasibilityFirst.stopped:Deux étapes, puisqu'un planning est publié : le calcul a été arrêté après la recherche de faisabilité sans la stabilité (${stages.feasibilitySeconds}:first: s), avant le polissage.`;
     }
     return stages.feasibilityReached
-      ? $localize`:@@solver.feasibilityFirst.reached:Deux étapes, puisqu'un planning est publié : faisabilité sans la stabilité en ${stages.feasibilitySeconds}:first: s, puis polissage en ${stages.polishingSeconds}:second: s, qui a rendu ${givenBack}:back: place(s) publiée(s) à leur titulaire.`
+      ? $localize`:@@solver.feasibilityFirst.reached:Deux étapes, puisqu'un planning est publié : faisabilité sans la stabilité en ${stages.feasibilitySeconds}:first: s, puis polissage en ${stages.polishingSeconds}:second: s, qui a rendu ${givenBack}:back: siège(s) publié(s) à leur titulaire.`
       : $localize`:@@solver.feasibilityFirst.notReached:Deux étapes, puisqu'un planning est publié : la faisabilité, cherchée sans la stabilité en ${stages.feasibilitySeconds}:first: s, n'a pas été atteinte ; le polissage (${stages.polishingSeconds}:second: s) est parti du meilleur plan trouvé.`;
   });
 
@@ -246,7 +246,7 @@ export class SolveRecap {
     }
     const confirmed = await this.confirm.ask({
       title: $localize`:@@solver.previousPlan.restore.title:Revenir au plan d'avant ?`,
-      message: $localize`:@@solver.previousPlan.restore.message:Le résultat de cette résolution est remplacé par le plan qui était enregistré avant elle.`,
+      message: $localize`:@@solver.previousPlan.restore.message:Le résultat de ce calcul est remplacé par le plan qui était enregistré avant elle.`,
       confirmLabel: $localize`:@@solver.previousPlan.restore.confirm:Revenir`,
       danger: true,
     });
@@ -263,7 +263,7 @@ export class SolveRecap {
       this.planningState.set(null);
       void this.problemes.reload();
       this.restored.emit(
-        $localize`:@@solver.previousPlan.restored:${result.affectations}:count: affectation(s) restaurée(s) : le plan d'avant la résolution est de nouveau enregistré.`,
+        $localize`:@@solver.previousPlan.restored:${result.affectations}:count: affectation(s) restaurée(s) : le plan d'avant le calcul est de nouveau enregistré.`,
       );
     } catch (error) {
       this.failed.emit(errorPrefix(error));

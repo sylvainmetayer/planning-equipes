@@ -88,7 +88,7 @@ export function kpiSentence(kpi: PlanningKpi | null): string {
     const pourvus = kpi.postesPourvus.toLocaleString(intlLocale());
     const total = kpi.postesTotal.toLocaleString(intlLocale());
     parts.push(
-      $localize`:@@versions.phrase.couverture:${pourvus}:pourvus: places pourvues sur ${total}:total:.`,
+      $localize`:@@versions.phrase.couverture:${pourvus}:pourvus: sièges pourvus sur ${total}:total:.`,
     );
   }
   return parts.join(' ');
@@ -99,8 +99,8 @@ export function eventLabel(row: VersionRow): string {
   if (row.kind === 'resolution') {
     const secondes = row.entry.kpi.dureeSolveSecondes;
     return secondes === null
-      ? $localize`:@@versions.evenement.resolution:Résolution terminée`
-      : $localize`:@@versions.evenement.resolutionDuree:Résolution terminée en ${formatSeconds(secondes)}:duree:`;
+      ? $localize`:@@versions.evenement.resolution:Calcul terminé`
+      : $localize`:@@versions.evenement.resolutionDuree:Calcul terminé en ${formatSeconds(secondes)}:duree:`;
   }
   return row.snapshot.libelle;
 }

@@ -59,7 +59,7 @@ test.describe('Accusé de réception : la colonne s’explique', () => {
     const explication = (await aide.getAttribute('aria-label')) ?? '';
     expect(explication).toContain('Relancé');
     expect(explication).toContain('un seul rappel, de nuit ou à la main');
-    expect(explication).toContain('aucun poste au planning publié');
+    expect(explication).toContain('aucun siège au planning publié');
     expect(explication).toContain('que ceux dont le planning a changé');
 
     // Atteignable au clavier : l'infobulle doit s'ouvrir sur une tabulation.

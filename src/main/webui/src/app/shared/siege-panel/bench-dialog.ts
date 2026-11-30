@@ -317,7 +317,7 @@ export class BenchDialog {
 
   protected readonly foldedLabel = computed(() => {
     const count = this.folded().length;
-    return $localize`:@@banc.dialog.autres:Voir les ${count}:count: autres, qu'une règle dure écarte`;
+    return $localize`:@@banc.dialog.autres:Voir les ${count}:count: autres, qu'une règle obligatoire écarte`;
   });
 
   /**
@@ -329,7 +329,7 @@ export class BenchDialog {
   protected emptyExplanation(): string {
     const statut = this.bench.hasValue() ? this.bench.value().statut : null;
     if (statut === 'NO_PLAN') {
-      return $localize`:@@bancDeTouche.noPlan:Aucun planning enregistré : lancez une résolution pour que cet écran ait un plan à interroger.`;
+      return $localize`:@@bancDeTouche.noPlan:Aucun planning enregistré : lancez un calcul pour que cet écran ait un plan à interroger.`;
     }
     return $localize`:@@bancDeTouche.everyoneOnDuty:Tout le monde est de service sur ce créneau : le banc est vide.`;
   }

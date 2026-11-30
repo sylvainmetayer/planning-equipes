@@ -307,7 +307,7 @@ export class CreneauxPage implements OnInit {
 
   protected openingsLabel(creneau: Creneau): string {
     const ouvert = this.ouvertures().get(creneau.id);
-    return $localize`:@@creneaux.ouvertures.libelle:${ouvert?.stands ?? 0}:stands: stand(s) ouvert(s), ${ouvert?.postes ?? 0}:postes: poste(s)`;
+    return $localize`:@@creneaux.ouvertures.libelle:${ouvert?.stands ?? 0}:stands: stand(s) ouvert(s), ${ouvert?.postes ?? 0}:postes: siège(s)`;
   }
 
   /** The date and hours of a row, clicked: its form, as Entrée does. */
@@ -613,7 +613,7 @@ export class CreneauxPage implements OnInit {
         value: (creneau) => this.ouvertures().get(creneau.id)?.stands ?? 0,
       },
       {
-        title: $localize`:@@creneaux.column.postes:Postes`,
+        title: $localize`:@@creneaux.column.postes:Sièges`,
         value: (creneau) => this.ouvertures().get(creneau.id)?.postes ?? 0,
       },
     ];

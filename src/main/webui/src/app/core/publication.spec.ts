@@ -40,9 +40,9 @@ describe('libellePublier', () => {
 });
 
 describe('raisonIndisponible', () => {
-  it('explique le refus pendant une résolution', () => {
+  it('explique le refus pendant un calcul', () => {
     expect(raisonIndisponible(apercu({ solveEnCours: true, nombreConcernes: 4 }))).toContain(
-      'résolution',
+      'calcul est en cours',
     );
   });
 
@@ -56,7 +56,7 @@ describe('raisonIndisponible', () => {
 
   it("donne la priorité au solve : c'est lui qui va tout réécrire", () => {
     expect(raisonIndisponible(apercu({ solveEnCours: true, planVide: true }))).toContain(
-      'résolution',
+      'calcul est en cours',
     );
   });
 });

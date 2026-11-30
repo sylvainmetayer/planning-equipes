@@ -2,7 +2,7 @@
   <mat-card-content>
     @if (!rapport() || rapport()!.journeesAnalysees === 0) {
       <p class="empty-hint" i18n="@@pauses.empty">
-        Aucun planning persisté : lancez une résolution, puis revenez ici pour savoir où tombent les pauses.
+        Aucun planning persisté : lancez un calcul, puis revenez ici pour savoir où tombent les pauses.
       </p>
     } @else {
       <output class="pauses-message status-paragraph">{{ rapport()!.message }}</output>
@@ -10,7 +10,7 @@
       @if (rapport()!.relaisManquants > 0) {
         <output class="pauses-alerte status-paragraph">
           <mat-icon inline>warning</mat-icon>
-          <span i18n="@@pauses.sansRelais">Chacune est un écart dur.</span>
+          <span i18n="@@pauses.sansRelais">Chacune est un écart à une règle obligatoire.</span>
         </output>
       }
 
@@ -107,7 +107,7 @@
               <ng-container i18n="@@pauses.repas.title">Coupures repas dues</ng-container>
             </h2>
             <p class="pauses-repas-note" i18n="@@pauses.repas.note">
-              Due à qui travaille de part et d'autre d'une fenêtre repas, la coupure doit tenir dedans. Règle de l'organisation, pas du Code du travail, tenue en dur : les journées sans place sont pénalisées.
+              Due à qui travaille de part et d'autre d'une fenêtre repas, la coupure doit tenir dedans. Règle obligatoire de l'organisation, pas du Code du travail : les journées sans place sont pénalisées.
             </p>
             <div class="table-wrapper">
               <table class="pauses-table">
