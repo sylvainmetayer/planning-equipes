@@ -12,7 +12,7 @@
 
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PostesApi } from '../../core/api/postes-api';
 import { AffichageMuralApi } from '../../core/api/affichage-mural-api';
@@ -207,6 +207,23 @@ describe('JourJPage', () => {
     await rendre(etat());
   });
 
+  // « Qui manque demain ? »: the same screen on the next journée, from the server's clock.
+  it('offers tomorrow, reads it from the address, and offers the way back', async () => {
+    const lien = Array.from(racine().querySelectorAll('a')).find((a) =>
+      (a.textContent ?? '').includes('Demain'),
+    )!;
+    expect(lien.getAttribute('href')).toBe('/aujourdhui?date=2026-07-09');
+    expect(jourJ.etat).toHaveBeenLastCalledWith(undefined);
+
+    await TestBed.inject(Router).navigateByUrl('/?date=2026-07-09');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(jourJ.etat).toHaveBeenLastCalledWith('2026-07-09');
+    expect(text()).toContain("Revenir à aujourd'hui");
+    expect(racine().querySelector('a[href="/journee?date=2026-07-08"]')).not.toBeNull();
+    expect(text()).not.toContain('Demain');
+  });
+
   /** The work-in-progress banner is gone: the screen is the day's hub now. */
   it('states the day at a glance, with no work-in-progress banner', () => {
     expect(racine().querySelector('.work-in-progress-banner')).toBeNull();
@@ -254,7 +271,7 @@ describe('JourJPage', () => {
     await cliquer('Marquer absent');
     await cliquer("Confirmer l'absence");
 
-    expect(jourJ.marquerAbsent).toHaveBeenCalledWith('A1', '');
+    expect(jourJ.marquerAbsent).toHaveBeenCalledWith('A1', '', undefined);
     expect(jourJ.suggestions).toHaveBeenCalledWith('P2');
     expect(text()).toContain('Stand stratégie');
   });

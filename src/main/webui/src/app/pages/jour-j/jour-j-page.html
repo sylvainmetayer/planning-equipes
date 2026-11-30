@@ -368,6 +368,22 @@
       <mat-icon>balance</mat-icon>
       <ng-container i18n="@@aujourdhui.lienMesures">Réalisé vs planifié, dans les Mesures d'édition</ng-container>
     </a>
+    @if (jourDemande()) {
+      <a matButton routerLink="/aujourdhui">
+        <mat-icon>today</mat-icon>
+        <ng-container i18n="@@aujourdhui.revenir">Revenir à aujourd'hui</ng-container>
+      </a>
+      <!-- Its breaks without relay: the Planning's review bar counts them, from the Diagnostic. -->
+      <a matButton routerLink="/journee" [queryParams]="{ date: etat()?.date }">
+        <mat-icon>event_note</mat-icon>
+        <ng-container i18n="@@aujourdhui.planningDuJour">Pauses et relais dans le Planning</ng-container>
+      </a>
+    } @else if (demain(); as lendemain) {
+      <a matButton routerLink="/aujourdhui" [queryParams]="{ date: lendemain }">
+        <mat-icon>event</mat-icon>
+        <ng-container i18n="@@aujourdhui.demain">Demain</ng-container>
+      </a>
+    }
     <app-aujourdhui-tv />
     <!-- A consigne cannot touch a day already begun: tomorrow is the nearest
          date it can close (issue #719). -->

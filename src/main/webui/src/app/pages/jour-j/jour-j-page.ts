@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -17,7 +18,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PostesApi } from '../../core/api/postes-api';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { telHref } from '../../core/tel-href';
@@ -124,6 +126,20 @@ export class JourJPage implements OnInit {
   protected readonly editingLocked = inject(SolverJobService).editingLocked;
 
   protected readonly etat = signal<EtatJourJ | null>(null);
+  /** `?date=`: another journée read whole, the next one offered as « Demain »; none is the server's day. */
+  protected readonly jourDemande = signal<string | null>(null);
+  /** The journée after the one on screen, from the server's (possibly simulated) clock. */
+  protected readonly demain = computed(() => {
+    const date = this.etat()?.date;
+    if (!date) {
+      return null;
+    }
+    const lendemain = new Date(`${date}T00:00:00Z`);
+    lendemain.setUTCDate(lendemain.getUTCDate() + 1);
+    return lendemain.toISOString().slice(0, 10);
+  });
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly chargement = signal(false);
   protected readonly erreur = signal('');
 
@@ -222,14 +238,17 @@ export class JourJPage implements OnInit {
   );
 
   ngOnInit(): void {
-    void this.recharger();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.jourDemande.set(params.get('date'));
+      void this.recharger();
+    });
   }
 
   protected async recharger(): Promise<void> {
     this.chargement.set(true);
     this.erreur.set('');
     try {
-      this.etat.set(await this.jourJ.etat());
+      this.etat.set(await this.jourJ.etat(this.jourDemande() ?? undefined));
     } catch (error) {
       this.erreur.set(messageDe(error));
     } finally {
@@ -284,7 +303,11 @@ export class JourJPage implements OnInit {
   protected async markAbsent(animateurId: string): Promise<void> {
     this.enCoursDAbsence.set(true);
     try {
-      const marquee = await this.jourJ.marquerAbsent(animateurId, this.raison());
+      const marquee = await this.jourJ.marquerAbsent(
+        animateurId,
+        this.raison(),
+        this.jourDemande() ?? undefined,
+      );
       this.fermerAbsence();
       this.recherche.set('');
       this.notifications.notify({
@@ -321,7 +344,7 @@ export class JourJPage implements OnInit {
 
   protected async cancelAbsence(animateurId: string, creneauId?: number): Promise<void> {
     try {
-      await this.jourJ.annulerAbsence(animateurId, undefined, creneauId);
+      await this.jourJ.annulerAbsence(animateurId, this.jourDemande() ?? undefined, creneauId);
       await this.recharger();
     } catch (error) {
       this.notifications.notify({
