@@ -701,7 +701,7 @@ Single Quarkus service, no separate solver microservice. Package root:
   Payloads carry counts and ids, never a person (`WebhookFormatsTest`). Every
   call goes through `OutboundGuard` (https, ports 443/8443, no internal
   address unless `WEBHOOKS_RESEAUX_AUTORISES`) and connects to the address it
-  checked; secrets are AES-GCM-encrypted with `WEBHOOKS_SECRET_KEY`, without
+  checked; secrets are AES-GCM-encrypted with `INSTANCE_SECRET_KEY`, without
   which the boot is refused once a webhook exists. No MCP tool configures them.
 - **`service/weather/WeatherAlertJob` is the fourth `@Scheduled`** (ADR 0074):
   once a morning (`METEO_CRON`, an instance hour in `NOTIFICATIONS_TIMEZONE`)

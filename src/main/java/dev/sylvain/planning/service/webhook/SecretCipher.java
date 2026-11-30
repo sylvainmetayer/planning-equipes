@@ -22,7 +22,7 @@ import javax.crypto.spec.SecretKeySpec;
  * <p>The export SQL already leaves the webhook tables out; the nightly
  * {@code pg_dump} does not, it takes the whole cluster. Encrypting here is what
  * makes « a backup holds only ciphertext » true: the key lives in the
- * environment ({@code WEBHOOKS_SECRET_KEY}), never in the database it
+ * environment ({@code INSTANCE_SECRET_KEY}), never in the database it
  * protects.</p>
  *
  * <p>The stored form is {@code v1:<base64(nonce ‖ ciphertext ‖ tag)>}, a
@@ -44,7 +44,7 @@ public class SecretCipher {
 
     @Inject
     public SecretCipher(ConfigWebhooks config) {
-        this(config.secretKey());
+        this(config.effectiveSecretKey());
     }
 
     /**
@@ -61,10 +61,10 @@ public class SecretCipher {
         try {
             bytes = Base64.getDecoder().decode(base64);
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("WEBHOOKS_SECRET_KEY n'est pas du base64 valide.", e);
+            throw new IllegalStateException("INSTANCE_SECRET_KEY n'est pas du base64 valide.", e);
         }
         if (bytes.length != 32) {
-            throw new IllegalStateException("WEBHOOKS_SECRET_KEY doit faire 32 octets (256 bits) une fois décodée, pas "
+            throw new IllegalStateException("INSTANCE_SECRET_KEY doit faire 32 octets (256 bits) une fois décodée, pas "
                     + bytes.length + " : générez-la avec « openssl rand -base64 32 ».");
         }
         return new SecretKeySpec(bytes, "AES");
@@ -104,7 +104,7 @@ public class SecretCipher {
      *         message never quotes the value.
      */
     public String decrypt(String stored) {
-        SecretKey cle = key.orElseThrow(() -> new IllegalStateException("WEBHOOKS_SECRET_KEY n'est pas configurée."));
+        SecretKey cle = key.orElseThrow(() -> new IllegalStateException("INSTANCE_SECRET_KEY n'est pas configurée."));
         if (stored == null || !stored.startsWith(PREFIX)) {
             throw new IllegalStateException("Secret de webhook illisible : format inconnu.");
         }
@@ -115,13 +115,13 @@ public class SecretCipher {
             return new String(cipher.doFinal(all, NONCE_BYTES, all.length - NONCE_BYTES), StandardCharsets.UTF_8);
         } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException(
-                    "Secret de webhook illisible avec la clé WEBHOOKS_SECRET_KEY actuelle (clé changée ?).", e);
+                    "Secret de webhook illisible avec la clé INSTANCE_SECRET_KEY actuelle (clé changée ?).", e);
         }
     }
 
     private SecretKey requireKey() {
         return key.orElseThrow(() -> new BusinessError.Conflict(
-                "Les secrets des webhooks sont chiffrés au repos, et la clé WEBHOOKS_SECRET_KEY n'est pas configurée "
+                "Les secrets des webhooks sont chiffrés au repos, et la clé INSTANCE_SECRET_KEY n'est pas configurée "
                         + "sur cette instance : demandez à l'hébergeur de la définir (openssl rand -base64 32), "
                         + "puis réessayez."));
     }

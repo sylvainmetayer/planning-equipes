@@ -27,7 +27,7 @@ An administrator or organiser account can **choose** an authenticator app (TOTP,
 - **Forgot password**: the link changes the password and nothing else. The second factor is still required at the next sign-in.
 - **Turning off** the second factor, or **generating new backup codes**, asks for a recent sign-in (`AUTH_RECENT_WINDOW`, ten minutes by default).
 - **An OIDC account** has no second factor here: it is the provider's.
-- **Encryption**: the secret is encrypted at rest with `WEBHOOKS_SECRET_KEY`, like the webhook secrets, and leaves in no export or dump. Without that key, turning it on is refused rather than storing the secret in clear.
+- **Encryption**: the secret is encrypted at rest with `INSTANCE_SECRET_KEY`, like the webhook secrets, and leaves in no export or dump. Without that key, turning it on is refused rather than storing the secret in clear; and the application refuses to start if a second factor exists while the key is missing or does not open its secret ([what to do](securite.md#lheure-du-serveur-pour-le-second-facteur)).
 
 If you are the only administrator, turn it on keeping its backup codes, and remember that the configuration's emergency account (see below) remains the last door.
 

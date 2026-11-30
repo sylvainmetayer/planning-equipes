@@ -44,7 +44,7 @@ class SecretCipherTest {
         assertThat(cipher.available()).isFalse();
         assertThatThrownBy(() -> cipher.encrypt("secret"))
                 .isInstanceOf(BusinessError.Conflict.class)
-                .hasMessageContaining("WEBHOOKS_SECRET_KEY");
+                .hasMessageContaining("INSTANCE_SECRET_KEY");
     }
 
     @Test

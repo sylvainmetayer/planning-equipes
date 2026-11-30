@@ -39,7 +39,7 @@ compose file, in the following cases, each detailed on its line further down:
 - no door opens the administration (`OIDC_ENABLED=false` and
   `ADMIN_LOCAL_SECOURS=false`), or `OIDC_CLIENT_SECRET` is shorter than 32
   characters when OIDC is on;
-- a webhook exists and `WEBHOOKS_SECRET_KEY` is missing or invalid;
+- a webhook or an authenticator-app second factor exists and `INSTANCE_SECRET_KEY` is missing or does not open its secret;
 - `BACKUP_RETENTION` is outside 1 to 30, `SOLVER_SECONDS_LIMIT_MAX` is below
   `SOLVER_SECONDS_LIMIT` (900 by default);
 - an entry of `CONNEXION_PROXYS_FIABLES` or of `WEBHOOKS_RESEAUX_AUTORISES`
@@ -193,7 +193,7 @@ compose file, in the following cases, each detailed on its line further down:
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` cuts all webhook output |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | Rhythm at which deliveries waiting for a retry are resumed |
-| `WEBHOOKS_SECRET_KEY` | *(empty)* | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts the webhook secrets and the authenticator-app second-factor ones. Without it, creating a webhook or turning on a second factor is refused, and so is startup as soon as a webhook exists; a malformed key refuses startup |
+| `INSTANCE_SECRET_KEY` | *(empty)* | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts the webhook secrets and the authenticator-app second-factor ones. Without it, creating a webhook or turning on a second factor is refused, and so is startup as soon as a webhook or a second factor exists; a malformed key refuses startup; the former name `WEBHOOKS_SECRET_KEY` is still read, with a warning at startup, and the new variable wins if both are set |
 | `WEBHOOKS_RESEAUX_AUTORISES` | *(empty)* | Networks (addresses or CIDR, comma-separated) that a webhook may target although the guard ordinarily refuses them (loopback, private networks); `http://` is accepted only toward them. A malformed entry prevents startup |
 | `METEO_ENABLED` | `true` | `false` turns the weather alert off for the whole instance |
 | `METEO_CRON` | `0 0 6 * * ?` | Time at which the weather service is queried |

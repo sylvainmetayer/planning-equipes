@@ -67,7 +67,7 @@
           </form>
         } @else {
           @if (!s.disponible) {
-            <p class="empty-hint" role="alert" i18n="@@compte.totp.indisponible">Cette instance n'a pas de clé pour chiffrer le secret : demandez à l'hébergeur de définir WEBHOOKS_SECRET_KEY.</p>
+            <p class="empty-hint" role="alert" i18n="@@compte.totp.indisponible">Cette instance n'a pas de clé pour chiffrer le secret : demandez à l'hébergeur de définir INSTANCE_SECRET_KEY.</p>
           } @else {
             <p class="locked-hint" i18n="@@compte.totp.avertissement">Gardez vos codes de secours : si vous perdez ce téléphone sans eux, un autre administrateur (ou le compte de secours de la configuration) devra désactiver le second facteur de ce compte.</p>
           }

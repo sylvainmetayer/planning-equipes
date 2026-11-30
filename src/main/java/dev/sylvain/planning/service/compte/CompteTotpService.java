@@ -154,7 +154,7 @@ public class CompteTotpService {
     private void requireKey() {
         if (!cipher.available()) {
             throw new BusinessError.Conflict("Le second facteur par application n'est pas disponible : "
-                    + "l'instance n'a pas de clé de chiffrement des secrets (WEBHOOKS_SECRET_KEY). "
+                    + "l'instance n'a pas de clé de chiffrement des secrets (INSTANCE_SECRET_KEY). "
                     + "Demandez à l'hébergeur de la définir (openssl rand -base64 32), puis réessayez.");
         }
     }

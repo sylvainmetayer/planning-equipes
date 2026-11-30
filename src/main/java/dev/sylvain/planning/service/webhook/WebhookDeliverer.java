@@ -321,7 +321,7 @@ public class WebhookDeliverer {
             signingKey = webhook.format() == WebhookFormat.GENERIC ? cipher.decrypt(webhook.encryptedSecret()) : null;
         } catch (IllegalStateException e) {
             LOG.errorf(e, "The secret of webhook %s cannot be read", webhook.id());
-            return Exchange.refused("Secret illisible : la clé WEBHOOKS_SECRET_KEY a-t-elle changé ?");
+            return Exchange.refused("Secret illisible : la clé INSTANCE_SECRET_KEY a-t-elle changé ?");
         }
         OutboundGuard.Target target;
         try {

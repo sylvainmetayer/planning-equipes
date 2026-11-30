@@ -83,7 +83,7 @@ configuration, réinitialise celui d'un autre ; l'action est au journal.
 
 - Deux tables d'instance, `compte_totp` et `compte_totp_secours`, sans
   `edition_id`, hors du dump comme les autres secrets de l'instance.
-- Changer `WEBHOOKS_SECRET_KEY` rend illisibles les secrets déjà enregistrés :
+- Changer `INSTANCE_SECRET_KEY` rend illisibles les secrets déjà enregistrés :
   les comptes concernés ne passent plus avec leur application, et un autre
   administrateur réinitialise leur second facteur. La page de sécurité le dit,
   avec la nécessité d'une horloge juste (NTP) sur l'hôte.

@@ -57,6 +57,16 @@ public class CompteTotpRepository {
         });
     }
 
+    /** One stored secret, for the boot to check the key opens it; empty without a second factor. */
+    public java.util.Optional<String> anySecret() {
+        return scope.read("Failed to read a second-factor secret", connection -> {
+            try (PreparedStatement ps = connection.prepareStatement("SELECT secret_chiffre FROM compte_totp LIMIT 1");
+                    ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? java.util.Optional.ofNullable(rs.getString(1)) : java.util.Optional.<String>empty();
+            }
+        });
+    }
+
     public int backupCodesLeft(String compteId) {
         return scope.read("Failed to count the backup codes of an account", connection -> {
             try (PreparedStatement ps =
