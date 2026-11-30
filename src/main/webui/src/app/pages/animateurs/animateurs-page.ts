@@ -791,10 +791,6 @@ export class AnimateursPage implements OnInit {
   }
 
   /** The step before the animateurs, named on the empty state. */
-  protected previousStepLabel(): string {
-    return $localize`:@@stands.empty.typologies:Saisir les typologies`;
-  }
-
   protected warnings(animateur: Animateur): readonly string[] {
     return this.crud.warningsOf('animateurs', animateur.id);
   }

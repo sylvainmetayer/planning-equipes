@@ -591,14 +591,14 @@ describe('CreneauxPage rendering', () => {
     expect(lignes()[1].at(-2)).toBe('Aucun');
   });
 
-  it('says the referential is empty, and where to begin, rather than showing a bare table', async () => {
+  it('says the referential is empty, and the order of the menu, rather than showing a bare table', async () => {
     await rendre([]);
     // Its actions are the empty state's alone: the header leaves them out.
     expectOnlyInEmptyState(racine(), ['Ajouter']);
 
-    expect(racine().querySelector('.creneaux-liste-card .empty-state')!.textContent).toContain(
-      "Les créneaux donnent ses dates à l'édition : commencez ici",
-    );
+    const vide = racine().querySelector('.creneaux-liste-card .empty-state')!;
+    expect(vide.textContent).toContain('depuis les horaires des stands');
+    expect(vide.textContent).toContain('Ordre de saisie, celui du menu Préparer');
   });
 
   it('counts the stands open on each timeslot and its seats', async () => {

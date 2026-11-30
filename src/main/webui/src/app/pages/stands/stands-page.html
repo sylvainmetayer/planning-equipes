@@ -180,9 +180,8 @@
     </table>
     }
     @if (store.stands().length === 0) {
-      <app-empty-state [addDisabled]="standsLocked()" (add)="openCreate()"
-                       [previous]="{ route: '/stands', queryParams: { onglet: 'typologies' }, label: previousStepLabel(), missing: store.typologies().length === 0 }">
-        <ng-container i18n="@@stands.empty">Un stand propose des typologies et ouvre sur les créneaux : saisissez-les d'abord, puis ajoutez les stands ici.</ng-container>
+      <app-empty-state [addDisabled]="standsLocked()" (add)="openCreate()" etape="stands">
+        <ng-container i18n="@@stands.empty">Un stand propose des typologies et a ses horaires d'ouverture : ajoutez les stands ici, le calendrier se générera depuis leurs horaires.</ng-container>
       </app-empty-state>
     } @else if (standsFiltres().length === 0) {
       <p class="empty-hint" i18n="@@filter.noMatch">Aucune ligne ne correspond au filtre.</p>

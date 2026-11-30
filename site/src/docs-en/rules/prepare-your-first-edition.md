@@ -48,4 +48,4 @@ The first publication moves the edition to Published: the structure (stands, tim
 
 ## What next
 
-Describe [the staff and their skills](animateurs-et-competences.md), then [the calendar and the hours](calendrier-et-horaires.md). When everything is in place, [solve the schedule](calculer-planning.md).
+Build [the calendar and the hours](calendrier-et-horaires.md), then describe [the staff and their skills](animateurs-et-competences.md). When everything is in place, [solve the schedule](calculer-planning.md).

@@ -41,6 +41,7 @@ import { bandeLabel, libelleDate } from '../../core/consigne-wording';
 import { ScoreReadingPanel } from '../../shared/lecture-score';
 import { PhaseEditionControl } from '../../shared/phase-edition-control';
 import { VoirPlanningButton } from '../../shared/voir-planning-button';
+import { ordreDeSaisie } from '../../shared/empty-state';
 import { FilAccueil } from './fil-accueil';
 
 /** The place of this page the bell lands on. */
@@ -156,6 +157,9 @@ export class AccueilPage {
   private readonly coherence = resource({ loader: () => this.editionsApi.coherence() });
   protected readonly coherenceReport = retainedValue(this.coherence);
   protected readonly coherenceError = errorText(this.coherence);
+
+  /** The order of the preparation, word for word as every empty screen says it. */
+  protected readonly ordreDeSaisie = ordreDeSaisie();
 
   protected readonly statutLabel = statutLabel;
   protected readonly statutIcon = statutIcon;
