@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * Writes the three documents of a festival-sized édition to
@@ -94,6 +95,21 @@ class PdfApercuTest {
         // The sheet is the one-glance layout: spilling onto a third page defeats it.
         assertThat(pages(feuille)).as("feuille").isBetween(1, 2);
         assertThat(pages(global)).as("global").isPositive();
+
+        // A page of the global planning, taken alone, says which stand it is about
+        // when its table ran over from the page before; and the summary's page
+        // numbers lead to the heading they name.
+        PdfTextExtractor extracteur = new PdfTextExtractor(new PdfReader(global));
+        StringBuilder tout = new StringBuilder();
+        for (int page = 1; page <= pages(global); page++) {
+            tout.append(extracteur.getTextFromPage(page)).append('\n');
+        }
+        assertThat(tout.toString()).contains("Fou  ·  Parc de la Meilleraye (suite, 2/2)");
+        java.util.regex.Matcher parJournee =
+                java.util.regex.Pattern.compile("Par journée\\s+p\\. (\\d+)").matcher(extracteur.getTextFromPage(1));
+        assertThat(parJournee.find()).isTrue();
+        assertThat(extracteur.getTextFromPage(Integer.parseInt(parJournee.group(1))))
+                .contains("Jour 1 — ");
 
         // The consignes come from CDI in production; handed over directly here
         // so the banner and the sun can be looked at.

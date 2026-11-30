@@ -12,6 +12,7 @@ import dev.sylvain.planning.service.referentiel.TypologieLibelles;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -36,10 +37,15 @@ import org.openpdf.text.PageSize;
 import org.openpdf.text.Paragraph;
 import org.openpdf.text.Phrase;
 import org.openpdf.text.Rectangle;
+import org.openpdf.text.pdf.PdfContentByte;
 import org.openpdf.text.pdf.PdfOutline;
 import org.openpdf.text.pdf.PdfPCell;
+import org.openpdf.text.pdf.PdfPCellEvent;
 import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfTemplate;
 import org.openpdf.text.pdf.PdfWriter;
+import org.openpdf.text.pdf.SimpleNamedDestination;
 
 /**
  * The whole planning in one landscape PDF, for the organiser rather than for
@@ -92,8 +98,42 @@ public class GlobalPlanningPdf {
         this.typologies = typologies;
     }
 
+    /**
+     * Laid out twice: the summary prints the page of every day, stand and
+     * letter, which only a first layout can tell. The summary takes the same
+     * room either way (its numbers replace nothing), so the second layout puts
+     * every destination on the page the first one measured.
+     */
     byte[] construire(PlanningEvenement planning, ExportProvenance.Provenance provenance) {
         List<LigneAffectation> lignes = lignesAffectation(planning);
+        byte[] premier = rendre(planning, lignes, provenance, Map.of());
+        return lignes.isEmpty() ? premier : rendre(planning, lignes, provenance, destinationPages(premier));
+    }
+
+    /** Destination name to page number, read back from the document just laid out. */
+    private static Map<String, Integer> destinationPages(byte[] pdf) {
+        try {
+            PdfReader reader = new PdfReader(pdf);
+            try {
+                Map<String, Integer> pages = new LinkedHashMap<>();
+                SimpleNamedDestination.getNamedDestination(reader, false)
+                        .forEach((nom, cible) -> pages.put(
+                                String.valueOf(nom),
+                                Integer.parseInt(String.valueOf(cible).split(" ")[0])));
+                return pages;
+            } finally {
+                reader.close();
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read back the global planning's destinations", e);
+        }
+    }
+
+    private byte[] rendre(
+            PlanningEvenement planning,
+            List<LigneAffectation> lignes,
+            ExportProvenance.Provenance provenance,
+            Map<String, Integer> pages) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         Document document = new Document(PageSize.A4.rotate(), 34, 34, 34, 50);
         PdfWriter writer = PdfWriter.getInstance(document, output);
@@ -110,6 +150,7 @@ public class GlobalPlanningPdf {
         }
 
         PlanView plan = new PlanView(planning, lignes, TypologiePalette.of(typologies));
+        plan.pages = pages;
 
         PdfOutline racine = writer.getRootOutline();
         addSommaire(document, plan);
@@ -229,6 +270,8 @@ public class GlobalPlanningPdf {
         private final int pourvus;
         private final int minutes;
         private final int animateursDuPlan;
+        /** Page of each destination, empty during the first layout. */
+        private Map<String, Integer> pages = Map.of();
 
         PlanView(PlanningEvenement planning, List<LigneAffectation> lignes, TypologiePalette palette) {
             this.lignes = lignes;
@@ -281,6 +324,12 @@ public class GlobalPlanningPdf {
                 liste.sort(Comparator.comparing(Stand::getNom, String.CASE_INSENSITIVE_ORDER));
                 standsByLieu.put(nom, liste);
             });
+        }
+
+        /** « p. 12 », or nothing while the pages are not known yet. */
+        String page(String destination) {
+            Integer page = pages.get(destination);
+            return page == null ? "" : "p. " + page;
         }
 
         static String key(String premier, LocalDate date) {
@@ -365,11 +414,11 @@ public class GlobalPlanningPdf {
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
 
-        table.addCell(entreeSommaire(1, TITLE_OVERVIEW, DEST_ENSEMBLE));
+        table.addCell(entreeSommaire(plan, 1, TITLE_OVERVIEW, DEST_ENSEMBLE));
         table.addCell(summaryText("La grille des " + plan.tousLesStands().size() + " stands × " + plan.dates.size()
                 + " jours : combien d'animateurs, où et quand."));
 
-        table.addCell(entreeSommaire(2, TITLE_BY_DAY, destJour(plan.dates.get(0))));
+        table.addCell(entreeSommaire(plan, 2, TITLE_BY_DAY, destJour(plan.dates.get(0))));
         PdfPCell jours = new PdfPCell();
         jours.setBorder(Rectangle.NO_BORDER);
         jours.setPaddingBottom(8f);
@@ -377,7 +426,8 @@ public class GlobalPlanningPdf {
         jours.addElement(pastillesJours(plan));
         table.addCell(jours);
 
-        table.addCell(entreeSommaire(3, BY_STAND, destStand(plan.tousLesStands().get(0))));
+        table.addCell(
+                entreeSommaire(plan, 3, BY_STAND, destStand(plan.tousLesStands().get(0))));
         PdfPCell stands = new PdfPCell();
         stands.setBorder(Rectangle.NO_BORDER);
         stands.setPaddingBottom(8f);
@@ -385,7 +435,7 @@ public class GlobalPlanningPdf {
         stands.addElement(listeStands(plan));
         table.addCell(stands);
 
-        table.addCell(entreeSommaire(4, "Animateurs de A à Z", DEST_ANIMATEURS));
+        table.addCell(entreeSommaire(plan, 4, "Animateurs de A à Z", DEST_ANIMATEURS));
         PdfPCell animateurs = new PdfPCell();
         animateurs.setBorder(Rectangle.NO_BORDER);
         animateurs.addElement(new Paragraph(
@@ -436,7 +486,7 @@ public class GlobalPlanningPdf {
         return cell;
     }
 
-    private PdfPCell entreeSommaire(int numero, String titre, String destination) {
+    private PdfPCell entreeSommaire(PlanView plan, int numero, String titre, String destination) {
         PdfPCell cell = new PdfPCell();
         cell.setBorder(Rectangle.NO_BORDER);
         cell.setPaddingBottom(8f);
@@ -445,6 +495,7 @@ public class GlobalPlanningPdf {
         Chunk lien = new Chunk(titre, theme.lienFont());
         lien.setLocalGoto(destination);
         ligne.add(lien);
+        ligne.add(new Chunk("   " + plan.page(destination), theme.tableBodyFont()));
         cell.addElement(ligne);
         return cell;
     }
@@ -463,12 +514,13 @@ public class GlobalPlanningPdf {
         table.setSpacingBefore(4f);
         for (LocalDate date : plan.dates) {
             Paragraph ligne = new Paragraph();
-            Chunk lien = new Chunk("J" + plan.numeroDuJour.get(date) + " ", theme.tableMiniHeaderFont());
+            Chunk lien = new Chunk("J" + plan.numeroDuJour.get(date) + " ", theme.tableHeaderFont());
             lien.setLocalGoto(destJour(date));
             ligne.add(lien);
-            Chunk jour = new Chunk(JOUR_COURT.format(date), theme.tableMiniFont());
+            Chunk jour = new Chunk(JOUR_COURT.format(date), theme.tableBodyFont());
             jour.setLocalGoto(destJour(date));
             ligne.add(jour);
+            ligne.add(new Chunk("  " + plan.page(destJour(date)), theme.lienLabelFont()));
             PdfPCell cell = new PdfPCell(ligne);
             cell.setBorderColor(theme.pill());
             cell.setPadding(3f);
@@ -492,7 +544,7 @@ public class GlobalPlanningPdf {
             cell.setBorder(Rectangle.NO_BORDER);
             cell.setPaddingBottom(3f);
             Paragraph titre = new Paragraph();
-            titre.add(new Chunk(entree.getKey() + "  ", theme.tableMiniHeaderFont()));
+            titre.add(new Chunk(entree.getKey() + "  ", theme.tableHeaderFont()));
             titre.add(new Chunk(String.valueOf(entree.getValue().size()), theme.lienLabelFont()));
             cell.addElement(titre);
             Paragraph noms = new Paragraph();
@@ -502,9 +554,10 @@ public class GlobalPlanningPdf {
                     noms.add(new Chunk(DOT_SEPARATOR, theme.lienLabelFont()));
                 }
                 premier = false;
-                Chunk lien = new Chunk(stand.getNom(), theme.tableMiniFont());
+                Chunk lien = new Chunk(stand.getNom(), theme.tableBodyFont());
                 lien.setLocalGoto(destStand(stand));
                 noms.add(lien);
+                noms.add(new Chunk(" " + plan.page(destStand(stand)), theme.lienLabelFont()));
             }
             cell.addElement(noms);
             table.addCell(cell);
@@ -516,19 +569,22 @@ public class GlobalPlanningPdf {
         Set<String> lettres = plan.totauxParAnimateur.keySet().stream()
                 .map(nom -> nom.isEmpty() ? "?" : nom.substring(0, 1).toUpperCase(Locale.FRENCH))
                 .collect(Collectors.toCollection(TreeSet::new));
-        PdfPTable table = new PdfPTable(26);
+        // Thirteen to a row: « A  p. 41 » does not fit the twenty-sixth of a line.
+        PdfPTable table = new PdfPTable(13);
         table.setWidthPercentage(100);
         table.setSpacingBefore(4f);
         for (String lettre : lettres) {
-            Chunk lien = new Chunk(lettre, theme.tableMiniHeaderFont());
+            Chunk lien = new Chunk(lettre, theme.tableHeaderFont());
             lien.setLocalGoto(destLettre(lettre));
-            PdfPCell cell = new PdfPCell(new Phrase(lien));
+            Phrase phrase = new Phrase(lien);
+            phrase.add(new Chunk("  " + plan.page(destLettre(lettre)), theme.lienLabelFont()));
+            PdfPCell cell = new PdfPCell(phrase);
             cell.setBorderColor(theme.pill());
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             cell.setPadding(3f);
             table.addCell(cell);
         }
-        for (int i = lettres.size(); i % 26 != 0; i++) {
+        for (int i = lettres.size(); i % 13 != 0; i++) {
             PdfPCell vide = new PdfPCell();
             vide.setBorder(Rectangle.NO_BORDER);
             table.addCell(vide);
@@ -583,7 +639,7 @@ public class GlobalPlanningPdf {
         table.addCell(titre);
         String[] paliers = {"1 – 2", "3 – 4", "5 – 8", "9 et +"};
         for (int niveau = 0; niveau < paliers.length; niveau++) {
-            PdfPCell cell = new PdfPCell(new Phrase(paliers[niveau], surChaleur(theme.tableMiniHeaderFont(), niveau)));
+            PdfPCell cell = new PdfPCell(new Phrase(paliers[niveau], surChaleur(theme.tableHeaderFont(), niveau)));
             cell.setBackgroundColor(theme.chaleur(niveau));
             cell.setBorderColor(theme.pill());
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
@@ -600,12 +656,12 @@ public class GlobalPlanningPdf {
 
     /** The two header rows of the grid: each day's number, linking to its page, then its initial. */
     private void addGrilleEntete(PdfPTable table, PlanView plan, List<LocalDate> dates) {
-        PdfPCell jour = new PdfPCell(new Phrase("Jour", theme.tableMiniHeaderFont()));
+        PdfPCell jour = new PdfPCell(new Phrase("Jour", theme.tableHeaderFont()));
         jour.setBorderColor(theme.pill());
         jour.setPadding(2f);
         table.addCell(jour);
         for (LocalDate date : dates) {
-            Chunk lien = new Chunk(String.valueOf(plan.numeroDuJour.get(date)), theme.tableMiniHeaderFont());
+            Chunk lien = new Chunk(String.valueOf(plan.numeroDuJour.get(date)), theme.tableHeaderFont());
             lien.setLocalGoto(destJour(date));
             PdfPCell cell = new PdfPCell(new Phrase(lien));
             cell.setBorderColor(theme.pill());
@@ -613,7 +669,7 @@ public class GlobalPlanningPdf {
             cell.setPadding(2f);
             table.addCell(cell);
         }
-        PdfPCell vide = new PdfPCell(new Phrase("", theme.tableMiniFont()));
+        PdfPCell vide = new PdfPCell(new Phrase("", theme.tableBodyFont()));
         vide.setBorderColor(theme.pill());
         table.addCell(vide);
         for (LocalDate date : dates) {
@@ -635,7 +691,7 @@ public class GlobalPlanningPdf {
         for (LocalDate date : dates) {
             Integer effectif = plan.effectifParStandEtJour.get(PlanView.key(stand.getId(), date));
             PdfPCell cell =
-                    new PdfPCell(new Phrase(effectif == null ? "" : String.valueOf(effectif), theme.tableMiniFont()));
+                    new PdfPCell(new Phrase(effectif == null ? "" : String.valueOf(effectif), theme.tableBodyFont()));
             if (effectif != null) {
                 cell.setBackgroundColor(theme.chaleur(palier(effectif)));
             }
@@ -661,7 +717,7 @@ public class GlobalPlanningPdf {
         addGrilleEntete(table, plan, dates);
 
         for (Map.Entry<String, List<Stand>> entree : plan.standsByLieu.entrySet()) {
-            PdfPCell lieu = new PdfPCell(new Phrase(entree.getKey(), theme.tableMiniHeaderFont()));
+            PdfPCell lieu = new PdfPCell(new Phrase(entree.getKey(), theme.tableHeaderFont()));
             lieu.setColspan(largeurs.length);
             lieu.setBackgroundColor(theme.voile());
             lieu.setBorderColor(theme.pill());
@@ -672,13 +728,13 @@ public class GlobalPlanningPdf {
             }
         }
 
-        PdfPCell total = new PdfPCell(new Phrase("Animateurs présents", theme.tableMiniHeaderFont()));
+        PdfPCell total = new PdfPCell(new Phrase("Animateurs présents", theme.tableHeaderFont()));
         total.setBorderColor(theme.pill());
         total.setPadding(2f);
         table.addCell(total);
         for (LocalDate date : dates) {
-            PdfPCell cell = new PdfPCell(new Phrase(
-                    String.valueOf(plan.presentsParJour.getOrDefault(date, 0)), theme.tableMiniHeaderFont()));
+            PdfPCell cell = new PdfPCell(
+                    new Phrase(String.valueOf(plan.presentsParJour.getOrDefault(date, 0)), theme.tableHeaderFont()));
             cell.setBorderColor(theme.pill());
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             cell.setPadding(1.5f);
@@ -690,7 +746,7 @@ public class GlobalPlanningPdf {
     /** The stand's name, as a link to its own block further down the document. */
     private Phrase standName(Stand stand) {
         Phrase phrase = new Phrase();
-        Chunk lien = new Chunk(stand.getNom(), theme.tableMiniFont());
+        Chunk lien = new Chunk(stand.getNom(), theme.tableBodyFont());
         lien.setLocalGoto(destStand(stand));
         phrase.add(lien);
         return phrase;
@@ -742,7 +798,12 @@ public class GlobalPlanningPdf {
                     signets,
                     destJour(date),
                     "Jour " + plan.numeroDuJour.get(date) + " — " + PdfTheme.formatFrenchDayDate(date));
-            document.add(tableauFenetres(plan, duJour, true));
+            addTableauFenetres(
+                    document,
+                    plan,
+                    duJour,
+                    true,
+                    "Jour " + plan.numeroDuJour.get(date) + " — " + PdfTheme.formatFrenchDayDate(date));
         }
     }
 
@@ -759,42 +820,106 @@ public class GlobalPlanningPdf {
      * unreadable, so the same lines are written one per row instead: a grid
      * nobody can read is worse than a long list.</p>
      */
-    private PdfPTable tableauFenetres(PlanView plan, List<LigneAffectation> lignes, boolean parStand) {
+    private void addTableauFenetres(
+            Document document, PlanView plan, List<LigneAffectation> lignes, boolean parStand, String titreSuite) {
         List<Fenetre> fenetres = PlanView.fenetres(lignes);
-        if (fenetres.size() > FENETRES_MAX) {
-            return tableauLignes(plan, lignes, parStand);
-        }
-        float colonne = 150f;
-        float[] largeurs = new float[fenetres.size() + 1];
-        largeurs[0] = colonne;
-        for (int i = 1; i < largeurs.length; i++) {
-            largeurs[i] = (LARGEUR - colonne) / fenetres.size();
+        boolean grille = fenetres.size() <= FENETRES_MAX;
+        float[] largeurs;
+        if (grille) {
+            float colonne = 150f;
+            largeurs = new float[fenetres.size() + 1];
+            largeurs[0] = colonne;
+            for (int i = 1; i < largeurs.length; i++) {
+                largeurs[i] = (LARGEUR - colonne) / fenetres.size();
+            }
+        } else {
+            largeurs = new float[] {70f, 180f, 524f};
         }
         PdfPTable table = new PdfPTable(largeurs);
         table.setTotalWidth(LARGEUR);
         table.setLockedWidth(true);
-        table.setHeaderRows(1);
         table.setSpacingAfter(6f);
 
-        PdfPCell entete = new PdfPCell(new Phrase(parStand ? "Stand" : "Jour", theme.tableMiniHeaderFont()));
-        entete.setBackgroundColor(theme.highlight());
-        entete.setBorderColor(theme.pill());
-        entete.setPadding(3f);
-        table.addCell(entete);
-        for (Fenetre fenetre : fenetres) {
-            PdfPCell cell = new PdfPCell(new Phrase(fenetre.libelle(), theme.tableMiniHeaderFont()));
+        // What every page the table runs onto opens with, so a page taken
+        // alone says whose it is: the title (« suite, 2/3 ») then the columns.
+        // Skipped on the first page, which has its own heading — where the
+        // columns are written once more, as an ordinary row.
+        SuiteTitre suite = new SuiteTitre(titreSuite, theme.tableHeaderFont());
+        PdfPCell titre = new PdfPCell();
+        titre.setColspan(largeurs.length);
+        titre.setBorder(Rectangle.NO_BORDER);
+        titre.setFixedHeight(16f);
+        titre.setCellEvent(suite);
+        table.addCell(titre);
+        enteteColonnes(table, parStand, grille, fenetres);
+        table.setHeaderRows(2);
+        table.setSkipFirstHeader(true);
+        enteteColonnes(table, parStand, grille, fenetres);
+
+        if (!grille) {
+            fillLines(table, plan, lignes, parStand);
+        } else if (parStand) {
+            addRowsByStand(table, plan, lignes, fenetres);
+        } else {
+            addRowsByDay(table, plan, lignes, fenetres);
+        }
+        document.add(table);
+        suite.ecrire();
+    }
+
+    private void enteteColonnes(PdfPTable table, boolean parStand, boolean grille, List<Fenetre> fenetres) {
+        List<String> libelles = new ArrayList<>();
+        if (grille) {
+            libelles.add(parStand ? "Stand" : "Jour");
+            fenetres.forEach(fenetre -> libelles.add(fenetre.libelle()));
+        } else {
+            libelles.addAll(List.of("Horaires", parStand ? "Stand" : "Jour", TITLE_ANIMATEURS));
+        }
+        for (String libelle : libelles) {
+            PdfPCell cell = new PdfPCell(new Phrase(libelle, theme.tableHeaderFont()));
             cell.setBackgroundColor(theme.highlight());
             cell.setBorderColor(theme.pill());
             cell.setPadding(3f);
             table.addCell(cell);
         }
+    }
 
-        if (parStand) {
-            addRowsByStand(table, plan, lignes, fenetres);
-        } else {
-            addRowsByDay(table, plan, lignes, fenetres);
+    /**
+     * The title a day or a stand repeats at the top of each page its table
+     * runs onto: « Jour 1 — lundi 9 août (suite, 2/3) ». The count is known
+     * once the table is laid out, so each page leaves an empty template that
+     * {@link #ecrire()} then fills.
+     */
+    private static final class SuiteTitre implements PdfPCellEvent {
+        private final String titre;
+        private final Font font;
+        private final List<PdfTemplate> gabarits = new ArrayList<>();
+
+        SuiteTitre(String titre, Font font) {
+            this.titre = titre;
+            this.font = font;
         }
-        return table;
+
+        @Override
+        public void cellLayout(PdfPCell cell, Rectangle position, PdfContentByte[] canvases) {
+            PdfContentByte canvas = canvases[PdfPTable.TEXTCANVAS];
+            PdfTemplate gabarit = canvas.createTemplate(position.getWidth(), position.getHeight());
+            canvas.addTemplate(gabarit, position.getLeft(), position.getBottom());
+            gabarits.add(gabarit);
+        }
+
+        void ecrire() {
+            int pages = gabarits.size() + 1;
+            for (int i = 0; i < gabarits.size(); i++) {
+                PdfTemplate gabarit = gabarits.get(i);
+                gabarit.beginText();
+                gabarit.setFontAndSize(font.getCalculatedBaseFont(false), font.getSize());
+                gabarit.setColorFill(font.getColor());
+                gabarit.showTextAligned(
+                        Element.ALIGN_LEFT, titre + " (suite, " + (i + 2) + "/" + pages + ")", 2f, 4f, 0);
+                gabarit.endText();
+            }
+        }
     }
 
     /** One row per stand, grouped under its location, its windows in columns. */
@@ -805,7 +930,7 @@ public class GlobalPlanningPdf {
                     .add(ligne);
         }
         for (Map.Entry<String, List<LigneAffectation>> entree : parLieu.entrySet()) {
-            PdfPCell lieu = new PdfPCell(new Phrase(entree.getKey(), theme.tableMiniHeaderFont()));
+            PdfPCell lieu = new PdfPCell(new Phrase(entree.getKey(), theme.tableHeaderFont()));
             lieu.setColspan(fenetres.size() + 1);
             lieu.setBackgroundColor(theme.voile());
             lieu.setBorderColor(theme.pill());
@@ -840,7 +965,7 @@ public class GlobalPlanningPdf {
                 .toList();
         for (LocalDate date : dates) {
             Phrase intitule = new Phrase(
-                    "J" + plan.numeroDuJour.get(date) + " " + JOUR_COURT.format(date), theme.tableMiniHeaderFont());
+                    "J" + plan.numeroDuJour.get(date) + " " + JOUR_COURT.format(date), theme.tableHeaderFont());
             table.addCell(celluleIntitule(intitule, null));
             fillWindows(
                     table,
@@ -899,7 +1024,7 @@ public class GlobalPlanningPdf {
             cell.setPhrase(new Phrase("Aucun animateur affecté", theme.tableAlertFont()));
             return cell;
         }
-        Paragraph paragraphe = new Paragraph(String.join(", ", animateurs), theme.tableMiniFont());
+        Paragraph paragraphe = new Paragraph(String.join(", ", animateurs), theme.tableBodyFont());
         if (manquants > 0) {
             paragraphe.add(new Chunk(DOT_SEPARATOR + nonPourvus(manquants), theme.tableAlertFont()));
         }
@@ -908,22 +1033,10 @@ public class GlobalPlanningPdf {
     }
 
     /** The fallback of a day (or a stand) with too many windows for a grid: one row per line. */
-    private PdfPTable tableauLignes(PlanView plan, List<LigneAffectation> lignes, boolean parStand) {
-        PdfPTable table = new PdfPTable(new float[] {70f, 180f, 524f});
-        table.setTotalWidth(LARGEUR);
-        table.setLockedWidth(true);
-        table.setHeaderRows(1);
-        table.setSpacingAfter(6f);
-        for (String entete : List.of("Horaires", parStand ? "Stand" : "Jour", TITLE_ANIMATEURS)) {
-            PdfPCell cell = new PdfPCell(new Phrase(entete, theme.tableMiniHeaderFont()));
-            cell.setBackgroundColor(theme.highlight());
-            cell.setBorderColor(theme.pill());
-            cell.setPadding(3f);
-            table.addCell(cell);
-        }
+    private void fillLines(PdfPTable table, PlanView plan, List<LigneAffectation> lignes, boolean parStand) {
         for (LigneAffectation ligne : lignes) {
             PdfPCell horaires =
-                    new PdfPCell(new Phrase(new Fenetre(ligne.debut(), ligne.fin()).libelle(), theme.tableMiniFont()));
+                    new PdfPCell(new Phrase(new Fenetre(ligne.debut(), ligne.fin()).libelle(), theme.tableBodyFont()));
             horaires.setBorderColor(theme.pill());
             horaires.setPadding(2.5f);
             table.addCell(horaires);
@@ -932,11 +1045,10 @@ public class GlobalPlanningPdf {
                             ? standName(ligne.stand())
                             : new Phrase(
                                     "J" + plan.numeroDuJour.get(ligne.date()) + " " + JOUR_COURT.format(ligne.date()),
-                                    theme.tableMiniHeaderFont()),
+                                    theme.tableHeaderFont()),
                     parStand ? plan.palette.libelleDuStand(ligne.stand()) : null));
             table.addCell(celluleAnimateurs(ligne));
         }
-        return table;
     }
 
     // --- 4 · By stand --------------------------------------------------------------
@@ -969,7 +1081,7 @@ public class GlobalPlanningPdf {
                         entree.getKey(),
                         jours + (jours > 1 ? " jours · " : " jour · ") + duStand.size() + " créneaux · " + personnes
                                 + " animateurs"));
-                document.add(tableauFenetres(plan, duStand, false));
+                addTableauFenetres(document, plan, duStand, false, stand.getNom() + DOT_SEPARATOR + entree.getKey());
             }
         }
     }
@@ -1034,14 +1146,14 @@ public class GlobalPlanningPdf {
         table.setHeaderRows(1);
 
         for (String entete : List.of("Animateur", "Total", "Cr.")) {
-            PdfPCell cell = new PdfPCell(new Phrase(entete, theme.tableMiniHeaderFont()));
+            PdfPCell cell = new PdfPCell(new Phrase(entete, theme.tableHeaderFont()));
             cell.setBackgroundColor(theme.highlight());
             cell.setBorderColor(theme.pill());
             cell.setPadding(2f);
             table.addCell(cell);
         }
         for (LocalDate date : tranche) {
-            Chunk lien = new Chunk(String.valueOf(plan.numeroDuJour.get(date)), theme.tableMiniHeaderFont());
+            Chunk lien = new Chunk(String.valueOf(plan.numeroDuJour.get(date)), theme.tableHeaderFont());
             lien.setLocalGoto(destJour(date));
             PdfPCell cell = new PdfPCell(new Phrase(lien));
             cell.setBackgroundColor(theme.highlight());
@@ -1073,7 +1185,7 @@ public class GlobalPlanningPdf {
         // The letter chips of the summary land on the first name they
         // name, so « S » opens where the S's start and not on page one
         // of the section.
-        Chunk chunk = new Chunk(animateur.getKey(), theme.tableMiniFont());
+        Chunk chunk = new Chunk(animateur.getKey(), theme.tableBodyFont());
         String lettre = animateur.getKey().isEmpty()
                 ? "?"
                 : animateur.getKey().substring(0, 1).toUpperCase(Locale.FRENCH);
@@ -1085,12 +1197,12 @@ public class GlobalPlanningPdf {
         nom.setPadding(2f);
         table.addCell(nom);
         PdfPCell total = new PdfPCell(
-                new Phrase(AnimateurPlanningPdf.heures(animateur.getValue()[0]) + " h", theme.tableMiniHeaderFont()));
+                new Phrase(AnimateurPlanningPdf.heures(animateur.getValue()[0]) + " h", theme.tableHeaderFont()));
         total.setBorderColor(theme.pill());
         total.setHorizontalAlignment(Element.ALIGN_RIGHT);
         total.setPadding(2f);
         table.addCell(total);
-        PdfPCell creneaux = new PdfPCell(new Phrase(String.valueOf(animateur.getValue()[1]), theme.tableMiniFont()));
+        PdfPCell creneaux = new PdfPCell(new Phrase(String.valueOf(animateur.getValue()[1]), theme.tableBodyFont()));
         creneaux.setBorderColor(theme.pill());
         creneaux.setHorizontalAlignment(Element.ALIGN_CENTER);
         creneaux.setPadding(2f);
@@ -1100,7 +1212,7 @@ public class GlobalPlanningPdf {
             int niveau = minutes == null ? 0 : palierHeures(minutes);
             PdfPCell cell = new PdfPCell(new Phrase(
                     minutes == null ? "" : AnimateurPlanningPdf.heures(minutes),
-                    minutes == null ? theme.tableMiniFont() : surChaleur(theme.tableMiniFont(), niveau)));
+                    minutes == null ? theme.tableBodyFont() : surChaleur(theme.tableBodyFont(), niveau)));
             if (minutes != null) {
                 cell.setBackgroundColor(theme.chaleur(niveau));
             }
@@ -1176,6 +1288,7 @@ public class GlobalPlanningPdf {
                     entree.getKey(), entree.getKey().equals(courant) ? theme.lienCourantFont() : theme.lienFont());
             lien.setLocalGoto(entree.getValue());
             paragraphe.add(lien);
+            paragraphe.add(new Chunk(" " + plan.page(entree.getValue()), theme.lienLabelFont()));
         }
         return paragraphe;
     }
