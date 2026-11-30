@@ -30,6 +30,7 @@ import {
   pageAdmin,
   rowAction,
   seedReferentielSolveur,
+  ligneStand,
 } from './support';
 import { repartirDeLaReference } from './reference';
 
@@ -119,17 +120,16 @@ test.describe('écriture du référentiel pendant une résolution', () => {
     try {
       await page.goto('/stands');
       await page.getByLabel('Filtrer').fill('SOLV-GS1');
-      const ligne = page.getByRole('row', { name: /SOLV-GS1/ });
+      const ligne = ligneStand(page, 'SOLV-GS1');
       await expect(ligne).toBeVisible();
       // Editable before anything runs — otherwise the assertion below proves nothing.
       await expect(await rowAction(ligne, 'Modifier')).toBeEnabled();
-      await page.keyboard.press('Escape');
 
       jobId = await demarrerSolve();
 
       // 1. The screen prevents the geste, without the user having to try it.
       await expect(await rowAction(ligne, 'Modifier')).toBeDisabled();
-      await expect(page.getByRole('menuitem', { name: 'Supprimer', exact: true })).toBeDisabled();
+      await expect(await rowAction(ligne, 'Supprimer')).toBeDisabled();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
 
@@ -172,7 +172,7 @@ test.describe('écriture du référentiel pendant une résolution', () => {
       await tabPerimee(page);
       await page.goto('/stands');
       await page.getByLabel('Filtrer').fill('SOLV-GS1');
-      const ligne = page.getByRole('row', { name: /SOLV-GS1/ });
+      const ligne = ligneStand(page, 'SOLV-GS1');
       await expect(ligne).toBeVisible();
 
       jobId = await demarrerSolve();
@@ -213,7 +213,7 @@ test.describe('écriture du référentiel pendant une résolution', () => {
 
       await page.goto('/stands');
       await page.getByLabel('Filtrer').fill('SOLV-GS1');
-      const ligne = page.getByRole('row', { name: /SOLV-GS1/ });
+      const ligne = ligneStand(page, 'SOLV-GS1');
       await expect(ligne).toBeVisible();
       await (await rowAction(ligne, 'Modifier')).click();
       const dialog = page.getByRole('dialog');

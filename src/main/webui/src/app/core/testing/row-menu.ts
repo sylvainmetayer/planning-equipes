@@ -11,6 +11,12 @@ export async function rowMenuItem(
   row: Element,
   label: string,
 ): Promise<HTMLButtonElement> {
+  // « Modifier » sits on the row itself, beside the menu.
+  if (label === 'Modifier') {
+    const edit = row.querySelector<HTMLButtonElement>('.row-edit');
+    expect(edit, 'bouton « Modifier » de la ligne').not.toBeNull();
+    return edit!;
+  }
   const trigger = row.querySelector<HTMLButtonElement>('.row-menu-trigger');
   expect(trigger, 'menu ⋯ de la ligne').not.toBeNull();
   trigger!.click();

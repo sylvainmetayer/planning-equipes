@@ -549,10 +549,12 @@ describe('StandsPage table', () => {
     ]);
 
     expect(racine().querySelector('h1')!.textContent!.trim()).toBe('Stands');
-    expect(racine().querySelector('mat-card h2')!.textContent!).toContain('Stands (2)');
-    expect(lignes()[0][4]).toBe('2–4 · majeurs · premium');
-    expect(lignes()[0][5]).toBe('ambiance, expert');
-    expect(lignes()[1][5]).toBe('—');
+    // The count is the tab's: the card carries no second « Stands » title.
+    expect(racine().querySelector('mat-card h2')).toBeNull();
+    expect(racine().querySelector('mat-button-toggle')!.textContent!).toContain('Stands (2)');
+    expect(lignes()[0][3]).toBe('2–4 · majeurs · premium');
+    expect(lignes()[0][4]).toBe('ambiance, expert');
+    expect(lignes()[1][4]).toBe('—');
   });
 
   it('links the name to the fiche and says how much of the event the stand opens', async () => {
@@ -561,8 +563,13 @@ describe('StandsPage table', () => {
     const lien = racine().querySelector<HTMLAnchorElement>('tbody tr a.referentiel-nom')!;
     expect(lien.getAttribute('href')).toBe('/stands/s1');
     expect(lien.textContent!.trim()).toBe('Loup-Garou');
+    // « Modifier » is on the row, named after it; the « ⋯ » keeps the rest.
+    const modifier = racine().querySelector<HTMLButtonElement>('tbody tr .row-edit')!;
+    expect(modifier.getAttribute('aria-label')).toBe('Modifier Loup-Garou');
+    // The id is not a column of its own any more: code and name say the stand.
+    expect(racine().querySelector('th.mat-column-id')).toBeNull();
     // No openings report row: the column says nothing rather than a false zero.
-    expect(lignes()[0][7]).toBe('—');
+    expect(lignes()[0][6]).toBe('—');
   });
 
   it('flags a stand named by a feasibility cause, for a screen reader too', async () => {
@@ -726,20 +733,21 @@ describe('StandsPage table', () => {
       stand({ id: 's2', nom: 'Dixit', typologiesProposees: ['expert'] }),
     ]);
 
-    expect(lignes().map((row) => row[1])).toEqual(['s1']);
+    expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou']);
     const chip = racine().querySelector('app-filter-chips mat-chip')!;
     expect(chip.textContent).toContain('Typologie : Ambiance');
     (chip.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(lignes().map((row) => row[1])).toEqual(['s1', 's2']);
+    expect(lignes().map((row) => row[2])).toEqual(['Loup-Garou', 'Dixit']);
   });
 
   it('sorts on every column, the ids in their natural order', async () => {
-    await TestBed.inject(Router).navigateByUrl('/?sort=nom&dir=asc');
-    await rendre([stand({ id: 'S10', nom: 'Belote' }), stand({ id: 'S2', nom: 'Awalé' })]);
+    // The id is no column of its own, and `?sort=id` still sorts on it.
+    await TestBed.inject(Router).navigateByUrl('/?sort=id&dir=asc');
+    await rendre([stand({ id: 'S10', nom: 'Awalé' }), stand({ id: 'S2', nom: 'Belote' })]);
 
-    expect(lignes().map((row) => row[1])).toEqual(['S2', 'S10']);
-    expect(racine().querySelectorAll('th[mat-sort-header]')).toHaveLength(7);
+    expect(lignes().map((row) => row[2])).toEqual(['Belote', 'Awalé']);
+    expect(racine().querySelectorAll('th[mat-sort-header]')).toHaveLength(6);
   });
 
   it('keeps in its header Ajouter and Édition groupée, and no menu « Plus » any more', async () => {

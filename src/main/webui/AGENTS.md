@@ -669,8 +669,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `data.aide` / `data.aideOnglets` — `aide-content.spec.ts` fails on a screen
   without one, a short help no route names, or a detailed section nothing leads to,
   `bulk-actions-bar.ts`, `table-filter.ts` — the reference pages' quick-filter
-  field, `row-menu.ts` — the « ⋯ » of a row (modify, duplicate, delete, plus
-  the page's own items), `filter-chips.ts` — the active filters as removable
+  field, `row-menu.ts` — a row's actions: « Modifier » as an icon named after
+  the row, then the « ⋯ » (duplicate, delete, plus the page's own items), `filter-chips.ts` — the active filters as removable
   chips, `empty-state.ts` — an empty referential: what it holds, the previous
   step when it is missing, « Charger un exemple » on an empty edition,
   `row-warning.ts` — a save's warning kept on its row

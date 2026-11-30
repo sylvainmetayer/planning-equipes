@@ -61,7 +61,7 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
   { path: '/stands', marker: 'Stands (' },
   { path: '/stands?onglet=lieux', marker: 'Lieux (', sheet: 'lieux-map-host' },
   { path: '/stands/E2E-S1', marker: 'Plages datées', sheet: 'stand-plages' },
-  { path: '/animateurs', marker: 'Animateurs (', sheet: 'competence-row' },
+  { path: '/animateurs', marker: 'Liste (', sheet: 'competence-row' },
   { path: '/animateurs/E2E-A', marker: 'Identité et contact', sheet: 'fiche-section' },
   { path: '/animateurs?onglet=competences', marker: 'Compétences', sheet: 'competences-legende' },
   { path: '/calendrier', marker: 'Créneaux (', sheet: 'creneau-probleme' },

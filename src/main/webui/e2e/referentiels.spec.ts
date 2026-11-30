@@ -15,6 +15,7 @@ import {
   pageAdmin,
   rowAction,
   seedPlanning,
+  ligneStand,
 } from './support';
 import { repartirDeLaReference } from './reference';
 
@@ -309,7 +310,7 @@ test.describe('horaires de stand', () => {
     const page = await pageAdmin(browser, admin);
     await page.goto('/stands');
     await page.getByLabel('Filtrer').fill(SEED.standCible);
-    const ligne = page.getByRole('row', { name: new RegExp(SEED.standCible) });
+    const ligne = ligneStand(page, SEED.standCible);
     await expect(ligne).toBeVisible();
     await (await rowAction(ligne, 'Modifier')).click();
     const formulaire = page
@@ -391,7 +392,7 @@ test.describe('horaires de stand', () => {
     await page.goto('/stands');
     // The two seeded stands, and only them: the filter is what the "select all" ticks.
     await page.getByLabel('Filtrer').fill('E2E-S');
-    await expect(page.getByRole('row', { name: /E2E-S/ })).toHaveCount(2);
+    await expect(ligneStand(page, 'E2E-S', true)).toHaveCount(2);
     await page.getByRole('checkbox', { name: 'Tout sélectionner' }).check();
     await page.getByRole('button', { name: 'Modifier la sélection' }).click();
     const dialog = page.getByRole('dialog').filter({ hasText: 'Modifier 2 stands' });

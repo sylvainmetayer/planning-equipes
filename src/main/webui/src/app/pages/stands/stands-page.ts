@@ -144,10 +144,13 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
    */
   private tabSwitched = false;
 
-  /** « Couverture » only once a plan holds somebody: before, there is nothing to cover. */
+  /**
+   * « Couverture » only once a plan holds somebody: before, there is nothing to
+   * cover. The id is left out — the code and the name say it — and stays in the
+   * export, the quick filter, the fiche and `?sort=id`.
+   */
   protected readonly columns = computed(() => [
     'select',
-    'id',
     'code',
     'nom',
     'effectif',
