@@ -13,7 +13,7 @@ Prerequisite: the edition must be **the active edition** ([Chain editions](encha
 
 Publication sends their schedule and the link to their espace only to the people whose timetable has changed, telling them what changes. A shift that disappears from the grid afterwards is said to be "removed" instead of vanishing silently from their espace.
 
-**Review before sending.** Before publishing, one line per person to notify says what changes for them and their last confirmation; you can sort by size, fold the small changes and export the detail as CSV. The panel also says how many unreviewed days would go out. Everybody on the list receives their schedule, a person can no longer be taken out: to call somebody first, do it before publishing.
+**Review before sending.** Before publishing, one line per person to notify says what changes for them and their last confirmation; you can sort by size, fold the small changes and export the detail as CSV. The panel also says how many unreviewed days would go out and, on the saved plan, how many seats are still empty and how many breaches of the mandatory rules remain (with a link to Diagnostic › Problems), and whether the organisation contact has no phone number (with a link to the edition settings). These are information only: nothing prevents publishing. Everybody on the list receives their schedule, a person can no longer be taken out: to call somebody first, do it before publishing.
 
 **Notify only a few people.** After an accepted swap or a replacement on the event day, "Notify the N people" publishes for those people only; the others remain to be notified at the next publication.
 

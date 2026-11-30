@@ -4288,6 +4288,12 @@ export interface ApercuPublication {
   destinataires: DestinatairePublication[];
   /** People whose latest planning mail failed: nothing changed for them, they never received it. */
   envoisEnEchec: number;
+  /** Seats of the persisted plan nobody holds. Counts only: said before sending, never blocking. */
+  siegesVides: number;
+  /** Mandatory-rule breaches of the persisted plan, scored when the preview is asked. */
+  ecartsObligatoires: number;
+  /** The edition has no phone number for the animateurs to call. */
+  contactAbsent: boolean;
 }
 
 /** Why a planning mail went out: a publication, or the resend of one person's planning. */

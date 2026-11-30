@@ -17,7 +17,7 @@ class PlanPublicationCsvTest {
 
     private static ApercuPublication apercu(DestinatairePublication... destinataires) {
         return new ApercuPublication(
-                false, false, false, Instant.EPOCH, destinataires.length, 0, List.of(destinataires), 0);
+                false, false, false, Instant.EPOCH, destinataires.length, 0, List.of(destinataires), 0, 0, 0, false);
     }
 
     @Test

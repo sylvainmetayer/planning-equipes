@@ -13,6 +13,7 @@ import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -23,6 +24,7 @@ import jakarta.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 /**
  * Publishing the planning (issue #245): the button that replaced « envoyer à
@@ -61,10 +63,21 @@ public class PublicationResource {
         this.planifiee = planifiee;
     }
 
-    /** Who would be written to and what they would read — sends nothing. */
+    /**
+     * Who would be written to and what they would read — sends nothing.
+     *
+     * @param dernierRegard scores the saved plan again for {@code ecartsObligatoires}, which the publication panel
+     *                      alone reads; left out, that count is 0 and no score is computed
+     */
     @GET
-    public ApercuPublication apercu() {
-        return publicationService.apercu();
+    public ApercuPublication apercu(
+            @QueryParam("dernierRegard")
+                    @DefaultValue("false")
+                    @Parameter(
+                            description = "Count the mandatory-rule breaches of the saved plan (scores it again);"
+                                    + " when false, ecartsObligatoires is 0.")
+                    boolean dernierRegard) {
+        return dernierRegard ? publicationService.apercu() : publicationService.lightPreview();
     }
 
     /**
@@ -103,7 +116,7 @@ public class PublicationResource {
     @Produces("text/csv")
     public Response exportCsv() {
         return CsvDownload.attachment(
-                PlanPublicationService.generateCsv(publicationService.apercu()), "diff-publication.csv");
+                PlanPublicationService.generateCsv(publicationService.lightPreview()), "diff-publication.csv");
     }
 
     /** How far a publication under way got: what the screen reads while it sends, and after a reload. */

@@ -109,9 +109,14 @@ export class PlanningApi {
     );
   }
 
-  /** Who a publication would reach, and what changes for them. */
-  publicationPreview(): Promise<ApercuPublication> {
-    return this.api.get<ApercuPublication>('/api/planning/publication');
+  /**
+   * Who a publication would reach, and what changes for them. The count of
+   * mandatory breaches scores the plan again: only the publication panel asks for it.
+   */
+  publicationPreview(lastLook = false): Promise<ApercuPublication> {
+    return this.api.get<ApercuPublication>(
+      lastLook ? '/api/planning/publication?dernierRegard=true' : '/api/planning/publication',
+    );
   }
 
   /**

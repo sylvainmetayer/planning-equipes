@@ -148,7 +148,7 @@ public class EtatEnvoisService {
         Map<Long, VersionPubliee> parSnapshot = new HashMap<>();
         versions.forEach(version -> parSnapshot.put(version.snapshotId(), version));
 
-        PlanPublicationService.ApercuPublication apercu = publicationService.apercu();
+        PlanPublicationService.ApercuPublication apercu = publicationService.lightPreview();
         Map<String, DestinatairePublication> aPrevenir = new HashMap<>();
         for (DestinatairePublication destinataire : apercu.destinataires()) {
             aPrevenir.put(destinataire.animateurId(), destinataire);

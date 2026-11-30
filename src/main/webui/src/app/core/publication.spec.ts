@@ -18,6 +18,9 @@ function apercu(patch: Partial<ApercuPublication> = {}): ApercuPublication {
     journeesNonValidees: 0,
     destinataires: [],
     envoisEnEchec: 0,
+    siegesVides: 0,
+    ecartsObligatoires: 0,
+    contactAbsent: false,
     ...patch,
   };
 }

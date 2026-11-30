@@ -73,6 +73,21 @@
     @if (relectureLabel(); as relecture) {
       <p class="publication-note">{{ relecture }}</p>
     }
+    @if (emptySeatsLabel(); as sieges) {
+      <p class="publication-note">{{ sieges }}</p>
+    }
+    @if (breachesLabel(); as ecarts) {
+      <p class="publication-note">
+        {{ ecarts }}
+        <a routerLink="/diagnostic" [queryParams]="{ onglet: 'problemes' }" i18n="@@publication.regard.ecarts.lien">Voir les problèmes</a>
+      </p>
+    }
+    @if (missingContactLabel(); as contact) {
+      <p class="publication-note">
+        {{ contact }}
+        <a routerLink="/parametres" [queryParams]="{ onglet: 'edition' }" fragment="contact" i18n="@@publication.regard.contact.lien">Renseigner le contact</a>
+      </p>
+    }
     @if (unavailableReason(); as raison) {
       <p class="publication-note">{{ raison }}</p>
     }
