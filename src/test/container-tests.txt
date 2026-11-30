@@ -84,6 +84,7 @@ dev/sylvain/planning/api/ImportScenarioJourneesTypesTest.java
 dev/sylvain/planning/api/ImportScenarioPreservationTest.java
 dev/sylvain/planning/api/ImportScenarioTargetEditionTest.java
 dev/sylvain/planning/api/InstanceHealthResourceTest.java
+dev/sylvain/planning/api/JetonsMalformesTest.java
 dev/sylvain/planning/api/JourJResourceTest.java
 dev/sylvain/planning/api/JoursFeriesResourceTest.java
 dev/sylvain/planning/api/KpiHistoriqueResourceTest.java
@@ -122,6 +123,7 @@ dev/sylvain/planning/api/RequestSizeCapTest.java
 dev/sylvain/planning/api/ResponsableResourceTest.java
 dev/sylvain/planning/api/ContactsEspaceTest.java
 dev/sylvain/planning/api/RhResourceTest.java
+dev/sylvain/planning/api/RobustesseContratTest.java
 dev/sylvain/planning/api/SecurityHeadersTest.java
 dev/sylvain/planning/api/SessionExpirationTest.java
 dev/sylvain/planning/api/SignalementAbsenceFlowTest.java
