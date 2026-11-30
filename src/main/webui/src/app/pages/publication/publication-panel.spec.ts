@@ -60,6 +60,9 @@ describe('PublicationPanel', () => {
     journeesNonValidees: 0,
     destinataires: [],
     envoisEnEchec: 0,
+    siegesVides: 0,
+    ecartsObligatoires: 0,
+    contactAbsent: false,
   };
 
   let fixture: ComponentFixture<PublicationPanel>;
@@ -132,6 +135,36 @@ describe('PublicationPanel', () => {
     await vi.waitFor(() => expect(panel['publishable']()).toBe(true));
     return panel;
   }
+
+  it('says the last look as counts with links, and never blocks the button', async () => {
+    planningApi.publicationPreview.mockResolvedValue({
+      ...apercuPret,
+      siegesVides: 4,
+      ecartsObligatoires: 2,
+      contactAbsent: true,
+    });
+    const panel = createPanel();
+    await vi.waitFor(() => expect(panel['publishable']()).toBe(true));
+    fixture.detectChanges();
+
+    expect(planningApi.publicationPreview).toHaveBeenCalledWith(true);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('4 siège(s) vide(s)');
+    expect(root.textContent).toContain('2 écart(s) aux règles obligatoires');
+    expect(root.querySelector('a[href="/diagnostic?onglet=problemes"]')).not.toBeNull();
+    expect(root.querySelector('a[href^="/parametres?onglet=edition"]')).not.toBeNull();
+    expect(root.querySelector('button')!.disabled).toBe(false);
+  });
+
+  it('shows no line of the last look when every count is zero', async () => {
+    await panelPret();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).not.toContain('siège(s) vide(s)');
+    expect(root.textContent).not.toContain('règles obligatoires');
+    expect(root.textContent).not.toContain('Aucun numéro de contact');
+  });
 
   it('blocks the button and says why when the edition is not the active one', async () => {
     editionInactive.set(true);

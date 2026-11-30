@@ -496,7 +496,7 @@ public class EtatEditionService {
                                 referenceDataService.getParametresQualite()),
                         new FeasibilityAnalyzer.PlanContext(
                                 planningService.pastHorizon(), persistenceService::loadEmployedByDay)),
-                publicationService.apercu(),
+                publicationService.lightPreview(),
                 confirmationService.synthese(),
                 demandeEchangeService.isFoireOpen(),
                 demandes.size(),

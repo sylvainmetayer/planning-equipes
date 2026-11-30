@@ -28,12 +28,14 @@ describe('PlanningApi', () => {
     await planning.persistedCount();
     await planning.scenarioNames();
     await planning.publicationPreview();
+    await planning.publicationPreview(true);
     await planning.comparableSnapshots();
 
     expect(api.get.mock.calls.map(([url]) => url)).toEqual([
       '/api/planning/persisted/count',
       '/api/planning/scenarios',
       '/api/planning/publication',
+      '/api/planning/publication?dernierRegard=true',
       '/api/planning/versions/comparables',
     ]);
   });

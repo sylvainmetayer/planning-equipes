@@ -7,6 +7,7 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.StatutDemandeEchange;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.analyse.PlanningDiagnosticService;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
@@ -23,6 +24,7 @@ import dev.sylvain.planning.service.referentiel.CsvFormulaGuard;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
+import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.validation.ValidationPrerequisService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -72,6 +74,8 @@ public class PlanPublicationService {
     private static final DateTimeFormatter LIBELLE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final PlanningPersistenceService persistenceService;
+
+    private final PlanningService planningService;
 
     private final PlanPublieService planPublieService;
 
@@ -145,8 +149,10 @@ public class PlanPublicationService {
             Event<dev.sylvain.planning.service.notification.Notification> notifications,
             EditionPhaseService phaseService,
             OngoingPublication enCours,
-            dev.sylvain.planning.service.push.PushChannel push) {
+            dev.sylvain.planning.service.push.PushChannel push,
+            PlanningService planningService) {
         this.push = push;
+        this.planningService = planningService;
         this.persistenceService = persistenceService;
         this.planPublieService = planPublieService;
         this.snapshotService = snapshotService;
@@ -238,6 +244,17 @@ public class PlanPublicationService {
      *                          {@code nombreConcernes}: nothing changed for
      *                          them, they simply never received it, and the
      *                          way back is the resend of the Diffuser table
+     * @param siegesVides       seats of the persisted plan nobody holds. A count
+     *                          only, said and never enforced, like the three
+     *                          that follow
+     * @param ecartsObligatoires breaches of the mandatory rules in the persisted
+     *                          plan, scored again when the preview is asked
+     *                          (not read from the last solve's analysis, which
+     *                          a referential edit since may have outdated);
+     *                          0 while a solve runs or when nothing is
+     *                          persisted
+     * @param contactAbsent     the edition has no phone number for the animateurs
+     *                          to call: the published planning would carry none
      */
     public record ApercuPublication(
             boolean jamaisPublie,
@@ -247,7 +264,10 @@ public class PlanPublicationService {
             int nombreConcernes,
             int journeesNonValidees,
             List<DestinatairePublication> destinataires,
-            int envoisEnEchec) {}
+            int envoisEnEchec,
+            int siegesVides,
+            int ecartsObligatoires,
+            boolean contactAbsent) {}
 
     /**
      * What the screen shows once the mails have left.
@@ -271,6 +291,24 @@ public class PlanPublicationService {
 
     /** Who would be written to, and what they would read. Reads only; sends nothing. */
     public ApercuPublication apercu() {
+        return apercu(true);
+    }
+
+    /**
+     * The preview without the last look: {@code ecartsObligatoires} stays 0,
+     * so the readers that only need who is concerned (home, CSV, archive,
+     * the mails' table, the MCP tool) do not score the plan again.
+     */
+    public ApercuPublication lightPreview() {
+        return apercu(false);
+    }
+
+    /**
+     * @param lastLook whether to score the persisted plan again for the count of
+     *                 mandatory breaches — the screen's preview does, the checks
+     *                 {@link #publish} runs over the same preview do not pay it
+     */
+    private ApercuPublication apercu(boolean lastLook) {
         PlanningEvenement courant = persistenceService.loadPersistedPlanning();
         boolean jamaisPublie = planPublieService.jamaisPublie();
         PlanSnapshotService.SnapshotMeta derniere = planPublieService.lastPublication();
@@ -278,10 +316,12 @@ public class PlanPublicationService {
         Map<String, Identite> identites = identites();
         List<DestinatairePublication> destinataires = recipients(courant, identites, jamaisPublie);
         ValidationPrerequisService.ProgressionValidations relecture = prerequisService.progression();
+        boolean solveEnCours = solveRunning();
+        boolean planVide = courant.getPostes().stream().noneMatch(poste -> poste.getAnimateur() != null);
         return new ApercuPublication(
                 jamaisPublie,
-                courant.getPostes().stream().noneMatch(poste -> poste.getAnimateur() != null),
-                solveRunning(),
+                planVide,
+                solveEnCours,
                 derniere == null ? null : derniere.publieLe(),
                 destinataires.size(),
                 relecture.journees() - relecture.journeesValidees(),
@@ -289,7 +329,31 @@ public class PlanPublicationService {
                 (int) envois.latestByAnimateur().values().stream()
                         .filter(envoi -> envoi.statut() == StatutEnvoi.ECHEC)
                         .filter(envoi -> identites.containsKey(envoi.animateurId()))
-                        .count());
+                        .count(),
+                (int) courant.getPostes().stream()
+                        .filter(poste -> poste.getAnimateur() == null)
+                        .count(),
+                lastLook && !solveEnCours && !courant.getPostes().isEmpty() ? mandatoryBreaches() : 0,
+                noPhone(referenceDataService.getContactOrganisation().telephone()));
+    }
+
+    private static boolean noPhone(String telephone) {
+        return telephone == null || telephone.isBlank();
+    }
+
+    /** Breaches of the mandatory rules in the persisted plan, scored now. Counts only. */
+    private int mandatoryBreaches() {
+        return mandatoryBreaches(planningService.diagnosePersistedPlan());
+    }
+
+    static int mandatoryBreaches(PlanningDiagnosticService.PlanningDiagnostic diagnostic) {
+        if (diagnostic == null || diagnostic.contraintes() == null) {
+            return 0;
+        }
+        return diagnostic.contraintes().stream()
+                .filter(PlanningDiagnosticService.ConstraintDiagnostic::hard)
+                .mapToInt(PlanningDiagnosticService.ConstraintDiagnostic::matchCount)
+                .sum();
     }
 
     /**
@@ -512,7 +576,7 @@ public class PlanPublicationService {
     }
 
     private RapportPublication publier(List<String> cibles, OngoingPublication.Claim claim) {
-        ApercuPublication apercu = apercu();
+        ApercuPublication apercu = apercu(false);
         if (apercu.solveEnCours()) {
             throw new BusinessError.Conflict(
                     "Un solve est en cours : publier maintenant figerait un plan sur le point d'être réécrit.");

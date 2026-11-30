@@ -17,6 +17,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 import { PlanningApi } from '../../core/api/planning-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
@@ -80,6 +81,7 @@ import { isEditionInactive } from '../../core/edition-inactive';
     MatInputModule,
     MatProgressBarModule,
     MatTooltipModule,
+    RouterLink,
   ],
   templateUrl: './publication-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -216,6 +218,29 @@ export class PublicationPanel implements OnInit {
     }
     return $localize`:@@publication.journeesNonValidees:${nonValidees}:count: journée(s) que personne n'a relue ni figée partiraient avec cette publication.`;
   });
+
+  /**
+   * The last look before sending: counts read on the saved plan, each line only
+   * when it is not zero. Information, never a refusal — the button above stays
+   * as it was.
+   */
+  protected readonly emptySeatsLabel = computed(() => {
+    const count = this.preview()?.siegesVides ?? 0;
+    return count === 0
+      ? ''
+      : $localize`:@@publication.regard.sieges:${count}:count: siège(s) vide(s) dans le planning enregistré.`;
+  });
+  protected readonly breachesLabel = computed(() => {
+    const count = this.preview()?.ecartsObligatoires ?? 0;
+    return count === 0
+      ? ''
+      : $localize`:@@publication.regard.ecarts:${count}:count: écart(s) aux règles obligatoires restent dans le planning enregistré.`;
+  });
+  protected readonly missingContactLabel = computed(() =>
+    this.preview()?.contactAbsent
+      ? $localize`:@@publication.regard.contact:Aucun numéro de contact de l'organisation n'est renseigné : les animateurs n'auront personne à appeler.`
+      : '',
+  );
 
   protected readonly publishable = computed(() => {
     const preview = this.preview();
@@ -430,7 +455,7 @@ export class PublicationPanel implements OnInit {
    */
   async reloadPreview(): Promise<void> {
     try {
-      const apercu = await this.planningApi.publicationPreview();
+      const apercu = await this.planningApi.publicationPreview(true);
       this.preview.set(apercu);
     } catch {
       // The block stays silent rather than announcing a count it did not read.

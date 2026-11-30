@@ -228,6 +228,61 @@ class ValidationJourneeResourceTest {
                 .body("journeesNonValidees", is(0));
     }
 
+    /**
+     * The last look: three counts read on the persisted plan, matching what the
+     * Règles du planning screen says of the same plan, and nothing named.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void thePublicationPreviewCountsEmptySeatsMandatoryBreachesAndTheMissingContact() {
+        aPersistedPlan();
+        JsonPath analysis = given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/constraints/diagnostic")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath();
+        int empty = analysis.getInt("postesNonPourvus");
+        int breaches = analysis.getList("contraintes", Map.class).stream()
+                .filter(c -> c.get("matchCount") != null
+                        && !String.valueOf(c.get("score")).startsWith("0hard"))
+                .mapToInt(c -> (Integer) c.get("matchCount"))
+                .sum();
+
+        // Without the explicit parameter the plan is not scored again: the other readers of the route pay nothing.
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/planning/publication")
+                .then()
+                .statusCode(200)
+                .body("siegesVides", is(empty))
+                .body("ecartsObligatoires", is(0));
+        given().header("X-Edition-Id", "E1")
+                .queryParam("dernierRegard", true)
+                .when()
+                .get("/api/planning/publication")
+                .then()
+                .statusCode(200)
+                .body("siegesVides", is(empty))
+                .body("ecartsObligatoires", is(breaches))
+                .body("contactAbsent", is(true));
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("telephone", "01 02 03 04 05"))
+                .when()
+                .put("/api/parametres-contact")
+                .then()
+                .statusCode(200);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/planning/publication")
+                .then()
+                .statusCode(200)
+                .body("contactAbsent", is(false));
+    }
+
     /* ------------------- The state of a day (ADR 0121) ------------------- */
 
     private static JsonPath setState(String etat) {

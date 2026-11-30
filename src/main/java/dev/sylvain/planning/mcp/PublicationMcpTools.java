@@ -155,7 +155,7 @@ public class PublicationMcpTools {
     }
 
     private EtatPublicationView publicationState() {
-        ApercuPublication apercu = publicationService.apercu();
+        ApercuPublication apercu = publicationService.lightPreview();
         return new EtatPublicationView(
                 apercu.jamaisPublie(),
                 apercu.planVide(),

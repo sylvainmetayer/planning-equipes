@@ -10,7 +10,7 @@ Prérequis : l'édition doit être **l'édition active** ([Enchaîner les éditi
 
 La publication envoie leur planning et le lien de leur espace aux seules personnes dont l'emploi du temps a changé, en leur disant ce qui change. Une vacation qui disparaît de la grille après coup se dit « retirée » au lieu de s'effacer en silence de leur espace.
 
-**Relire avant d'envoyer.** Avant de publier, une ligne par personne à prévenir dit ce qui change pour elle et sa dernière confirmation ; vous pouvez trier par ampleur, replier les petits changements et exporter le détail en CSV. Le panneau dit aussi combien de journées non relues partiraient. Toutes les personnes de la liste reçoivent leur planning, on ne peut plus en retirer une : pour appeler quelqu'un d'abord, faites-le avant de publier.
+**Relire avant d'envoyer.** Avant de publier, une ligne par personne à prévenir dit ce qui change pour elle et sa dernière confirmation ; vous pouvez trier par ampleur, replier les petits changements et exporter le détail en CSV. Le panneau dit aussi combien de journées non relues partiraient, et, sur le planning enregistré, combien de sièges restent vides et combien d'écarts aux règles obligatoires subsistent (avec un lien vers Diagnostic › Problèmes), et si le contact de l'organisation n'a pas de numéro (avec un lien vers les paramètres de l'édition). Ce sont des informations : rien n'empêche de publier. Toutes les personnes de la liste reçoivent leur planning, on ne peut plus en retirer une : pour appeler quelqu'un d'abord, faites-le avant de publier.
 
 **Prévenir seulement quelques personnes.** Après un échange accepté ou un remplacement le jour J, « Prévenir les N personnes » publie pour elles seules ; les autres restent à prévenir à la publication suivante.
 

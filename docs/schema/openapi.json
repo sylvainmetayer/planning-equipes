@@ -1118,9 +1118,20 @@
           "envoisEnEchec" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "siegesVides" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ecartsObligatoires" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contactAbsent" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "jamaisPublie", "planVide", "solveEnCours", "dernierePublicationLe", "nombreConcernes", "journeesNonValidees", "destinataires", "envoisEnEchec" ]
+        "required" : [ "jamaisPublie", "planVide", "solveEnCours", "dernierePublicationLe", "nombreConcernes", "journeesNonValidees", "destinataires", "envoisEnEchec", "siegesVides", "ecartsObligatoires", "contactAbsent" ]
       },
       "ApiKey" : {
         "type" : "object",
@@ -20957,6 +20968,15 @@
         "tags" : [ "Publication Resource" ]
       },
       "get" : {
+        "parameters" : [ {
+          "description" : "Count the mandatory-rule breaches of the saved plan (scores it again); when false, ecartsObligatoires is 0.",
+          "name" : "dernierRegard",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",

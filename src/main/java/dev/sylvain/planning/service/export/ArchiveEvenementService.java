@@ -336,7 +336,9 @@ public class ArchiveEvenementService {
             }
             if (parts.contains(ArchivePart.PUBLICATION)) {
                 csvEntry(
-                        zip, ArchivePart.PUBLICATION.entry(), PlanPublicationService.generateCsv(publication.apercu()));
+                        zip,
+                        ArchivePart.PUBLICATION.entry(),
+                        PlanPublicationService.generateCsv(publication.lightPreview()));
             }
             if (parts.contains(ArchivePart.INDIVIDUELS)) {
                 // Last, and the largest: one document at a time into the response.
