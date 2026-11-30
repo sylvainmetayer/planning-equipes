@@ -43,6 +43,7 @@ import { errorText, retainedValue } from '../../core/resource-state';
 import { reglagesAvances } from '../../core/reglages-avances';
 import { consumeQueryParam } from '../../core/view-query-params';
 import { ReglagesAvancesToggle } from '../../shared/reglages-avances';
+import { intlLocale } from '../../core/locale';
 import { StatusMessage } from '../../shared/status-message';
 import { SolverVolumetry } from '../solver/solver-volumetry';
 import { BesoinTypologie } from './besoin-typologie';
@@ -217,6 +218,8 @@ export class StaffingPage implements OnInit {
   protected readonly byCalculation = signal(true);
   protected readonly avance = reglagesAvances();
   protected readonly verificationErreur = signal('');
+  /** Raised from the click to the server's answer: a double click cannot start two checks. */
+  protected readonly verificationEnvoi = signal(false);
   protected readonly verificationRunning = computed(() => this.verification()?.etat === 'EN_COURS');
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
   /** Set when the screen is left: a read still in flight then schedules nothing more. */
@@ -482,6 +485,10 @@ export class StaffingPage implements OnInit {
   }
 
   protected async lancerVerification(): Promise<void> {
+    if (this.verificationEnvoi()) {
+      return;
+    }
+    this.verificationEnvoi.set(true);
     this.verificationErreur.set('');
     try {
       this.verification.set(
@@ -495,6 +502,8 @@ export class StaffingPage implements OnInit {
       this.schedulePoll();
     } catch (error) {
       this.verificationErreur.set(errorMessage(error));
+    } finally {
+      this.verificationEnvoi.set(false);
     }
   }
 
@@ -537,14 +546,37 @@ export class StaffingPage implements OnInit {
     return $localize`:@@staffing.verification.ko:Avec ${team}:equipe:, aucun plan complet trouvé en ${duree}:duree: s (${vides}:vides: sièges vides ou une règle dure enfreinte). Ce n'est pas une preuve : essayez avec davantage de monde ou plus de temps pour comparer.`;
   });
 
-  /** Reads the edition's last check once, then follows it while it runs. */
+  /**
+   * When the running check was started and the latest it can end — its start
+   * plus the time it is given — as the clock reads them, so nobody watches
+   * the bar without knowing when to come back.
+   */
+  protected readonly verificationHoraires = computed(() => {
+    const verification = this.verification();
+    if (verification?.etat !== 'EN_COURS') {
+      return '';
+    }
+    const debut = new Date(verification.lanceeLe);
+    const fin = new Date(debut.getTime() + verification.plafondSecondes * 1000);
+    const format = { hour: '2-digit', minute: '2-digit' } as const;
+    const commencee = debut.toLocaleTimeString(intlLocale(), format);
+    const auPlusTard = fin.toLocaleTimeString(intlLocale(), format);
+    return $localize`:@@staffing.verification.horaires:Commencée à ${commencee}:debut: ; fin au plus tard à ${auPlusTard}:fin:.`;
+  });
+
+  /**
+   * Reads the edition's last check, then follows it while it runs. A read
+   * that fails while the check runs is a hiccup, not its end: it says so and
+   * tries again, instead of leaving the screen on a check that finished long ago.
+   */
   private async readVerification(): Promise<void> {
     try {
       this.verification.set(await this.analysesApi.staffingVerification());
-      this.schedulePoll();
+      this.verificationErreur.set('');
     } catch (error) {
       this.verificationErreur.set(errorMessage(error));
     }
+    this.schedulePoll();
   }
 
   /** A check takes minutes: re-read every few seconds while it runs, and stop with the screen. */

@@ -886,6 +886,59 @@ describe('StaffingPage', () => {
       }
     });
 
+    it('says when the running check began and when it ends at the latest', async () => {
+      analysesApi.staffingVerification.mockResolvedValue(
+        verification({ lanceeLe: '2026-10-01T10:00:00Z', plafondSecondes: 600 }),
+      );
+      const page = createPage();
+      await vi.waitFor(() => expect(page['verification']()?.etat).toBe('EN_COURS'));
+
+      expect(page['verificationHoraires']()).toMatch(
+        /^Commencée à \d{2}[:h]\d{2} ; fin au plus tard à \d{2}[:h]\d{2}\.$/,
+      );
+    });
+
+    it('keeps following a running check after a passing read error', async () => {
+      vi.useFakeTimers();
+      try {
+        analysesApi.staffingVerification.mockResolvedValueOnce(verification());
+        const page = createPage();
+        await vi.waitFor(() => expect(page['verification']()?.etat).toBe('EN_COURS'));
+
+        analysesApi.staffingVerification.mockRejectedValueOnce(new Error('réseau coupé'));
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(page['verificationErreur']()).toContain('réseau coupé');
+        expect(page['verification']()?.etat).toBe('EN_COURS');
+
+        analysesApi.staffingVerification.mockResolvedValue(
+          verification({ etat: 'TERMINEE', realisable: true, dureeSecondes: 30 }),
+        );
+        await vi.advanceTimersByTimeAsync(3000);
+
+        expect(page['verification']()?.etat).toBe('TERMINEE');
+        expect(page['verificationErreur']()).toBe('');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('starts one check on a double click, and greys the button until the server answered', async () => {
+      const reponse = deferred<StaffingVerification>();
+      analysesApi.verifyStaffing.mockReturnValue(reponse.promise);
+      const page = createPage();
+      await vi.waitFor(() => expect(analysesApi.staffingVerification).toHaveBeenCalled());
+
+      const premier = page['lancerVerification']();
+      const second = page['lancerVerification']();
+      expect(page['verificationEnvoi']()).toBe(true);
+
+      reponse.resolve(verification());
+      await Promise.all([premier, second]);
+
+      expect(analysesApi.verifyStaffing).toHaveBeenCalledOnce();
+      expect(page['verificationEnvoi']()).toBe(false);
+    });
+
     it('stops following the check once the screen is left, even with a read in flight', async () => {
       vi.useFakeTimers();
       try {

@@ -28,12 +28,20 @@ function job(overrides: Partial<JobView> = {}): JobView {
 
 describe('SolverQueue', () => {
   const file = signal<JobView[]>([]);
-  const jobs = { file: () => file(), retirerDeLaFile: vi.fn() };
+  const perdus = signal<JobView[]>([]);
+  const jobs = {
+    file: () => file(),
+    perdus: () => perdus(),
+    retirerDeLaFile: vi.fn(),
+    replanifier: vi.fn(() => Promise.resolve()),
+    oublierPerdu: vi.fn(),
+  };
   let fixture: ComponentFixture<SolverQueue>;
   let failed: string[];
 
   beforeEach(() => {
     file.set([]);
+    perdus.set([]);
     jobs.retirerDeLaFile.mockReset();
     jobs.retirerDeLaFile.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
@@ -100,5 +108,19 @@ describe('SolverQueue', () => {
 
     expect(failed).toHaveLength(1);
     expect(failed[0]).toContain('Déjà démarrée.');
+  });
+
+  it('says a planned run was lost, and plans it again on request', () => {
+    const perdu = job({ id: 'perdu', status: 'QUEUED' });
+    perdus.set([perdu]);
+    const racine = render([]);
+
+    expect(racine.querySelector('.solver-file-perdue')?.textContent).toContain(
+      'le serveur a redémarré',
+    );
+    expect(racine.textContent).not.toContain("File d'attente");
+
+    (racine.querySelectorAll('.solver-file-perdue button')[0] as HTMLButtonElement).click();
+    expect(jobs.replanifier).toHaveBeenCalledWith(perdu);
   });
 });

@@ -5,7 +5,7 @@
     </h3>
     <p class="calendar-meta" i18n="@@solver.file.hint">
       Ces tâches démarrent d'elles-mêmes, dans cet ordre, dès que le solveur se libère ; chacune lit son édition
-      telle qu'elle sera alors.
+      telle qu'elle sera alors. La file est en mémoire : un redémarrage du serveur la perd.
     </p>
     <ol class="solver-file">
       @for (job of queue(); track job.id) {
@@ -26,5 +26,17 @@
         </li>
       }
     </ol>
+  </mat-card-content>
+}
+@for (job of perdus(); track job.id) {
+  <mat-card-content>
+    <div class="solver-file-perdue" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span i18n="@@solver.file.perdue">
+        « {{ typeLabel(job) }} », planifié depuis ce navigateur, n'est plus dans la file et n'a pas démarré : le serveur a redémarré.
+      </span>
+      <button matButton="tonal" type="button" (click)="replanifier(job)" i18n="@@solver.file.replanifier">Planifier de nouveau</button>
+      <button matButton type="button" (click)="oublier(job)" i18n="@@solver.file.oublier">Laisser</button>
+    </div>
   </mat-card-content>
 }

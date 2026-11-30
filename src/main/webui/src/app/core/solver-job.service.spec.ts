@@ -59,6 +59,13 @@ class FakeApi {
     }
     return Promise.resolve(this.postResult);
   });
+  /** `GET /api/jobs/{id}` keeping its status: an unknown job is the 404 of a restarted server. */
+  getPreservingHttpError = vi.fn((url: string) => {
+    const id = url.replace('/api/jobs/', '');
+    return id in this.jobsById
+      ? Promise.resolve(this.jobsById[id])
+      : Promise.reject(new HttpErrorResponse({ status: 404 }));
+  });
   delete = vi.fn(() => Promise.resolve(undefined));
 }
 
@@ -453,6 +460,134 @@ describe('SolverJobService', () => {
       const message = notifications.notify.mock.calls.at(-1)?.[0].message as string;
       expect(message).toContain('Lancé par Marie.');
       expect(message).toMatch(/Arrêté par Paul à \d{2}[:h]\d{2}\./);
+    });
+  });
+
+  describe('une tâche planifiée qui disparaît', () => {
+    async function planifierPuisPerdre(): Promise<void> {
+      api.activeResponses = [{ status: 200, body: job({ id: 'job-1' }) }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      api.postResult = job({ id: 'job-9', status: 'QUEUED' });
+      api.file = [job({ id: 'job-9', status: 'QUEUED' })];
+      await service.submitSolveFromReferenceData(120, true);
+      expect(service.file()).toHaveLength(1);
+      // Le serveur a redémarré : plus de file, et il ne connaît plus job-9.
+      api.file = [];
+      api.activeResponses = [{ status: 204, body: null }];
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    it('est signalée, avec de quoi la planifier de nouveau', async () => {
+      await planifierPuisPerdre();
+
+      expect(service.perdus().map((perdu) => perdu.id)).toEqual(['job-9']);
+      expect(
+        notifications.notify.mock.calls.some(([option]) =>
+          option.title.includes('planification perdue'),
+        ),
+      ).toBe(true);
+
+      api.postResult = job({ id: 'job-10', status: 'QUEUED' });
+      await service.replanifier(service.perdus()[0]);
+
+      expect(service.perdus()).toEqual([]);
+      expect(api.postPreservingHttpError.mock.calls.at(-1)?.[0]).toContain('enFile=true');
+    });
+
+    it('n’est pas signalée quand le serveur la connaît encore, finie', async () => {
+      api.jobsById['job-9'] = job({
+        id: 'job-9',
+        status: 'COMPLETED',
+        finishedAt: '2026-07-01T10:01:00Z',
+      });
+      await planifierPuisPerdre();
+
+      expect(service.perdus()).toEqual([]);
+    });
+
+    it('n’est pas signalée quand on l’a retirée soi-même de la file', async () => {
+      api.activeResponses = [{ status: 200, body: job({ id: 'job-1' }) }];
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      api.postResult = job({ id: 'job-9', status: 'QUEUED' });
+      api.file = [job({ id: 'job-9', status: 'QUEUED' })];
+      await service.submitSolveFromReferenceData(120, true);
+      api.file = [];
+
+      await service.retirerDeLaFile('job-9');
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+
+      expect(service.perdus()).toEqual([]);
+    });
+  });
+
+  describe('un serveur qui ne répond plus', () => {
+    it('le dit après 45 s de silence et fige la barre au lieu de la mener à 100 %', async () => {
+      api.getResponse = vi.fn(() =>
+        Promise.resolve({ status: 200, body: job({ secondsLimit: 300 }) }),
+      );
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(service.serverSilentMessage()).toBe('');
+
+      api.getResponse = vi.fn(() => Promise.reject(new Error('réseau')));
+      await vi.advanceTimersByTimeAsync(40_000);
+      expect(service.serverSilentSinceMs()).toBeNull();
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(service.serverSilentSinceMs()).not.toBeNull();
+      expect(service.serverSilentMessage()).toMatch(
+        /ne répond plus depuis .*l'issue du calcul s'affichera à son retour/,
+      );
+      const figee = service.remainingSeconds();
+      await vi.advanceTimersByTimeAsync(30_000);
+
+      expect(service.remainingSeconds()).toBe(figee);
+    });
+
+    it('se tait dès que le serveur répond de nouveau', async () => {
+      api.getResponse = vi.fn(() =>
+        Promise.resolve({ status: 200, body: job({ secondsLimit: 300 }) }),
+      );
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      api.getResponse = vi.fn(() => Promise.reject(new Error('réseau')));
+      await vi.advanceTimersByTimeAsync(50_000);
+      expect(service.serverSilentMessage()).not.toBe('');
+
+      alwaysRunning(api, job({ secondsLimit: 300 }));
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+
+      expect(service.serverSilentMessage()).toBe('');
+    });
+  });
+
+  describe('une vérification du besoin qui se termine', () => {
+    it('est notifiée, avec un lien vers son résultat, où que se trouve le lecteur', () => {
+      const ecoute = service['stream']['listener'];
+      const enCours = {
+        editionId: 'ed-1',
+        id: 4,
+        effectif: 20,
+        lanceeLe: '2026-07-01T10:00:00Z',
+        plafondSecondes: 600,
+      };
+
+      ecoute.onState({ active: null, file: [], verification: enCours });
+      expect(notifications.notify).not.toHaveBeenCalled();
+      ecoute.onState({ active: null, file: [], verification: null });
+
+      expect(notifications.notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Vérification du besoin terminée',
+          lien: expect.objectContaining({
+            route: '/diagnostic',
+            queryParams: { onglet: 'besoin' },
+          }),
+        }),
+      );
     });
   });
 

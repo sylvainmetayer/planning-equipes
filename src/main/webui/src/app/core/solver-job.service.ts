@@ -110,6 +110,9 @@ export function auteursLabel(job: Pick<JobView, 'lancePar' | 'arretePar' | 'arre
   return phrases.join(' ');
 }
 
+/** The server said nothing for this long while a job ran: what is on screen may no longer be true. */
+const SERVER_SILENCE_MS = 45_000;
+
 /**
  * Whether a 409 body is the job in the way (`SolverOccupeMapper`), rather than
  * the `{ message }` of any other refusal.
@@ -296,10 +299,43 @@ export class SolverJobService {
     return (job.budgetStartMs ?? job.startedAtMs) + job.secondsLimit * 1000;
   });
 
+  /** Last time anything came from the server, whichever source: the stream, a heartbeat or a poll. */
+  private readonly lastAnswerMs = signal(Date.now());
+
+  /**
+   * When the server was last heard, once it has been silent for 45 s while a
+   * job runs; null otherwise. What the screen says as « Le serveur ne répond
+   * plus depuis… », and why its clocks stand still meanwhile: a bar that
+   * kept advancing to 100 % would be telling the server's story from memory.
+   */
+  readonly serverSilentSinceMs = computed(() => {
+    if (this.activeJob() === null) {
+      return null;
+    }
+    const last = this.lastAnswerMs();
+    return this.now() - last > SERVER_SILENCE_MS ? last : null;
+  });
+
+  /** « Le serveur ne répond plus depuis 14:05 ; … », empty while it answers. */
+  readonly serverSilentMessage = computed(() => {
+    const since = this.serverSilentSinceMs();
+    if (since === null) {
+      return '';
+    }
+    const heure = new Date(since).toLocaleTimeString(intlLocale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return $localize`:@@job.serveurSilencieux:Le serveur ne répond plus depuis ${heure}:heure: ; l'issue du calcul s'affichera à son retour.`;
+  });
+
+  /** The instant the clocks read: frozen at the last answer while the server is silent. */
+  private readonly clockMs = computed(() => this.serverSilentSinceMs() ?? this.now());
+
   /** Seconds left before {@link estimatedEndMs}, floored at 0; null when unknown. */
   readonly remainingSeconds = computed(() => {
     const end = this.estimatedEndMs();
-    return end === null ? null : Math.max(0, Math.round((end - this.now()) / 1000));
+    return end === null ? null : Math.max(0, Math.round((end - this.clockMs()) / 1000));
   });
 
   /**
@@ -314,7 +350,7 @@ export class SolverJobService {
       return null;
     }
     const since = job.startedAtMs + job.feasibleAtSeconds * 1000;
-    return Math.max(0, Math.round((this.now() - since) / 1000));
+    return Math.max(0, Math.round((this.clockMs() - since) / 1000));
   });
 
   readonly activeJobDescription = computed(() => {
@@ -328,13 +364,15 @@ export class SolverJobService {
       // The edition is outside the reader's rights: never named, and nothing of theirs is held.
       return $localize`:@@job.runningAilleurs:Un calcul occupe le moteur pour une autre édition ; vos saisies restent ouvertes.`;
     }
-    const duration = formatDuration(elapsedSeconds(job, this.now()));
+    const duration = formatDuration(elapsedSeconds(job, this.clockMs()));
     const edition = job.editionNom ?? job.editionId ?? '?';
     const base = job.mine
       ? $localize`:@@job.runningMine:${job.label}:jobLabel: est en cours sur l'édition « ${edition}:edition: » depuis ${duration}:duration:.`
       : $localize`:@@job.runningOther:${job.label}:jobLabel: est en cours sur l'édition « ${edition}:edition: » depuis ${duration}:duration: (démarré depuis une autre session).`;
     const auteurs = auteursLabel(job);
-    return auteurs ? `${base} ${auteurs}` : base;
+    const decrit = auteurs ? `${base} ${auteurs}` : base;
+    const silence = this.serverSilentMessage();
+    return silence ? `${silence} ${decrit}` : decrit;
   });
 
   private readonly api = inject(ApiService);
@@ -350,6 +388,15 @@ export class SolverJobService {
    * JobView.
    */
   private readonly resultHandlers = new Map<JobType, ResultHandler<JobType>[]>();
+  /** Jobs planned from this browser, as the queue held them when last read: what a disappearance is judged against. */
+  private vusEnFile = new Map<string, JobView>();
+  private readonly _perdus = signal<JobView[]>([]);
+  /**
+   * Jobs planned from this browser that left the queue without ever starting
+   * — what a server restart does, since the queue lives in memory only (ADR
+   * 0110). Said once, with the way to plan them again.
+   */
+  readonly perdus = this._perdus.asReadonly();
   private started = false;
   /** Non-null only while a job runs: see {@link updateTicker}. */
   private tickHandle: ReturnType<typeof setInterval> | null = null;
@@ -368,11 +415,13 @@ export class SolverJobService {
    */
   private readonly stream = new SolverStream({
     onState: (state: JobsStreamState) => {
+      this.noterFinVerification(state.verification ?? null);
       this._verification.set(state.verification ?? null);
       void this.applyServerState(state.active ?? null, state.file ?? []);
     },
     onScore: (delta) => this._scoreTrace.set(applyScoreDelta(this.scoreTrace(), delta)),
     onAlive: () => this.schedulePolling(),
+    onBeat: () => this.lastAnswerMs.set(Date.now()),
     onLost: () => this.onStreamLost(),
   });
 
@@ -652,6 +701,7 @@ export class SolverJobService {
     if (server === undefined) {
       return; // transient network error: keep the last known state
     }
+    this.lastAnswerMs.set(Date.now());
     await this.applyServerState(server, null);
   }
 
@@ -711,6 +761,7 @@ export class SolverJobService {
    *             request — or null to re-read it only on a real hand-over
    */
   private async applyServerState(server: JobView | null, file: JobView[] | null): Promise<void> {
+    this.lastAnswerMs.set(Date.now());
     const vu = server?.id ?? null;
     if (file !== null) {
       this._file.set(file);
@@ -721,6 +772,7 @@ export class SolverJobService {
       this.dernierJobVu = vu;
       await this.rafraichirFile();
     }
+    void this.noterFile(vu);
     const tracked = this.activeJob();
     if (tracked && (!server || server.id !== tracked.id)) {
       this._activeJob.set(null);
@@ -752,6 +804,11 @@ export class SolverJobService {
     const file = await this.api.get<JobView[]>('/api/jobs/file').catch(() => null);
     if (file) {
       this._file.set(file);
+      // Seen as soon as it is read, so a run planned here and lost before the
+      // next tick is still a run somebody was waiting for.
+      file
+        .filter((job) => this.mesJobs.has(job.id))
+        .forEach((job) => this.vusEnFile.set(job.id, job));
       this.schedulePolling();
     }
   }
@@ -780,6 +837,85 @@ export class SolverJobService {
     } else if (!running && this.tickHandle !== null) {
       clearInterval(this.tickHandle);
       this.tickHandle = null;
+    }
+  }
+
+  /**
+   * Notes which jobs planned from this browser the queue holds, and reports
+   * the ones that vanished without starting: neither started (`activeId`),
+   * nor removed by hand, nor finished — the server no longer knows them, or
+   * knows them interrupted. A failed read proves nothing and says nothing.
+   */
+  private async noterFile(activeId: string | null): Promise<void> {
+    const avant = this.vusEnFile;
+    this.vusEnFile = new Map(
+      this.file()
+        .filter((job) => this.mesJobs.has(job.id))
+        .map((job) => [job.id, job]),
+    );
+    for (const [id, job] of avant) {
+      if (this.vusEnFile.has(id) || id === activeId || !this.mesJobs.has(id)) {
+        continue;
+      }
+      const perdu = await this.api
+        .getPreservingHttpError<JobView>(`/api/jobs/${encodeURIComponent(id)}`)
+        .then((lu) => lu.status === 'INTERROMPU')
+        .catch((error) => error instanceof HttpErrorResponse && error.status === 404);
+      if (!perdu) {
+        continue;
+      }
+      this.mesJobs.delete(id);
+      this._perdus.update((liste) => [...liste, job]);
+      this.notifications.notify({
+        title: $localize`:@@job.perdueTitle:${jobLabel(job.type)}:jobLabel: planification perdue`,
+        message: $localize`:@@job.perdueMessage:Elle a quitté la file sans démarrer, le plus souvent après un redémarrage du serveur : la file est en mémoire. Planifiez-la de nouveau depuis l'onglet Calculer.`,
+        variant: 'warning',
+        timeout: 0,
+        lien: {
+          route: '/journee',
+          queryParams: { onglet: 'calculer' },
+          libelle: $localize`:@@job.perdueLien:Planifier de nouveau`,
+        },
+      });
+    }
+  }
+
+  /** Puts a lost planned job back in the queue, as it was asked, and stops reporting it. */
+  async replanifier(job: JobView): Promise<void> {
+    this._perdus.update((liste) => liste.filter((each) => each.id !== job.id));
+    if (job.type === 'SOLVE_INCREMENTAL') {
+      await this.submitSolveIncremental(
+        { animateurIds: [], jours: [], standIds: [] },
+        undefined,
+        true,
+      );
+    } else {
+      await this.submitSolveFromReferenceData(undefined, true, job.reamorcage ?? 'AUTO');
+    }
+  }
+
+  /** Stops reporting a lost planned job without planning it again. */
+  oublierPerdu(job: JobView): void {
+    this._perdus.update((liste) => liste.filter((each) => each.id !== job.id));
+  }
+
+  /**
+   * A staffing check that held the cores no longer does: said wherever the
+   * reader is, with the way to its answer — this screen's own polling stops
+   * when it is left, so the end would otherwise go unseen.
+   */
+  private noterFinVerification(suivante: RunningStaffingCheck | null): void {
+    const precedente = this.verification();
+    if (precedente && !suivante) {
+      this.notifications.notify({
+        title: $localize`:@@job.verificationTerminee:Vérification du besoin terminée`,
+        message: $localize`:@@job.verificationTermineeMessage:Son résultat est sur la page Besoin.`,
+        lien: {
+          route: '/diagnostic',
+          queryParams: { onglet: 'besoin' },
+          libelle: $localize`:@@job.verificationLien:Voir le résultat`,
+        },
+      });
     }
   }
 
@@ -819,6 +955,7 @@ export class SolverJobService {
     // A job planned from this browser stays "mine" when it starts on its own,
     // long after the submit() that queued it.
     const mienne = mine || this.mesJobs.has(job.id);
+    this.lastAnswerMs.set(Date.now());
     const entry: TrackedJob = {
       id: job.id,
       type: job.type,

@@ -71,6 +71,8 @@ export interface SolverStreamListener {
    * true. The poll must take the lead back at once, not at its next idle tick.
    */
   onLost(): void;
+  /** Anything at all reached us from the server — a state, a point or a heartbeat. */
+  onBeat?(): void;
 }
 
 /**
@@ -175,6 +177,7 @@ export class SolverStream {
   }
 
   private markAlive(): void {
+    this.listener.onBeat?.();
     this.retryCount = 0;
     if (!this.provenAlive) {
       this.provenAlive = true;

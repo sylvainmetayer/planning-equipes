@@ -26,6 +26,19 @@ export class SolverQueue {
   readonly failed = output<string>();
 
   protected readonly queue = computed(() => this.jobs.file());
+  protected readonly perdus = this.jobs.perdus;
+
+  protected async replanifier(job: JobView): Promise<void> {
+    try {
+      await this.jobs.replanifier(job);
+    } catch (error) {
+      this.failed.emit(errorPrefix(error));
+    }
+  }
+
+  protected oublier(job: JobView): void {
+    this.jobs.oublierPerdu(job);
+  }
 
   /** What a planned job will do, and to which edition — the two things worth reading in the queue. */
   protected typeLabel(job: JobView): string {

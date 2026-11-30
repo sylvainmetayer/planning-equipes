@@ -60,6 +60,7 @@ import {
   extraireReamorcage,
   formatDuration,
 } from '../../core/solver-job.service';
+import { SolverSettingsService } from '../../core/solver-settings.service';
 import { ValidationsStore } from '../../core/validations.store';
 import { ValidationBanner } from '../../shared/validation-banner';
 import { ConfirmService } from '../../shared/confirm-dialog';
@@ -245,8 +246,17 @@ export class SolverPage implements OnInit {
       : '';
   });
 
+  /** Said under « Calculer le planning »: the instance's ceiling, so nobody waits in front of the screen. */
+  protected readonly dureeAnnoncee = computed(() => {
+    const minutes = Math.max(1, Math.ceil(this.solverSettings.secondsLimit() / 60));
+    return $localize`:@@solver.duree.annonce:Jusqu'à ${minutes}:minutes: min ; vous pouvez travailler ailleurs, vous serez prévenu à la fin.`;
+  });
+
   /** Who launched and who stopped the last run, said with its result. */
   protected readonly auteursDernierCalcul = signal('');
+
+  /** Raised from the click to the server's answer: a double click cannot plan the same run twice. */
+  protected readonly lancement = signal(false);
 
   /** The server-side lock, not a local flag: it also covers other browsers. */
   protected readonly solverBusy = computed(() => this.jobs.solverBusy());
@@ -384,6 +394,7 @@ export class SolverPage implements OnInit {
   private readonly planningApi = inject(PlanningApi);
   private readonly planningState = inject(PlanningStateService);
   private readonly jobs = inject(SolverJobService);
+  private readonly solverSettings = inject(SolverSettingsService);
   private readonly confirm = inject(ConfirmService);
   private readonly modifiedForms = inject(ModifiedFormsRegistry);
   private readonly dialog = inject(MatDialog);
@@ -503,6 +514,18 @@ export class SolverPage implements OnInit {
    * result says exactly which crews moved.
    */
   protected async onSolveIncremental(): Promise<void> {
+    if (this.lancement()) {
+      return;
+    }
+    this.lancement.set(true);
+    try {
+      await this.lancerIncremental();
+    } finally {
+      this.lancement.set(false);
+    }
+  }
+
+  private async lancerIncremental(): Promise<void> {
     if (
       !(await this.confirmUnsavedEntries()) ||
       !(await this.confirmerCausesBloquantes()) ||
@@ -685,6 +708,18 @@ export class SolverPage implements OnInit {
    * a plan there is nothing to lose and nothing to choose: it launches.
    */
   protected async onTimefoldSolve(): Promise<void> {
+    if (this.lancement()) {
+      return;
+    }
+    this.lancement.set(true);
+    try {
+      await this.lancerCalcul();
+    } finally {
+      this.lancement.set(false);
+    }
+  }
+
+  private async lancerCalcul(): Promise<void> {
     if (
       !(await this.confirmUnsavedEntries()) ||
       !(await this.confirmerCausesBloquantes()) ||

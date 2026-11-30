@@ -17,16 +17,17 @@
     } @else {
     <ul class="solver-modes">
       <li>
-        <button matButton="filled" type="button" (click)="onTimefoldSolve()" aria-describedby="solver-mode-calculer">
+        <button matButton="filled" type="button" [disabled]="lancement()" (click)="onTimefoldSolve()" aria-describedby="solver-mode-calculer">
           <mat-icon>{{ solverBusy() ? 'schedule_send' : 'play_arrow' }}</mat-icon>
           {{ libelleSolve() }}
         </button>
         <p id="solver-mode-calculer" class="solver-mode-phrase" i18n="@@solver.mode.calculer">
           Améliore le plan enregistré, s'il existe ; verrouillages et passé figé respectés.
         </p>
+        <p class="solver-mode-phrase">{{ dureeAnnoncee() }}</p>
       </li>
       <li>
-        <button matButton="tonal" type="button" class="write-action" (click)="onSolveIncremental()" aria-describedby="solver-mode-corriger">
+        <button matButton="tonal" type="button" class="write-action" [disabled]="lancement()" (click)="onSolveIncremental()" aria-describedby="solver-mode-corriger">
           <mat-icon>{{ solverBusy() ? 'schedule_send' : 'bolt' }}</mat-icon>
           {{ libelleIncremental() }}
         </button>
