@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import dev.sylvain.planning.mcp.PlanningMcpTools.AffectationView;
+import dev.sylvain.planning.mcp.PlanningMcpTools.PlacementsView;
 import dev.sylvain.planning.mcp.PlanningMcpTools.SuggestionsView;
 import dev.sylvain.planning.mcp.SolveurMcpTools.JobMcpView;
 import dev.sylvain.planning.mcp.VerrouillageMcpTools.VerrouillageView;
@@ -74,6 +75,19 @@ class ReparationMcpToolsTest {
         assertThat(suggestions.candidatsEvalues()).isLessThanOrEqualTo(suggestions.candidatsEligibles());
         assertThat(suggestions.suggestions())
                 .allSatisfy(suggestion -> assertThat(suggestion.animateurId()).isNotBlank());
+    }
+
+    @Test
+    void whereToPlaceAPersonAnswersWithIdsAndTheBoundsItUsed() {
+        AffectationView poste = premierPostePourvu();
+
+        PlacementsView placements = planningTools.consultPossiblePlacements(poste.animateurId(), 5, "E1");
+
+        assertThat(placements.animateurId()).isEqualTo(poste.animateurId());
+        assertThat(placements.plafond()).isEqualTo(5);
+        assertThat(placements.siegesEvalues()).isLessThanOrEqualTo(5);
+        assertThat(placements.placements())
+                .allSatisfy(placement -> assertThat(placement.posteId()).isNotBlank());
     }
 
     @Test

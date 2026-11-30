@@ -105,6 +105,7 @@ import {
 } from './animateur-fiche';
 import { ConsignesStore } from '../../core/consignes.store';
 import { telHref } from '../../core/tel-href';
+import { AnimateurPlacements } from './animateur-placements';
 import { AnimateurTimeline, exportFilename } from './animateur-timeline';
 import { EquiteRadar } from './equite-radar';
 import { OPTIONAL_AXES, readOptionalAxes } from './radar';
@@ -159,6 +160,7 @@ interface FreedSeatLine {
     MatTooltipModule,
     RouterLink,
     StatusMessage,
+    AnimateurPlacements,
     AnimateurTimeline,
     EquiteRadar,
   ],

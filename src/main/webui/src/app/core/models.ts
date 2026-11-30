@@ -1413,6 +1413,41 @@ export interface SuggestionsReparation {
   suggestions: SuggestionReparation[];
 }
 
+/**
+ * `/api/animateurs/{id}/placements-possibles`: the empty seats one person
+ * passes the hard rules on, best gain first. `evaluatedSeats` of the
+ * `eligibleSeats` were simulated; when `truncated` the list is the best of
+ * what was seen. `reason` says why it is empty.
+ */
+export interface PlacementSearch {
+  animateurId: string;
+  scoreBefore: HardMediumSoftScore | null;
+  emptySeats: number;
+  eligibleSeats: number;
+  evaluatedSeats: number;
+  cap: number;
+  truncated: boolean;
+  reason: PlacementEmptyReason | null;
+  placements: PlacementOption[];
+}
+
+export type PlacementEmptyReason =
+  'NO_PLAN' | 'UNAVAILABLE_ALL_PERIOD' | 'NO_EMPTY_SEAT' | 'NO_SEAT_FITS';
+
+/** One empty seat the person fits; `dayMinutes` is what they already work that day. */
+export interface PlacementOption {
+  posteId: string;
+  standId: string | null;
+  date: string;
+  heureDebut: string | null;
+  heureFin: string | null;
+  dayMinutes: number;
+  scoreApres: HardMediumSoftScore;
+  delta: HardMediumSoftScore;
+  violationsResolues: ContrainteImpact[];
+  violationsIntroduites: ContrainteImpact[];
+}
+
 /** One hard-constraint match, as a sentence and as the objects it names; any id may be null. */
 export interface ViolationReference {
   texte: string;

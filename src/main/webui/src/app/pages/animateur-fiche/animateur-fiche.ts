@@ -183,12 +183,20 @@ export function upcomingCount(profile: AnimateurProfile): number {
 
 /** The foldable sections of the fiche, in page order; `?section=` names one of them. */
 export type FicheSection =
-  'identite' | 'disponibilites' | 'timeline' | 'equite' | 'competences' | 'fragilite' | 'suivi';
+  | 'identite'
+  | 'disponibilites'
+  | 'timeline'
+  | 'placements'
+  | 'equite'
+  | 'competences'
+  | 'fragilite'
+  | 'suivi';
 
 const SECTIONS: readonly FicheSection[] = [
   'identite',
   'disponibilites',
   'timeline',
+  'placements',
   'equite',
   'competences',
   'fragilite',

@@ -9013,9 +9013,106 @@
           }
         }
       },
+      "PlacementOption" : {
+        "type" : "object",
+        "properties" : {
+          "posteId" : {
+            "type" : "string"
+          },
+          "standId" : {
+            "type" : [ "string", "null" ]
+          },
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "heureDebut" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "heureFin" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "dayMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "scoreApres" : {
+            "$ref" : "#/components/schemas/HardMediumSoftScore"
+          },
+          "delta" : {
+            "$ref" : "#/components/schemas/HardMediumSoftScore"
+          },
+          "violationsResolues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContrainteImpact"
+            }
+          },
+          "violationsIntroduites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContrainteImpact"
+            }
+          }
+        },
+        "required" : [ "posteId", "standId", "date", "heureDebut", "heureFin", "dayMinutes", "scoreApres", "delta", "violationsResolues", "violationsIntroduites" ]
+      },
       "PlacementRepas" : {
         "type" : "string",
         "enum" : [ "FIN_MIDI_DEBUT_SOIR", "DEBUT", "FIN", "AUCUN" ]
+      },
+      "PlacementSearch" : {
+        "type" : "object",
+        "properties" : {
+          "animateurId" : {
+            "type" : "string"
+          },
+          "scoreBefore" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/HardMediumSoftScore"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "emptySeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "eligibleSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "evaluatedSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cap" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "truncated" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "placements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlacementOption"
+            }
+          }
+        },
+        "required" : [ "animateurId", "scoreBefore", "emptySeats", "eligibleSeats", "evaluatedSeats", "cap", "truncated", "reason", "placements" ]
       },
       "PlafondsConformite" : {
         "type" : "object",
@@ -14330,6 +14427,39 @@
           }
         },
         "summary" : "Cancel Day Off",
+        "tags" : [ "Animateur Resource" ]
+      }
+    },
+    "/api/animateurs/{id}/placements-possibles" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "plafond",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlacementSearch"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Possible Placements",
         "tags" : [ "Animateur Resource" ]
       }
     },

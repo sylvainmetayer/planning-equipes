@@ -20,7 +20,7 @@ La liste montre l'âge et le régime, les compétences en pastilles, les indispo
 
 ## La fiche d'un animateur
 
-La fiche réunit tout ce qu'on sait d'une personne, et ce qu'on fait pour elle : copier le lien de son espace, lui envoyer son planning par e-mail, la relancer ; télécharger son PDF ou son fichier ICS ; verrouiller ou déverrouiller tout son planning, poser un ajustement déjà à son nom ; modifier ses compétences et ses souhaits. Elle montre aussi son planning jour par jour (amplitude, vacations, coupures, pauses, trajets, chaque vacation menant à la page Planning), sa charge et son équité avec un radar et « Comparer avec… », sa fragilité (verrouiller, former) et son suivi.
+La fiche réunit tout ce qu'on sait d'une personne, et ce qu'on fait pour elle : copier le lien de son espace, lui envoyer son planning par e-mail, la relancer ; télécharger son PDF ou son fichier ICS ; verrouiller ou déverrouiller tout son planning, poser un ajustement déjà à son nom ; modifier ses compétences et ses souhaits. Elle montre aussi son planning jour par jour (amplitude, vacations, coupures, pauses, trajets, chaque vacation menant à la page Planning), les sièges vides où la placer (la section « Où la placer » : ceux où elle respecte les règles obligatoires, du meilleur gain de score au moindre, en nombre borné et signalés comme tronqués, chacun s'ouvrant dans la page Planning), sa charge et son équité avec un radar et « Comparer avec… », sa fragilité (verrouiller, former) et son suivi.
 
 ### Déclarer une absence depuis la fiche
 

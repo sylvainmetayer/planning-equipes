@@ -23,6 +23,7 @@ import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.AffectationExplanation;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.ContrainteImpact;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.DeplacementSimulation;
+import dev.sylvain.planning.service.solve.PlanningWhatIf.PlacementSearch;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SwapSimulation;
 import io.quarkiverse.mcp.server.Tool;
@@ -154,6 +155,46 @@ public class PlanningMcpTools {
                         null,
                         listAffectations(standId, creneauId, animateurId, seulementNonPourvus, limite));
         };
+    }
+
+    @Tool(
+            name = "consulter_placements_possibles",
+            description = "Où placer une personne : les sièges vides du dernier planning persisté où elle passe les "
+                    + "règles obligatoires, du meilleur gain de score au moindre, à gain égal la journée la moins "
+                    + "chargée d'abord. Ne relance aucune résolution et n'écrit rien ; borné par plafond (20 par "
+                    + "défaut, 100 au plus) et par la durée, et dit s'il est tronqué. motif dit pourquoi la liste est "
+                    + "vide (NO_PLAN, UNAVAILABLE_ALL_PERIOD, NO_EMPTY_SEAT, NO_SEAT_FITS). Pour appliquer un "
+                    + "siège : modifier_affectation. Des ids seulement.",
+            annotations =
+                    @Tool.Annotations(
+                            readOnlyHint = true,
+                            destructiveHint = false,
+                            idempotentHint = true,
+                            openWorldHint = false))
+    PlacementsView consultPossiblePlacements(
+            @ToolArg(description = "Id de l'animateur") String animateurId,
+            @ToolArg(description = "Nombre maximum de sièges simulés (défaut 20, au plus 100)", required = false)
+                    Integer plafond,
+            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+        PlacementSearch search = planningService.persistedPlacements(animateurId, plafond);
+        return new PlacementsView(
+                search.animateurId(),
+                search.emptySeats(),
+                search.eligibleSeats(),
+                search.evaluatedSeats(),
+                search.cap(),
+                search.truncated(),
+                search.reason(),
+                search.placements().stream()
+                        .map(option -> new PlacementView(
+                                option.posteId(),
+                                option.standId(),
+                                String.valueOf(option.date()),
+                                String.valueOf(option.delta()),
+                                option.dayMinutes(),
+                                toViews(option.violationsResolues()),
+                                toViews(option.violationsIntroduites())))
+                        .toList());
     }
 
     @Tool(
@@ -743,6 +784,26 @@ public class PlanningMcpTools {
             String animateurId,
             String scoreApres,
             String delta,
+            List<ContrainteImpactView> violationsResolues,
+            List<ContrainteImpactView> violationsIntroduites) {}
+
+    /** Where one animateur could be placed: seats by id, never a name. */
+    public record PlacementsView(
+            String animateurId,
+            int siegesVides,
+            int siegesEligibles,
+            int siegesEvalues,
+            int plafond,
+            boolean tronque,
+            String motif,
+            List<PlacementView> placements) {}
+
+    public record PlacementView(
+            String posteId,
+            String standId,
+            String date,
+            String delta,
+            int minutesDuJour,
             List<ContrainteImpactView> violationsResolues,
             List<ContrainteImpactView> violationsIntroduites) {}
 
