@@ -25,7 +25,7 @@ A receiver that is down is retried several times and never delays the operation 
 
 ## Work faster
 
-- **Command palette**: Ctrl+K opens a single input area that leads to any screen (or tab, or view) and finds a staff member, a stand or a timeslot. "g" followed by a letter goes straight to a screen, "/" enters the page's filter and "?" lists the shortcuts; single-key shortcuts can be turned off.
+- **Command palette**: Ctrl+K, or "Search" in the top bar, opens a single input area that leads to any screen (or tab, or view) and finds a staff member, a stand or a timeslot. "g" followed by a letter goes straight to a screen, "/" enters the page's filter and "?" lists the shortcuts; single-key shortcuts can be turned off.
 - **Theme**: a toolbar button cycles the display between "automatic" (which follows the operating system live), "light" and "dark". An explicit choice survives a reload.
 
 ## The public pages and what they contain

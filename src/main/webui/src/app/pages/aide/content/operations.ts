@@ -422,7 +422,7 @@ export function buildOperationsSections(): HelpSection[] {
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.shortcuts.intro:Ctrl+K ouvre la palette de commandes : une seule zone de saisie qui mène à n'importe quelle page et qui cherche aussi dans les données (un animateur, un stand, un créneau). Les flèches parcourent la liste, Entrée ouvre, Échap referme. C'est le point d'entrée à retenir ; les autres raccourcis ne sont que des abrégés.`,
+          text: $localize`:@@aide.shortcuts.intro:Ctrl+K, ou « Rechercher » dans la barre du haut, ouvre la palette de commandes : une seule zone de saisie qui mène à n'importe quelle page et qui cherche aussi dans les données (un animateur, un stand, un créneau). Les flèches parcourent la liste, Entrée ouvre, Échap referme. C'est le point d'entrée à retenir ; les autres raccourcis ne sont que des abrégés.`,
         },
         {
           kind: 'definitions',

@@ -36,6 +36,7 @@ import { SESSION_END_BUS, SessionEndBus } from '../core/session-end';
 import { AdminShell } from './admin-shell';
 import { NavGroup } from './nav-groups';
 import { GelInvitation } from '../core/gel-invitation';
+import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
 import { seedStore } from '../core/testing/seed-store';
 
 const NAV_STORAGE_KEY = 'planning-equipes.nav.collapsedGroups';
@@ -325,6 +326,22 @@ describe('AdminShell', () => {
       fixture.destroy();
 
       expect(unregisterResult).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('the search button', () => {
+    it('opens the Ctrl+K palette, and says its shortcut', () => {
+      const palette = vi
+        .spyOn(TestBed.inject(KeyboardShortcutsService), 'togglePalette')
+        .mockImplementation(() => undefined);
+      createFixture();
+      const bouton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        'button.app-recherche',
+      )!;
+      expect(bouton.getAttribute('aria-label')).toBe('Rechercher (Ctrl+K)');
+      expect(bouton.getAttribute('aria-keyshortcuts')).toContain('Control+K');
+      bouton.click();
+      expect(palette).toHaveBeenCalledOnce();
     });
   });
 

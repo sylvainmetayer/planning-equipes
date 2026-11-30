@@ -109,7 +109,7 @@ export class KeyboardShortcutsService {
       // the user already knows puts its command palette, and a shortcut that
       // works "except in Firefox's search bar" is not a shortcut.
       event.preventDefault();
-      this.basculerPalette();
+      this.togglePalette();
       return true;
     }
     if (event.key === 'Enter') {
@@ -157,9 +157,9 @@ export class KeyboardShortcutsService {
   /**
    * Opens the palette, or closes it when it is already open — Ctrl+K is a
    * toggle everywhere else, and a shortcut that only opens leaves the user
-   * reaching for the mouse to undo it.
+   * reaching for the mouse to undo it. Also the toolbar's « Rechercher ».
    */
-  private basculerPalette(): void {
+  togglePalette(): void {
     if (this.palette) {
       this.palette.close(null);
       return;

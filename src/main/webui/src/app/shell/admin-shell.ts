@@ -382,6 +382,11 @@ export class AdminShell {
     this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKey));
   }
 
+  /** The toolbar's « Rechercher »: the same palette as Ctrl+K. */
+  protected rechercher(): void {
+    this.shortcuts.togglePalette();
+  }
+
   protected toggleDrawer(): void {
     this.drawerOpen.update((open) => !open);
   }

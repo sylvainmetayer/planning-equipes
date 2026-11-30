@@ -50,6 +50,10 @@
      `color`: without it the language button was the theme's dark on-surface on
      the brand blue, at 3.79:1 (axe, issue #46). */
   --mat-toolbar-container-text-color: var(--app-toolbar-foreground);
+  /* Out of room, the bar wraps rather than pushing the page sideways (#868). */
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--mat-toolbar-standard-height, 64px);
 }
 
 .app-logo {
@@ -63,6 +67,15 @@
 
 .app-toolbar-spacer {
   flex: 1 1 auto;
+}
+
+/* The shortcut shown beside « Rechercher », in the bar's own ink. */
+.app-recherche-raccourci {
+  margin-left: 0.5rem;
+  padding: 0 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: var(--mat-sys-corner-extra-small);
+  font: var(--mat-sys-label-small);
 }
 
 /* The theme button always shows the scheme actually painted, so "dark because
@@ -212,17 +225,32 @@ mat-sidenav-content {
 }
 
 /* #868: on a phone the bar holds the menu, the edition, the indicators and
-   the icons only — the title goes, theme and language move into the account
-   menu — and should it still run out of room it wraps rather than pushing
-   the page sideways. */
+   the icons only — theme, language and help move into the account menu. */
 @media (min-width: 600px) {
   .app-menu-narrow {
     display: none;
   }
 }
 
-@media (max-width: 599.98px) {
+/* A tablet keeps every control, the title and the search's words aside. */
+@media (max-width: 1023.98px) {
   .app-title,
+  .app-recherche-texte,
+  .app-recherche-raccourci {
+    display: none;
+  }
+
+  .app-recherche {
+    min-width: 3rem;
+    padding-inline: 0.75rem;
+  }
+
+  .app-recherche > mat-icon {
+    margin: 0;
+  }
+}
+
+@media (max-width: 599.98px) {
   .app-toolbar-large {
     display: none;
   }
@@ -230,8 +258,6 @@ mat-sidenav-content {
   .app-toolbar {
     gap: 0;
     padding-inline: 0.25rem;
-    flex-wrap: wrap;
-    height: auto;
     min-height: var(--mat-toolbar-mobile-height, 56px);
   }
 }

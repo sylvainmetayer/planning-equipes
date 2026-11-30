@@ -86,8 +86,8 @@ test('Nouveautés is a plain list of versions, nothing to filter', async ({ brow
   const page = await pageAdmin(browser, admin);
   await page.goto('/nouveautes');
   await expect(page.getByRole('heading', { name: 'Nouveautés', level: 1 })).toBeVisible();
-  await expect(page.getByLabel('Rechercher')).toHaveCount(0);
-  await expect(page.getByLabel('Nature')).toHaveCount(0);
+  await expect(page.locator('#contenu').getByLabel('Rechercher')).toHaveCount(0);
+  await expect(page.locator('#contenu').getByLabel('Nature')).toHaveCount(0);
   // A build without git history says so; otherwise each version carries its number and its date.
   const versions = page.locator('.news-release');
   if ((await versions.count()) > 0) {
