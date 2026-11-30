@@ -83,6 +83,8 @@ describe('buildHelpSections', () => {
     expect(JSON.stringify(sections)).not.toMatch(
       /règles? impératives?|règles? dures?|onglet Qualité|page Problèmes|mode jour J/i,
     );
+    // « Verrou » for the locks, « figé » for the phase: « geler » says neither.
+    expect(JSON.stringify(sections)).not.toMatch(/\b(gel(er|ez|é|ée|ées|és)|gèle)\b/i);
     expect(filterHelpSections(sections, 'gabarit').map((each) => each.id)).toContain(
       'mots-de-l-application',
     );
@@ -325,7 +327,7 @@ describe('buildHelpSections', () => {
     const text = callout?.kind === 'callout' ? callout.text : '';
     expect(text).toContain('avant le calcul');
     expect(text).toContain('déjà calculé');
-    expect(text).toContain('ne gèle jamais une place vide');
+    expect(text).toContain('ne verrouille jamais une place vide');
     expect(text).toContain('En pratique');
     expect(section.blocks.indexOf(callout!)).toBeLessThan(
       section.blocks.findIndex((block) => block.kind === 'definitions'),
@@ -337,7 +339,7 @@ describe('buildHelpSections', () => {
       .find((d) => d.term === 'Verrouillages')!;
     expect(verrous.text).toContain('Ajustement manuel ou verrouillage ?');
     // And the search finds the section by either word.
-    for (const mot of ['verrouillage', 'fige', 'ajustement']) {
+    for (const mot of ['verrouillage', 'conserve', 'ajustement']) {
       expect(
         filterHelpSections(sections, mot).map((each) => each.id),
         mot,

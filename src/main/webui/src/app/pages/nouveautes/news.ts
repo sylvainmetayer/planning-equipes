@@ -155,14 +155,76 @@ export function releases(commits: readonly NewsCommit[]): NewsRelease[] {
 export const HIGHLIGHT_HEADINGS: readonly NewsHeading[] = ['attention', 'feature'];
 
 /**
+ * Scopes that speak of something other than the application an organiser
+ * uses — the showcase site, the CI, the API contract, the tooling: never shown.
+ */
+const OUTSIDE_THE_APPLICATION: ReadonlySet<string> = new Set([
+  'site',
+  'vitrine',
+  'ci',
+  'api',
+  'openapi',
+  'contrat',
+  'docs',
+  'doc',
+  'build',
+  'test',
+  'tests',
+  'e2e',
+  'agents',
+  'prototype',
+  'release',
+  'deps',
+]);
+
+/**
+ * Scopes that concern whoever runs the instance rather than the organiser:
+ * a new feature there stays listed, a warning stays in the release notes.
+ */
+const OPERATOR_ONLY: ReadonlySet<string> = new Set([
+  'mcp',
+  'config',
+  'auth',
+  'identifiants',
+  'sauvegarde',
+  'backup',
+  'flyway',
+  'base',
+  'persistance',
+  'jobs',
+  'observabilite',
+  'securite',
+  'exploitation',
+  'debug',
+  'version',
+  'docker',
+  'image',
+]);
+
+/** Whether an entry is for an organiser: about the application, and, as a warning, about using it. */
+function forOrganiser(entry: NewsEntry): boolean {
+  if (entry.scope === null) {
+    return true;
+  }
+  return (
+    !OUTSIDE_THE_APPLICATION.has(entry.scope) &&
+    (entry.heading !== 'attention' || !OPERATOR_ONLY.has(entry.scope))
+  );
+}
+
+/**
  * The list of versions: each release cut down to its highlights — the
- * warnings and the new features — and a release with none disappears. The
- * fixes, the dependencies and the documentation stay in the release notes.
+ * warnings and the new features an organiser has to know of — and a release
+ * with none disappears. The fixes, the dependencies, the documentation and
+ * what concerns the site, the CI or the operator stay in the release notes.
  */
 export function highlights(list: readonly NewsRelease[]): NewsRelease[] {
   return list
     .map((release) => {
-      const groups = release.groups.filter((group) => HIGHLIGHT_HEADINGS.includes(group.heading));
+      const groups = release.groups
+        .filter((group) => HIGHLIGHT_HEADINGS.includes(group.heading))
+        .map((group) => ({ ...group, entries: group.entries.filter(forOrganiser) }))
+        .filter((group) => group.entries.length > 0);
       return {
         ...release,
         groups,

@@ -127,6 +127,26 @@ describe('highlights', () => {
     expect(release.count).toBe(2);
   });
 
+  it('keeps off the site, the CI and the API contract, and warns an organiser only of what is theirs', () => {
+    const [release] = highlights(
+      releases([
+        commit('feat(site): une page de la vitrine', { tag: 'v5.1.0' }),
+        commit('feat(api): un champ du contrat'),
+        commit('feat(ci): un déclencheur'),
+        commit('feat(mcp)!: un outil renommé'),
+        commit('feat(stands)!: une règle de saisie'),
+        commit('feat(mcp): un outil de plus'),
+        commit('feat: sans étiquette'),
+      ]),
+    );
+    expect(
+      release.groups.map((group) => [group.heading, group.entries.map((e) => e.summary)]),
+    ).toEqual([
+      ['attention', ['Une règle de saisie']],
+      ['feature', ['Un outil de plus', 'Sans étiquette']],
+    ]);
+  });
+
   it('leaves out a version that has no highlight', () => {
     expect(highlights(list).map((release) => release.version)).toEqual(['v4.0.0-rc.1']);
   });

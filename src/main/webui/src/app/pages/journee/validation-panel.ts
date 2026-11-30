@@ -133,9 +133,9 @@ export class ValidationPanel {
     }
     if (etat === 'FIGEE' && this.prerequis()?.etat !== 'FIGEE') {
       const confirmed = await this.confirm.ask({
-        title: $localize`:@@journee.etat.figer.titre:Figer cette journée ?`,
-        message: $localize`:@@journee.etat.figer.message:Le calcul ne touchera plus à cette journée : ses places restent telles quelles, même si vous relancez un calcul. Vous pouvez la rendre à « Relue » à tout moment.`,
-        confirmLabel: $localize`:@@journee.etat.figer.confirmer:Figer la journée`,
+        title: $localize`:@@journee.etat.figer.titre:Passer cette journée à « Figée » ?`,
+        message: $localize`:@@journee.etat.figer.message:« Figée » pose un verrou de journée, visible dans Règles du planning, onglet Verrouillages : aucun calcul ne touchera plus à ses sièges. Vous pouvez la rendre à « Relue » à tout moment.`,
+        confirmLabel: $localize`:@@journee.etat.figer.confirmer:Verrouiller la journée`,
       });
       if (!confirmed) {
         return;
@@ -146,7 +146,7 @@ export class ValidationPanel {
       await this.store.setEtat(jour, etat, etat === 'A_RELIRE' ? null : this.commentaire() || null);
       this.reported.emit(
         etat === 'FIGEE'
-          ? $localize`:@@journee.etat.enregistree.figee:Journée figée : le calcul n'y touchera plus.`
+          ? $localize`:@@journee.etat.enregistree.figee:Journée figée : son verrou de journée est posé, le calcul n'y touchera plus.`
           : etat === 'RELUE'
             ? $localize`:@@journee.etat.enregistree.relue:Journée relue.`
             : $localize`:@@journee.etat.enregistree.aRelire:Journée à relire de nouveau.`,

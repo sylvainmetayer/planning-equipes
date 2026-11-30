@@ -42,10 +42,7 @@
               @for (entry of group.entries; track $index) {
                 <li class="news-entry">
                   <span class="news-entry-date">{{ shortDay(entry.date) }}</span>
-                  @if (entry.scope) {
-                    <span class="news-scope">{{ entry.scope }}</span>
-                  }
-                  <span class="news-summary">{{ entry.summary }}</span>
+                  <span>{{ entry.summary }}</span>
                 </li>
               }
             </ul>

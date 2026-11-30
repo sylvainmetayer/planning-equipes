@@ -36,7 +36,7 @@ Chaque journée est **à relire**, **relue** ou **figée**.
 
 1. Sur la page Planning, repérez le compteur de ce qu'il reste à regarder (sièges vides et pauses sans relais) : il mène aux problèmes du Diagnostic.
 2. Cliquez sur le bouton d'état de la journée (« À relire », « Relue le… » ou « Figée »). Un contrôle à trois valeurs s'ouvre, avec les prérequis de ce jour : écarts durs, sièges vides, pauses sans relais, postes irremplaçables.
-3. Choisissez « Relue », éventuellement quand même, avec un commentaire, puis « Enregistrer l'état ». « Figée » demande une confirmation : le calcul ne touchera plus à cette journée, et le commentaire de relecture est gardé.
+3. Choisissez « Relue », éventuellement quand même, avec un commentaire, puis « Enregistrer l'état ». « Figée » demande une confirmation : elle pose un verrou de journée, visible dans *Règles du planning*, onglet *Verrouillages* ; le calcul ne touchera plus à cette journée, et le commentaire de relecture est gardé.
 
 Un lecteur voit l'état sans bouton pour le changer ; pendant un calcul, l'état ne se change pas (il réécrit ses sièges en se terminant : attendez sa fin ou arrêtez-le). L'avancement se lit dans l'onglet *Calculer* (« 3 journées sur 12 ») et par une coche sur chaque journée relue du mini-mois.
 
@@ -48,7 +48,7 @@ Un lecteur voit l'état sans bouton pour le changer ; pendant un calcul, l'état
 | Relue | Quelqu'un l'a relue, rien n'est figé | Il peut la recalculer, et elle redevient alors à relire |
 | Figée | Elle porte un verrouillage de journée entière | Il n'y touche plus |
 
-Seul votre geste fige une journée : la relire ne la fige jamais ([les verrous](ajustements-et-verrous.md)). Retirer le verrouillage de journée la rend relue si elle l'avait été, à relire sinon. Une journée figée compte comme relue dans l'avancement, même verrouillée depuis l'écran des verrous sans avoir été relue. La phase de l'édition ne change pas l'état des journées.
+Seul votre geste rend une journée « Figée » : la relire ne la verrouille jamais ([les verrous](ajustements-et-verrous.md)). Retirer le verrouillage de journée la rend relue si elle l'avait été, à relire sinon. Une journée figée compte comme relue dans l'avancement, même verrouillée depuis l'écran des verrous sans avoir été relue. La phase de l'édition ne change pas l'état des journées.
 
 ### Quand un nouveau calcul retire une relecture
 
