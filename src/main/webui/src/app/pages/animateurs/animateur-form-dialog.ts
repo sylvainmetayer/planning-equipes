@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ChampsRequis } from '../../core/champs-requis';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { animateurName } from '../../core/reference-labels';
@@ -189,15 +190,29 @@ export class AnimateurFormDialog {
   /**
    * The three fields the server refuses a fiche without (issue #432): a blank
    * name is as missing as no name, and the birth date is what the whole
-   * minor/adult regime is derived from. The submit button waits for them, so
-   * the refusal is read here rather than in a snack bar — the server still
-   * checks, and its message is shown as is when it does refuse.
+   * minor/adult regime is derived from. The submit names the ones missing
+   * rather than the button greying out — the server still checks, and its
+   * message is shown as is when it does refuse.
    */
-  protected readonly identityComplete = computed(() => {
+  protected readonly requis = new ChampsRequis(() => {
     const draft = this.draft();
-    return (
-      draft.prenom.trim().length > 0 && draft.nom.trim().length > 0 && draft.dateNaissance !== ''
-    );
+    return [
+      {
+        libelle: $localize`:@@animateurs.field.prenom:Prénom`,
+        manquant: draft.prenom.trim() === '',
+        nom: 'prenom',
+      },
+      {
+        libelle: $localize`:@@stands.field.nom:Nom`,
+        manquant: draft.nom.trim() === '',
+        nom: 'nom',
+      },
+      {
+        libelle: $localize`:@@animateurs.field.dateNaissance:Date de naissance`,
+        manquant: draft.dateNaissance === '',
+        nom: 'dateNaissance',
+      },
+    ];
   });
 
   /**
@@ -224,7 +239,7 @@ export class AnimateurFormDialog {
   }
 
   protected async save(): Promise<void> {
-    if (!this.identityComplete()) {
+    if (!this.requis.verifier()) {
       return;
     }
     const draft = this.draft();

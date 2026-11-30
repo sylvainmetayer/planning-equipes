@@ -32,7 +32,7 @@
 <!-- `subscriptSizing="dynamic"` sur les deux champs qui portent une aide de
      plusieurs lignes : la zone de sous-titre d'un `mat-form-field` ne réserve
      par défaut la place que d'une ligne, et l'aide débordait par-dessus la
-     case « Manager » et le bloc « Appréciation » de la ligne suivante. -->
+     case « Manager » et le bloc « Compétences » de la ligne suivante. -->
 <mat-form-field appearance="outline" subscriptSizing="dynamic">
   <mat-label i18n="@@animateurs.field.dateNaissance">Date de naissance</mat-label>
   <input matInput name="dateNaissance" type="date" required
@@ -71,7 +71,7 @@
 
 <div class="span-2 subform">
   <div class="subform-header">
-    <h3 i18n="@@animateurs.appreciation.title">Appréciation</h3>
+    <h3 i18n="@@animateurs.form.competences">Compétences</h3>
     @if (editingId(); as id) {
       <button matButton type="button" (click)="openGrid(id)">
         <mat-icon>grid_on</mat-icon>
@@ -80,7 +80,7 @@
     } @else if (competencesEditable()) {
       <button matButton type="button" [disabled]="allTypologiesTaken() || editingLocked()" (click)="addCompetence()">
         <mat-icon>add</mat-icon>
-        <ng-container i18n="@@animateurs.appreciation.add">Ajouter une appréciation</ng-container>
+        <ng-container i18n="@@animateurs.appreciation.add">Ajouter une compétence</ng-container>
       </button>
     }
   </div>
@@ -106,13 +106,13 @@
           </mat-select>
         </mat-form-field>
         <button matIconButton type="button" class="danger-action" [disabled]="editingLocked()" (click)="removeCompetence($index)"
-                i18n-matTooltip="@@animateurs.appreciation.remove" matTooltip="Retirer cette appréciation"
-                i18n-aria-label="@@animateurs.appreciation.remove" aria-label="Retirer cette appréciation">
+                i18n-matTooltip="@@animateurs.appreciation.remove" matTooltip="Retirer cette compétence"
+                i18n-aria-label="@@animateurs.appreciation.remove" aria-label="Retirer cette compétence">
           <mat-icon>delete</mat-icon>
         </button>
       </div>
     } @empty {
-      <p class="empty-hint" i18n="@@animateurs.appreciation.empty">Aucune appréciation déclarée.</p>
+      <p class="empty-hint" i18n="@@animateurs.appreciation.empty">Aucune compétence déclarée.</p>
     }
   } @else if (appreciations().length > 0) {
     <p class="animateur-appreciations">
@@ -121,10 +121,10 @@
       }
     </p>
   } @else {
-    <p class="empty-hint" i18n="@@animateurs.appreciation.empty">Aucune appréciation déclarée.</p>
+    <p class="empty-hint" i18n="@@animateurs.appreciation.empty">Aucune compétence déclarée.</p>
   }
   @if (!editingId() && !competencesEditable()) {
-    <p class="empty-hint" i18n="@@animateurs.appreciation.apresCreation">Les appréciations se saisissent dans la grille des compétences, une fois la fiche enregistrée.</p>
+    <p class="empty-hint" i18n="@@animateurs.appreciation.apresCreation">Les compétences se saisissent dans la grille des compétences, une fois la fiche enregistrée.</p>
   }
 </div>
 
@@ -194,8 +194,11 @@
 </fieldset>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
+  @if (requis.message(); as message) {
+    <p class="field-error form-refus">{{ message }}</p>
+  }
   <button matButton type="button" (click)="formDraft.close()" i18n="@@common.cancel">Annuler</button>
-  <button matButton="filled" type="submit" [disabled]="editingLocked() || !identityComplete()">
+  <button matButton="filled" type="submit" [disabled]="editingLocked()">
     <mat-icon>save</mat-icon>
     {{ submitLabel() }}
   </button>

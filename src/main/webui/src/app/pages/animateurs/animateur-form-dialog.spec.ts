@@ -8,6 +8,7 @@
 // only exists once the template runs. The under-16 warning and the chips of
 // unavailable days are template-only as well.
 
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -299,7 +300,7 @@ describe('AnimateurFormDialog', () => {
     await fixture.whenStable();
 
     expect(racine(fixture).textContent).not.toContain('une fois la fiche enregistrée');
-    cliquer(fixture, 'Ajouter une appréciation');
+    cliquer(fixture, 'Ajouter une compétence');
     await fixture.whenStable();
     expect(racine(fixture).querySelectorAll('.competence-row mat-select')).toHaveLength(2);
 
@@ -336,7 +337,7 @@ describe('AnimateurFormDialog', () => {
     const hints = Array.from(racine(fixture).querySelectorAll('.empty-hint')).map((each) =>
       each.textContent!.trim(),
     );
-    expect(hints).toContain('Aucune appréciation déclarée.');
+    expect(hints).toContain('Aucune compétence déclarée.');
     expect(hints).toContain('Disponible tous les jours.');
   });
 
@@ -411,33 +412,55 @@ describe('AnimateurFormDialog', () => {
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  // The server refuses a fiche without these three (issue #432), naming every
-  // missing field at once; the form does not let the click happen until they
-  // are there, and a blank name counts as missing.
-  it('holds the submit until prénom, nom and date de naissance are filled', async () => {
+  // The server refuses a fiche without these three (issue #432), and a blank
+  // name counts as missing. The button stays live: the submit names what is
+  // missing, aloud and next to the buttons, and puts the focus on the first.
+  it('names the missing fields on submit and focuses the first, the button staying live', async () => {
     const { fixture, save } = monter(null);
     await fixture.whenStable();
+    const annonce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
     const bouton = () =>
       racine(fixture).querySelector('button[type="submit"]') as HTMLButtonElement;
+    const refus = () => racine(fixture).querySelector('.form-refus')?.textContent?.trim() ?? null;
 
     for (const name of ['prenom', 'nom', 'dateNaissance']) {
       expect(champ(fixture, name).required, `${name} required`).toBe(true);
     }
-    expect(bouton().disabled).toBe(true);
+    expect(bouton().disabled).toBe(false);
+    expect(refus()).toBeNull();
 
     saisir(fixture, 'prenom', '   ');
     saisir(fixture, 'nom', 'Proust');
-    saisir(fixture, 'dateNaissance', '1871-07-10');
     await fixture.whenStable();
-    expect(bouton().disabled).toBe(true);
-    // Ctrl+Enter reaches `save()` through the form itself: it must hold too.
+    // Ctrl+Enter reaches `save()` through the form itself: the same rule holds.
     submit(fixture);
     await fixture.whenStable();
     expect(save).not.toHaveBeenCalled();
+    expect(refus()).toBe('À compléter : Prénom, Date de naissance.');
+    expect(annonce).toHaveBeenCalledWith('À compléter : Prénom, Date de naissance.', 'assertive');
+    expect(document.activeElement).toBe(champ(fixture, 'prenom'));
 
+    // The message follows the fields as they are filled, and goes once none is missing.
     saisir(fixture, 'prenom', 'Marcel');
     await fixture.whenStable();
-    expect(bouton().disabled).toBe(false);
+    expect(refus()).toBe('À compléter : Date de naissance.');
+    saisir(fixture, 'dateNaissance', '1871-07-10');
+    await fixture.whenStable();
+    expect(refus()).toBeNull();
+    submit(fixture);
+    await fixture.whenStable();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls the section of the levels « Compétences », as the list and the grid do', async () => {
+    const { fixture } = monter(animateur());
+    await fixture.whenStable();
+
+    const titres = Array.from(racine(fixture).querySelectorAll('h3')).map((h) =>
+      h.textContent!.trim(),
+    );
+    expect(titres).toContain('Compétences');
+    expect(titres).not.toContain('Appréciation');
   });
 
   it('keeps the dialog open when the save is refused, and closes on cancel', async () => {
