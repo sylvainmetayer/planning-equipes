@@ -226,6 +226,7 @@ export class VerrouillagesPage implements OnInit {
     host: () => this.host.nativeElement,
     selection: this.selection,
     announcer: inject(LiveAnnouncer),
+    injector: inject(Injector),
   });
   /** Rows kept across a reload of the store, and the focus with them. */
   protected readonly trackById = trackRowById;

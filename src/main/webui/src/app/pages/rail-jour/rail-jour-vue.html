@@ -81,7 +81,7 @@
                   [tabindex]="ligneCourante() === -1 ? 0 : -1"
                   (focus)="focusLigne(-1)"
                   (keydown)="naviguer($event, -1)"
-                  aria-keyshortcuts="Space"
+                  aria-keyshortcuts="Enter Space"
                   [attr.aria-label]="aPourvoirResume()"
                 >
                   <span class="rail-track rail-track-trous" aria-hidden="true" [style.--rail-voies]="aPourvoir().voies"
@@ -105,7 +105,7 @@
             @for (ligne of lignesAffichees(); track ligne.animateurId; let index = $index) {
               <tr class="rail-ligne">
                 <th scope="row" class="rail-nom">
-                  <a class="rail-nom-label" [routerLink]="['/animateurs', ligne.animateurId]">{{ ligne.nom }}</a>
+                  <a class="rail-nom-label" tabindex="-1" [routerLink]="['/animateurs', ligne.animateurId]">{{ ligne.nom }}</a>
                   @if (ligne.statut === 'affecte') {
                     <span class="rail-nom-meta">{{ ligne.amplitudeDebut }} – {{ ligne.amplitudeFin }} · {{ ligne.dureeLabel }}</span>
                   } @else if (ligne.statut === 'indisponible') {
@@ -130,7 +130,7 @@
                   [tabindex]="ligneCourante() === index ? 0 : -1"
                   (focus)="focusLigne(index)"
                   (keydown)="naviguer($event, index)"
-                  aria-keyshortcuts="Space"
+                  aria-keyshortcuts="Enter Space"
                   [attr.aria-label]="ligne.resume"
                 >
                   <span class="rail-track" aria-hidden="true" [style.background-size]="fondPiste(ligne)">
@@ -198,8 +198,9 @@
 </mat-card>
 
 <!-- A shift's label is a button: a click opens its Siège panel. Out of the tab
-     order like the handle — the keyboard reads the line: Space opens the
-     panel on its shift (the next one, pressed again), Enter moves. -->
+     order like the name — the rail is one tab stop and the keyboard reads the
+     line: Enter or Space opens the panel on its shift (the next one, pressed
+     again); the fiche is the panel's link. -->
 <ng-template #libelleBloc let-bloc>
   <button type="button" class="rail-bloc-label" tabindex="-1"
           [class.rail-bloc-ouvert]="openSeatId() === bloc.posteId"

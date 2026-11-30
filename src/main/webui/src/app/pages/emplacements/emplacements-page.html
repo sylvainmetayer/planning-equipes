@@ -46,7 +46,7 @@
                         (change)="selection.toggleAll()"></mat-checkbox>
         </th>
         <td mat-cell *matCellDef="let emplacement">
-          <mat-checkbox i18n-aria-label="@@bulk.selectRow" aria-label="Sélectionner la ligne"
+          <mat-checkbox i18n-aria-label="@@bulk.selectRowNamed" aria-label="Sélectionner {{ emplacement.nom || emplacement.id }}"
                         [checked]="selection.isSelected(emplacement.id)"
                         (change)="selection.toggle(emplacement.id)"></mat-checkbox>
         </td>

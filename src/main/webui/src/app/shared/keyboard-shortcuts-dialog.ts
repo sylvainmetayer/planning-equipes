@@ -195,6 +195,10 @@ export class KeyboardShortcutsDialog {
       description: $localize`:@@shortcuts.general.filter:Placer le curseur dans le filtre de la page, quand elle en a un.`,
     },
     {
+      touches: '< >',
+      description: $localize`:@@shortcuts.general.jour:Jour précédent ou suivant, sur la page Planning.`,
+    },
+    {
       touches: 'Ctrl + ' + $localize`:@@shortcuts.key.enter:Entrée`,
       description: $localize`:@@shortcuts.general.submit:Valider le formulaire en cours de saisie.`,
     },

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
   ViewEncapsulation,
+  Injector,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -419,6 +420,7 @@ export class AnimateursPage implements OnInit {
       return true;
     },
     announcer: inject(LiveAnnouncer),
+    injector: inject(Injector),
   });
 
   private readonly problemes = inject(ProblemesStore);

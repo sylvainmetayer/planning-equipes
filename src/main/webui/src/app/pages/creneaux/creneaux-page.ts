@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
   ViewEncapsulation,
+  Injector,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -272,6 +273,7 @@ export class CreneauxPage implements OnInit {
     selection: this.selection,
     open: (creneau: Creneau) => this.ouvrirLigne(creneau),
     announcer: inject(LiveAnnouncer),
+    injector: inject(Injector),
   });
 
   /**

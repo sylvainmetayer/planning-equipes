@@ -399,3 +399,29 @@ describe('TableNavigation', () => {
     expect(ctx.navigation.focusCurrent()).toBe(false);
   });
 });
+
+describe('les contrôles des lignes', () => {
+  it('ne laisse dans la tabulation que ceux de la ligne courante, et leur rend leur tabindex', () => {
+    const ctx = contexte('a', 'b', 'c');
+    ctx.element.querySelectorAll(`[${ROW_INDEX_ATTRIBUTE}]`).forEach((row) => {
+      row.innerHTML = '<input type="checkbox"><a href="/x">nom</a><button tabindex="0">⋯</button>';
+    });
+    const tabulables = (): number =>
+      Array.from(ctx.element.querySelectorAll<HTMLElement>('input, a, button')).filter(
+        (control) => control.tabIndex >= 0,
+      ).length;
+
+    ctx.navigation.parkOtherRowsControls();
+    expect(tabulables()).toBe(3);
+    const ligne = (index: number) =>
+      ctx.element.querySelector(`[${ROW_INDEX_ATTRIBUTE}="${index}"]`)!;
+    expect(ligne(1).querySelector('a')!.getAttribute('tabindex')).toBe('-1');
+
+    ctx.navigation.onFocus(1);
+    ctx.navigation.parkOtherRowsControls();
+    expect(tabulables()).toBe(3);
+    expect(ligne(1).querySelector('a')!.hasAttribute('tabindex')).toBe(false);
+    expect(ligne(1).querySelector('button')!.getAttribute('tabindex')).toBe('0');
+    expect(ligne(0).querySelector('a')!.getAttribute('tabindex')).toBe('-1');
+  });
+});
