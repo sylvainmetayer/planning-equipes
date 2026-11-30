@@ -15,6 +15,7 @@ import {
   pageAdmin,
   rowAction,
   seedReferentielSolveur,
+  ligneStand,
 } from './support';
 import { repartirDeLaReference } from './reference';
 
@@ -55,7 +56,7 @@ async function openThenLoseRaceToOtherSession(page: Page): Promise<void> {
   const standName = await nomEnBase();
   await page.goto('/stands');
   await page.getByLabel('Filtrer').fill(STAND_ID);
-  const ligne = page.getByRole('row', { name: new RegExp(STAND_ID) });
+  const ligne = ligneStand(page, STAND_ID);
   await expect(ligne).toBeVisible();
   await (await rowAction(ligne, 'Modifier')).click();
   await dialogueOuvert(page);
@@ -94,9 +95,7 @@ test.describe('modification concurrente', () => {
       await conflit.getByRole('button', { name: 'Recharger' }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await expect(page.getByRole('row', { name: new RegExp(STAND_ID) })).toContainText(
-        'Renommé ailleurs',
-      );
+      await expect(ligneStand(page, STAND_ID)).toContainText('Renommé ailleurs');
       expect(await nomEnBase()).toBe('Renommé ailleurs');
     } finally {
       await page.context().close();
@@ -113,9 +112,7 @@ test.describe('modification concurrente', () => {
       await conflit.getByRole('button', { name: 'Écraser quand même' }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await expect(page.getByRole('row', { name: new RegExp(STAND_ID) })).toContainText(
-        'Renommé ici',
-      );
+      await expect(ligneStand(page, STAND_ID)).toContainText('Renommé ici');
       expect(await nomEnBase()).toBe('Renommé ici');
     } finally {
       await page.context().close();
@@ -127,9 +124,7 @@ test.describe('modification concurrente', () => {
     try {
       await page.goto('/stands');
       await page.getByLabel('Filtrer').fill(STAND_ID);
-      await (
-        await rowAction(page.getByRole('row', { name: new RegExp(STAND_ID) }), 'Modifier')
-      ).click();
+      await (await rowAction(ligneStand(page, STAND_ID), 'Modifier')).click();
       const formulaire = await dialogueOuvert(page);
       await formulaire.getByLabel('Nom', { exact: true }).fill('Renommé tranquillement');
       await formulaire.getByRole('button', { name: 'Modifier le stand' }).click();

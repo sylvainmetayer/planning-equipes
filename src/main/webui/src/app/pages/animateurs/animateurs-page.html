@@ -3,7 +3,7 @@
                          aria-label="Onglet de la page Animateurs" i18n-aria-label="@@animateurs.onglet.label">
   <mat-button-toggle value="liste">
     <mat-icon>groups</mat-icon>
-    <ng-container i18n="@@animateurs.onglet.liste">Liste</ng-container>
+    <ng-container i18n="@@animateurs.onglet.liste">Liste ({{ store.animateurs().length }})</ng-container>
   </mat-button-toggle>
   <mat-button-toggle value="competences">
     <mat-icon>grid_on</mat-icon>
@@ -25,7 +25,6 @@
 @default {
 <mat-card appearance="outlined" class="page-card">
   <mat-card-header>
-    <h2 mat-card-title i18n="@@animateurs.list.title">Animateurs ({{ store.animateurs().length }})</h2>
     <mat-card-subtitle i18n="@@animateurs.form.description">
       Le statut mineur/majeur est déduit de la date de naissance ; un animateur est disponible sauf si un jour est listé.
     </mat-card-subtitle>
@@ -44,6 +43,12 @@
         <ng-container i18n="@@common.add">Ajouter</ng-container>
       </button>
       <app-import-button card="animateurs" [disabled]="editingLocked()" />
+      <!-- Paste help on demand, before the quick filter: the Tab count from the filter to the first row stays put. -->
+      <button matIconButton type="button" matTooltipClass="tooltip-multiligne"
+              i18n-matTooltip="@@animateurs.collageHint" matTooltip="Collez un bloc copié d'un tableur sur une ligne (Ctrl+V) : prénom, nom, e-mail, manager — ou une première ligne qui nomme les colonnes. Un aperçu précède l'enregistrement."
+              i18n-aria-label="@@animateurs.collageHint" aria-label="Collez un bloc copié d'un tableur sur une ligne (Ctrl+V) : prénom, nom, e-mail, manager — ou une première ligne qui nomme les colonnes. Un aperçu précède l'enregistrement.">
+        <mat-icon>content_paste</mat-icon>
+      </button>
     }
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="accuses-filter">
       <mat-label i18n="@@animateurs.accuses.label">Accusés</mat-label>
@@ -125,7 +130,6 @@
       <app-edition-inactive-note id="animateurs-edition-inactive" />
     }
     @if (store.animateurs().length > 0) {
-    <p class="referentiel-collage-hint" i18n="@@animateurs.collageHint">Collez un bloc copié d'un tableur sur une ligne (Ctrl+V) : prénom, nom, e-mail, manager — ou une première ligne qui nomme les colonnes. Un aperçu précède l'enregistrement.</p>
     <table mat-table [dataSource]="sortedAnimateurs()" [trackBy]="trackById" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="sort.set($event)"
            (paste)="onPaste($event)">
       <caption class="visually-hidden" i18n="@@animateurs.table.caption">Animateurs du référentiel : nom, âge et régime, compétences, indisponibilités, postes, accusé de réception et actions</caption>

@@ -650,12 +650,30 @@ function pageOf(root: Page | Locator): Page {
 }
 
 /**
+ * The rows of the Stands list whose stand id is `id` — or starts with it, with
+ * `prefixe`. The id is no column of the list any more: the row is found by its
+ * name, which links to `/stands/<id>` whatever it reads.
+ */
+export function ligneStand(page: Page, id: string, prefixe = false): Locator {
+  const lien = prefixe
+    ? `a.referentiel-nom[href^="/stands/${id}"]`
+    : `a.referentiel-nom[href="/stands/${id}"], a.referentiel-nom[href^="/stands/${id}?"]`;
+  return page.getByRole('row').filter({ has: page.locator(lien) });
+}
+
+/**
  * One action of a referential row — « Modifier », « Dupliquer », « Supprimer »,
- * « Détail » —, which sits behind the row's « ⋯ » menu: opens that menu and
- * answers the item, to click or to assert on. Press Escape to close the menu
- * after an assertion that did not click.
+ * « Détail » —, to click or to assert on. « Modifier » is the row's own icon,
+ * whose accessible name cites the row; the others sit behind the row's « ⋯ »
+ * menu, which this opens. Press Escape to close the menu after an assertion
+ * that did not click.
  */
 export async function rowAction(ligne: Locator, action: string): Promise<Locator> {
+  if (action === 'Modifier') {
+    const bouton = ligne.getByRole('button', { name: /^Modifier \S/ });
+    await expect(bouton).toBeVisible();
+    return bouton;
+  }
   await ligne.locator('.row-menu-trigger').click();
   const item = ligne.page().getByRole('menuitem', { name: action, exact: true });
   await expect(item).toBeVisible();
