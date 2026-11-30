@@ -273,6 +273,7 @@ export class CreneauxPage implements OnInit {
     selection: this.selection,
     open: (creneau: Creneau) => this.ouvrirLigne(creneau),
     announcer: inject(LiveAnnouncer),
+    label: (creneau: Creneau) => `${creneau.date} ${creneau.heureDebut}–${creneau.heureFin}`,
     injector: inject(Injector),
   });
 

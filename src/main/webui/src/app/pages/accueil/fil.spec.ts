@@ -75,6 +75,11 @@ describe('buildFil', () => {
     expect(local).toMatchObject({ gravite: 'message', variante: 'alert', type: 'messages' });
   });
 
+  it("offers a message's action once its snack bar is gone", () => {
+    const lien = { route: '/journee', queryParams: { onglet: 'calculer' }, libelle: 'Voir' };
+    expect(buildFil([], null, [message({ lien })])[0].lien).toEqual(lien);
+  });
+
   /** A person is named as the screen already names them: the resolved name, else the id. */
   it('names a person by the resolved name, or by the id', () => {
     const [nomme, anonyme, sansPersonne] = buildFil(

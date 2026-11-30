@@ -346,7 +346,25 @@ describe('TableNavigation', () => {
     frapper(ctx, 1, ' ');
     frapper(ctx, 1, ' ');
 
-    expect(ctx.annonces).toEqual(['Ligne cochée.', 'Ligne décochée.']);
+    expect(ctx.annonces).toEqual(['b coché — 1 sélectionné(s)', 'b décoché — 0 sélectionné(s)']);
+  });
+
+  it('names the row as its box does, with the total selected', () => {
+    const ctx = contexte('a', 'b');
+    const annonces: string[] = [];
+    const navigation = new TableNavigation<Ligne, string>({
+      rows: ctx.rows,
+      id: (ligne) => ligne.id,
+      host: () => ctx.element,
+      selection: ctx.selection,
+      announcer: { announce: (message: string) => annonces.push(message) },
+      label: (ligne) => `Stand ${ligne.id}`,
+    });
+    ctx.selection.toggle('a');
+
+    frappeSur(ctx, 1, navigation, ' ');
+
+    expect(annonces).toEqual(['Stand b coché — 2 sélectionné(s)']);
   });
 
   it('n’ouvre rien et ne sélectionne rien sur une table vide', () => {

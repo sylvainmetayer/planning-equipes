@@ -446,6 +446,19 @@ describe('AdminShell', () => {
       await fixture.whenStable();
       expect(bandeau()).toBeNull();
     });
+
+    // One landmark a screen reader jumps to: the bar, and the band with it.
+    it('is part of the page banner, with the bar', async () => {
+      const store = TestBed.inject(EditionStore);
+      createFixture();
+      seedStore(store, 'courant', { ...publiee, structureDebloquee: true });
+      await fixture.whenStable();
+
+      const header = bandeau()!.closest('header')!;
+      expect(header).not.toBeNull();
+      expect(header.querySelector('mat-toolbar')).not.toBeNull();
+      expect(header.closest('main, nav, mat-sidenav-container')).toBeNull();
+    });
   });
 
   describe('the help button', () => {
@@ -523,6 +536,22 @@ describe('AdminShell', () => {
   });
 
   describe('the drawer', () => {
+    // Read right after the change: the sidenav's own transition end, which
+    // jsdom fires whenever it likes, is not what is under test.
+    it('says on its button whether it is open, and which panel it opens', () => {
+      const shell = createShell();
+      const bouton = (fixture.nativeElement as HTMLElement).querySelector(
+        'button[aria-controls="app-drawer"]',
+      )!;
+      expect(bouton.getAttribute('aria-expanded')).toBe('true');
+      expect((fixture.nativeElement as HTMLElement).querySelector('#app-drawer')).not.toBeNull();
+
+      shell['toggleDrawer']();
+      fixture.detectChanges();
+
+      expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('docks on a large screen and overlays on a small one', () => {
       const shell = createShell();
 

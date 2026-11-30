@@ -11,8 +11,9 @@ import { MatIconModule } from '@angular/material/icon';
   selector: 'app-bulk-actions-bar',
   imports: [MatButtonModule, MatIconModule],
   template: `
-    <div class="bulk-bar" role="status">
-      <span class="bulk-bar-count">{{ countLabel() }}</span>
+    <div class="bulk-bar">
+      <!-- Only the count is live: the whole bar re-read its buttons at every tick. -->
+      <span class="bulk-bar-count" role="status">{{ countLabel() }}</span>
       @if (filtre()) {
         <!-- The selection follows the filter: "select all" ticks what is on
              screen, not the whole referential. Worth saying before a bulk

@@ -173,6 +173,8 @@ describe('SolverPage', () => {
 
   /** How long the running plan has been feasible, null while it is not (issue #764). */
   const feasibleSince = signal<number | null>(null);
+  /** The running solve's end at the latest, null when unknown. */
+  const estimatedEnd = signal<number | null>(null);
 
   const jobs = {
     activeJob,
@@ -185,8 +187,8 @@ describe('SolverPage', () => {
     scoreTraceEdition,
     chargerCourbeScore: vi.fn(() => Promise.resolve(undefined)),
     activeJobDescription: vi.fn(() => 'Une résolution est en cours (autre navigateur).'),
-    estimatedEndMs: () => null,
-    remainingSeconds: () => null,
+    estimatedEndMs: () => estimatedEnd(),
+    remainingSeconds: () => (estimatedEnd() === null ? null : 192),
     cancel: vi.fn(() => Promise.resolve()),
     listJobs: vi.fn(),
     submitSolveFromReferenceData: vi.fn(() => Promise.resolve({})),
@@ -254,6 +256,7 @@ describe('SolverPage', () => {
     editingLocked.set(false);
     verification.set(null);
     scoreTraceEdition.set(null);
+    estimatedEnd.set(null);
     causesBloquantes.set([]);
     constraints.set(null);
     for (const stub of [
@@ -1181,6 +1184,29 @@ describe('SolverPage', () => {
 
       expect(page['planFaisableDepuis']()).toContain('Plan faisable depuis');
       expect(page['planFaisableDepuis']()).toContain('1m 15s');
+    });
+
+    // A screen reader hears the turning point once, never the duration that
+    // ticks every second — nor the countdown to the end at the latest.
+    it('speaks the feasible plan once, and never the ticking durations', async () => {
+      solverBusy.set(true);
+      activeJob.set(tracked({ feasibleAtSeconds: 42 }));
+      feasibleSince.set(75);
+      estimatedEnd.set(Date.now() + 192_000);
+      createPage();
+      await fixture.whenStable();
+      const racine = fixture.nativeElement as HTMLElement;
+      const region = racine.querySelector('p.visually-hidden[role="status"]')!;
+      const annonce = region.textContent!.trim();
+
+      feasibleSince.set(76);
+      await fixture.whenStable();
+
+      expect(annonce).toContain('Plan faisable');
+      expect(annonce).not.toContain('1m 15s');
+      expect(region.textContent!.trim()).toBe(annonce);
+      expect(racine.textContent).toContain('Fin au plus tard');
+      expect(racine.querySelector('[aria-live]:not([aria-live="off"])')).toBeNull();
     });
 
     it('falls silent once the solve is over', () => {

@@ -248,6 +248,7 @@ export abstract class ReferenceTablePage<T> {
       selection: this.selection,
       open: (ligne: T) => this.openRow(ligne),
       announcer: inject(LiveAnnouncer),
+      label: (ligne: T) => config.name(ligne) || config.id(ligne),
       injector: this.injector,
     });
     this.importedIds.set(readImportedIds(currentViewParams().get(IMPORTED_IDS_PARAM)));

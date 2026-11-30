@@ -69,10 +69,11 @@
                         i18n-aria-label="@@solver.progress.label" aria-label="Progression de la résolution" />
     </mat-card-content>
   }
+  <!-- The turning point alone is spoken, once: the sentence below ticks every
+       second. Launch and end are the snack bar's. -->
+  <p class="visually-hidden" role="status">{{ annonceFaisable() }}</p>
   @if (planFaisableDepuis()) {
     <mat-card-content>
-      <!-- No live region: the duration ticks every second, and a screen
-           reader would read it every second. The stop button is the news. -->
       <div class="solver-faisable">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <p class="solver-faisable-phrase">{{ planFaisableDepuis() }}</p>
@@ -85,7 +86,7 @@
   }
   @if (estimatedEnd()) {
     <mat-card-content>
-      <p class="calendar-meta" aria-live="polite" i18n="@@solver.estimatedEnd">
+      <p class="calendar-meta" i18n="@@solver.estimatedEnd">
         Fin au plus tard de la résolution en cours : {{ estimatedEnd() }} (dans {{ estimatedRemaining() }}) ; le solveur
         s'arrête avant s'il n'améliore plus le score.
       </p>
