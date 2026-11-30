@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MuralShift, MuralStand } from '../../core/models';
 import {
   advance,
+  decalageHoraire,
   groupByEmplacement,
   heureOf,
   minutesSince,
@@ -185,6 +186,15 @@ describe('mural — nothing under way yet', () => {
       prochaineVague([momentOf(dix, `${JOUR}T11:00:00`), momentOf(midi, `${JOUR}T11:00:00`)]),
     ).toBeNull();
     expect(prochaineVague([momentOf(dix, `${JOUR}T20:00:00`)])).toBeNull();
+  });
+});
+
+describe('mural — against a marked panel', () => {
+  it('moves the screen a few pixels once an hour, round four positions', () => {
+    expect(decalageHoraire(0)).toBe('0px 0px');
+    expect(decalageHoraire(59 * 60_000)).toBe('0px 0px');
+    expect(decalageHoraire(60 * 60_000)).toBe('6px 0px');
+    expect(decalageHoraire(4 * 60 * 60_000)).toBe('0px 0px');
   });
 });
 

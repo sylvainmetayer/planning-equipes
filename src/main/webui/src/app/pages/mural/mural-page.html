@@ -1,4 +1,4 @@
-<main class="mural-ecran" [class.mural-impression]="impression()" [class.mural-perime]="perime()">
+<main class="mural-ecran" [class.mural-impression]="impression()" [class.mural-perime]="perime()" [class.mural-clair]="clair()" [style.translate]="decalage()">
   @if (lienMort()) {
     <div class="mural-message">
       <p class="mural-message-titre" i18n="@@mural.lienMort.titre">Lien inconnu, révoqué, ou édition terminée</p>

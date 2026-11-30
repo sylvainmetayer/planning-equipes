@@ -10,7 +10,7 @@
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label i18n="@@parametres.mural.libelle">Libellé</mat-label>
         <input matInput name="libelle" maxlength="120" required [(ngModel)]="libelle" />
-        <mat-hint i18n="@@parametres.mural.libelleAide">Par exemple « TV PC sécurité ».</mat-hint>
+        <mat-hint i18n="@@parametres.mural.libelleAide">Le libellé est affiché en haut de l'écran. Par exemple « TV PC sécurité ».</mat-hint>
       </mat-form-field>
 
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -23,9 +23,12 @@
         <mat-hint i18n="@@parametres.mural.emplacementsAide">Aucun : toute l'édition.</mat-hint>
       </mat-form-field>
 
-      <mat-slide-toggle name="fullNames" [(ngModel)]="fullNames" i18n="@@parametres.mural.nomsComplets">
-        Afficher les noms complets (sinon prénom et initiale)
-      </mat-slide-toggle>
+      <div>
+        <mat-slide-toggle name="fullNames" [(ngModel)]="fullNames" aria-describedby="mural-noms-aide" i18n="@@parametres.mural.nomsComplets">
+          Afficher les noms complets (sinon prénom et initiale)
+        </mat-slide-toggle>
+        <p class="locked-hint" id="mural-noms-aide" i18n="@@parametres.mural.nomsCompletsAide">Lisible par toute personne qui passe devant l'écran ; ne se change pas ensuite.</p>
+      </div>
 
       <div>
         <button matButton="filled" type="submit" [disabled]="busy() || !libelle.trim()">

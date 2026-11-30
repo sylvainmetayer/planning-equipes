@@ -16,6 +16,14 @@
   /* Proportional: the theme's body line-height is a fixed 20 px, which large
      type overflows onto the line below. */
   line-height: 1.25;
+  /* Dark whatever the television asks: a white panel glares in a control room
+     at night. `?clair=1` and the print layout go back to light. */
+  color-scheme: dark;
+}
+
+.mural-ecran.mural-clair,
+.mural-ecran.mural-impression {
+  color-scheme: light;
 }
 
 .mural-entete {

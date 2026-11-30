@@ -295,6 +295,16 @@ export function groupByEmplacement(moments: readonly StandMoment[]): GroupeEmpla
   return groupes;
 }
 
+/**
+ * The screen's offset, `x y` in pixels, for `ms` since it was opened: one of
+ * four positions a few pixels apart, a new one every hour — against the
+ * header and the clock marking a panel left on all week.
+ */
+export function decalageHoraire(ms: number): string {
+  const positions = ['0px 0px', '6px 0px', '6px 6px', '0px 6px'];
+  return positions[Math.floor(ms / 3_600_000) % positions.length];
+}
+
 /** Whole minutes since the last successful read, for « hors ligne depuis … ». */
 export function minutesSince(sinceMs: number, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - sinceMs) / 60_000));
