@@ -77,8 +77,7 @@ test.describe('cas limites', () => {
     await page.getByRole('option').first().click();
     await ouvrirSelect(page, 'Échanger avec');
     await page.getByRole('option', { name: 'Chloé E2E' }).click();
-    await page.getByRole('button', { name: 'Ajouter à la liste' }).click();
-    await page.getByRole('button', { name: 'Soumettre mes demandes' }).click();
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
 
     // Stored anyway, but flagged with the business description of the break.
     await expect(page.getByText('En attente').first()).toBeVisible();
@@ -155,9 +154,9 @@ test.describe('cas limites', () => {
 
     // Et la demande construite depuis une suggestion part comme une autre, en
     // gardant le créneau repris en échange.
-    await page.getByRole('button', { name: 'Ajouter à la liste' }).click();
+    await page.getByRole('button', { name: 'Ajouter une autre demande' }).click();
     await expect(page.locator('.espace-brouillons li').first()).toContainText('contre');
-    await page.getByRole('button', { name: 'Soumettre mes demandes' }).click();
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
     await expect(page.getByText('En attente du collègue').first()).toBeVisible();
   });
 
@@ -186,7 +185,7 @@ test.describe('cas limites', () => {
     // The animateur can still browse — but not submit: no form, a clear banner.
     await page.goto(`/animateur/${jeton}/echanges`);
     await expect(page.getByText('La foire au planning est fermée', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ajouter à la liste' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ajouter une autre demande' })).toHaveCount(0);
 
     // The API refuses too: closing is enforced server-side.
     const refus = await page.request.post(`/api/espace-animateur/${jeton}/demandes`, {
@@ -230,7 +229,7 @@ test.describe('cas limites', () => {
     await pageEchanges.context().close();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: 'Échanges', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Ajouter à la liste' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ajouter une autre demande' })).toBeVisible();
   });
 
   test('un lien profond admin sans session passe par la connexion', async ({ browser }) => {

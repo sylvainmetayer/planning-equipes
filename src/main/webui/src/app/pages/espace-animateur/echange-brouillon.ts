@@ -1,7 +1,7 @@
 // Draft list of the échange request form (issue #165): the animateur builds
-// their demandes locally, then submits the whole list at once — the "bouton
-// soumettre" only appears once the list holds something. Pure functions, so
-// the rules are unit-tested without rendering.
+// their demandes locally, then sends the whole list at once — with the one the
+// form still holds, so a single demande is a single gesture. Pure functions,
+// so the rules are unit-tested without rendering.
 
 import { NouvelleDemandeEchange, PosteAnimateurView } from '../../core/models';
 

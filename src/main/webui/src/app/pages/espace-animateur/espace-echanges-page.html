@@ -31,15 +31,52 @@
     >
   </p>
 }
+<!-- Les demandes reçues d'abord : un collègue attend la réponse, et
+     l'organisation ne peut rien valider avant elle. -->
+@if (recuesEnAttente().length > 0) {
+  <h2 class="espace-section-titre" i18n="@@espace.recues.titre">Demandes reçues — votre accord est attendu</h2>
+  @for (demande of recuesEnAttente(); track demande.id) {
+    <mat-card class="espace-demande espace-demande-recue" appearance="outlined">
+      <mat-card-content>
+        <div class="espace-demande-entete">
+          <strong>{{ demande.demandeurNom }}</strong>
+          <span i18n="@@espace.recues.propose">vous propose de reprendre :</span>
+          <span>{{ demande.date | date: 'EEE d MMM' }} {{ demande.heureDebut | hhmm }}–{{ demande.heureFin | hhmm }} · {{ demande.standNom }}</span>
+          @if (demande.creneauCibleId) {
+            <span class="espace-brouillon-contre">
+              <ng-container i18n="@@espace.recues.contreVotre">contre votre créneau</ng-container>
+              {{ demande.dateCible | date: 'EEE d MMM' }} {{ demande.heureDebutCible | hhmm }}–{{ demande.heureFinCible | hhmm }} · {{ demande.standCibleNom }}
+            </span>
+          }
+        </div>
+        @if (demande.motif) {
+          <p class="espace-demande-motif">{{ demande.motif }}</p>
+        }
+        <p class="espace-demande-explication" i18n="@@espace.recues.explication">
+          Votre accord transmet la demande à l'organisation, qui tranche. Décliner clôt la demande.
+        </p>
+        @if (foireOpen()) {
+          <div class="espace-recue-actions">
+            <button matButton="filled" (click)="accorder(demande)">
+              <mat-icon>thumb_up</mat-icon>
+              <span i18n="@@espace.recues.accepter">Je suis d'accord</span>
+            </button>
+            <button matButton (click)="decliner(demande)">
+              <mat-icon>thumb_down</mat-icon>
+              <span i18n="@@espace.recues.decliner">Décliner</span>
+            </button>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+}
+
 @if (foireOpen()) {
 <mat-card class="espace-form" appearance="outlined">
   <mat-card-header>
     <h2 mat-card-title i18n="@@espace.echanges.formTitre">Proposer un échange</h2>
-    <mat-card-subtitle i18n="@@espace.echanges.formSousTitre">
-      Choisissez un de vos créneaux, le ou la collègue avec qui échanger et un motif ; sans personne
-      en tête, « Qui peut me remplacer ? » cherche pour vous. L'organisation valide ensuite chaque
-      échange.
-    </mat-card-subtitle>
+    <mat-card-subtitle i18n="@@espace.echanges.formSousTitre">Choisissez un de vos créneaux et un ou une collègue : il ou elle donne son accord, puis l'organisation valide.</mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
     <div class="espace-form-champs">
@@ -56,6 +93,8 @@
       <!-- Une recherche, pas une liste : 152 noms dans un menu déroulant se
            parcouraient au pouce, sans filtre. -->
       <app-selection-recherche label="Échanger avec" i18n-label="@@espace.echanges.collegue"
+                               placeholder="Tapez un nom" i18n-placeholder="@@espace.echanges.colleguePlaceholder"
+                               [compact]="true"
                                [options]="optionsCollegues()" [valeurs]="chosenTarget()"
                                (valeursChange)="choisirCible($event.at(0) ?? '')" />
       @if (lookupRefusal(); as refus) {
@@ -76,13 +115,27 @@
         </mat-form-field>
       }
       <mat-form-field appearance="outline" class="espace-form-motif">
-        <mat-label i18n="@@espace.echanges.motif">Motif</mat-label>
+        <mat-label i18n="@@espace.echanges.motif">Pourquoi ? (facultatif)</mat-label>
         <input matInput [ngModel]="motif()" (ngModelChange)="motif.set($event)"
                i18n-placeholder="@@espace.echanges.motifPlaceholder" placeholder="Ex. : rendez-vous médical" />
       </mat-form-field>
-      <button matButton="filled" (click)="ajouter()" [disabled]="!formulaireComplet()">
+    </div>
+    <!-- Un seul geste pour une seule demande : « Envoyer » part avec ce qui est
+         saisi. Plusieurs : chacune s'ajoute à la liste, et le même bouton les
+         envoie toutes — rien ne reste en attente sans le dire. -->
+    <div class="espace-form-actions">
+      <button matButton="filled" class="espace-soumettre" (click)="soumettre()"
+              [disabled]="aEnvoyer() === 0 || envoiEnCours()">
+        <mat-icon>send</mat-icon>
+        @if (aEnvoyer() > 1) {
+          <span i18n="@@espace.echanges.envoyerPlusieurs">Envoyer mes {{ aEnvoyer() }} demandes</span>
+        } @else {
+          <span i18n="@@espace.echanges.envoyer">Envoyer ma demande</span>
+        }
+      </button>
+      <button matButton (click)="ajouter()" [disabled]="!formulaireComplet()">
         <mat-icon>playlist_add</mat-icon>
-        <span i18n="@@espace.echanges.ajouter">Ajouter à la liste</span>
+        <span i18n="@@espace.echanges.ajouter">Ajouter une autre demande</span>
       </button>
     </div>
 
@@ -207,52 +260,9 @@
           </li>
         }
       </ul>
-      <button matButton="filled" class="espace-soumettre" (click)="soumettre()" [disabled]="envoiEnCours()">
-        <mat-icon>send</mat-icon>
-        <span i18n="@@espace.echanges.soumettre">Soumettre mes demandes</span>
-      </button>
     }
   </mat-card-content>
 </mat-card>
-}
-
-@if (recuesEnAttente().length > 0) {
-  <h2 class="espace-section-titre" i18n="@@espace.recues.titre">Demandes reçues — votre accord est attendu</h2>
-  @for (demande of recuesEnAttente(); track demande.id) {
-    <mat-card class="espace-demande espace-demande-recue" appearance="outlined">
-      <mat-card-content>
-        <div class="espace-demande-entete">
-          <strong>{{ demande.demandeurNom }}</strong>
-          <span i18n="@@espace.recues.propose">vous propose de reprendre :</span>
-          <span>{{ demande.date | date: 'EEE d MMM' }} {{ demande.heureDebut | hhmm }}–{{ demande.heureFin | hhmm }} · {{ demande.standNom }}</span>
-          @if (demande.creneauCibleId) {
-            <span class="espace-brouillon-contre">
-              <ng-container i18n="@@espace.recues.contreVotre">contre votre créneau</ng-container>
-              {{ demande.dateCible | date: 'EEE d MMM' }} {{ demande.heureDebutCible | hhmm }}–{{ demande.heureFinCible | hhmm }} · {{ demande.standCibleNom }}
-            </span>
-          }
-        </div>
-        @if (demande.motif) {
-          <p class="espace-demande-motif">{{ demande.motif }}</p>
-        }
-        <p class="espace-demande-explication" i18n="@@espace.recues.explication">
-          Votre accord transmet la demande à l'organisation, qui tranche. Décliner clôt la demande.
-        </p>
-        @if (foireOpen()) {
-          <div class="espace-recue-actions">
-            <button matButton="filled" (click)="accorder(demande)">
-              <mat-icon>thumb_up</mat-icon>
-              <span i18n="@@espace.recues.accepter">Je suis d'accord</span>
-            </button>
-            <button matButton (click)="decliner(demande)">
-              <mat-icon>thumb_down</mat-icon>
-              <span i18n="@@espace.recues.decliner">Décliner</span>
-            </button>
-          </div>
-        }
-      </mat-card-content>
-    </mat-card>
-  }
 }
 
 <h2 class="espace-section-titre" i18n="@@espace.echanges.listeTitre">Mes demandes</h2>
