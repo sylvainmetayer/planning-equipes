@@ -92,11 +92,20 @@
     }
     @if (!showGetStarted() || today().length > 0) {
     <section id="a-traiter" class="accueil-a-traiter" aria-labelledby="accueil-a-traiter-titre">
-      @if (compte().lecteur) {
-        <h2 id="accueil-a-traiter-titre" class="accueil-a-traiter-titre" i18n="@@accueil.aTraiter.titreLecteur">Ce qui attend l'organisation</h2>
-      } @else {
-        <h2 id="accueil-a-traiter-titre" class="accueil-a-traiter-titre" i18n="@@accueil.aTraiter.titre">À traiter aujourd'hui</h2>
-      }
+      <h2 id="accueil-a-traiter-titre" class="accueil-a-traiter-titre">
+        <button type="button" class="accueil-a-traiter-bascule" aria-controls="accueil-a-traiter-corps" [attr.aria-expanded]="!aTraiterFolded()" (click)="toggleATraiter()">
+          <mat-icon aria-hidden="true">{{ aTraiterFolded() ? 'expand_more' : 'expand_less' }}</mat-icon>
+          @if (compte().lecteur) {
+            <ng-container i18n="@@accueil.aTraiter.titreLecteur">Ce qui attend l'organisation</ng-container>
+          } @else {
+            <ng-container i18n="@@accueil.aTraiter.titre">À traiter aujourd'hui</ng-container>
+          }
+          @if (aTraiterFolded()) {
+            <span class="accueil-a-traiter-nombre">({{ today().length }})</span>
+          }
+        </button>
+      </h2>
+      <div id="accueil-a-traiter-corps" [hidden]="aTraiterFolded()">
       @if (today().length > 0) {
         <ul class="accueil-a-traiter-liste">
           @for (item of today(); track item.id) {
@@ -113,6 +122,7 @@
       @if (!showGetStarted()) {
         <app-fil-accueil [coherence]="coherenceReport()" [coherenceErreur]="coherenceError()" />
       }
+      </div>
     </section>
     }
     @if (etatEdition() && !vide()) {

@@ -151,6 +151,18 @@
   font: var(--mat-sys-title-medium);
 }
 
+.accueil-a-traiter-bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .accueil-a-traiter-liste {
   list-style: none;
   margin: 0;
