@@ -55,6 +55,7 @@ import { CalendarDayView, FiltreSieges, readFiltreSieges } from '../calendar-day
 import { readInstant } from '../carte-jour/carte-jour';
 import { CarteJourView } from '../carte-jour/carte-jour-vue';
 import { PorteeCharge, readPorteeCharge } from '../carte-jour/charge-emplacement';
+import { DayNotes } from '../../shared/day-notes/day-notes';
 import { ConsigneLigne, peutPoserConsigne } from './consigne-ligne';
 import { MiniMois } from './mini-mois';
 import { RelectureBarre } from './relecture-barre';
@@ -201,6 +202,7 @@ interface Option {
     MiniMois,
     RelectureBarre,
     ConsigneLigne,
+    DayNotes,
     CalendarDayView,
     RailJourView,
     PlanningStandView,

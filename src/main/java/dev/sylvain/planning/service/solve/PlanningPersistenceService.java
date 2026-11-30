@@ -168,6 +168,11 @@ public class PlanningPersistenceService {
     /**
      * Child-first order, so no {@code ON DELETE} cascade has to be relied on.
      * Also what {@link WipeBackupService} reads to tell an empty edition.
+     *
+     * <p>{@code note_siege} is deliberately absent: a note is keyed by the seat's natural key, so
+     * it stays across a reset and finds its seat again when the plan is restored or recomputed,
+     * and is shown as an orphan, deletable, until then. It is neither in the scenario file nor
+     * in the copy made before the wipe.</p>
      */
     static final List<String> TABLES_A_VIDER = List.of(
             "poste_affectation",

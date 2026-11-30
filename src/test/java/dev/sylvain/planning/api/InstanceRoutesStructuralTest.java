@@ -72,6 +72,7 @@ class InstanceRoutesStructuralTest {
             "TypologieAnalyseResource",
             "ValidationJourneeResource",
             "DayStateResource",
+            "NoteSiegeResource",
             "WeatherResource",
             "ReglageResponsablesResource");
 

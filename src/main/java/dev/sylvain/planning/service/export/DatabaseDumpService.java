@@ -93,6 +93,8 @@ public class DatabaseDumpService {
             // do — a restore that dropped them would hand the organiser back a
             // plan nobody had read.
             "validation_journee",
+            // The free notes laid on seats: the organisation wrote them, a restore keeps them.
+            "note_siege",
             // The edition's consignes (issue #4): a band closed on given dates,
             // the compensation chosen, and the créneaux they added — plus the
             // presets they are made from. They change which seats a solve is

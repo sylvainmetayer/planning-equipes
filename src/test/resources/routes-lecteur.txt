@@ -60,6 +60,7 @@ MesuresEditionResource#detail GET /mesures-edition/realise/detail
 MesuresEditionResource#listIndicators GET /mesures-edition/indicateurs
 MesuresEditionResource#previousEdition GET /mesures-edition/realise/precedente
 MesuresEditionResource#report GET /mesures-edition/realise
+NoteSiegeResource#list GET /notes-sieges
 OuvertureStandsResource#analyze GET /ouvertures-stands
 ParametresResource#getCalcul GET /parametres/calcul
 ParametresResource#getContactOrganisation GET /parametres-contact

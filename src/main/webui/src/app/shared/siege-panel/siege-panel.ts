@@ -36,6 +36,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ConstraintsApi } from '../../core/api/constraints-api';
+import { NoteSiegeKey } from '../../core/api/notes-sieges-api';
 import { PostesApi } from '../../core/api/postes-api';
 import { errorMessage, errorPrefix } from '../../core/error-message';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
@@ -66,6 +67,7 @@ import { ConfirmService } from '../confirm-dialog';
 import { moveTargets, resumeDeplacement, scoreLabel } from '../deplacement';
 import { openMoveDialog } from '../deplacement-dialog';
 import { StatusMessage } from '../status-message';
+import { NoteSiege } from './note-siege';
 import { lockWarning, SeatPlacement } from './seat-placement';
 import {
   catalogueByName,
@@ -120,6 +122,7 @@ let nextPanelId = 0;
     MatCheckboxModule,
     MatIconModule,
     MatProgressBarModule,
+    NoteSiege,
     RouterLink,
     StatusMessage,
   ],
@@ -161,6 +164,15 @@ export class SeatPanel {
   protected readonly seat = computed<PosteAffectation | null>(
     () => this.planning()?.postes?.find((poste) => poste.id === this.posteId()) ?? null,
   );
+  /** The seat group a note is laid on: same stand, day and hours, whoever holds the seats. */
+  protected readonly noteKey = computed<NoteSiegeKey | null>(() => {
+    const seat = this.seat();
+    if (!seat?.stand || !seat.creneau?.date) {
+      return null;
+    }
+    const { start, end } = seatHours(seat);
+    return { standId: seat.stand.id, jour: seat.creneau.date, heureDebut: start, heureFin: end };
+  });
   protected readonly standName = computed(() => {
     const stand = this.seat()?.stand;
     return stand?.nom || stand?.id || '';

@@ -10,6 +10,7 @@
 //     solve is ever started from this page;
 //   - « Prévenir les N personnes » publishes to those people and nobody else.
 
+import { NotesSiegesApi } from '../../core/api/notes-sieges-api';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -157,6 +158,7 @@ describe('JourJPage', () => {
         provideRouter([]),
         { provide: JourJService, useValue: jourJ },
         { provide: PostesApi, useValue: reparations },
+        { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
         { provide: NotificationService, useValue: { notify } },
         { provide: SolverJobService, useValue: { editingLocked: signal(false) } },
         { provide: ConfirmService, useValue: { ask: vi.fn(() => Promise.resolve(true)) } },

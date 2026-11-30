@@ -209,6 +209,8 @@ api.MentionsLegalesResource$MentionsLegalesView.hebergeur
 api.MentionsLegalesResource$MentionsLegalesView.mesureAudience
 api.MentionsLegalesResource$MentionsLegalesView.responsableTraitement
 api.MentionsLegalesResource$MentionsLegalesView.suiviErreurs
+api.NoteSiegeResource$NoteSiegeWrite.modifieLe
+api.NoteSiegeResource$NoteSiegeWrite.texte
 api.OuvertureStandsResource$RapportSaisieGrille.stands
 api.OuvertureStandsResource$SaisieGrille.stands
 api.ParametresResource$ParametresView.calcul
@@ -1712,6 +1714,13 @@ service.journee.ChangementsJournee.referenceDisponible
 service.journee.ChangementsJournee.referenceLe
 service.journee.ChangementsJournee.remplaces
 service.journee.ChangementsJournee.retires
+service.journee.NoteSiegeService$NoteSiegeView.heureDebut
+service.journee.NoteSiegeService$NoteSiegeView.heureFin
+service.journee.NoteSiegeService$NoteSiegeView.jour
+service.journee.NoteSiegeService$NoteSiegeView.modifieLe
+service.journee.NoteSiegeService$NoteSiegeView.orpheline
+service.journee.NoteSiegeService$NoteSiegeView.standId
+service.journee.NoteSiegeService$NoteSiegeView.texte
 service.mural.AffichageMuralLink.createdAt
 service.mural.AffichageMuralLink.emplacements
 service.mural.AffichageMuralLink.fullNames

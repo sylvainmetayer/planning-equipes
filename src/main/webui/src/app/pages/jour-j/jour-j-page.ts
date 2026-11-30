@@ -60,6 +60,7 @@ import {
 } from './jour-j-wording';
 import { StatusMessage } from '../../shared/status-message';
 import { AujourdhuiTv } from './aujourdhui-tv';
+import { DayNotes } from '../../shared/day-notes/day-notes';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
@@ -90,6 +91,7 @@ interface Trou extends PosteAPourvoir {
   selector: 'app-jour-j-page',
   imports: [
     EditionInactiveNote,
+    DayNotes,
     AujourdhuiTv,
     StatusMessage,
     FormsModule,

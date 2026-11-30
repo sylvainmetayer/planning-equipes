@@ -26,6 +26,10 @@ Sur un siège tenu, « Expliquer » dit en phrases pourquoi cette personne est l
 
 Après chaque geste du panneau (affecter, déplacer, placer, libérer, marquer absent, verrouiller ou déverrouiller), « Défaire » apparaît à côté du résultat, tant que le panneau reste sur ce siège. Il rejoue le geste inverse par les mêmes contrôles : l'ancienne personne retrouve sa place, le verrou posé est retiré ou le verrou retiré reposé. « Marquer absent » se défait entièrement : le jour d'absence quitte la fiche et la personne retrouve ses places. Si le siège a changé entre-temps (un collègue, un calcul), « Défaire » est refusé et le panneau dit pourquoi. Aucun e-mail ne part.
 
+### Laisser une note sur un siège
+
+« Julie prend le relais à 15 h, elle a la clé de la réserve » : le panneau Siège porte une note libre de 280 caractères. Elle vaut pour tous les sièges du stand sur ce créneau et ces horaires, pas pour une personne : un nouveau calcul réécrit les sièges, la note reste sur le siège de même stand, jour et horaires. Si ce siège n'existe plus, la note est signalée « Siège disparu » sur la page Journée et sur Aujourd'hui, où on peut la supprimer ; elle n'est jamais rattachée ailleurs. Toute l'organisation la lit, y compris en lecture seule ; elle ne part dans aucun message, espace, PDF, calendrier ni sur l'affichage mural, et peut s'écrire pendant un calcul. Elle peut nommer quelqu'un : l'historique ne garde que le fait qu'elle a changé, jamais son texte, et elle disparaît avec l'édition.
+
 ### Ce que l'application vérifie pour vous
 
 Un changement appliqué (depuis le panneau, l'écran Aujourd'hui ou un assistant) est **simulé à nouveau avant d'écrire**. Il est refusé s'il casse une règle obligatoire (nommée), sur un créneau déjà commencé, sur un siège verrouillé et pendant un calcul ; s'il coûte en qualité, l'application le dit. *Libérer* passe toujours : marquer une absence le jour J ne doit jamais être bloqué par le plan qu'on répare. Ensuite, le panneau propose de prévenir les personnes concernées (le changement n'est pas publié) et, si une place est restée vide, de corriger le reste par un recalcul partiel.

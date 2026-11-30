@@ -39,7 +39,8 @@ public class ConcurrentModificationGuard {
             "contrainte_ad_hoc", "Cet ajustement manuel",
             "webhook", "Ce webhook",
             "consigne_edition", "Cette consigne",
-            "prereglage_consigne", "Ce préréglage");
+            "prereglage_consigne", "Ce préréglage",
+            "note_siege", "Cette note");
 
     private final JdbcEditionScope scope;
 

@@ -5057,6 +5057,23 @@ export interface PrerequisJournee {
   etat: DayState;
 }
 
+/** The free note of a seat group (stand, day, hours); `orpheline` when no seat carries its key any more. */
+export interface NoteSiegeView {
+  standId: string;
+  jour: string;
+  heureDebut: string;
+  heureFin: string;
+  texte: string;
+  modifieLe: string;
+  orpheline: boolean;
+}
+
+/** What a screen sends to lay or change a note. */
+export interface NoteSiegeWrite {
+  texte: string;
+  modifieLe: string | null;
+}
+
 /** The state of a day: to be read, read, frozen (ADR 0121). */
 export type DayState = 'A_RELIRE' | 'RELUE' | 'FIGEE';
 

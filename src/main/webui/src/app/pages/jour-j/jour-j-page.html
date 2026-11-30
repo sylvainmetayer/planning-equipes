@@ -217,6 +217,9 @@
     </mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
+    @if (etat(); as courant) {
+      <app-day-notes [jour]="courant.date" />
+    }
     @if (alertes().length > 0) {
       <ul class="jour-j-liste aujourdhui-alertes">
         @for (alerte of alertes(); track alerte.cle) {

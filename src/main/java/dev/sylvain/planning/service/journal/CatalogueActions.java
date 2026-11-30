@@ -77,6 +77,8 @@ public final class CatalogueActions {
     private static final String VERROU_POSE = "VERROU_POSE";
     private static final String VERROU_RETIRE = "VERROU_RETIRE";
     private static final String JOURNEE_ETAT_CHANGE = "JOURNEE_ETAT_CHANGE";
+    private static final String NOTE_SIEGE_ENREGISTREE = "NOTE_SIEGE_ENREGISTREE";
+    private static final String NOTE_SIEGE_SUPPRIMEE = "NOTE_SIEGE_SUPPRIMEE";
     private static final String CONSIGNE_POSEE = "CONSIGNE_POSEE";
     private static final String CONSIGNE_LEVEE = "CONSIGNE_LEVEE";
     private static final String PREREGLAGE_CONSIGNE_ENREGISTRE = "PREREGLAGE_CONSIGNE_ENREGISTRE";
@@ -295,6 +297,9 @@ public final class CatalogueActions {
         // freezes, and lifts it when it leaves the frozen state: what a solve
         // is given may change, hence changesData.
         changesData(JOURNEE_ETAT_CHANGE, "État de la journée changé", Entite.PLANNING);
+        // The text is free and may name somebody: only the field name is recorded, and no solve reads a note.
+        action(NOTE_SIEGE_ENREGISTREE, "Note de siège enregistrée", Entite.PLANNING);
+        action(NOTE_SIEGE_SUPPRIMEE, "Note de siège supprimée", Entite.PLANNING);
         // A consigne (issue #4) changes which seats a solve is given — a band
         // closed for every stand, openings chosen, créneaux added to the grid
         // — hence changesData. A preset changes nothing until a consigne is
@@ -566,6 +571,8 @@ public final class CatalogueActions {
         route("VerrouillageResource#create", VERROU_POSE);
         route("VerrouillageResource#delete", VERROU_RETIRE);
         route("DayStateResource#set", JOURNEE_ETAT_CHANGE);
+        route("NoteSiegeResource#save", NOTE_SIEGE_ENREGISTREE);
+        route("NoteSiegeResource#delete", NOTE_SIEGE_SUPPRIMEE);
         route("ConsigneResource#poser", CONSIGNE_POSEE);
         route("ConsigneResource#lever", CONSIGNE_LEVEE);
         route("ConsigneResource#createPrereglage", PREREGLAGE_CONSIGNE_ENREGISTRE);
