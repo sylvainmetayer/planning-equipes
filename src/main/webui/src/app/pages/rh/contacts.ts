@@ -43,10 +43,7 @@ export function hasRepresentative(contacts: ContactsAnimateur): boolean {
   return Boolean(contacts.representantNom?.trim() || contacts.representantTelephone?.trim());
 }
 
-/** A `tel:` address from what a person typed: digits and a leading `+`. */
-export function telHref(telephone: string): string {
-  return `tel:${telephone.replace(/[^0-9+]/g, '')}`;
-}
+export { telHref } from '../../core/tel-href';
 
 /**
  * The sentence the notification log keeps for a warning: the screen shows the text as sent, but

@@ -12,6 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StandsApi } from '../../core/api/stands-api';
 import { ApiService } from '../../core/api.service';
+import { ConsignesStore } from '../../core/consignes.store';
 import { Animateur, Creneau, PlanningEvenement, Stand } from '../../core/models';
 import { PlanningStateService } from '../../core/planning-state.service';
 import { ProblemesStore } from '../../core/problemes.store';
@@ -78,8 +79,14 @@ describe('StandFichePage', () => {
   let store: Fake<ReferenceDataStore>;
   let standsApi: Fake<StandsApi>;
 
+  /** The server's today and the STANDS freeze: an ordinary day of preparation unless a test says otherwise. */
+  let aujourdhui: string | null;
+  let gelStands: boolean;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    aujourdhui = null;
+    gelStands = false;
   });
 
   async function render(
@@ -127,7 +134,33 @@ describe('StandFichePage', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
-        { provide: ApiService, useValue: { get: vi.fn(() => Promise.resolve([])) } },
+        {
+          provide: ApiService,
+          useValue: {
+            get: vi.fn((url: string) =>
+              Promise.resolve(
+                url === '/api/editions/courant/gel' && gelStands
+                  ? [
+                      {
+                        famille: 'STANDS',
+                        libelle: 'Stands',
+                        fige: true,
+                        figeLe: '2026-07-01T08:00:00Z',
+                      },
+                    ]
+                  : [],
+              ),
+            ),
+          },
+        },
+        provideFake(
+          ConsignesStore,
+          fakeOf<ConsignesStore>({
+            etat: signal(null),
+            aujourdhui: signal(aujourdhui),
+            reload: () => Promise.resolve(undefined),
+          }),
+        ),
         provideFake(StandsApi, standsApi),
         {
           provide: PlanningStateService,
@@ -184,6 +217,31 @@ describe('StandFichePage', () => {
   function text(): string {
     return (root().textContent ?? '').replace(/\s+/g, ' ');
   }
+
+  it('puts who holds the stand today first, on a day of a published edition', async () => {
+    aujourdhui = '2026-07-11';
+    gelStands = true;
+    await render('S2');
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root().querySelector('#stand-section-aujourdhui')).not.toBeNull();
+    });
+    const sections = Array.from(root().querySelectorAll('details.fiche-section')).map(
+      (section) => section.id,
+    );
+    expect(sections[0]).toBe('stand-section-aujourdhui');
+    const today = root().querySelector('#stand-section-aujourdhui')!.textContent!;
+    expect(today).toContain('Alice Martin');
+    expect(today).toContain('Place vide');
+  });
+
+  it('keeps the grid first while preparing', async () => {
+    aujourdhui = '2026-07-11';
+    await render('S2');
+
+    expect(root().querySelector('#stand-section-aujourdhui')).toBeNull();
+  });
 
   it('says what the stand is in its head, with its game categories and its location as links', async () => {
     await render('S2');

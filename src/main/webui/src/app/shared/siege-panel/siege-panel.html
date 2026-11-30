@@ -20,6 +20,14 @@
         <mat-icon inline aria-hidden="true">person</mat-icon>
         <strong>{{ holder() }}</strong>
       </p>
+      @if (seat.animateur.telephone; as tel) {
+        <p class="siege-panel-holder">
+          <a [href]="telHref(tel)" [attr.aria-label]="callLabel(tel)">
+            <mat-icon inline aria-hidden="true">call</mat-icon>
+            {{ tel }}
+          </a>
+        </p>
+      }
     } @else {
       <p class="siege-panel-hole">
         <mat-icon inline aria-hidden="true">event_busy</mat-icon>

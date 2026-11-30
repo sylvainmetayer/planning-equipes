@@ -99,9 +99,12 @@ import {
   regimeChanges,
   regimeLabel,
   seatLabel,
+  nowAndNext,
   seatsOnDay,
   upcomingCount,
 } from './animateur-fiche';
+import { ConsignesStore } from '../../core/consignes.store';
+import { telHref } from '../../core/tel-href';
 import { AnimateurTimeline, exportFilename } from './animateur-timeline';
 import { EquiteRadar } from './equite-radar';
 import { OPTIONAL_AXES, readOptionalAxes } from './radar';
@@ -427,6 +430,20 @@ export class AnimateurFichePage implements OnInit {
     return profile ? upcomingCount(profile) : 0;
   });
 
+  /** The server's today (the simulated one included); the hour, this machine's — the espace's rule. */
+  private readonly consignes = inject(ConsignesStore);
+  protected readonly ouEstElle = computed(() => {
+    const profile = this.profile();
+    return profile
+      ? nowAndNext(
+          profile.affectations,
+          this.consignes.aujourdhui(),
+          new Date().toTimeString().slice(0, 5),
+        )
+      : '';
+  });
+  protected readonly telHref = telHref;
+
   /** One gesture of the head at a time; its name, while it runs. */
   protected readonly busy = signal<string | null>(null);
 
@@ -447,6 +464,9 @@ export class AnimateurFichePage implements OnInit {
   protected readonly seatLabel = seatLabel;
 
   constructor() {
+    if (!this.consignes.etat()) {
+      void this.consignes.reload();
+    }
     // The radar's view is this page's to write; the list's view and the
     // section named on arrival are left as they came.
     keepViewInQueryParams(() => ({

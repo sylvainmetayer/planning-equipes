@@ -34,7 +34,7 @@
             <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.nomAffiche }}</a>
             <span class="jour-j-detail">{{ charge(personne.postesRestants) }}</span>
             @if (personne.telephone) {
-              <a class="jour-j-detail" [href]="'tel:' + personne.telephone">{{ personne.telephone }}</a>
+              <a class="jour-j-detail" [href]="telHref(personne.telephone)">{{ personne.telephone }}</a>
             }
           </div>
           @if (personne.absent) {
@@ -173,7 +173,7 @@
           <li>
             <span class="jour-j-nom">{{ candidat.nom }}</span>
             @if (candidat.telephone) {
-              <a class="jour-j-detail" [href]="'tel:' + candidat.telephone">{{ candidat.telephone }}</a>
+              <a class="jour-j-detail" [href]="telHref(candidat.telephone)">{{ candidat.telephone }}</a>
             }
             @if (candidat.ameliore) {
               <span class="jour-j-badge jour-j-badge-mieux" i18n="@@jourJ.suggestions.ameliore">Améliore le planning</span>

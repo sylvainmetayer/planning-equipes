@@ -48,7 +48,12 @@ const MATIN: Creneau = {
   heureDebut: '10:00:00',
   heureFin: '12:00:00',
 };
-const alice = { id: 'a1', prenom: 'Alice', nom: 'Martin' } as Animateur;
+const alice = {
+  id: 'a1',
+  prenom: 'Alice',
+  nom: 'Martin',
+  telephone: '06 11 22 33 44',
+} as Animateur;
 const bruno = { id: 'b1', prenom: 'Bruno', nom: 'Petit' } as Animateur;
 
 function planning(): PlanningEvenement {
@@ -229,6 +234,16 @@ describe('SeatPanel', () => {
     expect(title.textContent).toContain('Tir à l’arc');
     expect(root.textContent).toContain('10:00–12:00');
     expect(root.textContent).toContain('Alice Martin');
+  });
+
+  it('calls the holder in one touch, the number normalised, the day in words', async () => {
+    const root = await mount('P1');
+
+    const call = root.querySelector<HTMLAnchorElement>('a[href^="tel:"]')!;
+    expect(call.getAttribute('href')).toBe('tel:0611223344');
+    expect(call.getAttribute('aria-label')).toBe('Appeler Alice Martin au 06 11 22 33 44');
+    expect(root.textContent).toContain('samedi 18 juillet');
+    expect(root.textContent).not.toContain('2026-07-18');
   });
 
   it('says in words what the table only shows as icons: understaffed, no appreciation', async () => {

@@ -16,6 +16,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { StandsApi } from '../../core/api/stands-api';
+import { ConsignesStore } from '../../core/consignes.store';
+import { telHref } from '../../core/tel-href';
+import { animateurName } from '../../shared/affectation-explanation-rules';
 import { injectGelReferentiel } from '../../core/gel-referentiel.store';
 import { PlanningEvenement, PosteAffectation, Stand } from '../../core/models';
 import { PlanningStateService } from '../../core/planning-state.service';
@@ -160,6 +163,33 @@ export class StandFichePage {
           left.heureDebut.localeCompare(right.heureDebut),
       ),
   );
+  /**
+   * On a day of the event, once the grid is frozen (a published edition):
+   * who holds the stand today, first — the model and the plages no longer
+   * move, the question of the day is who is there. Today is the server's.
+   */
+  private readonly consignes = inject(ConsignesStore);
+  protected readonly siegesDuJour = computed(() => {
+    const today = this.consignes.aujourdhui();
+    if (!today || !this.gel.isFrozen('STANDS')) {
+      return [];
+    }
+    return this.seats()
+      .filter((poste) => poste.creneau?.date === today)
+      .map((poste) => ({
+        seat: {
+          posteId: poste.id,
+          date: today,
+          heureDebut: formatHeure(poste.heureDebutEffective ?? poste.creneau!.heureDebut),
+          heureFin: formatHeure(poste.heureFinEffective ?? poste.creneau!.heureFin),
+        },
+        animateur: poste.animateur,
+        nom: poste.animateur ? animateurName(poste.animateur) : '',
+      }))
+      .sort((left, right) => left.seat.heureDebut.localeCompare(right.seat.heureDebut));
+  });
+  protected readonly telHref = telHref;
+
   protected readonly cause = computed(
     () => this.problemes.causeParStandId().get(this.standId()) ?? null,
   );
@@ -204,6 +234,9 @@ export class StandFichePage {
 
   constructor() {
     void this.problemes.reloadFeasibility();
+    if (!this.consignes.etat()) {
+      void this.consignes.reload();
+    }
     // `?modifier=1`: the identity form, once the stand is known — where the
     // `?edit=` links of the application land.
     consumeQueryParam('modifier', async () => {
