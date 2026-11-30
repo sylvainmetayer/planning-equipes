@@ -134,6 +134,25 @@ describe('FilAccueil', () => {
     await TestBed.inject(Router).navigateByUrl('/');
   });
 
+  it('offers no filter that holds nothing, unless the address selects it', async () => {
+    await TestBed.inject(Router).navigateByUrl('/');
+    const element = create();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(text()).toContain('Tout ('));
+    const labels = () =>
+      Array.from(element.querySelectorAll('nav a')).map((each) => each.textContent!.trim());
+    expect(labels().every((label) => !label.endsWith('(0)') || label.startsWith('Tout'))).toBe(
+      true,
+    );
+
+    await TestBed.inject(Router).navigateByUrl('/?type=blocages');
+    await fixture.whenStable();
+    expect(element.querySelector('a[aria-current="true"]')!.textContent).toContain(
+      'Blocages du plan',
+    );
+    await TestBed.inject(Router).navigateByUrl('/');
+  });
+
   it('renders no empty actions bar under another filter, and keeps the controlled list in the page', async () => {
     await TestBed.inject(Router).navigateByUrl('/?type=alertes');
     const element = create();

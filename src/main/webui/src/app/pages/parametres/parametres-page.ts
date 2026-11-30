@@ -28,10 +28,8 @@ import { McpPage } from '../mcp/mcp-page';
 import { AdminApi } from '../../core/api/admin-api';
 import { EditionsApi } from '../../core/api/editions-api';
 import { EditionStore } from '../../core/edition.store';
-import { ProblemesStore } from '../../core/problemes.store';
 import { EtatSauvegarde } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
-import { FeasibilityBanner } from '../../shared/feasibility-banner';
 import { OutputPanel } from '../../shared/output-panel';
 import { AffichageMuralLinks } from './affichage-mural-links';
 import { ComptesCard } from './comptes-card';
@@ -76,9 +74,8 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
  *   database, every edition included: the nightly backup, the single-key shortcuts of this browser, and the simulated
  *   clock where the server allows one (a demonstration or staging server).
  *
- * The feasibility banner stays above the tabs: it speaks of the edition, not
- * of a tab. So does the output panel — an error answered on one tab survives
- * a move to another.
+ * The output panel stays under every tab — an error answered on one tab
+ * survives a move to another.
  */
 @Component({
   selector: 'app-parametres-page',
@@ -103,7 +100,6 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
     MatSlideToggleModule,
     MatTooltipModule,
     RouterLink,
-    FeasibilityBanner,
     OutputPanel,
     ParametresCalcul,
     ParametresNotificationsPanel,
@@ -121,7 +117,6 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
 export class ParametresPage implements OnInit {
   protected readonly output = signal('');
   /** Pre-solve diagnostic shown by the banner at the top of the page. */
-  protected readonly problemes = inject(ProblemesStore);
 
   private readonly adminApi = inject(AdminApi);
   private readonly notifications = inject(NotificationService);
@@ -196,7 +191,6 @@ export class ParametresPage implements OnInit {
         ? {}
         : { onglet: this.onglet() === 'edition' ? null : this.onglet() },
     );
-    void this.problemes.reloadFeasibility();
     // `#guichets`, `#contact`, `#meteo`: the card a link named. Programmatic, like the help's
     // summary: what scrolls in this shell is the sidenav content, and the
     // `<base href>` would resolve a bare fragment against the root.

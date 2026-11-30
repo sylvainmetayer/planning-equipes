@@ -67,10 +67,7 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
     {
       key: 'consignes',
       count: inputs.consignes.length,
-      text:
-        inputs.consignes.length === 0
-          ? $localize`:@@solver.entrees.consignes.aucune:0 consigne`
-          : $localize`:@@solver.entrees.consignes:${inputs.consignes.length}:count: consigne(s) (${dates}:dates:)`,
+      text: $localize`:@@solver.entrees.consignes:${inputs.consignes.length}:count: consigne(s) (${dates}:dates:)`,
       route: '/regles',
       queryParams: { onglet: 'consignes' },
       warning: false,
@@ -111,8 +108,8 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
 /**
  * « Ce calcul tiendra compte de » (issues #704, #719): what the next solve
  * receives, counted before the click, each counter a link to the screen that
- * lists what it counts. A counter at zero stays, muted and without a link: its
- * absence would read as « not checked ».
+ * lists what it counts. A counter at zero is not drawn; when every one is, a
+ * single sentence says so.
  *
  * <p>Read on arrival and again each time `version` moves — the page bumps it
  * when a solve lands; a lock, an adjustment or a consigne written meanwhile is
@@ -129,20 +126,22 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
       <mat-card-content>
         <app-status-message [text]="error()" tone="error" />
         @if (lines(); as items) {
-          <ul class="solve-inputs-list">
-            @for (line of items; track line.key) {
-              <li [class.solve-inputs-zero]="line.count === 0" [class.solve-inputs-warning]="line.warning && line.count > 0">
-                @if (line.count > 0) {
+          @if (items.length === 0) {
+            <p class="solve-inputs-rien" i18n="@@solver.entrees.rien">
+              Rien de particulier : aucun verrouillage, ajustement, consigne ni modification depuis la dernière résolution.
+            </p>
+          } @else {
+            <ul class="solve-inputs-list">
+              @for (line of items; track line.key) {
+                <li [class.solve-inputs-warning]="line.warning">
                   @if (line.warning) {
                     <mat-icon inline aria-hidden="true">warning</mat-icon>
                   }
                   <a [routerLink]="line.route" [queryParams]="line.queryParams">{{ line.text }}</a>
-                } @else {
-                  {{ line.text }}
-                }
-              </li>
-            }
-          </ul>
+                </li>
+              }
+            </ul>
+          }
         }
       </mat-card-content>
       <mat-card-actions class="card-actions">
@@ -168,7 +167,7 @@ export class SolveInputsCard {
 
   protected readonly lines = computed(() => {
     const inputs = this.inputs();
-    return inputs ? solveInputLines(inputs) : null;
+    return inputs ? solveInputLines(inputs).filter((line) => line.count > 0) : null;
   });
 
   constructor() {

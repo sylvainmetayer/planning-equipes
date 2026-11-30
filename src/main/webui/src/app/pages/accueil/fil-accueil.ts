@@ -124,7 +124,7 @@ export class FilAccueil {
   protected readonly filtres = computed(() => {
     const tout = this.tout();
     const compte = (type: FilType) => tout.filter((item) => item.type === type).length;
-    return [
+    const filtres = [
       { type: null, libelle: $localize`:@@fil.filtre.tout:Tout`, compte: this.visibles() },
       {
         type: 'alertes' as const,
@@ -147,6 +147,10 @@ export class FilAccueil {
         compte: compte('messages'),
       },
     ];
+    // A filter holding nothing is not offered, unless the address selects it.
+    return filtres.filter(
+      (filtre) => filtre.type === null || filtre.compte > 0 || filtre.type === this.type(),
+    );
   });
 
   /** Read again after a solve, a refresh of the page. */

@@ -59,10 +59,6 @@ describe('solveInputLines', () => {
       solveInputLines(inputs({ changesSinceSolve: 0, solvedAt: null }))[5].queryParams,
     ).toEqual({ onglet: 'historique' });
   });
-
-  it('names no date when no consigne is laid', () => {
-    expect(solveInputLines(inputs({ consignes: [] }))[2].text).toBe('0 consigne');
-  });
 });
 
 describe('SolveInputsCard', () => {
@@ -91,14 +87,35 @@ describe('SolveInputsCard', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('links a counter above zero, and keeps a zero muted and unlinked', async () => {
+  it('links a counter above zero, and draws no line for a zero', async () => {
     const racine = await monter(inputs());
 
     const locks = racine.querySelectorAll('li')[0];
     expect(locks.querySelector('a')?.getAttribute('href')).toBe('/regles?onglet=verrouillages');
-    const rules = racine.querySelectorAll('li')[4];
-    expect(rules.classList).toContain('solve-inputs-zero');
-    expect(rules.querySelector('a')).toBeNull();
+    expect(racine.querySelectorAll('li')).toHaveLength(5);
+    expect(racine.textContent).not.toContain('règle(s) désactivée(s)');
+  });
+
+  it('says it in one sentence when every counter is zero', async () => {
+    api.solveInputs.mockResolvedValue(
+      inputs({
+        locks: 0,
+        adjustments: 0,
+        consignes: [],
+        pendingDeclarations: 0,
+        disabledRules: 0,
+        changesSinceSolve: 0,
+      }),
+    );
+    fixture = TestBed.createComponent(SolveInputsCard);
+    await vi.waitFor(async () => {
+      await fixture.whenStable();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.solve-inputs-rien'),
+      ).not.toBeNull();
+    });
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('li')).toHaveLength(0);
   });
 
   it('offers to close stands tomorrow, the nearest day a consigne can touch', async () => {

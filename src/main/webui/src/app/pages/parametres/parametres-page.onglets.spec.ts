@@ -366,12 +366,12 @@ describe('ParametresPage — onglets', () => {
     expect(textOf()).toContain('Guichets');
   });
 
-  /** It speaks of the edition, not of a tab: hiding it behind one would lose it. */
-  it('keeps the feasibility banner above every tab', async () => {
-    expect(racine().querySelector('app-feasibility-banner')).not.toBeNull();
+  /** The feasibility is Calculer's and Règles' business, not a setting's. */
+  it('shows no feasibility banner on any tab', async () => {
+    expect(racine().querySelector('app-feasibility-banner')).toBeNull();
 
     await cliquerOnglet('Instance');
-    expect(racine().querySelector('app-feasibility-banner')).not.toBeNull();
+    expect(racine().querySelector('app-feasibility-banner')).toBeNull();
   });
 
   it('keeps the output panel under every tab', async () => {
