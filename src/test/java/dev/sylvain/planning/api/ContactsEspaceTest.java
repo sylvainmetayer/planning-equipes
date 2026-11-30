@@ -2,6 +2,7 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 
@@ -18,6 +19,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -54,7 +56,19 @@ class ContactsEspaceTest {
     MockMailbox mailbox;
 
     @Inject
+    dev.sylvain.planning.service.solve.SolverJobService solverJobs;
+
+    @Inject
+    dev.sylvain.planning.service.edition.EditionPhaseService phases;
+
+    @Inject
     DataSource dataSource;
+
+    @Inject
+    dev.sylvain.planning.service.edition.EditionService editions;
+
+    @Inject
+    dev.sylvain.planning.service.EditionContext editionContext;
 
     private String tokenAlice;
     private String sessionAlice;
@@ -179,6 +193,147 @@ class ContactsEspaceTest {
                         .asString());
         for (String body : doors) {
             assertThat(body).doesNotContain(urgence).doesNotContain(nom);
+        }
+    }
+
+    /* ---------------------------- My number (the fiche) ---------------------------- */
+
+    private String telephoneUrl(String token) {
+        return "/api/espace-animateur/" + token + "/telephone";
+    }
+
+    @Test
+    void anAnimateurCorrectsTheirOwnNumberOnTheFicheAndOnlyTheirs() {
+        String numero = phone();
+        String lu = as(sessionAlice).get(telephoneUrl(tokenAlice)).path("modifieLe");
+        as(sessionAlice)
+                .body(Map.of("telephone", numero, "modifieLe", lu))
+                .put(telephoneUrl(tokenAlice))
+                .then()
+                .statusCode(200)
+                .body("telephone", equalTo(numero));
+
+        // On the fiche — the one Aujourd'hui and the call links read — and nowhere on a colleague's side.
+        assertThat(referenceData.findAnimateur("CT-A").orElseThrow().getTelephone())
+                .isEqualTo(numero);
+        assertThat(referenceData.findAnimateur("CT-B").orElseThrow().getTelephone())
+                .isNull();
+        as(sessionBruno)
+                .get(telephoneUrl(tokenBruno))
+                .then()
+                .statusCode(200)
+                .body("telephone", org.hamcrest.Matchers.nullValue());
+        for (String body : List.of(
+                as(sessionBruno).get("/api/espace-animateur/" + tokenBruno).asString(),
+                as(sessionBruno)
+                        .get("/api/espace-animateur/" + tokenBruno + "/collegues/CT-A/postes")
+                        .asString())) {
+            assertThat(body).doesNotContain(numero);
+        }
+        as(sessionAlice)
+                .get(telephoneUrl(tokenBruno))
+                .then()
+                .statusCode(org.hamcrest.Matchers.anyOf(equalTo(401), equalTo(403)));
+    }
+
+    @Test
+    void anInvalidNumberIsRefusedWithTheSentenceOfTheContacts() {
+        String lu = as(sessionAlice).get(telephoneUrl(tokenAlice)).path("modifieLe");
+        as(sessionAlice)
+                .body(Map.of("telephone", "pas un numéro", "modifieLe", lu))
+                .put(telephoneUrl(tokenAlice))
+                .then()
+                .statusCode(400)
+                .body("message", org.hamcrest.Matchers.startsWith("Numéro de téléphone invalide"));
+        assertThat(referenceData.findAnimateur("CT-A").orElseThrow().getTelephone())
+                .isNull();
+    }
+
+    /** The animateur is told it will pass, and never which run holds the solver nor who started it. */
+    @Test
+    void aWriteDuringACalculationIsRefusedWithoutAnyDetailOfTheRun() {
+        String lu = as(sessionAlice).get(telephoneUrl(tokenAlice)).path("modifieLe");
+        // The publication in the fixture froze the structure; a solve upserts it, so it is opened for this test.
+        phases.setPhase(dev.sylvain.planning.domain.EditionPhase.PREPARATION);
+        String jobId =
+                solverJobs.submitSolve(persistence.loadPersistedPlanning(), 60L).getId();
+        try {
+            String body = as(sessionAlice)
+                    .body(Map.of("telephone", phone(), "modifieLe", lu))
+                    .put(telephoneUrl(tokenAlice))
+                    .then()
+                    .statusCode(409)
+                    .body("code", equalTo("ENREGISTREMENT_IMPOSSIBLE"))
+                    .body(
+                            "message",
+                            equalTo("Enregistrement impossible pour l'instant, réessayez dans quelques minutes."))
+                    .extract()
+                    .asString();
+            assertThat(body).doesNotContain("lancePar").doesNotContain(jobId);
+            assertThat(referenceData.findAnimateur("CT-A").orElseThrow().getTelephone())
+                    .isNull();
+        } finally {
+            solverJobs.cancel(jobId);
+            await().atMost(Duration.ofSeconds(120))
+                    .pollInterval(Duration.ofMillis(500))
+                    .until(() -> solverJobs.findActive().isEmpty());
+        }
+    }
+
+    @Test
+    void aWriteBasedOnAnOldReadOfTheFicheIsRefused() {
+        String lu = as(sessionAlice).get(telephoneUrl(tokenAlice)).path("modifieLe");
+        // The organisation edits the fiche meanwhile.
+        Animateur fiche = referenceData.findAnimateur("CT-A").orElseThrow();
+        fiche.setTelephone("+33100000000");
+        referenceData.updateAnimateur("CT-A", fiche);
+
+        as(sessionAlice)
+                .body(Map.of("telephone", phone(), "modifieLe", lu))
+                .put(telephoneUrl(tokenAlice))
+                .then()
+                .statusCode(409)
+                .body("code", equalTo("MODIFICATION_CONCURRENTE"));
+        assertThat(referenceData.findAnimateur("CT-A").orElseThrow().getTelephone())
+                .isEqualTo("+33100000000");
+    }
+
+    @Test
+    void theHistoryKeepsTheFieldNameAndNeverTheNumber() {
+        String numero = phone();
+        String lu = as(sessionAlice).get(telephoneUrl(tokenAlice)).path("modifieLe");
+        as(sessionAlice)
+                .body(Map.of("telephone", numero, "modifieLe", lu))
+                .put(telephoneUrl(tokenAlice))
+                .then()
+                .statusCode(200);
+
+        String historique = given().header("X-Edition-Id", "E1")
+                .get("/api/historique?limite=200")
+                .asString();
+        assertThat(historique).contains("TELEPHONE_MODIFIE_PAR_ANIMATEUR").contains("telephone");
+        assertThat(historique).doesNotContain(numero);
+    }
+
+    @Test
+    void anInactiveEditionAnswersLikeAnUnknownLinkToo() {
+        String inactive = editions.create(
+                        new dev.sylvain.planning.domain.Edition(null, "Édition numéro inactive", false, null))
+                .getId();
+        try {
+            String autre = editionContext.executeIn(inactive, () -> {
+                String id = referenceData
+                        .createAnimateur(new Animateur(null, "Carl", "Inactif", LocalDate.of(1991, 3, 3), false))
+                        .getId();
+                return referenceData.findAnimateur(id).orElseThrow().getAccessToken();
+            });
+            as(sessionAlice)
+                    .body(Map.of("telephone", phone(), "modifieLe", "2026-01-01T00:00:00Z"))
+                    .put(telephoneUrl(autre))
+                    .then()
+                    .statusCode(404);
+        } finally {
+            editions.delete(inactive);
         }
     }
 }

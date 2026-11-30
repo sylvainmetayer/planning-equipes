@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypeAvertissement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,6 +42,17 @@ public class ContactsService {
     /** What a save answers: the contacts as stored and what it is worth telling. */
     @Schema(name = "ContactsEnregistres")
     public record Saved(ContactsAnimateur contacts, List<Avertissement> avertissements) {}
+
+    /**
+     * The animateur's own number on the fiche, as their espace edits it.
+     *
+     * @param modifieLe when the fiche was last written: sent back with a save it is the precondition, so
+     *     a number changed meanwhile by the organisation is told, never silently overwritten
+     */
+    @Schema(name = "TelephoneAnimateur")
+    public record TelephoneAnimateur(
+            @Schema(nullable = true) String telephone,
+            @Schema(nullable = true) Instant modifieLe) {}
 
     private final ContactsRepository repository;
     private final ReferenceDataService referenceData;
@@ -114,6 +126,28 @@ public class ContactsService {
                 sent,
                 "Vous êtes mineur : indiquez si possible un représentant légal, la personne que l'organisation "
                         + "pourra joindre pour vous.");
+    }
+
+    /** My own number as the fiche holds it, with the stamp a save must send back. */
+    public TelephoneAnimateur telephoneOf(String animateurId) {
+        Animateur fiche = required(animateurId);
+        return new TelephoneAnimateur(fiche.getTelephone(), fiche.getModifieLe());
+    }
+
+    /**
+     * Corrects the number on the animateur's own fiche — the one write of the fiche an espace opens, the
+     * address staying out because it receives the access code. Checked like any number of this service, and
+     * refused when the fiche moved since it was read.
+     */
+    public TelephoneAnimateur saveOwnTelephone(String animateurId, TelephoneAnimateur sent) {
+        Animateur fiche = required(animateurId);
+        if (sent == null || sent.modifieLe() == null) {
+            throw new BusinessError.Invalid("Rechargez la page : votre fiche n'a pas été lue avant l'enregistrement.");
+        }
+        fiche.setTelephone(phone(sent.telephone()));
+        fiche.setModifieLe(sent.modifieLe());
+        Animateur ecrite = referenceData.writeAnimateur(animateurId, fiche).animateur();
+        return new TelephoneAnimateur(ecrite.getTelephone(), ecrite.getModifieLe());
     }
 
     private Saved save(String animateurId, ContactsAnimateur sent, String warningMinor) {

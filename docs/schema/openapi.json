@@ -12775,6 +12775,22 @@
         },
         "required" : [ "id", "animateurId", "nature", "status", "members", "confirmedByAll", "divergentDayCount", "divergentDays", "contrainteId", "createdAt", "decidedAt" ]
       },
+      "TelephoneAnimateur" : {
+        "type" : "object",
+        "properties" : {
+          "telephone" : {
+            "type" : [ "string", "null" ]
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
       "TotpBackupCodes" : {
         "type" : "object",
         "properties" : {
@@ -18048,6 +18064,69 @@
         },
         "summary" : "Suggestions Echange",
         "tags" : [ "Espace Animateur Resource" ]
+      }
+    },
+    "/api/espace-animateur/{jeton}/telephone" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TelephoneAnimateur"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Telephone",
+        "tags" : [ "Espace Animateur Resource" ],
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      },
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TelephoneAnimateur"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TelephoneAnimateur"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save Telephone",
+        "tags" : [ "Espace Animateur Resource" ],
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
       }
     },
     "/api/etats-journee" : {

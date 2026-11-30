@@ -3,7 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ApiError, CODE_MODIFICATION_CONCURRENTE } from '../../core/api.service';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
-import { ContactsAnimateur, ContactsEnregistres, EspaceAnimateurView } from '../../core/models';
+import {
+  ContactsAnimateur,
+  ContactsEnregistres,
+  EspaceAnimateurView,
+  TelephoneAnimateur,
+} from '../../core/models';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { EspaceContactsPage } from './espace-contacts-page';
 
@@ -13,9 +18,18 @@ describe('EspaceContactsPage', () => {
     saveContacts: () => Promise<ContactsEnregistres> = () =>
       Promise.resolve({ contacts: { urgenceNom: 'Camille' }, avertissements: [] }),
     representantLegalAttendu = false,
+    saveTelephone: (numero: TelephoneAnimateur) => Promise<TelephoneAnimateur> = (numero) =>
+      Promise.resolve({ ...numero, modifieLe: '2026-11-25T10:05:00Z' }),
   ) {
     const view = signal({ representantLegalAttendu } as EspaceAnimateurView);
-    const service = fakeOf<EspaceAnimateurService>({ contacts, saveContacts, view });
+    const service = fakeOf<EspaceAnimateurService>({
+      contacts,
+      saveContacts,
+      view,
+      telephone: () =>
+        Promise.resolve({ telephone: '06 11 22 33 44', modifieLe: '2026-11-25T10:00:00Z' }),
+      saveTelephone,
+    });
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideFake(EspaceAnimateurService, service)],
     });
@@ -124,5 +138,75 @@ describe('EspaceContactsPage', () => {
       2,
       expect.objectContaining({ modifieLe: '2026-11-25T11:00:00Z' }),
     );
+  });
+
+  describe('« Mon numéro »', () => {
+    const champ = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector<HTMLInputElement>('input[name="telephone"]')!;
+    const submit = async (fixture: Awaited<ReturnType<typeof render>>) => {
+      fixture.nativeElement.querySelectorAll('form')[1].dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it('shows the number of the fiche beside the emergency contacts and saves it with its stamp', async () => {
+      const service = setup(() => Promise.resolve({}));
+      const fixture = await render();
+      expect(champ(fixture).value).toBe('06 11 22 33 44');
+
+      champ(fixture).value = '06 99 88 77 66';
+      champ(fixture).dispatchEvent(new Event('input'));
+      await submit(fixture);
+
+      expect(service.saveTelephone).toHaveBeenCalledWith({
+        telephone: '06 99 88 77 66',
+        modifieLe: '2026-11-25T10:00:00Z',
+      });
+      expect(text(fixture)).toContain('Votre numéro est enregistré');
+    });
+
+    it('says the refusal of an invalid number, in its own place', async () => {
+      setup(
+        () => Promise.resolve({}),
+        undefined,
+        false,
+        () => Promise.reject(new Error('Numéro de téléphone invalide')),
+      );
+      const fixture = await render();
+      await submit(fixture);
+      expect(text(fixture)).toContain('Numéro de téléphone invalide');
+      expect(text(fixture)).not.toContain('Votre numéro est enregistré');
+    });
+
+    it('sends the newer stamp after a concurrent write, so the next save overwrites knowingly', async () => {
+      let calls = 0;
+      const service = setup(
+        () => Promise.resolve({}),
+        undefined,
+        false,
+        (numero) => {
+          calls++;
+          return calls === 1
+            ? Promise.reject(
+                new ApiError(
+                  409,
+                  'conflict',
+                  'Fiche modifiée entre-temps',
+                  CODE_MODIFICATION_CONCURRENTE,
+                  '2026-11-25T11:00:00Z',
+                ),
+              )
+            : Promise.resolve(numero);
+        },
+      );
+      const fixture = await render();
+      await submit(fixture);
+      expect(text(fixture)).toContain('Fiche modifiée entre-temps');
+      await submit(fixture);
+      expect(service.saveTelephone).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ modifieLe: '2026-11-25T11:00:00Z' }),
+      );
+    });
   });
 });

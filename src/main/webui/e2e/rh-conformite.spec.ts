@@ -159,7 +159,7 @@ test("l'animateur dépose ses contacts dans « En cas d'urgence », le RH les li
   await expect(page.getByRole('heading', { level: 1, name: "En cas d'urgence" })).toBeVisible();
   await page.getByLabel('Personne à prévenir : nom').fill(urgenceAlice.nom);
   await page.getByLabel('Personne à prévenir : téléphone').fill(urgenceAlice.tel);
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(page.getByText('Vos contacts sont enregistrés.')).toBeVisible();
 
   const vues = (await (

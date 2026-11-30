@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.EditionRequestScope;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.solve.SolverJobService.SolverBusyException;
 import jakarta.inject.Inject;
@@ -36,14 +37,25 @@ public class SolverOccupeMapper implements ExceptionMapper<SolverBusyException> 
 
     private final UnaryOperator<String> acteurs;
 
+    private final EditionRequestScope requestScope;
+
     @Inject
-    public SolverOccupeMapper(EditionContext editionContext, CompteService comptes) {
+    public SolverOccupeMapper(EditionContext editionContext, CompteService comptes, EditionRequestScope requestScope) {
         this.editionContext = editionContext;
+        this.requestScope = requestScope;
         this.acteurs = SolverJobResource.JobView.acteurs(comptes);
     }
 
     @Override
     public Response toResponse(SolverBusyException occupe) {
+        if (requestScope.getTokenOwner() != null) {
+            // An animateur's espace: what the screen needs is that it will pass, never the run, its duration or the
+            // account that started it. The code lets the screen word it in the reader's language.
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(new ValidationError(MESSAGE_ESPACE, CODE_ESPACE))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
         boolean visible = editionContext.visibleToCaller(occupe.getActiveJob().getEditionId());
         return Response.status(Response.Status.CONFLICT)
                 .entity(
@@ -54,6 +66,12 @@ public class SolverOccupeMapper implements ExceptionMapper<SolverBusyException> 
                 .type(MediaType.APPLICATION_JSON)
                 .build();
     }
+
+    /** The code of the espace's refusal, which the screen words itself (French here as the fallback). */
+    static final String CODE_ESPACE = "ENREGISTREMENT_IMPOSSIBLE";
+
+    private static final String MESSAGE_ESPACE =
+            "Enregistrement impossible pour l'instant, réessayez dans quelques minutes.";
 
     private static final String MESSAGE_AILLEURS =
             "Un calcul est en cours : la saisie est suspendue pendant le calcul.";

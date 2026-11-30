@@ -27,6 +27,15 @@ class ChampsModifiesTest {
         assertThat(ChampsModifies.surAnimateur(avant, apres)).containsExactly("nom", "email");
     }
 
+    @Test
+    void aChangedPhoneIsNamedNeverQuoted() {
+        Animateur avant = animateur("A1", "Alice", "Martin");
+        Animateur apres = animateur("A1", "Alice", "Martin");
+        apres.setTelephone("06 12 34 56 78");
+
+        assertThat(ChampsModifies.surAnimateur(avant, apres)).containsExactly("telephone");
+    }
+
     /**
      * The reason the comparison exists: the bulk edit re-sends the whole fiche
      * one row at a time, so a list built from the payload would claim every

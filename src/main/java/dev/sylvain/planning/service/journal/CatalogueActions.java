@@ -144,6 +144,7 @@ public final class CatalogueActions {
     private static final String CONTACTS_CONSULTES = "CONTACTS_CONSULTES";
     private static final String CONTACTS_MODIFIES = "CONTACTS_MODIFIES";
     private static final String CONTACTS_MODIFIES_PAR_ANIMATEUR = "CONTACTS_MODIFIES_PAR_ANIMATEUR";
+    private static final String TELEPHONE_MODIFIE_PAR_ANIMATEUR = "TELEPHONE_MODIFIE_PAR_ANIMATEUR";
     private static final String EXPORT_LISTE_ANIMATEURS = "EXPORT_LISTE_ANIMATEURS";
     private static final String EXPORT_REALISE = "EXPORT_REALISE";
     private static final String EXPORT_DELTA_EDITIONS = "EXPORT_DELTA_EDITIONS";
@@ -412,6 +413,7 @@ public final class CatalogueActions {
                 CONTACTS_MODIFIES_PAR_ANIMATEUR,
                 "Contacts d'une fiche animateur modifiés par l'animateur",
                 Entite.ANIMATEUR);
+        changesData(TELEPHONE_MODIFIE_PAR_ANIMATEUR, "Numéro de téléphone corrigé par l'animateur", Entite.ANIMATEUR);
         export(EXPORT_PDF_ANIMATEUR, "Planning d'un animateur exporté en PDF", Entite.ANIMATEUR);
         export(EXPORT_ICS, "Plannings exportés en calendrier", Entite.PLANNING);
         export(EXPORT_ICS_ANIMATEUR, "Planning d'un animateur exporté en calendrier", Entite.ANIMATEUR);
@@ -751,6 +753,7 @@ public final class CatalogueActions {
         route("EspaceAnimateurResource#declineReceivedDemande", ECHANGE_DECLINE);
         route("EspaceAnimateurResource#declarer", DECLARATION_SOUMISE);
         route("EspaceAnimateurResource#saveContacts", CONTACTS_MODIFIES_PAR_ANIMATEUR);
+        route("EspaceAnimateurResource#saveTelephone", TELEPHONE_MODIFIE_PAR_ANIMATEUR);
         route("EspaceAnimateurResource#reportAbsence", EMPECHEMENT_SIGNALE);
         route("EspacePushResource#subscribe", NOTIFICATIONS_PUSH_ACTIVEES);
         route("EspacePushResource#unsubscribe", NOTIFICATIONS_PUSH_DESACTIVEES);

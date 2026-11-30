@@ -20,6 +20,7 @@ import {
   SuggestionsEchangeView,
   ContactsAnimateur,
   ContactsEnregistres,
+  TelephoneAnimateur,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -282,6 +283,21 @@ export class EspaceAnimateurService {
     return await this.api.put<ContactsEnregistres>(
       `/api/espace-animateur/${jeton}/contacts`,
       contacts,
+    );
+  }
+
+  /** My own number as the fiche holds it — nobody else's. */
+  async telephone(): Promise<TelephoneAnimateur> {
+    const jeton = this.requireJeton();
+    return await this.api.get<TelephoneAnimateur>(`/api/espace-animateur/${jeton}/telephone`);
+  }
+
+  /** Corrects my number on the fiche; refused when the fiche was written since it was read. */
+  async saveTelephone(numero: TelephoneAnimateur): Promise<TelephoneAnimateur> {
+    const jeton = this.requireJeton();
+    return await this.api.put<TelephoneAnimateur>(
+      `/api/espace-animateur/${jeton}/telephone`,
+      numero,
     );
   }
 

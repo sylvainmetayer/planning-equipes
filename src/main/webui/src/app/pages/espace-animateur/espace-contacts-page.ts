@@ -56,6 +56,13 @@ export class EspaceContactsPage implements OnInit {
   protected readonly saved = signal(false);
   protected readonly brouillon = signal<BrouillonContacts>(draftOf(null));
 
+  /** « Mon numéro »: the number of the fiche, saved apart from the contacts (it is not theirs, it is mine). */
+  protected readonly telephone = signal('');
+  protected readonly telephoneSending = signal(false);
+  protected readonly telephoneError = signal('');
+  protected readonly telephoneSaved = signal(false);
+  private telephoneStamp: string | null = null;
+
   /**
    * The legal representative's two fields: asked of a minor, and kept for
    * whoever already holds one — an adult must be able to clear it.
@@ -68,6 +75,17 @@ export class EspaceContactsPage implements OnInit {
 
   ngOnInit(): void {
     void this.load();
+    void this.loadTelephone();
+  }
+
+  private async loadTelephone(): Promise<void> {
+    try {
+      const numero = await this.espace.telephone();
+      this.telephone.set(numero.telephone ?? '');
+      this.telephoneStamp = numero.modifieLe;
+    } catch (error) {
+      this.telephoneError.set(errorMessage(error));
+    }
   }
 
   private async load(): Promise<void> {
@@ -104,6 +122,26 @@ export class EspaceContactsPage implements OnInit {
       this.error.set(errorMessage(error));
     } finally {
       this.sending.set(false);
+    }
+  }
+
+  protected async saveTelephone(): Promise<void> {
+    this.telephoneSending.set(true);
+    this.telephoneError.set('');
+    try {
+      const stored = await this.espace.saveTelephone({
+        telephone: this.telephone(),
+        modifieLe: this.telephoneStamp,
+      });
+      this.telephone.set(stored.telephone ?? '');
+      this.telephoneStamp = stored.modifieLe;
+      this.telephoneSaved.set(true);
+    } catch (error) {
+      // A refusal for an old read hands back the current stamp: the next save then overwrites knowingly.
+      this.telephoneStamp = staleStamp(error) ?? this.telephoneStamp;
+      this.telephoneError.set(errorMessage(error));
+    } finally {
+      this.telephoneSending.set(false);
     }
   }
 }

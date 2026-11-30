@@ -12,7 +12,21 @@
  * rejected promise carrying a plain object still has to say something.
  */
 export function errorMessage(error: unknown): string {
+  if (isSavingImpossible(error)) {
+    return $localize`:@@espace.enregistrementImpossible:Enregistrement impossible pour l'instant, réessayez dans quelques minutes.`;
+  }
   return error instanceof Error ? error.message : String(error);
+}
+
+/** The `code` of the refusal an animateur's espace gets for a write made while a calculation runs. */
+export const CODE_SAVING_IMPOSSIBLE = 'ENREGISTREMENT_IMPOSSIBLE';
+
+function isSavingImpossible(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: unknown }).code === CODE_SAVING_IMPOSSIBLE
+  );
 }
 
 /**

@@ -39,4 +39,16 @@
   @if (saved() && !error()) {
     <p role="status" i18n="@@espace.contacts.enregistre">Vos contacts sont enregistrés.</p>
   }
+  <form class="espace-contacts-form" (submit)="$event.preventDefault(); saveTelephone()">
+    <mat-form-field appearance="outline">
+      <mat-label i18n="@@espace.telephone.label">Mon numéro</mat-label>
+      <input matInput type="tel" maxlength="30" [ngModel]="telephone()" (ngModelChange)="telephone.set($event); telephoneSaved.set(false)" name="telephone" />
+      <mat-hint i18n="@@espace.telephone.aide">Celui que l'organisation compose pour vous joindre, le jour J compris. Seule l'équipe d'organisation le voit.</mat-hint>
+    </mat-form-field>
+    <button matButton="filled" type="submit" [disabled]="telephoneSending()" i18n="@@espace.telephone.enregistrer">Enregistrer mon numéro</button>
+  </form>
+  <app-status-message [text]="telephoneError()" tone="error" />
+  @if (telephoneSaved() && !telephoneError()) {
+    <p role="status" i18n="@@espace.telephone.enregistre">Votre numéro est enregistré.</p>
+  }
 }
