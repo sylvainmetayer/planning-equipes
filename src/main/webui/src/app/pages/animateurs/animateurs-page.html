@@ -115,7 +115,7 @@
       </button>
     }
   </mat-card-actions>
-  <mat-card-content class="table-wrapper">
+  <mat-card-content class="table-wrapper grille-defilement">
     <app-filter-chips [chips]="chips()" (remove)="removeChip($event)" (clear)="clearChips()" />
     @if (selection.hasSelection()) {
       <app-bulk-actions-bar [count]="selection.count()" [disabled]="editingLocked()"
@@ -141,7 +141,7 @@
                         (change)="selection.toggle(animateur.id)"></mat-checkbox>
         </td>
       </ng-container>
-      <ng-container matColumnDef="nom">
+      <ng-container matColumnDef="nom" sticky>
         <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@common.nom">Nom</th>
         <td mat-cell *matCellDef="let animateur">
           <a class="referentiel-nom" [routerLink]="['/animateurs', animateur.id]" [queryParams]="ficheParams()">{{ nom(animateur) }}</a>
@@ -240,7 +240,7 @@
           </app-row-menu>
         </td>
       </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: columns(); let i = index"
           [attr.data-row-index]="i" [attr.data-fiche]="row.id"
           [tabindex]="navigation.isCurrent(i) ? 0 : -1"

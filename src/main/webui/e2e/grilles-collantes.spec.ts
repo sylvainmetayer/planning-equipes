@@ -1,6 +1,7 @@
-// La grille de saisie des compétences des animateurs, sur assez de données pour
-// qu'elle défile : l'en-tête et la colonne de gauche restent en place, et une
-// case atteinte aux flèches ne finit pas cachée dessous.
+// La grille de saisie des compétences des animateurs et les listes Stands et
+// Animateurs, sur assez de données pour qu'elles défilent : l'en-tête et la
+// colonne de gauche restent en place, et une case atteinte aux flèches ne finit
+// pas cachée dessous.
 //
 // Rien de cela n'est visible ailleurs : les tests unitaires rendent sans CSS,
 // et `position: sticky` n'est un comportement que là où il y a une mise en
@@ -194,3 +195,56 @@ test('la grille des compétences garde son en-tête et sa colonne d’animateurs
 
   await page.close();
 });
+
+/**
+ * Les listes Stands et Animateurs, sur un écran étroit : l'en-tête reste en haut
+ * de la boîte, le nom reste à gauche quand le tableau défile en largeur, et une
+ * ligne atteinte aux flèches ne finit pas sous l'en-tête.
+ */
+for (const liste of [
+  { adresse: '/stands', nom: 'stands' },
+  { adresse: '/animateurs', nom: 'animateurs' },
+]) {
+  test(`la liste des ${liste.nom} garde son en-tête et la colonne des noms`, async ({
+    browser,
+  }) => {
+    const page = await pageAdmin(browser, admin);
+    await page.setViewportSize({ width: 600, height: 800 });
+    await page.goto(liste.adresse);
+    const table = page.locator('table.mat-mdc-table');
+    await expect(table.locator('tbody tr').nth(LIGNE_DEPART)).toBeAttached();
+
+    const mesures = await mesurer(
+      table,
+      [{ nom: "l'en-tête du nom", selecteur: 'thead th.mat-column-nom', enHaut: true }],
+      null,
+    );
+    expect(mesures.defile, `${LIGNES} lignes devraient déborder la boîte`).toBe(true);
+    verifierLesCollants(mesures.ecarts);
+
+    const nom = await table.evaluate((element) => {
+      const boite = element.closest('.grille-defilement') as HTMLElement;
+      const cellule = element.querySelector('tbody td.mat-column-nom')!.getBoundingClientRect();
+      return {
+        defileDeCote: boite.scrollLeft > 0,
+        gauche: Math.round(cellule.left - boite.getBoundingClientRect().left),
+        marge: Math.round(parseFloat(getComputedStyle(boite).paddingLeft)),
+      };
+    });
+    expect(nom.defileDeCote, 'le tableau devrait défiler en largeur sur 600 px').toBe(true);
+    expect(nom.gauche, 'le nom reste au bord gauche de la boîte').toBeGreaterThanOrEqual(
+      -TOLERANCE,
+    );
+    expect(nom.gauche, 'le nom reste au bord gauche de la boîte').toBeLessThanOrEqual(
+      nom.marge + TOLERANCE,
+    );
+
+    await table.locator('tbody tr').nth(LIGNE_DEPART).focus();
+    expect(
+      casesCachees(await remonterAuClavier(page, 'tr.mat-mdc-row', 'thead tr')),
+      'lignes focalisées finissant sous l’en-tête',
+    ).toEqual([]);
+
+    await page.close();
+  });
+}
