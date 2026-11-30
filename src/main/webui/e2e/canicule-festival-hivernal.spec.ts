@@ -255,12 +255,12 @@ async function publishByApi(): Promise<{ envoyes: number }> {
   return (await response.json()) as { envoyes: number };
 }
 
-/** The `dd/MM` every change of the preview is dated on: « mercredi 04/02 : … ». */
+/** The `dd/MM` every change of the preview is dated on: « Mercredi 04/02 — … ». */
 function changedDays(preview: PublicationPreview): Set<string> {
   const days = new Set<string>();
   for (const recipient of preview.destinataires) {
     for (const change of recipient.changements) {
-      const day = /^\S+ (\d{2}\/\d{2}) :/.exec(change)?.[1];
+      const day = /^\S+ (\d{2}\/\d{2}) —/.exec(change)?.[1];
       expect(day, `a change should name its day: « ${change} »`).toBeTruthy();
       days.add(day as string);
     }
@@ -490,7 +490,7 @@ test('la semaine de l’organisateur : canicule posée, résolue, publiée, puis
   const secondPublication = await publishByApi();
   expect(secondPublication.envoyes).toBeGreaterThan(0);
   const mail = await newestMailText(concernedEmail as string, mailsBefore);
-  expect(mail).toContain('Journées aux horaires modifiés');
+  expect(mail).toContain('Jours dont les horaires ont changé');
   expect(mail).toContain(MOTIF);
   expect((await publicationPreview()).nombreConcernes).toBe(0);
 
