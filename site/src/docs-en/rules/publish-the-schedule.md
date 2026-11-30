@@ -17,6 +17,8 @@ Publication sends their schedule and the link to their espace only to the people
 
 **Notify only a few people.** After an accepted swap or a replacement on the event day, "Notify the N people" publishes for those people only; the others remain to be notified at the next publication.
 
+**When your mail service caps sends.** If the instance limits the mail rate (`MAIL_MAX_PER_MINUTE`), publication answers "sending started" at once: the plan is published, the mails leave at the set pace and the *Send* tab shows the progress. You can leave the screen; a restart resumes the send without writing to the same person twice. While the send lasts, every other publication is refused, "Notify the N people" included (a hundred and fifty people at 10 a minute: a quarter of an hour). The chaser, the team message and the individual send stay immediate and are not slowed.
+
 ## Notify later
 
 So as not to wake a hundred and fifty people at 11 p.m., tick "Notify later" in the publication panel and choose the date and time. The plan is published right away: everybody's espace shows it, with a note that the e-mail detailing it follows at the stated time. The messages themselves leave at the chosen time.

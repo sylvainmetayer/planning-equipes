@@ -159,6 +159,7 @@ describe('JourJPage', () => {
           sansEmail: [],
           echecs: [],
           differes: [],
+          envoiLance: false,
         }),
       ),
     };
@@ -495,6 +496,28 @@ describe('JourJPage', () => {
     await cliquer('Prévenir les 2 personnes');
 
     expect(jourJ.prevenir).toHaveBeenCalledWith(['A1', 'A2']);
+  });
+
+  it('says the send started, not « 0 planning(s) envoyé(s) », when the mails leave in the background', async () => {
+    await rendre(etat({ aPrevenir: ['A1', 'A2'] }));
+    jourJ.prevenir.mockResolvedValueOnce({
+      snapshotId: 9,
+      publieLe: '2026-07-08T11:35:00Z',
+      envoyes: 0,
+      sansEmail: [],
+      echecs: [],
+      differes: [],
+      envoiLance: true,
+    });
+
+    await cliquer('Prévenir les 2 personnes');
+
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.stringContaining('Envoi lancé') }),
+    );
+    expect(notify).not.toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.stringContaining('0 planning') }),
+    );
   });
 
   it('greys out « Prévenir » on an inactive edition, the sentence next to it', async () => {

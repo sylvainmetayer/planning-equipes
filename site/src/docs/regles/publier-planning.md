@@ -14,6 +14,8 @@ La publication envoie leur planning et le lien de leur espace aux seules personn
 
 **Prévenir seulement quelques personnes.** Après un échange accepté ou un remplacement le jour J, « Prévenir les N personnes » publie pour elles seules ; les autres restent à prévenir à la publication suivante.
 
+**Quand votre messagerie plafonne.** Si l'instance limite la cadence des mails (`MAIL_MAX_PER_MINUTE`), la publication répond tout de suite « envoi lancé » : le plan est publié, les mails partent au rythme réglé et l'onglet *Envoyer* montre la progression. Vous pouvez quitter l'écran ; un redémarrage reprend l'envoi sans écrire deux fois à la même personne. Tant que l'envoi dure, toute autre publication est refusée, « Prévenir les N personnes » comprise (cent cinquante personnes à 10 par minute : un quart d'heure). La relance, le message à l'équipe et l'envoi individuel restent immédiats et ne sont pas freinés.
+
 ## Prévenir plus tard
 
 Pour ne pas réveiller cent cinquante personnes à 23 h, cochez « Prévenir plus tard » dans le panneau de publication et choisissez la date et l'heure. Le plan est publié tout de suite : l'espace de chacun le montre, avec la mention que le courriel qui le détaille suit à l'heure dite. Les messages, eux, partent à l'heure choisie.

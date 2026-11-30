@@ -133,7 +133,9 @@ public class PublicationMcpTools {
                     + "animateur concerné reçoit son planning par courriel. ENVOIE DES COURRIELS à toute la liste. "
                     + "Refusé hors de l'édition active (voir lister_editions), si une résolution est en cours, "
                     + "s'il n'y a rien de résolu à publier, ou si personne n'est concerné — consulter_publication "
-                    + "d'abord. Les personnes sans adresse et les échecs d'envoi sont comptés ici et détaillés par "
+                    + "d'abord. Si l'instance limite la cadence des mails, l'envoi part en tâche de fond : envoiLance vaut "
+                    + "true, les compteurs sont à zéro et les personnes déjà prévenues se lisent par consulter_publication (vue destinataires). "
+                    + "Les personnes sans adresse et les échecs d'envoi sont comptés ici et détaillés par "
                     + "id par consulter_publication (vue destinataires). Tout le monde de la liste est prévenu : on "
                     + "ne peut plus en exclure. Pour écrire à une seule personne, envoyer_planning_animateur ; pour "
                     + "relancer les silencieux, envoyer_relance_animateurs.",
@@ -151,7 +153,8 @@ public class PublicationMcpTools {
                 rapport.envoyes(),
                 rapport.sansEmail().size(),
                 rapport.echecs().size(),
-                rapport.differes().size());
+                rapport.differes().size(),
+                rapport.envoiLance());
     }
 
     private EtatPublicationView publicationState() {
@@ -330,7 +333,13 @@ public class PublicationMcpTools {
      *                    the same view names them by id, with the statut EXCLU
      */
     public record RapportPublicationView(
-            long snapshotId, Instant publieLe, int envoyes, int sansAdresse, int echecs, int differes) {}
+            long snapshotId,
+            Instant publieLe,
+            int envoyes,
+            int sansAdresse,
+            int echecs,
+            int differes,
+            boolean envoiLance) {}
 
     public record EnvoiView(boolean envoye, String echec) {}
 

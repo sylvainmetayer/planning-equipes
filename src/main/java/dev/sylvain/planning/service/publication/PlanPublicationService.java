@@ -18,6 +18,8 @@ import dev.sylvain.planning.service.publication.PublicationDiffService.Changemen
 import dev.sylvain.planning.service.publication.PublicationDiffService.ChangementVacation;
 import dev.sylvain.planning.service.publication.PublicationDiffService.Identite;
 import dev.sylvain.planning.service.publication.PublicationDiffService.Vacation;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Etat;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Planifiee;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository.Destinataire;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository.StatutEnvoi;
 import dev.sylvain.planning.service.referentiel.CsvFormulaGuard;
@@ -27,6 +29,7 @@ import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.validation.ValidationPrerequisService;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -40,6 +43,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -125,6 +130,18 @@ public class PlanPublicationService {
     /** The same fact on the phones that asked for it (experimental), told apart from the mail. */
     private final dev.sylvain.planning.service.push.PushChannel push;
 
+    /** The instance's mail cadence; with a limit, a publication sends in the background. */
+    private final MailPacer pacer;
+
+    private final PublicationPlanifieeRepository planifiees;
+
+    /** One thread: a background send per edition at most, and only the active edition sends. */
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "publication-sender");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     @Inject
     public PlanPublicationService(
             PlanningPersistenceService persistenceService,
@@ -150,7 +167,11 @@ public class PlanPublicationService {
             EditionPhaseService phaseService,
             OngoingPublication enCours,
             dev.sylvain.planning.service.push.PushChannel push,
-            PlanningService planningService) {
+            PlanningService planningService,
+            MailPacer pacer,
+            PublicationPlanifieeRepository planifiees) {
+        this.pacer = pacer;
+        this.planifiees = planifiees;
         this.push = push;
         this.planningService = planningService;
         this.persistenceService = persistenceService;
@@ -285,7 +306,12 @@ public class PlanPublicationService {
             int envoyes,
             List<String> sansEmail,
             List<String> echecs,
-            List<String> differes) {}
+            List<String> differes,
+
+            @Schema(
+                    description = "The instance limits the mail cadence: the plan is published, the mails leave"
+                            + " in the background and the counters above are still zero; progress is read apart.")
+            boolean envoiLance) {}
 
     /* ------------------------------- Preview ------------------------------- */
 
@@ -563,11 +589,125 @@ public class PlanPublicationService {
         // Claimed before anything is read or sent: a second click, from another
         // tab or another account, is refused here instead of mailing everybody twice.
         OngoingPublication.Claim claim = enCours.begin(edition);
+        boolean handedOver = false;
         try {
+            if (pacer.enabled()) {
+                RapportPublication launched = publishInBackground(cibles, edition, claim);
+                handedOver = true;
+                return launched;
+            }
             return publier(cibles, claim);
+        } finally {
+            if (!handedOver) {
+                enCours.end(edition, claim);
+            }
+        }
+    }
+
+    /**
+     * With a cadence limit: the capture happens now, the mails leave on a
+     * background thread, at the pace the limit allows. The send is a row of
+     * {@code publication_planifiee} of its own, born under way — a send planned
+     * for later is left as it is — so that what a restart resumes is the row and
+     * the ledger that already exist; the claim in memory is handed to that thread
+     * and ends with it.
+     */
+    private RapportPublication publishInBackground(
+            List<String> cibles, String edition, OngoingPublication.Claim claim) {
+        PlanSnapshotService.SnapshotMeta meta = captureChecked(cibles);
+        Instant now = Instant.now();
+        Planifiee due = planifiees.startBackground(meta.id(), now, cibles);
+        spawn(edition, due, claim);
+        return new RapportPublication(meta.id(), meta.publieLe(), 0, List.of(), List.of(), List.of(), true);
+    }
+
+    /** A shutdown interrupts the paced send, which gives its row back: the next boot resumes it. */
+    @PreDestroy
+    void stopWorker() {
+        worker.shutdownNow();
+    }
+
+    /** Whether a publication leaves in the background, because the instance has a cadence limit. */
+    public boolean paced() {
+        return pacer.enabled();
+    }
+
+    /**
+     * Carries a claimed planned send out on the background thread — « Envoyer maintenant », the sweep and
+     * the resume after a restart, when the instance has a limit.
+     *
+     * @throws BusinessError.Conflict when a publication is under way; the send is then given back
+     */
+    public void carryOutInBackground(Planifiee due) {
+        String edition = editionContext.editionIdCourant();
+        OngoingPublication.Claim claim;
+        try {
+            claim = enCours.begin(edition);
+        } catch (BusinessError.Conflict busy) {
+            planifiees.reopen(due.id());
+            throw busy;
+        }
+        spawn(edition, due, claim);
+    }
+
+    private void spawn(String edition, Planifiee due, OngoingPublication.Claim claim) {
+        worker.execute(() -> {
+            try {
+                editionContext.executeIn(edition, () -> carryOut(due, claim));
+            } catch (EditionDeactivated _) {
+                // Nobody is written to for an edition that is not the active one: the sweep closes it alike.
+                editionContext.executeIn(edition, () -> planifiees.finish(due.id(), Etat.EDITION_INACTIVE, null, null));
+            } catch (RuntimeException e) {
+                // Category only, never an address; the send is given back and says so on the screen.
+                MailFailureCategory.logFailure(e, "The background publication of edition %s stopped", edition);
+                // A shutdown interrupted the wait: the flag would fail the very write that gives the send back.
+                Thread.interrupted();
+                try {
+                    editionContext.executeIn(edition, () -> planifiees.reopen(due.id()));
+                } catch (RuntimeException again) {
+                    MailFailureCategory.logFailure(again, "The background publication of edition %s was lost", edition);
+                }
+            } finally {
+                enCours.end(edition, claim);
+            }
+        });
+    }
+
+    /** The edition stopped being the active one under a paced send: the send ends there. */
+    private static final class EditionDeactivated extends RuntimeException {
+        EditionDeactivated() {
+            super("The edition is no longer the active one", null, false, false);
+        }
+    }
+
+    /** Carries a claimed planned send out, here and now, and closes its row. @return how many people were written to */
+    public int carryOut(Planifiee due) {
+        String edition = editionContext.editionIdCourant();
+        OngoingPublication.Claim claim = enCours.begin(edition);
+        try {
+            return carryOut(due, claim);
         } finally {
             enCours.end(edition, claim);
         }
+    }
+
+    private int carryOut(Planifiee due, OngoingPublication.Claim claim) {
+        if (pacer.enabled()) {
+            claim.onAdvance(() -> planifiees.touch(due.id()));
+        }
+        RapportPublication rapport = sendPublished(due.cibles(), claim);
+        if (rapport == null) {
+            planifiees.finish(due.id(), Etat.SANS_OBJET, 0, 0);
+            return 0;
+        }
+        planifiees.finish(
+                due.id(),
+                Etat.ENVOYEE,
+                rapport.envoyes()
+                        + rapport.sansEmail().size()
+                        + rapport.echecs().size(),
+                rapport.echecs().size());
+        return rapport.envoyes();
     }
 
     /** How far the publication of the current edition got, for the screen to read while it sends. */
@@ -642,7 +782,7 @@ public class PlanPublicationService {
      * Publishes now and tells later: the same checks and the same capture as
      * {@link #publier(List)} — the espace follows the plan at once — and
      * nothing is written to anybody. The mails are sent by
-     * {@link #sendPublished(List)}, which reads the plan in force at that
+     * {@link #sendPublished(List, OngoingPublication.Claim)}, which reads the plan in force at that
      * time, so a republication in between is the one that is announced.
      *
      * @return the version the capture left
@@ -652,62 +792,51 @@ public class PlanPublicationService {
         String edition = editionContext.editionIdCourant();
         OngoingPublication.Claim claim = enCours.begin(edition);
         try {
-            ApercuPublication apercu = apercu();
-            if (apercu.solveEnCours()) {
-                throw new BusinessError.Conflict(
-                        "Un solve est en cours : publier maintenant figerait un plan sur le point d'être réécrit.");
-            }
-            if (apercu.planVide()) {
-                throw new BusinessError.Conflict("Aucun planning calculé à publier.");
-            }
-            if (apercu.destinataires().isEmpty()) {
-                throw new BusinessError.Conflict("Personne n'est concerné : le planning publié est déjà à jour.");
-            }
-            split(apercu.destinataires(), cibles);
-            return capture();
+            return captureChecked(cibles);
         } finally {
             enCours.end(edition, claim);
         }
     }
 
-    /**
-     * Writes to the people the published plan in force concerns, now, as of
-     * the moment of the call: the list is read again, so somebody who was told
-     * in between, removed, or left without an address since is not the one who
-     * was counted when the send was planned.
-     *
-     * @return {@code null} when there is nobody left to write to
-     */
-    public RapportPublication sendPublished(List<String> cibles) {
-        String edition = editionContext.editionIdCourant();
-        OngoingPublication.Claim claim = enCours.begin(edition);
+    /** The refusals of a publication, then its capture; the claim is the caller's. */
+    private PlanSnapshotService.SnapshotMeta captureChecked(List<String> cibles) {
+        ApercuPublication apercu = apercu();
+        if (apercu.solveEnCours()) {
+            throw new BusinessError.Conflict(
+                    "Un solve est en cours : publier maintenant figerait un plan sur le point d'être réécrit.");
+        }
+        if (apercu.planVide()) {
+            throw new BusinessError.Conflict("Aucun planning calculé à publier.");
+        }
+        if (apercu.destinataires().isEmpty()) {
+            throw new BusinessError.Conflict("Personne n'est concerné : le planning publié est déjà à jour.");
+        }
+        split(apercu.destinataires(), cibles);
+        return capture();
+    }
+
+    private RapportPublication sendPublished(List<String> cibles, OngoingPublication.Claim claim) {
+        PlanSnapshotService.SnapshotMeta meta = planPublieService.lastPublication();
+        if (meta == null) {
+            return null;
+        }
+        PlanningEvenement planning = planPublieService.planPublie();
+        Map<String, Identite> identites = identites();
+        List<DestinatairePublication> destinataires = recipients(planning, identites, false);
+        Split parts;
         try {
-            PlanSnapshotService.SnapshotMeta meta = planPublieService.lastPublication();
-            if (meta == null) {
-                return null;
-            }
-            PlanningEvenement planning = planPublieService.planPublie();
-            Map<String, Identite> identites = identites();
-            List<DestinatairePublication> destinataires = recipients(planning, identites, false);
-            Split parts;
-            try {
-                parts = split(destinataires, cibles);
-            } catch (BusinessError.Conflict nobody) {
-                return null;
-            }
-            Map<String, List<Vacation>> references = vacationsNotifiees(
-                    notifiedPlans.byAnimateur(),
-                    destinataires.stream()
-                            .map(DestinatairePublication::animateurId)
-                            .collect(Collectors.toSet()));
-            return deliver(parts, planning, planning, references, meta, claim);
-        } finally {
-            enCours.end(edition, claim);
+            parts = split(destinataires, cibles);
+        } catch (BusinessError.Conflict nobody) {
+            return null;
         }
+        Map<String, List<Vacation>> references = vacationsNotifiees(
+                notifiedPlans.byAnimateur(),
+                destinataires.stream().map(DestinatairePublication::animateurId).collect(Collectors.toSet()));
+        return deliver(parts, planning, planning, references, meta, claim);
     }
 
     /**
-     * Who {@link #sendPublished(List)} would write to if it left now, by id: the same recipients, read
+     * Who {@link #sendPublished(List, OngoingPublication.Claim)} would write to if it left now, by id: the same recipients, read
      * the same way, narrowed to {@code cibles} ({@code null} for everybody). Reads only.
      */
     public Set<String> pendingRecipients(List<String> cibles) {
@@ -738,6 +867,12 @@ public class PlanPublicationService {
         List<String> echecs = new ArrayList<>();
         int envoyes = 0;
         for (DestinatairePublication destinataire : retenus) {
+            if (destinataire.email() != null && !destinataire.email().isBlank()) {
+                if (pacer.enabled() && !editionContext.isActive(editionContext.editionIdCourant())) {
+                    throw new EditionDeactivated();
+                }
+                pacer.await();
+            }
             Issue issue = send(planning, reference, referencesParAnimateur, destinataire);
             StatutEnvoi statut = issue.statut();
             // A person with no address or a failed mail still has a phone: the push is its own channel.
@@ -849,7 +984,8 @@ public class PlanPublicationService {
                 envoyes,
                 List.copyOf(sansEmail),
                 List.copyOf(echecs),
-                differes.stream().map(DestinatairePublication::nomAffiche).toList());
+                differes.stream().map(DestinatairePublication::nomAffiche).toList(),
+                false);
     }
 
     /** The outcome of one send, and why it failed when it did. */

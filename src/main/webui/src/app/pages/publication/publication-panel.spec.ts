@@ -123,7 +123,8 @@ describe('PublicationPanel', () => {
     planningApi.publish.mockImplementation(
       () =>
         new Promise((resolve) => {
-          finish = () => resolve({ envoyes: 3, sansEmail: [], echecs: [], differes: [] });
+          finish = () =>
+            resolve({ envoyes: 3, sansEmail: [], echecs: [], differes: [], envoiLance: false });
         }),
     );
     return { terminer: () => finish() };
@@ -270,6 +271,41 @@ describe('PublicationPanel', () => {
     await publication;
   });
 
+  it('keeps reading the progress after « envoi lancé » and reloads when the background send ends', async () => {
+    confirm.ask.mockResolvedValue(true);
+    planningApi.publish.mockResolvedValue({
+      snapshotId: 7,
+      publieLe: '2026-07-01T12:00:00Z',
+      envoyes: 0,
+      sansEmail: [],
+      echecs: [],
+      differes: [],
+      envoiLance: true,
+    });
+    const panel = await panelPret();
+    planningApi.publicationProgress
+      .mockResolvedValueOnce({
+        enCours: true,
+        depuis: '2026-07-01T12:00:00Z',
+        envoyes: 63,
+        total: 150,
+      })
+      .mockResolvedValue({ enCours: false, depuis: null, envoyes: 0, total: 0 });
+
+    const plannedReadsBefore = planningApi.plannedPublication.mock.calls.length;
+
+    await panel['publish']();
+
+    expect(messages.at(-1)).toContain('Envoi lancé');
+    // The request is over, the send is not: the bar stays until the server says it ended.
+    await vi.waitFor(() => expect(panel['progressLabel']()).toBe('63 / 150 envoyés'));
+    await vi.waitFor(() => expect(panel['progress']()).toBeNull(), { timeout: 4000 });
+    await vi.waitFor(() => expect(published).toBe(2));
+    // The end is said as an ordinary send says it, and the planned state was read again after the launch.
+    expect(messages.at(-1)).toContain('personne(s) prévenue(s)');
+    expect(planningApi.plannedPublication.mock.calls.length).toBeGreaterThan(plannedReadsBefore);
+  });
+
   it('is inert while the send is in flight, rather than firing a second wave', async () => {
     confirm.ask.mockResolvedValue(true);
     const envoi = envoiSuspendu();
@@ -367,6 +403,7 @@ describe('PublicationPanel', () => {
         sansEmail: [],
         echecs: [],
         differes: [],
+        envoiLance: false,
       });
       const panel = await panelWith([
         recipient({}),

@@ -3,7 +3,6 @@ package dev.sylvain.planning.service.publication;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.journal.JournalActionService;
-import dev.sylvain.planning.service.publication.PlanPublicationService.RapportPublication;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Etat;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Planifiee;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
@@ -43,7 +42,7 @@ public class PublicationPlanifieeService {
     public static final Duration GRACE = Duration.ofHours(12);
 
     /** A claim older than this is a send that died with its server. */
-    private static final Duration STALE_CLAIM = Duration.ofMinutes(30);
+    static final Duration STALE_CLAIM = Duration.ofMinutes(30);
 
     /** The least margin for a time to count as « in the future ». */
     private static final Duration MARGIN = Duration.ofMinutes(1);
@@ -152,7 +151,8 @@ public class PublicationPlanifieeService {
         Instant now = Instant.now();
         Planifiee due = repository
                 .claim(now, true, now.minus(STALE_CLAIM))
-                .orElseThrow(() -> new BusinessError.Conflict("Aucun envoi planifié n'est en attente."));
+                .orElseThrow(() -> new BusinessError.Conflict("Aucun envoi planifié n'est en attente."))
+                .row();
         carryOut(due);
         return etat();
     }
@@ -169,12 +169,14 @@ public class PublicationPlanifieeService {
         if (publication.progression().enCours()) {
             return 0;
         }
-        Optional<Planifiee> claimed = repository.claim(now, false, now.minus(STALE_CLAIM));
+        Optional<PublicationPlanifieeRepository.Claimed> claimed = repository.claim(now, false, now.minus(STALE_CLAIM));
         if (claimed.isEmpty()) {
             return 0;
         }
-        Planifiee due = claimed.get();
-        if (due.envoyerLe().plus(GRACE).isBefore(now)) {
+        Planifiee due = claimed.get().row();
+        // A send already begun carries on whatever the time: its grace was spent writing to people.
+        boolean begun = claimed.get().fond() || claimed.get().resumed();
+        if (!begun && due.envoyerLe().plus(GRACE).isBefore(now)) {
             repository.finish(due.id(), Etat.MANQUEE, null, null);
             journal.recordSystemAction("PUBLICATION_PLANIFIEE_MANQUEE", null);
             LOG.warnf("The planned publication of %s was missed by more than %s", due.envoyerLe(), GRACE);
@@ -194,19 +196,22 @@ public class PublicationPlanifieeService {
         return repository.cancelDueOfInactiveEdition(now, now.minus(STALE_CLAIM));
     }
 
+    /** With a cadence limit the send leaves in the background; without one, here and now. */
     private int carryOut(Planifiee due) {
-        RapportPublication rapport = publication.sendPublished(due.cibles());
-        if (rapport == null) {
-            repository.finish(due.id(), Etat.SANS_OBJET, 0, 0);
+        if (publication.paced()) {
+            publication.carryOutInBackground(due);
             return 0;
         }
-        repository.finish(
-                due.id(),
-                Etat.ENVOYEE,
-                rapport.envoyes()
-                        + rapport.sansEmail().size()
-                        + rapport.echecs().size(),
-                rapport.echecs().size());
-        return rapport.envoyes();
+        return publication.carryOut(due);
+    }
+
+    /**
+     * After a restart, with a cadence limit: a send the previous run left under way is given back and
+     * resumed in the background; who was already written to is in the ledger, so nobody is written twice.
+     * The 30 minutes of the stale-claim rule are not waited for: nothing else sends from this instance.
+     */
+    public void resumeAfterRestart() {
+        repository.reopen(null);
+        sendDue(Instant.now());
     }
 }

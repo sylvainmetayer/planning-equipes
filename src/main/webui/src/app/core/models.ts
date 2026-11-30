@@ -4379,6 +4379,8 @@ export interface RapportPublication {
   echecs: string[];
   /** Who the admin took out of this send: they come back in the next count. */
   differes: string[];
+  /** The instance limits the mail cadence: the mails leave in the background, the counts above are still zero. */
+  envoiLance: boolean;
 }
 
 /** Where a planned send stands (« Prévenir plus tard »). */

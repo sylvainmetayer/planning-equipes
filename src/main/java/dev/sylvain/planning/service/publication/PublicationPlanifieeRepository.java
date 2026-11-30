@@ -60,6 +60,9 @@ public class PublicationPlanifieeRepository {
 
     private static final String COLUMNS = "id, snapshot_id, envoyer_le, cibles, etat, envoyes, echecs, etat_le";
 
+    private static final String COLUMNS_OF_P =
+            "p.id, p.snapshot_id, p.envoyer_le, p.cibles, p.etat, p.envoyes, p.echecs, p.etat_le";
+
     private final JdbcEditionScope scope;
 
     private final ObjectMapper mapper;
@@ -70,13 +73,20 @@ public class PublicationPlanifieeRepository {
         this.mapper = mapper;
     }
 
-    /** The latest planned send of this edition: the pending one if there is one, else the last that was. */
+    /** What a claim took: the row, whether it is a background send, and whether it was already under way. */
+    public record Claimed(Planifiee row, boolean fond, boolean resumed) {}
+
+    /**
+     * The latest planned send of this edition: the pending one if there is one, else the last that was. A
+     * background send is not a planned one and is never read here.
+     */
     public Optional<Planifiee> latest() {
         return scope.read("Failed to read the planned publication", connection -> {
             try (PreparedStatement ps = scope.prepareScoped(
                             connection,
                             "SELECT " + COLUMNS
-                                    + " FROM publication_planifiee WHERE edition_id = ? ORDER BY id DESC LIMIT 1");
+                                    + " FROM publication_planifiee WHERE edition_id = ? AND NOT fond"
+                                    + " ORDER BY id DESC LIMIT 1");
                     ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(read(rs)) : Optional.<Planifiee>empty();
             }
@@ -106,32 +116,56 @@ public class PublicationPlanifieeRepository {
     }
 
     /**
+     * Starts the background send of a publication: its own row, born {@code EN_COURS}. The unique index
+     * holds the pending send alone, so a send planned for later stays as it was and leaves at its hour.
+     */
+    public Planifiee startBackground(long snapshotId, Instant now, List<String> cibles) {
+        String json = cibles == null || cibles.isEmpty() ? null : write(cibles);
+        return scope.writeAndReturn("Failed to start the background publication", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(
+                    connection,
+                    "INSERT INTO publication_planifiee (edition_id, snapshot_id, envoyer_le, cibles, etat, fond) "
+                            + "VALUES (?, ?, ?, ?, 'EN_COURS', TRUE) RETURNING " + COLUMNS)) {
+                ps.setLong(2, snapshotId);
+                ps.setTimestamp(3, Timestamp.from(now));
+                ps.setString(4, json);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return read(rs);
+                }
+            }
+        });
+    }
+
+    /**
      * Takes the pending send whose time has come — or, when {@code force}, the
      * pending one whatever its time (« Envoyer maintenant »). A claim left
      * {@code EN_COURS} by a server that died is taken again once it is older
      * than {@code staleBefore}: who was already written to is moved out of the
      * recipients by their marker, so a resumed send writes to nobody twice.
      */
-    public Optional<Planifiee> claim(Instant now, boolean force, Instant staleBefore) {
+    public Optional<Claimed> claim(Instant now, boolean force, Instant staleBefore) {
         // One row at a time, the pending one first: claiming a stale row and the pending one together
         // would carry out only one of them and leave the other frozen until it went stale in its turn.
         // The row is locked by the sub-select, which is not correlated to the updated row: it is evaluated
         // once, where a correlated one would skip the row this very statement just updated and take the next.
         // A second claim waits for the lock, then reads the conditions again and finds the row no longer matches.
         String sql = "UPDATE publication_planifiee p SET etat = 'EN_COURS', etat_le = now() "
-                + "WHERE p.edition_id = ? AND p.id = (SELECT c.id FROM publication_planifiee c "
+                + "FROM (SELECT c.edition_id, c.id, (c.etat = 'EN_COURS') AS reprise FROM publication_planifiee c "
                 + "WHERE c.edition_id = ? AND ((c.etat = 'EN_ATTENTE' AND (? OR c.envoyer_le <= ?)) "
                 + "OR (c.etat = 'EN_COURS' AND c.etat_le < ?)) "
-                + "ORDER BY (c.etat = 'EN_ATTENTE') DESC, c.id LIMIT 1 FOR UPDATE) RETURNING "
-                + COLUMNS;
+                + "ORDER BY (c.etat = 'EN_ATTENTE') DESC, c.id LIMIT 1 FOR UPDATE) s "
+                + "WHERE p.edition_id = s.edition_id AND p.id = s.id RETURNING "
+                + COLUMNS_OF_P + ", p.fond, s.reprise";
         return scope.writeAndReturn("Failed to claim the planned publication", connection -> {
             try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, scope.editionId());
-                ps.setBoolean(3, force);
-                ps.setTimestamp(4, Timestamp.from(now));
-                ps.setTimestamp(5, Timestamp.from(staleBefore));
+                ps.setBoolean(2, force);
+                ps.setTimestamp(3, Timestamp.from(now));
+                ps.setTimestamp(4, Timestamp.from(staleBefore));
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(read(rs)) : Optional.<Planifiee>empty();
+                    return rs.next()
+                            ? Optional.of(new Claimed(read(rs), rs.getBoolean("fond"), rs.getBoolean("reprise")))
+                            : Optional.<Claimed>empty();
                 }
             }
         });
@@ -150,6 +184,46 @@ public class PublicationPlanifieeRepository {
         scope.write("Failed to close the planned publication", connection -> {
             try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
                 ps.setLong(2, id);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    /** Renews the lease of a send under way: the stale-claim rule must not see a slow one as dead. */
+    public void touch(long id) {
+        scope.write("Failed to renew the planned publication", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(
+                    connection,
+                    "UPDATE publication_planifiee SET etat_le = now() WHERE edition_id = ? AND id = ? AND etat = 'EN_COURS'")) {
+                ps.setLong(2, id);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    /**
+     * Gives a claimed send back (it stopped, or the server restarted under it): {@code EN_ATTENTE} so the
+     * next sweep or « Envoyer maintenant » carries on — who was told is in the ledger — unless a newer
+     * send already waits, which then covers the rest and closes this one {@code SANS_OBJET}. A background
+     * send stays {@code EN_COURS} with an expired lease, so the next claim takes it back whatever the time.
+     *
+     * @param id the send, or {@code null} for the latest one under way
+     */
+    public void reopen(Long id) {
+        String sql = "UPDATE publication_planifiee SET etat = CASE WHEN fond THEN 'EN_COURS' "
+                + "WHEN EXISTS (SELECT 1 FROM publication_planifiee o WHERE o.edition_id = ? AND o.etat = 'EN_ATTENTE') "
+                + "THEN 'SANS_OBJET' ELSE 'EN_ATTENTE' END, "
+                + "etat_le = CASE WHEN fond THEN now() - interval '1 day' ELSE now() END "
+                + "WHERE edition_id = ? AND etat = 'EN_COURS' AND id = "
+                + (id == null
+                        ? "(SELECT max(c.id) FROM publication_planifiee c WHERE c.edition_id = ? AND c.etat = 'EN_COURS')"
+                        : id.toString());
+        scope.write("Failed to give back the planned publication", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                ps.setString(2, scope.editionId());
+                if (id == null) {
+                    ps.setString(3, scope.editionId());
+                }
                 ps.executeUpdate();
             }
         });

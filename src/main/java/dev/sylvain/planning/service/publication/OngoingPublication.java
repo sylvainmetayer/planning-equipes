@@ -43,13 +43,21 @@ public class OngoingPublication {
         private final Instant depuis = Instant.now();
         private final AtomicInteger envoyes = new AtomicInteger();
         private volatile int total;
+        private final java.util.concurrent.atomic.AtomicReference<Runnable> onAdvance =
+                new java.util.concurrent.atomic.AtomicReference<>(() -> {});
 
         public void total(int total) {
             this.total = total;
         }
 
+        /** Told after each person: a background send renews its lease in the database there. */
+        public void onAdvance(Runnable onAdvance) {
+            this.onAdvance.set(onAdvance);
+        }
+
         public void advance() {
             envoyes.incrementAndGet();
+            onAdvance.get().run();
         }
     }
 

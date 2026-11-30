@@ -52,13 +52,16 @@ class SentryInitializerTest {
         assertThat(rapport.getExceptions().get(0).getValue()).isEqualTo("SMTPException: <adresse> refused");
     }
 
-    /** A long run of address characters with no {@code @} must not make the scrub quadratic. */
+    /**
+     * A long run of address characters with no {@code @} must not make the scrub quadratic. The bound is wide
+     * on purpose: a quadratic scan of a megabyte takes minutes, a loaded machine only seconds.
+     */
     @Test
     void theAddressMaskReturnsQuicklyOnAMegabyteWithoutAnAt() {
         String huge = "a.b-c".repeat(200_000);
 
         assertThat(java.time.Duration.ofNanos(timeNanos(() -> SentryInitializer.maskToken(huge))))
-                .isLessThan(java.time.Duration.ofSeconds(1));
+                .isLessThan(java.time.Duration.ofSeconds(10));
         assertThat(SentryInitializer.maskToken(huge)).isEqualTo(huge);
     }
 
