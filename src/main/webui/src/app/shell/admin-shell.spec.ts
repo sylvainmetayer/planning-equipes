@@ -416,7 +416,9 @@ describe('AdminShell', () => {
       const bouton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
         'button.app-recherche',
       )!;
-      expect(bouton.getAttribute('aria-label')).toBe('Rechercher (Ctrl+K)');
+      // The name holds the visible text word for word, keycap included (WCAG 2.5.3).
+      expect(bouton.getAttribute('aria-label')).toBe('Rechercher, Ctrl K');
+      expect(bouton.textContent).toContain('Rechercher Ctrl K');
       expect(bouton.getAttribute('aria-keyshortcuts')).toContain('Control+K');
       bouton.click();
       expect(palette).toHaveBeenCalledOnce();
