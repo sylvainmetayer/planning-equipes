@@ -101,6 +101,9 @@ public class EtatEnvoisService {
      * @param aPrevenir      the next publication would write to them
      * @param differe        a publication deferred them and nothing has reached them since
      * @param joursAPrevenir the days their pending changes belong to
+     * @param telephone      the fiche's number, to call somebody silent or whose mail failed — only on such a
+     *                       line, and {@code null} for a read-only account (the mask is here, not on the
+     *                       screen) or when the fiche has none; no export carries it
      */
     public record LigneEnvoi(
             String animateurId,
@@ -117,7 +120,8 @@ public class EtatEnvoisService {
             @Schema(nullable = true) Instant confirmeLe,
             boolean aPrevenir,
             boolean differe,
-            List<LocalDate> joursAPrevenir) {}
+            List<LocalDate> joursAPrevenir,
+            @Schema(nullable = true) String telephone) {}
 
     /** The latest planning mail of one person: what it was, how it went, and when. */
     public record DernierEnvoi(
@@ -165,7 +169,8 @@ public class EtatEnvoisService {
                 envois.latestByAnimateur(),
                 notifications.lastByAnimateur(JournalNotificationsRepository.Type.RAPPEL_VEILLE),
                 notifications.lastByAnimateur(JournalNotificationsRepository.Type.RAPPEL_VEILLE_INJOIGNABLE),
-                notifications.lastByAnimateur(JournalNotificationsRepository.Type.RELANCE_INJOIGNABLE));
+                notifications.lastByAnimateur(JournalNotificationsRepository.Type.RELANCE_INJOIGNABLE),
+                editionContext.callerReadsOnly());
 
         List<LigneEnvoi> lignes = referenceDataService.listAnimateurs().stream()
                 .map(readings::ligne)
@@ -187,7 +192,8 @@ public class EtatEnvoisService {
             Map<String, Envoi> derniers,
             Map<String, Instant> rappels,
             Map<String, Instant> rappelsEchoues,
-            Map<String, Instant> relancesEchouees) {
+            Map<String, Instant> relancesEchouees,
+            boolean sansTelephone) {
 
         LigneEnvoi ligne(Animateur animateur) {
             String id = animateur.getId();
@@ -198,6 +204,15 @@ public class EtatEnvoisService {
             Instant relanceEchouee = relancesEchouees.get(id);
             Instant relance = latest(confirmation == null ? null : confirmation.relanceLe(), relanceEchouee);
             Long marqueur = marqueurs.get(id);
+            boolean silencieux =
+                    confirmation != null && confirmation.affecte() && !"CONFIRME".equals(confirmation.statut());
+            boolean enEchec = envoi != null && envoi.statut() == StatutEnvoi.ECHEC;
+            String aAppeler = sansTelephone
+                            || !(silencieux || enEchec)
+                            || animateur.getTelephone() == null
+                            || animateur.getTelephone().isBlank()
+                    ? null
+                    : animateur.getTelephone().trim();
             return new LigneEnvoi(
                     id,
                     animateur.nomAffiche(),
@@ -213,7 +228,8 @@ public class EtatEnvoisService {
                     confirmation == null ? null : confirmation.confirmeLe(),
                     destinataire != null,
                     destinataire != null && destinataire.reporte(),
-                    destinataire == null ? List.of() : destinataire.jours());
+                    destinataire == null ? List.of() : destinataire.jours(),
+                    aAppeler);
         }
 
         private static DernierEnvoi dernierEnvoi(Envoi envoi, Map<Long, VersionPubliee> parSnapshot) {

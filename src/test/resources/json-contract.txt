@@ -2016,6 +2016,7 @@ service.publication.EtatEnvoisService$LigneEnvoi.rappelVeilleEchec
 service.publication.EtatEnvoisService$LigneEnvoi.rappelVeilleLe
 service.publication.EtatEnvoisService$LigneEnvoi.relanceEchec
 service.publication.EtatEnvoisService$LigneEnvoi.relanceLe
+service.publication.EtatEnvoisService$LigneEnvoi.telephone
 service.publication.EtatEnvoisService$LigneEnvoi.version
 service.publication.EtatEnvoisService$VersionPubliee.numero
 service.publication.EtatEnvoisService$VersionPubliee.publieLe

@@ -2197,6 +2197,7 @@
   "diffuser.accuse.confirme": "confirmed",
   "diffuser.accuse.confirmeLe": "confirmed on {$quand}",
   "diffuser.accuse.silencieux": "silent",
+  "diffuser.action.appeler": "Call {$nom}",
   "diffuser.action.relancer": "Remind",
   "diffuser.action.renvoyer": "Resend their planning",
   "diffuser.cause.adresse": "address refused",

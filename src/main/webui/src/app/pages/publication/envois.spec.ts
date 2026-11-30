@@ -33,6 +33,7 @@ function ligne(partiel: Partial<LigneEnvoi>): LigneEnvoi {
     aPrevenir: false,
     differe: false,
     joursAPrevenir: [],
+    telephone: null,
     ...partiel,
   };
 }

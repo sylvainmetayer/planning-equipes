@@ -19,6 +19,7 @@ import { AnimateursApi } from '../../core/api/animateurs-api';
 import { PlanningApi } from '../../core/api/planning-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
+import { telHref } from '../../core/tel-href';
 import { LigneEnvoi } from '../../core/models';
 import { plannedSentence } from '../../core/publication';
 import { errorText, retainedValue } from '../../core/resource-state';
@@ -184,6 +185,13 @@ export class EnvoisTable {
 
   protected canResend(ligne: LigneEnvoi): boolean {
     return ligne.email && ligne.version !== null;
+  }
+
+  protected readonly telHref = telHref;
+
+  /** « Appeler Alice Referente »: the number alone would say nothing to a screen reader. */
+  protected appelLabel(ligne: LigneEnvoi): string {
+    return $localize`:@@diffuser.action.appeler:Appeler ${ligne.nomAffiche}:nom:`;
   }
 
   protected canRemind(ligne: LigneEnvoi): boolean {
