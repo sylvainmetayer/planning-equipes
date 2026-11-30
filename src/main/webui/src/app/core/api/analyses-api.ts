@@ -26,6 +26,8 @@ import {
   RapportTension,
   StaffingSummary,
   StaffingVerification,
+  Hypothesis,
+  StaffingSimulation,
   DemandeVerification,
   TypologieItem,
   WithdrawalSimulation,
@@ -92,6 +94,11 @@ export class AnalysesApi {
    */
   verifyStaffing(demande: DemandeVerification): Promise<StaffingVerification> {
     return this.api.post<StaffingVerification>('/api/staffing/verification', demande);
+  }
+
+  /** The bounds under « Et si… » hypotheses, each alone and together; computes, writes nothing. */
+  simulateStaffing(hypotheses: readonly Hypothesis[]): Promise<StaffingSimulation> {
+    return this.api.post<StaffingSimulation>('/api/staffing/simulation', hypotheses);
   }
 
   /** The edition's last check, running or finished; `null` when none was run (204). */

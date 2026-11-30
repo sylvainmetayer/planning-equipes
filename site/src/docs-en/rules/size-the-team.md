@@ -17,6 +17,10 @@ The minimum headcount is **proven**: no smaller team holds the seats, even when 
 
 Each trial is recorded in the history with its team, its duration and its result, to compare the sizes tried.
 
+## Try a hypothesis: "What if…"
+
+Under the check, the "What if…" panel recomputes the bounds under one or more cumulated hypotheses: more or fewer adults or minors, a stand closed for a day, one seat fewer on a stand (the whole day or on a window), two consecutive timeslots merged. Each hypothesis has its row, then an "All together" row, with for each bound and for the margin (headcount minus minimum) the gap to the edition as it stands. Nothing is saved and no solve is started; the panel answers even while a solve runs. "Apply" opens the screen where the change is made: the staff list, the stand's fiche, the calendar. The bounds tell what is impossible, never what is feasible: a minimum met under a hypothesis does not promise that a schedule exists.
+
 ## Know whom to train
 
 The "To train" section, in the Diagnostic's *Risks* tab with fragility and tension, lists the game categories the need says are short or that fragility shows held by a single specialist. For each: the figures of these two readings and the days under tension, a link to the skills grid filtered on it, and the candidates, ranked by the days under tension they are available, then by wish, then by level (the category's beginners and autonomous people, never a referent nor an all-rounder). A category with no candidate is a recruitment matter. No solve is started, nothing is written, and the section exports as CSV.

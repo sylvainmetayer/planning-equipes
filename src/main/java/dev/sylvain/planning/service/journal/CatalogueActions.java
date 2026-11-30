@@ -925,6 +925,7 @@ public final class CatalogueActions {
         untracked("ConstraintResource#diagnose", "relit l'analyse enregistrée, n'écrit rien");
         untracked("ReferenceDataResource#fileScenarioTarget", "lit un fichier pour en annoncer la cible");
         untracked("ReferenceDataResource#validateScenarioFile", "valide un fichier, n'écrit rien");
+        untracked("StaffingResource#simulate", "recalcule les bornes du besoin sous hypothèses, n'écrit rien");
         untracked("JourJResource#suggestions", "suggestions de remplacement, n'écrit rien");
         untracked("AffichageMuralResource#qrCode", "dessine le QR code d'une adresse, n'écrit rien");
         untracked(

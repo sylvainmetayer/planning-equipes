@@ -28,6 +28,7 @@ Partout, un outil qui lit un plan lit le **plan enregistré**, et une personne s
 | Outil | Ce qu'il rend |
 | --- | --- |
 | `consulter_besoin` | l'onglet Besoin du Diagnostic, sous une `section` : `borne` (défaut), `marge` (`mode` `avant` ou `apres`, refusé hors de cette section), `typologie`, `volumetrie` ou `faisabilite` |
+| `simuler_besoin` | les bornes de `consulter_besoin` (section `borne`) sous des hypothèses cumulables — `majeurs`, `mineurs` (négatif : en moins), `standsFermes` (`standId@AAAA-MM-JJ`), `siegesRetires` (le même, ou suivi de `@HH:MM-HH:MM`), `creneauxFusionnes` (`id+idSuivant`) — chacune seule puis toutes ensemble, avec l'écart sur chaque borne et sur la marge ; rien n'est écrit, aucun calcul n'est lancé, au plus vingt hypothèses |
 | `consulter_risques` | l'onglet Risques, sous une `section` : `fragilite` (défaut, sans nom ni phrase), `former` (jamais `REFERENT` ; sans plan enregistré, `planPersiste` vaut `false`) ou `tension` |
 | `consulter_charge` | le rapport Charge, sous une `vue` : `equite` (défaut ; une colonne que le solveur ne pèse pas est une information, pas un défaut) ou `heures` (`source=persiste` par défaut, `source=publie` refusé tant que rien n'est publié ; `source` est refusé hors de `heures`) |
 | `consulter_repas_pauses` | le rapport Repas et pauses, sous une `section` : `pauses` (défaut ; une pause que personne ne peut relayer est un écart dur) ou `enchainements` (`geolocated=false` dit qu'aucun trajet n'était calculable, plutôt qu'une liste vide qui se lirait « tout va bien ») |

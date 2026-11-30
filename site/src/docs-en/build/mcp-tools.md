@@ -31,6 +31,7 @@ Everywhere, a tool that reads a plan reads the **saved plan**, and a person come
 | Tool | What it returns |
 | --- | --- |
 | `consulter_besoin` | the Needs tab of Diagnostic, under a `section`: `borne` (default), `marge` (`mode` `avant` or `apres`, refused elsewhere), `typologie`, `volumetrie` or `faisabilite` |
+| `simuler_besoin` | the bounds of `consulter_besoin` (section `borne`) under hypotheses that stack — `majeurs`, `mineurs` (negative: fewer), `standsFermes` (`standId@YYYY-MM-DD`), `siegesRetires` (the same, or followed by `@HH:MM-HH:MM`), `creneauxFusionnes` (`id+nextId`) — each alone then all together, with the gap on each bound and on the margin; nothing is written, no solve is started, twenty hypotheses at most |
 | `consulter_risques` | the Risks tab, under a `section`: `fragilite` (default, no name or sentence), `former` (never `REFERENT`; with no saved plan, `planPersiste` is `false`) or `tension` |
 | `consulter_charge` | the Load report, under a `vue`: `equite` (default; a column the solver does not weigh is information, not a defect) or `heures` (`source=persiste` by default, `source=publie` refused while nothing is published; `source` is refused outside `heures`) |
 | `consulter_repas_pauses` | the Meals and breaks report, under a `section`: `pauses` (default; a break nobody can relay is a hard breach) or `enchainements` (`geolocated=false` says no route could be computed, rather than an empty list that would read "all is well") |

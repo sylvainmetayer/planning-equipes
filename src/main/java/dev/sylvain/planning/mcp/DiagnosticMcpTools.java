@@ -23,6 +23,10 @@ import dev.sylvain.planning.service.analyse.MarginReading;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
 import dev.sylvain.planning.service.analyse.StaffingService;
+import dev.sylvain.planning.service.analyse.StaffingSimulator;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.Hypothesis;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.HypothesisKind;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.StaffingSimulation;
 import dev.sylvain.planning.service.analyse.TypologieAnalyzer;
 import dev.sylvain.planning.service.analyse.TypologieAnalyzer.AnimateurTypologie;
 import dev.sylvain.planning.service.analyse.TypologieAnalyzer.LigneTypologie;
@@ -509,6 +513,91 @@ public class DiagnosticMcpTools {
                             openWorldHint = false))
     ImportImpact previewImport(@ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
         return referenceDataService.countImportImpact();
+    }
+
+    @Computes
+    @Tool(
+            name = "simuler_besoin",
+            description = "« Et si… » sur les bornes de consulter_besoin (section borne), sans rien enregistrer ni "
+                    + "lancer de calcul : les mêmes bornes recalculées sous chaque hypothèse seule (parHypothese) "
+                    + "puis toutes ensemble (apres), avec l'écart à l'édition telle qu'elle est (avant) sur chaque "
+                    + "borne et sur la marge effectif − minimum. Les bornes disent l'impossible, jamais le "
+                    + "faisable. Au plus "
+                    + StaffingSimulator.MAX_HYPOTHESES
+                    + " hypothèses, cumulables ; aucun nom.",
+            annotations =
+                    @Tool.Annotations(
+                            readOnlyHint = true,
+                            destructiveHint = false,
+                            idempotentHint = true,
+                            openWorldHint = false))
+    StaffingSimulation simulateNeed(
+            @ToolArg(description = "Majeurs en plus (négatif : en moins)", required = false) Integer majeurs,
+            @ToolArg(description = "Mineurs en plus (négatif : en moins), 16 ans le premier jour", required = false)
+                    Integer mineurs,
+            @ToolArg(description = "Stands fermés un jour, chacun « standId@AAAA-MM-JJ »", required = false)
+                    List<String> standsFermes,
+            @ToolArg(
+                            description = "Un siège de moins sur chaque créneau d'un stand un jour, chacun "
+                                    + "« standId@AAAA-MM-JJ » ou « standId@AAAA-MM-JJ@HH:MM-HH:MM » pour une fenêtre",
+                            required = false)
+                    List<String> siegesRetires,
+            @ToolArg(
+                            description =
+                                    "Deux créneaux consécutifs tenus comme un seul, chacun « idCreneau+idSuivant »",
+                            required = false)
+                    List<String> creneauxFusionnes,
+            @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
+        List<Hypothesis> hypotheses = new ArrayList<>();
+        if (majeurs != null) {
+            hypotheses.add(new Hypothesis(HypothesisKind.MAJEURS, majeurs, null, null, null, null, null, null));
+        }
+        if (mineurs != null) {
+            hypotheses.add(new Hypothesis(HypothesisKind.MINEURS, mineurs, null, null, null, null, null, null));
+        }
+        for (String ferme : standsFermes == null ? List.<String>of() : standsFermes) {
+            hypotheses.add(standDay(HypothesisKind.STAND_FERME, ferme, "standsFermes"));
+        }
+        for (String retire : siegesRetires == null ? List.<String>of() : siegesRetires) {
+            hypotheses.add(standDay(HypothesisKind.SIEGE_RETIRE, retire, "siegesRetires"));
+        }
+        for (String fusion : creneauxFusionnes == null ? List.<String>of() : creneauxFusionnes) {
+            String[] ids = fusion.split("\\+");
+            try {
+                hypotheses.add(new Hypothesis(
+                        HypothesisKind.CRENEAUX_FUSIONNES,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        Long.valueOf(ids[0].trim()),
+                        Long.valueOf(ids[1].trim())));
+            } catch (RuntimeException e) {
+                throw new BusinessError.Invalid("creneauxFusionnes : « idCreneau+idSuivant » attendu, reçu " + fusion);
+            }
+        }
+        return staffingService.simulate(hypotheses);
+    }
+
+    /** « standId@date », with « @HH:MM-HH:MM » after it for a window. */
+    private static Hypothesis standDay(HypothesisKind type, String value, String champ) {
+        String[] parts = value.split("@");
+        if (parts.length < 2 || parts.length > 3) {
+            throw new BusinessError.Invalid(champ + " : « standId@AAAA-MM-JJ » attendu, reçu " + value);
+        }
+        LocalTime debut = null;
+        LocalTime fin = null;
+        if (parts.length == 3) {
+            String[] fenetre = parts[2].split("-");
+            if (fenetre.length != 2) {
+                throw new BusinessError.Invalid(champ + " : fenêtre « HH:MM-HH:MM » attendue, reçu " + parts[2]);
+            }
+            debut = McpArgs.heure(fenetre[0].trim(), champ);
+            fin = McpArgs.heure(fenetre[1].trim(), champ);
+        }
+        return new Hypothesis(
+                type, null, parts[0].trim(), McpArgs.date(parts[1].trim(), champ), debut, fin, null, null);
     }
 
     /** One counter set per family asked about, each aggregated over its ids. */

@@ -3,14 +3,19 @@ package dev.sylvain.planning.service.analyse;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.FenetreRepas;
 import dev.sylvain.planning.domain.ParametresLegaux;
+import dev.sylvain.planning.service.analyse.StaffingAnalyzer.ReferentielManquant;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingRules;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.Hypothesis;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.StaffingSimulation;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.service.referentiel.TypologieItem;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.ProblemBuilder.Seats;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
+import java.util.concurrent.Semaphore;
 
 /**
  * The staffing need of the current edition — what {@code GET /api/staffing}
@@ -59,6 +64,32 @@ public class StaffingService {
                 referenceDataService.listTypologies(),
                 rules(),
                 StaffingAnalyzer.referentielsManquants(seats.stands(), seats.creneaux(), animateurs));
+    }
+
+    /**
+     * The « Et si… » panel: the bounds under hypotheses, each alone and all
+     * together, on copies of the seats and team — nothing is written, so it
+     * answers while a solve runs.
+     */
+    public StaffingSimulation simulate(List<Hypothesis> hypotheses) {
+        return StaffingSimulator.whileAlone(simulating, () -> simulateNow(hypotheses));
+    }
+
+    /** One simulation at a time on the instance (2 GB host): a second asker is turned away. */
+    private final Semaphore simulating = new Semaphore(1);
+
+    private StaffingSimulation simulateNow(List<Hypothesis> hypotheses) {
+        Seats seats = planningService.buildSeatsFromReferenceData();
+        List<TypologieItem> typologies = referenceDataService.listTypologies();
+        StaffingRules rules = rules();
+        List<Animateur> animateurs = referenceDataService.listAnimateurs();
+        List<ReferentielManquant> manquants =
+                StaffingAnalyzer.referentielsManquants(seats.stands(), seats.creneaux(), animateurs);
+        return StaffingSimulator.simulate(
+                seats,
+                animateurs,
+                hypotheses,
+                inputs -> staffingAnalyzer.analyze(inputs.postes(), inputs.animateurs(), typologies, rules, manquants));
     }
 
     /**
