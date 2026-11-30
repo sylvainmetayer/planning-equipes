@@ -56,7 +56,7 @@
       <app-imported-rows-filter [count]="ids.size" (cleared)="showAllRows()" />
     }
   </mat-card-actions>
-  <mat-card-content class="table-wrapper">
+  <mat-card-content class="table-wrapper grille-defilement">
     <app-filter-chips [chips]="chips()" (remove)="removeChip($event)" (clear)="clearChips()" />
     @if (selection.hasSelection()) {
       <app-bulk-actions-bar [count]="selection.count()" [disabled]="standsLocked()"
@@ -88,7 +88,7 @@
         <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@referentiel.field.code">Code</th>
         <td mat-cell *matCellDef="let stand">{{ stand.code }}</td>
       </ng-container>
-      <ng-container matColumnDef="nom">
+      <ng-container matColumnDef="nom" sticky>
         <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@common.nom">Nom</th>
         <td mat-cell *matCellDef="let stand">
           <a class="referentiel-nom" [routerLink]="['/stands', stand.id]" [queryParams]="ficheParams()">{{ stand.nom || stand.id }}</a>
@@ -146,7 +146,7 @@
                         (edit)="edit(stand)" (duplicate)="duplicate(stand)" (remove)="remove(stand)" />
         </td>
       </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: columns(); let i = index"
           [attr.data-row-index]="i" [attr.data-fiche]="row.id"
           [tabindex]="navigation.isCurrent(i) ? 0 : -1"

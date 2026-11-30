@@ -156,6 +156,26 @@ td.row-actions {
   background: inherit;
 }
 
+/* The same gutter on the left, for a name column held in place while the table
+   scrolls sideways (/stands, /animateurs): the checkboxes slide under it, and
+   would show through the card's padding without this. */
+.table-wrapper .mat-column-nom.mat-mdc-table-sticky::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 1rem;
+  background: inherit;
+  /* At rest it lies over the checkbox cell's padding: it must not catch its clicks. */
+  pointer-events: none;
+}
+
+.table-wrapper td.mat-column-nom.mat-mdc-table-sticky,
+.table-wrapper th.mat-column-nom.mat-mdc-table-sticky {
+  overflow: visible;
+}
+
 /* L'en-tête de cette colonne est vide : rien à tronquer, et le pseudo-élément
    ci-dessus a besoin de déborder. */
 .table-wrapper th.mat-column-actions,
