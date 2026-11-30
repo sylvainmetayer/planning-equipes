@@ -22,6 +22,17 @@ describe('errorMessage', () => {
   });
 });
 
+describe('errorMessage of the espace refusal during a calculation', () => {
+  it('words the sentence itself, from the code', () => {
+    const refusal = Object.assign(new Error('Message du serveur'), {
+      code: 'ENREGISTREMENT_IMPOSSIBLE',
+    });
+    expect(errorMessage(refusal)).toBe(
+      "Enregistrement impossible pour l'instant, réessayez dans quelques minutes.",
+    );
+  });
+});
+
 describe('errorPrefix', () => {
   it('puts the message behind the shared prefix', () => {
     expect(errorPrefix(new Error('Import refusé'))).toBe('Erreur : Import refusé');

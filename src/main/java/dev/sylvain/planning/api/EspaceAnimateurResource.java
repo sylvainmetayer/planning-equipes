@@ -17,6 +17,7 @@ import dev.sylvain.planning.service.espace.TeammateRequestService;
 import dev.sylvain.planning.service.espace.TeammateRequestService.NewCarpoolRequest;
 import dev.sylvain.planning.service.export.FormatPlanning;
 import dev.sylvain.planning.service.export.PlanningExportService;
+import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.publication.ConfirmationPlanningService;
 import dev.sylvain.planning.service.publication.PlanPublieService;
@@ -92,6 +93,8 @@ public class EspaceAnimateurResource {
 
     private final EspaceInstallation installation;
 
+    private final CurrentAction currentAction;
+
     @Inject
     public EspaceAnimateurResource(
             EspaceAccesService espaceAccesService,
@@ -106,7 +109,9 @@ public class EspaceAnimateurResource {
             TeammateRequestService teammateRequestService,
             SignalementAbsenceService signalementService,
             ContactsService contactsService,
-            EspaceInstallation installation) {
+            EspaceInstallation installation,
+            CurrentAction currentAction) {
+        this.currentAction = currentAction;
         this.installation = installation;
         this.espaceAccesService = espaceAccesService;
         this.espaceAnimateurService = espaceAnimateurService;
@@ -283,6 +288,23 @@ public class EspaceAnimateurResource {
     @EspaceSessionRequired
     public ContactsService.Saved saveContacts(ContactsAnimateur contacts) {
         return contactsService.saveOwn(animateurCourant(), contacts);
+    }
+
+    /** My own number on the fiche — nobody else's, and a colleague's espace never carries it. */
+    @GET
+    @Path("/{jeton}/telephone")
+    @EspaceSessionRequired
+    public ContactsService.TelephoneAnimateur telephone() {
+        return contactsService.telephoneOf(animateurCourant());
+    }
+
+    /** Corrects my number; 409 when the fiche was written since I read it, the history keeping the field name only. */
+    @PUT
+    @Path("/{jeton}/telephone")
+    @EspaceSessionRequired
+    public ContactsService.TelephoneAnimateur saveTelephone(ContactsService.TelephoneAnimateur telephone) {
+        currentAction.champsModifies(List.of("telephone"));
+        return contactsService.saveOwnTelephone(animateurCourant(), telephone);
     }
 
     /**

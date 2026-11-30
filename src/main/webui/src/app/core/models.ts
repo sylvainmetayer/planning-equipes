@@ -6343,6 +6343,12 @@ export interface ContactsEnregistres {
   avertissements: Avertissement[];
 }
 
+/** `/api/espace-animateur/{jeton}/telephone`: my own number on the fiche, and the stamp a save sends back. */
+export interface TelephoneAnimateur {
+  telephone: string | null;
+  modifieLe: string | null;
+}
+
 /** `GET /api/espace-animateur/{jeton}/notifications-push`: whether push is offered, and this person's devices. */
 export interface PushStateView {
   available: boolean;

@@ -43,6 +43,7 @@ public final class ChampsModifies {
         map.put("nom", Animateur::getNom);
         map.put("dateNaissance", Animateur::getDateNaissance);
         map.put("email", Animateur::getEmail);
+        map.put("telephone", Animateur::getTelephone);
         map.put("manager", Animateur::isManager);
         map.put("polyvalent", Animateur::isPolyvalent);
         map.put("competences", Animateur::getCompetences);
