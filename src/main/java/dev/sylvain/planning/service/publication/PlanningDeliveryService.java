@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
+import dev.sylvain.planning.service.export.PdfTheme;
 import dev.sylvain.planning.service.export.PlanningExportService;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository.StatutEnvoi;
@@ -12,6 +13,7 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -132,9 +134,9 @@ public class PlanningDeliveryService {
                 animateur.getEmail(),
                 animateur.getPrenom(),
                 planningExportService.lienEspaceAnimateur(planning, animateur.getId()),
-                MailService.PremierCreneau.of(PublicationDiffService.premiereVacation(planning, animateur.getId())
+                MailService.PremierCreneau.of(PublicationDiffService.firstVacation(planning, animateur.getId())
                         .orElse(null)),
                 pdf,
-                PlanningExportService.planningFileName(animateur.nomAffiche(), "pdf"));
+                MailService.planningAttachmentName(LocalDate.now(PdfTheme.EVENT_ZONE)));
     }
 }

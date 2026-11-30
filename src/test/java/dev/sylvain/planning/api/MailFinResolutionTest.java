@@ -53,11 +53,9 @@ class MailFinResolutionTest {
         assertThat(boite.getMailsSentTo(ADMIN)).hasSize(1);
         var mail = boite.getMailsSentTo(ADMIN).get(0);
         assertThat(mail.getSubject()).contains("Résolution terminée");
-        // The three facts asked for, and nothing else: edition, score, feasibility.
-        assertThat(mail.getText())
-                .contains("Édition : ")
-                .contains("Score : " + job.getString("result.diagnostic.score"))
-                .contains("Faisabilité : ");
+        // The facts asked for, in sentences and not as a raw score: edition, feasibility.
+        assertThat(mail.getText()).contains("Le calcul de « ").contains("est terminé");
+        assertThat(mail.getText()).doesNotContain(job.getString("result.diagnostic.score"));
         // Never nominative: this mail leaves the application unattended.
         assertThat(mail.getText()).doesNotContain("prenom");
     }

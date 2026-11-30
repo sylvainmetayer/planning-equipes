@@ -1,8 +1,10 @@
 package dev.sylvain.planning.service.espace;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.DemandeEchange;
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.StatutDemandeEchange;
 import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
@@ -10,6 +12,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.notification.Notification;
+import dev.sylvain.planning.service.publication.PublicationDiffService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.service.solve.PlanningService;
@@ -69,6 +72,8 @@ public class DemandeEchangeService {
      * policy lives in {@code NotificationDispatcher}, so a broken SMTP server
      * can never roll back a demande that was really submitted.
      */
+    private final ApplicationLinks links;
+
     private final Event<Notification> notifications;
 
     @Inject
@@ -79,6 +84,7 @@ public class DemandeEchangeService {
             PlanningService planningService,
             PlanningPersistenceService persistenceService,
             ReferenceDataService referenceDataService,
+            ApplicationLinks links,
             Event<Notification> notifications) {
         this.dataSource = dataSource;
         this.scope = scope;
@@ -86,6 +92,7 @@ public class DemandeEchangeService {
         this.planningService = planningService;
         this.persistenceService = persistenceService;
         this.referenceDataService = referenceDataService;
+        this.links = links;
         this.notifications = notifications;
     }
 
@@ -142,16 +149,24 @@ public class DemandeEchangeService {
         // propose seats to several of them, and each has to be asked for their
         // own agreement. The count is theirs alone, so nobody is told about
         // demandes addressed to someone else.
-        Map<String, Integer> parCible = new LinkedHashMap<>();
+        Map<String, List<DemandeEchange>> parCible = new LinkedHashMap<>();
         for (DemandeEchange demande : demandes) {
-            parCible.merge(demande.getCibleId(), 1, Integer::sum);
+            parCible.computeIfAbsent(demande.getCibleId(), unused -> new ArrayList<>())
+                    .add(demande);
         }
-        for (Map.Entry<String, Integer> sollicitation : parCible.entrySet()) {
+        Sieges sieges = new Sieges();
+        for (Map.Entry<String, List<DemandeEchange>> sollicitation : parCible.entrySet()) {
             notifications.fire(new Notification.TargetSolicited(
                     sollicitation.getKey(),
                     emailOf(sollicitation.getKey()),
                     nomComplet(demandeurId),
-                    sollicitation.getValue()));
+                    sollicitation.getValue().size(),
+                    sollicitation.getValue().stream()
+                            .map(demande -> new Notification.ProposedSwap(
+                                    sieges.libelle(demande.getCreneauId(), demande.getStandId()),
+                                    sieges.libelle(demande.getCreneauCibleId(), demande.getStandCibleId())))
+                            .toList(),
+                    espaceEchanges(sollicitation.getKey())));
         }
         return demandes;
     }
@@ -257,7 +272,8 @@ public class DemandeEchangeService {
                 demande.getDemandeurId(),
                 emailOf(demande.getDemandeurId()),
                 nomComplet(cibleId),
-                libelleCreneau(demande)));
+                new Sieges().libelle(demande.getCreneauId(), demande.getStandId()),
+                espaceEchanges(demande.getDemandeurId())));
         return demande;
     }
 
@@ -586,11 +602,47 @@ public class DemandeEchangeService {
         demande.setDecideLe(decideLe);
     }
 
-    private String libelleCreneau(DemandeEchange demande) {
-        return referenceDataService.listCreneaux().stream()
-                .filter(creneau -> creneau.getId() != null && creneau.getId().equals(demande.getCreneauId()))
-                .findFirst()
-                .map(creneau -> creneau.getDate() + " " + creneau.getHeureDebut() + "–" + creneau.getHeureFin())
+    /**
+     * « mardi 11/08, 14h-15h, Stand jeux » — the day, the hours and the stand of a seat; {@code null} when it
+     * names none. The timeslots and the stands are read once, when first asked, for as many seats as one
+     * request labels.
+     */
+    private final class Sieges {
+        private Map<Long, Creneau> creneaux;
+        private final Map<String, String> stands = new java.util.HashMap<>();
+
+        String libelle(Long creneauId, String standId) {
+            if (creneauId == null) {
+                return null;
+            }
+            if (creneaux == null) {
+                creneaux = new java.util.HashMap<>();
+                referenceDataService.listCreneaux().forEach(creneau -> creneaux.put(creneau.getId(), creneau));
+            }
+            Creneau creneau = creneaux.get(creneauId);
+            if (creneau == null) {
+                return null;
+            }
+            String stand = standId == null
+                    ? null
+                    : stands.computeIfAbsent(
+                            standId,
+                            id -> referenceDataService
+                                    .findStand(id)
+                                    .map(Stand::getNom)
+                                    .orElse(id));
+            return PublicationDiffService.libelleJour(creneau.getDate()) + ", "
+                    + PublicationDiffService.libelleHeure(creneau.getHeureDebut()) + "-"
+                    + PublicationDiffService.libelleHeure(creneau.getHeureFin())
+                    + (stand == null ? "" : ", " + stand);
+        }
+    }
+
+    /** The Échanges tab of somebody's espace, {@code null} without a public URL or a token. */
+    private String espaceEchanges(String animateurId) {
+        return referenceDataService
+                .findAnimateur(animateurId)
+                .flatMap(animateur -> links.espaceEchanges(animateur.getAccessToken()))
                 .orElse(null);
     }
 

@@ -3,11 +3,10 @@
 {#if prenom}
 <p style="margin:0 0 12px;">Bonjour {prenom},</p>
 {/if}
-<p style="margin:0 0 12px;">Votre planning a été publié et nous n'avons pas encore votre confirmation.</p>
-<p style="margin:0 0 12px;">Un clic suffit, depuis votre espace personnel : « J'ai lu et je serai là ».</p>
+<p style="margin:0 0 12px;">Merci de confirmer que vous avez bien lu votre planning{#if evenement} de {evenement}{/if}.</p>
 {#if lienEspace}
-<p style="margin:0 0 12px;"><a href="{lienEspace}" style="color:{accent};">{lienEspace}</a></p>
+{#include mail/bouton href=lienEspace libelle="Confirmer ma présence" /}
 {/if}
-<p style="margin:0;">Si quelque chose ne va pas sur ce planning, c'est le moment de le dire.</p>
+<p style="margin:0;">Un problème avec une date ? Dites-le depuis votre espace, ou répondez à ce mail.</p>
 {/body}
 {/include}

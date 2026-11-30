@@ -10,6 +10,7 @@ import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.publication.MailService;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
@@ -93,7 +94,8 @@ class EnvoiPlanningResourceTest {
         assertThat(mail.getSubject()).contains("Votre planning est prêt");
         assertThat(mail.getText()).contains("Bonjour Alice").contains("/animateur/" + tokenOf("MAIL-A"));
         assertThat(mail.getAttachments()).hasSize(1);
-        assertThat(mail.getAttachments().get(0).getName()).isEqualTo("planning-Alice-Martin.pdf");
+        assertThat(mail.getAttachments().get(0).getName())
+                .isEqualTo(MailService.planningAttachmentName(LocalDate.now()));
         assertThat(mail.getAttachments().get(0).getContentType()).isEqualTo("application/pdf");
     }
 

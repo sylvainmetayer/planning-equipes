@@ -31,6 +31,11 @@ import org.junit.jupiter.api.Test;
 class MailServiceTest {
 
     private final List<Mail> envoyes = new ArrayList<>();
+    private static final String LIEN = "https://planning.example.org/animateur/jeton-1";
+
+    /** 13:32 UTC, 14:32 in Paris in winter: the hour a code is said to stop working. */
+    private static final java.time.Instant EXPIRE = java.time.Instant.parse("2026-01-15T13:32:00Z");
+
     private final MailTemplates templates = MailTemplates.standalone(ProductName.neutral());
     private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
     private MailService service;
@@ -56,7 +61,7 @@ class MailServiceTest {
     /** Each send is counted under the template that wrote it, never under a recipient. */
     @Test
     void aSentMailIsCountedUnderItsTemplate() {
-        service.sendAccessCode("A1", "alice@example.org", "Alice", "042137");
+        service.sendAccessCode("A1", "alice@example.org", "Alice", "042137", LIEN, EXPIRE);
 
         assertThat(registry.get("planning.mail.sent")
                         .tag("template", "code-acces")
@@ -71,7 +76,7 @@ class MailServiceTest {
     void aFailedSendIsCountedAndStillPropagates() {
         MailService failing = failingService();
 
-        assertThatThrownBy(() -> failing.sendAccessCode("A1", "alice@example.org", "Alice", "042137"))
+        assertThatThrownBy(() -> failing.sendAccessCode("A1", "alice@example.org", "Alice", "042137", LIEN, EXPIRE))
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(registry.get("planning.mail.failures")
@@ -123,7 +128,7 @@ class MailServiceTest {
     /** The access code leaves in clear in the body, with how long it is valid. */
     @Test
     void theAccessCodeIsSentWithItsValidity() {
-        service.sendAccessCode("A1", "alice@example.org", "Alice", "042137");
+        service.sendAccessCode("A1", "alice@example.org", "Alice", "042137", LIEN, EXPIRE);
 
         assertThat(envoyes).hasSize(1);
         // The code stays out of the subject: it would show on a locked screen.
@@ -133,7 +138,8 @@ class MailServiceTest {
         assertThat(envoyes.get(0).getText())
                 .contains("Bonjour Alice")
                 .contains("042137")
-                .contains("10 minutes");
+                .contains("valable jusqu'à 14h32")
+                .contains("Ouvrir mon espace : " + LIEN);
     }
 
     /** No mail, no access: a failure to send the code must propagate. */
@@ -141,7 +147,7 @@ class MailServiceTest {
     void aFailedAccessCodeSendPropagatesToTheCaller() {
         service = failingService();
 
-        assertThatThrownBy(() -> service.sendAccessCode("A1", "alice@example.org", "Alice", "042137"))
+        assertThatThrownBy(() -> service.sendAccessCode("A1", "alice@example.org", "Alice", "042137", LIEN, EXPIRE))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -249,5 +255,11 @@ class MailServiceTest {
         assertThat(ProductName.neutral().subject(MailService.subjectChanged(List.of(mardi))))
                 .startsWith("Votre planning a changé")
                 .doesNotStartWith("Planning Équipes");
+    }
+
+    @Test
+    void theAttachmentIsDatedAsciiAndNamesNobody() {
+        assertThat(MailService.planningAttachmentName(LocalDate.of(2026, 8, 11)))
+                .isEqualTo("planning-2026-08-11.pdf");
     }
 }

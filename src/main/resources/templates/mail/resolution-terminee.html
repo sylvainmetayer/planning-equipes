@@ -1,12 +1,9 @@
 {#include mail/layout}
+{#apercu}{#if faisable}Le planning de « {edition} » est faisable.{#else}Le planning de « {edition} » n'est pas utilisable en l'état.{/if}{/apercu}
 {#body}
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;font-size:15px;">
-<tr><td style="padding:2px 12px 2px 0;color:{muted};">Édition</td><td style="padding:2px 0;">{edition}</td></tr>
-<tr><td style="padding:2px 12px 2px 0;color:{muted};">Score</td><td style="padding:2px 0;">{#if score}{score}{#else}non mesuré{/if}</td></tr>
-<tr><td style="padding:2px 12px 2px 0;color:{muted};">Faisabilité</td><td style="padding:2px 0;">{#if faisable}toutes les règles impératives sont tenues{#else}<strong>au moins une règle impérative n'est pas tenue</strong> — le planning n'est pas utilisable en l'état{/if}</td></tr>
-</table>
 {#if lien}
-{#include mail/bouton href=lien libelle="Voir les contraintes en défaut" /}
+{#include mail/bouton href=lien libelle="Voir le détail des règles" /}
 {/if}
+<p style="margin:0;">Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles impératives sont tenues.{#else}<strong>le planning n'est pas utilisable en l'état</strong>, au moins une règle impérative n'est pas tenue.{/if}</p>
 {/body}
 {/include}

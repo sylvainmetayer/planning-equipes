@@ -71,7 +71,9 @@ class RelanceConfirmationMailTest {
         assertThat(partage.subject()).contains("Merci de confirmer votre planning");
         assertThat(partage.text())
                 .contains("Bonjour Alice,")
-                .contains("J'ai lu et je serai là")
-                .contains(LIEN);
+                .contains("Merci de confirmer que vous avez bien lu votre planning")
+                .contains("Confirmer ma présence : " + LIEN)
+                .contains("Un problème avec une date ?");
+        assertThat(partage.html()).contains("Confirmer ma présence</a>");
     }
 }

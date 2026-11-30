@@ -297,7 +297,7 @@ public class PublicationDiffService {
     }
 
     /** The seat an animateur starts with, from the plan: what a first mail says before the attachment is opened. */
-    public static java.util.Optional<Vacation> premiereVacation(PlanningEvenement planning, String animateurId) {
+    public static java.util.Optional<Vacation> firstVacation(PlanningEvenement planning, String animateurId) {
         return vacationsByAnimateur(planning).getOrDefault(animateurId, List.of()).stream()
                 .filter(vacation -> vacation.date() != null)
                 .min(java.util.Comparator.comparing(Vacation::date)

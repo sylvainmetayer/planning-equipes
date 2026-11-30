@@ -1,6 +1,9 @@
 {#include mail/layout}
 {#body}
-<p style="margin:0 0 12px;">{cible} a décliné votre demande d'échange{#if libelleCreneau} (créneau {libelleCreneau}){/if}.</p>
-<p style="margin:0;">Vous pouvez proposer l'échange à quelqu'un d'autre depuis votre espace.</p>
+<p style="margin:0 0 12px;">{cible} a décliné votre demande d'échange{#if libelleCreneau} ({libelleCreneau}){/if}.</p>
+<p style="margin:0 0 12px;">Vous pouvez proposer l'échange à quelqu'un d'autre depuis votre espace.</p>
+{#if lienEspace}
+{#include mail/bouton href=lienEspace libelle="Voir mes échanges" /}
+{/if}
 {/body}
 {/include}

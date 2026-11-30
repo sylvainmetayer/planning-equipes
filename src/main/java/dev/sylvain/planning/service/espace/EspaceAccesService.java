@@ -65,6 +65,8 @@ public class EspaceAccesService {
 
     private final CodeRequestLimiter limiteurDemandesCode;
 
+    private final ApplicationLinks links;
+
     /** A demo instance (ADR 0130): no mail leaves, so the code is handed back to whoever holds the link. */
     private final boolean demoInstance;
 
@@ -76,6 +78,7 @@ public class EspaceAccesService {
             ReferenceDataService referenceDataService,
             MailService mailService,
             CodeRequestLimiter limiteurDemandesCode,
+            ApplicationLinks links,
             @ConfigProperty(name = "planning.demo-instance", defaultValue = "false") boolean demoInstance) {
         this.dataSource = dataSource;
         this.scope = scope;
@@ -83,6 +86,7 @@ public class EspaceAccesService {
         this.referenceDataService = referenceDataService;
         this.mailService = mailService;
         this.limiteurDemandesCode = limiteurDemandesCode;
+        this.links = links;
         this.demoInstance = demoInstance;
     }
 
@@ -137,6 +141,7 @@ public class EspaceAccesService {
             throw new TooManyRequests(verdict.secondsBeforeNextTry());
         }
         String code = String.format("%06d", random.nextInt(1_000_000));
+        Instant expireLe = Instant.now().plus(VALIDITE_CODE);
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement ps = scope.prepareScoped(connection, """
                         INSERT INTO espace_acces (edition_id, animateur_id, code_hash, expire_le, tentatives_restantes)
@@ -146,7 +151,7 @@ public class EspaceAccesService {
                         tentatives_restantes = EXCLUDED.tentatives_restantes""")) {
             ps.setString(2, animateurId);
             ps.setString(3, Sha256.hex(code + animateur.getAccessToken()));
-            ps.setTimestamp(4, Timestamp.from(Instant.now().plus(VALIDITE_CODE)));
+            ps.setTimestamp(4, Timestamp.from(expireLe));
             ps.setInt(5, TENTATIVES_MAX);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -156,7 +161,13 @@ public class EspaceAccesService {
         // valid code behind that the animateur never received? It does — but a
         // replaced code is strictly safer than the previous one, and the next
         // request will replace it again. The send failure itself propagates.
-        mailService.sendAccessCode(animateurId, animateur.getEmail(), animateur.getPrenom(), code);
+        mailService.sendAccessCode(
+                animateurId,
+                animateur.getEmail(),
+                animateur.getPrenom(),
+                code,
+                links.espaceAnimateur(animateur.getAccessToken()).orElse(null),
+                expireLe);
         return new CodeEnvoye(mask(animateur.getEmail()), demoInstance ? code : null);
     }
 

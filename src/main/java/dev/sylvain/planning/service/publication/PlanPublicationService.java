@@ -10,6 +10,7 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
+import dev.sylvain.planning.service.export.PdfTheme;
 import dev.sylvain.planning.service.export.PlanningExportService;
 import dev.sylvain.planning.service.notification.JournalNotificationsRepository;
 import dev.sylvain.planning.service.publication.PublicationDiffService.ChangementAnimateur;
@@ -29,6 +30,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -657,7 +659,7 @@ public class PlanPublicationService {
                     destinataire.animateurId(),
                     destinataire.email(),
                     pdf,
-                    PlanningExportService.planningFileName(destinataire.nomAffiche(), "pdf"),
+                    MailService.planningAttachmentName(LocalDate.now(PdfTheme.EVENT_ZONE)),
                     new MailService.PlanningPublie(
                             animateur == null ? null : animateur.getPrenom(),
                             planningExportService.lienEspaceAnimateur(planning, destinataire.animateurId()),
@@ -671,7 +673,7 @@ public class PlanPublicationService {
                                     destinataire.animateurId())),
                             destinataire.jours(),
                             MailService.PremierCreneau.of(
-                                    PublicationDiffService.premiereVacation(planning, destinataire.animateurId())
+                                    PublicationDiffService.firstVacation(planning, destinataire.animateurId())
                                             .orElse(null))));
             return new Issue(StatutEnvoi.ENVOYE, null);
         } catch (RuntimeException e) {

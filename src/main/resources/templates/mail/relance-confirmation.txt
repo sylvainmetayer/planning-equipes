@@ -2,12 +2,10 @@
 Bonjour {prenom},
 
 {/if}
-Votre planning a été publié et nous n'avons pas encore votre confirmation.
-
-Un clic suffit, depuis votre espace personnel : « J'ai lu et je serai là ».
+Merci de confirmer que vous avez bien lu votre planning{#if evenement} de {evenement}{/if}.
 {#if lienEspace}
 
-{lienEspace}
+Confirmer ma présence : {lienEspace}
 {/if}
 
-Si quelque chose ne va pas sur ce planning, c'est le moment de le dire.
+Un problème avec une date ? Dites-le depuis votre espace, ou répondez à ce mail.

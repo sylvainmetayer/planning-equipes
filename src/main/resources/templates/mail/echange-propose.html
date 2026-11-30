@@ -1,6 +1,14 @@
 {#include mail/layout}
 {#body}
-<p style="margin:0 0 12px;">{demandeur} vous propose {#if nombre == 1}un échange de créneau{#else}{nombre} échanges de créneaux{/if}.</p>
-<p style="margin:0;">Acceptez ou déclinez depuis votre espace personnel (lien imprimé sur votre planning PDF), onglet Échanges : votre accord est nécessaire avant que l'organisation ne tranche.</p>
+<p style="margin:0 0 12px;">{demandeur} vous propose {#if nombre == 1}un échange de créneau{#else}{nombre} échanges de créneaux{/if} :</p>
+<ul style="margin:0 0 12px;padding-left:20px;">
+{#for echange in echanges}
+<li style="margin:0 0 4px;">{#if echange.offre}{echange.offre}{#else}un de ses créneaux{/if}{#if echange.contre}, contre le vôtre : {echange.contre}{/if}</li>
+{/for}
+</ul>
+<p style="margin:0 0 12px;">Votre accord est nécessaire avant que l'organisation ne tranche : acceptez ou déclinez depuis votre espace.</p>
+{#if lienEspace}
+{#include mail/bouton href=lienEspace libelle="Répondre à la demande" /}
+{/if}
 {/body}
 {/include}

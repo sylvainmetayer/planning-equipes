@@ -19,6 +19,7 @@ import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,9 @@ public class MailTemplates {
     /** Content id of the inlined logo, referenced as {@code cid:} by the layout. */
     static final String LOGO_CID = "logo@planning-equipes";
 
+    /** The instance's wall clock, which an hour written in a mail is read on. */
+    private final ZoneId zone;
+
     private final Engine engine;
 
     private final ProductName productName;
@@ -77,8 +81,10 @@ public class MailTemplates {
             ParametresService parametres,
             @ConfigProperty(name = "quarkus.mailer.from") Optional<String> from,
             @ConfigProperty(name = "planning.mail.from-name") Optional<String> fromName,
-            @ConfigProperty(name = "planning.mail.reply-to") Optional<String> replyTo) {
+            @ConfigProperty(name = "planning.mail.reply-to") Optional<String> replyTo,
+            @ConfigProperty(name = "planning.notifications.zone", defaultValue = "Europe/Paris") String zone) {
         this(
+                ZoneId.of(zone),
                 engine,
                 productName,
                 MailBranding.of(config),
@@ -92,11 +98,13 @@ public class MailTemplates {
     }
 
     private MailTemplates(
+            ZoneId zone,
             Engine engine,
             ProductName productName,
             MailBranding branding,
             Supplier<ContactOrganisation> contact,
             MailSender sender) {
+        this.zone = zone;
         this.engine = engine;
         this.productName = productName;
         this.branding = branding;
@@ -115,7 +123,11 @@ public class MailTemplates {
 
     public static MailTemplates standalone(
             ProductName productName, MailBranding branding, Supplier<ContactOrganisation> contact, MailSender sender) {
-        return new MailTemplates(standaloneEngine(), productName, branding, contact, sender);
+        return new MailTemplates(ZoneId.of("Europe/Paris"), standaloneEngine(), productName, branding, contact, sender);
+    }
+
+    public ZoneId zone() {
+        return zone;
     }
 
     /**
