@@ -1090,6 +1090,52 @@ describe('AdminShell', () => {
       vi.restoreAllMocks();
     });
 
+    // The régie's shared computer: the next person reads nothing of the
+    // previous one — no draft, no message naming somebody, in any storage.
+    it('leaves no name, first name nor birth date in the browser after the logout', async () => {
+      vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign: vi.fn() });
+      localStorage.setItem(
+        'planning-equipes.notifications.ed-2025',
+        JSON.stringify([{ title: 'Jeanne Martin est marquée absente' }]),
+      );
+      const shell = createShell();
+      TestBed.inject(NotificationService).notify({
+        title: 'Jeanne Martin est marquée absente',
+        titreJournal: 'A7 est marqué absent',
+        silent: true,
+      });
+      writeDraft(draftLocal, 'planning-equipes.brouillon.stand.ed-1#s1', { nom: 'Martin' }, null);
+      writeDraft(
+        draftSession,
+        'planning-equipes.brouillon.animateur.ed-1#A7',
+        { nom: 'Martin', prenom: 'Jeanne', dateNaissance: '2009-04-02' },
+        null,
+      );
+
+      await shell['logout']();
+
+      const kept = [
+        JSON.stringify({ ...localStorage }),
+        JSON.stringify({ ...sessionStorage }),
+        JSON.stringify([...draftLocal.entries]),
+        JSON.stringify([...draftSession.entries]),
+      ].join();
+      for (const personal of ['Martin', 'Jeanne', '2009-04-02']) {
+        expect(kept).not.toContain(personal);
+      }
+      vi.restoreAllMocks();
+    });
+
+    it('empties the log when another tab logs out', () => {
+      createShell();
+      const notifications = TestBed.inject(NotificationService);
+      notifications.push('info', 'A7 est marqué absent');
+
+      busTarget.dispatchEvent(new MessageEvent('message', { data: 'logout' }));
+
+      expect(notifications.notifications()).toEqual([]);
+    });
+
     // Leaving the user stuck on a shell whose session is already gone would be
     // worse than leaving anyway.
     it('leaves even when the server refuses the logout', async () => {

@@ -3,8 +3,11 @@
 //
 // A chrome preference, on the model of `news-seen`: this browser's, never
 // shared, harmless when lost — a lost visit simply counts nothing as new.
+// Kept per edition: reading 2025's requests says nothing of 2026's.
 // Nothing here may throw: a refused storage (private mode, quota, a blocked
 // site) reads as a first visit.
+
+import { editionScopedKey } from './edition-courante';
 
 export { defaultNavStorage as defaultVisitStorage } from './nav-collapse';
 
@@ -13,12 +16,16 @@ type VisitStorage = Pick<Storage, 'getItem' | 'setItem'> | null;
 const PREFIX = 'planning-equipes.derniere-visite.';
 
 /** The previous visit of `screen`, as an ISO instant, or null on a first visit. */
-export function readLastVisit(storage: VisitStorage, screen: string): string | null {
+export function readLastVisit(
+  storage: VisitStorage,
+  screen: string,
+  scope: (base: string) => string = editionScopedKey,
+): string | null {
   if (!storage) {
     return null;
   }
   try {
-    const value = storage.getItem(PREFIX + screen);
+    const value = storage.getItem(scope(PREFIX + screen));
     return value && !Number.isNaN(Date.parse(value)) ? value : null;
   } catch {
     return null;
@@ -26,12 +33,17 @@ export function readLastVisit(storage: VisitStorage, screen: string): string | n
 }
 
 /** Records this visit of `screen`. */
-export function writeLastVisit(storage: VisitStorage, screen: string, instant: string): void {
+export function writeLastVisit(
+  storage: VisitStorage,
+  screen: string,
+  instant: string,
+  scope: (base: string) => string = editionScopedKey,
+): void {
   if (!storage) {
     return;
   }
   try {
-    storage.setItem(PREFIX + screen, instant);
+    storage.setItem(scope(PREFIX + screen), instant);
   } catch {
     // Nothing to do: the next visit counts from further back, that is all.
   }

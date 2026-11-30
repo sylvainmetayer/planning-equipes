@@ -512,8 +512,8 @@ describe('ReferenceCrudService', () => {
 
     /**
      * The confirmation is never logged, so it may name the person; the
-     * notification is copied into a `localStorage` log that outlives the
-     * logout, so it names the id instead (site/src/docs/installer/rgpd.md §7).
+     * notification is copied into a `localStorage` log that stays until the
+     * next logout, so it names the id instead (site/src/docs/installer/rgpd.md §7).
      */
     it('keeps a personal name out of the notification of a deletion', async () => {
       await service.remove('animateurs', 'A1', 'Animateur', {

@@ -53,7 +53,7 @@ describe('NotificationService', () => {
   });
 
   /**
-   * The log is written to `localStorage` and outlives the logout, so a sentence
+   * The log is written to `localStorage` and stays until the next logout, so a sentence
    * that may be shown is not always a sentence that may be kept — a warning
    * naming a minor, typically (site/src/docs/installer/rgpd.md §7).
    */
@@ -77,6 +77,35 @@ describe('NotificationService', () => {
     TestBed.resetTestingModule();
     const { service: relu } = configure();
     expect(relu.notifications()[0].message).toBe('off day 2027-08-15');
+  });
+
+  it('keeps titreJournal in the log while the snack bar shows the title naming somebody', () => {
+    const { service, snackBar } = configure();
+
+    service.notify({
+      title: 'Jean Dupont est marqué absent',
+      titreJournal: 'A12 est marqué absent',
+    });
+
+    expect(snackBar.open).toHaveBeenCalledWith(
+      'Jean Dupont est marqué absent',
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(service.notifications()[0].title).toBe('A12 est marqué absent');
+    expect(JSON.stringify(localStorage)).not.toContain('Dupont');
+  });
+
+  it('forgetAll() empties the log of every edition, in memory and in the browser', () => {
+    localStorage.setItem('planning-equipes.notifications.ed-2025', '[{"title":"x"}]');
+    localStorage.setItem('planning-equipes.locale', 'en');
+    const { service } = configure();
+    service.push('info', 'A');
+
+    service.forgetAll();
+
+    expect(service.notifications()).toEqual([]);
+    expect(Object.keys(localStorage)).toEqual(['planning-equipes.locale']);
   });
 
   /**
