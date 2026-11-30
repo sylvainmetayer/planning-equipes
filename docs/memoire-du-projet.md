@@ -1,11 +1,10 @@
 # Mémoire du projet
 
-Ce dépôt s'ouvre sur un commit unique. Les six cents commits qui l'ont
-précédé — développement privé de juillet et août 2026 — ne le suivent pas :
-leurs messages citaient un client, des jeux de données réels et un backlog
-qui reste fermé.
+L'historique de ce dépôt commence le 18 juillet 2026. Ses six cents premiers
+commits, ceux de juillet et d'août 2026, sont là, mais personne ne les relira
+un par un.
 
-Ce document retient ce que cet historique portait et que le code ne dit pas.
+Ce document retient ce que ces deux mois portaient et que le code ne dit pas.
 
 Il ne remplace rien. [`decisions/`](decisions/README.md) porte les décisions
 d'architecture, une par fichier ; [`docs/`](README.md) décrit ce que le système
