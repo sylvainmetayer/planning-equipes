@@ -9,6 +9,11 @@
   font: var(--mat-sys-body-small);
 }
 
+/* « Légende » at the end of the table's line. */
+.jour-table-legende-bouton {
+  margin-left: auto;
+}
+
 .jour-table-verrou {
   display: inline-flex;
   align-items: center;

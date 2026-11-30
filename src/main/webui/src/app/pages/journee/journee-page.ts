@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { ongletHote } from '../../core/onglet-hote';
@@ -49,7 +50,7 @@ import { CalendarDayView, FiltreSieges, readFiltreSieges } from '../calendar-day
 import { readInstant } from '../carte-jour/carte-jour';
 import { CarteJourView } from '../carte-jour/carte-jour-vue';
 import { PorteeCharge, readPorteeCharge } from '../carte-jour/charge-emplacement';
-import { ConsigneLigne } from './consigne-ligne';
+import { ConsigneLigne, peutPoserConsigne } from './consigne-ligne';
 import { MiniMois } from './mini-mois';
 import { RelectureBarre } from './relecture-barre';
 import { RailJourView, RailVue } from '../rail-jour/rail-jour-vue';
@@ -185,6 +186,7 @@ interface Option {
     MatButtonModule,
     MatButtonToggleModule,
     MatIconModule,
+    MatMenuModule,
     MatProgressBarModule,
     RouterLink,
     NewWindowLink,
@@ -501,6 +503,15 @@ export class JourneePage implements OnInit {
 
   /** The ISO date of the day on screen, which is what a reading names; null on an undated day. */
   protected readonly dateCourante = computed(() => this.jourCourant()?.date ?? null);
+  /** « Plus » offers to lay a consigne on the day on screen when it is free of one and still to come. */
+  protected readonly peutPoserConsigne = computed(() => {
+    const date = this.dateCourante();
+    return (
+      date !== null &&
+      this.consignes.consigneOf(date) === null &&
+      peutPoserConsigne(date, this.consignes.aujourdhui())
+    );
+  });
   /** What the page says after a reading was recorded or withdrawn. */
   protected readonly message = signal('');
 

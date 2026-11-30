@@ -8,6 +8,7 @@ import {
   linkedSignal,
   model,
   output,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -95,6 +96,9 @@ export class RailJourView {
   readonly openSeatId = input<string | null>(null);
   /** A shift was clicked: the page opens the Siège panel on its seat. */
   readonly seatSelected = output<string>();
+
+  /** « Légende »: the legend and the keyboard help, folded by default. */
+  protected readonly legendeOuverte = signal(false);
 
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
 
