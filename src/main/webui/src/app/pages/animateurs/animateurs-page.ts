@@ -420,6 +420,7 @@ export class AnimateursPage implements OnInit {
       return true;
     },
     announcer: inject(LiveAnnouncer),
+    label: (animateur: Animateur) => `${animateur.prenom ?? ''} ${animateur.nom ?? ''}`.trim(),
     injector: inject(Injector),
   });
 

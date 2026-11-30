@@ -115,6 +115,8 @@ export interface TableNavigationOptions<TRow, TId extends SelectionId> {
   readonly open?: (row: TRow) => boolean;
   /** Speaks the new selection state of a row, since the row cannot carry it. */
   readonly announcer?: RowAnnouncer;
+  /** What that announcement calls the row — the name its « Sélectionner » box says; its id without it. */
+  readonly label?: (row: TRow) => string;
   /**
    * The page's injector: given, the controls of every row but the current one
    * leave the tab order after each render, so Tab crosses the table in the
@@ -297,7 +299,13 @@ export class TableNavigation<TRow, TId extends SelectionId> {
         this.anchorOn(index);
         const id = this.options.id(row);
         selection.toggle(id);
-        this.options.announcer?.announce(this.selectionMessage(selection.isSelected(id)));
+        this.options.announcer?.announce(
+          this.selectionMessage(
+            this.options.label?.(row) ?? String(id),
+            selection.isSelected(id),
+            selection.count(),
+          ),
+        );
         return;
       }
       default:
@@ -318,14 +326,14 @@ export class TableNavigation<TRow, TId extends SelectionId> {
   }
 
   /**
-   * What Space just did to the row, for the live region. Built in a method and
+   * What Space just did to the row, and the total it leaves, for the live region. Built in a method and
    * never at module scope: `$localize` only resolves once `main.ts` has loaded
    * the translations.
    */
-  private selectionMessage(selected: boolean): string {
+  private selectionMessage(ligne: string, selected: boolean, count: number): string {
     return selected
-      ? $localize`:@@bulk.rowChecked:Ligne cochée.`
-      : $localize`:@@bulk.rowUnchecked:Ligne décochée.`;
+      ? $localize`:@@bulk.rowCheckedNamed:${ligne}:ligne: coché — ${count}:count: sélectionné(s)`
+      : $localize`:@@bulk.rowUncheckedNamed:${ligne}:ligne: décoché — ${count}:count: sélectionné(s)`;
   }
 
   private anchorOn(index: number): void {

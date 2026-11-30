@@ -20,7 +20,7 @@ function monter(data: ConfirmData) {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      { provide: MatDialogRef, useValue: { close } },
+      { provide: MatDialogRef, useValue: { close, id: 'confirm-dialog-7' } },
       { provide: MAT_DIALOG_DATA, useValue: data },
     ],
   });
@@ -69,6 +69,31 @@ describe('ConfirmDialog', () => {
       'Action irréversible.',
       'Référencé par 42 affectation(s).',
     ]);
+  });
+
+  /**
+   * A screen reader reads the message as the dialog's description, and the
+   * count arriving later inside a region that was live from the opening.
+   */
+  it('is described by its message, and speaks the detail when it lands', async () => {
+    let repondre: (text: string) => void = () => undefined;
+    const detail = new Promise<string>((resolve) => {
+      repondre = resolve;
+    });
+    const { fixture, racine } = monter({ title: 't', message: 'Action irréversible.', detail });
+
+    expect(racine.querySelector('#confirm-dialog-7-message')!.textContent!.trim()).toBe(
+      'Action irréversible.',
+    );
+    const region = racine.querySelector('[role="status"]')!;
+    expect(region.textContent!.trim()).toBe('');
+
+    repondre('Référencé par 42 affectation(s).');
+    await detail;
+    fixture.detectChanges();
+
+    expect(racine.querySelector('[role="status"]')).toBe(region);
+    expect(region.textContent!.trim()).toBe('Référencé par 42 affectation(s).');
   });
 
   /** The count informs, it never blocks: a failed lookup just leaves it out. */
@@ -200,6 +225,14 @@ describe('ConfirmService', () => {
       message: 'Irréversible.',
       danger: true,
     });
+  });
+
+  it('opens the dialog described by its message', async () => {
+    fermeAvec(true);
+    await service.ask({ title: 't', message: 'm' });
+
+    const config = dialog.open.mock.calls[0][1];
+    expect(config.ariaDescribedBy).toBe(`${config.id}-message`);
   });
 
   it('answers the state of the box once confirmed, and null otherwise', async () => {

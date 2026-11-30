@@ -44,11 +44,12 @@ describe('BulkActionsBar', () => {
     fixture = TestBed.createComponent(BulkActionsBar);
   });
 
-  it('announces how many rows are selected, as a live region', () => {
+  it('announces how many rows are selected, and only that, as a live region', () => {
     rendre({ count: 12 });
 
-    expect(racine().querySelector('.bulk-bar')!.getAttribute('role')).toBe('status');
-    expect(racine().querySelector('.bulk-bar-count')!.textContent!.trim()).toBe(
+    // The count alone is live: a bar-wide region re-read every button.
+    expect(racine().querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(racine().querySelector('[role="status"]')!.textContent!.trim()).toBe(
       '12 élément(s) sélectionné(s)',
     );
   });

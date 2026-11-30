@@ -47,16 +47,26 @@ export interface ConfirmOption {
 /** `true` confirmed, `false` the cancel button, `null` dismissed (Escape, backdrop). */
 export type ConfirmResult = boolean | null;
 
+/** The id of the message a dialog of id `dialogId` is described by. */
+function confirmMessageId(dialogId: string): string {
+  return `${dialogId}-message`;
+}
+
+let nextDialogId = 0;
+
 @Component({
   selector: 'app-confirm-dialog',
   imports: [MatDialogModule, MatButtonModule, MatCheckboxModule],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>
-      <p>{{ data.message }}</p>
-      @if (detail(); as texte) {
-        <p>{{ texte }}</p>
-      }
+      <p [id]="messageId">{{ data.message }}</p>
+      <!-- Live from the opening, so the count is spoken when it lands. -->
+      <div role="status">
+        @if (detail(); as texte) {
+          <p>{{ texte }}</p>
+        }
+      </div>
       @if (data.option; as option) {
         <mat-checkbox [checked]="optionChecked()" (change)="optionChecked.set($event.checked)">
           {{ option.label }}
@@ -90,6 +100,8 @@ export class ConfirmDialog {
   protected readonly data = inject<ConfirmData>(MAT_DIALOG_DATA);
   protected readonly defaultConfirmLabel = $localize`:@@confirmDialog.confirm:Confirmer`;
   protected readonly defaultCancelLabel = $localize`:@@confirmDialog.cancel:Annuler`;
+  /** The message is the dialog's description: {@link ConfirmService} opens it described by this id. */
+  protected readonly messageId = confirmMessageId(this.dialogRef.id);
   /** Empty until {@link ConfirmData.detail} resolves, and after it rejects. */
   protected readonly detail = signal('');
   /** The box of {@link ConfirmData.option}, read by the service once the dialog closes. */
@@ -138,8 +150,11 @@ export class ConfirmService {
   }
 
   private openRef(data: ConfirmData) {
+    const id = `confirm-dialog-${nextDialogId++}`;
     return this.dialog.open<ConfirmDialog, ConfirmData, ConfirmResult>(ConfirmDialog, {
       data,
+      id,
+      ariaDescribedBy: confirmMessageId(id),
       width: '32rem',
       autoFocus: 'dialog',
     });

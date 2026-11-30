@@ -140,6 +140,32 @@ describe('NotificationService', () => {
     expect(service.notifications()[0].title).toBe('Saved');
   });
 
+  /**
+   * « Calcul terminé — Voir le résultat » used to vanish in nine seconds, out
+   * of reach of the keyboard: a message carrying an action stays until it is
+   * closed, and the history keeps the action — a label, a route and ids, the
+   * title kept being the one that names nobody.
+   */
+  it('keeps a message carrying a lien open, and its lien in the history', () => {
+    const openFromComponent = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        NotificationService,
+        { provide: MatSnackBar, useValue: { open: vi.fn(), openFromComponent } },
+      ],
+    });
+    const service = TestBed.inject(NotificationService);
+    const lien = { route: '/journee', queryParams: { onglet: 'calculer' }, libelle: 'Voir' };
+
+    service.notify({ title: 'Calcul de Léa terminé', titreJournal: 'Calcul terminé', lien });
+
+    expect(openFromComponent.mock.calls[0][1].duration).toBeUndefined();
+    expect(service.notifications()[0]).toMatchObject({ title: 'Calcul terminé', lien });
+    const cle = Object.keys(localStorage).find((key) => key.includes('notifications'))!;
+    expect(JSON.parse(localStorage.getItem(cle)!)[0].lien).toEqual(lien);
+  });
+
   it('notify() without a lien keeps the plain bar and its « Fermer » action', () => {
     const openFromComponent = vi.fn();
     const open = vi.fn();

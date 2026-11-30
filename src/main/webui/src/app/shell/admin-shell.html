@@ -1,8 +1,11 @@
 <a class="skip-link" href="#contenu" (click)="focusContenu($event)" i18n="@@shell.skipToContent">Aller au contenu</a>
 
+<!-- The page's banner: the bar and the edition's band, one landmark. -->
+<header class="app-header">
 <mat-toolbar class="app-toolbar">
   <app-brand-logo />
-  <button matIconButton i18n-aria-label="@@shell.toggleNav" aria-label="Afficher/masquer la navigation" (click)="toggleDrawer()">
+  <button matIconButton i18n-aria-label="@@shell.toggleNav" aria-label="Afficher/masquer la navigation" (click)="toggleDrawer()"
+          aria-controls="app-drawer" [attr.aria-expanded]="drawerOpen()">
     <mat-icon>menu</mat-icon>
   </button>
   <span class="app-title" i18n="@@shell.title">Planning</span>
@@ -92,9 +95,25 @@
     </button>
   </mat-menu>
 </mat-toolbar>
+  <!-- At most one band above the content: the one state that must not be
+       forgotten open, or the read-only notice. -->
+  @if (editions.structureDebloquee()) {
+    <div class="app-bandeau" role="status" data-bandeau="structure-debloquee">
+      <mat-icon aria-hidden="true">lock_open</mat-icon>
+      <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et lieux se modifient. La publication suivante la refige.</span>
+      @if (!lectureSeule()) {
+        <button matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
+                i18n="@@phase.refiger.geste">Refiger</button>
+      }
+    </div>
+  }
+  @if (lectureSeule() && editions.courant(); as edition) {
+    <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Vous consultez « {{ edition.nom }} » en lecture seule : rien ne s'y modifie ni ne s'y calcule.</p>
+  }
+</header>
 
 <mat-sidenav-container class="app-shell">
-  <mat-sidenav class="app-drawer" [mode]="drawerMode()" [opened]="drawerOpen()"
+  <mat-sidenav id="app-drawer" class="app-drawer" [mode]="drawerMode()" [opened]="drawerOpen()"
                (openedChange)="drawerOpen.set($event)">
     <nav i18n-aria-label="@@shell.navLabel" aria-label="Navigation principale">
       <div class="nav-toolbar">
@@ -168,21 +187,6 @@
   </mat-sidenav>
 
   <mat-sidenav-content #zoneDefilante>
-    <!-- At most one band above the content: the one state that must not be
-         forgotten open, or the read-only notice. -->
-    @if (editions.structureDebloquee()) {
-      <div class="app-bandeau" role="status" data-bandeau="structure-debloquee">
-        <mat-icon aria-hidden="true">lock_open</mat-icon>
-        <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et lieux se modifient. La publication suivante la refige.</span>
-        @if (!lectureSeule()) {
-          <button matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
-                  i18n="@@phase.refiger.geste">Refiger</button>
-        }
-      </div>
-    }
-    @if (lectureSeule() && editions.courant(); as edition) {
-      <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Vous consultez « {{ edition.nom }} » en lecture seule : rien ne s'y modifie ni ne s'y calcule.</p>
-    }
     <main id="contenu" class="app-page" tabindex="-1" #contenu>
       <router-outlet />
     </main>

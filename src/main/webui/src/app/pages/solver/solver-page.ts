@@ -366,6 +366,13 @@ export class SolverPage implements OnInit {
     return $localize`:@@solver.faisable.depuis:Plan faisable depuis ${formatDuration(depuis)}:duree: : le calcul améliore maintenant la qualité (équité, souhaits, continuité).`;
   });
 
+  /** What the live region says once the running plan turns feasible — no ticking duration in it. */
+  protected readonly annonceFaisable = computed(() =>
+    this.planFaisableDepuis()
+      ? $localize`:@@solver.faisable.annonce:Plan faisable : « Arrêter et garder ce plan » le garde dès maintenant.`
+      : '',
+  );
+
   protected readonly resolution = inject(PlanningResolutionStore);
   /** When the persisted plan was solved: what « Corriger » shows the changes since. */
   private readonly solvedAt = computed(() => this.resolution.resolution()?.resoluLe ?? '');

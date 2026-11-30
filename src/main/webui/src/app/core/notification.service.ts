@@ -49,14 +49,16 @@ export interface NotifyOptions {
    */
   messageJournal?: string;
   variant?: ToastVariant;
-  /** 0 keeps the snack bar open until the user dismisses it. */
+  /** 0 keeps the snack bar open until the user dismisses it — the default of a message carrying a `lien`. */
   timeout?: number;
   desktop?: boolean;
   /** Logs the notification without popping a snack bar (e.g. a banner already shows it inline). */
   silent?: boolean;
   /**
    * The screen that acts on what the message says, as the snack bar's action
-   * in place of « Fermer »: a warning naming a fiche offers the fiche.
+   * in place of « Fermer »: a warning naming a fiche offers the fiche. Kept
+   * in the log with the message, so it must name nobody: a fixed label, a
+   * route and ids.
    */
   lien?: LienNotification;
 }
@@ -75,6 +77,8 @@ export interface AppNotification {
   message: string;
   timestamp: number;
   read: boolean;
+  /** The message's action, kept so the history still offers it once the snack bar is gone. */
+  lien?: LienNotification;
 }
 
 function severityOf(variant: ToastVariant): NotificationSeverity {
@@ -113,10 +117,11 @@ export class NotificationService {
     message = '',
     messageJournal,
     variant = 'info',
-    timeout = SNACK_TIMEOUT_MS,
+    lien,
+    // An action that vanished in nine seconds was out of reach of a keyboard or a screen reader.
+    timeout = lien ? 0 : SNACK_TIMEOUT_MS,
     desktop = false,
     silent = false,
-    lien,
   }: NotifyOptions): void {
     if (!silent) {
       const text = message ? `${title} — ${message}` : title;
@@ -136,7 +141,7 @@ export class NotificationService {
         this.snackBar.open(text, $localize`:@@notification.close:Fermer`, config);
       }
     }
-    this.push(severityOf(variant), titreJournal ?? title, messageJournal ?? message);
+    this.push(severityOf(variant), titreJournal ?? title, messageJournal ?? message, lien);
     if (desktop) {
       // Desktop notifications are handed to the operating system, which keeps
       // its own history: same restraint as the log.
@@ -145,7 +150,7 @@ export class NotificationService {
   }
 
   /** Appends an entry straight to the recent messages of the home page, e.g. from the debug test actions. */
-  push(severity: NotificationSeverity, title: string, message = ''): void {
+  push(severity: NotificationSeverity, title: string, message = '', lien?: LienNotification): void {
     const entry: AppNotification = {
       id: crypto.randomUUID(),
       severity,
@@ -153,6 +158,7 @@ export class NotificationService {
       message,
       timestamp: Date.now(),
       read: false,
+      ...(lien ? { lien } : {}),
     };
     this._notifications.update((list) => [entry, ...list].slice(0, MAX_NOTIFICATIONS));
     this.persist();

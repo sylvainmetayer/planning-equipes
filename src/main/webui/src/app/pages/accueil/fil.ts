@@ -167,6 +167,7 @@ export function buildFil(
       variante: message.severity,
       titre: message.title,
       texte: message.message,
+      lien: message.lien,
       quand: message.timestamp,
       message,
     });
