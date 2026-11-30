@@ -69,7 +69,9 @@ class McpKeyFormSignInTest {
         Instant opened = openings.openedAt(session).orElseThrow();
         Thread.sleep(1_500);
 
+        // A read renews the cookie only when a gesture asked for it (SessionExpirationRoute).
         String renewed = given().header("X-Edition-Id", "E1")
+                .header(SessionExpirationRoute.GESTURE_HEADER, "1")
                 .cookie("planning-session", session)
                 .get("/api/auth/me")
                 .cookie("planning-session");

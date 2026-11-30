@@ -101,10 +101,10 @@ export class SessionExpirationService {
     });
   }
 
-  /** Any ordinary authenticated call renews the session; then the end is read again. */
+  /** The keep-alive renews the session; then the end is read again. */
   private async extend(): Promise<void> {
     try {
-      await this.adminApi.session();
+      await this.adminApi.keepAlive();
     } catch {
       // The next read says what is left.
     }

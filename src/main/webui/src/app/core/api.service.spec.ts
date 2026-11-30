@@ -146,3 +146,28 @@ describe('a refused download', () => {
     );
   });
 });
+
+describe('the gesture read', () => {
+  it('carries the header that lets the server renew the session, and an ordinary read does not', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    const api = TestBed.inject(ApiService);
+    const http = TestBed.inject(HttpTestingController);
+
+    const keepAlive = api.getAsGesture('/api/auth/me');
+    const first = http.expectOne('/api/auth/me');
+    expect(first.request.headers.get('X-User-Gesture')).toBe('1');
+    first.flush({});
+    await keepAlive;
+    const poll = api.get('/api/machine-calcul');
+    const request = http.expectOne('/api/machine-calcul');
+    expect(request.request.headers.has('X-User-Gesture')).toBe(false);
+    request.flush({});
+    await poll;
+  });
+});

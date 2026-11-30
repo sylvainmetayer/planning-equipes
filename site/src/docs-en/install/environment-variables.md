@@ -52,6 +52,7 @@ compose file, in the following cases, each detailed on its line further down:
 | `DB_PASSWORD` | *(none: mandatory)* | PostgreSQL password, shared by the application and the database container. The example password refuses startup. Default outside compose: `festival` (in dev: the one in `docker-compose.yml`) |
 | `ADMIN_PASSWORD` | *(none: mandatory)* | Password of the `admin` account. Default outside compose: `admin`, which refuses startup in production, like an empty value |
 | `SESSION_ENCRYPTION_KEY` | *(none: mandatory)* | Key of at least 16 characters that encrypts the session cookie. The compose file passes it to the application under the name `QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY`; without a fixed key, sessions drop at every restart |
+| `SESSION_IDLE_TIMEOUT` | `8H` | Time without a gesture from the person after which the form session closes (`8H`, `90M`…). The automatic polling of an open screen does not extend it |
 | `PUBLIC_URL` | `http://localhost:8080` | Public URL of the instance, printed as the "staff espace" link on PDFs and in mails. Mandatory in the production compose file |
 | `MAIL_HOST` | `localhost` | SMTP server. Mandatory in the production compose file |
 | `MAIL_FROM` | `planning-equipes@localhost` | Sender address. Mandatory in the production compose file |

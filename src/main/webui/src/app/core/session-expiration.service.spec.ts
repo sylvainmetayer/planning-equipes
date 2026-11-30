@@ -41,7 +41,7 @@ describe('SessionExpirationService', () => {
     navigateByUrl.mockReset();
     adminApi = fakeOf<AdminApi>({
       sessionExpiration: () => Promise.resolve({ secondesRestantes: restante }),
-      session: () => {
+      keepAlive: () => {
         restante = 8 * 3600;
         return Promise.resolve({
           authentifie: true,
@@ -97,7 +97,7 @@ describe('SessionExpirationService', () => {
     closed.next(true);
     await settle();
 
-    expect(adminApi.session).toHaveBeenCalledOnce();
+    expect(adminApi.keepAlive).toHaveBeenCalledOnce();
     expect(adminApi.sessionExpiration).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(open).toHaveBeenCalledOnce();
