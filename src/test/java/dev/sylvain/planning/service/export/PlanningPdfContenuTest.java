@@ -313,7 +313,7 @@ class PlanningPdfContenuTest {
     }
 
     /**
-     * The folded sheet says the same things as the booklet on two sides: a
+     * The double-sided sheet says the same things as the booklet on two sides: a
      * calendar week by week, then the teams and the places.
      */
     @Test
@@ -347,7 +347,7 @@ class PlanningPdfContenuTest {
     }
 
     /**
-     * The folded sheet says everything the booklet says, however loaded the
+     * The double-sided sheet says everything the booklet says, however loaded the
      * day: its calendar boxes have a minimum height, never a ceiling. Fixed,
      * they cut what did not fit — a third shift lost its team line, and the
      * two layouts told two different stories.
@@ -549,6 +549,38 @@ class PlanningPdfContenuTest {
                     .doesNotContain("par lieu")
                     .doesNotContain("Vos lieux");
         }
+    }
+
+    /** The administrator's download is found by the person and the édition, not by an identifier. */
+    @Test
+    void leTelechargementDeLAdministrationPorteLaPersonneEtLEdition() {
+        assertThat(service.animateurPdfFileName(planning(), "A-ADA", FormatPlanning.LIVRET))
+                .isEqualTo("planning-Ada-Lovelace-Edition-de-test.pdf");
+        assertThat(service.animateurPdfFileName(planning(), "A-ADA", FormatPlanning.FEUILLE))
+                .isEqualTo("planning-Ada-Lovelace-Edition-de-test-feuille.pdf");
+    }
+
+    /** The name travels in a header that carries ASCII only, and the frontend reads it back from there. */
+    @Test
+    void leNomDuFichierEstEnLettresLatinesSansAccent() {
+        assertThat(PlanningExportService.planningFileName("Łukasz Żółć", "pdf")).isEqualTo("planning-Lukasz-Zolc.pdf");
+        assertThat(PlanningExportService.planningFileName("Éléonore Müller", "pdf"))
+                .isEqualTo("planning-Eleonore-Muller.pdf");
+        assertThat(PlanningExportService.asciiSlug("Дмитрий")).isEmpty();
+        // Nothing Latin left: the identifier names the file instead.
+        Animateur cyrillique = new Animateur("A-DM", "Дмитрий", "Иванов", LocalDate.of(1990, 1, 1), false);
+        assertThat(service.animateurPdfFileName(
+                        new PlanningEvenement(LocalDate.of(2026, 7, 1), List.of(cyrillique), List.of()),
+                        "A-DM",
+                        FormatPlanning.LIVRET))
+                .contains("A-DM")
+                .matches("[A-Za-z0-9._-]+");
+    }
+
+    /** The sheet's code is 21 mm at least: what a home printer's output can still be scanned from. */
+    @Test
+    void leQrCodeDeLaFeuilleFaitVingtEtUnMillimetresAuMoins() {
+        assertThat(AnimateurFeuillePdf.QR_COTE).isGreaterThanOrEqualTo(21f / 25.4f * 72f);
     }
 
     /** An édition never solved says so rather than leaving the reader to guess. */

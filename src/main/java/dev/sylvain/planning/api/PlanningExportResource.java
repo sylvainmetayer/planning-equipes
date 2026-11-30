@@ -56,7 +56,7 @@ public class PlanningExportResource {
 
     /**
      * One PDF per animateur in a ZIP, in the layout asked for: {@code livret}
-     * (the default) or {@code feuille} — the folded landscape sheet, one page
+     * (the default) or {@code feuille} — the double-sided landscape sheet, one page
      * per person, which is what a mass print run wants.
      */
     @POST
@@ -88,12 +88,9 @@ public class PlanningExportResource {
         FormatPlanning layout = FormatPlanning.fromParameters(format, feuille);
         PlanningExportService.requireExportable(planningEvenement);
         byte[] content = planningExportService.exportAnimateurPdf(planningEvenement, animateurId, layout);
-        String safeAnimateurId = (animateurId == null ? "unknown" : animateurId).replaceAll("[\\\\/\\r\\n\\\"]", "_");
-        // The layout is part of the name: downloading both would otherwise
-        // leave one file, the second having overwritten the first.
-        String filename = layout == FormatPlanning.FEUILLE
-                ? "planning-" + safeAnimateurId + "-feuille.pdf"
-                : "planning-" + safeAnimateurId + ".pdf";
+        // The person and the édition are in the name, and the layout too:
+        // downloading both layouts would otherwise leave one file.
+        String filename = planningExportService.animateurPdfFileName(planningEvenement, animateurId, layout);
         return Response.ok(content)
                 .header(HttpHeaders.CONTENT_DISPOSITION, attachment(filename))
                 .build();

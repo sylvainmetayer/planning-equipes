@@ -33,7 +33,7 @@ export class DocumentsPanel {
   protected readonly editingLocked = inject(SolverJobService).editingLocked;
   protected readonly busy = signal(false);
 
-  /** One A4 landscape sheet per person, recto calendar and verso teams — what gets folded and handed out. */
+  /** One A4 landscape sheet per person, recto calendar and verso teams — what gets printed and handed out. */
   protected feuilles(): Promise<void> {
     return this.run(
       $localize`:@@solver.exportFeuillesBuilding:Construction des feuilles recto-verso...`,

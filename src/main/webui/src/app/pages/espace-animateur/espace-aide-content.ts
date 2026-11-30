@@ -190,7 +190,7 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
           items: [
             $localize`:@@espace.aide.emporter.item0:« S'abonner dans mon agenda », à privilégier : l'adresse, donnée une seule fois à votre agenda, le tient à jour à chaque nouvelle publication sans que vous ayez rien à refaire.`,
             $localize`:@@espace.aide.emporter.item1:« Livret PDF » : une vue d'ensemble de vos journées, leur détail, puis vos coéquipiers et vos lieux.`,
-            $localize`:@@espace.aide.emporter.itemFeuille:« Feuille A4 » : le même planning sur une seule feuille qui tient dans une poche, calendrier au recto, équipes et lieux au verso.`,
+            $localize`:@@espace.aide.emporter.itemFeuille:« Feuille recto-verso » : le même planning sur une seule feuille, calendrier au recto, équipes et lieux au verso.`,
             $localize`:@@espace.aide.emporter.item2:« Fichier ICS » : chaque créneau devient un rendez-vous, versé une seule fois dans votre agenda.`,
           ],
         },

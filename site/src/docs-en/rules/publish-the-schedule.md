@@ -47,7 +47,7 @@ The evening before, everyone receives the list of their seats for the next day; 
 | --- | --- |
 | Overall PDF | All the assignments in a single document: clickable table of contents, the "who runs which stand each day" grid, then the detail day by day, stand by stand and staff member by staff member, empty seats flagged |
 | Individual PDF | A staff member's schedule, or everyone's in one archive: their days on a timeline, the detail of each day, their teammates and their places; days with no assignment appear as rest days |
-| Double-sided sheet | The same schedule folded onto one A4 landscape sheet: calendar on the front, teammates and places on the back. The staff member chooses their format from their espace, you from the sending screen |
+| Double-sided sheet | The same schedule on one A4 landscape sheet: calendar on the front, teammates and places on the back. The staff member chooses their format from their espace, you from the sending screen |
 | QR code | Both individual PDFs carry a QR code to the personal espace |
 | ICS file | The individual schedule, importable into Google Calendar, Apple Calendar or Outlook |
 | Calendar subscription | A permanent subscription address, given once to one's calendar, which updates at every republication. It is personal, and the staff member replaces it in one click if it leaked |

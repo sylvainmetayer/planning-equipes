@@ -362,7 +362,7 @@ public class EspaceAnimateurResource {
      * downloadable by the animateur themself. Stays available when the foire
      * is closed: closing only stops the échanges, never the consultation.
      *
-     * <p>{@code ?feuille=true} (or the legacy {@code ?format=feuille}) answers with the folded landscape sheet
+     * <p>{@code ?feuille=true} (or the legacy {@code ?format=feuille}) answers with the double-sided landscape sheet
      * instead of the booklet; anything else, including nothing, is the
      * booklet.</p>
      */

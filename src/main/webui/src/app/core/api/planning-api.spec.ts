@@ -105,9 +105,9 @@ describe('PlanningApi', () => {
     );
   });
 
-  // The folded sheet is the same archive route, asked for by its format: the
+  // The double-sided sheet is the same archive route, asked for by its format: the
   // organisation prints one page per person instead of five.
-  it('asks the folded-sheet layout by its format parameter', async () => {
+  it('asks the double-sided-sheet layout by its format parameter', async () => {
     await planning.exportFeuilles(PLANNING);
 
     expect(api.downloadPost).toHaveBeenCalledWith(

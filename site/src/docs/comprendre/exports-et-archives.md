@@ -47,7 +47,7 @@ Un animateur sans affectation garde l'état vide (« Aucune affectation pour cet
 
 ### Le livret ou la feuille
 
-La feuille à plier est une option du PDF individuel : le paramètre `feuille=true`. L'ancien paramètre `format=livret|feuille` reste accepté comme alias (liens déjà imprimés, mails, clients MCP) et `feuille=true` l'emporte. Une valeur inconnue vaut `livret` : une faute de frappe sur un téléchargement ne mérite pas un 400.
+La feuille recto-verso est une option du PDF individuel : le paramètre `feuille=true`. L'ancien paramètre `format=livret|feuille` reste accepté comme alias (liens déjà imprimés, mails, clients MCP) et `feuille=true` l'emporte. Une valeur inconnue vaut `livret` : une faute de frappe sur un téléchargement ne mérite pas un 400.
 
 | Option | Document | Pour qui |
 | --- | --- | --- |
@@ -56,11 +56,15 @@ La feuille à plier est une option du PDF individuel : le paramètre `feuille=tr
 
 Les deux nomment l'édition sous le nom de l'animateur (une personne revenue d'une année sur l'autre a deux documents à distinguer) et composent la même vue interne, `AnimateurPlanningView`, ce qui les empêche de dire deux choses différentes. Les deux sorties sont offertes à l'animateur (« Télécharger le livret PDF », « Télécharger la feuille recto-verso ») comme à l'organisation (écran Diffusion du planning).
 
+Ce que la vue dit pour les deux, et que rien d'autre n'imprime : la version publiée (« Version publiée le 28/11 à 14 h », sous le nom, pour reconnaître un papier périmé), la phrase qui invite à scanner le QR code pour voir si une version plus récente existe, « Un empêchement ? » avec le contact de l'organisation (celui que l'espace affiche déjà, `ExportProvenance.contact()`), le premier jour, une case à cocher par journée, et, pour une personne mineure à la date du créneau seulement, l'encadré « Vos pauses » sans le mot qui dit pourquoi. Sans lieu connu, aucun lieu n'est nommé. Toutes les heures imprimées (pieds de page, agenda, manifeste de l'archive, date du nom du PDF global) sont dans le fuseau de l'événement (`PdfTheme.EVENT_ZONE`) et non dans celui du serveur, comme à l'écran. Le téléchargement d'un PDF individuel par l'organisation se nomme d'après la personne et l'édition.
+
 ## Le planning global en PDF
 
 `GlobalPlanningPdf` produit le PDF de l'organisation en A4 paysage, un document à sommaire plutôt que deux tableaux (`GET /api/planning/export/pdf/global`). Les pastilles de jour, les noms de stand et les lettres de l'alphabet sont des liens internes, car un planning de soixante pages qu'il faut faire défiler est un planning que personne ne lit jusqu'au bout.
 
 Les sièges que personne ne tient sont écrits en couleur d'accent (« Aucun animateur affecté », « 3 non pourvus ») : c'est exactement ce que l'organisateur ouvre ce document pour trouver. La marque blanche s'applique aux deux PDF : logo, bandeau et palette viennent des clés `pdf-*` de `BRANDING_IMAGES` et `BRANDING_COLORS` (`PdfTheme`), l'échelle du planning global est l'accent du déploiement dilué dans du blanc, et le pied de page de provenance (qui a généré le document, quand, depuis quelle édition et quel plan) est le même partout.
+
+Le planning global se lit page par page : chaque page de suite d'une journée ou d'un stand reprend son titre (« Jour 1 — Lundi 9 août (suite, 2/2) »), et le sommaire donne le numéro de page de chaque entrée. Les numéros viennent d'une première mise en page ; la seconde les imprime, et le sommaire prend la même place dans les deux.
 
 ## Le calendrier ICS
 

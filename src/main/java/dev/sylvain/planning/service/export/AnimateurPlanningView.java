@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * <p>Pure data built from plain objects, so the three questions the document
  * answers — what does my festival look like, where do I go, who am I with —
  * are unit-tested without reading the bytes of a PDF. Both layouts (the
- * booklet and the folded sheet) render <b>this</b>, which is what keeps them
+ * booklet and the double-sided sheet) render <b>this</b>, which is what keeps them
  * saying the same thing.</p>
  */
 record AnimateurPlanningView(

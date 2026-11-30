@@ -6,7 +6,7 @@ export type FormatPlanning = 'livret' | 'feuille';
 
 /**
  * The animateur's planning as a PDF, downloadable without a session. The
- * booklet is the default; the folded sheet is the same content on one
+ * booklet is the default; the double-sided sheet is the same content on one
  * landscape page, printed on both sides.
  */
 export function espacePlanningPdfUrl(jeton: string, format: FormatPlanning = 'livret'): string {
