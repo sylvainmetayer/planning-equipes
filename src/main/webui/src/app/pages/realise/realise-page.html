@@ -16,9 +16,13 @@
 </div>
 <app-output-panel [text]="output()" />
 
-@if (chargement() && !rapport()) {
+@if (chargement()) {
   <mat-progress-bar mode="indeterminate" />
-} @else if (erreur()) {
+  <p class="empty-hint" role="status" i18n="@@realise.calcul">
+    Calcul de l'écart : chaque journée écoulée est comparée au planning publié en vigueur à son début.
+  </p>
+}
+@if (erreur()) {
   <app-status-message [text]="erreur()" tone="error" />
 } @else if (rapport(); as rapport) {
   <p class="realise-nature">

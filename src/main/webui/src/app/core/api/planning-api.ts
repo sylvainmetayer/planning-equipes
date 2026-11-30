@@ -64,12 +64,11 @@ export class PlanningApi {
     );
   }
 
-  /** Every per-animateur document in one archive, built from the planning the browser sends. */
-  exportBundle(planning: PlanningEvenement): Promise<string> {
-    return this.api.downloadPost(
+  /** Every per-animateur document in one archive, built by the server from the persisted plan. */
+  exportBundle(): Promise<string> {
+    return this.api.downloadGet(
       '/api/planning/export/bundle/all',
       'planning.zip',
-      planning,
       'application/zip',
     );
   }
@@ -80,11 +79,10 @@ export class PlanningApi {
    * the espace hands out — one print per person instead of five, which is what
    * a mass print run wants.
    */
-  exportFeuilles(planning: PlanningEvenement): Promise<string> {
-    return this.api.downloadPost(
+  exportFeuilles(): Promise<string> {
+    return this.api.downloadGet(
       '/api/planning/export/pdf/all?feuille=true',
       'planning-feuilles.zip',
-      planning,
       'application/zip',
     );
   }

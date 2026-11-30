@@ -10,6 +10,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { errorPrefix } from '../../core/error-message';
 import { ScenarioImportService } from '../../core/scenario-import.service';
@@ -36,6 +37,7 @@ import { takeFile } from '../../core/take-file';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
+    MatProgressBarModule,
     OutputPanel,
     RouterLink,
   ],

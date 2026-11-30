@@ -183,6 +183,18 @@ describe('ScenarioImportService', () => {
     });
   });
 
+  describe('failure on the way', () => {
+    it('reads every screen again and says a part may be written, and where the way back is', async () => {
+      api.post = vi.fn(() => Promise.reject(new Error('Timeout')));
+
+      await expect(service.importer({ kind: 'name', name: 'edition-1708' })).rejects.toThrow(
+        /Timeout.*une partie des données est peut-être déjà écrite.*se remet en place/s,
+      );
+      // The same set a successful import reloads: no stale edition on screen.
+      expect(refreshed.length).toBeGreaterThan(0);
+    });
+  });
+
   describe('confirmation', () => {
     it('imports nothing at all when the confirmation is declined', async () => {
       confirm.ask = vi.fn(() => Promise.resolve(false));

@@ -450,6 +450,19 @@ class PlanningResourceTest {
                 .contentType("text/calendar;charset=UTF-8");
     }
 
+    /** The archives are also built from the persisted plan, with nothing uploaded. */
+    @Test
+    void theArchivesAreBuiltFromThePersistedPlanWithoutABody() {
+        for (String route : List.of("/api/planning/export/pdf/all?feuille=true", "/api/planning/export/bundle/all")) {
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get(route)
+                    .then()
+                    .statusCode(200)
+                    .contentType("application/zip");
+        }
+    }
+
     /** A truncated body is the caller's mistake: 400 with a sentence, never a 500 and its alert. */
     @Test
     void anIncompleteExportBodyIsRefusedWithA400() {

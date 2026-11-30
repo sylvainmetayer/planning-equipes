@@ -76,6 +76,19 @@ public class PlanningExportResource {
                 .build();
     }
 
+    /**
+     * The same archive as the {@code POST}, from the plan persisted on the server: the browser no
+     * longer downloads an event-sized plan just to send it back.
+     */
+    @GET
+    @Path("/pdf/all")
+    @NotForLecteur
+    @Produces("application/zip")
+    public Response exportAllPdfZipPersisted(
+            @QueryParam("format") String format, @QueryParam("feuille") boolean feuille) {
+        return exportAllPdfZip(format, feuille, persistenceService.loadPersistedPlanning());
+    }
+
     @POST
     @Path("/pdf/animateur/{animateurId}")
     @ExportForLecteur
@@ -111,6 +124,16 @@ public class PlanningExportResource {
         return Response.ok(content)
                 .header(HttpHeaders.CONTENT_DISPOSITION, attachment(filename))
                 .build();
+    }
+
+    /** The bundle of the {@code POST}, from the plan persisted on the server. */
+    @GET
+    @Path("/bundle/all")
+    @NotForLecteur
+    @Produces("application/zip")
+    public Response exportAllBundleZipPersisted(
+            @QueryParam("format") String format, @QueryParam("feuille") boolean feuille) {
+        return exportAllBundleZip(format, feuille, persistenceService.loadPersistedPlanning());
     }
 
     @POST

@@ -18360,6 +18360,31 @@
       }
     },
     "/api/planning/export/bundle/all" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "feuille",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "format",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/zip" : { }
+            }
+          }
+        },
+        "summary" : "Export All Bundle Zip Persisted",
+        "tags" : [ "Planning Export Resource" ]
+      },
       "post" : {
         "parameters" : [ {
           "name" : "feuille",
@@ -18462,6 +18487,31 @@
       }
     },
     "/api/planning/export/pdf/all" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "feuille",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "format",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/zip" : { }
+            }
+          }
+        },
+        "summary" : "Export All Pdf Zip Persisted",
+        "tags" : [ "Planning Export Resource" ]
+      },
       "post" : {
         "parameters" : [ {
           "name" : "feuille",

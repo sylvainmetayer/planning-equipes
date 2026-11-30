@@ -6,14 +6,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PlanningApi } from '../../core/api/planning-api';
-import { PlanningStateService } from '../../core/planning-state.service';
-import { PlanningEvenement } from '../../core/models';
 import { SolverJobService } from '../../core/solver-job.service';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { DocumentsPanel } from './documents-panel';
-
-// The planning the browser holds: what the archive sends, as it is.
-const EMPTY_PLANNING: PlanningEvenement = { animateurs: [], postes: [], score: null };
 
 describe('DocumentsPanel', () => {
   const planningApi = fakeOf<PlanningApi>({
@@ -22,19 +17,14 @@ describe('DocumentsPanel', () => {
     exportGlobalPdf: () => Promise.resolve(''),
     exportPublicationDiff: () => Promise.resolve(''),
   });
-  const planningState = fakeOf<PlanningStateService>({
-    require: () => Promise.resolve(EMPTY_PLANNING),
-  });
 
   beforeEach(() => {
     Object.values(planningApi).forEach((stub) => stub.mockReset());
-    planningState.require.mockReset();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
         provideFake(PlanningApi, planningApi),
-        provideFake(PlanningStateService, planningState),
         { provide: SolverJobService, useValue: { editingLocked: () => false } },
       ],
     });
@@ -52,7 +42,7 @@ describe('DocumentsPanel', () => {
     expect(text).not.toContain('Exporter');
   });
 
-  it('sends the planning the browser holds for the archive, and reports the outcome', async () => {
+  it('asks the server for the archive, with nothing uploaded, and reports the outcome', async () => {
     planningApi.exportBundle.mockResolvedValue('Téléchargement démarré.');
     const fixture = TestBed.createComponent(DocumentsPanel);
     const messages: string[] = [];
@@ -60,8 +50,27 @@ describe('DocumentsPanel', () => {
 
     await fixture.componentInstance['archive']();
 
-    expect(planningApi.exportBundle).toHaveBeenCalledExactlyOnceWith(EMPTY_PLANNING);
+    expect(planningApi.exportBundle).toHaveBeenCalledExactlyOnceWith();
     expect(messages.at(-1)).toBe('Téléchargement démarré.');
+  });
+
+  it('shows the bar and the duration on the card being built, and only there', async () => {
+    let finish = (): void => undefined;
+    planningApi.exportBundle.mockImplementation(
+      () => new Promise<string>((resolve) => (finish = () => resolve('ok'))),
+    );
+    const fixture = TestBed.createComponent(DocumentsPanel);
+    const pending = fixture.componentInstance['archive']();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelectorAll('mat-progress-bar')).toHaveLength(1);
+    expect(root.textContent).toContain('quelques secondes');
+
+    finish();
+    await pending;
+    fixture.detectChanges();
+    expect(root.querySelectorAll('mat-progress-bar')).toHaveLength(0);
   });
 
   it('reports a refusal rather than staying silent', async () => {

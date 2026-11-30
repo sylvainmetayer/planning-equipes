@@ -27,6 +27,13 @@
         <span i18n="@@yamlValidator.title.verifier">Vérifier un fichier sans l'importer</span>
       </a>
     </div>
+    @if (importing()) {
+      <mat-progress-bar mode="indeterminate" i18n-aria-label="@@imports.scenario.enCours" aria-label="Import du scénario" />
+      <p class="empty-hint" role="status" i18n="@@imports.scenario.duree">
+        Le serveur écrit l'édition entière : quelques secondes, jusqu'à une minute pour une grande édition.
+        Ne quittez pas cet écran avant la fin.
+      </p>
+    }
     <input
       #scenarioFileInput i18n-aria-label="@@dataSetup.importScenarioFile" aria-label="Importer un fichier"
       type="file"

@@ -28,6 +28,9 @@
     </p>
     @if (store.loading()) {
       <mat-progress-bar mode="indeterminate" />
+      <p class="empty-hint" role="status" i18n="@@problemes.calcul">
+        Analyse en cours : chaque règle est relue sur le planning enregistré.
+      </p>
     }
     <app-status-message [text]="store.error()" tone="error" />
     <app-status-message [text]="outcome()" />

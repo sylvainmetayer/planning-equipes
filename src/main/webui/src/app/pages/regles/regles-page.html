@@ -62,6 +62,9 @@
 
   @if (loading()) {
     <mat-progress-bar mode="indeterminate" />
+    <p class="empty-hint" role="status" i18n="@@regles.calcul">
+      Lecture des règles sur le planning enregistré : après un redémarrage, l'analyse est recalculée, ce qui peut prendre quelques secondes.
+    </p>
   }
 
   <div class="regles-layout" [class.regles-layout-panneau]="selectedRule() !== null">
