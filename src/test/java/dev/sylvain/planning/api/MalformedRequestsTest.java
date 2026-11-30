@@ -153,4 +153,19 @@ class MalformedRequestsTest {
             given().header("X-Edition-Id", EDITION).delete("/api/animateurs/" + id);
         }
     }
+
+    /** A refused request naming a U+0000 in its address still leaves its line in the history. */
+    @Test
+    void aRefusedRequestNamingANulIsStillJournalled() {
+        given().urlEncodingEnabled(false)
+                .header("X-Edition-Id", EDITION)
+                .delete("/api/stands/nul%00nul")
+                .then()
+                .statusCode(org.hamcrest.Matchers.lessThan(500));
+        given().header("X-Edition-Id", EDITION)
+                .get("/api/historique?limite=5")
+                .then()
+                .statusCode(200)
+                .body("find { it.action == 'STAND_SUPPRIME' }.entiteId", equalTo("nulnul"));
+    }
 }

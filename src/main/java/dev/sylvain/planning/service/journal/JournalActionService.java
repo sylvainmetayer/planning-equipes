@@ -100,7 +100,8 @@ public class JournalActionService {
                 acteurId,
                 action.code(),
                 action.entite() == null ? null : action.entite().name(),
-                entiteId,
+                // PostgreSQL refuses U+0000 in any text: a refused request naming one is journalled all the same.
+                entiteId == null ? null : entiteId.replace("\u0000", ""),
                 champs,
                 statut >= 400 ? Resultat.REFUS : Resultat.SUCCES,
                 statut));
