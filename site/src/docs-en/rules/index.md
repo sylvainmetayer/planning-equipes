@@ -4,6 +4,7 @@ titre: The rules of the game
 pour: Organise your team, from preparation to the event day, task by task.
 docs:
   - thread-of-an-edition
+  - discover-in-ten-minutes
   - prepare-your-first-edition
   - calendar-and-hours
   - staff-and-skills
@@ -29,7 +30,7 @@ docs:
 
 You are organising a team for an event: these guides take you from the first edition to the event day, one task at a time.
 
-If you are new to Planning Équipes, start with [the thread of an edition](fil-d-une-edition.md): it shows the six moments of an edition and says where each screen is. Otherwise, start from what you want to do.
+If you are new to Planning Équipes, tour the example of the guides in [ten minutes](decouvrir-en-dix-minutes.md), then read [the thread of an edition](fil-d-une-edition.md): it shows the six moments of an edition and says where each screen is. Otherwise, start from what you want to do.
 
 ## I am preparing my event
 

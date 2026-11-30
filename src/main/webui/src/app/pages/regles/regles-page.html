@@ -79,6 +79,7 @@
       <section class="regles-bloc" aria-labelledby="regles-bloc-organisation">
         <h2 id="regles-bloc-organisation" i18n="@@regles.bloc.organisation">Politique de l'organisation</h2>
         <p class="regles-sous-titre" i18n="@@regles.bloc.organisation.hint">Pour chaque règle, son niveau : obligatoire, un plan qui l'enfreint n'est pas livrable ; sinon une préférence forte, normale ou légère, que le calcul fait peser en conséquence.</p>
+        <app-en-savoir-plus section="configuration-solveur" />
         <ng-container *ngTemplateOutlet="tableau; context: { rows: organisationRows(), bloc: 'organisation' }" />
       </section>
 

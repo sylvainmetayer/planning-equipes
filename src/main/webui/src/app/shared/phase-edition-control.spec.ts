@@ -10,6 +10,7 @@ import { SessionStore } from '../core/session.store';
 import { seedStore } from '../core/testing/seed-store';
 import { PhaseEditionActions } from './phase-edition-actions';
 import { PhaseEditionControl } from './phase-edition-control';
+import { provideRouter } from '@angular/router';
 
 function edition(partiel: Partial<Edition>): Edition {
   return { id: 'E1', nom: 'Année 2026', active: true, creeLe: null, ...partiel };
@@ -34,6 +35,7 @@ describe('PhaseEditionControl', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: PhaseEditionActions, useValue: actions },
         { provide: SessionStore, useValue: session },
       ],

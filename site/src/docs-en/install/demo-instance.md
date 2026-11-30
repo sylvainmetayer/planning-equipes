@@ -30,7 +30,7 @@ The mode also refuses, with a message starting with `Instance de démonstration 
 
 Since no e-mail leaves, the espace animateur shows on screen the access code it would have sent: the espace's link, its token, stays the one key.
 
-It accepts the example passwords (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) that an ordinary instance refuses at startup. Every page, the login page included, carries a banner saying the data are fictitious and reset at :00 and :30.
+It accepts the example passwords (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) that an ordinary instance refuses at startup. Every page, the login page included, carries a banner saying the data are fictitious and reset at :00 and :30, and leading to the guide [Discover in ten minutes](../regles/decouvrir-en-dix-minutes.md), written on these same data.
 
 ## The variables
 

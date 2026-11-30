@@ -17,6 +17,7 @@ import { SolverJobService } from '../../core/solver-job.service';
 import { fakeDialogRef, noDraftStorage } from '../../core/testing/brouillon';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { ConsigneFormDialog } from './consigne-form-dialog';
+import { provideRouter } from '@angular/router';
 
 const CONSIGNE: ConsigneEdition = {
   date: '2026-07-11',
@@ -60,6 +61,7 @@ describe('ConsigneFormDialog — a stale write', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: ConsignesApi, useValue: api },
         { provide: ConfirmService, useValue: confirm },
         { provide: ConsignesStore, useValue: store },

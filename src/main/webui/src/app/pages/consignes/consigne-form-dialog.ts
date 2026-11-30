@@ -73,6 +73,7 @@ import {
   readConsigneDraft,
 } from './consigne-brouillon';
 import { compareCodeUnits } from '../../core/string-order';
+import { EnSavoirPlus } from '../../shared/en-savoir-plus';
 
 /** Poser a new consigne, modifier the one a row carries, or prolonger it on other dates. */
 export type ModeConsigne = 'poser' | 'modifier' | 'prolonger';
@@ -112,6 +113,7 @@ export interface ConsigneFormData {
 @Component({
   selector: 'app-consigne-form-dialog',
   imports: [
+    EnSavoirPlus,
     FormsModule,
     MatDialogModule,
     MatButtonModule,

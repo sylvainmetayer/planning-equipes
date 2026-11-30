@@ -17,7 +17,7 @@ import { injectAppConfig } from './core/app-config';
   selector: 'app-root',
   imports: [RouterOutlet],
   template: `@if (demo) {
-      <p class="demo-banner" role="note" i18n="@@demo.bandeau">Démonstration : données fictives, remise à zéro toutes les 30 minutes (à :00 et :30). N'y saisissez rien de réel ; les e-mails ne partent pas.</p>
+      <p class="demo-banner" role="note"><ng-container i18n="@@demo.bandeau">Démonstration : données fictives, remise à zéro toutes les 30 minutes (à :00 et :30). N'y saisissez rien de réel ; les e-mails ne partent pas.</ng-container>&ngsp;<a href="https://planning.sylvain.dev/docs/regles/decouvrir-en-dix-minutes/" i18n-href="@@aide.ecran.guide.decouvrir" i18n="@@demo.decouvrir">Découvrir en dix minutes</a></p>
     }
     <router-outlet />`,
   styles: `
@@ -28,6 +28,9 @@ import { injectAppConfig } from './core/app-config';
       font: var(--mat-sys-body-medium);
       background: var(--mat-sys-tertiary-container);
       color: var(--mat-sys-on-tertiary-container);
+    }
+    .demo-banner a {
+      color: inherit;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

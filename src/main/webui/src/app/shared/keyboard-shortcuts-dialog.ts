@@ -5,10 +5,12 @@
 // cannot describe a keyboard that no longer exists. The help page repeats the
 // table in prose, for the reader who looks for it by typing « raccourci ».
 
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { aideSectionOf } from '../core/aide-section';
 import { RaccourciNavigation, buildRaccourcisNavigation } from '../core/keyboard-shortcuts';
 import { SingleKeyShortcutsToggle } from './single-key-shortcuts-toggle';
 
@@ -87,7 +89,7 @@ interface RaccourciGeneral {
       </p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <a matButton routerLink="/aide" mat-dialog-close i18n="@@shortcuts.help">Voir l'aide</a>
+      <a matButton routerLink="/aide" [fragment]="section" mat-dialog-close i18n="@@shortcuts.help">Voir l'aide</a>
       <button matButton="filled" type="button" mat-dialog-close i18n="@@common.close">
         Fermer
       </button>
@@ -135,6 +137,11 @@ interface RaccourciGeneral {
 })
 export class KeyboardShortcutsDialog {
   protected readonly navigation: RaccourciNavigation[] = buildRaccourcisNavigation();
+  /** « Voir l'aide » opens the section of the screen the list was asked from. */
+  protected readonly section = aideSectionOf(
+    inject(Router).routerState.snapshot.root,
+    inject(Location).path(),
+  );
 
   /**
    * Local to a table, and only while the focus is inside one — which is why

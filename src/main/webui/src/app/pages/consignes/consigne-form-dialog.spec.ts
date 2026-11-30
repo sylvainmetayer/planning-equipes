@@ -14,6 +14,7 @@ import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { SolverJobService } from '../../core/solver-job.service';
 import { ConsigneFormData, ConsigneFormDialog } from './consigne-form-dialog';
 import { noDraftStorage, fakeDialogRef } from '../../core/testing/brouillon';
+import { provideRouter } from '@angular/router';
 
 function ligne(standId: string): LigneStandConsigne {
   return {
@@ -73,6 +74,7 @@ describe('ConsigneFormDialog — the stands list', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: ConsignesApi, useValue: api },
         { provide: ReferenceCrudService, useValue: { reportError: vi.fn() } },
         { provide: SolverJobService, useValue: { editingLocked: signal(false) } },
