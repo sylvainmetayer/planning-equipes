@@ -73,10 +73,10 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         Document document = new Document(PageSize.A4.rotate(), 30, 30, 26, 46);
         PdfWriter writer = PdfWriter.getInstance(document, output);
         PdfTheme.describe(document, writer, "Planning individuel — " + view.nom());
-        writer.setPageEvent(theme.footerEvent("planning individuel", Instant.now(), provenance));
+        writer.setPageEvent(theme.footerEvent("planning individuel généré", Instant.now(), provenance));
         document.open();
 
-        document.add(entete(view, lienEspaceAnimateur, provenance.edition().nom()));
+        document.add(entete(view, lienEspaceAnimateur, provenance));
         if (view.vide()) {
             document.add(theme.emptyState());
             document.close();
@@ -97,7 +97,8 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
 
     // --- Front side: the calendar ------------------------------------------------------
 
-    private PdfPTable entete(AnimateurPlanningView view, String lien, String edition) {
+    private PdfPTable entete(AnimateurPlanningView view, String lien, ExportProvenance.Provenance provenance) {
+        String edition = provenance.edition().nom();
         PdfPTable qr = QrCodeEspace.bloc(lien, 48f, theme.headline());
         PdfPTable table = new PdfPTable(qr == null ? new float[] {346f, 436f} : new float[] {330f, 396f, 56f});
         table.setTotalWidth(LARGEUR);
@@ -124,6 +125,10 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             identite.addElement(new Paragraph(edition, theme.editionFont()));
         }
         identite.addElement(new Paragraph(view.periode(), theme.periodeFont()));
+        String version = PdfTheme.versionLine(provenance);
+        if (version != null) {
+            identite.addElement(new Paragraph(version, theme.periodeFont()));
+        }
         table.addCell(identite);
 
         PdfPCell droite = new PdfPCell();
@@ -149,6 +154,11 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             url.setAnchor(lien);
             lienParagraphe.add(url);
             droite.addElement(lienParagraphe);
+            if (qr != null) {
+                Paragraph scan = new Paragraph(QrCodeEspace.INVITATION, theme.chiffreLabelFont());
+                scan.setAlignment(Element.ALIGN_RIGHT);
+                droite.addElement(scan);
+            }
         }
         table.addCell(droite);
 

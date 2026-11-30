@@ -430,7 +430,7 @@ public class ArchiveEvenementService {
     }
 
     private static ZoneId zone() {
-        return ZoneId.systemDefault();
+        return PdfTheme.EVENT_ZONE;
     }
 
     private static void line(StringBuilder text, String line) {

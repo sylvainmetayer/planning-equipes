@@ -58,6 +58,9 @@ import org.openpdf.text.pdf.PdfWriter;
 public class PdfTheme {
 
     static final String EVENT_TIMEZONE = "Europe/Paris";
+    /** Every time a document prints is read in the event's zone, never the server's: the screen does the same. */
+    public static final ZoneId EVENT_ZONE = ZoneId.of(EVENT_TIMEZONE);
+
     static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
     static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     static final DateTimeFormatter FRENCH_DAY_DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
@@ -461,9 +464,27 @@ public class PdfTheme {
      */
     FooterEvent footerEvent(String what, Instant generatedAt, ExportProvenance.Provenance provenance) {
         Objects.requireNonNull(provenance, "provenance");
-        String text = footerOwner() + " · " + what + " généré le "
-                + GENERATED_AT_FORMAT.format(generatedAt.atZone(ZoneId.systemDefault()));
+        String text =
+                footerOwner() + " · " + what + " le " + GENERATED_AT_FORMAT.format(generatedAt.atZone(EVENT_ZONE));
         return new FooterEvent(text, provenanceText(provenance), footerFont, muted);
+    }
+
+    /**
+     * « Version publiée le 28/11 à 14 h » (« Plan calculé le » for the working plan), under the name of an individual
+     * document, or {@code null} when the plan has no date: the line that
+     * tells a stale paper from a current one without hunting for the footer.
+     */
+    static String versionLine(ExportProvenance.Provenance provenance) {
+        if (provenance.date() == null) {
+            return null;
+        }
+        var date = provenance.date().atZone(EVENT_ZONE);
+        String heure = date.getMinute() == 0
+                ? date.getHour() + " h"
+                : date.getHour() + " h " + "%02d".formatted(date.getMinute());
+        boolean publiee = provenance.nature() == ExportProvenance.Nature.PUBLICATION;
+        return (publiee ? "Version publiée le " : "Plan calculé le ")
+                + date.format(DateTimeFormatter.ofPattern("dd/MM")) + " à " + heure;
     }
 
     /**
@@ -478,7 +499,7 @@ public class PdfTheme {
             return publiee ? ", jamais publiée" : ", jamais résolue";
         }
         return (publiee ? ", publiée le " : ", résolue le ")
-                + GENERATED_AT_FORMAT.format(provenance.date().atZone(ZoneId.systemDefault()));
+                + GENERATED_AT_FORMAT.format(provenance.date().atZone(EVENT_ZONE));
     }
 
     private static String provenanceText(ExportProvenance.Provenance provenance) {

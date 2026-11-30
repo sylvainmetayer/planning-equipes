@@ -99,7 +99,7 @@ public class GlobalPlanningPdf {
         PdfWriter writer = PdfWriter.getInstance(document, output);
         PdfTheme.describe(
                 document, writer, "Planning global — " + provenance.edition().nom());
-        writer.setPageEvent(theme.footerEvent("planning global", Instant.now(), provenance));
+        writer.setPageEvent(theme.footerEvent("planning global généré", Instant.now(), provenance));
         document.open();
 
         if (lignes.isEmpty()) {

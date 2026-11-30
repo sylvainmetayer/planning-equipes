@@ -45,7 +45,7 @@ public class StandAffichettePdf {
         Document document = new Document(PageSize.A4, 40, 40, 40, 54);
         PdfWriter writer = PdfWriter.getInstance(document, output);
         PdfTheme.describe(document, writer, "Affichette — " + contenu.standNom());
-        writer.setPageEvent(theme.footerEvent("affichette de stand", Instant.now(), provenance));
+        writer.setPageEvent(theme.footerEvent("affichette de stand générée", Instant.now(), provenance));
         document.open();
 
         document.add(new Paragraph("AFFICHETTE DE STAND", theme.brandLabelFont()));

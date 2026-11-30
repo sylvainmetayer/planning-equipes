@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.pdf.PdfDictionary;
 import org.openpdf.text.pdf.PdfName;
@@ -473,6 +474,22 @@ class PlanningPdfContenuTest {
                     .as("la couverture " + format + " nomme l'édition")
                     .contains("Édition de test")
                     .contains("Du vendredi 14 au samedi 15 août 2026");
+        }
+    }
+
+    /** The hour of a PDF is the one the screen shows, whatever zone the server runs in. */
+    @Test
+    void lHeureDUnPdfEstCelleDeLEvenementQuelQueSoitLeFuseauDuServeur() throws IOException {
+        TimeZone serveur = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati")); // UTC+14: 17:00Z is the 29th there
+            for (FormatPlanning format : FormatPlanning.values()) {
+                String pdf = textOf(service.exportAnimateurPdfPublie(planning(), "A-ADA", format));
+                assertThat(pdf).contains("publiée le 28/06/2026 à 19:00").contains("Version publiée le 28/06 à 19 h");
+            }
+            assertThat(textOf(service.exportGlobalPdf(planning()))).contains("résolue le 01/07/2026 à 10:30");
+        } finally {
+            TimeZone.setDefault(serveur);
         }
     }
 

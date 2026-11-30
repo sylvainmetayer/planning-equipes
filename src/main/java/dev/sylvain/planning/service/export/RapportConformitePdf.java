@@ -6,7 +6,6 @@ import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.ByteArrayOutputStream;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import org.openpdf.text.Document;
@@ -48,7 +47,7 @@ public class RapportConformitePdf {
                 new EtiquetteEdition(rapport.editionNom(), null, null),
                 rapport.publieLe(),
                 ExportProvenance.Nature.PUBLICATION);
-        writer.setPageEvent(theme.footerEvent("rapport de conformité", rapport.genereLe(), provenance));
+        writer.setPageEvent(theme.footerEvent("rapport de conformité généré", rapport.genereLe(), provenance));
         document.open();
 
         document.add(new Paragraph("RAPPORT DE CONFORMITÉ", theme.brandLabelFont()));
@@ -57,16 +56,14 @@ public class RapportConformitePdf {
         document.add(nom);
         document.add(new Paragraph(
                 "Plan publié le "
-                        + PdfTheme.GENERATED_AT_FORMAT.format(
-                                rapport.publieLe().atZone(ZoneId.of(PdfTheme.EVENT_TIMEZONE)))
+                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.publieLe().atZone(PdfTheme.EVENT_ZONE))
                         + " — travail effectif ; dimanche, jours fériés et nuit comptés en amplitude.",
                 theme.editionFont()));
 
         section(
                 document,
                 "Plafonds en vigueur au "
-                        + PdfTheme.GENERATED_AT_FORMAT.format(
-                                rapport.genereLe().atZone(ZoneId.of(PdfTheme.EVENT_TIMEZONE))));
+                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.genereLe().atZone(PdfTheme.EVENT_ZONE)));
         document.add(new Paragraph(
                 "Les paramètres légaux de l'édition tels qu'ils sont à cette date, qui peuvent différer de ceux "
                         + "du jour de la publication.",
