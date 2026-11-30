@@ -37,7 +37,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ConstraintsApi } from '../../core/api/constraints-api';
 import { PostesApi } from '../../core/api/postes-api';
-import { errorPrefix } from '../../core/error-message';
+import { errorMessage, errorPrefix } from '../../core/error-message';
 import { JourJService } from '../../core/jour-j.service';
 import {
   ContrainteImpact,
@@ -86,6 +86,25 @@ interface Outcome {
   message: string;
   warning: string | null;
   steps: NextSteps;
+  /** « Défaire » : the inverse gesture, through the same routes; null once undone. */
+  undo: Undo | null;
+}
+
+/** The inverse of a gesture, valid while the panel stays on its seat. */
+interface Undo {
+  /** What the next steps are read as once undone: a lock rewrites no seat. */
+  gesture: SeatGesture;
+  /** The inverse empties the seat again: « Corriger le reste » is offered. */
+  holeOpened: boolean;
+  run: () => Promise<void>;
+}
+
+/** What one gesture reports, and how it is undone. */
+interface Done {
+  message: string;
+  warning: string | null;
+  holeOpened?: boolean;
+  undo?: Undo;
 }
 
 let nextPanelId = 0;
@@ -492,11 +511,25 @@ export class SeatPanel {
       await this.write('move', async () => {
         const simulation = await this.postesApi.move(seat.id, { posteId: target }, holderId);
         done();
+        const leftBehind = simulation.animateurCibleId;
         return {
           message: resumeDeplacement(simulation, (id) => this.name(id)).title,
           warning: qualityWarning(simulation.delta),
           // Moved onto a free seat: the one it left is empty now.
-          holeOpened: simulation.posteCibleId !== null && simulation.animateurCibleId === null,
+          holeOpened: simulation.posteCibleId !== null && leftBehind === null,
+          undo: {
+            gesture: 'move',
+            holeOpened: false,
+            run: async () => {
+              // The server holds the seat moved to; this one is held here: somebody
+              // else on it by now would be swapped instead of the person moved back.
+              const now = this.seat()?.animateur?.id ?? null;
+              if (now !== leftBehind && now !== holderId) {
+                throw new Error(staleUndo());
+              }
+              await this.postesApi.move(target, { posteId: seat.id }, holderId);
+            },
+          },
         };
       });
       return;
@@ -514,6 +547,11 @@ export class SeatPanel {
         return {
           message: $localize`:@@siege.remplacer.fait:${nom}:nom: prend ce siège.`,
           warning: qualityWarning(preview.delta),
+          undo: {
+            gesture: 'replace',
+            holeOpened: false,
+            run: () => this.postesApi.applyRepair(seat.id, holderId, animateurId),
+          },
         };
       });
       return;
@@ -527,7 +565,10 @@ export class SeatPanel {
       if (placed.lockError) {
         this.gestureError.set(placed.lockError);
       }
-      return placed;
+      return {
+        ...placed,
+        undo: this.undoPlacement(seat.id, creneauId, animateurId, keep && !placed.lockError),
+      };
     });
   }
 
@@ -562,15 +603,29 @@ export class SeatPanel {
     await this.write('free', async () => {
       await this.postesApi.applyRepair(seat.id, null, holderId);
       let message = $localize`:@@siege.liberer.fait:Siège libéré.`;
+      let locked = false;
       let warning: string | null = null;
       if (answer.checked) {
         const kept = await this.keepLock(holderId, creneauId);
         if (kept) {
+          locked = true;
           message = $localize`:@@siege.liberer.faitEcart:Siège libéré : ${nom}:nom: restera à l'écart de ce créneau au prochain calcul.`;
           warning = kept.warning;
         }
       }
-      return { message, warning, holeOpened: true };
+      return {
+        message,
+        warning,
+        holeOpened: true,
+        undo: {
+          gesture: 'replace',
+          holeOpened: false,
+          run: () =>
+            this.withoutLock(holderId, creneauId, locked, () =>
+              this.postesApi.place(seat.id, holderId),
+            ),
+        },
+      };
     });
   }
 
@@ -635,6 +690,25 @@ export class SeatPanel {
         message: $localize`:@@siege.absent.fait:${marquee.nomAffiche}:nom: est marqué absent sur ce créneau.`,
         warning: null,
         holeOpened: marquee.postesLiberes.length > 0,
+        // Undone whole: the day off leaves the fiche, and every seat it freed comes back.
+        undo: {
+          gesture: 'replace',
+          holeOpened: false,
+          run: async () => {
+            await this.jourJ.annulerAbsence(animateurId, date ?? undefined);
+            try {
+              for (const poste of marquee.postesLiberes) {
+                await this.postesApi.place(poste.posteId, animateurId);
+              }
+            } catch (error) {
+              const cause = errorMessage(error);
+              throw new Error(
+                $localize`:@@siege.defaire.absentPartiel:L'absence est retirée de la fiche, mais le siège n'a pas pu lui être rendu : ${cause}:erreur:`,
+                { cause: error },
+              );
+            }
+          },
+        },
       };
     });
   }
@@ -656,6 +730,11 @@ export class SeatPanel {
       return {
         message: $localize`:@@siege.verrouiller.fait:Verrouillé : ce siège ne bougera plus au prochain calcul.`,
         warning: lockWarning(avertissements),
+        undo: {
+          gesture: 'lock',
+          holeOpened: false,
+          run: () => this.withoutLock(animateurId, creneauId, true, () => Promise.resolve()),
+        },
       };
     });
   }
@@ -665,11 +744,19 @@ export class SeatPanel {
     if (!own) {
       return;
     }
+    const { animateurId, creneauId } = own.lock;
     await this.write('unlock', async () => {
       await this.verrous.remove(own.lock.id);
       return {
         message: $localize`:@@siege.deverrouiller.fait:Déverrouillé : le prochain calcul peut à nouveau changer ce siège.`,
         warning: null,
+        undo: {
+          gesture: 'lock',
+          holeOpened: false,
+          run: async () => {
+            await this.verrous.create({ type: 'ANIMATEUR_CRENEAU', animateurId, creneauId });
+          },
+        },
       };
     });
   }
@@ -707,7 +794,88 @@ export class SeatPanel {
       if (done.lockError) {
         this.gestureError.set(done.lockError);
       }
-      return done;
+      return {
+        ...done,
+        undo: this.undoPlacement(
+          seat.id,
+          creneauId,
+          choice.animateurId,
+          choice.keep && !done.lockError,
+        ),
+      };
+    });
+  }
+
+  /** A placement undone: the seat emptied of the person placed, and the lock that kept them lifted. */
+  private undoPlacement(
+    posteId: string,
+    creneauId: number,
+    animateurId: string,
+    locked: boolean,
+  ): Undo {
+    return {
+      gesture: 'place',
+      holeOpened: true,
+      run: () =>
+        this.withoutLock(animateurId, creneauId, locked, () =>
+          this.postesApi.applyRepair(posteId, null, animateurId),
+        ),
+    };
+  }
+
+  /**
+   * Runs `then` with the gesture's `ANIMATEUR_CRENEAU` lock lifted — it would
+   * refuse the seat write — and lays it again when `then` is refused, so a
+   * refused undo leaves things as they were. `laid` false: no lock to lift.
+   */
+  private async withoutLock(
+    animateurId: string,
+    creneauId: number,
+    laid: boolean,
+    then: () => Promise<unknown>,
+  ): Promise<void> {
+    const lock = laid
+      ? this.verrous
+          .verrouillages()
+          .find(
+            (candidate) =>
+              candidate.type === 'ANIMATEUR_CRENEAU' &&
+              candidate.animateurId === animateurId &&
+              candidate.creneauId === creneauId,
+          )
+      : undefined;
+    if (lock) {
+      await this.verrous.remove(lock.id);
+    }
+    try {
+      await then();
+    } catch (error) {
+      if (lock) {
+        await this.verrous
+          .create({ type: 'ANIMATEUR_CRENEAU', animateurId, creneauId })
+          .catch(() => undefined);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * « Défaire » : the last gesture's inverse, through the same routes — each
+   * holds the seat as the gesture left it as its precondition, so a seat a
+   * colleague or a solve changed meanwhile refuses it, and the reason is said.
+   */
+  protected async undoLast(): Promise<void> {
+    const undo = this.outcome()?.undo;
+    if (!undo) {
+      return;
+    }
+    await this.write(undo.gesture, async () => {
+      await undo.run();
+      return {
+        message: $localize`:@@siege.defaire.fait:Défait : le siège est revenu à son état d'avant.`,
+        warning: null,
+        holeOpened: undo.holeOpened,
+      };
     });
   }
 
@@ -731,17 +899,19 @@ export class SeatPanel {
    * success what it did and what is left. A write to the plan asks the page
    * to re-read it; a lock does not — the padlocks come from the lock store.
    */
-  private async write(
-    gesture: SeatGesture,
-    run: () => Promise<{ message: string; warning: string | null; holeOpened?: boolean }>,
-  ): Promise<void> {
+  private async write(gesture: SeatGesture, run: () => Promise<Done>): Promise<void> {
     this.busy.set(true);
     this.gestureError.set('');
     this.repairSent.set(false);
     try {
       const done = await run();
       const steps = nextSteps(gesture, done.holeOpened ?? false);
-      this.outcome.set({ message: done.message, warning: done.warning, steps });
+      this.outcome.set({
+        message: done.message,
+        warning: done.warning,
+        steps,
+        undo: done.undo ?? null,
+      });
       if (steps.notify) {
         this.planChanged.emit();
       }
@@ -755,4 +925,9 @@ export class SeatPanel {
       this.busy.set(false);
     }
   }
+}
+
+/** « Défaire » refused before any write: the seat shown is no longer the one the gesture left. */
+function staleUndo(): string {
+  return $localize`:@@siege.defaire.perime:Impossible de défaire : ce siège a changé depuis.`;
 }

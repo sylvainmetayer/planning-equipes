@@ -11,7 +11,7 @@ Un clic sur n'importe quelle case de la page Planning (un nom ou un siège libre
 « Remplacer » (« Pourvoir » sur un siège vide) cherche qui peut prendre ce siège.
 
 1. Le panneau propose les meilleurs remplaçants (sur un siège vide, les meilleures personnes à placer), avec leur effet sur le score.
-2. « Affecter » écrit le changement aussitôt, en un clic. S'il coûte en qualité, le panneau le dit. Sur un siège vide, la case « La garder au prochain calcul » (cochée par défaut) protège aussi la personne placée du prochain calcul. Aucun e-mail ne part de ce geste.
+2. « Affecter » écrit le changement aussitôt, en un clic. S'il coûte en qualité, le panneau le dit, et « Défaire » est juste à côté. Sur un siège vide, la case « La garder au prochain calcul » (cochée par défaut) protège aussi la personne placée du prochain calcul. Aucun e-mail ne part de ce geste.
 3. « Aperçu » montre d'abord **l'avant et l'après** : le score, ce que le changement règle sur ce siège et ce qu'il y abîme ; « Appliquer » écrit alors exactement ce changement.
 
 Sur un siège tenu, « Vers un autre siège… » choisit plutôt un siège libre où déplacer la personne, ou celui d'une personne avec qui l'échanger : l'aperçu s'affiche, puis « Appliquer ». Un changement qui casserait une règle obligatoire est annoncé « Refusé », en la nommant, et ne s'applique pas.
@@ -21,6 +21,10 @@ Sur un siège tenu, « Vers un autre siège… » choisit plutôt un siège libr
 ### Expliquer, libérer, verrouiller
 
 Sur un siège tenu, « Expliquer » dit en phrases pourquoi cette personne est là : les règles en défaut sur ce siège, lues avec les réglages de l'édition. Le panneau offre aussi *Libérer* (en gardant la personne à l'écart de ce créneau au prochain calcul, case cochée par défaut), *Marquer absent*, verrouiller ou déverrouiller, et l'accès à la fiche de la personne. Affecter, appliquer et libérer ne touchent le siège que s'il est encore tenu par la personne affichée.
+
+### Défaire le dernier geste
+
+Après chaque geste du panneau (affecter, déplacer, placer, libérer, marquer absent, verrouiller ou déverrouiller), « Défaire » apparaît à côté du résultat, tant que le panneau reste sur ce siège. Il rejoue le geste inverse par les mêmes contrôles : l'ancienne personne retrouve sa place, le verrou posé est retiré ou le verrou retiré reposé. « Marquer absent » se défait entièrement : le jour d'absence quitte la fiche et la personne retrouve ses places. Si le siège a changé entre-temps (un collègue, un calcul), « Défaire » est refusé et le panneau dit pourquoi. Aucun e-mail ne part.
 
 ### Ce que l'application vérifie pour vous
 
