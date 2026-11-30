@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Animateur, Creneau, PosteAffectation, Stand } from '../../core/models';
-import { buildDays } from './calendar-day-vue';
+import { buildDays, tableauJour } from './calendar-day-vue';
 
 function creneau(overrides: Partial<Creneau> & { id: number }): Creneau {
   return { jour: 1, date: '2026-08-01', heureDebut: '13:40', heureFin: '19:00', ...overrides };
@@ -157,5 +157,35 @@ describe('buildDays — understaffing indicator', () => {
     ]);
 
     expect(days[0].understaffed).toBe(false);
+  });
+});
+
+describe('tableauJour — « À pourvoir »', () => {
+  it('pins the empty seats of the rows kept, column by column, a partial window with its hours', () => {
+    const matin = creneau({ id: 1, heureDebut: '10:00', heureFin: '12:00' });
+    const soir = creneau({ id: 2, heureDebut: '14:00', heureFin: '18:00' });
+    const [day] = buildDays([
+      poste({ id: 'p1', creneau: matin, stand: stand('Tir'), animateur: animateur('Ines') }),
+      poste({ id: 'p2', creneau: matin, stand: stand('Tir') }),
+      poste({
+        id: 'p3',
+        creneau: soir,
+        stand: stand('Go'),
+        heureDebutEffective: '14:00',
+        heureFinEffective: '16:00',
+      }),
+    ]);
+
+    const tout = tableauJour(day, () => true);
+    expect(tout.sieges).toBe(2);
+    expect(tout.trous).toEqual([
+      [{ posteId: 'p2', standNom: 'Tir', heures: null }],
+      [{ posteId: 'p3', standNom: 'Go', heures: '14:00–16:00' }],
+    ]);
+
+    // A filter that drops a row drops its holes too.
+    const tirSeul = tableauJour(day, (ligne) => ligne.standId === 'Tir');
+    expect(tirSeul.sieges).toBe(1);
+    expect(tirSeul.trous[1]).toEqual([]);
   });
 });

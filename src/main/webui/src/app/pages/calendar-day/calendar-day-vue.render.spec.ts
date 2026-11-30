@@ -285,9 +285,17 @@ describe('CalendarDayView rendering', () => {
     await fixture.whenStable();
 
     const libres = Array.from(
-      root(fixture).querySelectorAll<HTMLElement>('.jour-table .siege-libre'),
+      root(fixture).querySelectorAll<HTMLElement>('.jour-table tbody .siege-libre'),
     );
     expect(libres.map((chip) => chip.dataset['posteId'])).toEqual(['p2', 'p3']);
+    // And again in « À pourvoir », pinned on top, under its stand's name.
+    const enTete = root(fixture).querySelector('.jour-table-a-pourvoir')!;
+    expect(enTete.querySelector('th')!.textContent).toContain('À pourvoir (2)');
+    expect(
+      Array.from(enTete.querySelectorAll<HTMLElement>('.siege-libre')).map(
+        (chip) => chip.dataset['posteId'],
+      ),
+    ).toEqual(['p2', 'p3']);
     // Each free seat is also the question « who could take it? », asked of
     // the Siège panel on that very seat: a button, not a link leaving the day.
     expect(libres.map((chip) => chip.tagName)).toEqual(['BUTTON', 'BUTTON']);
@@ -453,7 +461,7 @@ describe('CalendarDayView rendering', () => {
     fixture.componentInstance.seatSelected.subscribe((id) => opened.push(id));
 
     (root(fixture).querySelector('.affectation-link') as HTMLButtonElement).click();
-    (root(fixture).querySelector('.jour-table .siege-libre') as HTMLButtonElement).click();
+    (root(fixture).querySelector('.jour-table tbody .siege-libre') as HTMLButtonElement).click();
 
     expect(opened).toEqual(['p1', 'p2']);
     expect(open).not.toHaveBeenCalled();

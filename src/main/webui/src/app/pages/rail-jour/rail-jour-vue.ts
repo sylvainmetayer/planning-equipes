@@ -32,6 +32,7 @@ import {
   RailLigne,
   buildRailJours,
   compterStatuts,
+  enVoies,
   shiftToOpen,
 } from './rail-jour';
 import { RouterLink } from '@angular/router';
@@ -146,6 +147,48 @@ export class RailJourView {
     });
   });
 
+  /**
+   * « À pourvoir », pinned under the hours: the day's empty seats, read from
+   * the plan the page holds — the seats the Diagnostic counts —, narrowed by
+   * the stand filter, and by the animateur filter to the stands and hours that
+   * person holds, as the table keeps a stand line whole around them.
+   */
+  protected readonly aPourvoir = computed(() => {
+    const stand = this.stand();
+    const animateur = this.animateur();
+    const blocsDeLaPersonne = animateur
+      ? (this.lignes().find((ligne) => ligne.animateurId === animateur)?.blocs ?? [])
+      : null;
+    return enVoies(
+      (this.jourCourant()?.trous ?? []).filter(
+        (trou) =>
+          (!stand || trou.standId === stand) &&
+          (blocsDeLaPersonne === null ||
+            blocsDeLaPersonne.some(
+              (bloc) =>
+                bloc.standId === trou.standId &&
+                bloc.heureDebut < trou.heureFin &&
+                trou.heureDebut < bloc.heureFin,
+            )),
+      ),
+    );
+  });
+  /** How many empty seats the line holds, every block counted by its seats. */
+  private readonly sieges = computed(() =>
+    this.aPourvoir().trous.reduce((total, trou) => total + trou.posteIds.length, 0),
+  );
+  protected readonly aPourvoirTitre = computed(
+    () => $localize`:@@railJour.aPourvoir:À pourvoir (${this.sieges()}:count:)`,
+  );
+  /** What a screen reader reads for the line: the count, then each block. */
+  protected readonly aPourvoirResume = computed(() => {
+    const count = this.sieges();
+    const detail = this.aPourvoir()
+      .trous.map((trou) => trou.label)
+      .join(' ; ');
+    return $localize`:@@railJour.aPourvoir.resume:À pourvoir : ${count}:count: siège(s) vide(s) — ${detail}:detail:`;
+  });
+
   protected readonly compteurs = computed(() => compterStatuts(this.lignes()));
 
   protected readonly compteursLabel = computed(() => {
@@ -209,12 +252,15 @@ export class RailJourView {
     computation: () => 0,
   });
 
+  /** The first line the arrows reach: « À pourvoir » (-1) while it is drawn. */
+  private readonly premiereLigne = computed(() => (this.aPourvoir().trous.length > 0 ? -1 : 0));
+
   protected readonly ligneCourante = computed(() => {
     const lignes = this.lignesAffichees();
     if (lignes.length === 0) {
-      return 0;
+      return this.premiereLigne();
     }
-    return Math.min(Math.max(this.ligneFocus(), 0), lignes.length - 1);
+    return Math.min(Math.max(this.ligneFocus(), this.premiereLigne()), lignes.length - 1);
   });
 
   protected readonly animateurColumnLabel = $localize`:@@railJour.column.animateur:Animateur`;
@@ -244,12 +290,12 @@ export class RailJourView {
     // the label is out of the tab order, inside a track hidden from
     // assistive technology, so the line is the one way in.
     if (event.key === ' ') {
-      const ligne = this.lignesAffichees()[index];
-      if (!ligne) {
+      const blocs = index === -1 ? this.aPourvoir().trous : this.lignesAffichees()[index]?.blocs;
+      if (!blocs) {
         return;
       }
       event.preventDefault();
-      const bloc = shiftToOpen(ligne.blocs, this.openSeatId());
+      const bloc = shiftToOpen(blocs, this.openSeatId());
       if (bloc) {
         this.openSeat(bloc);
       } else {
@@ -267,10 +313,10 @@ export class RailJourView {
         target = Math.min(index + 1, last);
         break;
       case 'ArrowUp':
-        target = Math.max(index - 1, 0);
+        target = Math.max(index - 1, this.premiereLigne());
         break;
       case 'Home':
-        target = 0;
+        target = this.premiereLigne();
         break;
       case 'End':
         target = last;

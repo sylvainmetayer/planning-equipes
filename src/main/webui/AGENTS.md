@@ -403,7 +403,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   where the filters fold behind « Filtrer » — is the absence of both, `journee.ts`' `readView`): « Jour », one day — the table stands ×
   timeslots across the whole width (`calendar-day-vue`, one name per chip,
   empty seats in red, a closed timeslot in a neutral « fermé », a partial
-  opening as its hours) or the rail animateur by animateur —, « Carte », the
+  opening as its hours) or the rail animateur by animateur —, both with « À pourvoir » pinned under the
+  hours: the day's empty seats read from the plan the page holds, each opening
+  the Siège panel —, « Carte », the
   day replayed on the emplacement map with one time cursor — and under it the
   load per emplacement, place × span or `?charge=evenement` place × day, over
   the pure `carte-jour/charge-emplacement.ts` —, and « Stand » and

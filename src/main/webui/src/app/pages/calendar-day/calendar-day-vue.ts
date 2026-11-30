@@ -112,11 +112,23 @@ export interface LigneTableau {
   cellules: CelluleTableau[];
 }
 
+/** An empty seat of the « À pourvoir » row: its stand, and its hours when they are not the column's. */
+export interface TrouTableau {
+  posteId: string;
+  standNom: string;
+  /** `14:00–16:00` for a partial opening; null when the seat spans its timeslot. */
+  heures: string | null;
+}
+
 /** The day as a table: stands down, timeslots across. */
 export interface TableauJour {
   day: DayCard;
   colonnes: ColonneTableau[];
   lignes: LigneTableau[];
+  /** « À pourvoir », pinned on top: the empty seats of the rows kept, column by column. */
+  trous: TrouTableau[][];
+  /** How many seats {@link trous} holds. */
+  sieges: number;
 }
 
 /**
@@ -154,7 +166,23 @@ export function tableauJour(day: DayCard, garde: (ligne: StandLine) => boolean):
       gauche.standNom.localeCompare(droite.standNom) ||
       gauche.standId.localeCompare(droite.standId),
   );
-  return { day, colonnes, lignes };
+  // The same rows as the grid's, so the pinned line follows every filter the grid does.
+  const trous = day.slots.map((slot, index) =>
+    lignes.flatMap((ligne) =>
+      ligne.cellules[index].lignes.flatMap((standLine) =>
+        standLine.postesLibres.map((libre) => ({
+          posteId: libre.id,
+          standNom: ligne.standNom,
+          heures:
+            standLine.heureDebut !== slot.heureDebut || standLine.heureFin !== slot.heureFin
+              ? `${formatHeure(standLine.heureDebut)}–${formatHeure(standLine.heureFin)}`
+              : null,
+        })),
+      ),
+    ),
+  );
+  const sieges = trous.reduce((total, colonne) => total + colonne.length, 0);
+  return { day, colonnes, lignes, trous, sieges };
 }
 
 /**
@@ -285,6 +313,9 @@ export class CalendarDayView {
 
   protected readonly verrouilleTooltip = $localize`:@@verrouillages.indicator:Verrouillé : ces affectations ne bougeront plus à la prochaine résolution`;
   protected readonly siegeLibreLabel = $localize`:@@calendarDay.siegeLibre:siège libre`;
+  protected aPourvoirLabel(sieges: number): string {
+    return $localize`:@@railJour.aPourvoir:À pourvoir (${sieges}:count:)`;
+  }
   protected readonly fermeLabel = $localize`:@@calendarDay.ferme:fermé`;
   protected readonly ficheStandLabel = $localize`:@@calendarDay.ficheStand:Ouvrir la fiche du stand`;
   protected readonly freeSeatTooltip = $localize`:@@calendarDay.siegeLibre.ouvrir:Ouvrir ce siège : qui peut le tenir, poser un ajustement`;

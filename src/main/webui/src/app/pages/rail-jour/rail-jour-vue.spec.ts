@@ -275,6 +275,43 @@ describe('RailJourView', () => {
     );
   });
 
+  it('pins « À pourvoir » under the hours, follows the stand filter, and walks into it from the arrows', async () => {
+    const trous = planningDeuxJours();
+    trous.postes.push(
+      poste({ id: 'v1', creneau: creneau({ id: 1 }), stand: stand('Tir') }),
+      poste({
+        id: 'v2',
+        creneau: creneau({ id: 5, heureDebut: '14:00', heureFin: '16:00' }),
+        stand: stand('Go'),
+      }),
+    );
+    await rendre(trous);
+    const opened: string[] = [];
+    fixture.componentInstance.seatSelected.subscribe((id) => opened.push(id));
+
+    expect(racine().querySelector('thead .rail-a-pourvoir th')!.textContent).toContain(
+      'À pourvoir (2)',
+    );
+    expect(cellule(-1).getAttribute('aria-label')).toContain('À pourvoir : 2 siège(s) vide(s)');
+    // Still one tab stop; the arrow up from the first person reaches it, Space opens a hole.
+    expect(racine().querySelectorAll('.rail-cell[tabindex="0"]')).toHaveLength(1);
+    cellule(0).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await fixture.whenStable();
+    expect(cellule(-1).getAttribute('tabindex')).toBe('0');
+    cellule(-1).dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    expect(opened).toEqual(['v1']);
+
+    // Nobody works on Go: the line of its hole stays, and the tab stop on it.
+    fixture.componentRef.setInput('stand', 'Go');
+    await fixture.whenStable();
+    expect(racine().querySelector('.rail-a-pourvoir th')!.textContent).toContain('À pourvoir (1)');
+    expect(cellule(-1).getAttribute('tabindex')).toBe('0');
+
+    fixture.componentRef.setInput('stand', 'Dixit');
+    await fixture.whenStable();
+    expect(racine().querySelector('.rail-a-pourvoir')).toBeNull();
+  });
+
   it('exposes exactly one tab stop for the whole rail', async () => {
     await rendre(planningDeuxJours());
 

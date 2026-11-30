@@ -20,6 +20,7 @@ The **Day** view has two modes: the **rail**, open by default, and the **table**
 
 - **Table**: one stand per row with its location, one timeslot per column, one name per label; empty seats in red, a closed stand in grey. Each name and each empty seat opens the seat panel to correct by hand.
 - **Rail**: the same day seen by person, one row per staff member, their shifts placed in time, the legal breaks laid on top (in red without relay) and empty rows for those who remain available. Each shift opens the seat panel, from which "To another seat…" entrusts it to another person or swaps it with theirs.
+- **To fill**: in both modes, a row pinned under the hours lists the day's empty seats, each at its time with its stand, and stays visible while the rows scroll. A click opens the seat panel, which looks for who can hold it. It follows the Stand and Staff member filters, and disappears once every seat is filled.
 
 ## Stand
 
