@@ -17,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -97,6 +98,16 @@ public class PlanningExportService {
         this.ics = ics;
         this.provenance = provenance;
         this.consignes = consignes;
+    }
+
+    /** The instance's zone, the one every printed time is read in. */
+    public ZoneId zone() {
+        return ics.zone();
+    }
+
+    /** Today's date in the instance's zone: the date a file is named with. */
+    public LocalDate today() {
+        return LocalDate.now(zone());
     }
 
     /**

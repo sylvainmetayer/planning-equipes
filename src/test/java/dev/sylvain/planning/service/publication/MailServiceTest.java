@@ -190,6 +190,20 @@ class MailServiceTest {
 
     /** No mail, no access: a failure to send the code must propagate. */
     @Test
+    void theAccessCodeValidityIsSaidInTheInstanceZone() {
+        var tokyo = new MailService(
+                mails -> envoyes.addAll(List.of(mails)),
+                new AdminAddress(Optional.of("admin@example.org")),
+                ProductName.neutral(),
+                MailTemplates.standalone(java.time.ZoneId.of("Asia/Tokyo"), ProductName.neutral()),
+                new MailMetrics(registry));
+
+        tokyo.sendAccessCode("A1", "alice@example.org", "Alice", "042137", LIEN, EXPIRE);
+
+        assertThat(envoyes.get(0).getText()).contains("valable jusqu'à 22h32");
+    }
+
+    @Test
     void aFailedAccessCodeSendPropagatesToTheCaller() {
         service = failingService();
 

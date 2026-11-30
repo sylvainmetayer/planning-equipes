@@ -10,7 +10,6 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
-import dev.sylvain.planning.service.export.PdfTheme;
 import dev.sylvain.planning.service.export.PlanningExportService;
 import dev.sylvain.planning.service.notification.JournalNotificationsRepository;
 import dev.sylvain.planning.service.publication.PublicationDiffService.ChangementAnimateur;
@@ -30,8 +29,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -566,7 +563,7 @@ public class PlanPublicationService {
     /** Captures the working plan as the published one and moves the edition to its published phase. */
     private PlanSnapshotService.SnapshotMeta capture() {
         PlanSnapshotService.SnapshotMeta meta = snapshotService.capturePubliee(
-                "Publication du " + LIBELLE_FORMAT.format(ZonedDateTime.now(ZoneId.systemDefault())));
+                "Publication du " + LIBELLE_FORMAT.format(ZonedDateTime.now(planningExportService.zone())));
         if (meta == null) {
             throw new BusinessError.Conflict("Aucun planning calculé à publier.");
         }
@@ -809,7 +806,7 @@ public class PlanPublicationService {
                     destinataire.animateurId(),
                     destinataire.email(),
                     pdf,
-                    MailService.planningAttachmentName(LocalDate.now(PdfTheme.EVENT_ZONE)),
+                    MailService.planningAttachmentName(planningExportService.today()),
                     new MailService.PlanningPublie(
                             animateur == null ? null : animateur.getPrenom(),
                             planningExportService.lienEspaceAnimateur(planning, destinataire.animateurId()),

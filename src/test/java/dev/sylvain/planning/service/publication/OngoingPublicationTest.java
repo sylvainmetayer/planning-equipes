@@ -52,6 +52,19 @@ class OngoingPublicationTest {
     }
 
     @Test
+    void theRefusalSaysTheStartHourInTheInstanceZone() {
+        OngoingPublication enCours = new OngoingPublication("Asia/Tokyo");
+        enCours.begin("e1");
+
+        var refus =
+                org.junit.jupiter.api.Assertions.assertThrows(BusinessError.Conflict.class, () -> enCours.begin("e1"));
+
+        var attendue = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Tokyo"));
+        assertTrue(
+                refus.getMessage().contains(attendue.format(java.time.format.DateTimeFormatter.ofPattern("HH 'h'"))));
+    }
+
+    @Test
     void progressionFollowsTheClaimAndAnotherEditionIsFree() {
         OngoingPublication enCours = new OngoingPublication();
         assertFalse(enCours.of("e1").enCours());

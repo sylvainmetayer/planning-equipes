@@ -422,12 +422,12 @@ public class ArchiveEvenementService {
         return value.filter(v -> !v.isBlank()).orElse("non renseigné");
     }
 
-    private static String format(Instant instant) {
+    private String format(Instant instant) {
         return HUMAN_DATE_TIME.format(instant.atZone(zone())) + " (" + zone().getId() + ")";
     }
 
-    private static ZoneId zone() {
-        return PdfTheme.EVENT_ZONE;
+    private ZoneId zone() {
+        return exports.zone();
     }
 
     private static void line(StringBuilder text, String line) {

@@ -123,7 +123,21 @@ public class MailTemplates {
 
     public static MailTemplates standalone(
             ProductName productName, MailBranding branding, Supplier<ContactOrganisation> contact, MailSender sender) {
-        return new MailTemplates(ZoneId.of("Europe/Paris"), standaloneEngine(), productName, branding, contact, sender);
+        return standalone(ZoneId.of("Europe/Paris"), productName, branding, contact, sender);
+    }
+
+    /** The same, on an instance whose zone is not Paris. */
+    public static MailTemplates standalone(ZoneId zone, ProductName productName) {
+        return standalone(zone, productName, MailBranding.NEUTRAL, ContactOrganisation::empty, MailSender.NONE);
+    }
+
+    private static MailTemplates standalone(
+            ZoneId zone,
+            ProductName productName,
+            MailBranding branding,
+            Supplier<ContactOrganisation> contact,
+            MailSender sender) {
+        return new MailTemplates(zone, standaloneEngine(), productName, branding, contact, sender);
     }
 
     public ZoneId zone() {

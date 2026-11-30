@@ -13,10 +13,12 @@ import jakarta.inject.Inject;
 import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * The planning of one animateur as an iCalendar calendar, so they can add it
@@ -40,7 +42,6 @@ import java.util.Locale;
 @ApplicationScoped
 public class PlanningIcs {
 
-    private static final String FUSEAU = "Europe/Paris";
     /** Fallback slug when the product name holds no letter or digit at all. */
     private static final String DEFAULT_SLUG = "planning";
 
@@ -50,20 +51,26 @@ public class PlanningIcs {
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_SEULE = DateTimeFormatter.ofPattern("yyyyMMdd");
 
+    private final ZoneId zone;
     private final String prodId;
     private final String uidDomain;
 
     @Inject
+    public PlanningIcs(ProductName productName, @ConfigProperty(name = "planning.notifications.zone") String zone) {
+        this(productName.value(), ZoneId.of(zone));
+    }
+
     public PlanningIcs(ProductName productName) {
-        this(productName.value());
+        this(productName.value(), ZoneId.of("Europe/Paris"));
     }
 
     /** Neutral default, for the callers that live outside CDI (the export tests). */
     public PlanningIcs() {
-        this(ProductName.neutral().value());
+        this(ProductName.neutral().value(), ZoneId.of("Europe/Paris"));
     }
 
-    private PlanningIcs(String productName) {
+    private PlanningIcs(String productName, ZoneId zone) {
+        this.zone = zone;
         String slug = slug(productName);
         this.prodId = "-//" + slug + "//planning//FR";
         this.uidDomain = slug;
@@ -87,9 +94,13 @@ public class PlanningIcs {
      * and when the feed was read — the generation stamp this line has always
      * carried, which is how one tells a stale import from a live subscription.
      */
-    private static String calendrierDescription(String nomCalendrier) {
+    ZoneId zone() {
+        return zone;
+    }
+
+    private String calendrierDescription(String nomCalendrier) {
         String genere =
-                "Généré le " + PdfTheme.GENERATED_AT_FORMAT.format(Instant.now().atZone(PdfTheme.EVENT_ZONE));
+                "Généré le " + PdfTheme.GENERATED_AT_FORMAT.format(Instant.now().atZone(zone));
         return nomCalendrier == null || nomCalendrier.isBlank() ? genere : nomCalendrier + " — " + genere;
     }
 
@@ -166,12 +177,12 @@ public class PlanningIcs {
                     .append(HORODATAGE_UTC.format(Instant.now()))
                     .append("\r\n")
                     .append("DTSTART;TZID=")
-                    .append(FUSEAU)
+                    .append(zone.getId())
                     .append(":")
                     .append(fenetre[0].format(DATE_HEURE_LOCALE))
                     .append("\r\n")
                     .append("DTEND;TZID=")
-                    .append(FUSEAU)
+                    .append(zone.getId())
                     .append(":")
                     .append(fenetre[1].format(DATE_HEURE_LOCALE))
                     .append("\r\n")

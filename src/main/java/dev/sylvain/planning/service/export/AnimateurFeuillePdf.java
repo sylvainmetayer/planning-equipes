@@ -131,7 +131,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             identite.addElement(new Paragraph(edition, theme.editionFont()));
         }
         identite.addElement(new Paragraph(view.periode(), theme.periodeFont()));
-        String version = PdfTheme.versionLine(provenance);
+        String version = theme.versionLine(provenance);
         if (version != null) {
             identite.addElement(new Paragraph(version, theme.periodeFont()));
         }

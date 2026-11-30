@@ -182,7 +182,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `BACKUP_TIMEOUT` | `PT30M` | Temps accordé à un dump |
 | `JOURNAL_RETENTION` | `P90D` | Durée de conservation de l'historique des actions, du journal des connexions et du résultat des mails envoyés aux animateurs |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Rythme du réveil des envois de nuit (rappels, relances) |
-| `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Fuseau de l'événement, pour ces envois et pour l'alerte météo |
+| `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Fuseau de l'instance : l'heure de ces envois et de l'alerte météo, et toute heure imprimée hors du navigateur (PDF, agenda, archive, courriels, « Publication en cours depuis … ») |
 | `EDITIONS_RAPPEL_JOURS` | `7` | Nombre de jours avant le premier créneau où l'on rappelle d'activer l'édition |
 | `HORLOGE_SIMULEE_AUTORISEE` | `false` | `true` : les Paramètres peuvent figer la date et l'heure lues par « Aujourd'hui » et l'espace animateur. Démonstration ou recette uniquement |
 

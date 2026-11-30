@@ -56,14 +56,14 @@ public class RapportConformitePdf {
         document.add(nom);
         document.add(new Paragraph(
                 "Plan publié le "
-                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.publieLe().atZone(PdfTheme.EVENT_ZONE))
+                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.publieLe().atZone(theme.zone()))
                         + " — travail effectif ; dimanche, jours fériés et nuit comptés en amplitude.",
                 theme.editionFont()));
 
         section(
                 document,
                 "Plafonds en vigueur au "
-                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.genereLe().atZone(PdfTheme.EVENT_ZONE)));
+                        + PdfTheme.GENERATED_AT_FORMAT.format(rapport.genereLe().atZone(theme.zone())));
         document.add(new Paragraph(
                 "Les paramètres légaux de l'édition tels qu'ils sont à cette date, qui peuvent différer de ceux "
                         + "du jour de la publication.",

@@ -9,6 +9,7 @@ import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.ProductName;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
 import dev.sylvain.planning.service.referentiel.TypologieLibelles;
@@ -495,6 +496,28 @@ class PlanningPdfContenuTest {
         } finally {
             TimeZone.setDefault(serveur);
         }
+    }
+
+    /** An instance set to another zone prints its times in that zone: 17:00Z is 02:00 the next day in Tokyo. */
+    @Test
+    void anInstanceZoneOtherThanParisMovesTheHourOfAPdfAndOfTheFeed() throws IOException {
+        var zone = java.time.ZoneId.of("Asia/Tokyo");
+        var tokyo = new PlanningExportService(
+                new ApplicationLinks(Optional.empty()),
+                new AnimateurPlanningPdf(new PdfTheme(zone), TYPOLOGIES),
+                new AnimateurFeuillePdf(new PdfTheme(zone), TYPOLOGIES),
+                new GlobalPlanningPdf(new PdfTheme(zone), TYPOLOGIES),
+                new PlanningIcs(ProductName.neutral(), "Asia/Tokyo"),
+                PROVENANCE,
+                null);
+
+        for (FormatPlanning format : FormatPlanning.values()) {
+            assertThat(textOf(tokyo.exportAnimateurPdfPublie(planning(), "A-ADA", format)))
+                    .contains("publiée le 29/06/2026 à 02:00")
+                    .contains("Version publiée le 29/06 à 2 h");
+        }
+        assertThat(textOf(tokyo.exportGlobalPdf(planning()))).contains("résolue le 01/07/2026 à 17:30");
+        assertThat(tokyo.exportAnimateurIcs(planning(), "A-ADA")).contains("TZID=Asia/Tokyo");
     }
 
     /** Whom to warn and where to start are on page one of the booklet and on the sheet, from the same view. */

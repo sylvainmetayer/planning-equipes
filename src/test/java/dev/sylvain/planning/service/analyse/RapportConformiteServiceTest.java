@@ -177,7 +177,7 @@ class RapportConformiteServiceTest {
         Animateur ada = new Animateur("A1", "Ada", "Test", LocalDate.of(1990, 1, 1), false);
         RapportConformite rapport = report(ada, List.of(seat(ada, LUNDI, LocalTime.of(9, 0), LocalTime.of(13, 0))));
 
-        String csv = RapportConformiteCsv.write(rapport);
+        String csv = RapportConformiteCsv.write(rapport, java.time.ZoneId.of("Europe/Paris"));
 
         assertThat(csv.lines()).hasSize(3);
         assertThat(csv)
@@ -187,6 +187,18 @@ class RapportConformiteServiceTest {
         assertThat(csv.lines().skip(1).findFirst().orElseThrow())
                 .contains("2026-W34")
                 .contains("plafond hebdomadaire");
+    }
+
+    @Test
+    void theCsvPrintsItsTimesInTheZoneItIsGiven() {
+        Animateur ada = new Animateur("A1", "Ada", "Test", LocalDate.of(1990, 1, 1), false);
+        RapportConformite rapport = report(ada, List.of(seat(ada, LUNDI, LocalTime.of(9, 0), LocalTime.of(13, 0))));
+
+        String paris = RapportConformiteCsv.write(rapport, java.time.ZoneId.of("Europe/Paris"));
+        String auckland = RapportConformiteCsv.write(rapport, java.time.ZoneId.of("Pacific/Auckland"));
+
+        assertThat(auckland.lines().findFirst().orElseThrow())
+                .isNotEqualTo(paris.lines().findFirst().orElseThrow());
     }
 
     private static SolverFactory<PlanningEvenement> solverFactory() {
