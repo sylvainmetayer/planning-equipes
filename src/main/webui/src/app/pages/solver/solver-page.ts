@@ -76,6 +76,7 @@ import { StatusMessage } from '../../shared/status-message';
 import { IncrementalResult } from './incremental-result';
 import { ReplanificationData, ReplanificationDialog } from './replanification-dialog';
 import { RouterLink } from '@angular/router';
+import { EtatEditionStore } from '../../core/etat-edition.store';
 import { ScoreCurveCard } from './score-curve-card';
 import { SolveInputsCard } from './solve-inputs';
 import { SolveRecap } from './solve-recap';
@@ -249,6 +250,19 @@ export class SolverPage implements OnInit {
     return job?.remote
       ? $localize`:@@solver.distant.calcul:Calcul en cours sur la machine de calcul.`
       : '';
+  });
+
+  private readonly etatEdition = inject(EtatEditionStore);
+  /**
+   * A game category less well staffed than in the past editions, read from the
+   * edition's state the shell already loads: a reminder, never a question asked
+   * before the solve.
+   */
+  protected readonly rappelHistorique = computed(() => {
+    const count = this.etatEdition.etat()?.besoin.typologiesEnRetrait ?? 0;
+    return count > 0
+      ? $localize`:@@solver.historique.rappel:Pour information : ${count}:count: typologie(s) moins bien dotée(s) que lors des éditions passées.`
+      : null;
   });
 
   /** Said under « Calculer le planning »: the instance's ceiling, so nobody waits in front of the screen. */

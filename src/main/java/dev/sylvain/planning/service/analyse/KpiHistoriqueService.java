@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.analyse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PlanningKpiService.PlanningKpi;
+import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastCategories;
 import dev.sylvain.planning.service.edition.EditionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -14,6 +15,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jboss.logging.Logger;
@@ -51,6 +53,8 @@ public class KpiHistoriqueService {
 
     private final PlanningKpiService kpiService;
 
+    private final StaffingService staffingService;
+
     /**
      * The CDI-managed mapper, not a bare {@code new ObjectMapper()}: it carries
      * the modules Quarkus registers (JSR-310 in particular), so a field of a
@@ -65,11 +69,13 @@ public class KpiHistoriqueService {
             EditionContext editionContext,
             EditionRepository editionRepository,
             PlanningKpiService kpiService,
+            StaffingService staffingService,
             ObjectMapper objectMapper) {
         this.dataSource = dataSource;
         this.editionContext = editionContext;
         this.editionRepository = editionRepository;
         this.kpiService = kpiService;
+        this.staffingService = staffingService;
         this.objectMapper = objectMapper;
     }
 
@@ -88,9 +94,25 @@ public class KpiHistoriqueService {
      */
     public void recordAfterSolve(Long dureeSolveSecondes) {
         try {
-            recordKpi(kpiService.computeCurrent(dureeSolveSecondes));
+            PlanningKpi kpi = kpiService.computeCurrent(dureeSolveSecondes);
+            recordKpi(kpi.withCategories(
+                    categoriesOrNull(() -> StaffingHistoryAnalyzer.figuresOf(staffingService.analyzeEdition()))));
         } catch (RuntimeException e) {
             LOG.warn("KPI history row could not be written; the solve result is unaffected", e);
+        }
+    }
+
+    /**
+     * The needs analysis is an extra of the row: when it fails the row is still
+     * written, every other indicator in it, without the categories.
+     */
+    static List<StaffingHistoryAnalyzer.TypologieKpi> categoriesOrNull(
+            Supplier<List<StaffingHistoryAnalyzer.TypologieKpi>> figures) {
+        try {
+            return figures.get();
+        } catch (RuntimeException e) {
+            LOG.warn("Needs analysis failed; the KPI row is written without its categories", e);
+            return null;
         }
     }
 
@@ -140,6 +162,40 @@ public class KpiHistoriqueService {
         return entries.stream()
                 .filter(entry -> editionContext.visibleToCaller(entry.editionId()))
                 .toList();
+    }
+
+    /**
+     * The latest row of every other edition the caller may see that carries
+     * the game categories — a row older than the figure is skipped, never read
+     * as zero. What the Besoin screen compares the current edition to.
+     */
+    public List<PastCategories> pastCategories() {
+        // One row per edition, chosen by the database: the Accueil asks at every load, and the
+        // history of every edition is not read back for it.
+        String sql = """
+ SELECT DISTINCT ON (edition_id) edition_id, edition_nom, kpi
+ FROM mesure_edition
+ WHERE nature = 'INDICATEURS'
+   AND edition_id <> ?
+   AND jsonb_typeof(kpi -> 'parTypologie') = 'array'
+ ORDER BY edition_id, cree_le DESC, id DESC""";
+        List<PastCategories> past = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, editionContext.editionIdCourant());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String editionId = rs.getString("edition_id");
+                    PlanningKpi kpi = readKpi(rs.getString("kpi"));
+                    if (editionContext.visibleToCaller(editionId) && kpi.parTypologie() != null) {
+                        past.add(new PastCategories(editionId, rs.getString("edition_nom"), kpi.parTypologie()));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to read the past game categories", e);
+        }
+        return List.copyOf(past);
     }
 
     /** @return true when a row was actually deleted; false too for a row of an edition the caller cannot see. */

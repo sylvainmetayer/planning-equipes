@@ -49,7 +49,7 @@ function etat(partial: Partial<EtatEdition> = {}): EtatEdition {
       standsJamaisOuverts: 0,
       statut: 'FAIT',
     },
-    besoin: { animateurs: 40, minimum: 32, manque: 0, statut: 'FAIT' },
+    besoin: { animateurs: 40, minimum: 32, manque: 0, typologiesEnRetrait: 0, statut: 'FAIT' },
     resolution: {
       resolue: false,
       resoluLe: null,

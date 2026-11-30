@@ -85,6 +85,18 @@ class EtatEditionServiceTest {
         assertThat(etat.publication().jamaisPublie()).isTrue();
     }
 
+    /** Less well staffed than the past editions: for information, never a step to do. */
+    @Test
+    void aCategoryBelowItsHistoryTurnsADoneNeedIntoInformation() {
+        EtatEditionView.EtatBesoin besoin = EtatEditionService.besoin(filledFacts(), 2);
+
+        assertThat(besoin.statut()).isEqualTo(Statut.INFO);
+        assertThat(besoin.typologiesEnRetrait()).isEqualTo(2);
+        assertThat(EtatEditionService.besoin(filledFacts(), 0).statut()).isEqualTo(Statut.FAIT);
+        // A step still to do stays so: the history never outranks it.
+        assertThat(EtatEditionService.besoin(emptyFacts(), 2).statut()).isEqualTo(Statut.A_FAIRE);
+    }
+
     @Test
     void aFilledSolvedPublishedAndAcknowledgedEditionHasEveryLineDone() {
         EtatEditionView etat = EtatEditionService.assemble(filledFacts());

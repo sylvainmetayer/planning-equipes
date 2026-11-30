@@ -35,7 +35,7 @@ export function etatEditionVide(partial: Partial<EtatEdition> = {}): EtatEdition
       standsJamaisOuverts: 0,
       statut: 'A_FAIRE',
     },
-    besoin: { animateurs: 0, minimum: 0, manque: 0, statut: 'A_FAIRE' },
+    besoin: { animateurs: 0, minimum: 0, manque: 0, typologiesEnRetrait: 0, statut: 'A_FAIRE' },
     resolution: {
       resolue: false,
       resoluLe: null,

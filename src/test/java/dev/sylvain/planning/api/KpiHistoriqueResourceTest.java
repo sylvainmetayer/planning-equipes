@@ -53,6 +53,10 @@ class KpiHistoriqueResourceTest {
         assertThat(historique.getInt("[0].kpi.postesTotal")).isPositive();
         assertThat(historique.getString("[0].editionId")).isNotBlank();
         assertThat(historique.getString("[0].kpi.dureeSolveSecondes")).isNotNull();
+        // The game categories the Besoin screen counted: what the next editions compare to.
+        assertThat(historique.getList("[0].kpi.parTypologie")).isNotEmpty();
+        assertThat(historique.getString("[0].kpi.parTypologie[0].typologie")).isNotBlank();
+        assertThat(historique.getDouble("[0].kpi.parTypologie[0].heures")).isPositive();
         assertThat(historique.prettify()).doesNotContain("prenom");
     }
 

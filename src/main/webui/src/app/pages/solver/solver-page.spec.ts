@@ -45,6 +45,9 @@ import {
 } from '../../core/models';
 import { ReplanificationDialog } from './replanification-dialog';
 import { SolverPage } from './solver-page';
+import { seedStore } from '../../core/testing/seed-store';
+import { EtatEditionStore } from '../../core/etat-edition.store';
+import { etatEditionVide } from '../../core/testing/etat-edition';
 
 function contrainte(name: string, score: string, matchCount = 1): ConstraintDiagnostic {
   return { name, score, matchCount, violations: [] };
@@ -384,6 +387,36 @@ describe('SolverPage', () => {
       expect(modes[0].textContent).toContain('passé figé respectés');
       expect(modes[1].textContent).toContain('Ne rouvre que ce que les changements ont invalidé');
       expect(racine().textContent).not.toContain('Recommencer de zéro');
+    });
+
+    it('reminds, for information only, a game category less well staffed than in past editions', async () => {
+      createPage();
+      await fixture.whenStable();
+      expect(racine().textContent).not.toContain('moins bien dotée');
+
+      seedStore(
+        TestBed.inject(EtatEditionStore),
+        'etat',
+        etatEditionVide({
+          besoin: {
+            animateurs: 40,
+            minimum: 32,
+            manque: 0,
+            typologiesEnRetrait: 2,
+            statut: 'INFO',
+          },
+        }),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const mode = racine().querySelector('.solver-modes li')!;
+      expect(mode.textContent).toContain(
+        'Pour information : 2 typologie(s) moins bien dotée(s) que lors des éditions passées.',
+      );
+      expect(mode.querySelector('a')?.getAttribute('href')).toBe('/diagnostic?onglet=besoin');
+      // Nothing to confirm: the button stays as it was.
+      expect(mode.querySelector('button')?.disabled).toBe(false);
     });
 
     // A tab of the Planning page now: the page's title is the Planning's.

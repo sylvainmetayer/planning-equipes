@@ -22,6 +22,7 @@ import {
   SemaineStaffing,
   StaffingSummary,
   StaffingVerification,
+  StaffingHistory,
   TypologieStaffing,
 } from '../../core/models';
 import { StaffingPage } from './staffing-page';
@@ -82,6 +83,12 @@ function semaine(overrides: Partial<SemaineStaffing> = {}): SemaineStaffing {
     ...overrides,
   };
 }
+
+const NO_HISTORY: StaffingHistory = {
+  parTypologie: [],
+  typologiesEnRetrait: 0,
+  absence: { tauxMedian: null, editions: [], minimumTotal: 0, effectifSuggere: null },
+};
 
 function typologie(overrides: Partial<TypologieStaffing> = {}): TypologieStaffing {
   return {
@@ -184,6 +191,8 @@ describe('StaffingPage', () => {
     // The check by a solve: none run yet unless a test says otherwise.
     staffingVerification: vi.fn(),
     verifyStaffing: vi.fn(),
+    // The need against the past editions: no history unless a test says otherwise.
+    staffingHistory: vi.fn(),
   };
 
   // No earlier edition left a measure, unless a test says otherwise.
@@ -201,6 +210,8 @@ describe('StaffingPage', () => {
     analysesApi.staffingVerification.mockReset();
     analysesApi.staffingVerification.mockResolvedValue(null);
     analysesApi.verifyStaffing.mockReset();
+    analysesApi.staffingHistory.mockReset();
+    analysesApi.staffingHistory.mockResolvedValue(NO_HISTORY);
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -786,6 +797,62 @@ describe('StaffingPage', () => {
         'td.mat-column-precedente',
       );
       expect(cellule?.textContent?.trim()).toBe('—');
+    });
+  });
+
+  describe('the need against the past editions', () => {
+    async function render() {
+      const fixture = TestBed.createComponent(StaffingPage);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('says there is no history when fewer than two past editions document a category, and no banner', async () => {
+      const root = await render();
+
+      expect(root.querySelector('td.mat-column-historique')?.textContent?.trim()).toBe(
+        "pas d'historique",
+      );
+      expect(root.textContent).not.toContain('moins bien dotée');
+      expect(root.textContent).not.toContain("marge d'absence");
+    });
+
+    it('shows the gap, the banner and the absence margin beside the minimum, blocking nothing', async () => {
+      analysesApi.staffingHistory.mockResolvedValue({
+        parTypologie: [
+          {
+            typologie: 'ESCAPE',
+            label: 'Escape game',
+            ratio: 0.1,
+            ratioReference: 0.2,
+            ecart: -0.5,
+            alerte: true,
+            editionsReference: ['2024', '2025'],
+          },
+        ],
+        typologiesEnRetrait: 1,
+        absence: {
+          tauxMedian: 0.1,
+          editions: ['2024', '2025'],
+          minimumTotal: 45,
+          effectifSuggere: 50,
+        },
+      });
+      const root = await render();
+
+      const cellule = root.querySelector<HTMLElement>('td.mat-column-historique span')!;
+      expect(cellule.textContent?.trim()).toMatch(/-50\s?%|−50\s?%/);
+      expect(cellule.title).toContain(
+        '1 compétent(s) pour 10 h à pourvoir, contre 2 en médiane sur 2024, 2025',
+      );
+      expect(root.textContent).toContain(
+        'Pour information : 1 typologie(s) moins bien dotée(s) que lors des éditions passées',
+      );
+      expect(root.textContent).toContain("avec la marge d'absence des éditions passées");
+      expect(
+        root.querySelector('.staffing-stat:nth-child(2) .staffing-stat-value')?.textContent,
+      ).toBe('50');
     });
   });
 

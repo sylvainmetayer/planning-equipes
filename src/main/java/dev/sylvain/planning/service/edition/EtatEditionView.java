@@ -43,6 +43,27 @@ public record EtatEditionView(
         EtatATraiter aTraiter,
         EtatEvenement evenement) {
 
+    /** The same state with another need line: the comparison with the past editions is added after the rules. */
+    public EtatEditionView withBesoin(EtatBesoin autre) {
+        return new EtatEditionView(
+                editionId,
+                editionNom,
+                referentiels,
+                gel,
+                coherence,
+                collecte,
+                ouvertures,
+                autre,
+                resolution,
+                problemes,
+                relecture,
+                publication,
+                confirmations,
+                foire,
+                aTraiter,
+                evenement);
+    }
+
     /**
      * The states a line of the checklist can be in, from the step still ahead
      * to the step behind. {@code INFO} sits between {@code ATTENTION} and
@@ -165,8 +186,10 @@ public record EtatEditionView(
      * @param animateurs the roster as entered
      * @param minimum    the bound the staffing analysis retains
      * @param manque     {@code minimum - animateurs}, zero when the roster is large enough
+     * @param typologiesEnRetrait the game categories less well staffed than in the past editions —
+     *                   for information: they turn a done step to {@code INFO}, never block it
      */
-    public record EtatBesoin(int animateurs, int minimum, int manque, Statut statut) {}
+    public record EtatBesoin(int animateurs, int minimum, int manque, int typologiesEnRetrait, Statut statut) {}
 
     /**
      * @param resolue          a plan is persisted for this edition

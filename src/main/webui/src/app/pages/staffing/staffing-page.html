@@ -19,6 +19,12 @@
           <div class="staffing-stat-value">{{ resume.minimumTotal }}</div>
           <div class="staffing-stat-label" i18n="@@staffing.minimumTotal">Minimum retenu</div>
         </mat-card>
+        @if (margeAbsence(); as marge) {
+          <mat-card appearance="outlined" class="staffing-stat" [title]="marge.titre">
+            <div class="staffing-stat-value">{{ marge.effectif }}</div>
+            <div class="staffing-stat-label">{{ marge.libelle }}</div>
+          </mat-card>
+        }
         <mat-card appearance="outlined" class="staffing-stat">
           <div class="staffing-stat-value">{{ resume.majeursMin }}</div>
           <div class="staffing-stat-label" i18n="@@staffing.majeursMin">majeurs au moins</div>
@@ -336,6 +342,7 @@
             <span>{{ reserveLabel() }}</span>
           </p>
         }
+        <app-status-message [text]="bandeauHistorique()" tone="warning" />
         @if (cumulLabel(); as cumul) {
           <p class="empty-hint staffing-caveat">
             <mat-icon inline aria-hidden="true">diversity_3</mat-icon>
@@ -407,9 +414,19 @@
                 }
               </td>
             </ng-container>
+            <ng-container matColumnDef="historique">
+              <th mat-header-cell scope="col" *matHeaderCellDef
+                  title="Compétents par heure à pourvoir, comparés à la médiane des éditions passées : pour information, n'entre pas dans le minimum"
+                  i18n-title="@@staffing.competence.column.historique.titre"
+                  i18n="@@staffing.competence.column.historique">vs historique</th>
+              <td mat-cell *matCellDef="let row">
+                @let histoire = historyFor(row);
+                <span [title]="histoire.titre" [class.staffing-critical]="histoire.alerte">{{ histoire.ecart }}</span>
+              </td>
+            </ng-container>
             <ng-container matColumnDef="precedente">
               <th mat-header-cell scope="col" *matHeaderCellDef
-                  title="Réalisé de l'édition précédente, pour information : n'entre dans aucun calcul"
+                  title="Réalisé de l'édition précédente, pour information ; avec les éditions d'avant, il donne la marge d'absence suggérée, jamais le minimum"
                   i18n-title="@@staffing.competence.column.precedente.titre"
                   i18n="@@staffing.competence.column.precedente">Édition précédente</th>
               <td mat-cell *matCellDef="let row">{{ previousFor(row) }}</td>

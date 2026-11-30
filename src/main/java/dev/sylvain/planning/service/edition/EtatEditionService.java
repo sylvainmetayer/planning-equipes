@@ -17,6 +17,7 @@ import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer.RapportOuver
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.ConstraintDiagnostic;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.PlanningDiagnostic;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
+import dev.sylvain.planning.service.analyse.StaffingHistoryService;
 import dev.sylvain.planning.service.analyse.StaffingService;
 import dev.sylvain.planning.service.backup.BackupRun;
 import dev.sylvain.planning.service.backup.BackupService;
@@ -82,6 +83,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.jboss.logging.Logger;
 
 /**
  * Where the current edition stands in its cycle — the one aggregation the
@@ -153,6 +155,10 @@ public class EtatEditionService {
 
     private final BackupService backupService;
 
+    private final StaffingHistoryService staffingHistoryService;
+
+    private static final Logger LOG = Logger.getLogger(EtatEditionService.class);
+
     @Inject
     public EtatEditionService(
             EditionService editionService,
@@ -175,7 +181,8 @@ public class EtatEditionService {
             AffichageMuralService affichageMuralService,
             JourJService jourJService,
             JournalNotificationsRepository journalNotifications,
-            BackupService backupService) {
+            BackupService backupService,
+            StaffingHistoryService staffingHistoryService) {
         this.editionService = editionService;
         this.referenceDataService = referenceDataService;
         this.declarationService = declarationService;
@@ -197,6 +204,7 @@ public class EtatEditionService {
         this.jourJService = jourJService;
         this.journalNotifications = journalNotifications;
         this.backupService = backupService;
+        this.staffingHistoryService = staffingHistoryService;
     }
 
     /** How many alerts of each kind the journal is read for: its own ceiling, never a screenful. */
@@ -403,7 +411,24 @@ public class EtatEditionService {
 
     /** The state of the current edition. */
     public EtatEditionView etat() {
-        return assemble(facts());
+        Facts facts = facts();
+        EtatEditionView view = assemble(facts);
+        int enRetrait = categoriesBelowHistory(facts.staffing());
+        return enRetrait == 0 ? view : view.withBesoin(besoin(facts, enRetrait));
+    }
+
+    /**
+     * How many game categories are less well staffed than in the past
+     * editions. Informative: a failure to read the history costs the line,
+     * never the home screen.
+     */
+    private int categoriesBelowHistory(StaffingSummary staffing) {
+        try {
+            return staffingHistoryService.history(staffing).typologiesEnRetrait();
+        } catch (RuntimeException e) {
+            LOG.warn("The staffing history could not be read; the home screen goes without it", e);
+            return 0;
+        }
     }
 
     private Facts facts() {
@@ -719,6 +744,14 @@ public class EtatEditionService {
 
     /** The roster against the bound the staffing screen retains — the same figure it shows as « Minimum retenu ». */
     private static EtatBesoin besoin(Facts facts) {
+        return besoin(facts, 0);
+    }
+
+    /**
+     * Same, with the game categories below their history: a step otherwise
+     * done reads {@code INFO} — for information, never a step to do.
+     */
+    static EtatBesoin besoin(Facts facts, int typologiesEnRetrait) {
         StaffingSummary staffing = facts.staffing();
         int minimum = staffing.minimumTotal();
         int manque = Math.max(0, minimum - facts.animateurs());
@@ -727,10 +760,12 @@ public class EtatEditionService {
             statut = Statut.A_FAIRE;
         } else if (manque > 0) {
             statut = Statut.ATTENTION;
+        } else if (typologiesEnRetrait > 0) {
+            statut = Statut.INFO;
         } else {
             statut = Statut.FAIT;
         }
-        return new EtatBesoin(facts.animateurs(), minimum, manque, statut);
+        return new EtatBesoin(facts.animateurs(), minimum, manque, typologiesEnRetrait, statut);
     }
 
     /**

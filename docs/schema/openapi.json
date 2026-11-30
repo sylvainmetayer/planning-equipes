@@ -11,6 +11,30 @@
         },
         "required" : [ "abonnementToken" ]
       },
+      "AbsenceHistory" : {
+        "type" : "object",
+        "properties" : {
+          "tauxMedian" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "editions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "minimumTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "effectifSuggere" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "tauxMedian", "editions", "minimumTotal", "effectifSuggere" ]
+      },
       "AbsenceJourJ" : {
         "type" : "object",
         "properties" : {
@@ -5490,11 +5514,15 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "typologiesEnRetrait" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "statut" : {
             "$ref" : "#/components/schemas/Statut"
           }
         },
-        "required" : [ "animateurs", "minimum", "manque", "statut" ]
+        "required" : [ "animateurs", "minimum", "manque", "typologiesEnRetrait", "statut" ]
       },
       "EtatCoherence" : {
         "type" : "object",
@@ -9302,9 +9330,15 @@
             "additionalProperties" : {
               "$ref" : "#/components/schemas/DayCoverage"
             }
+          },
+          "parTypologie" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/TypologieKpi"
+            }
           }
         },
-        "required" : [ "score", "scoreHard", "scoreMedium", "scoreSoft", "postesTotal", "postesPourvus", "animateursAffectes", "standsDistincts", "creneauxDistincts", "heuresTotal", "heuresMoyenne", "heuresEcartType", "heuresMin", "heuresMax", "heuresIncompletes", "modificationsManuelles", "tauxModificationsManuelles", "dureeSolveSecondes", "violationsParContrainte", "scoreMediumHorsPlancher", "plancherMedium", "journeesSousConsigne", "heuresFermeesParConsigne", "lecture", "dosage", "couvertureParJour" ]
+        "required" : [ "score", "scoreHard", "scoreMedium", "scoreSoft", "postesTotal", "postesPourvus", "animateursAffectes", "standsDistincts", "creneauxDistincts", "heuresTotal", "heuresMoyenne", "heuresEcartType", "heuresMin", "heuresMax", "heuresIncompletes", "modificationsManuelles", "tauxModificationsManuelles", "dureeSolveSecondes", "violationsParContrainte", "scoreMediumHorsPlancher", "plancherMedium", "journeesSousConsigne", "heuresFermeesParConsigne", "lecture", "dosage", "couvertureParJour", "parTypologie" ]
       },
       "PlanningResolutionView" : {
         "type" : "object",
@@ -11870,6 +11904,25 @@
         "type" : "string",
         "enum" : [ "DEFAUT", "REGLE", "EXCEPTION" ]
       },
+      "StaffingHistory" : {
+        "type" : "object",
+        "properties" : {
+          "parTypologie" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypologieHistory"
+            }
+          },
+          "typologiesEnRetrait" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "absence" : {
+            "$ref" : "#/components/schemas/AbsenceHistory"
+          }
+        },
+        "required" : [ "parTypologie", "typologiesEnRetrait", "absence" ]
+      },
       "StaffingSimulation" : {
         "type" : "object",
         "properties" : {
@@ -12724,6 +12777,39 @@
         },
         "required" : [ "id", "label" ]
       },
+      "TypologieHistory" : {
+        "type" : "object",
+        "properties" : {
+          "typologie" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "ratio" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "ratioReference" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "ecart" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "alerte" : {
+            "type" : "boolean"
+          },
+          "editionsReference" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "typologie", "label", "ratio", "ratioReference", "ecart", "alerte", "editionsReference" ]
+      },
       "TypologieItem" : {
         "required" : [ "polyvalent" ],
         "type" : "object",
@@ -12756,6 +12842,26 @@
             } ]
           }
         }
+      },
+      "TypologieKpi" : {
+        "type" : "object",
+        "properties" : {
+          "typologie" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "heures" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "specialistes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "typologie", "label", "heures", "specialistes" ]
       },
       "TypologieStaffing" : {
         "type" : "object",
@@ -22300,6 +22406,24 @@
           }
         },
         "summary" : "Analyze",
+        "tags" : [ "Staffing Resource" ]
+      }
+    },
+    "/api/staffing/historique" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffingHistory"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "History",
         "tags" : [ "Staffing Resource" ]
       }
     },

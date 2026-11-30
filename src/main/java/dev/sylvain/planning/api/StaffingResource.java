@@ -2,6 +2,8 @@ package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
+import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.StaffingHistory;
+import dev.sylvain.planning.service.analyse.StaffingHistoryService;
 import dev.sylvain.planning.service.analyse.StaffingService;
 import dev.sylvain.planning.service.analyse.StaffingSimulator;
 import dev.sylvain.planning.service.analyse.StaffingSimulator.Hypothesis;
@@ -45,10 +47,16 @@ public class StaffingResource {
 
     private final StaffingVerificationService verificationService;
 
+    private final StaffingHistoryService historyService;
+
     @Inject
-    public StaffingResource(StaffingService staffingService, StaffingVerificationService verificationService) {
+    public StaffingResource(
+            StaffingService staffingService,
+            StaffingVerificationService verificationService,
+            StaffingHistoryService historyService) {
         this.staffingService = staffingService;
         this.verificationService = verificationService;
+        this.historyService = historyService;
     }
 
     /**
@@ -96,6 +104,18 @@ public class StaffingResource {
                 : verificationService.start(
                         request.majeurs(), request.mineurs(), request.dureeSecondes(), request.calcul());
         return Response.accepted(started).build();
+    }
+
+    /**
+     * The need against the past editions, for information: the game categories
+     * less well staffed than before, and the absence margin beside the
+     * minimum. Read from {@code mesure_edition} only, the editions outside the
+     * caller's rights left out; nothing here changes a bound.
+     */
+    @GET
+    @Path("/historique")
+    public StaffingHistory history() {
+        return historyService.history();
     }
 
     /**
