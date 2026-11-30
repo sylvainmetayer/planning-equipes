@@ -95,7 +95,7 @@
     }
     <ng-container i18n="@@creneaux.serie.previsualiser">Prévisualiser</ng-container>
   </button>
-  <button matButton type="button" class="danger-action" [disabled]="!canReplace()" (click)="write(true)">
+  <button matButton type="button" class="danger-action write-action" [disabled]="!canReplace()" (click)="write(true)">
     <mat-icon>swap_horiz</mat-icon>
     <ng-container i18n="@@creneaux.derivation.remplacerAction">Remplacer la grille…</ng-container>
   </button>

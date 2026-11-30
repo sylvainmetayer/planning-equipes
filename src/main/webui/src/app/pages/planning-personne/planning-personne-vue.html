@@ -33,11 +33,11 @@
         }
       </span>
     }
-    <button matButton type="button" [disabled]="exportBusy()" (click)="exporterHeures()">
+    <button class="write-action" matButton type="button" [disabled]="exportBusy()" (click)="exporterHeures()">
       <mat-icon>download</mat-icon>
       <ng-container i18n="@@planningPersonne.csvHeures">Heures pour la paie (CSV)</ng-container>
     </button>
-    <button matButton type="button" [disabled]="exportBusy()" (click)="exporterEquite()">
+    <button class="write-action" matButton type="button" [disabled]="exportBusy()" (click)="exporterEquite()">
       <mat-icon>download</mat-icon>
       <ng-container i18n="@@planningPersonne.csvEquite">Équité (CSV)</ng-container>
     </button>

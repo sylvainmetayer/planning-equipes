@@ -15,7 +15,7 @@
       }
     }
     @if (silentReachable().length > 0) {
-      <button matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remindAll()">
+      <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remindAll()">
         <mat-icon>notifications_active</mat-icon>
         <ng-container i18n="@@diffuser.relancerTous">Relancer les {{ silentReachable().length }} silencieux</ng-container>
       </button>
@@ -79,11 +79,11 @@
             <th scope="row"><a [routerLink]="['/animateurs', ligne.animateurId]">{{ ligne.nomAffiche }}</a></th>
             <td class="diffuser-actions">
               @if (canResend(ligne)) {
-                <button matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="resend(ligne)"
+                <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="resend(ligne)"
                         i18n="@@diffuser.action.renvoyer">Renvoyer son planning</button>
               }
               @if (canRemind(ligne)) {
-                <button matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remind(ligne)"
+                <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remind(ligne)"
                         i18n="@@diffuser.action.relancer">Relancer</button>
               }
             </td>

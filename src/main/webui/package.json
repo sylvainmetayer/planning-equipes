@@ -34,6 +34,7 @@
     "new-window-check": "node scripts/check-new-window-links.js",
     "inline-spacing-check": "node scripts/check-inline-spacing.js",
     "reglages-avances-check": "node scripts/check-reglages-avances.js",
+    "lecture-seule-check": "node scripts/check-lecture-seule.js",
     "stores-check": "node scripts/check-readonly-stores.js",
     "unknown-casts-check": "node scripts/check-unknown-casts.js",
     "api-schema": "node scripts/refresh-api-schema.js",

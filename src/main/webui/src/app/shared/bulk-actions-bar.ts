@@ -23,7 +23,7 @@ import { MatIconModule } from '@angular/material/icon';
         >
       }
       @if (editable()) {
-        <button matButton type="button" [disabled]="disabled()" (click)="edit.emit()">
+        <button class="write-action" matButton type="button" [disabled]="disabled()" (click)="edit.emit()">
           <mat-icon>edit</mat-icon>
           <ng-container i18n="@@bulk.editSelection">Modifier la sélection</ng-container>
         </button>
@@ -31,7 +31,7 @@ import { MatIconModule } from '@angular/material/icon';
       @if (reminder()) {
         <!-- Never greyed out by the solver lock: a reminder writes nothing the
              solver reads, and the day before the event is when it is needed. -->
-        <button matButton type="button" [disabled]="reminderDisabled()"
+        <button class="write-action" matButton type="button" [disabled]="reminderDisabled()"
                 [attr.aria-describedby]="reminderDescribedBy()" (click)="remind.emit()">
           <mat-icon>notifications_active</mat-icon>
           <ng-container i18n="@@bulk.remindSelection">Relancer maintenant</ng-container>
@@ -40,7 +40,7 @@ import { MatIconModule } from '@angular/material/icon';
       <button
         matButton
         type="button"
-        class="danger-action"
+        class="danger-action write-action"
         [disabled]="disabled() || removeDisabled()"
         (click)="remove.emit()"
       >

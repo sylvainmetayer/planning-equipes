@@ -4,7 +4,7 @@
       <mat-icon inline aria-hidden="true">restaurant</mat-icon>
       <ng-container i18n="@@intendance.title">Combien de personnes mangent, quand et où</ng-container>
     </h2>
-    <button matButton type="button" [disabled]="busy() || exportBusy() || aucuneDonnee()" (click)="exporter()">
+    <button class="write-action" matButton type="button" [disabled]="busy() || exportBusy() || aucuneDonnee()" (click)="exporter()">
       <mat-icon>download</mat-icon>
       <ng-container i18n="@@intendance.exportEvenement">Tout l'événement en CSV</ng-container>
     </button>

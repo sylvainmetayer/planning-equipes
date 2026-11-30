@@ -143,7 +143,7 @@
                [ngModel]="indispo.motif" (ngModelChange)="patchIndisponibilite($index, { motif: $event })" />
       </mat-form-field>
       <button matIconButton type="button" i18n-matTooltip="@@common.delete" matTooltip="Supprimer"
-              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action"
+              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action write-action"
               [disabled]="frozenLocked()" (click)="retirerIndisponibilite($index)">
         <mat-icon>delete</mat-icon>
       </button>
@@ -152,7 +152,7 @@
   @if (indisponibiliteInvalide()) {
     <p class="field-error" role="alert" i18n="@@stands.indisponibilites.invalid">Chaque fermeture doit avoir une date et une heure de début ; l'heure de fin, si elle est renseignée, doit être après l'heure de début.</p>
   }
-  <button matButton type="button" data-focus="ajouter-indisponibilite" [disabled]="frozenLocked()" (click)="ajouterIndisponibilite()">
+  <button class="write-action" matButton type="button" data-focus="ajouter-indisponibilite" [disabled]="frozenLocked()" (click)="ajouterIndisponibilite()">
     <mat-icon>add</mat-icon>
     <ng-container i18n="@@stands.indisponibilites.add">Ajouter une fermeture</ng-container>
   </button>
@@ -191,7 +191,7 @@
                [ngModel]="ouverture.motif" (ngModelChange)="patchOuverture($index, { motif: $event })" />
       </mat-form-field>
       <button matIconButton type="button" i18n-matTooltip="@@common.delete" matTooltip="Supprimer"
-              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action"
+              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action write-action"
               [disabled]="frozenLocked()" (click)="retirerOuverture($index)">
         <mat-icon>delete</mat-icon>
       </button>
@@ -208,7 +208,7 @@
       Un même jour ne peut pas avoir à la fois une fermeture et une ouverture.
     </p>
   }
-  <button matButton type="button" data-focus="ajouter-ouverture" [disabled]="frozenLocked()" (click)="ajouterOuverture()">
+  <button class="write-action" matButton type="button" data-focus="ajouter-ouverture" [disabled]="frozenLocked()" (click)="ajouterOuverture()">
     <mat-icon>add</mat-icon>
     <ng-container i18n="@@stands.ouvertures.add">Ajouter une ouverture</ng-container>
   </button>

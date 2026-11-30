@@ -48,7 +48,7 @@
               <ng-container i18n="@@accueil.demarrer.dupliquer">Repartir d'une édition</ng-container>
             </a>
           }
-          <a matButton="outlined" routerLink="/fichiers" [queryParams]="{ onglet: 'importer', cible: 'exemples' }">
+          <a class="write-action" matButton="outlined" routerLink="/fichiers" [queryParams]="{ onglet: 'importer', cible: 'exemples' }">
             <mat-icon>auto_awesome</mat-icon>
             <ng-container i18n="@@accueil.demarrer.exemple">Charger un exemple</ng-container>
           </a>
@@ -74,7 +74,7 @@
       <div class="accueil-archive" data-bloc="archive">
         <mat-icon aria-hidden="true">inventory_2</mat-icon>
         <p class="accueil-archive-texte" i18n="@@accueil.archive.texte">L'événement est terminé : gardez-en une archive avant de purger l'édition.</p>
-        <a matButton routerLink="/fichiers" [queryParams]="{ onglet: 'archive' }">
+        <a class="write-action" matButton routerLink="/fichiers" [queryParams]="{ onglet: 'archive' }">
           <ng-container i18n="@@accueil.archive.lien">Archiver l'édition</ng-container>
           <mat-icon iconPositionEnd>arrow_forward</mat-icon>
         </a>

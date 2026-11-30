@@ -32,7 +32,7 @@
         </button>
       }
       <button matIconButton type="button" i18n-matTooltip="@@common.delete" matTooltip="Supprimer"
-              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action"
+              i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action write-action"
               [disabled]="disabled()" (click)="retirerHoraire(indexHoraire)">
         <mat-icon>delete</mat-icon>
       </button>
@@ -109,13 +109,13 @@
                      (ngModelChange)="patchFenetre(indexHoraire, $index, { effectif: $event })" />
             </mat-form-field>
             <button matIconButton type="button" i18n-matTooltip="@@common.delete" matTooltip="Supprimer"
-                    i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action"
+                    i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action write-action"
                     [disabled]="disabled()" (click)="retirerFenetre(indexHoraire, $index)">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
         }
-        <button matButton type="button" [attr.data-focus]="nom('ajouter-fenetre-' + indexHoraire)"
+        <button class="write-action" matButton type="button" [attr.data-focus]="nom('ajouter-fenetre-' + indexHoraire)"
                 [disabled]="disabled()" (click)="ajouterFenetre(indexHoraire)">
           <mat-icon>add</mat-icon>
           <ng-container i18n="@@stands.horaires.addFenetre">Ajouter une fenêtre</ng-container>
@@ -145,7 +145,7 @@
 @if (conflitDeMode(); as conflit) {
   <p class="field-error" role="alert">{{ conflit }}</p>
 }
-<button matButton type="button" [attr.data-focus]="nom('ajouter-horaire')" [disabled]="disabled()" (click)="ajouterHoraire()">
+<button class="write-action" matButton type="button" [attr.data-focus]="nom('ajouter-horaire')" [disabled]="disabled()" (click)="ajouterHoraire()">
   <mat-icon>add</mat-icon>
   <ng-container i18n="@@stands.horaires.add">Ajouter une règle d'horaire</ng-container>
 </button>

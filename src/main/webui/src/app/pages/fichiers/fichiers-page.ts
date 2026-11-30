@@ -8,7 +8,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SessionStore } from '../../core/session.store';
 import { keepViewInQueryParams } from '../../core/view-query-params';
 import { ArchiveEvenementCard } from '../exports/archive-evenement-card';
 import { ExporterPanel } from '../exports/exporter-panel';
@@ -36,6 +37,7 @@ import { OngletFichiers, readOngletFichiers } from './fichiers';
     ImporterPanel,
     MatButtonToggleModule,
     MatIconModule,
+    RouterLink,
   ],
   templateUrl: './fichiers-page.html',
   styleUrl: './fichiers-page.css',
@@ -47,6 +49,8 @@ export class FichiersPage {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly onglet = signal<OngletFichiers>('importer');
+  /** A lecteur is refused every file of this page: one sentence says where the PDF are instead. */
+  protected readonly lectureSeule = inject(SessionStore).lectureSeule;
 
   constructor() {
     // Followed rather than read once: « Aller à l'onglet Importer » and the

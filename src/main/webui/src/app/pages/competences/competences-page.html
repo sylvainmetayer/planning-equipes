@@ -91,7 +91,7 @@
                   @if (typologie.label && typologie.code) {
                     <span class="visually-hidden"> ({{ typologie.code }})</span>
                   }
-                  <button matIconButton type="button" class="appliquer-colonne" [disabled]="editingLocked()"
+                  <button matIconButton type="button" class="appliquer-colonne write-action" [disabled]="editingLocked()"
                           i18n-matTooltip="@@competences.appliquerColonne" matTooltip="Appliquer cette colonne à toutes les lignes affichées, depuis la case active (Ctrl+Maj+Bas)"
                           i18n-aria-label="@@competences.appliquerColonne" aria-label="Appliquer cette colonne à toutes les lignes affichées, depuis la case active (Ctrl+Maj+Bas)"
                           (click)="applyColonne(typologie.id)">

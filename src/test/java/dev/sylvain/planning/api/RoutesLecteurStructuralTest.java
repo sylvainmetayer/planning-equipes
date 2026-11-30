@@ -84,9 +84,18 @@ class RoutesLecteurStructuralTest {
         for (Route r : candidates()) {
             boolean read = Set.of("GET", "HEAD", "OPTIONS").contains(r.verb());
             if (read) {
-                assertThat(r.method().isAnnotationPresent(ExportForLecteur.class))
-                        .as(r.line() + ": @ExportForLecteur opens a write route, not a read")
-                        .isFalse();
+                if (r.method().isAnnotationPresent(ExportForLecteur.class)) {
+                    // A GET archive of renders (ADR 0135): what it produces is held like a POST render's.
+                    assertThat(r.method().getAnnotation(Produces.class))
+                            .as(r.line() + " declares what it produces")
+                            .isNotNull();
+                    assertThat(Set.of(r.method().getAnnotation(Produces.class).value()))
+                            .as(r.line() + ": an export open to a lecteur renders a PDF or an ICS")
+                            .isSubsetOf(RENDERS);
+                    assertThat(r.method().isAnnotationPresent(NotForLecteur.class))
+                            .as(r.line() + ": a render cannot be refused and open at once")
+                            .isFalse();
+                }
                 continue;
             }
             assertThat(LecteurFilter.opens(r.verb(), r.method()))
@@ -126,6 +135,21 @@ class RoutesLecteurStructuralTest {
                         "PlanningExportResource#exportAnimateurIcs");
     }
 
+    /** The GET archives a lecteur downloads: the same renders, from the persisted plan (ADR 0135). */
+    @Test
+    void theGetArchivesOfRendersAreTheTwoOfDiffuser() throws Exception {
+        Set<String> archives = new TreeSet<>();
+        for (Route r : candidates()) {
+            if (r.verb().equals("GET") && r.method().isAnnotationPresent(ExportForLecteur.class)) {
+                archives.add(r.type().getSimpleName() + "#" + r.method().getName());
+            }
+        }
+        assertThat(archives)
+                .containsExactlyInAnyOrder(
+                        "PlanningExportResource#exportAllPdfZipPersisted",
+                        "PlanningExportResource#exportAllBundleZipPersisted");
+    }
+
     /** The filter steps aside only for the resources behind another door; never for an organiser's one. */
     @Test
     void noOrganiserResourceEscapesTheFilter() {
@@ -142,6 +166,7 @@ class RoutesLecteurStructuralTest {
             Produces produces = r.method().getAnnotation(Produces.class);
             if (r.verb().equals("GET")
                     && produces != null
+                    && !r.method().isAnnotationPresent(ExportForLecteur.class)
                     && Set.of(produces.value()).stream().anyMatch(RAW::contains)) {
                 assertThat(LecteurFilter.opens(r.verb(), r.method()))
                         .as(r.line() + " hands out raw data (" + String.join(",", produces.value())

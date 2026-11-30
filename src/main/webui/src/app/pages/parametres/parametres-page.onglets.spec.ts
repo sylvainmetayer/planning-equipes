@@ -47,7 +47,7 @@ describe('ParametresPage — onglets', () => {
   let params: BehaviorSubject<ParamMap>;
 
   async function rendre(
-    options: { onglet?: string; focus?: string; admin?: boolean } = {},
+    options: { onglet?: string; focus?: string; admin?: boolean; lectureSeule?: boolean } = {},
   ): Promise<void> {
     params = new BehaviorSubject<ParamMap>(
       convertToParamMap({
@@ -148,6 +148,7 @@ describe('ParametresPage — onglets', () => {
           provide: SessionStore,
           useValue: {
             isAdmin: () => options.admin !== false,
+            lectureSeule: () => options.lectureSeule === true,
             known: () => true,
             statut: () => null,
             ready: () => Promise.resolve(),
@@ -294,6 +295,21 @@ describe('ParametresPage — onglets', () => {
   it('shows the Comptes tab to an administrator and its card under it', async () => {
     await cliquerOnglet('Comptes');
     expect(textOf()).toContain('Ajouter un compte');
+  });
+
+  it("reads a lecteur's settings: the edition's tabs lie in a disabled fieldset", async () => {
+    for (const onglet of ['notifications', 'legal', 'organisation', 'edition']) {
+      await rendre({ admin: false, lectureSeule: true, onglet });
+      const fieldset = (fixture.nativeElement as HTMLElement).querySelector(
+        'fieldset.formulaire-lecteur',
+      );
+      expect(fieldset?.hasAttribute('disabled'), onglet).toBe(true);
+    }
+    await rendre({ admin: false, onglet: 'legal' });
+    const fieldset = (fixture.nativeElement as HTMLElement).querySelector(
+      'fieldset.formulaire-lecteur',
+    );
+    expect(fieldset?.hasAttribute('disabled')).toBe(false);
   });
 
   it('offers an organiser neither the accounts nor the instance tabs', async () => {

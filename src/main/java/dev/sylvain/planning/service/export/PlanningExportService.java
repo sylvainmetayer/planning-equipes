@@ -6,6 +6,7 @@ import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer;
 import dev.sylvain.planning.service.consigne.ConsigneService;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
@@ -59,12 +60,14 @@ public class PlanningExportService {
      */
     private final Instance<ConsigneService> consignes;
 
+    /** Tells whether the caller only reads the edition; {@code null} in a unit test (nobody to hide from). */
+    private final EditionContext editionContext;
+
     /**
      * Constructor injection rather than field injection: the collaborators
      * are immutable, and a test outside CDI provides them explicitly — no
      * {@code liens == null} is written for it in production code any more.
      */
-    @Inject
     public PlanningExportService(
             ApplicationLinks liens,
             AnimateurPlanningPdf pdfAnimateur,
@@ -73,6 +76,20 @@ public class PlanningExportService {
             PlanningIcs ics,
             ExportProvenance provenance,
             Instance<ConsigneService> consignes) {
+        this(liens, pdfAnimateur, feuilleAnimateur, pdfGlobal, ics, provenance, consignes, null);
+    }
+
+    @Inject
+    public PlanningExportService(
+            ApplicationLinks liens,
+            AnimateurPlanningPdf pdfAnimateur,
+            AnimateurFeuillePdf feuilleAnimateur,
+            GlobalPlanningPdf pdfGlobal,
+            PlanningIcs ics,
+            ExportProvenance provenance,
+            Instance<ConsigneService> consignes,
+            EditionContext editionContext) {
+        this.editionContext = editionContext;
         this.liens = liens;
         this.pdfAnimateur = pdfAnimateur;
         this.feuilleAnimateur = feuilleAnimateur;
@@ -264,10 +281,11 @@ public class PlanningExportService {
      * configured or the animateur carries no access token. The token IS the
      * credential of the espace: it only ever leaves through this link — on the
      * animateur's own PDF, or in the mail sending them that PDF
-     * ({@code EnvoiPlanningResource}).
+     * ({@code EnvoiPlanningResource}). A read-only caller (ADR 0099) never gets it: the
+     * plan this serves them is read server-side, past the JSON mask of the token.
      */
     public String lienEspaceAnimateur(PlanningEvenement planning, String animateurId) {
-        if (planning.getAnimateurs() == null) {
+        if (planning.getAnimateurs() == null || editionContext != null && editionContext.callerReadsOnly()) {
             return null;
         }
         return planning.getAnimateurs().stream()

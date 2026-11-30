@@ -80,7 +80,7 @@ export function etapeManquante(
         <!-- The page's « Importer » goes here. -->
         <ng-content select="[empty-state-import]" />
         @if (editionEmpty()) {
-          <a matButton routerLink="/fichiers" [queryParams]="{ onglet: 'importer', cible: 'exemples' }">
+          <a class="write-action" matButton routerLink="/fichiers" [queryParams]="{ onglet: 'importer', cible: 'exemples' }">
             <mat-icon>auto_awesome</mat-icon>
             <ng-container i18n="@@emptyState.exemple">Charger un exemple</ng-container>
           </a>

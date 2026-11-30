@@ -25,7 +25,7 @@
       }
     </select>
   </mat-form-field>
-  <button matButton type="button" [disabled]="chargement() || exportBusy() || !delta()" (click)="exporter()">
+  <button class="write-action" matButton type="button" [disabled]="chargement() || exportBusy() || !delta()" (click)="exporter()">
     <mat-icon>download</mat-icon>
     <ng-container i18n="@@comparerEditions.export">Exporter en CSV</ng-container>
   </button>

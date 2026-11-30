@@ -27,7 +27,7 @@
       <mat-label i18n="@@consignes.form.repas.coupure">Coupure (minutes)</mat-label>
       <input matInput type="number" min="1" name="repasCoupure" [ngModel]="repas().coupureMinutes" (ngModelChange)="onCoupure($event)" />
     </mat-form-field>
-    <button matButton type="button" [disabled]="!canAlign()" (click)="align()"
+    <button class="write-action" matButton type="button" [disabled]="!canAlign()" (click)="align()"
             i18n-matTooltip="@@consignes.form.repas.aligner.tooltip" matTooltip="Le soir prend le début le plus tôt et la fin la plus tardive des fenêtres de compensation par défaut">
       <mat-icon>vertical_align_center</mat-icon>
       <ng-container i18n="@@consignes.form.repas.aligner">Aligner le soir sur la compensation</ng-container>

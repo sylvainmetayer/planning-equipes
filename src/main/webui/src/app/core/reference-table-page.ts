@@ -11,6 +11,7 @@ import { LOCAL_DRAFT_STORAGE, DraftFormType } from './brouillon-formulaire';
 import { NotificationService } from './notification.service';
 import { ReferenceCrudService } from './reference-crud.service';
 import { ReferenceDataStore } from './reference-data.store';
+import { SessionStore } from './session.store';
 import { SolverJobService } from './solver-job.service';
 import { ROW_INDEX_ATTRIBUTE, TableNavigation, trackRowById } from './table-navigation';
 import { focusApresSuppression } from './focus-apres-suppression';
@@ -175,6 +176,8 @@ export abstract class ReferenceTablePage<T> {
 
   /** Editing is disabled while a solve/analysis runs, to avoid corrupting the data it reads. */
   protected readonly editingLocked = this.jobs.editingLocked;
+  /** A lecteur (ADR 0135) opens no form: a row reads in its detail, and a paste writes nothing. */
+  private readonly lectureSeule = inject(SessionStore).lectureSeule;
 
   /** Quick filter of the table, on the fields the config names; `?q=` in the URL. */
   protected readonly filtre = signal('');
@@ -352,7 +355,7 @@ export abstract class ReferenceTablePage<T> {
   protected async onPaste(event: ClipboardEvent): Promise<void> {
     const columns = this.config.paste?.(this.store);
     const text = pastedText(event);
-    if (!columns || text === null || this.editingLocked()) {
+    if (!columns || text === null || this.editingLocked() || this.lectureSeule()) {
       return;
     }
     event.preventDefault();
@@ -402,6 +405,10 @@ export abstract class ReferenceTablePage<T> {
   }
 
   protected edit(ligne: T): void {
+    if (this.lectureSeule()) {
+      void this.consult(ligne);
+      return;
+    }
     this.config.formulaire(ligne, this.dialog);
   }
 

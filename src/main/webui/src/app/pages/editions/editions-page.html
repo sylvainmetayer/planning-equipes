@@ -151,20 +151,20 @@
             <mat-icon>difference</mat-icon>
           </a>
           @if (edition.active) {
-            <button matIconButton i18n-matTooltip="@@editions.action.desactiver" matTooltip="Désactiver : plus rien ne part vers l'extérieur"
+            <button class="write-action" matIconButton i18n-matTooltip="@@editions.action.desactiver" matTooltip="Désactiver : plus rien ne part vers l'extérieur"
                     i18n-aria-label="@@editions.action.desactiver" aria-label="Désactiver : plus rien ne part vers l'extérieur"
                     [disabled]="enCours()" (click)="desactiver(edition)">
               <mat-icon>flag_circle</mat-icon>
             </button>
           } @else {
-            <button matIconButton i18n-matTooltip="@@editions.action.activer" matTooltip="Activer : elle seule publiera et écrira aux animateurs"
+            <button class="write-action" matIconButton i18n-matTooltip="@@editions.action.activer" matTooltip="Activer : elle seule publiera et écrira aux animateurs"
                     i18n-aria-label="@@editions.action.activer" aria-label="Activer : elle seule publiera et écrira aux animateurs"
                     [disabled]="enCours()" (click)="activer(edition)">
               <mat-icon>flag</mat-icon>
             </button>
           }
           <button matIconButton i18n-matTooltip="@@common.delete" matTooltip="Supprimer"
-                  i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action"
+                  i18n-aria-label="@@common.delete" aria-label="Supprimer" class="danger-action write-action"
                   [disabled]="enCours() || edition.active || edition.id === courantId() || store.editions().length <= 1"
                   (click)="supprimer(edition)">
             <mat-icon>delete</mat-icon>

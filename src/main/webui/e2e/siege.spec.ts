@@ -213,7 +213,8 @@ test('un lecteur simule et fait expliquer, sans pouvoir appliquer', async ({ pag
     .click();
   await expect(panneau(page)).toContainText('Score avant');
   await expect(panneau(page).getByRole('button', { name: 'Appliquer' })).toHaveCount(0);
-  await expect(panneau(page).getByRole('button', { name: 'Libérer' })).toBeDisabled();
+  // ADR 0135: a write a lecteur would be refused is hidden, not greyed.
+  await expect(panneau(page).getByRole('button', { name: 'Libérer' })).toBeHidden();
 });
 
 test('« Libérer » vide le siège et tient la personne à l’écart de ce créneau', async ({

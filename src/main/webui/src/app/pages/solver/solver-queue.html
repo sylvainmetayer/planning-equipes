@@ -14,7 +14,7 @@
           <span class="solver-file-edition">{{ editionLabel(job) }}</span>
           <button
             matIconButton
-            class="danger-action"
+            class="danger-action write-action"
             i18n-matTooltip="@@solver.file.retirer"
             matTooltip="Retirer de la file"
             i18n-aria-label="@@solver.file.retirer"
@@ -35,7 +35,7 @@
       <span i18n="@@solver.file.perdue">
         « {{ typeLabel(job) }} », planifié depuis ce navigateur, n'est plus dans la file et n'a pas démarré : le serveur a redémarré.
       </span>
-      <button matButton="tonal" type="button" (click)="replanifier(job)" i18n="@@solver.file.replanifier">Planifier de nouveau</button>
+      <button class="write-action" matButton="tonal" type="button" (click)="replanifier(job)" i18n="@@solver.file.replanifier">Planifier de nouveau</button>
       <button matButton type="button" (click)="oublier(job)" i18n="@@solver.file.oublier">Laisser</button>
     </div>
   </mat-card-content>

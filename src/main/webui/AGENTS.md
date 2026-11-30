@@ -820,6 +820,14 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   themes a bare one. `scripts/check-form-controls.js` (`npm run
   form-controls-check`, run in CI) refuses the others; a hidden file picker is
   accepted, anything else is argued in its `EXCEPTIONS_ASSUMEES`.
+- **A lecteur meets no refusal by clicking** (ADR 0135): a command the server
+  refuses them — a write, a computation, a raw export — carries `write-action`
+  (or is the `matButton="filled"` primary action), and `styles/pages.css` hides
+  it, in the page, its menus and its dialogs; a form they read lies in a
+  disabled `fieldset.formulaire-lecteur` or binds its controls to
+  `SessionStore.lectureSeule`. `scripts/check-lecture-seule.js` (`npm run
+  lecture-seule-check`, run in CI) lists the commands whose label starts with a
+  write verb, or whose click downloads raw data, without a marker.
 - **A form never greys its submit out for a missing field**: the button stays
   live, the required fields carry `required` (Material's asterisk), and the
   save starts with `core/champs-requis.ts` — `ChampsRequis`, built in a field

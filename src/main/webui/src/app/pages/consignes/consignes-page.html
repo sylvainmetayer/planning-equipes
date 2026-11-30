@@ -12,7 +12,7 @@
       <mat-icon>gavel</mat-icon>
       <ng-container i18n="@@consignes.action.poser">Poser une consigne</ng-container>
     </button>
-    <button matButton type="button" [disabled]="editingLocked() || datesLevables().length === 0" (click)="lever(null)">
+    <button class="write-action" matButton type="button" [disabled]="editingLocked() || datesLevables().length === 0" (click)="lever(null)">
       <mat-icon>undo</mat-icon>
       <ng-container i18n="@@consignes.action.lever">Lever…</ng-container>
     </button>
@@ -99,16 +99,16 @@
         <th mat-header-cell scope="col" *matHeaderCellDef i18n-aria-label="@@common.actions" aria-label="Actions"></th>
         <td mat-cell *matCellDef="let ligne" class="row-actions">
           @if (!ligne.passee) {
-            <button matIconButton i18n-matTooltip="@@common.edit" matTooltip="Modifier" i18n-aria-label="@@common.edit" aria-label="Modifier"
+            <button class="write-action" matIconButton i18n-matTooltip="@@common.edit" matTooltip="Modifier" i18n-aria-label="@@common.edit" aria-label="Modifier"
                     [disabled]="editingLocked()" (click)="modifier(ligne)">
               <mat-icon>edit</mat-icon>
             </button>
-            <button matIconButton i18n-matTooltip="@@consignes.action.prolonger" matTooltip="Prolonger sur d'autres dates"
+            <button class="write-action" matIconButton i18n-matTooltip="@@consignes.action.prolonger" matTooltip="Prolonger sur d'autres dates"
                     i18n-aria-label="@@consignes.action.prolonger" aria-label="Prolonger sur d'autres dates"
                     [disabled]="editingLocked() || datesCandidates().length === 0" (click)="prolonger(ligne)">
               <mat-icon>date_range</mat-icon>
             </button>
-            <button matIconButton class="danger-action" i18n-matTooltip="@@consignes.action.leverLigne" matTooltip="Lever"
+            <button matIconButton class="danger-action write-action" i18n-matTooltip="@@consignes.action.leverLigne" matTooltip="Lever"
                     i18n-aria-label="@@consignes.action.leverLigne" aria-label="Lever"
                     [disabled]="editingLocked()" (click)="lever(ligne)">
               <mat-icon>undo</mat-icon>
@@ -154,11 +154,11 @@
             }
           </div>
           <span class="consigne-prereglage-actions">
-            <button matIconButton type="button" [disabled]="editingLocked()" (click)="openPrereglage(prereglage)"
+            <button class="write-action" matIconButton type="button" [disabled]="editingLocked()" (click)="openPrereglage(prereglage)"
                     i18n-matTooltip="@@common.edit" matTooltip="Modifier" i18n-aria-label="@@common.edit" aria-label="Modifier">
               <mat-icon>edit</mat-icon>
             </button>
-            <button matIconButton type="button" class="danger-action" [disabled]="editingLocked()" (click)="deletePrereglage(prereglage)"
+            <button matIconButton type="button" class="danger-action write-action" [disabled]="editingLocked()" (click)="deletePrereglage(prereglage)"
                     i18n-matTooltip="@@common.delete" matTooltip="Supprimer" i18n-aria-label="@@common.delete" aria-label="Supprimer">
               <mat-icon>delete</mat-icon>
             </button>

@@ -63,18 +63,27 @@
   <a routerLink="/regles" i18n="@@nav.link.regles">Règles du planning</a>.
 </p>
 
+<!-- A lecteur's settings read (ADR 0135): the fieldset disables every control of the edition's tabs. -->
 @switch (onglet()) {
   @case ('notifications') {
-    <app-parametres-notifications />
+    <fieldset class="formulaire-lecteur" [disabled]="session.lectureSeule()">
+      <app-parametres-notifications />
+    </fieldset>
   }
   @case ('legal') {
-    <app-parametres-section section="legal" />
+    <fieldset class="formulaire-lecteur" [disabled]="session.lectureSeule()">
+      <app-parametres-section section="legal" />
+    </fieldset>
   }
   @case ('organisation') {
-    <app-parametres-section section="organisation" />
+    <fieldset class="formulaire-lecteur" [disabled]="session.lectureSeule()">
+      <app-parametres-section section="organisation" />
+    </fieldset>
   }
   @case ('calcul') {
-    <app-parametres-calcul />
+    <fieldset class="formulaire-lecteur" [disabled]="session.lectureSeule()">
+      <app-parametres-calcul />
+    </fieldset>
   }
   @case ('comptes') {
     @if (session.isAdmin()) {
@@ -229,14 +238,16 @@
       </mat-card-content>
     </mat-card>
 
-    <app-guichets-card />
+    <fieldset class="formulaire-lecteur" [disabled]="session.lectureSeule()">
+      <app-guichets-card />
 
-    <!-- The weather alert, reached by `?onglet=edition#meteo` (its mail links there). -->
-    <div id="meteo">
-      <app-parametres-meteo />
-    </div>
+      <!-- The weather alert, reached by `?onglet=edition#meteo` (its mail links there). -->
+      <div id="meteo">
+        <app-parametres-meteo />
+      </div>
 
-    <app-contact-organisation-card />
+      <app-contact-organisation-card />
+    </fieldset>
 
     @if (session.isAdmin()) {
       <app-reglage-responsables-card />

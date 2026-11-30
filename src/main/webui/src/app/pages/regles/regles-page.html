@@ -130,7 +130,7 @@
               <input matInput #poids type="number" step="1" aria-describedby="regles-poids-aide"
                      i18n-aria-label="@@regles.panneau.poids" aria-label="Poids exact"
                      [min]="poidsMin" [max]="poidsMax" [value]="poidsOf(rule)"
-                     [disabled]="saving() || jobs.editingLocked()"
+                     [disabled]="figee()"
                      (change)="onPoidsTyped(rule, poids)" />
             </mat-form-field>
             <span id="regles-poids-aide" i18n="@@regles.panneau.poidsHint">Faible 1, normale 5, forte 25 ; tout autre nombre, de 1 à 500, reste possible.</span>
@@ -139,7 +139,7 @@
           <h3 i18n="@@regles.panneau.poidsDur">Poids personnalisé</h3>
           <p class="regles-panneau-poids">
             <span i18n="@@regles.panneau.poidsDurTexte">Cette règle obligatoire porte un poids de {{ poidsOf(rule) }}, enregistré avant qu'une règle dure cesse de se doser : chacun de ses écarts compte pour autant dans le score.</span>
-            <button matButton type="button" [disabled]="poidsOf(rule) === poidsDur || saving() || jobs.editingLocked()"
+            <button matButton type="button" [disabled]="poidsOf(rule) === poidsDur || figee()"
                     (click)="resetHardWeight(rule)" i18n="@@regles.panneau.poidsDurRevenir">Revenir à 1</button>
           </p>
         }
@@ -220,7 +220,7 @@
               }
               @if (bloc === 'legal' && !isActif(rule)) {
                 <span class="regles-personnalise" i18n="@@regles.desactivee">désactivée</span>
-                <button matButton type="button" [disabled]="saving() || jobs.editingLocked()"
+                <button class="write-action" matButton type="button" [disabled]="figee()"
                         [attr.aria-label]="reactivateLabel(rule)" (click)="reactivate(rule)"
                         i18n="@@regles.reactiver">Réactiver</button>
               }
@@ -237,7 +237,7 @@
             @if (bloc === 'organisation') {
               <td class="regles-importance">
                 <mat-button-toggle-group hideSingleSelectionIndicator [value]="niveauOf(rule)"
-                                         [disabled]="saving() || jobs.editingLocked()"
+                                         [disabled]="figee()"
                                          [attr.aria-label]="libelle(rule)"
                                          (change)="setNiveau(rule, $event.value)">
                   @for (option of niveaux; track option.value) {
@@ -251,7 +251,7 @@
             }
             @if (bloc !== 'legal') {
               <td class="regles-actif">
-                <mat-slide-toggle [checked]="isActif(rule)" [disabled]="saving() || jobs.editingLocked()"
+                <mat-slide-toggle [checked]="isActif(rule)" [disabled]="figee()"
                                   [aria-label]="libelle(rule)" (change)="toggle(rule, $event)" />
                 @if (protectionApplies(rule)) {
                   <mat-icon class="constraint-protegee-icon" aria-hidden="false"
@@ -266,7 +266,7 @@
               <td class="regles-importance">
                 @if (rule.niveau !== 'HARD') {
                   <mat-button-toggle-group hideSingleSelectionIndicator [value]="importanceOf(rule)"
-                                           [disabled]="saving() || jobs.editingLocked()"
+                                           [disabled]="figee()"
                                            [attr.aria-label]="libelle(rule)"
                                            (change)="setImportance(rule, $event.value)">
                     @for (option of importances; track option.value) {

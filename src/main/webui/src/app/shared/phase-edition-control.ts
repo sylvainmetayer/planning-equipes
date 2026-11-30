@@ -53,10 +53,10 @@ import { EnSavoirPlus } from './en-savoir-plus';
           @if (!lectureSeule()) {
             <div class="phase-edition-gestes">
               @if (debloquee()) {
-                <button matButton="outlined" type="button" [disabled]="actions.busy()" (click)="refreeze()"
+                <button class="write-action" matButton="outlined" type="button" [disabled]="actions.busy()" (click)="refreeze()"
                         i18n="@@phase.refiger.geste">Refiger</button>
               } @else {
-                <button matButton="outlined" type="button" [disabled]="actions.busy()" (click)="unblock()"
+                <button class="write-action" matButton="outlined" type="button" [disabled]="actions.busy()" (click)="unblock()"
                         i18n="@@phase.debloquer.geste">Débloquer la structure</button>
               }
             </div>

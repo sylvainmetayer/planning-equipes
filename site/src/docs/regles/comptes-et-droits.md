@@ -14,7 +14,9 @@ Le droit **organisateur** prépare, calcule et publie le planning des éditions 
 
 ## Donner accès à un lecteur
 
-Le droit **lecteur** donne la même vue qu'un organisateur, en lecture seule : il consulte les écrans et les rapports de l'édition, sans rien modifier ni lancer de calcul. Il porte sur *une* seule édition, celle dans laquelle vous travaillez au moment d'accorder le droit : le formulaire l'écrit sous le rôle choisi (« Édition : … »), avec une phrase qui dit ce que le rôle ouvre. Les liens d'accès personnels des animateurs lui restent masqués.
+Le droit **lecteur** donne la même vue qu'un organisateur, en lecture seule : il consulte les écrans et les rapports de l'édition, sans rien modifier ni lancer de calcul. Il porte sur *une* seule édition, celle dans laquelle vous travaillez au moment d'accorder le droit : le formulaire l'écrit sous le rôle choisi (« Édition : … »), avec une phrase qui dit ce que le rôle ouvre. Les liens d'accès personnels des animateurs lui restent masqués (« Non communiqué en lecture seule »).
+
+À l'écran, un lecteur ne voit aucune commande qu'il ne pourrait pas utiliser : celles qui modifient, calculent ou téléchargent un tableur sont masquées, dans les pages comme dans les menus et les fenêtres, et un bandeau sous la barre du haut le rappelle. Les réglages, les niveaux des règles et la grille des compétences s'affichent sans pouvoir être changés. *Fichiers* lui rappelle que les fichiers bruts restent aux organisateurs ; les PDF du planning se téléchargent dans *Diffuser › Documents*. S'il a aussi le droit RH, l'export du rapport de conformité lui reste ouvert.
 
 ## Donner accès à un responsable de stand
 

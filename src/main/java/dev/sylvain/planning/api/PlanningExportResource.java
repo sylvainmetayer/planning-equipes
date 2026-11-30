@@ -82,7 +82,7 @@ public class PlanningExportResource {
      */
     @GET
     @Path("/pdf/all")
-    @NotForLecteur
+    @ExportForLecteur
     @Produces("application/zip")
     public Response exportAllPdfZipPersisted(
             @QueryParam("format") String format, @QueryParam("feuille") boolean feuille) {
@@ -129,7 +129,7 @@ public class PlanningExportResource {
     /** The bundle of the {@code POST}, from the plan persisted on the server. */
     @GET
     @Path("/bundle/all")
-    @NotForLecteur
+    @ExportForLecteur
     @Produces("application/zip")
     public Response exportAllBundleZipPersisted(
             @QueryParam("format") String format, @QueryParam("feuille") boolean feuille) {

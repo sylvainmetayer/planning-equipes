@@ -233,11 +233,12 @@
           <app-row-menu [name]="nom(animateur)" [editDisabled]="editingLocked()" [duplicateDisabled]="editingLocked()"
                         [removeDisabled]="editingLocked()"
                         (edit)="edit(animateur)" (duplicate)="duplicate(animateur)" (remove)="remove(animateur)">
-            <button mat-menu-item type="button" [disabled]="!animateur.accessToken" (click)="copierLienEspace(animateur)">
+            <!-- A lecteur has no token to copy (ADR 0099): the item goes with the writes. -->
+            <button mat-menu-item type="button" class="write-action" [disabled]="!animateur.accessToken" (click)="copierLienEspace(animateur)">
               <mat-icon>link</mat-icon>
               <span i18n="@@animateurs.copierLien">Copier le lien de son espace animateur</span>
             </button>
-            <button mat-menu-item type="button" [disabled]="editingLocked()" (click)="regenererJeton(animateur)">
+            <button class="write-action" mat-menu-item type="button" [disabled]="editingLocked()" (click)="regenererJeton(animateur)">
               <mat-icon>autorenew</mat-icon>
               <span i18n="@@animateurs.regenererJeton">Régénérer le lien de son espace</span>
             </button>

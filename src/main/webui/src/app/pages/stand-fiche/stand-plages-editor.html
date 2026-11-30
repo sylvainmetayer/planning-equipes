@@ -10,7 +10,7 @@
   </mat-form-field>
   <span class="stand-plages-compte" i18n="@@standFiche.plages.compte">{{ filtered().length }} plage(s), dont {{ modelCount() }} du modèle</span>
   @if (jour() && !lectureSeule()) {
-    <button matButton type="button" class="danger-action" [disabled]="locked() || busy() || filtered().length === 0" (click)="removeDay()">
+    <button matButton type="button" class="danger-action write-action" [disabled]="locked() || busy() || filtered().length === 0" (click)="removeDay()">
       <mat-icon>event_busy</mat-icon>
       <ng-container i18n="@@standFiche.plages.retirerJour">Retirer ce jour</ng-container>
     </button>
@@ -54,7 +54,7 @@
             <td>{{ plage.motif }}</td>
             <td>
               @if (!lectureSeule()) {
-                <button matIconButton type="button" class="danger-action" [disabled]="locked() || busy()"
+                <button matIconButton type="button" class="danger-action write-action" [disabled]="locked() || busy()"
                         i18n-aria-label="@@standFiche.plages.retirer" aria-label="Retirer cette plage"
                         i18n-matTooltip="@@standFiche.plages.retirer" matTooltip="Retirer cette plage" (click)="remove(plage)">
                   <mat-icon>delete</mat-icon>

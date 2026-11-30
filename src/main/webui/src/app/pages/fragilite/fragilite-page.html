@@ -123,7 +123,7 @@
                     @if (isLocked(ligne.animateurId)) {
                       <span class="fragilite-verrouille" i18n="@@fragilite.geste.verrouille">Verrouillé</span>
                     } @else {
-                      <button matButton type="button" [disabled]="locking() || editingLocked()"
+                      <button class="write-action" matButton type="button" [disabled]="locking() || editingLocked()"
                               [attr.aria-label]="lockLabel(ligne)" [matTooltip]="lockImpact(ligne)"
                               (click)="lock(ligne); $event.stopPropagation()"
                               i18n="@@fragilite.geste.verrouiller">Verrouiller</button>
