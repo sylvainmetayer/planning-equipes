@@ -58,6 +58,7 @@ A deliberate refusal is a `BusinessError` (a sealed hierarchy) that [`BusinessEr
 | `400` / `409` | edition refusal, see above | `message`, `code` |
 | `409` | session too old for a sensitive action: `RECONNEXION_REQUISE_<mode>` | `code`, `mode`, `message` |
 | `429` | too many attempts (sign-in, access codes) | `Retry-After` header |
+| `400` / `429` / `500` | refusal of the espace access code, which the screen words itself: `code` `ESPACE_*` (no address, wrong code, expired, too many requests, sending failed) | `message`, `code` |
 
 Three consequences for a client:
 

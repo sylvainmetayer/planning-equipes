@@ -32,11 +32,11 @@ import { filter, map } from 'rxjs';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
 import { PageFocusService } from '../../core/page-focus.service';
 import { AppLocale, getStoredLocale, setStoredLocaleAndReload } from '../../core/locale';
-import { errorMessage } from '../../core/error-message';
 import { BrandLogo } from '../../shared/brand-logo';
 import { StatusMessage } from '../../shared/status-message';
 import { VersionFooter } from '../../shared/version-footer';
 import { EspaceContact } from './espace-contact';
+import { codeRefusal } from './espace-code-refus';
 
 /**
  * Standalone layout of the espace animateur (issue #165): a minimal toolbar
@@ -161,7 +161,7 @@ export class EspaceAnimateurShell {
       this.codeDemo.set(envoi.codeDemo ?? null);
       this.codeSaisi.set(envoi.codeDemo ?? '');
     } catch (error) {
-      this.erreurAuth.set(errorMessage(error));
+      this.erreurAuth.set(codeRefusal(error));
     } finally {
       this.authEnCours.set(false);
     }
@@ -178,7 +178,7 @@ export class EspaceAnimateurShell {
       // flips back and the espace renders in place of this screen.
       await this.espace.validerCode(this.codeSaisi().trim());
     } catch (error) {
-      this.erreurAuth.set(errorMessage(error));
+      this.erreurAuth.set(codeRefusal(error));
     } finally {
       this.authEnCours.set(false);
     }

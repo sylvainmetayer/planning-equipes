@@ -251,6 +251,17 @@ app-espace-animateur-shell {
   align-items: stretch;
   gap: 0.75rem;
   margin-top: 0.75rem;
+  /* « Renvoyer un code » and « Ouvrir mon espace »: 44 px targets. */
+  --mat-button-text-container-height: 2.75rem;
+  --mat-button-filled-container-height: 2.75rem;
+}
+
+/* What to do when the mail does not come — never the organisation's contact,
+   which would be readable by anyone holding the link. */
+.espace-code-aide {
+  margin: 0.75rem 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
 }
 
 .espace-code-envoye {

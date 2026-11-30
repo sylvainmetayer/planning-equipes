@@ -340,6 +340,16 @@ describe('EspacePlanningPage — les trois onglets', () => {
     expect(racine().querySelector('.espace-recues-bandeau')).toBeNull();
   });
 
+  /** Published, and nothing for me in it: said as such, on « Jour » and on « Aperçu ». */
+  it('tells a planning with no seat for me from one not yet published', async () => {
+    await rendre(view({ postes: [], joursRepos: [] }));
+    expect(textOf()).toContain("Vous n'avez aucun poste dans ce planning");
+    expect(textOf()).not.toContain("n'a pas encore été publié");
+
+    await cliquerOnglet('Aperçu');
+    expect(textOf()).toContain("Vous n'avez aucun poste dans ce planning");
+  });
+
   /**
    * Subscribing before the publication is the right move: the feed fills up on
    * its own. An empty espace must therefore not hide the subscription band.

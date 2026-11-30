@@ -54,6 +54,7 @@ Un refus voulu est un `BusinessError` (une hiérarchie scellée) que [`BusinessE
 | `400` / `409` | refus d'édition, voir plus haut | `message`, `code` |
 | `409` | session trop ancienne pour une action sensible : `RECONNEXION_REQUISE_<mode>` | `code`, `mode`, `message` |
 | `429` | trop d'essais (connexion, codes d'accès) | en-tête `Retry-After` |
+| `400` / `429` / `500` | refus du code d'accès de l'espace, que l'écran traduit lui-même : `code` `ESPACE_*` (sans adresse, code incorrect, expiré, trop de demandes, envoi échoué) | `message`, `code` |
 
 Trois conséquences pour un client :
 

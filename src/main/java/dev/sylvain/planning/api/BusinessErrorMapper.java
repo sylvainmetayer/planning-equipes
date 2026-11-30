@@ -51,6 +51,8 @@ public class BusinessErrorMapper implements ExceptionMapper<BusinessError> {
                     case BusinessError.EditionRefused refus ->
                         new EditionRefusalError(
                                 refus.getMessage(), refus.getReason().code());
+                    case BusinessError.Invalid invalide ->
+                        new ValidationError(invalide.getMessage(), invalide.getCode());
                     default -> new ValidationError(erreur.getMessage());
                 };
         return Response.status(statut)

@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionRequestScope;
 import dev.sylvain.planning.service.espace.DeclarationDisponibiliteService;
 import dev.sylvain.planning.service.espace.DeclarationDisponibiliteService.NouvelleDeclaration;
@@ -442,14 +443,19 @@ public class EspaceAnimateurResource {
         } catch (EspaceAccesService.TooManyRequests e) {
             return Response.status(429)
                     .header(HttpHeaders.RETRY_AFTER, e.secondsBeforeNextTry())
-                    .entity(new ValidationError(e.getMessage()))
+                    .entity(new ValidationError(e.getMessage(), EspaceAccesService.TOO_MANY_CODES))
                     .build();
+        } catch (BusinessError e) {
+            // Its code travels to the screen through the mapper.
+            throw e;
         } catch (IllegalArgumentException e) {
             return badRequest(e);
         } catch (RuntimeException e) {
             Log.errorf(e, "Failed to mail an espace access code");
             return Response.serverError()
-                    .entity(new ValidationError("L'envoi du code a échoué : réessayez dans quelques instants."))
+                    .entity(new ValidationError(
+                            "L'envoi du code a échoué : réessayez dans quelques instants.",
+                            EspaceAccesService.SENDING_FAILED))
                     .build();
         }
     }
