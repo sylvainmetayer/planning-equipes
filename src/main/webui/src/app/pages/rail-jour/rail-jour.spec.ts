@@ -6,6 +6,7 @@ import {
   buildRailJours,
   compterStatuts,
   enVoies,
+  pourvusParHeure,
   shiftToOpen,
 } from './rail-jour';
 
@@ -604,5 +605,68 @@ describe('« À pourvoir »', () => {
     expect(trous.map((trou) => trou.voie)).toEqual([0, 1]);
     expect(voies).toBe(2);
     expect(enVoies([]).voies).toBe(1);
+  });
+});
+
+describe('pourvusParHeure', () => {
+  it('counts the seats held over the seats open at the busiest instant of each hour', () => {
+    const [jour] = buildRailJours(
+      [
+        // Tir 10:00–12:00, two seats, one held; Go 10:30–11:30, one seat, held.
+        poste({
+          id: 'p1',
+          creneau: creneau({ id: 1 }),
+          stand: stand('Tir'),
+          animateur: animateur('Ines'),
+        }),
+        poste({ id: 'p2', creneau: creneau({ id: 1 }), stand: stand('Tir') }),
+        poste({
+          id: 'p3',
+          creneau: creneau({ id: 2, heureDebut: '10:30', heureFin: '11:30' }),
+          stand: stand('Go'),
+          animateur: animateur('Oscar'),
+        }),
+        // Nothing between 12:00 and 14:00, then Tir again, fully held.
+        poste({
+          id: 'p4',
+          creneau: creneau({ id: 3, heureDebut: '14:00', heureFin: '15:00' }),
+          stand: stand('Tir'),
+          animateur: animateur('Ines'),
+        }),
+      ],
+      [],
+    );
+
+    const totaux = pourvusParHeure(jour);
+    expect(totaux.map((total) => [total.pourvus, total.besoin])).toEqual([
+      [2, 3],
+      [2, 3],
+      [0, 0],
+      [0, 0],
+      [1, 1],
+    ]);
+    expect(totaux[0].label).toBe('10:00 : 2 pourvu(s) sur 3');
+    expect(totaux[2].label).toBe('12:00 : aucun siège ouvert');
+    // The stand filter narrows the count; the animateur filter has no say in it.
+    expect(pourvusParHeure(jour, 'Tir').map((total) => total.besoin)).toEqual([2, 2, 0, 0, 1]);
+  });
+
+  it('counts a handover once: a shift ending as the next starts', () => {
+    const [jour] = buildRailJours(
+      [
+        poste({
+          id: 'p1',
+          creneau: creneau({ id: 1, heureDebut: '10:00', heureFin: '11:00' }),
+          stand: stand('Tir'),
+        }),
+        poste({
+          id: 'p2',
+          creneau: creneau({ id: 2, heureDebut: '11:00', heureFin: '12:00' }),
+          stand: stand('Tir'),
+        }),
+      ],
+      [],
+    );
+    expect(pourvusParHeure(jour).map((total) => total.besoin)).toEqual([1, 1]);
   });
 });

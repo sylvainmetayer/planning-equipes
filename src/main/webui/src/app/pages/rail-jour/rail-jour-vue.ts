@@ -33,6 +33,7 @@ import {
   buildRailJours,
   compterStatuts,
   enVoies,
+  pourvusParHeure,
   shiftToOpen,
 } from './rail-jour';
 import { RouterLink } from '@angular/router';
@@ -188,6 +189,17 @@ export class RailJourView {
       .join(' ; ');
     return $localize`:@@railJour.aPourvoir.resume:À pourvoir : ${count}:count: siège(s) vide(s) — ${detail}:detail:`;
   });
+
+  /**
+   * « Pourvus / besoin » in the foot, hour by hour: it follows the stand
+   * filter and ignores the animateur one — the need of a stand does not
+   * shrink to the person looked at.
+   */
+  protected readonly totaux = computed(() => {
+    const jour = this.jourCourant();
+    return jour ? pourvusParHeure(jour, this.stand()) : [];
+  });
+  protected readonly totauxTitre = $localize`:@@railJour.totaux:Pourvus / besoin`;
 
   protected readonly compteurs = computed(() => compterStatuts(this.lignes()));
 

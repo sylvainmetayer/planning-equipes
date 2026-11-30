@@ -79,8 +79,48 @@
    simply left the screen. On a view whose whole point is reading hours on an
    axis, the scale has to stay under the reader's eyes. */
 .rail-scroll {
-  max-height: 70vh;
+  /* Short enough that the foot — « Pourvus / besoin » — is on a 900 px screen
+     with the page unscrolled: the grid starts some 26rem down. */
+  max-height: max(18rem, calc(100vh - 27rem));
   overflow: auto;
+}
+
+/* « Pourvus / besoin »: the foot stays under the lines as they scroll, and
+   sits after the last one once the scroll reaches it. */
+.rail-table tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+
+.rail-table tfoot th,
+.rail-table tfoot td {
+  background: var(--mat-sys-surface);
+  box-shadow: inset 0 1px 0 var(--mat-sys-outline-variant);
+}
+
+.rail-totaux-piste {
+  height: 1.5rem;
+  background-color: transparent;
+}
+
+.rail-total {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Short of people: the error colours, and a warning sign beside the figures. */
+.rail-total-manque {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-weight: 600;
 }
 
 .rail-table {

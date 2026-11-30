@@ -127,6 +127,28 @@ export interface RailJour {
   lignes: RailLigne[];
   /** The day's empty seats, read from the plan as the Diagnostic reads them, by stand and hours. */
   trous: RailTrou[];
+  /** Every seat of the day, held or not: what « Pourvus / besoin » counts. */
+  sieges: RailSiege[];
+}
+
+/** One seat of the day as the totals count it: its stand, its window, whether somebody holds it. */
+export interface RailSiege {
+  standId: string;
+  debutMinutes: number;
+  finMinutes: number;
+  pourvu: boolean;
+}
+
+/** One hour of « Pourvus / besoin »: the seats held over the seats open, at the busiest instant of the hour. */
+export interface RailTotal {
+  minutes: number;
+  offsetPercent: number;
+  widthPercent: number;
+  pourvus: number;
+  /** Zero when no seat is open in the hour: the case is then left empty. */
+  besoin: number;
+  /** « 10 h : 43 pourvus sur 44 », what a screen reader reads for the case. */
+  label: string;
 }
 
 /** Display label of an animateur, disambiguated by id when two share a name. */
@@ -210,6 +232,7 @@ interface ContenuJour {
   spans: Span[];
   /** The seats nobody holds. */
   libres: Span[];
+  sieges: RailSiege[];
   spansParAnimateur: Map<string, Span[]>;
 }
 
@@ -246,6 +269,7 @@ export function buildRailJours(
         spansParAnimateur: new Map(),
         spans: [],
         libres: [],
+        sieges: [],
       };
       jours.set(creneau.jour, jour);
     }
@@ -253,6 +277,12 @@ export function buildRailJours(
     // Unfilled seats still widen the rail: an unstaffed 08:00 opening is part
     // of the day the reader is looking at.
     jour.spans.push(span);
+    jour.sieges.push({
+      standId: span.standId,
+      debutMinutes: span.debutMinutes,
+      finMinutes: span.finMinutes,
+      pourvu: poste.animateur !== null && poste.animateur !== undefined,
+    });
     if (poste.animateur) {
       const spans = jour.spansParAnimateur.get(poste.animateur.id) ?? [];
       spans.push(span);
@@ -342,7 +372,51 @@ function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources)
     heures,
     lignes,
     trous: trousDuJour(libres, echelle),
+    sieges: contenu.sieges,
   };
+}
+
+/**
+ * « Pourvus / besoin », hour by hour: the seats open and those held, at the
+ * instant of the hour when the most seats are open — the peak the staffing
+ * report reads, over the same generated seats, each counted at the
+ * effectif its stand asks for. A handover, where one shift ends as the next
+ * starts, is counted once. Narrowed to one stand when `stand` names one.
+ */
+export function pourvusParHeure(jour: RailJour, stand = ''): RailTotal[] {
+  const sieges = jour.sieges.filter((siege) => !stand || siege.standId === stand);
+  const amplitude = jour.finMinutes - jour.debutMinutes;
+  return jour.heures.slice(0, -1).map((heure) => {
+    const debut = heure.minutes;
+    const instants = [
+      debut,
+      ...sieges.map((siege) => siege.debutMinutes).filter((t) => t > debut && t < debut + 60),
+    ];
+    let besoin = 0;
+    let pourvus = 0;
+    for (const instant of instants) {
+      const ouverts = sieges.filter(
+        (siege) => siege.debutMinutes <= instant && instant < siege.finMinutes,
+      );
+      const tenus = ouverts.filter((siege) => siege.pourvu).length;
+      if (ouverts.length > besoin || (ouverts.length === besoin && tenus < pourvus)) {
+        besoin = ouverts.length;
+        pourvus = tenus;
+      }
+    }
+    const libelle = heure.label;
+    return {
+      minutes: debut,
+      offsetPercent: heure.offsetPercent,
+      widthPercent: (60 / amplitude) * 100,
+      pourvus,
+      besoin,
+      label:
+        besoin === 0
+          ? $localize`:@@railJour.total.ferme:${libelle}:heure: : aucun siège ouvert`
+          : $localize`:@@railJour.total:${libelle}:heure: : ${pourvus}:pourvus: pourvu(s) sur ${besoin}:besoin:`,
+    };
+  });
 }
 
 /** The empty seats grouped by stand and hours, positioned on the day's scale, in time order. */
