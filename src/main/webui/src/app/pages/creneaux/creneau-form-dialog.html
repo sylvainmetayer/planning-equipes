@@ -36,7 +36,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   @if (requis.message(); as message) {
-    <p class="field-error form-refus">{{ message }}</p>
+    <p class="field-error form-refus" role="alert">{{ message }}</p>
   }
   <button matButton type="button" (click)="dialogRef.close(false)" i18n="@@common.cancel">Annuler</button>
   <button matButton="filled" type="submit" [disabled]="editingLocked() || creneauxFrozen()">

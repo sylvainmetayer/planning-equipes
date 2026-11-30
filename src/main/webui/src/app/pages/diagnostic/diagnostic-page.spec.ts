@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { ApiService } from '../../core/api.service';
 import { ConstraintsApi } from '../../core/api/constraints-api';
+import { EditionsApi } from '../../core/api/editions-api';
 import { RhApi } from '../../core/api/rh-api';
 import { EditionStore } from '../../core/edition.store';
 import { SessionStore } from '../../core/session.store';
@@ -74,6 +75,15 @@ describe('DiagnosticPage', () => {
         provideLocationMocks(),
         { provide: ApiService, useValue: { get: vi.fn(() => Promise.resolve(null)) } },
         { provide: AnalysesApi, useValue: analysesApi },
+        // The empty-schedule hint reads the edition's state: an edition with data.
+        {
+          provide: EditionsApi,
+          useValue: {
+            etat: vi.fn(() =>
+              Promise.resolve({ referentiels: { stands: 1, animateurs: 1, creneaux: 1 } }),
+            ),
+          },
+        },
         {
           provide: RhApi,
           useValue: {

@@ -395,7 +395,7 @@ describe('AdminShell', () => {
     it('names the edition a lecteur reads, and the role in the account menu', async () => {
       await signedIn(true);
       expect(bandeau()?.textContent?.trim()).toBe(
-        "Vous consultez « Année 2026 » en lecture seule : rien ne s'y modifie ni ne s'y calcule.",
+        "Vous consultez « Année 2026 » en lecture seule : rien ne s'y modifie ni ne s'y calcule, et les commandes qui le feraient sont masquées.",
       );
       expect(compte()).toBe('Compte : mixte@example.org, Lecteur');
     });
