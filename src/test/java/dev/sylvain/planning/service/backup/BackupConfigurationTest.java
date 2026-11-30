@@ -1,8 +1,13 @@
 package dev.sylvain.planning.service.backup;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Duration;
+import java.util.Base64;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -26,5 +31,32 @@ class BackupConfigurationTest {
         assertThatThrownBy(() -> BackupConfiguration.checkRetention(retention))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("BACKUP_RETENTION");
+    }
+
+    private static BackupConfiguration with(String key) {
+        return new BackupConfiguration(
+                Optional.of("/backup"),
+                10,
+                "0 0 4 * * ?",
+                "Europe/Paris",
+                "pg_dump",
+                Duration.ofMinutes(30),
+                Optional.ofNullable(key));
+    }
+
+    /** A key typed wrong must stop the boot, never become an unencrypted night nobody notices. */
+    @Test
+    void refusesAMalformedEncryptionKeyAtConstruction() {
+        assertThatThrownBy(() -> with("dG9vIHNob3J0"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("BACKUP_ENCRYPTION_KEY");
+    }
+
+    @Test
+    void anAbsentOrBlankKeyMeansNoEncryptionAndAGoodOneEnablesIt() {
+        assertThat(with(null).cipher()).isEmpty();
+        assertThat(with("  ").cipher()).isEmpty();
+        assertThat(with(Base64.getEncoder().encodeToString(new byte[32])).cipher())
+                .isPresent();
     }
 }

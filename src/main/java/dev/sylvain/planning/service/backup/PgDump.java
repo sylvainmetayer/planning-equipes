@@ -4,12 +4,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -63,9 +65,85 @@ public class PgDump {
      *         the dump does not finish inside {@code planning.backup.timeout}
      */
     public void dumpTo(Path target) throws IOException {
+        List<String> command = command("--file=" + target.toAbsolutePath());
+        ProcessBuilder builder = new ProcessBuilder(command);
+        Map<String, String> environment = builder.environment();
+        environment.put("PGPASSWORD", password.orElse(""));
+        builder.redirectErrorStream(true);
+        run(builder, command.get(0));
+    }
+
+    /**
+     * Streams the same dump into {@code sink} instead of a file: the standard
+     * output of {@code pg_dump}, so that it can be encrypted on the way and no
+     * plaintext copy ever reaches the disk. The sink is not closed here.
+     *
+     * @throws IOException as {@link #dumpTo(Path)}, or when the sink refuses a write
+     */
+    public void dumpTo(OutputStream sink) throws IOException {
+        List<String> command = command("");
+        ProcessBuilder builder = new ProcessBuilder(command);
+        builder.environment().put("PGPASSWORD", password.orElse(""));
+        String binary = command.get(0);
+        Process process;
+        try {
+            process = builder.start();
+        } catch (IOException e) {
+            throw new IOException("Could not run " + binary + ": " + e.getMessage(), e);
+        }
+        AtomicBoolean timedOut = new AtomicBoolean();
+        Thread.startVirtualThread(() -> {
+            try {
+                if (!process.waitFor(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
+                    timedOut.set(true);
+                    process.destroyForcibly();
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        // The error output is drained beside the dump: a full pipe would stop pg_dump.
+        StringBuilder errors = new StringBuilder();
+        Thread reader = Thread.startVirtualThread(() -> {
+            try (InputStream stream = process.getErrorStream()) {
+                String text = new String(stream.readNBytes(8192), StandardCharsets.UTF_8);
+                errors.append(text.trim());
+                stream.transferTo(OutputStream.nullOutputStream());
+            } catch (IOException e) {
+                // The exit code says enough.
+            }
+        });
+        try (InputStream stdout = process.getInputStream()) {
+            stdout.transferTo(sink);
+        } catch (IOException e) {
+            process.destroyForcibly();
+            if (timedOut.get()) {
+                throw new IOException(binary + " did not finish within " + configuration.timeout(), e);
+            }
+            throw e;
+        }
+        try {
+            process.waitFor();
+            reader.join(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            process.destroyForcibly();
+            throw new IOException("Interrupted while waiting for " + binary, e);
+        }
+        if (timedOut.get()) {
+            throw new IOException(binary + " did not finish within " + configuration.timeout());
+        }
+        if (process.exitValue() != 0) {
+            String output = errors.toString();
+            throw new IOException(
+                    binary + " failed (exit " + process.exitValue() + ")" + (output.isEmpty() ? "" : ": " + output));
+        }
+    }
+
+    private List<String> command(String fileOption) {
         DatabaseCoordinates coordinates = DatabaseCoordinates.parse(
                 jdbcUrl.orElseThrow(() -> new IllegalStateException("No datasource URL is configured")));
-        List<String> command = List.of(
+        List<String> command = new java.util.ArrayList<>(List.of(
                 configuration.pgDumpCommand(),
                 "--host=" + coordinates.host(),
                 "--port=" + coordinates.port(),
@@ -74,13 +152,11 @@ public class PgDump {
                 "--format=custom",
                 // The password travels in the environment, never on a command
                 // line every process on the host can read.
-                "--no-password",
-                "--file=" + target.toAbsolutePath());
-        ProcessBuilder builder = new ProcessBuilder(command);
-        Map<String, String> environment = builder.environment();
-        environment.put("PGPASSWORD", password.orElse(""));
-        builder.redirectErrorStream(true);
-        run(builder, command.get(0));
+                "--no-password"));
+        if (!fileOption.isEmpty()) {
+            command.add(fileOption);
+        }
+        return command;
     }
 
     private void run(ProcessBuilder builder, String binary) throws IOException {

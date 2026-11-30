@@ -2,6 +2,8 @@
 
 Vous vous assurez qu'une copie récente de la base existe chaque nuit, vous savez en faire une à la main et restaurer sans aggraver les choses. Tout l'état de l'application vit dans PostgreSQL : référentiel, planning résolu, versions du plan, jetons d'espace animateur, sessions. Il n'y a **rien d'autre à sauvegarder**, et rien qui se reconstruise sans la base.
 
+> **Si vous chiffrez les sauvegardes, la clé fait partie de la sauvegarde.** `BACKUP_ENCRYPTION_KEY` perdue, **toutes les sauvegardes chiffrées sont perdues avec elle**, sans recours : conservez-la dans un coffre, à part des sauvegardes et hors de la machine ([chiffrer les sauvegardes](#chiffrer-les-sauvegardes)).
+
 ![Sauvegarde automatique et restauration hors application](repo:docs/diagrammes/sauvegarde.svg)
 
 <sub>Source : [`diagrammes/sauvegarde.puml`](repo:docs/diagrammes/sauvegarde.puml).</sub>
@@ -16,6 +18,7 @@ L'application dumpe la base **toute seule, chaque nuit à 4 h**, dès que `BACKU
 | `BACKUP_RETENTION` | `10` | Nombre de copies conservées, entre 1 et 30. Hors bornes, **le démarrage est refusé** : une rétention rognée en silence ne se découvre que le jour où l'on cherche le dump manquant |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel « 4 h » se lit et le fichier est nommé, indépendant de `TZ` |
 | `BACKUP_CRON` | `0 0 4 * * ?` | La planification elle-même, si 4 h ne convient pas |
+| `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé de chiffrement des dumps, **dédiée** (jamais `INSTANCE_SECRET_KEY`) : 32 octets en base64, `openssl rand -base64 32`. Posée, chaque dump est chiffré avant d'atteindre le disque ; vide, il est écrit en clair et le démarrage le signale. Mal formée, **le démarrage est refusé** |
 
 `docker-compose.prod.yml` règle aussi **`TZ`** (défaut `Europe/Paris`) sur les deux conteneurs. Il n'entre pas dans les deux planifications de nuit, qui ont chacune leur fuseau, mais décide de **la limite du jour** partout ailleurs : quels créneaux sont « déjà commencés » donc figés pendant l'événement, l'ouverture et la fermeture de la collecte de disponibilités et de la foire aux échanges, l'heure des PDF, la date des fichiers exportés. Il doit être celui de l'événement : en UTC, tout basculerait une à deux heures après minuit, heure de Paris.
 
@@ -28,6 +31,43 @@ mkdir -p backup && sudo chown 1000:1000 backup
 ```
 
 > Le répertoire survit au conteneur, **pas à la machine**. Une sauvegarde qui ne quitte jamais l'hôte protège de la fausse manipulation, pas de la perte du serveur : recopiez `./backup` ailleurs, chiffré.
+
+### Chiffrer les sauvegardes
+
+Un dump porte des noms, des dates de naissance de mineurs et des adresses : posez `BACKUP_ENCRYPTION_KEY` dans `.env.prod` (`openssl rand -base64 32`) et chaque dump est chiffré **pendant** qu'il s'écrit. Aucun fichier en clair, même temporaire, n'existe dans `BACKUP_DIR` : le fichier s'appelle `planning-AAAAMMJJ-HHMMSS.dump.enc`. *Paramètres › Instance* dit si les copies sont chiffrées.
+
+- **La clé est celle des sauvegardes seules**, distincte de `INSTANCE_SECRET_KEY` : la perte de l'une ne prive pas de l'autre, et la confier à qui restaure n'ouvre pas les secrets de l'instance. Rangez-la **hors de la machine et hors des sauvegardes** (un coffre de mots de passe) : une copie chiffrée dont la clé dort à côté ne protège de rien.
+- **Sans clé, rien ne change** : dumps en clair, avec un avertissement au démarrage. La rotation compte les deux suffixes, et un dump en clair d'avant l'activation coexiste avec les copies chiffrées ; un fichier déposé à la main sous un autre nom n'est jamais touché.
+- **Changer de clé ne touche pas aux anciennes copies** : les anciennes copies restent lisibles avec l'ancienne clé, que `scripts/restaurer.sh` accepte pour une seule commande (voir plus bas). Gardez l'ancienne clé tant qu'une copie qu'elle protège est conservée.
+- Le chiffrement est authentifié : une clé fausse, un fichier tronqué ou altéré est **refusé en entier**, jamais restauré à moitié.
+- Il ne remplace pas la copie hors machine : un `./backup` chiffré qui reste sur l'hôte ne survit pas à l'hôte.
+
+#### Le format, pour le lire sans l'application
+
+AES-256-GCM par blocs, en flux : un en-tête de 16 octets (`PLBK`, la version `0x01`, la taille des blocs sur 4 octets big-endian, 7 octets aléatoires), puis des blocs de `taille + 16` octets (le dernier peut être plus court). Le nonce d'un bloc est les 7 octets de l'en-tête, son rang sur 4 octets big-endian et `0x01` si c'est le dernier bloc, sinon `0x00` ; les données authentifiées sont les 16 octets de l'en-tête. Le rang et l'octet final font échouer un fichier tronqué, réordonné ou prolongé. Avec Python et la bibliothèque `cryptography` :
+
+```python
+# Déchiffre un .dump.enc sans rien de l'application (pip install cryptography).
+# Usage : BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc > planning.dump
+import base64, os, struct, sys
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+aes = AESGCM(base64.b64decode(os.environ["BACKUP_ENCRYPTION_KEY"]))
+f = open(sys.argv[1], "rb")
+header = f.read(16)
+assert header[:5] == b"PLBK\x01", "pas une sauvegarde chiffrée"
+size = struct.unpack(">I", header[5:9])[0]
+prefix = header[9:16]
+block, i = f.read(size + 16), 0
+while True:
+    following = f.read(size + 16)
+    last = not following
+    # Une clé fausse, un fichier tronqué ou altéré lève InvalidTag : ne gardez rien de la sortie.
+    sys.stdout.buffer.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    if last:
+        break
+    block, i = following, i + 1
+```
 
 ### Suivre l'état de la sauvegarde
 
@@ -52,7 +92,7 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ## 2. Sauvegarder à la main
 
-Avant une mise à jour ou un geste risqué, le bouton **« Sauvegarder maintenant »** de *Paramètres › Instance* prend une copie tout de suite, sans toucher au serveur. Il n'apparaît que lorsque `BACKUP_DIR` désigne un répertoire, il est réservé aux administrateurs de l'instance et refusé sur une instance de démonstration. La copie s'écrit en arrière-plan : vous pouvez quitter l'écran, qui indique « en cours » puis la réussite ou la raison de l'échec. Elle porte un nom à part, `planning-manuel.dump`, que la rotation de nuit ne compte ni n'efface ; une nouvelle sauvegarde manuelle remplace la précédente, **seule la dernière est gardée**. Une seule sauvegarde s'écrit à la fois, celle de nuit comprise : si la nuit tombe pendant une sauvegarde manuelle, elle l'attend jusqu'à 30 minutes puis s'exécute ; passé ce délai, la nuit compte comme une sauvegarde en échec (affichée, comptée dans la série, alertée). Comme les copies de nuit, elle n'est jamais téléchargeable : `scripts/restaurer.sh` la propose dans sa liste.
+Avant une mise à jour ou un geste risqué, le bouton **« Sauvegarder maintenant »** de *Paramètres › Instance* prend une copie tout de suite, sans toucher au serveur. Il n'apparaît que lorsque `BACKUP_DIR` désigne un répertoire, il est réservé aux administrateurs de l'instance et refusé sur une instance de démonstration. La copie s'écrit en arrière-plan : vous pouvez quitter l'écran, qui indique « en cours » puis la réussite ou la raison de l'échec. Elle porte un nom à part, `planning-manuel.dump` (`planning-manuel.dump.enc` quand `BACKUP_ENCRYPTION_KEY` est posée : elle est chiffrée comme celles de nuit, aucun fichier en clair n'existe même un instant), que la rotation de nuit ne compte ni n'efface ; une nouvelle sauvegarde manuelle remplace la précédente, quel que soit son suffixe, **seule la dernière est gardée**. Une seule sauvegarde s'écrit à la fois, celle de nuit comprise : si la nuit tombe pendant une sauvegarde manuelle, elle l'attend jusqu'à 30 minutes puis s'exécute ; passé ce délai, la nuit compte comme une sauvegarde en échec (affichée, comptée dans la série, alertée). Comme les copies de nuit, elle n'est jamais téléchargeable : `scripts/restaurer.sh` la propose dans sa liste.
 
 Depuis le serveur, à la main :
 
@@ -84,8 +124,9 @@ Faites l'exercice une fois, à froid : **`--essai`** restaure dans un conteneur 
 
 | Étape | Ce qu'elle fait |
 | --- | --- |
+| Déchiffrement | un fichier `.dump.enc` (reconnu à son en-tête, pas à son nom) est **déchiffré en entier** par le programme de l'image applicative, avec `BACKUP_ENCRYPTION_KEY` de `.env.prod`, avant tout arrêt : une clé fausse ou un fichier tronqué ou altéré s'arrête là. Une **ancienne clé** se donne pour cette seule commande : `BACKUP_ENCRYPTION_KEY=<ancienne clé> scripts/restaurer.sh planning-….dump.enc` |
 | Contrôle | le fichier est **lu en entier** par `pg_restore` : un fichier qui n'est pas un dump `--format=custom`, ou un dump tronqué, est refusé **avant** tout arrêt. La version du schéma du dump est comparée à celle des migrations de l'image : un dump **plus récent** est signalé et une confirmation demandée (`PLUS-RECENT`, réputée donnée sous `--oui`). La pile doit tourner, et le volume avoir la place d'un dump de précaution |
-| Précaution | dump de l'état actuel, `planning-avant-restauration-AAAAMMJJ-HHMMSS.dump`, dans le volume. La rotation l'ignore : il **ne s'efface jamais seul**, supprimez-le une fois la restauration validée. Son nom est affiché : c'est le chemin du retour |
+| Précaution | dump de l'état actuel, `planning-avant-restauration-AAAAMMJJ-HHMMSS.dump` (`.dump.enc`, chiffré avec la même clé, quand `BACKUP_ENCRYPTION_KEY` est posée), dans le volume. La rotation l'ignore : il **ne s'efface jamais seul**, supprimez-le une fois la restauration validée. Son nom est affiché : c'est le chemin du retour |
 | Confirmation | le script dit ce qui sera écrasé (base `festival`, instance `PUBLIC_URL`) et demande de taper `RESTAURER` (`--oui` pour une procédure écrite) |
 | Restauration | arrêt de `app`, base supprimée puis recréée, `pg_restore` en **une seule transaction** qui s'arrête à la première erreur, relance de `app`. Échec ou interruption (Ctrl-C, SSH coupé) : le dump de précaution est restauré avant la relance, si bien que l'application ne redémarre jamais sur une base vide ou à moitié restaurée |
 | Vérification | attente que `app` redevienne `healthy` (`/q/health/ready`), durée de l'interruption affichée |

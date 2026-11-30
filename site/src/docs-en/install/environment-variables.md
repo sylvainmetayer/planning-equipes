@@ -40,7 +40,7 @@ compose file, in the following cases, each detailed on its line further down:
   `ADMIN_LOCAL_SECOURS=false`), or `OIDC_CLIENT_SECRET` is shorter than 32
   characters when OIDC is on;
 - a webhook or an authenticator-app second factor exists and `INSTANCE_SECRET_KEY` is missing or does not open its secret;
-- `BACKUP_RETENTION` is outside 1 to 30, `SOLVER_SECONDS_LIMIT_MAX` is below
+- `BACKUP_ENCRYPTION_KEY` is set but is not 32 bytes of base64, `BACKUP_RETENTION` is outside 1 to 30, `SOLVER_SECONDS_LIMIT_MAX` is below
   `SOLVER_SECONDS_LIMIT` (900 by default);
 - an entry of `CONNEXION_PROXYS_FIABLES` or of `WEBHOOKS_RESEAUX_AUTORISES`
   is malformed;
@@ -182,6 +182,7 @@ compose file, in the following cases, each detailed on its line further down:
 | --- | --- | --- |
 | `BACKUP_DIR` | *(empty)* | Directory where the nightly backup writes its `pg_dump`s; empty: backup turned off (`/backup` in the production compose file) |
 | `BACKUP_RETENTION` | `10` | Number of backups kept, from 1 to 30; out of bounds, startup is refused |
+| `BACKUP_ENCRYPTION_KEY` | *(empty)* | **Dedicated** key encrypting the backups (32 bytes in base64, `openssl rand -base64 32`), distinct from `INSTANCE_SECRET_KEY`. Set, every dump is encrypted before it reaches the disk (`.dump.enc`); empty, it is written in clear, with a warning at startup; malformed, startup is refused. **Key lost, encrypted backups lost**: see [back up and restore](sauvegarde-et-restauration.md#chiffrer-les-sauvegardes) |
 | `BACKUP_CRON` | `0 0 4 * * ?` | Backup schedule (cron expression) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which this schedule is read |
 | `PG_DUMP` | `pg_dump` | `pg_dump` binary to run |

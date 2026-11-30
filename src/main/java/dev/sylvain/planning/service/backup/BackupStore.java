@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -37,6 +38,9 @@ public record BackupStore(Path directory) {
 
     static final String PREFIX = "planning-";
     static final String SUFFIX = ".dump";
+    /** An encrypted dump: the same name, one more suffix, so a plain and an encrypted copy are told apart by the name alone. */
+    static final String ENCRYPTED_SUFFIX = ".enc";
+
     static final String PARTIAL_SUFFIX = ".part";
 
     /**
@@ -44,18 +48,23 @@ public record BackupStore(Path directory) {
      * chronologically — the rotation never has to trust a modification time,
      * which a copy or a volume restore rewrites.
      */
-    private static final Pattern PATTERN =
-            Pattern.compile(Pattern.quote(PREFIX) + "\\d{8}-\\d{6}" + Pattern.quote(SUFFIX));
+    private static final Pattern PATTERN = Pattern.compile(Pattern.quote(PREFIX) + "(\\d{8}-\\d{6})"
+            + Pattern.quote(SUFFIX) + "(?:" + Pattern.quote(ENCRYPTED_SUFFIX) + ")?");
 
     /**
      * The manual backup: one file under a name the nightly pattern does not
      * match, so the rotation never counts it nor removes it, and a new manual
-     * run replaces it — only the last one is kept.
+     * run replaces it — only the last one is kept, whichever of the two
+     * suffixes the previous one carried.
      */
     static final String MANUAL_NAME = PREFIX + "manuel" + SUFFIX;
 
-    static String fileName(LocalDateTime at) {
-        return PREFIX + STAMP.format(at) + SUFFIX;
+    static String manualName(boolean encrypted) {
+        return MANUAL_NAME + (encrypted ? ENCRYPTED_SUFFIX : "");
+    }
+
+    static String fileName(LocalDateTime at, boolean encrypted) {
+        return PREFIX + STAMP.format(at) + SUFFIX + (encrypted ? ENCRYPTED_SUFFIX : "");
     }
 
     /**
@@ -63,11 +72,8 @@ public record BackupStore(Path directory) {
      * — empty for a name this class did not produce.
      */
     static Optional<LocalDateTime> takenAt(String name) {
-        if (!PATTERN.matcher(name).matches()) {
-            return Optional.empty();
-        }
-        String stamp = name.substring(PREFIX.length(), name.length() - SUFFIX.length());
-        return Optional.of(LocalDateTime.parse(stamp, STAMP));
+        Matcher matcher = PATTERN.matcher(name);
+        return matcher.matches() ? Optional.of(LocalDateTime.parse(matcher.group(1), STAMP)) : Optional.empty();
     }
 
     /** Creates the directory if needed, and clears whatever a killed run left behind. */
@@ -83,23 +89,33 @@ public record BackupStore(Path directory) {
      * final name only once it returns. The partial file is removed on failure,
      * so a failed run leaves the directory exactly as it found it.
      */
-    Path publish(LocalDateTime at, DumpWriter write) throws IOException {
-        return publishAs(fileName(at), write);
+    Path publish(LocalDateTime at, boolean encrypted, DumpWriter write) throws IOException {
+        return publishAs(fileName(at, encrypted), write);
     }
 
-    /** {@link #publish} under the manual name, replacing the previous manual dump. */
-    Path publishManual(DumpWriter write) throws IOException {
-        return publishAs(MANUAL_NAME, write);
+    /**
+     * {@link #publish} under the manual name, replacing the previous manual
+     * dump — and removing it when it carries the other suffix, so a clear copy
+     * never survives next to an encrypted one (or the reverse).
+     */
+    Path publishManual(boolean encrypted, DumpWriter write) throws IOException {
+        Path target = publishAs(manualName(encrypted), write);
+        Files.deleteIfExists(directory.resolve(manualName(!encrypted)));
+        return target;
     }
 
     /** The manual dump, empty when none was taken. */
     Optional<BackupFile> manual() throws IOException {
-        Path path = directory.resolve(MANUAL_NAME);
-        if (!Files.isRegularFile(path)) {
-            return Optional.empty();
+        for (boolean encrypted : new boolean[] {true, false}) {
+            Path path = directory.resolve(manualName(encrypted));
+            if (Files.isRegularFile(path)) {
+                return Optional.of(new BackupFile(
+                        path.getFileName().toString(),
+                        Files.size(path),
+                        Files.getLastModifiedTime(path).toInstant()));
+            }
         }
-        return Optional.of(new BackupFile(
-                MANUAL_NAME, Files.size(path), Files.getLastModifiedTime(path).toInstant()));
+        return Optional.empty();
     }
 
     private Path publishAs(String name, DumpWriter write) throws IOException {

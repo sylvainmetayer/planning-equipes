@@ -6,6 +6,7 @@
 #   scripts/restaurer.sh                        # liste les dumps du volume, demande lequel
 #   scripts/restaurer.sh planning-20260308-040000.dump
 #   scripts/restaurer.sh --fichier ./copie.dump # un fichier de l'hôte
+#   scripts/restaurer.sh planning-20260308-040000.dump.enc   # un dump chiffré (BACKUP_ENCRYPTION_KEY)
 #   scripts/restaurer.sh --essai [dump]         # dans une base jetable, chronométré
 #
 # Enchaînement : contrôle du dump (lu en entier, version de son schéma comparée
@@ -25,6 +26,14 @@
 # tmux (ou sous nohup) : un retour arrière qui tourne sans terminal ne dit
 # plus à personne comment il s'est terminé.
 #
+# Un dump chiffré (BACKUP_ENCRYPTION_KEY, fichier .dump.enc) est reconnu à son
+# en-tête, pas à son nom, et déchiffré par le programme de l'image applicative
+# (BackupCipher, le JDK seul) avec la clé de .env.prod ; une ancienne clé se
+# donne pour cette seule commande :  BACKUP_ENCRYPTION_KEY=<ancienne> scripts/restaurer.sh …
+# Le fichier est déchiffré en entier AVANT tout arrêt : une clé fausse ou un
+# fichier altéré refuse ici, sans rien restaurer à moitié. Le dump de précaution
+# est chiffré avec la même clé quand elle est posée.
+#
 # Tout passe par `docker compose` : pg_restore et pg_dump viennent du conteneur
 # `postgres` (même majeure que le serveur), le volume des sauvegardes est lu
 # par un conteneur jetable de l'image applicative, point d'entrée remplacé —
@@ -37,7 +46,8 @@ usage() {
   cat <<'EOF'
 Usage : restaurer.sh [options] [nom-du-dump]
 
-  [nom-du-dump]        fichier du volume des sauvegardes, ex. planning-20260308-040000.dump ;
+  [nom-du-dump]        fichier du volume des sauvegardes, ex. planning-20260308-040000.dump
+                       (ou .dump.enc, chiffré : la clé est celle de BACKUP_ENCRYPTION_KEY) ;
                        sans argument, la liste est affichée et le choix demandé
 
 Options :
@@ -104,6 +114,14 @@ volume() {
 # the application, whose own default is empty.
 # shellcheck disable=SC2016  # expanded inside the container, on purpose
 backups_dir() { volume 'printf %s "${BACKUP_DIR-}"'; }
+# The decryption and the encryption of a dump: the program the application
+# itself encrypts with, run from the image, the key read from its environment.
+cipher() {
+  dc run --rm --no-deps -T --entrypoint java app -cp '/app/app/*' dev.sylvain.planning.service.backup.BackupCipher "$1"
+}
+# Whether the stack gives the application a backup key (the variable is never printed).
+# shellcheck disable=SC2016  # expanded inside the container, on purpose
+cle_posee() { [[ -n "$(volume 'printf %s "${BACKUP_ENCRYPTION_KEY:+oui}"')" ]]; }
 
 [[ -f "$COMPOSE_FILE" ]] || ko "$COMPOSE_FILE introuvable : lancez le script depuis le répertoire de la pile"
 [[ -f "$ENV_FILE" ]] || ko "$ENV_FILE introuvable (--env-file)"
@@ -198,10 +216,10 @@ if [[ -n "$FICHIER" ]]; then
   ok "fichier de l'hôte : $FICHIER ($(du -h "$FICHIER" | cut -f1))"
 else
   if [[ -z "$NOM" ]]; then
-    liste="$(volume "cd $BACKUPS 2>/dev/null && ls -1t -- *.dump 2>/dev/null" || true)"
+    liste="$(volume "shopt -s nullglob; cd $BACKUPS 2>/dev/null && ls -1t -- *.dump *.dump.enc 2>/dev/null" || true)"
     [[ -n "$liste" ]] || ko "aucun dump dans le volume des sauvegardes ($BACKUPS)"
     echo "  Dumps disponibles, du plus récent au plus ancien :"
-    volume "cd $BACKUPS && ls -lt --time-style='+%Y-%m-%d %H:%M' -- *.dump" \
+    volume "shopt -s nullglob; cd $BACKUPS && ls -lt --time-style='+%Y-%m-%d %H:%M' -- *.dump *.dump.enc" \
       | awk 'NR>0 {printf "   %3d  %s %s  %8s  %s\n", NR, $6, $7, $5, $8}'
     [[ "$OUI" == false ]] || ko "--oui demande de nommer le dump"
     read -r -p "  Numéro du dump à restaurer : " choix || ko "pas de terminal pour choisir : nommez le dump"
@@ -209,10 +227,20 @@ else
     NOM="$(sed -n "${choix}p" <<<"$liste")"
     [[ -n "$NOM" ]] || ko "aucun dump n° $choix"
   fi
-  [[ "$NOM" =~ ^[A-Za-z0-9._-]+\.dump$ ]] || ko "« $NOM » n'est pas un nom de dump du volume (voir --fichier pour un chemin)"
+  [[ "$NOM" =~ ^[A-Za-z0-9._-]+\.dump(\.enc)?$ ]] || ko "« $NOM » n'est pas un nom de dump du volume (voir --fichier pour un chemin)"
   DUMP="$TRAVAIL/$NOM"
   volume "cat -- '$BACKUPS/$NOM'" > "$DUMP" || ko "$NOM introuvable dans le volume"
   ok "$NOM ($(du -h "$DUMP" | cut -f1))"
+fi
+
+# 1 bis. Un dump chiffré est déchiffré en entier, ici, avant tout arrêt : une clé
+# fausse, un fichier tronqué ou altéré s'arrête à cette ligne, rien n'est touché.
+if [[ "$(head -c 4 "$DUMP")" == PLBK ]]; then
+  etape "Déchiffrement"
+  cipher decrypt < "$DUMP" > "$TRAVAIL/dechiffre" \
+    || ko "déchiffrement impossible : clé BACKUP_ENCRYPTION_KEY fausse ou absente de $ENV_FILE, ou fichier tronqué ou altéré (une ancienne clé : BACKUP_ENCRYPTION_KEY=<clé> scripts/restaurer.sh …)"
+  DUMP="$TRAVAIL/dechiffre"
+  ok "déchiffré et authentifié ($(du -h "$DUMP" | cut -f1))"
 fi
 
 # 2. Contrôles préalables — avant tout arrêt.
@@ -312,8 +340,16 @@ etape "Dump de précaution de l'état actuel"
 PRECAUTION="planning-avant-restauration-$(date +%Y%m%d-%H%M%S).dump"
 dc exec -T postgres pg_dump -U $DB_USER -d $DB --format=custom > "$TRAVAIL/precaution" \
   || ko "le dump de précaution a échoué : restauration annulée, rien n'a changé"
-volume "cat > '$BACKUPS/$PRECAUTION'" < "$TRAVAIL/precaution" \
-  || ko "impossible d'écrire le dump de précaution dans le volume : restauration annulée"
+if cle_posee; then
+  # The same key as the nightly dumps: the safety copy holds the same personal data.
+  PRECAUTION="$PRECAUTION.enc"
+  volume "java -cp '/app/app/*' dev.sylvain.planning.service.backup.BackupCipher encrypt > '$BACKUPS/$PRECAUTION'" \
+    < "$TRAVAIL/precaution" \
+    || ko "impossible d'écrire le dump de précaution chiffré dans le volume : restauration annulée"
+else
+  volume "cat > '$BACKUPS/$PRECAUTION'" < "$TRAVAIL/precaution" \
+    || ko "impossible d'écrire le dump de précaution dans le volume : restauration annulée"
+fi
 ok "$PRECAUTION écrit dans le volume des sauvegardes (hors rotation)"
 echo "    Pour revenir en arrière : scripts/restaurer.sh $PRECAUTION"
 

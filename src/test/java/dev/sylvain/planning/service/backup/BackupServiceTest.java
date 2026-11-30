@@ -19,6 +19,8 @@ import jakarta.enterprise.inject.Alternative;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -138,6 +140,15 @@ class BackupServiceTest {
             }
             Files.writeString(target, "PGDMP stub");
         }
+
+        /** What the encrypted run uses: the dump goes through a stream, never to a path. */
+        @Override
+        public void dumpTo(OutputStream sink) throws IOException {
+            sink.write("PGDMP stub".getBytes(StandardCharsets.UTF_8));
+            if (dumpFails) {
+                throw new IOException("pg_dump failed (exit 1): connection lost");
+            }
+        }
     }
 
     @Inject
@@ -188,6 +199,7 @@ class BackupServiceTest {
         BackupRun run = backupService.run();
 
         assertThat(run.succeeded()).isTrue();
+        assertThat(backupService.state().encrypted()).isFalse();
         assertThat(run.file()).matches("planning-\\d{8}-\\d{6}\\.dump");
         assertThat(entries()).hasSize(1);
         assertThat(repository.lastRun().file()).isEqualTo(run.file());

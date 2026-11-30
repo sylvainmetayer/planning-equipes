@@ -6,6 +6,8 @@ twin: installer/sauvegarde-et-restauration
 
 You make sure a recent copy of the database exists every night, you know how to make one by hand and to restore without making things worse. All the application's state lives in PostgreSQL: reference data, solved schedule, plan versions, staff espace tokens, sessions. There is **nothing else to back up**, and nothing that can be rebuilt without the database.
 
+> **If you encrypt the backups, the key is part of the backup.** Lose `BACKUP_ENCRYPTION_KEY` and **every encrypted backup is lost with it**, with no recourse: keep it in a vault, apart from the backups and off the machine ([encrypt the backups](#chiffrer-les-sauvegardes)).
+
 ![Automatic backup and restore outside the application](repo:docs/diagrammes/sauvegarde.svg)
 
 <sub>Source: [`diagrammes/sauvegarde.puml`](repo:docs/diagrammes/sauvegarde.puml).</sub>
@@ -20,6 +22,7 @@ The application dumps the database **by itself, every night at 4 am**, as soon a
 | `BACKUP_RETENTION` | `10` | Number of copies kept, between 1 and 30. Out of bounds, **startup is refused**: a retention trimmed silently is only discovered the day you look for the missing dump |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which "4 am" is read and the file is named, independent of `TZ` |
 | `BACKUP_CRON` | `0 0 4 * * ?` | The schedule itself, if 4 am does not suit |
+| `BACKUP_ENCRYPTION_KEY` | *(empty)* | Encryption key of the dumps, **dedicated** (never `INSTANCE_SECRET_KEY`): 32 bytes in base64, `openssl rand -base64 32`. Set, every dump is encrypted before it reaches the disk; empty, it is written in clear and startup says so. Malformed, **startup is refused** |
 
 `docker-compose.prod.yml` also sets **`TZ`** (default `Europe/Paris`) on both containers. It does not enter the two nightly schedules, which each have their own zone, but decides **the day boundary** everywhere else: which timeslots are "already started" and so frozen during the event, when the availability collection and the swap fair open and close, the time on PDFs, the date of exported files. It must be the event's: in UTC, everything would switch one to two hours after midnight, Paris time.
 
@@ -32,6 +35,43 @@ mkdir -p backup && sudo chown 1000:1000 backup
 ```
 
 > The directory survives the container, **not the machine**. A backup that never leaves the host protects against a wrong manipulation, not against losing the server: copy `./backup` elsewhere, encrypted.
+
+### Encrypt the backups
+
+A dump holds names, minors' birth dates and addresses: set `BACKUP_ENCRYPTION_KEY` in `.env.prod` (`openssl rand -base64 32`) and every dump is encrypted **while** it is written. No file in clear, even a temporary one, ever exists in `BACKUP_DIR`: the file is named `planning-YYYYMMDD-HHMMSS.dump.enc`. *Settings › Instance* says whether the copies are encrypted.
+
+- **The key belongs to the backups alone**, distinct from `INSTANCE_SECRET_KEY`: losing one does not cost you the other, and handing it to whoever restores does not open the instance's secrets. Keep it **off the machine and apart from the backups** (a password vault): an encrypted copy whose key sits next to it protects nothing.
+- **Without a key, nothing changes**: dumps in clear, with a warning at startup. The rotation counts both suffixes, and a plain dump from before the switch lives beside the encrypted copies; a file dropped by hand under another name is never touched.
+- **Changing the key re-encrypts nothing**: older copies stay readable with the older key, which `scripts/restaurer.sh` accepts for a single command (see below). Keep the old key as long as a copy it protects is kept.
+- The encryption is authenticated: a wrong key, a truncated or altered file is **refused whole**, never half restored.
+- It does not replace the off-machine copy: an encrypted `./backup` that stays on the host does not survive the host.
+
+#### The format, to read it without the application
+
+Chunked AES-256-GCM, streamed: a 16-byte header (`PLBK`, the version `0x01`, the chunk size on 4 big-endian bytes, 7 random bytes), then chunks of `size + 16` bytes (the last may be shorter). A chunk's nonce is the 7 random bytes of the header, its index on 4 big-endian bytes and `0x01` if it is the last chunk, else `0x00`; the authenticated data is the 16 header bytes. The index and the final byte make a truncated, reordered or extended file fail. With Python and the `cryptography` library:
+
+```python
+# Decrypts a .dump.enc with nothing of the application (pip install cryptography).
+# Usage: BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc > planning.dump
+import base64, os, struct, sys
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+aes = AESGCM(base64.b64decode(os.environ["BACKUP_ENCRYPTION_KEY"]))
+f = open(sys.argv[1], "rb")
+header = f.read(16)
+assert header[:5] == b"PLBK\x01", "not an encrypted backup"
+size = struct.unpack(">I", header[5:9])[0]
+prefix = header[9:16]
+block, i = f.read(size + 16), 0
+while True:
+    following = f.read(size + 16)
+    last = not following
+    # A wrong key, a truncated or altered file raises InvalidTag: keep nothing of the output.
+    sys.stdout.buffer.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    if last:
+        break
+    block, i = following, i + 1
+```
 
 ### Follow the backup status
 
@@ -56,7 +96,7 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ## 2. Back up by hand
 
-Before an update or a risky step, the **"Back up now"** button of *Settings › Instance* takes a copy at once, without touching the server. It only appears when `BACKUP_DIR` names a directory, it is reserved for the instance administrators and refused on a demo instance. The copy is written in the background: you can leave the screen, which says "in progress" and then the success or the reason for the failure. It has a name of its own, `planning-manuel.dump`, which the nightly rotation neither counts nor removes; a new manual backup replaces the previous one, **only the last one is kept**. One backup is written at a time, the nightly one included: if the night falls during a manual backup, it waits for it for up to 30 minutes and then runs; past that delay, the night counts as a failed backup (shown, counted in the streak, alerted). Like the nightly copies, it is never downloadable: `scripts/restaurer.sh` lists it.
+Before an update or a risky step, the **"Back up now"** button of *Settings › Instance* takes a copy at once, without touching the server. It only appears when `BACKUP_DIR` names a directory, it is reserved for the instance administrators and refused on a demo instance. The copy is written in the background: you can leave the screen, which says "in progress" and then the success or the reason for the failure. It has a name of its own, `planning-manuel.dump` (`planning-manuel.dump.enc` when `BACKUP_ENCRYPTION_KEY` is set: it is encrypted like the nightly ones, and no clear file exists even for an instant), which the nightly rotation neither counts nor removes; a new manual backup replaces the previous one, whatever its suffix, **only the last one is kept**. One backup is written at a time, the nightly one included: if the night falls during a manual backup, it waits for it for up to 30 minutes and then runs; past that delay, the night counts as a failed backup (shown, counted in the streak, alerted). Like the nightly copies, it is never downloadable: `scripts/restaurer.sh` lists it.
 
 From the server, by hand:
 
@@ -88,8 +128,9 @@ Do the rehearsal once, cold: **`--essai`** restores into a temporary container o
 
 | Step | What it does |
 | --- | --- |
+| Decryption | a `.dump.enc` file (recognised by its header, not its name) is **decrypted in full** by the application image's own program, with `BACKUP_ENCRYPTION_KEY` from `.env.prod`, before anything is stopped: a wrong key or a truncated or altered file stops there. An **older key** is given for that one command: `BACKUP_ENCRYPTION_KEY=<older key> scripts/restaurer.sh planning-….dump.enc` |
 | Check | the file is **read in full** by `pg_restore`: a file that is not a `--format=custom` dump, or a truncated dump, is refused **before** anything is stopped. The dump's schema version is compared with the image's migrations: a **newer** dump is flagged and a confirmation asked (`PLUS-RECENT`, deemed given under `--oui`). The stack must be running, and the volume must have room for a safety dump |
-| Safety | dump of the current state, `planning-avant-restauration-YYYYMMDD-HHMMSS.dump`, in the volume. The rotation ignores it: it **never deletes itself**, remove it once the restore is validated. Its name is displayed: it is the way back |
+| Safety | dump of the current state, `planning-avant-restauration-YYYYMMDD-HHMMSS.dump` (`.dump.enc`, encrypted with the same key, when `BACKUP_ENCRYPTION_KEY` is set), in the volume. The rotation ignores it: it **never deletes itself**, remove it once the restore is validated. Its name is displayed: it is the way back |
 | Confirmation | the script says what will be overwritten (database `festival`, instance `PUBLIC_URL`) and asks you to type `RESTAURER` (`--oui` for a written procedure) |
 | Restore | `app` stopped, database dropped then recreated, `pg_restore` in **a single transaction** that stops at the first error, `app` restarted. On failure or interruption (Ctrl-C, SSH cut): the safety dump is restored before the restart, so the application never restarts on an empty or half-restored database |
 | Verification | waits for `app` to become `healthy` again (`/q/health/ready`), shows the length of the interruption |

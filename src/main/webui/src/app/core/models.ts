@@ -4661,6 +4661,8 @@ export interface EtatSauvegarde {
   directoryError: string | null;
   /** A backup is configured but MAIL_ADMIN is empty: a failed night alerts nobody. */
   alertRecipientMissing: boolean;
+  /** The dumps, the manual one included, are written encrypted (`BACKUP_ENCRYPTION_KEY` is set). */
+  encrypted: boolean;
   /** « Sauvegarder maintenant » is being written. */
   manualRunning: boolean;
   /** Last manual attempt since the server started; `attemptedAt` is null when none. */
