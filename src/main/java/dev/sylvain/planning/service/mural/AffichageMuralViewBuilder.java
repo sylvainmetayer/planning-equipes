@@ -5,6 +5,7 @@ import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.NaturalOrder;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer.PauseDueView;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer.RapportPauses;
 import dev.sylvain.planning.service.espace.TimeslotWindows;
@@ -25,6 +26,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -384,7 +386,8 @@ public final class AffichageMuralViewBuilder {
         stands.sort(Comparator.comparing(
                         (MuralStand stand) -> stand.emplacementNom() == null ? "" : stand.emplacementNom(),
                         String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(MuralStand::standNom, String.CASE_INSENSITIVE_ORDER)
+                // Natural order: « Ateliers 5 » before « Ateliers 15 ».
+                .thenComparing(stand -> stand.standNom().toLowerCase(Locale.ROOT), NaturalOrder.OF_IDS)
                 .thenComparing(MuralStand::standId));
         return List.copyOf(stands);
     }

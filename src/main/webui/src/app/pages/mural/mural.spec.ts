@@ -124,7 +124,8 @@ describe('mural — pagination', () => {
    */
   it('reads the tiles as drawn: 65 open stands in six pages or fewer', () => {
     const perPage = tilesPerPage(
-      { largeurGrille: 1872, hauteurDisponible: 840, hauteurTuile: 206, largeurTuile: 414 },
+      // Four columns of 452 px stretched over 1 856 px, each gap counted once more.
+      { largeurGrille: 1872, hauteurDisponible: 840, hauteurTuile: 206, largeurTuile: 468 },
       1920,
       1080,
     );
@@ -135,6 +136,22 @@ describe('mural — pagination', () => {
         perPage,
       ).length,
     ).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('mural — columns on a fractional width', () => {
+  /**
+   * 720p: three columns of 394.67 px over 1 216 px, which `offsetWidth` reads
+   * as 395 — 1 232 / 411 = 2.997, once counted as two columns of four rows.
+   */
+  it('counts the columns the grid draws, not the floor of a rounded width', () => {
+    expect(
+      tilesPerPage(
+        { largeurGrille: 1232, hauteurDisponible: 470, hauteurTuile: 144, largeurTuile: 411 },
+        1280,
+        720,
+      ),
+    ).toBe(9);
   });
 });
 

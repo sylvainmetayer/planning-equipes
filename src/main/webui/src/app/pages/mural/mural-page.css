@@ -13,6 +13,9 @@
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font-size: clamp(1.25rem, 1.6vw, 2rem);
+  /* Proportional: the theme's body line-height is a fixed 20 px, which large
+     type overflows onto the line below. */
+  line-height: 1.25;
 }
 
 .mural-entete {
@@ -32,8 +35,12 @@
 
 .mural-date {
   margin: 0.25rem 0 0;
-  text-transform: capitalize;
   color: var(--mat-sys-on-surface-variant);
+}
+
+/* « Mardi 10 août », the administrator's label as typed. */
+.mural-date::first-letter {
+  text-transform: uppercase;
 }
 
 .mural-horloge {
@@ -97,8 +104,12 @@
 
 .mural-tuile h3 {
   margin: 0 0 0.5rem;
-  font-size: clamp(1.75rem, 2.1vw, 2.75rem);
+  font-size: clamp(1.75rem, 1.8vw, 2.75rem);
   line-height: 1.15;
+  /* One line: a name wrapped under itself reads as two stands. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The stands closed at the moment: one line per reopening hour, out of the
