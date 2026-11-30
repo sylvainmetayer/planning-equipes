@@ -89,6 +89,10 @@
                     }
                   </mat-select>
                 </mat-form-field>
+                <p class="calendar-meta comptes-octroi-aide">{{ roleSentence(role()) }}</p>
+                @if (followsCurrentEdition(role())) {
+                  <p class="comptes-octroi-aide"><strong i18n="@@comptes.droit.edition">Édition : {{ currentEdition() }}</strong></p>
+                }
                 @if (role() === 'ORGANISATEUR') {
                   <mat-form-field>
                     <mat-label i18n="@@comptes.edition">Édition</mat-label>

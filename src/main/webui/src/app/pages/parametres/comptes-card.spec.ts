@@ -68,7 +68,10 @@ describe('ComptesCard', () => {
           },
         },
         { provide: ReferenceDataStore, useValue: referenceData },
-        { provide: EditionStore, useValue: { editions: () => [], courant: () => ({ id: 'E7' }) } },
+        {
+          provide: EditionStore,
+          useValue: { editions: () => [], courant: () => ({ id: 'E7', nom: 'Année 7' }) },
+        },
       ],
     });
   });
@@ -175,5 +178,26 @@ describe('ComptesCard', () => {
       expireLe: null,
       standIds: ['S1'],
     });
+  });
+
+  it('says on which edition an RH, lecteur or responsable right lands, and what each role opens', async () => {
+    const fixture = await rendre();
+    const card = fixture.componentInstance;
+    card['openGrant'](compte('autre'));
+    for (const [role, sentence] of [
+      ['RH', 'rapport de conformité'],
+      ['LECTEUR', 'sans rien modifier'],
+      ['RESPONSABLE_STAND', 'places à pourvoir'],
+    ] as const) {
+      card['role'].set(role);
+      fixture.detectChanges();
+      const text = fixture.nativeElement.textContent;
+      expect(text).toContain('Édition : Année 7');
+      expect(text).toContain(sentence);
+    }
+    card['role'].set('ORGANISATEUR');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Édition : Année 7');
+    expect(fixture.nativeElement.textContent).toContain('pas les réglages de l');
   });
 });

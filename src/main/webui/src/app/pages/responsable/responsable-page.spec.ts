@@ -238,6 +238,20 @@ describe('ResponsablePage', () => {
     });
   });
 
+  it('offers the way to the compliance report only to an account that is also an RH one', async () => {
+    const { adminApi } = setup(() => Promise.resolve({ stands: [STAND] }));
+    adminApi.session = vi.fn(() =>
+      Promise.resolve({
+        authentifie: true,
+        nom: 'X',
+        roles: ['responsable_stand', 'rh'],
+        compteId: 'C',
+      }),
+    );
+    const fixture = await render();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/rh"]')).not.toBeNull();
+  });
+
   describe('logging out', () => {
     it("leaves for the provider's route when it names one", async () => {
       const assign = vi.fn();

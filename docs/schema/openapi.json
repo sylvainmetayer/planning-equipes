@@ -4585,9 +4585,12 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "id", "nom" ]
+        "required" : [ "id", "nom", "active" ]
       },
       "EditionDelta" : {
         "type" : "object",

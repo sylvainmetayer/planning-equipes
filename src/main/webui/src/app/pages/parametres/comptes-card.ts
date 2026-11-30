@@ -24,7 +24,16 @@ import { Compte, Habilitation, RoleHabilitation } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { SessionStore } from '../../core/session.store';
 import { ConfirmService } from '../../shared/confirm-dialog';
-import { ROLES, editionLabel, rightLabel, rightState, roleLabel, sortAccounts } from './comptes';
+import {
+  ROLES,
+  editionLabel,
+  followsCurrentEdition,
+  rightLabel,
+  rightState,
+  roleLabel,
+  roleSentence,
+  sortAccounts,
+} from './comptes';
 
 /** The edition field's value for « every edition »: a select cannot hold `null`. */
 const ALL_EDITIONS = '*';
@@ -95,6 +104,9 @@ export class ComptesCard implements OnInit {
   protected roleLabel(role: RoleHabilitation): string {
     return roleLabel(role);
   }
+
+  protected readonly roleSentence = roleSentence;
+  protected readonly followsCurrentEdition = followsCurrentEdition;
 
   protected rightLabel(habilitation: Habilitation): string {
     return rightLabel(habilitation, this.editions(), this.stands());
@@ -183,10 +195,9 @@ export class ComptesCard implements OnInit {
     const role = this.role();
     const responsable = role === 'RESPONSABLE_STAND';
     // A responsable's, an RH and a lecteur right are one edition's: the one this browser works in.
-    const edition =
-      responsable || role === 'RH' || role === 'LECTEUR'
-        ? (this.editionStore.courant()?.id ?? ALL_EDITIONS)
-        : this.edition();
+    const edition = followsCurrentEdition(role)
+      ? (this.editionStore.courant()?.id ?? ALL_EDITIONS)
+      : this.edition();
     await this.run(async () => {
       await this.api.grant(compte.id, {
         role,

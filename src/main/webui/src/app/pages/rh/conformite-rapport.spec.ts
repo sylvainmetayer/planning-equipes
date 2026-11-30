@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../core/api.service';
 import { RhApi } from '../../core/api/rh-api';
 import { RapportConformite } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
@@ -137,8 +138,23 @@ describe('ConformiteRapport', () => {
     expect(notifications.notify).toHaveBeenCalled();
   });
 
-  it('shows the refusal when the plan was never published', async () => {
-    setup(() => Promise.reject(new Error('Aucun planning publié')));
-    expect(text(await render())).toContain('Aucun planning publié');
+  it('says as news, not as a failure, that nothing was published yet', async () => {
+    setup(() => Promise.reject(new ApiError(409, 'conflict', 'Aucun planning publié')));
+    const fixture = await render();
+    expect(text(fixture)).toContain("Rien n'est encore publié");
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('still shows a real failure of the report as an error', async () => {
+    setup(() => Promise.reject(new Error('Indisponible')));
+    const fixture = await render();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+    expect(text(fixture)).not.toContain("Rien n'est encore publié");
+  });
+
+  it('writes yes and no for the minors column', async () => {
+    setup(() => Promise.resolve(RAPPORT));
+    const cells = [...(await render()).nativeElement.querySelectorAll('tbody tr td:nth-child(2)')];
+    expect(cells.map((c) => (c as HTMLElement).textContent?.trim())).toContain('oui');
   });
 });

@@ -23,3 +23,8 @@ export function restLabel(person: PersonneConformite): string {
     ? '—'
     : hoursLabel(person.reposQuotidienMinHeures);
 }
+
+/** « oui » / « non », in the language of the interface. */
+export function yesNoLabel(value: boolean): string {
+  return value ? $localize`:@@conformite.oui:oui` : $localize`:@@conformite.non:non`;
+}

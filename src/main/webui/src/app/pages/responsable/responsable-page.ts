@@ -15,6 +15,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
 import { toDateKey } from '../../core/date-utils';
@@ -22,13 +23,15 @@ import { errorMessage } from '../../core/error-message';
 import { StandResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
+import { ROLE_RH } from '../../core/session';
+import { SessionStore } from '../../core/session.store';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { BrandLogo } from '../../shared/brand-logo';
 import { LanguageToggle } from '../../shared/language-toggle';
 import { LegalFooter } from '../../shared/legal-footer';
 import { StatusMessage } from '../../shared/status-message';
-import { contactOf } from '../espace-animateur/espace-contact';
 import {
+  contactOf,
   personLabels,
   repereOf,
   splitDays,
@@ -56,6 +59,7 @@ import {
     MatCardModule,
     MatIconModule,
     MatToolbarModule,
+    RouterLink,
     StatusMessage,
   ],
   templateUrl: './responsable-page.html',
@@ -77,7 +81,7 @@ export class ResponsablePage {
   private readonly contactRead = resource({ loader: () => this.api.contact() });
   /** How to reach the organisation; `null` while unknown, failed, or when it names neither a phone nor an address. */
   protected readonly contact = computed(() =>
-    contactOf({ contact: this.contactRead.hasValue() ? this.contactRead.value() : undefined }),
+    contactOf(this.contactRead.hasValue() ? this.contactRead.value() : null),
   );
 
   protected readonly monStand = $localize`:@@responsable.title:Mon stand`;
@@ -103,7 +107,14 @@ export class ResponsablePage {
     return stands.find((s) => s.standId === this.choisi()) ?? stands[0] ?? null;
   });
 
+  private readonly session = inject(SessionStore);
+  /** An account that is also an RH one lands here: it gets the way to its report. */
+  protected readonly aussiRh = computed(
+    () => this.session.statut()?.roles.includes(ROLE_RH) ?? false,
+  );
+
   constructor() {
+    void this.session.ready();
     const minute = setInterval(() => this.maintenant.set(new Date()), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(minute));
     effect(() => {

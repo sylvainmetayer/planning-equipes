@@ -5699,6 +5699,8 @@ export interface EditionDelta {
 export interface EditionAccessible {
   id: string;
   nom: string;
+  /** The edition the screen opens on. */
+  active: boolean;
 }
 
 /** The ceilings the compliance report was checked against, in hours. */

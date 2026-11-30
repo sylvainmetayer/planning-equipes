@@ -12,12 +12,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { RhApi } from '../../core/api/rh-api';
+import { ROLE_RESPONSABLE } from '../../core/session';
+import { SessionStore } from '../../core/session.store';
+import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { errorText } from '../../core/resource-state';
 import { BrandLogo } from '../../shared/brand-logo';
+import { LanguageToggle } from '../../shared/language-toggle';
+import { LegalFooter } from '../../shared/legal-footer';
 import { StatusMessage } from '../../shared/status-message';
 import { ConformiteRapport } from './conformite-rapport';
+import { ContactsRh } from './contacts-rh';
 
 /**
  * « Conformité » (`/rh`): the one screen of an account whose only right is an RH
@@ -29,11 +36,15 @@ import { ConformiteRapport } from './conformite-rapport';
   imports: [
     BrandLogo,
     ConformiteRapport,
+    ContactsRh,
+    LanguageToggle,
+    LegalFooter,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
     MatSelectModule,
     MatToolbarModule,
+    RouterLink,
     StatusMessage,
   ],
   templateUrl: './rh-page.html',
@@ -52,9 +63,28 @@ export class RhPage {
     this.editions.hasValue() ? this.editions.value() : [],
   );
   protected readonly erreur = errorText(this.editions);
-  private readonly choix = signal<string | null>(null);
-  /** The edition read: the one picked, else the first the rights name. */
-  protected readonly edition = computed(() => this.choix() ?? this.liste()[0]?.id ?? null);
+  private readonly choix = signal<string | null>(currentViewParams().get('edition'));
+  /** The edition read: the one the address or the picker names, else the active one, else the first. */
+  protected readonly edition = computed(() => {
+    const liste = this.liste();
+    return (
+      liste.find((e) => e.id === this.choix())?.id ??
+      liste.find((e) => e.active)?.id ??
+      liste[0]?.id ??
+      null
+    );
+  });
+
+  private readonly session = inject(SessionStore);
+  /** An account that is also a responsable de stand is sent to « Mon stand »: it gets the way back. */
+  protected readonly aussiResponsable = computed(
+    () => this.session.statut()?.roles.includes(ROLE_RESPONSABLE) ?? false,
+  );
+
+  constructor() {
+    void this.session.ready();
+    keepViewInQueryParams(() => ({ edition: this.edition() }));
+  }
 
   protected choisir(id: string): void {
     this.choix.set(id);

@@ -2,7 +2,7 @@
 // tested without rendering. Wordings are built on call, never at module scope.
 
 import { toDateKey } from '../../core/date-utils';
-import { StandResponsable, VacationResponsable } from '../../core/models';
+import { ContactResponsable, StandResponsable, VacationResponsable } from '../../core/models';
 
 /** « 10:00 – 12:00 », read off the two local date-times of a shift. */
 export function windowLabel(vacation: Pick<VacationResponsable, 'debut' | 'fin'>): string {
@@ -62,6 +62,13 @@ export function daysOf(stand: Pick<StandResponsable, 'vacations'>): {
     byDay.set(jour, [...(byDay.get(jour) ?? []), vacation]);
   }
   return [...byDay].map(([jour, vacations]) => ({ jour, vacations }));
+}
+
+/** The organisation's contact trimmed; `null` when it names neither a phone nor an address. */
+export function contactOf(contact: ContactResponsable | null): ContactResponsable | null {
+  const telephone = contact?.telephone?.trim() || null;
+  const email = contact?.email?.trim() || null;
+  return telephone || email ? { telephone, email } : null;
 }
 
 /** The day of a shift, as `AAAA-MM-JJ`. */

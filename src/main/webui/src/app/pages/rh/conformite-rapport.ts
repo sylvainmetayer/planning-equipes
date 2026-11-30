@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   resource,
@@ -10,13 +11,13 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { ApiError } from '../../core/api.service';
 import { RhApi } from '../../core/api/rh-api';
 import { errorMessage } from '../../core/error-message';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { StatusMessage } from '../../shared/status-message';
-import { ContactsRh } from './contacts-rh';
-import { hasFindings, hoursLabel, minorsOf, restLabel } from './conformite';
+import { hasFindings, hoursLabel, minorsOf, restLabel, yesNoLabel } from './conformite';
 
 /**
  * The compliance report of one edition's published plan: the ceilings it was
@@ -26,7 +27,7 @@ import { hasFindings, hoursLabel, minorsOf, restLabel } from './conformite';
  */
 @Component({
   selector: 'app-conformite-rapport',
-  imports: [ContactsRh, DatePipe, MatButtonModule, MatCardModule, MatIconModule, StatusMessage],
+  imports: [DatePipe, MatButtonModule, MatCardModule, MatIconModule, StatusMessage],
   templateUrl: './conformite-rapport.html',
   styleUrl: './conformite-rapport.css',
   encapsulation: ViewEncapsulation.None,
@@ -43,12 +44,24 @@ export class ConformiteRapport {
     loader: ({ params }) => this.api.rapport(params),
   });
   protected readonly report = retainedValue(this.rapport);
-  protected readonly erreur = errorText(this.rapport);
+  /** A 409 is the server saying nothing was ever published: news, not a failure. */
+  protected readonly nonPublie = computed(() => {
+    const error = this.rapport.error();
+    return error instanceof ApiError && error.kind === 'conflict';
+  });
+  private readonly echec = errorText(this.rapport);
+  protected readonly erreur = computed(() => (this.nonPublie() ? '' : this.echec()));
+  protected readonly nonPublieTexte = computed(() =>
+    this.nonPublie()
+      ? $localize`:@@conformite.nonPublie:Rien n'est encore publié : le rapport sera disponible dès la première publication. Les contacts ci-dessous peuvent déjà être complétés.`
+      : '',
+  );
 
   protected readonly hoursLabel = hoursLabel;
   protected readonly minorsOf = minorsOf;
   protected readonly hasFindings = hasFindings;
   protected readonly restLabel = restLabel;
+  protected readonly yesNoLabel = yesNoLabel;
 
   protected async exporter(format: 'pdf' | 'csv'): Promise<void> {
     try {
