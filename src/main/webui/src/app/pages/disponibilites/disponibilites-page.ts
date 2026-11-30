@@ -18,6 +18,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { DisponibilitesApi } from '../../core/api/disponibilites-api';
+import { SessionExpireeError } from '../../core/api.service';
 import { errorMessage } from '../../core/error-message';
 import {
   DeclarationAdminView,
@@ -91,6 +92,8 @@ export class DisponibilitesPage implements OnInit {
   protected readonly chargement = signal(false);
   protected readonly declarations = signal<DeclarationAdminView[]>([]);
   protected readonly decisionEnCours = signal<string | null>(null);
+  /** « Appliquer les N déclarations affichées » is running: every decision waits for it. */
+  protected readonly lotEnCours = signal(false);
 
   /** « Envoyer les liens » is offered while the window is open (read with the page, re-read on reload). */
   protected readonly openToday = signal(false);
@@ -259,6 +262,65 @@ export class DisponibilitesPage implements OnInit {
       null,
       $localize`:@@dispo.appliquee:Déclaration appliquée. Régénérez le planning depuis Planning › Calculer pour qu'il en tienne compte.`,
     );
+  }
+
+  /**
+   * « Appliquer les N déclarations affichées »: the pending ones the page
+   * shows, confirmed once on one summary, then applied one after the other —
+   * the route decides one declaration, and a refusal of one never stops the
+   * rest. The refused ones are named by their animateur's id, never by name:
+   * every notification is copied into the browser's log (rgpd.md §7).
+   */
+  protected async applyAll(): Promise<void> {
+    const lot = this.pending();
+    if (lot.length === 0) {
+      return;
+    }
+    const count = lot.length;
+    const jours = lot.reduce((total, each) => total + each.joursIndisponibles.length, 0);
+    const souhaits = lot.reduce((total, each) => total + each.souhaitsLabels.length, 0);
+    const confirmed = await this.confirm.ask({
+      title: $localize`:@@dispo.toutAppliquerTitre:Appliquer les ${count}:count: déclarations affichées ?`,
+      message: $localize`:@@dispo.toutAppliquerMessage:${count}:personnes: personne(s), ${jours}:jours: jour(s) d'indisponibilité et ${souhaits}:souhaits: souhait(s) remplaceront le contenu de leurs fiches. Le planning enregistré devra être régénéré.`,
+      confirmLabel: $localize`:@@dispo.toutAppliquerConfirm:Tout appliquer`,
+    });
+    if (!confirmed || this.solveStartedMeanwhile()) {
+      return;
+    }
+    this.lotEnCours.set(true);
+    const echecs: string[] = [];
+    try {
+      for (const declaration of lot) {
+        try {
+          await this.disponibilitesApi.decide(declaration.id, 'application', null);
+        } catch (error) {
+          if (error instanceof SessionExpireeError) {
+            throw error;
+          }
+          echecs.push(`${declaration.animateurId} : ${errorMessage(error)}`);
+        }
+      }
+      const appliquees = count - echecs.length;
+      this.notifications.notify(
+        echecs.length === 0
+          ? {
+              title: $localize`:@@dispo.toutAppliquees:${appliquees}:count: déclaration(s) appliquée(s). Régénérez le planning depuis Planning › Calculer pour qu'il en tienne compte.`,
+              variant: 'success',
+              timeout: 8000,
+            }
+          : {
+              title: $localize`:@@dispo.toutEchecs:${appliquees}:appliquees: déclaration(s) appliquée(s), ${echecs.length}:echecs: refusée(s).`,
+              message: echecs.join(' · '),
+              variant: 'error',
+              timeout: 0,
+            },
+      );
+    } catch (error) {
+      this.report(error);
+    } finally {
+      this.lotEnCours.set(false);
+      await this.reload();
+    }
   }
 
   protected async refuser(declaration: DeclarationAdminView): Promise<void> {

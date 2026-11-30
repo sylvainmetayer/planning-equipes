@@ -5,7 +5,7 @@ import { ApiError, SessionExpireeError } from './api.service';
 import { Avertissement } from './models';
 import { NotificationService } from './notification.service';
 import { PlanningResolutionStore } from './planning-resolution.store';
-import { ReferenceCrudService, bulkNotifications } from './reference-crud.service';
+import { ReferenceCrudService, bulkNotifications, refusedRowsLink } from './reference-crud.service';
 import { ReferenceDataStore } from './reference-data.store';
 import { ReferenceUsageService } from './reference-usage.service';
 import { ConfirmData, ConfirmService } from '../shared/confirm-dialog';
@@ -628,6 +628,39 @@ describe('ReferenceCrudService', () => {
       );
 
       expect(report.message).toBe('Journée V7 : refusé');
+    });
+  });
+
+  describe('refusedRowsLink', () => {
+    it('narrows the list of the resource to the refused rows, on its tab', () => {
+      const result = {
+        succes: ['E1'],
+        echecs: [
+          { id: 'E2', message: 'refusé' },
+          { id: 'E3', message: 'refusé' },
+        ],
+        avertissements: [],
+      };
+
+      expect(refusedRowsLink('emplacements', result)).toEqual({
+        route: '/stands',
+        queryParams: { onglet: 'lieux', ids: 'E2,E3' },
+        libelle: 'Voir les 2 lignes refusées',
+      });
+      expect(refusedRowsLink('animateurs', result)?.queryParams).toEqual({ ids: 'E2,E3' });
+    });
+
+    it('offers nothing when every row went through, or for a resource without such a list', () => {
+      expect(
+        refusedRowsLink('animateurs', { succes: ['A1'], echecs: [], avertissements: [] }),
+      ).toBeUndefined();
+      expect(
+        refusedRowsLink('contraintes-ad-hoc', {
+          succes: [],
+          echecs: [{ id: 'C1', message: 'refusé' }],
+          avertissements: [],
+        }),
+      ).toBeUndefined();
     });
   });
 

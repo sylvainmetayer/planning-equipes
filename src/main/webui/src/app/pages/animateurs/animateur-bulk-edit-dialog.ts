@@ -1,6 +1,8 @@
 import { COMPETENCE_LEVELS, libelleNiveau } from '../../core/niveau-competence';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -37,7 +39,9 @@ export interface AnimateurBulkEditData {
 @Component({
   selector: 'app-animateur-bulk-edit-dialog',
   imports: [
+    DatePipe,
     FormsModule,
+    MatChipsModule,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
@@ -71,6 +75,16 @@ export class AnimateurBulkEditDialog {
   private readonly crud = inject(ReferenceCrudService);
 
   protected readonly patch = signal<AnimateurBulkPatch>(patchAnimateurVide());
+  /**
+   * The days that can be marked off: those carrying a timeslot. A day typed
+   * freely could fall on a gap of the event, and the next applied declaration
+   * would erase it (AGENTS.md, « An edition's dates are derived »).
+   */
+  protected readonly eventDays = computed(() =>
+    [...new Set(this.store.creneaux().map((creneau) => creneau.date))].sort((a, b) =>
+      a.localeCompare(b),
+    ),
+  );
   protected readonly rienAModifier = computed(() => patchAnimateurEstVide(this.patch()));
   protected readonly enCours = signal(false);
 
@@ -93,6 +107,12 @@ export class AnimateurBulkEditDialog {
 
   protected update(patch: Partial<AnimateurBulkPatch>): void {
     this.patch.update((courant) => ({ ...courant, ...patch }));
+  }
+
+  protected toggleDay(jour: string, selected: boolean): void {
+    const { mode, jours } = this.patch().indisponibilite;
+    const next = jours.filter((day) => day !== jour);
+    this.update({ indisponibilite: { mode, jours: selected ? [...next, jour] : next } });
   }
 
   protected async save(): Promise<void> {

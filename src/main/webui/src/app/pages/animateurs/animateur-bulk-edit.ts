@@ -17,8 +17,11 @@ export interface AnimateurBulkPatch {
   /** `AJOUTER` overwrites the level when the animateur already holds that typologie. */
   competence: { mode: ModeEntree; typologie: string; niveau: NiveauCompetence };
   souhaits: { mode: ModeListe; typologies: string[] };
-  /** One ISO date added to (or removed from) every selected animateur's unavailable days. */
-  indisponibilite: { mode: ModeEntree; jour: string };
+  /**
+   * ISO dates added to (or removed from) every selected animateur's unavailable
+   * days — chosen among the days carrying a timeslot, never typed.
+   */
+  indisponibilite: { mode: ModeEntree; jours: string[] };
 }
 
 export function patchAnimateurVide(): AnimateurBulkPatch {
@@ -26,7 +29,7 @@ export function patchAnimateurVide(): AnimateurBulkPatch {
     manager: 'INCHANGE',
     competence: { mode: 'AUCUN', typologie: '', niveau: 'AUTONOME' },
     souhaits: { mode: 'AUCUN', typologies: [] },
-    indisponibilite: { mode: 'AUCUN', jour: '' },
+    indisponibilite: { mode: 'AUCUN', jours: [] },
   };
 }
 
@@ -37,7 +40,7 @@ export function patchAnimateurEstVide(patch: AnimateurBulkPatch): boolean {
     patch.souhaits.mode === 'AUCUN' ||
     (patch.souhaits.typologies.length === 0 && patch.souhaits.mode !== 'REMPLACER');
   const indisponibiliteInactive =
-    patch.indisponibilite.mode === 'AUCUN' || !patch.indisponibilite.jour;
+    patch.indisponibilite.mode === 'AUCUN' || patch.indisponibilite.jours.length === 0;
   return (
     patch.manager === 'INCHANGE' &&
     competenceInactive &&
@@ -86,8 +89,8 @@ function appliquerIndisponibilite(
   jours: readonly string[],
   patch: AnimateurBulkPatch['indisponibilite'],
 ): string[] {
-  if (patch.mode === 'AUCUN' || !patch.jour) {
+  if (patch.mode === 'AUCUN' || patch.jours.length === 0) {
     return [...jours];
   }
-  return appliquerModeListe(jours, [patch.jour], patch.mode === 'RETIRER' ? 'RETIRER' : 'AJOUTER');
+  return appliquerModeListe(jours, patch.jours, patch.mode === 'RETIRER' ? 'RETIRER' : 'AJOUTER');
 }

@@ -4,7 +4,8 @@
 import { Injectable, Injector, inject, signal } from '@angular/core';
 import { ApiError, SessionExpireeError } from './api.service';
 import { Avertissement, estJournalisable } from './models';
-import { NotificationService, NotifyOptions } from './notification.service';
+import { LienNotification, NotificationService, NotifyOptions } from './notification.service';
+import { IMPORTED_IDS_PARAM } from './imported-rows';
 import { PlanningResolutionStore } from './planning-resolution.store';
 import { BulkResult, RecordId, ReferenceDataStore, SaveResult } from './reference-data.store';
 import { ReferenceUsageService } from './reference-usage.service';
@@ -38,6 +39,18 @@ const MAX_AVERTISSEMENTS_DETAILLES = 3;
  */
 const ROUTE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
   'contraintes-ad-hoc': '/regles',
+};
+
+/**
+ * The list of a resource that reads `?ids=` (`core/imported-rows.ts`): where
+ * « Voir les N lignes refusées » of a partly refused batch leads.
+ */
+const LISTE_PAR_RESSOURCE: Readonly<Record<string, { route: string; onglet?: string }>> = {
+  animateurs: { route: '/animateurs' },
+  stands: { route: '/stands' },
+  emplacements: { route: '/stands', onglet: 'lieux' },
+  typologies: { route: '/stands', onglet: 'typologies' },
+  creneaux: { route: '/calendrier' },
 };
 
 /**
@@ -387,6 +400,7 @@ export class ReferenceCrudService {
           $localize`:@@crud.updatedMany:Modification de ${count}:count: ${labelPluriel}:label: effectuée.`,
         (count) =>
           $localize`:@@crud.updateManyFailed:${count}:count: ${labelPluriel}:label: n'ont pas pu être modifiés.`,
+        refusedRowsLink(resource, result),
       );
       return result.succes;
     } catch (error) {
@@ -400,9 +414,14 @@ export class ReferenceCrudService {
     result: BulkResult,
     successTitle: (count: number) => string,
     failureTitle: (count: number) => string,
+    refusedLink?: LienNotification,
   ): void {
     for (const notification of bulkNotifications(result, successTitle, failureTitle)) {
-      this.notifications.notify(notification);
+      this.notifications.notify(
+        refusedLink && notification.variant === 'error'
+          ? { ...notification, lien: refusedLink }
+          : notification,
+      );
     }
   }
 
@@ -516,6 +535,30 @@ export function bulkNotifications(
     });
   }
   return notifications;
+}
+
+/**
+ * « Voir les N lignes refusées »: the resource's list narrowed by `?ids=` to
+ * the rows a batch refused, so they are found in one click once the dialog
+ * that sent them has closed. None for a resource without such a list.
+ */
+export function refusedRowsLink(
+  resource: string,
+  result: BulkResult,
+): LienNotification | undefined {
+  const liste = LISTE_PAR_RESSOURCE[resource];
+  if (!liste || result.echecs.length === 0) {
+    return undefined;
+  }
+  const count = result.echecs.length;
+  return {
+    route: liste.route,
+    queryParams: {
+      ...(liste.onglet ? { onglet: liste.onglet } : {}),
+      [IMPORTED_IDS_PARAM]: result.echecs.map((echec) => String(echec.id)).join(','),
+    },
+    libelle: $localize`:@@crud.voirRefusees:Voir les ${count}:count: lignes refusées`,
+  };
 }
 
 /** What the screen calls the entity: its name, or its id when it has none. */

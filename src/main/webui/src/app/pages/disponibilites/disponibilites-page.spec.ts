@@ -268,7 +268,7 @@ describe('DisponibilitesPage during a solve', () => {
     validateCarpool: vi.fn(() => Promise.resolve({ request: null, avertissements: [] })),
     setCarpoolAside: vi.fn(() => Promise.resolve(undefined)),
     cancelCarpool: vi.fn(() => Promise.resolve(undefined)),
-    decide: vi.fn(() => Promise.resolve(undefined)),
+    decide: vi.fn((_id: string): Promise<undefined> => Promise.resolve(undefined)),
     saveConfiguration: vi.fn(),
   };
   const notify = vi.fn();
@@ -346,6 +346,39 @@ describe('DisponibilitesPage during a solve', () => {
 
     expect(api.decide).not.toHaveBeenCalled();
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ variant: 'warning' }));
+  });
+
+  it('applies every declaration shown on one confirmation, a refusal of one naming its id and stopping nothing', async () => {
+    const second: DeclarationAdminView = {
+      ...DECLARATION,
+      id: 'D2',
+      animateurId: 'a2',
+      souhaitsLabels: ['Ambiance'],
+    };
+    api.declarations.mockResolvedValueOnce([DECLARATION, second]);
+    api.decide.mockImplementation((id: string) =>
+      id === 'D1' ? Promise.reject(new Error('Fiche introuvable')) : Promise.resolve(undefined),
+    );
+    const fixture = await mount();
+    await fixture.whenStable();
+
+    button(fixture, 'Appliquer les 2 déclarations affichées').click();
+    await fixture.whenStable();
+
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          "2 personne(s), 2 jour(s) d'indisponibilité et 1 souhait(s)",
+        ),
+      }),
+    );
+    expect(api.decide.mock.calls.map(([id]) => id)).toEqual(['D1', 'D2']);
+    const report = notify.mock.calls.at(-1)?.[0];
+    expect(report.title).toContain('1 déclaration(s) appliquée(s), 1 refusée(s)');
+    expect(report.message).toContain('a1 : ');
+    expect(report.message).not.toContain('A. N.');
+    api.decide.mockImplementation(() => Promise.resolve(undefined));
   });
 
   it('applies as usual once confirmed, no solve running', async () => {
