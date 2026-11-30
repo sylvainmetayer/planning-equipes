@@ -156,6 +156,9 @@ public final class CatalogueActions {
     private static final String DATE_JOUR_J_FORCEE = "DATE_JOUR_J_FORCEE";
     private static final String CLE_MCP_REVELEE = "CLE_MCP_REVELEE";
     private static final String CLE_MCP_ROTEE = "CLE_MCP_ROTEE";
+    private static final String CLE_API_CREEE = "CLE_API_CREEE";
+    private static final String CLE_API_RENOUVELEE = "CLE_API_RENOUVELEE";
+    private static final String CLE_API_REVOQUEE = "CLE_API_REVOQUEE";
     private static final String AFFICHAGE_MURAL_CREE = "AFFICHAGE_MURAL_CREE";
     private static final String AFFICHAGE_MURAL_REVOQUE = "AFFICHAGE_MURAL_REVOQUE";
     private static final String WEBHOOK_CREE = "WEBHOOK_CREE";
@@ -424,6 +427,10 @@ public final class CatalogueActions {
         action(DATE_JOUR_J_FORCEE, "Date et heure simulées", Entite.PARAMETRES);
         action(CLE_MCP_REVELEE, "Clé MCP révélée", Entite.PARAMETRES);
         action(CLE_MCP_ROTEE, "Clé MCP renouvelée", Entite.PARAMETRES);
+        // The named API keys (ADR 0136): the line carries the key's id, never its name or its value.
+        action(CLE_API_CREEE, "Clé d'API créée", Entite.PARAMETRES);
+        action(CLE_API_RENOUVELEE, "Clé d'API renouvelée", Entite.PARAMETRES);
+        action(CLE_API_REVOQUEE, "Clé d'API révoquée", Entite.PARAMETRES);
         // A link that opens a screen without a session is a credential handed
         // out: who made it and who closed it belong in the history. The screen's
         // own reads, once a minute, do not — see MuralResource.
@@ -646,6 +653,9 @@ public final class CatalogueActions {
         route("HorlogeResource#setDateJourJ", DATE_JOUR_J_FORCEE);
         route("McpResource#reveal", CLE_MCP_REVELEE);
         route("McpResource#rotate", CLE_MCP_ROTEE);
+        route("ApiKeyResource#create", CLE_API_CREEE);
+        route("ApiKeyResource#rotate", CLE_API_RENOUVELEE);
+        route("ApiKeyResource#revoke", CLE_API_REVOQUEE);
         route("AffichageMuralResource#create", AFFICHAGE_MURAL_CREE);
         route("AffichageMuralResource#revoke", AFFICHAGE_MURAL_REVOQUE);
         route("WebhookResource#create", WEBHOOK_CREE);

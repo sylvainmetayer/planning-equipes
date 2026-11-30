@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.demo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.mcp.McpKeyService;
@@ -20,8 +21,12 @@ import org.junit.jupiter.api.Test;
  */
 class DemoInstanceStructuralTest {
 
-    private static final List<Class<?>> GUARDED =
-            List.of(CompteService.class, CompteAccesService.class, McpKeyService.class, WebhookService.class);
+    private static final List<Class<?>> GUARDED = List.of(
+            CompteService.class,
+            CompteAccesService.class,
+            McpKeyService.class,
+            ApiKeyService.class,
+            WebhookService.class);
 
     /** Methods a demo instance keeps open, with the reason. */
     private static final Map<String, String> OPEN = Map.ofEntries(
@@ -40,6 +45,13 @@ class DemoInstanceStructuralTest {
             Map.entry("McpKeyService#isLiveGeneratedKey", "reads"),
             Map.entry("McpKeyService#status", "reads"),
             Map.entry("McpKeyService#invalidate", "forgets an in-memory cache"),
+            Map.entry("ApiKeyService#authenticate", "reads; refuses every key on a demo"),
+            Map.entry("ApiKeyService#isLive", "reads; false on a demo"),
+            Map.entry("ApiKeyService#useRate", "reads; empty on a demo"),
+            Map.entry("ApiKeyService#list", "reads"),
+            Map.entry("ApiKeyService#revoke", "removes a right, grants none"),
+            Map.entry("ApiKeyService#invalidate", "forgets an in-memory cache"),
+            Map.entry("ApiKeyService#withdrawForEdition", "removes a scope: an edition is gone, a key opens less"),
             Map.entry("WebhookService#list", "reads"),
             Map.entry("WebhookService#deliveries", "reads"),
             Map.entry("WebhookService#delete", "removes, sends nothing"),

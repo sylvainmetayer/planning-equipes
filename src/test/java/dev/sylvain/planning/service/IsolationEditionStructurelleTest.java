@@ -175,6 +175,10 @@ class IsolationEditionStructurelleTest {
      *       exists. It describes the database every edition lives in.</li>
      *   <li>{@code mcp_cle} — the fingerprints of the MCP keys generated on this
      *       instance (ADR 0097): the key of a machine, for the whole instance.</li>
+     *   <li>{@code cle_api}, {@code cle_api_edition} — the named API keys of this
+     *       instance (ADR 0136): a credential of the machine, whose scope (the
+     *       editions it sees) is a column of the key and not a partition; no key
+     *       to {@code edition}, which a dump import deletes and recreates.</li>
      *   <li>{@code webhook}, {@code webhook_livraison} — the outgoing webhooks
      *       are configured for the instance (ADR 0074): the payload names the
      *       edition it speaks of, and the edition policy decides which edition
@@ -216,6 +220,8 @@ class IsolationEditionStructurelleTest {
             "webhook",
             "webhook_livraison",
             "mcp_cle",
+            "cle_api",
+            "cle_api_edition",
             "journal_connexion",
             "resolution_distante",
             "compte",

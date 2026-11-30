@@ -1067,6 +1067,110 @@
         },
         "required" : [ "jamaisPublie", "planVide", "solveEnCours", "dernierePublicationLe", "nombreConcernes", "journeesNonValidees", "destinataires", "envoisEnEchec" ]
       },
+      "ApiKey" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "editions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "prefixe" : {
+            "type" : "string"
+          },
+          "creeLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "expireLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "derniereUtilisationLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "dernierRefusLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "revoqueeLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "ancienneExpireLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "nom", "role", "editions", "prefixe", "creeLe", "expireLe", "derniereUtilisationLe", "dernierRefusLe", "revoqueeLe", "ancienneExpireLe", "statut" ]
+      },
+      "ApiKeyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "editions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "expireLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "ApiKeyRotationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "recouvrementMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        }
+      },
       "ApplicationVersion" : {
         "type" : "object",
         "properties" : {
@@ -7677,6 +7781,18 @@
         "type" : "string",
         "enum" : [ "PUBLICATION", "RENVOI" ]
       },
+      "NewApiKey" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "$ref" : "#/components/schemas/ApiKey"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cle", "valeur" ]
+      },
       "NewCarpoolRequest" : {
         "type" : "object",
         "properties" : {
@@ -13524,6 +13640,133 @@
         },
         "summary" : "Get",
         "tags" : [ "Branding Resource" ]
+      }
+    },
+    "/api/cles-api" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApiKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Api Key Resource" ]
+      },
+      "post" : {
+        "parameters" : [ {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApiKeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NewApiKey"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Api Key Resource" ]
+      }
+    },
+    "/api/cles-api/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiKey"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Revoke",
+        "tags" : [ "Api Key Resource" ]
+      }
+    },
+    "/api/cles-api/{id}/rotation" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "planning-session",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApiKeyRotationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NewApiKey"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Rotate",
+        "tags" : [ "Api Key Resource" ]
       }
     },
     "/api/comptes" : {

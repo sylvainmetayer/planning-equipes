@@ -93,9 +93,15 @@ The `/j_security_check` form answers `429` after five failures from the same add
 
 `GET /api/mcp/prompts` serves the prompts the MCP server announces (name, description, text), so that the MCP screen can offer them to clients that cannot fetch them. It reads them instead of copying them.
 
+A key is used in the `X-Api-Key` header of any `/api` route its role opens, with `X-Edition-Id` like an account. A Reader key gets the answers of the Reader right (`403` on every write, calculation included), an organiser key those of an organiser of its editions; an edition outside its scope is `EDITION_INCONNUE`. An unknown, expired or revoked key gets the `401` of a request with no key, never a reason. Beyond the key's ceiling (`API_KEYS_MAX_REQUESTS` per window), `429` with `Retry-After`. The context is in [ADR 0136](repo:docs/decisions/0136-cles-d-api-nommees-et-pas-un-mode-en-tete.md).
+
 Quarkus builds the sign-in redirect as an absolute URL, from the scheme of the request received. Behind a proxy that terminates TLS, that request arrives in clear: without precautions, the redirect goes out as `http://`, which the browser refuses from an `https` page, and signing in is impossible.
 
 `PROXY_ADDRESS_FORWARDING` (enabled by default) makes the `X-Forwarded-*` headers apply: scheme, host and encryption match what the visitor asked for, and the session cookie is marked `Secure`. With no proxy upstream, nothing changes. Two additions:
 
 - `QUARKUS_HTTP_PROXY_TRUSTED_PROXIES`, to be set as soon as the origin is reachable without going through the proxy: otherwise any client announces the scheme and address of its choice;
 - `QUARKUS_HTTP_PROXY_ENABLE_FORWARDED_HOST` if the proxy rewrites `Host`.
+
+### Named API keys
+
+`GET /api/cles-api` lists the keys (never a value: the prefix, the name, the role, the editions, the dates of creation, last use, last refusal and expiry, the state), `POST /api/cles-api` creates one and `POST /api/cles-api/{id}/rotation` renews its value; `DELETE /api/cles-api/{id}` revokes it, the row staying in the list. These routes are reserved to administrators (`@InstanceOnly`): a key reaches none of them. Creating and renewing require a recent sign-in, with the MCP key's `409 RECONNEXION_REQUISE_<mode>`, and are the only answers carrying the value (`valeur`), once.

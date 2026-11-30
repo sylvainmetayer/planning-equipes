@@ -80,6 +80,16 @@ The address kept is that of the [sign-in lockout](securite-acces-administration.
 
 > **Behind a proxy, this list is not optional here.** The sign-in lockout counts only failures, and a deployment that declared nothing stays usable. This cap counts **every request**: without the list, all calls arriving through the proxy fall on one counter, and an anonymous caller holds the legitimate MCP client at `429` with two requests a second, with no key, the filter running before authentication. Set `CONNEXION_PROXYS_FIABLES` at the same time as `PLANNING_MCP_API_KEY`.
 
+### Named API keys
+
+A named key ([ADR 0136](repo:docs/decisions/0136-cles-d-api-nommees-et-pas-un-mode-en-tete.md)) goes through the same guards as the instance key, plus a ceiling **per key**: its requests on `/api` (`X-Api-Key` header) and on `/mcp` are counted together, whatever the address, and beyond it `429` with `Retry-After`. The lockout on refused keys is **the same on `/api` and on `/mcp`**, with the same `PLANNING_MCP_MAX_FAILURES` and `PLANNING_MCP_LOCKOUT_DURATION`: an unknown, expired or revoked key counts in the run, with nothing telling the caller which of the three reasons refused it, and a named key in force passes the lockout like a generated key. The per-address ceiling of `/mcp` stays specific to `/mcp`.
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `API_KEYS_MAX` | `20` | Keys in force (neither revoked nor expired) at once; beyond it, creation is refused |
+| `API_KEYS_MAX_REQUESTS` | `600` | Requests tolerated per key and per window; `0` or less turns the ceiling off |
+| `API_KEYS_RATE_WINDOW` | `PT1M` | Length of the window |
+
 ## Solve quota
 
 A public instance (`PUBLIC_INSTANCE=true`), for example exposed with a shared password for a demo, lets anyone launch solves, and a solve occupies the machine for minutes. If it also carries a production, two operator guards bound what a visitor can cost it: `SOLVER_MAX_SOLVES_PER_HOUR` (solves accepted over a sliding 60 minutes) and `SOLVER_MAX_QUEUED_JOBS` (queued jobs), with `SOLVER_SECONDS_LIMIT_MAX` for each one's duration. They count for the **whole instance**, not per address: the machine is what is protected, and a visitor changing address does not start from zero. The refusal is a `409` that says when to come back, not a `429`. Off by default, ignored outside a public instance; setting and scope in [the solve setting](calcul-du-planning.md#borner-le-nombre-de-calculs-dune-instance-publique), the choice in [ADR 0075](repo:docs/decisions/0075-quota-de-calcul-de-l-instance-dans-l-application.md) and [ADR 0110](repo:docs/decisions/0110-budget-de-calcul-d-instance-file-en-memoire-quota-public.md).

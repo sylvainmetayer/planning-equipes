@@ -7,6 +7,7 @@ import dev.sylvain.planning.mcp.McpApiKeyAuthenticationMechanism;
 import dev.sylvain.planning.service.FailureLockout;
 import dev.sylvain.planning.service.RateLimitVerdict;
 import dev.sylvain.planning.service.SlidingWindowCounter;
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.mcp.McpKeyService;
 import io.quarkus.vertx.http.runtime.filters.Filters;
 import io.vertx.ext.web.RoutingContext;
@@ -14,6 +15,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -98,6 +100,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * it to the empty string, which the {@code ${A:${B:}}} fallback does not treat as
  * missing — every {@code /mcp} caller then shared the proxy's single counter.</p>
  *
+ * <p><b>Named API keys (ADR 0136) travel through the same two guards.</b> A request on {@code /api} carrying
+ * an {@code X-Api-Key} header is counted against the same lockout as a wrong key on {@code /mcp} (the
+ * per-address request ceiling stays {@code /mcp}'s own), and a key in force is held to a ceiling of its own, per
+ * key and across both doors ({@code planning.api-keys.*}).</p>
+ *
  * <p>In memory and per address, like the other two limiters, on the counters
  * the application shares ({@link SlidingWindowCounter}, {@link FailureLockout}).
  * Rate limiting the whole site per IP remains the reverse proxy's job — see
@@ -127,11 +134,14 @@ public class McpRateLimiter {
 
     private final McpKeyService keys;
 
+    private final ApiKeyService namedKeys;
+
     @Inject
-    public McpRateLimiter(ConfigMcp config, ConfigAdminLogin loginConfig, McpKeyService keys) {
+    public McpRateLimiter(ConfigMcp config, ConfigAdminLogin loginConfig, McpKeyService keys, ApiKeyService namedKeys) {
         this.config = config;
         this.loginConfig = loginConfig;
         this.keys = keys;
+        this.namedKeys = namedKeys;
     }
 
     private final SlidingWindowCounter requests = SlidingWindowCounter.bounded(MAX_ADDRESSES);
@@ -164,25 +174,32 @@ public class McpRateLimiter {
     }
 
     private void apply(RoutingContext context) {
-        if (!isMcpPath(context.normalizedPath())) {
+        boolean mcp = isMcpPath(context.normalizedPath());
+        // On /api only a request carrying a named key's header is of interest here (ADR 0136): the same
+        // guesses, counted against the same lock as the ones on /mcp, so splitting them over both buys nothing.
+        String attempt = mcp
+                ? McpApiKeyAuthenticationMechanism.presentedKeyAttempt(context, config.apiKeyHeader())
+                : McpApiKeyAuthenticationMechanism.isApi(context.normalizedPath())
+                        ? context.request().getHeader(McpApiKeyAuthenticationMechanism.API_KEY_HEADER)
+                        : null;
+        if (!mcp && attempt == null) {
             context.next();
             return;
         }
         String address = ClientAddress.of(context, trustedProxies.get());
         int maxFailures = config.lockout().maxFailures();
-        String attempt = McpApiKeyAuthenticationMechanism.presentedKeyAttempt(context, config.apiKeyHeader());
 
         long locked =
                 wrongKeys.lockoutSeconds(address, maxFailures, config.lockout().duration());
         // A generated key in force goes through: the lock is there to slow the
         // guessing of a key, and 256 random bits need no slowing, while the
         // address may be a NAT or an undeclared proxy somebody else locked.
-        boolean rightKey = locked > 0 && keys.isLiveGeneratedKey(attempt);
+        boolean rightKey = locked > 0 && (keys.isLiveGeneratedKey(attempt) || namedKeys.isLive(attempt));
         if (locked > 0 && !rightKey) {
             refuse(context, locked, "Trop de clés refusées : réessayez dans " + minutes(locked) + " minute(s).");
             return;
         }
-        if (config.rateLimit().maxRequests() > 0) {
+        if (mcp && config.rateLimit().maxRequests() > 0) {
             RateLimitVerdict verdict = requests.use(
                     address,
                     config.rateLimit().maxRequests(),
@@ -192,6 +209,13 @@ public class McpRateLimiter {
                 refuse(context, wait, "Trop de requêtes sur /mcp : réessayez dans " + wait + " seconde(s).");
                 return;
             }
+        }
+        // The ceiling of the key itself, on both doors: a stolen key is bounded wherever it is used.
+        Optional<RateLimitVerdict> perKey = namedKeys.useRate(attempt);
+        if (perKey.isPresent() && !perKey.get().autorise()) {
+            long wait = perKey.get().secondsBeforeNextTry();
+            refuse(context, wait, "Trop de requêtes pour cette clé : réessayez dans " + wait + " seconde(s).");
+            return;
         }
         // Admitted through the lock, it neither takes a slot nor clears the run: the guesser stays locked.
         if (attempt != null && !rightKey) {

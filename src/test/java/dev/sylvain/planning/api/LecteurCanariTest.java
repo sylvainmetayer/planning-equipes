@@ -105,7 +105,28 @@ class LecteurCanariTest {
         }
     }
 
+    /** A lecteur key is swept by the very net of the lecteur account (ADR 0136): the same routes, the same refusals. */
+    @Inject
+    dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;
+
+    @Test
+    void aLecteurKeyIsSweptLikeALecteurAccount() throws Exception {
+        String key = apiKeys.create("balayage", "LECTEUR", List.of("E1"), null).valeur();
+        Tokened tokened = tokenedAnimateur();
+        try {
+            sweep(request -> request.header("X-Api-Key", key), tokened);
+        } finally {
+            editionContext.executeIn("E1", () -> referenceData.deleteAnimateur(tokened.id()));
+        }
+    }
+
     private void sweep(String lecteur, Tokened tokened) throws Exception {
+        sweep(request -> request.header("Authorization", lecteur), tokened);
+    }
+
+    private void sweep(
+            java.util.function.UnaryOperator<io.restassured.specification.RequestSpecification> as, Tokened tokened)
+            throws Exception {
         List<String> fuites = new ArrayList<>();
         JsonNode paths = new ObjectMapper()
                 .readTree(Files.readString(Path.of("docs/schema/openapi.json")))
@@ -125,8 +146,7 @@ class LecteurCanariTest {
                 if (!Set.of("post", "put", "patch", "delete").contains(verb)) {
                     continue;
                 }
-                Response reponse = given().header("X-Edition-Id", "E1")
-                        .header("Authorization", lecteur)
+                Response reponse = as.apply(given().header("X-Edition-Id", "E1"))
                         .contentType("application/json")
                         .body("{}")
                         .request(verb.toUpperCase(), url);
@@ -140,8 +160,7 @@ class LecteurCanariTest {
                 }
             }
             if (route.getValue().has("get") && !chemin.equals("/api/jobs/stream")) {
-                String lu = given().header("X-Edition-Id", "E1")
-                        .header("Authorization", lecteur)
+                String lu = as.apply(given().header("X-Edition-Id", "E1"))
                         .get(chemin.replace("{id}", tokened.id()).replaceAll("\\{[^}]+}", "1"))
                         .asString();
                 if (lu.contains(tokened.token())) {

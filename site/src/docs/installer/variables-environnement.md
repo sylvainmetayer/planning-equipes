@@ -123,6 +123,9 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `PLANNING_MCP_TRUSTED_PROXIES` | (valeur de `CONNEXION_PROXYS_FIABLES`) | Proxys dont `X-Forwarded-For` est cru pour compter les appels |
 | `PLANNING_MCP_MAX_FAILURES` | `5` | Clés refusées consécutives tolérées par adresse avant blocage ; `0` ou moins désactive le verrou |
 | `PLANNING_MCP_LOCKOUT_DURATION` | `PT10M` | Durée de ce blocage |
+| `API_KEYS_MAX` | `20` | Clés d'API nommées en vigueur en même temps ; au-delà, la création est refusée |
+| `API_KEYS_MAX_REQUESTS` | `600` | Requêtes tolérées par clé et par fenêtre, sur `/api` et `/mcp` ensemble ; `0` ou moins désactive le plafond |
+| `API_KEYS_RATE_WINDOW` | `PT1M` | Durée de la fenêtre, au format ISO-8601 |
 
 ## Calcul du planning
 

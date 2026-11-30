@@ -76,6 +76,16 @@ L'adresse retenue est celle du [verrou de connexion](securite-acces-administrati
 
 > **Derrière un proxy, cette liste n'est pas facultative ici.** Le verrou de connexion ne compte que des échecs, et un déploiement qui n'a rien déclaré reste utilisable. Ce plafond-ci compte **chaque requête** : sans la liste, tous les appels arrivant par le proxy tombent sur un seul compteur, et un appelant anonyme tient le client MCP légitime en `429` à deux requêtes par seconde, sans clé, le filtre passant avant l'authentification. Renseignez `CONNEXION_PROXYS_FIABLES` en même temps que `PLANNING_MCP_API_KEY`.
 
+### Les clés d'API nommées
+
+Une clé nommée ([ADR 0136](repo:docs/decisions/0136-cles-d-api-nommees-et-pas-un-mode-en-tete.md)) passe par les mêmes gardes que la clé de l'instance, plus un plafond **par clé** : ses requêtes sur `/api` (en-tête `X-Api-Key`) et sur `/mcp` se comptent ensemble, quelle que soit l'adresse, et au-delà `429` avec `Retry-After`. Le verrou sur les clés refusées est **le même sur `/api` et sur `/mcp`**, avec les mêmes `PLANNING_MCP_MAX_FAILURES` et `PLANNING_MCP_LOCKOUT_DURATION` : une clé inconnue, expirée ou révoquée compte dans la série, sans que rien dise à l'appelant laquelle de ces trois raisons l'a refusé, et une clé nommée en vigueur passe le verrou comme une clé générée. Le plafond par adresse de `/mcp` reste, lui, propre à `/mcp`.
+
+| Variable | Défaut | Usage |
+| --- | --- | --- |
+| `API_KEYS_MAX` | `20` | Clés en vigueur (ni révoquées ni expirées) en même temps ; au-delà, la création est refusée |
+| `API_KEYS_MAX_REQUESTS` | `600` | Requêtes tolérées par clé et par fenêtre ; `0` ou moins désactive le plafond |
+| `API_KEYS_RATE_WINDOW` | `PT1M` | Durée de la fenêtre |
+
 ## Quota de calcul
 
 Une instance publique (`PUBLIC_INSTANCE=true`), par exemple exposée avec un mot de passe partagé pour une démonstration, laisse quiconque lancer des calculs, et un calcul occupe la machine des minutes durant. Si elle porte aussi une production, deux gardes d'exploitant bornent ce qu'un visiteur peut lui coûter : `SOLVER_MAX_SOLVES_PER_HOUR` (calculs acceptés sur 60 minutes glissantes) et `SOLVER_MAX_QUEUED_JOBS` (tâches en file), avec `SOLVER_SECONDS_LIMIT_MAX` pour la durée de chacun. Ils comptent pour **toute l'instance**, pas par adresse : c'est la machine qu'on protège, et un visiteur qui change d'adresse ne repart pas à zéro. Le refus est un `409` qui dit quand revenir, pas un `429`. Coupés par défaut, ignorés hors instance publique ; réglage et périmètre dans [le réglage du calcul](calcul-du-planning.md#borner-le-nombre-de-calculs-dune-instance-publique), choix dans l'[ADR 0075](repo:docs/decisions/0075-quota-de-calcul-de-l-instance-dans-l-application.md) et l'[ADR 0110](repo:docs/decisions/0110-budget-de-calcul-d-instance-file-en-memoire-quota-public.md).

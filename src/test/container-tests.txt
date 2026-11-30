@@ -20,6 +20,7 @@ dev/sylvain/planning/api/AffichageMuralSecurityTest.java
 dev/sylvain/planning/api/AnimateurDayOffResourceTest.java
 dev/sylvain/planning/api/AnimateurProfileResourceTest.java
 dev/sylvain/planning/api/AnimateurResourceTest.java
+dev/sylvain/planning/api/ApiKeyResourceTest.java
 dev/sylvain/planning/api/ArchiveEvenementResourceTest.java
 dev/sylvain/planning/api/AuthentificationAdminTest.java
 dev/sylvain/planning/api/AvertissementsEcritureTest.java
@@ -129,6 +130,7 @@ dev/sylvain/planning/api/ValidationJourneeResourceTest.java
 dev/sylvain/planning/api/VerrouillageResourceTest.java
 dev/sylvain/planning/api/WalkingTimeResourceTest.java
 dev/sylvain/planning/api/WebhookResourceTest.java
+dev/sylvain/planning/mcp/ApiKeyMcpTest.java
 dev/sylvain/planning/mcp/CarpoolBackedAdHocMcpTest.java
 dev/sylvain/planning/mcp/DiagnosticMcpToolsTest.java
 dev/sylvain/planning/mcp/DiagnosticPlanMcpToolsTest.java
@@ -171,6 +173,10 @@ dev/sylvain/planning/service/SchemaIntegrityTest.java
 dev/sylvain/planning/service/analyse/MesureEditionMigrationTest.java
 dev/sylvain/planning/service/analyse/RealisedOnDemandTest.java
 dev/sylvain/planning/service/analyse/RealisedVsPlannedServiceTest.java
+dev/sylvain/planning/service/apikey/ApiKeyAuthenticationTest.java
+dev/sylvain/planning/service/apikey/ApiKeyEditionDeletionTest.java
+dev/sylvain/planning/service/apikey/ApiKeyLockoutTest.java
+dev/sylvain/planning/service/apikey/ApiKeyRequiredHeadersTest.java
 dev/sylvain/planning/service/backup/BackupServiceTest.java
 dev/sylvain/planning/service/backup/BackupWithoutAlertRecipientTest.java
 dev/sylvain/planning/service/consigne/ConsignePlagesMigrationTest.java

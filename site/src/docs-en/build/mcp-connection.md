@@ -43,6 +43,18 @@ The sign-in instant is the identity token's `auth_time`: a provider that does no
 
 The key is shown **only once**: only its fingerprint (SHA-256) is kept. You choose how long the old one stays valid: none, 15 minutes, 1 hour or 24 hours on the screen, 7 days at most through the API (`POST /api/mcp/cle/rotation`). The journal keeps the action (`CLE_MCP_ROTEE`), never the key. `PLANNING_MCP_API_KEY` works while no key has been generated; at the first generation it becomes "the old one", then opens nothing again: you can remove it from the deployment. A generated key can no longer be revealed (`409` on `POST /api/mcp/cle`): if lost, generate another.
 
+## A named key, limited to a role and to editions
+
+For an assistant that analyses without writing, a dashboard for a single edition or a read-only script, the instance key gives too much: it opens everything, reset included. Settings › MCP › **Named API keys** (administrator only) makes narrower ones ([ADR 0136](repo:docs/decisions/0136-cles-d-api-nommees-et-pas-un-mode-en-tete.md)): a name, a role, the editions seen, an optional expiry.
+
+- **Reader**: reads in its editions, refuses writing and calculation like an account's Reader right, through the same filters (`LecteurFilter`, the MCP interceptor); it never sees a staff member's space token;
+- **Organiser**: writes in its editions only, and meets neither the instance routes (`@InstanceOnly`) nor the `@InstanceOnlyTool` tools;
+- a key is never an administrator: it does not create keys and touches neither accounts nor webhooks. No MCP tool creates or reads a key.
+
+It is presented like the instance key on `/mcp` (`X-MCP-Api-Key` or `Authorization: Bearer`) and, on `/api`, in the `X-Api-Key` header. The value (`apk_…`) is shown **only once**, at creation or renewal, both of which require a recent sign-in like the MCP key; only its SHA-256 is kept. The screen shows only the prefix, the name, and the dates of creation, last use (written once a minute at most) and expiry. A renewal keeps the old value for the overlap chosen, seven days at most.
+
+An unknown, expired or revoked key gets the answer of a request with no key (`401`), saying nothing of the reason, and counts in [the lockout](#verrouiller-après-des-clés-refusées) like a guessed key. An edition outside its scope is refused like a non-existent one. A revocation takes effect on the next request. With OIDC nothing changes for named accounts: a key's header gives nothing of an account.
+
 ## Bounding the rate
 
 `/mcp` is the only authenticated surface whose credential is a long-lived shared key, with no session or second factor. `McpRateLimiter` counts **all** requests under `/mcp`, authenticated or not, by source address, in a fixed window opened at the first request. Past the ceiling (`PLANNING_MCP_MAX_REQUESTS`, `120`; `0` disables), the answer is `429` with a `Retry-After`, **even with the right key**: a ceiling counting only failures would let a stolen key call at network speed. The window (`PLANNING_MCP_RATE_WINDOW`, `PT1M`) closes on the hour, a refused request does not push it back. `PLANNING_MCP_TRUSTED_PROXIES` (by default `CONNEXION_PROXYS_FIABLES`) lists the reverse proxies whose `X-Forwarded-For` is believed, addresses or CIDR blocks; the header is read from the right ([rate limits](../installer/securite-limites-de-debit.md#débit-du-serveur-mcp)).
@@ -53,7 +65,7 @@ A hundred and twenty requests a minute suffice for an assistant driven by one pe
 
 ## Locking out after refused keys
 
-The ceiling does not limit guessing: 120 requests a minute make over seven thousand attempts an hour. The key's entropy remains its protection; this second guard only makes a run of attempts cost time. Beyond `PLANNING_MCP_MAX_FAILURES` (`5`, `0` disables) consecutive refused keys, the address gets `429` for `PLANNING_MCP_LOCKOUT_DURATION` (`PT10M`), even with the right configuration key, otherwise waiting one's turn would do. A key generated from the screen passes the lockout without clearing the run: 256 random bits need no braking, and the locked address may be a NAT shared with the guesser. The duration runs from the **last** failure.
+The ceiling does not limit guessing: 120 requests a minute make over seven thousand attempts an hour. The key's entropy remains its protection; this second guard only makes a run of attempts cost time. Beyond `PLANNING_MCP_MAX_FAILURES` (`5`, `0` disables) consecutive refused keys, the address gets `429` for `PLANNING_MCP_LOCKOUT_DURATION` (`PT10M`), even with the right configuration key, otherwise waiting one's turn would do. A key generated from the screen passes the lockout without clearing the run: 256 random bits need no braking, and the locked address may be a NAT shared with the guesser. The duration runs from the **last** failure. Named keys ([above](#une-clé-nommée-limitée-à-un-rôle-et-à-des-éditions)) count in it too, and the lockout is the same for the `X-Api-Key` header of `/api`.
 
 - **Configuring a client does not lock out**: a request without a key gets its `401` and counts nothing, and a request that authenticates clears the run. Only a presented and refused key counts.
 - **An attempt is counted before it is made**: a request presenting a key reserves its failure place before authentication and gives it back once the status is written; while those places are taken, the next one gets `429` with a `Retry-After` of one second.

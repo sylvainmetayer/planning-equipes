@@ -99,7 +99,8 @@ class InstanceRoutesStructuralTest {
             "DebugResource",
             "DatabaseResource",
             "ComputeMachineResource",
-            "McpResource");
+            "McpResource",
+            "ApiKeyResource");
 
     /** And route by route inside an edition-level resource. */
     private static final Set<String> INSTANCE_ROUTES = Set.of(

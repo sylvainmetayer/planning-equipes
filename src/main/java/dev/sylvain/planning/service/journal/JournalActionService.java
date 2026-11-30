@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.journal;
 
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.journal.EntreeJournal.Resultat;
 import io.quarkus.runtime.StartupEvent;
@@ -279,6 +280,10 @@ public class JournalActionService {
         try {
             if (identity == null || identity.isAnonymous() || identity.getPrincipal() == null) {
                 return null;
+            }
+            // A named key acts as itself (its id, never its name or value), on either door.
+            if (identity.getAttribute(ApiKeyService.IDENTITY_ATTRIBUTE) instanceof ApiKeyService.Resolved key) {
+                return ApiKeyService.PRINCIPAL_PREFIX + key.id();
             }
             if (identity.hasRole(ROLE_MCP)) {
                 return ROLE_MCP;
