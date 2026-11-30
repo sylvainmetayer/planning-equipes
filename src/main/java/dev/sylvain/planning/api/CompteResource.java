@@ -4,10 +4,14 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
+import dev.sylvain.planning.service.compte.CompteTotpService;
+import dev.sylvain.planning.service.compte.RecentAuthentication;
 import dev.sylvain.planning.service.compte.RoleHabilitation;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.CookieParam;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -15,9 +19,11 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import java.time.Instant;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 /**
  * Named accounts and the rights delegated to them. Administrators only, like
@@ -35,11 +41,22 @@ public class CompteResource {
 
     private final CompteService comptes;
     private final CompteAccesService acces;
+    private final CompteTotpService totp;
+    private final RecentAuthentication recent;
+    private final SecurityIdentity identity;
 
     @Inject
-    public CompteResource(CompteService comptes, CompteAccesService acces) {
+    public CompteResource(
+            CompteService comptes,
+            CompteAccesService acces,
+            CompteTotpService totp,
+            RecentAuthentication recent,
+            SecurityIdentity identity) {
         this.comptes = comptes;
         this.acces = acces;
+        this.totp = totp;
+        this.recent = recent;
+        this.identity = identity;
     }
 
     @GET
@@ -81,6 +98,28 @@ public class CompteResource {
     @Consumes(MediaType.WILDCARD)
     public void reset(@PathParam("id") String id) {
         acces.sendLink(id, false);
+    }
+
+    /**
+     * Takes the second factor off an account whose person lost the phone and the backup codes: the account
+     * then signs in with its password and the mailed code again, and chooses to enrol anew. Asks for a recent
+     * sign-in of the one who resets, the account's own included.
+     */
+    @POST
+    @Path("/{id}/totp/reinitialisation")
+    @Consumes(MediaType.WILDCARD)
+    @APIResponse(responseCode = "204", description = "The second factor of the account is off")
+    public Response resetTotp(@PathParam("id") String id, @CookieParam("planning-session") String session) {
+        Response refus = CompteTotpResource.reauthenticationRefusal(recent, identity, session);
+        if (refus != null) {
+            return refus;
+        }
+        comptes.list().stream()
+                .filter(c -> c.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new BusinessError.NotFound("Compte inconnu : " + id));
+        totp.remove(id);
+        return Response.noContent().build();
     }
 
     @POST

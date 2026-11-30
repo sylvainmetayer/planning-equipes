@@ -21,6 +21,9 @@ class ComptesLocauxSecretsStructuralTest {
             Path.of("src/main/java/dev/sylvain/planning/service/compte/CompteAccesService.java"),
             Path.of("src/main/java/dev/sylvain/planning/service/compte/CompteAccesRepository.java"),
             Path.of("src/main/java/dev/sylvain/planning/service/compte/LocalPassword.java"),
+            Path.of("src/main/java/dev/sylvain/planning/service/compte/CompteTotpRepository.java"),
+            Path.of("src/main/java/dev/sylvain/planning/service/compte/CompteTotpService.java"),
+            Path.of("src/main/java/dev/sylvain/planning/api/CompteTotpResource.java"),
             Path.of("src/main/java/dev/sylvain/planning/api/LocalSignInIdentityProvider.java"),
             Path.of("src/main/java/dev/sylvain/planning/api/AuthResource.java"));
 

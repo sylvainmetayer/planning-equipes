@@ -68,6 +68,10 @@ Two imports have bounds written in the code:
 
 These caps do not replace the reverse proxy's, the first line (rate per IP, connections per client, timeouts). The application **compresses** its JSON responses and the interface files (gzip) for any client announcing it, never the solve progress stream, which must leave event by event.
 
+## The server's clock, for the second factor
+
+An authenticator app's code is computed from the time: **the server needs a correct clock**, synchronised by NTP (`timedatectl status` must show `System clock synchronized: yes`, with `systemd-timesyncd` or `chrony` running on the host; a container reads its host's clock). The application accepts a drift of one 30-second step either way; beyond that every code is refused, and the failure looks like a wrong code. An account that no longer gets in: check the server's time first, then the phone's. The secret is encrypted with `WEBHOOKS_SECRET_KEY` (the webhook secrets' key): without it nobody can turn the second factor on, and changing it makes the secrets already stored unreadable. The accounts concerned then have their second factor reset by another administrator ([local accounts](comptes-locaux.md#le-second-facteur-par-application)).
+
 ## Going further
 
 | To… | Read |

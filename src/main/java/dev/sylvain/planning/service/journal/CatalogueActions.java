@@ -198,6 +198,10 @@ public final class CatalogueActions {
     private static final String COMPTE_REINITIALISE = "COMPTE_REINITIALISE";
     private static final String HABILITATION_ACCORDEE = "HABILITATION_ACCORDEE";
     private static final String HABILITATION_RETIREE = "HABILITATION_RETIREE";
+    private static final String TOTP_ACTIVE = "TOTP_ACTIVE";
+    private static final String TOTP_DESACTIVE = "TOTP_DESACTIVE";
+    private static final String TOTP_REINITIALISE = "TOTP_REINITIALISE";
+    private static final String TOTP_CODES_SECOURS_GENERES = "TOTP_CODES_SECOURS_GENERES";
     private static final String TELECHARGEMENT_ESPACE_PDF = "TELECHARGEMENT_ESPACE_PDF";
     private static final String TELECHARGEMENT_ESPACE_ICS = "TELECHARGEMENT_ESPACE_ICS";
 
@@ -485,6 +489,11 @@ public final class CatalogueActions {
         action(COMPTE_REACTIVE, "Compte réactivé", Entite.PARAMETRES);
         action(COMPTE_INVITE, "Invitation à choisir un mot de passe envoyée", Entite.PARAMETRES);
         action(COMPTE_REINITIALISE, "Réinitialisation du mot de passe envoyée", Entite.PARAMETRES);
+        // The second factor: the line carries the account's id, never a secret nor a code.
+        action(TOTP_ACTIVE, "Second facteur activé", Entite.PARAMETRES);
+        action(TOTP_DESACTIVE, "Second facteur désactivé", Entite.PARAMETRES);
+        action(TOTP_CODES_SECOURS_GENERES, "Codes de secours du second facteur régénérés", Entite.PARAMETRES);
+        action(TOTP_REINITIALISE, "Second facteur d'un compte réinitialisé", Entite.PARAMETRES);
         action(HABILITATION_ACCORDEE, "Habilitation accordée", Entite.PARAMETRES);
         action(HABILITATION_RETIREE, "Habilitation retirée", Entite.PARAMETRES);
         // One line per explicit download, never per page shown: « a-t-il bien
@@ -679,6 +688,10 @@ public final class CatalogueActions {
         route("CompteResource#create", COMPTE_CREE);
         route("CompteResource#deactivate", COMPTE_DESACTIVE);
         route("CompteResource#reactivate", COMPTE_REACTIVE);
+        route("CompteResource#resetTotp", TOTP_REINITIALISE);
+        route("CompteTotpResource#confirm", TOTP_ACTIVE);
+        route("CompteTotpResource#disable", TOTP_DESACTIVE);
+        route("CompteTotpResource#regenerateBackupCodes", TOTP_CODES_SECOURS_GENERES);
         route("CompteResource#invite", COMPTE_INVITE);
         route("CompteResource#reset", COMPTE_REINITIALISE);
         route("CompteResource#grant", HABILITATION_ACCORDEE);
@@ -836,6 +849,9 @@ public final class CatalogueActions {
         untracked(
                 "AuthResource#choosePassword",
                 "public, the single-use link is the credential and carries no identity: the sign-in that follows is in the admin login journal");
+        untracked(
+                "CompteTotpResource#begin",
+                "draws a secret and a QR code to show, keeps nothing: the activation that follows is the action");
         untracked("AnimateurResource#analyseCsvAnimateurs", ANALYSE_FICHIER);
         untracked(
                 "ResponsableResource#affichette",

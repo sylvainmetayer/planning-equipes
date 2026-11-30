@@ -74,7 +74,8 @@ class InstanceRoutesStructuralTest {
             "DayStateResource",
             "NoteSiegeResource",
             "WeatherResource",
-            "ReglageResponsablesResource");
+            "ReglageResponsablesResource",
+            "CompteTotpResource");
 
     /** Open to anybody on purpose (a token is the credential, or the route is public). */
     private static final Set<String> PUBLIQUES = Set.of(

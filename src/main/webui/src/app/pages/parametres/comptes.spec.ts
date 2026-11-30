@@ -30,6 +30,7 @@ function compte(email: string, desactiveLe: string | null = null): Compte {
     desactivePar: null,
     habilitations: [],
     passwordSet: false,
+    totpActif: false,
   };
 }
 

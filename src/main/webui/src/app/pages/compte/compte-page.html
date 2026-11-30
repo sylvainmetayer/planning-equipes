@@ -1,0 +1,84 @@
+<main class="compte-page">
+  <mat-card appearance="outlined" class="page-card">
+    <mat-card-header>
+      <h1 mat-card-title i18n="@@compte.totp.titre">Second facteur par application</h1>
+      <mat-card-subtitle i18n="@@compte.totp.sousTitre">
+        Une application d'authentification donne un code à six chiffres qui change toutes les 30 secondes. Une fois
+        activé, il prend la place du code reçu par e-mail : il ne dépend plus de votre messagerie.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (reconnexion()) {
+        <p class="empty-hint" role="alert">
+          <ng-container i18n="@@compte.totp.reconnexion">Reconnectez-vous pour cette action : la dernière connexion est trop ancienne.</ng-container>
+          <button matButton type="button" (click)="reconnect()" i18n="@@compte.totp.reconnecter">Se reconnecter</button>
+        </p>
+      }
+      <app-status-message [text]="erreur()" tone="error" />
+
+      @if (codesSecours(); as codes) {
+        <section aria-live="polite">
+          <h2 i18n="@@compte.totp.codes.titre">Vos codes de secours</h2>
+          <p class="locked-hint" i18n="@@compte.totp.codes.uneFois">Ils ne seront plus affichés. Chacun ne sert qu'une fois, à la place du code de l'application : notez-les dans un endroit sûr, hors de ce téléphone.</p>
+          <ul class="compte-codes-secours">
+            @for (c of codes; track c) {
+              <li><code>{{ c }}</code></li>
+            }
+          </ul>
+          <button matButton type="button" (click)="hideCodes()" i18n="@@compte.totp.codes.masquer">Je les ai notés</button>
+        </section>
+      }
+
+      @if (statut(); as s) {
+        @if (!s.eligible) {
+          <p class="empty-hint" i18n="@@compte.totp.nonEligible">Ce compte ne se connecte pas par mot de passe local : son second facteur est celui du fournisseur d'identité, ou de la configuration pour le compte de secours.</p>
+        } @else if (s.actif) {
+          <p role="status">
+            <mat-icon inline>verified_user</mat-icon>
+            <ng-container i18n="@@compte.totp.actif">Activé : l'application remplace le code par e-mail. Codes de secours restants : {{ s.codesSecoursRestants }}.</ng-container>
+          </p>
+          <div class="compte-actions">
+            <button class="write-action" matButton type="button" [disabled]="busy()" (click)="regenerate()">
+              <mat-icon>autorenew</mat-icon>
+              <ng-container i18n="@@compte.totp.regenerer">Générer de nouveaux codes de secours</ng-container>
+            </button>
+            <button class="write-action" matButton type="button" [disabled]="busy()" (click)="disable()">
+              <mat-icon>no_encryption</mat-icon>
+              <ng-container i18n="@@compte.totp.desactiver">Désactiver</ng-container>
+            </button>
+          </div>
+        } @else if (enrolement(); as e) {
+          <form class="compte-enrolement" (submit)="$event.preventDefault(); activate()">
+            <p i18n="@@compte.totp.etape1">1. Scannez ce code avec votre application, ou saisissez la clé à la main.</p>
+            @if (e.qr) {
+              <img class="compte-qr" [src]="e.qr" alt="" />
+            }
+            <p class="compte-cle"><code>{{ e.cle }}</code></p>
+            <p i18n="@@compte.totp.etape2">2. Saisissez le code à six chiffres que l'application affiche : c'est lui qui active le second facteur.</p>
+            <mat-form-field appearance="outline">
+              <mat-label i18n="@@compte.totp.code">Code de l'application</mat-label>
+              <input matInput name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"
+                     [ngModel]="code()" (ngModelChange)="code.set($event)" />
+            </mat-form-field>
+            <div class="compte-actions">
+              <button class="write-action" matButton="filled" type="submit" [disabled]="busy() || !code().trim()" i18n="@@compte.totp.activer">Activer</button>
+              <button matButton type="button" (click)="cancel()" i18n="@@compte.totp.annuler">Annuler</button>
+            </div>
+          </form>
+        } @else {
+          @if (!s.disponible) {
+            <p class="empty-hint" role="alert" i18n="@@compte.totp.indisponible">Cette instance n'a pas de clé pour chiffrer le secret : demandez à l'hébergeur de définir WEBHOOKS_SECRET_KEY.</p>
+          } @else {
+            <p class="locked-hint" i18n="@@compte.totp.avertissement">Gardez vos codes de secours : si vous perdez ce téléphone sans eux, un autre administrateur (ou le compte de secours de la configuration) devra désactiver le second facteur de ce compte.</p>
+          }
+          <button class="write-action" matButton="filled" type="button" [disabled]="busy() || !s.disponible" (click)="begin()">
+            <mat-icon>qr_code_2</mat-icon>
+            <ng-container i18n="@@compte.totp.commencer">Activer le second facteur</ng-container>
+          </button>
+        }
+      } @else if (!erreur()) {
+        <output class="empty-hint status-paragraph" i18n="@@compte.totp.chargement">Chargement…</output>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

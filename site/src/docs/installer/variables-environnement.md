@@ -93,10 +93,10 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `OIDC_PRINCIPAL_CLAIM` | `email` | Revendication qui porte l'identité de la personne |
 | `OIDC_CONNECTION_DELAY` | `30S` | Durée pendant laquelle la découverte du fournisseur est retentée au démarrage |
 | `OIDC_MCP_AUDIENCE` | `planning-mcp` | Audience exigée des jetons présentés par un assistant IA connecté en OAuth : un jeton émis pour un autre client du fournisseur est refusé. Déclarez cette audience chez le fournisseur |
-| `AUTH_RECENT_WINDOW` | `PT10M` | Ancienneté maximale de la connexion d'un administrateur pour générer ou afficher la clé de l'assistant IA |
+| `AUTH_RECENT_WINDOW` | `PT10M` | Ancienneté maximale de la connexion d'un administrateur pour générer ou afficher la clé de l'assistant IA, ou pour activer, désactiver ou réinitialiser un second facteur par application |
 | `OIDC_FORCE_HTTPS` | `false` | `true` derrière un proxy qui termine le TLS : redirections en `https` |
 | `ADMIN_LOCAL_SECOURS` | *(vide)* | Compte `admin` de la configuration. Vide : ouvert sans OIDC, fermé derrière un fournisseur OIDC ; `true` le garde ouvert comme compte de secours. `false` sans OIDC refuse le démarrage (aucune porte n'ouvrirait l'administration) |
-| `AUTH_LOCAL_SECONDE_ETAPE` | `true` | Les comptes locaux reçoivent un code à six chiffres par mail après leur mot de passe ; `false` coupe cette seconde étape |
+| `AUTH_LOCAL_SECONDE_ETAPE` | `true` | Les comptes locaux reçoivent un code à six chiffres par mail après leur mot de passe ; `false` coupe cette seconde étape (un compte qui a choisi une application d'authentification la garde) |
 | `CONNEXION_MAX_ECHECS` | `5` | Échecs de connexion tolérés avant verrouillage |
 | `CONNEXION_DUREE_BLOCAGE` | `PT15M` | Durée du verrouillage, depuis le dernier échec |
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Codes d'accès non utilisés tolérés par animateur avant refus |
@@ -189,7 +189,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` coupe toute sortie par webhook |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | Rythme de reprise des livraisons en attente de réessai |
-| `WEBHOOKS_SECRET_KEY` | *(vide)* | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre les secrets des webhooks. Sans elle, créer un webhook est refusé, et le démarrage l'est dès qu'un webhook existe ; une clé mal formée refuse le démarrage |
+| `WEBHOOKS_SECRET_KEY` | *(vide)* | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre les secrets des webhooks et ceux du second facteur par application. Sans elle, créer un webhook ou activer un second facteur est refusé, et le démarrage l'est dès qu'un webhook existe ; une clé mal formée refuse le démarrage |
 | `WEBHOOKS_RESEAUX_AUTORISES` | *(vide)* | Réseaux (adresses ou CIDR, séparés par des virgules) qu'un webhook peut viser alors que la garde les refuse d'ordinaire (boucle locale, réseaux privés) ; `http://` n'est accepté que vers eux. Une entrée mal formée empêche le démarrage |
 | `METEO_ENABLED` | `true` | `false` coupe l'alerte météo pour toute l'instance |
 | `METEO_CRON` | `0 0 6 * * ?` | Heure de l'interrogation du service météo |

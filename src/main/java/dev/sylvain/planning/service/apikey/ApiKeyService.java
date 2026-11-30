@@ -238,6 +238,7 @@ public class ApiKeyService {
                 null,
                 null,
                 rights,
+                false,
                 false);
     }
 

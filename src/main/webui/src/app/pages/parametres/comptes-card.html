@@ -37,6 +37,10 @@
                 } @else {
                   <ng-container i18n="@@comptes.motDePasse.aucun">pas de mot de passe local</ng-container>
                 }
+                @if (compte.totpActif) {
+                  ·
+                  <ng-container i18n="@@comptes.totp.actif">second facteur par application</ng-container>
+                }
               </div>
             </div>
             <ul class="comptes-droits">
@@ -54,6 +58,12 @@
               }
             </ul>
             <div class="comptes-actions">
+              @if (compte.totpActif) {
+                <button class="write-action" matButton type="button" [disabled]="busy()" (click)="resetTotp(compte)">
+                  <mat-icon>phonelink_erase</mat-icon>
+                  <ng-container i18n="@@comptes.totp.reinitialiser">Réinitialiser le second facteur</ng-container>
+                </button>
+              }
               <button class="write-action" matButton type="button" [disabled]="busy()" (click)="openGrant(compte)"
                       [id]="'comptes-accorder-' + compte.id"
                       [attr.aria-expanded]="grantFor() === compte.id"

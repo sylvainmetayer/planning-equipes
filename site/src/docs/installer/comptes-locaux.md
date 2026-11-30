@@ -1,6 +1,6 @@
 # Créer les comptes de l'administration
 
-Vous donnez à chaque administrateur son compte nominatif, protégé par un mot de passe et un code reçu par e-mail, et vous gardez une porte de secours. Les comptes locaux fonctionnent avec ou sans fournisseur d'identité ([la connexion par fournisseur](oidc.md)) ; leur raison d'être est dans l'[ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
+Vous donnez à chaque administrateur son compte nominatif, protégé par un mot de passe et un second facteur (un code reçu par e-mail, ou une application d'authentification au choix du compte), et vous gardez une porte de secours. Les comptes locaux fonctionnent avec ou sans fournisseur d'identité ([la connexion par fournisseur](oidc.md)) ; leur raison d'être est dans l'[ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
 
 ## Ajouter un compte
 
@@ -12,6 +12,27 @@ Vous donnez à chaque administrateur son compte nominatif, protégé par un mot 
 ## La seconde étape de connexion
 
 Un **code à six chiffres reçu par mail** suit le mot de passe (dix minutes, cinq essais), actif par défaut. `AUTH_LOCAL_SECONDE_ETAPE=false` le coupe : réservez-le à une instance sans messagerie, ou derrière un proxy d'accès qui impose son propre second facteur. Les comptes locaux restent ouverts derrière un fournisseur OIDC. Lien, défi et code ne sont stockés que hachés, en tables globales (`compte_jeton`, `compte_defi`), hors de l'export SQL.
+
+## Le second facteur par application
+
+Un compte administrateur ou organisateur peut **choisir** une application d'authentification (TOTP, RFC 6238 : six chiffres, un nouveau code toutes les 30 secondes) à la place du code reçu par e-mail. Rien ne l'impose, pas même aux administrateurs, et aucun réglage de l'instance ne le fait. Les comptes RH, responsable de stand et lecteur ne se voient pas encore proposer ce choix : leur connexion reste le mot de passe suivi du code reçu par e-mail.
+
+- **Activer** : *Mon compte* (menu Compte de la barre du haut) affiche un QR code et la clé en texte. Le secret n'est enregistré qu'une fois **un premier code valide saisi**. Huit codes de secours sont alors montrés **une seule fois** : notez-les hors du téléphone. Une nouvelle série annule toutes les précédentes.
+- **À la connexion**, l'application remplace le code par e-mail : aucun mail ne part. Elle reste demandée même si `AUTH_LOCAL_SECONDE_ETAPE=false`, qui ne coupe que le code par e-mail : une instance sans messagerie peut donc s'en servir comme seul second facteur. Un code ne sert qu'une fois (un code déjà utilisé est refusé), avec une tolérance d'un pas de 30 secondes d'horloge ([l'heure du serveur](securite.md#lheure-du-serveur-pour-le-second-facteur)). Un code de secours se saisit au même endroit.
+- **Les échecs** comptent comme ceux du code par e-mail : cinq essais par connexion, puis le verrou de connexion de l'instance ; ouvrir de nouvelles connexions est limité par compte comme les demandes de code par e-mail (`ESPACE_CODE_MAX_DEMANDES`). Le journal des connexions les enregistre comme n'importe quel échec, avec l'adresse IP et l'heure, jamais le code saisi.
+- **Mot de passe oublié** : le lien change le mot de passe et rien d'autre. Le second facteur reste exigé à la connexion suivante.
+- **Désactiver** le second facteur, ou **générer de nouveaux codes de secours**, demande une connexion récente (`AUTH_RECENT_WINDOW`, dix minutes par défaut).
+- **Un compte OIDC** n'a pas de second facteur ici : c'est celui du fournisseur.
+- **Chiffrement** : le secret est chiffré au repos avec `WEBHOOKS_SECRET_KEY`, comme les secrets des webhooks, et ne sort dans aucun export ni dump. Sans cette clé, l'activation est refusée plutôt que d'enregistrer le secret en clair.
+
+Si vous êtes le seul administrateur, activez-le en gardant ses codes de secours, et rappelez-vous que le compte de secours de la configuration (voir plus bas) reste la dernière porte.
+
+### Téléphone perdu
+
+1. **Un code de secours** à la place du code de l'application, puis un nouveau second facteur dans *Mon compte*.
+2. **Un autre administrateur** ouvre *Paramètres › Comptes* et choisit « Réinitialiser le second facteur » sur la ligne du compte (connexion récente exigée) ; l'action est au journal des actions. Le compte se connecte ensuite avec son mot de passe et un code par e-mail, et peut en activer un nouveau.
+3. **Le compte de secours** de la configuration fait la même réinitialisation quand aucun autre administrateur n'est disponible.
+4. **En dernier recours, en base**, quand plus aucune de ces portes n'est ouverte : `DELETE FROM compte_totp_secours WHERE compte_id = '<id du compte>'` puis `DELETE FROM compte_totp WHERE compte_id = '<id du compte>'` (l'identifiant se lit dans `SELECT id FROM compte WHERE lower(email) = lower('<adresse>')`). Notez l'intervention : aucune ligne du journal ne la trace.
 
 ## Ce que le compte protège
 

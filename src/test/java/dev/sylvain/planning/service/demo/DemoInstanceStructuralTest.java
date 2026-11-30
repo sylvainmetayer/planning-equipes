@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
+import dev.sylvain.planning.service.compte.CompteTotpService;
 import dev.sylvain.planning.service.mcp.McpKeyService;
 import dev.sylvain.planning.service.webhook.WebhookService;
 import java.lang.reflect.Method;
@@ -24,6 +25,7 @@ class DemoInstanceStructuralTest {
     private static final List<Class<?>> GUARDED = List.of(
             CompteService.class,
             CompteAccesService.class,
+            CompteTotpService.class,
             McpKeyService.class,
             ApiKeyService.class,
             WebhookService.class);
@@ -40,6 +42,8 @@ class DemoInstanceStructuralTest {
             Map.entry("CompteAccesService#redeem", "the end of a sign-in"),
             Map.entry("CompteAccesService#sessionPrincipal", "reads"),
             Map.entry("CompteAccesService#activeSession", "reads"),
+            Map.entry("CompteTotpService#status", "reads"),
+            Map.entry("CompteTotpService#active", "reads"),
             Map.entry("McpKeyService#accepts", "reads; refuses every key on a demo"),
             Map.entry("McpKeyService#configured", "reads; empty on a demo"),
             Map.entry("McpKeyService#isLiveGeneratedKey", "reads"),

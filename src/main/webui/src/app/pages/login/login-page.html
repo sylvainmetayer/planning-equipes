@@ -35,12 +35,21 @@
         <section class="login-secours">
           @if (defi(); as attente) {
             <form (submit)="submitCode($event)">
-              <p i18n="@@login.code.aide">Un code à six chiffres vient d'être envoyé à {{ attente.maskedEmail }}. Il est valable dix minutes.</p>
-              <mat-form-field appearance="outline">
-                <mat-label i18n="@@login.code">Code reçu par e-mail</mat-label>
-                <input matInput name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
-                       [ngModel]="code()" (ngModelChange)="code.set($event)" />
-              </mat-form-field>
+              @if (attente.secondStep === 'TOTP') {
+                <p i18n="@@login.totp.aide">Saisissez le code à six chiffres de votre application d'authentification, ou un code de secours.</p>
+                <mat-form-field appearance="outline">
+                  <mat-label i18n="@@login.totp">Code de l'application</mat-label>
+                  <input matInput name="code" inputmode="text" autocomplete="one-time-code"
+                         [ngModel]="code()" (ngModelChange)="code.set($event)" />
+                </mat-form-field>
+              } @else {
+                <p i18n="@@login.code.aide">Un code à six chiffres vient d'être envoyé à {{ attente.maskedEmail }}. Il est valable dix minutes.</p>
+                <mat-form-field appearance="outline">
+                  <mat-label i18n="@@login.code">Code reçu par e-mail</mat-label>
+                  <input matInput name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                         [ngModel]="code()" (ngModelChange)="code.set($event)" />
+                </mat-form-field>
+              }
               @if (echec()) {
                 <app-status-message [text]="messageEchec(true)" tone="error" />
               }

@@ -2860,6 +2860,8 @@ export interface Compte {
   habilitations: Habilitation[];
   /** Whether a local password is set — only that: the hash never leaves the server. */
   passwordSet: boolean;
+  /** Whether the account asks for an authenticator code at sign-in — only that: the secret never leaves. */
+  totpActif: boolean;
 }
 
 /** Body of `POST /api/comptes`: `invite` also mails the link to choose a password. */
@@ -2878,6 +2880,33 @@ export interface SignInChallenge {
   codeRequired: boolean;
   challenge: string;
   maskedEmail: string | null;
+  /** What the second step asks for: nothing, the mailed code, or the account's authenticator app. */
+  secondStep: 'NONE' | 'EMAIL' | 'TOTP';
+}
+
+/** `GET /api/mon-compte/totp`: `eligible` is false for a provider's session and the break-glass account. */
+export interface TotpStatus {
+  eligible: boolean;
+  actif: boolean;
+  codesSecoursRestants: number;
+  /** False when the instance has no key to encrypt a secret with. */
+  disponible: boolean;
+}
+
+/** An enrolment in progress: nothing is stored until `activation` brings a valid code. */
+export interface TotpEnrollment {
+  /** The sealed secret, sent back with the first code. */
+  enrolement: string;
+  /** The secret as typed into an app that cannot scan. */
+  cle: string;
+  uri: string;
+  /** The QR code as a PNG data URL. */
+  qr: string | null;
+}
+
+/** Shown once. */
+export interface TotpBackupCodes {
+  codes: string[];
 }
 
 /** Body of `POST /api/comptes/{id}/habilitations`. */

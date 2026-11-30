@@ -31,7 +31,8 @@ public class CompteRepository {
 
     private static final String SELECT_COMPTE =
             "SELECT id, email, nom, cree_le, derniere_connexion_le, desactive_le, desactive_par,"
-                    + " mot_de_passe_hash IS NOT NULL AS mot_de_passe_defini FROM compte";
+                    + " mot_de_passe_hash IS NOT NULL AS mot_de_passe_defini,"
+                    + " EXISTS (SELECT 1 FROM compte_totp t WHERE t.compte_id = compte.id) AS totp_actif FROM compte";
 
     private final JdbcEditionScope scope;
 
@@ -114,7 +115,8 @@ public class CompteRepository {
                             trouve.desactiveLe(),
                             trouve.desactivePar(),
                             habilitations(connection, trouve.id()).getOrDefault(trouve.id(), List.of()),
-                            trouve.passwordSet()));
+                            trouve.passwordSet(),
+                            trouve.totpActif()));
                 }
             }
         });
@@ -367,7 +369,8 @@ public class CompteRepository {
                 instant(rs, "desactive_le"),
                 rs.getString("desactive_par"),
                 List.copyOf(habilitations.getOrDefault(id, List.of())),
-                rs.getBoolean("mot_de_passe_defini"));
+                rs.getBoolean("mot_de_passe_defini"),
+                rs.getBoolean("totp_actif"));
     }
 
     private static Instant instant(ResultSet rs, String colonne) throws SQLException {

@@ -150,6 +150,12 @@ const adminRoutes: Routes = [
     loadComponent: () => import('./pages/nouveautes/news-page').then((m) => m.NewsPage),
   },
   {
+    // The signed-in local account's own security: the authenticator-app second factor.
+    path: 'compte',
+    title: () => $localize`:@@route.compte:Mon compte`,
+    loadComponent: () => import('./pages/compte/compte-page').then((m) => m.ComptePage),
+  },
+  {
     path: 'aide',
     title: () => $localize`:@@route.aide:Aide`,
     loadComponent: () => import('./pages/aide/aide-page').then((m) => m.AidePage),

@@ -16,7 +16,7 @@ class CompteServiceTest {
 
     @Test
     void anAccountCannotDeactivateItself() {
-        Compte moi = new Compte("c-1", "moi@example.org", null, null, null, null, null, List.of(), false);
+        Compte moi = new Compte("c-1", "moi@example.org", null, null, null, null, null, List.of(), false, false);
         CompteService service = new CompteService(
                 null,
                 null,
@@ -56,6 +56,7 @@ class CompteServiceTest {
                         droit(RoleHabilitation.LECTEUR, "E1"),
                         droit(RoleHabilitation.ORGANISATEUR, "E2"),
                         droit(RoleHabilitation.RH, "E3")),
+                false,
                 false);
 
         assertThat(CompteService.isLecteur(compte, now)).isTrue();

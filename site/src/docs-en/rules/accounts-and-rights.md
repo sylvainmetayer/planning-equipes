@@ -7,7 +7,7 @@ You give other people access to the application (a stand manager, a human resour
 
 ## Who signs in and how
 
-Sign-in works through an administrator **password**, through **named accounts** invited by e-mail (single-use link, code received by e-mail as a second step) or through sign-in delegated to the host's access portal. Accounts are managed in Settings, *Accounts* tab; staff espaces remain reachable through their link ([The staff espace](espace-animateur.md)).
+Sign-in works through an administrator **password**, through **named accounts** invited by e-mail (single-use link, code received by e-mail as a second step, or an authenticator app if an administrator or organiser account chooses it in *My account*) or through sign-in delegated to the host's access portal. Accounts are managed in Settings, *Accounts* tab; staff espaces remain reachable through their link ([The staff espace](espace-animateur.md)).
 
 ![Settings, Accounts tab: the list of accounts and their rights](/images/fr/docs/comptes.webp "The administration accounts and their rights")
 

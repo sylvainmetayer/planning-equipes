@@ -97,10 +97,10 @@ compose file, in the following cases, each detailed on its line further down:
 | `OIDC_PRINCIPAL_CLAIM` | `email` | Claim that carries the person's identity |
 | `OIDC_CONNECTION_DELAY` | `30S` | How long the provider's discovery is retried at startup |
 | `OIDC_MCP_AUDIENCE` | `planning-mcp` | Audience required of the tokens presented by an AI assistant connected through OAuth: a token issued for another client of the provider is refused. Declare this audience with the provider |
-| `AUTH_RECENT_WINDOW` | `PT10M` | Maximum age of an administrator's login to generate or display the AI assistant key |
+| `AUTH_RECENT_WINDOW` | `PT10M` | Maximum age of an administrator's login to generate or display the AI assistant key, or to turn on, turn off or reset an authenticator-app second factor |
 | `OIDC_FORCE_HTTPS` | `false` | `true` behind a proxy that terminates TLS: redirects in `https` |
 | `ADMIN_LOCAL_SECOURS` | *(empty)* | The `admin` account from the configuration. Empty: open without OIDC, closed behind an OIDC provider; `true` keeps it open as a fallback account. `false` without OIDC refuses startup (no door would open the administration) |
-| `AUTH_LOCAL_SECONDE_ETAPE` | `true` | Local accounts receive a six-digit code by mail after their password; `false` turns this second step off |
+| `AUTH_LOCAL_SECONDE_ETAPE` | `true` | Local accounts receive a six-digit code by mail after their password; `false` turns this second step off (an account that chose an authenticator app keeps it) |
 | `CONNEXION_MAX_ECHECS` | `5` | Login failures tolerated before lockout |
 | `CONNEXION_DUREE_BLOCAGE` | `PT15M` | Length of the lockout, from the last failure |
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Unused access codes tolerated per staff member before refusal |
@@ -193,7 +193,7 @@ compose file, in the following cases, each detailed on its line further down:
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` cuts all webhook output |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | Rhythm at which deliveries waiting for a retry are resumed |
-| `WEBHOOKS_SECRET_KEY` | *(empty)* | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts the webhook secrets. Without it, creating a webhook is refused, and so is startup as soon as a webhook exists; a malformed key refuses startup |
+| `WEBHOOKS_SECRET_KEY` | *(empty)* | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts the webhook secrets and the authenticator-app second-factor ones. Without it, creating a webhook or turning on a second factor is refused, and so is startup as soon as a webhook exists; a malformed key refuses startup |
 | `WEBHOOKS_RESEAUX_AUTORISES` | *(empty)* | Networks (addresses or CIDR, comma-separated) that a webhook may target although the guard ordinarily refuses them (loopback, private networks); `http://` is accepted only toward them. A malformed entry prevents startup |
 | `METEO_ENABLED` | `true` | `false` turns the weather alert off for the whole instance |
 | `METEO_CRON` | `0 0 6 * * ?` | Time at which the weather service is queried |

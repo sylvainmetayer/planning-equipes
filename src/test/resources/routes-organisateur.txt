@@ -34,6 +34,11 @@ AnimateurResource#updateAnimateur PUT /animateurs/{id}
 ArchiveEvenementResource#availability GET /exports/archive-evenement/disponibilite
 ArchiveEvenementResource#export GET /exports/archive-evenement
 ChangementsJourneeResource#changements GET /journees/{jour}/changements
+CompteTotpResource#begin POST /mon-compte/totp/enrolement
+CompteTotpResource#confirm POST /mon-compte/totp/activation
+CompteTotpResource#disable DELETE /mon-compte/totp
+CompteTotpResource#regenerateBackupCodes POST /mon-compte/totp/codes-secours
+CompteTotpResource#status GET /mon-compte/totp
 ConsigneResource#apercu POST /consignes/apercu
 ConsigneResource#apercuLevee POST /consignes/levee/apercu
 ConsigneResource#createPrereglage POST /consignes/prereglages

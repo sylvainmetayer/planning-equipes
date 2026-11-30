@@ -4,7 +4,7 @@ twin: installer/comptes-locaux
 
 # Create the administration accounts
 
-You give each administrator a named account, protected by a password and a code received by e-mail, and you keep an emergency door. Local accounts work with or without an identity provider ([sign-in through a provider](oidc.md)); the reasoning is in [ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
+You give each administrator a named account, protected by a password and a second factor (a code received by e-mail, or an authenticator app chosen by the account), and you keep an emergency door. Local accounts work with or without an identity provider ([sign-in through a provider](oidc.md)); the reasoning is in [ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
 
 ## Add an account
 
@@ -16,6 +16,27 @@ You give each administrator a named account, protected by a password and a code 
 ## The second sign-in step
 
 A **six-digit code received by mail** follows the password (ten minutes, five tries), on by default. `AUTH_LOCAL_SECONDE_ETAPE=false` switches it off: keep it for an instance with no mail, or behind an access proxy that imposes its own second factor. Local accounts stay open behind an OIDC provider. Link, challenge and code are stored only hashed, in global tables (`compte_jeton`, `compte_defi`), outside the SQL export.
+
+## The second factor by app
+
+An administrator or organiser account can **choose** an authenticator app (TOTP, RFC 6238: six digits, a new code every 30 seconds) in place of the code received by e-mail. Nothing imposes it, administrators included, and no instance setting does. HR, stand-lead and reader accounts are not offered this choice yet: they keep signing in with the password followed by the code received by e-mail.
+
+- **Turn on**: *My account* (the Account menu of the top bar) shows a QR code and the key as text. The secret is only stored once **a first valid code has been typed**. Eight backup codes are then shown **once**: write them down away from the phone. A new series cancels all the previous ones.
+- **At sign-in** the app replaces the code by e-mail: no mail is sent. It is still asked for when `AUTH_LOCAL_SECONDE_ETAPE=false`, which only turns off the code by e-mail: an instance with no mail can therefore use it as the only second factor. A code works once (a code already used is refused), with a tolerance of one 30-second clock step ([the server's time](securite.md#lheure-du-serveur-pour-le-second-facteur)). A backup code is typed in the same place.
+- **Failures** count like those of the code by e-mail: five tries per sign-in, then the instance's sign-in lock; opening new sign-ins is limited per account like the e-mail code requests (`ESPACE_CODE_MAX_DEMANDES`). The sign-in journal records them like any failure, with the IP address and the time, never the code typed.
+- **Forgot password**: the link changes the password and nothing else. The second factor is still required at the next sign-in.
+- **Turning off** the second factor, or **generating new backup codes**, asks for a recent sign-in (`AUTH_RECENT_WINDOW`, ten minutes by default).
+- **An OIDC account** has no second factor here: it is the provider's.
+- **Encryption**: the secret is encrypted at rest with `WEBHOOKS_SECRET_KEY`, like the webhook secrets, and leaves in no export or dump. Without that key, turning it on is refused rather than storing the secret in clear.
+
+If you are the only administrator, turn it on keeping its backup codes, and remember that the configuration's emergency account (see below) remains the last door.
+
+### Lost phone
+
+1. **A backup code** in place of the app's code, then a new second factor in *My account*.
+2. **Another administrator** opens *Settings › Accounts* and chooses "Reset the second factor" on the account's row (recent sign-in required); the action is in the action journal. The account then signs in with its password and a code by e-mail, and can turn on a new one.
+3. **The emergency account** of the configuration does the same reset when no other administrator is available.
+4. **As a last resort, in the database**, when none of these doors is open: `DELETE FROM compte_totp_secours WHERE compte_id = '<account id>'` then `DELETE FROM compte_totp WHERE compte_id = '<account id>'` (the id is read with `SELECT id FROM compte WHERE lower(email) = lower('<address>')`). Note the intervention: no journal line records it.
 
 ## What the account protects
 

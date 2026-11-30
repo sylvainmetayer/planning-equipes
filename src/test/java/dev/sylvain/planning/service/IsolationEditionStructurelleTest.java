@@ -180,6 +180,10 @@ class IsolationEditionStructurelleTest {
      *       instance (ADR 0136): a credential of the machine, whose scope (the
      *       editions it sees) is a column of the key and not a partition; no key
      *       to {@code edition}, which a dump import deletes and recreates.</li>
+     *   <li>{@code compte_totp}, {@code compte_totp_secours} — the second factor
+     *       of a local account: it belongs to the account, which is the
+     *       instance's, and holds an encrypted secret and the fingerprints of
+     *       backup codes that no dump or export may carry.</li>
      *   <li>{@code webhook}, {@code webhook_livraison} — the outgoing webhooks
      *       are configured for the instance (ADR 0074): the payload names the
      *       edition it speaks of, and the edition policy decides which edition
@@ -223,6 +227,8 @@ class IsolationEditionStructurelleTest {
             "mcp_cle",
             "cle_api",
             "cle_api_edition",
+            "compte_totp",
+            "compte_totp_secours",
             "journal_connexion",
             "resolution_distante",
             "compte",
