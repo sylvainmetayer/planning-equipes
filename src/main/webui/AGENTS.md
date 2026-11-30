@@ -878,7 +878,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   zoneless). They run via `npm test` in a Node/jsdom environment — no browser,
   not wired into the Maven `%test` phase (Quinoa stays disabled there), run by a
   dedicated CI job. Favour testing `core/` logic (services with a mocked
-  `ApiService`, pure helpers) over heavy component-rendering tests.
+  `ApiService`, pure helpers) over heavy component-rendering tests. The spec
+  files of a worker share one jsdom window and one module graph (the builder
+  runs Vitest without isolation), so `core/testing/clean-browser.ts`, the
+  setup file of every spec, starts each test from a clean browser — globals
+  unstubbed, `vi.spyOn` spies restored, no edition in memory, both storages
+  empty, the address at `/`; a spec sets the state it needs and no longer
+  tidies up by hand what that file resets.
 - **A page spec tests orchestration through typed fake services.** The
   services of `core/` (the `core/api/*` classes, the stores) are faked through
   `core/testing/fake.ts` — `fakeOf<T>({ method: impl })`, provided by
