@@ -7,8 +7,10 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { DateMockService } from '../core/date-mock.service';
 import {
@@ -22,21 +24,19 @@ import { Edition } from '../core/models';
 import { phaseLabel } from '../core/phase-edition';
 import { SessionStore } from '../core/session.store';
 import { EditionActivationActions } from './edition-activation-actions';
-import { PhaseEditionActions } from './phase-edition-actions';
 
 /** localStorage prefix of a dismissed situation (`type.edition`). */
 const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
 
 /**
- * Persistent strip under the toolbar naming the edition every screen is
- * currently reading from — and whether it is the active one, the only one
- * that reaches outside (ADR 0072) — with a one-click switcher, and a banner
- * when the editions' state asks for a decision (the active one is over, the
- * next one starts within days), or while the structure of a published edition
- * is unblocked (ADR 0115) — the one state that must not be forgotten open.
- * Every page's data
- * depends on that answer, so it is given once in the shell instead of on any
- * one page — see `docs/decisions/0001-cloisonnement-par-edition.md`.
+ * The edition every screen is reading from, in the top bar: its name on a
+ * button whose menu switches to another edition or opens the Éditions page,
+ * a short « inactive » pill when it is not the active one — the only one that
+ * reaches outside (ADR 0072) —, and, when the editions' state asks for a
+ * decision (the active one is over, the next one starts within days), one
+ * counter that unfolds the reminders under the bar instead of a full-width
+ * band per reminder (#817). Every page's data depends on the edition, so it
+ * is said once in the shell — see `docs/decisions/0001-cloisonnement-par-edition.md`.
  *
  * Switching reloads the page rather than refreshing the stores: it swaps the
  * data behind *every* open screen at once, and a full reload is the only way
@@ -45,148 +45,180 @@ const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
  */
 @Component({
   selector: 'app-edition-actuelle-bar',
-  imports: [MatButtonModule, MatIconModule, MatMenuModule, RouterLink],
+  imports: [
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatMenuModule,
+    MatTooltipModule,
+    RouterLink,
+  ],
   template: `
     @if (editionActuelle(); as edition) {
-      <!-- Not a live region as a whole: it would announce the edition and the
-           edition on every first render, when nothing changed. Only
-           the switching action speaks, and it says so itself. -->
-      <div class="edition-actuelle-bar">
-        <mat-icon class="edition-actuelle-bar-icon">layers</mat-icon>
-        <span class="edition-actuelle-bar-label">
-          <span i18n="@@editionActuelle.label">Édition actuelle :</span>
+      <!-- Not a live region: it would announce the edition on every first
+           render, when nothing changed. Its name says the edition, the
+           phase and whether it is inactive; the tooltip explains the pill. -->
+      <button
+        matButton
+        type="button"
+        class="edition-actuelle-bouton"
+        [matMenuTriggerFor]="menu"
+        [attr.aria-label]="nomAccessible()"
+        [matTooltip]="edition.active ? '' : explicationInactive()"
+      >
+        <mat-icon aria-hidden="true">layers</mat-icon>
+        <span class="edition-actuelle-nom">{{ edition.nom }}</span>
+        @if (!edition.active) {
+          <span class="edition-actuelle-pastille" i18n="@@editionActuelle.pastille">inactive</span>
+        }
+        <mat-icon iconPositionEnd aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        <p class="edition-actuelle-menu-etat">
           <strong>{{ edition.nom }}</strong>
           @if (phase(); as nomPhase) {
-            <span class="edition-actuelle-bar-phase" i18n="@@editionActuelle.phase">· phase {{ nomPhase }}</span>
+            <br /><span i18n="@@editionActuelle.phase">Phase : {{ nomPhase }}</span>
           }
           @if (!edition.active) {
-            <span class="edition-actuelle-bar-inactive" i18n="@@editionActuelle.inactive">(inactive : rien n'en part vers l'extérieur)</span>
+            <br /><span>{{ explicationInactive() }}</span>
           }
-        </span>
-        <span class="edition-actuelle-bar-actions">
-          @if (autresEditions().length > 0) {
-            <button
-              matButton
-              [matMenuTriggerFor]="menu"
-              i18n-aria-label="@@editionActuelle.switchAriaLabel"
-              aria-label="Changer d'édition"
-            >
-              <span i18n="@@editionActuelle.switch">Changer</span>
-              <mat-icon iconPositionEnd>expand_more</mat-icon>
+        </p>
+        @if (autresEditions().length > 0) {
+          <mat-divider />
+          @for (autre of autresEditions(); track autre.id) {
+            <button mat-menu-item type="button" (click)="basculer(autre)">
+              <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+              <span i18n="@@editionActuelle.basculerVers">Passer à {{ autre.nom }}</span>
             </button>
-            <mat-menu #menu="matMenu">
-              @for (autre of autresEditions(); track autre.id) {
-                <button mat-menu-item (click)="basculer(autre)">{{ autre.nom }}</button>
-              }
-            </mat-menu>
           }
-          <a
-            matButton
-            routerLink="/editions"
-            i18n-aria-label="@@editionActuelle.manageAriaLabel"
-            aria-label="Gérer les éditions"
-          >
-            <span i18n="@@editionActuelle.manage">Gérer</span>
-          </a>
-        </span>
-      </div>
-      @if (structureDebloquee()) {
-        <div class="edition-actuelle-bar edition-actuelle-bar-rappel" role="status" data-bandeau="structure-debloquee">
-          <mat-icon class="edition-actuelle-bar-icon">lock_open</mat-icon>
-          <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et emplacements se modifient. La publication suivante la refige.</span>
-          @if (!lectureSeule()) {
-            <span class="edition-actuelle-bar-actions">
-              <button matButton type="button" [disabled]="actions.busy()" (click)="refiger()"
-                      i18n="@@phase.refiger.geste">Refiger</button>
-            </span>
-          }
-        </div>
-      }
-      @for (ligne of lignes(); track ligne.cle) {
-        <div class="edition-actuelle-bar edition-actuelle-bar-rappel" role="status" data-bandeau="situation">
-          <mat-icon class="edition-actuelle-bar-icon">notification_important</mat-icon>
-          <span><strong i18n="@@editionActuelle.rappel">Action requise :</strong> {{ ligne.texte }}</span>
-          <span class="edition-actuelle-bar-actions">
-            @if (!lectureSeule()) {
-              @if (ligne.situation.type === 'ACTIVE_TERMINEE') {
-                <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'desactiver')"
-                        [attr.aria-label]="labelDesactiver(ligne.situation.edition)"
-                        i18n="@@editionActuelle.desactiver">Désactiver</button>
-                @if (suivante(); as next) {
-                  <button matButton type="button" [disabled]="busy()" (click)="agir(next, 'activer')"
-                          [attr.aria-label]="labelActiver(next)"
-                          i18n="@@editionActuelle.activerSuivante">Activer la suivante</button>
+        }
+        <mat-divider />
+        <a mat-menu-item routerLink="/editions">
+          <mat-icon aria-hidden="true">settings</mat-icon>
+          <span i18n="@@editionActuelle.manageAriaLabel">Gérer les éditions</span>
+        </a>
+      </mat-menu>
+      @if (lignes().length > 0) {
+        <button
+          matButton
+          type="button"
+          class="edition-actuelle-rappels"
+          [attr.aria-expanded]="deplie()"
+          aria-controls="edition-actuelle-rappels"
+          [attr.aria-label]="libelleRappels()"
+          (click)="deplie.set(!deplie())"
+        >
+          <mat-icon aria-hidden="true">notification_important</mat-icon>
+          {{ lignes().length }}
+        </button>
+        <div id="edition-actuelle-rappels" class="edition-actuelle-rappels-panneau" [hidden]="!deplie()">
+          @for (ligne of lignes(); track ligne.cle) {
+            <div class="edition-actuelle-rappel" data-bandeau="situation">
+              <span><strong i18n="@@editionActuelle.rappel">Action requise :</strong> {{ ligne.texte }}</span>
+              <span class="edition-actuelle-rappel-actions">
+                @if (!lectureSeule()) {
+                  @if (ligne.situation.type === 'ACTIVE_TERMINEE') {
+                    <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'desactiver')"
+                            [attr.aria-label]="labelDesactiver(ligne.situation.edition)"
+                            i18n="@@editionActuelle.desactiver">Désactiver</button>
+                    @if (suivante(); as next) {
+                      <button matButton type="button" [disabled]="busy()" (click)="agir(next, 'activer')"
+                              [attr.aria-label]="labelActiver(next)"
+                              i18n="@@editionActuelle.activerSuivante">Activer la suivante</button>
+                    }
+                  } @else {
+                    <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'activer')"
+                            [attr.aria-label]="labelActiver(ligne.situation.edition)"
+                            i18n="@@editionActuelle.activer">Activer</button>
+                  }
                 }
-              } @else {
-                <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'activer')"
-                        [attr.aria-label]="labelActiver(ligne.situation.edition)"
-                        i18n="@@editionActuelle.activer">Activer</button>
-              }
-            }
-            <a matButton routerLink="/editions" i18n="@@editionActuelle.rappelLien">Voir les éditions</a>
-            <button matButton type="button" (click)="dismiss(ligne.cle)"
-                    [attr.aria-label]="labelDismiss(ligne.situation.edition)"
-                    i18n="@@editionActuelle.neplusafficher">Ne plus afficher</button>
-          </span>
+                <a matButton routerLink="/editions" i18n="@@editionActuelle.rappelLien">Voir les éditions</a>
+                <button matButton type="button" (click)="dismiss(ligne.cle)"
+                        [attr.aria-label]="labelDismiss(ligne.situation.edition)"
+                        i18n="@@editionActuelle.neplusafficher">Ne plus afficher</button>
+              </span>
+            </div>
+          }
         </div>
       }
     }
   `,
   styles: `
-    .edition-actuelle-bar {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.25rem 1.25rem;
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
-      font: var(--mat-sys-body-medium);
+    /* The host is laid out away: its buttons are items of the bar's row. */
+    :host {
+      display: contents;
     }
-    .edition-actuelle-bar-icon {
-      flex-shrink: 0;
-    }
-    .edition-actuelle-bar-inactive,
-    .edition-actuelle-bar-phase {
-      font: var(--mat-sys-body-small);
-      white-space: nowrap;
-    }
-    .edition-actuelle-bar-rappel {
-      position: static;
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
-    }
-    .edition-actuelle-bar-label {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
+    .edition-actuelle-bouton {
       min-width: 0;
+      flex: 0 1 auto;
     }
-    .edition-actuelle-bar-label strong {
+    .edition-actuelle-nom {
+      display: inline-block;
+      vertical-align: bottom;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      max-width: 16rem;
     }
-    .edition-actuelle-bar-groupe {
-      display: flex;
-      align-items: center;
-      min-width: 0;
-      margin-left: 1rem;
-      padding-left: 1rem;
-      border-left: 1px solid var(--mat-sys-outline-variant);
+    /* currentColor keeps the pill legible on any brand colour of the bar. */
+    .edition-actuelle-pastille {
+      margin-left: 0.4rem;
+      padding: 0 0.4rem;
+      border: 1px solid currentColor;
+      border-radius: var(--mat-sys-corner-full);
+      font: var(--mat-sys-label-small);
     }
-    .edition-actuelle-bar-actions {
+    .edition-actuelle-menu-etat {
+      margin: 0;
+      padding: 0.5rem 1rem;
+      max-width: 18rem;
+      font: var(--mat-sys-body-small);
+    }
+    /* Set apart from the bar's icons: a reminder must not be missed. */
+    .edition-actuelle-rappels {
+      flex-shrink: 0;
+      --mat-button-text-label-text-color: var(--mat-sys-on-tertiary-container);
+      background: var(--mat-sys-tertiary-container);
+    }
+    .edition-actuelle-rappels-panneau {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: min(40rem, 100%);
+      box-sizing: border-box;
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
+      box-shadow: var(--mat-sys-level2);
+      font: var(--mat-sys-body-medium);
+    }
+    .edition-actuelle-rappel {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      gap: 0.25rem 0.5rem;
+      padding: 0.5rem 1rem;
+      white-space: normal;
+    }
+    .edition-actuelle-rappel + .edition-actuelle-rappel {
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+    .edition-actuelle-rappel-actions {
+      display: flex;
+      flex-wrap: wrap;
       gap: 0.25rem;
       margin-left: auto;
     }
-    @media (max-width: 740px) {
-      .edition-actuelle-bar {
-        padding-inline: 0.75rem;
+    /* A phone keeps the name alone, cut short: the menu says it whole. */
+    @media (max-width: 599.98px) {
+      .edition-actuelle-bouton {
+        padding-inline: 0.5rem;
+      }
+      .edition-actuelle-bouton mat-icon,
+      .edition-actuelle-pastille {
+        display: none;
+      }
+      .edition-actuelle-nom {
+        max-width: 6rem;
       }
     }
   `,
@@ -230,9 +262,29 @@ export class EditionActuelleBar {
     const phase = this.store.phase();
     return phase ? phaseLabel(phase) : '';
   });
-  protected readonly structureDebloquee = this.store.structureDebloquee;
   protected readonly lectureSeule = inject(SessionStore).lectureSeule;
-  protected readonly actions = inject(PhaseEditionActions);
+  /** Whether the reminders are unfolded under the bar; folded on every load. */
+  protected readonly deplie = signal(false);
+
+  protected explicationInactive(): string {
+    return $localize`:@@editionActuelle.inactiveExplication:Édition inactive : rien n'en part vers l'extérieur (publication, courriels, espace animateur). Seule l'édition active le peut.`;
+  }
+
+  /** The button's name: the edition, its phase, and the pill said in words. */
+  protected readonly nomAccessible = computed(() => {
+    const edition = this.store.courant();
+    const nom = edition?.nom ?? '';
+    const phase = this.phase();
+    const base = $localize`:@@editionActuelle.nomAccessible:Édition ${nom}:nom:, phase ${phase}:phase:`;
+    return edition?.active === false
+      ? `${base}, ${$localize`:@@editionActuelle.inactiveCourt:inactive`}`
+      : base;
+  });
+
+  protected readonly libelleRappels = computed(() => {
+    const nombre = this.lignes().length;
+    return $localize`:@@editionActuelle.rappels:Actions requises sur les éditions : ${nombre}:nombre:`;
+  });
 
   protected labelActiver(edition: Edition): string {
     const nom = edition.nom;
@@ -263,10 +315,6 @@ export class EditionActuelleBar {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  protected refiger(): void {
-    void this.actions.refreezeStructure();
   }
 
   protected basculer(edition: Edition): void {

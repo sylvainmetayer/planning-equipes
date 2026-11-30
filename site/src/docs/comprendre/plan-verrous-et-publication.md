@@ -28,13 +28,13 @@ Le verrou fige des **sièges** d'un plan calculé ; la phase de l'édition fige 
 | Phase | Stands, créneaux, typologies et emplacements | Compétences des animateurs |
 | --- | --- | --- |
 | Préparation | modifiables | modifiables |
-| Calcul | figés | figées |
+| Prêt à calculer (`CALCUL`) | figés | figées |
 | Publiée | figés, sauf structure débloquée | modifiables |
 | Terminée | figés | figées |
 
 Une famille figée refuse l'écriture **par tous les chemins** (formulaire, édition en lot, import CSV des animateurs, grille des compétences, MCP) en `409` avec le code `REFERENTIEL_FIGE`, et le message dit comment rouvrir. Restent libres dans toutes les phases : le nom, le lieu et le niveau d'effort d'un stand, le libellé et la description d'une typologie, le nom et la position d'un emplacement, les données des personnes hors compétences (disponibilités, souhaits, déclarations, e-mail), la **création** d'un animateur avec ses compétences, les ajustements, les verrous et les **consignes**, l'outil prévu pour fermer une bande tard sans rien détruire. L'import de scénario, la restauration d'une copie avant vidage et la remise à zéro, qui remplacent tout, sont refusés dès qu'une famille est figée.
 
-**La première publication fait passer l'édition en Publiée**, de Préparation comme de Calcul ; une publication suivante l'y laisse, et une édition terminée le reste. Les autres changements de phase sont des gestes explicites, retour en arrière compris (`PUT /api/editions/courant/phase`). En Publiée, la structure se **débloque** pour un changement de dernière minute, sans quitter la phase (`PUT /api/editions/courant/deblocage-structure`), et se refige par `DELETE` sur la même route ou, d'office, à la publication suivante. Ces gestes sont journalisés.
+**La première publication fait passer l'édition en Publiée**, de Préparation comme de « Prêt à calculer » ; une publication suivante l'y laisse, et une édition terminée le reste. Les autres changements de phase sont des gestes explicites, retour en arrière compris (`PUT /api/editions/courant/phase`). En Publiée, la structure se **débloque** pour un changement de dernière minute, sans quitter la phase (`PUT /api/editions/courant/deblocage-structure`), et se refige par `DELETE` sur la même route ou, d'office, à la publication suivante. Ces gestes sont journalisés.
 
 ## Replanification incrémentale
 

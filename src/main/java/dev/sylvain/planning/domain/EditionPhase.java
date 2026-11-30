@@ -11,7 +11,7 @@ public enum EditionPhase {
     /** Everything is open: the stands, timeslots and people are being entered. */
     PREPARATION("Préparation"),
     /** The referential is frozen while the plan is computed and corrected. */
-    CALCUL("Calcul"),
+    CALCUL("Prêt à calculer"),
     /**
      * A plan was published: the structure (stands, timeslots, game categories,
      * locations) stays frozen unless explicitly unblocked; the animateurs'

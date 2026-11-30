@@ -24,7 +24,7 @@ L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. 
 L'accueil prend la forme du moment. **En préparation**, c'est une liste d'étapes : référentiels, phase de l'édition, cohérence du référentiel, collecte des disponibilités, ouvertures, besoin, résolution, problèmes, relecture, publication, accusés de réception, foire. Chaque ligne dit si l'étape est faite, à vérifier, pour information ou à faire, avec le chiffre qui compte et le lien vers l'écran concerné. Quelques lignes en détail :
 
 - la dernière résolution se lit en phrases, jamais en score brut ;
-- la phase de l'édition (Préparation, Calcul, Publiée, Terminée), qui décide ce que le référentiel laisse modifier, s'y lit et s'y change, avec « Débloquer la structure » et « Refiger » en Publiée ;
+- la phase de l'édition (Préparation, Prêt à calculer, Publiée, Terminée), qui décide ce que le référentiel laisse modifier, s'y lit et s'y change, avec « Débloquer la structure » et « Refiger » en Publiée ;
 - les accusés de réception disent si les relances automatiques sont actives et n'alertent qu'au-delà du délai de relance ;
 - « Cohérence du référentiel » rassemble les anomalies détectées ailleurs, les identiques réunies en une ligne avec leur compte (« 16 jours : rien entre 12:00 et 13:00 ») ; chaque ligne mène à la fiche qui la corrige, et « Voir dans le fil » ouvre le détail dans le fil d'alertes ;
 - deux lignes comptent sans lister : les fiches sans téléphone et, si l'édition saisit des emplacements, les stands sans emplacement.

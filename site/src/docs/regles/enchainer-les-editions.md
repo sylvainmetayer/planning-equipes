@@ -4,7 +4,7 @@ Vous créez une édition, vous activez celle qui commence, vous repartez de l'an
 
 ## Créer une édition
 
-1. Cliquez sur « Gérer » dans la barre d'édition, au-dessus de chaque page : la page *Éditions* s'ouvre.
+1. Cliquez sur le nom de l'édition, dans la barre du haut de chaque page, puis sur « Gérer les éditions » : la page *Éditions* s'ouvre.
 2. Dans « Nouvelle édition », donnez un nom (pas la forme d'un identifiant d'édition : l'application le refuse).
 3. Choisissez « Copier depuis » une édition existante (avec ou sans les animateurs), ou « Édition vide ».
 4. Cliquez sur « Ajouter ».
@@ -21,7 +21,7 @@ Une seule édition est **active**. Elle seule publie, écrit aux animateurs, et 
 2. Lisez l'aperçu de ce que la bascule ferme : les liens d'espace et de calendrier et les affichages muraux de l'ancienne édition cessent de répondre, ses demandes d'échange restent sans réponse, et les résolutions en file sur ces éditions sont comptées.
 3. Confirmez avec « Activer ».
 
-L'activation est refusée tant qu'une résolution tourne sur l'une des deux éditions. Le bandeau « Action requise » porte une ligne par situation : il nomme l'édition et propose le geste (Activer, Désactiver, Activer la suivante) avec la confirmation de l'écran Éditions ; un lecteur n'a que le lien vers cet écran, et « Ne plus afficher » masque une ligne, pour cette édition et cette situation, dans ce navigateur. Désactiver une édition ferme tout : plus aucune édition n'est active, rien n'est publié ni envoyé, et les liens d'espace, les calendriers et l'affichage mural cessent de répondre. Pour travailler dans une autre édition sans l'activer, utilisez « Travailler dans cette édition » sur sa ligne : la barre d'édition indique celle que vous consultez.
+L'activation est refusée tant qu'une résolution tourne sur l'une des deux éditions. Un compteur, dans la barre du haut, dit combien de situations attendent une décision ; il déplie une ligne « Action requise » par situation : il nomme l'édition et propose le geste (Activer, Désactiver, Activer la suivante) avec la confirmation de l'écran Éditions ; un lecteur n'a que le lien vers cet écran, et « Ne plus afficher » masque une ligne, pour cette édition et cette situation, dans ce navigateur. Désactiver une édition ferme tout : plus aucune édition n'est active, rien n'est publié ni envoyé, et les liens d'espace, les calendriers et l'affichage mural cessent de répondre. Pour travailler dans une autre édition sans l'activer, utilisez « Travailler dans cette édition » sur sa ligne : la barre du haut nomme celle que vous consultez, avec une pastille « inactive » tant qu'elle ne l'est pas.
 
 ## Comparer deux éditions
 

@@ -117,7 +117,7 @@ class EditionPhaseResourceTest {
 
         phase("CALCUL").statusCode(200).body("phase", equalTo("CALCUL"));
         createStand().statusCode(409).body("code", equalTo(FIGE)).body("familles", equalTo(List.of("STANDS")));
-        createStand().body("message", containsString("phase « Calcul »"));
+        createStand().body("message", containsString("phase « Prêt à calculer »"));
         retouchCompetences("DEBUTANT").statusCode(409).body("familles", equalTo(List.of("COMPETENCES")));
 
         phase("PREPARATION").statusCode(200);

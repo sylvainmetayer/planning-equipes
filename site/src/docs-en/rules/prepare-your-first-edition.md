@@ -9,7 +9,7 @@ The type of event changes the priorities: see [a festival schedule](/planning-fe
 
 ## Before you start
 
-- Choose the working edition in the edition bar, above every page. Two browser tabs can work on two editions at once without ever mixing them. To create one: [Chain editions](enchainer-les-editions.md).
+- Choose the working edition by its name, in the top bar of every page. Two browser tabs can work on two editions at once without ever mixing them. To create one: [Chain editions](enchainer-les-editions.md).
 - On an empty edition, the home screen offers a "Get started" block: import a file, start from a previous edition or load an example. With a volunteers' spreadsheet or an edition to take over, [Import and export files](importer-exporter.md) saves typing by hand.
 
 ## Create your game categories
@@ -32,7 +32,7 @@ A badge flags an **orphan** category (offered by a stand, mastered by nobody out
 2. Fill in at least one game category, the minimum and maximum headcounts, and whether the stand is reserved for adults. The *premium* and *effort* flags are set in the fiche.
 3. Set its hours in its fiche: recurring model and dated plages ([Build the calendar and the hours](calendrier-et-horaires.md#régler-les-horaires-douverture-des-stands)). Each opening window can name its own headcount, for a stand whose need differs in the morning, the afternoon and at night.
 
-A stand's fiche also gathers its seats after a solve and the history of its changes. Its hours can be copied to another stand from its fiche, or to a whole selection by bulk edit. During a solve, or when stands are frozen (*Solving* phase, or *Published* without unblocking), the fiche is read-only, a banner saying why.
+A stand's fiche also gathers its seats after a solve and the history of its changes. Its hours can be copied to another stand from its fiche, or to a whole selection by bulk edit. During a solve, or when stands are frozen (*Ready to compute* phase, or *Published* without unblocking), the fiche is read-only, a banner saying why.
 
 ## What the application flags as you enter
 
@@ -40,7 +40,7 @@ On creation as on edit, the entry is saved, then a message flags what deserves a
 
 ## Change phase when preparation is over
 
-An edition moves through phases: Preparation, Solving, Published, Finished. In Preparation, everything can be edited. From Solving on, the reference data is frozen: stands, timeslots, game categories, locations and staff skills can no longer be edited by any path (form, bulk edit, import, assistant), and frozen fields show read-only with a padlock.
+An edition moves through phases: Preparation, Ready to compute, Published, Finished. In Preparation, everything can be edited. From "Ready to compute" on, the reference data is frozen: stands, timeslots, game categories, locations and staff skills can no longer be edited by any path (form, bulk edit, import, assistant), and frozen fields show read-only with a padlock.
 
 To change phase, open the home screen ("Phase of the edition" line) or Administer › Editions: the four phases sit side by side, and each change asks for a confirmation saying what the new phase freezes or opens. Going back is always allowed: returning to Preparation reopens the reference data, and the application reminds you if the schedule is already published.
 

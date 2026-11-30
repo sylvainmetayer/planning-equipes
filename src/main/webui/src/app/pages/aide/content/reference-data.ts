@@ -37,7 +37,7 @@ export function buildReferenceDataSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.editions.rappel:Un bandeau « Action requise », sous la barre du haut, porte une ligne par situation, qui nomme l'édition et ce qu'il faut décider : l'édition active a passé son dernier jour (Désactiver, ou Activer la suivante), une édition inactive commence dans les jours qui viennent (sept par défaut, réglage de l'exploitant) ou a déjà commencé, son espace animateur fermé, ou aucune édition n'est active alors qu'une commence (Activer, avec la même confirmation que l'écran Éditions). Quand l'horloge simulée est active, la ligne le dit. « Ne plus afficher » masque cette ligne seulement, pour cette édition et cette situation, dans ce navigateur. Les dates sont lues dans les créneaux : une édition sans créneau ne déclenche rien. Le bandeau n'envoie aucun courriel.`,
+          text: $localize`:@@aide.editions.rappel:Un compteur de la barre du haut, à côté du nom de l'édition, déplie une ligne « Action requise » par situation, qui nomme l'édition et ce qu'il faut décider : l'édition active a passé son dernier jour (Désactiver, ou Activer la suivante), une édition inactive commence dans les jours qui viennent (sept par défaut, réglage de l'exploitant) ou a déjà commencé, son espace animateur fermé, ou aucune édition n'est active alors qu'une commence (Activer, avec la même confirmation que l'écran Éditions). Quand l'horloge simulée est active, la ligne le dit. « Ne plus afficher » masque cette ligne seulement, pour cette édition et cette situation, dans ce navigateur. Les dates sont lues dans les créneaux : une édition sans créneau ne déclenche rien. Le compteur n'envoie aucun courriel.`,
         },
         {
           kind: 'steps',
@@ -74,11 +74,11 @@ export function buildReferenceDataSections(): HelpSection[] {
       id: 'phase-de-l-edition',
       icon: 'lock',
       title: $localize`:@@aide.phase.title:Phase de l'édition`,
-      summary: $localize`:@@aide.phase.summary:Dire où en est l'édition (Préparation, Calcul, Publiée, Terminée), ce qui fige les fiches dont le planning est calculé.`,
+      summary: $localize`:@@aide.phase.summary:Dire où en est l'édition (Préparation, Prêt à calculer, Publiée, Terminée), ce qui fige les fiches dont le planning est calculé.`,
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.phase.intro:Une édition passe par quatre phases. En Préparation, tout se modifie. En Calcul, les stands, les créneaux, les typologies, les emplacements et les compétences des animateurs sont figés : ni formulaire, ni modification en masse, ni import de fichier, ni assistant ne peut les modifier. En Publiée, la structure (stands, créneaux, typologies, emplacements) reste figée et les compétences des animateurs se modifient. Terminée fige comme Calcul. La phase se change depuis l'État de l'édition ou depuis Administrer › Éditions, après une confirmation qui dit ce que la nouvelle phase fige ou ouvre ; tout retour en arrière est permis.`,
+          text: $localize`:@@aide.phase.intro:Une édition passe par quatre phases. En Préparation, tout se modifie. En « Prêt à calculer », les stands, les créneaux, les typologies, les emplacements et les compétences des animateurs sont figés : ni formulaire, ni modification en masse, ni import de fichier, ni assistant ne peut les modifier. En Publiée, la structure (stands, créneaux, typologies, emplacements) reste figée et les compétences des animateurs se modifient. Terminée fige comme « Prêt à calculer ». La phase se change depuis l'État de l'édition ou depuis Administrer › Éditions, après une confirmation qui dit ce que la nouvelle phase fige ou ouvre ; tout retour en arrière est permis.`,
         },
         {
           kind: 'definitions',

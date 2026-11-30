@@ -17,7 +17,7 @@ export function phaseLabel(phase: EditionPhase): string {
     case 'PREPARATION':
       return $localize`:@@phase.preparation:Préparation`;
     case 'CALCUL':
-      return $localize`:@@phase.calcul:Calcul`;
+      return $localize`:@@phase.calcul:Prêt à calculer`;
     case 'PUBLIEE':
       return $localize`:@@phase.publiee:Publiée`;
     case 'TERMINEE':
@@ -35,7 +35,7 @@ export function phaseEffect(phase: EditionPhase): string {
     case 'PUBLIEE':
       return $localize`:@@phase.effet.publiee:Structure figée (stands, créneaux, typologies, emplacements), compétences des animateurs modifiables. « Débloquer la structure » la rouvre jusqu'à la prochaine publication.`;
     case 'TERMINEE':
-      return $localize`:@@phase.effet.terminee:L'événement est fini : tout est figé, comme en Calcul.`;
+      return $localize`:@@phase.effet.terminee:L'événement est fini : tout est figé, comme en « Prêt à calculer ».`;
   }
 }
 

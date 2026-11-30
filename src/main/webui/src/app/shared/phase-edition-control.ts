@@ -35,7 +35,7 @@ import { PhaseEditionActions } from './phase-edition-actions';
                 <span class="phase-edition-depuis">{{ depuis() }}</span>
               } @else if (!lectureSeule()) {
                 <button matButton type="button" [disabled]="actions.busy()" (click)="change(etape)">
-                  <ng-container i18n="@@phase.passer">Passer en {{ label(etape) }}</ng-container>
+                  <ng-container i18n="@@phase.passer">Passer à « {{ label(etape) }} »</ng-container>
                 </button>
               }
             </li>

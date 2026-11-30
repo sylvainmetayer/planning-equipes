@@ -59,7 +59,9 @@ describe('PhaseEditionActions', () => {
 
     expect(await actions.changePhase('CALCUL')).toBe(true);
 
-    expect(confirm.ask.mock.calls[0][0].title).toBe("Passer l'édition en phase « Calcul » ?");
+    expect(confirm.ask.mock.calls[0][0].title).toBe(
+      "Passer l'édition en phase « Prêt à calculer » ?",
+    );
     expect(confirm.ask.mock.calls[0][0].message).toContain('figés');
     expect(api.setPhase).toHaveBeenCalledWith('CALCUL');
     expect(editionStore.reload).toHaveBeenCalledOnce();

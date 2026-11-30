@@ -6,7 +6,7 @@ Le type d'événement change les priorités : voir [un planning de festival](/pl
 
 ## Avant de commencer
 
-- Choisissez l'édition de travail dans la barre d'édition, au-dessus de chaque page. Deux onglets du navigateur peuvent travailler sur deux éditions à la fois sans jamais les mélanger. Pour en créer une : [Enchaîner les éditions](enchainer-les-editions.md).
+- Choisissez l'édition de travail par son nom, dans la barre du haut de chaque page. Deux onglets du navigateur peuvent travailler sur deux éditions à la fois sans jamais les mélanger. Pour en créer une : [Enchaîner les éditions](enchainer-les-editions.md).
 - Sur une édition vide, l'accueil propose un bloc « Démarrer » : importer un fichier, repartir d'une édition précédente ou charger un exemple. Avec un tableur de bénévoles ou une édition à reprendre, [Importer et exporter des fichiers](importer-exporter.md) évite la saisie à la main.
 
 ## Créer vos typologies
@@ -29,7 +29,7 @@ Les **lieux** sont les emplacements géolocalisés rattachés aux stands, pour �
 2. Renseignez au moins une typologie, les effectifs minimum et maximum, et si le stand est réservé aux majeurs. Les indicateurs *premium* et *effort* se règlent dans la fiche.
 3. Réglez ses horaires dans sa fiche : modèle récurrent et plages datées ([Construire le calendrier et les horaires](calendrier-et-horaires.md#régler-les-horaires-douverture-des-stands)). Chaque fenêtre d'ouverture peut nommer son propre effectif, pour un stand qui n'a pas le même besoin le matin, l'après-midi et en nocturne.
 
-La fiche d'un stand réunit aussi ses sièges après calcul et l'historique de ses modifications. Ses horaires se copient sur un autre stand depuis sa fiche, ou sur toute une sélection par la modification en masse. Pendant un calcul, ou quand les stands sont figés (phase *Calcul*, ou *Publiée* sans déblocage), la fiche se lit sans rien pouvoir écrire, un bandeau disant pourquoi.
+La fiche d'un stand réunit aussi ses sièges après calcul et l'historique de ses modifications. Ses horaires se copient sur un autre stand depuis sa fiche, ou sur toute une sélection par la modification en masse. Pendant un calcul, ou quand les stands sont figés (phase *Prêt à calculer*, ou *Publiée* sans déblocage), la fiche se lit sans rien pouvoir écrire, un bandeau disant pourquoi.
 
 ## Ce que l'application vous signale à la saisie
 
@@ -37,7 +37,7 @@ La fiche d'un stand réunit aussi ses sièges après calcul et l'historique de s
 
 ## Changer de phase quand la préparation est terminée
 
-Une édition avance par phases : Préparation, Calcul, Publiée, Terminée. En Préparation, tout se modifie. Dès Calcul, le référentiel est figé : stands, créneaux, typologies, emplacements et compétences des animateurs ne se modifient plus par aucun chemin (formulaire, modification en masse, import, assistant), et les champs figés s'affichent en lecture seule avec un cadenas.
+Une édition avance par phases : Préparation, Prêt à calculer, Publiée, Terminée. En Préparation, tout se modifie. Dès « Prêt à calculer », le référentiel est figé : stands, créneaux, typologies, emplacements et compétences des animateurs ne se modifient plus par aucun chemin (formulaire, modification en masse, import, assistant), et les champs figés s'affichent en lecture seule avec un cadenas.
 
 Pour changer de phase, ouvrez l'accueil (ligne « Phase de l'édition ») ou Administrer › Éditions : les quatre phases y sont côte à côte, et chaque changement demande une confirmation qui dit ce que la nouvelle phase fige ou ouvre. Tout retour en arrière est permis : repasser en Préparation rouvre le référentiel, et l'application rappelle si le planning est déjà publié.
 

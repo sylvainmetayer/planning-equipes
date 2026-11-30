@@ -66,8 +66,8 @@ export class GelInvitation {
       return;
     }
     this.notifications.notify({
-      title: $localize`:@@gel.invitation.titre:Passer l'édition en phase Calcul ?`,
-      message: $localize`:@@gel.invitation.resolution:Un planning est calculé : une retouche des stands ou des créneaux le rendrait obsolète. La phase Calcul les fige.`,
+      title: $localize`:@@gel.invitation.titre:Passer l'édition en phase « Prêt à calculer » ?`,
+      message: $localize`:@@gel.invitation.resolution:Un planning est calculé : une retouche des stands ou des créneaux le rendrait obsolète. La phase « Prêt à calculer » les fige.`,
       variant: 'info',
       timeout: 0,
       lien: {
