@@ -142,7 +142,7 @@ Les secrets ne se relisent jamais : le secret HMAC est dans la réponse de l'app
 
 ## Exports
 
-La génération se fait côté serveur. Le planning est envoyé dans le corps de la requête (`POST /api/planning/export/pdf/animateur/{animateurId}`, `.../ics/animateur/{animateurId}`, `.../pdf/all`, `.../ics/all`, `.../bundle/all`), **sauf l'export global** `GET /api/planning/export/pdf/global` : un planning de la taille de l'événement pèse plusieurs mégaoctets en JSON, que l'appelant n'a pas à téléverser, cet export lit donc la même source que les calendriers. L'envoi par courriel est le renvoi individuel `POST /api/planning/envoi/animateur/{animateurId}` ; l'envoi collectif est la publication ([API de publication](api-planning-et-publication.md)). Formats et archive de fin d'événement : [exports et archives](exports-et-archives.md).
+La génération se fait côté serveur. Le planning est envoyé dans le corps de la requête (`POST /api/planning/export/pdf/animateur/{animateurId}`, `.../ics/animateur/{animateurId}`, `.../pdf/all`, `.../ics/all`, `.../bundle/all`), **sauf l'export global** `GET /api/planning/export/pdf/global` et les deux archives `GET /api/planning/export/pdf/all` et `GET /api/planning/export/bundle/all` (mêmes chemins, sans corps) : un planning de la taille de l'événement pèse plusieurs mégaoctets en JSON, que l'appelant n'a pas à téléverser, ces exports lisent donc la même source que les calendriers. L'envoi par courriel est le renvoi individuel `POST /api/planning/envoi/animateur/{animateurId}` ; l'envoi collectif est la publication ([API de publication](api-planning-et-publication.md)). Formats et archive de fin d'événement : [exports et archives](exports-et-archives.md).
 
 ## Sauvegarde automatique
 

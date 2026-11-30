@@ -145,7 +145,7 @@ Secrets are never read back: the HMAC secret is in the response of the call that
 
 ## Exports
 
-Generation is server-side. The planning is sent in the request body (`POST /api/planning/export/pdf/animateur/{animateurId}`, `.../ics/animateur/{animateurId}`, `.../pdf/all`, `.../ics/all`, `.../bundle/all`), **except the global export** `GET /api/planning/export/pdf/global`: an event-sized planning weighs several megabytes in JSON, which the caller need not upload, so this export reads the same source as the calendars. Mail sending is the individual resend `POST /api/planning/envoi/animateur/{animateurId}`; the collective send is the publication ([publication API](api-planning-et-publication.md)). Formats and end-of-event archive: [exports and archives](exports-et-archives.md).
+Generation is server-side. The planning is sent in the request body (`POST /api/planning/export/pdf/animateur/{animateurId}`, `.../ics/animateur/{animateurId}`, `.../pdf/all`, `.../ics/all`, `.../bundle/all`), **except the global export** `GET /api/planning/export/pdf/global` and the two archives `GET /api/planning/export/pdf/all` and `GET /api/planning/export/bundle/all` (same paths, no body): an event-sized planning weighs several megabytes in JSON, which the caller need not upload, so these exports read the same source as the calendars. Mail sending is the individual resend `POST /api/planning/envoi/animateur/{animateurId}`; the collective send is the publication ([publication API](api-planning-et-publication.md)). Formats and end-of-event archive: [exports and archives](exports-et-archives.md).
 
 ## Automatic backup
 

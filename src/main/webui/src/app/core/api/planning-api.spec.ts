@@ -82,7 +82,7 @@ describe('PlanningApi', () => {
   it('names the file and the content type of every download', async () => {
     await planning.exportScenario();
     await planning.exportGlobalPdf();
-    await planning.exportBundle(PLANNING);
+    await planning.exportBundle();
 
     expect(api.downloadGet).toHaveBeenNthCalledWith(
       1,
@@ -96,11 +96,10 @@ describe('PlanningApi', () => {
       'planning-global.pdf',
       'application/pdf',
     );
-    expect(api.downloadPost).toHaveBeenNthCalledWith(
-      1,
+    expect(api.downloadGet).toHaveBeenNthCalledWith(
+      3,
       '/api/planning/export/bundle/all',
       'planning.zip',
-      PLANNING,
       'application/zip',
     );
   });
@@ -108,12 +107,11 @@ describe('PlanningApi', () => {
   // The double-sided sheet is the same archive route, asked for by its format: the
   // organisation prints one page per person instead of five.
   it('asks the double-sided-sheet layout by its format parameter', async () => {
-    await planning.exportFeuilles(PLANNING);
+    await planning.exportFeuilles();
 
-    expect(api.downloadPost).toHaveBeenCalledWith(
+    expect(api.downloadGet).toHaveBeenCalledWith(
       '/api/planning/export/pdf/all?feuille=true',
       'planning-feuilles.zip',
-      PLANNING,
       'application/zip',
     );
   });

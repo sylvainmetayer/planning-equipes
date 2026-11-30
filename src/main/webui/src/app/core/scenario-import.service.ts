@@ -68,7 +68,12 @@ export class ScenarioImportService {
     if (!(await this.confirmerImport(source, target))) {
       return { status: 'cancelled', result: null };
     }
-    const result = await this.lancerImport(source);
+    let result: ImportScenarioResult | null;
+    try {
+      result = await this.lancerImport(source);
+    } catch (error) {
+      throw await this.apresEchec(error);
+    }
     await this.rechargerApresImport();
     this.signalerAvertissements(result);
     await this.proposerBascule(result);
@@ -113,6 +118,20 @@ export class ScenarioImportService {
       this.signalerFichierInvalide(error);
       throw error;
     }
+  }
+
+  /**
+   * The import is not atomic: a failure in the middle leaves the edition half
+   * written. Every store is read again, so no screen keeps showing the old
+   * edition over what is now in the database, and the message says so and
+   * where the way back is — the copy of the plan taken before the import.
+   */
+  private async apresEchec(error: unknown): Promise<Error> {
+    await this.rechargerApresImport().catch(() => undefined);
+    return new Error(
+      `${errorMessage(error)} — ` +
+        $localize`:@@dataSetup.importInterrompu:Si l'import s'est interrompu, une partie des données est peut-être déjà écrite. Les écrans sont relus ; la copie du plan prise avant l'import se remet en place par l'API (« Repartir d'une édition »).`,
+    );
   }
 
   /** What the conversion of an older file format dropped: said, never silent. */

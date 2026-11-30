@@ -603,10 +603,12 @@ public final class CatalogueActions {
         route("MesuresEditionResource#deleteIndicator", KPI_SUPPRIME);
 
         route("PlanningExportResource#exportAllPdfZip", EXPORT_PDF);
+        route("PlanningExportResource#exportAllPdfZipPersisted", EXPORT_PDF);
         route("PlanningExportResource#exportAnimateurPdf", EXPORT_PDF_ANIMATEUR);
         route("PlanningExportResource#exportAllIcsZip", EXPORT_ICS);
         route("PlanningExportResource#exportAnimateurIcs", EXPORT_ICS_ANIMATEUR);
         route("PlanningExportResource#exportAllBundleZip", EXPORT_ARCHIVE);
+        route("PlanningExportResource#exportAllBundleZipPersisted", EXPORT_ARCHIVE);
         // Downloads are GETs, and journalled all the same: a dump, an archive
         // of the referentials or a nominative CSV carries people's data, and
         // leaving with it is an act. JournalCoverageStructurelleTest holds
