@@ -257,6 +257,11 @@ describe('RailJourView', () => {
     ligneAlice.dispatchEvent(espace());
     expect(opened).toEqual(['p1', 'p4']);
     expect(ligneAlice.getAttribute('aria-keyshortcuts')).toContain('Space');
+    // Enter does the same, as on the Stand and Personne grids.
+    ligneAlice.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(opened).toEqual(['p1', 'p4', 'p4']);
+    // The name is no tab stop of its own: the rail is one.
+    expect(racine().querySelector('.rail-nom-label')!.getAttribute('tabindex')).toBe('-1');
   });
 
   it('says so on Space when the line holds no shift', async () => {

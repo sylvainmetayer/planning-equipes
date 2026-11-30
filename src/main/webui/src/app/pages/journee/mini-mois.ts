@@ -35,8 +35,9 @@ import { CaseMois, emptySeatsByDate, initialesSemaine, libelleCase, eventMonths 
   imports: [MatButtonModule, MatIconModule, MatTooltipModule],
   template: `
     <div class="mini-mois">
-      <button matIconButton type="button" [disabled]="premier()" (click)="decaler(-1)"
-              [attr.aria-label]="precedentLabel" [title]="precedentLabel">
+      <!-- data-page-precedent / -suivant: what the « < » and « > » shortcuts press (keyboard-shortcuts.service.ts). -->
+      <button matIconButton type="button" [disabled]="premier()" (click)="decaler(-1)" data-page-precedent=""
+              aria-keyshortcuts="<" [attr.aria-label]="precedentLabel" [title]="precedentLabel + ' (<)'">
         <mat-icon>chevron_left</mat-icon>
       </button>
       <button matButton type="button" class="mini-mois-bascule" (click)="basculer()"
@@ -45,11 +46,13 @@ import { CaseMois, emptySeatsByDate, initialesSemaine, libelleCase, eventMonths 
         <span class="mini-mois-titre">{{ titre() }}</span>
         <mat-icon iconPositionEnd>{{ ouvert() ? 'expand_less' : 'expand_more' }}</mat-icon>
       </button>
-      <button matIconButton type="button" [disabled]="dernier()" (click)="decaler(1)"
-              [attr.aria-label]="suivantLabel" [title]="suivantLabel">
+      <button matIconButton type="button" [disabled]="dernier()" (click)="decaler(1)" data-page-suivant=""
+              aria-keyshortcuts=">" [attr.aria-label]="suivantLabel" [title]="suivantLabel + ' (>)'">
         <mat-icon>chevron_right</mat-icon>
       </button>
     </div>
+    <!-- The day reached, said: the arrows and the shortcut change the whole page without a word otherwise. -->
+    <span class="visually-hidden" aria-live="polite">{{ titre() }}</span>
     @if (ouvert()) {
       <div id="mini-mois-panneau" class="mini-mois-panneau" tabindex="-1" (keydown.escape)="fermer()">
         @for (mois of mois(); track mois.cle) {

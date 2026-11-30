@@ -45,7 +45,7 @@
                             aria-label="Sélectionner la ligne (géré depuis Disponibilités > Covoiturage)" disabled></mat-checkbox>
             </span>
           } @else {
-            <mat-checkbox i18n-aria-label="@@bulk.selectRow" aria-label="Sélectionner la ligne"
+            <mat-checkbox i18n-aria-label="@@bulk.selectRowNamed" aria-label="Sélectionner {{ typeLabel(contrainte) + ' ' + contrainte.id }}"
                           [checked]="selection.isSelected(contrainte.id)"
                           (change)="selection.toggle(contrainte.id)"></mat-checkbox>
           }

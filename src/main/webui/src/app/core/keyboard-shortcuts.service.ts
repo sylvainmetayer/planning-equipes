@@ -35,6 +35,13 @@ const DELAI_PREFIXE_MS = 1500;
  */
 const SELECTEUR_FILTRE = 'input[data-page-filter]';
 
+/**
+ * The buttons `<` and `>` press: the previous and next of what the page walks
+ * through — the Planning page's day. Marked by the page, like the filter.
+ */
+const SELECTEUR_PRECEDENT = 'button[data-page-precedent]';
+const SELECTEUR_SUIVANT = 'button[data-page-suivant]';
+
 @Injectable({ providedIn: 'root' })
 export class KeyboardShortcutsService {
   private readonly dialog = inject(MatDialog);
@@ -149,9 +156,27 @@ export class KeyboardShortcutsService {
       case '/':
         this.focaliserFiltre(event);
         break;
+      case '<':
+      case '>':
+        this.presserBouton(event, event.key === '<' ? SELECTEUR_PRECEDENT : SELECTEUR_SUIVANT);
+        break;
       default:
         break;
     }
+  }
+
+  /**
+   * Presses the page's previous or next button, when it has one that is not
+   * disabled: a page without one keeps the key, as a page without a filter
+   * keeps `/`.
+   */
+  private presserBouton(event: KeyboardEvent, selecteur: string): void {
+    const bouton = document.querySelector<HTMLButtonElement>(selecteur);
+    if (!bouton || bouton.disabled) {
+      return;
+    }
+    event.preventDefault();
+    bouton.click();
   }
 
   /**

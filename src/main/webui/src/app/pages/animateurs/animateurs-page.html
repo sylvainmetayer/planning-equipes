@@ -136,7 +136,7 @@
                         (change)="selection.toggleAll()"></mat-checkbox>
         </th>
         <td mat-cell *matCellDef="let animateur">
-          <mat-checkbox i18n-aria-label="@@bulk.selectRow" aria-label="Sélectionner la ligne"
+          <mat-checkbox i18n-aria-label="@@bulk.selectRowNamed" aria-label="Sélectionner {{ (animateur.prenom ?? '') + ' ' + (animateur.nom ?? '') }}"
                         [checked]="selection.isSelected(animateur.id)"
                         (change)="selection.toggle(animateur.id)"></mat-checkbox>
         </td>

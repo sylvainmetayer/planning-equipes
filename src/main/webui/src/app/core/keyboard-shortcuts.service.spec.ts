@@ -194,6 +194,27 @@ describe('KeyboardShortcutsService', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it('presses the previous or next day of the page on « < » and « > », never from a field nor a disabled one', () => {
+    start();
+    document.body.innerHTML = `
+      <button data-page-precedent disabled>précédent</button>
+      <button data-page-suivant>suivant</button>
+      <input name="nom" />
+    `;
+    const suivant = vi.fn();
+    document.querySelector('[data-page-suivant]')!.addEventListener('click', suivant);
+
+    expect(frapper('>').defaultPrevented).toBe(true);
+    expect(suivant).toHaveBeenCalledOnce();
+    // The first day: nothing before it, and the key is left alone.
+    expect(frapper('<').defaultPrevented).toBe(false);
+    // Typed in a field, it is a character.
+    const champ = document.querySelector('input') as HTMLInputElement;
+    champ.focus();
+    expect(frapper('>', { cible: champ }).defaultPrevented).toBe(false);
+    expect(suivant).toHaveBeenCalledOnce();
+  });
+
   it('submits the focused form on Ctrl+Entrée, through its own submit button', () => {
     start();
     document.body.innerHTML = `

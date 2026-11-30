@@ -28,7 +28,7 @@
 //     are plain `role="table"`, so the row's own checkbox carries the state
 //     and a live region announces the change Space makes.
 
-import { Signal, linkedSignal, signal } from '@angular/core';
+import { Injector, Signal, afterEveryRender, linkedSignal, signal } from '@angular/core';
 import { SelectionId, TableSelection } from './table-selection';
 
 /**
@@ -37,6 +37,15 @@ import { SelectionId, TableSelection } from './table-selection';
  * footer added later must not shift what "row number three" means.
  */
 export const ROW_INDEX_ATTRIBUTE = 'data-row-index';
+
+/**
+ * What a row's control is parked under while its row is not the current one:
+ * the `tabindex` it had, empty when it had none.
+ */
+const PARKED_TABINDEX = 'data-tabindex-parked';
+
+/** The controls of a row a Tab would otherwise stop on. */
+const ROW_CONTROLS = 'a[href], button, input, select, textarea, [tabindex]';
 
 /**
  * `trackBy` of a navigable table: a row is its id, not its object. The store
@@ -106,6 +115,12 @@ export interface TableNavigationOptions<TRow, TId extends SelectionId> {
   readonly open?: (row: TRow) => boolean;
   /** Speaks the new selection state of a row, since the row cannot carry it. */
   readonly announcer?: RowAnnouncer;
+  /**
+   * The page's injector: given, the controls of every row but the current one
+   * leave the tab order after each render, so Tab crosses the table in the
+   * current row's few stops instead of five per row.
+   */
+  readonly injector?: Injector;
 }
 
 /**
@@ -174,6 +189,37 @@ export class TableNavigation<TRow, TId extends SelectionId> {
         return Math.min(Math.max(lastDisplayed, 0), rows.length - 1);
       },
     });
+    if (options.injector) {
+      afterEveryRender(() => this.parkOtherRowsControls(), { injector: options.injector });
+    }
+  }
+
+  /**
+   * Takes the checkbox, the links and the menu of every row but the current
+   * one out of the tab order, and gives the current row's back the
+   * `tabindex` they had. Done on the DOM after each render: the controls are
+   * the pages' own templates and Material's, which this class does not draw.
+   */
+  parkOtherRowsControls(): void {
+    const current = this.index();
+    const rows = this.options.host().querySelectorAll<HTMLElement>(`[${ROW_INDEX_ATTRIBUTE}]`);
+    for (const row of Array.from(rows)) {
+      const isCurrent = Number(row.getAttribute(ROW_INDEX_ATTRIBUTE)) === current;
+      for (const control of Array.from(row.querySelectorAll<HTMLElement>(ROW_CONTROLS))) {
+        const parked = control.getAttribute(PARKED_TABINDEX);
+        if (isCurrent && parked !== null) {
+          if (parked === '') {
+            control.removeAttribute('tabindex');
+          } else {
+            control.setAttribute('tabindex', parked);
+          }
+          control.removeAttribute(PARKED_TABINDEX);
+        } else if (!isCurrent && parked === null) {
+          control.setAttribute(PARKED_TABINDEX, control.getAttribute('tabindex') ?? '');
+          control.setAttribute('tabindex', '-1');
+        }
+      }
+    }
   }
 
   /** Whether the row at `index` is the one the table offers to Tab. */

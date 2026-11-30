@@ -455,7 +455,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   by its title, focus moved to it and given back on close — to the cell drawn
   in the opener's place, found by its `data-siege-cle`, when a gesture re-read
   the plan meanwhile —, Escape handled on the panel itself; on the rail, whose
-  shift labels are out of the tab order, Space on a line opens it): two
+  shift labels and names are out of the tab order, Enter or Space on a line
+  opens it; the table is one tab stop too, its names, free seats and stands
+  walked by the arrows): two
   « et si » gestures, reads a lecteur makes too — « Simuler un changement »
   (the repair suggestions of `GET /api/postes/{id}/suggestions`, « Vers un
   autre siège… » through the move dialog scored by `GET …/simulation`, the
@@ -634,7 +636,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `table-selection.ts` — multi-row selection of those pages, always intersected
   with the displayed rows; `table-navigation.ts` — their keyboard navigation
   (roving tabindex over the rows: arrows, Home/End, Enter to open, Space to
-  tick), local to a table and never a `document` listener. **The way in is the
+  tick; given the page's injector, the controls of every row but the current
+  one leave the tab order after each render), local to a table and never a
+  `document` listener. **The way in is the
   quick filter**: arrow down from `table-filter.ts` calls `focusCurrent()` on
   the page's navigation. A roving tabindex is invisible — the row carrying
   `tabindex="0"` sits behind the "select all" checkbox and one stop per
@@ -682,7 +686,9 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   palette), `g`+letter (navigation — a letter of the destination's label,
   its initial wherever it was free: `g s` the solver, `g a` Aujourd'hui, `g n`
   the animateurs, `g g` the home), `/`
-  (the page's filter, marked by `data-page-filter`), `?` (the shortcut list,
+  (the page's filter, marked by `data-page-filter`), `<` and `>` (the page's
+  previous and next — the Planning page's day —, buttons marked
+  `data-page-precedent` / `data-page-suivant`), `?` (the shortcut list,
   the `g`+letter table included) and Ctrl+Enter (submit the active form) all
   go through `core/keyboard-shortcuts.service.ts`; its destinations are read
   from `shell/nav-groups.ts` — the menu in its order on an empty query, the

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   model,
@@ -9,7 +10,6 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -201,7 +201,6 @@ export function tableauJour(day: DayCard, garde: (ligne: StandLine) => boolean):
   selector: 'app-calendar-day-vue',
   imports: [
     FormsModule,
-    NgTemplateOutlet,
     MatButtonModule,
     MatCheckboxModule,
     MatIconModule,
@@ -286,6 +285,107 @@ export class CalendarDayView {
         ligne.entries.some((entry) => this.isPosteVerrouille(entry.poste)));
     return tableauJour(day, garde);
   });
+
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * The table's one tab stop (roving tabindex, `planning-grille`'s model): the
+   * name, free seat or stand the focus last reached, by key — `p|` a seat,
+   * `t|` a seat of « À pourvoir », `s|` a stand. Clamped on read: a key the
+   * filters dropped falls back on the first one, so the table never leaves
+   * the tab order.
+   */
+  protected readonly navCourant = signal<string | null>(null);
+  private readonly navCles = computed(() => {
+    const tableau = this.tableau();
+    if (!tableau) {
+      return [];
+    }
+    const cles = tableau.trous.flatMap((colonne) => colonne.map((trou) => `t|${trou.posteId}`));
+    for (const ligne of tableau.lignes) {
+      cles.push(`s|${ligne.standId}`);
+      for (const cellule of ligne.cellules) {
+        for (const stand of cellule.lignes) {
+          cles.push(...stand.entries.map((entry) => `p|${entry.poste.id}`));
+          cles.push(...stand.postesLibres.map((libre) => `p|${libre.id}`));
+        }
+      }
+    }
+    return cles;
+  });
+  protected readonly cleCourante = computed(() => {
+    const cles = this.navCles();
+    const courant = this.navCourant();
+    return courant !== null && cles.includes(courant) ? courant : (cles[0] ?? null);
+  });
+
+  /** « Dupont Marie — Accueil, 10:00–12:00 »: who, where and when, not the name alone. */
+  protected nomSiege(qui: string, stand: string, heures: string): string {
+    return $localize`:@@calendarDay.siege.nom:${qui}:qui: — ${stand}:stand:, ${heures}:heures:`;
+  }
+
+  /**
+   * The arrows inside the table: left and right along a row, up and down to
+   * the same column of the next row that holds something there — else its
+   * nearest column —, Home and End to the ends of a row. Enter and Space are
+   * the buttons' and the links' own. Anything else travels on.
+   */
+  protected naviguer(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const courant = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-nav-cle]');
+    if (!courant) {
+      return;
+    }
+    const items = Array.from(
+      this.hote.nativeElement.querySelectorAll<HTMLElement>('[data-nav-cle]'),
+    );
+    const ligneDe = (item: HTMLElement): number => Number(item.dataset['navLigne']);
+    const colonneDe = (item: HTMLElement): number => Number(item.dataset['navColonne']);
+    const ligne = ligneDe(courant);
+    const deLaLigne = items.filter((item) => ligneDe(item) === ligne);
+    const rang = deLaLigne.indexOf(courant);
+    let cible: HTMLElement | undefined;
+    switch (event.key) {
+      case 'ArrowRight':
+        cible = deLaLigne[rang + 1];
+        break;
+      case 'ArrowLeft':
+        cible = deLaLigne[rang - 1];
+        break;
+      case 'Home':
+        cible = deLaLigne[0];
+        break;
+      case 'End':
+        cible = deLaLigne[deLaLigne.length - 1];
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        const lignes = [...new Set(items.map(ligneDe))];
+        const autre = lignes[lignes.indexOf(ligne) + (event.key === 'ArrowDown' ? 1 : -1)];
+        const colonne = colonneDe(courant);
+        cible = items
+          .filter((item) => ligneDe(item) === autre)
+          .reduce<HTMLElement | undefined>(
+            (meilleur, item) =>
+              meilleur === undefined ||
+              Math.abs(colonneDe(item) - colonne) < Math.abs(colonneDe(meilleur) - colonne)
+                ? item
+                : meilleur,
+            undefined,
+          );
+        break;
+      }
+      default:
+        return;
+    }
+    event.preventDefault();
+    if (cible) {
+      this.navCourant.set(cible.dataset['navCle'] ?? null);
+      cible.focus();
+    }
+  }
 
   constructor() {
     // Fire-and-forget: the padlocks are an indicator, never a reason to fail

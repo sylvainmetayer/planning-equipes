@@ -475,7 +475,42 @@ describe('CalendarDayView rendering', () => {
 
     const nom = root(fixture).querySelector('.affectation-link')!;
     expect(nom.classList).toContain('siege-ouvert');
-    expect(nom.getAttribute('aria-pressed')).toBe('true');
+    // It opens a panel, it does not toggle: no `aria-pressed`, the current seat said otherwise.
+    expect(nom.hasAttribute('aria-pressed')).toBe(false);
+    expect(nom.getAttribute('aria-current')).toBe('true');
+  });
+
+  it('is one tab stop walked by the arrows, each seat named with its stand and hours', async () => {
+    const camille = animateur('a1', 'Camille');
+    const { fixture } = mount({
+      planning: planning([poste('p1', AMBIANCE, C1, camille), poste('p2', AMBIANCE, C1, null)]),
+    });
+    await fixture.whenStable();
+    const tabulables = () =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('.jour-table [data-nav-cle]')).filter(
+        (item) => item.tabIndex === 0,
+      );
+
+    expect(tabulables()).toHaveLength(1);
+    const nom = root(fixture).querySelector<HTMLElement>('tbody .affectation-link')!;
+    expect(nom.getAttribute('aria-label')).toBe('Camille X — Loup-Garou, 10:00–12:00');
+
+    // From « À pourvoir » down to the same column of the stand's row, left to its stand, right again.
+    const premier = tabulables()[0];
+    const frapper = async (key: string) => {
+      (document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true }),
+      );
+      await fixture.whenStable();
+    };
+    premier.focus();
+    await frapper('ArrowDown');
+    expect(document.activeElement).toBe(nom);
+    await frapper('ArrowLeft');
+    expect(document.activeElement?.textContent).toContain('Loup-Garou');
+    await frapper('ArrowRight');
+    expect(document.activeElement).toBe(nom);
+    expect(tabulables()).toEqual([nom]);
   });
 
   // #712: « Affectations enregistrées en base » was a technical count, not an answer.

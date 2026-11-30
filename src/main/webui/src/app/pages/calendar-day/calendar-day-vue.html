@@ -31,6 +31,8 @@
     <p class="empty-hint" i18n="@@calendarDay.aucuneLigne">Aucune ligne ne correspond aux filtres pour cette journée.</p>
   } @else {
     <div class="table-wrapper jour-table-defilement">
+      <!-- One tab stop for the whole table: the arrows walk its names, free seats
+           and stands, Enter opens the one reached (planning-grille's model). -->
       <table class="jour-table">
         <caption class="visually-hidden" i18n="@@calendarDay.table.caption">
           Une ligne par stand, une colonne par créneau de la journée : qui tient chaque siège
@@ -46,10 +48,14 @@
           @if (tableau.sieges > 0) {
             <tr class="jour-table-a-pourvoir">
               <th scope="row" class="jour-table-stand">{{ aPourvoirLabel(tableau.sieges) }}</th>
-              @for (trous of tableau.trous; track $index) {
+              @for (trous of tableau.trous; track $index; let indexColonne = $index) {
                 <td>
                   @for (trou of trous; track trou.posteId) {
                     <button type="button" class="siege-libre" [attr.data-poste-id]="trou.posteId"
+                            data-nav-ligne="-1" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'t|' + trou.posteId"
+                            [tabindex]="cleCourante() === 't|' + trou.posteId ? 0 : -1" (focus)="navCourant.set('t|' + trou.posteId)" (keydown)="naviguer($event)"
+                            [attr.aria-current]="openSeatId() === trou.posteId ? 'true' : null"
+                            [attr.aria-label]="nomSiege(siegeLibreLabel, trou.standNom, trou.heures ?? tableau.colonnes[indexColonne].label)"
                             [class.siege-ouvert]="openSeatId() === trou.posteId" [title]="freeSeatTooltip"
                             (click)="openSeat(trou.posteId)">{{ trou.standNom }}@if (trou.heures) { · {{ trou.heures }}}</button>
                   }
@@ -59,16 +65,18 @@
           }
         </thead>
         <tbody>
-          @for (ligne of tableau.lignes; track ligne.standId) {
+          @for (ligne of tableau.lignes; track ligne.standId; let indexLigne = $index) {
             <tr>
               <th scope="row" class="jour-table-stand">
                 <a class="jour-table-stand-lien" [routerLink]="['/stands', ligne.standId]"
+                   [attr.data-nav-ligne]="indexLigne" data-nav-colonne="-1" [attr.data-nav-cle]="'s|' + ligne.standId"
+                   [tabindex]="cleCourante() === 's|' + ligne.standId ? 0 : -1" (focus)="navCourant.set('s|' + ligne.standId)" (keydown)="naviguer($event)"
                    [title]="ficheStandLabel">{{ ligne.standNom }}</a>
                 @if (ligne.emplacementNom) {
                   <span class="jour-table-emplacement">{{ ligne.emplacementNom }}</span>
                 }
               </th>
-              @for (cellule of ligne.cellules; track cellule.slot.creneauId) {
+              @for (cellule of ligne.cellules; track cellule.slot.creneauId; let indexColonne = $index) {
                 <td [class.jour-table-ferme]="cellule.lignes.length === 0">
                   @for (stand of cellule.lignes; track stand.heureDebut) {
                     <div class="day-stand" [class.empty-slot]="stand.entries.length === 0" [class.understaffed-slot]="isUnderstaffed(stand)" [class.appreciation-mismatch-slot]="hasAppreciationMismatch(stand)">
@@ -90,15 +98,26 @@
                           lock
                         </mat-icon>
                       }
+                      @let heures = heure(stand.heureDebut) + '–' + heure(stand.heureFin);
                       @for (entry of stand.entries; track entry.poste.id) {
+                        <!-- One name: its Siège panel on click, or on Enter once the arrows reach it. -->
                         <span class="affectation-glissable" [attr.data-poste-id]="entry.poste.id"
-                          ><ng-container [ngTemplateOutlet]="nomAffecte" [ngTemplateOutletContext]="{ $implicit: entry }"
-                        /></span>
+                          ><button type="button" class="affectation-link" [attr.data-siege-cle]="entry.poste.id"
+                                   [attr.data-nav-ligne]="indexLigne" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'p|' + entry.poste.id"
+                                   [tabindex]="cleCourante() === 'p|' + entry.poste.id ? 0 : -1" (focus)="navCourant.set('p|' + entry.poste.id)" (keydown)="naviguer($event)"
+                                   [class.siege-ouvert]="openSeatId() === entry.poste.id"
+                                   [attr.aria-current]="openSeatId() === entry.poste.id ? 'true' : null"
+                                   [attr.aria-label]="nomSiege(entry.label, ligne.standNom, heures)"
+                                   [title]="seatLabel" (click)="openSeat(entry.poste.id)">{{ entry.label }}</button></span>
                       }
                       @for (libre of stand.postesLibres; track libre.id) {
                         <!-- A button: the Siège panel says who could take the seat, and places them. -->
                         <button type="button" class="siege-libre" [attr.data-poste-id]="libre.id" [attr.data-siege-cle]="libre.id" [title]="freeSeatTooltip"
-                                [class.siege-ouvert]="openSeatId() === libre.id" [attr.aria-pressed]="openSeatId() === libre.id"
+                                [attr.data-nav-ligne]="indexLigne" [attr.data-nav-colonne]="indexColonne" [attr.data-nav-cle]="'p|' + libre.id"
+                                [tabindex]="cleCourante() === 'p|' + libre.id ? 0 : -1" (focus)="navCourant.set('p|' + libre.id)" (keydown)="naviguer($event)"
+                                [attr.aria-current]="openSeatId() === libre.id ? 'true' : null"
+                                [attr.aria-label]="nomSiege(siegeLibreLabel, ligne.standNom, heures)"
+                                [class.siege-ouvert]="openSeatId() === libre.id"
                                 (click)="openSeat(libre.id)">{{ siegeLibreLabel }}</button>
                       }
                     </div>
@@ -117,16 +136,3 @@
 } @else {
   <p class="empty-hint" i18n="@@calendarDay.empty">Aucune donnée de planning disponible pour le moment. Lancez une résolution depuis Planning › Calculer.</p>
 }
-
-<!-- One name of a stand line: its Siège panel on click. -->
-<ng-template #nomAffecte let-entry>
-  <button
-    type="button"
-    class="affectation-link"
-    [attr.data-siege-cle]="entry.poste.id"
-    [class.siege-ouvert]="openSeatId() === entry.poste.id"
-    [attr.aria-pressed]="openSeatId() === entry.poste.id"
-    [title]="seatLabel"
-    (click)="openSeat(entry.poste.id)"
-  >{{ entry.label }}</button>
-</ng-template>

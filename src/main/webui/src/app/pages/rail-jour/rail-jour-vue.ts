@@ -298,10 +298,10 @@ export class RailJourView {
   }
 
   protected naviguer(event: KeyboardEvent, index: number): void {
-    // Space on a line is the keyboard twin of a click on one of its shifts:
+    // Enter or Space on a line is the keyboard twin of a click on one of its shifts:
     // the label is out of the tab order, inside a track hidden from
     // assistive technology, so the line is the one way in.
-    if (event.key === ' ') {
+    if (event.key === ' ' || event.key === 'Enter') {
       const blocs = index === -1 ? this.aPourvoir().trous : this.lignesAffichees()[index]?.blocs;
       if (!blocs) {
         return;

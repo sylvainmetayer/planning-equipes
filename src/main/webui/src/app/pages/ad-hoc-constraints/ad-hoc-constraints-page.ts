@@ -184,6 +184,7 @@ export class AdHocConstraintsPage {
     selection: this.selection,
     open: (contrainte) => this.openRow(contrainte),
     announcer: inject(LiveAnnouncer),
+    injector: inject(Injector),
   });
   /** Rows kept across a reload of the store, and the focus with them. */
   protected readonly trackById = trackRowById;

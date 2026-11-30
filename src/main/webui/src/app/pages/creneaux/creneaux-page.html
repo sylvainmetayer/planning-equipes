@@ -146,7 +146,7 @@
                           (change)="selection.toggleAll()"></mat-checkbox>
           </th>
           <td mat-cell *matCellDef="let creneau">
-            <mat-checkbox i18n-aria-label="@@bulk.selectRow" aria-label="Sélectionner la ligne"
+            <mat-checkbox i18n-aria-label="@@bulk.selectRowNamed" aria-label="Sélectionner {{ creneau.date + ' ' + creneau.heureDebut + '–' + creneau.heureFin }}"
                           [checked]="selection.isSelected(creneau.id)"
                           (change)="selection.toggle(creneau.id)"></mat-checkbox>
           </td>

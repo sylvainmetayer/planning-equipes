@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ElementRef, Signal, computed, inject, signal } from '@angular/core';
+import { ElementRef, Signal, computed, inject, signal, Injector } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Params } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -246,6 +246,7 @@ export abstract class ReferenceTablePage<T> {
       selection: this.selection,
       open: (ligne: T) => this.openRow(ligne),
       announcer: inject(LiveAnnouncer),
+      injector: inject(Injector),
     });
     this.importedIds.set(readImportedIds(currentViewParams().get(IMPORTED_IDS_PARAM)));
     keepViewInQueryParams(() => ({ [IMPORTED_IDS_PARAM]: importedIdsParam(this.importedIds()) }));
