@@ -1,6 +1,6 @@
 # 0099 — Le lecteur voit sans rien écrire : un droit de compte, un refus du serveur par édition
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté ; révisé par [0135](0135-le-lecteur-ne-rencontre-aucun-refus.md) (une commande refusée est masquée, plus aucun bouton secondaire n'échoue ; les archives de PDF servies en `GET`)
 - **Date** : novembre 2026
 - **Portée** : droits des comptes, API, MCP par OAuth, exports
 - **Prolonge** : [0093](0093-connexion-par-un-fournisseur-oidc-et-secours-ferme.md) (les comptes et leurs droits), [0097](0097-mcp-par-oauth-et-rotation-de-la-cle.md) (le MCP par OAuth)

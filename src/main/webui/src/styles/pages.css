@@ -643,11 +643,27 @@ a.referentiel-nom {
   margin-top: 0.5rem;
 }
 
-/* A lecteur (ADR 0099) reads and changes nothing: the primary actions are hidden, the server refuses them anyway.
-   `.write-action` marks a secondary (tonal, text) button that writes or computes, which the rule would otherwise leave. */
-.lecture-seule mat-sidenav-content button[matButton='filled'],
-.lecture-seule mat-sidenav-content .write-action {
+/* A lecteur (ADR 0099, 0135) reads and changes nothing: every command the server would refuse is hidden, in the
+   page, its menus and its dialogs (an overlay lives outside the shell, hence the `:has`), and the banner says why.
+   The primary action is hidden as such; `.write-action` marks any other command that writes, computes or downloads
+   raw data — `npm run lecture-seule-check` lists the ones left unmarked. `data-lecteur='ouvert'` keeps a primary
+   action another right opens (the RH contacts). */
+.lecture-seule mat-sidenav-content button[matButton='filled']:not([data-lecteur='ouvert']),
+body:has(.lecture-seule)
+  .mat-mdc-dialog-container
+  button[matButton='filled']:not([data-lecteur='ouvert']),
+body:has(.lecture-seule) .write-action {
   display: none;
+}
+
+/* A lecteur's form reads (ADR 0135): the fieldset disables its native controls, and lays out nothing of its own. */
+fieldset.formulaire-lecteur {
+  display: contents;
+}
+
+/* A Material select is no native control: the disabled fieldset does not reach it. */
+fieldset.formulaire-lecteur:disabled .mat-mdc-select {
+  pointer-events: none;
 }
 
 .lecture-seule-bandeau {

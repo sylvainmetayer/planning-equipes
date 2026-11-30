@@ -30,7 +30,7 @@ import { PhaseEditionActions } from './phase-edition-actions';
         <span class="gel-notice-texte" i18n="@@gel.notice">« {{ label() }} » figé le {{ date() }} : l'édition est en phase {{ phase() }}</span>
         @if (!lectureSeule()) {
           @if (unblockable()) {
-            <button matButton type="button" class="gel-notice-lever" [disabled]="actions.busy()" (click)="unblock()"
+            <button matButton type="button" class="gel-notice-lever write-action" [disabled]="actions.busy()" (click)="unblock()"
                     i18n="@@phase.debloquer.geste">Débloquer la structure</button>
           } @else {
             <button matButton type="button" class="gel-notice-lever" (click)="openPhase()"

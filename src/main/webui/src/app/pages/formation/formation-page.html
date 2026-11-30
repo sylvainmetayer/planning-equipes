@@ -4,7 +4,7 @@
       <mat-icon>refresh</mat-icon>
       <ng-container i18n="@@common.refresh">Actualiser</ng-container>
     </button>
-    <button matButton type="button" [disabled]="chargement() || exportBusy() || !rapport()?.typologies?.length"
+    <button class="write-action" matButton type="button" [disabled]="chargement() || exportBusy() || !rapport()?.typologies?.length"
             (click)="exporter()">
       <mat-icon>download</mat-icon>
       <ng-container i18n="@@formation.export">Exporter en CSV</ng-container>

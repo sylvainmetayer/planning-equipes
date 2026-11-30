@@ -6,7 +6,8 @@
     </mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
-    <form class="form-grid" (ngSubmit)="create()">
+    <!-- Creating a link writes: the form goes with the writes for a lecteur (ADR 0135). -->
+    <form class="form-grid write-action" (ngSubmit)="create()">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label i18n="@@parametres.mural.libelle">Libellé</mat-label>
         <input matInput name="libelle" maxlength="120" required [(ngModel)]="libelle" />
@@ -113,7 +114,7 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@parametres.mural.colActions">Actions</th>
             <td mat-cell *matCellDef="let lien">
-              <button
+              <button class="write-action"
                 matIconButton
                 type="button"
                 (click)="revoquer(lien)"

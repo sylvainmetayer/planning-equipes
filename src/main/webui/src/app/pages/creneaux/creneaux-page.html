@@ -79,7 +79,7 @@
     <mat-card-subtitle i18n="@@creneaux.form.description">Chaque stand est ouvert sur chaque créneau par défaut ; les fermetures se déclarent depuis la fiche du stand.</mat-card-subtitle>
   </mat-card-header>
   <mat-card-actions class="card-actions">
-    <button matButton type="button" [matMenuTriggerFor]="generateur">
+    <button class="write-action" matButton type="button" [matMenuTriggerFor]="generateur">
       <mat-icon>auto_awesome</mat-icon>
       <ng-container i18n="@@calendrier.generateur">Générer des créneaux</ng-container>
       <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
@@ -103,14 +103,14 @@
         <mat-icon>repeat</mat-icon>
         <span i18n="@@calendrier.generateur.recurrence">Depuis un motif récurrent</span>
       </button>
-      <button mat-menu-item type="button" [disabled]="editingLocked()" (click)="reconnaitre()"
+      <button class="write-action" mat-menu-item type="button" [disabled]="editingLocked()" (click)="reconnaitre()"
               i18n-matTooltip="@@gabarits.reconnaitre.tooltip"
               matTooltip="Lit les gabarits que les créneaux actuels impliquent : chaque date aux mêmes vacations est la même journée.">
         <mat-icon>auto_fix_high</mat-icon>
         <span i18n="@@gabarits.reconnaitre.action">Reconnaître les gabarits depuis les créneaux</span>
       </button>
     </mat-menu>
-    <button matButton type="button" [disabled]="gridLocked()" (click)="openCreate()">
+    <button class="write-action" matButton type="button" [disabled]="gridLocked()" (click)="openCreate()">
       <mat-icon>add</mat-icon>
       <ng-container i18n="@@creneaux.ajouterUn">Ajouter un créneau</ng-container>
     </button>

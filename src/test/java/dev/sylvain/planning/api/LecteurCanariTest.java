@@ -19,6 +19,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.response.Response;
 import jakarta.inject.Inject;
+import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -26,7 +27,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * The canary net of the lecteur right (ADR 0099): a lecteur of {@code E1} calls
@@ -159,6 +164,58 @@ class LecteurCanariTest {
         assertThat(lues).as("routes lues").isGreaterThan(50);
     }
 
+    /** The PDFs of an archive, as the text of their pages, in one string. */
+    private static String pdfTexts(byte[] zip) throws Exception {
+        StringBuilder texts = new StringBuilder();
+        try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
+                if (entry.getName().endsWith(".pdf")) {
+                    PdfReader reader = new PdfReader(in.readAllBytes());
+                    PdfTextExtractor extractor = new PdfTextExtractor(reader);
+                    for (int page = 1; page <= reader.getNumberOfPages(); page++) {
+                        texts.append(extractor.getTextFromPage(page)).append('\n');
+                    }
+                }
+            }
+        }
+        return texts.toString();
+    }
+
+    @Test
+    void theArchivesRenderedForALecteurCarryNoEspaceLink() throws Exception {
+        Tokened tokened = tokenedAnimateur();
+        try {
+            String lecteur = bearer(RoleHabilitation.LECTEUR, "E1");
+            String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
+            for (String archive : List.of("/api/planning/export/pdf/all", "/api/planning/export/bundle/all")) {
+                byte[] pourLecteur = given().header("X-Edition-Id", "E1")
+                        .header("Authorization", lecteur)
+                        .get(archive)
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .asByteArray();
+                String texteLecteur = pdfTexts(pourLecteur);
+                assertThat(texteLecteur).as(archive).contains("Jeton");
+                assertThat(texteLecteur).as(archive).doesNotContain(tokened.token());
+                assertThat(new String(pourLecteur, java.nio.charset.StandardCharsets.ISO_8859_1))
+                        .as(archive)
+                        .doesNotContain(tokened.token());
+
+                byte[] pourOrganisateur = given().header("X-Edition-Id", "E1")
+                        .header("Authorization", organisateur)
+                        .get(archive)
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .asByteArray();
+                assertThat(pdfTexts(pourOrganisateur)).as(archive).contains(tokened.token());
+            }
+        } finally {
+            editionContext.executeIn("E1", () -> referenceData.deleteAnimateur(tokened.id()));
+        }
+    }
+
     @Test
     void theReadsAndTheRendersStayOpenAndTheRawExportsAreClosed() {
         String lecteur = bearer(RoleHabilitation.LECTEUR, "E1");
@@ -183,6 +240,15 @@ class LecteurCanariTest {
                             .statusCode())
                     .as(fermee)
                     .isEqualTo(403);
+        }
+        // The archives of Diffuser › Documents, rendered from the persisted plan, are PDF too.
+        for (String archive : List.of("/api/planning/export/bundle/all", "/api/planning/export/pdf/all")) {
+            assertThat(given().header("X-Edition-Id", "E1")
+                            .header("Authorization", lecteur)
+                            .get(archive)
+                            .statusCode())
+                    .as(archive)
+                    .isNotEqualTo(403);
         }
         // A render passes the filter (it answers 400: no body to render, not 403).
         assertThat(given().header("X-Edition-Id", "E1")

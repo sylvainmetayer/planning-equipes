@@ -70,6 +70,7 @@ import { GelNotice } from '../../shared/gel-notice';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { creneauName } from '../../core/reference-labels';
 import { SolverJobService } from '../../core/solver-job.service';
+import { SessionStore } from '../../core/session.store';
 import { TableNavigation, trackRowById } from '../../core/table-navigation';
 import { TableSelection } from '../../core/table-selection';
 import {
@@ -152,9 +153,11 @@ export class CreneauxPage implements OnInit {
   /** Editing is disabled while a solve/analysis runs, to avoid corrupting the data it reads. */
   protected readonly editingLocked = this.jobs.editingLocked;
   private readonly gel = injectGelReferentiel();
+  /** A lecteur (ADR 0135) opens no form and pastes nothing. */
+  private readonly lectureSeule = inject(SessionStore).lectureSeule;
   /** Creating, deleting or generating créneaux is what a CRENEAUX freeze refuses (ADR 0052). */
   protected readonly gridLocked = computed(
-    () => this.editingLocked() || this.gel.isFrozen('CRENEAUX'),
+    () => this.editingLocked() || this.gel.isFrozen('CRENEAUX') || this.lectureSeule(),
   );
 
   private readonly problemes = inject(ProblemesStore);
@@ -290,7 +293,7 @@ export class CreneauxPage implements OnInit {
    * long as it is, and one snack bar per keystroke would only repeat it.</p>
    */
   private ouvrirLigne(creneau: Creneau): boolean {
-    if (this.editingLocked()) {
+    if (this.editingLocked() || this.lectureSeule()) {
       return false;
     }
     this.edit(creneau);

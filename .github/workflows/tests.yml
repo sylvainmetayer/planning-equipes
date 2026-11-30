@@ -663,6 +663,11 @@ jobs:
       - name: Réglages avancés check
         run: npm run reglages-avances-check
 
+      # Un lecteur ne rencontre aucun refus du serveur en cliquant (ADR 0135) :
+      # chaque commande qui écrit porte le marqueur qui la masque.
+      - name: Lecture seule check
+        run: npm run lecture-seule-check
+
       # Un cliquet, pas une barrière : la règle s'applique aux **lignes** que la
       # branche écrit, pas au dépôt entier. Le solde — 589 noms et 240 blocs de
       # commentaire, chiffré dans #425 — se paie au fil des passages, sans

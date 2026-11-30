@@ -71,7 +71,7 @@
               <mat-label i18n="@@consignes.form.fenetre.fin">Fin (vide : minuit)</mat-label>
               <input matInput type="time" [name]="'fenetre-fin-' + $index" [ngModel]="fenetre.fin" (ngModelChange)="patchFenetre($index, { fin: $event })" />
             </mat-form-field>
-            <button matIconButton type="button" (click)="retirerFenetre($index)"
+            <button class="write-action" matIconButton type="button" (click)="retirerFenetre($index)"
                     i18n-matTooltip="@@consignes.form.fenetre.retirer" matTooltip="Retirer cette fenêtre"
                     i18n-aria-label="@@consignes.form.fenetre.retirer" aria-label="Retirer cette fenêtre">
               <mat-icon>close</mat-icon>
@@ -79,7 +79,7 @@
           </li>
         }
       </ul>
-      <button matButton type="button" (click)="addWindow()">
+      <button class="write-action" matButton type="button" (click)="addWindow()">
         <mat-icon>add</mat-icon>
         <ng-container i18n="@@consignes.form.fenetre.ajouter">Ajouter une fenêtre</ng-container>
       </button>
@@ -156,7 +156,7 @@
             <mat-label i18n="@@consignes.form.masse.effectif">Effectif</mat-label>
             <input matInput name="bulkEffectif" type="number" min="1" [ngModel]="bulkEffectif()" (ngModelChange)="bulkEffectif.set($event)" />
           </mat-form-field>
-          <button matButton="tonal" type="button" [disabled]="!canApplyBulk()" (click)="applyBulk()"
+          <button class="write-action" matButton="tonal" type="button" [disabled]="!canApplyBulk()" (click)="applyBulk()"
                   i18n-matTooltip="@@consignes.form.masse.tooltip" matTooltip="Sur les stands cochés affichés ; un champ vide ne change rien">
             <mat-icon>playlist_add_check</mat-icon>
             <ng-container i18n="@@consignes.form.masse.appliquer">Appliquer à la sélection</ng-container>
@@ -199,7 +199,7 @@
                           <input matInput type="number" min="1" [name]="stand.standId + '-effectif-' + $index" [placeholder]="'' + stand.effectifHerite"
                                  [ngModel]="fenetre.effectif" (ngModelChange)="onEffectif(stand, $index, $event)" />
                         </mat-form-field>
-                        <button matIconButton type="button" (click)="retirerFenetreStand(stand, $index)"
+                        <button class="write-action" matIconButton type="button" (click)="retirerFenetreStand(stand, $index)"
                                 i18n-matTooltip="@@consignes.form.fenetre.retirer" matTooltip="Retirer cette fenêtre"
                                 i18n-aria-label="@@consignes.form.fenetre.retirer" aria-label="Retirer cette fenêtre">
                           <mat-icon>close</mat-icon>
@@ -208,7 +208,7 @@
                     }
                   </ul>
                   <div class="consigne-stand-actions">
-                    <button matButton type="button" (click)="addStandWindow(stand)">
+                    <button class="write-action" matButton type="button" (click)="addStandWindow(stand)">
                       <mat-icon>add</mat-icon>
                       <ng-container i18n="@@consignes.form.fenetre.ajouter">Ajouter une fenêtre</ng-container>
                     </button>

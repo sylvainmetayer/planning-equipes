@@ -43,7 +43,7 @@
               @for (droit of inForce(compte); track droit.id) {
                 <li>
                   {{ rightLabel(droit) }}
-                  <button matIconButton type="button" [disabled]="busy()" (click)="retirer(compte, droit)"
+                  <button class="write-action" matIconButton type="button" [disabled]="busy()" (click)="retirer(compte, droit)"
                           aria-label="Retirer le droit « {{ rightLabel(droit) }} » de {{ compte.nom || compte.email }}"
                           i18n-aria-label="@@comptes.retirer.label">
                     <mat-icon>close</mat-icon>
@@ -54,7 +54,7 @@
               }
             </ul>
             <div class="comptes-actions">
-              <button matButton type="button" [disabled]="busy()" (click)="openGrant(compte)"
+              <button class="write-action" matButton type="button" [disabled]="busy()" (click)="openGrant(compte)"
                       [id]="'comptes-accorder-' + compte.id"
                       [attr.aria-expanded]="grantFor() === compte.id"
                       [attr.aria-controls]="'comptes-octroi-' + compte.id">
@@ -71,7 +71,7 @@
                   }
                 </button>
               }
-              <button matButton type="button" [disabled]="busy() || own(compte)" (click)="toggle(compte)">
+              <button class="write-action" matButton type="button" [disabled]="busy() || own(compte)" (click)="toggle(compte)">
                 @if (compte.desactiveLe) {
                   <ng-container i18n="@@comptes.reactiver">Réactiver</ng-container>
                 } @else {

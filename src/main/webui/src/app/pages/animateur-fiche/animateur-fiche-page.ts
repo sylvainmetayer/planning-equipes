@@ -113,6 +113,7 @@ import { espaceUrl } from '../../core/app-links';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
+import { SessionStore } from '../../core/session.store';
 
 /** The levels the inline editor offers, « aucune » included. */
 const NIVEAUX: readonly (NiveauCompetence | null)[] = [null, 'DEBUTANT', 'AUTONOME', 'REFERENT'];
@@ -174,6 +175,8 @@ interface FreedSeatLine {
 export class AnimateurFichePage implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
+  /** A lecteur: the server masks the espace token (ADR 0099), so there is no link to show or copy. */
+  protected readonly lectureSeule = inject(SessionStore).lectureSeule;
   private readonly animateursApi = inject(AnimateursApi);
   private readonly planningApi = inject(PlanningApi);
   private readonly postesApi = inject(PostesApi);
@@ -214,6 +217,10 @@ export class AnimateurFichePage implements OnInit {
   );
 
   protected readonly editingLocked = this.jobs.editingLocked;
+  /** The competences read for a lecteur (ADR 0135), as they do during a solve. */
+  protected readonly competencesLocked = computed(
+    () => this.editingLocked() || this.lectureSeule(),
+  );
 
   protected readonly fullName = computed(() => {
     const animateur = this.profile()?.animateur;

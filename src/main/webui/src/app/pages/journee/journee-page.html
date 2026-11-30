@@ -78,7 +78,7 @@
       <mat-icon inline aria-hidden="true">campaign</mat-icon>
       <span>{{ etat }}</span>
       @if (!lectureSeule()) {
-        <a matButton routerLink="/publication" [queryParams]="{ jour: dateCourante() }" i18n="@@planning.publication.publier">Publier</a>
+        <a class="write-action" matButton routerLink="/publication" [queryParams]="{ jour: dateCourante() }" i18n="@@planning.publication.publier">Publier</a>
       }
     </p>
   }
@@ -170,7 +170,7 @@
     </a>
     @if (axe() === 'jour' && dateCourante(); as jour) {
       @if (peutPoserConsigne()) {
-        <a mat-menu-item routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: jour, nouvelle: '1' }">
+        <a class="write-action" mat-menu-item routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: jour, nouvelle: '1' }">
           <mat-icon>gavel</mat-icon>
           <span i18n="@@journee.consigne.poser">Poser une consigne sur cette journée</span>
         </a>

@@ -87,7 +87,7 @@
       <ng-container matColumnDef="actions" stickyEnd>
         <th mat-header-cell scope="col" *matHeaderCellDef i18n-aria-label="@@common.actions" aria-label="Actions"></th>
         <td mat-cell *matCellDef="let emplacement" class="row-actions">
-          <app-row-menu [name]="emplacement.nom || emplacement.id" [editDisabled]="editingLocked()"
+          <app-row-menu [consultable]="true" [name]="emplacement.nom || emplacement.id" [editDisabled]="editingLocked()"
                         [duplicateDisabled]="creationLocked()" [removeDisabled]="creationLocked()"
                         (edit)="edit(emplacement)" (duplicate)="duplicate(emplacement)" (remove)="remove(emplacement)">
             <button mat-menu-item type="button" (click)="consult(emplacement)">

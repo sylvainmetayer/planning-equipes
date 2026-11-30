@@ -91,7 +91,7 @@
             <mat-icon>directions_car</mat-icon>
             <span i18n="@@dispo.covoiturage.valider">Valider l'arrivée groupée</span>
           </button>
-          <button matButton [disabled]="decisionEnCours() === carpool.id" (click)="setCarpoolAside(carpool)">
+          <button class="write-action" matButton [disabled]="decisionEnCours() === carpool.id" (click)="setCarpoolAside(carpool)">
             <mat-icon>close</mat-icon>
             <span i18n="@@dispo.covoiturage.ecarter">Écarter</span>
           </button>
@@ -203,7 +203,7 @@
             <mat-icon>check</mat-icon>
             <span i18n="@@dispo.appliquer">Appliquer</span>
           </button>
-          <button matButton [disabled]="editingLocked() || lotEnCours() || decisionEnCours() === declaration.id" (click)="refuser(declaration)">
+          <button class="write-action" matButton [disabled]="editingLocked() || lotEnCours() || decisionEnCours() === declaration.id" (click)="refuser(declaration)">
             <mat-icon>close</mat-icon>
             <span i18n="@@dispo.refuser">Refuser</span>
           </button>

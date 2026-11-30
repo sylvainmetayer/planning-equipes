@@ -127,7 +127,7 @@
           <mat-icon>save</mat-icon>
           <ng-container i18n="@@common.save">Enregistrer</ng-container>
         </button>
-        <button matButton="outlined" type="button" [disabled]="testRunning() || !etat.serviceEnabled" (click)="tester()">
+        <button class="write-action" matButton="outlined" type="button" [disabled]="testRunning() || !etat.serviceEnabled" (click)="tester()">
           <mat-icon>cloud_sync</mat-icon>
           <ng-container i18n="@@parametres.meteo.tester">Tester maintenant</ng-container>
         </button>

@@ -18,7 +18,7 @@ import { ImportDialog, ImportDialogData } from './import-dialog';
   selector: 'app-import-button',
   imports: [MatButtonModule, MatIconModule],
   template: `
-    <button matButton type="button" [disabled]="disabled()" (click)="open()">
+    <button class="write-action" matButton type="button" [disabled]="disabled()" (click)="open()">
       <mat-icon>upload_file</mat-icon>
       <ng-container i18n="@@importButton.label">Importer</ng-container>
     </button>

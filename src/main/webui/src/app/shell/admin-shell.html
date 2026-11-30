@@ -102,13 +102,13 @@
       <mat-icon aria-hidden="true">lock_open</mat-icon>
       <span i18n="@@editionActuelle.debloquee">Structure débloquée : stands, créneaux, typologies et lieux se modifient. La publication suivante la refige.</span>
       @if (!lectureSeule()) {
-        <button matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
+        <button class="write-action" matButton type="button" [disabled]="phaseActions.busy()" (click)="refiger()"
                 i18n="@@phase.refiger.geste">Refiger</button>
       }
     </div>
   }
   @if (lectureSeule() && editions.courant(); as edition) {
-    <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Vous consultez « {{ edition.nom }} » en lecture seule : rien ne s'y modifie ni ne s'y calcule.</p>
+    <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Vous consultez « {{ edition.nom }} » en lecture seule : rien ne s'y modifie ni ne s'y calcule, et les commandes qui le feraient sont masquées.</p>
   }
 </header>
 

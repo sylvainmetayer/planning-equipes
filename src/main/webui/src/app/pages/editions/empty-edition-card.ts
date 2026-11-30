@@ -56,7 +56,7 @@ export const CLEAR_KEYWORD = 'VIDER';
       <mat-card-actions class="card-actions">
         <button
           matButton="outlined"
-          class="danger-action"
+          class="danger-action write-action"
           [disabled]="solverBusy() || resetting() || gel.anyFrozen()"
           (click)="empty()"
         >

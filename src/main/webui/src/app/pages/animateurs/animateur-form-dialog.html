@@ -78,7 +78,7 @@
         <ng-container i18n="@@animateurs.appreciation.grille">Saisir dans la grille (ligne pré-filtrée)</ng-container>
       </button>
     } @else if (competencesEditable()) {
-      <button matButton type="button" [disabled]="allTypologiesTaken() || editingLocked()" (click)="addCompetence()">
+      <button class="write-action" matButton type="button" [disabled]="allTypologiesTaken() || editingLocked()" (click)="addCompetence()">
         <mat-icon>add</mat-icon>
         <ng-container i18n="@@animateurs.appreciation.add">Ajouter une compétence</ng-container>
       </button>
@@ -105,7 +105,7 @@
             }
           </mat-select>
         </mat-form-field>
-        <button matIconButton type="button" class="danger-action" [disabled]="editingLocked()" (click)="removeCompetence($index)"
+        <button matIconButton type="button" class="danger-action write-action" [disabled]="editingLocked()" (click)="removeCompetence($index)"
                 i18n-matTooltip="@@animateurs.appreciation.remove" matTooltip="Retirer cette compétence"
                 i18n-aria-label="@@animateurs.appreciation.remove" aria-label="Retirer cette compétence">
           <mat-icon>delete</mat-icon>
@@ -166,7 +166,7 @@
       <mat-label i18n="@@animateurs.indispo.au">au</mat-label>
       <input matInput name="rangeEnd" type="date" [ngModel]="rangeEnd()" (ngModelChange)="rangeEnd.set($event)" />
     </mat-form-field>
-    <button matButton type="button" [disabled]="!rangeStart()" (click)="addRange()">
+    <button class="write-action" matButton type="button" [disabled]="!rangeStart()" (click)="addRange()">
       <mat-icon>event_busy</mat-icon>
       <ng-container i18n="@@animateurs.indispo.marquer">Marquer absent</ng-container>
     </button>

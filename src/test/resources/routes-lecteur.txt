@@ -70,8 +70,10 @@ ParametresResource#getParametres GET /parametres
 PauseResource#analyze GET /pauses
 PauseResource#intendance GET /pauses/intendance
 PlanningExportResource#exportAllBundleZip POST /planning/export/bundle/all
+PlanningExportResource#exportAllBundleZipPersisted GET /planning/export/bundle/all
 PlanningExportResource#exportAllIcsZip POST /planning/export/ics/all
 PlanningExportResource#exportAllPdfZip POST /planning/export/pdf/all
+PlanningExportResource#exportAllPdfZipPersisted GET /planning/export/pdf/all
 PlanningExportResource#exportAnimateurIcs POST /planning/export/ics/animateur/{animateurId}
 PlanningExportResource#exportAnimateurPdf POST /planning/export/pdf/animateur/{animateurId}
 PlanningExportResource#exportGlobalPdf GET /planning/export/pdf/global

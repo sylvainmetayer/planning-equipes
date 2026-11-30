@@ -124,16 +124,16 @@ const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
               <span class="edition-actuelle-rappel-actions">
                 @if (!lectureSeule()) {
                   @if (ligne.situation.type === 'ACTIVE_TERMINEE') {
-                    <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'desactiver')"
+                    <button class="write-action" matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'desactiver')"
                             [attr.aria-label]="labelDesactiver(ligne.situation.edition)"
                             i18n="@@editionActuelle.desactiver">Désactiver</button>
                     @if (suivante(); as next) {
-                      <button matButton type="button" [disabled]="busy()" (click)="agir(next, 'activer')"
+                      <button class="write-action" matButton type="button" [disabled]="busy()" (click)="agir(next, 'activer')"
                               [attr.aria-label]="labelActiver(next)"
                               i18n="@@editionActuelle.activerSuivante">Activer la suivante</button>
                     }
                   } @else {
-                    <button matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'activer')"
+                    <button class="write-action" matButton type="button" [disabled]="busy()" (click)="agir(ligne.situation.edition, 'activer')"
                             [attr.aria-label]="labelActiver(ligne.situation.edition)"
                             i18n="@@editionActuelle.activer">Activer</button>
                   }

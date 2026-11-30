@@ -8,7 +8,7 @@
     </mat-card-header>
     <mat-card-content>
       <div class="conformite-actions">
-        <button matButton="filled" type="button" (click)="exporter('pdf')">
+        <button matButton="filled" type="button" data-lecteur="ouvert" (click)="exporter('pdf')">
           <mat-icon>picture_as_pdf</mat-icon>
           <ng-container i18n="@@conformite.pdf">Exporter en PDF</ng-container>
         </button>

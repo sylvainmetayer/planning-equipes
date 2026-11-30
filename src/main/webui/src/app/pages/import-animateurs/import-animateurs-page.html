@@ -28,7 +28,7 @@
       « typologie:REFERENT ».
     </p>
     <div class="card-actions">
-      <button matButton (click)="telechargerExemple()" [disabled]="telechargementEnCours()">
+      <button class="write-action" matButton (click)="telechargerExemple()" [disabled]="telechargementEnCours()">
         <mat-icon>download</mat-icon>
         <span i18n="@@importCsv.fichier.exemple">Télécharger un fichier d'exemple</span>
       </button>
@@ -303,7 +303,7 @@
           <span i18n="@@importCsv.importer">Importer</span>
         </button>
       }
-      <button matButton (click)="analyser()" [disabled]="analyseEnCours() || importEnCours()">
+      <button class="write-action" matButton (click)="analyser()" [disabled]="analyseEnCours() || importEnCours()">
         <mat-icon>refresh</mat-icon>
         <span i18n="@@importCsv.reanalyser">Recalculer l'aperçu</span>
       </button>

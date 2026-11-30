@@ -196,21 +196,21 @@
 
     @if (seat.animateur) {
       <div class="siege-panel-actions">
-        <button matButton type="button" [disabled]="writesDisabled()" (click)="free()">
+        <button class="write-action" matButton type="button" [disabled]="writesDisabled()" (click)="free()">
           <mat-icon>person_remove</mat-icon>
           <ng-container i18n="@@siege.liberer">Libérer</ng-container>
         </button>
-        <button matButton type="button" [disabled]="writesDisabled()" (click)="markAbsent()">
+        <button class="write-action" matButton type="button" [disabled]="writesDisabled()" (click)="markAbsent()">
           <mat-icon>person_off</mat-icon>
           <ng-container i18n="@@siege.absent">Marquer absent</ng-container>
         </button>
         @if (ownLock()) {
-          <button matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="unlock()">
+          <button class="write-action" matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="unlock()">
             <mat-icon>lock_open</mat-icon>
             <ng-container i18n="@@siege.deverrouiller">Déverrouiller</ng-container>
           </button>
         } @else if (!wideLock()) {
-          <button matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="lock()">
+          <button class="write-action" matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="lock()">
             <mat-icon>lock</mat-icon>
             <ng-container i18n="@@siege.verrouiller">Verrouiller</ng-container>
           </button>
@@ -239,7 +239,7 @@
           <p class="siege-panel-warning"><mat-icon inline aria-hidden="true">warning</mat-icon> {{ done.warning }}</p>
         }
         @if (done.undo) {
-          <button matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="undoLast()">
+          <button class="write-action" matButton type="button" [disabled]="busy() || editingLocked() || lectureSeule()" (click)="undoLast()">
             <mat-icon>undo</mat-icon>
             <ng-container i18n="@@siege.defaire">Défaire</ng-container>
           </button>
@@ -257,7 +257,7 @@
               <a routerLink="/journee" [queryParams]="{ onglet: 'calculer' }" i18n="@@siege.corriger.suivre">la suivre dans Planning › Calculer</a>
             </p>
           } @else {
-            <button matButton="tonal" type="button" [disabled]="editingLocked() || lectureSeule()" (click)="repairRest()">
+            <button class="write-action" matButton="tonal" type="button" [disabled]="editingLocked() || lectureSeule()" (click)="repairRest()">
               <mat-icon>auto_fix_high</mat-icon>
               <ng-container i18n="@@siege.corriger">Corriger le reste</ng-container>
             </button>

@@ -110,7 +110,7 @@
               <span i18n="@@echanges.accepter">Accepter</span>
             </button>
           }
-          <button matButton (click)="refuser(demande)" [disabled]="decisionEnCours() === demande.id">
+          <button class="write-action" matButton (click)="refuser(demande)" [disabled]="decisionEnCours() === demande.id">
             <mat-icon>close</mat-icon>
             <span i18n="@@echanges.refuser">Refuser</span>
           </button>
@@ -152,7 +152,7 @@
             </p>
           }
           <div class="echanges-actions">
-            <button matButton (click)="refuser(demande)" [disabled]="decisionEnCours() === demande.id">
+            <button class="write-action" matButton (click)="refuser(demande)" [disabled]="decisionEnCours() === demande.id">
               <mat-icon>close</mat-icon>
               <span i18n="@@echanges.refuser">Refuser</span>
             </button>
@@ -211,7 +211,7 @@
                 <mat-icon>forward_to_inbox</mat-icon>
                 <span i18n="@@echanges.prevenir">Prévenir les 2 personnes</span>
               </button>
-              <button matButton (click)="corriger(demande)" [disabled]="followUpBusy() === demande.id">
+              <button class="write-action" matButton (click)="corriger(demande)" [disabled]="followUpBusy() === demande.id">
                 <mat-icon>auto_fix_high</mat-icon>
                 <span i18n="@@echanges.corriger">Corriger le reste</span>
               </button>

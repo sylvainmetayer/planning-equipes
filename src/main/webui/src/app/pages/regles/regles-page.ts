@@ -48,6 +48,7 @@ import {
 import { NotificationService } from '../../core/notification.service';
 import { ProblemesStore } from '../../core/problemes.store';
 import { SolverJobService } from '../../core/solver-job.service';
+import { SessionStore } from '../../core/session.store';
 import { keepViewInQueryParams, optionalParam } from '../../core/view-query-params';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { FeasibilityBanner } from '../../shared/feasibility-banner';
@@ -194,6 +195,11 @@ export class ReglesPage implements OnInit {
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
+  private readonly lectureSeule = inject(SessionStore).lectureSeule;
+  /** The settings read without changing: during a save, a solve, or for a lecteur (ADR 0135). */
+  protected readonly figee = computed(
+    () => this.saving() || this.jobs.editingLocked() || this.lectureSeule(),
+  );
   protected readonly error = signal('');
 
   protected readonly view = signal<ConstraintsView | null>(null);

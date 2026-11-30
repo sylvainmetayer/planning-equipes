@@ -57,10 +57,12 @@
   </mat-card-header>
   @if (profile(); as fiche) {
     <mat-card-actions class="card-actions fiche-actions">
+      @if (!lectureSeule()) {
       <button matButton="tonal" type="button" [disabled]="!espaceLink()" (click)="copyEspaceLink()">
         <mat-icon>link</mat-icon>
         <ng-container i18n="@@fiche.action.lien">Copier le lien d'espace</ng-container>
       </button>
+      }
       <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editionInactive() || !fiche.animateur.email || !fiche.planCalcule" aria-describedby="fiche-edition-inactive" (click)="sendPlanning()">
         <mat-icon>outgoing_mail</mat-icon>
         <ng-container i18n="@@fiche.action.envoyer">Envoyer son planning</ng-container>
@@ -168,6 +170,8 @@
           <dd>
             @if (espaceLink(); as lien) {
               <code class="fiche-lien-espace">{{ lien }}</code>
+            } @else if (lectureSeule()) {
+              <span class="detail-muted" i18n="@@fiche.lienEspace.lecteur">Non communiqué en lecture seule</span>
             } @else {
               <span class="detail-muted" i18n="@@detail.none">Aucun</span>
             }
@@ -413,7 +417,7 @@
                   <td>
                     <mat-form-field appearance="outline" class="fiche-niveau" subscriptSizing="dynamic">
                       <mat-select [value]="ligne.niveau ?? ''" [aria-label]="typologieName(ligne.typologieId)"
-                                  [disabled]="editingLocked() || competencesBusy()"
+                                  [disabled]="competencesLocked() || competencesBusy()"
                                   (valueChange)="onLevelPicked(ligne.typologieId, $event)">
                         @for (niveau of niveaux; track niveau) {
                           <mat-option [value]="niveau ?? ''">{{ niveauLabel(niveau) }}</mat-option>
@@ -422,7 +426,7 @@
                     </mat-form-field>
                   </td>
                   <td>
-                    <mat-checkbox [checked]="ligne.wished" [disabled]="editingLocked() || competencesBusy()"
+                    <mat-checkbox [checked]="ligne.wished" [disabled]="competencesLocked() || competencesBusy()"
                                   [aria-label]="typologieName(ligne.typologieId)"
                                   (change)="setWish(ligne.typologieId, $event.checked)" />
                     @if (ligne.wished && !ligne.niveau) {
@@ -438,7 +442,7 @@
           @if (addableTypologies().length > 0) {
             <mat-form-field appearance="outline" class="fiche-ajout-typologie" subscriptSizing="dynamic">
               <mat-label i18n="@@fiche.competences.ajouter">Ajouter une typologie</mat-label>
-              <mat-select [value]="null" [disabled]="editingLocked()" (valueChange)="addTypologie($event)">
+              <mat-select [value]="null" [disabled]="competencesLocked()" (valueChange)="addTypologie($event)">
                 @for (typologie of addableTypologies(); track typologie.id) {
                   <mat-option [value]="typologie.id">{{ typologie.label || typologie.id }}</mat-option>
                 }

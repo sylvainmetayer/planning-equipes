@@ -36,6 +36,7 @@ import { injectGelReferentiel } from '../../core/gel-referentiel.store';
 import { GelNotice } from '../../shared/gel-notice';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
+import { SessionStore } from '../../core/session.store';
 import { keepViewInQueryParams, optionalParam } from '../../core/view-query-params';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { TableFilter } from '../../shared/table-filter';
@@ -112,13 +113,15 @@ export class CompetencesPage implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly solving = inject(SolverJobService).editingLocked;
   private readonly gel = injectGelReferentiel();
+  /** A lecteur's grid reads (ADR 0135). */
+  private readonly lectureSeule = inject(SessionStore).lectureSeule;
   /**
    * Typing is disabled while a solve runs — the server would refuse the save,
    * and the landing persist would revert it — and while the competences are
    * frozen (ADR 0052): the grid and its import write nothing else.
    */
   protected readonly editingLocked = computed(
-    () => this.solving() || this.gel.isFrozen('COMPETENCES'),
+    () => this.solving() || this.gel.isFrozen('COMPETENCES') || this.lectureSeule(),
   );
 
   protected readonly chargement = signal(true);

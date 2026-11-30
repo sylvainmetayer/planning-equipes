@@ -57,7 +57,7 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@parametres.webhooks.colActions">Actions</th>
             <td mat-cell *matCellDef="let webhook">
-              <button matButton type="button" [disabled]="busy()" (click)="test(webhook)">
+              <button class="write-action" matButton type="button" [disabled]="busy()" (click)="test(webhook)">
                 <mat-icon>send</mat-icon>
                 <ng-container i18n="@@parametres.webhooks.tester">Envoyer un test</ng-container>
               </button>
@@ -70,17 +70,17 @@
                   <mat-icon>history</mat-icon>
                   <span i18n="@@parametres.webhooks.voirJournal">Journal des livraisons</span>
                 </button>
-                <button mat-menu-item type="button" (click)="edit(webhook)">
+                <button class="write-action" mat-menu-item type="button" (click)="edit(webhook)">
                   <mat-icon>edit</mat-icon>
                   <span i18n="@@common.edit">Modifier</span>
                 </button>
                 @if (webhook.format === 'GENERIC') {
-                  <button mat-menu-item type="button" (click)="regenerate(webhook)">
+                  <button class="write-action" mat-menu-item type="button" (click)="regenerate(webhook)">
                     <mat-icon>key</mat-icon>
                     <span i18n="@@parametres.webhooks.regenerer">Régénérer le secret</span>
                   </button>
                 }
-                <button mat-menu-item type="button" (click)="remove(webhook)">
+                <button class="write-action" mat-menu-item type="button" (click)="remove(webhook)">
                   <mat-icon>delete</mat-icon>
                   <span i18n="@@common.delete">Supprimer</span>
                 </button>

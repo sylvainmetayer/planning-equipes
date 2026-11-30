@@ -43,7 +43,7 @@ import { pasteToCsv } from './collage';
         </div>
       </div>
     } @else {
-      <button matButton type="button" [disabled]="disabled()" (click)="ouvert.set(true)">
+      <button class="write-action" matButton type="button" [disabled]="disabled()" (click)="ouvert.set(true)">
         <mat-icon>content_paste</mat-icon>
         <ng-container i18n="@@collage.ouvrir">Coller depuis un tableur</ng-container>
       </button>
