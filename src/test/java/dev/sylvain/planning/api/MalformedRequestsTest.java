@@ -53,6 +53,11 @@ class MalformedRequestsTest {
                         "/api/generateur-creneaux/apercu",
                         "{\"source\": \"RECURRENCE\", \"recurrence\": {\"fenetres\": [null]}}",
                         400),
+                // A null row of the grid, or a row naming no animateur: the loop read it without a look.
+                Arguments.of("PUT", "/api/animateurs/competences/grille", "{\"animateurs\": [null]}", 400),
+                Arguments.of("PUT", "/api/animateurs/competences/grille", "{\"animateurs\": [{}]}", 400),
+                // A null line of the calendar went to the checks as if it were one.
+                Arguments.of("PUT", "/api/generateur-creneaux/calendrier", "[null]", 400),
                 // U+0000 reaches PostgreSQL, which refuses it in any text.
                 Arguments.of("POST", "/api/typologies", "{\"label\": \"a\\u0000b\"}", 400));
     }
@@ -122,6 +127,30 @@ class MalformedRequestsTest {
                     .statusCode(409);
         } finally {
             given().header("X-Edition-Id", EDITION).when().delete("/api/editions/" + empty);
+        }
+    }
+
+    /** A JSON {@code null} among the wishes or the keys of a fiche is the caller's error, not a TreeSet's. */
+    @Test
+    void aNullTypologieInAFicheIsRefused() {
+        String id = given().header("X-Edition-Id", EDITION)
+                .contentType(ContentType.JSON)
+                .body("{\"prenom\": \"Nul\", \"nom\": \"Souhait\", \"dateNaissance\": \"1990-01-01\"}")
+                .post("/api/animateurs")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("animateur.id");
+        try {
+            given().header("X-Edition-Id", EDITION)
+                    .contentType(ContentType.JSON)
+                    .body("{\"prenom\": \"Nul\", \"nom\": \"Souhait\", \"dateNaissance\": \"1990-01-01\","
+                            + " \"souhaits\": [null]}")
+                    .put("/api/animateurs/" + id)
+                    .then()
+                    .statusCode(400);
+        } finally {
+            given().header("X-Edition-Id", EDITION).delete("/api/animateurs/" + id);
         }
     }
 }

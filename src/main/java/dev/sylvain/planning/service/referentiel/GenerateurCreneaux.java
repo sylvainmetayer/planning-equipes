@@ -215,7 +215,7 @@ public class GenerateurCreneaux {
     static void checkCalendrier(List<Affectation> calendrier, Set<Long> idsConnus) {
         Set<LocalDate> dates = new HashSet<>();
         for (Affectation affectation : calendrier) {
-            if (affectation.date() == null || affectation.gabaritId() == null) {
+            if (affectation == null || affectation.date() == null || affectation.gabaritId() == null) {
                 throw new BusinessError.Invalid("Chaque ligne du calendrier porte une date et un gabarit");
             }
             if (!idsConnus.contains(affectation.gabaritId())) {
