@@ -180,10 +180,10 @@ public class McpPrompts {
                 suffit-il ? Puis la section marge en mode « avant » : une tranche négative manquera de \
                 monde quoi que fasse le solveur.
                 9. consulter_besoin (section faisabilite) : reste-t-il une cause structurellement bloquante ?
-                10. consulter_parametres (section legal) : la pause minimale entre vacations et la pause sur le \
-                poste sont-elles réglées comme l'organisateur le veut ? À 30 minutes entre vacations, \
-                deux blocs qui se touchent exigent deux équipes ; sans la pause sur le poste, aucune \
-                séquence ne peut dépasser six heures.
+                10. consulter_parametres (section legal) : la durée de la pause légale et la coupure repas sont-elles \
+                réglées comme l'organisateur le veut ? Une pause due se prend dans un trou de la grille \
+                ou se relaie entre collègues du même stand ; une coupure repas trop longue rend \
+                des journées entières impossibles.
 
                 Conclus par oui/non, puis par la liste de ce qui reste à corriger avant de lancer une \
                 résolution.""".formatted(designation(edition), editionFrame(edition)));
