@@ -47,6 +47,9 @@ class TensionStub {
   readonly loading = signal(true);
 }
 
+@Component({ selector: 'app-desistements-section', template: '' })
+class DesistementsStub {}
+
 describe('RisquesTab landing', () => {
   const events = new Subject<unknown>();
   const navigate = vi.fn(() => Promise.resolve(true));
@@ -77,7 +80,7 @@ describe('RisquesTab landing', () => {
       ],
     });
     TestBed.overrideComponent(RisquesTab, {
-      set: { imports: [FragiliteStub, FormationStub, TensionStub] },
+      set: { imports: [FragiliteStub, FormationStub, TensionStub, DesistementsStub] },
     });
   });
 

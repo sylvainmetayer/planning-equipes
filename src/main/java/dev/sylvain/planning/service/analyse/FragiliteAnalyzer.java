@@ -230,17 +230,19 @@ public class FragiliteAnalyzer {
             .thenComparing(PosteFragile::standId);
 
     /** Identity of a seat group: one stand, one timeslot, one window inside it. */
-    private record SeatGroupKey(String standId, long creneauId, LocalTime debut, LocalTime fin) {}
+    record SeatGroupKey(String standId, long creneauId, LocalTime debut, LocalTime fin) {}
 
     /** The seats of one group, and what the plan currently does with them. */
-    private static final class SeatGroup {
-        private final Stand stand;
-        private final Creneau creneau;
-        private final LocalTime debut;
-        private final LocalTime fin;
-        private int sieges;
-        private int pourvus;
-        private final Map<String, Integer> occupants = new LinkedHashMap<>();
+    static final class SeatGroup {
+        final Stand stand;
+        final Creneau creneau;
+        final LocalTime debut;
+        final LocalTime fin;
+        int sieges;
+        int pourvus;
+        final Map<String, Integer> occupants = new LinkedHashMap<>();
+        /** One seat of the group, the pair the move filter judges a candidate on. */
+        PosteAffectation premier;
 
         private SeatGroup(Stand stand, Creneau creneau, LocalTime debut, LocalTime fin) {
             this.stand = stand;
@@ -257,9 +259,9 @@ public class FragiliteAnalyzer {
      * per-day buckets never compare them: the overlap fell between the two, and
      * somebody already working through the night came out "free".
      */
-    private record Interval(long debut, long fin) {
+    record Interval(long debut, long fin) {
 
-        private boolean overlaps(Interval other) {
+        boolean overlaps(Interval other) {
             return debut < other.fin() && other.debut() < fin;
         }
     }
@@ -499,7 +501,7 @@ public class FragiliteAnalyzer {
                 .toList();
     }
 
-    private static boolean available(Animateur animateur, SeatGroup groupe) {
+    static boolean available(Animateur animateur, SeatGroup groupe) {
         LocalDate date = groupe.creneau.getDate();
         if (animateur.isIndisponibleOn(date)) {
             return false;
@@ -553,11 +555,19 @@ public class FragiliteAnalyzer {
         return groupe.stand.getEffectifMin();
     }
 
-    private static boolean isBusy(List<Interval> plages, Interval plage) {
-        return plages != null && plages.stream().anyMatch(autre -> autre.overlaps(plage));
+    static boolean isBusy(List<Interval> plages, Interval plage) {
+        // A loop, not a stream: the withdrawal simulation asks it millions of times.
+        if (plages != null) {
+            for (Interval autre : plages) {
+                if (autre.overlaps(plage)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
-    private static Map<SeatGroupKey, SeatGroup> groupSeats(List<PosteAffectation> postes) {
+    static Map<SeatGroupKey, SeatGroup> groupSeats(List<PosteAffectation> postes) {
         Map<SeatGroupKey, SeatGroup> groupes = new TreeMap<>(Comparator.comparing(SeatGroupKey::standId)
                 .thenComparingLong(SeatGroupKey::creneauId)
                 .thenComparing(SeatGroupKey::debut, Comparator.nullsFirst(Comparator.naturalOrder()))
@@ -572,6 +582,9 @@ public class FragiliteAnalyzer {
             LocalTime fin = poste.heureFinEffectif();
             SeatGroupKey cle = new SeatGroupKey(stand.getId(), creneau.getId(), debut, fin);
             SeatGroup groupe = groupes.computeIfAbsent(cle, ignored -> new SeatGroup(stand, creneau, debut, fin));
+            if (groupe.premier == null) {
+                groupe.premier = poste;
+            }
             groupe.sieges++;
             Animateur animateur = poste.getAnimateur();
             if (animateur != null) {
@@ -587,7 +600,7 @@ public class FragiliteAnalyzer {
      * double-booked. One list per animateur, on the absolute timeline — see
      * {@link Interval}.
      */
-    private static Map<String, List<Interval>> busyIntervals(List<PosteAffectation> postes) {
+    static Map<String, List<Interval>> busyIntervals(List<PosteAffectation> postes) {
         Map<String, List<Interval>> plages = new HashMap<>();
         for (PosteAffectation poste : postes) {
             Animateur animateur = poste.getAnimateur();
@@ -609,7 +622,7 @@ public class FragiliteAnalyzer {
      * since the epoch, so a window running past midnight simply ends on the
      * next day instead of needing a day bucket of its own.
      */
-    private static Interval window(LocalDate date, LocalTime debut, LocalTime fin) {
+    static Interval window(LocalDate date, LocalTime debut, LocalTime fin) {
         if (date == null || debut == null || fin == null) {
             return null;
         }

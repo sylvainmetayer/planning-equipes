@@ -28,6 +28,7 @@ import {
   StaffingVerification,
   DemandeVerification,
   TypologieItem,
+  WithdrawalSimulation,
 } from '../models';
 
 /**
@@ -101,6 +102,13 @@ export class AnalysesApi {
 
   fragility(): Promise<RapportFragilite> {
     return this.api.get<RapportFragilite>('/api/fragilite');
+  }
+
+  /** Random withdrawals on the persisted plan; `taux` from 0 to 1. */
+  withdrawals(taux: number, graine: number, tirages: number): Promise<WithdrawalSimulation> {
+    return this.api.get<WithdrawalSimulation>(
+      `/api/fragilite/desistements?taux=${taux}&graine=${graine}&tirages=${tirages}`,
+    );
   }
 
   /** Who to train, typologie by typologie — the « À former » tab. */

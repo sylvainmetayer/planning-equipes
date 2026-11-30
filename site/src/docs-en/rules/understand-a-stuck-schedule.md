@@ -23,11 +23,19 @@ Under each problem, the application lists the real actions that fix it, with the
 
 ## Spot single points of failure: the Fragility section
 
-The *Risks* tab gathers three readings, from top to bottom: fragility, "To train" (see [Know how many people to recruit](dimensionner-l-equipe.md)) and tension. The *Fragility* section says who is a single point of failure: for each person, the timeslots that would fall below the minimum headcount if they dropped out, above all those nobody else could take over, and the stands only they can hold. Three actions per person: "Lock" keeps their schedule as it is at the next solve; "Who can replace" opens the seat they would leave the hardest to hold; "Train" opens the skills grid on the game categories of their stands.
+The *Risks* tab gathers four readings, from top to bottom: fragility, "To train" (see [Know how many people to recruit](dimensionner-l-equipe.md)), tension and the withdrawal simulation. The *Fragility* section says who is a single point of failure: for each person, the timeslots that would fall below the minimum headcount if they dropped out, above all those nobody else could take over, and the stands only they can hold. Three actions per person: "Lock" keeps their schedule as it is at the next solve; "Who can replace" opens the seat they would leave the hardest to hold; "Train" opens the skills grid on the game categories of their stands.
 
 ## See the tension hour by hour: the Tension section
 
 The *Tension* section crosses the day with the time band on the saved schedule: each cell gives the people actually free minus the seats left empty, red below zero, green above, with a severity (calm, watched, high, critical) based on named rules (empty seats nobody can hold, an irreplaceable seat, a stand without a specialist, fragile seats beyond the margin). One column per start hour of the grid. A cell opens the seat panel of its band; the worst band of each day gives its reasons; a band already started is greyed out.
+
+## Test the plan against absences: Simulate withdrawals
+
+"Does my plan hold if 8 % of the team is missing, like last year?" The *Simulate withdrawals* section answers before the day itself. You give an absence rate, the same for the whole team: it is proposed from the previous edition's actual figures when they were measured, and otherwise the screen asks you to enter it. The application then draws at random, hundreds of times, who does not come each day, looks each time for substitutes with the same criteria as "Who can hold this seat?" (competence, availability, the mandatory rules for minors, nobody already busy elsewhere), and counts how often each timeslot falls below the minimum headcount.
+
+The result reads as sentences: the chance that at least one timeslot falls below the minimum headcount ("about 3 chances in 10"), the most exposed timeslots, and for each one what one more person able to hold it would change. One sentence gives the precision of the result, which depends on the number of draws. Each timeslot opens its seat; the links to fragility, tension and "To train" say where to act.
+
+Nothing is recomputed or changed: the simulation reads the saved schedule. Days already past are left aside, people with a locked seat are taken as present that day, and a timeslot already below the minimum headcount is not counted. The seed is shown and editable: the same seed, rate and schedule give the same result. The number of draws and the duration are bounded; when a bound is reached, the screen says so. The simulation is optimistic: it checks availability, overlaps and the rules for minors, not rest periods, weekly caps or exceptions entered by hand.
 
 ## Read everyone's workload: the Workload tab
 

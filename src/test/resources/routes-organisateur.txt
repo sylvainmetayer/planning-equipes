@@ -102,6 +102,7 @@ FeasibilityResource#analyze GET /feasibility
 FormationResource#exportCsv GET /formation/export
 FormationResource#plan GET /formation
 FragiliteResource#analyze GET /fragilite
+FragiliteResource#simulateWithdrawals GET /fragilite/desistements
 GenerateurCreneauxResource#apply POST /generateur-creneaux/application
 GenerateurCreneauxResource#createGabarit POST /generateur-creneaux/gabarits
 GenerateurCreneauxResource#deleteGabarit DELETE /generateur-creneaux/gabarits/{id}

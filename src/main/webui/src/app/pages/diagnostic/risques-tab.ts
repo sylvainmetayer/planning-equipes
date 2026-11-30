@@ -16,19 +16,20 @@ import { consumeQueryParam } from '../../core/view-query-params';
 import { FormationPage } from '../formation/formation-page';
 import { FragilitePage } from '../fragilite/fragilite-page';
 import { TensionTab } from '../marge/tension-tab';
+import { DesistementsSection } from './desistements-section';
 import { SECTIONS_RISQUES, SectionRisques } from './diagnostic';
 
 /**
  * The Diagnostic's Risques tab: where the plan is fragile, whom to train, and
  * where it is tight — the three screens that read the same shortage from three
- * sides, stacked in that order. Each keeps its own analysis and its own view
+ * sides, stacked in that order — then what random withdrawals would leave short. Each keeps its own analysis and its own view
  * state in the address; this component only stacks them and obeys
- * `section=fragilite|former|tension`, a landing that scrolls to one once the
+ * `section=fragilite|former|tension|desistements`, a landing that scrolls to one once the
  * sections above it have their figures, then leaves the address.
  */
 @Component({
   selector: 'app-risques-tab',
-  imports: [FragilitePage, FormationPage, TensionTab],
+  imports: [FragilitePage, FormationPage, TensionTab, DesistementsSection],
   templateUrl: './risques-tab.html',
   styleUrl: './risques-tab.css',
   // Global by design (AGENTS.md): loaded with the route, unscoped like the tabs it hosts.

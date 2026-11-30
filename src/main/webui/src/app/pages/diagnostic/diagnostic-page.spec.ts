@@ -176,12 +176,17 @@ describe('DiagnosticPage', () => {
     expect(analysesApi.staffing).not.toHaveBeenCalled();
   });
 
-  it('opens Risques from ?onglet=risques: fragility, « À former » and tension, under the page heading alone', async () => {
+  it('opens Risques from ?onglet=risques: fragility, « À former », tension and the withdrawals, under the page heading alone', async () => {
     const page = await monter({ onglet: 'risques' });
 
     expect(page['onglet']()).toBe('risques');
     const ids = [...racine().querySelectorAll('app-risques-tab > section')].map((s) => s.id);
-    expect(ids).toEqual(['risques-fragilite', 'risques-former', 'risques-tension']);
+    expect(ids).toEqual([
+      'risques-fragilite',
+      'risques-former',
+      'risques-tension',
+      'risques-desistements',
+    ]);
     expect(racine().querySelector('#risques-fragilite app-fragilite-page')).not.toBeNull();
     expect(racine().querySelector('#risques-former app-formation-page')).not.toBeNull();
     expect(racine().querySelector('#risques-tension app-tension-tab')).not.toBeNull();
