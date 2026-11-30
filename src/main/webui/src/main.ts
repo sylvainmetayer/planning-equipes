@@ -3,7 +3,6 @@ import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import localeFr from '@angular/common/locales/fr';
-import localeEn from '@angular/common/locales/en';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 import { getStoredLocale } from './app/core/locale';
@@ -13,8 +12,8 @@ import { initObservability, loadAppConfig } from './app/core/observability';
 import { defaultNavStorage } from './app/core/nav-collapse';
 import { applyThemePreference, readThemePreference } from './app/core/theme-preference';
 
+// English needs no registration: Angular core ships its data as the fallback.
 registerLocaleData(localeFr, 'fr');
-registerLocaleData(localeEn, 'en');
 
 // Synchronously, before anything is awaited: the stylesheet has already been
 // applied when this module runs, so a theme restored one round trip later
