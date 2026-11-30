@@ -43,6 +43,10 @@ Le filtre CORS est allumé et ne nomme **aucune** origine tierce : une requête 
 
 Aucune variable n'ouvre une origine tierce, exprès : ne renseignez pas `QUARKUS_HTTP_CORS_ORIGINS`, que Quarkus lit seul, car l'ouvrir pour un client MCP dans un navigateur l'ouvrirait à toute l'API d'administration. `QUARKUS_HTTP_CORS_ENABLED=false` éteint le filtre et rend le comportement de la 4.0.0, le temps de corriger un proxy qui ne transmet pas ces en-têtes.
 
+### Le service worker des notifications
+
+Un seul fichier de l'application, `/sw.js`, est un service worker : il reçoit une notification push, l'affiche, et un toucher dessus ouvre l'espace. Il n'a **aucun gestionnaire `fetch`, aucun cache et aucun mode hors ligne**, et n'est enregistré que sur le geste d'une personne qui active les notifications depuis son espace, sur la portée `/animateur/`. La CSP par défaut le permet sans rien élargir (`worker-src 'self' blob:`, `default-src 'self'` pour le manifeste du raccourci et les icônes). Le fichier est servi comme `index.html`, revalidé à chaque visite, pour qu'un correctif l'atteigne aussitôt.
+
 ### Réglage
 
 | Variable | Défaut | Usage |

@@ -153,6 +153,20 @@ public class OutboundGuard {
      * @throws UnresolvedHost        when the name does not resolve now
      */
     public Target checkForSend(String url) throws UnresolvedHost {
+        return checkForSend(url, true);
+    }
+
+    /**
+     * The check of an address a <b>browser</b> gave — a push subscription —
+     * which the operator's networks never open: nothing legitimate pushes
+     * through an internal address, so {@code WEBHOOKS_RESEAUX_AUTORISES} is
+     * ignored. https only, ports 443 and 8443, no internal address.
+     */
+    public Target checkPublicForSend(String url) throws UnresolvedHost {
+        return checkForSend(url, false);
+    }
+
+    private Target checkForSend(String url, boolean honourAllowedNetworks) throws UnresolvedHost {
         URI uri = parse(url);
         String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
         boolean https = scheme.equals("https");
@@ -164,7 +178,7 @@ public class OutboundGuard {
         InetAddress[] addresses = resolve(host);
         boolean allInAllowedNetworks = true;
         for (InetAddress address : addresses) {
-            boolean permitted = allowed.containsAddress(address);
+            boolean permitted = honourAllowedNetworks && allowed.containsAddress(address);
             allInAllowedNetworks &= permitted;
             if (!permitted && isInternal(address)) {
                 // Never the resolved address: the answer would map the stack's internal DNS.

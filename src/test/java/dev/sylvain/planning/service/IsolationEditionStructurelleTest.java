@@ -113,6 +113,8 @@ class IsolationEditionStructurelleTest {
             "message_equipe",
             "message_equipe_destinataire",
             "envoi_mail",
+            "abonnement_push",
+            "envoi_push",
             "declaration_disponibilite",
             "declaration_coequipier",
             "signalement_absence",
@@ -298,6 +300,7 @@ class IsolationEditionStructurelleTest {
                     + " FROM version_plan s LEFT JOIN edition e ON e.id = s.edition_id WHERE s.id = ?",
             "DELETE FROM journal_action WHERE survenu_le < ?",
             "DELETE FROM envoi_mail WHERE envoye_le < ?",
+            "DELETE FROM envoi_push WHERE envoye_le < ?",
             "UPDATE verification_besoin SET etat = 'ECHEC', terminee_le = now(), erreur = ? WHERE etat = 'EN_COURS'");
 
     /**

@@ -201,6 +201,29 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `SENTRY_ENVIRONMENT` | `local` | Étiquette d'environnement jointe aux erreurs (`production` dans le compose de production) |
 | `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | *(vide)* | Jeton Cloudflare Web Analytics, profil de production seulement ; vide : désactivé |
 
+## Notifications push de l'espace (expérimental)
+
+Sans la paire de clés VAPID, la fonction est **absente** de l'espace (aucun bouton) et rien ne change pour l'hébergeur ; elle est aussi coupée sur une [instance de démonstration](instance-de-demo.md).
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `VAPID_PUBLIC_KEY` | *(vide)* | Clé publique de l'instance : le point P-256 non compressé de 65 octets, en base64url, auquel les navigateurs s'abonnent |
+| `VAPID_PRIVATE_KEY` | *(vide)* | Clé privée correspondante : le scalaire de 32 octets, en base64url. À garder secrète ; le démarrage vérifie que les deux clés forment une paire et, sinon, désactive la fonction en le disant (sans jamais imprimer une clé) |
+| `VAPID_SUBJECT` | *(vide)* | Contact que les services de push peuvent écrire, en `mailto:` ou en `https://` : exigé avec la paire |
+| `PUSH_ENABLED` | `true` | `false` coupe la fonction, quelles que soient les clés |
+
+Les adresses des appareils sont chiffrées au repos avec `INSTANCE_SECRET_KEY` : sans elle, la fonction est absente elle aussi. Pour générer la paire, une commande `openssl` suffit :
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out vapid.pem
+# VAPID_PRIVATE_KEY
+openssl ec -in vapid.pem -outform DER 2>/dev/null | tail -c +8 | head -c 32 | openssl base64 -A | tr '+/' '-_' | tr -d '='
+# VAPID_PUBLIC_KEY
+openssl ec -in vapid.pem -pubout -outform DER 2>/dev/null | tail -c 65 | openssl base64 -A | tr '+/' '-_' | tr -d '='
+```
+
+Les variables vont dans l'environnement du service, comme les autres. Changer la paire rend les abonnements existants inutilisables (les services de push les refusent) : chacun se réactive depuis son espace.
+
 ## Marque et documents
 
 Les images et les couleurs se règlent par deux variables **groupées**, de la forme `clé=valeur;clé=valeur` (un point-virgule littéral dans une valeur s'écrit `\;`). Une clé inconnue est signalée au démarrage et ignorée.

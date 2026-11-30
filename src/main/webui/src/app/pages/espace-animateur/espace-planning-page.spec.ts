@@ -20,6 +20,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
+import { EspacePushService } from '../../core/espace-push.service';
 import {
   DemandeEchangeView,
   EspaceAnimateurView,
@@ -27,6 +28,47 @@ import {
   PosteAnimateurView,
 } from '../../core/models';
 import { EspacePlanningPage } from './espace-planning-page';
+
+describe('EspacePlanningPage — push notifications card', () => {
+  it('sits at the bottom of the page, after the day and before the pinned action', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([]),
+        {
+          provide: EspaceAnimateurService,
+          useValue: {
+            view: signal<EspaceAnimateurView | null>(view({ postes: [poste()] })),
+            jeton: signal<string | null>('jeton-1'),
+            demandesRecues: signal<DemandeEchangeView[]>([]),
+          },
+        },
+        {
+          provide: EspacePushService,
+          useValue: {
+            state: signal({ available: true, publicKey: 'K', devices: 0, maxDevices: 5 }),
+            support: signal('ready'),
+            enabledHere: signal(false),
+            denied: signal(false),
+            busy: signal(false),
+            error: signal(null),
+            load: () => Promise.resolve(),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(EspacePlanningPage);
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const card = root.querySelector('.espace-notifications');
+    expect(card).not.toBeNull();
+    expect(card?.textContent).toContain('Notifications sur ce téléphone');
+    const rangee = root.querySelector('.espace-onglets-rangee');
+    expect(rangee?.compareDocumentPosition(card as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
 
 function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView {
   return {

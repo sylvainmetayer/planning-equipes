@@ -71,6 +71,7 @@ import { OngletEspace, readOngletEspace } from './espace-onglets';
 import { StatusMessage } from '../../shared/status-message';
 import { NewWindowLink } from '../../shared/new-window-link';
 import { EspaceContact } from './espace-contact';
+import { EspaceNotifications } from './espace-notifications';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
 import { formatHeure } from '../../core/time-of-day';
 
@@ -109,6 +110,7 @@ import { formatHeure } from '../../core/time-of-day';
     MatMenuModule,
     RouterLink,
     EspaceContact,
+    EspaceNotifications,
     HhmmPipe,
   ],
   templateUrl: './espace-planning-page.html',

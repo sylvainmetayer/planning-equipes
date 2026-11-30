@@ -72,6 +72,9 @@ public class NotificationsPlanifieesService {
     /** The outcome of each mail to an animateur, kept as long as the history. */
     private final MailDeliveryRepository deliveries;
 
+    /** The outcome of each push notification, kept as long as the mails'. */
+    private final dev.sylvain.planning.service.push.PushDeliveryRepository pushDeliveries;
+
     /** Applies the webhook journal's retention, on the same night. */
     private final WebhookService webhooks;
 
@@ -95,6 +98,7 @@ public class NotificationsPlanifieesService {
             Scheduler scheduler,
             JournalActionService journal,
             MailDeliveryRepository deliveries,
+            dev.sylvain.planning.service.push.PushDeliveryRepository pushDeliveries,
             WebhookService webhooks,
             LoginJournalService loginJournal,
             PublicationPlanifieeJob publicationsPlanifiees,
@@ -109,6 +113,7 @@ public class NotificationsPlanifieesService {
         this.scheduler = scheduler;
         this.journal = journal;
         this.deliveries = deliveries;
+        this.pushDeliveries = pushDeliveries;
         this.webhooks = webhooks;
         this.loginJournal = loginJournal;
         this.publicationsPlanifiees = publicationsPlanifiees;
@@ -192,6 +197,14 @@ public class NotificationsPlanifieesService {
             }
         } catch (RuntimeException e) {
             LOG.error("The mail deliveries could not be purged; the nightly sends carry on", e);
+        }
+        try {
+            int purgees = pushDeliveries.purgeBefore(Instant.now().minus(journal.retention()));
+            if (purgees > 0) {
+                LOG.infof("Push deliveries: %d rows older than %s dropped", purgees, journal.retention());
+            }
+        } catch (RuntimeException e) {
+            LOG.error("The push deliveries could not be purged; the nightly sends carry on", e);
         }
         // The admin logins, with the same retention: an address is personal
         // data, and the journal answers the same season-long question.

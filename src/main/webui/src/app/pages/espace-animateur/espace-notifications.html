@@ -1,0 +1,63 @@
+@if (push.state(); as state) {
+  @if (state.available) {
+    <mat-card class="espace-notifications" appearance="outlined">
+      <mat-card-header>
+        <h2 mat-card-title>
+          <span i18n="@@espace.notifications.titre">Notifications sur ce téléphone</span>
+          <span class="espace-notifications-badge" i18n="@@espace.notifications.experimental">expérimental</span>
+        </h2>
+        <mat-card-subtitle i18n="@@espace.notifications.sousTitre">
+          Une alerte sur ce téléphone quand votre planning change, la veille d'un poste et quand l'organisation
+          répond à un empêchement. Sans nom ni détail ; les e-mails continuent.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @switch (push.support()) {
+          @case ('install-first') {
+            <p class="espace-notifications-etat">
+              <mat-icon inline aria-hidden="true">add_to_home_screen</mat-icon>
+              <span i18n="@@espace.notifications.installerAvant">
+                Sur iPhone et iPad, ajoutez d'abord votre espace à l'écran d'accueil (menu de partage de Safari),
+                puis rouvrez-le depuis cette icône. Non garanti sur iPhone.
+              </span>
+            </p>
+          }
+          @case ('unsupported') {
+            <p class="espace-notifications-etat">
+              <mat-icon inline aria-hidden="true">notifications_off</mat-icon>
+              <span i18n="@@espace.notifications.indisponible">
+                Ce navigateur ne sait pas recevoir de notifications. Vous restez prévenu par e-mail.
+              </span>
+            </p>
+          }
+          @default {
+            @if (push.denied()) {
+              <p class="espace-notifications-etat">
+                <mat-icon inline aria-hidden="true">block</mat-icon>
+                <span i18n="@@espace.notifications.bloquees">
+                  Les notifications sont bloquées pour ce site : autorisez-les dans les réglages du navigateur,
+                  puis revenez ici.
+                </span>
+              </p>
+            } @else if (push.enabledHere()) {
+              <p class="espace-notifications-etat">
+                <mat-icon inline aria-hidden="true">notifications_active</mat-icon>
+                <span i18n="@@espace.notifications.activees">Activées sur cet appareil.</span>
+              </p>
+              <button matButton type="button" [disabled]="push.busy()" (click)="disable()">
+                <mat-icon>notifications_off</mat-icon>
+                <span i18n="@@espace.notifications.desactiver">Désactiver les notifications</span>
+              </button>
+            } @else {
+              <button matButton="tonal" type="button" [disabled]="push.busy()" (click)="enable()">
+                <mat-icon>notifications</mat-icon>
+                <span i18n="@@espace.notifications.activer">Activer les notifications</span>
+              </button>
+            }
+          }
+        }
+        <app-status-message [text]="push.error() ?? ''" tone="error" />
+      </mat-card-content>
+    </mat-card>
+  }
+}

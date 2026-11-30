@@ -27,3 +27,11 @@ export function espacePlanningIcsUrl(jeton: string): string {
 export function abonnementIcsUrl(origin: string, token: string): string {
   return `${origin}/api/abonnements/${token}/planning.ics`;
 }
+
+/**
+ * The web app manifest of this espace, which lets it be added to a home screen. Under the person's own
+ * address — the token is already in the path of every call of the espace — and nowhere else.
+ */
+export function espaceManifestUrl(jeton: string): string {
+  return `/api/espace-animateur/${encodeURIComponent(jeton)}/manifeste.webmanifest`;
+}

@@ -85,6 +85,7 @@ class InstanceRoutesStructuralTest {
             "BrandingResource",
             "MentionsLegalesResource",
             "EspaceAnimateurResource",
+            "EspacePushResource",
             "AbonnementIcsResource",
             "MuralResource");
 

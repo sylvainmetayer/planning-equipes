@@ -6141,3 +6141,24 @@ export interface ContactsEnregistres {
   contacts: ContactsAnimateur;
   avertissements: Avertissement[];
 }
+
+/** `GET /api/espace-animateur/{jeton}/notifications-push`: whether push is offered, and this person's devices. */
+export interface PushStateView {
+  available: boolean;
+  /** The VAPID public key a browser subscribes against; empty when push is not offered. */
+  publicKey: string;
+  devices: number;
+  maxDevices: number;
+}
+
+/** The three fields of `PushSubscription.toJSON()`, what registering a device sends. */
+export interface PushSubscriptionRequest {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+/** The address of a device to withdraw — in the body, never in a path. */
+export interface PushDeviceRequest {
+  endpoint: string;
+}

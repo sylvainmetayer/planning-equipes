@@ -335,6 +335,22 @@ Single Quarkus service, no separate solver microservice. Package root:
     stands live in `habilitation_stand`, with no key to `stand` (a dump import
     recreates the stands). `ResponsableResourceTest` sweeps every `GET` of the
     contract with such an account and refuses any other stand's or person's name.
+  - `service/push/` — the experimental push notifications of the espace (ADR
+    0139): `WebPushCrypto` (RFC 8291/8188 encryption and the VAPID ES256
+    token, **JDK only, no library**, pure, tested against the RFCs' own example
+    values — change it only with those tests green), `PushService` (register and
+    withdraw a device, `PushChannel.notify` — best-effort, never throws, never
+    in a mail's way), `WebPushSender` behind `PushTransport` (the call to a
+    URL **a browser gave**: `OutboundGuard.checkPublicForSend`, which the
+    operator's `WEBHOOKS_RESEAUX_AUTORISES` never opens), `PushCoalescer` (one
+    notification per person and minute) and two repositories
+    (`abonnement_push`, addresses encrypted by `SecretCipher`; `envoi_push`, the
+    outcomes, no address). Absent without a coherent VAPID pair, without
+    `INSTANCE_SECRET_KEY`, or on a demo instance. It tells a fact and a link,
+    never a name; a new `Notification` case is decided in
+    `NotificationDispatcher.pushKind` (exhaustive). The routes
+    (`EspacePushResource`) live under the espace's session; `/sw.js` is the only
+    service worker — no `fetch`, no cache (`EspaceInstallationTest`).
   - `service/consigne/` — what an authority imposes on the whole event for
     one date (ADR 0043): a band every stand is shut on, and the compensation
     chosen stand by stand. Since ADR 0125 a consigne is **written**, not laid

@@ -106,6 +106,8 @@ public final class CatalogueActions {
     private static final String ABSENCE_ENREGISTREE = "ABSENCE_ENREGISTREE";
     private static final String ABSENCE_ANNULEE = "ABSENCE_ANNULEE";
     private static final String EMPECHEMENT_SIGNALE = "EMPECHEMENT_SIGNALE";
+    private static final String NOTIFICATIONS_PUSH_ACTIVEES = "NOTIFICATIONS_PUSH_ACTIVEES";
+    private static final String NOTIFICATIONS_PUSH_DESACTIVEES = "NOTIFICATIONS_PUSH_DESACTIVEES";
     private static final String EMPECHEMENT_RETIRE = "EMPECHEMENT_RETIRE";
     private static final String EMPECHEMENT_TRAITE = "EMPECHEMENT_TRAITE";
     private static final String EMPECHEMENT_CLASSE = "EMPECHEMENT_CLASSE";
@@ -358,6 +360,14 @@ public final class CatalogueActions {
         action(ABSENCE_ENREGISTREE, "Absence déclarée en mode jour J", Entite.PLANNING);
         action(ABSENCE_ANNULEE, "Absence levée en mode jour J", Entite.PLANNING);
         action(EMPECHEMENT_SIGNALE, "Empêchement signalé depuis l'espace", Entite.PLANNING);
+        action(
+                NOTIFICATIONS_PUSH_ACTIVEES,
+                "Notifications activées sur un appareil, depuis l'espace",
+                Entite.ANIMATEUR);
+        action(
+                NOTIFICATIONS_PUSH_DESACTIVEES,
+                "Notifications désactivées sur un appareil, depuis l'espace",
+                Entite.ANIMATEUR);
         action(EMPECHEMENT_RETIRE, "Empêchement retiré depuis l'espace", Entite.PLANNING);
         action(EMPECHEMENT_TRAITE, "Empêchement constaté : absence marquée", Entite.PLANNING);
         action(EMPECHEMENT_CLASSE, "Empêchement classé", Entite.PLANNING);
@@ -734,6 +744,8 @@ public final class CatalogueActions {
         route("EspaceAnimateurResource#declarer", DECLARATION_SOUMISE);
         route("EspaceAnimateurResource#saveContacts", CONTACTS_MODIFIES_PAR_ANIMATEUR);
         route("EspaceAnimateurResource#reportAbsence", EMPECHEMENT_SIGNALE);
+        route("EspacePushResource#subscribe", NOTIFICATIONS_PUSH_ACTIVEES);
+        route("EspacePushResource#unsubscribe", NOTIFICATIONS_PUSH_DESACTIVEES);
         route("EspaceAnimateurResource#withdrawAbsenceReport", EMPECHEMENT_RETIRE);
         route("EspaceAnimateurResource#requestCarpool", COVOITURAGE_DEMANDE);
         route("EspaceAnimateurResource#regenerateAbonnementToken", ABONNEMENT_CREE);

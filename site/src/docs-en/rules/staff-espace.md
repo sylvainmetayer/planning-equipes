@@ -25,6 +25,12 @@ During the event, the espace opens on the present moment: the day of the current
 
 From the phone browser's menu ("Add to home screen" or "Install app"), the staff member pins their espace under the instance's name and icon; it then opens with no address bar. It is only a shortcut: the espace does not work offline, and no service worker is installed. The shortcut remembers an address carrying the personal link, like the link in the mail: keep it away from a lent phone, and know that if the link is renewed, the shortcut stops working (the espace then says to use the link received again). The name comes from `BRANDING_PRODUCT_NAME`; an icon is set by the host ([environment variables](../installer/variables-environnement.md)).
 
+## Notifications on the phone (experimental)
+
+If the host configured them ([the variables](../installer/variables-environnement.md)), the space offers, at the bottom of the "My schedule" page, a card **"Notifications on this phone"** marked **experimental**. The staff member **turns them on themselves**, device by device (five at most), and off in one gesture: nothing is asked of the browser before that gesture. They then receive an alert when a publication touches their schedule, the day before a shift and when you answer an absence they reported: the three facts that already earn them an e-mail, to them alone. It names nobody and says nothing about a minor: it brings them to their space. Several facts within the same minute make a single alert, and nothing leaves for an edition that is not the active one. E-mails keep going out, with or without a notification.
+
+Without the host's configuration, the card does not exist. **On iPhone and iPad**, a browser only receives notifications for a space added to the home screen and opened from its icon ([keeping it on the home screen](#lavoir-sur-lécran-daccueil)): the card says so, and the feature is not guaranteed there. A browser without notifications, or one that blocked them for this site, says so too. An alert that never reaches the phone (device off for more than an hour, expired subscription) is not replayed: the e-mail and the space stay the reference.
+
 ## What changed for you
 
 Above their days, the staff member rereads the exact sentences of the last publication that moved their timetable, the same as their e-mail, folded behind a title giving their number. A first broadcast announces a schedule and not a list of corrections, and the banner goes to the background once presence is confirmed.

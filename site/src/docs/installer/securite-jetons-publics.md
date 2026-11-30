@@ -89,7 +89,7 @@ Côté application : `quarkus.http.auth.permission.affichage-mural`.
 
 ## Le raccourci sur l'écran d'accueil : un manifeste sous le jeton de l'espace
 
-« Ajouter à l'écran d'accueil » donne un raccourci au nom et à l'icône de l'instance, qui ouvre l'espace de la personne dans une fenêtre sans barre d'adresse. Il ne demande aucun service worker, aucun cache et ne fonctionne pas hors ligne ([décision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
+« Ajouter à l'écran d'accueil » donne un raccourci au nom et à l'icône de l'instance, qui ouvre l'espace de la personne dans une fenêtre sans barre d'adresse. Il ne demande aucun service worker (celui des notifications est à part, et sans cache), aucun cache et ne fonctionne pas hors ligne ([décision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
 
 Le navigateur exige que le manifeste dise où le raccourci démarre, et la seule adresse qui ouvre l'espace de quelqu'un est celle qui porte son jeton. Le manifeste est donc **propre à chaque espace**, servi sous l'adresse de l'espace : `GET /api/espace-animateur/{jeton}/manifeste.webmanifest`. Il ne crée aucune route publique de plus (le préfixe `/api/espace-animateur/*` est déjà celui de l'espace, et le jeton est déjà dans le chemin de chaque appel), et répond exactement comme les autres routes de l'espace à un jeton inconnu ou d'une édition inactive : le même `404`. Il se lit sans session, un navigateur ne portant pas de cookie pour un manifeste.
 

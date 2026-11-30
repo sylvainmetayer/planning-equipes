@@ -205,6 +205,29 @@ compose file, in the following cases, each detailed on its line further down:
 | `SENTRY_ENVIRONMENT` | `local` | Environment label attached to errors (`production` in the production compose file) |
 | `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | *(empty)* | Cloudflare Web Analytics token, production profile only; empty: turned off |
 
+## Push notifications of the space (experimental)
+
+Without the VAPID key pair, the feature is **absent** from the space (no button) and nothing changes for the host; it is also switched off on a [demo instance](instance-de-demo.md).
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `VAPID_PUBLIC_KEY` | *(empty)* | The instance's public key: the 65-octet uncompressed P-256 point, in base64url, that browsers subscribe against |
+| `VAPID_PRIVATE_KEY` | *(empty)* | The matching private key: the 32-octet scalar, in base64url. Keep it secret; startup checks the two keys form a pair and, if not, turns the feature off and says so (never printing a key) |
+| `VAPID_SUBJECT` | *(empty)* | A contact the push services may write to, as `mailto:` or `https://`: required with the pair |
+| `PUSH_ENABLED` | `true` | `false` turns the feature off, whatever the keys |
+
+Device addresses are encrypted at rest with `INSTANCE_SECRET_KEY`: without it, the feature is absent too. To generate the pair, one `openssl` command is enough:
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out vapid.pem
+# VAPID_PRIVATE_KEY
+openssl ec -in vapid.pem -outform DER 2>/dev/null | tail -c +8 | head -c 32 | openssl base64 -A | tr '+/' '-_' | tr -d '='
+# VAPID_PUBLIC_KEY
+openssl ec -in vapid.pem -pubout -outform DER 2>/dev/null | tail -c 65 | openssl base64 -A | tr '+/' '-_' | tr -d '='
+```
+
+The variables go in the service's environment, like the others. Changing the pair makes existing subscriptions unusable (the push services refuse them): each one is turned on again from its space.
+
 ## Branding and documents
 
 Images and colours are set by two **grouped** variables of the form `key=value;key=value` (a literal semicolon in a value is written `\;`). An unknown key is reported at startup and ignored.

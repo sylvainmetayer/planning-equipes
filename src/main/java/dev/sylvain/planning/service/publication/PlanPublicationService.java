@@ -121,6 +121,9 @@ public class PlanPublicationService {
     /** One publication at a time per edition, and how far it got. */
     private final OngoingPublication enCours;
 
+    /** The same fact on the phones that asked for it (experimental), told apart from the mail. */
+    private final dev.sylvain.planning.service.push.PushChannel push;
+
     @Inject
     public PlanPublicationService(
             PlanningPersistenceService persistenceService,
@@ -144,7 +147,9 @@ public class PlanPublicationService {
             Event<PlanningPublished> published,
             Event<dev.sylvain.planning.service.notification.Notification> notifications,
             EditionPhaseService phaseService,
-            OngoingPublication enCours) {
+            OngoingPublication enCours,
+            dev.sylvain.planning.service.push.PushChannel push) {
+        this.push = push;
         this.persistenceService = persistenceService;
         this.planPublieService = planPublieService;
         this.snapshotService = snapshotService;
@@ -674,6 +679,8 @@ public class PlanPublicationService {
         for (DestinatairePublication destinataire : retenus) {
             Issue issue = send(planning, reference, referencesParAnimateur, destinataire);
             StatutEnvoi statut = issue.statut();
+            // A person with no address or a failed mail still has a phone: the push is its own channel.
+            push.notify(destinataire.animateurId(), dev.sylvain.planning.service.push.PushKind.PUBLICATION);
             // Written person by person: a publication cut short leaves a ledger
             // that is exact, and the next one writes to the others only.
             envois.recordAll(List.of(new EnvoiPlanningRepository.Envoi(

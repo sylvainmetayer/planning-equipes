@@ -57,3 +57,13 @@ secret:
     # lit ce couple de noms de champs comme un mot de passe.
     - name: "contrat OpenAPI, clés passwordSet et totpActif côte à côte : des noms de champs, pas un secret"
       match: 1716a198f1a849913dd2a713658eebbcf6addc2cb1c8eda16d619faa0769a963
+
+    # application.properties : la paire VAPID du seul profil %test, écrite en clair
+    # parce qu'elle ne protège rien (le test de signature en a besoin d'une fixe).
+    - name: "paire VAPID du profil de test, jetable"
+      match: 79e0bf338d0455a830ce336cd79aa3f54b65861777d402290d7cd0aaa3667af6
+
+    # WebPushCryptoTest : le secret d'authentification du vecteur de l'annexe A du
+    # RFC 8291, publié dans la norme.
+    - name: "vecteur de test du RFC 8291, public"
+      match: f336863acb4ddaaede09cbe381649a1be18f77ab92a60b562792504e4adad517

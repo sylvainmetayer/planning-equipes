@@ -483,6 +483,10 @@ export function buildEspaceAideSections(options?: EspaceAideOptions): EspaceAide
           kind: 'paragraph',
           text: $localize`:@@espace.aide.veille.absence:Pas de rappel ? Le plus souvent, votre fiche n'a pas d'adresse e-mail, ou une adresse que la messagerie refuse, ou vous n'êtes affecté nulle part ce jour-là. Dans tous les cas, cette page reste la référence.`,
         },
+        {
+          kind: 'paragraph',
+          text: $localize`:@@espace.aide.veille.telephone:Sur un téléphone, vous pouvez aussi activer les notifications (expérimental) : le bouton est en bas de la page « Mon planning », quand votre organisation les propose.`,
+        },
       ],
     },
     {
