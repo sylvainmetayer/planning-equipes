@@ -45,7 +45,7 @@ export interface CommandePalette {
   /** Stable across renders; also the `track` key of the list. */
   id: string;
   /** Which family the entry comes from — drives the icon and the group label. */
-  famille: 'navigation' | 'animateur' | 'stand' | 'creneau';
+  famille: 'navigation' | 'animateur' | 'stand' | 'creneau' | 'action';
   label: string;
   /** Secondary line: the route, the stand's location, the slot's hours… */
   hint?: string;
@@ -241,6 +241,55 @@ function commandeCreneau(creneau: Creneau): CommandePalette {
  * The tabs, the screens listed in no entry and the legal pages answer a
  * query.</p>
  */
+/** The value of the `action` query param a page obeys once, as a click on its own button. */
+export const PALETTE_ACTION_PARAM = 'action';
+
+/**
+ * The gestures the palette launches (« nouvel animateur », « lancer le
+ * calcul », « publier »): each leads to the page holding the button, which
+ * reads `?action=` and runs that very button's handler — its confirmations,
+ * its guards and the server's refusals included. None for a lecteur, who has
+ * none of those buttons. Offered on a query only, like a tab.
+ */
+export function actionsPalette(lectureSeule: boolean): CommandePalette[] {
+  if (lectureSeule) {
+    return [];
+  }
+  const hint = $localize`:@@palette.action.hint:Action`;
+  return [
+    {
+      id: 'action:nouvel-animateur',
+      famille: 'action',
+      label: $localize`:@@palette.action.nouvelAnimateur:Nouvel animateur`,
+      hint,
+      icon: 'person_add',
+      route: '/animateurs',
+      queryParams: { [PALETTE_ACTION_PARAM]: 'nouveau' },
+      motsCles: $localize`:@@palette.action.nouvelAnimateur.mots:ajouter créer fiche`,
+    },
+    {
+      id: 'action:calculer',
+      famille: 'action',
+      label: $localize`:@@palette.action.calculer:Lancer le calcul`,
+      hint,
+      icon: 'play_arrow',
+      route: '/journee',
+      queryParams: { onglet: 'calculer', [PALETTE_ACTION_PARAM]: 'calculer' },
+      motsCles: $localize`:@@palette.action.calculer.mots:calculer planning solveur résoudre`,
+    },
+    {
+      id: 'action:publier',
+      famille: 'action',
+      label: $localize`:@@palette.action.publier:Publier le planning`,
+      hint,
+      icon: 'forward_to_inbox',
+      route: '/publication',
+      queryParams: { [PALETTE_ACTION_PARAM]: 'publier' },
+      motsCles: $localize`:@@palette.action.publier.mots:diffuser envoyer`,
+    },
+  ];
+}
+
 export function chercherCommandes(query: string, sources: SourcesPalette): CommandePalette[] {
   if (!query.trim()) {
     return [

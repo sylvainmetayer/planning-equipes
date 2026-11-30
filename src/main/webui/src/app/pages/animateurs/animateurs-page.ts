@@ -64,6 +64,7 @@ import { SolverJobService } from '../../core/solver-job.service';
 import { TableNavigation, trackRowById } from '../../core/table-navigation';
 import { TableSelection } from '../../core/table-selection';
 import { NO_SORT, consumeQueryParam, keepViewInQueryParams } from '../../core/view-query-params';
+import { PALETTE_ACTION_PARAM } from '../../core/keyboard-shortcuts';
 import { SESSION_DRAFT_STORAGE } from '../../core/brouillon-formulaire';
 import { reportOrphanDrafts } from '../../shared/brouillon-dialog';
 import { BulkActionsBar } from '../../shared/bulk-actions-bar';
@@ -539,6 +540,12 @@ export class AnimateursPage implements OnInit {
           }
         : {},
     );
+    // « Nouvel animateur » of the palette: this page's own « Ajouter », under its own guard.
+    consumeQueryParam(PALETTE_ACTION_PARAM, (action) => {
+      if (action === 'nouveau' && !this.editingLocked()) {
+        this.openCreate();
+      }
+    });
     // `?edit=<id>`: a link from a symptom (a problem, a warning) lands here
     // with the fiche to open. Followed rather than read once — the link often
     // points at this very screen — then dropped, so a reload does not reopen it.

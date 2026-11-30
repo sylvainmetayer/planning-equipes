@@ -31,10 +31,12 @@ import {
 } from '../../core/publication';
 import { SolverJobService } from '../../core/solver-job.service';
 import {
+  consumeQueryParam,
   currentViewParams,
   keepViewInQueryParams,
   optionalParam,
 } from '../../core/view-query-params';
+import { PALETTE_ACTION_PARAM } from '../../core/keyboard-shortcuts';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import {
   changeSummary,
@@ -197,6 +199,17 @@ export class PublicationPanel implements OnInit {
   });
 
   constructor() {
+    // « Publier le planning » of the palette: this button's own gesture, under
+    // its own guards and confirmation, once the people concerned are counted.
+    consumeQueryParam(PALETTE_ACTION_PARAM, async (action) => {
+      if (action !== 'publier') {
+        return;
+      }
+      await this.reloadPreview();
+      if (!this.editingLocked() && !this.editionInactive()) {
+        await this.publish();
+      }
+    });
     keepViewInQueryParams(() => ({
       tri: optionalParam(this.sortOrder() === 'nom' ? null : this.sortOrder()),
       mineurs: this.minorHidden() ? 'masques' : null,

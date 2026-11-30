@@ -108,7 +108,7 @@ describe('GabaritDialog', () => {
     expect(close).toHaveBeenCalledWith(expect.objectContaining({ id: 9 }));
   });
 
-  it('names a piece it cannot read and keeps the submit disabled', async () => {
+  it('names a piece it cannot read, and refuses the submit with a sentence rather than a greyed button', async () => {
     const { fixture, create } = monter(null);
     await fixture.whenStable();
 
@@ -119,10 +119,13 @@ describe('GabaritDialog', () => {
     expect(racine(fixture).querySelector('.field-error')!.textContent).toContain('20:00-');
     expect(
       (racine(fixture).querySelector('button[type="submit"]') as HTMLButtonElement).disabled,
-    ).toBe(true);
+    ).toBe(false);
     submit(fixture);
     await fixture.whenStable();
     expect(create).not.toHaveBeenCalled();
+    expect(racine(fixture).querySelector('.form-refus')!.textContent).toContain(
+      'Corrigez ce que le formulaire signale.',
+    );
   });
 
   it('opens on a template with its line, and updates it under its write stamp', async () => {

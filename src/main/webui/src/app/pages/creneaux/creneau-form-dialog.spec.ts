@@ -211,18 +211,22 @@ describe('CreneauFormDialog', () => {
   // whatever the form's validity, so an empty créneau reached the server, whose
   // NOT NULL columns rejected it — « Saisie refusée » instead of an error
   // against the field.
-  it('refuses to submit an empty créneau', async () => {
+  it('refuses to submit an empty créneau, and names what is missing', async () => {
     const { fixture, save } = monter(null);
     await fixture.whenStable();
 
+    // Live: a greyed button would say something is missing, never what.
     expect(
       (racine(fixture).querySelector('button[type="submit"]') as HTMLButtonElement).disabled,
-    ).toBe(true);
+    ).toBe(false);
 
     submit(fixture);
     await fixture.whenStable();
 
     expect(save).not.toHaveBeenCalled();
+    expect(racine(fixture).querySelector('.form-refus')?.textContent).toContain(
+      'À compléter : Date, Début, Fin.',
+    );
   });
 
   // An end at or before the start is not a mistake to refuse: it is how the

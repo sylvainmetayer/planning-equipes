@@ -25,6 +25,7 @@ import {
   repasDemande,
   repasSaisie,
 } from './consignes';
+import { ChampsRequis } from '../../core/champs-requis';
 
 export interface PrereglageDialogData {
   prereglage: PrereglageConsigne | null;
@@ -96,9 +97,31 @@ export class PrereglageDialog {
       erreursRepas(this.repas()).length > 0,
   );
 
+  /** A name, the start of the band and a reason: the submit names what is missing, never a greyed button. */
+  protected readonly requis = new ChampsRequis(
+    () => [
+      {
+        libelle: $localize`:@@consignes.prereglage.field.nom:Nom`,
+        manquant: this.nom().trim() === '',
+        nom: 'nom',
+      },
+      {
+        libelle: $localize`:@@consignes.form.fermetureDebut:Fermé à partir de`,
+        manquant: this.fermetureDebut().trim() === '',
+        nom: 'fermetureDebut',
+      },
+      {
+        libelle: $localize`:@@consignes.form.motif:Motif`,
+        manquant: this.motif().trim() === '',
+        nom: 'motif',
+      },
+    ],
+    () => this.invalide(),
+  );
+
   protected async save(): Promise<void> {
     const fenetres = this.fenetres();
-    if (this.invalide() || fenetres === null || this.enregistrement()) {
+    if (this.enregistrement() || !this.requis.verifier() || fenetres === null) {
       return;
     }
     const prereglage = {

@@ -6,7 +6,7 @@
 import { provideSession } from '../../core/testing/session';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlanningApi } from '../../core/api/planning-api';
 import { EditionStore } from '../../core/edition.store';
@@ -137,6 +137,30 @@ describe('PublicationPanel', () => {
       "Cette édition n'est pas active",
     );
     expect(root.querySelector('a[href="/editions"]')).not.toBeNull();
+  });
+
+  // The palette's « Publier le planning » is this button, never a shortcut
+  // around it: the same confirmation, the same guards.
+  it("runs the button's own gesture for the palette action, confirmation and guards included", async () => {
+    planningApi.publicationPreview.mockResolvedValue(apercuPret);
+    confirm.ask.mockResolvedValue(false);
+    await TestBed.inject(Router).navigateByUrl('/?action=publier');
+
+    createPanel();
+
+    await vi.waitFor(() => expect(confirm.ask).toHaveBeenCalledOnce());
+    expect(planningApi.publish).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for the palette action where the button is disabled', async () => {
+    editionInactive.set(true);
+    planningApi.publicationPreview.mockResolvedValue(apercuPret);
+    await TestBed.inject(Router).navigateByUrl('/?action=publier');
+
+    createPanel();
+
+    await vi.waitFor(() => expect(planningApi.publicationPreview).toHaveBeenCalledTimes(2));
+    expect(confirm.ask).not.toHaveBeenCalled();
   });
 
   it('reads who is concerned when it appears', async () => {

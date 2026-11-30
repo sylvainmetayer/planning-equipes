@@ -57,6 +57,20 @@ interface RaccourciGeneral {
         }
       </dl>
 
+      <h3 class="raccourcis-titre" i18n="@@shortcuts.planning.title">Dans le Planning</h3>
+      <p class="raccourcis-intro" i18n="@@shortcuts.planning.intro">
+        Le rail et le tableau du jour sont chacun un seul arrêt de tabulation : les flèches y
+        circulent, Entrée ouvre le siège dans son panneau.
+      </p>
+      <dl class="raccourcis-liste">
+        @for (raccourci of planning; track raccourci.touches) {
+          <dt>
+            <kbd>{{ raccourci.touches }}</kbd>
+          </dt>
+          <dd>{{ raccourci.description }}</dd>
+        }
+      </dl>
+
       <h3 class="raccourcis-titre" i18n="@@shortcuts.grille.title">Dans une grille de saisie</h3>
       <p class="raccourcis-intro" i18n="@@shortcuts.grille.intro">
         La grille « Compétences ». Rien n'est enregistré avant « Enregistrer » : une reprise de
@@ -191,10 +205,39 @@ export class KeyboardShortcutsDialog {
     },
   ];
 
+  /**
+   * The Planning page's own keys, bound to its widgets: the rail, the day's
+   * table, the mini-calendar and the Siège panel. Enter opens everywhere;
+   * Space opens too, there being nothing to tick.
+   */
+  protected readonly planning: RaccourciGeneral[] = [
+    {
+      touches: '< >',
+      description: $localize`:@@shortcuts.general.jour:Jour précédent ou suivant, sur la page Planning.`,
+    },
+    {
+      touches: '↑ ↓ ← →',
+      description: $localize`:@@shortcuts.planning.move:Dans le rail, d'une personne à l'autre ; dans le tableau du jour, d'un nom, d'un siège libre ou d'un stand à l'autre.`,
+    },
+    {
+      touches: $localize`:@@shortcuts.key.homeEnd:Début / Fin`,
+      description: $localize`:@@shortcuts.planning.bounds:Aller à la première ou à la dernière ligne du rail, au bout de la ligne du tableau.`,
+    },
+    {
+      touches:
+        $localize`:@@shortcuts.key.enter:Entrée` + ' / ' + $localize`:@@shortcuts.key.space:Espace`,
+      description: $localize`:@@shortcuts.planning.open:Ouvrir le siège dans son panneau ; dans le mini-calendrier, aller au jour choisi.`,
+    },
+    {
+      touches: $localize`:@@shortcuts.key.escape:Échap`,
+      description: $localize`:@@shortcuts.planning.close:Fermer le panneau du siège ou le mini-calendrier, le curseur rendu à ce qui l'a ouvert.`,
+    },
+  ];
+
   protected readonly general: RaccourciGeneral[] = [
     {
       touches: 'Ctrl + K',
-      description: $localize`:@@shortcuts.general.palette:Ouvrir la palette de commandes : aller à une page, ou chercher un animateur, un stand, un créneau.`,
+      description: $localize`:@@shortcuts.general.palette:Ouvrir la palette de commandes : aller à une page, chercher un animateur, un stand, un créneau, ou lancer une action.`,
     },
     { touches: '?', description: $localize`:@@shortcuts.general.help:Afficher cette liste.` },
     {
@@ -202,12 +245,8 @@ export class KeyboardShortcutsDialog {
       description: $localize`:@@shortcuts.general.filter:Placer le curseur dans le filtre de la page, quand elle en a un.`,
     },
     {
-      touches: '< >',
-      description: $localize`:@@shortcuts.general.jour:Jour précédent ou suivant, sur la page Planning.`,
-    },
-    {
       touches: 'Ctrl + ' + $localize`:@@shortcuts.key.enter:Entrée`,
-      description: $localize`:@@shortcuts.general.submit:Valider le formulaire en cours de saisie.`,
+      description: $localize`:@@shortcuts.general.submit:Valider le formulaire en cours de saisie ; s'il manque un champ, le dire et y placer le curseur.`,
     },
     {
       touches: $localize`:@@shortcuts.key.escape:Échap`,

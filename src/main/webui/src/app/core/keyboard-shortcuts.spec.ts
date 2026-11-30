@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PER_FAMILY,
+  actionsPalette,
   buildDestinationsNavigation,
   buildRaccourcisNavigation,
   chercherCommandes,
@@ -312,5 +313,32 @@ describe('chercherCommandes', () => {
 
   it('returns nothing rather than everything when no entry matches', () => {
     expect(chercherCommandes('zzzzzz', sources)).toHaveLength(0);
+  });
+});
+
+describe('actionsPalette', () => {
+  it('offers the three gestures on a query, leading to the page whose button they run', () => {
+    const resultats = chercherCommandes('publier', {
+      destinations: actionsPalette(false),
+      animateurs: [],
+      stands: [],
+      creneaux: [],
+    });
+
+    expect(resultats.map((commande) => [commande.route, commande.queryParams])).toEqual([
+      ['/publication', { action: 'publier' }],
+    ]);
+    expect(
+      chercherCommandes('', {
+        destinations: actionsPalette(false),
+        animateurs: [],
+        stands: [],
+        creneaux: [],
+      }),
+    ).toEqual([]);
+  });
+
+  it('offers none to a lecteur, who has none of those buttons', () => {
+    expect(actionsPalette(true)).toEqual([]);
   });
 });

@@ -21,6 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import {
   CommandePalette,
+  actionsPalette,
   buildDestinationsNavigation,
   chercherCommandes,
 } from '../core/keyboard-shortcuts';
@@ -161,10 +162,11 @@ export class CommandPaletteDialog {
   private readonly adresses = inject(DernieresAdresses);
 
   protected readonly query = signal('');
-  private readonly destinations = buildDestinationsNavigation(
-    injectAppConfig().devMode,
-    inject(SessionStore).isAdmin(),
-  );
+  private readonly session = inject(SessionStore);
+  private readonly destinations = [
+    ...buildDestinationsNavigation(injectAppConfig().devMode, this.session.isAdmin()),
+    ...actionsPalette(this.session.lectureSeule()),
+  ];
 
   protected readonly resultats = computed(() =>
     chercherCommandes(this.query(), {
