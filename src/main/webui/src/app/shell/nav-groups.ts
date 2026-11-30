@@ -223,7 +223,7 @@ export function buildNavGroups(): NavGroup[] {
           'onglet',
           'risques',
           $localize`:@@diagnostic.onglet.risques:Risques`,
-          $localize`:@@nav.keywords.risques:fragilité à former formation tension marge disponible après résolution`,
+          $localize`:@@nav.keywords.risques:fragilité à former formation tension marge disponible après calcul désistements absences simulation`,
         ),
         tab(
           'onglet',

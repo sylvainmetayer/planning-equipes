@@ -46,6 +46,7 @@ EquiteResource#rapport GET /planning/equite
 FeasibilityResource#analyze GET /feasibility
 FormationResource#plan GET /formation
 FragiliteResource#analyze GET /fragilite
+FragiliteResource#simulateWithdrawals GET /fragilite/desistements
 GenerateurCreneauxResource#etat GET /generateur-creneaux
 HistoriqueResource#actions GET /historique/actions
 HistoriqueResource#auteurs GET /historique/auteurs

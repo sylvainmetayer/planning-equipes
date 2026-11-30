@@ -13,3 +13,11 @@
   margin: 1.5rem 0 0.25rem;
   font: var(--mat-sys-title-medium);
 }
+
+/* « Simuler des désistements »: the three figures and the button on one line. */
+.desistements-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+}

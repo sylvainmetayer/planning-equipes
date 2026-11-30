@@ -449,6 +449,42 @@ export interface RapportFragilite {
   message: string;
 }
 
+/** One stand × timeslot × window that fell short in at least one draw. */
+export interface ExposedSlot {
+  standId: string;
+  standName: string;
+  creneauId: number;
+  date: string;
+  jour: number;
+  start: string;
+  end: string;
+  seats: number;
+  /** Draws in which it fell short, over the draws made. */
+  probability: number;
+  /** The same with one more person able and free to stand in there. */
+  probabilityWithReinforcement: number;
+}
+
+/** What `GET /api/fragilite/desistements` returns — random withdrawals on the persisted plan, no solve. */
+export interface WithdrawalSimulation {
+  rate: number;
+  seed: number;
+  drawsRequested: number;
+  drawsDone: number;
+  /** Which bound made the run shorter than asked. */
+  bound: 'NONE' | 'SIZE' | 'TIME';
+  simulatedSlots: number;
+  alreadyShortSlots: number;
+  pastDaysExcluded: number;
+  exposedSlots: number;
+  probabilityAnyShort: number;
+  meanShortSlots: number;
+  /** Half-width of the 95 % interval of a probability, worst case. */
+  margin: number;
+  solveRunning: boolean;
+  mostExposed: ExposedSlot[];
+}
+
 /* --------------------- Who to train (`/api/formation`) --------------------- */
 
 /** One candidate to train on a typologie: one step from mastering it. */

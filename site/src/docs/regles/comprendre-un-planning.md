@@ -20,11 +20,19 @@ Sous chaque problème, l'application liste les gestes réels qui le règlent, av
 
 ## Repérer les points de défaillance : la section Fragilité
 
-L'onglet *Risques* réunit trois lectures, de haut en bas : la fragilité, « À former » (voir [Savoir combien de personnes recruter](dimensionner-l-equipe.md)) et la tension. La section *Fragilité* dit qui est un point de défaillance unique : pour chaque personne, les créneaux qui passeraient sous l'effectif minimum si elle se désistait, surtout ceux que personne d'autre ne pourrait reprendre, et les stands qu'elle seule sait tenir. Trois gestes par personne : « Verrouiller » garde son planning tel quel au prochain calcul ; « Qui peut remplacer » ouvre le siège qu'elle laisserait le plus difficile à tenir ; « Former » ouvre la grille des compétences sur les typologies de ses stands.
+L'onglet *Risques* réunit quatre lectures, de haut en bas : la fragilité, « À former » (voir [Savoir combien de personnes recruter](dimensionner-l-equipe.md)), la tension et la simulation de désistements. La section *Fragilité* dit qui est un point de défaillance unique : pour chaque personne, les créneaux qui passeraient sous l'effectif minimum si elle se désistait, surtout ceux que personne d'autre ne pourrait reprendre, et les stands qu'elle seule sait tenir. Trois gestes par personne : « Verrouiller » garde son planning tel quel au prochain calcul ; « Qui peut remplacer » ouvre le siège qu'elle laisserait le plus difficile à tenir ; « Former » ouvre la grille des compétences sur les typologies de ses stands.
 
 ## Voir la tension heure par heure : la section Tension
 
 La section *Tension* croise le jour avec la tranche horaire sur le planning enregistré : chaque case donne les personnes réellement libres moins les sièges restés vides, rouge sous zéro, vert au-dessus, avec une gravité (calme, surveillée, élevée, critique) fondée sur des règles nommées (sièges vides que personne ne peut tenir, siège irremplaçable, stand sans spécialiste, sièges fragiles au-delà de la marge). Une colonne par heure de début de la grille. Une case ouvre le panneau du siège de sa tranche ; la pire tranche de chaque journée donne ses raisons ; une tranche déjà commencée est grisée.
+
+## Tester le plan face aux absences : Simuler des désistements
+
+« Mon plan tient-il si 8 % de l'équipe manque, comme l'an dernier ? » La section *Simuler des désistements* répond avant le jour J. Vous donnez un taux d'absence, le même pour toute l'équipe : il est proposé d'après le réalisé de l'édition précédente quand il a été mesuré, et sinon l'écran vous demande de le saisir. L'application tire alors au hasard, des centaines de fois, qui ne vient pas chaque jour, cherche à chaque fois des remplaçants avec les mêmes critères que « Qui peut tenir ce siège ? » (compétence, disponibilité, règles obligatoires des mineurs, personne déjà prise ailleurs), et compte combien de fois chaque créneau passe sous l'effectif minimum.
+
+Le résultat se lit en phrases : la chance qu'au moins un créneau tombe sous l'effectif minimum (« environ 3 chances sur 10 »), les créneaux les plus exposés, et pour chacun ce que changerait une personne de plus capable de le tenir. Une phrase dit la précision du résultat, qui dépend du nombre de tirages. Chaque créneau ouvre son siège ; les liens vers la fragilité, la tension et « À former » disent où agir.
+
+Rien n'est recalculé ni modifié : la simulation lit le plan enregistré. Les journées déjà passées sont laissées de côté, les personnes dont un siège est verrouillé sont tenues pour présentes ce jour-là, et un créneau déjà sous l'effectif minimum n'est pas compté. La graine est affichée et modifiable : la même graine, le même taux et le même plan donnent le même résultat. Le nombre de tirages et la durée sont bornés ; quand une borne est atteinte, l'écran le dit. La simulation est optimiste : elle vérifie la disponibilité, les chevauchements et les règles des mineurs, pas les repos, les plafonds hebdomadaires ni les exceptions saisies à la main.
 
 ## Lire la charge de chacun : l'onglet Charge
 

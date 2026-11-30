@@ -1,0 +1,108 @@
+<p class="empty-hint" i18n="@@desistements.description">
+  Quels créneaux passent sous l'effectif minimum si une part de l'équipe ne vient pas ? Des tirages au hasard sur le
+  plan enregistré, remplaçants compris, sans rien modifier.
+</p>
+<p class="empty-hint" i18n="@@desistements.optimiste">
+  La simulation est optimiste : elle vérifie la disponibilité, les chevauchements et les règles des mineurs, pas les repos, les plafonds hebdomadaires ni les exceptions saisies à la main.
+</p>
+
+<form class="desistements-form" (ngSubmit)="simulate()">
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@desistements.taux">Taux d'absence (%)</mat-label>
+    <input matInput type="number" name="taux" min="0" max="100" step="0.5" required
+           [ngModel]="taux()" (ngModelChange)="taux.set($event)" />
+    @if (proposition(); as proposition) {
+      <mat-hint i18n="@@desistements.taux.propose">Réalisé de {{ proposition.edition }}</mat-hint>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@desistements.graine">Graine</mat-label>
+    <input matInput type="number" name="graine" step="1" [ngModel]="graine()" (ngModelChange)="graine.set($event)" />
+    <mat-hint i18n="@@desistements.graine.hint">Même graine, même résultat</mat-hint>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@desistements.tirages">Tirages</mat-label>
+    <input matInput type="number" name="tirages" min="1" max="2000" step="100"
+           [ngModel]="tirages()" (ngModelChange)="tirages.set($event)" />
+    <mat-hint i18n="@@desistements.tirages.hint">2 000 au plus</mat-hint>
+  </mat-form-field>
+  <button matButton="tonal" type="submit" [disabled]="simulation.isLoading()" i18n="@@desistements.simuler">Simuler</button>
+</form>
+@if (noProposal()) {
+  <p class="empty-hint" i18n="@@desistements.sansPrecedente">
+    Aucune édition précédente mesurée : saisissez le taux d'absence à simuler.
+  </p>
+}
+<app-status-message [text]="requiredFields.message() ?? ''" tone="error" />
+
+@if (simulation.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (erreur()) {
+  <app-status-message [text]="erreur()" tone="error" />
+} @else if (resultat(); as r) {
+  @if (r.solveRunning) {
+    <app-status-message tone="warning"
+      text="Un calcul est en cours : la simulation lit le plan enregistré, qu'il remplacera à la fin."
+      i18n-text="@@desistements.calculEnCours" />
+  }
+  @if (r.simulatedSlots === 0) {
+    <p class="empty-hint" i18n="@@desistements.rien">
+      Rien à simuler : aucun créneau à venir n'est entièrement pourvu dans le plan enregistré.
+    </p>
+  } @else {
+    <output class="status-paragraph" i18n="@@desistements.resume">Avec {{ pourcent(r.rate) }} d'absence, au moins un créneau passe sous l'effectif minimum : {{ chances(r.probabilityAnyShort) }}. {{ r.exposedSlots }} créneaux sur {{ r.simulatedSlots }} y passent au moins une fois.</output>
+    <p class="empty-hint">{{ incertitude(r) }}</p>
+    @if (borne(r); as phrase) {
+      <app-status-message [text]="phrase" tone="warning" />
+    }
+    <p class="empty-hint">
+      <ng-container i18n="@@desistements.graine.rappel">Graine {{ r.seed }}.</ng-container>
+      @if (r.pastDaysExcluded > 0) {
+        <ng-container i18n="@@desistements.joursPasses"> {{ r.pastDaysExcluded }} journées déjà passées sont hors du calcul.</ng-container>
+      }
+      @if (r.alreadyShortSlots > 0) {
+        <ng-container i18n="@@desistements.dejaSousEffectif"> {{ r.alreadyShortSlots }} créneaux déjà sous l'effectif minimum ne sont pas comptés.</ng-container>
+      }
+    </p>
+
+    @if (r.mostExposed.length > 0) {
+      <div class="table-wrapper">
+        <table class="fragilite-table">
+          <caption class="visually-hidden" i18n="@@desistements.caption">Créneaux les plus exposés aux désistements</caption>
+          <thead>
+            <tr>
+              <th scope="col" i18n="@@fragilite.colonne.stand">Stand</th>
+              <th scope="col" i18n="@@fragilite.colonne.creneau">Créneau</th>
+              <th scope="col" i18n="@@desistements.colonne.chances">Sous l'effectif minimum</th>
+              <th scope="col" i18n="@@desistements.colonne.renfort">Avec une personne de plus</th>
+              <th scope="col"><span class="visually-hidden" i18n="@@desistements.colonne.siege">Siège</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ligne of r.mostExposed; track ligne.standId + '-' + ligne.creneauId + '-' + ligne.start) {
+              <tr>
+                <th scope="row">{{ ligne.standName || ligne.standId }}</th>
+                <td>J{{ ligne.jour }} · {{ libelleJour(ligne.date) }} · {{ heure(ligne.start) }}→{{ heure(ligne.end) }}</td>
+                <td>{{ chances(ligne.probability) }}</td>
+                <td>{{ chances(ligne.probabilityWithReinforcement) }}</td>
+                <td>
+                  <a class="fragilite-lien" routerLink="/journee" [queryParams]="{ creneau: ligne.creneauId }"
+                     i18n="@@desistements.lien.siege">Ouvrir le siège</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <p class="empty-hint">
+      <ng-container i18n="@@desistements.suite">Pour agir :</ng-container>&ngsp;
+      <a class="fragilite-lien" routerLink="/diagnostic" [queryParams]="{ onglet: 'risques', section: 'fragilite' }"
+         i18n="@@desistements.lien.fragilite">qui est irremplaçable</a> ·
+      <a class="fragilite-lien" routerLink="/diagnostic" [queryParams]="{ onglet: 'risques', section: 'tension' }"
+         i18n="@@desistements.lien.tension">la tension heure par heure</a> ·
+      <a class="fragilite-lien" routerLink="/diagnostic" [queryParams]="{ onglet: 'risques', section: 'former' }"
+         i18n="@@desistements.lien.former">qui former en renfort</a>
+    </p>
+  }
+}

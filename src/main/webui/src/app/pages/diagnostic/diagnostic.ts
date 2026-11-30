@@ -22,9 +22,14 @@ export const ONGLETS_DIAGNOSTIC: readonly OngletDiagnostic[] = [
 ];
 
 /** The sections of the Risques tab, in reading order: `section=` scrolls to one. */
-export type SectionRisques = 'fragilite' | 'former' | 'tension';
+export type SectionRisques = 'fragilite' | 'former' | 'tension' | 'desistements';
 
-export const SECTIONS_RISQUES: readonly SectionRisques[] = ['fragilite', 'former', 'tension'];
+export const SECTIONS_RISQUES: readonly SectionRisques[] = [
+  'fragilite',
+  'former',
+  'tension',
+  'desistements',
+];
 
 /** Reads the `onglet` query param; anything unknown is the problems tab, the one the page opens on. */
 export function readOnglet(value: string | null): OngletDiagnostic {
