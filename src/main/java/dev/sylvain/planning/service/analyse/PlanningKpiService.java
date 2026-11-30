@@ -109,6 +109,12 @@ public class PlanningKpiService {
      *                          never people. {@code null} on a line older than
      *                          the figure, and on a snapshot recomputed in
      *                          degraded mode
+     * @param parTypologie      per game category, the hours to fill and the
+     *                          specialists the Besoin screen counted when the
+     *                          calcul ended — what the next editions compare
+     *                          themselves to. Counts only; {@code null} on a
+     *                          line older than the figure, which the comparison
+     *                          ignores, and on anything but an indicators row
      * @param lecture           the reading of the score (see
      *                          {@link ScoreReading}) of the analysis these
      *                          figures were taken from — what the Comparateur
@@ -142,7 +148,8 @@ public class PlanningKpiService {
             @Schema(nullable = true) Double heuresFermeesParConsigne,
             @Schema(nullable = true) List<ScoreReading.ScoreSentence> lecture,
             @Schema(nullable = true) Dosage dosage,
-            @Schema(nullable = true) Map<String, DayCoverage> couvertureParJour) {
+            @Schema(nullable = true) Map<String, DayCoverage> couvertureParJour,
+            @Schema(nullable = true) List<StaffingHistoryAnalyzer.TypologieKpi> parTypologie) {
 
         /** The same figures carrying {@code lecture}, the reading of the analysis they were taken from. */
         public PlanningKpi withReading(List<ScoreReading.ScoreSentence> lecture) {
@@ -172,7 +179,40 @@ public class PlanningKpiService {
                     heuresFermeesParConsigne,
                     lecture,
                     dosage,
-                    couvertureParJour);
+                    couvertureParJour,
+                    parTypologie);
+        }
+
+        /** The same figures, with the game categories the Besoin screen counted when they were taken. */
+        public PlanningKpi withCategories(List<StaffingHistoryAnalyzer.TypologieKpi> parTypologie) {
+            return new PlanningKpi(
+                    score,
+                    scoreHard,
+                    scoreMedium,
+                    scoreSoft,
+                    postesTotal,
+                    postesPourvus,
+                    animateursAffectes,
+                    standsDistincts,
+                    creneauxDistincts,
+                    heuresTotal,
+                    heuresMoyenne,
+                    heuresEcartType,
+                    heuresMin,
+                    heuresMax,
+                    heuresIncompletes,
+                    modificationsManuelles,
+                    tauxModificationsManuelles,
+                    dureeSolveSecondes,
+                    violationsParContrainte,
+                    scoreMediumHorsPlancher,
+                    plancherMedium,
+                    journeesSousConsigne,
+                    heuresFermeesParConsigne,
+                    lecture,
+                    dosage,
+                    couvertureParJour,
+                    parTypologie);
         }
 
         /** The same figures, stamped with the dosage the plan was solved under. */
@@ -203,7 +243,8 @@ public class PlanningKpiService {
                     heuresFermeesParConsigne,
                     lecture,
                     dosage,
-                    couvertureParJour);
+                    couvertureParJour,
+                    parTypologie);
         }
     }
 
@@ -437,7 +478,8 @@ public class PlanningKpiService {
                 inputs.heuresFermeesParConsigne(),
                 null,
                 null,
-                tally.couvertureParJour());
+                tally.couvertureParJour(),
+                null);
     }
 
     /**

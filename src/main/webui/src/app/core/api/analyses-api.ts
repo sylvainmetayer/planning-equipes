@@ -28,6 +28,7 @@ import {
   StaffingVerification,
   Hypothesis,
   StaffingSimulation,
+  StaffingHistory,
   DemandeVerification,
   TypologieItem,
   WithdrawalSimulation,
@@ -94,6 +95,11 @@ export class AnalysesApi {
    */
   verifyStaffing(demande: DemandeVerification): Promise<StaffingVerification> {
     return this.api.post<StaffingVerification>('/api/staffing/verification', demande);
+  }
+
+  /** The need against the past editions: categories less well staffed than before, the absence margin. */
+  staffingHistory(): Promise<StaffingHistory> {
+    return this.api.get<StaffingHistory>('/api/staffing/historique');
   }
 
   /** The bounds under « Et si… » hypotheses, each alone and together; computes, writes nothing. */

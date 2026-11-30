@@ -4,6 +4,7 @@ import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.GapCounts;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.GapTotal;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.PreviousEdition;
+import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastAbsence;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
@@ -71,6 +72,13 @@ public class RealisedHistoryRepository {
  FROM mesure_edition
  WHERE nature = 'REALISE' AND edition_id = ?
  ORDER BY typologie_nom, typologie_id""";
+
+    /** The event row of every edition but the reader's, deleted ones included, oldest event first. */
+    private static final String SELECT_OTHER_EVENTS = """
+ SELECT edition_id, edition_nom, sieges_publies, absences
+ FROM mesure_edition
+ WHERE nature = 'REALISE' AND edition_id <> ? AND typologie_id = ''
+ ORDER BY dernier_jour, edition_id""";
 
     private final JdbcEditionScope scope;
 
@@ -158,6 +166,30 @@ public class RealisedHistoryRepository {
                 return PreviousEdition.NONE;
             }
             return withRows(connection, entete);
+        });
+    }
+
+    /**
+     * The absence rate every other edition measured over its whole event —
+     * absences over published seats; an edition that published no seat has no
+     * rate and is left out.
+     */
+    public List<PastAbsence> pastAbsences() {
+        return scope.read("Failed to read the past absence rates", connection -> {
+            List<PastAbsence> taux = new ArrayList<>();
+            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_OTHER_EVENTS);
+                    ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int publies = rs.getInt("sieges_publies");
+                    if (publies > 0) {
+                        taux.add(new PastAbsence(
+                                rs.getString("edition_id"),
+                                rs.getString("edition_nom"),
+                                (double) rs.getInt("absences") / publies));
+                    }
+                }
+            }
+            return List.copyOf(taux);
         });
     }
 

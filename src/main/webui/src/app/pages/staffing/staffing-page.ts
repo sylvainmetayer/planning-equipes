@@ -51,7 +51,7 @@ import { StaffingWhatIf } from './what-if';
 import { libelleTranche, NiveauMarge, niveauMarge, signe } from '../marge/marge';
 import { MarginBeforeGrid } from '../marge/margin-before-grid';
 import { teamLabel } from './verification';
-import { mesurePrecedente, resumePrecedent } from '../realise/mesure';
+import { mesurePrecedente, pourcentage, resumePrecedent } from '../realise/mesure';
 
 /** The tightest timeslot of one day before a solve, as the per-day table prints it. */
 export interface MargeJour {
@@ -181,10 +181,43 @@ export class StaffingPage implements OnInit {
       this.precedenteResource.status() === 'error' ? null : this.precedenteResource.value();
     return mesure?.available ? mesure : null;
   });
-  /** The game category table's columns, the previous edition's last when there is one. */
-  protected readonly colonnesTypologie = computed(() =>
-    this.precedente() ? [...this.competenceColumns(), 'precedente'] : this.competenceColumns(),
+  /**
+   * The need against the past editions, for information: the game categories
+   * less well staffed than before and the absence margin. A failed read shows
+   * nothing rather than an error — it decides nothing on this tab.
+   */
+  private readonly historiqueResource = resource({
+    loader: () => this.analysesApi.staffingHistory(),
+  });
+  protected readonly historique = computed(() =>
+    this.historiqueResource.status() === 'error' ? null : (this.historiqueResource.value() ?? null),
   );
+  /** The banner over the game categories when one of them is a quarter below its past editions or worse. */
+  protected readonly bandeauHistorique = computed(() => {
+    const count = this.historique()?.typologiesEnRetrait ?? 0;
+    return count > 0
+      ? $localize`:@@staffing.historique.bandeau:Pour information : ${count}:count: typologie(s) moins bien dotée(s) que lors des éditions passées (colonne « vs historique »). Rien n'empêche de calculer.`
+      : '';
+  });
+  /** The absence margin of the past editions, beside the minimum it never changes; `null` without history. */
+  protected readonly margeAbsence = computed(() => {
+    const absence = this.historique()?.absence;
+    return absence?.tauxMedian != null && absence.effectifSuggere != null
+      ? {
+          effectif: absence.effectifSuggere,
+          libelle: $localize`:@@staffing.historique.marge:avec la marge d'absence des éditions passées (${pourcentage(absence.tauxMedian)}:taux:)`,
+          titre: $localize`:@@staffing.historique.marge.titre:Médiane des taux d'absence de ${absence.editions.join(', ')}:editions: ; le minimum retenu n'en est pas modifié.`,
+        }
+      : null;
+  });
+
+  /** The game category table's columns: the history's always, the previous edition's last when there is one. */
+  protected readonly colonnesTypologie = computed(() => {
+    const colonnes = this.historique()
+      ? [...this.competenceColumns(), 'historique']
+      : this.competenceColumns();
+    return this.precedente() ? [...colonnes, 'precedente'] : colonnes;
+  });
 
   /** Read when the screen opens: nothing here changes without a new solve or a referential edit. */
   private readonly staffing = resource({ loader: () => this.analysesApi.staffing() });
@@ -392,6 +425,34 @@ export class StaffingPage implements OnInit {
       ? $localize`:@@staffing.competence.polyvalentsOnly:${sieges}:count: sièges appartiennent à des stands ne proposant aucune typologie : seuls les polyvalents peuvent les tenir, ils sont donc comptés dans la ligne de la typologie polyvalente.`
       : $localize`:@@staffing.competence.nobodyEligible:${sieges}:count: sièges appartiennent à des stands sans typologie, et aucune typologie n'est marquée « polyvalente » : personne ne peut les tenir. Renseignez la typologie de ces stands.`;
   });
+
+  /** This game category against its past editions: the gap in %, « pas d'historique » without two of them. */
+  protected historyFor(ligne: TypologieStaffing): {
+    ecart: string;
+    titre: string;
+    alerte: boolean;
+  } {
+    const histoire = this.historique()?.parTypologie.find((h) => h.typologie === ligne.typologie);
+    if (histoire?.ecart == null || histoire.ratioReference == null) {
+      return {
+        ecart: $localize`:@@staffing.historique.aucun:pas d'historique`,
+        titre: $localize`:@@staffing.historique.aucun.titre:Moins de deux éditions passées documentent cette typologie.`,
+        alerte: false,
+      };
+    }
+    const format = new Intl.NumberFormat(intlLocale(), {
+      style: 'percent',
+      maximumFractionDigits: 0,
+      signDisplay: 'exceptZero',
+    });
+    const perTenHours = (ratio: number) =>
+      new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(ratio * 10);
+    return {
+      ecart: format.format(histoire.ecart),
+      titre: $localize`:@@staffing.historique.titre:${perTenHours(histoire.ratio)}:courant: compétent(s) pour 10 h à pourvoir, contre ${perTenHours(histoire.ratioReference)}:reference: en médiane sur ${histoire.editionsReference.join(', ')}:editions:`,
+      alerte: histoire.alerte,
+    };
+  }
 
   /** The previous edition's absence rate and lost hours on this game category, « — » without one. */
   protected previousFor(ligne: TypologieStaffing): string {

@@ -219,6 +219,7 @@ SolverJobResource#solveFromReferenceData POST /solve/async/reference-data
 SolverJobResource#solveIncremental POST /solve/incremental/async
 SolverJobResource#streamJobs GET /jobs/stream
 StaffingResource#analyze GET /staffing
+StaffingResource#history GET /staffing/historique
 StaffingResource#simulate POST /staffing/simulation
 StaffingResource#verification GET /staffing/verification
 StaffingResource#verify POST /staffing/verification

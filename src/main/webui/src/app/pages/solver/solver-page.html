@@ -25,6 +25,12 @@
           Améliore le plan enregistré, s'il existe ; verrouillages et passé figé respectés.
         </p>
         <p class="solver-mode-phrase">{{ dureeAnnoncee() }}</p>
+        @if (rappelHistorique(); as rappel) {
+          <p class="solver-mode-phrase">
+            {{ rappel }}
+            <a routerLink="/diagnostic" [queryParams]="{ onglet: 'besoin' }" i18n="@@solver.historique.lien">Voir le besoin</a>
+          </p>
+        }
       </li>
       <li>
         <button matButton="tonal" type="button" class="write-action" [disabled]="lancement()" (click)="onSolveIncremental()" aria-describedby="solver-mode-corriger">

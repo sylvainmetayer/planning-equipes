@@ -6,9 +6,14 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItems;
 
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.Duration;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,6 +24,9 @@ import org.junit.jupiter.api.Test;
  */
 @QuarkusTest
 class StaffingResourceTest {
+
+    @Inject
+    DataSource dataSource;
 
     @Test
     void withStandsAndTimeslotsButNoAnimateurTheBoundsAreProvenAndTheRosterIsNamedMissing() {
@@ -95,6 +103,81 @@ class StaffingResourceTest {
                 .body("referentielsManquants", contains("STANDS", "CRENEAUX", "ANIMATEURS"));
 
         seedScenario();
+    }
+
+    /**
+     * The need against the past editions: two of them document a category with
+     * far more specialists per hour, so it is flagged; a row older than the
+     * figure is read without error and ignored; the absence margin is the
+     * median of the measured editions and leaves the minimum alone.
+     */
+    @Test
+    void theNeedIsReadAgainstThePastEditionsAndAnOldRowIsIgnored() throws Exception {
+        seedScenario();
+        io.restassured.path.json.JsonPath besoin = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/staffing")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath();
+        String typologie =
+                besoin.getString("parCompetence.parTypologie.find { !it.polyvalent && it.heures > 0 }.typologie");
+        String label =
+                besoin.getString("parCompetence.parTypologie.find { it.typologie == '" + typologie + "' }.label");
+        int minimum = besoin.getInt("minimumTotal");
+        String figures = "{\"parTypologie\":[{\"typologie\":\"" + typologie + "\",\"label\":\"" + label
+                + "\",\"heures\":1,\"specialistes\":1000}]}";
+        // Quoted for the SQL literal below: a label may hold an apostrophe.
+        figures = figures.replace("'", "''");
+        try (Connection connection = dataSource.getConnection();
+                Statement statement = connection.createStatement()) {
+            statement.executeUpdate("INSERT INTO mesure_edition (nature, edition_id, edition_nom, kpi) VALUES "
+                    + "('INDICATEURS', 'HIST-A', 'Hist A', '" + figures + "'::jsonb), "
+                    + "('INDICATEURS', 'HIST-B', 'Hist B', '" + figures + "'::jsonb), "
+                    + "('INDICATEURS', 'HIST-C', 'Hist C', '{\"postesTotal\":3}'::jsonb)");
+            statement.executeUpdate("INSERT INTO mesure_edition (nature, edition_id, edition_nom, typologie_id, "
+                    + "premier_jour, dernier_jour, jours_comptes, sieges_publies, sieges_tenus, absences, "
+                    + "remplacements, sieges_vides, sieges_retires, sieges_ajoutes, minutes_publiees, "
+                    + "minutes_realisees, minutes_perdues) VALUES "
+                    + "('REALISE', 'HIST-A', 'Hist A', '', DATE '2020-07-01', DATE '2020-07-02', 2, 100, 90, 10, 0, "
+                    + "0, 0, 0, 0, 0, 0), "
+                    + "('REALISE', 'HIST-B', 'Hist B', '', DATE '2021-07-01', DATE '2021-07-02', 2, 100, 80, 20, 0, "
+                    + "0, 0, 0, 0, 0, 0)");
+        }
+        try {
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/staffing/historique")
+                    .then()
+                    .statusCode(200)
+                    .body("parTypologie.find { it.typologie == '" + typologie + "' }.alerte", equalTo(true))
+                    .body(
+                            "parTypologie.find { it.typologie == '" + typologie + "' }.editionsReference",
+                            hasItems("Hist A", "Hist B"))
+                    .body("typologiesEnRetrait", greaterThanOrEqualTo(1))
+                    .body("absence.tauxMedian", equalTo(0.15f))
+                    .body("absence.minimumTotal", equalTo(minimum));
+            // For information on the home screen too, never a step to do.
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/editions/courant/etat")
+                    .then()
+                    .statusCode(200)
+                    .body("besoin.typologiesEnRetrait", greaterThanOrEqualTo(1));
+            // The need itself is untouched.
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/staffing")
+                    .then()
+                    .body("minimumTotal", equalTo(minimum));
+        } finally {
+            try (Connection connection = dataSource.getConnection();
+                    Statement statement = connection.createStatement()) {
+                statement.executeUpdate(
+                        "DELETE FROM mesure_edition WHERE edition_id IN ('HIST-A', 'HIST-B', 'HIST-C')");
+            }
+        }
     }
 
     /**

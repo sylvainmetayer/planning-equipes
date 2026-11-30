@@ -4457,6 +4457,48 @@ export interface PlanningKpi {
   dosage?: Dosage | null;
   /** Seats and staffed seats per day, keyed by ISO date; null on a row older than the figure. */
   couvertureParJour?: Record<string, DayCoverage> | null;
+  /** Per game category, the hours to fill and the specialists when the solve ended; null on an older row. */
+  parTypologie?: TypologieKpi[] | null;
+}
+
+/** One game category as a finished solve saw it: counts only, the label copied to survive a rename. */
+export interface TypologieKpi {
+  typologie: string;
+  label: string;
+  heures: number;
+  specialistes: number;
+}
+
+/** One game category of the current edition against the past ones (specialists per hour to fill). */
+export interface TypologieHistory {
+  typologie: string;
+  label: string;
+  ratio: number;
+  /** The median of the past editions; `null` with fewer than two of them. */
+  ratioReference: number | null;
+  /** `ratio / ratioReference − 1`; `null` without a reference. */
+  ecart: number | null;
+  /** A quarter below the reference or worse, with somebody entered. */
+  alerte: boolean;
+  /** The editions the median is read on. */
+  editionsReference: string[];
+}
+
+/** The median absence rate of the past editions, beside the exact minimum it never changes. */
+export interface AbsenceHistory {
+  /** `null` with fewer than two measured editions. */
+  tauxMedian: number | null;
+  editions: string[];
+  minimumTotal: number;
+  /** The minimum divided by `1 − tauxMedian`, rounded up; `null` without a rate. */
+  effectifSuggere: number | null;
+}
+
+/** `GET /api/staffing/historique`: the need against the past editions, for information. */
+export interface StaffingHistory {
+  parTypologie: TypologieHistory[];
+  typologiesEnRetrait: number;
+  absence: AbsenceHistory;
 }
 
 /** One day of a plan: how many seats it asks for, how many are staffed — never who. */
@@ -5084,6 +5126,8 @@ export interface EtatBesoin {
   animateurs: number;
   minimum: number;
   manque: number;
+  /** Game categories less well staffed than in the past editions: for information, never blocking. */
+  typologiesEnRetrait: number;
   statut: StatutEtat;
 }
 

@@ -110,6 +110,7 @@ SolverJobResource#listJobs GET /jobs
 SolverJobResource#scoreCurve GET /jobs/score
 SolverJobResource#streamJobs GET /jobs/stream
 StaffingResource#analyze GET /staffing
+StaffingResource#history GET /staffing/historique
 StaffingResource#verification GET /staffing/verification
 StandResource#countStandUsages GET /stands/usages
 StandResource#listStands GET /stands

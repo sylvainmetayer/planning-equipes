@@ -267,7 +267,7 @@ function ouvertures(etat: EtatEdition): LigneEtat {
 }
 
 function besoin(etat: EtatEdition): LigneEtat {
-  const { animateurs, minimum, manque, statut } = etat.besoin;
+  const { animateurs, minimum, manque, typologiesEnRetrait, statut } = etat.besoin;
   let detail: string;
   if (statut === 'A_FAIRE') {
     detail = $localize`:@@accueil.detail.besoin.aFaire:Le besoin se calcule une fois stands, créneaux et animateurs saisis`;
@@ -275,6 +275,10 @@ function besoin(etat: EtatEdition): LigneEtat {
     detail = $localize`:@@accueil.detail.besoin.manque:${animateurs}:animateurs: animateurs pour un minimum de ${minimum}:minimum: : il en manque ${manque}:manque:`;
   } else {
     detail = $localize`:@@accueil.detail.besoin.ok:${animateurs}:animateurs: animateurs pour un minimum de ${minimum}:minimum:`;
+  }
+  // For information: a category below the past editions never makes the step one to do.
+  if (statut !== 'A_FAIRE' && typologiesEnRetrait > 0) {
+    detail += $localize`:@@accueil.detail.besoin.historique: · pour information, ${typologiesEnRetrait}:count: typologie(s) moins bien dotée(s) que lors des éditions passées`;
   }
   return {
     id: 'besoin',

@@ -54,7 +54,7 @@ function etatVide(partial: Partial<EtatEdition> = {}): EtatEdition {
       standsJamaisOuverts: 0,
       statut: 'A_FAIRE',
     },
-    besoin: { animateurs: 0, minimum: 0, manque: 0, statut: 'A_FAIRE' },
+    besoin: { animateurs: 0, minimum: 0, manque: 0, typologiesEnRetrait: 0, statut: 'A_FAIRE' },
     resolution: {
       resolue: false,
       resoluLe: null,
@@ -141,7 +141,7 @@ function etatComplet(partial: Partial<EtatEdition> = {}): EtatEdition {
       standsJamaisOuverts: 0,
       statut: 'FAIT',
     },
-    besoin: { animateurs: 40, minimum: 32, manque: 0, statut: 'FAIT' },
+    besoin: { animateurs: 40, minimum: 32, manque: 0, typologiesEnRetrait: 0, statut: 'FAIT' },
     resolution: {
       resolue: true,
       resoluLe: '2026-05-01T10:00:00Z',
@@ -524,7 +524,13 @@ describe('buildLignes', () => {
         standsJamaisOuverts: 1,
         statut: 'ATTENTION',
       },
-      besoin: { animateurs: 20, minimum: 32, manque: 12, statut: 'ATTENTION' },
+      besoin: {
+        animateurs: 20,
+        minimum: 32,
+        manque: 12,
+        typologiesEnRetrait: 0,
+        statut: 'ATTENTION',
+      },
       problemes: { bloquants: 1, avertissements: 4, reglesAnalysees: true, statut: 'ATTENTION' },
       relecture: { journees: 12, journeesValidees: 3, statut: 'INFO' },
       publication: {
@@ -556,13 +562,31 @@ describe('buildLignes', () => {
     expect(details.get('publication')).toBe('7 personne(s) à prévenir');
     expect(details.get('foire')).toBe('2 demande(s) en attente');
   });
+
+  it('says a game category below the past editions for information, without making the step one to do', () => {
+    const etat = etatComplet({
+      besoin: { animateurs: 40, minimum: 32, manque: 0, typologiesEnRetrait: 2, statut: 'INFO' },
+    });
+    const ligne = buildLignes(etat).find((l) => l.id === 'besoin')!;
+    expect(ligne.statut).toBe('INFO');
+    expect(ligne.detail).toBe(
+      '40 animateurs pour un minimum de 32 · pour information, 2 typologie(s) moins bien dotée(s) que lors des éditions passées',
+    );
+    expect(ligne.lien?.queryParams).toEqual({ onglet: 'besoin' });
+  });
 });
 
 describe('summarizeLignes', () => {
   it('counts the lines in each state', () => {
     const lignes = buildLignes(
       etatComplet({
-        besoin: { animateurs: 20, minimum: 32, manque: 12, statut: 'ATTENTION' },
+        besoin: {
+          animateurs: 20,
+          minimum: 32,
+          manque: 12,
+          typologiesEnRetrait: 0,
+          statut: 'ATTENTION',
+        },
         foire: { ouverte: false, demandesEnAttente: 0, statut: 'A_FAIRE' },
       }),
     );
