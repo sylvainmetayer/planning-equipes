@@ -22,7 +22,7 @@ Un récepteur en panne est relancé plusieurs fois et ne retarde jamais l'opéra
 
 ## Travailler plus vite
 
-- **Palette de commandes** : Ctrl+K ouvre une zone de saisie unique qui mène à n'importe quel écran (ou onglet, ou vue) et retrouve un animateur, un stand ou un créneau. « g » suivi d'une lettre va droit à un écran, « / » saisit le filtre de la page et « ? » liste les raccourcis ; les raccourcis à une touche se coupent.
+- **Palette de commandes** : Ctrl+K, ou « Rechercher » dans la barre du haut, ouvre une zone de saisie unique qui mène à n'importe quel écran (ou onglet, ou vue) et retrouve un animateur, un stand ou un créneau. « g » suivi d'une lettre va droit à un écran, « / » saisit le filtre de la page et « ? » liste les raccourcis ; les raccourcis à une touche se coupent.
 - **Thème** : un bouton de la barre d'outils fait tourner l'affichage entre « automatique » (qui suit le système d'exploitation en direct), « clair » et « sombre ». Un choix explicite survit au rechargement.
 
 ## Les pages publiques et leur contenu

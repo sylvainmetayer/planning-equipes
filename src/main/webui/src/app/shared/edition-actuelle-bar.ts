@@ -208,6 +208,11 @@ const DISMISSED_PREFIX = 'planning.bandeau-edition-masque.';
       gap: 0.25rem;
       margin-left: auto;
     }
+    @media (max-width: 1023.98px) {
+      .edition-actuelle-nom {
+        max-width: 10rem;
+      }
+    }
     /* A phone keeps the name alone, cut short: the menu says it whole. */
     @media (max-width: 599.98px) {
       .edition-actuelle-bouton {
