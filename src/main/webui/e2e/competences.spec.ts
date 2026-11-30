@@ -1,6 +1,6 @@
 // The competences grid, through the interface only: two cells typed from the
 // keyboard and saved, read back through the API; and the concurrent-modification
-// guard applied row by row, with « Recharger » writing nothing of this screen.
+// guard applied row by row, with « Actualiser » writing nothing of this screen.
 //
 // Pattern: modification-concurrente.spec.ts for the other session.
 
@@ -129,7 +129,7 @@ async function saisirPuisSubirUneEcritureAilleurs(page: Page): Promise<void> {
 }
 
 test.describe('modification concurrente, ligne par ligne', () => {
-  test("« Recharger » n'écrit rien de la ligne périmée, les autres lignes sont écrites", async ({
+  test("« Actualiser » n'écrit rien de la ligne périmée, les autres lignes sont écrites", async ({
     browser,
   }) => {
     const page = await pageAdmin(browser, admin);

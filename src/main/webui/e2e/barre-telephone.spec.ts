@@ -72,6 +72,10 @@ test('au téléphone, la langue et la déconnexion sont à deux touchers', async
   await expect(page.getByRole('menuitem', { name: /Changer de langue/ })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Se déconnecter' })).toBeVisible();
   await page.getByRole('menuitem', { name: /Changer de langue/ }).click();
-  await expect(page.getByRole('link', { name: 'Swaps', exact: true })).toBeAttached();
+  // The switch reloads the app in English. The menu's entries are no proof at
+  // this width: the drawer is closed, so they are out of the accessibility
+  // tree. The bar's own account button is on screen, and says it in English.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: /^Account/ })).toBeVisible();
   await page.context().close();
 });

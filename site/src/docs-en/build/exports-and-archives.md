@@ -67,7 +67,7 @@ What the view says for both, and nothing else prints: the published version ("Ve
 
 Seats that nobody holds are written in the accent colour ("Aucun animateur affecté", no staff member assigned; "3 non pourvus", 3 unfilled): this is exactly what the organiser opens this document to find. White labelling applies to both PDFs: logo, banner and palette come from the `pdf-*` keys of `BRANDING_IMAGES` and `BRANDING_COLORS` (`PdfTheme`), the overall schedule's scale is the deployment's accent diluted in white, and the provenance footer (who generated the document, when, from which edition and which plan) is the same everywhere.
 
-The global schedule reads page by page: each continuation page of a day or a stand repeats its title ("Jour 1 — Lundi 9 août (suite, 2/2)"), and the contents gives the page number of each entry. The numbers come from a first layout; the second prints them, and the contents takes the same room in both.
+The global schedule reads page by page: each continuation page of a day or a stand repeats its title ("Jour 1 — Lundi 9 août (suite, 2/2)", day 1 — Monday 9 August, continued, page 2 of 2), and the contents gives the page number of each entry. The numbers come from a first layout; the second prints them, and the contents takes the same room in both.
 
 ## The ICS calendar
 

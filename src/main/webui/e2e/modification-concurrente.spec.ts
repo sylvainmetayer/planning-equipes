@@ -4,7 +4,7 @@
 // the screen turns that refusal into a choice: reload — nothing of mine is
 // written, the form closes over the other session's version — or overwrite.
 // What only a browser can check: that the choice is actually offered on the
-// screen, that "Recharger" really writes nothing, and that "Écraser quand
+// screen, that "Actualiser" really writes nothing, and that "Écraser quand
 // même" really wins. The per-entity server rule is covered by
 // ConcurrentModificationGuardTest, far more cheaply than here.
 
@@ -79,7 +79,7 @@ test.describe('modification concurrente', () => {
     );
   });
 
-  test("« Recharger » writes nothing and closes the form over the other session's version", async ({
+  test("« Actualiser » writes nothing and closes the form over the other session's version", async ({
     browser,
   }) => {
     const page = await pageAdmin(browser, admin);

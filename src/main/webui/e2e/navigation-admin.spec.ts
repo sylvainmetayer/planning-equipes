@@ -158,9 +158,13 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
 ];
 
 /** True when a loaded stylesheet has a rule naming `.${classe}` — the route's chunk brought its CSS. */
-/** A menu entry's name: its label, then the step mark some carry (« Planning, en cours, … »). */
+/**
+ * A menu entry's name: its label, then the step mark some carry. The mark
+ * floats beside the label, so Chromium reads it as a block and puts a space
+ * before its comma: « Planning , à faire », « Planning , en cours, … ».
+ */
 function nomEntree(entree: string): RegExp {
-  return new RegExp(`^${entree}(, (fait|en cours|à faire)(, .+)?)?$`);
+  return new RegExp(`^${entree}( ?, (fait|en cours|à faire)(, .+)?)?$`);
 }
 
 function feuilleChargee(page: import('@playwright/test').Page, classe: string): Promise<boolean> {

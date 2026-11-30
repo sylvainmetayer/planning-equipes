@@ -166,8 +166,11 @@ test.describe('Publication du planning', () => {
     await bouton.click();
     await page.getByRole('button', { name: 'Publier', exact: true }).click();
 
-    // Ce que l'utilisateur n'avait pas : un signe que son clic a porté.
-    await expect(page.getByText(/Envoi en cours vers 2 personne/)).toBeVisible();
+    // Ce que l'utilisateur n'avait pas : un signe que son clic a porté. L'envoi
+    // retenu n'a pas atteint le serveur : sa progression n'a encore rien à
+    // compter, l'écran dit qu'il prépare.
+    await expect(page.getByText(/Envoi en cours\. Vous pouvez quitter cet écran/)).toBeVisible();
+    await expect(page.getByText("Préparation de l'envoi…")).toBeVisible();
     await expect(page.getByRole('progressbar', { name: 'Publication en cours' })).toBeVisible();
     // Et l'impossibilité d'en déclencher un second — sur cette action-là, le
     // double clic est le mode de défaillance.
@@ -177,7 +180,8 @@ test.describe('Publication du planning', () => {
     // L'envoi rendu : l'indicateur s'efface, et le bouton retombe sur « plus
     // personne à prévenir » plutôt que de rester bloqué.
     await expect(page.getByRole('button', { name: 'Tout le monde est à jour' })).toBeVisible();
-    await expect(page.getByText(/Envoi en cours vers/)).toBeHidden();
+    await expect(page.getByText(/Envoi en cours\./)).toBeHidden();
+    await expect(page.getByRole('progressbar', { name: 'Publication en cours' })).toBeHidden();
     expect((await apercu(admin)).nombreConcernes).toBe(0);
 
     await page.close();

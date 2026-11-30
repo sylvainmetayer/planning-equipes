@@ -19,7 +19,7 @@ The **organiser** right prepares, computes and publishes the schedule of the edi
 
 The **reader** right gives the same view as an organiser, read-only: it consults the screens and reports of the edition, without changing anything or starting a solve. It covers *one* edition, the one you are working in when you grant the right: the form writes it under the chosen role ("Edition: …"), with a sentence saying what the role opens. The staff members' personal access links stay hidden from it ("Not disclosed in read-only mode").
 
-On screen, a reader sees no command they could not use: the ones that change, compute or download a spreadsheet are hidden, in the pages as in the menus and dialogs, and a banner under the top bar says so. Settings, rule levels and the competences grid are shown without being changeable. *Files* reminds them that raw files stay with the organisers; the planning PDFs are downloaded from *Share › Documents*. If they also hold the HR right, the export of the compliance report stays open to them.
+On screen, a reader sees no command they could not use: the ones that change, compute or download a spreadsheet are hidden, in the pages as in the menus and dialogues, and a banner under the top bar says so. Settings, rule levels and the competences grid are shown without being changeable. *Files* reminds them that raw files stay with the organisers; the planning PDFs are downloaded from *Share › Documents*. If they also hold the HR right, the export of the compliance report stays open to them.
 
 ## Give access to a stand manager
 
