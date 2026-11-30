@@ -3,6 +3,9 @@ package dev.sylvain.planning.api;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
 import dev.sylvain.planning.service.analyse.StaffingService;
+import dev.sylvain.planning.service.analyse.StaffingSimulator;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.Hypothesis;
+import dev.sylvain.planning.service.analyse.StaffingSimulator.StaffingSimulation;
 import dev.sylvain.planning.service.solve.StaffingVerificationService;
 import dev.sylvain.planning.service.solve.StaffingVerificationService.StaffingVerification;
 import jakarta.inject.Inject;
@@ -13,6 +16,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -92,6 +96,20 @@ public class StaffingResource {
                 : verificationService.start(
                         request.majeurs(), request.mineurs(), request.dureeSecondes(), request.calcul());
         return Response.accepted(started).build();
+    }
+
+    /**
+     * The « Et si… » panel: the bounds under the hypotheses, each alone and all
+     * together. A {@code POST} only because the hypotheses are a list of
+     * objects: it computes, writes nothing, takes no lock and answers while a
+     * solve runs. Refused to a lecteur like every non-{@code GET}; its load is
+     * bounded by {@link StaffingSimulator#MAX_HYPOTHESES}.
+     */
+    @POST
+    @Path("/simulation")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public StaffingSimulation simulate(List<Hypothesis> hypotheses) {
+        return staffingService.simulate(hypotheses);
     }
 
     /** The last check of the edition, running or finished; {@code 204} when none was ever run. */

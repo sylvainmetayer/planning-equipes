@@ -6852,6 +6852,73 @@
         },
         "required" : [ "source", "planDate", "publicationAvailable", "report" ]
       },
+      "Hypothesis" : {
+        "required" : [ "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "$ref" : "#/components/schemas/HypothesisKind"
+          },
+          "nombre" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "standId" : {
+            "type" : [ "string", "null" ]
+          },
+          "date" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "debut" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "fin" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "creneauId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "creneauSuivantId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        }
+      },
+      "HypothesisEffect" : {
+        "type" : "object",
+        "properties" : {
+          "hypothese" : {
+            "$ref" : "#/components/schemas/Hypothesis"
+          },
+          "bornes" : {
+            "$ref" : "#/components/schemas/SimulatedBounds"
+          },
+          "ecart" : {
+            "$ref" : "#/components/schemas/SimulatedBounds"
+          }
+        },
+        "required" : [ "hypothese", "bornes", "ecart" ]
+      },
+      "HypothesisKind" : {
+        "type" : "string",
+        "enum" : [ "MAJEURS", "MINEURS", "STAND_FERME", "SIEGE_RETIRE", "CRENEAUX_FUSIONNES" ]
+      },
       "Icon" : {
         "type" : "object",
         "properties" : {
@@ -11552,6 +11619,60 @@
         },
         "required" : [ "id", "portee", "date", "creneauId", "standId", "standNom", "heureDebut", "heureFin", "motif", "statut", "signaleLe", "traiteLe" ]
       },
+      "SimulatedBounds" : {
+        "type" : "object",
+        "properties" : {
+          "picSimultane" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "picAvecPause" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "picRepas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "chargeTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rotationTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enchainementTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "majeursMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "effectif" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "marge" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "majeurs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "margeMajeurs" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "picSimultane", "picAvecPause", "picRepas", "chargeTotal", "rotationTotal", "enchainementTotal", "minimumTotal", "majeursMin", "effectif", "marge", "majeurs", "margeMajeurs" ]
+      },
       "Situation" : {
         "type" : "object",
         "properties" : {
@@ -11748,6 +11869,27 @@
       "SourceHoraire" : {
         "type" : "string",
         "enum" : [ "DEFAUT", "REGLE", "EXCEPTION" ]
+      },
+      "StaffingSimulation" : {
+        "type" : "object",
+        "properties" : {
+          "avant" : {
+            "$ref" : "#/components/schemas/SimulatedBounds"
+          },
+          "apres" : {
+            "$ref" : "#/components/schemas/SimulatedBounds"
+          },
+          "ecart" : {
+            "$ref" : "#/components/schemas/SimulatedBounds"
+          },
+          "parHypothese" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HypothesisEffect"
+            }
+          }
+        },
+        "required" : [ "avant", "apres", "ecart", "parHypothese" ]
       },
       "StaffingSummary" : {
         "type" : "object",
@@ -22158,6 +22300,40 @@
           }
         },
         "summary" : "Analyze",
+        "tags" : [ "Staffing Resource" ]
+      }
+    },
+    "/api/staffing/simulation" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/Hypothesis"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffingSimulation"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Simulate",
         "tags" : [ "Staffing Resource" ]
       }
     },

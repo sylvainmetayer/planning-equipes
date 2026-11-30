@@ -145,3 +145,17 @@
 .solver-volumetry-details[open] > summary {
   margin-bottom: 1rem;
 }
+
+/* « Et si… »: the bounds under hypotheses, the gap to the edition beside each figure. */
+
+.staffing-what-if {
+  margin: 1.5rem 0;
+}
+
+.staffing-what-if-ecart {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.staffing-what-if-actions {
+  white-space: nowrap;
+}

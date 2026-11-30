@@ -47,6 +47,7 @@ import { intlLocale } from '../../core/locale';
 import { StatusMessage } from '../../shared/status-message';
 import { SolverVolumetry } from '../solver/solver-volumetry';
 import { BesoinTypologie } from './besoin-typologie';
+import { StaffingWhatIf } from './what-if';
 import { libelleTranche, NiveauMarge, niveauMarge, signe } from '../marge/marge';
 import { MarginBeforeGrid } from '../marge/margin-before-grid';
 import { teamLabel } from './verification';
@@ -113,6 +114,7 @@ const SECTION_IDS = {
   imports: [
     StatusMessage,
     BesoinTypologie,
+    StaffingWhatIf,
     SolverVolumetry,
     ReglagesAvancesToggle,
     RouterLink,

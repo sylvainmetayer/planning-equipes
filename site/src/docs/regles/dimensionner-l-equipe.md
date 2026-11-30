@@ -14,6 +14,10 @@ L'effectif minimum est **prouvé** : aucune équipe plus petite ne tient les si�
 
 Chaque essai est consigné dans l'historique avec son équipe, sa durée et son résultat, pour comparer les tailles essayées.
 
+## Essayer une hypothèse : « Et si… »
+
+Sous la vérification, le panneau « Et si… » recalcule les bornes sous une ou plusieurs hypothèses cumulées : des majeurs ou des mineurs en plus ou en moins, un stand fermé un jour, un siège de moins sur un stand (toute la journée ou sur une fenêtre), deux créneaux consécutifs fusionnés. Chaque hypothèse a sa ligne, puis une ligne « Toutes ensemble », avec pour chaque borne et pour la marge (effectif moins minimum) l'écart à l'édition telle qu'elle est. Rien n'est enregistré et aucun calcul n'est lancé ; le panneau répond même pendant un calcul. « Appliquer » ouvre l'écran où faire le changement : la liste des animateurs, la fiche du stand, le calendrier. Les bornes disent l'impossible, jamais le faisable : un minimum tenu sous hypothèse ne promet pas qu'un planning existe.
+
 ## Savoir qui former
 
 La section « À former », dans l'onglet *Risques* du Diagnostic avec la fragilité et la tension, liste les typologies que le besoin dit en manque ou que la fragilité montre tenues par un seul spécialiste. Pour chacune : les chiffres de ces deux lectures et les jours en tension, un lien vers la grille des compétences filtrée sur elle, et les candidats, classés par jours en tension où ils sont disponibles, puis par souhait, puis par niveau (les débutants et les autonomes de la typologie, jamais un référent ni un polyvalent). Une typologie sans candidat relève du recrutement. Aucun calcul n'est lancé, rien n'est écrit, et la section s'exporte en CSV.

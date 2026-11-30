@@ -97,6 +97,89 @@ class StaffingResourceTest {
         seedScenario();
     }
 
+    /**
+     * The « Et si… » panel computes while a solve holds the edition, and writes
+     * nothing: the need read afterwards is the need read before.
+     */
+    @Test
+    void theSimulationAnswersDuringASolveAndWritesNothing() {
+        seedScenario();
+        String standId = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/stands")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].id");
+        String date = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/creneaux")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].date");
+        String avant = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/staffing")
+                .then()
+                .statusCode(200)
+                .extract()
+                .asString();
+        int minimum = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/staffing")
+                .then()
+                .extract()
+                .path("minimumTotal");
+
+        String jobId = given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/solve/async/reference-data?seconds=30")
+                .then()
+                .statusCode(202)
+                .extract()
+                .path("id");
+        try {
+            given().header("X-Edition-Id", "E1")
+                    .contentType("application/json")
+                    .body("[{\"type\":\"STAND_FERME\",\"standId\":\"" + standId + "\",\"date\":\"" + date
+                            + "\"},{\"type\":\"MAJEURS\",\"nombre\":1}]")
+                    .when()
+                    .post("/api/staffing/simulation")
+                    .then()
+                    .statusCode(200)
+                    .body("avant.minimumTotal", equalTo(minimum))
+                    .body("parHypothese.size()", equalTo(2))
+                    .body("parHypothese[1].ecart.effectif", equalTo(1))
+                    .body("ecart.effectif", equalTo(1));
+            given().header("X-Edition-Id", "E1")
+                    .contentType("application/json")
+                    .body("[{\"type\":\"STAND_FERME\",\"standId\":\"INCONNU\",\"date\":\"" + date + "\"}]")
+                    .when()
+                    .post("/api/staffing/simulation")
+                    .then()
+                    .statusCode(400);
+        } finally {
+            given().header("X-Edition-Id", "E1").when().post("/api/jobs/" + jobId + "/cancel");
+            await().atMost(Duration.ofSeconds(60))
+                    .pollInterval(Duration.ofMillis(250))
+                    .until(() -> given().header("X-Edition-Id", "E1")
+                                    .when()
+                                    .get("/api/jobs/active")
+                                    .then()
+                                    .extract()
+                                    .statusCode()
+                            == 204);
+        }
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/staffing")
+                .then()
+                .statusCode(200)
+                .body(equalTo(avant));
+    }
+
     @Test
     void aCheckStaffsTheSeatsWithAMadeUpTeamAndSaysWhetherItHolds() {
         seedSeats();

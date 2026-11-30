@@ -2221,6 +2221,66 @@ export interface StaffingVerification {
   minimum?: number | null;
 }
 
+/** What one « Et si… » hypothesis of the Besoin screen changes. */
+export type HypothesisKind =
+  'MAJEURS' | 'MINEURS' | 'STAND_FERME' | 'SIEGE_RETIRE' | 'CRENEAUX_FUSIONNES';
+
+/**
+ * One hypothesis of `POST /api/staffing/simulation`; which fields it reads
+ * depends on its `type`: `nombre` for a team change (negative for fewer),
+ * `standId` and `date` (and the optional `debut`–`fin` window) for a stand,
+ * the two consecutive timeslots for a merge.
+ */
+export interface Hypothesis {
+  type: HypothesisKind;
+  nombre?: number | null;
+  standId?: string | null;
+  date?: string | null;
+  debut?: string | null;
+  fin?: string | null;
+  creneauId?: number | null;
+  creneauSuivantId?: number | null;
+}
+
+/** The bounds the « Et si… » panel compares, and the margins read against them. */
+export interface SimulatedBounds {
+  picSimultane: number;
+  picAvecPause: number;
+  picRepas: number;
+  chargeTotal: number;
+  rotationTotal: number;
+  enchainementTotal: number;
+  minimumTotal: number;
+  majeursMin: number;
+  /** The animateurs known. */
+  effectif: number;
+  /** `effectif − minimumTotal`. */
+  marge: number;
+  /** The known animateurs adult on the first day. */
+  majeurs: number;
+  /** `majeurs − majeursMin`. */
+  margeMajeurs: number;
+}
+
+/** One hypothesis applied alone: its bounds and their gap to the edition's. */
+export interface HypothesisEffect {
+  hypothese: Hypothesis;
+  bornes: SimulatedBounds;
+  ecart: SimulatedBounds;
+}
+
+/**
+ * `POST /api/staffing/simulation`: the bounds of the edition as it stands
+ * (`avant`), under every hypothesis together (`apres`), their gap, and each
+ * hypothesis alone. Nothing is written or solved.
+ */
+export interface StaffingSimulation {
+  avant: SimulatedBounds;
+  apres: SimulatedBounds;
+  ecart: SimulatedBounds;
+  parHypothese: HypothesisEffect[];
+}
+
 /**
  * `POST /api/staffing/verification`: the made-up team and the time it is
  * given. A `null` figure is left to the server — the floor less the minors,

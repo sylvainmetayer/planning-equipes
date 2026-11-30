@@ -196,6 +196,8 @@
         }
       </section>
 
+      <app-staffing-what-if />
+
       @if (referentielsManquantsLabel(); as manquants) {
         <p class="empty-hint">{{ manquants }}</p>
       } @else if (resume.parJour.length === 0) {
