@@ -207,6 +207,13 @@
         <h2 mat-card-title i18n="@@parametres.nom.title">Nom de l'édition</h2>
       </mat-card-header>
       <mat-card-content>
+        <!-- Renaming is the administrators' (the server refuses it to anybody else). -->
+        @if (!session.isAdmin()) {
+          <p>
+            <strong>{{ edition()?.nom }}</strong> —
+            <ng-container i18n="@@parametres.nom.admin">pour la renommer, demandez à un administrateur.</ng-container>
+          </p>
+        } @else {
         <form class="parametres-nom" (ngSubmit)="renommer()">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label i18n="@@parametres.nom.label">Nom</mat-label>
@@ -219,6 +226,7 @@
           </button>
           <a matButton routerLink="/editions" i18n="@@parametres.nom.versEditions">Toutes les éditions</a>
         </form>
+        }
       </mat-card-content>
     </mat-card>
 

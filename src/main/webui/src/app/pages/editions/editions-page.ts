@@ -23,6 +23,7 @@ import { EditionsApi } from '../../core/api/editions-api';
 import { DateMockService } from '../../core/date-mock.service';
 import { situationText } from '../../core/situation-wording';
 import { EditionStore } from '../../core/edition.store';
+import { SessionStore } from '../../core/session.store';
 import { NotificationService } from '../../core/notification.service';
 import { Edition, EditionSituation } from '../../core/models';
 import { EditionActivationActions } from '../../shared/edition-activation-actions';
@@ -74,6 +75,7 @@ const NOM_FORME_ID = /^[Ee][1-9]\d*$/;
 export class EditionsPage implements OnInit {
   protected readonly columns = ['nom', 'id', 'phase', 'etat', 'actions'];
   protected readonly store = inject(EditionStore);
+  protected readonly session = inject(SessionStore);
 
   /** Name typed in the creation form; the server draws the id. */
   protected readonly nouveauNom = signal('');

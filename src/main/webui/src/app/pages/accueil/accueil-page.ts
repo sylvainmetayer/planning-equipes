@@ -24,8 +24,10 @@ import { EditionsApi } from '../../core/api/editions-api';
 import { EditionStore } from '../../core/edition.store';
 import { ConsignesStore } from '../../core/consignes.store';
 import { errorText, retainedValue } from '../../core/resource-state';
+import { SessionStore } from '../../core/session.store';
 import { SolverJobService } from '../../core/solver-job.service';
 import {
+  CompteAccueil,
   LienEtat,
   buildJour,
   buildLignes,
@@ -87,6 +89,12 @@ export class AccueilPage {
   private readonly editions = inject(EditionStore);
   private readonly jobs = inject(SolverJobService);
   private readonly consignes = inject(ConsignesStore);
+  private readonly session = inject(SessionStore);
+  /** What the page offers follows who reads it: nothing the server would refuse them. */
+  protected readonly compte = computed<CompteAccueil>(() => ({
+    admin: this.session.isAdmin(),
+    lecteur: this.session.lectureSeule(),
+  }));
 
   /** The consignes still to come or in force today (issue #4), worded for the banner; empty when none. */
   protected readonly consignesAVenir = computed(() => {
@@ -111,7 +119,9 @@ export class AccueilPage {
 
   protected readonly lignes = computed(() => {
     const etat = this.etatEdition();
-    return etat ? buildLignes(etat, this.coherenceReport(), this.editions.phase()) : [];
+    return etat
+      ? buildLignes(etat, this.coherenceReport(), this.editions.phase(), this.compte())
+      : [];
   });
   protected readonly phase = computed(() => this.etatEdition()?.evenement.phase ?? 'PREPARATION');
   /** « Aujourd'hui — J5 · … », during the event only. */
@@ -133,7 +143,7 @@ export class AccueilPage {
   /** « À traiter aujourd'hui »: the subjects with something to say; the box is not drawn when empty. */
   protected readonly today = computed(() => {
     const etat = this.etatEdition();
-    return etat ? buildToday(etat) : [];
+    return etat ? buildToday(etat, this.compte()) : [];
   });
 
   /**

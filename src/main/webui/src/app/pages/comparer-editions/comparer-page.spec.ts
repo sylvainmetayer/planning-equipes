@@ -5,6 +5,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
+import { provideSession } from '../../core/testing/session';
 import { ComparerEditionsPage } from './comparer-editions-page';
 import { ComparerPage, readComparerView } from './comparer-page';
 import { ComparerVersionsView } from './comparer-versions-view';
@@ -25,9 +26,9 @@ describe('readComparerView', () => {
 });
 
 describe('ComparerPage', () => {
-  function render() {
+  function render(admin = true) {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideRouter([])],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), provideSession(admin)],
     });
     TestBed.overrideComponent(ComparerPage, {
       remove: { imports: [ComparerEditionsPage, ComparerVersionsView] },
@@ -49,5 +50,15 @@ describe('ComparerPage', () => {
     await fixture.whenStable();
     expect(racine.querySelector('app-comparer-editions-page')).not.toBeNull();
     expect(racine.querySelector('app-comparer-versions-view')).toBeNull();
+  });
+
+  it('says the editions are the administrators', async () => {
+    const fixture = render(false);
+    await fixture.componentInstance['views'].changer('editions');
+    await fixture.whenStable();
+    const racine = fixture.nativeElement as HTMLElement;
+    expect(racine.querySelector('app-comparer-editions-page')).toBeNull();
+    expect(racine.querySelector('mat-button-toggle[value="editions"]')).toBeNull();
+    expect(racine.textContent).toContain('réservée aux administrateurs');
   });
 });

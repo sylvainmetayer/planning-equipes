@@ -3,6 +3,7 @@
 // reflex in front of a screen that says nothing is to click again. The
 // documents moved to their own tab (documents-panel.spec.ts).
 
+import { provideSession } from '../../core/testing/session';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -77,6 +78,8 @@ describe('PublicationPanel', () => {
         { provide: ConfirmService, useValue: confirm },
         { provide: SolverJobService, useValue: { editingLocked: () => editingLocked() } },
         { provide: PhaseEditionActions, useValue: { refresh: phaseRefresh } },
+        // An administrator: the link to activate the edition is theirs.
+        provideSession(),
       ],
     });
   });

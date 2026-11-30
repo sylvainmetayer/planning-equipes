@@ -42,6 +42,18 @@ export interface LienEtat {
   libelle: string;
 }
 
+/**
+ * Who reads the page, as far as the page changes for them: an administrator
+ * is offered the instance's gestures, a lecteur reads « Voir… » where the
+ * others read an action (#854).
+ */
+export interface CompteAccueil {
+  admin: boolean;
+  lecteur: boolean;
+}
+
+const ADMINISTRATEUR: CompteAccueil = { admin: true, lecteur: false };
+
 /** How many lines sit in each state — the one sentence above the list. */
 export interface BilanEtat {
   faits: number;
@@ -438,7 +450,7 @@ function publication(etat: EtatEdition): LigneEtat {
  * only once the reminder delay set there has passed — except for a failed
  * send, counted apart and linked first: waiting changes nothing to it.
  */
-function confirmations(etat: EtatEdition): LigneEtat {
+function confirmations(etat: EtatEdition, compte: CompteAccueil): LigneEtat {
   const {
     confirmes,
     relances,
@@ -502,12 +514,18 @@ function confirmations(etat: EtatEdition): LigneEtat {
     lien,
   };
   // The reminders only leave the active edition (ADR 0072): activating it
-  // only helps somebody no reminder reached yet.
+  // only helps somebody no reminder reached yet — an administrator's gesture.
   if (!relancesAutomatiques && silencieux > 0) {
-    ligne.lienSecondaire = {
-      route: '/editions',
-      libelle: $localize`:@@accueil.lien.confirmations.activerEdition:Activer l'édition`,
-    };
+    if (compte.admin) {
+      ligne.lienSecondaire = {
+        route: '/editions',
+        libelle: $localize`:@@accueil.lien.confirmations.activerEdition:Activer l'édition`,
+      };
+    } else {
+      ligne.detail +=
+        ' · ' +
+        $localize`:@@accueil.detail.confirmations.demanderActivation:demandez à un administrateur de l'activer`;
+    }
   }
   return ligne;
 }
@@ -545,8 +563,9 @@ export function buildLignes(
   etat: EtatEdition,
   coherenceReport: CoherenceReport | null = null,
   phaseCourante: EditionPhase | null = null,
+  compte: CompteAccueil = ADMINISTRATEUR,
 ): LigneEtat[] {
-  return [
+  const lignes = [
     referentiels(etat),
     phase(etat, phaseCourante),
     coherence(etat, coherenceReport),
@@ -557,9 +576,58 @@ export function buildLignes(
     problemes(etat),
     relecture(etat),
     publication(etat),
-    confirmations(etat),
+    confirmations(etat, compte),
     foire(etat),
   ];
+  return compte.lecteur ? lignes.map((ligne) => voir(ligne, voirLigne(ligne))) : lignes;
+}
+
+/** The line or item with its link worded « Voir… », when it read as an action. */
+function voir<T extends { lien?: LienEtat }>(element: T, libelle: string | null): T {
+  return libelle && element.lien ? { ...element, lien: { ...element.lien, libelle } } : element;
+}
+
+/** What a lecteur reads on a checklist link that names an action; `null` when it already says « Voir ». */
+function voirLigne(ligne: LigneEtat): string | null {
+  const query = ligne.lien?.queryParams ?? {};
+  switch (ligne.id) {
+    case 'referentiels':
+      return ligne.statut === 'FAIT' || query['etat']
+        ? null
+        : $localize`:@@accueil.lecteur.referentiels:Voir les référentiels`;
+    case 'collecte':
+      return $localize`:@@accueil.lecteur.disponibilites:Voir les disponibilités`;
+    case 'resolution':
+      return query['onglet'] === 'calculer'
+        ? $localize`:@@accueil.lecteur.calcul:Voir le calcul`
+        : null;
+    case 'relecture':
+      return $localize`:@@accueil.lecteur.journees:Voir les journées`;
+    case 'publication':
+      return ligne.lien?.queryParams
+        ? null
+        : $localize`:@@accueil.lecteur.publication:Voir la publication`;
+    default:
+      return null;
+  }
+}
+
+/** What a lecteur reads on a « À traiter » link that names an action; `null` when it already says « Voir ». */
+function voirAujourdhui(item: TodayItem): string | null {
+  switch (item.id) {
+    case 'declarations':
+      return $localize`:@@accueil.lecteur.declarations:Voir les déclarations`;
+    case 'echanges':
+      return $localize`:@@accueil.lien.foire:Voir les échanges`;
+    case 'relecture':
+      return $localize`:@@accueil.lecteur.journees:Voir les journées`;
+    case 'donnees':
+      return $localize`:@@accueil.lecteur.calcul:Voir le calcul`;
+    case 'prevenir':
+      return $localize`:@@accueil.lecteur.prevenir:Voir qui prévenir`;
+    default:
+      return null;
+  }
 }
 
 export function summarizeLignes(lignes: readonly LigneEtat[]): BilanEtat {
@@ -594,8 +662,11 @@ function formatDate(iso: string | null): string {
  * only. Empty means the box is not drawn: « rien à traiter » reads as an
  * absence, not as one more green block.
  */
-export function buildToday(etat: EtatEdition): TodayItem[] {
-  return [...requestItems(etat.aTraiter), ...failureItems(etat.aTraiter)];
+export function buildToday(etat: EtatEdition, compte: CompteAccueil = ADMINISTRATEUR): TodayItem[] {
+  const items = [...requestItems(etat.aTraiter), ...failureItems(etat.aTraiter)]
+    // The nightly backup is the instance's, its tab the administrators'.
+    .filter((item) => compte.admin || item.id !== 'sauvegarde');
+  return compte.lecteur ? items.map((item) => voir(item, voirAujourdhui(item))) : items;
 }
 
 /** What waits on the organiser: declarations, swaps, days to read, the silent, a stale solve. */
