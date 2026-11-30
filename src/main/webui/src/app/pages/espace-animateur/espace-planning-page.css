@@ -24,6 +24,20 @@
   font-weight: 500;
 }
 
+/* The marker itself is the way to its day: a text button, a 44 px target. */
+.espace-maintenant-lien {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
 .espace-confirmation-bande {
   display: flex;
   flex-wrap: wrap;

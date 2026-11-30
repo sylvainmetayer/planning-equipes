@@ -148,46 +148,51 @@ app-espace-animateur-shell {
 }
 
 /* Which edition this planning is of (issue #608): one quiet line above the
-   tabs, read once on arrival and never in the way of the planning under it. */
+   tabs, read once on arrival and never in the way of the planning under it.
+   One line on a phone too: the name gives way, the dates do not. */
 .espace-edition {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0 0 0.75rem;
+  margin: 0;
   color: var(--mat-sys-on-surface-variant);
   font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .espace-edition-nom {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   color: var(--mat-sys-on-surface);
 }
 
-/* Five tabs — « Mon planning », « Mes échanges », « Mes disponibilités »,
-   « Covoiturage », « Aide » — no longer fit one row of a narrow phone, and equal shares turned
-   each of them into two letters: two rows of real touch targets beat one row
-   of ellipses. Full width to the finger; at their own size from 40rem. */
+.espace-edition-dates {
+  flex: none;
+}
+
+/* One row whatever the number of tabs: short labels fit four of them on a
+   360 px phone, and the two collection pages, offered only while it is open,
+   make the row scroll sideways rather than wrap onto a second one. Each tab
+   is a 44 px target. */
 .espace-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  --mat-button-text-container-height: 2.75rem;
 }
 
-/* One row on a phone (issue #724): Mon planning · Mes échanges · Aide share
-   it; the two collection pages, offered only while it is open, wrap below. */
 .espace-nav a {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* The « Aide » tab at the size of its content, so the routed ones share the rest. */
-.espace-nav .espace-nav-aide {
   flex: 0 0 auto;
 }
 
-@media (min-width: 40rem) {
-  .espace-nav a {
-    flex: 0 0 auto;
+/* Under 30 rem the label alone: four labels and four icons do not fit side by
+   side, and the label is what a screen reader announces. */
+@media (max-width: 30rem) {
+  .espace-nav .mat-icon {
+    display: none;
   }
 }
 
@@ -446,9 +451,12 @@ app-espace-animateur-shell {
   color: var(--mat-sys-error);
 }
 
+/* The hours first and boldest: « when » is what is read walking to a stand. */
 .espace-poste-horaire {
   font-variant-numeric: tabular-nums;
-  color: var(--mat-sys-on-surface-variant);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
 }
 
 /*

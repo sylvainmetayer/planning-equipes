@@ -618,8 +618,9 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     const tete = racine().querySelector('.espace-maintenant-poste')!;
     // Read at a glance: the seconds the server sends have no place here, nor
     // on the seat card below.
-    expect(tete.textContent).toContain('En ce moment : Stand un, 10:00–12:00');
-    // The place is on the seat's own card, where « Itinéraire » is offered.
+    // Where to go and until when, without a touch: hours, stand and place.
+    expect(tete.textContent).toContain('En ce moment : 10:00–12:00, Stand un · Hall B');
+    // The place is on the seat's own card too, where « Itinéraire » is offered.
     expect(racine().querySelector('.espace-poste-lieu')!.textContent).toContain('Hall B');
     expect(racine().querySelector('.espace-poste-horaire')!.textContent!.trim()).toBe(
       '10:00 → 12:00',
@@ -630,18 +631,33 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
 
   /* -------- « Je ne pourrai pas venir » (#533), switched off per edition -------- */
 
-  it('offers « Je ne pourrai pas venir » on the day and on a seat still ahead', async () => {
+  it('offers « Je ne pourrai pas venir » on a seat, and for the day only from two seats', async () => {
     await rendre(
       new Date(2026, 6, 10, 8, 0),
       view({ postes: [poste()], signalementsActifs: true }),
     );
 
-    expect(racine().querySelector('.espace-signaler')?.textContent).toContain(
-      'Je ne pourrai pas venir',
-    );
+    // One seat: the card's gesture says it all, a second button would repeat it.
+    expect(racine().querySelector('.espace-signaler')).toBeNull();
     expect(racine().querySelector('.espace-poste-signaler')?.textContent).toContain(
       'Je ne pourrai pas venir sur ce poste',
     );
+
+    await rendre(
+      new Date(2026, 6, 10, 8, 0),
+      view({
+        postes: [poste(), poste({ creneauId: 2, heureDebut: '14:00', heureFin: '16:00' })],
+        signalementsActifs: true,
+      }),
+    );
+
+    const jour = racine().querySelector('.espace-signaler')!;
+    expect(jour.textContent).toContain('Je ne pourrai pas venir');
+    // After the seats, never above them: the first card stays above the fold.
+    const cartes = racine().querySelectorAll('.espace-poste-carte');
+    expect(
+      cartes[cartes.length - 1].compareDocumentPosition(jour) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('offers neither button when the edition has the gesture switched off', async () => {
@@ -660,9 +676,33 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
       view({ postes: [poste(), poste({ creneauId: 2, date: '2026-07-12', standNom: 'Kubb' })] }),
     );
 
-    expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
-      'Prochain poste : Stand un',
+    const tete = racine().querySelector('.espace-maintenant-poste')!.textContent!;
+    expect(tete).toContain('Prochain poste');
+    // Its end too, not only its start.
+    expect(tete).toContain('10:00–12:00, Stand un');
+  });
+
+  it('opens on the next seat’s day when today has none left, and the marker opens it too', async () => {
+    await rendre(
+      new Date(2026, 6, 11, 11, 0),
+      view({
+        postes: [poste(), poste({ creneauId: 2, date: '2026-07-12', standNom: 'Kubb' })],
+        joursRepos: ['2026-07-11'],
+      }),
     );
+
+    // Today is a rest day: the strip opens on tomorrow's seat, and still says
+    // which chip is today.
+    expect(bande()[2].classList).toContain('espace-bande-jour-actif');
+    expect(bande()[1].classList).toContain('espace-bande-jour-aujourdhui');
+    expect(bande()[1].getAttribute('aria-current')).toBe('date');
+    expect(bande()[1].textContent).toContain('auj.');
+
+    await choisirJour(0);
+    (racine().querySelector('.espace-maintenant-lien') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(bande()[2].classList).toContain('espace-bande-jour-actif');
   });
 
   it('garde la journée de repos explicite, y compris aujourd’hui', async () => {
@@ -727,7 +767,7 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     );
 
     expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
-      'En ce moment : Stand un',
+      '22:00–02:00, Stand un',
     );
     // « Aujourd'hui » marks the 12th, and the seat still being held — dated
     // the 11th — is not said to be over.
@@ -759,7 +799,7 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     );
 
     expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
-      'Prochain poste : Kubb',
+      '14:00–16:00, Kubb',
     );
     // The frozen day is the one the strip opens on, not the phone's.
     expect(bande()[1].classList).toContain('espace-bande-jour-actif');
@@ -785,7 +825,7 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     );
 
     expect(racine().querySelector('.espace-maintenant-poste')!.textContent).toContain(
-      'En ce moment : Kubb',
+      'En ce moment : 14:00–16:00, Kubb',
     );
   });
 

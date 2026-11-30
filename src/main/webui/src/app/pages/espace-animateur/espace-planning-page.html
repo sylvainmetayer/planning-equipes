@@ -20,13 +20,21 @@
   de téléchargement et la confirmation.
 -->
 @if (repere(); as maintenant) {
+  <!-- Tout ce qu'il faut pour y aller — le jour, la fin, le stand et le lieu —
+       sans rien toucher, et un toucher ouvre ce jour-là. -->
   <output class="espace-maintenant-poste espace-entete-maintenant status-paragraph">
     @if (maintenant.enCours; as poste) {
+      @let ou = poste.emplacementNom ? poste.standNom + ' · ' + poste.emplacementNom : poste.standNom;
       <mat-icon inline>play_circle</mat-icon>
-      <span i18n="@@espace.planning.maintenantEnCours">En ce moment : {{ poste.standNom }}, {{ poste.heureDebut | hhmm }}–{{ poste.heureFin | hhmm }}</span>
+      <button type="button" class="espace-maintenant-lien" (click)="openDay(poste.date ?? maintenant.aujourdhui)">
+        <span i18n="@@espace.planning.maintenantEnCours">En ce moment : {{ poste.heureDebut | hhmm }}–{{ poste.heureFin | hhmm }}, {{ ou }}</span>
+      </button>
     } @else if (maintenant.prochain; as poste) {
+      @let ou = poste.emplacementNom ? poste.standNom + ' · ' + poste.emplacementNom : poste.standNom;
       <mat-icon inline>schedule</mat-icon>
-      <span i18n="@@espace.planning.maintenantProchain">Prochain poste : {{ poste.standNom }}, {{ poste.date | date: 'EEEE d MMMM' }} à {{ poste.heureDebut | hhmm }}</span>
+      <button type="button" class="espace-maintenant-lien" (click)="openDay(poste.date ?? maintenant.aujourdhui)">
+        <span i18n="@@espace.planning.maintenantProchain">Prochain poste : {{ poste.date | date: 'EEE d' }}, {{ poste.heureDebut | hhmm }}–{{ poste.heureFin | hhmm }}, {{ ou }}</span>
+      </button>
     } @else if (maintenant.reposAujourdhui) {
       <mat-icon inline>self_improvement</mat-icon>
       <span i18n="@@espace.planning.maintenantRepos">Repos aujourd'hui — aucune affectation.</span>
@@ -213,12 +221,17 @@
                 [class.espace-bande-jour-aujourdhui]="puce.aujourdhui"
                 [class.espace-bande-jour-repos]="puce.repos"
                 [attr.aria-pressed]="puce.date === jourAffiche()?.date"
+                [attr.aria-current]="puce.aujourdhui ? 'date' : null"
                 (click)="choisirJour(puce.date)">
           <!-- The full sentence is the button's text rather than an aria-label:
                a label that leaves out the abbreviated day on screen fails
                label-content-name-mismatch (WCAG 2.5.3). -->
           <span class="visually-hidden">{{ libellePuce(puce) }}</span>
-          <span class="espace-bande-date" aria-hidden="true">{{ puce.date | date: 'EEE d' }}</span>
+          @if (puce.aujourdhui) {
+            <span class="espace-bande-date" aria-hidden="true" i18n="@@espace.planning.bandeAujourdhui">auj. {{ puce.date | date: 'd' }}</span>
+          } @else {
+            <span class="espace-bande-date" aria-hidden="true">{{ puce.date | date: 'EEE d' }}</span>
+          }
           @if (puce.repos) {
             <span class="espace-bande-heures" aria-hidden="true" i18n="@@espace.planning.bandeRepos">repos</span>
           } @else {
@@ -239,7 +252,11 @@
             @if (jour.repos || jour.postes.length === 0) {
               <ng-container i18n="@@espace.planning.jourRepos">Repos</ng-container>
             } @else {
-              <ng-container i18n="@@espace.planning.jourResume">{{ jour.postes.length }} créneau(x) · {{ dayHours(jour) }} h</ng-container>
+              @if (jour.postes.length === 1) {
+                <ng-container i18n="@@espace.planning.jourResumeUn">1 poste · {{ dayHours(jour) }} h</ng-container>
+              } @else {
+                <ng-container i18n="@@espace.planning.jourResume">{{ jour.postes.length }} postes · {{ dayHours(jour) }} h</ng-container>
+              }
             }
           </span>
         </h2>
@@ -278,8 +295,10 @@
 
         <!--
           « Je ne pourrai pas venir » (#533) : ce que j'ai signalé ce jour-là et
-          où cela en est, puis le geste, tant qu'un poste reste à venir. Rien ne
-          change au planning : l'organisation est prévenue et décide.
+          où cela en est. Le geste pour toute la journée vient après les postes,
+          et seulement quand il en reste deux : avec un seul, celui de la carte
+          suffit. Rien ne change au planning : l'organisation est prévenue et
+          décide.
         -->
         @for (signalement of reportsOf(jour.date); track signalement.id) {
           <output class="espace-signalement status-paragraph">
@@ -290,16 +309,6 @@
                       i18n="@@espace.signalement.annuler">Annuler</button>
             }
           </output>
-        }
-        @if (canReportDay(jour)) {
-          <button matButton="outlined" type="button" class="espace-signaler" [disabled]="reportBusy()"
-                  (click)="signaler(jour)">
-            <mat-icon>event_busy</mat-icon>
-            <span i18n="@@espace.signalement.bouton">Je ne pourrai pas venir</span>
-          </button>
-        }
-        @if (erreurSignalement(); as erreur) {
-          <app-status-message [text]="erreur" tone="error" />
         }
 
         @if (jour.repos || jour.postes.length === 0) {
@@ -407,6 +416,17 @@
           }
         </p>
       }
+
+        @if (canReportDay(jour)) {
+          <button matButton="outlined" type="button" class="espace-signaler" [disabled]="reportBusy()"
+                  (click)="signaler(jour)">
+            <mat-icon>event_busy</mat-icon>
+            <span i18n="@@espace.signalement.bouton">Je ne pourrai pas venir</span>
+          </button>
+        }
+        @if (erreurSignalement(); as erreur) {
+          <app-status-message [text]="erreur" tone="error" />
+        }
 
       <nav class="espace-journee-nav" i18n-aria-label="@@espace.planning.navJourLabel" aria-label="Journée précédente ou suivante">
           @if (jourPrecedent(); as precedent) {

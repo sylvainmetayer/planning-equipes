@@ -41,8 +41,9 @@ import { EspaceContact } from './espace-contact';
 /**
  * Standalone layout of the espace animateur (issue #165): a minimal toolbar
  * (no admin navigation, no solver monitor, no polling) above one row of
- * tabs — the planning, the demandes d'échange, the help, and the declaration
- * and covoiturage pages while the collection is open — and the
+ * tabs — the planning, the demandes d'échange, the emergency contacts, the
+ * help, and the declaration and covoiturage pages while the collection is
+ * open, the row then scrolling sideways — and the
  * organisation's contact at the foot of every page. The access token in
  * the URL is the whole credential: this shell loads everything from it and
  * the child pages read the shared `EspaceAnimateurService` state.

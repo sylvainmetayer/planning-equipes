@@ -101,7 +101,7 @@ describe('EspaceAnimateurShell — quelle édition', () => {
 
   it("nomme l'édition et ses bornes au-dessus des onglets", () => {
     expect(textOf()).toContain('Festival 26');
-    expect(textOf()).toContain('du 1 février au 16 février 2026');
+    expect(textOf()).toContain('du 1 févr. au 16 févr. 2026');
   });
 
   /** Two éditions, two pages: this line is what tells them apart. */
@@ -119,7 +119,7 @@ describe('EspaceAnimateurShell — quelle édition', () => {
   it("dit « le » quand l'événement tient sur une journée", async () => {
     await rendre(view({ editionDebut: '2026-02-14', editionFin: '2026-02-14' }));
 
-    expect(textOf()).toContain('le 14 février 2026');
+    expect(textOf()).toContain('le 14 févr. 2026');
     expect(textOf()).not.toContain('du 14');
   });
 
@@ -131,7 +131,7 @@ describe('EspaceAnimateurShell — quelle édition', () => {
     await rendre(view({ editionDebut: null, editionFin: null }));
 
     expect(textOf()).toContain('Festival 26');
-    expect(textOf()).not.toContain('février');
+    expect(textOf()).not.toContain('févr.');
   });
 
   /** An édition the server cannot read leaves the page as it was. */
@@ -153,7 +153,7 @@ describe('EspaceAnimateurShell — quelle édition', () => {
 
   /** Out of the collection, two dead tabs were read all event long: they are gone. */
   it('offers four tabs outside the collection, and the two collection pages only while it is open', async () => {
-    expect(liensNav()).toEqual(['Mon planning', 'Mes échanges', 'Mes contacts', 'Aide']);
+    expect(liensNav()).toEqual(['Planning', 'Échanges', 'Urgence', 'Aide']);
     expect(textOf()).not.toContain('La collecte des disponibilités est ouverte');
 
     await rendre(view({ collecteOuverte: true, collecteFermeLe: '2026-01-20' }));

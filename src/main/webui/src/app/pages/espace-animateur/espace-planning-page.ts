@@ -144,11 +144,15 @@ export class EspacePlanningPage {
    */
   private readonly reportsEnabled = computed(() => this.espace.view()?.signalementsActifs ?? true);
 
-  /** « Je ne pourrai pas venir » is offered on a day with a seat still ahead, not already reported whole. */
+  /**
+   * « Je ne pourrai pas venir » for the whole day is offered once two seats are
+   * still ahead on it, not already reported whole: with one, the card's own
+   * gesture says the same thing.
+   */
   protected canReportDay(jour: JourPlanning): boolean {
     return (
       this.reportsEnabled() &&
-      this.signalables(jour).length > 0 &&
+      this.signalables(jour).length > 1 &&
       !dayReported(this.signalements(), jour.date)
     );
   }
@@ -493,8 +497,10 @@ export class EspacePlanningPage {
   }
 
   /**
-   * Where the day strip opens: today while the event is on, otherwise the
-   * first day still ahead. Once every day is behind, the <b>last</b> one —
+   * Where the day strip opens: the day of the seat being held, else of the
+   * next one, while the event is on — a rest day, or a day whose last seat is
+   * over, opens on the day there is somewhere to be; otherwise the first day
+   * still ahead. Once every day is behind, the <b>last</b> one —
    * « votre prochain poste » has nothing left to name, and the first day of a
    * finished event is the least useful answer there is.
    *
@@ -511,6 +517,11 @@ export class EspacePlanningPage {
     // the event — both before and after — and the two cases want opposite
     // answers. Comparing the date to the list tells them apart.
     const aujourdhui = this.aujourdhui();
+    const repere = this.repere();
+    const vivant = repere?.enCours?.date ?? repere?.prochain?.date;
+    if (vivant) {
+      return vivant;
+    }
     if (jours.some((jour) => jour.date === aujourdhui)) {
       return aujourdhui;
     }

@@ -129,9 +129,9 @@
           @if (vue.editionDebut; as debut) {
             @if (vue.editionFin; as fin) {
               @if (debut === fin) {
-                <span i18n="@@espace.edition.jour">le {{ debut | date: 'd MMMM y' }}</span>
+                <span class="espace-edition-dates" i18n="@@espace.edition.jour">le {{ debut | date: 'd MMM y' }}</span>
               } @else {
-                <span i18n="@@espace.edition.periode">du {{ debut | date: 'd MMMM' }} au {{ fin | date: 'd MMMM y' }}</span>
+                <span class="espace-edition-dates" i18n="@@espace.edition.periode">du {{ debut | date: 'd MMM' }} au {{ fin | date: 'd MMM y' }}</span>
               }
             }
           }
@@ -143,19 +143,19 @@
          [routerLinkActiveOptions]="{ exact: true }" #rlaPlanning="routerLinkActive"
          [attr.aria-current]="rlaPlanning.isActive ? 'page' : null">
         <mat-icon>calendar_month</mat-icon>
-        <span i18n="@@espace.nav.planning">Mon planning</span>
+        <span i18n="@@espace.nav.planning">Planning</span>
       </a>
       <a matButton [routerLink]="['/animateur', jeton(), 'echanges']" routerLinkActive="espace-nav-active"
          #rlaEchanges="routerLinkActive"
          [attr.aria-current]="rlaEchanges.isActive ? 'page' : null">
         <mat-icon>swap_horiz</mat-icon>
-        <span i18n="@@espace.nav.echanges">Mes échanges</span>
+        <span i18n="@@espace.nav.echanges">Échanges</span>
       </a>
       <a matButton [routerLink]="['/animateur', jeton(), 'contacts']" routerLinkActive="espace-nav-active"
          #rlaContacts="routerLinkActive"
          [attr.aria-current]="rlaContacts.isActive ? 'page' : null">
-        <mat-icon>contact_phone</mat-icon>
-        <span i18n="@@espace.nav.contacts">Mes contacts</span>
+        <mat-icon>medical_services</mat-icon>
+        <span i18n="@@espace.nav.contacts">Urgence</span>
       </a>
       <!-- Deux guichets qui n'ouvrent qu'avec la collecte : hors d'elle, ils
            n'étaient que deux onglets morts pendant tout l'événement. -->
@@ -164,7 +164,7 @@
            #rlaDispo="routerLinkActive"
            [attr.aria-current]="rlaDispo.isActive ? 'page' : null">
           <mat-icon>event_available</mat-icon>
-          <span i18n="@@espace.nav.disponibilites">Mes disponibilités</span>
+          <span i18n="@@espace.nav.disponibilites">Disponibilités</span>
         </a>
         <a matButton [routerLink]="['/animateur', jeton(), 'covoiturage']" routerLinkActive="espace-nav-active"
            #rlaCovoiturage="routerLinkActive"
@@ -173,10 +173,7 @@
           <span i18n="@@espace.nav.covoiturage">Covoiturage</span>
         </a>
       }
-      <!-- Taille de son contenu, là où les deux premiers se partagent le reste :
-           « Aide » est un mot court, et trois onglets à parts égales rognaient
-           les deux libellés utiles sur un téléphone étroit. -->
-      <a matButton class="espace-nav-aide" [routerLink]="['/animateur', jeton(), 'aide']"
+      <a matButton [routerLink]="['/animateur', jeton(), 'aide']"
          routerLinkActive="espace-nav-active" #rlaAide="routerLinkActive"
          [attr.aria-current]="rlaAide.isActive ? 'page' : null">
         <mat-icon>help_outline</mat-icon>
