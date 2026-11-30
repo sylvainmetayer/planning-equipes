@@ -199,7 +199,7 @@ describe('ScenarioImportService', () => {
       api.post = vi.fn(() => Promise.reject(new Error('Timeout')));
 
       await expect(service.importer({ kind: 'name', name: 'edition-1708' })).rejects.toThrow(
-        /Timeout.*une partie des données est peut-être déjà écrite.*se remet en place/s,
+        /Timeout.*une partie des données est peut-être écrite.*aucun écran ne la remet en place, demandez-la/s,
       );
       // The same set a successful import reloads: no stale edition on screen.
       expect(refreshed.length).toBeGreaterThan(0);

@@ -22,13 +22,43 @@ describe('OutputPanel', () => {
     expect(fixture.nativeElement.querySelector('.output-panel')).toBeNull();
   });
 
-  it('renders the text inside a monospaced panel once set', async () => {
-    fixture.componentRef.setInput('text', 'Score 0hard/0medium/0soft');
+  it('reads one outcome as a sentence, in prose, with no technical frame', async () => {
+    fixture.componentRef.setInput('text', 'Calcul planifié : il démarrera de lui-même.');
     await fixture.whenStable();
 
-    const pre = fixture.nativeElement.querySelector('pre') as HTMLElement | null;
-    expect(pre).not.toBeNull();
-    expect(pre!.textContent).toContain('Score 0hard/0medium/0soft');
+    const phrase = fixture.nativeElement.querySelector('.output-panel-phrase') as HTMLElement;
+    expect(phrase.textContent).toBe('Calcul planifié : il démarrera de lui-même.');
+    expect(fixture.nativeElement.querySelector('pre')).toBeNull();
+    expect(fixture.nativeElement.querySelector('details')).toBeNull();
+  });
+
+  it('folds what follows the sentence under « Détail »', async () => {
+    fixture.componentRef.setInput(
+      'text',
+      'Import refusé : 2 lignes en erreur.\nligne 3 : code inconnu\nligne 9 : date',
+    );
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.output-panel-phrase').textContent).toBe(
+      'Import refusé : 2 lignes en erreur.',
+    );
+    const details = fixture.nativeElement.querySelector('details') as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')!.textContent).toBe('Détail');
+    expect(details.querySelector('pre')!.textContent).toBe(
+      'ligne 3 : code inconnu\nligne 9 : date',
+    );
+  });
+
+  it('keeps a journal whole and monospaced when the page asks for one', async () => {
+    fixture.componentRef.setInput('journal', true);
+    fixture.componentRef.setInput('text', '{\n  "score": "0hard"\n}');
+    await fixture.whenStable();
+
+    const pre = fixture.nativeElement.querySelector('pre') as HTMLElement;
+    expect(pre.textContent).toContain('"score": "0hard"');
+    expect(pre.getAttribute('role')).toBe('log');
+    expect(fixture.nativeElement.querySelector('.output-panel-phrase')).toBeNull();
   });
 
   it('hides the panel again when the text is cleared', async () => {
@@ -45,19 +75,20 @@ describe('OutputPanel', () => {
     fixture.componentRef.setInput('text', '3 erreurs de validation');
     await fixture.whenStable();
 
-    const pre = fixture.nativeElement.querySelector('pre') as HTMLElement;
-    expect(pre.getAttribute('role')).toBe('log');
-    expect(pre.getAttribute('aria-live')).toBe('polite');
+    const phrase = fixture.nativeElement.querySelector('.output-panel-phrase') as HTMLElement;
+    expect(phrase.getAttribute('role')).toBe('status');
   });
 
   it('copies the text and says so on the button, or reports a refused clipboard', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
-    fixture.componentRef.setInput('text', 'Score 0hard');
+    fixture.componentRef.setInput('text', 'Résolution terminée.\nScore 0hard');
     await fixture.whenStable();
 
     (fixture.nativeElement.querySelector('button') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('Score 0hard'));
+    await vi.waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith('Résolution terminée.\nScore 0hard'),
+    );
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('button').textContent).toContain('Copié');
 

@@ -245,10 +245,19 @@ export class SessionExpireeError extends ApiError {
   }
 }
 
+/**
+ * The statuses of a server out of reach: no answer at all (0, the browser
+ * never got one) or a proxy saying the application behind it does not answer.
+ */
+const UNREACHABLE = new Set([0, 502, 503, 504]);
+
 /** The sentence for a failure whose body carried none. */
 function failureMessage(status: number): string {
   if (status === 403) {
     return $localize`:@@api.forbidden:Action réservée aux administrateurs.`;
+  }
+  if (UNREACHABLE.has(status)) {
+    return $localize`:@@api.injoignable:Le serveur ne répond pas : vérifiez la connexion, puis réessayez dans un instant.`;
   }
   return $localize`:@@api.requestFailed:Échec de la requête (code ${status}:status:)`;
 }

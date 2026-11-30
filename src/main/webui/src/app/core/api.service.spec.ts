@@ -30,6 +30,14 @@ describe('toError', () => {
     expect(toError(response).message).toBe('Échec de la requête (code 409)');
   });
 
+  it('says a server out of reach is not answering, and proposes to try again', () => {
+    // Status 0: the browser got no answer at all (network down, server stopped).
+    const response = new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') });
+    expect(toError(response).message).toBe(
+      'Le serveur ne répond pas : vérifiez la connexion, puis réessayez dans un instant.',
+    );
+  });
+
   it('returns a non-HTTP Error unchanged', () => {
     const original = new Error('offline');
     expect(toError(original)).toBe(original);
@@ -115,6 +123,8 @@ describe('a refused download', () => {
       .expectOne('/api/export')
       .flush(new Blob(['<html>Bad gateway</html>']), { status: 502, statusText: 'Bad Gateway' });
     const error = await download.catch((caught: unknown) => caught);
-    expect((error as Error).message).toBe('Échec de la requête (code 502)');
+    expect((error as Error).message).toBe(
+      'Le serveur ne répond pas : vérifiez la connexion, puis réessayez dans un instant.',
+    );
   });
 });

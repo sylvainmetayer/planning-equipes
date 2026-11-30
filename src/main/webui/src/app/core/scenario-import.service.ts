@@ -130,7 +130,7 @@ export class ScenarioImportService {
     await this.rechargerApresImport().catch(() => undefined);
     return new Error(
       `${errorMessage(error)} — ` +
-        $localize`:@@dataSetup.importInterrompu:Si l'import s'est interrompu, une partie des données est peut-être déjà écrite. Les écrans sont relus ; la copie du plan prise avant l'import se remet en place par l'API (« Repartir d'une édition »).`,
+        $localize`:@@dataSetup.importInterrompu:L'import a pu s'arrêter en route : une partie des données est peut-être écrite. Une copie de l'édition prise juste avant est gardée ; aucun écran ne la remet en place, demandez-la à un administrateur.`,
     );
   }
 
