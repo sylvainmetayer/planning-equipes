@@ -81,3 +81,12 @@
   cursor: pointer;
   margin-top: 1rem;
 }
+
+.responsable-bilan {
+  font: var(--mat-sys-title-small);
+  margin: 0 0 0.5rem;
+}
+
+.responsable-vide mat-icon {
+  vertical-align: middle;
+}

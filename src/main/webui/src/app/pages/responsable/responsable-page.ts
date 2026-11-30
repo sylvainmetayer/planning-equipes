@@ -25,7 +25,14 @@ import { errorText, retainedValue } from '../../core/resource-state';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { BrandLogo } from '../../shared/brand-logo';
 import { StatusMessage } from '../../shared/status-message';
-import { personLabels, repereOf, splitDays, staffingLabel, windowLabel } from './responsable';
+import {
+  personLabels,
+  repereOf,
+  splitDays,
+  staffingLabel,
+  vacancyLabel,
+  windowLabel,
+} from './responsable';
 
 /**
  * « Mon stand » (`/responsable`): what a responsable de stand reads, outside the
@@ -67,6 +74,9 @@ export class ResponsablePage {
   protected readonly staffingLabel = staffingLabel;
   protected readonly repereOf = repereOf;
   protected readonly splitDays = splitDays;
+  protected readonly vacancyLabel = vacancyLabel;
+  protected vacancies = (stand: StandResponsable): number =>
+    stand.vacations.reduce((n, v) => n + v.vides, 0);
   protected readonly personLabelList = personLabels;
 
   /** The moment the page reads « today » and « now » on: the phone's clock, refreshed each minute. */
