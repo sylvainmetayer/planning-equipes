@@ -40,10 +40,27 @@
   vertical-align: top;
 }
 
-.jour-table thead th {
+/* The head — the timeslots and « À pourvoir » under them — stays on screen
+   while the stands scroll: sticky as a whole, so its two rows stay stacked. */
+.jour-table thead {
   position: sticky;
   top: 0;
   z-index: 1;
+}
+
+.jour-table thead td {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.jour-table-a-pourvoir th {
+  color: var(--mat-sys-error);
+}
+
+.jour-table-a-pourvoir .siege-libre {
+  margin: 0 0.25rem 0.25rem 0;
+}
+
+.jour-table thead th {
   background: var(--mat-sys-surface-container);
   font: var(--mat-sys-title-small);
   white-space: nowrap;

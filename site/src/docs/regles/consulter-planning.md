@@ -17,6 +17,7 @@ La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **
 
 - **Tableau** : un stand par ligne avec son emplacement, un créneau par colonne, un nom par étiquette ; sièges vides en rouge, stand fermé en gris. Chaque nom et chaque siège vide ouvre le panneau du siège pour corriger à la main.
 - **Rail** : la même journée vue par personne, une ligne par animateur, ses vacations placées dans le temps, les pauses légales posées dessus (en rouge sans relais) et des lignes vides pour qui reste mobilisable. Chaque vacation ouvre le panneau du siège, d'où « Vers un autre siège… » la confie à une autre personne ou l'échange avec la sienne.
+- **À pourvoir** : dans les deux modes, une ligne épinglée sous les heures liste les sièges vides du jour, chacun à son horaire avec son stand, et reste visible quand les lignes défilent. Un clic ouvre le panneau du siège, qui cherche qui peut le tenir. Elle suit les filtres Stand et Animateur, et disparaît quand tout est pourvu.
 
 ## Stand
 

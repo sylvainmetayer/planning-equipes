@@ -42,6 +42,21 @@
               <th scope="col">{{ colonne.label }}</th>
             }
           </tr>
+          <!-- « À pourvoir »: pinned under the timeslots with them, the seats nobody holds. -->
+          @if (tableau.sieges > 0) {
+            <tr class="jour-table-a-pourvoir">
+              <th scope="row" class="jour-table-stand">{{ aPourvoirLabel(tableau.sieges) }}</th>
+              @for (trous of tableau.trous; track $index) {
+                <td>
+                  @for (trou of trous; track trou.posteId) {
+                    <button type="button" class="siege-libre" [attr.data-poste-id]="trou.posteId"
+                            [class.siege-ouvert]="openSeatId() === trou.posteId" [title]="freeSeatTooltip"
+                            (click)="openSeat(trou.posteId)">{{ trou.standNom }}@if (trou.heures) { · {{ trou.heures }}}</button>
+                  }
+                </td>
+              }
+            </tr>
+          }
         </thead>
         <tbody>
           @for (ligne of tableau.lignes; track ligne.standId) {

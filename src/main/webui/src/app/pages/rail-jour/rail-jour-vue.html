@@ -50,7 +50,7 @@
     @if (planning()) {
       @if (!jourCourant()) {
         <p class="empty-hint" i18n="@@railJour.empty">Aucune donnée de planning disponible pour le moment. Lancez une résolution depuis Planning › Calculer.</p>
-      } @else if (lignesAffichees().length === 0) {
+      } @else if (lignesAffichees().length === 0 && aPourvoir().trous.length === 0) {
         <p class="empty-hint" i18n="@@railJour.noRow">Aucun animateur ne correspond au filtre pour cette journée.</p>
       } @else {
         <div class="rail-scroll">
@@ -70,6 +70,36 @@
                 </span>
               </th>
             </tr>
+            <!-- « À pourvoir »: pinned under the hours with them, the seats nobody holds. -->
+            @if (aPourvoir().trous.length > 0) {
+              <tr class="rail-ligne rail-a-pourvoir">
+                <th scope="row" class="rail-nom">{{ aPourvoirTitre() }}</th>
+                <td
+                  class="rail-cell"
+                  data-ligne="-1"
+                  data-siege-cle="a-pourvoir"
+                  [tabindex]="ligneCourante() === -1 ? 0 : -1"
+                  (focus)="focusLigne(-1)"
+                  (keydown)="naviguer($event, -1)"
+                  aria-keyshortcuts="Space"
+                  [attr.aria-label]="aPourvoirResume()"
+                >
+                  <span class="rail-track rail-track-trous" aria-hidden="true" [style.--rail-voies]="aPourvoir().voies"
+                        [style.background-size]="gridSize()">
+                    @for (trou of aPourvoir().trous; track trou.posteId) {
+                      <span
+                        class="rail-bloc rail-trou"
+                        [style.left.%]="trou.offsetPercent"
+                        [style.width.%]="trou.widthPercent"
+                        [style.--rail-voie]="trou.voie"
+                        [title]="trou.label"
+                        [attr.data-poste-id]="trou.posteId"
+                      ><ng-container [ngTemplateOutlet]="libelleBloc" [ngTemplateOutletContext]="{ $implicit: trou }" /></span>
+                    }
+                  </span>
+                </td>
+              </tr>
+            }
           </thead>
           <tbody>
             @for (ligne of lignesAffichees(); track ligne.animateurId; let index = $index) {

@@ -102,6 +102,20 @@ export interface RailHeure {
   offsetPercent: number;
 }
 
+/**
+ * The seats nobody holds on one stand at the same hours, one block of the
+ * « À pourvoir » line: a click opens the first of them in the Siège panel.
+ */
+export interface RailTrou extends RailBloc {
+  /** Every empty seat of the block, the first one being {@link RailBloc.posteId}. */
+  posteIds: string[];
+}
+
+/** A {@link RailTrou} given its lane, so that two holes at the same hour never hide each other. */
+export interface RailTrouPose extends RailTrou {
+  voie: number;
+}
+
 export interface RailJour {
   jour: number;
   date: string | null;
@@ -111,6 +125,8 @@ export interface RailJour {
   finMinutes: number;
   heures: RailHeure[];
   lignes: RailLigne[];
+  /** The day's empty seats, read from the plan as the Diagnostic reads them, by stand and hours. */
+  trous: RailTrou[];
 }
 
 /** Display label of an animateur, disambiguated by id when two share a name. */
@@ -192,6 +208,8 @@ function spanDuPoste(poste: PosteAffectation): Span {
 interface ContenuJour {
   date: string | null;
   spans: Span[];
+  /** The seats nobody holds. */
+  libres: Span[];
   spansParAnimateur: Map<string, Span[]>;
 }
 
@@ -227,6 +245,7 @@ export function buildRailJours(
         date: creneau.date ?? null,
         spansParAnimateur: new Map(),
         spans: [],
+        libres: [],
       };
       jours.set(creneau.jour, jour);
     }
@@ -238,6 +257,8 @@ export function buildRailJours(
       const spans = jour.spansParAnimateur.get(poste.animateur.id) ?? [];
       spans.push(span);
       jour.spansParAnimateur.set(poste.animateur.id, spans);
+    } else {
+      jour.libres.push(span);
     }
   });
 
@@ -268,7 +289,7 @@ interface RailSources {
 
 function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources): RailJour {
   const { indexPauses, walksIndex, groupsByMember, animateurs, noms } = sources;
-  const { date, spans: spansDuJour, spansParAnimateur } = contenu;
+  const { date, spans: spansDuJour, spansParAnimateur, libres } = contenu;
   const premier = spansDuJour.reduce(
     (tot, span) => (span.debutMinutes < tot.debutMinutes ? span : tot),
     spansDuJour[0],
@@ -320,7 +341,65 @@ function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources)
     finMinutes,
     heures,
     lignes,
+    trous: trousDuJour(libres, echelle),
   };
+}
+
+/** The empty seats grouped by stand and hours, positioned on the day's scale, in time order. */
+function trousDuJour(libres: Span[], echelle: Echelle): RailTrou[] {
+  const groupes = new Map<string, Span[]>();
+  for (const span of libres) {
+    const cle = `${span.standId}|${span.debutMinutes}|${span.finMinutes}`;
+    groupes.set(cle, [...(groupes.get(cle) ?? []), span]);
+  }
+  return Array.from(groupes.values())
+    .map((spans) => {
+      const span = spans[0];
+      const count = spans.length;
+      const horaire = `${span.standNom} · ${span.heureDebut} – ${span.heureFin}`;
+      return {
+        posteId: span.posteId,
+        posteIds: spans.map((each) => each.posteId),
+        standId: span.standId,
+        standNom: count > 1 ? `${span.standNom} ×${count}` : span.standNom,
+        heureDebut: span.heureDebut,
+        heureFin: span.heureFin,
+        offsetPercent: ((span.debutMinutes - echelle.debutMinutes) / echelle.amplitude) * 100,
+        widthPercent: ((span.finMinutes - span.debutMinutes) / echelle.amplitude) * 100,
+        typologie: span.typologie,
+        colorClass: span.colorClass,
+        chevauchement: false,
+        label:
+          count > 1
+            ? $localize`:@@railJour.trou.plusieurs:${horaire}:horaire: — ${count}:count: sièges vides`
+            : $localize`:@@railJour.trou.un:${horaire}:horaire: — siège vide`,
+      };
+    })
+    .sort(
+      (left, right) =>
+        left.offsetPercent - right.offsetPercent || left.standNom.localeCompare(right.standNom),
+    );
+}
+
+/**
+ * Lays the holes on lanes, each on the first one free at its start — two
+ * stands short at the same hour sit one above the other — and says how many
+ * lanes the line needs.
+ */
+export function enVoies(trous: readonly RailTrou[]): { trous: RailTrouPose[]; voies: number } {
+  const finsDesVoies: number[] = [];
+  const poses = trous.map((trou) => {
+    const fin = trou.offsetPercent + trou.widthPercent;
+    let voie = finsDesVoies.findIndex((finVoie) => finVoie <= trou.offsetPercent + 1e-9);
+    if (voie === -1) {
+      voie = finsDesVoies.length;
+      finsDesVoies.push(fin);
+    } else {
+      finsDesVoies[voie] = fin;
+    }
+    return { ...trou, voie };
+  });
+  return { trous: poses, voies: Math.max(1, finsDesVoies.length) };
 }
 
 /** One person's day besides their seats: the breaks due, the walks, the shared ride. */

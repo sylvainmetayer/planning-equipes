@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Animateur, Creneau, PosteAffectation, Stand } from '../../core/models';
-import { RailBloc, RailLigne, buildRailJours, compterStatuts, shiftToOpen } from './rail-jour';
+import {
+  RailBloc,
+  RailLigne,
+  buildRailJours,
+  compterStatuts,
+  enVoies,
+  shiftToOpen,
+} from './rail-jour';
 
 function creneau(overrides: Partial<Creneau> & { id: number }): Creneau {
   return { jour: 1, date: '2026-08-01', heureDebut: '10:00', heureFin: '12:00', ...overrides };
@@ -562,5 +569,40 @@ describe('shiftToOpen', () => {
 
   it('opens nothing on a line without shifts', () => {
     expect(shiftToOpen([], null)).toBeNull();
+  });
+});
+
+describe('« À pourvoir »', () => {
+  const matin = creneau({ id: 1, heureDebut: '10:00', heureFin: '12:00' });
+  const midi = creneau({ id: 2, heureDebut: '11:00', heureFin: '13:00' });
+  const postes = [
+    poste({ id: 'p1', creneau: matin, stand: stand('Tir'), animateur: animateur('Ines') }),
+    poste({ id: 'p2', creneau: matin, stand: stand('Tir') }),
+    poste({ id: 'p3', creneau: matin, stand: stand('Tir') }),
+    poste({ id: 'p4', creneau: midi, stand: stand('Dixit') }),
+    poste({
+      id: 'p5',
+      creneau: creneau({ id: 3, jour: 2, date: '2026-08-02' }),
+      stand: stand('Go'),
+    }),
+  ];
+
+  it('lists exactly the day’s empty seats, one block per stand and hours', () => {
+    const [jour1, jour2] = buildRailJours(postes, [animateur('Ines')]);
+
+    expect(jour1.trous.map((trou) => [trou.standNom, trou.posteIds])).toEqual([
+      ['Tir ×2', ['p2', 'p3']],
+      ['Dixit', ['p4']],
+    ]);
+    expect(jour1.trous[0].label).toBe('Tir · 10:00 – 12:00 — 2 sièges vides');
+    expect(jour2.trous.map((trou) => trou.posteId)).toEqual(['p5']);
+  });
+
+  it('lays two holes at the same hour on two lanes, and reuses a lane once free', () => {
+    const [jour] = buildRailJours(postes, []);
+    const { trous, voies } = enVoies(jour.trous);
+    expect(trous.map((trou) => trou.voie)).toEqual([0, 1]);
+    expect(voies).toBe(2);
+    expect(enVoies([]).voies).toBe(1);
   });
 });
