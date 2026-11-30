@@ -1,4 +1,4 @@
-<main class="mural-ecran" [class.mural-impression]="impression()">
+<main class="mural-ecran" [class.mural-impression]="impression()" [class.mural-perime]="perime()">
   @if (lienMort()) {
     <div class="mural-message">
       <p class="mural-message-titre" i18n="@@mural.lienMort.titre">Lien inconnu, révoqué, ou édition terminée</p>
@@ -22,12 +22,15 @@
         </div>
       }
       <div class="mural-etat">
-        @if (horsLigneDepuis(); as minutes) {
-          <output class="mural-hors-ligne status-paragraph" i18n="@@mural.horsLigne">Hors ligne depuis {{ minutes }} min</output>
-        } @else if (horsLigneDepuis() === 0) {
-          <output class="mural-hors-ligne status-paragraph" i18n="@@mural.horsLigneInstant">Hors ligne depuis moins d'une minute</output>
-        } @else if (!impression() && misAJourIlYa() !== null) {
-          <p i18n="@@mural.misAJour">Mis à jour il y a {{ misAJourIlYa() }} s</p>
+        <!-- Stale data: the band under the header says it, nothing here may read as fresh. -->
+        @if (!perime()) {
+          @if (horsLigneDepuis(); as minutes) {
+            <output class="mural-hors-ligne status-paragraph" i18n="@@mural.horsLigne">Hors ligne depuis {{ minutes }} min</output>
+          } @else if (horsLigneDepuis() === 0) {
+            <output class="mural-hors-ligne status-paragraph" i18n="@@mural.horsLigneInstant">Hors ligne depuis moins d'une minute</output>
+          } @else if (!impression() && misAJourA(); as heure) {
+            <p i18n="@@mural.misAJour">Mis à jour à {{ heure }}</p>
+          }
         }
         @if (view.unpublishedChanges > 0) {
           <p class="mural-avertissement">{{ peutDiffererText(view.unpublishedChanges) }}</p>
@@ -37,6 +40,10 @@
         }
       </div>
     </header>
+
+    @if (perime()) {
+      <output class="mural-perime-bandeau status-paragraph" i18n="@@mural.perime">Données de {{ misAJourA() }} — serveur injoignable</output>
+    }
 
     @if (view.stands.length === 0) {
       <div class="mural-message">
@@ -78,7 +85,22 @@
           }
         </tbody>
       </table>
+    } @else if (journeeTerminee()) {
+      <div class="mural-message">
+        @if (view.nextDay; as prochain) {
+          @if (demain()) {
+            <p i18n="@@mural.termineeDemain">Journée terminée — demain {{ prochain | date: 'EEEE d MMMM' }}</p>
+          } @else {
+            <p i18n="@@mural.termineeProchain">Journée terminée — prochain jour : {{ prochain | date: 'EEEE d MMMM' }}</p>
+          }
+        } @else {
+          <p i18n="@@mural.terminee">Journée terminée</p>
+        }
+      </div>
     } @else {
+      @if (vague(); as vague) {
+        <p class="mural-a-venir" i18n="@@mural.aVenir">À {{ vague.heure }}</p>
+      }
       @for (groupe of groupes(); track $index) {
         <section class="mural-groupe">
           @if (groupe.emplacementNom) {
@@ -157,7 +179,11 @@
     }
   } @else if (horsLigneDepuis() !== null) {
     <div class="mural-message">
-      <output class="status-paragraph" i18n="@@mural.injoignable">Serveur injoignable — nouvel essai dans une minute.</output>
+      @if (refuse()) {
+        <output class="status-paragraph" i18n="@@mural.nonReconnu">Lien non reconnu — nouvel essai dans une minute.</output>
+      } @else {
+        <output class="status-paragraph" i18n="@@mural.injoignable">Serveur injoignable — nouvel essai dans une minute.</output>
+      }
     </div>
   } @else {
     <div class="mural-message">

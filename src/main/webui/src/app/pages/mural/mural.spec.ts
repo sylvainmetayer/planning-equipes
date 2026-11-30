@@ -10,12 +10,12 @@ import {
   nextPage,
   pageLabel,
   paginate,
-  secondsSince,
   shiftKey,
   standsFermes,
   tableauImpression,
   tilesPerPage,
   libresDabord,
+  prochaineVague,
   synthese,
 } from './mural';
 
@@ -94,7 +94,6 @@ describe('mural — the server clock, advanced locally', () => {
 
   it('counts the minutes and seconds since the last good read', () => {
     expect(minutesSince(0, 3 * 60_000 + 59_000)).toBe(3);
-    expect(secondsSince(0, 40_500)).toBe(40);
     expect(minutesSince(10_000, 0)).toBe(0);
   });
 });
@@ -161,6 +160,31 @@ describe('mural — whether every seat is held', () => {
         (moment) => moment.stand.standNom,
       ),
     ).toEqual(['Troué', 'Plein', 'Autre']);
+  });
+});
+
+describe('mural — nothing under way yet', () => {
+  const dix = stand('Dix', 'Nord', [
+    { ...shift(`${JOUR}T10:00:00`, `${JOUR}T14:00:00`, ['A']), emptySeats: 1, newEmptySeats: 0 },
+  ]);
+  const midi = stand('Midi', 'Nord', [shift(`${JOUR}T12:00:00`, `${JOUR}T16:00:00`, ['B'])]);
+
+  it('shows the team of the next shift at 8:00, its empty seats with it', () => {
+    const vague = prochaineVague([
+      momentOf(dix, `${JOUR}T08:00:00`),
+      momentOf(midi, `${JOUR}T08:00:00`),
+    ]);
+
+    expect(vague?.heure).toBe('10:00');
+    expect(vague?.moments.map((moment) => moment.stand.standNom)).toEqual(['Dix']);
+    expect(vague?.moments[0].current[0].emptySeats).toBe(1);
+  });
+
+  it('has no next shift once one is under way, nor after the last', () => {
+    expect(
+      prochaineVague([momentOf(dix, `${JOUR}T11:00:00`), momentOf(midi, `${JOUR}T11:00:00`)]),
+    ).toBeNull();
+    expect(prochaineVague([momentOf(dix, `${JOUR}T20:00:00`)])).toBeNull();
   });
 });
 

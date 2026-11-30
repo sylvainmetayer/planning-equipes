@@ -145,6 +145,31 @@
   color: var(--mat-sys-error);
 }
 
+/* Nothing under way: the next shift's tiles, under its hour. */
+.mural-a-venir {
+  margin: 0;
+  font-size: 1.4em;
+  font-weight: 800;
+}
+
+/* Data older than three minutes: greyed, and the band gives its hour. */
+.mural-perime .mural-groupe,
+.mural-perime .mural-fermes {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.mural-perime-bandeau {
+  display: block;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1.3em;
+  font-weight: 800;
+  text-align: center;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+}
+
 /* The stands closed at the moment: one line per reopening hour, out of the
    rotation. */
 .mural-fermes {

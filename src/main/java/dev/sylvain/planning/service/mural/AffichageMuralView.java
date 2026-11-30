@@ -33,6 +33,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param unpublishedChanges people whose schedule differs from the published
  *                     plan: the screen says « peut différer de celui envoyé »
  *                     only when this is not zero, with the number
+ * @param version      the application's version: a screen left on for a week
+ *                     reloads itself when it changes, the only way it ever
+ *                     gets the new frontend
  */
 public record AffichageMuralView(
         String edition,
@@ -43,7 +46,8 @@ public record AffichageMuralView(
         List<MuralStand> stands,
         List<MuralAlert> alerts,
         @Schema(nullable = true) MuralConsigne consigne,
-        int unpublishedChanges) {
+        int unpublishedChanges,
+        String version) {
 
     /** One stand of the day, and its shifts in start order. */
     public record MuralStand(

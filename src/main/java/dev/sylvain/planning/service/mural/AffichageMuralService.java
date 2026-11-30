@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * The wall display of the control room: the links that open it, and the view
@@ -82,6 +83,8 @@ public class AffichageMuralService {
 
     private final SecureRandom random = new SecureRandom();
 
+    private final String version;
+
     @Inject
     public AffichageMuralService(
             AffichageMuralRepository repository,
@@ -93,7 +96,8 @@ public class AffichageMuralService {
             JourJClock clock,
             EditionService editionService,
             dev.sylvain.planning.service.publication.PlanPublieService planPublieService,
-            dev.sylvain.planning.service.publication.PublicationDiffService diffService) {
+            dev.sylvain.planning.service.publication.PublicationDiffService diffService,
+            @ConfigProperty(name = "quarkus.application.version") String version) {
         this.repository = repository;
         this.editionContext = editionContext;
         this.referenceDataService = referenceDataService;
@@ -104,6 +108,7 @@ public class AffichageMuralService {
         this.editionService = editionService;
         this.planPublieService = planPublieService;
         this.diffService = diffService;
+        this.version = version;
     }
 
     /* ------------------------------- Admin ------------------------------- */
@@ -325,7 +330,8 @@ public class AffichageMuralService {
                         withBand ? breaksAround(plan, postes, jour) : null,
                         withBand ? consigneService.find(jour).orElse(null) : null,
                         published,
-                        unpublishedPeople.size()),
+                        unpublishedPeople.size(),
+                        version),
                 settings);
         return new DayReading(view, published);
     }

@@ -91,6 +91,7 @@ L'écran de la salle de contrôle (`/mural/:jeton`) lit `GET /api/mural/{token}`
 - Les alertes sont les places libres d'une vacation en cours ou qui commence dans les deux heures, et les pauses sans relais du jour pas encore finies, lues dans le rapport des pauses.
 - Une consigne « jusqu'à minuit » n'a pas de fin : `closedUntil` est `null` et l'écran écrit « minuit ».
 - Un lien restreint à des emplacements le reste : si ces emplacements sont supprimés, l'écran n'affiche plus rien, jamais toute l'édition sans prévenir.
+- `version` est la version de l'application : un écran resté allumé se recharge quand elle change, seul moyen pour lui de prendre le nouveau frontend.
 - `lastAccessAt` est tamponné au plus une fois par minute : il dit qu'un écran lit, pas combien de fois.
 - Importer un dump SQL supprime tous les liens : ils ne voyagent pas dans l'export et l'import vide la table `edition`, dont la suppression en cascade les emporte. Après un import, chaque écran affiche « lien inconnu ou révoqué » ; recréez les liens depuis Paramètres.
 

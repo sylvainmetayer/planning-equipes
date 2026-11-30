@@ -21,7 +21,9 @@ import {
   groupByEmplacement,
   heureOf,
   libresDabord,
+  minutesOf,
   placesLibres,
+  prochaineVague,
   ScreenMeasure,
   minutesSince,
   momentOf,
@@ -31,8 +33,8 @@ import {
   RAFRAICHISSEMENT_MS,
   READ_TIMEOUT_MS,
   ROTATION_MS,
-  secondsSince,
   shiftKey,
+  STALE_AFTER_MS,
   StandMoment,
   standsFermes,
   synthese,
@@ -86,6 +88,12 @@ export class MuralPage implements OnInit, OnDestroy {
   protected readonly view = signal<AffichageMuralView | null>(null);
   /** The link answered 404 {@link DEAD_LINK_AFTER} times in a row: unknown or revoked. */
   protected readonly lienMort = signal(false);
+  /** The last read was refused as an unknown link: said as such when nothing is on screen yet. */
+  protected readonly refuse = signal(false);
+  /** The application's version the first read carried: another one means a new frontend. */
+  private version: string | null = null;
+  /** A full reload of the page: the only way a television left on gets a new frontend. Replaced by the tests. */
+  recharger: () => void = () => window.location.reload();
   /** 404s in a row: one alone may be a restart or a proxy hiccup. */
   private notFoundInARow = 0;
   /** Sequence number of the last read started, and of the last one applied. */
@@ -122,10 +130,31 @@ export class MuralPage implements OnInit, OnDestroy {
     return view && now ? view.stands.map((stand) => momentOf(stand, now)) : [];
   });
 
-  /** The stands with a shift under way: the only ones the pages turn over, an empty seat first. */
+  /** Nothing under way: the stands of the next shift, shown as if it were (« À 10:00 »). */
+  protected readonly vague = computed(() => prochaineVague(this.moments()));
+
+  /**
+   * The stands with a shift under way — or those of the next one — the only
+   * ones the pages turn over, an empty seat first.
+   */
   private readonly ouverts = computed(() =>
-    libresDabord(this.moments().filter((moment) => moment.current.length > 0)),
+    libresDabord(
+      this.vague()?.moments ?? this.moments().filter((moment) => moment.current.length > 0),
+    ),
   );
+
+  /** Every shift of the day is over: the screen says so, and when the next day is. */
+  protected readonly journeeTerminee = computed(
+    () =>
+      this.moments().length > 0 &&
+      this.moments().every((moment) => moment.current.length === 0 && moment.next === null),
+  );
+
+  /** The next day is the one after this one: « demain ». */
+  protected readonly demain = computed(() => {
+    const view = this.view();
+    return !!view?.nextDay && minutesOf(view.nextDay) - minutesOf(view.jour) === 24 * 60;
+  });
 
   /** « 46 en poste · 2 places libres », or « Tout est pourvu »: read from six metres. */
   protected readonly synthese = computed(() => {
@@ -133,17 +162,26 @@ export class MuralPage implements OnInit, OnDestroy {
     if (libres === 0) {
       return { texte: $localize`:@@mural.synthese.pourvu:Tout est pourvu`, manque: false };
     }
-    return {
-      texte:
+    let texte: string;
+    if (this.vague()) {
+      texte =
+        libres === 1
+          ? $localize`:@@mural.synthese.attendus.une:${enPoste}:enPoste: à venir · 1 place libre`
+          : $localize`:@@mural.synthese.attendus:${enPoste}:enPoste: à venir · ${libres}:libres: places libres`;
+    } else {
+      texte =
         libres === 1
           ? $localize`:@@mural.synthese.une:${enPoste}:enPoste: en poste · 1 place libre`
-          : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: places libres`,
-      manque: true,
-    };
+          : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: places libres`;
+    }
+    return { texte, manque: true };
   });
 
-  /** The others, on one line: « fermés jusqu'à 18:00 : … ». */
-  protected readonly fermes = computed(() => standsFermes(this.moments()));
+  /** The others, on one line: « 3 stands fermés jusqu'à 18:00 : … ». */
+  protected readonly fermes = computed(() => {
+    const affiches = new Set(this.vague()?.moments.map((moment) => moment.stand.standId));
+    return standsFermes(this.moments().filter((moment) => !affiches.has(moment.stand.standId)));
+  });
 
   private readonly pages = computed(() => {
     const { largeur, hauteur } = this.screen();
@@ -162,9 +200,16 @@ export class MuralPage implements OnInit, OnDestroy {
     pageLabel(this.page() % this.pages().length, this.pages().length),
   );
 
-  protected readonly misAJourIlYa = computed(() => {
+  /** `HH:mm` of the server when the data on screen was read: « Mis à jour à 14:59 ». */
+  protected readonly misAJourA = computed(() => {
+    const view = this.view();
+    return view && this.lueA() !== null ? heureOf(view.now) : null;
+  });
+
+  /** The data on screen is older than {@link STALE_AFTER_MS}: it must not pass for fresh. */
+  protected readonly perime = computed(() => {
     const lueA = this.lueA();
-    return lueA === null ? null : secondsSince(lueA, this.tick());
+    return !this.impression() && lueA !== null && this.tick() - lueA > STALE_AFTER_MS;
   });
 
   protected readonly horsLigneDepuis = computed(() => {
@@ -253,9 +298,13 @@ export class MuralPage implements OnInit, OnDestroy {
   /** The stands closed at the moment, by reopening hour. */
   protected fermesText(fermes: { reouverture: string | null; noms: string[] }): string {
     const noms = fermes.noms.join(', ');
-    return fermes.reouverture
-      ? $localize`:@@mural.fermesJusqua:Fermés jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`
-      : $localize`:@@mural.fermesJournee:Fermés pour la journée : ${noms}:noms:`;
+    const nombre = fermes.noms.length;
+    if (!fermes.reouverture) {
+      return $localize`:@@mural.fermesJournee:Fermés pour la journée : ${noms}:noms:`;
+    }
+    return nombre === 1
+      ? $localize`:@@mural.fermesJusqua.un:1 stand fermé jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`
+      : $localize`:@@mural.fermesJusqua:${nombre}:nombre: stands fermés jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`;
   }
 
   private readonly onResize = (): void => {
@@ -287,7 +336,13 @@ export class MuralPage implements OnInit, OnDestroy {
       return;
     }
     const gap = Number.parseFloat(getComputedStyle(grille).rowGap) || 0;
-    const occupe = ['.mural-entete', '.mural-fermes', '.mural-bandeau']
+    const occupe = [
+      '.mural-entete',
+      '.mural-perime-bandeau',
+      '.mural-a-venir',
+      '.mural-fermes',
+      '.mural-bandeau',
+    ]
       .map((selecteur) => racine.querySelector<HTMLElement>(selecteur)?.offsetHeight ?? 0)
       .reduce((somme, hauteur) => somme + hauteur, 0);
     const titres = racine.querySelectorAll('.mural-groupe h2').length;
@@ -331,8 +386,14 @@ export class MuralPage implements OnInit, OnDestroy {
       if (sequence <= this.lastApplied) {
         return;
       }
+      if (this.version !== null && view.version !== this.version) {
+        this.recharger();
+        return;
+      }
+      this.version = view.version;
       this.lastApplied = sequence;
       this.notFoundInARow = 0;
+      this.refuse.set(false);
       this.lienMort.set(false);
       this.view.set(view);
       this.lueA.set(performance.now());
@@ -345,7 +406,9 @@ export class MuralPage implements OnInit, OnDestroy {
       if (sequence <= this.lastApplied) {
         return;
       }
-      if (error instanceof HttpErrorResponse && error.status === 404) {
+      const refus = error instanceof HttpErrorResponse && error.status === 404;
+      this.refuse.set(refus);
+      if (refus) {
         this.notFoundInARow++;
         if (this.notFoundInARow >= DEAD_LINK_AFTER) {
           this.lienMort.set(true);
