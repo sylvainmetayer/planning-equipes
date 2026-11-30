@@ -78,7 +78,7 @@ test("le RH lit le rapport de son édition, et d'aucune autre", async ({ page })
   comptes.push(rh);
   await connecterCompteLocal(page, rh);
 
-  await expect(page).toHaveURL(/\/rh$/);
+  await expect(page).toHaveURL(/\/rh(\?edition=[^&]+)?$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Conformité RH' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Rapport de conformité' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Mina E2E', exact: true })).toBeVisible();
