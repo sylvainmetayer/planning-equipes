@@ -50,6 +50,25 @@
   line-height: 1;
 }
 
+/* The clock and, under it, the one line read from six metres. */
+.mural-centre {
+  text-align: center;
+}
+
+.mural-synthese {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.5rem, 2vw, 2.5rem);
+  font-weight: 700;
+}
+
+.mural-synthese-manque {
+  display: inline-block;
+  padding: 0.1rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+}
+
 .mural-etat {
   text-align: end;
   color: var(--mat-sys-on-surface-variant);
@@ -112,6 +131,20 @@
   text-overflow: ellipsis;
 }
 
+/* A tile with an empty seat: framed, titled, and first in the rotation —
+   seen without telling red from grey. */
+.mural-tuile-manque {
+  border: 0.4rem double var(--mat-sys-error);
+}
+
+.mural-tuile-libres {
+  margin: 0 0 0.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mat-sys-error);
+}
+
 /* The stands closed at the moment: one line per reopening hour, out of the
    rotation. */
 .mural-fermes {
@@ -142,6 +175,16 @@
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
   font-size: clamp(1.75rem, 1.9vw, 2.5rem);
+}
+
+/* The next team: one reading level below the team on post. */
+.mural-next {
+  font-size: 0.8em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mural-next .mural-noms {
+  font-size: clamp(1.25rem, 1.4vw, 1.9rem);
 }
 
 /* A seat opened since the publication: what the room has to act on. */
@@ -222,8 +265,11 @@
     text-align: center;
   }
 
-  .mural-horloge {
+  .mural-centre {
     order: -1;
+  }
+
+  .mural-horloge {
     font-size: clamp(4rem, 14vw, 9rem);
   }
 }

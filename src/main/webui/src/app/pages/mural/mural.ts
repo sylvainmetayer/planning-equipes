@@ -87,6 +87,31 @@ export function momentOf(stand: MuralStand, now: string): StandMoment {
   return { stand, current, next };
 }
 
+/** The seats nobody holds on the shifts under way of one stand. */
+export function placesLibres(moment: StandMoment): number {
+  return moment.current.reduce((somme, shift) => somme + shift.emptySeats, 0);
+}
+
+/**
+ * The stands with an empty seat first, the others after, each in the server's
+ * order: what the room has to act on is on the first page.
+ */
+export function libresDabord(moments: readonly StandMoment[]): StandMoment[] {
+  return [...moments].sort((a, b) => Number(placesLibres(b) > 0) - Number(placesLibres(a) > 0));
+}
+
+/** The header's summary: people on the shifts under way, and the seats left empty. */
+export function synthese(moments: readonly StandMoment[]): { enPoste: number; libres: number } {
+  return moments.reduce(
+    (total, moment) => ({
+      enPoste:
+        total.enPoste + moment.current.reduce((somme, shift) => somme + shift.noms.length, 0),
+      libres: total.libres + placesLibres(moment),
+    }),
+    { enPoste: 0, libres: 0 },
+  );
+}
+
 /** A key telling two shifts of one stand apart: its window. */
 export function shiftKey(shift: MuralShift): string {
   return `${shift.start}/${shift.end}`;

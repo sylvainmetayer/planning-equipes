@@ -16,7 +16,10 @@
         </p>
       </div>
       @if (!impression()) {
-        <div class="mural-horloge" aria-live="off">{{ heure() }}</div>
+        <div class="mural-centre">
+          <div class="mural-horloge" aria-live="off">{{ heure() }}</div>
+          <p class="mural-synthese" [class.mural-synthese-manque]="synthese().manque">{{ synthese().texte }}</p>
+        </div>
       }
       <div class="mural-etat">
         @if (horsLigneDepuis(); as minutes) {
@@ -83,8 +86,12 @@
           }
           <div class="mural-grille">
             @for (moment of groupe.stands; track moment.stand.standId) {
-              <article class="mural-tuile">
+              @let libres = libresText(moment);
+              <article class="mural-tuile" [class.mural-tuile-manque]="libres">
                 <h3>{{ moment.stand.standNom }}</h3>
+                @if (libres) {
+                  <p class="mural-tuile-libres">{{ libres }}</p>
+                }
                 @for (current of moment.current; track shiftKey(current)) {
                   <div class="mural-vacation">
                     <p class="mural-heures">{{ timeOf(current.start) }}–{{ timeOf(current.end) }}</p>

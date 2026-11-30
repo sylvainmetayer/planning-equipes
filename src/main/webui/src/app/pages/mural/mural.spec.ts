@@ -15,6 +15,8 @@ import {
   standsFermes,
   tableauImpression,
   tilesPerPage,
+  libresDabord,
+  synthese,
 } from './mural';
 
 function shift(start: string, end: string, noms: string[] = []): MuralShift {
@@ -136,6 +138,29 @@ describe('mural — pagination', () => {
         perPage,
       ).length,
     ).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('mural — whether every seat is held', () => {
+  const at = `${JOUR}T10:00:00`;
+  const plein = stand('Plein', 'Nord', [shift(`${JOUR}T09:00:00`, `${JOUR}T13:00:00`, ['A', 'B'])]);
+  const troue = stand('Troué', 'Nord', [
+    { ...shift(`${JOUR}T09:00:00`, `${JOUR}T13:00:00`, ['C']), emptySeats: 2, newEmptySeats: 1 },
+    // Later in the day: not counted until it is under way.
+    { ...shift(`${JOUR}T14:00:00`, `${JOUR}T18:00:00`), emptySeats: 3, newEmptySeats: 0 },
+  ]);
+
+  it('sums the people on post and the seats left empty, on the shifts under way only', () => {
+    expect(synthese([momentOf(plein, at), momentOf(troue, at)])).toEqual({ enPoste: 3, libres: 2 });
+  });
+
+  it('puts the stands with an empty seat first, the others in their order', () => {
+    const autre = stand('Autre', 'Nord', [shift(`${JOUR}T09:00:00`, `${JOUR}T13:00:00`, ['D'])]);
+    expect(
+      libresDabord([momentOf(plein, at), momentOf(troue, at), momentOf(autre, at)]).map(
+        (moment) => moment.stand.standNom,
+      ),
+    ).toEqual(['Troué', 'Plein', 'Autre']);
   });
 });
 

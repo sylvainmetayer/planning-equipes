@@ -159,6 +159,26 @@ describe('MuralPage', () => {
     expect(text()).toContain('Jeux géants : 1 × place libre depuis ce matin 09:00–13:00');
   });
 
+  /** Read from six metres: the summary by the clock, the stand short of people framed and titled. */
+  it('says at a glance whether every seat is held, and which tile is short', async () => {
+    await rendre();
+
+    const racine = fixture.nativeElement as HTMLElement;
+    expect(racine.querySelector('.mural-synthese')?.textContent).toContain(
+      '1 en poste · 2 places libres',
+    );
+    const tuile = racine.querySelector('.mural-tuile');
+    expect(tuile?.classList).toContain('mural-tuile-manque');
+    expect(tuile?.querySelector('.mural-tuile-libres')?.textContent).toBe('2 places libres');
+
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    view.mockResolvedValue({ ...VIEW, stands: ouverts(2), alerts: [] });
+    await rendre();
+    expect(text()).toContain('Tout est pourvu');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.mural-tuile-manque')).toBeNull();
+  });
+
   /** A closed stand is one line, not a tile of its own in the rotation. */
   it('keeps the closed stands out of the tiles, on one line', async () => {
     await rendre();
