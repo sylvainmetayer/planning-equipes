@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { ChampsRequis } from '../../core/champs-requis';
+import { RequiredFields } from '../../core/required-fields';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { creneauName } from '../../core/reference-labels';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -113,7 +113,7 @@ export class CreneauFormDialog {
    * is the <b>only</b> thing refused here: an end at or before the start is
    * how the domain writes a slot running past midnight.
    */
-  protected readonly requis = new ChampsRequis(() => [
+  protected readonly requiredFields = new RequiredFields(() => [
     {
       libelle: $localize`:@@creneaux.field.date:Date`,
       manquant: !this.draft().date,
@@ -139,7 +139,7 @@ export class CreneauFormDialog {
     // Guarded here and not only on the button: pressing Enter in a field
     // submits the form, and a component that trusts its own template to hold
     // the rule has no rule.
-    if (!this.requis.verifier()) {
+    if (!this.requiredFields.check()) {
       return;
     }
     const draft = this.draft();

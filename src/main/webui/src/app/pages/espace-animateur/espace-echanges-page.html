@@ -125,10 +125,10 @@
          envoie toutes — rien ne reste en attente sans le dire. -->
     <div class="espace-form-actions">
       <button matButton="filled" class="espace-soumettre" (click)="soumettre()"
-              [disabled]="aEnvoyer() === 0 || envoiEnCours()">
+              [disabled]="toSend() === 0 || envoiEnCours()">
         <mat-icon>send</mat-icon>
-        @if (aEnvoyer() > 1) {
-          <span i18n="@@espace.echanges.envoyerPlusieurs">Envoyer mes {{ aEnvoyer() }} demandes</span>
+        @if (toSend() > 1) {
+          <span i18n="@@espace.echanges.envoyerPlusieurs">Envoyer mes {{ toSend() }} demandes</span>
         } @else {
           <span i18n="@@espace.echanges.envoyer">Envoyer ma demande</span>
         }

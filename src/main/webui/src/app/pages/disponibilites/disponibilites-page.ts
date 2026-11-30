@@ -93,7 +93,7 @@ export class DisponibilitesPage implements OnInit {
   protected readonly declarations = signal<DeclarationAdminView[]>([]);
   protected readonly decisionEnCours = signal<string | null>(null);
   /** « Appliquer les N déclarations affichées » is running: every decision waits for it. */
-  protected readonly lotEnCours = signal(false);
+  protected readonly batchRunning = signal(false);
 
   /** « Envoyer les liens » is offered while the window is open (read with the page, re-read on reload). */
   protected readonly openToday = signal(false);
@@ -272,13 +272,13 @@ export class DisponibilitesPage implements OnInit {
    * every notification is copied into the browser's log (rgpd.md §7).
    */
   protected async applyAll(): Promise<void> {
-    const lot = this.pending();
-    if (lot.length === 0) {
+    const batch = this.pending();
+    if (batch.length === 0) {
       return;
     }
-    const count = lot.length;
-    const jours = lot.reduce((total, each) => total + each.joursIndisponibles.length, 0);
-    const souhaits = lot.reduce((total, each) => total + each.souhaitsLabels.length, 0);
+    const count = batch.length;
+    const jours = batch.reduce((total, each) => total + each.joursIndisponibles.length, 0);
+    const souhaits = batch.reduce((total, each) => total + each.souhaitsLabels.length, 0);
     const confirmed = await this.confirm.ask({
       title: $localize`:@@dispo.toutAppliquerTitre:Appliquer les ${count}:count: déclarations affichées ?`,
       message: $localize`:@@dispo.toutAppliquerMessage:${count}:personnes: personne(s), ${jours}:jours: jour(s) d'indisponibilité et ${souhaits}:souhaits: souhait(s) remplaceront le contenu de leurs fiches. Le planning enregistré devra être régénéré.`,
@@ -287,10 +287,10 @@ export class DisponibilitesPage implements OnInit {
     if (!confirmed || this.solveStartedMeanwhile()) {
       return;
     }
-    this.lotEnCours.set(true);
+    this.batchRunning.set(true);
     const echecs: string[] = [];
     try {
-      for (const declaration of lot) {
+      for (const declaration of batch) {
         try {
           await this.disponibilitesApi.decide(declaration.id, 'application', null);
         } catch (error) {
@@ -318,7 +318,7 @@ export class DisponibilitesPage implements OnInit {
     } catch (error) {
       this.report(error);
     } finally {
-      this.lotEnCours.set(false);
+      this.batchRunning.set(false);
       await this.reload();
     }
   }

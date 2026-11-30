@@ -98,7 +98,7 @@ export class ResponsablePage {
   protected readonly maintenant = signal(new Date());
   protected readonly aujourdhui = computed(() => toDateKey(this.maintenant()));
   /** When the stands were last read, for « À jour à 10:42 ». */
-  protected readonly majLe = signal<Date | null>(null);
+  protected readonly updatedAt = signal<Date | null>(null);
 
   private readonly choisi = signal<string | null>(currentViewParams().get('stand'));
   /** The stand on screen: the one the address names, else the first. */
@@ -120,7 +120,7 @@ export class ResponsablePage {
     effect(() => {
       if (this.stands.hasValue()) {
         this.stands.value();
-        this.majLe.set(new Date());
+        this.updatedAt.set(new Date());
         this.maintenant.set(new Date());
       }
     });

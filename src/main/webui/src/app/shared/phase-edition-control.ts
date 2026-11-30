@@ -7,7 +7,7 @@ import { EditionPhase } from '../core/models';
 import { EDITION_PHASES, phaseEffect, phaseLabel, phaseSince } from '../core/phase-edition';
 import { SessionStore } from '../core/session.store';
 import { PhaseEditionActions } from './phase-edition-actions';
-import { EnSavoirPlus } from './en-savoir-plus';
+import { LearnMore } from './learn-more';
 
 /**
  * The phase of the edition (ADR 0115) and the gestures that move it: the four
@@ -22,7 +22,7 @@ import { EnSavoirPlus } from './en-savoir-plus';
  */
 @Component({
   selector: 'app-phase-edition-control',
-  imports: [MatButtonModule, MatIconModule, EnSavoirPlus],
+  imports: [MatButtonModule, MatIconModule, LearnMore],
   template: `
     @if (phase(); as courante) {
       <section class="phase-edition" id="phase-edition" [attr.data-phase]="courante">
@@ -42,7 +42,7 @@ import { EnSavoirPlus } from './en-savoir-plus';
             </li>
           }
         </ol>
-        <p class="phase-edition-effet">{{ effet() }} <app-en-savoir-plus section="phase-de-l-edition" /></p>
+        <p class="phase-edition-effet">{{ effet() }} <app-learn-more section="phase-de-l-edition" /></p>
         @if (courante === 'PUBLIEE') {
           @if (debloquee()) {
             <p class="phase-edition-debloquee" role="status">

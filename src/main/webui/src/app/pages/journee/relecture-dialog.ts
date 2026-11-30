@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { parseDateKey } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { ValidationPanel } from './validation-panel';
-import { EnSavoirPlus } from '../../shared/en-savoir-plus';
+import { LearnMore } from '../../shared/learn-more';
 
 export interface RelectureDialogData {
   /** The day to read, `AAAA-MM-JJ`. */
@@ -20,13 +20,13 @@ export interface RelectureDialogData {
  */
 @Component({
   selector: 'app-relecture-dialog',
-  imports: [MatButtonModule, MatDialogModule, ValidationPanel, EnSavoirPlus],
+  imports: [MatButtonModule, MatDialogModule, ValidationPanel, LearnMore],
   template: `
     <h2 mat-dialog-title>{{ titre }}</h2>
     <mat-dialog-content>
       <app-validation-panel [jour]="data.jour" [filtre]="data.filtre" [entete]="false"
                             (reported)="dialogRef.close($event)" />
-      <app-en-savoir-plus section="relecture" />
+      <app-learn-more section="relecture" />
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button matButton type="button" (click)="dialogRef.close()" i18n="@@common.close">Fermer</button>

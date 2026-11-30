@@ -72,12 +72,12 @@
     }
 
     @if (stand(); as current) {
-      @if (siegesDuJour().length > 0) {
+      @if (daySeats().length > 0) {
         <!-- 0. On a day of a published edition: who holds the stand, before the frozen grid -->
         <details class="fiche-section" id="stand-section-aujourdhui" open>
           <summary><h2 i18n="@@standFiche.section.aujourdhui">Aujourd'hui</h2></summary>
           <ul class="fiche-liste">
-            @for (ligne of siegesDuJour(); track ligne.seat.posteId) {
+            @for (ligne of daySeats(); track ligne.seat.posteId) {
               <li>
                 {{ ligne.seat.heureDebut }}–{{ ligne.seat.heureFin }} ·
                 @if (ligne.animateur; as titulaire) {

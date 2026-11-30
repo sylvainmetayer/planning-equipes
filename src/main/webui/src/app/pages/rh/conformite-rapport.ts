@@ -51,7 +51,7 @@ export class ConformiteRapport {
   });
   private readonly echec = errorText(this.rapport);
   protected readonly erreur = computed(() => (this.nonPublie() ? '' : this.echec()));
-  protected readonly nonPublieTexte = computed(() =>
+  protected readonly unpublishedText = computed(() =>
     this.nonPublie()
       ? $localize`:@@conformite.nonPublie:Rien n'est encore publié : le rapport sera disponible dès la première publication. Les contacts ci-dessous peuvent déjà être complétés.`
       : '',

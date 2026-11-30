@@ -48,7 +48,7 @@ const ROUTE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
 };
 
 /** The journal's name of each resource's family: what the history of one fiche is asked by. */
-const ENTITE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
+const ENTITY_BY_RESOURCE: Readonly<Record<string, string>> = {
   animateurs: 'ANIMATEUR',
   stands: 'STAND',
   creneaux: 'CRENEAU',
@@ -61,7 +61,7 @@ const ENTITE_PAR_RESSOURCE: Readonly<Record<string, string>> = {
  * The list of a resource that reads `?ids=` (`core/imported-rows.ts`): where
  * « Voir les N lignes refusées » of a partly refused batch leads.
  */
-const LISTE_PAR_RESSOURCE: Readonly<Record<string, { route: string; onglet?: string }>> = {
+const LIST_BY_RESOURCE: Readonly<Record<string, { route: string; onglet?: string }>> = {
   animateurs: { route: '/animateurs' },
   stands: { route: '/stands' },
   emplacements: { route: '/stands', onglet: 'lieux' },
@@ -282,7 +282,7 @@ export class ReferenceCrudService {
         throw error;
       }
       // Who wrote it and which fields, read from the fiche's history while the dialog is open.
-      const entite = ENTITE_PAR_RESSOURCE[resource];
+      const entite = ENTITY_BY_RESOURCE[resource];
       const choix = await askStaleChoice(
         this.confirm,
         error,
@@ -586,7 +586,7 @@ export function refusedRowsLink(
   resource: string,
   result: BulkResult,
 ): LienNotification | undefined {
-  const liste = LISTE_PAR_RESSOURCE[resource];
+  const liste = LIST_BY_RESOURCE[resource];
   if (!liste || result.echecs.length === 0) {
     return undefined;
   }

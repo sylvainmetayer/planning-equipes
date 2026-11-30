@@ -560,8 +560,8 @@ export class StaffingPage implements OnInit {
     const fin = new Date(debut.getTime() + verification.plafondSecondes * 1000);
     const format = { hour: '2-digit', minute: '2-digit' } as const;
     const commencee = debut.toLocaleTimeString(intlLocale(), format);
-    const auPlusTard = fin.toLocaleTimeString(intlLocale(), format);
-    return $localize`:@@staffing.verification.horaires:Commencée à ${commencee}:debut: ; fin au plus tard à ${auPlusTard}:fin:.`;
+    const latestEnd = fin.toLocaleTimeString(intlLocale(), format);
+    return $localize`:@@staffing.verification.horaires:Commencée à ${commencee}:debut: ; fin au plus tard à ${latestEnd}:fin:.`;
   });
 
   /**

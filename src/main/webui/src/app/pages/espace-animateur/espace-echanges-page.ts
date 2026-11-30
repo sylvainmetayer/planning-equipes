@@ -126,7 +126,7 @@ export class EspaceEchangesPage {
   );
 
   /** What « Envoyer » sends: the list, and the form when it holds a demande. */
-  protected readonly aEnvoyer = computed(
+  protected readonly toSend = computed(
     () => this.brouillons().length + (this.formulaireComplet() ? 1 : 0),
   );
 

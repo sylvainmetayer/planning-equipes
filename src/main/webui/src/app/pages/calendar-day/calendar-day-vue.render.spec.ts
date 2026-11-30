@@ -297,10 +297,10 @@ describe('CalendarDayView rendering', () => {
     );
     expect(libres.map((chip) => chip.dataset['posteId'])).toEqual(['p2', 'p3']);
     // And again in « À pourvoir », pinned on top, under its stand's name.
-    const enTete = root(fixture).querySelector('.jour-table-a-pourvoir')!;
-    expect(enTete.querySelector('th')!.textContent).toContain('À pourvoir (2)');
+    const header = root(fixture).querySelector('.jour-table-a-pourvoir')!;
+    expect(header.querySelector('th')!.textContent).toContain('À pourvoir (2)');
     expect(
-      Array.from(enTete.querySelectorAll<HTMLElement>('.siege-libre')).map(
+      Array.from(header.querySelectorAll<HTMLElement>('.siege-libre')).map(
         (chip) => chip.dataset['posteId'],
       ),
     ).toEqual(['p2', 'p3']);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phraseChampsManquants } from './champs-requis';
+import { phraseChampsManquants } from './required-fields';
 
 describe('phraseChampsManquants', () => {
   it('names the missing fields in the order of the form', () => {

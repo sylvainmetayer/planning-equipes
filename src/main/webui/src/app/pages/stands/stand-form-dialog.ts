@@ -61,7 +61,7 @@ import {
   duplicateDraft,
   versStand,
 } from './stand-draft';
-import { ChampsRequis } from '../../core/champs-requis';
+import { RequiredFields } from '../../core/required-fields';
 import { copyName } from '../../core/duplicate';
 import { NEW_LOCATION, createLocation } from './new-location';
 
@@ -345,7 +345,7 @@ export class StandFormDialog {
    * The name and a game category are what a stand cannot go without; the rest
    * the form flags on its fields. The submit says which, never a greyed button.
    */
-  protected readonly requis = new ChampsRequis(
+  protected readonly requiredFields = new RequiredFields(
     () => [
       {
         libelle: $localize`:@@stands.field.nom:Nom`,
@@ -362,7 +362,7 @@ export class StandFormDialog {
   );
 
   protected async save(): Promise<void> {
-    if (!this.requis.verifier()) {
+    if (!this.requiredFields.check()) {
       return;
     }
     const stand = versStand(this.draft(), this.store.emplacements());

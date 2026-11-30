@@ -5,8 +5,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/** The sections of the guide a screen links to; `en-savoir-plus.spec.ts` checks each exists. */
-export const SECTIONS_EN_SAVOIR_PLUS = [
+/** The sections of the guide a screen links to; `learn-more.spec.ts` checks each exists. */
+export const LEARN_MORE_SECTIONS = [
   'lire-les-resultats',
   'phase-de-l-edition',
   'consignes',
@@ -14,14 +14,14 @@ export const SECTIONS_EN_SAVOIR_PLUS = [
   'relecture',
 ] as const;
 
-export type SectionEnSavoirPlus = (typeof SECTIONS_EN_SAVOIR_PLUS)[number];
+export type LearnMoreSection = (typeof LEARN_MORE_SECTIONS)[number];
 
 @Component({
-  selector: 'app-en-savoir-plus',
+  selector: 'app-learn-more',
   imports: [RouterLink],
   template: `<a routerLink="/aide" [fragment]="section()" i18n="@@enSavoirPlus">En savoir plus</a>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EnSavoirPlus {
-  readonly section = input.required<SectionEnSavoirPlus>();
+export class LearnMore {
+  readonly section = input.required<LearnMoreSection>();
 }

@@ -74,7 +74,7 @@ export class EditionStore {
    * it is not the one this tab works in: this tab keeps its own, and says so.
    * `null` when they agree, or while this tab's edition is not known yet.
    */
-  readonly autreChoixDuNavigateur = computed(() => {
+  readonly otherBrowserChoice = computed(() => {
     const courant = this.courant();
     const dernier = this.dernierChoix();
     if (!courant || !dernier || dernier === courant.id) {

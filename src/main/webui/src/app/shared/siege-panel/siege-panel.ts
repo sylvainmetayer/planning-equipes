@@ -213,7 +213,7 @@ export class SeatPanel {
     return pourvus > 0 && pourvus < ligne.length ? { pourvus, sieges: ligne.length } : null;
   });
   /** The holder has no appreciation on the stand's game categories: the table's icon, in words. */
-  protected readonly sansAppreciation = computed(() => {
+  protected readonly noAppreciation = computed(() => {
     const seat = this.seat();
     return !!seat?.animateur && !!seat.stand && !aUneAppreciationPour(seat.animateur, seat.stand);
   });

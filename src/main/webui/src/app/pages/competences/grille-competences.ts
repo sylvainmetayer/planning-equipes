@@ -282,7 +282,7 @@ export function levelFromText(text: string): NiveauCompetence | null | undefined
 function personIndex(
   animateurs: readonly Pick<Animateur, 'id' | 'prenom' | 'nom' | 'email'>[],
 ): (text: string) => string | undefined {
-  const cle = (text: string) => normaliserPourFiltre(text).replace(/\s+/g, ' ').trim();
+  const toKey = (text: string) => normaliserPourFiltre(text).replace(/\s+/g, ' ').trim();
   const index = new Map<string, string | null>();
   const add = (key: string, id: string) => {
     if (key !== '') {
@@ -290,15 +290,15 @@ function personIndex(
     }
   };
   for (const animateur of animateurs) {
-    add(cle(animateur.email ?? ''), animateur.id);
-    add(cle(`${animateur.prenom} ${animateur.nom}`), animateur.id);
-    add(cle(`${animateur.nom} ${animateur.prenom}`), animateur.id);
+    add(toKey(animateur.email ?? ''), animateur.id);
+    add(toKey(`${animateur.prenom} ${animateur.nom}`), animateur.id);
+    add(toKey(`${animateur.nom} ${animateur.prenom}`), animateur.id);
   }
-  return (text) => index.get(cle(text)) ?? undefined;
+  return (text) => index.get(toKey(text)) ?? undefined;
 }
 
 /** A paste laid row by row on the person its first column names. */
-export interface CollageParPersonne {
+export interface PasteByPerson {
   cellules: CelluleCollee<NiveauCompetence | null>[];
   horsGrille: number;
   illisibles: string[];
@@ -319,13 +319,13 @@ export function planPasteByPerson(
   colonneId: string,
   typologieIds: readonly string[],
   animateurs: readonly Pick<Animateur, 'id' | 'prenom' | 'nom' | 'email'>[],
-): CollageParPersonne | null {
+): PasteByPerson | null {
   const personne = personIndex(animateurs);
   const lignes = blockRows(text);
   if (!lignes.some((ligne) => personne(ligne[0]) !== undefined)) {
     return null;
   }
-  const plan: CollageParPersonne = { cellules: [], horsGrille: 0, illisibles: [], inconnus: [] };
+  const plan: PasteByPerson = { cellules: [], horsGrille: 0, illisibles: [], inconnus: [] };
   for (const [premiere, ...niveaux] of lignes) {
     const animateurId = personne(premiere);
     if (animateurId === undefined) {

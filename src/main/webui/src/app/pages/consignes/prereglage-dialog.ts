@@ -25,7 +25,7 @@ import {
   repasDemande,
   repasSaisie,
 } from './consignes';
-import { ChampsRequis } from '../../core/champs-requis';
+import { RequiredFields } from '../../core/required-fields';
 
 export interface PrereglageDialogData {
   prereglage: PrereglageConsigne | null;
@@ -98,7 +98,7 @@ export class PrereglageDialog {
   );
 
   /** A name, the start of the band and a reason: the submit names what is missing, never a greyed button. */
-  protected readonly requis = new ChampsRequis(
+  protected readonly requiredFields = new RequiredFields(
     () => [
       {
         libelle: $localize`:@@consignes.prereglage.field.nom:Nom`,
@@ -121,7 +121,7 @@ export class PrereglageDialog {
 
   protected async save(): Promise<void> {
     const fenetres = this.fenetres();
-    if (this.enregistrement() || !this.requis.verifier() || fenetres === null) {
+    if (this.enregistrement() || !this.requiredFields.check() || fenetres === null) {
       return;
     }
     const prereglage = {

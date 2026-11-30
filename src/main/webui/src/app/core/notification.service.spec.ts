@@ -162,8 +162,8 @@ describe('NotificationService', () => {
 
     expect(openFromComponent.mock.calls[0][1].duration).toBeUndefined();
     expect(service.notifications()[0]).toMatchObject({ title: 'Calcul terminé', lien });
-    const cle = Object.keys(localStorage).find((key) => key.includes('notifications'))!;
-    expect(JSON.parse(localStorage.getItem(cle)!)[0].lien).toEqual(lien);
+    const storageKey = Object.keys(localStorage).find((key) => key.includes('notifications'))!;
+    expect(JSON.parse(localStorage.getItem(storageKey)!)[0].lien).toEqual(lien);
   });
 
   it('notify() without a lien keeps the plain bar and its « Fermer » action', () => {

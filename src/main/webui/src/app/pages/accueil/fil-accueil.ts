@@ -25,7 +25,7 @@ import { errorText } from '../../core/resource-state';
 import { buildFil, filType, filterFeed, FilItem, FilType, graviteLabel, poids } from './fil';
 
 /** How many lines the feed shows before « Voir les N autres ». */
-export const FIL_PLAFOND = 5;
+export const THREAD_CAP = 5;
 
 /** Where « messages open » is kept: stored as `true` when open, so unreadable means folded. */
 export const MESSAGES_OPEN_STORAGE_KEY = 'planning-equipes.accueil.messagesOpen';
@@ -121,7 +121,7 @@ export class FilAccueil {
   /** Five lines, then « Voir les N autres ». */
   private readonly toutVoir = signal(false);
   protected readonly items = computed(() =>
-    this.toutVoir() ? this.filtered() : this.filtered().slice(0, FIL_PLAFOND),
+    this.toutVoir() ? this.filtered() : this.filtered().slice(0, THREAD_CAP),
   );
   protected readonly autres = computed(() => this.filtered().length - this.items().length);
   protected voirTout(): void {
@@ -139,7 +139,7 @@ export class FilAccueil {
   }
 
   /** How a closed alert closes, said on demand rather than above every feed. */
-  protected readonly aideOuverte = signal(false);
+  protected readonly helpOpen = signal(false);
 
   private compte(type: FilType): number {
     return this.tout()

@@ -169,7 +169,7 @@ export class StandFichePage {
    * move, the question of the day is who is there. Today is the server's.
    */
   private readonly consignes = inject(ConsignesStore);
-  protected readonly siegesDuJour = computed(() => {
+  protected readonly daySeats = computed(() => {
     const today = this.consignes.aujourdhui();
     if (!today || !this.gel.isFrozen('STANDS')) {
       return [];

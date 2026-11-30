@@ -72,7 +72,7 @@ export class ScenarioImportService {
     try {
       result = await this.lancerImport(source);
     } catch (error) {
-      throw await this.apresEchec(error);
+      throw await this.afterFailure(error);
     }
     await this.rechargerApresImport();
     this.signalerAvertissements(result);
@@ -126,7 +126,7 @@ export class ScenarioImportService {
    * edition over what is now in the database, and the message says so and
    * where the way back is — the copy of the plan taken before the import.
    */
-  private async apresEchec(error: unknown): Promise<Error> {
+  private async afterFailure(error: unknown): Promise<Error> {
     await this.rechargerApresImport().catch(() => undefined);
     return new Error(
       `${errorMessage(error)} — ` +

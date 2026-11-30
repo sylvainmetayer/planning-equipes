@@ -63,7 +63,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
 
 describe('EspacePlanningPage — les trois onglets', () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
-  const recues = signal<DemandeEchangeView[]>([]);
+  const receivedRequests = signal<DemandeEchangeView[]>([]);
   let fixture: ComponentFixture<EspacePlanningPage>;
   let params: BehaviorSubject<ParamMap>;
 
@@ -92,7 +92,7 @@ describe('EspacePlanningPage — les trois onglets', () => {
             jeton: signal<string | null>('jeton-1'),
             regenererAbonnement: vi.fn(() => Promise.resolve(undefined)),
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
-            demandesRecues: recues,
+            demandesRecues: receivedRequests,
           },
         },
         {
@@ -325,7 +325,7 @@ describe('EspacePlanningPage — les trois onglets', () => {
 
   /** A colleague waits for my answer: said on the first screen, with the way to it. */
   it('says on the first screen that a demande received waits for my answer', async () => {
-    recues.set([
+    receivedRequests.set([
       { id: 'd1', statut: 'EN_ATTENTE_CIBLE' } as DemandeEchangeView,
       { id: 'd2', statut: 'ACCEPTEE' } as DemandeEchangeView,
     ]);
@@ -335,7 +335,7 @@ describe('EspacePlanningPage — les trois onglets', () => {
     expect(bandeau.textContent).toContain("1 demande d'échange attend votre réponse");
     expect(bandeau.getAttribute('href')).toBe('/animateur/jeton-1/echanges');
 
-    recues.set([]);
+    receivedRequests.set([]);
     await rendre(view());
     expect(racine().querySelector('.espace-recues-bandeau')).toBeNull();
   });

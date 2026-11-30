@@ -67,7 +67,7 @@
   <mat-card appearance="outlined" class="page-card">
     <mat-card-content>
       @if (!hasPlan()) {
-        <app-sans-planning />
+        <app-no-planning />
       } @else if (tree().requiredMinutes === 0) {
         <p class="empty-hint" i18n="@@repartitionHeures.emptyPeriod">Aucun siège à pourvoir sur cette période ou ce lieu.</p>
       } @else {

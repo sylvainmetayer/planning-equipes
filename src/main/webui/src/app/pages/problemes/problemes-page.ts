@@ -110,7 +110,7 @@ export class ProblemesPage {
 
   /** Pre-labelled rows, so the template never calls a function per row. */
   protected readonly problemes = computed(() =>
-    this.filtrerParJour(this.store.problemes()).map((probleme) => ({
+    this.filterByDay(this.store.problemes()).map((probleme) => ({
       ...probleme,
       niveauLabel: niveauProblemeLabel(probleme.niveau),
       badgeClass: this.badgeClass(probleme.niveau),
@@ -180,7 +180,7 @@ export class ProblemesPage {
     destroyRef.onDestroy(this.jobs.onResult('SOLVE', () => void this.store.reload()));
   }
 
-  private filtrerParJour<T extends Parameters<typeof touchesDay>[0]>(problemes: readonly T[]): T[] {
+  private filterByDay<T extends Parameters<typeof touchesDay>[0]>(problemes: readonly T[]): T[] {
     const jour = this.jourChips().length > 0 ? this.jour() : '';
     if (!jour) {
       return [...problemes];

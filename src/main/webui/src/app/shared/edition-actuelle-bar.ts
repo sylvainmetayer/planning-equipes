@@ -282,7 +282,7 @@ export class EditionActuelleBar {
   }
 
   /** The edition last chosen in this browser, when this tab works in another one. */
-  protected readonly autreChoix = computed(() => this.store.autreChoixDuNavigateur());
+  protected readonly autreChoix = computed(() => this.store.otherBrowserChoice());
 
   /** Why the « cet onglet » pill: another tab chose another edition, this one keeps its own. */
   protected readonly explicationOnglet = computed(() => {
@@ -320,8 +320,8 @@ export class EditionActuelleBar {
   });
 
   protected readonly libelleRappels = computed(() => {
-    const nombre = this.lignes().length;
-    return $localize`:@@editionActuelle.rappels:Actions requises sur les éditions : ${nombre}:nombre:`;
+    const count = this.lignes().length;
+    return $localize`:@@editionActuelle.rappels:Actions requises sur les éditions : ${count}:nombre:`;
   });
 
   protected labelActiver(edition: Edition): string {

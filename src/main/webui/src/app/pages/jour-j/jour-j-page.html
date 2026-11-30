@@ -63,7 +63,7 @@
                   <mat-icon>person_off</mat-icon>
                   <ng-container i18n="@@jourJ.absents.confirmer">Confirmer l'absence pour la suite de la journée</ng-container>
                 </button>
-                <button matButton type="button" [disabled]="enCoursDAbsence()" (click)="annulerAbsenceOuverte(personne.animateurId)">
+                <button matButton type="button" [disabled]="enCoursDAbsence()" (click)="cancelOpenAbsence(personne.animateurId)">
                   <ng-container i18n="@@common.cancel">Annuler</ng-container>
                 </button>
               </div>

@@ -35,13 +35,13 @@ describe('pastillesEtapes', () => {
 
   it('counts the days read on Planning once there is a plan, in its name too', () => {
     const resolue = { ...etatEditionVide().resolution, resolue: true };
-    const enCours = pastillesEtapes(
+    const inProgress = pastillesEtapes(
       etatEditionVide({
         resolution: resolue,
         relecture: { journees: 14, journeesValidees: 3, statut: 'INFO' },
       }),
     )['planning'];
-    expect(enCours).toEqual({
+    expect(inProgress).toEqual({
       etat: 'en-cours',
       texte: '3/14 relues',
       description: 'en cours, 3 journée(s) relue(s) sur 14',
@@ -116,10 +116,10 @@ describe('pastillesEtapes', () => {
       description: "en cours, jour 5 de l'événement",
     });
 
-    const apres = pastillesEtapes(
+    const afterState = pastillesEtapes(
       etatEditionVide({ evenement: { ...evenement, phase: 'APRES', termine: true } }),
     )['aujourdhui'];
-    expect(apres.etat).toBe('fait');
+    expect(afterState.etat).toBe('fait');
   });
 
   it('draws each state with its own shape, not only its colour', () => {

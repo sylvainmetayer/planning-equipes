@@ -170,19 +170,19 @@ export class MuralPage implements OnInit, OnDestroy {
     if (libres === 0) {
       return { texte: $localize`:@@mural.synthese.pourvu:Tout est pourvu`, manque: false };
     }
-    let texte: string;
+    let text: string;
     if (this.vague()) {
-      texte =
+      text =
         libres === 1
           ? $localize`:@@mural.synthese.attendus.une:${enPoste}:enPoste: à venir · 1 siège libre`
           : $localize`:@@mural.synthese.attendus:${enPoste}:enPoste: à venir · ${libres}:libres: sièges libres`;
     } else {
-      texte =
+      text =
         libres === 1
           ? $localize`:@@mural.synthese.une:${enPoste}:enPoste: en poste · 1 siège libre`
           : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: sièges libres`;
     }
-    return { texte, manque: true };
+    return { texte: text, manque: true };
   });
 
   /** The others, on one line: « 3 stands fermés jusqu'à 18:00 : … ». */
@@ -307,13 +307,13 @@ export class MuralPage implements OnInit, OnDestroy {
   /** The stands closed at the moment, by reopening hour. */
   protected fermesText(fermes: { reouverture: string | null; noms: string[] }): string {
     const noms = fermes.noms.join(', ');
-    const nombre = fermes.noms.length;
+    const closedCount = fermes.noms.length;
     if (!fermes.reouverture) {
       return $localize`:@@mural.fermesJournee:Fermés pour la journée : ${noms}:noms:`;
     }
-    return nombre === 1
+    return closedCount === 1
       ? $localize`:@@mural.fermesJusqua.un:1 stand fermé jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`
-      : $localize`:@@mural.fermesJusqua:${nombre}:nombre: stands fermés jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`;
+      : $localize`:@@mural.fermesJusqua:${closedCount}:nombre: stands fermés jusqu'à ${fermes.reouverture}:heure: : ${noms}:noms:`;
   }
 
   private readonly onResize = (): void => {

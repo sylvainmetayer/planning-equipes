@@ -24,7 +24,7 @@
     } @else if (erreur()) {
       <p class="empty-hint accueil-erreur" role="alert">{{ erreur() }}</p>
     }
-    @if (demarrer()) {
+    @if (showGetStarted()) {
       <section class="accueil-demarrer" data-bloc="demarrer" aria-labelledby="accueil-demarrer-titre">
         <h2 id="accueil-demarrer-titre" class="accueil-a-traiter-titre" i18n="@@accueil.demarrer.titre">Démarrer</h2>
         @if (compte().admin) {
@@ -32,7 +32,7 @@
         } @else {
           <p class="empty-hint" i18n="@@accueil.demarrer.introOrganisateur">Cette édition est vide : importez un fichier, saisissez à la main ou chargez un exemple. Pour repartir d'une autre édition, demandez à un administrateur.</p>
         }
-        <p class="empty-hint">{{ ordreDeSaisie }}</p>
+        <p class="empty-hint">{{ entryOrder }}</p>
         <div class="card-actions">
           <a matButton="filled" routerLink="/fichiers">
             <mat-icon>upload_file</mat-icon>
@@ -90,7 +90,7 @@
         </a>
       </div>
     }
-    @if (!demarrer() || today().length > 0) {
+    @if (!showGetStarted() || today().length > 0) {
     <section id="a-traiter" class="accueil-a-traiter" aria-labelledby="accueil-a-traiter-titre">
       @if (compte().lecteur) {
         <h2 id="accueil-a-traiter-titre" class="accueil-a-traiter-titre" i18n="@@accueil.aTraiter.titreLecteur">Ce qui attend l'organisation</h2>
@@ -110,7 +110,7 @@
       } @else if (etatEdition() && fil()?.rien()) {
         <p class="empty-hint" i18n="@@accueil.aTraiter.rien">Rien n'attend de décision aujourd'hui.</p>
       }
-      @if (!demarrer()) {
+      @if (!showGetStarted()) {
         <app-fil-accueil [coherence]="coherenceReport()" [coherenceErreur]="coherenceError()" />
       }
     </section>

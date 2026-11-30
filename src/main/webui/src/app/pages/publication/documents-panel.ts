@@ -38,10 +38,10 @@ export class DocumentsPanel {
 
   protected readonly editingLocked = inject(SolverJobService).editingLocked;
   /** The document being built, so its own card — and no other — shows the bar. */
-  protected readonly enCours = signal<'feuilles' | 'archive' | 'classeur' | 'changements' | null>(
+  protected readonly running = signal<'feuilles' | 'archive' | 'classeur' | 'changements' | null>(
     null,
   );
-  protected readonly busy = computed(() => this.enCours() !== null);
+  protected readonly busy = computed(() => this.running() !== null);
   /** What the wait is, and how long it can last: said under the bar of the card. */
   protected readonly duree = $localize`:@@diffuser.doc.duree:Le serveur fabrique le document depuis le planning enregistré : quelques secondes, jusqu'à une minute pour une grande édition. Vous pouvez rester sur cet écran.`;
 
@@ -85,7 +85,7 @@ export class DocumentsPanel {
     if (this.busy()) {
       return;
     }
-    this.enCours.set(document);
+    this.running.set(document);
     if (annonce) {
       this.reported.emit(annonce);
     }
@@ -94,7 +94,7 @@ export class DocumentsPanel {
     } catch (error) {
       this.reported.emit(errorPrefix(error));
     } finally {
-      this.enCours.set(null);
+      this.running.set(null);
     }
   }
 }

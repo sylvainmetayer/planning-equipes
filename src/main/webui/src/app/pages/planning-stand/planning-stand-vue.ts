@@ -33,7 +33,7 @@ import {
   DensiteStand,
   LigneStand,
 } from './planning-stand';
-import { SansPlanning } from '../../shared/sans-planning';
+import { NoPlanning } from '../../shared/no-planning';
 
 /**
  * « Par stand » (issue #713): one line per stand, one column per day, the
@@ -51,7 +51,7 @@ import { SansPlanning } from '../../shared/sans-planning';
 @Component({
   selector: 'app-planning-stand-vue',
   imports: [
-    SansPlanning,
+    NoPlanning,
     MatButtonToggleModule,
     RouterLink,
     PlanningGrille,
@@ -81,7 +81,7 @@ import { SansPlanning } from '../../shared/sans-planning';
       @if (planning()?.postes?.length) {
         <p class="empty-hint" i18n="@@planningStand.aucun">Aucun stand ne correspond aux filtres.</p>
       } @else {
-        <app-sans-planning />
+        <app-no-planning />
       }
     } @else {
       <app-planning-grille

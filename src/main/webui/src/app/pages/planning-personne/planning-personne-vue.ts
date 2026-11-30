@@ -53,7 +53,7 @@ import {
   LignePersonne,
   PersonView,
 } from './planning-personne';
-import { SansPlanning } from '../../shared/sans-planning';
+import { NoPlanning } from '../../shared/no-planning';
 
 /**
  * « Par personne » (issue #713): one line per animateur, one column per day,
@@ -82,7 +82,7 @@ import { SansPlanning } from '../../shared/sans-planning';
 @Component({
   selector: 'app-planning-personne-vue',
   imports: [
-    SansPlanning,
+    NoPlanning,
     DatePipe,
     MatButtonModule,
     MatButtonToggleModule,

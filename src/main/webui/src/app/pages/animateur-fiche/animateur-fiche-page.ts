@@ -439,7 +439,7 @@ export class AnimateurFichePage implements OnInit {
 
   /** The server's today (the simulated one included); the hour, this machine's — the espace's rule. */
   private readonly consignes = inject(ConsignesStore);
-  protected readonly ouEstElle = computed(() => {
+  protected readonly whereNow = computed(() => {
     const profile = this.profile();
     return profile
       ? nowAndNext(

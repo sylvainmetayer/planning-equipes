@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { ongletHote } from '../../core/onglet-hote';
-import { reserveAuxAdministrateurs } from '../../core/session';
+import { adminsOnly } from '../../core/session';
 import { SessionStore } from '../../core/session.store';
 import { ComparerEditionsPage } from './comparer-editions-page';
 import { ComparerVersionsView } from './comparer-versions-view';
@@ -31,7 +31,7 @@ export function readComparerView(value: string | null): ComparerView {
 })
 export class ComparerPage {
   protected readonly session = inject(SessionStore);
-  protected readonly reserve = reserveAuxAdministrateurs;
+  protected readonly reserve = adminsOnly;
   protected readonly views = ongletHote<ComparerView>(
     readComparerView,
     'versions',

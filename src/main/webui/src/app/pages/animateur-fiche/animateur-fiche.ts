@@ -154,11 +154,11 @@ export function nowAndNext(
   aujourdhui: string | null,
   heure: string,
 ): string {
-  const enCours = affectations.find(
+  const current = affectations.find(
     (seat) => seat.passe && seat.date === aujourdhui && formatHeure(seat.heureFin) > heure,
   );
-  if (enCours) {
-    const poste = seatLabel(enCours);
+  if (current) {
+    const poste = seatLabel(current);
     return $localize`:@@fiche.maintenant.enCours:En ce moment : ${poste}:poste:`;
   }
   const prochain = affectations.find((seat) => !seat.passe);

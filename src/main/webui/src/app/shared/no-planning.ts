@@ -10,7 +10,7 @@ import { EditionsApi } from '../core/api/editions-api';
 import { isEmptyEdition } from '../pages/accueil/accueil';
 
 @Component({
-  selector: 'app-sans-planning',
+  selector: 'app-no-planning',
   imports: [MatButtonModule, MatIconModule, RouterLink],
   template: `
     <div class="empty-state">
@@ -35,7 +35,7 @@ import { isEmptyEdition } from '../pages/accueil/accueil';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SansPlanning {
+export class NoPlanning {
   private readonly api = inject(EditionsApi);
   // Read only while there is no plan, which is when this is drawn.
   private readonly etat = resource({ loader: () => this.api.etat() });

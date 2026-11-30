@@ -94,7 +94,7 @@ function pause(overrides: Partial<PauseAnimateurView> = {}): PauseAnimateurView 
 
 describe('EspacePlanningPage — « Emporter mon planning »', () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
-  const recues = signal<DemandeEchangeView[]>([]);
+  const receivedRequests = signal<DemandeEchangeView[]>([]);
   const espaceJeton = signal<string | null>('jeton-1');
   const regenerateSubscription = vi.fn(() => Promise.resolve(undefined));
   let fixture: ComponentFixture<EspacePlanningPage>;
@@ -123,7 +123,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
             jeton: espaceJeton,
             regenererAbonnement: regenerateSubscription,
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
-            demandesRecues: recues,
+            demandesRecues: receivedRequests,
           },
         },
       ],
@@ -416,7 +416,7 @@ describe('EspacePlanningPage — « Emporter mon planning »', () => {
  */
 describe("EspacePlanningPage — la page pendant l'événement", () => {
   const espaceView = signal<EspaceAnimateurView | null>(view());
-  const recues = signal<DemandeEchangeView[]>([]);
+  const receivedRequests = signal<DemandeEchangeView[]>([]);
   let fixture: ComponentFixture<EspacePlanningPage>;
 
   async function rendre(quand: Date, vue: EspaceAnimateurView): Promise<void> {
@@ -436,7 +436,7 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
             jeton: signal<string | null>('jeton-1'),
             regenererAbonnement: vi.fn(() => Promise.resolve(undefined)),
             confirmerPlanning: vi.fn(() => Promise.resolve(undefined)),
-            demandesRecues: recues,
+            demandesRecues: receivedRequests,
           },
         },
       ],

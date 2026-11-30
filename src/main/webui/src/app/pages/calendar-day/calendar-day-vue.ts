@@ -21,7 +21,7 @@ import { Creneau, PlanningEvenement, PosteAffectation, Stand } from '../../core/
 import { aUneAppreciationPour } from '../../shared/affectation-explanation-rules';
 import { correspondAuFiltre } from '../../core/text-filter';
 import { formatHeure } from '../../core/time-of-day';
-import { SansPlanning } from '../../shared/sans-planning';
+import { NoPlanning } from '../../shared/no-planning';
 
 interface AssignedEntry {
   poste: PosteAffectation;
@@ -201,7 +201,7 @@ export function tableauJour(day: DayCard, garde: (ligne: StandLine) => boolean):
 @Component({
   selector: 'app-calendar-day-vue',
   imports: [
-    SansPlanning,
+    NoPlanning,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -243,7 +243,7 @@ export class CalendarDayView {
   readonly seatSelected = output<string>();
 
   /** « Légende »: what the chips and the icons mean, folded by default. */
-  protected readonly legendeOuverte = signal(false);
+  protected readonly legendOpen = signal(false);
 
   protected readonly seatLabel = $localize`:@@calendarDay.siege.ouvrir:Ouvrir ce siège : pourquoi lui, le remplacer, le déplacer, le libérer`;
 
@@ -298,27 +298,27 @@ export class CalendarDayView {
    * the tab order.
    */
   protected readonly navCourant = signal<string | null>(null);
-  private readonly navCles = computed(() => {
+  private readonly navKeys = computed(() => {
     const tableau = this.tableau();
     if (!tableau) {
       return [];
     }
-    const cles = tableau.trous.flatMap((colonne) => colonne.map((trou) => `t|${trou.posteId}`));
+    const keys = tableau.trous.flatMap((colonne) => colonne.map((trou) => `t|${trou.posteId}`));
     for (const ligne of tableau.lignes) {
-      cles.push(`s|${ligne.standId}`);
+      keys.push(`s|${ligne.standId}`);
       for (const cellule of ligne.cellules) {
         for (const stand of cellule.lignes) {
-          cles.push(...stand.entries.map((entry) => `p|${entry.poste.id}`));
-          cles.push(...stand.postesLibres.map((libre) => `p|${libre.id}`));
+          keys.push(...stand.entries.map((entry) => `p|${entry.poste.id}`));
+          keys.push(...stand.postesLibres.map((libre) => `p|${libre.id}`));
         }
       }
     }
-    return cles;
+    return keys;
   });
-  protected readonly cleCourante = computed(() => {
-    const cles = this.navCles();
+  protected readonly currentKey = computed(() => {
+    const keys = this.navKeys();
     const courant = this.navCourant();
-    return courant !== null && cles.includes(courant) ? courant : (cles[0] ?? null);
+    return courant !== null && keys.includes(courant) ? courant : (keys[0] ?? null);
   });
 
   /** « Dupont Marie — Accueil, 10:00–12:00 »: who, where and when, not the name alone. */
@@ -343,36 +343,36 @@ export class CalendarDayView {
     const items = Array.from(
       this.hote.nativeElement.querySelectorAll<HTMLElement>('[data-nav-cle]'),
     );
-    const ligneDe = (item: HTMLElement): number => Number(item.dataset['navLigne']);
-    const colonneDe = (item: HTMLElement): number => Number(item.dataset['navColonne']);
-    const ligne = ligneDe(courant);
-    const deLaLigne = items.filter((item) => ligneDe(item) === ligne);
-    const rang = deLaLigne.indexOf(courant);
-    let cible: HTMLElement | undefined;
+    const rowOf = (item: HTMLElement): number => Number(item.dataset['navLigne']);
+    const columnOf = (item: HTMLElement): number => Number(item.dataset['navColonne']);
+    const ligne = rowOf(courant);
+    const inRow = items.filter((item) => rowOf(item) === ligne);
+    const rang = inRow.indexOf(courant);
+    let focusTarget: HTMLElement | undefined;
     switch (event.key) {
       case 'ArrowRight':
-        cible = deLaLigne[rang + 1];
+        focusTarget = inRow[rang + 1];
         break;
       case 'ArrowLeft':
-        cible = deLaLigne[rang - 1];
+        focusTarget = inRow[rang - 1];
         break;
       case 'Home':
-        cible = deLaLigne[0];
+        focusTarget = inRow[0];
         break;
       case 'End':
-        cible = deLaLigne[deLaLigne.length - 1];
+        focusTarget = inRow[inRow.length - 1];
         break;
       case 'ArrowDown':
       case 'ArrowUp': {
-        const lignes = [...new Set(items.map(ligneDe))];
+        const lignes = [...new Set(items.map(rowOf))];
         const autre = lignes[lignes.indexOf(ligne) + (event.key === 'ArrowDown' ? 1 : -1)];
-        const colonne = colonneDe(courant);
-        cible = items
-          .filter((item) => ligneDe(item) === autre)
+        const colonne = columnOf(courant);
+        focusTarget = items
+          .filter((item) => rowOf(item) === autre)
           .reduce<HTMLElement | undefined>(
             (meilleur, item) =>
               meilleur === undefined ||
-              Math.abs(colonneDe(item) - colonne) < Math.abs(colonneDe(meilleur) - colonne)
+              Math.abs(columnOf(item) - colonne) < Math.abs(columnOf(meilleur) - colonne)
                 ? item
                 : meilleur,
             undefined,
@@ -383,9 +383,9 @@ export class CalendarDayView {
         return;
     }
     event.preventDefault();
-    if (cible) {
-      this.navCourant.set(cible.dataset['navCle'] ?? null);
-      cible.focus();
+    if (focusTarget) {
+      this.navCourant.set(focusTarget.dataset['navCle'] ?? null);
+      focusTarget.focus();
     }
   }
 

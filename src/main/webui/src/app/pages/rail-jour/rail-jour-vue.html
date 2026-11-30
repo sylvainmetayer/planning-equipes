@@ -11,16 +11,16 @@
       </mat-button-toggle-group>
       @if (jourCourant()) {
         <output class="rail-compteurs">{{ compteursLabel() }}</output>
-        <button matButton type="button" class="rail-legende-bouton" [attr.aria-expanded]="legendeOuverte()"
-                aria-controls="rail-legende" (click)="legendeOuverte.set(!legendeOuverte())">
-          <mat-icon>{{ legendeOuverte() ? 'expand_less' : 'info' }}</mat-icon>
+        <button matButton type="button" class="rail-legende-bouton" [attr.aria-expanded]="legendOpen()"
+                aria-controls="rail-legende" (click)="legendOpen.set(!legendOpen())">
+          <mat-icon>{{ legendOpen() ? 'expand_less' : 'info' }}</mat-icon>
           <ng-container i18n="@@planning.legende">Légende</ng-container>
         </button>
       }
     </div>
 
     @if (jourCourant()) {
-      <div id="rail-legende" [hidden]="!legendeOuverte()">
+      <div id="rail-legende" [hidden]="!legendOpen()">
         <p class="empty-hint rail-aide-clavier" i18n="@@railJour.keyboardHint">
           Dans le rail : Tab entre dans la grille, les flèches haut et bas passent d'un animateur à l'autre,
           Origine et Fin vont à la première et à la dernière ligne. Chaque ligne annonce sa journée en entier.
@@ -49,7 +49,7 @@
 
     @if (planning()) {
       @if (!jourCourant()) {
-        <app-sans-planning />
+        <app-no-planning />
       } @else if (lignesAffichees().length === 0 && aPourvoir().trous.length === 0) {
         <p class="empty-hint" i18n="@@railJour.noRow">Aucun animateur ne correspond au filtre pour cette journée.</p>
       } @else {

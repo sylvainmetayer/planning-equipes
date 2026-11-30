@@ -19,7 +19,7 @@ import { Router } from '@angular/router';
 import { CommandPaletteDialog } from '../shared/command-palette-dialog';
 import { KeyboardShortcutsDialog } from '../shared/keyboard-shortcuts-dialog';
 import { CommandePalette, isInputField, routePourTouche } from './keyboard-shortcuts';
-import { DernieresAdresses, cheminDe } from './dernieres-adresses';
+import { DernieresAdresses, pathOf } from './dernieres-adresses';
 import { SingleKeyShortcutsService } from './single-key-shortcuts';
 
 /**
@@ -137,7 +137,7 @@ export class KeyboardShortcutsService {
       const route = routePourTouche(event.key.toLowerCase());
       if (route) {
         event.preventDefault();
-        void this.router.navigateByUrl(this.cible(route));
+        void this.router.navigateByUrl(this.target(route));
       }
       return;
     }
@@ -213,7 +213,7 @@ export class KeyboardShortcutsService {
       } else if (commande?.url) {
         void this.router.navigateByUrl(commande.url);
       } else if (commande?.famille === 'navigation' && !commande.queryParams) {
-        void this.router.navigateByUrl(this.cible(commande.route));
+        void this.router.navigateByUrl(this.target(commande.route));
       } else if (commande) {
         void this.router.navigate([commande.route], { queryParams: commande.queryParams ?? {} });
       }
@@ -225,8 +225,8 @@ export class KeyboardShortcutsService {
    * screen when it is the one on display. The address bar, not the router's
    * URL: a view written in place only replaced the former.
    */
-  private cible(route: string): string {
-    return this.adresses.cible(route, cheminDe(location.pathname));
+  private target(route: string): string {
+    return this.adresses.target(route, pathOf(location.pathname));
   }
 
   /**

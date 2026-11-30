@@ -868,10 +868,10 @@ describe('EspaceEchangesPage rendering', () => {
     espaceRecues.set([demande('d2', 'EN_ATTENTE_CIBLE', { demandeurId: 'bob', cibleId: 'alice' })]);
     await rendre();
 
-    const recue = racine().querySelector('.espace-demande-recue')!;
+    const receivedCard = racine().querySelector('.espace-demande-recue')!;
     const formulaire = racine().querySelector('.espace-form')!;
     expect(
-      recue.compareDocumentPosition(formulaire) & Node.DOCUMENT_POSITION_FOLLOWING,
+      receivedCard.compareDocumentPosition(formulaire) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

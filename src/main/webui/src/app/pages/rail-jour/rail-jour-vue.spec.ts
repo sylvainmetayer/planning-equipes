@@ -413,7 +413,7 @@ describe('RailJourView', () => {
     await rendre({ animateurs: [ALICE], postes: [], score: null });
 
     expect(racine().querySelector('.rail-table')).toBeNull();
-    expect(racine().querySelector('app-sans-planning')!.textContent).toContain('Ouvrir Calculer');
+    expect(racine().querySelector('app-no-planning')!.textContent).toContain('Ouvrir Calculer');
   });
 
   describe('pauses', () => {

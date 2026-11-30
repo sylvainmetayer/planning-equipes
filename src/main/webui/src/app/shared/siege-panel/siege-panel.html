@@ -42,7 +42,7 @@
         <ng-container i18n="@@siege.sousEffectif">Sous-effectif : {{ manque.pourvus }} sur {{ manque.sieges }} sièges tenus sur cette ligne</ng-container>
       </p>
     }
-    @if (sansAppreciation()) {
+    @if (noAppreciation()) {
       <p class="siege-panel-alerte">
         <mat-icon inline aria-hidden="true">psychology</mat-icon>
         <ng-container i18n="@@siege.sansAppreciation">Appréciation non couverte : cette personne n'en a sur aucune typologie du stand</ng-container>
