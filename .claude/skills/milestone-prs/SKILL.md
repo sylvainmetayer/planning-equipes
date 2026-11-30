@@ -119,3 +119,22 @@ Do not start writing code before the answers are in.
 - A host blocked by the network policy (SonarCloud, a job log store) stays
   blocked even after the user opens it, until the session restarts. Say so
   instead of guessing the finding.
+- A subagent's brief names every check the pull request runs, the language
+  policy first (`npm run language-policy-modifies -- <base>` and
+  `LanguagePolicyStructuralTest`): a brief that left it out cost a hundred
+  renamed identifiers after assembly.
+- The heavy Playwright suite (`e2e-lourd.yml`) runs on `main` only. Dispatch
+  it on the branch before merging (`gh workflow run e2e-lourd.yml --ref
+  <branch>`), or the merge is what turns `main` red.
+- In a worktree whose `node_modules` is a symbolic link, `ng test` and
+  `ng build` may compile the sources of the main checkout. Run them with
+  `NODE_PRESERVE_SYMLINKS=1`, and prove the worktree's sources ran (a test
+  just written shows in the count). `lint` and `format-check` run without it.
+- Vitest files of one worker share the tab: its address, its storages, its
+  globals. `core/testing/clean-browser.ts` resets them before each test; a
+  spec that still depends on another one's leftovers is the bug to fix.
+- An autosquash can double a line of a file merged as a union
+  (`migrations-empreintes.txt`, `json-contract.txt`). Compare both with the
+  tree from before the rebase.
+- `gh release create --target` and `gh pr merge --match-head-commit` take the
+  full SHA, never an abbreviation.
