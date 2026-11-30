@@ -77,6 +77,7 @@ Le même document ICS se sert de deux façons, qui diffèrent par le mode, le fo
 | Paramètre | Entrée du ZIP | Générateur | Tiré du plan |
 | --- | --- | --- | --- |
 | (toujours) | `LISEZMOI.txt` | le manifeste | non |
+| `bilan` | `bilan-evenement.pdf` | `BilanEvenementPdf`, sur la mesure du réalisé (`RealisedVsPlannedService`), la synthèse d'équité, les statistiques d'échanges (`EchangeStatisticsService`) et la lecture par catégorie de jeu (`TypologieAnalyzer`) | oui |
 | `pdfGlobal` | `planning-global.pdf` | `GET /api/planning/export/pdf/global` | oui |
 | `equite` | `equite.csv` | `GET /api/planning/equite/export` | oui |
 | `heures` | `heures.csv` | `GET /api/planning/hours/export` sans `source` : la publication en vigueur s'il y en a une, le plan enregistré sinon | oui |
@@ -85,7 +86,9 @@ Le même document ICS se sert de deux façons, qui diffèrent par le mode, le fo
 | `publication` | `publication.csv` | `GET /api/planning/publication/export` | non |
 | `individuels` (+ `feuille=true`) | `plannings-individuels/` | le PDF et l'ICS de chaque animateur, ceux de `POST /api/planning/export/bundle/all` | oui |
 
-Les générateurs sont ceux des écrans, jamais une copie : un fichier de l'archive est, à l'octet près, celui que son écran aurait téléchargé au même instant (BOM compris pour les CSV).
+Le bilan tient en deux pages, en français, avec le logo de l'instance et sans montant en euros : l'événement en chiffres (dont les taux d'absence et de remplacement et les échanges), puis le jour par jour, la couverture par catégorie de jeu et les stands qui ont perdu le plus d'heures. Il ne compare pas avec l'édition précédente et ne nomme personne. Il s'en tient au planning publié (les absences sont celles que les fiches déclarent, et il le dit quand il n'y en a aucune). Il est refusé (`400`) tant qu'aucun plan n'est publié ou que le dernier créneau n'est pas passé ; `disponibilite` le dit par `bilanDisponible`. Les listes sont plafonnées pour tenir sur deux pages : les 24 journées et les 8 stands qui ont perdu le plus d'heures.
+
+Les autres générateurs sont ceux des écrans, jamais une copie : un fichier de l'archive est, à l'octet près, celui que son écran aurait téléchargé au même instant (BOM compris pour les CSV).
 
 Une exception est assumée : les plannings individuels n'impriment pas le lien de l'espace. Aucune partie ne contient `accessToken` ni `abonnementToken`, ce que le test vérifie en cherchant les deux jetons d'une fiche dans chaque entrée.
 

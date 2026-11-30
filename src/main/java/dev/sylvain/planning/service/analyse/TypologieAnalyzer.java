@@ -60,10 +60,12 @@ public class TypologieAnalyzer {
 
     /** The reading over the persisted plan and the current referential. */
     public RapportTypologies rapport() {
-        return compute(
-                persistenceService.loadPersistedPlanning(),
-                referenceDataService.listTypologies(),
-                referenceDataService.listAnimateurs());
+        return rapport(persistenceService.loadPersistedPlanning());
+    }
+
+    /** The reading over the given plan (the published one, say) and the current referential. */
+    public RapportTypologies rapport(PlanningEvenement planning) {
+        return compute(planning, referenceDataService.listTypologies(), referenceDataService.listAnimateurs());
     }
 
     /**

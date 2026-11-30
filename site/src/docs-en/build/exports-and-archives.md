@@ -80,6 +80,7 @@ The same ICS document is served in two ways, which differ by mode, the format st
 | Parameter | ZIP entry | Generator | Drawn from the plan |
 | --- | --- | --- | --- |
 | (always) | `LISEZMOI.txt` | the manifest | no |
+| `bilan` | `bilan-evenement.pdf` | `BilanEvenementPdf`, over the realised measure (`RealisedVsPlannedService`), the fairness synthesis, the swap statistics (`EchangeStatisticsService`) and the reading by game category (`TypologieAnalyzer`) | yes |
 | `pdfGlobal` | `planning-global.pdf` | `GET /api/planning/export/pdf/global` | yes |
 | `equite` | `equite.csv` | `GET /api/planning/equite/export` | yes |
 | `heures` | `heures.csv` | `GET /api/planning/hours/export` without `source`: the publication in force if there is one, the saved plan otherwise | yes |
@@ -88,7 +89,9 @@ The same ICS document is served in two ways, which differ by mode, the format st
 | `publication` | `publication.csv` | `GET /api/planning/publication/export` | no |
 | `individuels` (+ `feuille=true`) | `plannings-individuels/` | each staff member's PDF and ICS, those of `POST /api/planning/export/bundle/all` | yes |
 
-The generators are those of the screens, never a copy: a file of the archive is, byte for byte, the one its screen would have downloaded at the same instant (BOM included for the CSVs).
+The summary fits on two pages, in French, with the instance's logo and no amount in euros: the event in figures (including the absence and replacement rates and the swaps), then day by day, the coverage by game category and the stands that lost the most hours. It does not compare with the previous edition and names nobody. It sticks to the published plan (the absences are those the profiles declare, and it says so when there are none). It is refused (`400`) while no plan is published or the last timeslot has not passed; `disponibilite` says so through `bilanDisponible`. The lists are capped to fit two pages: the 24 days and the 8 stands that lost the most hours.
+
+The other generators are those of the screens, never a copy: a file of the archive is, byte for byte, the one its screen would have downloaded at the same instant (BOM included for the CSVs).
 
 One exception is deliberate: the individual schedules do not print the espace link. No part contains `accessToken` or `abonnementToken`, which the test checks by searching for a profile's two tokens in each entry.
 

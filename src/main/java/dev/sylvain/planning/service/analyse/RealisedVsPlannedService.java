@@ -201,6 +201,11 @@ public class RealisedVsPlannedService {
      * has ended. False for an edition without a timeslot — it has no event to
      * be over.
      */
+    public boolean isOver() {
+        return isOver(clock.dateTime());
+    }
+
+    /** Same, at {@code now}. */
     public boolean isOver(LocalDateTime now) {
         Map<LocalDate, DaySpan> spans = new HashMap<>();
         RealisedVsPlannedAnalyzer.addSpans(spans, referenceDataService.listCreneaux());

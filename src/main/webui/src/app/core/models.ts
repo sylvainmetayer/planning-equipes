@@ -5003,12 +5003,21 @@ export type ExportCsvTarget =
  * `LISEZMOI.txt` is always there and is not one of them.
  */
 export type ArchivePart =
-  'pdfGlobal' | 'equite' | 'heures' | 'referentiels' | 'scenario' | 'publication' | 'individuels';
+  | 'bilan'
+  | 'pdfGlobal'
+  | 'equite'
+  | 'heures'
+  | 'referentiels'
+  | 'scenario'
+  | 'publication'
+  | 'individuels';
 
 /** What would come out empty right now: the screen greys those parts out. */
 export interface ArchiveAvailability {
   planResolu: boolean;
   publie: boolean;
+  /** The event is over and a plan was published: the summary has something to measure against. */
+  bilanDisponible: boolean;
   /** A solve holds the edition: the archive carries the last persisted plan. */
   resolutionEnCours: boolean;
 }

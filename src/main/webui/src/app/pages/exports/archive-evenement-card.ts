@@ -27,6 +27,7 @@ interface LigneArchive {
 
 /** The parts ticked to begin with: the individual documents are heavy, the review is for a meeting. */
 const DEFAULT_PARTS: readonly ArchivePart[] = [
+  'bilan',
   'pdfGlobal',
   'equite',
   'heures',
@@ -64,6 +65,17 @@ export class ArchiveEvenementCard {
     const etat = this.etat();
     const withoutPlan = etat && !etat.planResolu ? this.noPlanReason() : null;
     return [
+      {
+        part: 'bilan' as const,
+        libelle: $localize`:@@exports.archive.bilan:Bilan de l'événement (PDF, deux pages)`,
+        fichier: 'bilan-evenement.pdf',
+        indisponible:
+          etat && !etat.bilanDisponible
+            ? etat.publie
+              ? $localize`:@@exports.archive.bilanNonTermine:événement pas terminé`
+              : $localize`:@@exports.archive.jamaisPublie:aucune publication`
+            : null,
+      },
       {
         part: 'pdfGlobal' as const,
         libelle: $localize`:@@exports.archive.pdfGlobal:Planning global (PDF)`,
