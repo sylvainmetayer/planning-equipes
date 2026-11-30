@@ -82,6 +82,8 @@ public class RelanceManuelleService {
 
     private final MailDeliveryRepository deliveries;
 
+    private final jakarta.enterprise.event.Event<dev.sylvain.planning.service.notification.Notification> notifications;
+
     @Inject
     public RelanceManuelleService(
             PlanPublieService planPublieService,
@@ -90,7 +92,8 @@ public class RelanceManuelleService {
             JournalNotificationsRepository journal,
             ApplicationLinks liens,
             MailService mailService,
-            MailDeliveryRepository deliveries) {
+            MailDeliveryRepository deliveries,
+            jakarta.enterprise.event.Event<dev.sylvain.planning.service.notification.Notification> notifications) {
         this.planPublieService = planPublieService;
         this.confirmationService = confirmationService;
         this.referenceDataService = referenceDataService;
@@ -98,6 +101,7 @@ public class RelanceManuelleService {
         this.liens = liens;
         this.mailService = mailService;
         this.deliveries = deliveries;
+        this.notifications = notifications;
     }
 
     /**
@@ -177,6 +181,10 @@ public class RelanceManuelleService {
                     publieLe,
                     maintenant,
                     tri);
+        }
+        if (!tri.echecs().isEmpty()) {
+            notifications.fire(new dev.sylvain.planning.service.notification.Notification.MailBatchFailed(
+                    "relance", tri.echecs().size(), retenus.size()));
         }
         return tri.rapport();
     }

@@ -113,6 +113,8 @@ public class PlanPublicationService {
     /** What a publication tells the outside world: counts, through the webhooks. */
     private final Event<PlanningPublished> published;
 
+    private final Event<dev.sylvain.planning.service.notification.Notification> notifications;
+
     /** A publication moves the edition to its published phase (ADR 0115). */
     private final EditionPhaseService phaseService;
 
@@ -140,6 +142,7 @@ public class PlanPublicationService {
             EnvoiPlanningRepository envois,
             JournalNotificationsRepository alertes,
             Event<PlanningPublished> published,
+            Event<dev.sylvain.planning.service.notification.Notification> notifications,
             EditionPhaseService phaseService,
             OngoingPublication enCours) {
         this.persistenceService = persistenceService;
@@ -161,6 +164,7 @@ public class PlanPublicationService {
         this.envois = envois;
         this.alertes = alertes;
         this.published = published;
+        this.notifications = notifications;
         this.phaseService = phaseService;
         this.enCours = enCours;
     }
@@ -662,6 +666,10 @@ public class PlanPublicationService {
                                 .filter(destinataire ->
                                         !destinataire.changements().isEmpty())
                                 .count()));
+        if (!echecs.isEmpty()) {
+            notifications.fire(new dev.sylvain.planning.service.notification.Notification.MailBatchFailed(
+                    "publication", echecs.size(), retenus.size()));
+        }
 
         return new RapportPublication(
                 meta.id(),

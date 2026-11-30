@@ -153,7 +153,11 @@ public class NotificationDispatcher {
                     // The weather is read for the active edition only, and the
                     // alert speaks of that edition's dates and places.
                     Notification.WeatherAlert _,
-                    Notification.WeatherUnreachable _ -> true;
+                    Notification.WeatherUnreachable _,
+                    Notification.ReplacementApplied _,
+                    Notification.SwapArbitrated _,
+                    Notification.ConsigneChanged _,
+                    Notification.MailBatchFailed _ -> true;
         };
     }
 }

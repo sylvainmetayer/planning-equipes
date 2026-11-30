@@ -156,11 +156,70 @@ public class WebhookEmitter {
                                 .filter(java.util.Objects::nonNull)
                                 .findFirst()
                                 .orElse(null)));
+            // The date and the seat, never who nor why: in a very small team the
+            // date alone can point to somebody, a trade-off written in rgpd.md.
+            case Notification.EmpechementSignale n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.ABSENCE_REPORTED,
+                        data("jour", n.jour().toString(), "portee", scope(n.poste()), "poste", n.poste()),
+                        links.jourScreen().orElse(null)));
+            case Notification.AbsenceReportFiled n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.ABSENCE_HANDLED,
+                        data(
+                                "jour",
+                                n.jour().toString(),
+                                "portee",
+                                scope(n.poste()),
+                                "poste",
+                                n.poste(),
+                                "issue",
+                                "classee"),
+                        links.jourScreen().orElse(null)));
+            case Notification.AbsenceReportAccepted n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.ABSENCE_HANDLED,
+                        data(
+                                "jour",
+                                n.jour().toString(),
+                                "portee",
+                                scope(n.poste()),
+                                "poste",
+                                n.poste(),
+                                "issue",
+                                "acceptee"),
+                        links.jourScreen().orElse(null)));
+            case Notification.SwapArbitrated n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.SWAP_ARBITRATED,
+                        data("issue", n.accepted() ? "acceptee" : "refusee"),
+                        links.echangesScreen().orElse(null)));
+            case Notification.ReplacementApplied n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.REPLACEMENT_APPLIED,
+                        data("jour", n.jour().toString(), "poste", n.poste()),
+                        links.jourScreen().orElse(null)));
+            case Notification.ConsigneChanged n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.CONSIGNE_CHANGED,
+                        data(
+                                "issue",
+                                n.laid() ? "posee" : "levee",
+                                "jours",
+                                n.jours().stream()
+                                        .map(java.time.LocalDate::toString)
+                                        .toList()),
+                        n.jours().isEmpty()
+                                ? null
+                                : links.consigneScreen(n.jours().getFirst(), null, false)
+                                        .orElse(null)));
+            case Notification.MailBatchFailed n ->
+                Optional.of(new Occurrence(
+                        WebhookEvent.MAIL_BATCH_FAILED,
+                        data("modele", n.modele(), "echecs", n.echecs(), "total", n.total()),
+                        links.publicationScreen().orElse(null)));
             case Notification.TargetSolicited _,
                     Notification.DemandeDeclinee _,
-                    Notification.EmpechementSignale _,
-                    Notification.AbsenceReportFiled _,
-                    Notification.AbsenceReportAccepted _,
                     Notification.CarpoolValidated _,
                     Notification.RappelVeille _,
                     Notification.RelanceConfirmation _,
@@ -171,6 +230,11 @@ public class WebhookEmitter {
                     Notification.BackupRecovered _,
                     Notification.WeatherUnreachable _ -> Optional.empty();
         };
+    }
+
+    /** What an absence covers: « journee » for a whole day, « siege » for one seat. */
+    private static String scope(String poste) {
+        return poste == null ? "journee" : "siege";
     }
 
     /** Each alert as counts and ids: the sentence names places, the payload does not need to. */

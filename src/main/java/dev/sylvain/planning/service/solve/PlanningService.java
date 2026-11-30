@@ -16,6 +16,7 @@ import dev.sylvain.planning.service.analyse.Dosage;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService;
 import dev.sylvain.planning.service.espace.JourJClock;
+import dev.sylvain.planning.service.notification.Notification;
 import dev.sylvain.planning.service.referentiel.HoraireStandResolver;
 import dev.sylvain.planning.service.referentiel.ReferenceData;
 import dev.sylvain.planning.service.scenario.ScenarioYamlReader;
@@ -55,6 +56,9 @@ public class PlanningService {
     /** The moment the past is judged against (ADR 0044); {@code null} from the supplier when the freeze is off. */
     private final Supplier<PastHorizon> horizon;
 
+    /** {@code null} in the plain (non-CDI) tests. */
+    private final jakarta.enterprise.event.Event<Notification> notifications;
+
     /**
      * The plain-Java constructor: no clock, so the past is never frozen — the
      * scenario harnesses solve fixtures dated wherever the file says, and a
@@ -83,6 +87,31 @@ public class PlanningService {
                 false);
     }
 
+    public PlanningService(
+            Long secondsLimit,
+            Long unimprovedSecondsLimit,
+            Integer maxEmplacementsParJour,
+            ReferenceData referenceDataService,
+            FeasibilityAnalyzer feasibilityAnalyzer,
+            PlanningPersistenceService planningPersistenceService,
+            PlanSnapshotService snapshotService,
+            Config config,
+            JourJClock jourJClock,
+            boolean passeFige) {
+        this(
+                secondsLimit,
+                unimprovedSecondsLimit,
+                maxEmplacementsParJour,
+                referenceDataService,
+                feasibilityAnalyzer,
+                planningPersistenceService,
+                snapshotService,
+                config,
+                jourJClock,
+                passeFige,
+                null);
+    }
+
     /**
      * @param jourJClock the server's notion of today (ADR 0044): the machine's
      *                   clock in production, the date frozen from Paramètres ›
@@ -106,7 +135,9 @@ public class PlanningService {
             PlanSnapshotService snapshotService,
             Config config,
             JourJClock jourJClock,
-            @ConfigProperty(name = "planning.solver.passe-fige", defaultValue = "true") boolean passeFige) {
+            @ConfigProperty(name = "planning.solver.passe-fige", defaultValue = "true") boolean passeFige,
+            jakarta.enterprise.event.Event<Notification> notifications) {
+        this.notifications = notifications;
         this.solverConfiguration = new SolverConfiguration(
                 secondsLimit, unimprovedSecondsLimit, maxEmplacementsParJour, referenceDataService, config);
         this.referenceDataService = referenceDataService;
@@ -378,12 +409,30 @@ public class PlanningService {
 
     /** @see PlanningWhatIf#applyReparation(String, String) */
     public void applyReparation(String posteId, String animateurId) {
-        whatIf.applyReparation(posteId, animateurId);
+        announceReplacement(whatIf.applyReparation(posteId, animateurId), animateurId);
     }
 
     /** @see PlanningWhatIf#applyReparation(String, String, String) */
     public void applyReparation(String posteId, String animateurId, String expectedHolderId) {
-        whatIf.applyReparation(posteId, animateurId, expectedHolderId);
+        announceReplacement(whatIf.applyReparation(posteId, animateurId, expectedHolderId), animateurId);
+    }
+
+    /**
+     * A seat handed to somebody is a fact for the webhooks (the seat and its day,
+     * never the person); emptying a seat is not a replacement.
+     */
+    private void announceReplacement(List<PosteAffectation> seats, String animateurId) {
+        if (notifications == null || animateurId == null) {
+            return;
+        }
+        for (PosteAffectation seat : seats) {
+            if (seat.getCreneau() == null || seat.getStand() == null) {
+                continue;
+            }
+            notifications.fire(new Notification.ReplacementApplied(
+                    seat.getCreneau().getDate(),
+                    seat.getStand().getNom() + " " + seat.heureDebutEffectif() + "-" + seat.heureFinEffectif()));
+        }
     }
 
     /** @see PlanningWhatIf#placeOnFreeSeat */

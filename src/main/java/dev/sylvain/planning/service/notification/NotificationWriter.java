@@ -104,6 +104,11 @@ public class NotificationWriter {
             case Notification.BackupRecovered n -> backupRecovered(n);
             case Notification.WeatherAlert n -> weatherAlert(n, editionId);
             case Notification.WeatherUnreachable n -> weatherUnreachable(n, editionId);
+            // Facts for the webhooks alone: nobody is mailed about them.
+            case Notification.ReplacementApplied _,
+                    Notification.SwapArbitrated _,
+                    Notification.ConsigneChanged _,
+                    Notification.MailBatchFailed _ -> Optional.empty();
         };
     }
 

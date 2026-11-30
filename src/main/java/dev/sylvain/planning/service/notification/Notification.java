@@ -256,4 +256,30 @@ public sealed interface Notification {
      * @param error the sentence of the last failure
      */
     record WeatherUnreachable(String editionNom, LocalDate since, String error) implements Notification {}
+    /**
+     * A seat was handed to somebody by hand (a repair, the Siège panel, the
+     * jour-J screen). Told to the webhooks only, as a date and a seat: no mail.
+     *
+     * @param poste the seat, worded (« Stand 07 09:00-12:00 »), never the person seated
+     */
+    record ReplacementApplied(LocalDate jour, String poste) implements Notification {}
+
+    /** The organisation accepted or refused a swap request: a fact for the webhooks, counted, no mail. */
+    record SwapArbitrated(boolean accepted) implements Notification {}
+
+    /**
+     * Consignes were laid down or lifted, one notification per operation.
+     *
+     * @param jours the dates concerned
+     * @param laid  {@code true} when laid down, {@code false} when lifted
+     */
+    record ConsigneChanged(List<LocalDate> jours, boolean laid) implements Notification {}
+
+    /**
+     * A batch of mails left with failures: how many, out of how many, and which
+     * template — never an address nor a name.
+     *
+     * @param modele the batch: {@code publication} or {@code relance}
+     */
+    record MailBatchFailed(String modele, int echecs, int total) implements Notification {}
 }

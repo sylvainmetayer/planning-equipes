@@ -519,6 +519,7 @@ public class DemandeEchangeService {
         }
         poserVerrouillages(demande);
         recordDecision(demande, StatutDemandeEchange.ACCEPTEE, commentaire);
+        notifications.fire(new Notification.SwapArbitrated(true));
         return demande;
     }
 
@@ -531,6 +532,7 @@ public class DemandeEchangeService {
         DemandeEchange demande = requiredDemande(demandeId);
         requireRefusable(demande);
         recordDecision(demande, StatutDemandeEchange.REFUSEE, commentaire);
+        notifications.fire(new Notification.SwapArbitrated(false));
         return demande;
     }
 

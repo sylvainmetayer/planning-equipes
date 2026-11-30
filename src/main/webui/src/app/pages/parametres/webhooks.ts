@@ -14,6 +14,12 @@ export const SUBSCRIBABLE_EVENTS = [
   'resolution.terminee',
   'sauvegarde.echec',
   'meteo.alerte',
+  'absence.signalee',
+  'absence.traitee',
+  'echange.arbitre',
+  'remplacement.applique',
+  'consigne.posee',
+  'envois.echec',
 ] as const;
 
 export const WEBHOOK_FORMATS: WebhookFormat[] = [
@@ -41,6 +47,18 @@ export function eventLabel(code: string): string {
       return $localize`:@@parametres.webhooks.evenement.sauvegardeEchec:Échec de la sauvegarde nocturne`;
     case 'meteo.alerte':
       return $localize`:@@parametres.webhooks.evenement.meteoAlerte:Alerte météo`;
+    case 'absence.signalee':
+      return $localize`:@@parametres.webhooks.evenement.absenceSignalee:Absence signalée depuis un espace`;
+    case 'absence.traitee':
+      return $localize`:@@parametres.webhooks.evenement.absenceTraitee:Signalement d'absence traité`;
+    case 'echange.arbitre':
+      return $localize`:@@parametres.webhooks.evenement.echangeArbitre:Échange accepté ou refusé`;
+    case 'remplacement.applique':
+      return $localize`:@@parametres.webhooks.evenement.remplacementApplique:Remplacement appliqué`;
+    case 'consigne.posee':
+      return $localize`:@@parametres.webhooks.evenement.consignePosee:Consigne posée ou levée`;
+    case 'envois.echec':
+      return $localize`:@@parametres.webhooks.evenement.envoisEchec:Échec d'envoi de courriels`;
     case 'test':
       return $localize`:@@parametres.webhooks.evenement.test:Test`;
     default:

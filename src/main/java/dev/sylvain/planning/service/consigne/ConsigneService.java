@@ -106,6 +106,9 @@ public class ConsigneService {
     /** Read for the past as the solve judges it (ADR 0044), nothing else. */
     private final PlanningService planning;
 
+    /** What laying or lifting tells the outside world: the dates, through the webhooks. */
+    private final jakarta.enterprise.event.Event<dev.sylvain.planning.service.notification.Notification> notifications;
+
     @Inject
     public ConsigneService(
             ConsigneRepository repository,
@@ -116,7 +119,8 @@ public class ConsigneService {
             ReferenceDataChangeTracker changeTracker,
             JourJClock clock,
             ParametresService parametres,
-            PlanningService planning) {
+            PlanningService planning,
+            jakarta.enterprise.event.Event<dev.sylvain.planning.service.notification.Notification> notifications) {
         this.repository = repository;
         this.scope = scope;
         this.referenceDataService = referenceDataService;
@@ -126,6 +130,7 @@ public class ConsigneService {
         this.clock = clock;
         this.parametres = parametres;
         this.planning = planning;
+        this.notifications = notifications;
     }
 
     /* --------------------------------- reads --------------------------------- */
@@ -795,6 +800,8 @@ public class ConsigneService {
                     connection, consignes.stream().map(ConsigneEdition::date).toList());
         });
         changeTracker.markModified();
+        notifications.fire(new dev.sylvain.planning.service.notification.Notification.ConsigneChanged(
+                consignes.stream().map(ConsigneEdition::date).toList(), true));
         return apercu;
     }
 
@@ -902,7 +909,7 @@ public class ConsigneService {
         // date fails, the ones before it are lifted all the same, and the
         // Solveur screen must hear about them — the mark the plain bulk delete
         // used to set in its own finally.
-        boolean leve = false;
+        List<LocalDate> lifted = new java.util.ArrayList<>();
         try {
             for (LocalDate date : new LinkedHashSet<>(dates)) {
                 ConsigneEdition consigne = existantes.get(date);
@@ -916,11 +923,14 @@ public class ConsigneService {
                     }
                     validations.withdrawDays(connection, List.of(date));
                 });
-                leve = true;
+                lifted.add(date);
             }
         } finally {
-            if (leve) {
+            if (!lifted.isEmpty()) {
                 changeTracker.markModified();
+                // Only the dates really lifted: a failure on a later one must not announce it.
+                notifications.fire(new dev.sylvain.planning.service.notification.Notification.ConsigneChanged(
+                        List.copyOf(lifted), false));
             }
         }
     }
