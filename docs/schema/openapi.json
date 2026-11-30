@@ -901,6 +901,26 @@
         "type" : "string",
         "enum" : [ "STAND_JAMAIS_OUVERT", "FENETRE_SANS_EFFET", "SEGMENT_TROP_COURT" ]
       },
+      "Apercu" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sansEmail" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "destinataires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Personne"
+            }
+          }
+        },
+        "required" : [ "nombre", "sansEmail", "destinataires" ]
+      },
       "ApercuJour" : {
         "type" : "object",
         "properties" : {
@@ -4258,6 +4278,39 @@
           }
         }
       },
+      "DemandeMessage" : {
+        "required" : [ "cle", "perimetre", "objet", "texte", "nombreAttendu" ],
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "perimetre" : {
+            "$ref" : "#/components/schemas/Scope"
+          },
+          "valeur" : {
+            "type" : [ "string", "null" ]
+          },
+          "objet" : {
+            "type" : "string"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "nombreAttendu" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "afficherJusquau" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
       "DemandePlanification" : {
         "required" : [ "quand" ],
         "type" : "object",
@@ -5076,6 +5129,49 @@
         },
         "required" : [ "id", "survenuLe", "acteur", "acteurId", "acteurNom", "action", "libelle", "entite", "entiteId", "entiteNom", "champs", "resultat", "statut", "verification" ]
       },
+      "Envoi" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "envoyeLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "perimetre" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : [ "string", "null" ]
+          },
+          "destinataires" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "envoyes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "sansEmail" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "echecs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "motJusquAu" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "id", "envoyeLe", "perimetre", "valeur", "destinataires", "envoyes", "sansEmail", "echecs", "motJusquAu" ]
+      },
       "EnvoiEspaceView" : {
         "type" : "object",
         "properties" : {
@@ -5267,9 +5363,16 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "motOrganisation" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MotView"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi", "representantLegalAttendu", "mailAnnonce" ]
+        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi", "representantLegalAttendu", "mailAnnonce", "motOrganisation" ]
       },
       "Etat" : {
         "type" : "string",
@@ -7918,6 +8021,21 @@
         "type" : "string",
         "enum" : [ "OUVERTURE", "FERMETURE" ]
       },
+      "MotView" : {
+        "type" : "object",
+        "properties" : {
+          "objet" : {
+            "type" : "string"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "jusquAu" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "required" : [ "objet", "texte", "jusquAu" ]
+      },
       "Motif" : {
         "type" : "string",
         "enum" : [ "PERSONNEL", "TRANSPORT", "AUTRE" ]
@@ -8642,6 +8760,21 @@
           }
         },
         "required" : [ "assignments" ]
+      },
+      "Personne" : {
+        "type" : "object",
+        "properties" : {
+          "animateurId" : {
+            "type" : "string"
+          },
+          "nomAffiche" : {
+            "type" : "string"
+          },
+          "aEmail" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "animateurId", "nomAffiche", "aEmail" ]
       },
       "PersonneConformite" : {
         "type" : "object",
@@ -10040,6 +10173,36 @@
         },
         "required" : [ "mode", "tranches", "jours", "animateursTotal", "cellulesDeficitaires", "pireCellule", "referentielsManquants", "message" ]
       },
+      "RapportMessage" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "destinataires" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "envoyes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sansEmail" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Personne"
+            }
+          },
+          "echecs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Personne"
+            }
+          }
+        },
+        "required" : [ "id", "destinataires", "envoyes", "sansEmail", "echecs" ]
+      },
       "RapportOuvertures" : {
         "type" : "object",
         "properties" : {
@@ -10930,6 +11093,10 @@
           }
         },
         "required" : [ "valide", "erreurs", "avertissements" ]
+      },
+      "Scope" : {
+        "type" : "string",
+        "enum" : [ "TOUS", "JOUR", "STAND", "SILENCIEUX", "CATEGORIE" ]
       },
       "ScoreSentence" : {
         "type" : "object",
@@ -18643,6 +18810,87 @@
         },
         "summary" : "Get",
         "tags" : [ "Mentions Legales Resource" ]
+      }
+    },
+    "/api/messages-equipe" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DemandeMessage"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapportMessage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Send",
+        "tags" : [ "Message Equipe Resource" ]
+      },
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Envoi"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "History",
+        "tags" : [ "Message Equipe Resource" ]
+      }
+    },
+    "/api/messages-equipe/destinataires" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "perimetre",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Scope"
+          }
+        }, {
+          "name" : "valeur",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Apercu"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Preview",
+        "tags" : [ "Message Equipe Resource" ]
       }
     },
     "/api/mesures-edition/indicateurs" : {

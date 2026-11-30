@@ -15,6 +15,16 @@ Every route open to the Internet carries a cap set by the application: access co
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Unused codes tolerated per staff member and per window |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Window duration, matched to a code's validity |
 
+## Messages from the organisation to the team
+
+Writing to the whole team is the one action of the organisation that sends free text to dozens of people without anybody reviewing it first: a wrong scope or a loop on the API is paid in inboxes. Two ceilings, which answer `409` with the reason: how many people one message reaches, and how many messages an edition sends over the window. A refused request is not counted, and a double click on "Send" only leaves once.
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `MESSAGE_EQUIPE_MAX_DESTINATAIRES` | `500` | People reached by a single message |
+| `MESSAGE_EQUIPE_MAX_ENVOIS` | `6` | Messages per edition and per window |
+| `MESSAGE_EQUIPE_FENETRE` | `PT1H` | Window duration |
+
 ## Rate of the space's writes
 
 The space is open on the Internet with a URL as its only credential, and three routes write there: availability declarations (`POST …/disponibilites`), carpool requests (`…/covoiturage`) and the report of an absence (`…/signalements`, open **the whole edition**, collection and fair closed included, each send writing to the organisation). Two bounds that do not replace each other:

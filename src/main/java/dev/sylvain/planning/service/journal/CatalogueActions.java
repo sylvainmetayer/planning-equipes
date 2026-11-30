@@ -114,6 +114,7 @@ public final class CatalogueActions {
     private static final String INSTANTANE_RESTAURE = "INSTANTANE_RESTAURE";
     private static final String INSTANTANE_SUPPRIME = "INSTANTANE_SUPPRIME";
     private static final String PLANNING_PUBLIE = "PLANNING_PUBLIE";
+    private static final String MESSAGE_EQUIPE_ENVOYE = "MESSAGE_EQUIPE_ENVOYE";
     private static final String PUBLICATION_PLANIFIEE = "PUBLICATION_PLANIFIEE";
     private static final String PUBLICATION_PLANIFIEE_ANNULEE = "PUBLICATION_PLANIFIEE_ANNULEE";
     private static final String PUBLICATION_PLANIFIEE_ENVOYEE = "PUBLICATION_PLANIFIEE_ENVOYEE";
@@ -367,6 +368,7 @@ public final class CatalogueActions {
         action(INSTANTANE_RESTAURE, "Planning restauré depuis un instantané", Entite.INSTANTANE);
         action(INSTANTANE_SUPPRIME, "Instantané supprimé", Entite.INSTANTANE);
         action(PLANNING_PUBLIE, "Planning publié aux animateurs", Entite.PLANNING);
+        action(MESSAGE_EQUIPE_ENVOYE, "Message de l'organisation envoyé à l'équipe", Entite.PLANNING);
         action(PUBLICATION_PLANIFIEE, "Messages de publication planifiés pour plus tard", Entite.PLANNING);
         action(PUBLICATION_PLANIFIEE_ANNULEE, "Envoi planifié des messages de publication annulé", Entite.PLANNING);
         action(PUBLICATION_PLANIFIEE_ENVOYEE, "Envoi planifié des messages de publication avancé", Entite.PLANNING);
@@ -636,6 +638,7 @@ public final class CatalogueActions {
         route("VersionPlanResource#capture", INSTANTANE_CAPTURE);
         route("VersionPlanResource#restore", INSTANTANE_RESTAURE);
         route("VersionPlanResource#delete", INSTANTANE_SUPPRIME);
+        route("MessageEquipeResource#send", MESSAGE_EQUIPE_ENVOYE);
         route("PublicationResource#publier", PLANNING_PUBLIE);
         route("PublicationResource#planifier", PUBLICATION_PLANIFIEE);
         route("PublicationResource#cancelPlanned", PUBLICATION_PLANIFIEE_ANNULEE);
@@ -821,6 +824,7 @@ public final class CatalogueActions {
         outil("publier_planning", PLANNING_PUBLIE);
         outil("envoyer_planning_animateur", PLANNING_ENVOYE);
         outil("envoyer_relance_animateurs", ANIMATEURS_RELANCES);
+        outil("envoyer_message_equipe", MESSAGE_EQUIPE_ENVOYE);
         outil("supprimer_mesure_edition", KPI_SUPPRIME);
 
         outil("importer_scenario", SCENARIO_IMPORTE);

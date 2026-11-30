@@ -87,6 +87,52 @@ class MailServiceTest {
         assertThat(registry.find("planning.mail.sent").counters()).isEmpty();
     }
 
+    /**
+     * The organisation's words leave as typed: escaped in the HTML part, whole in
+     * the text part, with the subject on one line and a link to the espace.
+     */
+    @Test
+    void theTeamMessageLeavesAsTypedAndEscapedInTheHtmlPart() {
+        service.sendTeamMessage(
+                "A1",
+                "alice@example.org",
+                "Alice",
+                "Les portes ouvrent à 8 h 30",
+                "Soyez là à 8 h.\nAvec <b>votre</b> badge.\n\nMerci & à demain.",
+                LIEN);
+
+        Mail mail = envoyes.get(0);
+        assertThat(mail.getSubject()).isEqualTo("Les portes ouvrent à 8 h 30 — Planning Équipes");
+        assertThat(mail.getText())
+                .contains("Bonjour Alice,")
+                .contains("Soyez là à 8 h.\nAvec <b>votre</b> badge.")
+                .contains("Merci & à demain.")
+                .contains(LIEN);
+        assertThat(mail.getHtml())
+                .contains("Avec &lt;b&gt;votre&lt;/b&gt; badge.")
+                .contains("Merci &amp; à demain.")
+                .doesNotContain("<b>votre</b>");
+        assertThat(registry.get("planning.mail.sent")
+                        .tag("template", "message-equipe")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
+    }
+
+    @Test
+    void theTeamMessageIsAnExplicitSendWhoseFailurePropagates() {
+        MailService failing = failingService();
+
+        assertThatThrownBy(() -> failing.sendTeamMessage("A1", "alice@example.org", "Alice", "Sujet", "Texte", LIEN))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void theTextIsCutAtItsBlankLinesAndItsLines() {
+        assertThat(MailService.paragraphs("a\nb\n\n  \nc")).containsExactly(List.of("a", "b"), List.of("c"));
+        assertThat(MailService.paragraphs("a\r\nb")).containsExactly(List.of("a", "b"));
+    }
+
     @Test
     void thePlanningMailAttachesThePdfAndTheEspaceLink() {
         byte[] pdf = {1, 2, 3};

@@ -57,6 +57,14 @@
 </mat-toolbar>
 
 <main id="contenu" class="espace-page" tabindex="-1" #contenu>
+  <!-- Le mot de l'organisation : son texte est celui d'un humain, affiché comme du texte (échappé, jamais du balisage),
+       jusqu'à sa date. Rien tant que l'espace n'est pas ouvert : le serveur ne le rend qu'avec la vue. -->
+  @if (espace.view()?.motOrganisation; as mot) {
+    <aside class="espace-mot" aria-labelledby="espace-mot-titre">
+      <h2 id="espace-mot-titre" class="espace-mot-titre">{{ mot.objet }}</h2>
+      <p class="espace-mot-texte">{{ mot.texte }}</p>
+    </aside>
+  }
   @if (espace.chargement()) {
     <mat-progress-bar mode="indeterminate" />
   } @else if (espace.authRequise()) {

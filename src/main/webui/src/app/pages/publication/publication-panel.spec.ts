@@ -377,7 +377,7 @@ describe('PublicationPanel', () => {
   });
 
   describe('Prévenir plus tard', () => {
-    const enAttente = {
+    const pendingSend = {
       planifiee: {
         id: 1,
         snapshotId: 4,
@@ -393,7 +393,7 @@ describe('PublicationPanel', () => {
 
     it('publishes now and plans the messages for the time typed, in the instance zone', async () => {
       confirm.ask.mockResolvedValue(true);
-      planningApi.schedulePublication.mockResolvedValue(enAttente);
+      planningApi.schedulePublication.mockResolvedValue(pendingSend);
       const panel = await panelPret();
       panel['later'].set(true);
       panel['laterAt'].set('2026-12-02T09:00');
@@ -403,7 +403,7 @@ describe('PublicationPanel', () => {
       expect(planningApi.schedulePublication).toHaveBeenCalledWith({ quand: '2026-12-02T09:00' });
       // Nothing was sent now: the immediate publication is not the one that runs.
       expect(planningApi.publish).not.toHaveBeenCalled();
-      expect(panel['planned']()).toEqual(enAttente);
+      expect(panel['planned']()).toEqual(pendingSend);
       expect(published).toBe(1);
     });
 
@@ -417,9 +417,9 @@ describe('PublicationPanel', () => {
     });
 
     it('shows the pending send and withdraws it', async () => {
-      planningApi.plannedPublication.mockResolvedValue(enAttente);
+      planningApi.plannedPublication.mockResolvedValue(pendingSend);
       planningApi.cancelPlannedPublication.mockResolvedValue({
-        planifiee: { ...enAttente.planifiee, etat: 'ANNULEE' },
+        planifiee: { ...pendingSend.planifiee, etat: 'ANNULEE' },
         fuseau: 'Europe/Paris',
       });
       const panel = await panelPret();
@@ -434,9 +434,9 @@ describe('PublicationPanel', () => {
     });
 
     it('brings the pending send forward after a confirmation', async () => {
-      planningApi.plannedPublication.mockResolvedValue(enAttente);
+      planningApi.plannedPublication.mockResolvedValue(pendingSend);
       planningApi.sendPlannedPublicationNow.mockResolvedValue({
-        planifiee: { ...enAttente.planifiee, etat: 'ENVOYEE', envoyes: 3, echecs: 0 },
+        planifiee: { ...pendingSend.planifiee, etat: 'ENVOYEE', envoyes: 3, echecs: 0 },
         fuseau: 'Europe/Paris',
       });
       confirm.ask.mockResolvedValue(true);

@@ -1,0 +1,15 @@
+{#include mail/layout}
+{#body}
+{#if prenom}
+<p style="margin:0 0 12px;">Bonjour {prenom},</p>
+{/if}
+<p style="margin:0 0 12px;font-weight:bold;">{objet}</p>
+{#for paragraphe in paragraphes}
+<p style="margin:0 0 12px;">{#for ligne in paragraphe}{ligne}{#if !ligne_isLast}<br>{/if}{/for}</p>
+{/for}
+{#if lienEspace}
+{#include mail/bouton href=lienEspace libelle="Ouvrir mon espace" /}
+{/if}
+<p style="margin:0;">L'équipe d'organisation</p>
+{/body}
+{/include}

@@ -41,6 +41,7 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
     marker: "Le classeur de l'organisateur",
     sheet: 'diffuser-documents',
   },
+  { path: '/publication?onglet=message', marker: "Écrire à l'équipe", sheet: 'message-equipe' },
   // The home's feed on its messages, which the Notifications page became.
   { path: '/?type=messages', marker: "À traiter aujourd'hui", sheet: 'notification-jour' },
   // One page over four tabs, each visited: a tab's stylesheet travels with the

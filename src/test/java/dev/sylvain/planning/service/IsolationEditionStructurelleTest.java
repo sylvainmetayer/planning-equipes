@@ -110,6 +110,8 @@ class IsolationEditionStructurelleTest {
             "publication_destinataire",
             "envoi_planning",
             "publication_planifiee",
+            "message_equipe",
+            "message_equipe_destinataire",
             "envoi_mail",
             "declaration_disponibilite",
             "declaration_coequipier",

@@ -30,6 +30,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
     collecteFermeLe: null,
     dernierEnvoi: null,
     mailAnnonce: null,
+    motOrganisation: null,
     representantLegalAttendu: false,
     joursRepos: [],
     animateurId: 'alice',
@@ -141,6 +142,27 @@ describe('EspaceAnimateurShell — quelle édition', () => {
     await rendre(view({ editionNom: null, editionDebut: null, editionFin: null }));
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.espace-edition')).toBeNull();
+  });
+
+  /** The words of the organisation: shown as text, whatever they contain, and gone without a date. */
+  it("affiche le mot de l'organisation en texte, jamais en balisage", async () => {
+    await rendre(
+      view({
+        motOrganisation: {
+          objet: 'Portes à 8 h 30',
+          texte: 'Soyez là <img src=x onerror=alert(1)> avant 8 h',
+          jusquAu: '2026-02-20',
+        },
+      }),
+    );
+
+    const mot = (fixture.nativeElement as HTMLElement).querySelector('.espace-mot')!;
+    expect(mot.textContent).toContain('Portes à 8 h 30');
+    expect(mot.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(mot.querySelector('img')).toBeNull();
+
+    await rendre(view({ motOrganisation: null }));
+    expect((fixture.nativeElement as HTMLElement).querySelector('.espace-mot')).toBeNull();
   });
 
   function liensNav(): string[] {

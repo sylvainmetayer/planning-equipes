@@ -13,18 +13,20 @@ import { keepViewInQueryParams } from '../../core/view-query-params';
 import { OutputPanel } from '../../shared/output-panel';
 import { DocumentsPanel } from './documents-panel';
 import { EnvoisTable } from './envois-table';
+import { MessagePanel } from './message-panel';
 import { OngletDiffuser, readOngletDiffuser } from './onglet';
 import { PublicationPanel } from './publication-panel';
 
 /**
- * « Diffuser »: what leaves the tool for real people, as two tabs chosen by
- * `?onglet=envoyer|documents`.
+ * « Diffuser »: what leaves the tool for real people, as three tabs chosen by
+ * `?onglet=envoyer|message|documents`.
  *
  * <p>« Envoyer » puts the publication first — the button with its count and
  * its sentence, the review of what each person will read — and under it the
  * permanent table of who received which version, the state of each mail and
  * the gestures that follow (resend, remind, defer). « Documents » lists the
- * four files the plan becomes, each saying who it is for.</p>
+ * four files the plan becomes, each saying who it is for. « Message » writes
+ * the organisation's own words to the team or a part of it.</p>
  *
  * <p>The page owns `onglet`; the table writes its own `filtre` and `jour`
  * beside it, and the review keeps its `tri` and `mineurs` (ADR 0012).</p>
@@ -36,6 +38,7 @@ import { PublicationPanel } from './publication-panel';
     EnvoisTable,
     MatButtonToggleModule,
     MatIconModule,
+    MessagePanel,
     OutputPanel,
     PublicationPanel,
   ],
@@ -52,6 +55,10 @@ import { PublicationPanel } from './publication-panel';
         <mat-icon>forward_to_inbox</mat-icon>
         <ng-container i18n="@@diffuser.onglet.envoyer">Envoyer</ng-container>
       </mat-button-toggle>
+      <mat-button-toggle value="message">
+        <mat-icon>mail</mat-icon>
+        <ng-container i18n="@@diffuser.onglet.message">Message</ng-container>
+      </mat-button-toggle>
       <mat-button-toggle value="documents">
         <mat-icon>description</mat-icon>
         <ng-container i18n="@@diffuser.onglet.documents">Documents</ng-container>
@@ -59,6 +66,8 @@ import { PublicationPanel } from './publication-panel';
     </mat-button-toggle-group>
     @if (onglet() === 'documents') {
       <app-documents-panel (reported)="output.set($event)" />
+    } @else if (onglet() === 'message') {
+      <app-message-panel (reported)="output.set($event)" />
     } @else {
       <app-publication-panel (reported)="output.set($event)" (published)="bump()" />
       <app-envois-table [version]="version()" (reported)="output.set($event)" />

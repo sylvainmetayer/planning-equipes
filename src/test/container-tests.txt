@@ -92,6 +92,7 @@ dev/sylvain/planning/api/McpResourcePangolinTokenTest.java
 dev/sylvain/planning/api/McpResourceRotationTest.java
 dev/sylvain/planning/api/McpResourceTest.java
 dev/sylvain/planning/api/MentionsLegalesResourceTest.java
+dev/sylvain/planning/api/MessageEquipeTest.java
 dev/sylvain/planning/api/MesuresEditionResourceTest.java
 dev/sylvain/planning/api/NoteSiegeResourceTest.java
 dev/sylvain/planning/api/OpenApiResourceTest.java
@@ -105,8 +106,8 @@ dev/sylvain/planning/api/PlanSnapshotResourceTest.java
 dev/sylvain/planning/api/PlanningHoursResourceTest.java
 dev/sylvain/planning/api/PlanningResourceTest.java
 dev/sylvain/planning/api/PublicationCibleeTest.java
-dev/sylvain/planning/api/PublicationResourceTest.java
 dev/sylvain/planning/api/PublicationPlanifieeTest.java
+dev/sylvain/planning/api/PublicationResourceTest.java
 dev/sylvain/planning/api/ReferenceDataResourceTest.java
 dev/sylvain/planning/api/ReferenceDataResourceTypologiesTest.java
 dev/sylvain/planning/api/ReferenceUsageResourceTest.java
@@ -207,9 +208,9 @@ dev/sylvain/planning/service/referentiel/ReferenceDataServiceSuppressionTest.jav
 dev/sylvain/planning/service/referentiel/ReferentielCsvExportServiceTest.java
 dev/sylvain/planning/service/referentiel/StandHoraireDatesMigrationTest.java
 dev/sylvain/planning/service/referentiel/WeightHistoryArchiveMigrationTest.java
+dev/sylvain/planning/service/responsable/AvisResponsableTest.java
 dev/sylvain/planning/service/scenario/ScenarioLadderImportTest.java
 dev/sylvain/planning/service/schema/ArchivesRemovalMigrationTest.java
-dev/sylvain/planning/service/responsable/AvisResponsableTest.java
 dev/sylvain/planning/service/schema/SchemaCompatibilityGuardTest.java
 dev/sylvain/planning/service/solve/AgeCapMergeMigrationTest.java
 dev/sylvain/planning/service/solve/AgeWeeklyCapMergeMigrationTest.java
