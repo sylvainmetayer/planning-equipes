@@ -8,6 +8,7 @@ import { CanActivateFn } from '@angular/router';
 import { EditionsApi } from './api/editions-api';
 import { Edition } from './models';
 import { getStoredEditionId, setStoredEditionId } from './edition-courante';
+import { SessionStore } from './session.store';
 
 /**
  * The edition a browser that never chose lands in: the active one — the
@@ -27,10 +28,14 @@ export function firstEditionChoice(editions: readonly Edition[]): Edition | null
  * auth interceptor is already on its way to /login.
  */
 export const editionChosenGuard: CanActivateFn = () =>
-  chooseEditionIfNone(inject(EditionsApi)).then(() => true);
+  chooseEditionIfNone(inject(EditionsApi), inject(SessionStore)).then(() => true);
 
-/** Stores a first choice when the browser holds none; never fails. */
-async function chooseEditionIfNone(editionsApi: EditionsApi): Promise<void> {
+/**
+ * Stores a first choice when the browser holds none; never fails. The session
+ * was read before, naming no edition: it is read again, since whether it only
+ * reads is said per edition.
+ */
+async function chooseEditionIfNone(editionsApi: EditionsApi, session: SessionStore): Promise<void> {
   if (getStoredEditionId()) {
     return;
   }
@@ -38,6 +43,7 @@ async function chooseEditionIfNone(editionsApi: EditionsApi): Promise<void> {
     const choice = firstEditionChoice(await editionsApi.list());
     if (choice) {
       setStoredEditionId(choice.id);
+      await session.refresh();
     }
   } catch {
     // Reported by the interceptors; nothing to choose from.

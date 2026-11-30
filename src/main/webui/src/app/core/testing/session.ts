@@ -14,6 +14,7 @@ export function provideSession(admin = true): Provider {
         nom: 'a@b.fr',
         roles: [admin ? 'admin' : 'organisateur'],
         compteId: 'moi',
+        lectureSeule: false,
       }),
       ready: () => Promise.resolve(),
       refresh: () => Promise.resolve(),

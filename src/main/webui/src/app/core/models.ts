@@ -2764,6 +2764,8 @@ export interface StatutSession {
   roles: string[];
   /** The id of the account of the application the session is bound to; `null` for the break-glass account. */
   compteId: string | null;
+  /** The edition this browser works in is only read by this session (a lecteur there, ADR 0099). */
+  lectureSeule: boolean;
 }
 
 /** The roles an administrator grants in this application. */

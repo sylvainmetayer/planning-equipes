@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { StatutSession } from './models';
-import { lectureSeule, responsableOnly, rhOnly, signedInWithoutAccess } from './session';
+import {
+  lectureSeule,
+  responsableOnly,
+  rhOnly,
+  roleSurEdition,
+  signedInWithoutAccess,
+} from './session';
 
 function statut(authentifie: boolean, ...roles: string[]): StatutSession {
-  return { authentifie, nom: authentifie ? 'a@b.fr' : null, roles, compteId: null };
+  return {
+    authentifie,
+    nom: authentifie ? 'a@b.fr' : null,
+    roles,
+    compteId: null,
+    lectureSeule: false,
+  };
 }
 
 describe('signedInWithoutAccess', () => {
@@ -38,12 +50,17 @@ describe('rhOnly', () => {
 });
 
 describe('lectureSeule', () => {
-  it('is true for a lecteur with no organiser or administrator right, and opens something', () => {
-    expect(lectureSeule(statut(true, 'lecteur'))).toBe(true);
-    expect(lectureSeule(statut(true, 'lecteur', 'rh'))).toBe(true);
-    expect(lectureSeule(statut(true, 'lecteur', 'organisateur'))).toBe(false);
-    expect(lectureSeule(statut(true, 'lecteur', 'admin'))).toBe(false);
-    expect(lectureSeule(statut(true, 'organisateur'))).toBe(false);
+  it('follows what the server says of the edition, whatever the roles elsewhere', () => {
+    // A lecteur of this edition who organises another: read-only here.
+    const lecteurIci = { ...statut(true, 'lecteur', 'organisateur'), lectureSeule: true };
+    expect(lectureSeule(lecteurIci)).toBe(true);
+    expect(roleSurEdition(lecteurIci)).toBe('Lecteur');
+    // The same account in the edition it organises.
+    const organisateurIci = statut(true, 'lecteur', 'organisateur');
+    expect(lectureSeule(organisateurIci)).toBe(false);
+    expect(roleSurEdition(organisateurIci)).toBe('Organisateur');
+    expect(roleSurEdition(statut(true, 'admin'))).toBe('Administrateur');
+    expect(roleSurEdition(statut(true, 'rh'))).toBeNull();
     expect(lectureSeule(null)).toBe(false);
     expect(signedInWithoutAccess(statut(true, 'lecteur'))).toBe(false);
     expect(responsableOnly(statut(true, 'responsable_stand', 'lecteur'))).toBe(false);

@@ -53,14 +53,29 @@ export function rhOnly(statut: StatutSession): boolean {
 }
 
 /**
- * True for an account that reads and never writes: a lecteur right, no organiser one, not an administrator.
- * It only hides the actions; the server refuses every write (403), and decides per edition.
+ * True while the edition this browser works in is only read by the session: the server says so per edition
+ * (a lecteur right there, no organiser one), so an account reading one edition and organising another writes
+ * in the second. It only hides the actions; the server refuses every write (403).
  */
 export function lectureSeule(statut: StatutSession | null): boolean {
-  return (
-    statut !== null &&
-    statut.roles.includes(ROLE_LECTEUR) &&
-    !statut.roles.includes(ROLE_ADMIN) &&
-    !statut.roles.includes(ROLE_ORGANISATEUR)
-  );
+  return statut?.lectureSeule ?? false;
+}
+
+/**
+ * The role the session holds on the edition this browser works in, as the account menu says it; `null`
+ * for a session no role of the administration opens.
+ */
+export function roleSurEdition(statut: StatutSession | null): string | null {
+  if (statut === null) {
+    return null;
+  }
+  if (statut.roles.includes(ROLE_ADMIN)) {
+    return $localize`:@@session.role.admin:Administrateur`;
+  }
+  if (statut.lectureSeule) {
+    return $localize`:@@session.role.lecteur:Lecteur`;
+  }
+  return statut.roles.includes(ROLE_ORGANISATEUR)
+    ? $localize`:@@session.role.organisateur:Organisateur`
+    : null;
 }

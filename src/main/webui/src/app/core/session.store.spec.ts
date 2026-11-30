@@ -11,7 +11,7 @@ describe('SessionStore', () => {
   const navigateByUrl = vi.fn(() => Promise.resolve(true));
 
   function statut(authentifie: boolean, ...roles: string[]): StatutSession {
-    return { authentifie, nom: 'a@b.fr', roles, compteId: 'c1' };
+    return { authentifie, nom: 'a@b.fr', roles, compteId: 'c1', lectureSeule: false };
   }
 
   function store(): SessionStore {

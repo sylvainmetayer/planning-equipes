@@ -58,10 +58,21 @@
     <span class="visually-hidden" i18n="@@shell.switchLanguage">Changer de langue</span>
     {{ locale === 'fr' ? 'EN' : 'FR' }}
   </button>
-  <button matIconButton [matMenuTriggerFor]="compteMenu" i18n-aria-label="@@shell.compte" aria-label="Compte">
+  <!-- Who is signed in, and with which role here (#853): said in the menu and
+       in the button's name, which a screen reader reads where the menu's
+       heading is not a menu item. -->
+  <button matIconButton [matMenuTriggerFor]="compteMenu" [attr.aria-label]="compteLabel()">
     <mat-icon>account_circle</mat-icon>
   </button>
   <mat-menu #compteMenu="matMenu" xPosition="before">
+    @if (session.statut()?.nom; as nom) {
+      <p class="app-compte-entete">
+        <strong>{{ nom }}</strong>
+        @if (role(); as nomRole) {
+          <br /><span i18n="@@shell.compte.role">Rôle sur cette édition : {{ nomRole }}</span>
+        }
+      </p>
+    }
     <a mat-menu-item class="app-menu-narrow" routerLink="/aide" [fragment]="aideSection()">
       <mat-icon>help_outline</mat-icon>
       <span i18n="@@shell.aide">Aide</span>
@@ -168,8 +179,8 @@
         }
       </div>
     }
-    @if (lectureSeule()) {
-      <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Compte en lecture seule : les actions qui modifient quelque chose sont masquées, et le serveur les refuse.</p>
+    @if (lectureSeule() && editions.courant(); as edition) {
+      <p class="lecture-seule-bandeau" role="status" i18n="@@shell.lectureSeule">Vous consultez « {{ edition.nom }} » en lecture seule : rien ne s'y modifie ni ne s'y calcule.</p>
     }
     <main id="contenu" class="app-page" tabindex="-1" #contenu>
       <router-outlet />

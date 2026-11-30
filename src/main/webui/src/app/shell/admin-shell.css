@@ -273,3 +273,12 @@ mat-sidenav-content {
   color: var(--mat-sys-on-tertiary-container);
   font: var(--mat-sys-body-medium);
 }
+
+/* The account menu's heading: who is signed in, and the role here. */
+.app-compte-entete {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  max-width: 18rem;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-small);
+}

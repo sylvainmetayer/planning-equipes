@@ -11254,9 +11254,12 @@
           },
           "compteId" : {
             "type" : [ "string", "null" ]
+          },
+          "lectureSeule" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "authentifie", "nom", "roles", "compteId" ]
+        "required" : [ "authentifie", "nom", "roles", "compteId", "lectureSeule" ]
       },
       "SuggestionEchangeView" : {
         "type" : "object",
