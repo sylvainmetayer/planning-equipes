@@ -65,6 +65,7 @@ describe('SessionExpirationService', () => {
 
   afterEach(() => {
     TestBed.inject(SessionExpirationService).stop();
+    vi.unstubAllGlobals();
     history.replaceState(null, '', '/');
     vi.useRealTimers();
   });
@@ -120,6 +121,13 @@ describe('SessionExpirationService', () => {
   });
 
   it('goes to the login page at the end, the address of origin along', async () => {
+    // Its own address, not the tab's: another spec of the same worker may move the shared one
+    // while the fake clock runs.
+    vi.stubGlobal('location', {
+      pathname: '/journee',
+      search: '?date=2026-07-15&vue=stand',
+      hash: '',
+    });
     restante = 5;
     TestBed.inject(SessionExpirationService).start();
     await settle();
