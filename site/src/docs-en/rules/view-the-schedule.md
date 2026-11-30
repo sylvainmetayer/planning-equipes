@@ -11,7 +11,7 @@ You read the solved schedule by day, by stand, by person or on the map, and find
 - Four views: **Day**, **Stand**, **Person**, **Map**, with the same filters (stand, staff member, location, game category) from one view to the next; type two letters to search.
 - A review counter (empty seats and breaks with no relay) leads to the Diagnostic's problems. The day's consigne fits on one line.
 - At the top, the publication state: "n person(s) to notify" when the saved plan changed since the last publication (the figure *Share* shows), "Never published" before the first one; nothing when the plan in place is the published one. "Publish" leads to *Share*, where sending is confirmed; nothing leaves from the Planning page.
-- "Print" puts the whole day on paper. The "More" menu leads to the wall display link ("Show on the TV"), lays a consigne on the day and refreshes. "Legend" unfolds what the colours and the keyboard keys mean.
+- "Print" puts the whole day on paper. The "More" menu leads to the wall display link ("Show on the TV"), lays a consigne on the day, opens the meals and breaks of the day on screen and refreshes. "Legend" unfolds what the colours and the keyboard keys mean.
 
 ![The rail of a day](/images/fr/rail.webp "The rail: one row per staff member")
 

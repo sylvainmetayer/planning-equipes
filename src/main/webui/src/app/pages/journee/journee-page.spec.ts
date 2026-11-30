@@ -597,9 +597,10 @@ describe('JourneePage', () => {
     expect(items.map((item) => item.getAttribute('href'))).toEqual([
       '/parametres?onglet=mural',
       '/regles?onglet=consignes',
+      '/diagnostic?onglet=repas-pauses&jour=2026-08-02',
       null,
     ]);
-    expect(items[2].textContent).toContain('Actualiser');
+    expect(items[3].textContent).toContain('Actualiser');
   });
 
   // #713: the same page, its grids, the filters kept from one to the other.

@@ -180,6 +180,10 @@
           <span i18n="@@journee.consigne.voir">Voir les consignes</span>
         </a>
       }
+      <a mat-menu-item routerLink="/diagnostic" [queryParams]="{ onglet: 'repas-pauses', jour: jour }">
+        <mat-icon>restaurant</mat-icon>
+        <span i18n="@@journee.repasPauses">Repas et pauses de cette journée</span>
+      </a>
     }
     <button mat-menu-item type="button" [disabled]="loading()" (click)="refresh()">
       <mat-icon>refresh</mat-icon>

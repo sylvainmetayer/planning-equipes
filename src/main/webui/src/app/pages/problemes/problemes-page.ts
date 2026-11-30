@@ -20,6 +20,7 @@ import { intlLocale } from '../../core/locale';
 import { PlanningStateService } from '../../core/planning-state.service';
 import {
   ActionProbleme,
+  compterProblemes,
   NiveauProbleme,
   niveauProblemeLabel,
   touchesDay,
@@ -117,7 +118,8 @@ export class ProblemesPage {
     })),
   );
 
-  protected readonly comptage = computed(() => this.store.comptage());
+  /** The heads follow the day filter, like the cards below them. */
+  protected readonly comptage = computed(() => compterProblemes(this.problemes()));
 
   /** Causes hidden by the server-side cap of `FeasibilityReport.causes`. */
   protected readonly causesRestantes = computed(() => {
