@@ -6,7 +6,7 @@ Vous savez ce que l'application efface seule, ce qu'elle garde jusqu'à ce que v
 
 L'historique des actions, le journal des connexions administrateur et le résultat des courriels aux animateurs ([ce qu'on en garde](courriels.md#4-lire-ce-qui-est-gardé-de-chaque-envoi)). `JOURNAL_RETENTION` (90 jours par défaut, ISO 8601 : `P30D`, `P1Y`) borne les tables `journal_action`, `journal_connexion`, `envoi_mail` et `envoi_push` (l'issue des notifications push), que la tâche de nuit purge. Les appareils abonnés aux notifications, eux, ne se purgent pas par l'âge : ils partent avec la fiche de la personne ou avec l'édition, et se retirent d'un geste depuis l'espace. Hors des bornes admises, un jour au minimum et dix ans au maximum, **l'application refuse de démarrer** plutôt que de rogner la valeur en silence, comme pour `BACKUP_RETENTION` : à `P0D`, chaque nuit viderait l'historique entier.
 
-La page *Historique* la lit ; personne ne l'écrit à la main et rien ne l'efface au bouton. Allonger cette durée est un choix à assumer : la table entre dans chaque sauvegarde, et c'est un traitement consigné au registre ([ce qu'un hébergeur doit tenir](rgpd.md)).
+La page *Historique* la lit ; personne ne l'écrit à la main et rien ne l'efface au bouton. Le bouton *Exporter en CSV* de la page *Historique* (administrateur seulement, par période) **sort ces lignes de la purge** : le fichier ne s'efface pas avec elles, et sa durée de conservation est la vôtre, à consigner comme celle des tables. Les adresses de connexion y sont tronquées. Allonger cette durée est un choix à assumer : la table entre dans chaque sauvegarde, et c'est un traitement consigné au registre ([ce qu'un hébergeur doit tenir](rgpd.md)).
 
 ## Ce qui reste jusqu'à ce que vous le supprimiez
 

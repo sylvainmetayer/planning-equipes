@@ -10,7 +10,7 @@ You know what the application erases by itself, what it keeps until you delete i
 
 The action history, the admin sign-in log and the outcome of e-mails to staff ([what is kept](courriels.md#4-lire-ce-qui-est-gardé-de-chaque-envoi)). `JOURNAL_RETENTION` (90 days by default, ISO 8601: `P30D`, `P1Y`) bounds the `journal_action`, `journal_connexion`, `envoi_mail` and `envoi_push` tables (the outcome of push notifications), which the night task purges. The devices subscribed to notifications are not purged by age: they leave with the person's fiche or with the edition, and are withdrawn in one gesture from the space. Outside the accepted bounds, one day minimum and ten years maximum, **the application refuses to start** rather than silently clamp the value, as with `BACKUP_RETENTION`: at `P0D`, every night would empty the whole history.
 
-The *History* page reads it; nobody writes it by hand and nothing erases it at the click of a button. Lengthening it is a choice to own: the table goes into every backup, and it is a processing recorded in the register ([what a host must keep](rgpd.md)).
+The *History* page reads it; nobody writes it by hand and nothing erases it at the click of a button. The *Export as CSV* button of the *History* page (administrator only, by period) **takes these lines out of the purge**: the file is not erased with them, and how long it is kept is up to you, to be recorded like the tables' period. Login addresses are truncated in it. Lengthening it is a choice to own: the table goes into every backup, and it is a processing recorded in the register ([what a host must keep](rgpd.md)).
 
 ## What stays until you delete it
 

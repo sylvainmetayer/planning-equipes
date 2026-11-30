@@ -167,7 +167,23 @@
           <mat-icon>refresh</mat-icon>
           <ng-container i18n="@@common.refresh">Actualiser</ng-container>
         </button>
+
+        @if (session.isAdmin()) {
+          <button
+            class="write-action"
+            matButton
+            type="button"
+            (click)="exporter()"
+            [disabled]="exportBusy()"
+            i18n-matTooltip="@@historique.export.tooltip"
+            matTooltip="Un fichier CSV de la période choisie (« Depuis », « Jusqu'à »), sans valeur ni nom. Il sort ces lignes de la purge : à conserver comme les autres données."
+          >
+            <mat-icon>download</mat-icon>
+            <ng-container i18n="@@historique.export">Exporter en CSV</ng-container>
+          </button>
+        }
       </div>
+      <app-status-message [text]="exportMessage()" />
 
       @if (chargement()) {
         <mat-progress-bar mode="indeterminate" />

@@ -18378,6 +18378,60 @@
         "tags" : [ "Historique Resource" ]
       }
     },
+    "/api/historique/connexions/export" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "depuis",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "jusqua",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/csv" : { }
+            }
+          }
+        },
+        "summary" : "Export Connexions",
+        "tags" : [ "Historique Resource" ]
+      }
+    },
+    "/api/historique/export" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "depuis",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "jusqua",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/csv" : { }
+            }
+          }
+        },
+        "summary" : "Export Actions",
+        "tags" : [ "Historique Resource" ]
+      }
+    },
     "/api/horloge" : {
       "put" : {
         "requestBody" : {

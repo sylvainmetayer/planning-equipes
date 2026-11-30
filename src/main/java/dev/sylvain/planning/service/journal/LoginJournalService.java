@@ -58,6 +58,34 @@ public class LoginJournalService {
         return repository.page(before, limite == null ? LIMITE_DEFAUT : limite);
     }
 
+    /** The logins of {@code ]since ; until]}, oldest first, every page walked; both bounds optional. */
+    public List<LoginJournalEntry> period(Instant since, Instant until) {
+        if (since != null && until != null && until.isBefore(since)) {
+            throw new dev.sylvain.planning.service.BusinessError.Invalid(
+                    "La fin de la période (" + until + ") précède son début (" + since + ").");
+        }
+        java.util.ArrayList<LoginJournalEntry> lines = new java.util.ArrayList<>();
+        Long before = null;
+        while (true) {
+            List<LoginJournalEntry> page = page(before, 500);
+            if (page.isEmpty()) {
+                break;
+            }
+            page.stream()
+                    .filter(e -> (since == null || e.survenuLe().isAfter(since))
+                            && (until == null || !e.survenuLe().isAfter(until)))
+                    .forEach(lines::add);
+            JournalCsv.checkSize(lines.size());
+            if (page.size() < 500
+                    || (since != null && !page.get(page.size() - 1).survenuLe().isAfter(since))) {
+                break;
+            }
+            before = page.get(page.size() - 1).id();
+        }
+        java.util.Collections.reverse(lines);
+        return lines;
+    }
+
     /** Drops what is older than {@code cutoff}; returns how many lines went. */
     public int purgeBefore(Instant cutoff) {
         return repository.purgeBefore(cutoff);

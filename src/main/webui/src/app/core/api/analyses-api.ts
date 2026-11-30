@@ -194,6 +194,26 @@ export class AnalysesApi {
     return this.api.get<AdminLoginView[]>(`/api/historique/connexions?${params}`);
   }
 
+  /** The edition's history over the period as a CSV (administrator only): `depuis` exclusive, `jusqua` inclusive. */
+  exportActionHistory(depuis: string, jusqua: string): Promise<string> {
+    const params = new URLSearchParams({ depuis, jusqua });
+    dropEmpty(params);
+    return this.api.downloadGet(
+      `/api/historique/export?${params}`,
+      'historique-des-actions.csv',
+      'text/csv',
+    );
+  }
+
+  /** The admin logins of the instance as a CSV (administrator only); the address is truncated by the server. */
+  exportLoginJournal(): Promise<string> {
+    return this.api.downloadGet(
+      '/api/historique/connexions/export',
+      'journal-des-connexions.csv',
+      'text/csv',
+    );
+  }
+
   /** Who wrote the lines of the edition, and since when an author can be believed. */
   historyAuthors(): Promise<AuteursHistorique> {
     return this.api.get<AuteursHistorique>('/api/historique/auteurs');

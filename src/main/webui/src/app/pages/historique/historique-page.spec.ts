@@ -77,6 +77,7 @@ describe('HistoriquePage', () => {
         auteurs: [{ valeur: 'cmp-1', nom: 'Alice Martin' }],
       }),
     loginJournal: () => Promise.resolve([]),
+    exportActionHistory: () => Promise.resolve(''),
   });
   const location = { path: vi.fn(() => '/historique'), replaceState: vi.fn() };
 
@@ -124,6 +125,21 @@ describe('HistoriquePage', () => {
 
     expect(page['onglet']()).toBe('actions');
     expect(analysesApi.loginJournal).not.toHaveBeenCalled();
+  });
+
+  it('exports the period on screen, and says it left', async () => {
+    setUp({ depuis: '2026-11-01T00:00:00Z' });
+    analysesApi.exportActionHistory.mockResolvedValue('Fichier enregistré');
+    const page = createPage();
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    await page['exporter']();
+
+    expect(analysesApi.exportActionHistory).toHaveBeenCalledExactlyOnceWith(
+      '2026-11-01T00:00:00Z',
+      '',
+    );
+    expect(page['exportMessage']()).toBe('Fichier enregistré');
   });
 
   it('reads every kind of action by default', async () => {

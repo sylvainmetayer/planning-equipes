@@ -72,4 +72,6 @@ docker compose -f docker-compose.prod.yml -f docker-compose.override.yml \
   --env-file .env.prod up -d
 ```
 
+These container logs carry neither the action history nor the administrator login journal, which live in the database. To pour them into a collector or keep them longer than `JOURNAL_RETENTION`, the administrator exports them as CSV, by period, from the *History* page (*Export as CSV*, in the *Actions* tab and then in the *Logins* tab). The application emits nothing on its own logs: you take the file out. It holds no value, no name and no token, and login addresses are truncated (last octet of an IPv4, last 80 bits of an IPv6).
+
 `docker compose logs` keeps working with a remote driver thanks to the engine's local cache (*dual logging*, Docker 20.10 and later), but this cache has its own caps (`cache-max-size`, `cache-max-file`): `LOG_MAX_SIZE` and `LOG_MAX_FILE` no longer apply.
