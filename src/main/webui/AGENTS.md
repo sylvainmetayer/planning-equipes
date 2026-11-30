@@ -805,6 +805,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   themes a bare one. `scripts/check-form-controls.js` (`npm run
   form-controls-check`, run in CI) refuses the others; a hidden file picker is
   accepted, anything else is argued in its `EXCEPTIONS_ASSUMEES`.
+- **A form never greys its submit out for a missing field**: the button stays
+  live, the required fields carry `required` (Material's asterisk), and the
+  save starts with `core/champs-requis.ts` — `ChampsRequis`, built in a field
+  initialiser with the required fields (label, missing, control `name`) and
+  what the form already flags elsewhere —, whose `verifier()` names what is
+  missing aloud and next to the buttons and focuses the first. The animateur
+  and stand forms follow it; a form that adopts it does the same.
 - **A screen answers, it does not explain** (issue #417): a subtitle is one
   sentence, a `mat-hint` twelve words at most, nothing repeats what the table
   or the form shows, and the *why* lives in the help page. `npm run i18n-check`

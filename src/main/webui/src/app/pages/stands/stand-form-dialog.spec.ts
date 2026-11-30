@@ -171,6 +171,22 @@ function cliquer(fixture: ComponentFixture<StandFormDialog>, libelle: string): v
   bouton!.click();
 }
 
+/**
+ * Submits the form and answers whether it refused: nothing saved, and the form
+ * saying why next to its buttons. The button itself stays live (the form names
+ * what is missing rather than greying out).
+ */
+async function refuse(
+  fixture: ComponentFixture<StandFormDialog>,
+  save: Fake<ReferenceCrudService>['save'],
+): Promise<boolean> {
+  const avant = save.mock.calls.length;
+  expect(submit(fixture).disabled, 'le bouton reste actif').toBe(false);
+  root(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
+  await fixture.whenStable();
+  return save.mock.calls.length === avant && root(fixture).querySelector('.form-refus') !== null;
+}
+
 function submit(fixture: ComponentFixture<StandFormDialog>): HTMLButtonElement {
   return root(fixture).querySelector('button[type="submit"]') as HTMLButtonElement;
 }
@@ -285,7 +301,7 @@ describe('StandFormDialog', () => {
   });
 
   it('shows the staffing error and blocks the submit when the maximum is below the minimum', async () => {
-    const { fixture } = mount(stand({ effectifMin: 5, effectifMax: 2 }));
+    const { fixture, save } = mount(stand({ effectifMin: 5, effectifMax: 2 }));
     await fixture.whenStable();
 
     const erreur = root(fixture).querySelector('#stand-effectif-erreur');
@@ -294,7 +310,7 @@ describe('StandFormDialog', () => {
     // The message is tied to the two fields it is about, not just floating nearby.
     const min = root(fixture).querySelector('input[name="effectifMin"]')!;
     expect(min.getAttribute('aria-describedby')).toBe('stand-effectif-erreur');
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
     // NOTE: the template also writes `[attr.aria-invalid]="effectifInvalid() || null"`
     // on these two inputs, and it never reaches the DOM: `matInput` host-binds
     // `aria-invalid` from its own `errorState`, which stays false because no
@@ -306,22 +322,33 @@ describe('StandFormDialog', () => {
 
   // Issue #343: a stand always carries a typologie, and the form says so before the server does.
   it('shows the typologies error and blocks the submit without any typologie', async () => {
-    const { fixture } = mount(stand({ typologiesProposees: [] }));
+    const { fixture, save } = mount(stand({ typologiesProposees: [] }));
     await fixture.whenStable();
 
     const erreur = root(fixture).querySelector('#stand-typologies-erreur');
     expect(erreur).not.toBeNull();
     expect(erreur!.getAttribute('role')).toBe('alert');
     expect(erreur!.textContent).toContain('au moins une typologie');
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
+  });
+
+  it('names a missing name on submit and puts the focus in it', async () => {
+    const { fixture, save } = mount(stand({ nom: '  ' }));
+    await fixture.whenStable();
+
+    expect(await refuse(fixture, save)).toBe(true);
+    expect(root(fixture).querySelector('.form-refus')!.textContent!.trim()).toBe(
+      'À compléter : Nom.',
+    );
+    expect(document.activeElement).toBe(root(fixture).querySelector('input[name="nom"]'));
   });
 
   it('accepts a stand whose bounds are coherent', async () => {
-    const { fixture } = mount(stand({ effectifMin: 1, effectifMax: 3 }));
+    const { fixture, save } = mount(stand({ effectifMin: 1, effectifMax: 3 }));
     await fixture.whenStable();
 
     expect(root(fixture).querySelector('#stand-effectif-erreur')).toBeNull();
-    expect(submit(fixture).disabled).toBe(false);
+    expect(await refuse(fixture, save)).toBe(false);
   });
 
   it('previews one cell per event day, deduplicated across créneaux', async () => {
@@ -428,7 +455,7 @@ describe('StandFormDialog', () => {
   });
 
   it('starts a new rule on an empty line and says what to type there', async () => {
-    const { fixture } = mount(stand());
+    const { fixture, save } = mount(stand());
     await fixture.whenStable();
 
     cliquer(fixture, "Ajouter une règle d'horaire");
@@ -441,11 +468,11 @@ describe('StandFormDialog', () => {
     expect(ligne(fixture).getAttribute('aria-describedby')!.split(/\s+/)).toContain(
       'stand-horaire-erreur-0',
     );
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('keeps a line that does not parse as typed, reports it on its card and blocks the submit', async () => {
-    const { fixture } = mount(
+    const { fixture, save } = mount(
       stand({
         horaires: [
           regle({ fenetres: [{ heureDebut: '10:00', heureFin: '12:00' }] }),
@@ -464,7 +491,7 @@ describe('StandFormDialog', () => {
     expect(cartes[0].querySelector('.field-error')!.textContent).toContain('14:0');
     // The other rule is fine and says nothing: one error, on the card it is about.
     expect(cartes[1].querySelector('.field-error')).toBeNull();
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('reveals the seven weekday checkboxes, correctly labelled, on the weekday scope', async () => {
@@ -500,7 +527,7 @@ describe('StandFormDialog', () => {
   });
 
   it('shows the recurring-rule error and blocks the submit for a rule with no window', async () => {
-    const { fixture } = mount(
+    const { fixture, save } = mount(
       stand({
         horaires: [
           {
@@ -523,7 +550,7 @@ describe('StandFormDialog', () => {
       (each) => each.textContent!,
     );
     expect(alertes.some((text) => text.includes('au moins une fenêtre'))).toBe(true);
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('sends the effectif typed on the line, and null for a window left without one', async () => {
@@ -638,7 +665,7 @@ describe('StandFormDialog', () => {
   });
 
   it('refuses a zero effectif on a window, says why and blocks the submit', async () => {
-    const { fixture } = mount(
+    const { fixture, save } = mount(
       stand({
         horaires: [
           {
@@ -661,7 +688,7 @@ describe('StandFormDialog', () => {
       (each) => each.textContent!,
     );
     expect(alertes.some((text) => text.includes("L'effectif d'une fenêtre"))).toBe(true);
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('refuses a zero effectif on a dated opening, and accepts one from one up', async () => {
@@ -690,7 +717,7 @@ describe('StandFormDialog', () => {
       (each) => each.textContent!,
     );
     expect(alertes.some((text) => text.includes("L'effectif d'une ouverture"))).toBe(true);
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
 
     const champ = root(fixture).querySelector<HTMLInputElement>(
       '.indisponibilite-row input[type="number"]',
@@ -711,7 +738,7 @@ describe('StandFormDialog', () => {
   });
 
   it('refuses a window asking for more than the stand can hold, and says so', async () => {
-    const { fixture } = mount(
+    const { fixture, save } = mount(
       stand({
         effectifMin: 1,
         effectifMax: 2,
@@ -737,11 +764,11 @@ describe('StandFormDialog', () => {
     );
     // The two numbers that disagree, not a sentence about zero.
     expect(alertes.some((text) => text.includes('(5)') && text.includes('(2)'))).toBe(true);
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('refuses a day carrying both a closure and an opening', async () => {
-    const { fixture } = mount(
+    const { fixture, save } = mount(
       stand({
         plages: plagesOf(
           [{ id: null, date: '2026-07-14', heureDebut: '14:00', heureFin: null, motif: null }],
@@ -757,7 +784,7 @@ describe('StandFormDialog', () => {
     expect(alertes.some((text) => text.includes('à la fois une fermeture et une ouverture'))).toBe(
       true,
     );
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
   });
 
   it('offers to copy the schedule of every other stand, never of the one being edited', async () => {
@@ -814,7 +841,7 @@ describe('StandFormDialog', () => {
   });
 
   it('warns when a copied window asks for more than this stand holds, until the maximum is raised', async () => {
-    const { fixture } = mount(stand({ id: 's1', effectifMin: 1, effectifMax: 2 }), {
+    const { fixture, save } = mount(stand({ id: 's1', effectifMin: 1, effectifMax: 2 }), {
       stands: [pavillon()],
     });
     await fixture.whenStable();
@@ -827,14 +854,14 @@ describe('StandFormDialog', () => {
     expect(avertissement.textContent).toContain('1 fenêtre(s)');
     expect(avertissement.textContent).toContain('(2)');
     // The rule editor's own check blocks the submit, as the server would refuse it.
-    expect(submit(fixture).disabled).toBe(true);
+    expect(await refuse(fixture, save)).toBe(true);
 
     const max = root(fixture).querySelector<HTMLInputElement>('input[name="effectifMax"]')!;
     taper(max, '3');
     await fixture.whenStable();
 
     expect(root(fixture).querySelector('.stand-copie-avertissement')).toBeNull();
-    expect(submit(fixture).disabled).toBe(false);
+    expect(await refuse(fixture, save)).toBe(false);
   });
 
   it('disables the whole form and says why while a solve is running', async () => {
