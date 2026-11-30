@@ -4,8 +4,8 @@ Vous exploitez une instance en 3.x et vous voulez passer à la 4.0. Cette page d
 
 ## Où en est-on
 
-- La **4.0.0** est publiée. La ligne `3.x` ne reçoit plus que des correctifs, sur la branche de maintenance `release/3.5` ([comment elle se tient](publier-une-version.md#3-patcher-une-version-antérieure)).
-- Combien de temps la 3.x reste soutenue : voir [la politique de maintenance](versioning.md#combien-de-temps-une-ligne-est-corrigée).
+- La **4.0.0** est publiée, et la **5.0.0** après elle : pour monter plus haut, [passez de la 4.x à la 5.0](passer-a-la-5-0.md). La ligne `3.x` ne reçoit plus de correctifs.
+- Seule la version courante est corrigée : voir [la politique de maintenance](versioning.md#combien-de-temps-une-ligne-est-corrigée).
 
 ## Avant de monter
 

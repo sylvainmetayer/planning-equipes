@@ -30,7 +30,7 @@ Other non-major operational breaks (a setting whose scale changes, a value to co
 
 ## How long a line is fixed
 
-Only one maintenance line exists at a time: the last `MAJOR.MINOR` published before the current one ([how it is run](publier-une-version.md#3-patcher-une-version-antérieure)). For 3.x, it is the `release/3.5` branch. **Since the release of 4.0.0, 3.x receives security fixes for six months** from the date of that release, then nothing: the answer becomes "move up". Only security flaws are fixed, not functional defects nor dependencies with no known flaw.
+Only the current line is fixed: today `5.x`, on `main`. **No earlier version receives a fix, not even a security one**: the answer is "move up". The project is run by one person, with no maintenance commitment for now; [the mechanism of a maintenance branch](publier-une-version.md#3-patcher-une-version-antérieure) exists, it is promised to nobody.
 
 ## What the release expects for a major
 

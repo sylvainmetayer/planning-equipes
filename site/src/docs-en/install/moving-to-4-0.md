@@ -8,8 +8,8 @@ You run a 3.x instance and want to move to 4.0. This page says, change by change
 
 ## Where things stand
 
-- **4.0.0** is published. The `3.x` line now receives only fixes, on the `release/3.5` maintenance branch ([how it is run](publier-une-version.md#3-patcher-une-version-antérieure)).
-- How long 3.x stays supported: see [the maintenance policy](versioning.md#combien-de-temps-une-ligne-est-corrigée).
+- **4.0.0** is published, and **5.0.0** after it: to go further up, [move from 4.x to 5.0](passer-a-la-5-0.md). The `3.x` line no longer receives fixes.
+- Only the current version is fixed: see [the maintenance policy](versioning.md#combien-de-temps-une-ligne-est-corrigée).
 
 ## Before upgrading
 

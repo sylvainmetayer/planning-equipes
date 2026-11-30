@@ -77,4 +77,4 @@ git push origin release/1.2
 - `release/1.2` never merges into `main`;
 - `:latest` does not move: `v1.2.1` is not the most recent tag of the repository.
 
-The branch name is `release/X.Y`, exactly: `release.yml` does not accept `release/3.x`. The 3.x line lives on `release/3.5`, created from `v3.5.0`, its fixes shipping as `v3.5.1`, `v3.5.2`… How long a line lives after a major is in [version numbers](versioning.md#combien-de-temps-une-ligne-est-corrigée). Only **one** line is maintained: the last `MAJOR.MINOR` published outside the current line, as long as a real operator is on it; beyond that, the answer is "move up".
+The branch name is `release/X.Y`, exactly: `release.yml` does not accept `release/4.x`. No earlier line is maintained today ([version numbers](versioning.md#combien-de-temps-une-ligne-est-corrigée)): this procedure is the mechanism, not a commitment.
