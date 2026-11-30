@@ -7,9 +7,9 @@ import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
 import dev.sylvain.planning.service.mail.MailDelivery;
 import dev.sylvain.planning.service.mail.MailDeliveryRepository;
+import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.notification.JournalNotificationsRepository;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
-import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -300,7 +300,7 @@ public class RelanceManuelleService {
             confirmationService.recordReminder(animateurId, maintenant);
             tri.envoyes().add(animateurId);
         } catch (RuntimeException e) {
-            Log.errorf(e, "Failed to mail the confirmation reminder to animateur %s", animateurId);
+            MailFailureCategory.logFailure(e, "Failed to mail the confirmation reminder to animateur %s", animateurId);
             // The reservation goes back, so a retry is possible at all —
             // holding it would refuse the hand and the night alike — and the
             // failure is left on the recent messages of the home screen rather

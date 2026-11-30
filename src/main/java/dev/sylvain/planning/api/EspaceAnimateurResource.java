@@ -17,12 +17,12 @@ import dev.sylvain.planning.service.espace.TeammateRequestService;
 import dev.sylvain.planning.service.espace.TeammateRequestService.NewCarpoolRequest;
 import dev.sylvain.planning.service.export.FormatPlanning;
 import dev.sylvain.planning.service.export.PlanningExportService;
+import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.publication.ConfirmationPlanningService;
 import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.rh.ContactsAnimateur;
 import dev.sylvain.planning.service.rh.ContactsService;
-import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -473,7 +473,7 @@ public class EspaceAnimateurResource {
         } catch (IllegalArgumentException e) {
             return badRequest(e);
         } catch (RuntimeException e) {
-            Log.errorf(e, "Failed to mail an espace access code");
+            MailFailureCategory.logFailure(e, "Failed to mail an espace access code");
             return Response.serverError()
                     .entity(new ValidationError(
                             "L'envoi du code a échoué : réessayez dans quelques instants.",

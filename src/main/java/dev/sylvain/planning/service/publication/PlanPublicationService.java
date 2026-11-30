@@ -11,6 +11,7 @@ import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
 import dev.sylvain.planning.service.export.PlanningExportService;
+import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.notification.JournalNotificationsRepository;
 import dev.sylvain.planning.service.publication.PublicationDiffService.ChangementAnimateur;
 import dev.sylvain.planning.service.publication.PublicationDiffService.ChangementVacation;
@@ -24,7 +25,6 @@ import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.validation.ValidationPrerequisService;
-import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -824,7 +824,8 @@ public class PlanPublicationService {
                                             .orElse(null))));
             return new Issue(StatutEnvoi.ENVOYE, null);
         } catch (RuntimeException e) {
-            Log.errorf(e, "Failed to mail the published planning of animateur %s", destinataire.animateurId());
+            MailFailureCategory.logFailure(
+                    e, "Failed to mail the published planning of animateur %s", destinataire.animateurId());
             return new Issue(StatutEnvoi.ECHEC, EnvoiPlanningRepository.CauseEchec.of(e));
         }
     }

@@ -28,7 +28,8 @@ import java.util.regex.Pattern;
  * into an error tracker, in clear, for as long as that tracker keeps it. The
  * wall display's token ({@code /api/mural/{token}}) is scrubbed the same way:
  * it opens the whole day's staffing, names included, to whoever holds it. The
- * frontend does the same on its side.</p>
+ * frontend does the same on its side. Any e-mail address is masked too: a
+ * mail server's refusal quotes the recipient's.</p>
  */
 @ApplicationScoped
 public class SentryInitializer {
@@ -62,8 +63,15 @@ public class SentryInitializer {
     private static final Pattern URL_TOKEN =
             Pattern.compile("/(api/espace-animateur|animateur|api/mural|mural)/[^/?#\\s\"']+");
 
+    /** Any e-mail address: a relay's refusal quotes the recipient's. */
+    private static final Pattern EMAIL =
+            Pattern.compile("[\\w.!#$%&'*+/=?^`{|}~-]{1,64}+@[\\w-]{1,255}+(?:\\.[\\w-]{1,255}+)++");
+
     static String maskToken(String value) {
-        return value == null ? null : URL_TOKEN.matcher(value).replaceAll("/$1/<jeton>");
+        if (value == null) {
+            return null;
+        }
+        return EMAIL.matcher(URL_TOKEN.matcher(value).replaceAll("/$1/<jeton>")).replaceAll("<adresse>");
     }
 
     /** Masks the message of the event and of every exception it carries. */

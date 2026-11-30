@@ -1,11 +1,13 @@
 package dev.sylvain.planning.service.mail;
 
+import io.quarkus.logging.Log;
 import io.vertx.ext.mail.SMTPException;
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -198,6 +200,31 @@ public enum MailFailureCategory {
     private static boolean mentionsAuthentication(String message) {
         String lower = message.toLowerCase(Locale.ROOT);
         return lower.contains("authentication") || lower.contains("auth failed") || lower.contains("credentials");
+    }
+
+    /**
+     * Logs a failed send as an error, the category appended to {@code format}. A refusal by the mail
+     * server carries the category alone, since its message quotes the recipient's address; any other
+     * failure (a bug in the PDF, the template...) keeps its classes and stack, every message withheld.
+     */
+    public static void logFailure(Throwable failure, String format, Object... args) {
+        MailFailureCategory category = of(failure);
+        Object[] all = Arrays.copyOf(args, args.length + 1);
+        all[args.length] = category;
+        if (category == AUTRE) {
+            Log.errorf(withoutMessages(failure, 0), format + " (%s)", all);
+        } else {
+            Log.errorf(format + " (%s)", all);
+        }
+    }
+
+    /** Same classes and stacks as {@code failure} and its causes, each message replaced by the class name. */
+    private static Throwable withoutMessages(Throwable failure, int depth) {
+        Throwable cause = failure.getCause();
+        boolean follow = cause != null && cause != failure && depth < MAX_CHAIN;
+        Throwable copy = new Throwable(failure.getClass().getName(), follow ? withoutMessages(cause, depth + 1) : null);
+        copy.setStackTrace(failure.getStackTrace());
+        return copy;
     }
 
     /** The exception and its causes, outermost first, each one once: a chain may loop back on itself. */

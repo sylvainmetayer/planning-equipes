@@ -10,6 +10,7 @@ import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.edition.RequiresActiveEditionInterceptor;
 import dev.sylvain.planning.service.espace.DeclarationDisponibiliteRepository.FenetreCollecte;
 import dev.sylvain.planning.service.mail.MailDeliveryRepository;
+import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.notification.Notification;
 import dev.sylvain.planning.service.publication.MailService;
 import dev.sylvain.planning.service.referentiel.Avertissement;
@@ -17,7 +18,6 @@ import dev.sylvain.planning.service.referentiel.JoursEvenement;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieService;
 import dev.sylvain.planning.service.referentiel.WrittenAnimateur;
-import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -344,7 +344,8 @@ public class DeclarationDisponibiliteService {
         } catch (RuntimeException e) {
             // The address is what the operator needs to act; the name is
             // enough for the report and nothing nominative is logged.
-            Log.errorf(e, "Failed to mail the declaration invitation to animateur %s", animateur.getId());
+            MailFailureCategory.logFailure(
+                    e, "Failed to mail the declaration invitation to animateur %s", animateur.getId());
             echecs.add(animateur.nomAffiche() + " (échec de l'envoi)");
             return false;
         }
