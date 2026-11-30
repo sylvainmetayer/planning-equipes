@@ -120,16 +120,16 @@ test('figer demande confirmation et pose le verrou, relire le retire', async ({ 
   await choisir(dialogue, 'Figée');
   await dialogue.getByRole('button', { name: "Enregistrer l'état" }).click();
   // Declined: nothing is frozen.
-  const confirmation = page.getByRole('dialog', { name: 'Figer cette journée ?' });
-  await expect(confirmation).toContainText('Le calcul ne touchera plus');
+  const confirmation = page.getByRole('dialog', { name: 'Passer cette journée à « Figée » ?' });
+  await expect(confirmation).toContainText('pose un verrou de journée');
   await confirmation.getByRole('button', { name: 'Annuler' }).click();
   await expect(confirmation).toBeHidden();
   expect(await (await admin.get('/api/verrouillages')).json()).toEqual([]);
 
   await dialogue.getByRole('button', { name: "Enregistrer l'état" }).click();
   await page
-    .getByRole('dialog', { name: 'Figer cette journée ?' })
-    .getByRole('button', { name: 'Figer la journée' })
+    .getByRole('dialog', { name: 'Passer cette journée à « Figée » ?' })
+    .getByRole('button', { name: 'Verrouiller la journée' })
     .click();
   await expect(page.locator('.relecture-barre')).toContainText('Figée');
 

@@ -1,6 +1,6 @@
 # Poser des exceptions et des verrous
 
-Vous interdisez à deux personnes de travailler ensemble, vous gardez quelqu'un sur un créneau ou vous l'écartez d'un jour, et vous gelez une partie du plan pour que le prochain calcul n'y touche plus. Les **ajustements manuels**, les **verrouillages** et les **consignes** sont les trois premiers onglets de *Règles du planning* : ce que le prochain calcul doit respecter. Après chaque saisie, relancer le calcul est proposé sur place : une *correction* après une consigne (elle ne rouvre que les places ôtées ou ajoutées), un *calcul complet* repartant du plan après un ajustement ou un verrou.
+Vous interdisez à deux personnes de travailler ensemble, vous gardez quelqu'un sur un créneau ou vous l'écartez d'un jour, et vous verrouillez une partie du plan pour que le prochain calcul n'y touche plus. Les **ajustements manuels**, les **verrouillages** et les **consignes** sont les trois premiers onglets de *Règles du planning* : ce que le prochain calcul doit respecter. Après chaque saisie, relancer le calcul est proposé sur place : une *correction* après une consigne (elle ne rouvre que les places ôtées ou ajoutées), un *calcul complet* repartant du plan après un ajustement ou un verrou.
 
 ## Ajustements manuels : interdire ou rapprocher avant le calcul
 
@@ -21,7 +21,7 @@ L'affectation forcée et l'indisponibilité forcée n'existent plus depuis la 4.
 
 ## Verrouillages : geler une partie du plan
 
-Un verrou gèle une personne sur un créneau, un stand sur une journée, ou une journée entière : la prochaine résolution n'y touche plus et optimise le reste. Il conserve ce qu'une résolution a produit, sans rien dire de ce qui devrait s'y trouver, et fige ce que porte le plan enregistré, rien de plus : après une réinitialisation ou un import, posez-le de nouveau. Pour figer tout le planning d'une personne, le bouton de sa fiche pose un verrou par créneau.
+Un verrou garde une personne sur un créneau, un stand sur une journée, ou une journée entière : la prochaine résolution n'y touche plus et optimise le reste. Il conserve ce qu'une résolution a produit, sans rien dire de ce qui devrait s'y trouver, et ne retient que ce que porte le plan enregistré : après une réinitialisation ou un import, posez-le de nouveau. Pour verrouiller tout le planning d'une personne, le bouton de sa fiche pose un verrou par créneau.
 
 1. Ouvrez *Règles du planning*, onglet *Verrouillages* (ou verrouillez depuis la fiche d'une personne, le panneau d'un siège, ou la section *Fragilité* de l'onglet *Risques* du Diagnostic).
 2. Avant de poser un verrou, l'écran compte les affectations qu'il figera et mène à la journée qui les montre.

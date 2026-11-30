@@ -3,7 +3,7 @@ twin: regles/ajustements-et-verrous
 ---
 # Set exceptions and locks
 
-You forbid two people from working together, keep someone on a timeslot or rule them out for a day, and freeze part of the plan so the next solve no longer touches it. **Manual adjustments**, **locks** and **consignes** are the first three tabs of *Planning rules*: what the next solve must respect. After each entry, re-running the solve is offered on the spot: a *fix* after a consigne (it only reopens the seats removed or added), a *full solve* starting from the plan after an adjustment or a lock.
+You forbid two people from working together, keep someone on a timeslot or rule them out for a day, and lock part of the plan so the next solve no longer touches it. **Manual adjustments**, **locks** and **consignes** are the first three tabs of *Planning rules*: what the next solve must respect. After each entry, re-running the solve is offered on the spot: a *fix* after a consigne (it only reopens the seats removed or added), a *full solve* starting from the plan after an adjustment or a lock.
 
 ## Manual adjustments: forbid or bring together before the solve
 
@@ -24,7 +24,7 @@ The forced assignment and the forced unavailability no longer exist since 4.0. T
 
 ## Locks: freeze part of the plan
 
-A lock freezes a person on a timeslot, a stand on a day, or a whole day: the next solve no longer touches it and optimises the rest. It keeps what a solve produced, saying nothing of what should be there, and freezes what the saved plan carries, nothing more: after a reset or an import, lay it again. To freeze a person's whole schedule, the button on their fiche lays one lock per timeslot.
+A lock keeps a person on a timeslot, a stand on a day, or a whole day: the next solve no longer touches it and optimises the rest. It keeps what a solve produced, saying nothing of what should be there, and holds only what the saved plan carries: after a reset or an import, lay it again. To lock a person's whole schedule, the button on their fiche lays one lock per timeslot.
 
 1. Open *Planning rules*, *Locks* tab (or lock from a person's fiche, a seat's panel, or the *Fragility* section of the Diagnostic's *Risks* tab).
 2. Before laying a lock, the screen counts the assignments it will freeze and leads to the day that shows them.

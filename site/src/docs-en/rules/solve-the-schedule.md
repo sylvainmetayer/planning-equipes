@@ -21,8 +21,8 @@ Two buttons, each with its sentence on the page, which says where the next solve
 
 | Button | What it does |
 | --- | --- |
-| "Calculate the schedule" | The full solve. Starts from the saved plan if there is one and tries to improve it; only the locks and the frozen past stay put. With a saved plan, it asks for confirmation and recalls where it starts from |
-| "Fix after a change" | Repairs only the seats in breach: it freezes what holds and recomputes only the reopened seats, in a few dozen seconds instead of several minutes. It first shows what changed: the count by family ("3 staff members, 1 stand, 2 timeslots") and the last lines of the history |
+| "Calculate the schedule" | The full solve. Starts from the saved plan if there is one and tries to improve it; only the locks and the past stay put. With a saved plan, it asks for confirmation and recalls where it starts from |
+| "Fix after a change" | Repairs only the seats in breach: it keeps what holds and recomputes only the reopened seats, in a few dozen seconds instead of several minutes. It first shows what changed: the count by family ("3 staff members, 1 stand, 2 timeslots") and the last lines of the history |
 
 **Starting over from scratch** is a box of the confirmation of "Calculate the schedule", unticked by default, offered only when a plan exists. Ticked, the solve drops what was gained; a second confirmation says so and lists the day reviews that will survive. After a late change, "Fix after a change" moves as few already-notified people as possible: once the schedule has been sent, each person moved costs the solve, and the summary says how many people the publication would notify.
 

@@ -36,7 +36,7 @@ export function buildGettingStartedSections(): HelpSection[] {
             $localize`:@@aide.start.step7:Lancer une résolution courte, lire l'onglet Problèmes du Diagnostic, corriger, puis relancer sur une durée longue. Ne changez qu'une chose à la fois entre deux essais.`,
             $localize`:@@aide.start.step8:Publier : seules les personnes dont l'emploi du temps a changé reçoivent un message. C'est aussi le seul moment où les agendas abonnés bougent.`,
             $localize`:@@aide.start.step9:Suivre les accusés de réception sur la page Animateurs : les envois de nuit de l'édition active relancent une fois les silencieux, et « Relancer » le fait à la main.`,
-            $localize`:@@aide.start.step10:Vérifier que la foire au planning est ouverte (elle l'est par défaut), puis la fermer quand le planning est figé. Le jour même, l'écran Aujourd'hui prend le relais.`,
+            $localize`:@@aide.start.step10:Vérifier que la foire au planning est ouverte (elle l'est par défaut), puis la fermer quand le planning ne doit plus bouger. Le jour même, l'écran Aujourd'hui prend le relais.`,
           ],
         },
         {
@@ -69,7 +69,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.theme:En haut à droite, un bouton fait tourner l'affichage entre automatique, clair et sombre. « Automatique » suit le réglage de votre appareil ; un choix explicite fige l'affichage sur ce navigateur.`,
+          text: $localize`:@@aide.start.theme:En haut à droite, un bouton fait tourner l'affichage entre automatique, clair et sombre. « Automatique » suit le réglage de votre appareil ; un choix explicite garde l'affichage sur ce navigateur.`,
         },
       ],
       links: [

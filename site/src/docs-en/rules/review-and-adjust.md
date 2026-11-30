@@ -39,7 +39,7 @@ Each day is **to review**, **reviewed** or **frozen**.
 
 1. On the Planning page, find the counter of what is left to look at (empty seats and breaks with no relay): it leads to the Diagnostic's problems.
 2. Click the day's state button ("To review", "Reviewed on…" or "Frozen"). A three-value control opens, with that day's prerequisites: hard breaches, empty seats, breaks with no relay, irreplaceable posts.
-3. Choose "Reviewed", even so if need be, with a comment, then "Save the state". "Frozen" asks for confirmation: the solve will no longer touch that day, and the review comment is kept.
+3. Choose "Reviewed", even so if need be, with a comment, then "Save the state". "Frozen" asks for confirmation: it sets a day lock, shown in *Planning rules*, *Locks* tab; the solve will no longer touch that day, and the review comment is kept.
 
 A reader sees the state with no button to change it; during a solve, the state cannot be changed (it rewrites its seats on finishing: wait for it or stop it). Progress shows on the *Calculate* tab ("3 days out of 12") and by a tick on each reviewed day of the mini-month.
 
@@ -51,7 +51,7 @@ A reader sees the state with no button to change it; during a solve, the state c
 | Reviewed | Someone reviewed it, nothing is frozen | It may recompute it, and it then goes back to to review |
 | Frozen | It carries a whole-day lock | It no longer touches it |
 
-Only your gesture freezes a day: reviewing it never freezes it ([locks](ajustements-et-verrous.md)). Removing the day lock makes it reviewed if it had been, to review otherwise. A frozen day counts as reviewed in the progress, even locked from the locks screen without having been reviewed. The edition's phase does not change the days' states.
+Only your gesture makes a day "Frozen": reviewing it never locks it ([locks](ajustements-et-verrous.md)). Removing the day lock makes it reviewed if it had been, to review otherwise. A frozen day counts as reviewed in the progress, even locked from the locks screen without having been reviewed. The edition's phase does not change the days' states.
 
 ### When a new solve removes a review
 

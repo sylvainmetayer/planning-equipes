@@ -112,7 +112,7 @@ export function buildReferenceDataSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.phase.lever:Un champ figé s'affiche en lecture seule, avec un cadenas et la date de la phase ; la confirmation d'un déblocage rappelle si le planning est déjà publié. Les changements de phase figurent dans l'Historique des actions. La phase n'est pas le verrouillage : le verrou fige des affectations d'un planning calculé, la phase fige les fiches dont il est calculé. Une édition dupliquée repart en Préparation.`,
+          text: $localize`:@@aide.phase.lever:Un champ figé s'affiche en lecture seule, avec un cadenas et la date de la phase ; la confirmation d'un déblocage rappelle si le planning est déjà publié. Les changements de phase figurent dans l'Historique des actions. La phase n'est pas un verrou : un verrou conserve des affectations d'un planning calculé, la phase fige les fiches dont il est calculé. Une édition dupliquée repart en Préparation.`,
         },
       ],
       links: [

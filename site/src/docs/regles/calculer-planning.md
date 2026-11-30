@@ -18,8 +18,8 @@ Deux boutons, chacun avec sa phrase sur la page, qui annonce d'où partira le pr
 
 | Bouton | Ce qu'il fait |
 | --- | --- |
-| « Calculer le planning » | Le calcul complet. Repart du plan enregistré s'il existe et cherche à l'améliorer ; seuls les verrouillages et le passé figé ne bougent pas. Avec un plan enregistré, il demande confirmation en rappelant d'où il part |
-| « Corriger après un changement » | Répare les seuls sièges en écart : il fige ce qui tient et ne recalcule que les postes rouverts, en quelques dizaines de secondes au lieu de plusieurs minutes. Il montre d'abord ce qui a changé : le compte par famille (« 3 animateurs, 1 stand, 2 créneaux ») et les dernières lignes de l'historique |
+| « Calculer le planning » | Le calcul complet. Repart du plan enregistré s'il existe et cherche à l'améliorer ; seuls les verrouillages et le passé ne bougent pas. Avec un plan enregistré, il demande confirmation en rappelant d'où il part |
+| « Corriger après un changement » | Répare les seuls sièges en écart : il garde ce qui tient et ne recalcule que les postes rouverts, en quelques dizaines de secondes au lieu de plusieurs minutes. Il montre d'abord ce qui a changé : le compte par famille (« 3 animateurs, 1 stand, 2 créneaux ») et les dernières lignes de l'historique |
 
 **Recommencer de zéro** est une case de la confirmation de « Calculer le planning », décochée par défaut, proposée seulement quand un plan existe. Cochée, le calcul abandonne l'acquis ; une seconde confirmation le dit et liste les relectures de journées qui survivront. Après un changement tardif, « Corriger après un changement » bouge le minimum de gens déjà prévenus : une fois le planning envoyé, chaque personne déplacée coûte au calcul, et le récapitulatif dit combien la publication préviendrait.
 

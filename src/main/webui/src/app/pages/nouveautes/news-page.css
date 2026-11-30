@@ -70,7 +70,7 @@
 
 .news-entry {
   display: grid;
-  grid-template-columns: 4.5rem minmax(6rem, max-content) 1fr;
+  grid-template-columns: 4.5rem 1fr;
   gap: 0.75rem;
   align-items: baseline;
   padding: 0.25rem 0;
@@ -80,30 +80,4 @@
 .news-entry-date {
   color: var(--mat-sys-on-surface-variant);
   font-variant-numeric: tabular-nums;
-}
-
-/* The commit's scope: which part of the application the line is about. */
-.news-scope {
-  justify-self: start;
-  padding: 0 0.375rem;
-  border-radius: 0.5rem;
-  background: var(--mat-sys-surface-container-highest);
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-label-small);
-}
-
-/* A line with no scope keeps the wording in the third column, aligned with its
-   neighbours: the sentence is what the eye follows down the list. */
-.news-entry .news-summary {
-  grid-column: 3;
-}
-
-@media (max-width: 700px) {
-  .news-entry {
-    grid-template-columns: 4.5rem 1fr;
-  }
-
-  .news-entry .news-summary {
-    grid-column: 2;
-  }
 }
