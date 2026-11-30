@@ -11,6 +11,16 @@ Chaque route ouverte à Internet porte un plafond posé par l'application : code
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Codes non utilisés tolérés par animateur et par fenêtre |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Durée de la fenêtre, calée sur la validité d'un code |
 
+## Les messages de l'organisation à l'équipe
+
+Écrire à toute l'équipe est la seule action de l'organisation qui envoie du texte libre à des dizaines de personnes sans relecture : un mauvais périmètre ou une boucle sur l'API se paie en boîtes de réception. Deux plafonds, qui répondent `409` avec la raison : le nombre de personnes d'un message, et le nombre de messages qu'une édition envoie sur la fenêtre. Une demande refusée n'est pas comptée, et un double clic sur « Envoyer » ne part qu'une fois.
+
+| Variable | Défaut | Usage |
+| --- | --- | --- |
+| `MESSAGE_EQUIPE_MAX_DESTINATAIRES` | `500` | Personnes atteintes par un seul message |
+| `MESSAGE_EQUIPE_MAX_ENVOIS` | `6` | Messages par édition et par fenêtre |
+| `MESSAGE_EQUIPE_FENETRE` | `PT1H` | Durée de la fenêtre |
+
 ## Débit des écritures de l'espace
 
 L'espace est ouvert sur Internet avec une URL pour tout justificatif, et trois routes y écrivent : les déclarations de disponibilités (`POST …/disponibilites`), les demandes de covoiturage (`…/covoiturage`) et le signalement d'un empêchement (`…/signalements`, ouvert **toute l'édition**, collecte et foire fermées comprises, chaque envoi écrivant à l'organisation). Deux bornes qui ne se remplacent pas :

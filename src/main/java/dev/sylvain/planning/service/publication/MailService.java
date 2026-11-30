@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -63,6 +64,9 @@ public class MailService {
      * {@code envoi_mail}, which records sends under this template.
      */
     public static final String AVAILABILITY_INVITATION = "mail/invitation-declaration";
+
+    /** The organisation's free message to the team; public for the same reason as the invitation. */
+    public static final String TEAM_MESSAGE = "mail/message-equipe";
 
     private static final String TEST_MAIL = "mail/test";
     private static final String ACCOUNT_LINK = "mail/compte-lien";
@@ -337,6 +341,50 @@ public class MailService {
     public void sendRelanceConfirmation(String animateurId, String emailAnimateur, String prenom, String lienEspace) {
         MailContent content = RelanceConfirmationMail.render(templates, productName, prenom, lienEspace);
         metrics.send(mailer, RelanceConfirmationMail.TEMPLATE, templates.toMail(emailAnimateur, content), animateurId);
+    }
+
+    /**
+     * Writes the organisation's own words to one animateur (« les portes ouvrent
+     * à 8 h 30 »). The text is free and leaves as typed, escaped in the HTML part;
+     * it is rendered into the mail and kept nowhere else: {@code envoi_mail}
+     * records the outcome of the send, never what it said.
+     *
+     * <p>An explicit send of an organiser: a failure <b>propagates</b>, and
+     * {@code MessageEquipeService} reports who could not be reached.</p>
+     *
+     * @param objet the organiser's subject, on one line
+     * @param texte the text, paragraphs separated by a blank line
+     */
+    @RequiresActiveEdition
+    public void sendTeamMessage(
+            String animateurId, String emailAnimateur, String prenom, String objet, String texte, String lienEspace) {
+        MailContent content = templates.render(
+                TEAM_MESSAGE,
+                productName.subject(objet),
+                MailTemplates.values(
+                        KEY_PRENOM,
+                        blankToNull(prenom),
+                        "objet",
+                        objet,
+                        "texte",
+                        texte,
+                        "paragraphes",
+                        paragraphs(texte),
+                        "lienEspace",
+                        blankToNull(lienEspace)));
+        metrics.send(mailer, TEAM_MESSAGE, templates.toMail(emailAnimateur, content), animateurId);
+    }
+
+    /** The text cut at its blank lines, each paragraph into its lines: what the HTML part lays out. */
+    static List<List<String>> paragraphs(String texte) {
+        List<List<String>> paragraphs = new ArrayList<>();
+        for (String bloc : texte.replace("\r\n", "\n").split("\n[ \t]*\n")) {
+            List<String> lines = bloc.strip().lines().map(String::strip).toList();
+            if (!lines.isEmpty()) {
+                paragraphs.add(lines);
+            }
+        }
+        return paragraphs;
     }
 
     /**

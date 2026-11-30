@@ -3406,6 +3406,69 @@ export interface EspaceAnimateurView {
    * message is waiting for me.
    */
   mailAnnonce: MailAnnonceView | null;
+  /** The words the organisation left on top of every espace; `null` when none is on show. */
+  motOrganisation: OrganisationWord | null;
+}
+
+/** What a message of the organisation to the team is addressed to. */
+export type TeamMessageScope = 'TOUS' | 'JOUR' | 'STAND' | 'SILENCIEUX' | 'CATEGORIE';
+
+/** A person a message reaches: an id to act on and a name to read. */
+export interface TeamMessagePerson {
+  animateurId: string;
+  nomAffiche: string;
+  aEmail: boolean;
+}
+
+/** Who a scope reaches — the count to confirm, and the people behind it. */
+export interface TeamMessagePreview {
+  nombre: number;
+  sansEmail: number;
+  destinataires: TeamMessagePerson[];
+}
+
+/**
+ * The send: the count confirmed (`nombreAttendu`) must still be the selection's,
+ * and `cle`, drawn for this send, makes a second click a refusal.
+ */
+export interface TeamMessageRequest {
+  cle: string;
+  perimetre: TeamMessageScope;
+  valeur?: string | null;
+  objet: string;
+  texte: string;
+  nombreAttendu: number;
+  /** The last day the words stay on top of everybody's espace; absent, they are not shown there. */
+  afficherJusquau?: string | null;
+}
+
+/** How a send went. */
+export interface TeamMessageReport {
+  id: number;
+  destinataires: number;
+  envoyes: number;
+  sansEmail: TeamMessagePerson[];
+  echecs: TeamMessagePerson[];
+}
+
+/** One line of the journal of the sends: when, to which scope, how it went — never what was said. */
+export interface TeamMessageLogEntry {
+  id: number;
+  envoyeLe: string;
+  perimetre: TeamMessageScope;
+  valeur: string | null;
+  destinataires: number;
+  envoyes: number | null;
+  sansEmail: number | null;
+  echecs: number | null;
+  motJusquAu: string | null;
+}
+
+/** The words of the organisation, kept on top of the espace until their last day. */
+export interface OrganisationWord {
+  objet: string;
+  texte: string;
+  jusquAu: string;
 }
 
 /** The hour the message of the published plan leaves at, an instant read in the instance's zone. */

@@ -279,7 +279,7 @@ public sealed interface Notification {
      * A batch of mails left with failures: how many, out of how many, and which
      * template — never an address nor a name.
      *
-     * @param modele the batch: {@code publication} or {@code relance}
+     * @param modele the batch: {@code publication}, {@code relance} or {@code message}
      */
     /** One vacation of a stand as a responsable de stand's mail words it; names only when the view showed them. */
     record AvisVacation(String libelle, String detail) {}
