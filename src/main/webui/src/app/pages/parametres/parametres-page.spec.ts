@@ -101,6 +101,7 @@ describe('ParametresPage rendering', () => {
     ],
     directoryError: null,
     alertRecipientMissing: false,
+    encrypted: false,
     manualRunning: false,
     manualRun: { attemptedAt: null, succeeded: false, file: null, message: null },
     manualFile: null,
@@ -468,6 +469,14 @@ describe('ParametresPage rendering', () => {
       sauvegarde: { ...SAUVEGARDE, alertRecipientMissing: true },
     });
     expect(text(carte('Sauvegarde automatique'))).toContain('MAIL_ADMIN');
+  });
+
+  it('says whether the copies are encrypted', async () => {
+    await rendre({ onglet: 'Instance' });
+    expect(text(carte('Sauvegarde automatique'))).toContain('Copies non chiffrées');
+
+    await rendre({ onglet: 'Instance', sauvegarde: { ...SAUVEGARDE, encrypted: true } });
+    expect(text(carte('Sauvegarde automatique'))).toContain('Copies chiffrées');
   });
 
   it('says nothing about alerts when an admin address will receive them', async () => {

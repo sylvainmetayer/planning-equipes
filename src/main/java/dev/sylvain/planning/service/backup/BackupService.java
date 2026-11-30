@@ -13,6 +13,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -310,7 +311,10 @@ public class BackupService {
         BackupStore store = new BackupStore(directory);
         try {
             store.prepare();
-            Path dump = store.publishManual(pgDump::dumpTo);
+            Optional<BackupCipher> cipher = configuration.cipher();
+            Path dump = store.publishManual(
+                    cipher.isPresent(),
+                    cipher.isPresent() ? partial -> writeEncrypted(cipher.get(), partial) : pgDump::dumpTo);
             LOG.infof("Manual database backup written to %s", dump);
             manualRun.set(new BackupRun(attemptedAt, true, dump.getFileName().toString(), null));
         } catch (IOException | RuntimeException e) {
@@ -333,7 +337,12 @@ public class BackupService {
         BackupRun outcome;
         try {
             store.prepare();
-            Path dump = store.publish(LocalDateTime.ofInstant(attemptedAt, zoneId()), pgDump::dumpTo);
+            Optional<BackupCipher> cipher = configuration.cipher();
+            // With a key the dump never exists in clear on disk: pg_dump's output is encrypted on its way to the file.
+            Path dump = store.publish(
+                    LocalDateTime.ofInstant(attemptedAt, zoneId()),
+                    cipher.isPresent(),
+                    cipher.isPresent() ? partial -> writeEncrypted(cipher.get(), partial) : pgDump::dumpTo);
             List<String> deleted = store.rotate(configuration.retention());
             String name = dump.getFileName().toString();
             LOG.infof("Database backup written to %s (%d older dump(s) removed)", dump, deleted.size());
@@ -350,6 +359,12 @@ public class BackupService {
             metrics.attempted(false, Duration.ofNanos(System.nanoTime() - started));
         }
         return new Attempt(outcome, recordOutcome(outcome));
+    }
+
+    private void writeEncrypted(BackupCipher cipher, Path partial) throws IOException {
+        try (OutputStream sink = cipher.encrypt(Files.newOutputStream(partial))) {
+            pgDump.dumpTo(sink);
+        }
     }
 
     /**
@@ -448,6 +463,7 @@ public class BackupService {
                 files,
                 directoryError,
                 directory.isPresent() && adminAddress.resolue().isEmpty(),
+                configuration.cipher().isPresent(),
                 manualInFlight,
                 manualRun.get(),
                 manualFile);

@@ -87,6 +87,9 @@ services:
       # Sauvegarde de nuit : le répertoire monté ci-dessous. Vider BACKUP_DIR
       # désactive la fonctionnalité. Voir site/src/docs/installer/sauvegarde-et-restauration.md.
       BACKUP_DIR: ${BACKUP_DIR-/backup}
+      # Clé DÉDIÉE des sauvegardes (openssl rand -base64 32) : posée, chaque dump est chiffré
+      # avant d'atteindre le disque. La perdre rend les sauvegardes chiffrées illisibles.
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
       TZ: ${TZ:-Europe/Paris}
     volumes:
       # Un répertoire de l'hôte, à côté de ce fichier, comme sur le déploiement

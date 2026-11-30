@@ -36,7 +36,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
   `ADMIN_LOCAL_SECOURS=false`), ou `OIDC_CLIENT_SECRET` fait moins de 32
   caractères quand OIDC est actif ;
 - un webhook ou un second facteur par application existe et `INSTANCE_SECRET_KEY` est absente ou n'ouvre pas son secret ;
-- `BACKUP_RETENTION` sort de 1 à 30, `SOLVER_SECONDS_LIMIT_MAX` est sous
+- `BACKUP_ENCRYPTION_KEY` est posée mais n'est pas du base64 de 32 octets, `BACKUP_RETENTION` sort de 1 à 30, `SOLVER_SECONDS_LIMIT_MAX` est sous
   `SOLVER_SECONDS_LIMIT` (900 par défaut) ;
 - une entrée de `CONNEXION_PROXYS_FIABLES` ou de `WEBHOOKS_RESEAUX_AUTORISES`
   est mal formée ;
@@ -179,6 +179,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `BACKUP_DIR` | *(vide)* | Répertoire où la sauvegarde de nuit écrit ses `pg_dump` ; vide : sauvegarde désactivée (`/backup` dans le compose de production) |
 | `BACKUP_RETENTION` | `10` | Nombre de sauvegardes conservées, de 1 à 30 ; hors bornes, démarrage refusé |
 | `BACKUP_CRON` | `0 0 4 * * ?` | Horaire de la sauvegarde (expression cron) |
+| `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé **dédiée** de chiffrement des sauvegardes (32 octets en base64, `openssl rand -base64 32`), distincte de `INSTANCE_SECRET_KEY`. Posée, chaque dump est chiffré avant d'atteindre le disque (`.dump.enc`) ; vide, il est écrit en clair, avec un avertissement au démarrage ; mal formée, démarrage refusé. **Clé perdue, sauvegardes chiffrées perdues** : voir [sauvegarder et restaurer](sauvegarde-et-restauration.md#chiffrer-les-sauvegardes) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel se lit cet horaire |
 | `PG_DUMP` | `pg_dump` | Binaire `pg_dump` à lancer |
 | `BACKUP_TIMEOUT` | `PT30M` | Temps accordé à un dump |

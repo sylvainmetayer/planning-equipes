@@ -1236,6 +1236,7 @@ service.backup.BackupState.configured
 service.backup.BackupState.cron
 service.backup.BackupState.directory
 service.backup.BackupState.directoryError
+service.backup.BackupState.encrypted
 service.backup.BackupState.files
 service.backup.BackupState.lastRun
 service.backup.BackupState.manualFile

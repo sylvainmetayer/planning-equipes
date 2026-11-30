@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 /**
  * Everything the automatic backup reads from the deployment: where the dumps
@@ -37,6 +38,7 @@ public class BackupConfiguration {
     private final String zone;
     private final String pgDump;
     private final Duration timeout;
+    private final Optional<BackupCipher> cipher;
 
     @Inject
     public BackupConfiguration(
@@ -45,18 +47,34 @@ public class BackupConfiguration {
             @ConfigProperty(name = "planning.backup.cron", defaultValue = "0 0 4 * * ?") String cron,
             @ConfigProperty(name = "planning.backup.zone", defaultValue = "Europe/Paris") String zone,
             @ConfigProperty(name = "planning.backup.pg-dump", defaultValue = "pg_dump") String pgDump,
-            @ConfigProperty(name = "planning.backup.timeout", defaultValue = "PT30M") Duration timeout) {
+            @ConfigProperty(name = "planning.backup.timeout", defaultValue = "PT30M") Duration timeout,
+            @ConfigProperty(name = "planning.backup.encryption-key") Optional<String> encryptionKey) {
         this.directory = directory;
         this.retention = retention;
         this.cron = cron;
         this.zone = zone;
         this.pgDump = pgDump;
         this.timeout = timeout;
+        // Read here, not at the first dump: a key of the wrong length refuses the boot instead of
+        // failing every night, and the value is never kept beyond the cipher.
+        this.cipher = encryptionKey
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(BackupCipher::withKey);
     }
 
     /** Fails the boot rather than let a nonsensical retention decide what gets deleted. */
     void validate(@Observes StartupEvent startup) {
         checkRetention(retention);
+    }
+
+    /** Said once: dumps hold minors' data, and without the key they are written as they come. */
+    void warnWhenNotEncrypted(@Observes StartupEvent startup) {
+        if (configured() && cipher.isEmpty()) {
+            Logger.getLogger(BackupConfiguration.class)
+                    .warn("Backups are written unencrypted: set BACKUP_ENCRYPTION_KEY (openssl rand -base64 32)"
+                            + " to encrypt them, and keep that key apart from the backups");
+        }
     }
 
     static void checkRetention(int retention) {
@@ -73,6 +91,11 @@ public class BackupConfiguration {
 
     public Optional<Path> targetDirectory() {
         return directory.map(String::trim).filter(value -> !value.isEmpty()).map(Path::of);
+    }
+
+    /** The cipher of the dumps, empty when no {@code BACKUP_ENCRYPTION_KEY} is set. */
+    public Optional<BackupCipher> cipher() {
+        return cipher;
     }
 
     public int retention() {

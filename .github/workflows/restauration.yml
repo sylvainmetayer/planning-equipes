@@ -81,6 +81,7 @@ jobs:
           DB_PASSWORD=$(openssl rand -hex 16)
           ADMIN_PASSWORD=$(openssl rand -hex 16)
           SESSION_ENCRYPTION_KEY=$(openssl rand -hex 16)
+          BACKUP_ENCRYPTION_KEY=$(openssl rand -base64 32)
           PUBLIC_URL=http://localhost:8080
           MAIL_HOST=localhost
           MAIL_FROM=ci@localhost
@@ -97,6 +98,9 @@ jobs:
           psql "CREATE TABLE restauration_ci (etat text); INSERT INTO restauration_ci VALUES ('avant')"
           $COMPOSE exec -T postgres pg_dump -U festival -d festival --format=custom \
             | $COMPOSE run --rm --no-deps -T --entrypoint bash app -c 'cat > "$BACKUP_DIR/planning-20260101-040000.dump"'
+          # The same dump, encrypted by the application's own program: what the nightly run writes with a key.
+          $COMPOSE exec -T postgres pg_dump -U festival -d festival --format=custom \
+            | $COMPOSE run --rm --no-deps -T --entrypoint bash app -c 'java -cp "/app/app/*" dev.sylvain.planning.service.backup.BackupCipher encrypt > "$BACKUP_DIR/planning-20260102-040000.dump.enc"'
           psql "DELETE FROM restauration_ci; INSERT INTO restauration_ci VALUES ('apres')"
 
       - name: A file that is not a dump is refused before anything stops
@@ -129,6 +133,17 @@ jobs:
           test "$($COMPOSE exec -T postgres psql -U festival -d festival -tAc 'SELECT etat FROM restauration_ci')" = apres
           test -z "$(docker ps -aq --filter name=planning-essai-restauration)"
 
+      - name: An encrypted dump is tried with its key, and refused with another before anything stops
+        run: |
+          scripts/restaurer.sh --essai --oui planning-20260102-040000.dump.enc | tee essai-chiffre.log
+          grep -q "déchiffré et authentifié" essai-chiffre.log
+          grep -q "restauré en" essai-chiffre.log
+          demarre="$(docker inspect --format '{{.State.StartedAt}}' "$($COMPOSE ps -q app)")"
+          if BACKUP_ENCRYPTION_KEY="$(openssl rand -base64 32)" scripts/restaurer.sh --oui planning-20260102-040000.dump.enc; then
+            echo "::error::un dump chiffré a été restauré avec une mauvaise clé"; exit 1
+          fi
+          test "$(docker inspect --format '{{.State.StartedAt}}' "$($COMPOSE ps -q app)")" = "$demarre"
+
       # A dump that passes every check and still fails halfway through
       # pg_restore: it grants a privilege to a role dropped after it was taken,
       # and that GRANT comes last, once every table is loaded. The script must
@@ -160,11 +175,19 @@ jobs:
       - name: Restore
         run: scripts/restaurer.sh --oui planning-20260101-040000.dump
 
+      # The key is set in this stack: the safety dump of a restore is encrypted too.
+      - name: Restore an encrypted dump
+        run: |
+          psql() { local sql="$1"; $COMPOSE exec -T postgres psql -U festival -d festival -v ON_ERROR_STOP=1 -tAc "$sql"; }
+          psql "UPDATE restauration_ci SET etat = 'apres'"
+          scripts/restaurer.sh --oui planning-20260102-040000.dump.enc
+          test "$(psql 'SELECT etat FROM restauration_ci')" = avant
+
       - name: Check the restored state
         run: |
           test "$($COMPOSE exec -T postgres psql -U festival -d festival -tAc 'SELECT etat FROM restauration_ci')" = avant
           $COMPOSE run --rm --no-deps -T --entrypoint bash app -c 'ls "$BACKUP_DIR"' | tee sauvegardes.txt
-          grep -q '^planning-avant-restauration-.*\.dump$' sauvegardes.txt
+          grep -q '^planning-avant-restauration-.*\.dump\.enc$' sauvegardes.txt
           test "$(docker inspect --format '{{.State.Health.Status}}' "$($COMPOSE ps -q app)")" = healthy
 
       - name: Logs on failure

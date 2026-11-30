@@ -27,8 +27,36 @@ class BackupStoreTest {
 
     @Test
     void namesADumpAfterTheInstantItWasTaken() {
-        assertThat(BackupStore.fileName(LocalDateTime.of(2026, 3, 8, 4, 0, 0)))
+        assertThat(BackupStore.fileName(LocalDateTime.of(2026, 3, 8, 4, 0, 0), false))
                 .isEqualTo("planning-20260308-040000.dump");
+        assertThat(BackupStore.fileName(LocalDateTime.of(2026, 3, 8, 4, 0, 0), true))
+                .isEqualTo("planning-20260308-040000.dump.enc");
+    }
+
+    /** Switching the key on must not orphan the copies of before, nor the other way round. */
+    @Test
+    void rotatesEncryptedAndPlainDumpsTogether() throws IOException {
+        seed(
+                "planning-20260301-040000.dump",
+                "planning-20260302-040000.dump.enc",
+                "planning-20260303-040000.dump.enc",
+                "planning-20260304-040000.dump",
+                "planning-20260304-040000.dump.enc.part",
+                "planning-20260305-040000.dump.enc.bak",
+                "planning-avant-migration.dump.enc");
+
+        List<String> deleted = new BackupStore(directory).rotate(2);
+
+        assertThat(deleted).containsExactly("planning-20260302-040000.dump.enc", "planning-20260301-040000.dump");
+        assertThat(names())
+                .containsExactlyInAnyOrder(
+                        "planning-20260303-040000.dump.enc",
+                        "planning-20260304-040000.dump",
+                        "planning-20260304-040000.dump.enc.part",
+                        "planning-20260305-040000.dump.enc.bak",
+                        "planning-avant-migration.dump.enc");
+        assertThat(BackupStore.takenAt("planning-20260303-040000.dump.enc"))
+                .contains(LocalDateTime.of(2026, 3, 3, 4, 0, 0));
     }
 
     @Test
@@ -87,8 +115,8 @@ class BackupStoreTest {
         BackupStore store = new BackupStore(directory);
         store.prepare();
 
-        Path published =
-                store.publish(LocalDateTime.of(2026, 3, 8, 4, 0, 0), target -> Files.writeString(target, "dump"));
+        Path published = store.publish(
+                LocalDateTime.of(2026, 3, 8, 4, 0, 0), false, target -> Files.writeString(target, "dump"));
 
         assertThat(published).hasFileName("planning-20260308-040000.dump").hasContent("dump");
         assertThat(names()).containsExactly("planning-20260308-040000.dump");
@@ -104,7 +132,7 @@ class BackupStoreTest {
         BackupStore store = new BackupStore(directory);
         store.prepare();
 
-        assertThatThrownBy(() -> store.publish(LocalDateTime.of(2026, 3, 8, 4, 0, 0), target -> {
+        assertThatThrownBy(() -> store.publish(LocalDateTime.of(2026, 3, 8, 4, 0, 0), false, target -> {
                     Files.writeString(target, "half a dump");
                     throw new IOException("pg_dump failed (exit 1)");
                 }))
@@ -142,5 +170,20 @@ class BackupStoreTest {
         try (Stream<Path> paths = Files.list(directory)) {
             return paths.map(path -> path.getFileName().toString()).sorted().toList();
         }
+    }
+
+    @Test
+    void aNewManualDumpRemovesTheOneOfTheOtherSuffix(@TempDir Path dir) throws IOException {
+        BackupStore store = new BackupStore(dir);
+        store.publishManual(false, target -> Files.writeString(target, "clear"));
+        store.publishManual(true, target -> Files.writeString(target, "enc"));
+
+        assertThat(dir.toFile().list()).containsExactly("planning-manuel.dump.enc");
+        assertThat(store.manual()).get().extracting(BackupFile::name).isEqualTo("planning-manuel.dump.enc");
+
+        store.publishManual(false, target -> Files.writeString(target, "clear"));
+
+        assertThat(dir.toFile().list()).containsExactly("planning-manuel.dump");
+        assertThat(store.list()).as("the rotation never counts a manual copy").isEmpty();
     }
 }

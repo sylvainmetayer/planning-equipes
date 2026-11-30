@@ -142,6 +142,14 @@
             <dl class="parametres-faits">
               <dt i18n="@@parametres.sauvegarde.emplacement">Dossier</dt>
               <dd>{{ etat.directory }}</dd>
+              <dt i18n="@@parametres.sauvegarde.chiffrement">Chiffrement</dt>
+              <dd>
+                @if (etat.encrypted) {
+                  <ng-container i18n="@@parametres.sauvegarde.chiffreeOui">Copies chiffrées</ng-container>
+                } @else {
+                  <ng-container i18n="@@parametres.sauvegarde.chiffreeNon">Copies non chiffrées : l'hébergeur peut poser BACKUP_ENCRYPTION_KEY</ng-container>
+                }
+              </dd>
               <dt i18n="@@parametres.sauvegarde.conservation">Copies conservées</dt>
               <dd i18n="@@parametres.sauvegarde.conservationValeur">{{ etat.retention }} sauvegardes, la plus ancienne étant effacée à chaque nouvelle</dd>
               @if (etat.nextRun) {

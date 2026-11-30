@@ -28,6 +28,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param alertRecipientMissing a backup is configured but {@code MAIL_ADMIN} is
  *                       empty: a failed night alerts nobody, only this
  *                       screen shows it
+ * @param encrypted      the dumps are written encrypted ({@code BACKUP_ENCRYPTION_KEY}
+ *                       is set); never says anything of the key itself
  */
 public record BackupState(
         boolean configured,
@@ -41,6 +43,7 @@ public record BackupState(
         List<BackupFile> files,
         @Schema(nullable = true) String directoryError,
         boolean alertRecipientMissing,
+        boolean encrypted,
         boolean manualRunning,
         BackupRun manualRun,
         @Schema(nullable = true) BackupFile manualFile) {}

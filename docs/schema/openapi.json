@@ -1447,6 +1447,9 @@
           "alertRecipientMissing" : {
             "type" : "boolean"
           },
+          "encrypted" : {
+            "type" : "boolean"
+          },
           "manualRunning" : {
             "type" : "boolean"
           },
@@ -1461,7 +1464,7 @@
             } ]
           }
         },
-        "required" : [ "configured", "directory", "active", "retention", "cron", "zone", "nextRun", "lastRun", "files", "directoryError", "alertRecipientMissing", "manualRunning", "manualRun", "manualFile" ]
+        "required" : [ "configured", "directory", "active", "retention", "cron", "zone", "nextRun", "lastRun", "files", "directoryError", "alertRecipientMissing", "encrypted", "manualRunning", "manualRun", "manualFile" ]
       },
       "BatchReport" : {
         "type" : "object",
