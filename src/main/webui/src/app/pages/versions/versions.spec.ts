@@ -94,7 +94,7 @@ describe('kpiSentence', () => {
     );
 
     expect(sentence).toContain('Tout est tenu.');
-    expect(sentence).toMatch(/190 places pourvues sur 200\./);
+    expect(sentence).toMatch(/190 sièges pourvus sur 200\./);
     expect(sentence).not.toMatch(/hard|medium|soft/);
   });
 
@@ -115,7 +115,7 @@ describe('eventLabel', () => {
       null,
     );
 
-    expect(eventLabel(solve)).toBe('Résolution terminée en 10 min');
+    expect(eventLabel(solve)).toBe('Calcul terminé en 10 min');
     expect(eventLabel(capture)).toBe('Avant canicule');
   });
 });

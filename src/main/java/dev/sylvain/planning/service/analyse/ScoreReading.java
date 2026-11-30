@@ -185,8 +185,8 @@ public final class ScoreReading {
             // With a hard rule switched off, « toutes » would vouch for a rule
             // nothing checked: said, and never in the colour of good news.
             String text = reminder.isEmpty()
-                    ? "Le planning respecte toutes les règles impératives."
-                    : "Le planning respecte les règles impératives vérifiées." + reminder;
+                    ? "Le planning respecte toutes les règles obligatoires."
+                    : "Le planning respecte les règles obligatoires vérifiées." + reminder;
             return new ScoreSentence(
                     ReadingSubject.VERDICT,
                     reminder.isEmpty() ? ReadingTone.OK : ReadingTone.ATTENTION,
@@ -198,14 +198,14 @@ public final class ScoreReading {
             return new ScoreSentence(
                     ReadingSubject.VERDICT,
                     ReadingTone.BLOQUANT,
-                    "Des règles impératives ne sont pas respectées : le planning ne devrait pas être publié en l'état."
+                    "Des règles obligatoires ne sont pas respectées : le planning ne devrait pas être publié en l'état."
                             + reminder,
                     List.of());
         }
         Rule heaviest = failing.getFirst();
         int n = failing.size();
         String start =
-                n == 1 ? "1 règle impérative n'est pas respectée" : n + " règles impératives ne sont pas respectées";
+                n == 1 ? "1 règle obligatoire n'est pas respectée" : n + " règles obligatoires ne sont pas respectées";
         String name = quote(heaviest.definition());
         String ecarts = count(heaviest.matchCount(), ECART);
         String detail = n == 1 ? " (" + name + ", " + ecarts + ")" : " (surtout " + name + ", " + ecarts + ")";
@@ -258,10 +258,10 @@ public final class ScoreReading {
 
     private static String otherHardReminder(int otherHard, boolean afterLegal) {
         if (otherHard == 1) {
-            return " 1 " + (afterLegal ? "autre " : "") + "règle impérative est désactivée pour cette"
+            return " 1 " + (afterLegal ? "autre " : "") + "règle obligatoire est désactivée pour cette"
                     + " édition : le verdict ne la vérifie pas.";
         }
-        return " " + otherHard + (afterLegal ? " autres" : "") + " règles impératives sont désactivées"
+        return " " + otherHard + (afterLegal ? " autres" : "") + " règles obligatoires sont désactivées"
                 + " pour cette édition : le verdict ne les vérifie pas.";
     }
 
@@ -283,7 +283,7 @@ public final class ScoreReading {
                                 .thenComparing(PivotEcarts.Cellule::cle))
                         .map(cell -> Map.entry(cell.cle(), Math.min(cell.ecarts(), empty)))
                         .findFirst();
-        String start = empty == 1 ? "1 place reste vide" : number(empty) + " places restent vides";
+        String start = empty == 1 ? "1 siège reste vide" : number(empty) + " sièges restent vides";
         ReadingTone tone = diagnostic.hardScore() < 0 ? ReadingTone.BLOQUANT : ReadingTone.ATTENTION;
         if (worst.isEmpty()) {
             return Optional.of(new ScoreSentence(ReadingSubject.COUVERTURE, tone, start + ".", List.of()));
@@ -368,7 +368,7 @@ public final class ScoreReading {
         }
         StringBuilder text = new StringBuilder(enumerate(points))
                 .append(medium + soft == 1 ? " vient" : " viennent")
-                .append(" de règles qu'aucune résolution ne fera bouger, faute de données");
+                .append(" de règles qu'aucun calcul ne fera bouger, faute de données");
         List<ReadingLink> links = new ArrayList<>();
         if (!floorRules.isEmpty()) {
             List<String> pieces = new ArrayList<>();
@@ -513,12 +513,12 @@ public final class ScoreReading {
         List<ReadingLink> links = new ArrayList<>();
         int emptyDelta = after.postesNonPourvus() - before.postesNonPourvus();
         if (emptyDelta != 0) {
-            pieces.add(number(Math.abs(emptyDelta)) + delta(emptyDelta, " place vide", " places vides"));
+            pieces.add(number(Math.abs(emptyDelta)) + delta(emptyDelta, " siège vide", " sièges vides"));
         }
         int hardDelta = failingHardRules(after) - failingHardRules(before);
         if (hardDelta != 0) {
             pieces.add(Math.abs(hardDelta)
-                    + delta(hardDelta, " règle impérative en défaut", " règles impératives en défaut"));
+                    + delta(hardDelta, " règle obligatoire en défaut", " règles obligatoires en défaut"));
         }
         RuleMoves moves = RuleMoves.between(matchesByRule(before, Niveau.MEDIUM), matchesByRule(after, Niveau.MEDIUM));
         if (moves.improved != null) {
@@ -536,7 +536,7 @@ public final class ScoreReading {
             return Optional.of(new ScoreSentence(
                     ReadingSubject.COMPARAISON,
                     tone,
-                    "Par rapport au plan précédent : ni les places vides, ni les règles impératives, ni les règles "
+                    "Par rapport au plan précédent : ni les sièges vides, ni les règles obligatoires, ni les règles "
                             + "d'organisation ne changent.",
                     List.of()));
         }

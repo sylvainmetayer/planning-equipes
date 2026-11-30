@@ -9,7 +9,7 @@
     <div class="solver-volumetry">
       <mat-card appearance="outlined" class="staffing-stat">
         <div class="staffing-stat-value">{{ stats().postesFiges }}</div>
-        <div class="staffing-stat-label" i18n="@@solver.incremental.stat.figes">Postes figés</div>
+        <div class="staffing-stat-label" i18n="@@solver.incremental.stat.figes">Sièges figés</div>
       </mat-card>
       <mat-card appearance="outlined" class="staffing-stat">
         <div class="staffing-stat-value">{{ stats().postesLiberes }}</div>
@@ -26,7 +26,7 @@
       @if ((stats().postesPasses ?? 0) > 0) {
         <mat-card appearance="outlined" class="staffing-stat">
           <div class="staffing-stat-value">{{ stats().postesPasses }}</div>
-          <div class="staffing-stat-label" i18n="@@solver.incremental.stat.passes">Postes passés, figés</div>
+          <div class="staffing-stat-label" i18n="@@solver.incremental.stat.passes">Sièges passés, figés</div>
         </mat-card>
       }
     </div>

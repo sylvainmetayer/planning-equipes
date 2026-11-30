@@ -33,7 +33,7 @@ La fiche d'un stand réunit aussi ses sièges après calcul et l'historique de s
 
 ## Ce que l'application vous signale à la saisie
 
-À la création comme à la modification, la saisie est enregistrée, puis un message signale ce qui mérite un second regard : une indisponibilité hors des dates de l'événement ou sur un jour sans créneau, une date de naissance qui rend l'animateur mineur pendant l'événement (le message dit à partir de quand il devient majeur), un créneau qu'aucun stand ouvert ne couvre. Si deux personnes ouvrent la même fiche, la seconde à enregistrer est prévenue que la fiche a bougé et choisit de recharger ou d'écraser en connaissance de cause : rien n'est écrasé en silence.
+À la création comme à la modification, la saisie est enregistrée, puis un message signale ce qui mérite un second regard : une indisponibilité hors des dates de l'événement ou sur un jour sans créneau, une date de naissance qui rend l'animateur mineur pendant l'événement (le message dit à partir de quand il devient majeur), un créneau qu'aucun stand ouvert ne couvre. Si deux personnes ouvrent la même fiche, la seconde à enregistrer est prévenue que la fiche a bougé et choisit d'actualiser ou d'écraser en connaissance de cause : rien n'est écrasé en silence.
 
 ## Changer de phase quand la préparation est terminée
 

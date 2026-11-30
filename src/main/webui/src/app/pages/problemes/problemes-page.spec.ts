@@ -53,7 +53,7 @@ const FEASIBILITY: FeasibilityReport = {
         {
           code: 'BAISSER_EFFECTIF',
           libelle: "Baisser l'effectif demandé",
-          explication: 'Moins de places ouvertes ce jour-là.',
+          explication: 'Moins de sièges à pourvoir ce jour-là.',
           route: '/stands',
           parametres: { edit: 'S1' },
         },

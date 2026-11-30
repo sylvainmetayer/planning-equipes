@@ -35,7 +35,7 @@ Un changement appliqué (depuis le panneau, l'écran Aujourd'hui ou un assistant
 Chaque journée est **à relire**, **relue** ou **figée**.
 
 1. Sur la page Planning, repérez le compteur de ce qu'il reste à regarder (sièges vides et pauses sans relais) : il mène aux problèmes du Diagnostic.
-2. Cliquez sur le bouton d'état de la journée (« À relire », « Relue le… » ou « Figée »). Un contrôle à trois valeurs s'ouvre, avec les prérequis de ce jour : écarts durs, sièges vides, pauses sans relais, postes irremplaçables.
+2. Cliquez sur le bouton d'état de la journée (« À relire », « Relue le… » ou « Figée »). Un contrôle à trois valeurs s'ouvre, avec les prérequis de ce jour : écarts aux règles obligatoires, sièges vides, pauses sans relais, sièges irremplaçables.
 3. Choisissez « Relue », éventuellement quand même, avec un commentaire, puis « Enregistrer l'état ». « Figée » demande une confirmation : elle pose un verrou de journée, visible dans *Règles du planning*, onglet *Verrouillages* ; le calcul ne touchera plus à cette journée, et le commentaire de relecture est gardé.
 
 Un lecteur voit l'état sans bouton pour le changer ; pendant un calcul, l'état ne se change pas (il réécrit ses sièges en se terminant : attendez sa fin ou arrêtez-le). L'avancement se lit dans l'onglet *Calculer* (« 3 journées sur 12 ») et par une coche sur chaque journée relue du mini-mois.
@@ -52,4 +52,4 @@ Seul votre geste rend une journée « Figée » : la relire ne la verrouille jam
 
 ### Quand un nouveau calcul retire une relecture
 
-Une relecture ne survit à une résolution que si sa journée n'a pas été recalculée. Une journée déjà entièrement travaillée, ou figée, garde la sienne. Une résolution partie du plan en place retire la relecture des journées où elle a déplacé un siège ou retiré une place relue ; « Recommencer de zéro » retire celle de toute journée recalculée, même retombée sur le même équipage.
+Une relecture ne survit à un calcul que si sa journée n'a pas été recalculée. Une journée déjà entièrement travaillée, ou figée, garde la sienne. Un calcul parti du plan en place retire la relecture des journées où elle a déplacé un siège ou retiré une place relue ; « Recommencer de zéro » retire celle de toute journée recalculée, même retombée sur le même équipage.

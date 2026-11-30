@@ -146,9 +146,9 @@ export function libelleColonne(colonne: string): string {
     case 'heuresJourFerie':
       return $localize`:@@equite.column.heuresJourFerie:Jours fériés`;
     case 'postes':
-      return $localize`:@@equite.column.postes:Postes`;
+      return $localize`:@@equite.column.postes:Sièges`;
     case 'postesPenibles':
-      return $localize`:@@equite.column.postesPenibles:Postes pénibles`;
+      return $localize`:@@equite.column.postesPenibles:Sièges pénibles`;
     case 'standsDistincts':
       return $localize`:@@equite.column.standsDistincts:Stands`;
     case 'typologiesDistinctes':
@@ -173,11 +173,11 @@ export function libelleColonne(colonne: string): string {
 /** What the header's tooltip says about the solver: measured by which rule, and whether it is on. */
 export function libelleSolveur(contrainte: ColonneSolveur | undefined): string {
   if (!contrainte) {
-    return $localize`:@@equite.solveur.nonMesuree:Colonne non prise en compte par le solveur`;
+    return $localize`:@@equite.solveur.nonMesuree:Colonne non prise en compte par le calcul`;
   }
   return contrainte.active
-    ? $localize`:@@equite.solveur.mesuree:Colonne prise en compte par le solveur (${contrainte.contrainte}:contrainte:)`
-    : $localize`:@@equite.solveur.desactivee:Colonne mesurée par le solveur, mais la règle ${contrainte.contrainte}:contrainte: est désactivée`;
+    ? $localize`:@@equite.solveur.mesuree:Colonne prise en compte par le calcul (${contrainte.contrainte}:contrainte:)`
+    : $localize`:@@equite.solveur.desactivee:Colonne mesurée par le calcul, mais la règle ${contrainte.contrainte}:contrainte: est désactivée`;
 }
 
 /* --------------------------- The « fiche » view ---------------------------- */

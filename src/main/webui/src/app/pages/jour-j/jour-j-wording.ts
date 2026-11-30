@@ -120,20 +120,20 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
     },
     {
       count: nouvelles,
-      none: () => $localize`:@@aujourdhui.compteur.nouvelles.aucune:aucune place vide nouvelle`,
+      none: () => $localize`:@@aujourdhui.compteur.nouvelles.aucune:aucun siège vide nouveau`,
       some: () =>
         nouvelles === 1
-          ? $localize`:@@aujourdhui.compteur.nouvelles.une:1 place vide nouvelle`
-          : $localize`:@@aujourdhui.compteur.nouvelles:${nouvelles}:count: places vides nouvelles`,
+          ? $localize`:@@aujourdhui.compteur.nouvelles.une:1 siège vide nouveau`
+          : $localize`:@@aujourdhui.compteur.nouvelles:${nouvelles}:count: sièges vides nouveaux`,
       at: { section: 'aujourdhui-nouveau' },
     },
     {
       count: connues,
-      none: () => $localize`:@@aujourdhui.compteur.connues.aucune:aucune place vide connue`,
+      none: () => $localize`:@@aujourdhui.compteur.connues.aucune:aucun siège vide connu`,
       some: () =>
         connues === 1
-          ? $localize`:@@aujourdhui.compteur.connues.une:1 place vide connue`
-          : $localize`:@@aujourdhui.compteur.connues:${connues}:count: places vides connues`,
+          ? $localize`:@@aujourdhui.compteur.connues.une:1 siège vide connu`
+          : $localize`:@@aujourdhui.compteur.connues:${connues}:count: sièges vides connus`,
       at: { section: 'aujourdhui-connues' },
     },
     {
@@ -273,9 +273,9 @@ export function alerteLibelle(alerte: MuralAlert): string {
   const bornes = plage(heureDe(alerte.start), heureDe(alerte.end));
   switch (alerte.type) {
     case 'NEW_EMPTY_SEATS':
-      return $localize`:@@aujourdhui.alerte.nouveaux:${alerte.standNom}:stand: · ${bornes}:bornes: : ${alerte.count}:count: place(s) vide(s) depuis ce matin`;
+      return $localize`:@@aujourdhui.alerte.nouveaux:${alerte.standNom}:stand: · ${bornes}:bornes: : ${alerte.count}:count: siège(s) vide(s) depuis ce matin`;
     case 'STARTING_SOON':
-      return $localize`:@@aujourdhui.alerte.bientot:${alerte.standNom}:stand: · commence à ${heureDe(alerte.start)}:heure: avec ${alerte.count}:count: place(s) vide(s)`;
+      return $localize`:@@aujourdhui.alerte.bientot:${alerte.standNom}:stand: · commence à ${heureDe(alerte.start)}:heure: avec ${alerte.count}:count: siège(s) vide(s)`;
     case 'BREAK_WITHOUT_RELAY':
       return $localize`:@@aujourdhui.alerte.pause:${alerte.standNom}:stand: · pause de ${alerte.nom ?? ''}:nom: sans relais, ${bornes}:bornes:`;
   }
@@ -376,7 +376,7 @@ export function nobodyForTheSeat(suggestions: SuggestionsReparation | null): str
   if (!suggestions || !aucuneSuggestion(suggestions) || hasUnseenCandidates(suggestions)) {
     return '';
   }
-  return $localize`:@@aujourdhui.suggestions.personne:Personne parmi les ${suggestions.candidatsEligibles}:eligibles: candidats éligibles ne peut tenir ce siège sans enfreindre une règle dure.`;
+  return $localize`:@@aujourdhui.suggestions.personne:Personne parmi les ${suggestions.candidatsEligibles}:eligibles: candidats éligibles ne peut tenir ce siège sans enfreindre une règle obligatoire.`;
 }
 
 /**
@@ -386,7 +386,7 @@ export function nobodyForTheSeat(suggestions: SuggestionsReparation | null): str
  */
 export function blocageDuPoste(poste: PosteAPourvoir): string {
   return poste.verrouille
-    ? $localize`:@@jourJ.poste.verrouille:Ce poste est verrouillé : levez le verrou avant d'y affecter quelqu'un.`
+    ? $localize`:@@jourJ.poste.verrouille:Ce siège est verrouillé : levez le verrou avant d'y affecter quelqu'un.`
     : '';
 }
 

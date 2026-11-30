@@ -52,7 +52,7 @@ class MailFinResolutionTest {
 
         assertThat(boite.getMailsSentTo(ADMIN)).hasSize(1);
         var mail = boite.getMailsSentTo(ADMIN).get(0);
-        assertThat(mail.getSubject()).contains("Résolution terminée");
+        assertThat(mail.getSubject()).contains("Calcul terminé");
         // The facts asked for, in sentences and not as a raw score: edition, feasibility.
         assertThat(mail.getText()).contains("Le calcul de « ").contains("est terminé");
         assertThat(mail.getText()).doesNotContain(job.getString("result.diagnostic.score"));

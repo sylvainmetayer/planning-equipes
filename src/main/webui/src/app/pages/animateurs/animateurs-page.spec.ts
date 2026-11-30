@@ -411,7 +411,7 @@ describe('AnimateursPage table', () => {
     const entetes = Array.from(racine().querySelectorAll('thead th')).map((cell) =>
       cell.textContent!.trim(),
     );
-    const colonne = entetes.findIndex((titre) => titre.startsWith('Postes'));
+    const colonne = entetes.findIndex((titre) => titre.startsWith('Sièges'));
     expect(colonne).toBeGreaterThan(0);
     expect(lignes().map((row) => row[colonne])).toEqual(['3', '0']);
   });

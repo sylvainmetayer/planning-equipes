@@ -240,7 +240,7 @@ class PlanSnapshotResourceTest {
                     .then()
                     .statusCode(409)
                     .body("id", equalTo(jobId))
-                    .body("message", containsString("résolution est en cours"));
+                    .body("message", containsString("calcul est en cours"));
             assertThat(affectationCount()).isEqualTo(avant);
         } finally {
             given().header("X-Edition-Id", "E1").when().post("/api/jobs/" + jobId + "/cancel");

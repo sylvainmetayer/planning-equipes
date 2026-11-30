@@ -29,7 +29,7 @@ class PlanningDiagnosticReadingTest {
         ScoreSentence verdict = new ScoreSentence(
                 ReadingSubject.VERDICT,
                 ReadingTone.OK,
-                "Le planning respecte toutes les règles impératives.",
+                "Le planning respecte toutes les règles obligatoires.",
                 List.of());
 
         assertThat(PlanningDiagnosticService.readingOrNothing(() -> List.of(verdict)))

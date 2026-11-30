@@ -443,7 +443,7 @@ export class StaffingPage implements OnInit {
     const cap = this.summary()?.joursConsecutifsMax;
     return cap
       ? $localize`:@@staffing.sequenceBound.cap:et au plus ${cap}:plafond: jours d'affilée`
-      : $localize`:@@staffing.sequenceBound.noCap:sans plafond de jours d'affilée en dur`;
+      : $localize`:@@staffing.sequenceBound.noCap:sans plafond obligatoire de jours d'affilée`;
   });
 
   /**
@@ -540,10 +540,10 @@ export class StaffingPage implements OnInit {
     }
     const duree = verification.dureeSecondes ?? 0;
     if (verification.realisable) {
-      return $localize`:@@staffing.verification.ok:Avec ${team}:equipe:, tous les sièges sont pourvus sans enfreindre aucune règle dure (calcul de ${duree}:duree: s).`;
+      return $localize`:@@staffing.verification.ok:Avec ${team}:equipe:, tous les sièges sont pourvus sans enfreindre aucune règle obligatoire (calcul de ${duree}:duree: s).`;
     }
     const vides = verification.siegesNonPourvus ?? 0;
-    return $localize`:@@staffing.verification.ko:Avec ${team}:equipe:, aucun plan complet trouvé en ${duree}:duree: s (${vides}:vides: sièges vides ou une règle dure enfreinte). Ce n'est pas une preuve : essayez avec davantage de monde ou plus de temps pour comparer.`;
+    return $localize`:@@staffing.verification.ko:Avec ${team}:equipe:, aucun plan complet trouvé en ${duree}:duree: s (${vides}:vides: sièges vides ou un écart à une règle obligatoire). Ce n'est pas une preuve : essayez avec plus de monde ou plus de temps.`;
   });
 
   /**

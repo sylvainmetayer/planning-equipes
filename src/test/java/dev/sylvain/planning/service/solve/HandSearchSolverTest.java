@@ -327,7 +327,7 @@ class HandSearchSolverTest {
 
         assertThatThrownBy(() -> solver.solve(loaded.problem()))
                 .isInstanceOf(HandSearchSolver.Failed.class)
-                .hasMessageContaining("Le moteur direct ne peut pas résoudre ce problème")
+                .hasMessageContaining("Le moteur direct ne peut pas calculer ce problème")
                 .hasMessageContaining("65 typologies de jeu proposées par un stand, pour 64 au plus");
     }
 

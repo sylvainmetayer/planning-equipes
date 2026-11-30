@@ -140,7 +140,7 @@ test.describe('modification concurrente, ligne par ligne', () => {
       await expect(conflit).toBeVisible();
       await expect(conflit).toContainText(IDS.bruno);
       await expect(conflit).toContainText('autre session');
-      await conflit.getByRole('button', { name: 'Recharger' }).click();
+      await conflit.getByRole('button', { name: 'Actualiser' }).click();
 
       await expect(page.getByRole('dialog')).toHaveCount(0);
       // Alice's row was written; Bruno's shows the other session's version.

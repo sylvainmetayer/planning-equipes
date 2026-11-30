@@ -37,7 +37,7 @@
           {{ regimeLabel(debut) }} ·
         }
         {{ fiche.animateur.email || '—' }} ·
-        <ng-container i18n="@@fiche.resume.postes">{{ fiche.affectations.length }} poste(s)</ng-container>
+        <ng-container i18n="@@fiche.resume.postes">{{ fiche.affectations.length }} siège(s)</ng-container>
         @if (hours(fiche); as heures) {
           · {{ heures | number: '1.0-1' }} h
         }
@@ -81,17 +81,6 @@
         <mat-icon>event</mat-icon>
         <ng-container i18n="@@fiche.action.ics">ICS</ng-container>
       </button>
-      @if (wholeLock()) {
-        <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="unlockAll()">
-          <mat-icon>lock_open</mat-icon>
-          <ng-container i18n="@@fiche.action.liberer">Libérer tout son planning</ng-container>
-        </button>
-      } @else {
-        <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="lockAll()">
-          <mat-icon>lock</mat-icon>
-          <ng-container i18n="@@fiche.action.verrouiller">Verrouiller tout son planning</ng-container>
-        </button>
-      }
       <button matButton="filled" type="button" [disabled]="editingLocked()" (click)="edit()">
         <mat-icon>edit</mat-icon>
         <ng-container i18n="@@fiche.edit">Modifier la fiche</ng-container>
@@ -185,7 +174,7 @@
         @if (strip().length === 0) {
           <p class="empty-hint" i18n="@@fiche.dispo.aucunJour">Aucun créneau : l'événement n'a pas encore de jours.</p>
         } @else {
-          <p class="empty-hint" i18n="@@fiche.dispo.aide">Un clic sur un jour : indisponible ou disponible, avec les postes touchés.</p>
+          <p class="empty-hint" i18n="@@fiche.dispo.aide">Un clic sur un jour l'ouvre ici, avec les sièges touchés ; « Indisponible ce jour » ou « Annuler l'absence » l'écrit.</p>
           <ul class="fiche-frise" i18n-aria-label="@@fiche.dispo.frise" aria-label="Jours de l'événement">
             @for (jour of strip(); track jour.date) {
               <li>
@@ -260,10 +249,10 @@
               </button>
             } @else {
               @if (jour.ahead.length + jour.locked.length + jour.started === 0) {
-                <p i18n="@@fiche.jour.aucunPoste">Aucun poste ce jour dans le planning enregistré.</p>
+                <p i18n="@@fiche.jour.aucunPoste">Aucun siège ce jour dans le planning enregistré.</p>
               } @else if (jour.ahead.length > 0) {
                 <p>
-                  <ng-container i18n="@@fiche.jour.postes">{{ jour.ahead.length }} poste(s) :</ng-container>
+                  <ng-container i18n="@@fiche.jour.postes">{{ jour.ahead.length }} siège(s) :</ng-container>
                   @for (seat of jour.ahead; track seat.posteId; let last = $last) {
                     {{ seatLabel(seat) }}@if (!last) {, }
                   }
@@ -272,14 +261,14 @@
               }
               @if (jour.locked.length > 0) {
                 <p class="empty-hint">
-                  <ng-container i18n="@@fiche.jour.verrouillesSiIndispo">{{ jour.locked.length }} poste(s) verrouillé(s), gardé(s) en place :</ng-container>
+                  <ng-container i18n="@@fiche.jour.verrouillesSiIndispo">{{ jour.locked.length }} siège(s) verrouillé(s), gardé(s) en place :</ng-container>
                   @for (seat of jour.locked; track seat.posteId; let last = $last) {
                     {{ seatLabel(seat) }}@if (!last) {, }
                   }
                 </p>
               }
               @if (jour.started > 0) {
-                <p class="empty-hint" i18n="@@fiche.jour.dejaCommences">{{ jour.started }} poste(s) déjà commencé(s) restent tels quels.</p>
+                <p class="empty-hint" i18n="@@fiche.jour.dejaCommences">{{ jour.started }} siège(s) déjà commencé(s) restent tels quels.</p>
               }
               <button matButton="filled" type="button" [disabled]="dayBusy() || editingLocked()" (click)="markDayOff(jour.date)">
                 <mat-icon>event_busy</mat-icon>
@@ -303,11 +292,24 @@
       <details class="fiche-section" id="fiche-section-timeline" [open]="isOpen('timeline')" (toggle)="onToggle('timeline', $event)">
         <summary><h2 i18n="@@fiche.section.planning">Planning</h2></summary>
         @if (!fiche.planCalcule) {
-          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'une résolution n'a pas été enregistrée.</p>
+          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'un calcul n'a pas été enregistré.</p>
         } @else {
           @if (fiche.affectations.length > 0) {
-            <p i18n="@@fiche.affectations.resume">{{ fiche.affectations.length }} poste(s), dont {{ upcoming() }} à venir ; ceux déjà commencés sont estompés.</p>
+            <p i18n="@@fiche.affectations.resume">{{ fiche.affectations.length }} siège(s), dont {{ upcoming() }} à venir ; ceux déjà commencés sont estompés.</p>
           }
+          <div class="card-actions">
+            @if (wholeLock()) {
+              <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="unlockAll()">
+                <mat-icon>lock_open</mat-icon>
+                <ng-container i18n="@@fiche.action.liberer">Déverrouiller tout son planning</ng-container>
+              </button>
+            } @else {
+              <button matButton="tonal" type="button" class="write-action" [disabled]="busy() !== null || editingLocked()" (click)="lockAll()">
+                <mat-icon>lock</mat-icon>
+                <ng-container i18n="@@fiche.action.verrouiller">Verrouiller tout son planning</ng-container>
+              </button>
+            }
+          </div>
           @if (isOpen('timeline')) {
             <app-animateur-timeline [animateurId]="fiche.animateur.id" [version]="planVersion()" />
           }
@@ -318,9 +320,9 @@
       <details class="fiche-section" id="fiche-section-equite" [open]="isOpen('equite')" (toggle)="onToggle('equite', $event)">
         <summary><h2 i18n="@@fiche.section.chargeEquite">Charge et équité</h2></summary>
         @if (!fiche.planCalcule) {
-          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'une résolution n'a pas été enregistrée.</p>
+          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'un calcul n'a pas été enregistré.</p>
         } @else if (!equityLine()) {
-          <p class="empty-hint" i18n="@@fiche.equite.nonAffecte">Aucun poste dans le planning enregistré : l'équité ne se mesure que sur les animateurs affectés.</p>
+          <p class="empty-hint" i18n="@@fiche.equite.nonAffecte">Aucun siège dans le planning enregistré : l'équité ne se mesure que sur les animateurs affectés.</p>
         } @else if (isOpen('equite')) {
           @let ligne = equityLine()!;
           <div class="fiche-equite-corps">
@@ -464,18 +466,18 @@
       <details class="fiche-section" id="fiche-section-fragilite" [open]="isOpen('fragilite')" (toggle)="onToggle('fragilite', $event)">
         <summary><h2 i18n="@@fiche.section.fragilite">Fragilité</h2></summary>
         @if (!fiche.planCalcule) {
-          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'une résolution n'a pas été enregistrée.</p>
+          <p class="empty-hint" i18n="@@fiche.aucunPlan">Aucun planning calculé : rien à lire tant qu'un calcul n'a pas été enregistré.</p>
         } @else if (!fiche.fragilite) {
-          <p class="empty-hint" i18n="@@fiche.fragilite.nonAffecte">Aucun poste : son départ ne découvrirait rien.</p>
+          <p class="empty-hint" i18n="@@fiche.fragilite.nonAffecte">Aucun siège : son départ ne découvrirait rien.</p>
         } @else {
           @let fragilite = fiche.fragilite;
           <p>
             <span [class]="severityClass(fragilite.severite)">{{ severityLabel(fragilite.severite) }}</span>
-            <ng-container i18n="@@fiche.fragilite.resume">{{ fragilite.postesEffondres }} poste(s) passeraient sous l'effectif, dont {{ fragilite.postesIrremplacables }} sans remplaçant ; seule personne compétente sur {{ fragilite.competencesRares }} créneau(x).</ng-container>
+            <ng-container i18n="@@fiche.fragilite.resume">{{ fragilite.postesEffondres }} siège(s) passeraient sous l'effectif, dont {{ fragilite.postesIrremplacables }} sans remplaçant ; seule personne compétente sur {{ fragilite.competencesRares }} créneau(x).</ng-container>
           </p>
           @if (fragilite.postes.length > 0) {
             <table class="fiche-table">
-              <caption class="visually-hidden" i18n="@@fiche.fragilite.caption">Postes qui passeraient sous l'effectif si cette personne se désistait</caption>
+              <caption class="visually-hidden" i18n="@@fiche.fragilite.caption">Sièges qui passeraient sous l'effectif si cette personne se désistait</caption>
               <thead>
                 <tr>
                   <th scope="col" i18n="@@fragilite.colonne.stand">Stand</th>
@@ -513,7 +515,7 @@
               </tbody>
             </table>
             @if (fragilite.postesNonDetailles > 0) {
-              <p class="empty-hint" i18n="@@fragilite.detail.reste">… et {{ fragilite.postesNonDetailles }} autres postes non détaillés.</p>
+              <p class="empty-hint" i18n="@@fragilite.detail.reste">… et {{ fragilite.postesNonDetailles }} autres sièges non détaillés.</p>
             }
           }
           @if (fiche.competencesRares.length > 0) {
@@ -550,7 +552,7 @@
                 ({{ fiche.confirmation!.confirmeLe | date: 'short' }})
               }
             } @else {
-              <span class="detail-muted" i18n="@@fiche.suivi.sansObjet">Sans objet : aucun poste sur le planning publié</span>
+              <span class="detail-muted" i18n="@@fiche.suivi.sansObjet">Sans objet : aucun siège sur le planning publié</span>
             }
           </dd>
           <dt i18n="@@fiche.suivi.dernierEnvoi">Dernier courriel</dt>

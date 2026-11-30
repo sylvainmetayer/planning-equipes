@@ -307,7 +307,7 @@ describe('« Chercher plus loin »', () => {
     ).toBe('');
     const verdict = nobodyForTheSeat(suggestions({ candidatsEligibles: 30, candidatsEvalues: 30 }));
     expect(verdict).toContain('30');
-    expect(verdict).toContain('règle dure');
+    expect(verdict).toContain('règle obligatoire');
   });
 });
 
@@ -382,11 +382,11 @@ describe('the header of a day on a phone', () => {
     const counters = dayCounters(etat({ echangesAArbitrer: 2 }), 1, 0);
 
     expect(counters.actifs).toEqual([
-      { libelle: '1 place vide nouvelle', section: 'aujourdhui-nouveau' },
+      { libelle: '1 siège vide nouveau', section: 'aujourdhui-nouveau' },
       { libelle: '2 échanges à arbitrer', lien: '/echanges' },
     ]);
     expect(counters.calme).toBe(
-      'Rien à signaler : aucun absent, aucune place vide connue, personne à prévenir',
+      'Rien à signaler : aucun absent, aucun siège vide connu, personne à prévenir',
     );
     expect(dayCounters(etat({ echangesAArbitrer: 1 }), 1, 1).calme).toContain('aucun absent');
   });

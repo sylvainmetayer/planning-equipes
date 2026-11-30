@@ -327,7 +327,7 @@ public final class BlockerPlaybook {
             actions.add(new ActionType(
                     CODE_ENTER_MISSING_DATA,
                     "Saisir la donnée manquante",
-                    "Cette règle pénalise presque tout faute de donnée : aucune résolution ne fera bouger ces"
+                    "Cette règle pénalise presque tout faute de donnée : aucun calcul ne fera bouger ces"
                             + " points, la saisie de la donnée le fera.",
                     floorLink,
                     Map.of()));
@@ -425,7 +425,7 @@ public final class BlockerPlaybook {
                 return new ActionType(
                         CODE_BENCH,
                         "Qui peut remplacer ?",
-                        "Le panneau du siège s'ouvre sur la place que cette personne tient : « Remplacer » y liste"
+                        "Le panneau du siège s'ouvre sur le siège que cette personne tient : « Remplacer » y liste"
                                 + " qui pourrait la reprendre.",
                         ROUTE_DAY,
                         params);
@@ -435,7 +435,7 @@ public final class BlockerPlaybook {
                 CODE_BENCH,
                 "Qui peut tenir ce siège ?",
                 "Le panneau du siège liste qui n'est de service nulle part sur ce créneau, ce qui l'empêche de"
-                        + " tenir la place, et place la personne choisie.",
+                        + " tenir le siège, et place la personne choisie.",
                 ROUTE_DAY,
                 params);
     }
@@ -461,7 +461,7 @@ public final class BlockerPlaybook {
         return new ActionType(
                 CODE_LOWER_STAFFING,
                 "Baisser l'effectif demandé",
-                "Moins de places ouvertes : la fiche du stand dit ses jours ouverts et ses postes avant tout calcul.",
+                "Moins de sièges à pourvoir : la fiche du stand dit ses jours ouverts et ses sièges avant tout calcul.",
                 ROUTE_STANDS,
                 params);
     }
@@ -513,8 +513,8 @@ public final class BlockerPlaybook {
         return new ActionType(
                 CODE_REPAIR,
                 "Proposer une réparation",
-                "Sur la Journée, un clic sur la place en cause ouvre « Pourquoi lui ? », qui propose qui peut la"
-                        + " reprendre sans écart dur.",
+                "Sur la Journée, un clic sur le siège en cause ouvre « Pourquoi lui ? », qui propose qui peut la"
+                        + " reprendre sans écart aux règles obligatoires.",
                 ROUTE_DAY,
                 params);
     }

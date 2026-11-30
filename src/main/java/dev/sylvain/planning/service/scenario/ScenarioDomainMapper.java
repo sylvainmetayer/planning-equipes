@@ -170,7 +170,7 @@ final class ScenarioDomainMapper {
             Creneau creneau = reference.creneauxParId().get(posteDto.creneauId());
             // A seat naming what the file does not define: a reference broken, often by a cut file.
             if (stand == null || creneau == null) {
-                throw new BusinessError.Invalid("Le poste " + posteDto.id() + " cite "
+                throw new BusinessError.Invalid("Le siège " + posteDto.id() + " cite "
                         + (stand == null
                                 ? "le stand « " + posteDto.standId() + " »"
                                 : "le créneau « " + posteDto.creneauId() + " »")

@@ -318,7 +318,7 @@ describe('ComparaisonPanel rendering', () => {
   it('warns that a volumetry gap is not a quality gap', async () => {
     await compareWith({ volumetriesDifferentes: true });
 
-    expect(text()).toContain("n'ont pas le même nombre de postes");
+    expect(text()).toContain("n'ont pas le même nombre de sièges");
   });
 
   it('warns when a snapshot predates the KPI and had to be recomputed', async () => {
@@ -361,7 +361,7 @@ describe('ComparaisonPanel rendering', () => {
             {
               sujet: 'VERDICT',
               niveau: 'OK',
-              texte: 'Le planning respecte toutes les règles impératives.',
+              texte: 'Le planning respecte toutes les règles obligatoires.',
               liens: [],
             },
           ],
@@ -372,12 +372,12 @@ describe('ComparaisonPanel rendering', () => {
     const sides = racine().querySelectorAll('details.comparateur-lecture');
     expect(sides).toHaveLength(2);
     expect(sides[0].querySelector('summary')!.textContent).toContain('Avant canicule');
-    expect(sides[0].textContent).toContain('Le planning respecte toutes les règles impératives.');
+    expect(sides[0].textContent).toContain('Le planning respecte toutes les règles obligatoires.');
     // Named once, by its summary: no second heading repeating it.
     expect(sides[0].querySelector('h2, h3')).toBeNull();
     expect(sides[1].querySelector('summary')!.textContent).toContain('Après canicule');
     expect(sides[1].textContent).toContain('Aucune lecture enregistrée pour ce plan');
-    expect(sides[1].textContent).not.toContain('règles impératives');
+    expect(sides[1].textContent).not.toContain('règles obligatoires');
   });
 
   it('says a side has no reading when its list is empty, not only when it is absent', async () => {

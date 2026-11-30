@@ -179,10 +179,10 @@ public class EditionService {
         solverJobs.findUnfinishedJob(id).ifPresent(job -> {
             throw new BusinessError.Conflict(
                     job.getStatus() == JobStatus.QUEUED
-                            ? "Impossible de supprimer cette édition : une résolution y attend son tour dans la file"
-                                    + " du solveur — retirez-la de la file depuis Planning › Calculer d'abord."
-                            : "Impossible de supprimer cette édition : une résolution y est en cours — attendez"
-                                    + " qu'elle se termine, ou arrêtez-la depuis Planning › Calculer.");
+                            ? "Impossible de supprimer cette édition : un calcul y attend son tour dans la file"
+                                    + " des calculs — retirez-le de la file depuis Planning › Calculer d'abord."
+                            : "Impossible de supprimer cette édition : un calcul y est en cours — attendez"
+                                    + " qu'il se termine, ou arrêtez-le depuis Planning › Calculer.");
         });
         if (staffingChecks
                 .running()

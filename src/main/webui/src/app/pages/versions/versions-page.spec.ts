@@ -153,10 +153,10 @@ describe('VersionsPage', () => {
 
     const texts = lignes().map((ligne) => ligne.textContent!.replace(/\s+/g, ' '));
     expect(texts[0]).toContain('Plan en place');
-    expect(texts[1]).toContain('Résolution terminée en 1 min 30 s');
+    expect(texts[1]).toContain('Calcul terminé en 1 min 30 s');
     expect(texts[2]).toContain('Instantané 8');
     expect(texts[3]).toContain('Instantané 7');
-    expect(texts[1]).toContain('190 places pourvues sur 200.');
+    expect(texts[1]).toContain('190 sièges pourvus sur 200.');
     expect(racine().textContent).not.toMatch(/-12medium|hard\//);
   });
 
@@ -218,7 +218,7 @@ describe('VersionsPage', () => {
       'button[aria-label="Restaurer ce plan"]',
     ) as HTMLButtonElement;
     expect(restaurer.disabled).toBe(true);
-    expect(racine().textContent).toContain('la restauration est désactivée');
+    expect(racine().textContent).toContain('la restauration est suspendue pendant le calcul');
   });
 
   it('refuses to delete the plan the animateurs hold', async () => {

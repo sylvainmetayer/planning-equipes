@@ -25,7 +25,7 @@ export function resumeDeficit(ligne: TypologieAFormer): string {
   }
   if (ligne.postesIrremplacables > 0) {
     morceaux.push(
-      $localize`:@@formation.deficit.irremplacables:${ligne.postesIrremplacables}:count: poste(s) irremplaçable(s)`,
+      $localize`:@@formation.deficit.irremplacables:${ligne.postesIrremplacables}:count: siège(s) irremplaçable(s)`,
     );
   }
   return morceaux.join(' · ');

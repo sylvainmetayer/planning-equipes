@@ -335,7 +335,7 @@ class PauseAnalyzerTest {
         assertThat(rapport.message())
                 .contains("1 pause due")
                 .contains("1 sans relais possible")
-                .contains("Ouvrez une place de plus");
+                .contains("Ouvrez un siège de plus");
     }
 
     @Test

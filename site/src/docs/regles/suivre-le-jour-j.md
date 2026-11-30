@@ -1,6 +1,6 @@
 # Suivre le jour J
 
-Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, place vide à combler), vous affichez la journée sur un téléviseur, puis vous mesurez après coup l'écart entre le prévu et le réalisé.
+Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, siège vide à combler), vous affichez la journée sur un téléviseur, puis vous mesurez après coup l'écart entre le prévu et le réalisé.
 
 Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d'un festival](/planning-festival/) et dans [la salle de contrôle d'un salon ou d'une foire](/planning-salon-foire/).
 
@@ -16,7 +16,7 @@ Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d
 
 1. Cherchez la personne par son nom ou son numéro, parmi tout l'effectif.
 2. Marquez-la absente pour la suite de la journée : l'écran va de lui-même à la première place libérée.
-3. Lisez la liste de ceux qui peuvent reprendre ses postes, avec leur numéro de téléphone.
+3. Lisez la liste de ceux qui peuvent reprendre ses sièges, avec leur numéro de téléphone.
 4. Appliquez le remplacement.
 
 Si les premiers candidats évalués ne conviennent pas, « Chercher plus loin » poursuit jusqu'à trouver quelqu'un, ou dit que personne ne peut tenir la place sans enfreindre une règle obligatoire. Une absence marquée apparaît sous « Absences du jour » et reste annulable, même avant toute publication. Le créneau en cours se répare aussi : le siège est coupé à l'heure qu'il est, ce qui a été tenu reste au nom de l'absent, le reste du créneau est remplacé. Les places ouvertes depuis ce matin sont distinguées des trous déjà connus à la publication.
@@ -27,7 +27,7 @@ Si les premiers candidats évalués ne conviennent pas, « Chercher plus loin »
 
 ## Afficher la journée sur un téléviseur
 
-L'**affichage mural** est un écran pour la TV de la salle de contrôle, lisible à trois mètres. Il montre les stands ouverts du jour regroupés par lieu, la vacation en cours et la suivante, les places libres depuis ce matin en rouge (« nouvelles ») et les trous déjà connus estompés, les stands fermés sur une seule ligne, et en bas ce qui est nouveau : la vacation qui commence dans la demi-heure avec une place vide, la pause sans relais dans l'heure et la consigne du jour (le même calcul que l'écran Aujourd'hui). Sous l'horloge, une ligne se lit de loin : « 46 en poste · 2 places libres », ou « Tout est pourvu » ; une tuile qui a une place libre est encadrée, titrée « 1 place libre » et passe en tête. Avant l'ouverture et entre deux vacations, il montre l'équipe de la prochaine vacation (« À 10:00 ») ; après la dernière, « Journée terminée » et le jour suivant. Il se met à jour chaque minute, garde son dernier état s'il perd le réseau — grisé, avec l'heure des données, au-delà de trois minutes — et tourne ses pages quand tout ne tient pas ; il se recharge seul après une mise à jour de l'application. Il ne dit « peut différer du planning envoyé » que lorsque c'est le cas, avec le nombre de personnes.
+L'**affichage mural** est un écran pour la TV de la salle de contrôle, lisible à trois mètres. Il montre les stands ouverts du jour regroupés par lieu, la vacation en cours et la suivante, les sièges libres depuis ce matin en rouge (« nouvelles ») et les trous déjà connus estompés, les stands fermés sur une seule ligne, et en bas ce qui est nouveau : la vacation qui commence dans la demi-heure avec un siège vide, la pause sans relais dans l'heure et la consigne du jour (le même calcul que l'écran Aujourd'hui). Sous l'horloge, une ligne se lit de loin : « 46 en poste · 2 sièges libres », ou « Tout est pourvu » ; une tuile qui a un siège libre est encadrée, titrée « 1 siège libre » et passe en tête. Avant l'ouverture et entre deux vacations, il montre l'équipe de la prochaine vacation (« À 10:00 ») ; après la dernière, « Journée terminée » et le jour suivant. Il se met à jour chaque minute, garde son dernier état s'il perd le réseau — grisé, avec l'heure des données, au-delà de trois minutes — et tourne ses pages quand tout ne tient pas ; il se recharge seul après une mise à jour de l'application. Il ne dit « peut différer du planning envoyé » que lorsque c'est le cas, avec le nombre de personnes.
 
 Pour le brancher :
 
@@ -49,4 +49,4 @@ La vue *Réalisé vs planifié* de l'écran *Mesures d'édition* (un lien en tê
 - le réalisé est **déclaré** : ce que l'outil a enregistré, pas un pointage de présence ;
 - une case ouvre ses vacations, noms compris, à l'écran seulement ; l'export CSV ne contient que stands, jours et compteurs.
 
-Une fois l'événement terminé, la mesure de l'édition est calculée puis figée une fois pour toutes, à la première lecture de l'écran. Elle survit à l'édition : l'édition suivante la rappelle, et l'onglet Besoin affiche, pour information, le taux d'absence et les heures perdues de chaque typologie l'année précédente. La vue *Indicateurs des résolutions* (`?vue=indicateurs`) liste le résultat de chaque résolution terminée, toutes éditions confondues, de quoi comparer une édition à la précédente ; une ligne peut y être supprimée.
+Une fois l'événement terminé, la mesure de l'édition est calculée puis figée une fois pour toutes, à la première lecture de l'écran. Elle survit à l'édition : l'édition suivante la rappelle, et l'onglet Besoin affiche, pour information, le taux d'absence et les heures perdues de chaque typologie l'année précédente. La vue *Indicateurs des calculs* (`?vue=indicateurs`) liste le résultat de chaque calcul terminé, toutes éditions confondues, de quoi comparer une édition à la précédente ; une ligne peut y être supprimée.

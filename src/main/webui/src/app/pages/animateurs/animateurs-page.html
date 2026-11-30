@@ -132,7 +132,7 @@
     @if (store.animateurs().length > 0) {
     <table mat-table [dataSource]="sortedAnimateurs()" [trackBy]="trackById" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="sort.set($event)"
            (paste)="onPaste($event)">
-      <caption class="visually-hidden" i18n="@@animateurs.table.caption">Animateurs du référentiel : nom, âge et régime, compétences, indisponibilités, postes, accusé de réception et actions</caption>
+      <caption class="visually-hidden" i18n="@@animateurs.table.caption">Animateurs du référentiel : nom, âge et régime, compétences, indisponibilités, sièges, accusé de réception et actions</caption>
       <ng-container matColumnDef="select">
         <th mat-header-cell scope="col" *matHeaderCellDef>
           <mat-checkbox i18n-aria-label="@@bulk.selectAll" aria-label="Tout sélectionner"
@@ -181,7 +181,7 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="postes">
-        <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@animateurs.column.postes">Postes</th>
+        <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@animateurs.column.postes">Sièges</th>
         <td mat-cell *matCellDef="let animateur">{{ seatsByAnimateur()?.get(animateur.id) ?? 0 }}</td>
       </ng-container>
       <ng-container matColumnDef="confirmation">

@@ -132,7 +132,7 @@ public class DeplacementService {
         if (planning == null
                 || planning.getPostes() == null
                 || planning.getPostes().isEmpty()) {
-            throw new BusinessError.Conflict("Aucun planning enregistré : lancez d'abord une résolution.");
+            throw new BusinessError.Conflict("Aucun planning enregistré : lancez d'abord un calcul.");
         }
         // The rules of this edition, not the defaults: without this the verdict
         // enforces constraints the operator switched off, and reports a score
@@ -166,7 +166,7 @@ public class DeplacementService {
                 .orElse(null);
         if (!occupantAttendu.equals(occupant)) {
             throw new BusinessError.Conflict("Ce siège n'est plus tenu par la personne affichée : le planning a "
-                    + "changé depuis l'ouverture de cette vue. Rechargez-la avant de déplacer.");
+                    + "changé depuis l'ouverture de cette vue. Actualisez-la avant de déplacer.");
         }
     }
 
@@ -180,7 +180,7 @@ public class DeplacementService {
                     || poste.getId().equals(simulation.posteCibleId());
             if (concerne && verrouillages.stream().anyMatch(verrouillage -> verrouillage.couvre(poste))) {
                 throw new BusinessError.Invalid(
-                        "Ce poste est verrouillé : déverrouillez-le avant de déplacer son affectation.");
+                        "Ce siège est verrouillé : déverrouillez-le avant de déplacer son affectation.");
             }
             if (poste.getId().equals(simulation.posteSourceId())) {
                 PlanningWhatIf.refuseIfReceiverLocked(verrouillages, simulation.animateurCibleId(), poste);

@@ -138,7 +138,7 @@ class ReparationMcpToolsTest {
                         .candidats())
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Conflict.class)
-                .hasMessageContaining("résolution");
+                .hasMessageContaining("lancez d'abord un calcul");
     }
 
     private AffectationView premierPostePourvu() {

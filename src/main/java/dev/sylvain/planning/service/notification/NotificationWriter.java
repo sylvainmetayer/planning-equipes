@@ -380,7 +380,7 @@ public class NotificationWriter {
             return Optional.empty();
         }
         String etat = n.faisable() ? "planning faisable" : "planning NON faisable";
-        String sujet = productName.subject("résolution terminée sur « " + n.editionNom() + " » : " + etat);
+        String sujet = productName.subject("calcul terminé sur « " + n.editionNom() + " » : " + etat);
         return Optional.of(draft(
                 admin.get(),
                 "mail/resolution-terminee",

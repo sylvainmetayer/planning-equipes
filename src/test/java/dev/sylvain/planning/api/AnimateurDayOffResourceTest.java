@@ -185,7 +185,7 @@ class AnimateurDayOffResourceTest {
                     .put("/api/animateurs/" + held.animateurId() + "/jours-indisponibles/" + held.date())
                     .then()
                     .statusCode(409)
-                    .body("message", containsString("résolution est en cours"));
+                    .body("message", containsString("calcul est en cours"));
             assertThat(offDays(held.animateurId())).doesNotContain(held.date());
         } finally {
             given().header("X-Edition-Id", "E1").when().post("/api/jobs/" + jobId + "/cancel");

@@ -394,7 +394,7 @@ describe('FormDraft', () => {
 
       locked.set(true);
 
-      expect(formDraft.lockNotice()).toContain('Une résolution vient de démarrer');
+      expect(formDraft.lockNotice()).toContain('Un calcul vient de démarrer');
       expect(formDraft.lockNotice()).toContain('18:32');
       expect(entry()).toEqual({ nom: 'Saisie en cours' });
     });

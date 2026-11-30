@@ -5,7 +5,7 @@
 
 @if (!error() && !loading()) {
   @if (days().length === 0) {
-    <p class="empty-hint" i18n="@@timeline.noAssignment">Cet animateur n'a aucun poste dans le planning actuel.</p>
+    <p class="empty-hint" i18n="@@timeline.noAssignment">Cet animateur n'a aucun siège dans le planning actuel.</p>
   } @else {
     <p class="timeline-stands-summary">{{ standsSummaryLabel() }}</p>
     @if (standsSummary().legend.length > 0) {

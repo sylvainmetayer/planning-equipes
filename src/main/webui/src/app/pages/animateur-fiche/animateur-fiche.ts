@@ -173,7 +173,7 @@ export function nowAndNext(
         month: 'long',
       })
     : '';
-  return $localize`:@@fiche.maintenant.prochain:Prochain poste : ${poste}:poste:, ${date}:date:`;
+  return $localize`:@@fiche.maintenant.prochain:Prochain siège : ${poste}:poste:, ${date}:date:`;
 }
 
 /** How many seats are still ahead, the ones already started being listed dimmed. */

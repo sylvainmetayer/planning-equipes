@@ -10,7 +10,7 @@ Prérequis : l'édition doit être **l'édition active** ([Enchaîner les éditi
 
 La publication envoie leur planning et le lien de leur espace aux seules personnes dont l'emploi du temps a changé, en leur disant ce qui change. Une vacation qui disparaît de la grille après coup se dit « retirée » au lieu de s'effacer en silence de leur espace.
 
-**Relire avant d'envoyer.** Avant de publier, une ligne par personne à prévenir dit ce qui change pour elle et sa dernière confirmation ; vous pouvez trier par ampleur, replier les changements mineurs et exporter le détail en CSV. Le panneau dit aussi combien de journées non relues partiraient. Toutes les personnes de la liste reçoivent leur planning, on ne peut plus en retirer une : pour appeler quelqu'un d'abord, faites-le avant de publier.
+**Relire avant d'envoyer.** Avant de publier, une ligne par personne à prévenir dit ce qui change pour elle et sa dernière confirmation ; vous pouvez trier par ampleur, replier les petits changements et exporter le détail en CSV. Le panneau dit aussi combien de journées non relues partiraient. Toutes les personnes de la liste reçoivent leur planning, on ne peut plus en retirer une : pour appeler quelqu'un d'abord, faites-le avant de publier.
 
 **Prévenir seulement quelques personnes.** Après un échange accepté ou un remplacement le jour J, « Prévenir les N personnes » publie pour elles seules ; les autres restent à prévenir à la publication suivante.
 
@@ -38,13 +38,13 @@ Il n'y a qu'une relance par personne et par publication, que la nuit ou vous l'a
 
 ### Les rappels automatiques de la nuit
 
-La veille au soir, chacun reçoit la liste de ses postes du lendemain ; les silencieux sont relancés une fois, sauf si vous l'avez déjà fait à la main ; les demandes d'échange qui dorment remontent à l'organisation. Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne ne reçoit deux fois le même message.
+La veille au soir, chacun reçoit la liste de ses sièges du lendemain ; les silencieux sont relancés une fois, sauf si vous l'avez déjà fait à la main ; les demandes d'échange qui dorment remontent à l'organisation. Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne ne reçoit deux fois le même message.
 
 ## Envoyer les documents
 
 | Document | Contenu |
 | --- | --- |
-| PDF global | Toutes les affectations dans un seul document : sommaire cliquable, grille « qui tient quel stand chaque jour », puis le détail journée par journée, stand par stand et animateur par animateur, places vides signalées |
+| PDF global | Toutes les affectations dans un seul document : sommaire cliquable, grille « qui tient quel stand chaque jour », puis le détail journée par journée, stand par stand et animateur par animateur, sièges vides signalés |
 | PDF individuel | Le planning d'un animateur, ou de tous en une archive : ses journées sur une frise, le détail de chaque jour, ses coéquipiers et ses lieux ; les journées sans affectation y figurent comme jours de repos |
 | Feuille recto-verso | Le même planning sur une feuille A4 paysage : calendrier au recto, coéquipiers et lieux au verso. L'animateur choisit son format depuis son espace, vous depuis l'écran de diffusion |
 | QR code | Les deux PDF individuels portent un QR code vers l'espace personnel |

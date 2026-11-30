@@ -712,7 +712,7 @@ export class CompetencesPage implements OnInit {
         title: $localize`:@@crud.error.conflit:Modifiée entre-temps`,
         message: this.messageConflit(perimees),
         confirmLabel: $localize`:@@crud.concurrent.overwrite:Écraser quand même`,
-        cancelLabel: $localize`:@@crud.concurrent.reload:Recharger`,
+        cancelLabel: $localize`:@@crud.concurrent.reload:Actualiser`,
         danger: true,
       });
       if (choix === true) {
@@ -727,7 +727,7 @@ export class CompetencesPage implements OnInit {
         perimees.forEach((ligne) => gardees.add(ligne.animateurId));
       } else {
         this.notifications.notify({
-          title: $localize`:@@competences.recharge.titre:${perimees.length}:lignes: fiche(s) rechargée(s), vos modifications n'y ont pas été enregistrées.`,
+          title: $localize`:@@competences.recharge.titre:${perimees.length}:lignes: fiche(s) actualisée(s), vos modifications n'y ont pas été enregistrées.`,
           variant: 'warning',
           timeout: 8000,
         });
@@ -749,7 +749,7 @@ export class CompetencesPage implements OnInit {
     return (
       $localize`:@@competences.conflit.message:${perimees.length}:lignes: fiche(s) ont été modifiées par une autre session après l'ouverture de la grille : ${perimees.map((ligne) => ligne.animateurId + quand(ligne)).join(', ')}:fiches:.` +
       ' ' +
-      $localize`:@@competences.conflit.choix:Rechargez pour voir ce qui a changé, ou écrasez avec la saisie de cet écran.`
+      $localize`:@@competences.conflit.choix:Actualisez pour voir ce qui a changé, ou écrasez avec la saisie de cet écran.`
     );
   }
 }

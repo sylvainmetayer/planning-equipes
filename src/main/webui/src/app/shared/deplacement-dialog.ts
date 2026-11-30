@@ -73,7 +73,7 @@ export interface ChosenMove {
           />
         }
         <p class="deplacement-aide" i18n="@@deplacement.dialog.aide">
-          Refusé si une règle dure serait cassée ; la règle en cause est alors nommée.
+          Refusé si une règle obligatoire serait cassée ; la règle en cause est alors nommée.
         </p>
       </mat-dialog-content>
       <mat-dialog-actions align="end">

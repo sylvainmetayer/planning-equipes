@@ -20,14 +20,14 @@ Le droit **lecteur** donne la même vue qu'un organisateur, en lecture seule : i
 
 ## Donner accès à un responsable de stand
 
-Le **responsable de stand** voit, en lecture seule, les horaires et les places à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand »), qui s'ouvre sur le jour en cours (la vacation en cours, la suivante, les places à pourvoir), avec un onglet par stand quand il en a plusieurs, et d'une affichette à imprimer : celle du jour (aujourd'hui par défaut), sur une page, lisible à deux mètres, ou celle de tout l'événement. Un numéro et une adresse de l'organisation, ceux de Paramètres, onglet *Édition*, y sont proposés en liens à toucher pour dire qu'il manque quelqu'un.
+Le **responsable de stand** voit, en lecture seule, les horaires et les sièges à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand »), qui s'ouvre sur le jour en cours (la vacation en cours, la suivante, les sièges à pourvoir), avec un onglet par stand quand il en a plusieurs, et d'une affichette à imprimer : celle du jour (aujourd'hui par défaut), sur une page, lisible à deux mètres, ou celle de tout l'événement. Un numéro et une adresse de l'organisation, ceux de Paramètres, onglet *Édition*, y sont proposés en liens à toucher pour dire qu'il manque quelqu'un.
 
 ![L'écran Mon stand d'un responsable de stand](/images/fr/docs/responsable.webp "Ce que voit un responsable de stand : son stand, ses créneaux, ses places vides")
 
 1. Ouvrez Paramètres, onglet *Comptes*.
 2. Accordez le droit de responsable de stand au compte, pour une édition et pour les stands qu'il doit voir.
 3. Lisez, sous le rôle choisi, l'édition sur laquelle porte le droit : elle suit celle dans laquelle vous travaillez.
-4. Réglez les noms : un réglage par défaut de l'édition et une exception par stand, chacun avec une date d'ouverture facultative. Tant que vous ne le décidez pas, les prénoms et noms ne s'affichent pas ; les places vides restent sans nom.
+4. Réglez les noms : un réglage par défaut de l'édition et une exception par stand, chacun avec une date d'ouverture facultative. Tant que vous ne le décidez pas, les prénoms et noms ne s'affichent pas ; les sièges vides restent sans nom.
 
 Il ne voit jamais de coordonnées ni d'âge.
 

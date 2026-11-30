@@ -12,7 +12,7 @@ L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. 
 | --- | --- | --- |
 | Préparer | Décrire l'événement : les stands et leurs horaires, le calendrier des créneaux, les animateurs avec leurs compétences et leurs disponibilités, à la main, par fichier ou en partant d'une édition précédente | [Préparer votre première édition](preparer-edition.md), [Construire le calendrier et les horaires](calendrier-et-horaires.md), [Saisir les animateurs et leurs compétences](animateurs-et-competences.md), [Importer et exporter des fichiers](importer-exporter.md) |
 | Planifier | Lancer le calcul : l'application propose un planning qui respecte les règles, et la progression se suit en direct. Vous relisez, retouchez, verrouillez ce qui ne doit plus bouger | [Calculer le planning](calculer-planning.md), [Relire et retoucher le planning](relire-et-retoucher.md) |
-| Comprendre | Quand un planning n'est pas réalisable ou laisse des places vides, l'application dit pourquoi et ce qu'il vaut mieux corriger en premier | [Comprendre un planning qui coince](comprendre-un-planning.md), [Consulter le planning](consulter-planning.md) |
+| Comprendre | Quand un planning n'est pas réalisable ou laisse des sièges vides, l'application dit pourquoi et ce qu'il vaut mieux corriger en premier | [Comprendre un planning qui coince](comprendre-un-planning.md), [Consulter le planning](consulter-planning.md) |
 | Diffuser | Publier le planning, envoyer à chaque animateur le sien (PDF, calendrier), suivre qui l'a reçu et confirmé | [Publier le planning](publier-planning.md) |
 | Jour J | *Aujourd'hui* montre la journée en cours, les trous à combler et les imprévus ; l'écran mural l'affiche sur un téléviseur du poste de contrôle | [Suivre le jour J](suivre-le-jour-j.md) |
 | Après | Comparer le prévu et le réalisé, archiver l'événement, repartir de cette édition pour la suivante | [Enchaîner les éditions](enchainer-les-editions.md), [Importer et exporter des fichiers](importer-exporter.md) |
@@ -21,19 +21,19 @@ L'application s'ouvre sur l'**état de l'édition**, qui dit où vous en êtes. 
 
 ![L'état de l'édition : la liste des étapes avec leur état](/images/fr/accueil.webp "L'état de l'édition")
 
-L'accueil prend la forme du moment. **En préparation**, c'est une liste d'étapes : référentiels, phase de l'édition, cohérence du référentiel, collecte des disponibilités, ouvertures, besoin, résolution, problèmes, relecture, publication, accusés de réception, foire. Chaque ligne dit si l'étape est faite, à vérifier, pour information ou à faire, avec le chiffre qui compte et le lien vers l'écran concerné. Quelques lignes en détail :
+L'accueil prend la forme du moment. **En préparation**, c'est une liste d'étapes : référentiels, phase de l'édition, cohérence du référentiel, collecte des disponibilités, ouvertures, besoin, calcul, problèmes, relecture, publication, accusés de réception, foire. Chaque ligne dit si l'étape est faite, à vérifier, pour information ou à faire, avec le chiffre qui compte et le lien vers l'écran concerné. Quelques lignes en détail :
 
-- la dernière résolution se lit en phrases, jamais en score brut ;
+- le dernier calcul se lit en phrases, jamais en score brut ;
 - la phase de l'édition (Préparation, Prêt à calculer, Publiée, Terminée), qui décide ce que le référentiel laisse modifier, s'y lit et s'y change, avec « Débloquer la structure » et « Refiger » en Publiée ;
 - les accusés de réception disent si les relances automatiques sont actives et n'alertent qu'au-delà du délai de relance ;
 - « Cohérence du référentiel » rassemble les anomalies détectées ailleurs, les identiques réunies en une ligne avec leur compte (« 16 jours : rien entre 12:00 et 13:00 ») ; chaque ligne mène à la fiche qui la corrige, et « Voir dans le fil » ouvre le détail dans le fil d'alertes ;
 - deux lignes comptent sans lister : les fiches sans téléphone et, si l'édition saisit des lieux, les stands sans lieu.
 
-**Pendant l'événement**, la première ligne est celle du jour : son numéro (J5 pour le cinquième), les stands ouverts, les places vides, les absents, les échanges à arbitrer. **Après**, l'archive vient en tête. **Sur une édition vide**, un bloc « Démarrer » propose d'importer un fichier, de repartir d'une édition ou de charger un exemple.
+**Pendant l'événement**, la première ligne est celle du jour : son numéro (J5 pour le cinquième), les stands ouverts, les sièges vides, les absents, les échanges à arbitrer. **Après**, l'archive vient en tête. **Sur une édition vide**, un bloc « Démarrer » propose d'importer un fichier, de repartir d'une édition ou de charger un exemple.
 
 ### À traiter aujourd'hui
 
-En haut de l'accueil, « À traiter aujourd'hui » rassemble ce qui attend une décision ce jour-là : déclarations de disponibilité, échanges à arbitrer (en alerte au-delà de l'ancienneté réglée), journées non relues de la semaine qui vient, silencieux à relancer, données modifiées depuis la résolution, personnes à prévenir, et ce qui n'a pas pu partir tant que la cause demeure (rappel de la veille à une fiche sans adresse, relance à quelqu'un toujours silencieux, sauvegarde de nuit en échec, planning publié dont l'envoi a échoué). Chaque ligne ouvre l'écran avec son filtre posé.
+En haut de l'accueil, « À traiter aujourd'hui » rassemble ce qui attend une décision ce jour-là : déclarations de disponibilité, échanges à arbitrer (en alerte au-delà de l'ancienneté réglée), journées non relues de la semaine qui vient, silencieux à relancer, données modifiées depuis le calcul, personnes à prévenir, et ce qui n'a pas pu partir tant que la cause demeure (rappel de la veille à une fiche sans adresse, relance à quelqu'un toujours silencieux, sauvegarde de nuit en échec, planning publié dont l'envoi a échoué). Chaque ligne ouvre l'écran avec son filtre posé.
 
 La cloche de la barre d'outils ouvre cette zone, qui se termine par **un seul fil d'alertes et de messages** : alertes du plan (envois de nuit, alerte météo, personnes à prévenir après une exclusion retirée), blocages (les règles obligatoires que le dernier calcul n'a pas pu tenir, avec un lien vers Diagnostic › Problèmes), anomalies de cohérence du référentiel et historique des messages de l'application. Il est trié du plus grave au plus récent, et un filtre par type, gardé dans l'adresse, le restreint.
 
@@ -43,7 +43,7 @@ La cloche de la barre d'outils ouvre cette zone, qui se termine par **un seul fi
 | --- | --- |
 | L'**organisateur** (administrateur) | Tout le cycle ci-dessus, édition par édition : il prépare, calcule, publie et règle l'application |
 | L'**animateur** | Pas de compte : il reçoit un lien personnel vers son **espace** et s'y identifie par un code reçu par e-mail. Il y lit son planning, le garde sur son calendrier, accuse réception, signale un empêchement, échange des places et déclare ses disponibilités. Voir [L'espace des animateurs](espace-animateur.md) |
-| Le **responsable de stand** | Un compte en lecture seule, limité à un ou plusieurs stands d'une édition : horaires, places pourvues et vides du plan publié, et selon votre réglage les noms. Il peut imprimer l'affichette de son stand |
+| Le **responsable de stand** | Un compte en lecture seule, limité à un ou plusieurs stands d'une édition : horaires, sièges pourvus et vides du plan publié, et selon votre réglage les noms. Il peut imprimer l'affichette de son stand |
 | La personne des **ressources humaines** | Un compte limité au rapport de conformité d'une édition : le contrôle, sur le plan publié, du respect des règles légales, exportable en PDF ou en CSV |
 
 Les deux derniers comptes s'accordent dans [Gérer les comptes et les droits](comptes-et-droits.md). L'application ne publie rien, n'envoie aucun message et n'ouvre aucun espace pour une édition qui n'est pas **l'édition active** : vous préparez et recalculez une édition à l'abri, et ne la rendez visible qu'au moment choisi ([Enchaîner les éditions](enchainer-les-editions.md)).

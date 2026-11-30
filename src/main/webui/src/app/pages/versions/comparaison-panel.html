@@ -21,14 +21,14 @@
     }
     @if (resultat.volumetriesDifferentes) {
       <p class="locked-hint" i18n="@@comparateur.warning.volumetries">
-        Les deux plans n'ont pas le même nombre de postes : une partie des écarts reflète la volumétrie, pas la
-        qualité de la résolution.
+        Les deux plans n'ont pas le même nombre de sièges : une partie des écarts reflète la volumétrie, pas la
+        qualité du calcul.
       </p>
     }
     @if (resultat.consignesDifferentes) {
       <p class="locked-hint" i18n="@@comparateur.warning.consignes">
         Les deux côtés n'ont pas été capturés sous les mêmes consignes : une partie des écarts vient des bandes
-        fermées, pas de la résolution.
+        fermées, pas du calcul.
       </p>
       <div class="comparateur-consignes">
         @for (cote of [resultat.base, resultat.variante]; track $index) {

@@ -287,10 +287,10 @@ test('la courbe de score se replie, s’en souvient, et continue d’enregistrer
   await page.goto(`${PAGE_CALCULER}&avance=1`); // the curve is folded under « Réglages avancés »
   await expect(page.getByRole('heading', { name: 'Progression du score' })).toBeVisible();
   // Trois cadres, un par niveau : c'est le rendu déplié.
-  await expect(page.getByRole('img', { name: /Contraintes dures/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Règles obligatoires/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Réduire la courbe' }).click();
-  await expect(page.getByRole('img', { name: /Contraintes dures/ })).toBeHidden();
+  await expect(page.getByRole('img', { name: /Règles obligatoires/ })).toBeHidden();
   // Replier coûte la place, pas la lecture : le panneau reste là avec ses scores.
   await expect(page.getByRole('heading', { name: 'Progression du score' })).toBeVisible();
 
@@ -298,7 +298,7 @@ test('la courbe de score se replie, s’en souvient, et continue d’enregistrer
   // à chaque visite.
   await page.reload();
   await expect(page.getByRole('button', { name: 'Afficher la courbe' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /Contraintes dures/ })).toBeHidden();
+  await expect(page.getByRole('img', { name: /Règles obligatoires/ })).toBeHidden();
 
   // Panneau fermé, on relance : rien ici ne doit couper le flux.
   await calculerLePlanning(page);
@@ -310,7 +310,7 @@ test('la courbe de score se replie, s’en souvient, et continue d’enregistrer
     .toBe(204);
 
   await page.getByRole('button', { name: 'Afficher la courbe' }).click();
-  const courbeDure = page.getByRole('img', { name: /Contraintes dures/ });
+  const courbeDure = page.getByRole('img', { name: /Règles obligatoires/ });
   await expect(courbeDure).toBeVisible();
   // Et surtout : une vraie courbe, pas l'état vide. Vider la trace en repliant
   // — la façon dont ce panneau pouvait casser en silence — se lirait ici, le

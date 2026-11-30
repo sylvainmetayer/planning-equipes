@@ -12,8 +12,8 @@ export function windowLabel(vacation: Pick<VacationResponsable, 'debut' | 'fin'>
 /** « 1 place à pourvoir », « 3 places à pourvoir ». */
 export function toFillLabel(vides: number): string {
   return vides === 1
-    ? $localize`:@@responsable.aPourvoir.une:1 place à pourvoir`
-    : $localize`:@@responsable.aPourvoir.n:${vides}:vides: places à pourvoir`;
+    ? $localize`:@@responsable.aPourvoir.une:1 siège à pourvoir`
+    : $localize`:@@responsable.aPourvoir.n:${vides}:vides: sièges à pourvoir`;
 }
 
 /** The staffing of a shift: « Complet (2/2) », or « 1 sur 2 — 1 place à pourvoir ». */
@@ -32,11 +32,11 @@ export function vacancyLabel(stand: Pick<StandResponsable, 'vacations'>, today: 
     .filter((v) => dayOf(v) === today)
     .reduce((n, v) => n + v.vides, 0);
   if (total === 0) {
-    return $localize`:@@responsable.bilan.aucune:Toutes les places sont pourvues`;
+    return $localize`:@@responsable.bilan.aucune:Tous les sièges sont pourvus`;
   }
   const jour =
     aujourdhui === 0
-      ? $localize`:@@responsable.bilan.aucuneAujourdhui:Aucune place à pourvoir aujourd'hui`
+      ? $localize`:@@responsable.bilan.aucuneAujourdhui:Aucun siège à pourvoir aujourd'hui`
       : $localize`:@@responsable.bilan.aujourdhui:${toFillLabel(aujourdhui)}:aPourvoir: aujourd'hui`;
   return $localize`:@@responsable.bilan.total:${jour}:aujourdhui:, ${total}:total: sur l'événement`;
 }

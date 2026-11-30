@@ -174,13 +174,13 @@ export class MuralPage implements OnInit, OnDestroy {
     if (this.vague()) {
       texte =
         libres === 1
-          ? $localize`:@@mural.synthese.attendus.une:${enPoste}:enPoste: à venir · 1 place libre`
-          : $localize`:@@mural.synthese.attendus:${enPoste}:enPoste: à venir · ${libres}:libres: places libres`;
+          ? $localize`:@@mural.synthese.attendus.une:${enPoste}:enPoste: à venir · 1 siège libre`
+          : $localize`:@@mural.synthese.attendus:${enPoste}:enPoste: à venir · ${libres}:libres: sièges libres`;
     } else {
       texte =
         libres === 1
-          ? $localize`:@@mural.synthese.une:${enPoste}:enPoste: en poste · 1 place libre`
-          : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: places libres`;
+          ? $localize`:@@mural.synthese.une:${enPoste}:enPoste: en poste · 1 siège libre`
+          : $localize`:@@mural.synthese:${enPoste}:enPoste: en poste · ${libres}:libres: sièges libres`;
     }
     return { texte, manque: true };
   });
@@ -269,8 +269,8 @@ export class MuralPage implements OnInit, OnDestroy {
       return null;
     }
     return libres === 1
-      ? $localize`:@@mural.tuile.libre:1 place libre`
-      : $localize`:@@mural.tuile.libres:${libres}:nombre: places libres`;
+      ? $localize`:@@mural.tuile.libre:1 siège libre`
+      : $localize`:@@mural.tuile.libres:${libres}:nombre: sièges libres`;
   }
 
   /** One entry per seat opened since the publication: « Place libre », in red. */
@@ -291,9 +291,9 @@ export class MuralPage implements OnInit, OnDestroy {
           ? $localize`:@@mural.alerte.pause:${alerte.standNom}:stand: : pause sans relais ${heures}:heures: (${alerte.nom}:nom:)`
           : $localize`:@@mural.alerte.pauseAnonyme:${alerte.standNom}:stand: : pause sans relais ${heures}:heures:`;
       case 'STARTING_SOON':
-        return $localize`:@@mural.alerte.bientot:${alerte.standNom}:stand: : commence à ${heureOf(alerte.start)}:heure: avec ${alerte.count}:nombre: × place libre`;
+        return $localize`:@@mural.alerte.bientot:${alerte.standNom}:stand: : commence à ${heureOf(alerte.start)}:heure: avec ${alerte.count}:nombre: × siège libre`;
       case 'NEW_EMPTY_SEATS':
-        return $localize`:@@mural.alerte.nouvelles:${alerte.standNom}:stand: : ${alerte.count}:nombre: × place libre depuis ce matin ${heures}:heures:`;
+        return $localize`:@@mural.alerte.nouvelles:${alerte.standNom}:stand: : ${alerte.count}:nombre: × siège libre depuis ce matin ${heures}:heures:`;
     }
   }
 

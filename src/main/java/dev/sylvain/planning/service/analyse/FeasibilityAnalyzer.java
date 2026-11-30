@@ -499,7 +499,7 @@ public class FeasibilityAnalyzer {
 
     /** Timeslots, but no stand open on any of them: no seat to fill, and nothing a solve can produce. */
     public static final String MESSAGE_SANS_POSTE =
-            "Aucun stand n'ouvre sur les créneaux saisis : il n'y a aucun poste à"
+            "Aucun stand n'ouvre sur les créneaux saisis : il n'y a aucun siège à"
                     + " pourvoir. Vérifiez les stands et leurs ouvertures.";
 
     /**
@@ -577,7 +577,7 @@ public class FeasibilityAnalyzer {
     private static String buildMessageWithoutAnimateur(int totalCauses) {
         String message =
                 "Aucun animateur n'est saisi : rien n'est réalisable tant que la liste des animateurs est vide."
-                        + " Renseignez les animateurs avant de lancer une résolution";
+                        + " Renseignez les animateurs avant de lancer un calcul";
         return totalCauses == 0 ? message + "." : message + " — " + causesPhrase(totalCauses) + " sur les créneaux.";
     }
 

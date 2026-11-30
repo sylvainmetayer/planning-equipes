@@ -1,6 +1,6 @@
 # Comprendre un planning qui coince
 
-Un planning laisse des places vides ou une règle cède : vous savez pourquoi, où, qui est concerné, et quel geste corrige le problème en premier.
+Un planning laisse des sièges vides ou une règle cède : vous savez pourquoi, où, qui est concerné, et quel geste corrige le problème en premier.
 
 ![Le diagnostic d'un planning](/images/fr/diagnostic.webp "Le Diagnostic : ce qui bloque, ce qui manque, ce qui est fragile")
 
@@ -8,11 +8,11 @@ Tout se lit dans *Diagnostic* (entrée du menu) et, pour le résumé, en tête d
 
 ## Lire le bilan en quelques phrases
 
-Le score se dit sans vocabulaire technique : les règles obligatoires respectées ou non, les places restées vides (et le jour qui en compte le plus), les deux ou trois règles qui pèsent sur l'organisation, ce qui vient d'une donnée absente (le plancher, voir [Régler les règles du planning](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), les ajustements manuels en cause et, juste après une résolution, ce qui a changé par rapport au plan d'avant. Chaque règle et chaque jour cités mènent à leur ligne ; aucune personne n'est nommée.
+Le score se dit sans vocabulaire technique : les règles obligatoires respectées ou non, les sièges restés vides (et le jour qui en compte le plus), les deux ou trois règles qui pèsent sur l'organisation, ce qui vient d'une donnée absente (le plancher, voir [Régler les règles du planning](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), les ajustements manuels en cause et, juste après un calcul, ce qui a changé par rapport au plan d'avant. Chaque règle et chaque jour cités mènent à leur ligne ; aucune personne n'est nommée.
 
 ## Trouver ce qui bloque : l'onglet Problèmes
 
-Le premier onglet trie les blocages par gravité : les causes d'infaisabilité détectées sans résolution et les règles encore en défaut après la dernière analyse. Chaque carte dit **où** (les trois stands ou jours les plus touchés, chacun ouvrant la page Planning sur ce créneau, panneau du siège ouvert) et **qui** (les personnes les plus concernées, chacune ouvrant sa fiche). Quand une règle a buté sur des exceptions saisies à la main, elles sont nommées une par une, avec les pauses légales que personne ne peut relayer. Sous les cartes, « Où se concentrent les écarts » croise les écarts avec les journées, les stands ou les personnes.
+Le premier onglet trie les blocages par gravité : les causes d'infaisabilité détectées sans calcul et les règles encore en défaut après la dernière analyse. Chaque carte dit **où** (les trois stands ou jours les plus touchés, chacun ouvrant la page Planning sur ce créneau, panneau du siège ouvert) et **qui** (les personnes les plus concernées, chacune ouvrant sa fiche). Quand une règle a buté sur des exceptions saisies à la main, elles sont nommées une par une, avec les pauses légales que personne ne peut relayer. Sous les cartes, « Où se concentrent les écarts » croise les écarts avec les journées, les stands ou les personnes.
 
 ## Appliquer le geste qui règle le problème : « Que faire ? »
 
@@ -28,7 +28,7 @@ La section *Tension* croise le jour avec la tranche horaire sur le planning enre
 
 ## Lire la charge de chacun : l'onglet Charge
 
-L'onglet *Charge* dit ce que chaque animateur a reçu sur tout l'événement, une ligne par personne, chaque colonne triable : c'est là que vous choisissez qui alléger, et là que se lisent les heures pour la paie. Il donne les heures et leur écart à la médiane, les heures de chaque semaine (signalées au-delà de 35 h, le plafond d'un mineur, et de 48 h, le plafond légal de tous), la soirée (à partir de l'heure réglée dans *Paramètres*, onglet *Calcul*, la seule soirée de l'application), le week-end, les jours fériés, le dimanche, la nuit pour la paie après 22 h, l'amplitude maximale d'une journée et le nombre de journées au-delà de 12 h (signalées sans règle derrière), les postes exigeants, la variété des stands, les souhaits satisfaits, les jours travaillés, les jours de repos et la plus longue série.
+L'onglet *Charge* dit ce que chaque animateur a reçu sur tout l'événement, une ligne par personne, chaque colonne triable : c'est là que vous choisissez qui alléger, et là que se lisent les heures pour la paie. Il donne les heures et leur écart à la médiane, les heures de chaque semaine (signalées au-delà de 35 h, le plafond d'un mineur, et de 48 h, le plafond légal de tous), la soirée (à partir de l'heure réglée dans *Paramètres*, onglet *Calcul*, la seule soirée de l'application), le week-end, les jours fériés, le dimanche, la nuit pour la paie après 22 h, l'amplitude maximale d'une journée et le nombre de journées au-delà de 12 h (signalées sans règle derrière), les sièges exigeants, la variété des stands, les souhaits satisfaits, les jours travaillés, les jours de repos et la plus longue série.
 
 Les colonnes où tout le monde est à zéro sont masquées tant que vous ne cochez pas « Colonnes toujours vides » ; « Seulement sans jour de repos » ne garde que les personnes qui n'en ont aucun. Les heures, du tableau comme de l'export pour la paie, se lisent au choix sur le **plan publié** (ce que les animateurs ont reçu, proposé d'office dès qu'il existe) ou sur le **plan enregistré** ; le fichier dit lequel et de quand, les autres compteurs restant ceux du plan enregistré. Deux exports CSV : « Heures pour la paie » et « Équité ».
 
@@ -36,9 +36,9 @@ Les colonnes où tout le monde est à zéro sont masquées tant que vous ne coch
 
 L'onglet *Repas et pauses* dit où tombent, un jour donné (choisi en tête, gardé dans l'adresse), les pauses légales et les repas, lus sur le planning enregistré sans rien recalculer.
 
-- **Les pauses**, stand par stand : qui s'arrête, à quelle heure au plus tard, et qui relaie. Une pause que personne ne peut relayer est un écart dur ; « Ouvrir le siège » mène au siège pour chercher qui peut venir. Dessous, la coupure repas due à qui travaille de part et d'autre d'une fenêtre de repas.
+- **Les pauses**, stand par stand : qui s'arrête, à quelle heure au plus tard, et qui relaie. Une pause que personne ne peut relayer est un écart à une règle obligatoire ; « Ouvrir le siège » mène au siège pour chercher qui peut venir. Dessous, la coupure repas due à qui travaille de part et d'autre d'une fenêtre de repas.
 - **L'intendance** : combien de personnes sont en coupure repas, heure par heure et lieu par lieu, pour savoir quoi préparer et où le porter. Les mineurs sont comptés entre parenthèses, jamais nommés ; « Tout l'événement en CSV » exporte tous les jours.
-- **Les enchaînements serrés** : les trajets entre deux postes consécutifs qui laissent peu de temps, avec le temps de marche et ce qu'il manque.
+- **Les enchaînements serrés** : les trajets entre deux sièges consécutifs qui laissent peu de temps, avec le temps de marche et ce qu'il manque.
 
 ## Quand un calcul dégrade le plan
 

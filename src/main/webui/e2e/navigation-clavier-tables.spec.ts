@@ -308,7 +308,7 @@ test.describe('navigation clavier des tables de référence', () => {
       ['Compétences', 'competences'],
       ['Indispos', 'indisponibilites'],
       // The seeded plan holds seats: the column is shown.
-      ['Postes', 'postes'],
+      ['Sièges', 'postes'],
       ['Accusé de réception', 'confirmation'],
     ] as const) {
       await page.getByRole('button', { name: new RegExp(`^${entete}`) }).click();

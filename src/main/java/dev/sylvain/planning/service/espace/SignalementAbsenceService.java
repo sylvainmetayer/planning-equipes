@@ -179,7 +179,7 @@ public class SignalementAbsenceService {
      */
     public SignalementAbsence report(String animateurId, NouveauSignalement nouveau) {
         if (nouveau == null || nouveau.portee() == null || nouveau.date() == null) {
-            throw new BusinessError.Invalid("Indiquez la journée, et le poste s'il ne s'agit que d'un créneau.");
+            throw new BusinessError.Invalid("Indiquez la journée, et le siège s'il ne s'agit que d'un créneau.");
         }
         // A gesture the edition switched off is refused before it is counted,
         // like a closed collection: a stale page tapping it must not spend the
@@ -198,7 +198,7 @@ public class SignalementAbsenceService {
         List<PosteAffectation> duJour = seatsOf(planPublieService.planPublie(), animateurId, nouveau.date());
         if (duJour.isEmpty()) {
             throw new BusinessError.Invalid(
-                    "Vous n'avez aucun poste ce jour-là dans le planning communiqué : rien à signaler.");
+                    "Vous n'avez aucun siège ce jour-là dans le planning communiqué : rien à signaler.");
         }
         PosteAffectation poste = null;
         if (nouveau.portee() == Portee.POSTE) {
@@ -207,12 +207,12 @@ public class SignalementAbsenceService {
                             && candidat.getStand().getId().equals(nouveau.standId()))
                     .findFirst()
                     .orElseThrow(() -> new BusinessError.Invalid(
-                            "Ce poste n'est pas le vôtre dans le planning communiqué : rien à signaler."));
+                            "Ce siège n'est pas le vôtre dans le planning communiqué : rien à signaler."));
             if (isOver(poste, maintenant)) {
-                throw new BusinessError.Invalid("Ce poste est terminé : il n'y a plus rien à signaler.");
+                throw new BusinessError.Invalid("Ce siège est terminé : il n'y a plus rien à signaler.");
             }
         } else if (duJour.stream().allMatch(candidat -> isOver(candidat, maintenant))) {
-            throw new BusinessError.Invalid("Vos postes de la journée sont terminés : il n'y a plus rien à signaler.");
+            throw new BusinessError.Invalid("Vos sièges de la journée sont terminés : il n'y a plus rien à signaler.");
         }
         boolean journeeDejaSignalee = repository.listForAnimateur(animateurId).stream()
                 .anyMatch(existant -> existant.ouvert()

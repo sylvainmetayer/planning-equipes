@@ -190,7 +190,7 @@ describe('CarteJourView', () => {
     await curseur(15 * 60);
     expect(compteurs()).toContain('1 stand(s) ouvert(s) sur 2');
     expect(racine().querySelector('[data-test="carte-jour-non-situes"]')!.textContent).toContain(
-      'aucune pourvue',
+      'aucun pourvu',
     );
   });
 
@@ -284,7 +284,7 @@ describe('CarteJourView', () => {
     expect(cellule('Place du Drapeau', 0).textContent!.trim()).toBe('1/1');
     expect(cellule('Sans lieu', 1).textContent!.trim()).toBe('0/1');
     expect(cellule('Total sur le site', 1).getAttribute('aria-label')).toContain(
-      '0 personne(s) présente(s) sur 1 place(s)',
+      '0 personne(s) présente(s) sur 1 siège(s)',
     );
   });
 

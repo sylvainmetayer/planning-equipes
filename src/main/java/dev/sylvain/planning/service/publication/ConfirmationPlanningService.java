@@ -165,7 +165,7 @@ public class ConfirmationPlanningService {
         }
         if (!assignedAnimateurs().contains(animateurId)) {
             throw new BusinessError.Conflict(
-                    "Vous n'avez aucun poste sur le planning publié : il n'y a rien à confirmer.");
+                    "Vous n'avez aucun siège sur le planning publié : il n'y a rien à confirmer.");
         }
         repository.confirmer(animateurId, Instant.now());
         return stored(animateurId)

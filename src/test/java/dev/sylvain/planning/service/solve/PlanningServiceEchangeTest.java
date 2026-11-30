@@ -150,10 +150,10 @@ class PlanningServiceEchangeTest {
 
         assertThatThrownBy(() -> planningService.simulateEchange(solved, "A1", "A2", 1L, "S2"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Aucun poste");
+                .hasMessageContaining("Aucun siège");
         assertThatThrownBy(() -> planningService.simulateEchange(solved, "A2", "A1", 1L, "S1"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Aucun poste");
+                .hasMessageContaining("Aucun siège");
     }
 
     @Test

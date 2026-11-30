@@ -127,7 +127,7 @@ final class HandSearchSolver implements Solver<PlanningEvenement> {
                     prepared,
                     before,
                     scoreBefore,
-                    new Failed("Le moteur direct ne peut pas résoudre ce problème : " + e.getMessage() + ".", e));
+                    new Failed("Le moteur direct ne peut pas calculer ce problème : " + e.getMessage() + ".", e));
         } catch (RuntimeException e) {
             // Anything else is a bug of the engine or of what it was handed: the job says so in
             // a sentence, and the problem goes back as it came like after any other failure.

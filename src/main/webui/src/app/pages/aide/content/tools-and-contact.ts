@@ -28,7 +28,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
             $localize`:@@aide.exchange.item.archive.fichiers:Archive de fin d'événement (Fichiers, onglet Archive) : les exports d'une édition terminée en un seul ZIP (planning global, équité, heures, référentiels, scénario, relecture, plannings individuels au choix), avec un manifeste LISEZMOI.txt qui dit de quel plan ils viennent. Aucun jeton d'accès n'y figure, mais les noms, dates de naissance et adresses, si : une fois téléchargée, sa conservation vous revient. L'État de l'édition la propose une fois le dernier jour passé.`,
             $localize`:@@aide.exchange.item.pdfIcs:Export du planning d'un animateur en PDF ou en ICS, à l'unité ou en archive ZIP pour tout le monde. Un fichier ICS est une photo : pour un agenda qui suit les republications, c'est l'abonnement de l'espace animateur qu'il faut.`,
             $localize`:@@aide.exchange.item.yamlValidator.fichiers:Vérifier un fichier sans l'importer (Fichiers, onglet Importer) : contrôle la structure d'un fichier scénario sans rien écrire.`,
-            $localize`:@@aide.exchange.item.notifications.accueil:Le fil d'alertes et de messages (accueil, sous « À traiter aujourd'hui ») : les alertes du plan et des envois de nuit, les anomalies du référentiel et l'historique des messages de l'application (fin de résolution, import, erreur), du plus grave au plus récent, à filtrer par type. La cloche de la barre du haut y mène et compte les messages non lus.`,
+            $localize`:@@aide.exchange.item.notifications.accueil:Le fil d'alertes et de messages (accueil, sous « À traiter aujourd'hui ») : les alertes du plan et des envois de nuit, les anomalies du référentiel et l'historique des messages de l'application (fin de calcul, import, erreur), du plus grave au plus récent, à filtrer par type. La cloche de la barre du haut y mène et compte les messages non lus.`,
             $localize`:@@aide.exchange.item.debug.administrer:Débogage (Administrer, administrateur seulement) : l'état brut renvoyé par le serveur, la version, la documentation de l'API et les vérifications techniques (notification, erreur, e-mail de test, Mailpit). Utile pour rapporter un problème précisément. Ctrl+K puis « débogage » y mène aussi.`,
             $localize`:@@aide.exchange.item.nouveautes:Nouveautés : ce que la version installée a apporté, regroupé par version. « À venir » rassemble ce qui est fait mais pas encore publié. La liste est construite depuis l'historique du dépôt, donc personne ne la tient à jour et elle ne peut pas mentir sur ce qui tourne. « À surveiller » en tête signale les changements qui demandent une vérification avant de relancer un calcul.`,
             $localize`:@@aide.exchange.item.sauvegarde.instance:Sauvegarde de nuit (page Paramètres, onglet Instance) : la base entière est copiée sur le disque du serveur chaque nuit, et l'écran dit où, lesquelles existent et si la dernière s'est bien passée. Elle ne se télécharge pas, car elle porte les noms, les dates de naissance et les adresses de tout le monde. La restauration est une opération de l'exploitant.`,
@@ -64,7 +64,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.historique.intro:La page déroule, du plus récent au plus ancien, ce qui a été fait dans l'édition courante : l'heure, l'action, l'objet visé, les champs qu'une modification a réellement changés, et l'auteur. C'est la page à ouvrir quand une donnée a changé sans que personne ne se souvienne de l'avoir touchée. Une action refusée y figure aussi, marquée « refusée » : c'est souvent la ligne qu'on cherche, par exemple un import qui n'a rien écrit, une publication tentée pendant une résolution ou un lien d'espace périmé.`,
+          text: $localize`:@@aide.historique.intro:La page déroule, du plus récent au plus ancien, ce qui a été fait dans l'édition courante : l'heure, l'action, l'objet visé, les champs qu'une modification a réellement changés, et l'auteur. C'est la page à ouvrir quand une donnée a changé sans que personne ne se souvienne de l'avoir touchée. Une action refusée y figure aussi, marquée « refusée » : c'est souvent la ligne qu'on cherche, par exemple un import qui n'a rien écrit, une publication tentée pendant un calcul ou un lien d'espace périmé.`,
         },
         {
           kind: 'definitions',
@@ -102,7 +102,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
       id: 'webhooks',
       icon: 'webhook',
       title: $localize`:@@aide.webhooks.title:Webhooks : prévenir l'équipe là où elle travaille`,
-      summary: $localize`:@@aide.webhooks.summary:Annoncer une publication, un échange, une résolution ou une sauvegarde ratée dans Slack, Discord, Matrix, Telegram ou un outil d'automatisation : des comptes, jamais un nom.`,
+      summary: $localize`:@@aide.webhooks.summary:Annoncer une publication, un échange, un calcul ou une sauvegarde ratée dans Slack, Discord, Matrix, Telegram ou un outil d'automatisation : des comptes, jamais un nom.`,
       blocks: [
         {
           kind: 'paragraph',
@@ -117,7 +117,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
             },
             {
               term: $localize`:@@aide.webhooks.term.evenements:Les événements`,
-              text: $localize`:@@aide.webhooks.def.evenements:Planning publié, demande d'échange à trancher, échanges en attente depuis trop longtemps, disponibilités déclarées, résolution terminée, échec de la sauvegarde nocturne, alerte météo : chaque webhook coche les siens. Les messages ne portent que des comptes et des identifiants, jamais le nom d'un animateur, puisqu'ils partent vers des services hébergés ailleurs. Ce qui s'adresse à une seule personne, un rappel ou une décision de covoiturage, reste un courriel.`,
+              text: $localize`:@@aide.webhooks.def.evenements:Planning publié, demande d'échange à trancher, échanges en attente depuis trop longtemps, disponibilités déclarées, calcul terminé, échec de la sauvegarde nocturne, alerte météo : chaque webhook coche les siens. Les messages ne portent que des comptes et des identifiants, jamais le nom d'un animateur, puisqu'ils partent vers des services hébergés ailleurs. Ce qui s'adresse à une seule personne, un rappel ou une décision de covoiturage, reste un courriel.`,
             },
             {
               term: $localize`:@@aide.webhooks.term.gestes:Tester, modifier, mettre en pause`,
@@ -152,7 +152,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
       blocks: [
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.mcp.intro:MCP est le protocole par lequel un assistant parle à une application. Branché sur celle-ci, il répond aux demandes en langage naturel (« combien de sièges vides samedi après-midi ? », « relance une résolution ») et il agit réellement, en passant par les mêmes services que les écrans, avec les mêmes contrôles et les mêmes refus. La page MCP donne le point d'entrée et la configuration à coller dans le client.`,
+          text: $localize`:@@aide.mcp.intro:MCP est le protocole par lequel un assistant parle à une application. Branché sur celle-ci, il répond aux demandes en langage naturel (« combien de sièges vides samedi après-midi ? », « relance un calcul ») et il agit réellement, en passant par les mêmes services que les écrans, avec les mêmes contrôles et les mêmes refus. La page MCP donne le point d'entrée et la configuration à coller dans le client.`,
         },
         {
           kind: 'definitions',
@@ -163,7 +163,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
             },
             {
               term: $localize`:@@aide.mcp.term.pouvoir:Ce que la clé permet`,
-              text: $localize`:@@aide.mcp.def.pouvoir:Tout ce que fait l'administration, écriture comprise : créer et supprimer des données, lancer une résolution, publier, vider une édition. Elle n'est propre à personne et n'expire pas : traitez-la comme un mot de passe et faites-la remplacer au moindre doute. Un assistant branché dessus agit sans confirmation à l'écran. Avant de lui faire toucher une édition réelle, enregistrez une version.`,
+              text: $localize`:@@aide.mcp.def.pouvoir:Tout ce que fait l'administration, écriture comprise : créer et supprimer des données, lancer un calcul, publier, vider une édition. Elle n'est propre à personne et n'expire pas : traitez-la comme un mot de passe et faites-la remplacer au moindre doute. Un assistant branché dessus agit sans confirmation à l'écran. Avant de lui faire toucher une édition réelle, enregistrez une version.`,
             },
             {
               term: $localize`:@@aide.mcp.term.edition:L'édition visée`,
@@ -179,7 +179,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
             },
             {
               term: $localize`:@@aide.mcp.term.prompts:Prompts prêts à l'emploi`,
-              text: $localize`:@@aide.mcp.def.prompts:Le serveur annonce lui-même une vingtaine de demandes toutes faites, une par moment de l'édition : démarrer une nouvelle édition, vérifier qu'elle est prête, diagnostiquer les contraintes obligatoires encore non tenues, relancer une résolution sans perdre le plan en place, préparer un plan de repli par une consigne, publier, suivre les confirmations, tirer le bilan de l'événement. Chacune fait travailler l'assistant dans l'édition que vous nommez, ou à défaut dans l'édition active, et demande votre accord avant tout envoi de courriel. Un client qui gère les prompts MCP les propose directement ; sinon, « Copier le prompt ».`,
+              text: $localize`:@@aide.mcp.def.prompts:Le serveur annonce lui-même une vingtaine de demandes toutes faites, une par moment de l'édition : démarrer une nouvelle édition, vérifier qu'elle est prête, diagnostiquer les contraintes obligatoires encore non tenues, relancer un calcul sans perdre le plan en place, préparer un plan de repli par une consigne, publier, suivre les confirmations, tirer le bilan de l'événement. Chacune fait travailler l'assistant dans l'édition que vous nommez, ou à défaut dans l'édition active, et demande votre accord avant tout envoi de courriel. Un client qui gère les prompts MCP les propose directement ; sinon, « Copier le prompt ».`,
             },
           ],
         },

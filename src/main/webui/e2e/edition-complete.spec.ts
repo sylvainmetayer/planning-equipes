@@ -266,7 +266,7 @@ test('an edition entered end to end, solved, and read back', async ({ browser })
 
   // 8. Le planning relu : l'accueil, la page Problèmes, l'axe du temps.
   await page.goto('/');
-  await expect(page.locator('li[data-ligne="resolution"]')).toContainText('Résolue le');
+  await expect(page.locator('li[data-ligne="resolution"]')).toContainText('Calculé le');
   await expect(page.locator('li[data-ligne="referentiels"]')).toContainText(
     '3 stands · 3 animateurs · 10 créneaux',
   );

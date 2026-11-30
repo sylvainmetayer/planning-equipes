@@ -76,7 +76,7 @@ test('une édition amorcée lit ses référentiels et sa publication, et chaque 
   const publication = page.locator('li[data-ligne="publication"]');
   await expect(publication).toContainText('À jour');
   // Nothing was ever solved on this fixture — the seats were written straight in.
-  await expect(page.locator('li[data-ligne="resolution"]')).toContainText('Aucune résolution');
+  await expect(page.locator('li[data-ligne="resolution"]')).toContainText('Aucun calcul');
 
   // The links land where they say: the staffing tab of the Diagnostic, then « Calculer ».
   await page.locator('li[data-ligne="besoin"] a.accueil-lien').click();

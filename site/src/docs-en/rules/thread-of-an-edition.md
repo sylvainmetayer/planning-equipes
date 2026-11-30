@@ -64,17 +64,17 @@ The last two accounts are granted in [Manage accounts and rights](comptes-et-dro
 | Timeslot, shift | A timeslot is a time slice of a day; a shift is an actual slice of work of one person on a stand |
 | Template | The model of the timeslots of a typical day, laid on dates of the calendar to generate their timeslots |
 | Seat | A person to find for a stand on a timeslot: a stand that needs three staff members has three seats |
-| Calculation | The automatic search for the schedule, started from *Planning*, *Calculate* tab |
-| Partial recalculation | A calculation that keeps the schedule in place and redoes only what a change broke: "Fix after a change" |
-| Mandatory rule | A rule the schedule can never break (legal rules, minors, unavailability); the others are preferences, which the calculation honours as best it can |
+| Solve | The automatic search for the schedule, started from *Planning*, *Calculate* tab |
+| Partial recalculation | A solve that keeps the schedule in place and redoes only what a change broke: "Fix after a change" |
+| Mandatory rule | A rule the schedule can never break (legal rules, minors, unavailability); the others are preferences, which the solve honours as best it can |
 | Breach | One time the schedule does not respect a rule; the *Diagnostic* counts them rule by rule |
 | Score | A schedule's balance sheet on three levels (the mandatory rules, the empty seats, then quality), which the application always turns into sentences |
-| Floor | The part of a rule that no calculation can improve, because data is missing |
-| Lock | What a calculation placed for a person, a stand or a day, which no later calculation will touch; they are listed in *Planning rules*, *Locks* tab |
+| Floor | The part of a rule that no solve can improve, because data is missing |
+| Lock | What a solve placed for a person, a stand or a day, which no later solve will touch; they are listed in *Planning rules*, *Locks* tab |
 | Reviewed, frozen | The state of a day after review: "Reviewed" once you have checked it, "Frozen" once you have also locked it, which sets a day lock |
 | Manual adjustment | An exception set by hand on who works with whom: two people to keep apart, a pair to bring together, a group arriving together |
 | Consigne | A closure imposed from outside (an order, a heatwave), applied to every stand for a date |
-| Version | A copy of the schedule set aside (by hand, before a calculation or at publication), which you can put back in place |
+| Version | A copy of the schedule set aside (by hand, before a solve or at publication), which you can put back in place |
 
 ## What it does not do
 

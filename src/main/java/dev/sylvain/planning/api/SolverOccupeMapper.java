@@ -55,14 +55,27 @@ public class SolverOccupeMapper implements ExceptionMapper<SolverBusyException> 
                 .build();
     }
 
-    private static final String MESSAGE_AILLEURS = "Une résolution est en cours : attendez qu'elle se termine.";
+    private static final String MESSAGE_AILLEURS =
+            "Un calcul est en cours : la saisie est suspendue pendant le calcul.";
 
     /** French, like every user-facing message this API returns: the frontend shows it as-is. */
     private static String message(SolverBusyException occupe) {
         var job = occupe.getActiveJob();
         String edition =
                 job.getEditionNom() == null || job.getEditionNom().isBlank() ? job.getEditionId() : job.getEditionNom();
-        return "Une résolution est en cours sur l'édition « " + edition
-                + " » : attendez qu'elle se termine, ou arrêtez-la depuis Planning › Calculer.";
+        return switch (occupe.getRefus()) {
+            case LANCEMENT ->
+                "Un calcul est déjà en cours sur l'édition « " + edition
+                        + " » : attendez qu'il se termine, ou arrêtez-le depuis Planning › Calculer.";
+            case DEJA_EN_FILE ->
+                "Un calcul de ce type attend déjà son tour sur l'édition « " + edition
+                        + " » : il partira dès que le calcul en cours sera terminé, ou retirez-le depuis Planning › Calculer.";
+            case SAISIE ->
+                "Un calcul est en cours sur l'édition « " + edition
+                        + " » : la saisie est suspendue pendant le calcul. Attendez qu'il se termine, ou arrêtez-le depuis Planning › Calculer.";
+            case SUPPRESSION ->
+                "Le calcul de l'édition « " + edition
+                        + " » est en cours : arrêtez-le depuis Planning › Calculer avant de le retirer.";
+        };
     }
 }

@@ -187,7 +187,7 @@ class ConfirmationPlanningTest {
         // prove nothing about the rule being tested.
         assertThatThrownBy(() -> confirmationService.confirmer("CONF-C"))
                 .isInstanceOf(BusinessError.Conflict.class)
-                .hasMessageContaining("aucun poste");
+                .hasMessageContaining("aucun siège");
 
         given().header("X-Edition-Id", "E1")
                 .when()

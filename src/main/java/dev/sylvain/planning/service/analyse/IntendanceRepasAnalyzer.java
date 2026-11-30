@@ -131,7 +131,7 @@ public class IntendanceRepasAnalyzer {
             return new RapportIntendance(
                     PAS_MINUTES,
                     List.of(),
-                    "Aucun planning résolu : lancez une résolution, l'intendance se lit sur les coupures qu'il place.");
+                    "Aucun planning calculé : lancez un calcul, l'intendance se lit sur les coupures qu'il place.");
         }
         if (fenetresRepas.isEmpty()) {
             return new RapportIntendance(

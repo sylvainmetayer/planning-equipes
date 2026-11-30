@@ -357,7 +357,7 @@ class PublicationResourceTest {
                 .post("/api/planning/publication")
                 .then()
                 .statusCode(409)
-                .body("message", containsString("Aucun planning résolu"));
+                .body("message", containsString("Aucun planning calculé"));
     }
 
     @Test

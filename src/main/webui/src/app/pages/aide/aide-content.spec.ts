@@ -327,7 +327,7 @@ describe('buildHelpSections', () => {
     const text = callout?.kind === 'callout' ? callout.text : '';
     expect(text).toContain('avant le calcul');
     expect(text).toContain('déjà calculé');
-    expect(text).toContain('ne verrouille jamais une place vide');
+    expect(text).toContain('ne verrouille jamais un siège vide');
     expect(text).toContain('En pratique');
     expect(section.blocks.indexOf(callout!)).toBeLessThan(
       section.blocks.findIndex((block) => block.kind === 'definitions'),
@@ -365,7 +365,7 @@ describe('filterHelpSections', () => {
   });
 
   it('requires each term separately, not the whole phrase', () => {
-    const matches = filterHelpSections(sections, 'score dur');
+    const matches = filterHelpSections(sections, 'score hard');
     expect(matches.length).toBeGreaterThan(0);
     expect(matches.every((section) => textOf(section).includes('score'))).toBe(true);
   });
@@ -377,7 +377,7 @@ describe('filterHelpSections', () => {
   });
 
   it('requires every term of a multi-word query', () => {
-    const both = filterHelpSections(sections, 'solveur zzzzz');
+    const both = filterHelpSections(sections, 'calcul zzzzz');
     expect(both).toHaveLength(0);
   });
 

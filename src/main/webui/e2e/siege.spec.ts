@@ -116,14 +116,14 @@ test('un siège vide se remplit depuis la Journée : « Placer » affecte et ver
     await page.goto(`/journee?date=${SEED.jour}&siege=E2E-P1`, {
       waitUntil: 'domcontentloaded',
     });
-    await expect(panneau(page)).toContainText('Place vide');
+    await expect(panneau(page)).toContainText('Siège vide');
     await panneau(page).getByRole('button', { name: 'Pourvoir' }).click();
     await panneau(page).getByRole('button', { name: 'Voir tout le banc' }).click();
 
     const dialogue = page.getByRole('dialog', { name: 'Qui peut tenir ce siège ?' });
     // Chloé is unavailable that day: folded behind the others, and the rule
     // that keeps her out is named in words — never `animateurDisponible`.
-    await dialogue.getByRole('button', { name: /autres, qu'une règle dure écarte/ }).click();
+    await dialogue.getByRole('button', { name: /autres, qu'une règle obligatoire écarte/ }).click();
     const chloe = dialogue.locator('li').filter({ hasText: 'Chloé' }).first();
     await expect(chloe).toContainText('Impossible');
     await expect(chloe).toContainText('Respect des indisponibilités');

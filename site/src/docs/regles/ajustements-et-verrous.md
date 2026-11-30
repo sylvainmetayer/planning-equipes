@@ -21,7 +21,7 @@ L'affectation forcée et l'indisponibilité forcée n'existent plus depuis la 4.
 
 ## Verrouillages : geler une partie du plan
 
-Un verrou garde une personne sur un créneau, un stand sur une journée, ou une journée entière : la prochaine résolution n'y touche plus et optimise le reste. Il conserve ce qu'une résolution a produit, sans rien dire de ce qui devrait s'y trouver, et ne retient que ce que porte le plan enregistré : après une réinitialisation ou un import, posez-le de nouveau. Pour verrouiller tout le planning d'une personne, le bouton de sa fiche pose un verrou par créneau.
+Un verrou garde une personne sur un créneau, un stand sur une journée, ou une journée entière : le prochain calcul n'y touche plus et optimise le reste. Il conserve ce qu'un calcul a produit, sans rien dire de ce qui devrait s'y trouver, et ne retient que ce que porte le plan enregistré : après une réinitialisation ou un import, posez-le de nouveau. Pour verrouiller tout le planning d'une personne, le bouton de sa fiche pose un verrou par créneau.
 
 1. Ouvrez *Règles du planning*, onglet *Verrouillages* (ou verrouillez depuis la fiche d'une personne, le panneau d'un siège, ou la section *Fragilité* de l'onglet *Risques* du Diagnostic).
 2. Avant de poser un verrou, l'écran compte les affectations qu'il figera et mène à la journée qui les montre.

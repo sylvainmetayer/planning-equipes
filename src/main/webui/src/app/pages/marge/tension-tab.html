@@ -41,7 +41,7 @@
     <app-status-message [text]="error()" tone="error" />
     @if (!persistedPlan()) {
       <p class="empty-hint">
-        <ng-container i18n="@@tension.sansPlan">Il faut un planning enregistré : lancez d'abord une résolution.</ng-container>&ngsp;
+        <ng-container i18n="@@tension.sansPlan">Il faut un planning enregistré : lancez d'abord un calcul.</ng-container>&ngsp;
         <a routerLink="/journee" [queryParams]="{ onglet: 'calculer' }" i18n="@@tension.versSolveur">Ouvrir Planning › Calculer</a>
       </p>
     } @else if (!error() && !loading() && rapport()?.message) {

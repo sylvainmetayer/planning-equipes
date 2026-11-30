@@ -89,7 +89,7 @@ export async function askStaleChoice(
     detail: fiche?.detail,
     lien: fiche?.lien,
     confirmLabel: $localize`:@@crud.concurrent.overwrite:Écraser quand même`,
-    cancelLabel: $localize`:@@crud.concurrent.reload:Recharger`,
+    cancelLabel: $localize`:@@crud.concurrent.reload:Actualiser`,
     danger: true,
   });
   if (choix === true) {
@@ -108,7 +108,7 @@ export function notifyStaleReloaded(
   keepsDraft = false,
 ): void {
   notifications.notify({
-    title: $localize`:@@crud.concurrent.reloaded:Fiche rechargée, vos modifications n'ont pas été enregistrées.`,
+    title: $localize`:@@crud.concurrent.reloaded:Fiche actualisée, vos modifications n'ont pas été enregistrées.`,
     message: keepsDraft
       ? $localize`:@@crud.concurrent.reloadedDraft:Rouvrez-la : votre saisie vous est proposée en brouillon.`
       : $localize`:@@crud.concurrent.reloadedHint:Rouvrez-la pour les reporter sur la version actuelle.`,
@@ -154,7 +154,7 @@ export async function writeOrAskStale<T>(
     if (choice === 'reload') {
       await reload();
       deps.notifications.notify({
-        title: $localize`:@@parametres.concurrent.reloaded:Paramètres rechargés, vos modifications n'ont pas été enregistrées.`,
+        title: $localize`:@@parametres.concurrent.reloaded:Paramètres actualisés, vos modifications n'ont pas été enregistrées.`,
         message: $localize`:@@parametres.concurrent.reloadedHint:Saisissez-les à nouveau sur la version actuelle.`,
         variant: 'warning',
         timeout: 8000,

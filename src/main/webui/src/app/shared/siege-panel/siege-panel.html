@@ -31,7 +31,7 @@
     } @else {
       <p class="siege-panel-hole">
         <mat-icon inline aria-hidden="true">event_busy</mat-icon>
-        <ng-container i18n="@@siege.vide">Place vide : personne ne tient ce siège.</ng-container>
+        <ng-container i18n="@@siege.vide">Siège vide : personne ne le tient.</ng-container>
       </p>
     }
 
@@ -87,7 +87,7 @@
         <app-status-message [text]="explanationError()" tone="error" />
         @if (explanation.hasValue()) {
           @if (explanation.value().contraintesViolees.length === 0) {
-            <p i18n="@@affectationExplanation.noViolation">Aucun écart détecté sur ce poste.</p>
+            <p i18n="@@affectationExplanation.noViolation">Aucun écart détecté sur ce siège.</p>
           } @else {
             <ul class="siege-panel-rules">
               @for (impact of explanation.value().contraintesViolees; track impact.name) {
@@ -224,7 +224,7 @@
     @if (frozen()) {
       <p class="siege-panel-muted" i18n="@@siege.fige">Un verrou tient ce siège : déverrouillez-le pour le modifier.</p>
     } @else if (editingLocked()) {
-      <p class="siege-panel-muted" i18n="@@siege.resolutionEnCours">Une résolution est en cours : les gestes attendent qu'elle se termine.</p>
+      <p class="siege-panel-muted" i18n="@@siege.resolutionEnCours">Un calcul est en cours : les gestes sur les sièges sont suspendus pendant le calcul.</p>
     }
     @if (busy() || simulationLoading()) {
       <mat-progress-bar mode="indeterminate" />
@@ -253,7 +253,7 @@
         @if (done.steps.repair) {
           @if (repairSent()) {
             <p>
-              <ng-container i18n="@@siege.corriger.envoye">Résolution incrémentale lancée :</ng-container>&ngsp;
+              <ng-container i18n="@@siege.corriger.envoye">Calcul incrémental lancé :</ng-container>&ngsp;
               <a routerLink="/journee" [queryParams]="{ onglet: 'calculer' }" i18n="@@siege.corriger.suivre">la suivre dans Planning › Calculer</a>
             </p>
           } @else {

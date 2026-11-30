@@ -257,7 +257,7 @@ public final class WebhookFormats {
                                 + ".");
             case SOLVE_FINISHED ->
                 new Summary(
-                        "Résolution terminée",
+                        "Calcul terminé",
                         "Score " + data.get("score") + " : "
                                 + (Boolean.TRUE.equals(data.get("faisable"))
                                         ? "planning faisable."

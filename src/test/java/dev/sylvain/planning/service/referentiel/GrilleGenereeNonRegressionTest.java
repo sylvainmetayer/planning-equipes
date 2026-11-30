@@ -81,7 +81,7 @@ class GrilleGenereeNonRegressionTest {
         }
         assertThat(attendu)
                 .as(
-                        "La grille produite par un scénario livré a changé : c'est une autre entrée pour le solveur. "
+                        "La grille produite par un scénario livré a changé : c'est une autre entrée pour le calcul. "
                                 + "Les formes complètes sont dans %s.",
                         sortie)
                 .containsExactlyElementsOf(Files.readAllLines(REFERENCE, StandardCharsets.UTF_8));

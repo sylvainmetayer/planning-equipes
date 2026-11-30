@@ -58,8 +58,7 @@ class SolverQuotaTest {
         // The oldest run, at 14:00 in Paris, leaves the window at 15:00.
         assertThatThrownBy(quota::consume)
                 .isInstanceOf(BusinessError.Conflict.class)
-                .hasMessage("Cette instance limite le calcul à 3 résolutions par heure. "
-                        + "Prochaine résolution possible à 15:00.");
+                .hasMessage("Cette instance n'accepte que 3 calculs par heure. " + "Prochain calcul possible à 15:00.");
     }
 
     @Test
@@ -108,11 +107,10 @@ class SolverQuotaTest {
         quota.consume();
 
         assertThatThrownBy(quota::consume)
-                .hasMessage("Cette instance limite le calcul à 1 résolution par heure. "
-                        + "Prochaine résolution possible à 13:00.");
+                .hasMessage("Cette instance n'accepte que 1 calcul par heure. " + "Prochain calcul possible à 13:00.");
         assertThatThrownBy(() -> quota.checkQueue(1))
-                .hasMessage("Cette instance limite la file d'attente du solveur à 1 résolution planifiée. "
-                        + "Attendez qu'une résolution démarre, ou retirez-en une de la file.");
+                .hasMessage("Cette instance limite la file d'attente des calculs à 1 calcul planifié. "
+                        + "Attendez qu'un calcul démarre, ou retirez-en un de la file.");
     }
 
     @Test
@@ -123,8 +121,7 @@ class SolverQuotaTest {
         assertThatCode(() -> quota.checkQueue(1)).doesNotThrowAnyException();
         assertThatThrownBy(() -> quota.checkQueue(2))
                 .isInstanceOf(BusinessError.Conflict.class)
-                .hasMessageStartingWith(
-                        "Cette instance limite la file d'attente du solveur à 2 résolutions planifiées.");
+                .hasMessageStartingWith("Cette instance limite la file d'attente des calculs à 2 calculs planifiés.");
     }
 
     /** Only a public instance has a quota: elsewhere both limits do nothing, whatever they say. */

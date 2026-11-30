@@ -314,7 +314,7 @@ export function buildScreenSections(): HelpSection[] {
       ['lire-les-resultats'],
       'comprendre',
       $localize`:@@aide.ecran.problemes.title:Problèmes`,
-      $localize`:@@aide.ecran.problemes.repond:Pourquoi le planning coince : les places vides et les règles qui cèdent, avec les personnes concernées.`,
+      $localize`:@@aide.ecran.problemes.repond:Pourquoi le planning coince : les sièges vides et les règles qui cèdent, avec les personnes concernées.`,
       $localize`:@@aide.ecran.problemes.geste:Ouvrez un problème et suivez « Que faire ? » : le geste proposé règle d'abord la cause la plus utile.`,
     ],
     besoin: [
@@ -454,7 +454,7 @@ export function buildScreenSections(): HelpSection[] {
       ['jour-j'],
       'jourj',
       $localize`:@@aide.ecran.aujourdhui.title:Aujourd'hui`,
-      $localize`:@@aide.ecran.aujourdhui.repond:Ce qui se passe le jour J : les absents, les places vides, la journée vue sur un téléphone.`,
+      $localize`:@@aide.ecran.aujourdhui.repond:Ce qui se passe le jour J : les absents, les sièges vides, la journée vue sur un téléphone.`,
       $localize`:@@aide.ecran.aujourdhui.geste:Déclarez un absent, puis proposez-lui un remplaçant sur le créneau resté vide.`,
     ],
     edition: [
@@ -584,8 +584,8 @@ export function buildScreenSections(): HelpSection[] {
       ['echanges'],
       'outils',
       $localize`:@@aide.ecran.debug.title:Débogage`,
-      $localize`:@@aide.ecran.debug.repond:L'état technique de l'instance : version, résolution, vérifications. Réservé aux administrateurs.`,
-      $localize`:@@aide.ecran.debug.geste:Ouvrez Résolution pour la version et l'analyse brute, Vérifications pour les contrôles techniques.`,
+      $localize`:@@aide.ecran.debug.repond:L'état technique de l'instance : version, calcul, vérifications. Réservé aux administrateurs.`,
+      $localize`:@@aide.ecran.debug.geste:Ouvrez Calcul pour la version et l'analyse brute, Vérifications pour les contrôles techniques.`,
     ],
     comparer: [
       'compare',

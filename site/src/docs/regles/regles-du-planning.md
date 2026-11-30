@@ -25,15 +25,15 @@ Le reste, replié par défaut (« Réglages avancés ») : l'affectation, les aj
 
 ## Les seuils, dans Paramètres
 
-*Paramètres* range les réglages de l'édition en quatre onglets : *Notifications* (rappels et relances automatiques), *Légal*, *Organisation* et *Calcul*, les trois derniers derrière « Réglages avancés ». *Légal* et *Organisation* listent, sur un seul formulaire, tous les seuils que les règles lisent (plafonds hebdomadaires, pause, coupure repas, jours d'affilée, trajets, services tardifs) ; chaque ligne de *Règles du planning* y renvoie, et rien ne s'écrit avant « Enregistrer ». *Calcul* affiche la durée du calcul et l'arrêt faute de progrès, réglés pour toute l'instance ([Calculer le planning](calculer-planning.md#régler-la-durée-du-calcul)), et porte l'e-mail de fin de résolution, le début de la soirée (la seule soirée de l'application) et la typologie polyvalente.
+*Paramètres* range les réglages de l'édition en quatre onglets : *Notifications* (rappels et relances automatiques), *Légal*, *Organisation* et *Calcul*, les trois derniers derrière « Réglages avancés ». *Légal* et *Organisation* listent, sur un seul formulaire, tous les seuils que les règles lisent (plafonds hebdomadaires, pause, coupure repas, jours d'affilée, trajets, services tardifs) ; chaque ligne de *Règles du planning* y renvoie, et rien ne s'écrit avant « Enregistrer ». *Calcul* affiche la durée du calcul et l'arrêt faute de progrès, réglés pour toute l'instance ([Calculer le planning](calculer-planning.md#régler-la-durée-du-calcul)), et porte l'e-mail de fin de calcul, le début de la soirée (la seule soirée de l'application) et la typologie polyvalente.
 
 ## Quand une règle ne peut pas s'améliorer : le plancher
 
-Une règle qui pénalise la quasi-totalité de ce qu'elle évalue mesure en réalité une donnée absente du référentiel : aucun souhait déclaré, aucun référent. Ses points sont un **plancher** qu'aucune résolution ne fera bouger. La page le signale, nomme la donnée et mène à sa saisie.
+Une règle qui pénalise la quasi-totalité de ce qu'elle évalue mesure en réalité une donnée absente du référentiel : aucun souhait déclaré, aucun référent. Ses points sont un **plancher** qu'aucun calcul ne fera bouger. La page le signale, nomme la donnée et mène à sa saisie.
 
 ## Retrouver qui a changé un poids
 
-Chaque changement de poids ou d'activation est gardé avec ses valeurs avant et après, sa date et son origine (écran, assistant, scénario, duplication), sans rien de nominatif, aussi longtemps que l'édition. Le panneau d'une règle le pose à côté des résolutions qui ont suivi.
+Chaque changement de poids ou d'activation est gardé avec ses valeurs avant et après, sa date et son origine (écran, assistant, scénario, duplication), sans rien de nominatif, aussi longtemps que l'édition. Le panneau d'une règle le pose à côté des calculs qui ont suivi.
 
 ## Pauses, jours d'affilée et trajets
 
@@ -41,6 +41,6 @@ Trois règles ont leurs seuils dans *Paramètres › Organisation*.
 
 - **La pause : un trou ou un relais.** Une pause légale due se prend de deux manières : un **trou** d'au moins la durée réglée dans la grille, ou un **relais**, un collègue du même stand tenant une place pendant toute la pause. Sans l'un ni l'autre, le plan est refusé, comme pour un dépassement d'heures ; rien à déclarer, ouvrez la place et le calcul s'en sert. La pause étant du repos, elle est **déduite partout** (plafonds quotidien et hebdomadaires, heures et équité, Besoin, indicateurs) : un seul nombre d'heures sur tous les écrans.
 - **Les jours d'affilée.** La règle limite les jours travaillés consécutifs : **huit par défaut, le nombre se règle**. Le calcul pénalise les jours en trop sans bloquer, aucun texte n'imposant un décompte glissant ; une organisation qui veut un plafond bloquant l'allume pour son édition depuis la même page. Un seuil vaut mieux qu'un dosage : sur une grille qui réclame presque tout le monde tous les jours, un jour de plus ou de moins décide si un planning sans écart existe, là où aucun poids ne le peut.
-- **Le temps de trajet entre deux postes.** Deux postes d'une même personne sur deux lieux éloignés doivent laisser le temps d'aller de l'un à l'autre à pied : le temps de marche se calcule d'après la distance, un facteur de détour et une vitesse de marche, **réglables**, avec une tolérance. Chaque minute qui manque au battement est pénalisée. Le Rail et la timeline marquent d'un chevron rouge un enchaînement trop serré (« 20 min à pied, 10 min de battement ») ou un trajet pris sur la pause, et la page Problèmes les liste.
+- **Le temps de trajet entre deux sièges.** Deux sièges d'une même personne sur deux lieux éloignés doivent laisser le temps d'aller de l'un à l'autre à pied : le temps de marche se calcule d'après la distance, un facteur de détour et une vitesse de marche, **réglables**, avec une tolérance. Chaque minute qui manque au battement est pénalisée. Le Rail et la timeline marquent d'un chevron rouge un enchaînement trop serré (« 20 min à pied, 10 min de battement ») ou un trajet pris sur la pause, et la page Problèmes les liste.
 
 Le nom, l'article de loi et la raison de chaque règle sont dans le catalogue de l'application (écran Règles du planning) ; ce qu'elle coûte et ce qui a été écarté sont dans [Les règles du solveur](../comprendre/pourquoi-ces-regles.md).

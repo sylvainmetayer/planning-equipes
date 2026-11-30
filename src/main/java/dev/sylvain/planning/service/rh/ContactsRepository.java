@@ -115,7 +115,7 @@ public class ContactsRepository {
         if (refuse[0]) {
             throw new BusinessError.Stale(
                     "Ces contacts ont été modifiés par quelqu'un d'autre (l'animateur ou l'organisation) depuis "
-                            + "leur ouverture ici. Rechargez pour voir ce qui a changé, ou enregistrez à nouveau "
+                            + "leur ouverture ici. Actualisez pour voir ce qui a changé, ou enregistrez à nouveau "
                             + "pour écraser cette modification.",
                     scope.read(
                             "Failed to read the last write of the contacts of an animateur",

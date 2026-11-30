@@ -495,7 +495,7 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
     if (!opening) {
       return '—';
     }
-    return $localize`:@@stands.ouvert.valeur:${opening.joursOuverts}:jours: j · ${opening.postes}:postes: postes`;
+    return $localize`:@@stands.ouvert.valeur:${opening.joursOuverts}:jours: j · ${opening.postes}:postes: sièges`;
   }
 
   /** « 54/56 » and its share; nothing for a stand without seats. */

@@ -125,7 +125,7 @@ class IntendanceRepasAnalyzerTest {
     @Test
     void ditPourquoiIlNyARienPlutotQueDeMontrerZero() {
         assertThat(analyzer.analyze(null, new ParametresLegaux(), MIDI).message())
-                .contains("Aucun planning résolu");
+                .contains("Aucun planning calculé");
         Stand stand = stand("JEUX", emplacement("PAV", "Pavillon Bleu"));
         Animateur alice = adulte("alice");
         PlanningEvenement planning =

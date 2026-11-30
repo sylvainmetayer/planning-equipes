@@ -93,7 +93,7 @@ export class ParametresCalcul implements OnInit {
   protected readonly budgetText = computed(() => {
     const bounds = this.bounds();
     return bounds
-      ? $localize`:@@solverBudget.instanceValues:Durée maximale d'une résolution : ${formatSeconds(bounds.defaultSecondsLimit)}:duree:. Arrêt faute de progrès suffisant depuis : ${plateauLabel(bounds.defaultPlateauSeconds)}:plateau:.`
+      ? $localize`:@@solverBudget.instanceValues:Durée maximale d'un calcul : ${formatSeconds(bounds.defaultSecondsLimit)}:duree:. Arrêt faute de progrès suffisant depuis : ${plateauLabel(bounds.defaultPlateauSeconds)}:plateau:.`
       : '';
   });
 

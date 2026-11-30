@@ -2,4 +2,4 @@
 Voir le détail des règles : {lien}
 
 {/if}
-Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles impératives sont tenues.{#else}le planning n'est pas utilisable en l'état, au moins une règle impérative n'est pas tenue.{/if}
+Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles obligatoires sont tenues.{#else}le planning n'est pas utilisable en l'état, au moins une règle obligatoire n'est pas tenue.{/if}

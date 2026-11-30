@@ -345,7 +345,7 @@ describe('CompetencesPage', () => {
 
     expect(askThreeWay).toHaveBeenCalledOnce();
     expect(askThreeWay.mock.calls[0][0]).toEqual(
-      expect.objectContaining({ cancelLabel: 'Recharger', confirmLabel: 'Écraser quand même' }),
+      expect.objectContaining({ cancelLabel: 'Actualiser', confirmLabel: 'Écraser quand même' }),
     );
     expect(saveCompetencesGrid).toHaveBeenCalledTimes(2);
     expect(saveCompetencesGrid.mock.calls[1][0]).toEqual([
@@ -406,7 +406,7 @@ describe('CompetencesPage', () => {
     expect(refusee.classList.contains('cellule-modifiee')).toBe(true);
   });
 
-  it("on « Recharger », writes nothing more and takes the other session's version", async () => {
+  it("on « Actualiser », writes nothing more and takes the other session's version", async () => {
     const stale: RapportSaisieCompetences = {
       animateurs: [
         {

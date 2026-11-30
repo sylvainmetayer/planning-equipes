@@ -253,7 +253,7 @@ public class WeatherAlertService {
         if (written == null) {
             throw new BusinessError.Stale(
                     "Les réglages de l'alerte météo ont été modifiés par une autre session après leur ouverture "
-                            + "ici. Rechargez pour voir ce qui a changé.",
+                            + "ici. Actualisez pour voir ce qui a changé.",
                     repository.settings().modifieLe());
         }
         currentAction.champsModifies(changedFields(before, parametres));

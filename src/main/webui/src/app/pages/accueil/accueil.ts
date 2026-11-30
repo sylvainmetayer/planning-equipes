@@ -296,7 +296,7 @@ function besoin(etat: EtatEdition): LigneEtat {
  */
 function resolution(etat: EtatEdition): LigneEtat {
   const bloc = etat.resolution;
-  const titre = $localize`:@@accueil.ligne.resolution:Dernière résolution`;
+  const titre = $localize`:@@accueil.ligne.resolution:Dernier calcul`;
   const solveur: LienEtat = {
     route: '/journee',
     queryParams: { onglet: 'calculer' },
@@ -307,7 +307,7 @@ function resolution(etat: EtatEdition): LigneEtat {
       id: 'resolution',
       titre,
       statut: bloc.statut,
-      detail: $localize`:@@accueil.detail.resolution.enCours:Résolution en cours`,
+      detail: $localize`:@@accueil.detail.resolution.enCours:Calcul en cours`,
       lien: solveur,
     };
   }
@@ -316,12 +316,12 @@ function resolution(etat: EtatEdition): LigneEtat {
       id: 'resolution',
       titre,
       statut: bloc.statut,
-      detail: $localize`:@@accueil.detail.resolution.jamais:Aucune résolution pour le moment`,
+      detail: $localize`:@@accueil.detail.resolution.jamais:Aucun calcul pour le moment`,
       lien: solveur,
     };
   }
   const quand = formatInstant(bloc.resoluLe);
-  const parts = [$localize`:@@accueil.detail.resolution.date:Résolue le ${quand}:date:`];
+  const parts = [$localize`:@@accueil.detail.resolution.date:Calculé le ${quand}:date:`];
   if (bloc.faisable === false && bloc.lecture.length === 0) {
     parts.push($localize`:@@accueil.detail.resolution.infaisable:règles obligatoires en défaut`);
   }
@@ -411,7 +411,7 @@ function publication(etat: EtatEdition): LigneEtat {
   if (etat.resolution.solveEnCours) {
     // Publishing is refused while a solve runs, and the count is read off a
     // plan about to be rewritten: the line says wait, not « publish ».
-    detail = $localize`:@@accueil.detail.publication.solveEnCours:Résolution en cours : la publication attend la fin`;
+    detail = $localize`:@@accueil.detail.publication.solveEnCours:Calcul en cours : la publication attend la fin`;
   } else if (jamaisPublie) {
     detail = $localize`:@@accueil.detail.publication.jamais:Jamais publié`;
   } else if (personnesAPrevenir > 0) {
@@ -745,7 +745,7 @@ function requestItems(bloc: EtatEdition['aTraiter']): TodayItem[] {
   if (bloc.donneesModifiees) {
     items.push({
       id: 'donnees',
-      sentence: $localize`:@@accueil.aTraiter.donnees:Des données ont changé depuis la dernière résolution`,
+      sentence: $localize`:@@accueil.aTraiter.donnees:Des données ont changé depuis le dernier calcul`,
       alerte: false,
       lien: {
         route: '/journee',
@@ -841,7 +841,7 @@ export function buildJour(etat: EtatEdition): string | null {
     return null;
   }
   const { numero, standsOuverts, placesVides, absents, echangesAArbitrer } = jour;
-  return $localize`:@@accueil.jour.ligne:Aujourd'hui — J${numero}:numero: · ${standsOuverts}:stands: stand(s) ouvert(s) · ${placesVides}:places: place(s) vide(s) · ${absents}:absents: absent(s) · ${echangesAArbitrer}:echanges: échange(s) à arbitrer`;
+  return $localize`:@@accueil.jour.ligne:Aujourd'hui — J${numero}:numero: · ${standsOuverts}:stands: stand(s) ouvert(s) · ${placesVides}:places: siège(s) vide(s) · ${absents}:absents: absent(s) · ${echangesAArbitrer}:echanges: échange(s) à arbitrer`;
 }
 
 /** An edition with nothing entered yet: the page offers three ways to start instead of the checklist. */

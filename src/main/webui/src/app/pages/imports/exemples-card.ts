@@ -128,7 +128,7 @@ export class ExemplesCard implements OnInit {
   private solverActionBlocked(): boolean {
     if (this.editionLocked()) {
       this.output.set(
-        $localize`:@@dataSetup.lockedByJob:${this.jobs.activeJobDescription()}:description: La configuration des données est verrouillée jusqu'à la fin.`,
+        $localize`:@@dataSetup.lockedByJob:${this.jobs.activeJobDescription()}:description: La saisie est suspendue pendant le calcul.`,
       );
       return true;
     }

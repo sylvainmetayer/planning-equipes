@@ -8,7 +8,7 @@ Un assistant IA peut consulter et piloter l'application en langage naturel, sans
 
 ## Prévenir un autre outil de l'équipe (webhooks)
 
-L'application peut annoncer ce qui se passe à l'outil où l'équipe travaille (Slack, Discord, Matrix, Telegram, ou un outil d'automatisation comme n8n) par un message signé : planning publié, demande d'échange à trancher, échanges qui dorment, disponibilités déclarées, résolution terminée, sauvegarde en échec, alerte météo. Les messages portent des comptes, jamais un nom.
+L'application peut annoncer ce qui se passe à l'outil où l'équipe travaille (Slack, Discord, Matrix, Telegram, ou un outil d'automatisation comme n8n) par un message signé : planning publié, demande d'échange à trancher, échanges qui dorment, disponibilités déclarées, calcul terminé, sauvegarde en échec, alerte météo. Les messages portent des comptes, jamais un nom.
 
 1. Ouvrez Paramètres, cliquez sur « Réglages avancés », puis l'onglet *Instance*, carte *Webhooks*.
 2. Créez le webhook (adresse et format), testez-le d'un bouton, suivez-le dans son journal de livraisons.
@@ -17,7 +17,7 @@ Un récepteur en panne est relancé plusieurs fois et ne retarde jamais l'opéra
 
 ## Retrouver le mode d'emploi dans l'application
 
-- **Aide** : le mode d'emploi, avec une recherche, consultable pendant qu'une résolution tourne ou sur une édition vide. L'icône « ? » de la barre d'outils ouvre l'aide courte de l'écran et de l'onglet affichés (ce que l'écran répond, comment faire le geste principal, le lien vers le guide du site), suivie de sections détaillées, par exemple « Comment faire sans affectation forcée ».
+- **Aide** : le mode d'emploi, avec une recherche, consultable pendant qu'un calcul tourne ou sur une édition vide. L'icône « ? » de la barre d'outils ouvre l'aide courte de l'écran et de l'onglet affichés (ce que l'écran répond, comment faire le geste principal, le lien vers le guide du site), suivie de sections détaillées, par exemple « Comment faire sans affectation forcée ».
 - **Nouveautés** : la liste des versions, la plus récente en haut, chacune avec son numéro, sa date et ses points marquants (« À surveiller » d'abord, puis les nouveautés) ; une préversion `-rc.N` est annoncée comme telle, et ce qui n'est pas encore publié apparaît sous « À venir ». Rien n'est à tenir à jour à la main.
 
 ## Travailler plus vite

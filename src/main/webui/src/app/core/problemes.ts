@@ -353,8 +353,8 @@ export function actionsOfBreaks(pauses: RapportPauses): ActionProbleme[] {
   return [
     {
       code: 'OUVRIR_RELAIS',
-      libelle: $localize`:@@problemes.action.ouvrirRelais:Ouvrir une place de relais`,
-      explication: $localize`:@@problemes.action.ouvrirRelais.explication:Une place de plus sur ce stand à l'heure de la pause : quelqu'un peut alors relayer la personne seule.`,
+      libelle: $localize`:@@problemes.action.ouvrirRelais:Ouvrir un siège de relais`,
+      explication: $localize`:@@problemes.action.ouvrirRelais.explication:Un siège de plus sur ce stand à l'heure de la pause : quelqu'un peut alors relayer la personne seule.`,
       route: '/stands',
       queryParams: reliefParams,
       lang: null,

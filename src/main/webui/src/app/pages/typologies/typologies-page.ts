@@ -285,7 +285,7 @@ export class TypologiesPage extends ReferenceTablePage<TypologieItem> implements
             ? []
             : [
                 {
-                  title: $localize`:@@typologies.column.postes:Postes`,
+                  title: $localize`:@@typologies.column.postes:Sièges`,
                   value: (typologie: TypologieItem) =>
                     this.effectsByTypologie()?.get(typologie.id)?.postes,
                 },

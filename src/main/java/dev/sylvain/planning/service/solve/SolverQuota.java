@@ -167,8 +167,8 @@ public class SolverQuota {
         }
         if (submissions.size() >= maxPerHour) {
             Instant next = submissions.peekFirst().plus(WINDOW);
-            throw new BusinessError.Conflict("Cette instance limite le calcul à " + runs(maxPerHour)
-                    + " par heure. Prochaine résolution possible à " + minuteOf(next) + ".");
+            throw new BusinessError.Conflict("Cette instance n'accepte que " + runs(maxPerHour)
+                    + " par heure. Prochain calcul possible à " + minuteOf(next) + ".");
         }
         submissions.addLast(now);
     }
@@ -182,9 +182,9 @@ public class SolverQuota {
      */
     public void checkQueue(int waiting) {
         if (publicInstance && maxQueued > 0 && waiting >= maxQueued) {
-            throw new BusinessError.Conflict("Cette instance limite la file d'attente du solveur à "
-                    + runs(maxQueued) + " planifiée" + (maxQueued > 1 ? "s" : "")
-                    + ". Attendez qu'une résolution démarre, ou retirez-en une de la file.");
+            throw new BusinessError.Conflict("Cette instance limite la file d'attente des calculs à "
+                    + runs(maxQueued) + " planifié" + (maxQueued > 1 ? "s" : "")
+                    + ". Attendez qu'un calcul démarre, ou retirez-en un de la file.");
         }
     }
 
@@ -200,6 +200,6 @@ public class SolverQuota {
     }
 
     private static String runs(int count) {
-        return count + (count > 1 ? " résolutions" : " résolution");
+        return count + (count > 1 ? " calculs" : " calcul");
     }
 }

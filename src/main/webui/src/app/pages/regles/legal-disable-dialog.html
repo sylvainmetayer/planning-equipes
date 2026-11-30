@@ -16,14 +16,14 @@
 
   @if (data.legale) {
     <p i18n="@@constraints.legalDisable.effet">
-      Désactivée, la règle n'est plus évaluée : le solveur peut produire un planning
-      <strong>contraire au Code du travail avec un score dur à zéro</strong>, sans que rien le signale.
+      Désactivée, la règle n'est plus évaluée : le calcul peut produire un planning
+      <strong>contraire au Code du travail sans aucun écart affiché aux règles obligatoires</strong>, sans que rien le signale.
     </p>
   } @else {
     <p i18n="@@constraints.legalDisable.effetOrganisation">
       Cette règle n'est pas une obligation du Code du travail mais une règle que l'organisation s'est donnée.
-      Désactivée, elle n'est plus évaluée : le solveur peut produire un planning
-      <strong>qui l'ignore avec un score dur à zéro</strong>, sans que rien le signale.
+      Désactivée, elle n'est plus évaluée : le calcul peut produire un planning
+      <strong>qui l'ignore sans aucun écart affiché aux règles obligatoires</strong>, sans que rien le signale.
     </p>
   }
   <p i18n="@@constraints.legalDisable.responsabilite">

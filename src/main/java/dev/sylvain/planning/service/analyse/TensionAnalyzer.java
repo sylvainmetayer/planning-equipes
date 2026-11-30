@@ -335,7 +335,7 @@ public final class TensionAnalyzer {
             return "Aucun animateur n'est saisi : la tension du planning ne peut pas être mesurée.";
         }
         if (jours.isEmpty()) {
-            return "Aucun planning persisté : lancez une résolution pour lire la tension du planning.";
+            return "Aucun planning persisté : lancez un calcul pour lire la tension du planning.";
         }
         if (pire == null) {
             return "Toutes les tranches sont passées : il ne reste rien à arbitrer.";

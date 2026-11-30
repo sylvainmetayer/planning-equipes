@@ -58,7 +58,7 @@
     <mat-card-actions class="card-actions">
       <button matButton="tonal" type="button" class="write-action" [disabled]="arretEnCours()" (click)="onArreterSolveur()">
         <mat-icon>stop_circle</mat-icon>
-        <ng-container i18n="@@solver.arreter">Arrêter le solveur</ng-container>
+        <ng-container i18n="@@solver.arreter">Arrêter le calcul</ng-container>
       </button>
     </mat-card-actions>
   }
@@ -66,7 +66,7 @@
   @if (progression() !== null) {
     <mat-card-content>
       <mat-progress-bar mode="determinate" [value]="progression()!"
-                        i18n-aria-label="@@solver.progress.label" aria-label="Progression de la résolution" />
+                        i18n-aria-label="@@solver.progress.label" aria-label="Progression du calcul" />
     </mat-card-content>
   }
   <!-- The turning point alone is spoken, once: the sentence below ticks every
@@ -87,7 +87,7 @@
   @if (estimatedEnd()) {
     <mat-card-content>
       <p class="calendar-meta" i18n="@@solver.estimatedEnd">
-        Fin au plus tard de la résolution en cours : {{ estimatedEnd() }} (dans {{ estimatedRemaining() }}) ; le solveur
+        Fin au plus tard du calcul en cours : {{ estimatedEnd() }} (dans {{ estimatedRemaining() }}) ; le calcul
         s'arrête avant s'il n'améliore plus le score.
       </p>
     </mat-card-content>

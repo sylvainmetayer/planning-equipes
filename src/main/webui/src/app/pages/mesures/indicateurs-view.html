@@ -1,5 +1,5 @@
 <p class="mesures-sous-titre" i18n="@@mesures.indicateurs.subtitle">
-  Une ligne par résolution terminée, toutes éditions confondues, de la plus récente à la plus ancienne : de quoi
+  Une ligne par calcul terminé, toutes éditions confondues, de la plus récente à la plus ancienne : de quoi
   comparer une édition à la précédente. Une ligne survit à l'édition qu'elle décrit.
 </p>
 <div class="mesures-toolbar">
@@ -17,7 +17,7 @@
 <div class="table-wrapper">
   <table mat-table class="mesures-table" [dataSource]="entries()">
     <caption class="visually-hidden" i18n="@@mesures.indicateurs.caption">
-      Indicateurs des résolutions : date, édition, résultat en phrases et actions
+      Indicateurs des calculs : date, édition, résultat en phrases et actions
     </caption>
     <ng-container matColumnDef="quand">
       <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@versions.column.quand">Quand</th>
@@ -53,7 +53,7 @@
   </table>
   @if (empty()) {
     <p class="empty-hint" i18n="@@mesures.indicateurs.empty">
-      Aucune mesure pour l'instant : chaque résolution terminée en ajoute une.
+      Aucune mesure pour l'instant : chaque calcul terminé en ajoute une.
     </p>
   }
 </div>

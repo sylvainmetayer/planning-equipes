@@ -272,7 +272,7 @@ class ConstraintDiagnosticResourceTest {
     }
 
     private void awaitIdleSolver() {
-        await().alias("Solveur toujours occupé")
+        await().alias("Calcul toujours occupé")
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(() -> given().header("X-Edition-Id", "E1")

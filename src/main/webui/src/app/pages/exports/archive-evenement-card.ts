@@ -158,6 +158,6 @@ export class ArchiveEvenementCard {
   }
 
   private noPlanReason(): string {
-    return $localize`:@@exports.archive.sansPlan:aucun plan résolu`;
+    return $localize`:@@exports.archive.sansPlan:aucun plan calculé`;
   }
 }

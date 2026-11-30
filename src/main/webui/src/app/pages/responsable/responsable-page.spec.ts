@@ -76,8 +76,8 @@ describe('ResponsablePage', () => {
     expect(content).toContain('Buvette');
     expect(content).toContain('Hall A');
     expect(content).toContain('10:00 – 12:00');
-    expect(content).toContain('1 sur 2 — 1 place à pourvoir');
-    expect(content).toContain("Aucune place à pourvoir aujourd'hui, 1 sur l'événement");
+    expect(content).toContain('1 sur 2 — 1 siège à pourvoir');
+    expect(content).toContain("Aucun siège à pourvoir aujourd'hui, 1 sur l'événement");
     expect(content).toContain('Ada Lovelace');
     expect(content).toContain('Planning publié le');
   });

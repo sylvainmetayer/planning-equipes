@@ -632,7 +632,7 @@ public class FragiliteAnalyzer {
      */
     private static final String MESSAGE_SANS_ANIMATEUR =
             "Aucun animateur n'est saisi : rien n'est réalisable sans animateur, et la fragilité du planning ne "
-                    + "peut pas être mesurée. Renseignez la liste des animateurs avant de lancer une résolution.";
+                    + "peut pas être mesurée. Renseignez la liste des animateurs avant de lancer un calcul.";
 
     private String buildMessage(
             int groupes,
@@ -641,24 +641,24 @@ public class FragiliteAnalyzer {
             int rares,
             int sansSpecialiste) {
         if (groupes == 0) {
-            return "Aucun planning persisté : lancez une résolution pour mesurer la fragilité du planning.";
+            return "Aucun planning persisté : lancez un calcul pour mesurer la fragilité du planning.";
         }
         StringBuilder message = new StringBuilder();
         if (animateursIrremplacables == 0) {
-            message.append("Aucun animateur n'est irremplaçable : chaque poste qu'un désistement libérerait "
+            message.append("Aucun animateur n'est irremplaçable : chaque siège qu'un désistement libérerait "
                     + "pourrait être repris par quelqu'un d'autre.");
         } else {
             AnimateurFragilite premier = lignes.getFirst();
             message.append(
                     animateursIrremplacables > 1
-                            ? animateursIrremplacables + " animateurs laisseraient au moins un poste que personne "
+                            ? animateursIrremplacables + " animateurs laisseraient au moins un siège que personne "
                                     + "d'autre ne peut reprendre"
-                            : "1 animateur laisserait au moins un poste que personne d'autre ne peut reprendre");
+                            : "1 animateur laisserait au moins un siège que personne d'autre ne peut reprendre");
             message.append(", à commencer par ")
                     .append(premier.nom())
                     .append(" (")
                     .append(premier.postesIrremplacables())
-                    .append(premier.postesIrremplacables() > 1 ? " postes)." : " poste).");
+                    .append(premier.postesIrremplacables() > 1 ? " sièges)." : " siège).");
         }
         if (rares > 0) {
             message.append(' ')

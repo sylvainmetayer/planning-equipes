@@ -87,7 +87,7 @@
     <mat-menu #generateur="matMenu">
       <button mat-menu-item type="button" [disabled]="gridLocked()" (click)="applyGabarits()"
               i18n-matTooltip="@@calendrier.generateur.gabarits.tooltip"
-              matTooltip="Pose les gabarits sur leurs dates, prévisualisé avant d'écrire : un créneau identique garde ses postes.">
+              matTooltip="Pose les gabarits sur leurs dates, prévisualisé avant d'écrire : un créneau identique garde ses sièges.">
         <mat-icon>event_repeat</mat-icon>
         <span i18n="@@calendrier.generateur.gabarits">Depuis les gabarits</span>
       </button>
@@ -194,7 +194,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="ouvertures">
-          <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@creneaux.column.ouvertures">Stands ouverts · postes</th>
+          <th mat-header-cell scope="col" *matHeaderCellDef mat-sort-header i18n="@@creneaux.column.ouvertures">Stands ouverts · sièges</th>
           <td mat-cell *matCellDef="let creneau">
             @let ouvert = ouvertures().get(creneau.id);
             <a routerLink="/stands" [matTooltip]="openingsLabel(creneau)" [attr.aria-label]="openingsLabel(creneau)">{{ ouvert?.stands ?? 0 }} · {{ ouvert?.postes ?? 0 }}</a>

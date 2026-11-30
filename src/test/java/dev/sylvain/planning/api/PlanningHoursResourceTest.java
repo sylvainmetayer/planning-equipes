@@ -156,7 +156,7 @@ class PlanningHoursResourceTest {
 
         String enregistre = csv("/api/planning/hours/export?source=persiste");
         assertThat(enregistre.lines().findFirst().orElseThrow())
-                .matches("Source : plan enregistré, résolu le \\d{2}/\\d{2}/\\d{4} à \\d{2}:\\d{2}");
+                .matches("Source : plan enregistré, calculé le \\d{2}/\\d{2}/\\d{4} à \\d{2}:\\d{2}");
         assertThat(enregistre.lines().skip(1).findFirst().orElseThrow()).startsWith("animateur;2026-W28;total;");
 
         snapshots.capturePubliee("Publication des heures");

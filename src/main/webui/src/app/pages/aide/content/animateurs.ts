@@ -30,7 +30,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
           items: [
             {
               term: $localize`:@@aide.foire.term.ecran:Écran Échanges`,
-              text: $localize`:@@aide.foire.def.ecran:L'écran s'ouvre sur la file : les demandes en attente de votre décision, avec pour chacune son impact mesuré (échange croisé ou simple reprise, effet sur le score, règles obligatoires qui seraient cassées). Accepter applique l'échange immédiatement, exactement comme simulé, et le verrouille sur son créneau : une régénération ne le défera pas. Sa carte propose alors trois suites sur place : « Prévenir les 2 personnes » publie pour ces deux-là seulement, « Corriger le reste » lance une résolution incrémentale, et « Voir la journée » ouvre le jour concerné. Refuser ne modifie rien, et le motif est transmis à l'animateur. Une demande décidée reste marquée « pas encore communiquée » tant qu'elle n'a pas été publiée. L'en-tête compte les demandes arrivées depuis votre dernière visite sur ce navigateur.`,
+              text: $localize`:@@aide.foire.def.ecran:L'écran s'ouvre sur la file : les demandes en attente de votre décision, avec pour chacune son impact mesuré (échange croisé ou simple reprise, effet sur le score, règles obligatoires qui seraient cassées). Accepter applique l'échange immédiatement, exactement comme simulé, et le verrouille sur son créneau : une régénération ne le défera pas. Sa carte propose alors trois suites sur place : « Prévenir les 2 personnes » publie pour ces deux-là seulement, « Corriger le reste » lance un calcul incrémental, et « Voir la journée » ouvre le jour concerné. Refuser ne modifie rien, et le motif est transmis à l'animateur. Une demande décidée reste marquée « pas encore communiquée » tant qu'elle n'a pas été publiée. L'en-tête compte les demandes arrivées depuis votre dernière visite sur ce navigateur.`,
             },
             {
               term: $localize`:@@aide.foire.term.statistiques:Statistiques de la foire`,
@@ -42,7 +42,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.foire.term.planPublie:Plan publié et plan de travail`,
-              text: $localize`:@@aide.foire.def.planPublie:L'espace d'un animateur montre le plan qu'on lui a envoyé, pas celui sur lequel vous travaillez : un échange validé, un remplacement ou une nouvelle résolution ne déplacent son espace qu'une fois publiés. Tant que rien n'a été publié, les espaces restent vides et le disent. Publier est refusé pendant une résolution, et sur une édition qui n'est pas l'édition active.`,
+              text: $localize`:@@aide.foire.def.planPublie:L'espace d'un animateur montre le plan qu'on lui a envoyé, pas celui sur lequel vous travaillez : un échange validé, un remplacement ou un nouveau calcul ne déplacent son espace qu'une fois publiés. Tant que rien n'a été publié, les espaces restent vides et le disent. Publier est refusé pendant un calcul, et sur une édition qui n'est pas l'édition active.`,
             },
             {
               term: $localize`:@@aide.foire.term.abonnement:Abonnement au calendrier`,
@@ -58,7 +58,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.foire.term.relecture:Relire la liste avant d'envoyer`,
-              text: $localize`:@@aide.foire.def.relecture:« Voir ce qui change pour chacune » ouvre une ligne par personne : ce qui change pour elle et sa dernière confirmation. Triez par ampleur pour commencer par les plus gros changements et repliez les changements mineurs (même stand, un quart d'heure de décalage au plus). Le filtre ne décide rien : les lignes repliées partent quand même. L'onglet Documents en donne le détail en CSV, pour le relire ailleurs.`,
+              text: $localize`:@@aide.foire.def.relecture:« Voir ce qui change pour chacune » ouvre une ligne par personne : ce qui change pour elle et sa dernière confirmation. Triez par ampleur pour commencer par les plus gros changements et repliez les petits changements (même stand, un quart d'heure de décalage au plus). Le filtre ne décide rien : les lignes repliées partent quand même. L'onglet Documents en donne le détail en CSV, pour le relire ailleurs.`,
             },
             {
               term: $localize`:@@aide.diffuser.term.table:Qui a reçu quelle version`,
@@ -125,11 +125,11 @@ export function buildAnimateurSideSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.dispo.term.covoiturageDecision:Valider ou écarter un covoiturage`,
-              text: $localize`:@@aide.dispo.def.covoiturageDecision:Chaque demande se décide seule. « Valider l'arrivée groupée » crée un ajustement manuel « Arrivée groupée » qui nomme le demandeur et ses coéquipiers ; les demandes des autres membres qui nomment le même groupe sont validées avec elle, et un groupe identique déjà présent est rejoint plutôt que doublé. Le planning n'en tient compte qu'à la prochaine résolution. « Écarter » supprime la demande sans rien écrire ni envoyer : l'animateur peut en envoyer une nouvelle tant que la collecte est ouverte. Seule la validation envoie un e-mail, à chaque membre, et un envoi qui échoue n'annule pas la décision. Une fois validé, le groupe ne se modifie plus depuis l'espace, ni depuis l'onglet Ajustements des Règles du planning : il s'annule d'ici.`,
+              text: $localize`:@@aide.dispo.def.covoiturageDecision:Chaque demande se décide seule. « Valider l'arrivée groupée » crée un ajustement manuel « Arrivée groupée » qui nomme le demandeur et ses coéquipiers ; les demandes des autres membres qui nomment le même groupe sont validées avec elle, et un groupe identique déjà présent est rejoint plutôt que doublé. Le planning n'en tient compte qu'au prochain calcul. « Écarter » supprime la demande sans rien écrire ni envoyer : l'animateur peut en envoyer une nouvelle tant que la collecte est ouverte. Seule la validation envoie un e-mail, à chaque membre, et un envoi qui échoue n'annule pas la décision. Une fois validé, le groupe ne se modifie plus depuis l'espace, ni depuis l'onglet Ajustements des Règles du planning : il s'annule d'ici.`,
             },
             {
               term: $localize`:@@aide.dispo.term.covoiturageAnnulation:Annuler une arrivée groupée validée`,
-              text: $localize`:@@aide.dispo.def.covoiturageAnnulation:Dans « Arrivées groupées validées », un groupe validé porte « Annuler l'arrivée groupée ». L'ajustement « Arrivée groupée » est supprimé avec toutes les demandes validées avec lui, sans e-mail : prévenez le groupe vous-même. Chaque membre peut envoyer une nouvelle demande si la collecte est ouverte. Le planning n'en tient compte qu'à la prochaine résolution. Tant qu'une demande validée s'appuie sur une arrivée groupée, l'onglet Ajustements des Règles du planning la montre sans permettre de la modifier ni de la supprimer : c'est d'ici qu'il s'annule.`,
+              text: $localize`:@@aide.dispo.def.covoiturageAnnulation:Dans « Arrivées groupées validées », un groupe validé porte « Annuler l'arrivée groupée ». L'ajustement « Arrivée groupée » est supprimé avec toutes les demandes validées avec lui, sans e-mail : prévenez le groupe vous-même. Chaque membre peut envoyer une nouvelle demande si la collecte est ouverte. Le planning n'en tient compte qu'au prochain calcul. Tant qu'une demande validée s'appuie sur une arrivée groupée, l'onglet Ajustements des Règles du planning la montre sans permettre de la modifier ni de la supprimer : c'est d'ici qu'il s'annule.`,
             },
             {
               term: $localize`:@@aide.dispo.term.competences:Ce qui ne se déclare pas`,
@@ -160,7 +160,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
           items: [
             {
               term: $localize`:@@aide.rappels.term.statuts:Les quatre statuts`,
-              text: $localize`:@@aide.rappels.def.statuts:« Silencieux » : rien n'est revenu. « Confirmé » : le bouton a été cliqué, la date s'affiche au survol. « Relancé » : la relance est partie et reste sans réponse. « Échec d'envoi » : le dernier courriel n'est pas parti, avec sa date et sa raison à côté. Un animateur sans aucun poste au planning publié affiche « — » : on ne lui a rien demandé, il ne compte pas parmi les gens à relancer.`,
+              text: $localize`:@@aide.rappels.def.statuts:« Silencieux » : rien n'est revenu. « Confirmé » : le bouton a été cliqué, la date s'affiche au survol. « Relancé » : la relance est partie et reste sans réponse. « Échec d'envoi » : le dernier courriel n'est pas parti, avec sa date et sa raison à côté. Un animateur sans aucun siège au planning publié affiche « — » : on ne lui a rien demandé, il ne compte pas parmi les gens à relancer.`,
             },
             {
               term: $localize`:@@aide.rappels.term.echecEnvoi:Un échec d'envoi n'est pas un silence`,

@@ -358,7 +358,7 @@ class CreneauAvailabilityResourceTest {
     }
 
     private void waitForIdleSolver() {
-        await().alias("Le solveur ne s'est jamais libéré")
+        await().alias("Le calcul ne s'est jamais libéré")
                 .atMost(POLL_TIMEOUT)
                 .pollInterval(POLL_INTERVAL)
                 .until(() -> given().header("X-Edition-Id", "E1")

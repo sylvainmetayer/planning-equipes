@@ -4,6 +4,6 @@
 {#if lien}
 {#include mail/bouton href=lien libelle="Voir le détail des règles" /}
 {/if}
-<p style="margin:0;">Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles impératives sont tenues.{#else}<strong>le planning n'est pas utilisable en l'état</strong>, au moins une règle impérative n'est pas tenue.{/if}</p>
+<p style="margin:0;">Le calcul de « {edition} » est terminé : {#if faisable}le planning est faisable, toutes les règles obligatoires sont tenues.{#else}<strong>le planning n'est pas utilisable en l'état</strong>, au moins une règle obligatoire n'est pas tenue.{/if}</p>
 {/body}
 {/include}

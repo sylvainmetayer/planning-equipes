@@ -495,12 +495,12 @@ public class PlanningPersistenceService {
         scope.writeAndReturn("Failed to apply the échange to the persisted planning", connection -> {
             int updated = reaffecterSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
             if (updated == 0) {
-                throw new SQLException("Aucun poste de " + demandeurId + " sur ce créneau et ce stand");
+                throw new SQLException("Aucun siège de " + demandeurId + " sur ce créneau et ce stand");
             }
             if (standCibleId != null) {
                 int updatedCible = reaffecterSiege(connection, creneauId, standCibleId, cibleId, demandeurId);
                 if (updatedCible == 0) {
-                    throw new SQLException("Aucun poste de " + cibleId + " sur ce créneau et ce stand");
+                    throw new SQLException("Aucun siège de " + cibleId + " sur ce créneau et ce stand");
                 }
             }
             return updated;
@@ -523,11 +523,11 @@ public class PlanningPersistenceService {
         scope.writeAndReturn("Failed to apply the échange dirigé to the persisted planning", connection -> {
             int updated = reaffecterSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
             if (updated == 0) {
-                throw new SQLException("Aucun poste de " + demandeurId + " sur ce créneau et ce stand");
+                throw new SQLException("Aucun siège de " + demandeurId + " sur ce créneau et ce stand");
             }
             int updatedCible = reaffecterSiege(connection, creneauCibleId, standCibleId, cibleId, demandeurId);
             if (updatedCible == 0) {
-                throw new SQLException("Aucun poste de " + cibleId + " sur ce créneau et ce stand");
+                throw new SQLException("Aucun siège de " + cibleId + " sur ce créneau et ce stand");
             }
             return updated;
         });
@@ -616,7 +616,7 @@ public class PlanningPersistenceService {
                     ps.setString(1, entree.getValue());
                     ps.setString(3, entree.getKey());
                     if (ps.executeUpdate() == 0) {
-                        throw new SQLException("Aucun poste " + entree.getKey() + " dans cette édition");
+                        throw new SQLException("Aucun siège " + entree.getKey() + " dans cette édition");
                     }
                 }
             }
@@ -787,7 +787,7 @@ public class PlanningPersistenceService {
                     if (ps == conditionnel) {
                         throw refusal.get();
                     }
-                    throw new SQLException("Aucun poste " + entree.getKey() + " dans cette édition");
+                    throw new SQLException("Aucun siège " + entree.getKey() + " dans cette édition");
                 }
             }
         }

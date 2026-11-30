@@ -140,13 +140,13 @@ public final class ConstraintFloorRules {
      */
     public enum MissingData {
         SOUHAITS(
-                "Aucun souhait déclaré sur les fiches animateur : la règle pénalise chaque poste pourvu.",
+                "Aucun souhait déclaré sur les fiches animateur : la règle pénalise chaque siège pourvu.",
                 ROUTE_ANIMATEURS,
                 planning -> planning.getAnimateurs().stream()
                         .allMatch(animateur -> animateur.getSouhaits() == null
                                 || animateur.getSouhaits().isEmpty())),
         APPRECIATIONS(
-                "Aucune appréciation saisie sur les fiches animateur : la règle pénalise chaque poste pourvu.",
+                "Aucune appréciation saisie sur les fiches animateur : la règle pénalise chaque siège pourvu.",
                 ROUTE_ANIMATEURS,
                 planning -> planning.getAnimateurs().stream()
                         .allMatch(animateur -> animateur.getCompetences() == null
@@ -156,7 +156,7 @@ public final class ConstraintFloorRules {
                 ROUTE_ANIMATEURS,
                 planning -> planning.getAnimateurs().stream().noneMatch(ConstraintFloorRules::hasReferentLevel)),
         NIVEAUX_COMPETENCE(
-                "Aucune appréciation au-dessus du niveau débutant : la règle pénalise chaque poste premium pourvu.",
+                "Aucune appréciation au-dessus du niveau débutant : la règle pénalise chaque siège premium pourvu.",
                 ROUTE_ANIMATEURS,
                 planning -> planning.getAnimateurs().stream().noneMatch(ConstraintFloorRules::hasLevelAboveBeginner));
 

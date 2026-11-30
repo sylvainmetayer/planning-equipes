@@ -200,12 +200,12 @@ public final class ConstraintCatalog {
     private static final Map<String, String> REMEDIATIONS = Map.ofEntries(
             Map.entry(
                     POSTE_DOIT_ETRE_POURVU,
-                    "Il manque du monde sur ces places : ajoutez des animateurs disponibles ce jour-là, "
+                    "Il manque du monde sur ces sièges : ajoutez des animateurs disponibles ce jour-là, "
                             + "réduisez l'effectif minimum du stand, ou fermez le créneau."),
             Map.entry(
                     ANIMATEUR_DISPONIBLE,
                     "Le plan pose quelqu'un un jour qu'il a déclaré indisponible : corrigez la fiche de "
-                            + "l'animateur si la déclaration a changé, sinon laissez le solveur placer "
+                            + "l'animateur si la déclaration a changé, sinon laissez le calcul placer "
                             + "quelqu'un d'autre."),
             Map.entry(
                     PLAFOND_CRENEAUX_PAR_TYPOLOGIE,
@@ -483,7 +483,7 @@ public final class ConstraintCatalog {
                     POSTE_DOIT_ETRE_POURVU,
                     Niveau.HARD,
                     CATEGORIE_AFFECTATION,
-                    "Chaque place ouverte sur un stand doit être pourvue par un animateur.",
+                    "Chaque siège ouvert sur un stand doit être pourvu par un animateur.",
                     "Places pourvues"),
             new ConstraintDefinition(
                     ANIMATEUR_DISPONIBLE,
@@ -495,16 +495,16 @@ public final class ConstraintCatalog {
                     "pasDeChevauchementHoraire",
                     Niveau.HARD,
                     CATEGORIE_AFFECTATION,
-                    "Un animateur ne peut pas tenir deux postes dont les créneaux se chevauchent dans le temps "
-                            + "(y compris deux créneaux distincts qui se recouvrent, et pas seulement deux postes "
+                    "Un animateur ne peut pas tenir deux sièges dont les créneaux se chevauchent dans le temps "
+                            + "(y compris deux créneaux distincts qui se recouvrent, et pas seulement deux sièges "
                             + "sur le même créneau).",
-                    "Pas deux postes en même temps"),
+                    "Pas deux sièges en même temps"),
             new ConstraintDefinition(
                     PLAFOND_CRENEAUX_PAR_TYPOLOGIE,
                     Niveau.HARD,
                     CATEGORIE_AFFECTATION,
                     "Sur une typologie qui porte un plafond, un animateur ne tient pas plus que ce nombre de "
-                            + "créneaux sur l'ensemble de l'édition. Un poste compte pour chaque typologie que son "
+                            + "créneaux sur l'ensemble de l'édition. Un siège compte pour chaque typologie que son "
                             + "stand propose. Une typologie sans plafond n'impose rien.",
                     "Plafond de créneaux par typologie"),
             new ConstraintDefinition(
@@ -523,7 +523,7 @@ public final class ConstraintCatalog {
                     "Éteinte par défaut. Un mineur doit toujours être accompagné d'au moins un majeur sur le "
                             + "même stand et le même créneau. Règle de sécurité posée par l'organisateur, pas une "
                             + "obligation du Code du travail : l'organisateur de l'évènement la remplit par ses "
-                            + "managers, qui ne sont pas planifiés, et ne la demande donc pas au solveur. Une "
+                            + "managers, qui ne sont pas planifiés, et ne la demande donc pas au calcul. Une "
                             + "organisation sans encadrant hors planning l'allume depuis l'écran Règles du planning.",
                     "Encadrement des mineurs par un majeur"),
             new ConstraintDefinition(
@@ -617,11 +617,11 @@ public final class ConstraintCatalog {
                             + "atteint 6 heures, et c'est un écart assumé au texte, retenu pour qu'un créneau de 6 "
                             + "heures exactes (14 h-20 h par exemple) puisse être couvert, la pause tombant sinon à sa fin. Au-delà, chaque pause due doit être prise, soit comme un trou dans "
                             + "la grille d'au moins la durée paramétrée, soit relayée par un collègue du même "
-                            + "stand tenant une place pendant toute la pause. Une pause que personne ne peut "
-                            + "prendre est un écart dur. La durée est celle paramétrée, au minimum 20 minutes "
+                            + "stand tenant un siège pendant toute la pause. Une pause que personne ne peut "
+                            + "prendre est un écart à une règle obligatoire. La durée est celle paramétrée, au minimum 20 minutes "
                             + "pour un majeur et portée à 30 minutes pour un mineur : ce plancher est d'ordre "
                             + "public. C'est aussi ce qui autorise la déduction de la pause des plafonds "
-                            + "quotidien et hebdomadaire : dans un plan sans écart dur, toute pause déduite a "
+                            + "quotidien et hebdomadaire : dans un plan sans écart aux règles obligatoires, toute pause déduite a "
                             + "bien été prise.",
                     "Pause après un travail continu"),
             new ConstraintDefinition(
@@ -653,7 +653,7 @@ public final class ConstraintCatalog {
                             + "penche : le midi la plus tard — 13 h-14 h plutôt que 12 h-13 h, les stands viennent "
                             + "d'ouvrir — et le soir la plus tôt, pour rouvrir ensuite ; « début » ou « fin » "
                             + "imposent le même sens aux deux fenêtres, « aucun » éteint la préférence. La "
-                            + "couverture des stands, elle, est dure : c'est son arbitrage avec cette préférence "
+                            + "couverture des stands, elle, est obligatoire : c'est son arbitrage avec cette préférence "
                             + "qui répartit la rotation.",
                     "Placement de la coupure repas"),
             new ConstraintDefinition(
@@ -687,7 +687,7 @@ public final class ConstraintCatalog {
                     Niveau.HARD,
                     "Verrouillage du planning",
                     "Un animateur verrouillé sur un créneau (par exemple après un échange validé) y garde ce "
-                            + "qu'il tient : le solveur ne peut ni le lui retirer ni lui en attribuer un autre, "
+                            + "qu'il tient : le calcul ne peut ni le lui retirer ni lui en attribuer un autre, "
                             + "sans geler le reste de son planning.",
                     "Animateurs figés sur un créneau"),
             new ConstraintDefinition(
@@ -707,7 +707,7 @@ public final class ConstraintCatalog {
                     Niveau.MEDIUM,
                     CATEGORIE_QUALITE,
                     "Une fois un planning publié, chaque personne déplacée d'un siège qu'elle tenait dans le plan "
-                            + "publié coûte : le solveur ne bouscule les gens déjà prévenus que si le gain vaut "
+                            + "publié coûte : le calcul ne bouscule les gens déjà prévenus que si le gain vaut "
                             + "le dérangement. Muette tant que rien n'a été publié ; une vacation que le plan "
                             + "publié n'avait pas — autre jour, autres heures ou autre stand — reste libre.",
                     "Stabilité du plan publié"),
@@ -741,13 +741,13 @@ public final class ConstraintCatalog {
                     TRAJET_INSUFFISANT_ENTRE_POSTES,
                     Niveau.MEDIUM,
                     CATEGORIE_QUALITE,
-                    "Entre deux postes d'un même animateur le même jour, séparés par un battement, sur deux "
+                    "Entre deux sièges d'un même animateur le même jour, séparés par un battement, sur deux "
                             + "lieux différents : le battement doit laisser le temps d'aller de l'un à "
                             + "l'autre à pied (distance à vol d'oiseau × facteur de détour ÷ vitesse de marche). "
-                            + "Chaque minute manquante au-delà de la tolérance est pénalisée. Deux postes qui se "
+                            + "Chaque minute manquante au-delà de la tolérance est pénalisée. Deux sièges qui se "
                             + "touchent restent l'affaire de eviterChangementEmplacementEloigne : une paire n'est "
                             + "jamais jugée par les deux règles.",
-                    "Trajets trop courts entre deux postes"),
+                    "Trajets trop courts entre deux sièges"),
             new ConstraintDefinition(
                     LIMITER_EMPLACEMENTS_PAR_JOUR,
                     Niveau.MEDIUM,

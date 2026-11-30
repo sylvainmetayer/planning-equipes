@@ -283,7 +283,7 @@
   </mat-card-header>
   <mat-card-content>
     @if (trousConnus().length === 0) {
-      <p class="jour-j-vide" i18n="@@aujourdhui.connues.aucune">Le planning publié n'avait pas de place vide sur la suite de la journée.</p>
+      <p class="jour-j-vide" i18n="@@aujourdhui.connues.aucune">Le planning publié n'avait pas de siège vide sur la suite de la journée.</p>
     }
     <ul class="jour-j-liste">
       @for (poste of trousConnus(); track poste.posteId) {
@@ -299,7 +299,7 @@
       <h2 mat-card-title i18n="@@jourJ.journal.titre">Absences du jour</h2>
       <mat-card-subtitle i18n="@@jourJ.journal.description">
         Chaque absence est un ajustement manuel enregistré, avec son auteur et son horodatage.
-        Annulable créneau par créneau : les postes déjà réaffectés ne reviennent pas d'eux-mêmes.
+        Annulable créneau par créneau : les sièges déjà réaffectés ne reviennent pas d'eux-mêmes.
       </mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>

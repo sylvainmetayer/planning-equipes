@@ -73,10 +73,10 @@ public class SolveBudgetPolicy {
             return;
         }
         if (requestedSeconds <= 0) {
-            throw new BusinessError.Invalid("La durée de résolution demandée doit être strictement positive.");
+            throw new BusinessError.Invalid("La durée de calcul demandée doit être strictement positive.");
         }
         if (requestedSeconds > bounds.maxSecondsLimit()) {
-            throw new BusinessError.Invalid("La durée de résolution demandée (" + humanDuration(requestedSeconds)
+            throw new BusinessError.Invalid("La durée de calcul demandée (" + humanDuration(requestedSeconds)
                     + ") dépasse le plafond de l'instance : au plus " + humanDuration(bounds.maxSecondsLimit())
                     + ", fixé par l'exploitant.");
         }

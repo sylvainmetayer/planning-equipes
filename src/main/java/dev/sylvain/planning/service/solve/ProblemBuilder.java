@@ -365,7 +365,7 @@ public final class ProblemBuilder {
         }
         Map<String, List<String>> affectationsPrecedentes = persistence.loadAnimateursByStandCreneau();
         if (affectationsPrecedentes.isEmpty()) {
-            throw new IllegalStateException("Aucun plan persisté : lancez d'abord une résolution complète, "
+            throw new IllegalStateException("Aucun plan persisté : lancez d'abord un calcul complet, "
                     + "la replanification incrémentale repart de son résultat.");
         }
         List<PosteAffectation> postes = buildPostes(stands, creneaux);

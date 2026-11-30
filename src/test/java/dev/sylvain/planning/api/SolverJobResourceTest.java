@@ -293,7 +293,7 @@ class SolverJobResourceTest {
                 // The frontend's toError reads body.message and nothing else:
                 // without it every conflict reaches the screen as the useless
                 // "Échec de la requête (code 409)" (issue #328).
-                .body("message", containsString("résolution est en cours"));
+                .body("message", containsString("calcul est déjà en cours"));
 
         // …and the job payloads themselves stay free of it.
         given().header("X-Edition-Id", "E1")

@@ -172,7 +172,7 @@ test('une résolution qui améliore le plan ne crie pas au loup', async ({ brows
   // The comparison is drawn — and says nothing alarming. A false alarm here
   // would teach the user to ignore the flag on the day it matters.
   await expect(page.locator('#contenu')).toContainText('Avant :');
-  await expect(page.getByText('Cette résolution a dégradé le plan enregistré.')).toBeHidden();
+  await expect(page.getByText('Ce calcul a dégradé le plan enregistré.')).toBeHidden();
   await expect(page.getByRole('button', { name: "Revenir au plan d'avant" })).toBeHidden();
   await page.context().close();
 });
@@ -196,7 +196,7 @@ test("une résolution qui dégrade le plan le dit, et le retour en arrière rét
 
   // The screen says it, rather than leaving "0 hard" to speak for a run that
   // made things worse.
-  await expect(page.getByText('Cette résolution a dégradé le plan enregistré.')).toBeVisible();
+  await expect(page.getByText('Ce calcul a dégradé le plan enregistré.')).toBeVisible();
   await expect(page.locator('#contenu')).toContainText('Avant :');
   await expect(page.locator('#contenu')).toContainText(initial.result?.diagnostic.score as string);
 
@@ -272,7 +272,7 @@ test('le parcours complet du calcul : Calculer, Corriger, puis recommencer de z�
     await confirmation.getByRole('button', { name: 'Calculer', exact: true }).click();
     await attendreLaFin(page);
     await expect(page.locator('#contenu')).toContainText(
-      /Point de départ : le plan enregistré, \d+ postes repris\./,
+      /Point de départ : le plan enregistré, \d+ sièges repris\./,
     );
 
     // 3. « Corriger » repairs the seats in breach only.

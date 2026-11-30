@@ -512,7 +512,7 @@ public class PlanPublicationService {
                     "Un solve est en cours : publier maintenant figerait un plan sur le point d'être réécrit.");
         }
         if (apercu.planVide()) {
-            throw new BusinessError.Conflict("Aucun planning résolu à publier.");
+            throw new BusinessError.Conflict("Aucun planning calculé à publier.");
         }
         if (apercu.destinataires().isEmpty()) {
             throw new BusinessError.Conflict("Personne n'est concerné : le planning publié est déjà à jour.");
@@ -545,7 +545,7 @@ public class PlanPublicationService {
         PlanSnapshotService.SnapshotMeta meta = snapshotService.capturePubliee(
                 "Publication du " + LIBELLE_FORMAT.format(ZonedDateTime.now(ZoneId.systemDefault())));
         if (meta == null) {
-            throw new BusinessError.Conflict("Aucun planning résolu à publier.");
+            throw new BusinessError.Conflict("Aucun planning calculé à publier.");
         }
         // The first publication moves the edition to PUBLIEE and freezes its
         // structure; a later one keeps it there and refreezes a structure

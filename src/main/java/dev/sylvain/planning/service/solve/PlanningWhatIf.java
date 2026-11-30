@@ -157,7 +157,7 @@ public final class PlanningWhatIf {
         if (persiste == null
                 || persiste.getPostes() == null
                 || persiste.getPostes().isEmpty()) {
-            throw new BusinessError.Conflict("Aucun planning persisté : lancez d'abord une résolution.");
+            throw new BusinessError.Conflict("Aucun planning persisté : lancez d'abord un calcul.");
         }
         preparation.accept(persiste);
         return explainAffectation(persiste, posteId);
@@ -647,7 +647,7 @@ public final class PlanningWhatIf {
             PosteAffectation poste = findPoste(solved, posteId);
             if (poste.getCreneau() == null || !Objects.equals(poste.getCreneau().getId(), creneauId)) {
                 throw new BusinessError.Invalid(
-                        "Le poste " + posteId + " n'appartient pas au créneau " + creneauId + ".");
+                        "Le siège " + posteId + " n'appartient pas au créneau " + creneauId + ".");
             }
             return poste;
         }
@@ -737,7 +737,7 @@ public final class PlanningWhatIf {
         if (persiste == null
                 || persiste.getPostes() == null
                 || persiste.getPostes().isEmpty()) {
-            throw new BusinessError.Conflict("Aucun planning persisté : lancez d'abord une résolution.");
+            throw new BusinessError.Conflict("Aucun planning persisté : lancez d'abord un calcul.");
         }
         preparation.accept(persiste);
         return suggererReparations(persiste, posteId, plafondDemande, depuisDemande);
@@ -883,9 +883,9 @@ public final class PlanningWhatIf {
             return new BusinessError.Conflict(
                     holderId == null
                             ? "Ce siège n'est plus libre : le planning a changé depuis l'ouverture "
-                                    + "de cette vue. Rechargez-la avant d'y placer quelqu'un."
+                                    + "de cette vue. Actualisez-la avant d'y placer quelqu'un."
                             : "Ce siège n'est plus tenu par la personne affichée : le planning a "
-                                    + "changé depuis l'ouverture de cette vue. Rechargez-la avant de le modifier.");
+                                    + "changé depuis l'ouverture de cette vue. Actualisez-la avant de le modifier.");
         }
     }
 
@@ -1038,7 +1038,7 @@ public final class PlanningWhatIf {
         for (PosteAffectation poste : demandes) {
             if (verrouillages.stream().anyMatch(verrouillage -> verrouillage.couvre(poste))) {
                 throw new BusinessError.Invalid(
-                        "Ce poste est verrouillé : déverrouillez-le avant d'y appliquer une réparation.");
+                        "Ce siège est verrouillé : déverrouillez-le avant d'y appliquer une réparation.");
             }
             if (receiverLocksApply) {
                 refuseIfReceiverLocked(verrouillages, animateurId, poste);
@@ -1053,7 +1053,7 @@ public final class PlanningWhatIf {
      */
     private static BusinessError.Conflict staleSplitRefusal() {
         return new BusinessError.Conflict(
-                "Ce siège a changé depuis la lecture du planning : rechargez la vue " + "avant de le modifier.");
+                "Ce siège a changé depuis la lecture du planning : actualisez la vue " + "avant de le modifier.");
     }
 
     /**
@@ -1197,7 +1197,7 @@ public final class PlanningWhatIf {
                     .filter(impact -> !nomsAvant.contains(impact.name()))
                     .toList();
             if (!introduites.isEmpty()) {
-                throw new BusinessError.Invalid("Affectation refusée sur le poste " + poste.getId()
+                throw new BusinessError.Invalid("Affectation refusée sur le siège " + poste.getId()
                         + " : elle casserait "
                         + introduites.stream()
                                 .map(impact -> impact.description() == null ? impact.name() : impact.description())
@@ -1228,7 +1228,7 @@ public final class PlanningWhatIf {
      */
     static String describeHardViolations(List<HardViolation> violations) {
         if (violations.isEmpty()) {
-            return "une règle dure du planning.";
+            return "une règle obligatoire du planning.";
         }
         return violations.stream()
                         .map(violation -> violation.description() + " (" + violation.matchesSupplementaires() + ")")
@@ -1262,7 +1262,7 @@ public final class PlanningWhatIf {
                         && demandeurId.equals(poste.getAnimateur().getId()))
                 .findFirst()
                 .orElseThrow(() -> new BusinessError.Invalid(
-                        "Aucun poste de l'animateur " + demandeurId + " sur ce créneau et ce stand"));
+                        "Aucun siège de l'animateur " + demandeurId + " sur ce créneau et ce stand"));
         refuseIfPast(posteDemandeur);
         Animateur demandeur = posteDemandeur.getAnimateur();
         // Invalid and not NotFound, unlike the lookups of
@@ -1670,7 +1670,7 @@ public final class PlanningWhatIf {
                         && animateurId.equals(poste.getAnimateur().getId()))
                 .findFirst()
                 .orElseThrow(() -> new BusinessError.Invalid(
-                        "Aucun poste de l'animateur " + animateurId + " sur ce créneau et ce stand"));
+                        "Aucun siège de l'animateur " + animateurId + " sur ce créneau et ce stand"));
     }
 
     /**
@@ -1737,7 +1737,7 @@ public final class PlanningWhatIf {
         return Objects.requireNonNullElse(solved.getPostes(), List.<PosteAffectation>of()).stream()
                 .filter(poste -> poste != null && Objects.equals(poste.getId(), posteId))
                 .findFirst()
-                .orElseThrow(() -> new BusinessError.NotFound("Poste inconnu: " + posteId));
+                .orElseThrow(() -> new BusinessError.NotFound("Siège inconnu: " + posteId));
     }
 
     private static Animateur findAnimateur(PlanningEvenement solved, String animateurId) {

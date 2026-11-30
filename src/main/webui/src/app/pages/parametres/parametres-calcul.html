@@ -17,7 +17,7 @@
                         [checked]="mailFinResolution()"
                         [disabled]="loading() || saving() || adminEmail() === null"
                         (change)="mailDraft.set($event.checked)">
-        <ng-container i18n="@@parametres.mailFin.toggle">M'écrire à la fin de chaque résolution de cette édition</ng-container>
+        <ng-container i18n="@@parametres.mailFin.toggle">M'écrire à la fin de chaque calcul de cette édition</ng-container>
       </mat-slide-toggle>
       @if (adminEmail(); as adresse) {
         <p class="calendar-meta" i18n="@@parametres.mailFin.destinataire">Destinataire : {{ adresse }}</p>
@@ -39,7 +39,7 @@
         <input matInput type="time" name="heureDebutSoiree" required
                [disabled]="loading() || saving()"
                [ngModel]="heureDebutSoiree()" (ngModelChange)="soireeDraft.set($event)" />
-        <mat-hint i18n="@@constraints.legal.hint.heureDebutSoiree">Les heures d'un poste après cette heure comptent en soirée.</mat-hint>
+        <mat-hint i18n="@@constraints.legal.hint.heureDebutSoiree">Les heures d'un siège après cette heure comptent en soirée.</mat-hint>
       </mat-form-field>
 
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="polyvalent-select">
