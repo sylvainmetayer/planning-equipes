@@ -1751,6 +1751,10 @@ service.espace.TeammateRequestService$ValidatedCarpool.request
 service.export.ArchiveEvenementService$ArchiveAvailability.planResolu
 service.export.ArchiveEvenementService$ArchiveAvailability.publie
 service.export.ArchiveEvenementService$ArchiveAvailability.resolutionEnCours
+service.health.InstanceReadiness$ReadinessLine.code
+service.health.InstanceReadiness$ReadinessLine.etat
+service.health.InstanceReadiness$ReadinessLine.guide
+service.health.InstanceReadiness$ReadinessLine.libelle
 service.journee.ChangementsJournee$AnimateurChange.libelle
 service.journee.ChangementsJournee$AnimateurChange.type
 service.journee.ChangementsJournee$AnimateurLine.animateurId

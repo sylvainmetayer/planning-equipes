@@ -101,6 +101,9 @@
     <app-affichage-mural-links />
   }
   @case ('instance') {
+    @if (session.isAdmin()) {
+      <app-instance-sante-card />
+    }
     <app-horloge-simulee-card />
 
     <mat-card appearance="outlined" class="page-card">

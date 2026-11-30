@@ -100,6 +100,7 @@ class InstanceRoutesStructuralTest {
             "CompteResource",
             "WebhookResource",
             "BackupResource",
+            "InstanceHealthResource",
             "DebugResource",
             "DatabaseResource",
             "ComputeMachineResource",

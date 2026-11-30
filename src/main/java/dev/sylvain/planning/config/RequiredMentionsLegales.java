@@ -109,21 +109,7 @@ public class RequiredMentionsLegales {
         if (demoInstance) {
             return null;
         }
-        Map<String, String> required = new LinkedHashMap<>();
-        required.put("editeur", editeur);
-        required.put("hebergeur", hebergeur);
-        required.put("contact", contact);
-        required.put("base-legale", baseLegale);
-        required.put("conservation", conservation);
-
-        List<String> missing = new ArrayList<>();
-        required.forEach((key, written) -> {
-            // Blank counts as missing: the page renders the very same "not
-            // provided" case for a space as for an unset variable.
-            if (written == null || written.isBlank()) {
-                missing.add(key);
-            }
-        });
+        List<String> missing = missing(editeur, hebergeur, contact, baseLegale, conservation);
         if (missing.isEmpty()) {
             return null;
         }
@@ -145,5 +131,35 @@ public class RequiredMentionsLegales {
         }
         return message + "Renseignez-les avant d'ouvrir l'instance au public : avec PUBLIC_INSTANCE=true, "
                 + "le démarrage serait refusé.";
+    }
+
+    /** Whether the page is complete — what the readiness card shows, without the log's wording. */
+    public boolean complete() {
+        return mentions.demoInstance()
+                || missing(
+                                value(mentions.editeur()),
+                                value(mentions.hebergeur()),
+                                value(mentions.contact()),
+                                value(mentions.donnees().baseLegale()),
+                                value(mentions.donnees().conservation()))
+                        .isEmpty();
+    }
+
+    /** The keys of the notice that are blank: a space counts as missing, as the page renders it. */
+    private static List<String> missing(
+            String editeur, String hebergeur, String contact, String baseLegale, String conservation) {
+        Map<String, String> required = new LinkedHashMap<>();
+        required.put("editeur", editeur);
+        required.put("hebergeur", hebergeur);
+        required.put("contact", contact);
+        required.put("base-legale", baseLegale);
+        required.put("conservation", conservation);
+        List<String> missing = new ArrayList<>();
+        required.forEach((key, written) -> {
+            if (written == null || written.isBlank()) {
+                missing.add(key);
+            }
+        });
+        return missing;
     }
 }

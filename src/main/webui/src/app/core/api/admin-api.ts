@@ -10,6 +10,7 @@ import {
   EtatSauvegarde,
   MentionsLegales,
   ParametresNotifications,
+  ReadinessLine,
   Deconnexion,
   SessionExpiration,
   SignInChallenge,
@@ -28,6 +29,11 @@ export class AdminApi {
 
   setBackupsActive(active: boolean): Promise<EtatSauvegarde> {
     return this.api.put<EtatSauvegarde>('/api/backups/active', { active });
+  }
+
+  /** « Prêt pour l'événement »: one state per check, no configuration value. */
+  instanceReadiness(): Promise<ReadinessLine[]> {
+    return this.api.get<ReadinessLine[]>('/api/instance/sante');
   }
 
   /* --------------------------------- mail --------------------------------- */

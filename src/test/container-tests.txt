@@ -82,6 +82,7 @@ dev/sylvain/planning/api/ImportScenarioContraintesTest.java
 dev/sylvain/planning/api/ImportScenarioJourneesTypesTest.java
 dev/sylvain/planning/api/ImportScenarioPreservationTest.java
 dev/sylvain/planning/api/ImportScenarioTargetEditionTest.java
+dev/sylvain/planning/api/InstanceHealthResourceTest.java
 dev/sylvain/planning/api/JourJResourceTest.java
 dev/sylvain/planning/api/JoursFeriesResourceTest.java
 dev/sylvain/planning/api/KpiHistoriqueResourceTest.java

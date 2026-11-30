@@ -9,16 +9,23 @@ If you would rather not run the instance yourself, [write to us](/contact/): we 
 
 ## One week before
 
+The *Ready for the event* card, in *Settings*, *Instance* tab (administrator only), reads the lines that can be worked out without calling anything outside and says for each whether it is in order, with the guide that explains it; it shows no configuration value. The other lines remain to be checked by hand. One list feeds the card and this table.
+
 | Check | How | Guide |
 | --- | --- | --- |
+| The mail server is configured | *Ready for the event* card (*Settings*, *Instance* tab); `MAIL_HOST`, `MAIL_FROM` | [Get your e-mails delivered](courriels.md) |
 | E-mails reach the inbox | a test schedule to three mailboxes, including Gmail and Outlook | [Get your e-mails delivered](courriels.md) |
-| The event's edition is **active** | *Editions* page: without it, no reminder goes out | [Tune the automatic sends](envois-automatiques.md) |
-| The plan is **published** | the day-before reminder reads the published plan, never the working plan | [Tune the automatic sends](envois-automatiques.md) |
-| A recent nightly backup exists and you are warned if it fails | *Settings*, *Instance* tab; `MAIL_ADMIN` filled in | [Back up and restore](sauvegarde-et-restauration.md) |
+| The administration address (MAIL_ADMIN) is filled in | the card; without it, nobody is warned of a failed backup | [Back up and restore](sauvegarde-et-restauration.md) |
+| The public address (PUBLIC_URL) is https | the card; the links printed on PDFs and in e-mails depend on it | [Install the application on your server](installation.md) |
+| The event's edition is active | the card, or the *Editions* page: without it, no reminder goes out | [Tune the automatic sends](envois-automatiques.md) |
+| The plan is published | the card: the day-before reminder reads the published plan, never the working plan | [Tune the automatic sends](envois-automatiques.md) |
+| A recent nightly backup exists | the card: a successful backup less than 36 hours old | [Back up and restore](sauvegarde-et-restauration.md) |
 | You have already done a trial restore | `scripts/restaurer.sh --essai` | [Back up and restore](sauvegarde-et-restauration.md#3-restaurer) |
 | An external probe watches `/q/health/ready` | the application cannot report its own absence | [Monitoring the instance](surveillance.md) |
 | Error tracking is connected | `SENTRY_DSN` filled in | [Connect error tracking](observabilite.md) |
-| The legal notice is complete | `scripts/verifier-deploiement.sh` | [Fill in the legal notice](mentions-legales.md) |
+| The legal notice is complete | the card, on a public instance; `scripts/verifier-deploiement.sh` | [Fill in the legal notice](mentions-legales.md) |
+| No webhook is failing | the card; the delivery journal of each webhook | [Allow webhooks and the weather alert](appels-sortants.md) |
+| The instance encryption key is present | the card; `INSTANCE_SECRET_KEY`, required as soon as a webhook exists | [Allow webhooks and the weather alert](appels-sortants.md) |
 | The deployed version is named | application footer, `APP_VERSION` | [Update](mettre-a-jour.md) |
 
 ## During: a Saturday when something goes wrong

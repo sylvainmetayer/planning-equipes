@@ -4433,6 +4433,17 @@ export interface KpiHistoriqueEntry {
   creeLe: string | null;
 }
 
+/**
+ * One check of « Prêt pour l'événement » (`GET /api/instance/sante`): a state
+ * and the guide that explains it, never a configuration value.
+ */
+export interface ReadinessLine {
+  code: string;
+  libelle: string;
+  etat: 'OK' | 'ATTENTION' | 'NOT_APPLICABLE';
+  guide: string;
+}
+
 /** One dump present in the automatic-backup directory (`GET /api/backups`). */
 export interface FichierSauvegarde {
   name: string;

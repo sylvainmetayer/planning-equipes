@@ -10542,6 +10542,24 @@
         },
         "required" : [ "typologies", "jours" ]
       },
+      "ReadinessLine" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "$ref" : "#/components/schemas/State"
+          },
+          "guide" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "libelle", "etat", "guide" ]
+      },
       "ReadingLink" : {
         "type" : "object",
         "properties" : {
@@ -12022,6 +12040,10 @@
           }
         },
         "required" : [ "standId", "standNom", "emplacementNom", "nominatif", "nomsAttendus", "vacations" ]
+      },
+      "State" : {
+        "type" : "string",
+        "enum" : [ "OK", "ATTENTION", "NOT_APPLICABLE" ]
       },
       "Statut" : {
         "type" : "string",
@@ -18477,6 +18499,27 @@
         },
         "summary" : "Date Jour J",
         "tags" : [ "Horloge Resource" ]
+      }
+    },
+    "/api/instance/sante" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReadinessLine"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Readiness",
+        "tags" : [ "Instance Health Resource" ]
       }
     },
     "/api/jobs" : {

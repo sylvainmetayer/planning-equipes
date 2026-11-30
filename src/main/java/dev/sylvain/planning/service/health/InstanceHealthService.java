@@ -1,0 +1,114 @@
+package dev.sylvain.planning.service.health;
+
+import dev.sylvain.planning.config.RequiredMentionsLegales;
+import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.backup.BackupService;
+import dev.sylvain.planning.service.health.InstanceReadiness.Check;
+import dev.sylvain.planning.service.health.InstanceReadiness.ReadinessLine;
+import dev.sylvain.planning.service.health.InstanceReadiness.State;
+import dev.sylvain.planning.service.publication.AdminAddress;
+import dev.sylvain.planning.service.publication.PlanPublieService;
+import dev.sylvain.planning.service.webhook.DeliveryStatus;
+import dev.sylvain.planning.service.webhook.SecretCipher;
+import dev.sylvain.planning.service.webhook.WebhookService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+/**
+ * « Prêt pour l'événement »: assembles the answers of the checks of
+ * {@link InstanceReadiness}, each from a read the application already makes —
+ * <b>no outgoing call</b>, nothing read from a backup file, and no
+ * configuration value in what comes back (an address, a path, a URL or a key
+ * is asked about, never returned).
+ */
+@ApplicationScoped
+public class InstanceHealthService {
+
+    private final BackupService backups;
+    private final AdminAddress adminAddress;
+    private final WebhookService webhooks;
+    private final SecretCipher cipher;
+    private final EditionContext editionContext;
+    private final PlanPublieService published;
+    private final RequiredMentionsLegales legalNotice;
+    private final boolean mailMock;
+    private final String mailHost;
+    private final String mailFrom;
+    private final String publicUrl;
+    private final boolean publicInstance;
+
+    @Inject
+    public InstanceHealthService(
+            BackupService backups,
+            AdminAddress adminAddress,
+            WebhookService webhooks,
+            SecretCipher cipher,
+            EditionContext editionContext,
+            PlanPublieService published,
+            RequiredMentionsLegales legalNotice,
+            @ConfigProperty(name = "quarkus.mailer.mock", defaultValue = "false") boolean mailMock,
+            @ConfigProperty(name = "quarkus.mailer.host") Optional<String> mailHost,
+            @ConfigProperty(name = "quarkus.mailer.from") Optional<String> mailFrom,
+            @ConfigProperty(name = "planning.public-url") Optional<String> publicUrl,
+            @ConfigProperty(name = "planning.public-instance") Optional<Boolean> publicInstance) {
+        this.backups = backups;
+        this.adminAddress = adminAddress;
+        this.webhooks = webhooks;
+        this.cipher = cipher;
+        this.editionContext = editionContext;
+        this.published = published;
+        this.legalNotice = legalNotice;
+        this.mailMock = mailMock;
+        this.mailHost = mailHost.orElse(null);
+        this.mailFrom = mailFrom.orElse(null);
+        this.publicUrl = publicUrl.orElse(null);
+        this.publicInstance = publicInstance.orElse(false);
+    }
+
+    /** The checks that apply to this instance, each with its state: a handful of light reads. */
+    public List<ReadinessLine> lines() {
+        var webhookList = webhooks.list();
+        Optional<String> active = editionContext.activeEditionId();
+        return InstanceReadiness.applicable(publicInstance).stream()
+                .map(check -> ReadinessLine.of(check, state(check, webhookList, active)))
+                .toList();
+    }
+
+    private State state(Check check, List<WebhookService.WebhookView> webhookList, Optional<String> active) {
+        return switch (check) {
+            case MAIL_CONFIGURED ->
+                InstanceReadiness.state(InstanceReadiness.mailConfigured(mailMock, mailHost, mailFrom));
+            case MAIL_ADMIN -> InstanceReadiness.state(adminAddress.resolue().isPresent());
+            case PUBLIC_URL_HTTPS -> InstanceReadiness.state(InstanceReadiness.httpsUrl(publicUrl));
+            case BACKUP_RECENT ->
+                InstanceReadiness.state(InstanceReadiness.backupRecent(backups.lastConfiguredRun(), Instant.now()));
+            case LEGAL_NOTICE -> InstanceReadiness.state(legalNotice.complete());
+            case WEBHOOKS ->
+                webhookList.isEmpty()
+                        ? State.NOT_APPLICABLE
+                        : InstanceReadiness.state(webhookList.stream().noneMatch(InstanceHealthService::failing));
+            case EDITION_ACTIVE -> InstanceReadiness.state(active.isPresent());
+            case PLAN_PUBLISHED ->
+                active.isEmpty()
+                        ? State.NOT_APPLICABLE
+                        : InstanceReadiness.state(!editionContext.executeIn(active.get(), published::jamaisPublie));
+            case SECRET_KEY ->
+                cipher.available()
+                        ? State.OK
+                        // The boot refuses a missing key once a webhook exists: absent, it matters only if one does.
+                        : webhookList.isEmpty() ? State.NOT_APPLICABLE : State.ATTENTION;
+        };
+    }
+
+    /** An active webhook whose latest delivery gave up. */
+    static boolean failing(WebhookService.WebhookView webhook) {
+        var last = webhook.lastDelivery();
+        return webhook.active()
+                && last != null
+                && (last.status() == DeliveryStatus.FAILED || last.status() == DeliveryStatus.ABANDONED);
+    }
+}
