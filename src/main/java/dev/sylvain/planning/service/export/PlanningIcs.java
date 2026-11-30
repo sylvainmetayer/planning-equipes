@@ -12,7 +12,6 @@ import jakarta.inject.Inject;
 import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -88,7 +87,7 @@ public class PlanningIcs {
      */
     private static String calendrierDescription(String nomCalendrier) {
         String genere =
-                "Généré le " + PdfTheme.GENERATED_AT_FORMAT.format(Instant.now().atZone(ZoneId.systemDefault()));
+                "Généré le " + PdfTheme.GENERATED_AT_FORMAT.format(Instant.now().atZone(PdfTheme.EVENT_ZONE));
         return nomCalendrier == null || nomCalendrier.isBlank() ? genere : nomCalendrier + " — " + genere;
     }
 

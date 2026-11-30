@@ -71,10 +71,10 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         Document document = new Document(PageSize.A4, 40, 40, 40, 54);
         PdfWriter writer = PdfWriter.getInstance(document, output);
         PdfTheme.describe(document, writer, "Planning individuel — " + view.nom());
-        writer.setPageEvent(theme.footerEvent("planning individuel", Instant.now(), provenance));
+        writer.setPageEvent(theme.footerEvent("planning individuel généré", Instant.now(), provenance));
         document.open();
 
-        addHeader(document, view, provenance.edition().nom());
+        addHeader(document, view, provenance);
 
         if (view.vide()) {
             document.add(theme.emptyState());
@@ -124,7 +124,8 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
 
     // --- Page 1: the overview -------------------------------------------------
 
-    private void addHeader(Document document, AnimateurPlanningView view, String edition) {
+    private void addHeader(Document document, AnimateurPlanningView view, ExportProvenance.Provenance provenance) {
+        String edition = provenance.edition().nom();
         float pageWidth = document.getPageSize().getWidth();
         float pageHeight = document.getPageSize().getHeight();
 
@@ -145,8 +146,14 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         document.add(theme.brandHeader(document, 320f, "PLANNING INDIVIDUEL", view.nom(), edition, 4f));
 
         Paragraph periode = new Paragraph(view.periode(), theme.periodeFont());
-        periode.setSpacingAfter(14f);
+        String version = PdfTheme.versionLine(provenance);
+        periode.setSpacingAfter(version == null ? 14f : 2f);
         document.add(periode);
+        if (version != null) {
+            Paragraph versionParagraph = new Paragraph(version, theme.periodeFont());
+            versionParagraph.setSpacingAfter(14f);
+            document.add(versionParagraph);
+        }
 
         document.add(chiffres(view));
     }
@@ -415,6 +422,11 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         Paragraph lienParagraphe = new Paragraph(url);
         lienParagraphe.setSpacingBefore(2f);
         cell.addElement(lienParagraphe);
+        if (qr != null) {
+            Paragraph scan = new Paragraph(QrCodeEspace.INVITATION, theme.periodeFont());
+            scan.setSpacingBefore(3f);
+            cell.addElement(scan);
+        }
         card.addCell(cell);
 
         if (qr != null) {
@@ -428,10 +440,6 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
             code.setPadding(8f);
             code.setHorizontalAlignment(Element.ALIGN_RIGHT);
             code.addElement(qr);
-            Paragraph legende = new Paragraph("Scannez", theme.lienLabelFont());
-            legende.setAlignment(Element.ALIGN_CENTER);
-            legende.setSpacingBefore(2f);
-            code.addElement(legende);
             card.addCell(code);
         }
         return card;

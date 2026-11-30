@@ -39,6 +39,9 @@ public final class QrCodeEspace {
     /** No quiet zone from the encoder: the cell's own padding is the margin. */
     private static final int MARGE_MODULES = 0;
 
+    /** Said beside the code on paper: a printout cannot tell it is out of date, the espace can. */
+    static final String INVITATION = "Scannez pour voir si une version plus récente existe.";
+
     private QrCodeEspace() {}
 
     /**
