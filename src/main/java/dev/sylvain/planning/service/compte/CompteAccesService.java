@@ -72,6 +72,7 @@ public class CompteAccesService {
     private final ConfigAdminLogin adminLogin;
     private final CompteTotpRepository totp;
     private final SecretCipher cipher;
+    private final java.time.InstantSource clock;
 
     @Inject
     public CompteAccesService(
@@ -83,7 +84,9 @@ public class CompteAccesService {
             CodeRequestLimiter limiteur,
             ConfigAdminLogin adminLogin,
             CompteTotpRepository totp,
-            SecretCipher cipher) {
+            SecretCipher cipher,
+            java.time.InstantSource clock) {
+        this.clock = clock;
         this.acces = acces;
         this.comptes = comptes;
         this.mail = mail;
@@ -368,7 +371,7 @@ public class CompteAccesService {
             return Optional.empty();
         }
         CompteTotpRepository.Redeemed byApp =
-                totp.redeem(Sha256.hex(challenge), code, Instant.now().getEpochSecond(), cipher::decrypt);
+                totp.redeem(Sha256.hex(challenge), code, clock.instant().getEpochSecond(), cipher::decrypt);
         if (byApp.kind() == CompteTotpRepository.Redeemed.Kind.REFUSED) {
             return Optional.empty();
         }

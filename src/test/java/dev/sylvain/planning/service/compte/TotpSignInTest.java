@@ -63,9 +63,17 @@ class TotpSignInTest {
     @Inject
     DataSource dataSource;
 
+    /** The server's time, pinned ten seconds into a step so no test straddles a step boundary by chance. */
+    private final java.util.concurrent.atomic.AtomicReference<Instant> now =
+            new java.util.concurrent.atomic.AtomicReference<>();
+
     @BeforeEach
     void clearMailbox() {
         mailbox.clear();
+        long step = Totp.stepAt(Instant.now().getEpochSecond());
+        now.set(Instant.ofEpochSecond(step * Totp.STEP_SECONDS + 10));
+        io.quarkus.test.junit.QuarkusMock.installMockForType(
+                (java.time.InstantSource) now::get, java.time.InstantSource.class);
     }
 
     private Compte account(boolean admin) {
@@ -119,8 +127,8 @@ class TotpSignInTest {
         return Totp.fromBase32(cle.replace("-", ""));
     }
 
-    private static String codeAt(String cle, long stepOffset) {
-        return Totp.code(secret(cle), Totp.stepAt(Instant.now().getEpochSecond()) + stepOffset);
+    private String codeAt(String cle, long stepOffset) {
+        return Totp.code(secret(cle), Totp.stepAt(now.get().getEpochSecond()) + stepOffset);
     }
 
     private void rewind(Compte compte) throws Exception {
@@ -321,6 +329,22 @@ class TotpSignInTest {
                 .isNull();
         assertThat(signInWithApp(compte, codeAt(enrolled.cle(), -2)).getCookie("planning-session"))
                 .isNull();
+    }
+
+    @Test
+    void aCodeStaysSingleUseWhenTheStepChangesBetweenTwoTries() throws Exception {
+        Compte compte = account(true);
+        Enrolled enrolled = enrol(compte);
+        rewind(compte);
+
+        String code = codeAt(enrolled.cle(), 0);
+        assertThat(signInWithApp(compte, code).getCookie("planning-session")).isNotNull();
+        // The step moves on: the same code is now one step behind, still inside the drift, and still refused.
+        now.updateAndGet(t -> t.plusSeconds(Totp.STEP_SECONDS));
+        assertThat(signInWithApp(compte, code).getCookie("planning-session")).isNull();
+        // The code of the new step is a new code.
+        assertThat(signInWithApp(compte, codeAt(enrolled.cle(), 0)).getCookie("planning-session"))
+                .isNotNull();
     }
 
     @Test
