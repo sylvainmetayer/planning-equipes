@@ -27,6 +27,10 @@ export class AdminApi {
     return this.api.get<EtatSauvegarde>('/api/backups');
   }
 
+  startManualBackup(): Promise<EtatSauvegarde> {
+    return this.api.post<EtatSauvegarde>('/api/backups/manual', {});
+  }
+
   setBackupsActive(active: boolean): Promise<EtatSauvegarde> {
     return this.api.put<EtatSauvegarde>('/api/backups/active', { active });
   }

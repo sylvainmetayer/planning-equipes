@@ -1440,9 +1440,22 @@
           },
           "alertRecipientMissing" : {
             "type" : "boolean"
+          },
+          "manualRunning" : {
+            "type" : "boolean"
+          },
+          "manualRun" : {
+            "$ref" : "#/components/schemas/BackupRun"
+          },
+          "manualFile" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BackupFile"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "configured", "directory", "active", "retention", "cron", "zone", "nextRun", "lastRun", "files", "directoryError", "alertRecipientMissing" ]
+        "required" : [ "configured", "directory", "active", "retention", "cron", "zone", "nextRun", "lastRun", "files", "directoryError", "alertRecipientMissing", "manualRunning", "manualRun", "manualFile" ]
       },
       "BatchReport" : {
         "type" : "object",
@@ -14775,6 +14788,24 @@
           }
         },
         "summary" : "Set Active",
+        "tags" : [ "Backup Resource" ]
+      }
+    },
+    "/api/backups/manual" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BackupState"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Start Manual",
         "tags" : [ "Backup Resource" ]
       }
     },

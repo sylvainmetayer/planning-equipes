@@ -55,6 +55,9 @@ class BackupServiceTest {
     /** Flipped by the tests that want the dump to fail. */
     static boolean dumpFails;
 
+    /** When set, the dump waits on it: a backup that is still being written. */
+    static volatile java.util.concurrent.CountDownLatch hold;
+
     public static class Profil implements QuarkusTestProfile {
         @Override
         public Map<String, String> getConfigOverrides() {
@@ -125,6 +128,14 @@ class BackupServiceTest {
             if (dumpFails) {
                 throw new IOException("pg_dump failed (exit 1): connection refused");
             }
+            java.util.concurrent.CountDownLatch gate = hold;
+            if (gate != null) {
+                try {
+                    gate.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             Files.writeString(target, "PGDMP stub");
         }
     }
@@ -148,6 +159,7 @@ class BackupServiceTest {
     void emptyTheDirectory() throws IOException {
         mailbox.clear();
         dumpFails = false;
+        hold = null;
         DatabaseOutage.readFails = false;
         DatabaseOutage.writeFails = false;
         Files.createDirectories(DIRECTORY);
@@ -490,6 +502,129 @@ class BackupServiceTest {
                 .then()
                 .statusCode(200)
                 .body("active", is(true));
+    }
+
+    @Test
+    void aManualBackupHasItsOwnNameAndTheRotationNeverTouchesIt() throws IOException {
+        seed("planning-20260101-040000.dump", "planning-20260102-040000.dump");
+
+        backupService.runManual(DIRECTORY);
+
+        assertThat(names())
+                .containsExactly(
+                        "planning-20260101-040000.dump", "planning-20260102-040000.dump", "planning-manuel.dump");
+
+        backupService.run();
+
+        assertThat(names())
+                .as("the night rotates its own copies and leaves the manual one")
+                .hasSize(RETENTION + 1)
+                .contains("planning-manuel.dump")
+                .doesNotContain("planning-20260101-040000.dump");
+    }
+
+    @Test
+    void aSecondManualBackupReplacesTheFirstAndLeavesTheNightAlone() throws IOException {
+        backupService.runManual(DIRECTORY);
+        backupService.runManual(DIRECTORY);
+
+        assertThat(names()).containsExactly("planning-manuel.dump");
+        assertThat(repository.lastRun().attemptedAt())
+                .as("the nightly record is not written")
+                .isNull();
+        assertThat(backupService.state().manualFile().name()).isEqualTo("planning-manuel.dump");
+        assertThat(backupService.state().files()).isEmpty();
+    }
+
+    @Test
+    void aFailedManualBackupShowsItsReasonAndAlertsNobody() throws IOException {
+        dumpFails = true;
+
+        backupService.runManual(DIRECTORY);
+
+        BackupRun run = backupService.state().manualRun();
+        assertThat(run.succeeded()).isFalse();
+        assertThat(run.message()).contains("connection refused");
+        assertThat(names()).isEmpty();
+        assertThat(mailbox.getTotalMessagesSent()).isZero();
+        assertThat(repository.lastRun().attemptedAt()).isNull();
+    }
+
+    @Test
+    void aManualBackupRunsInTheBackgroundAndASecondOneIsRefusedWhileItRuns() throws Exception {
+        java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+        hold = gate;
+        try {
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .post("/api/backups/manual")
+                    .then()
+                    .statusCode(200)
+                    .body("manualRunning", is(true));
+
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .post("/api/backups/manual")
+                    .then()
+                    .statusCode(409);
+        } finally {
+            gate.countDown();
+        }
+
+        org.awaitility.Awaitility.await()
+                .atMost(java.time.Duration.ofSeconds(10))
+                .untilAsserted(() -> given().header("X-Edition-Id", "E1")
+                        .when()
+                        .get("/api/backups")
+                        .then()
+                        .statusCode(200)
+                        .body("manualRunning", is(false))
+                        .body("manualRun.succeeded", is(true))
+                        .body("manualFile.name", equalTo("planning-manuel.dump")));
+    }
+
+    @Test
+    void theNightWaitsForAManualBackupThenRuns() throws Exception {
+        java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+        hold = gate;
+        backupService.setNightWait(java.time.Duration.ofSeconds(30));
+        try {
+            backupService.startManual();
+            java.util.concurrent.CompletableFuture<Void> night =
+                    java.util.concurrent.CompletableFuture.runAsync(backupService::scheduledBackup);
+            Thread.sleep(500);
+            assertThat(night).as("the night is waiting, not skipped").isNotDone();
+            gate.countDown();
+            night.get(20, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            gate.countDown();
+            backupService.setNightWait(java.time.Duration.ofMinutes(30));
+        }
+
+        assertThat(names()).hasSize(2).contains("planning-manuel.dump");
+        assertThat(repository.lastRun().succeeded()).isTrue();
+    }
+
+    @Test
+    void aNightThatCannotRunForAManualBackupIsAFailedNightLikeAnyOther() throws Exception {
+        java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+        hold = gate;
+        backupService.setNightWait(java.time.Duration.ofMillis(300));
+        try {
+            backupService.startManual();
+
+            backupService.scheduledBackup();
+
+            assertThat(repository.lastRun().succeeded()).isFalse();
+            assertThat(repository.lastRun().message()).contains("manual backup was still being written");
+            assertThat(mailbox.getMailsSentTo(ADMIN)).hasSize(1);
+        } finally {
+            gate.countDown();
+            backupService.setNightWait(java.time.Duration.ofMinutes(30));
+            org.awaitility.Awaitility.await()
+                    .atMost(java.time.Duration.ofSeconds(10))
+                    .until(() -> !backupService.state().manualRunning());
+        }
     }
 
     private void seed(String... names) throws IOException {

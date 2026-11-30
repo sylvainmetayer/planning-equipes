@@ -52,6 +52,10 @@ mkdir -p backup && sudo chown 1000:1000 backup
 
 ## 2. Sauvegarder à la main
 
+Avant une mise à jour ou un geste risqué, le bouton **« Sauvegarder maintenant »** de *Paramètres › Instance* prend une copie tout de suite, sans toucher au serveur. Il n'apparaît que lorsque `BACKUP_DIR` désigne un répertoire, il est réservé aux administrateurs de l'instance et refusé sur une instance de démonstration. La copie s'écrit en arrière-plan : vous pouvez quitter l'écran, qui indique « en cours » puis la réussite ou la raison de l'échec. Elle porte un nom à part, `planning-manuel.dump`, que la rotation de nuit ne compte ni n'efface ; une nouvelle sauvegarde manuelle remplace la précédente, **seule la dernière est gardée**. Une seule sauvegarde s'écrit à la fois, celle de nuit comprise : si la nuit tombe pendant une sauvegarde manuelle, elle l'attend jusqu'à 30 minutes puis s'exécute ; passé ce délai, la nuit compte comme une sauvegarde en échec (affichée, comptée dans la série, alertée). Comme les copies de nuit, elle n'est jamais téléchargeable : `scripts/restaurer.sh` la propose dans sa liste.
+
+Depuis le serveur, à la main :
+
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T postgres \
   pg_dump -U festival -d festival --format=custom \

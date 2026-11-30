@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.backup.BackupState;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -42,6 +43,13 @@ public class BackupResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public BackupState setActive(ActiveRequest request) {
         return backupService.setActive(request != null && request.active());
+    }
+
+    /** Starts a backup in the background; the state read back says when it ends. */
+    @POST
+    @Path("/manual")
+    public BackupState startManual() {
+        return backupService.startManual();
     }
 
     public record ActiveRequest(boolean active) {}

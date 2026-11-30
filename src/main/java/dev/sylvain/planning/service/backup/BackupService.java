@@ -1,5 +1,7 @@
 package dev.sylvain.planning.service.backup;
 
+import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.demo.RefusedOnDemoInstance;
 import dev.sylvain.planning.service.notification.Notification;
 import dev.sylvain.planning.service.publication.AdminAddress;
 import io.quarkus.runtime.StartupEvent;
@@ -20,6 +22,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jboss.logging.Logger;
 
@@ -100,6 +105,25 @@ public class BackupService {
     private final AtomicInteger unrecordedFailures = new AtomicInteger();
 
     /**
+     * One dump at a time, nightly or manual: two {@code pg_dump} would slow
+     * each other and the store's cleanup of a partial file would eat the other
+     * one's. In memory, which is enough for a single application instance.
+     */
+    private final AtomicBoolean dumping = new AtomicBoolean();
+
+    /** Outcome of the last manual run of this process; not persisted, it never feeds the nightly alert. */
+    private final java.util.concurrent.atomic.AtomicReference<BackupRun> manualRun =
+            new java.util.concurrent.atomic.AtomicReference<>(BackupRun.never());
+
+    private volatile boolean manualInFlight;
+
+    private final ExecutorService manualExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "manual-backup");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    /**
      * Said once at startup rather than every night: with a backup configured
      * and no admin address, a failure can only be seen on the screen. The
      * screen says it too ({@link BackupState#alertRecipientMissing()}).
@@ -153,7 +177,8 @@ public class BackupService {
     }
 
     /**
-     * The nightly run. {@code SKIP} rather than a queue: a dump still running
+     * The nightly run. It waits for a manual dump in progress (up to {@link #nightWait}) rather than skipping
+     * its night. {@code SKIP} rather than a queue for another night's run: a dump still running
      * when the next one is due means the database is far larger than this
      * schedule assumes, and stacking a second {@code pg_dump} on top of it
      * would make that worse rather than catch up.
@@ -182,7 +207,26 @@ public class BackupService {
             LOG.debug("Automatic backup is suspended, skipping the scheduled run");
             return;
         }
-        Attempt attempt = attempt();
+        Attempt attempt;
+        if (awaitDumpSlot()) {
+            try {
+                attempt = attempt();
+            } finally {
+                dumping.set(false);
+            }
+        } else {
+            // The night waited for the manual dump and it never ended: a night without a backup is a failed night,
+            // recorded, counted in the streak and alerted like any other.
+            LOG.errorf("A manual backup was still being written %s after the scheduled run was due", nightWait);
+            BackupRun skipped = new BackupRun(
+                    Instant.now(),
+                    false,
+                    null,
+                    "A manual backup was still being written " + nightWait.toMinutes()
+                            + " minutes after the scheduled run was due: no nightly backup was taken");
+            metrics.attempted(false, Duration.ZERO);
+            attempt = new Attempt(skipped, recordOutcome(skipped));
+        }
         if (!attempt.run().succeeded()) {
             Instant lastSuccess = attempt.streak().lastSuccessAt();
             notifications.fire(new Notification.BackupFailed(
@@ -198,6 +242,31 @@ public class BackupService {
         }
     }
 
+    /** How long the night waits for a manual dump to end before it counts as a failed night. */
+    private volatile Duration nightWait = Duration.ofMinutes(30);
+
+    /** For the tests, which cannot wait half an hour. */
+    void setNightWait(Duration nightWait) {
+        this.nightWait = nightWait;
+    }
+
+    /** Takes the one dump slot, waiting up to {@link #nightWait} for a manual dump to release it. */
+    private boolean awaitDumpSlot() {
+        long deadline = System.nanoTime() + nightWait.toNanos();
+        while (!dumping.compareAndSet(false, true)) {
+            if (System.nanoTime() - deadline >= 0) {
+                return false;
+            }
+            try {
+                Thread.sleep(250);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * Produces one dump and applies the rotation, recording the outcome either
      * way.
@@ -206,6 +275,49 @@ public class BackupService {
      */
     public BackupRun run() {
         return attempt().run();
+    }
+
+    /**
+     * Starts « Sauvegarder maintenant » in the background and returns at once:
+     * a dump can last as long as {@code BACKUP_TIMEOUT}, far more than an HTTP
+     * request should be held. The screen reads the progress back through
+     * {@link #state()}. The dump goes under its own name and neither rotates
+     * the nightly copies nor touches the failure streak or the alert.
+     */
+    @RefusedOnDemoInstance("a demo instance takes no backup")
+    public BackupState startManual() {
+        Path directory = configuration
+                .targetDirectory()
+                .orElseThrow(() -> new BusinessError.Invalid("No backup directory is configured (BACKUP_DIR)"));
+        if (!dumping.compareAndSet(false, true)) {
+            throw new BusinessError.Conflict("A backup is already being written");
+        }
+        manualInFlight = true;
+        manualExecutor.execute(() -> {
+            try {
+                runManual(directory);
+            } finally {
+                manualInFlight = false;
+                dumping.set(false);
+            }
+        });
+        return state();
+    }
+
+    /** The manual dump itself; package-private so the tests can play it without a thread. */
+    void runManual(Path directory) {
+        Instant attemptedAt = Instant.now();
+        BackupStore store = new BackupStore(directory);
+        try {
+            store.prepare();
+            Path dump = store.publishManual(pgDump::dumpTo);
+            LOG.infof("Manual database backup written to %s", dump);
+            manualRun.set(new BackupRun(attemptedAt, true, dump.getFileName().toString(), null));
+        } catch (IOException | RuntimeException e) {
+            LOG.error("Manual database backup failed", e);
+            reportToErrorTracker(e);
+            manualRun.set(new BackupRun(attemptedAt, false, null, reason(e)));
+        }
     }
 
     /** One attempt and the failure streak it leaves behind. */
@@ -314,10 +426,12 @@ public class BackupService {
     public BackupState state() {
         Optional<Path> directory = configuration.targetDirectory();
         List<BackupFile> files = List.of();
+        BackupFile manualFile = null;
         String directoryError = null;
         if (directory.isPresent()) {
             try {
                 files = new BackupStore(directory.get()).list();
+                manualFile = new BackupStore(directory.get()).manual().orElse(null);
             } catch (IOException | RuntimeException e) {
                 directoryError = reason(e);
             }
@@ -333,7 +447,10 @@ public class BackupService {
                 repository.lastRun(),
                 files,
                 directoryError,
-                directory.isPresent() && adminAddress.resolue().isEmpty());
+                directory.isPresent() && adminAddress.resolue().isEmpty(),
+                manualInFlight,
+                manualRun.get(),
+                manualFile);
     }
 
     /** Suspends or resumes the nightly run, and returns the refreshed state. */

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   OnInit,
@@ -207,10 +208,12 @@ export class ParametresPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => (this.detruit = true));
     // The backup state is the administrators' (`/api/backups`).
     void this.session
       .ready()
-      .then(() => (this.session.isAdmin() ? this.chargerSauvegarde() : undefined));
+      .then(() => (this.session.isAdmin() ? this.chargerSauvegarde() : undefined))
+      .then(() => this.suivreSauvegardeManuelle());
   }
 
   protected changerOnglet(onglet: OngletParametres): void {
@@ -255,6 +258,8 @@ export class ParametresPage implements OnInit {
 
   protected readonly sauvegarde = signal<EtatSauvegarde | null>(null);
   protected readonly sauvegardeBusy = signal(false);
+  private detruit = false;
+  private readonly destroyRef = inject(DestroyRef);
 
   /**
    * The dumps, newest first, as the server listed them. Kept as a computed so
@@ -269,6 +274,30 @@ export class ParametresPage implements OnInit {
       // A settings screen that fails to load as a whole because one card could
       // not be read would be a worse outcome than that card staying absent.
       this.sauvegarde.set(null);
+    }
+  }
+
+  /** Starts a backup on the server, which answers at once, then follows it until it ends. */
+  protected async sauvegarderMaintenant(): Promise<void> {
+    this.sauvegardeBusy.set(true);
+    try {
+      this.sauvegarde.set(await this.adminApi.startManualBackup());
+      await this.suivreSauvegardeManuelle();
+    } catch (error) {
+      this.output.set(errorPrefix(error));
+    } finally {
+      this.sauvegardeBusy.set(false);
+    }
+  }
+
+  /** Reads the state back every two seconds while a manual dump is being written. */
+  private async suivreSauvegardeManuelle(): Promise<void> {
+    while (this.sauvegarde()?.manualRunning && !this.detruit) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (this.detruit) {
+        return;
+      }
+      await this.chargerSauvegarde();
     }
   }
 

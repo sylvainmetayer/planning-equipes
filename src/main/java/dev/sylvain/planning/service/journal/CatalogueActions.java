@@ -166,6 +166,7 @@ public final class CatalogueActions {
     private static final String CONTRAINTE_PONDEREE = "CONTRAINTE_PONDEREE";
     private static final String CONTRAINTE_NIVEAU = "CONTRAINTE_NIVEAU";
     private static final String SAUVEGARDE_BASCULEE = "SAUVEGARDE_BASCULEE";
+    private static final String SAUVEGARDE_MANUELLE = "SAUVEGARDE_MANUELLE";
     private static final String DATE_JOUR_J_FORCEE = "DATE_JOUR_J_FORCEE";
     private static final String CLE_MCP_REVELEE = "CLE_MCP_REVELEE";
     private static final String CLE_MCP_ROTEE = "CLE_MCP_ROTEE";
@@ -468,6 +469,7 @@ public final class CatalogueActions {
         changesData(CONTRAINTE_PONDEREE, "Poids d'une contrainte modifié", Entite.PARAMETRES);
         changesData(CONTRAINTE_NIVEAU, "Niveau d'une contrainte modifié", Entite.PARAMETRES);
         action(SAUVEGARDE_BASCULEE, "Sauvegarde nocturne suspendue ou reprise", Entite.SAUVEGARDE);
+        action(SAUVEGARDE_MANUELLE, "Sauvegarde manuelle lancée", Entite.SAUVEGARDE);
         action(DATE_JOUR_J_FORCEE, "Date et heure simulées", Entite.PARAMETRES);
         action(CLE_MCP_REVELEE, "Clé MCP révélée", Entite.PARAMETRES);
         action(CLE_MCP_ROTEE, "Clé MCP renouvelée", Entite.PARAMETRES);
@@ -709,6 +711,7 @@ public final class CatalogueActions {
         route("ConstraintResource#setPoids", CONTRAINTE_PONDEREE);
         route("ConstraintResource#setNiveau", CONTRAINTE_NIVEAU);
         route("BackupResource#setActive", SAUVEGARDE_BASCULEE);
+        route("BackupResource#startManual", SAUVEGARDE_MANUELLE);
         route("HorlogeResource#setDateJourJ", DATE_JOUR_J_FORCEE);
         route("McpResource#reveal", CLE_MCP_REVELEE);
         route("McpResource#rotate", CLE_MCP_ROTEE);

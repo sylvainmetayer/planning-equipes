@@ -162,6 +162,39 @@
               </output>
             }
 
+            <p>
+              <button
+                class="write-action"
+                matButton="outlined"
+                type="button"
+                [disabled]="sauvegardeBusy() || etat.manualRunning"
+                (click)="sauvegarderMaintenant()"
+                i18n="@@parametres.sauvegarde.maintenant"
+              >Sauvegarder maintenant</button>
+            </p>
+            @if (etat.manualRunning) {
+              <output class="calendar-meta status-paragraph" i18n="@@parametres.sauvegarde.manuelleEnCours">
+                Sauvegarde en cours : vous pouvez quitter cet écran.
+              </output>
+            } @else if (etat.manualRun.attemptedAt) {
+              @if (etat.manualRun.succeeded) {
+                <output class="calendar-meta status-paragraph" i18n="@@parametres.sauvegarde.manuelleOk">
+                  Sauvegarde manuelle réussie le {{ etat.manualRun.attemptedAt | date: 'd MMMM y à HH:mm' }}.
+                </output>
+              } @else {
+                <p class="locked-hint" role="alert" i18n="@@parametres.sauvegarde.manuelleEchec">
+                  La sauvegarde manuelle a échoué le {{ etat.manualRun.attemptedAt | date: 'd MMMM y à HH:mm' }} :
+                  {{ etat.manualRun.message }}
+                </p>
+              }
+            }
+            @if (etat.manualFile; as manuel) {
+              <p class="calendar-meta" i18n="@@parametres.sauvegarde.manuelleFichier">
+                Dernière sauvegarde manuelle : {{ manuel.name }}, le {{ manuel.createdAt | date: 'd MMM y, HH:mm' }}
+                ({{ tailleLisible(manuel.sizeBytes) }}). Une nouvelle la remplace ; les copies de nuit ne sont pas touchées.
+              </p>
+            }
+
             @if (etat.lastRun.attemptedAt) {
               @if (etat.lastRun.succeeded) {
                 <output class="calendar-meta status-paragraph" i18n="@@parametres.sauvegarde.derniereOk">
