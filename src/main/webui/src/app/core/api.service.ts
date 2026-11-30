@@ -75,13 +75,13 @@ export class ApiService {
     payload: unknown,
     contentType: string,
   ): Promise<string> {
-    const blob = await this.run(this.http.post(url, payload, { responseType: 'blob' }));
+    const blob = await this.runDownload(this.http.post(url, payload, { responseType: 'blob' }));
     return this.saveAs(blob, filename, contentType);
   }
 
   /** GETs a file and saves it. */
   async downloadGet(url: string, filename: string, contentType: string): Promise<string> {
-    const blob = await this.run(this.http.get(url, { responseType: 'blob' }));
+    const blob = await this.runDownload(this.http.get(url, { responseType: 'blob' }));
     return this.saveAs(blob, filename, contentType);
   }
 
@@ -96,7 +96,7 @@ export class ApiService {
     fallback: string,
     contentType: string,
   ): Promise<string> {
-    const response = await this.run(
+    const response = await this.runDownload(
       this.http.get(url, { responseType: 'blob', observe: 'response' }),
     );
     const filename = attachmentName(response.headers.get('Content-Disposition')) ?? fallback;
@@ -120,6 +120,18 @@ export class ApiService {
     }
   }
 
+  /**
+   * {@link run} for a file: a refusal arrives as a Blob too, like the file it
+   * replaced, and its sentence is read out of it before it is worded.
+   */
+  private async runDownload<T>(request: Observable<T>): Promise<T> {
+    try {
+      return await firstValueFrom(request);
+    } catch (error) {
+      throw toError(await withBlobBodyRead(error));
+    }
+  }
+
   // Browser download without touching the application DOM.
   private saveAs(blob: Blob, filename: string, contentType: string): string {
     const objectUrl = URL.createObjectURL(blob);
@@ -136,6 +148,26 @@ export class ApiService {
 export function attachmentName(header: string | null): string | null {
   const match = header ? /filename="([^"]+)"/.exec(header) : null;
   return match ? match[1] : null;
+}
+
+/** The refusal of a `responseType: 'blob'` request, its JSON body read back; anything else unchanged. */
+async function withBlobBodyRead(error: unknown): Promise<unknown> {
+  if (!(error instanceof HttpErrorResponse) || !(error.error instanceof Blob)) {
+    return error;
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(await error.error.text());
+  } catch {
+    // Not JSON (a proxy's HTML page): the status alone is worded.
+  }
+  return new HttpErrorResponse({
+    error: body,
+    headers: error.headers,
+    status: error.status,
+    statusText: error.statusText,
+    url: error.url ?? undefined,
+  });
 }
 
 /**

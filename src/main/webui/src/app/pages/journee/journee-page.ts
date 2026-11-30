@@ -224,6 +224,13 @@ export class JourneePage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly planning = signal<PlanningEvenement | null>(null);
+  /**
+   * The rendering stays on screen while the plan is re-read (`core/resource-state.ts`'s
+   * rule): only the very first read, with no plan yet, leaves it out.
+   */
+  protected readonly renduAffiche = computed(
+    () => !this.error() && (!this.loading() || this.planning() !== null),
+  );
   /** Typologie referential, for the rail's legend; empty when it could not be read. */
   protected readonly typologies = signal<TypologieItem[]>([]);
   /** The breaks of the plan; null when the request failed — the rail and the calendar still draw. */

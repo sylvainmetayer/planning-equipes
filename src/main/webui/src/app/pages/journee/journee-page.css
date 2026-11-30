@@ -319,6 +319,18 @@ app-mini-mois {
   min-width: 0;
 }
 
+/* The re-read's bar lies over the top of the rendering: inserted above it, it
+   would push the day down by its height on every gesture. */
+.journee-corps {
+  position: relative;
+}
+
+.journee-chargement {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+}
+
 .journee-siege {
   display: block;
   position: sticky;
