@@ -558,6 +558,9 @@
             }
           </dd>
         </dl>
+        <p>
+          <a routerLink="/parametres" [queryParams]="{ onglet: 'historique', entite: 'ANIMATEUR', fiche: fiche.animateur.id }" i18n="@@fiche.suivi.historique">Historique de la fiche</a>
+        </p>
 
         <h3 i18n="@@fiche.suivi.echanges">Demandes d'échange en cours</h3>
         @if (fiche.echangesEnCours.length === 0) {

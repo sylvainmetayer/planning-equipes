@@ -207,10 +207,15 @@ describe('AnimateurFormDialog', () => {
     submit(fixture);
     await fixture.whenStable();
 
-    expect(save).toHaveBeenCalledWith('animateurs', expect.anything(), 'a42', 'Animateur', {
-      text: 'Amélie Nothomb',
-      personal: true,
-    });
+    expect(save).toHaveBeenCalledWith(
+      'animateurs',
+      expect.anything(),
+      'a42',
+      'Animateur',
+      { text: 'Amélie Nothomb', personal: true },
+      // What keeps the typing as the draft when the user reloads over a concurrent write.
+      expect.any(Function),
+    );
   });
 
   it('starts blank on a creation, asking no identifier: the server draws it', async () => {

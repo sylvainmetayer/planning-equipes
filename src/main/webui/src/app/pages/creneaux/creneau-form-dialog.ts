@@ -13,6 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { creneauName } from '../../core/reference-labels';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -52,6 +53,7 @@ export interface CreneauFormData {
     MatIconModule,
     PastilleFerie,
     GelNotice,
+    RouterLink,
   ],
   templateUrl: './creneau-form-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -527,8 +527,10 @@ export class ConsigneFormDialog {
         this.crud.reportError(again);
       }
     } else if (choix === 'reload') {
+      // What was typed waits as the draft, offered back on the next opening.
+      this.formDraft.keep();
       await this.store.reload();
-      notifyStaleReloaded(this.notifications);
+      notifyStaleReloaded(this.notifications, true);
       this.dialogRef.close(null);
     } else {
       this.crud.reportError(error);

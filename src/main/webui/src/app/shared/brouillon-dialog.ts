@@ -121,6 +121,8 @@ export class FormDraft<T> {
   /** The purge generation the form opened under: a logout since then closes its draft for good. */
   private readonly generation = draftPurgeGeneration();
   private asking = false;
+  /** {@link keep} wrote the draft for the next opening: {@link complete} leaves it there. */
+  private kept = false;
 
   constructor(private readonly options: FormDraftOptions<T>) {
     this.key = draftKey(options.type, options.recordId);
@@ -177,11 +179,35 @@ export class FormDraft<T> {
     this.wrote = false;
   }
 
-  /** The form was saved: the draft has served its purpose. */
+  /** The form was saved: the draft has served its purpose — unless {@link keep} kept it. */
   complete(): void {
+    if (this.kept) {
+      return;
+    }
     this.closed = true;
     this.cancelPendingWrite();
     deleteDraft(this.storage, this.key);
+  }
+
+  /**
+   * The form closes without its save going through — « Recharger » after a
+   * concurrent write: what was typed is written now as the draft, under the
+   * precondition it was typed against, and the next opening offers it back
+   * with its banner, which then says the fiche moved since. Nothing is
+   * written by this form afterwards.
+   */
+  keep(): void {
+    if (this.purged()) {
+      return;
+    }
+    this.cancelPendingWrite();
+    const state = untracked(this.options.state);
+    if (untracked(this.modified)) {
+      const precondition = this.options.precondition?.(state) ?? this.options.modifieLe;
+      writeDraft(this.storage, this.key, state, precondition);
+    }
+    this.closed = true;
+    this.kept = true;
   }
 
   /**

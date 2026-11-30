@@ -265,6 +265,9 @@
         }
       </output>
     }
+    <p class="siege-panel-muted">
+      <a routerLink="/parametres" [queryParams]="{ onglet: 'historique', entite: 'PLANNING', fiche: seat.id }" i18n="@@siege.historique">Historique de ce siège</a>
+    </p>
   } @else {
     <p class="siege-panel-muted" i18n="@@siege.introuvable">Ce siège n'est plus dans le planning affiché.</p>
   }

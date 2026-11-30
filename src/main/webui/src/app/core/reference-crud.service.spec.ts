@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, SessionExpireeError } from './api.service';
-import { Avertissement } from './models';
+import { Avertissement, EntreeHistorique } from './models';
 import { NotificationService } from './notification.service';
 import { PlanningResolutionStore } from './planning-resolution.store';
 import { ReferenceCrudService, bulkNotifications, refusedRowsLink } from './reference-crud.service';
+import { AnalysesApi, HistoryQuery } from './api/analyses-api';
 import { ReferenceDataStore } from './reference-data.store';
 import { ReferenceUsageService } from './reference-usage.service';
 import { ConfirmData, ConfirmService } from '../shared/confirm-dialog';
@@ -75,6 +76,26 @@ describe('ReferenceCrudService', () => {
   let confirm: FakeConfirm;
   let resolution: FakeResolution;
   let usages: FakeUsages;
+  /** The fiche's history, as the conflict dialog reads its last change. */
+  const actionHistory = vi.fn((_query: HistoryQuery): Promise<EntreeHistorique[]> =>
+    Promise.resolve([
+      {
+        id: 1,
+        survenuLe: '2026-09-06T10:00:00Z',
+        acteur: 'ANIMATEUR',
+        acteurId: 'A12',
+        acteurNom: 'Alice Martin',
+        action: 'STAND_MODIFIE',
+        libelle: 'Stand modifié',
+        entite: 'STAND',
+        entiteId: 'S1',
+        entiteNom: 'Buvette',
+        champs: ['nom', 'effectifMax'],
+        resultat: 'SUCCES',
+        statut: 200,
+      },
+    ]),
+  );
 
   beforeEach(() => {
     store = new FakeStore();
@@ -91,6 +112,7 @@ describe('ReferenceCrudService', () => {
         { provide: ConfirmService, useValue: confirm },
         { provide: PlanningResolutionStore, useValue: resolution },
         { provide: ReferenceUsageService, useValue: usages },
+        { provide: AnalysesApi, useValue: { actionHistory } },
       ],
     });
     service = TestBed.inject(ReferenceCrudService);
@@ -292,6 +314,52 @@ describe('ReferenceCrudService', () => {
         );
       });
 
+      it('says who wrote the fiche and which fields, by id, with a link to its history', async () => {
+        store.save.mockRejectedValueOnce(conflit());
+        confirm.reponseTroisEtats = null;
+
+        await service.save('stands', { id: 'S1', modifieLe: 'x' }, 'S1', 'le stand');
+
+        const demande = confirm.demandeTroisEtats();
+        const detail = await demande.detail;
+        expect(actionHistory.mock.calls[0][0]).toEqual(
+          expect.objectContaining({
+            entite: 'STAND',
+            entiteId: 'S1',
+            nature: 'donnees',
+            limite: 1,
+          }),
+        );
+        expect(detail).toContain('Écrite par A12');
+        expect(detail).toContain('champs modifiés : nom, effectifMax');
+        expect(detail).not.toContain('Alice');
+        expect(demande.lien?.queryParams).toEqual({
+          onglet: 'historique',
+          entite: 'STAND',
+          fiche: 'S1',
+        });
+      });
+
+      it('keeps the draft on « Recharger », and says it waits there', async () => {
+        store.save.mockRejectedValueOnce(conflit());
+        confirm.reponseTroisEtats = false;
+        const keepDraft = vi.fn();
+
+        await service.save(
+          'stands',
+          { id: 'S1', modifieLe: 'x' },
+          'S1',
+          'le stand',
+          undefined,
+          keepDraft,
+        );
+
+        expect(keepDraft).toHaveBeenCalledOnce();
+        expect(notifications.notify).toHaveBeenCalledWith(
+          expect.objectContaining({ message: expect.stringContaining('brouillon') }),
+        );
+      });
+
       it('recharge sans réécrire quand l’utilisateur le choisit, et laisse le formulaire se fermer', async () => {
         store.save.mockRejectedValueOnce(conflit());
         confirm.reponseTroisEtats = false;
@@ -417,6 +485,20 @@ describe('ReferenceCrudService', () => {
         expect.objectContaining({ variant: 'error' }),
       );
     });
+  });
+
+  it('says a fiche deleted meanwhile is gone, by its id, and keeps the form open', async () => {
+    store.save.mockRejectedValueOnce(new ApiError(404, 'notFound', 'Animateur inconnu : A12'));
+
+    const ok = await service.save('animateurs', { id: 'A12' }, 'A12', 'Animateur');
+
+    expect(ok).toBe(false);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Fiche supprimée entre-temps',
+        message: expect.stringContaining('Animateur A12 n'),
+      }),
+    );
   });
 
   describe('remove', () => {

@@ -582,8 +582,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   which switches the browser's edition),
   `/parametres?onglet=historique` (« Historique des actions » — the nature
   (`?nature=exports|donnees`) and the period (`?depuis=&jusqua=`, instants,
-  `depuis` exclusive as the server counts) asked of the server, the other
-  filters applied to the lines loaded, « Charger plus » asking the next page by
+  `depuis` exclusive as the server counts) and one fiche (`?entite=&fiche=`,
+  the link of the fiche animateur, of a timeslot's form, of the Siège panel and
+  of the concurrent-write dialog) asked of the server, the other filters
+  applied to the lines loaded, « Charger plus » asking the next page by
   the cursor of the last line shown; « Calculer »'s « N modification(s) depuis
   la dernière résolution » lands on `?nature=donnees&depuis=<the solve>`;
   `?onglet=connexions`, « Connexions », the admin form login journal of the

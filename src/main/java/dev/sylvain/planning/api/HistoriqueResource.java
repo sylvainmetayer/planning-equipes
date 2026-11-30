@@ -114,6 +114,11 @@ public class HistoriqueResource {
      *               would tell which accounts exist. The lines written before
      *               the accounts existed all say {@code admin}, the
      *               configuration's account.
+     * @param entite   what the lines bore upon ({@code ANIMATEUR}, {@code STAND},
+     *                 {@code CRENEAU}, {@code PLANNING} for a seat…), selected in
+     *                 the database; an unknown one is refused
+     * @param entiteId which one: with {@code entite}, the whole history of one
+     *                 fiche, however many lines the edition holds
      * @param depuis exclusive lower bound, ISO-8601 — the very instant
      *               {@code /changements} counts from
      * @param jusqua inclusive upper bound, ISO-8601
@@ -124,12 +129,16 @@ public class HistoriqueResource {
             @QueryParam("limite") Integer limite,
             @QueryParam("nature") @Schema(enumeration = {NATURE_EXPORTS, NATURE_DONNEES, NATURE_REGLES}) String nature,
             @QueryParam("auteur") String auteur,
+            @QueryParam("entite") String entite,
+            @QueryParam("entiteId") String entiteId,
             @QueryParam("depuis") String depuis,
             @QueryParam("jusqua") String jusqua,
             @QueryParam("avant") Long avant) {
         List<EntreeJournal> entrees = journal.page(
                 nature(nature),
                 auteur(auteur),
+                entite(entite),
+                entiteId == null || entiteId.isBlank() ? null : entiteId,
                 optionalInstant(depuis, "depuis"),
                 optionalInstant(jusqua, "jusqua"),
                 avant,
@@ -183,6 +192,18 @@ public class HistoriqueResource {
      */
     public record AuteurView(
             String valeur, @Schema(nullable = true) String nom) {}
+
+    /** Refused when it names no entity: a filter silently dropped would answer a question nobody asked. */
+    private static String entite(String entite) {
+        if (entite == null || entite.isBlank()) {
+            return null;
+        }
+        try {
+            return ActionJournalisee.Entite.valueOf(entite).name();
+        } catch (IllegalArgumentException e) {
+            throw new BusinessError.Invalid("Objet inconnu : « " + entite + " ».");
+        }
+    }
 
     private static HistoryNature nature(String nature) {
         if (nature == null || nature.isBlank()) {

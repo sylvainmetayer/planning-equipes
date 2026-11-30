@@ -37,6 +37,9 @@ import {
 export interface HistoryQuery {
   nature: 'exports' | 'donnees' | 'regles' | null;
   auteur: string | null;
+  /** One fiche's whole history: what the lines bore upon (`ANIMATEUR`, `CRENEAU`, `PLANNING`…) and which one. */
+  entite?: string | null;
+  entiteId?: string | null;
   depuis: string | null;
   jusqua: string | null;
   avant: number | null;
@@ -159,6 +162,8 @@ export class AnalysesApi {
     const params = new URLSearchParams({
       nature: query.nature ?? '',
       auteur: query.auteur ?? '',
+      entite: query.entite ?? '',
+      entiteId: query.entiteId ?? '',
       depuis: query.depuis ?? '',
       jusqua: query.jusqua ?? '',
       avant: query.avant === null ? '' : `${query.avant}`,

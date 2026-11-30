@@ -7,6 +7,7 @@ import {
   entitesPresentes,
   exportCodes,
   filter,
+  historiqueFiche,
   historyQuery,
   instantFromLocalInput,
   journeeLocale,
@@ -275,6 +276,17 @@ describe('the pages of the history', () => {
       jusqua: null,
       avant: 42,
       limite: PAGE_HISTORIQUE + 1,
+    });
+  });
+
+  it('asks the server for one fiche, the family beside it, so its whole history is found', () => {
+    expect(historyQuery('TOUTES', '', '', '', null, { entite: 'CRENEAU', id: '17' })).toEqual(
+      expect.objectContaining({ entite: 'CRENEAU', entiteId: '17' }),
+    );
+    expect(historiqueFiche('PLANNING', 'P9')).toEqual({
+      onglet: 'historique',
+      entite: 'PLANNING',
+      fiche: 'P9',
     });
   });
 

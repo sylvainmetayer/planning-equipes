@@ -175,7 +175,7 @@ public class JournalActionService {
 
     /** The edition's most recent actions, newest first. */
     public List<EntreeJournal> list(Integer limite) {
-        return page(HistoryNature.ALL, null, null, null, null, limite);
+        return page(HistoryNature.ALL, null, null, null, null, null, null, limite);
     }
 
     /** Which family of actions a read of the history keeps. */
@@ -211,17 +211,28 @@ public class JournalActionService {
      * a period: a reader goes further by passing the last id shown.
      */
     public List<EntreeJournal> page(
-            HistoryNature nature, String author, Instant since, Instant until, Long before, Integer limite) {
+            HistoryNature nature,
+            String author,
+            String entity,
+            String entityId,
+            Instant since,
+            Instant until,
+            Long before,
+            Integer limite) {
         if (since != null && until != null && until.isBefore(since)) {
             throw new BusinessError.Invalid("La fin de la période (" + until + ") précède son début (" + since + ").");
         }
         HistoryFilter filter =
                 switch (nature) {
-                    case ALL -> new HistoryFilter(null, false, since, until, author);
-                    case EXPORTS -> new HistoryFilter(CatalogueActions.exportCodes(), false, since, until, author);
+                    case ALL -> new HistoryFilter(null, false, since, until, author, entity, entityId);
+                    case EXPORTS ->
+                        new HistoryFilter(
+                                CatalogueActions.exportCodes(), false, since, until, author, entity, entityId);
                     case DATA_CHANGES ->
-                        new HistoryFilter(CatalogueActions.codesChangingData(), true, since, until, author);
-                    case RULES -> new HistoryFilter(CatalogueActions.ruleCodes(), false, since, until, author);
+                        new HistoryFilter(
+                                CatalogueActions.codesChangingData(), true, since, until, author, entity, entityId);
+                    case RULES ->
+                        new HistoryFilter(CatalogueActions.ruleCodes(), false, since, until, author, entity, entityId);
                 };
         return repository.page(filter, before, limite == null ? LIMITE_DEFAUT : limite);
     }

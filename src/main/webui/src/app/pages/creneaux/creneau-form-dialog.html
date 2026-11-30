@@ -28,6 +28,11 @@
   <p class="locked-hint span-2" i18n="@@creneaux.franchitMinuit">Ce créneau franchit minuit : il se termine le lendemain.</p>
 }
 </fieldset>
+@if (editingId(); as id) {
+  <p class="span-2">
+    <a mat-dialog-close routerLink="/parametres" [queryParams]="{ onglet: 'historique', entite: 'CRENEAU', fiche: '' + id }" i18n="@@creneaux.form.historique">Historique du créneau</a>
+  </p>
+}
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button matButton type="button" (click)="dialogRef.close(false)" i18n="@@common.cancel">Annuler</button>

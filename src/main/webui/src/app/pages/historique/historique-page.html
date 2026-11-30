@@ -37,6 +37,15 @@
           particulier.
         </p>
       }
+      @if (fiche()) {
+        <p class="empty-hint">
+          <ng-container i18n="@@historique.fiche">Une seule fiche : {{ entite() }} {{ fiche() }}, tout son historique.</ng-container>
+          <button matButton type="button" (click)="clearFiche()">
+            <mat-icon>filter_alt_off</mat-icon>
+            <ng-container i18n="@@historique.fiche.toutes">Toutes les fiches</ng-container>
+          </button>
+        </p>
+      }
       <div class="historique-controles">
         <mat-form-field appearance="outline" class="historique-search">
           <mat-label i18n="@@historique.filter.search">Rechercher</mat-label>

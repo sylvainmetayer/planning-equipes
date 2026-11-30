@@ -2,6 +2,7 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
@@ -714,6 +715,57 @@ class HistoriqueResourceTest {
                 .then()
                 .statusCode(200)
                 .body("acteur", everyItem(equalTo("ASSISTANT")));
+    }
+
+    @Test
+    void theFicheFilterSelectsOneRecordsLinesInTheDatabaseAndRefusesAnUnknownEntity() {
+        String id = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"Fiche","nom":"Seule","dateNaissance":"1990-01-01"}""")
+                .when()
+                .post("/api/animateurs")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("animateur.id");
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"Fiche","nom":"Seule","dateNaissance":"1990-01-01","email":"seule@example.org"}""")
+                .when()
+                .put("/api/animateurs/" + id)
+                .then()
+                .statusCode(200);
+
+        given().header("X-Edition-Id", "E1")
+                .queryParam("entite", "ANIMATEUR")
+                .queryParam("entiteId", id)
+                .queryParam("limite", 1)
+                .when()
+                .get("/api/historique")
+                .then()
+                .statusCode(200)
+                // Newest first: the edit, named by its fields, whatever else the edition holds.
+                .body("action", contains("ANIMATEUR_MODIFIE"))
+                .body("[0].champs", contains("email"));
+        given().header("X-Edition-Id", "E1")
+                .queryParam("entite", "ANIMATEUR")
+                .queryParam("entiteId", id)
+                .when()
+                .get("/api/historique")
+                .then()
+                .statusCode(200)
+                .body("size()", equalTo(2))
+                .body("entiteId", everyItem(equalTo(id)));
+        given().header("X-Edition-Id", "E1")
+                .queryParam("entite", "PERSONNE")
+                .when()
+                .get("/api/historique")
+                .then()
+                .statusCode(400);
+
+        given().header("X-Edition-Id", "E1").when().delete("/api/animateurs/" + id);
     }
 
     @Test

@@ -9,6 +9,7 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { NgForm } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,6 +32,8 @@ function monter(
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
+      // The history link of an edited timeslot.
+      provideRouter([]),
       {
         provide: SolverJobService,
         useValue: { editingLocked: signal(options.editingLocked ?? false) },

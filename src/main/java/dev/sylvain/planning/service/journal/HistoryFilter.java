@@ -16,15 +16,27 @@ import java.util.Set;
  * @param until       inclusive upper bound
  * @param author      one author — an account id, {@code mcp}, an animateur id, or
  *                    {@link #SYSTEM_AUTHOR} for the nightly jobs —, {@code null} for any
+ * @param entity      what the lines bore upon, an {@link ActionJournalisee.Entite} name, {@code null} for anything
+ * @param entityId    which one — the history of one fiche —, {@code null} for any
  */
 public record HistoryFilter(
-        Collection<String> codes, boolean successOnly, Instant since, Instant until, String author) {
+        Collection<String> codes,
+        boolean successOnly,
+        Instant since,
+        Instant until,
+        String author,
+        String entity,
+        String entityId) {
 
     /** The value standing for the application's own work: lines written off any request. */
     public static final String SYSTEM_AUTHOR = "systeme";
 
     public HistoryFilter(Collection<String> codes, boolean successOnly, Instant since, Instant until) {
         this(codes, successOnly, since, until, null);
+    }
+
+    public HistoryFilter(Collection<String> codes, boolean successOnly, Instant since, Instant until, String author) {
+        this(codes, successOnly, since, until, author, null, null);
     }
 
     /** Every line, whenever. */

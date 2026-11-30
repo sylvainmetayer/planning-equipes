@@ -56,6 +56,8 @@ public class JournalActionRepository {
             AND survenu_le <= COALESCE(?::timestamptz, 'infinity')
             AND (?::varchar IS NULL
                  OR ?::varchar = CASE WHEN acteur = 'SYSTEME' THEN 'systeme' ELSE acteur_id END)
+            AND (?::varchar IS NULL OR entite = ?::varchar)
+            AND (?::varchar IS NULL OR entite_id = ?::varchar)
             AND (survenu_le, id) < (COALESCE(?::timestamptz, 'infinity'), COALESCE(?::bigint, 9223372036854775807))
             ORDER BY survenu_le DESC, id DESC
             LIMIT ?""";
@@ -153,13 +155,17 @@ public class JournalActionRepository {
                 setInstant(ps, 6, filter.until());
                 ps.setString(7, filter.author());
                 ps.setString(8, filter.author());
-                ps.setTimestamp(9, cursor);
+                ps.setString(9, filter.entity());
+                ps.setString(10, filter.entity());
+                ps.setString(11, filter.entityId());
+                ps.setString(12, filter.entityId());
+                ps.setTimestamp(13, cursor);
                 if (cursor == null) {
-                    ps.setNull(10, Types.BIGINT);
+                    ps.setNull(14, Types.BIGINT);
                 } else {
-                    ps.setLong(10, before);
+                    ps.setLong(14, before);
                 }
-                ps.setInt(11, plafond);
+                ps.setInt(15, plafond);
                 try (ResultSet rs = ps.executeQuery()) {
                     List<EntreeJournal> entrees = new ArrayList<>();
                     while (rs.next()) {
