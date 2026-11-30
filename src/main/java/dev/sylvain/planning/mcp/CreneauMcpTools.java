@@ -154,8 +154,8 @@ public class CreneauMcpTools {
             @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
         String choisie = McpArgs.choix(section, "section", "grille", "grille", "controle");
         return "grille".equals(choisie)
-                ? new GrilleView(choisie, diagnoseCreneauGrid(edition), null)
-                : new GrilleView(choisie, null, validateCreneaux(edition));
+                ? new GrilleView(choisie, diagnoseCreneauGrid(), null)
+                : new GrilleView(choisie, null, validateCreneaux());
     }
 
     /** One section of the grid's reading, the other left out. */
@@ -164,11 +164,11 @@ public class CreneauMcpTools {
             @JsonInclude(JsonInclude.Include.NON_NULL) DiagnosticGrille grille,
             @JsonInclude(JsonInclude.Include.NON_NULL) RapportGrille controle) {}
 
-    private DiagnosticGrille diagnoseCreneauGrid(String edition) {
+    private DiagnosticGrille diagnoseCreneauGrid() {
         return referenceDataService.diagnoseGrille();
     }
 
-    private RapportGrille validateCreneaux(String edition) {
+    private RapportGrille validateCreneaux() {
         return referenceDataService.controlerGrille();
     }
 

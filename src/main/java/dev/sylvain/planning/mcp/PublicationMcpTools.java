@@ -120,10 +120,10 @@ public class PublicationMcpTools {
             throw new BusinessError.Invalid("snapshotId ne vaut que pour la vue destinataires");
         }
         return switch (choisie) {
-            case ETAT -> new PublicationConsultationView(choisie, publicationState(edition), null, null);
+            case ETAT -> new PublicationConsultationView(choisie, publicationState(), null, null);
             case DESTINATAIRES ->
-                new PublicationConsultationView(choisie, null, listPublicationRecipients(snapshotId, edition), null);
-            default -> new PublicationConsultationView(choisie, null, null, summarizeConfirmations(edition));
+                new PublicationConsultationView(choisie, null, listPublicationRecipients(snapshotId), null);
+            default -> new PublicationConsultationView(choisie, null, null, summarizeConfirmations());
         };
     }
 
@@ -154,7 +154,7 @@ public class PublicationMcpTools {
                 rapport.differes().size());
     }
 
-    private EtatPublicationView publicationState(String edition) {
+    private EtatPublicationView publicationState() {
         ApercuPublication apercu = publicationService.apercu();
         return new EtatPublicationView(
                 apercu.jamaisPublie(),
@@ -165,7 +165,7 @@ public class PublicationMcpTools {
                 apercu.destinataires().stream().map(PublicationMcpTools::toView).toList());
     }
 
-    private List<DestinataireView> listPublicationRecipients(Long snapshotId, String edition) {
+    private List<DestinataireView> listPublicationRecipients(Long snapshotId) {
         if (snapshotId != null) {
             return toViews(traceRepository.bySnapshot(snapshotId));
         }
@@ -237,7 +237,7 @@ public class PublicationMcpTools {
                 rapport.adresseRefusee());
     }
 
-    private SyntheseConfirmationsView summarizeConfirmations(String edition) {
+    private SyntheseConfirmationsView summarizeConfirmations() {
         SyntheseConfirmations synthese = confirmationService.synthese();
         return new SyntheseConfirmationsView(
                 synthese.confirmes(),

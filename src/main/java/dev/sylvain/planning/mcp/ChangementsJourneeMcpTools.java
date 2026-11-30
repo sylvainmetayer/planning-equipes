@@ -54,10 +54,10 @@ public class ChangementsJourneeMcpTools {
             @ToolArg(description = "Journée (AAAA-MM-JJ)") String jour,
             @ToolArg(description = "publication ou resolution", required = false) String reference,
             @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return journeeChanges(jour, reference, edition);
+        return journeeChanges(jour, reference);
     }
 
-    private ChangementsJourneeView journeeChanges(String jour, String reference, String edition) {
+    private ChangementsJourneeView journeeChanges(String jour, String reference) {
         ChangementsJournee changements =
                 changementsService.changements(McpArgs.date(jour, "jour"), ReferenceChangements.fromParam(reference));
         return new ChangementsJourneeView(
