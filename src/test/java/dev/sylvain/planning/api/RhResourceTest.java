@@ -162,7 +162,8 @@ class RhResourceTest {
                 .get("/api/rh/editions")
                 .then()
                 .statusCode(200)
-                .body("id", org.hamcrest.Matchers.contains(edition));
+                .body("id", org.hamcrest.Matchers.contains(edition))
+                .body("active", org.hamcrest.Matchers.contains(true));
     }
 
     @Test

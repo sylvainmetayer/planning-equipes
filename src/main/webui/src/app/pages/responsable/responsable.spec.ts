@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VacationResponsable } from '../../core/models';
 import {
+  contactOf,
   daysOf,
   personLabel,
   personLabels,
@@ -58,6 +59,12 @@ describe('responsable', () => {
       ['2026-07-11', 2],
       ['2026-07-12', 1],
     ]);
+  });
+
+  it('keeps a contact only when it names a phone or an address', () => {
+    expect(contactOf(null)).toBeNull();
+    expect(contactOf({ telephone: ' ', email: '' })).toBeNull();
+    expect(contactOf({ telephone: ' 06 ', email: null })).toEqual({ telephone: '06', email: null });
   });
 
   it('writes a name as first then last', () => {

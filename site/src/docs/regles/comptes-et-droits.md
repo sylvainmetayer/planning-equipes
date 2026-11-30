@@ -8,15 +8,24 @@ La connexion se fait au choix par un **mot de passe** d'administrateur, par des 
 
 ![Paramètres, onglet Comptes : la liste des comptes et de leurs droits](/images/fr/docs/comptes.webp "Les comptes de l'administration et leurs droits")
 
+## Donner accès à un organisateur
+
+Le droit **organisateur** prépare, calcule et publie le planning des éditions que vous nommez, et rien des réglages de l'instance (comptes, sauvegardes, hébergement), qui restent aux administrateurs. Au moment d'accorder le droit, choisissez *une* édition, ou *Toutes les éditions* : par défaut, le formulaire propose celle dans laquelle vous travaillez.
+
+## Donner accès à un lecteur
+
+Le droit **lecteur** donne la même vue qu'un organisateur, en lecture seule : il consulte les écrans et les rapports de l'édition, sans rien modifier ni lancer de calcul. Il porte sur *une* seule édition, celle dans laquelle vous travaillez au moment d'accorder le droit : le formulaire l'écrit sous le rôle choisi (« Édition : … »), avec une phrase qui dit ce que le rôle ouvre. Les liens d'accès personnels des animateurs lui restent masqués.
+
 ## Donner accès à un responsable de stand
 
-Le **responsable de stand** voit, en lecture seule, les horaires et les places à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand ») et d'une affichette à imprimer.
+Le **responsable de stand** voit, en lecture seule, les horaires et les places à pourvoir de son stand : le planning **publié**, de l'édition active seulement. Il dispose d'un écran à lui (« Mon stand »), qui s'ouvre sur le jour en cours (la vacation en cours, la suivante, les places à pourvoir), avec un onglet par stand quand il en a plusieurs, et d'une affichette à imprimer. Un numéro et une adresse de l'organisation, ceux de Paramètres, onglet *Édition*, y sont proposés en liens à toucher pour dire qu'il manque quelqu'un.
 
 ![L'écran Mon stand d'un responsable de stand](/images/fr/docs/responsable.webp "Ce que voit un responsable de stand : son stand, ses créneaux, ses places vides")
 
 1. Ouvrez Paramètres, onglet *Comptes*.
 2. Accordez le droit de responsable de stand au compte, pour une édition et pour les stands qu'il doit voir.
-3. Réglez les noms : un réglage par défaut de l'édition et une exception par stand, chacun avec une date d'ouverture facultative. Tant que vous ne le décidez pas, les prénoms et noms ne s'affichent pas ; les places vides restent sans nom.
+3. Lisez, sous le rôle choisi, l'édition sur laquelle porte le droit : elle suit celle dans laquelle vous travaillez.
+4. Réglez les noms : un réglage par défaut de l'édition et une exception par stand, chacun avec une date d'ouverture facultative. Tant que vous ne le décidez pas, les prénoms et noms ne s'affichent pas ; les places vides restent sans nom.
 
 Il ne voit jamais de coordonnées ni d'âge.
 
@@ -26,7 +35,7 @@ Le droit **RH**, accordé dans Paramètres, onglet *Comptes*, donne accès au **
 
 ![La page Conformité RH vue par un compte ressources humaines](/images/fr/docs/rh.webp "Ce que voit une personne des ressources humaines")
 
-Un compte RH s'ouvre directement sur sa page *Conformité RH*, hors de l'administration ; un administrateur lit le même rapport dans *Diagnostic*, onglet *Conformité*. Il s'exporte en PDF ou en CSV et donne, pour l'inspection du travail, à partir du planning publié, par personne : les heures de travail effectif par semaine face au plafond qui s'applique (majeur ou mineur), les heures de dimanche, de jours fériés et de nuit, le repos le plus court observé, les écarts aux règles légales, et une section dédiée aux mineurs. Il ne change aucune règle du planning. Les contacts d'urgence et représentants légaux saisis par les animateurs sont lisibles par les administrateurs et par le droit RH ([L'espace des animateurs](espace-animateur.md#contact-durgence-et-représentant-légal)).
+Un compte RH s'ouvre directement sur sa page *Conformité RH*, hors de l'administration, sur l'édition active (l'édition choisie est dans l'adresse de la page) ; si le compte est aussi responsable de stand, un lien mène de l'une à l'autre ; un administrateur lit le même rapport dans *Diagnostic*, onglet *Conformité*. Il s'exporte en PDF ou en CSV et donne, pour l'inspection du travail, à partir du planning publié, par personne : les heures de travail effectif par semaine face au plafond qui s'applique (majeur ou mineur), les heures de dimanche, de jours fériés et de nuit, le repos le plus court observé, les écarts aux règles légales, et une section dédiée aux mineurs. Il ne change aucune règle du planning. Tant que rien n'est publié, la page le dit sans parler d'erreur, et les contacts d'urgence et représentants légaux restent disponibles : c'est avant la publication qu'on les complète (la liste montre les mineurs et les personnes qui ont déjà un contact). Ceux que saisissent les animateurs sont lisibles par les administrateurs et par le droit RH ([L'espace des animateurs](espace-animateur.md#contact-durgence-et-représentant-légal)).
 
 ![Diagnostic, onglet Conformité : le rapport par personne](/images/fr/docs/conformite.webp "Le rapport de conformité, onglet Conformité du Diagnostic")
 

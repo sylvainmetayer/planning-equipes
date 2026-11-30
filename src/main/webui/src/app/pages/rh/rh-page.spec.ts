@@ -1,14 +1,15 @@
 import { provideZonelessChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '../../core/api/admin-api';
 import { RhApi } from '../../core/api/rh-api';
-import { EditionAccessible } from '../../core/models';
+import { EditionAccessible, StatutSession } from '../../core/models';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { RhPage } from './rh-page';
 
 describe('RhPage', () => {
-  function setup(editions: EditionAccessible[]) {
+  function setup(editions: EditionAccessible[], roles: string[] = ['rh']) {
     const api = fakeOf<RhApi>({
       editions: () => Promise.resolve(editions),
       rapport: () => Promise.reject(new Error('rien')),
@@ -16,10 +17,13 @@ describe('RhPage', () => {
     });
     const adminApi = fakeOf<AdminApi>({
       logout: vi.fn(() => Promise.resolve({ urlDeconnexion: null })),
+      session: () =>
+        Promise.resolve<StatutSession>({ authentifie: true, nom: 'X', roles, compteId: 'C1' }),
     });
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         provideFake(RhApi, api),
         provideFake(AdminApi, adminApi),
       ],
@@ -37,11 +41,39 @@ describe('RhPage', () => {
 
   it('reads the report of the first edition its rights name', async () => {
     const { api } = setup([
-      { id: 'E1', nom: 'Première' },
-      { id: 'E2', nom: 'Seconde' },
+      { id: 'E1', nom: 'Première', active: false },
+      { id: 'E2', nom: 'Seconde', active: true },
+    ]);
+    await render();
+    expect(api.rapport).toHaveBeenCalledWith('E2');
+  });
+
+  it('falls back on the first edition when none is active', async () => {
+    const { api } = setup([
+      { id: 'E1', nom: 'Première', active: false },
+      { id: 'E2', nom: 'Seconde', active: false },
     ]);
     await render();
     expect(api.rapport).toHaveBeenCalledWith('E1');
+  });
+
+  it('lists the contacts even when nothing is published, and has legal links and a language button', async () => {
+    const { api } = setup([{ id: 'E1', nom: 'Première', active: true }]);
+    const fixture = await render();
+    expect(api.contacts).toHaveBeenCalledWith('E1');
+    const text = fixture.nativeElement.textContent ?? '';
+    expect(text).toContain('Mentions légales');
+    expect(text).toContain('Accessibilité');
+    expect(fixture.nativeElement.querySelector('app-language-toggle')).not.toBeNull();
+  });
+
+  it('offers the way to « Mon stand » only to an account that is also a responsable', async () => {
+    setup([{ id: 'E1', nom: 'Première', active: true }], ['rh', 'responsable_stand']);
+    const avec = await render();
+    expect(avec.nativeElement.textContent).toContain('Mon stand');
+    TestBed.resetTestingModule();
+    setup([{ id: 'E1', nom: 'Première', active: true }]);
+    expect((await render()).nativeElement.textContent).not.toContain('Mon stand');
   });
 
   it('says so when no edition is named', async () => {

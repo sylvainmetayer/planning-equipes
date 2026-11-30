@@ -2,6 +2,12 @@
   <app-brand-logo />
   <span class="responsable-title" i18n="@@responsable.title">Mon stand</span>
   <span class="responsable-spacer"></span>
+  @if (aussiRh()) {
+    <a matButton routerLink="/rh">
+      <mat-icon>fact_check</mat-icon>
+      <ng-container i18n="@@rh.title">Conformité RH</ng-container>
+    </a>
+  }
   <app-language-toggle />
   <button matButton type="button" (click)="logout()">
     <mat-icon>logout</mat-icon>

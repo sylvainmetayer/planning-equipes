@@ -1,4 +1,5 @@
 <app-status-message [text]="erreur()" tone="error" />
+<app-status-message [text]="nonPublieTexte()" tone="info" />
 @if (report(); as v) {
   <mat-card appearance="outlined" class="page-card">
     <mat-card-header>
@@ -73,7 +74,7 @@
             @for (p of v.personnes; track p.animateurId) {
               <tr>
                 <th scope="row">{{ p.nom }}</th>
-                <td>{{ p.mineur ? 'oui' : 'non' }}</td>
+                <td>{{ yesNoLabel(p.mineur) }}</td>
                 <td>{{ hoursLabel(p.heuresTotal) }}</td>
                 <td>{{ hoursLabel(p.plafondHebdomadaire) }}</td>
                 <td [class.conformite-alerte]="p.semainesEnDepassement.length > 0">{{ p.semainesEnDepassement.length > 0 ? p.semainesEnDepassement.join(', ') : '—' }}</td>
@@ -121,6 +122,4 @@
       }
     </mat-card-content>
   </mat-card>
-
-  <app-contacts-rh [editionId]="editionId()" />
 }

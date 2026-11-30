@@ -198,6 +198,11 @@
   flex-basis: 100%;
 }
 
+.comptes-octroi-aide {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .responsables-ligne {
   align-items: center;
   display: flex;

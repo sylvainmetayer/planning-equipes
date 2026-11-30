@@ -2,6 +2,13 @@
   <app-brand-logo />
   <span class="rh-title" aria-hidden="true">{{ titre }}</span>
   <span class="rh-spacer"></span>
+  @if (aussiResponsable()) {
+    <a matButton routerLink="/responsable">
+      <mat-icon>storefront</mat-icon>
+      <ng-container i18n="@@responsable.title">Mon stand</ng-container>
+    </a>
+  }
+  <app-language-toggle />
   <button matButton type="button" (click)="logout()">
     <mat-icon>logout</mat-icon>
     <ng-container i18n="@@rh.logout">Se déconnecter</ng-container>
@@ -24,6 +31,8 @@
     </mat-form-field>
     @if (edition(); as id) {
       <app-conformite-rapport [editionId]="id" />
+      <app-contacts-rh [editionId]="id" />
     }
   }
 </main>
+<app-legal-footer />

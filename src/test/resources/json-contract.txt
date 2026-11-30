@@ -2065,6 +2065,7 @@ service.rh.ContactsService$ContactView.mineur
 service.rh.ContactsService$ContactView.nom
 service.rh.ContactsService$Saved.avertissements
 service.rh.ContactsService$Saved.contacts
+service.rh.RhService$EditionAccessible.active
 service.rh.RhService$EditionAccessible.id
 service.rh.RhService$EditionAccessible.nom
 service.schema.ApplicationVersion.firstStartedAt

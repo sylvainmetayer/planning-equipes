@@ -11,15 +11,24 @@ Sign-in works through an administrator **password**, through **named accounts** 
 
 ![Settings, Accounts tab: the list of accounts and their rights](/images/fr/docs/comptes.webp "The administration accounts and their rights")
 
+## Give access to an organiser
+
+The **organiser** right prepares, computes and publishes the schedule of the editions you name, and none of the instance settings (accounts, backups, hosting), which stay with the administrators. When you grant the right, choose *one* edition, or *All editions*: by default the form offers the one you are working in.
+
+## Give access to a reader
+
+The **reader** right gives the same view as an organiser, read-only: it consults the screens and reports of the edition, without changing anything or starting a computation. It covers *one* edition, the one you are working in when you grant the right: the form writes it under the chosen role ("Edition: …"), with a sentence saying what the role opens. The staff members' personal access links stay hidden from it.
+
 ## Give access to a stand manager
 
-The **stand manager** sees, read-only, the hours and the seats to fill of their stand: the **published** schedule, of the active edition only. They have a screen of their own ("My stand") and a sheet to print.
+The **stand manager** sees, read-only, the hours and the seats to fill of their stand: the **published** schedule, of the active edition only. They have a screen of their own ("My stand"), which opens on the current day (the shift under way, the next one, the seats to fill), with one tab per stand when they have several, and a sheet to print. The organisation's phone number and address, those of Settings, *Edition* tab, are offered there as links to tap to say someone is missing.
 
 ![The My stand screen of a stand manager](/images/fr/docs/responsable.webp "What a stand manager sees: their stand, their timeslots, their empty seats")
 
 1. Open Settings, *Accounts* tab.
 2. Grant the stand manager right to the account, for an edition and for the stands they must see.
-3. Set the names: a default setting of the edition and an exception per stand, each with an optional opening date. Until you decide, first and last names are not shown; empty seats stay nameless.
+3. Read, under the chosen role, the edition the right applies to: it follows the one you are working in.
+4. Set the names: a default setting of the edition and an exception per stand, each with an optional opening date. Until you decide, first and last names are not shown; empty seats stay nameless.
 
 They never see contact details or age.
 
@@ -29,7 +38,7 @@ The **HR** right, granted in Settings, *Accounts* tab, gives access to an editio
 
 ![The HR compliance page as seen by a human resources account](/images/fr/docs/rh.webp "What a human resources person sees")
 
-An HR account opens directly on its *HR compliance* page, outside the administration; an administrator reads the same report in *Diagnostic*, *Compliance* tab. It can be exported as PDF or CSV and gives, for the labour inspectorate, from the published schedule, per person: the hours of actual work per week against the ceiling that applies (adult or minor), Sunday, public-holiday and night hours, the shortest rest observed, the breaches of the legal rules, and a section dedicated to minors. It changes no schedule rule. The emergency contacts and legal representatives entered by staff are readable by administrators and by the HR right ([The staff espace](espace-animateur.md#contact-durgence-et-représentant-légal)).
+An HR account opens directly on its *HR compliance* page, outside the administration, on the active edition (the chosen edition is in the page address); if the account is also a stand manager, a link leads from one to the other; an administrator reads the same report in *Diagnostic*, *Compliance* tab. It can be exported as PDF or CSV and gives, for the labour inspectorate, from the published schedule, per person: the hours of actual work per week against the ceiling that applies (adult or minor), Sunday, public-holiday and night hours, the shortest rest observed, the breaches of the legal rules, and a section dedicated to minors. It changes no schedule rule. While nothing is published, the page says so without reporting an error, and the emergency contacts and legal representatives stay available: they are completed before publication (the list shows the minors and the people who already have a contact). Those entered by staff are readable by administrators and by the HR right ([The staff espace](espace-animateur.md#contact-durgence-et-représentant-légal)).
 
 ![Diagnostic, Compliance tab: the report per person](/images/fr/docs/conformite.webp "The compliance report, Compliance tab of the Diagnostic")
 

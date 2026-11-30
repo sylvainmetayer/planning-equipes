@@ -42,6 +42,27 @@ export function roleLabel(role: RoleHabilitation): string {
   }
 }
 
+/** What a right opens, in one sentence, for the form that grants it. */
+export function roleSentence(role: RoleHabilitation): string {
+  switch (role) {
+    case 'ADMIN':
+      return $localize`:@@comptes.phrase.admin:Accès complet, réglages de l'instance et comptes compris, dans toutes les éditions.`;
+    case 'ORGANISATEUR':
+      return $localize`:@@comptes.phrase.organisateur:Prépare, calcule et publie le planning des éditions choisies ; pas les réglages de l'instance.`;
+    case 'LECTEUR':
+      return $localize`:@@comptes.phrase.lecteur:Lit tout ce que voit un organisateur, sans rien modifier.`;
+    case 'RESPONSABLE_STAND':
+      return $localize`:@@comptes.phrase.responsable:Lit les horaires et les places à pourvoir de ses stands dans le planning publié ; les noms selon le réglage de l'édition. Seule l'édition active lui ouvre quelque chose.`;
+    case 'RH':
+      return $localize`:@@comptes.phrase.rh:Lit le rapport de conformité et complète les contacts d'urgence et représentants légaux ; rien d'autre.`;
+  }
+}
+
+/** The rights scoped to the edition this browser works in, whatever the form could suggest. */
+export function followsCurrentEdition(role: RoleHabilitation): boolean {
+  return role === 'RH' || role === 'LECTEUR' || role === 'RESPONSABLE_STAND';
+}
+
 /** The edition a right is scoped to, by name; its id when the edition has since been deleted. */
 export function editionLabel(editionId: string | null, editions: readonly Edition[]): string {
   if (editionId === null) {

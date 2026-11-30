@@ -34,8 +34,8 @@ import java.util.function.Function;
 @ApplicationScoped
 public class RhService {
 
-    /** One edition an account may read, for the picker of a screen with no edition chosen. */
-    public record EditionAccessible(String id, String nom) {}
+    /** One edition an account may read, for the picker of a screen with no edition chosen; {@code active} is the one it opens on. */
+    public record EditionAccessible(String id, String nom, boolean active) {}
 
     private final EditionService editions;
     private final EditionContext editionContext;
@@ -65,7 +65,7 @@ public class RhService {
         Set<String> autorisees = compte == null ? Set.of() : CompteService.rhEditions(compte, Instant.now());
         return editions.listEditions().stream()
                 .filter(e -> admin || autorisees.contains(e.getId()))
-                .map(e -> new EditionAccessible(e.getId(), e.getNom()))
+                .map(e -> new EditionAccessible(e.getId(), e.getNom(), e.isActive()))
                 .toList();
     }
 
