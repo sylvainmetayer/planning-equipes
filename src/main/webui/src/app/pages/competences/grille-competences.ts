@@ -9,7 +9,7 @@
 // are sent back — each with their whole map, since a save replaces the
 // animateur's appreciations in full, exactly as the fiche form does.
 
-import { AccesGrille } from '../../core/grille-saisie';
+import { AccesGrille, CelluleCollee, blockRows, planCollage } from '../../core/grille-saisie';
 import { COMPETENCE_LEVELS } from '../../core/niveau-competence';
 import { correspondAuFiltre, normaliserPourFiltre } from '../../core/text-filter';
 import { Animateur, NiveauCompetence, SaisieAnimateurCompetences } from '../../core/models';
@@ -251,7 +251,13 @@ export function levelFromText(text: string): NiveauCompetence | null | undefined
   if (valeur === '' || valeur === '0' || valeur === '-' || valeur === '—') {
     return null;
   }
+  // A ticked cell — « x », « oui », a check mark — says « knows it », not how well: autonomous.
   const niveaux: Record<string, NiveauCompetence> = {
+    x: 'AUTONOME',
+    oui: 'AUTONOME',
+    yes: 'AUTONOME',
+    '✓': 'AUTONOME',
+    '✔': 'AUTONOME',
     '1': 'DEBUTANT',
     d: 'DEBUTANT',
     debutant: 'DEBUTANT',
@@ -266,6 +272,80 @@ export function levelFromText(text: string): NiveauCompetence | null | undefined
     lead: 'REFERENT',
   };
   return niveaux[valeur];
+}
+
+/**
+ * The animateur a pasted cell names: an e-mail, « Prénom Nom » or « Nom
+ * Prénom », accents, case and spacing aside; `undefined` when it names nobody
+ * or more than one person.
+ */
+function personIndex(
+  animateurs: readonly Pick<Animateur, 'id' | 'prenom' | 'nom' | 'email'>[],
+): (text: string) => string | undefined {
+  const cle = (text: string) => normaliserPourFiltre(text).replace(/\s+/g, ' ').trim();
+  const index = new Map<string, string | null>();
+  const add = (key: string, id: string) => {
+    if (key !== '') {
+      index.set(key, index.has(key) && index.get(key) !== id ? null : id);
+    }
+  };
+  for (const animateur of animateurs) {
+    add(cle(animateur.email ?? ''), animateur.id);
+    add(cle(`${animateur.prenom} ${animateur.nom}`), animateur.id);
+    add(cle(`${animateur.nom} ${animateur.prenom}`), animateur.id);
+  }
+  return (text) => index.get(cle(text)) ?? undefined;
+}
+
+/** A paste laid row by row on the person its first column names. */
+export interface CollageParPersonne {
+  cellules: CelluleCollee<NiveauCompetence | null>[];
+  horsGrille: number;
+  illisibles: string[];
+  /** First cells naming nobody known: their line is left out. */
+  inconnus: string[];
+}
+
+/**
+ * A pasted block whose first column names people (names or e-mails): each
+ * line goes to the person it names, whatever the order of the grid — a
+ * workbook sorted otherwise must not put levels on the wrong people. The
+ * levels are laid from `colonneId` over the displayed typologies. `null` when
+ * no first cell names anybody: the block is positional, as before.
+ */
+export function planPasteByPerson(
+  cells: CellulesCompetences,
+  text: string,
+  colonneId: string,
+  typologieIds: readonly string[],
+  animateurs: readonly Pick<Animateur, 'id' | 'prenom' | 'nom' | 'email'>[],
+): CollageParPersonne | null {
+  const personne = personIndex(animateurs);
+  const lignes = blockRows(text);
+  if (!lignes.some((ligne) => personne(ligne[0]) !== undefined)) {
+    return null;
+  }
+  const plan: CollageParPersonne = { cellules: [], horsGrille: 0, illisibles: [], inconnus: [] };
+  for (const [premiere, ...niveaux] of lignes) {
+    const animateurId = personne(premiere);
+    if (animateurId === undefined) {
+      plan.inconnus.push(premiere);
+      continue;
+    }
+    const ligne = planCollage(
+      cells,
+      niveaux.join('\t'),
+      { ligneId: animateurId, colonneId },
+      [animateurId],
+      typologieIds,
+      levelFromText,
+      accesGrilleCompetences,
+    );
+    plan.cellules.push(...ligne.cellules);
+    plan.horsGrille += ligne.horsGrille;
+    plan.illisibles.push(...ligne.illisibles);
+  }
+  return plan;
 }
 
 /**

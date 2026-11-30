@@ -410,20 +410,15 @@ public final class ScenarioYamlReader {
      * cheap read the tests use to assert what a file pins.
      */
     public static ScenarioSections loadScenarioSections(String scenarioName) {
+        return ScenarioDomainMapper.sections(loadScenario(scenarioName));
+    }
+
+    /** A bundled scenario by name, read but not built; an unknown name is a 404, as for its sections. */
+    public static ScenarioDto loadScenario(String scenarioName) {
         try {
-            return ScenarioDomainMapper.sections(readScenario(scenarioPath(scenarioName)));
+            return readScenario(scenarioPath(scenarioName));
         } catch (IOException e) {
             throw new RuntimeException("Erreur lors du chargement du scénario YAML", e);
         }
-    }
-
-    /**
-     * Optional {@code edition:} section of an uploaded scenario text — the
-     * pre-import step the UI uses to NAME the target edition in its
-     * confirmation dialog, before anything is written. The whole file is bound
-     * on the way, so a file the import would refuse is refused here already.
-     */
-    public static Optional<EditionCibleDto> loadEditionScenarioText(String yamlContent) {
-        return ScenarioDomainMapper.edition(bind(yamlContent));
     }
 }

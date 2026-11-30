@@ -27,7 +27,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.eclipse.microprofile.config.Config;
@@ -327,11 +326,6 @@ public class PlanningService {
     /** @see ScenarioYamlReader#loadScenarioSections */
     public ScenarioYamlReader.ScenarioSections loadScenarioSections(String scenarioName) {
         return ScenarioYamlReader.loadScenarioSections(scenarioName);
-    }
-
-    /** @see ScenarioYamlReader#loadEditionScenarioText */
-    public Optional<dev.sylvain.planning.scenario.dto.EditionCibleDto> loadEditionScenarioText(String yamlContent) {
-        return ScenarioYamlReader.loadEditionScenarioText(yamlContent);
     }
 
     /** @see ScenarioYamlReader#loadReferenceScenario(String) */

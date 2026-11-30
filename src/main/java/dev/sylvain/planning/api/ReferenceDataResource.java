@@ -1,12 +1,14 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.scenario.dto.EditionCibleDto;
+import dev.sylvain.planning.scenario.dto.ScenarioDto;
 import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.referentiel.ImportImpact;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferentielCsvExportService;
 import dev.sylvain.planning.service.scenario.ScenarioCheck;
 import dev.sylvain.planning.service.scenario.ScenarioImportService;
+import dev.sylvain.planning.service.scenario.ScenarioYamlReader;
 import dev.sylvain.planning.service.solve.PlanningService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -77,39 +79,44 @@ public class ReferenceDataResource {
      * of the file (or named scenario), resolved against the existing
      * editions. {@code editionId} and {@code editionNomFichier} both null = no
      * section, the import would write to the caller's current edition; an
-     * edition to create has no id yet, only its name.
+     * edition to create has no id yet, only its name. {@code apercu} is what
+     * the file brings to that edition — how many stands and animateurs, the
+     * new ones and the ones it deletes.
      */
     public record ImportTargetView(
             @Schema(nullable = true) String editionId,
             @Schema(nullable = true) String editionNomFichier,
             boolean existe,
-            @Schema(nullable = true) String editionNomExistant) {}
+            @Schema(nullable = true) String editionNomExistant,
+            ScenarioImportService.ImportPreview apercu) {}
 
-    private ImportTargetView toTargetView(Optional<EditionCibleDto> target) {
+    private ImportTargetView toTargetView(ScenarioDto scenario) {
+        Optional<EditionCibleDto> target = ScenarioYamlReader.edition(scenario);
         scenarioImportService.refuseForeignTarget(target);
+        ScenarioImportService.ImportPreview apercu = scenarioImportService.preview(scenario);
         if (target.isEmpty()) {
-            return new ImportTargetView(null, null, false, null);
+            return new ImportTargetView(null, null, false, null, apercu);
         }
         EditionCibleDto dto = target.get();
         String idFichier =
                 dto.id() == null || dto.id().isBlank() ? null : dto.id().trim();
         return editionService
                 .findForImport(dto.id(), dto.nom())
-                .map(edition -> new ImportTargetView(edition.getId(), dto.nom(), true, edition.getNom()))
-                .orElseGet(() -> new ImportTargetView(idFichier, dto.nom(), false, null));
+                .map(edition -> new ImportTargetView(edition.getId(), dto.nom(), true, edition.getNom(), apercu))
+                .orElseGet(() -> new ImportTargetView(idFichier, dto.nom(), false, null, apercu));
     }
 
     @GET
     @Path("/cible-scenario")
     public ImportTargetView scenarioTarget(@QueryParam("name") String name) {
-        return toTargetView(planningService.loadScenarioSections(name).edition());
+        return toTargetView(ScenarioYamlReader.loadScenario(name));
     }
 
     @POST
     @Path("/cible-scenario-fichier")
     @Consumes(MediaType.WILDCARD)
     public Response fileScenarioTarget(String yamlContent) {
-        return Response.ok(toTargetView(planningService.loadEditionScenarioText(yamlContent)))
+        return Response.ok(toTargetView(ScenarioYamlReader.parseScenarioText(yamlContent)))
                 .build();
     }
 

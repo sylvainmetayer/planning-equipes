@@ -2475,6 +2475,18 @@ export interface CibleImport {
   editionNomFichier: string | null;
   existe: boolean;
   editionNomExistant: string | null;
+  /** What the file brings to that edition: its stands and animateurs, the new ones and the ones it deletes. */
+  apercu: ApercuImport;
+}
+
+/** The figures of an import confirmation; removed stands by name, removed animateurs by id. */
+export interface ApercuImport {
+  stands: number;
+  standsNouveaux: number;
+  standsSupprimes: string[];
+  animateurs: number;
+  animateursNouveaux: number;
+  animateursSupprimes: string[];
 }
 
 /** Body returned by `/api/reference-data/import-scenario(-fichier)`: where the data landed. */

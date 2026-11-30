@@ -79,6 +79,85 @@ class ScenarioTargetIds {
         };
     }
 
+    /**
+     * {@link #of()} for a preview: the same rows, but a new id is a placeholder
+     * rather than a number drawn from the counter, and nothing is raised — a
+     * preview that consumed ids would leave holes in the numbering.
+     */
+    ScenarioIdRemap.Edition preview() {
+        return placeholders(of());
+    }
+
+    /** An edition the import would create: no rows, no number handed out. */
+    static ScenarioIdRemap.Edition emptyPreview() {
+        return placeholders(new ScenarioIdRemap.Edition() {
+            @Override
+            public Map<String, String> codesById(IdGenerator.Kind kind) {
+                return Map.of();
+            }
+
+            @Override
+            public List<ScenarioIdRemap.AnimateurConnu> animateurs() {
+                return List.of();
+            }
+
+            @Override
+            public Set<String> contraintes() {
+                return Set.of();
+            }
+
+            @Override
+            public String nextId(IdGenerator.Kind kind) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public long lastNumber(IdGenerator.Kind kind) {
+                return 0;
+            }
+
+            @Override
+            public void raise(IdGenerator.Kind kind, long number) {
+                // Nothing to raise: the edition does not exist yet.
+            }
+        });
+    }
+
+    private static ScenarioIdRemap.Edition placeholders(ScenarioIdRemap.Edition rows) {
+        java.util.concurrent.atomic.AtomicLong drawn = new java.util.concurrent.atomic.AtomicLong();
+        return new ScenarioIdRemap.Edition() {
+            @Override
+            public Map<String, String> codesById(IdGenerator.Kind kind) {
+                return rows.codesById(kind);
+            }
+
+            @Override
+            public List<ScenarioIdRemap.AnimateurConnu> animateurs() {
+                return rows.animateurs();
+            }
+
+            @Override
+            public Set<String> contraintes() {
+                return rows.contraintes();
+            }
+
+            @Override
+            public String nextId(IdGenerator.Kind kind) {
+                return "~preview-" + kind + "-" + drawn.incrementAndGet();
+            }
+
+            @Override
+            public long lastNumber(IdGenerator.Kind kind) {
+                return rows.lastNumber(kind);
+            }
+
+            @Override
+            public void raise(IdGenerator.Kind kind, long number) {
+                // A preview writes nothing, counters included.
+            }
+        };
+    }
+
     private static Map<String, String> codesOf(List<Stand> stands) {
         Map<String, String> codes = new HashMap<>();
         stands.forEach(stand -> codes.put(stand.getId(), stand.getCode()));

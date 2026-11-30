@@ -660,11 +660,12 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `text-filter.ts` — accent/case-insensitive
   "contains every term" matching behind those pages' quick filter; `bulk-edit.ts` — the "leave unchanged / add / remove
   / replace" modes a bulk edit applies to one row; `grille-saisie.ts` — the two
-  moves of repetitive entry the two entry grids share (take the row above,
+  moves of repetitive entry of the entry grid (take the row above,
   apply one value down a column) and the paste of a spreadsheet block, planned
   then previewed then applied (`planCollage`, `applyPaste`), generic over the cell so a grid only says how
-  it reads and writes one, and pure so the moves are tested once instead of
-  twice; `entity-labels.ts` — plural
+  it reads and writes one, and pure so the moves are tested without it;
+  `competences/grille-competences.ts` pairs a pasted block by person when its
+  first column names people (names or e-mails); `entity-labels.ts` — plural
   entity labels of the bulk actions;
   `solver-job.service.ts` — the poll and the job state, over
   `solver-stream.ts` (the SSE connection, its silence watchdog and its

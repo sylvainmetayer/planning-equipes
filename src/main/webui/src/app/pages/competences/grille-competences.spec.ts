@@ -7,9 +7,11 @@ import {
   keepLocalRows,
   levelAt,
   levelForKey,
+  levelFromText,
   modifiedAnimateurs,
   moveFrom,
   nextLevel,
+  planPasteByPerson,
   readTypologiesParam,
   saisie,
   writeCell,
@@ -194,5 +196,43 @@ describe('keepLocalRows', () => {
     expect(levelAt(merged, { animateurId: 'B2', typologieId: 'jeux' })).toBe('REFERENT');
     expect(levelAt(merged, { animateurId: 'B2', typologieId: 'ateliers' })).toBeNull();
     expect(keepLocalRows(reloaded, typed, new Set())).toBe(reloaded);
+  });
+});
+
+describe('levelFromText', () => {
+  it('reads a ticked cell as autonomous', () => {
+    for (const ticked of ['x', 'X', 'oui', 'Oui', '✓', '✔']) {
+      expect(levelFromText(ticked)).toBe('AUTONOME');
+    }
+  });
+});
+
+describe('planPasteByPerson', () => {
+  const roster = [
+    { ...animateur('A1', {}), email: 'alice@example.org' },
+    animateur('B2', {}, 'Lefèvre'),
+  ];
+
+  it('pairs each line with the person it names, whatever the order of the grid', () => {
+    const plan = planPasteByPerson(
+      cellsFrom(roster, TYPOLOGIES),
+      'alice lefevre\tR\tx\nALICE@example.org\t1\nPersonne Inconnue\t2\n',
+      'jeux',
+      TYPOLOGIES,
+      roster,
+    );
+
+    expect(plan?.cellules).toEqual([
+      { ligneId: 'B2', colonneId: 'jeux', before: null, after: 'REFERENT' },
+      { ligneId: 'B2', colonneId: 'ateliers', before: null, after: 'AUTONOME' },
+      { ligneId: 'A1', colonneId: 'jeux', before: null, after: 'DEBUTANT' },
+    ]);
+    expect(plan?.inconnus).toEqual(['Personne Inconnue']);
+  });
+
+  it('leaves a block naming nobody to the positional paste', () => {
+    expect(
+      planPasteByPerson(cellsFrom(roster, TYPOLOGIES), 'R\tA\n1\t2', 'jeux', TYPOLOGIES, roster),
+    ).toBeNull();
   });
 });

@@ -150,10 +150,12 @@ class OidcSignInTest {
     void anOrganiserImportsIntoTheirCurrentEditionOnly() {
         String bearer = organiser(null);
         for (String yaml : new String[] {
-            "schemaVersion: 7\nedition:\n  nom: Ailleurs\n", "schemaVersion: 7\nedition:\n  id: E1\n  nom: Ailleurs\n"
+            "schemaVersion: 7\nedition:\n  nom: Ailleurs\nfestival:\n  dateDebut: 2026-07-15\ncreneaux:\n  - id: OI-J1\n    jour: 1\n    date: 2026-07-15\n    heureDebut: \"10:00\"\n    heureFin: \"12:00\"\nstands: []\nanimateurs: []\n",
+            "schemaVersion: 7\nedition:\n  id: E1\n  nom: Ailleurs\nfestival:\n  dateDebut: 2026-07-15\ncreneaux:\n  - id: OI-J1\n    jour: 1\n    date: 2026-07-15\n    heureDebut: \"10:00\"\n    heureFin: \"12:00\"\nstands: []\nanimateurs: []\n"
         }) {
             // E1 by id is its own edition: only the unknown name below must be refused,
-            // and both forms are previews, which write nothing.
+            // and both forms are previews, which write nothing. The file is complete enough to be
+            // read in full, as the preview of what it brings does.
             given().header("X-Edition-Id", "E1")
                     .header("Authorization", bearer)
                     .contentType("application/x-yaml; charset=UTF-8")

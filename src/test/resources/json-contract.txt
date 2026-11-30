@@ -248,6 +248,7 @@ api.ReferenceDataResource$ImportScenarioResult.avertissements
 api.ReferenceDataResource$ImportScenarioResult.editionCreee
 api.ReferenceDataResource$ImportScenarioResult.editionId
 api.ReferenceDataResource$ImportScenarioResult.editionNom
+api.ReferenceDataResource$ImportTargetView.apercu
 api.ReferenceDataResource$ImportTargetView.editionId
 api.ReferenceDataResource$ImportTargetView.editionNomExistant
 api.ReferenceDataResource$ImportTargetView.editionNomFichier
@@ -2080,6 +2081,12 @@ service.rh.ContactsService$Saved.contacts
 service.rh.RhService$EditionAccessible.active
 service.rh.RhService$EditionAccessible.id
 service.rh.RhService$EditionAccessible.nom
+service.scenario.ScenarioImportService$ImportPreview.animateurs
+service.scenario.ScenarioImportService$ImportPreview.animateursNouveaux
+service.scenario.ScenarioImportService$ImportPreview.animateursSupprimes
+service.scenario.ScenarioImportService$ImportPreview.stands
+service.scenario.ScenarioImportService$ImportPreview.standsNouveaux
+service.scenario.ScenarioImportService$ImportPreview.standsSupprimes
 service.schema.ApplicationVersion.firstStartedAt
 service.schema.ApplicationVersion.latestMigration
 service.schema.ApplicationVersion.version

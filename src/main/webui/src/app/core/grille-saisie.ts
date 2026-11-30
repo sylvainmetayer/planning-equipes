@@ -1,13 +1,10 @@
-// The two moves of repetitive entry, shared by the entry grids: take the row
-// above, or push one value down a column (issue #316).
+// The two moves of repetitive entry of an entry grid: take the row above, or
+// push one value down a column (issue #316) — and the paste of a block.
 //
-// Generic over the cell, because the grids disagree on what one holds — a
-// headcount, an appreciation, a value spread over every date of a journée
-// type — and agree on everything else: rows and columns in the order the
-// screen shows them, a write that returns a new map so the signal holding it
-// notifies, and nothing sent to the server before « Enregistrer ». A grid says
-// how it reads and writes one cell; the moves themselves are the same, and are
-// tested here once rather than twice.
+// Generic over the cell: rows and columns in the order the screen shows them,
+// a write that returns a new map so the signal holding it notifies, and
+// nothing sent to the server before « Enregistrer ». A grid says how it reads
+// and writes one cell; the moves themselves are tested here, without it.
 
 /** A cell's address in a grid, whatever the grid calls its rows. */
 export interface GrilleAddress {
@@ -84,7 +81,7 @@ export function applyColonne<C, V>(
 /**
  * The row « appliquer à la colonne » takes its value from: the active cell's
  * when it sits in that column, else the first row displayed — the same rule as
- * the row copy of the ouvertures grid, so the two buttons are read alike.
+ * the row copy, so the two buttons are read alike.
  */
 export function ligneSourceColonne(
   colonneId: string,
