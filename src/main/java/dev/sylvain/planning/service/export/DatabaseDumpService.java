@@ -230,6 +230,9 @@ public class DatabaseDumpService {
      *   <li>{@code mcp_cle} — the fingerprints of the MCP keys generated on
      *       this instance (ADR 0097): a credential of this machine, which a
      *       restore elsewhere would hand to whoever held the old dump.</li>
+     *   <li>{@code cle_api}, {@code cle_api_edition} — the fingerprints of the
+     *       named API keys of this instance (ADR 0136), credentials of this
+     *       machine for the same reason as {@code mcp_cle}.</li>
      *   <li>{@code journal_connexion} — the admin logins of this instance
      *       (ADR 0076), out for both reasons at once: like
      *       {@code journal_action}, an audit trail an import would erase,
@@ -273,6 +276,8 @@ public class DatabaseDumpService {
             "webhook",
             "webhook_livraison",
             "mcp_cle",
+            "cle_api",
+            "cle_api_edition",
             "journal_connexion",
             "sauvegarde_avant_vidage",
             "resolution_distante",

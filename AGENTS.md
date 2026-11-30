@@ -310,6 +310,18 @@ Single Quarkus service, no separate solver microservice. Package root:
     `FragiliteAnalyzer`, `ConfirmationPlanningService` and the referential,
     each report computed over the whole plan and only then narrowed to the
     person, so the fiche and the specialised screens cannot disagree.
+  - `service/apikey/` — the named API keys (ADR 0136): a name, a role (lecteur or
+    organisateur), the editions seen, an optional expiry, valid on `/api`
+    (`X-Api-Key`) and on `/mcp`. **A key is an identity narrowed like an account,
+    never a second authorisation logic**: `ApiKeyService.account` turns it into
+    the `Compte` its rights would make, so `LecteurFilter`, `EditionContext`,
+    `InstanceOnlyFilter` and the MCP interceptors read it as they read an account,
+    and a rule added for accounts holds for keys. Never an administrator; no
+    MCP tool makes or reads one. Only the SHA-256 is stored (value shown once,
+    `cle_api`/`cle_api_edition`, instance tables outside the dump); unknown,
+    expired and revoked answer alike and count in the lockout `McpRateLimiter`
+    shares between both doors; the state is in memory and dropped on every write,
+    so a revocation plays on the next request. Not a « header mode » (ADR 0102).
   - `service/responsable/` — the responsable de stand (`RESPONSABLE_STAND`
     right of an account, one edition and the stands it names): read-only, the
     **active** edition only (ADR 0072), the **published** plan, shifts and empty

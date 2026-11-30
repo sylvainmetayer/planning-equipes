@@ -52,6 +52,9 @@ class DemoInstanceGuardTest {
     McpKeyService mcpKeys;
 
     @Inject
+    dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;
+
+    @Inject
     ConfigMcp mcp;
 
     @Inject
@@ -122,6 +125,17 @@ class DemoInstanceGuardTest {
                 .statusCode(401);
         assertThat(ConfigProvider.getConfig().getValue("quarkus.oidc.mcptransport.tenant-enabled", Boolean.class))
                 .isFalse();
+    }
+
+    @Test
+    void noNamedApiKeyIsCreatedRenewedNorAccepted() {
+        assertThatThrownBy(() -> apiKeys.create("k", "LECTEUR", java.util.List.of("E1"), null))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+        assertThatThrownBy(() -> apiKeys.rotate("x", 0))
+                .isInstanceOf(BusinessError.Conflict.class)
+                .hasMessageStartingWith(REFUSAL);
+        assertThat(apiKeys.authenticate("apk_n_importe_quoi")).isEmpty();
     }
 
     @Test

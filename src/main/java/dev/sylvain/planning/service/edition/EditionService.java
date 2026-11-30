@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.IdGenerator;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.solve.SolverJobService.JobStatus;
@@ -41,6 +42,8 @@ public class EditionService {
     /** Withdraws the rights scoped to a deleted edition. */
     private final CompteService comptes;
 
+    private final ApiKeyService apiKeys;
+
     @Inject
     public EditionService(
             EditionRepository repository,
@@ -49,7 +52,9 @@ public class EditionService {
             SolverJobService solverJobs,
             StaffingVerificationService staffingChecks,
             RealisedVsPlannedService realised,
-            CompteService comptes) {
+            CompteService comptes,
+            ApiKeyService apiKeys) {
+        this.apiKeys = apiKeys;
         this.comptes = comptes;
         this.realised = realised;
         this.solverJobs = solverJobs;
@@ -171,6 +176,7 @@ public class EditionService {
         repository.delete(id);
         // The rights scoped to it name an edition that is gone: withdrawn, dated, kept.
         comptes.withdrawForEdition(id);
+        apiKeys.withdrawForEdition(id);
         editionContext.invaliderCache();
     }
 

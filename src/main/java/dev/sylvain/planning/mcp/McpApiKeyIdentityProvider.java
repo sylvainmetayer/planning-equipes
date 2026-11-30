@@ -1,5 +1,6 @@
 package dev.sylvain.planning.mcp;
 
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.SessionOpenings;
 import io.quarkus.security.identity.AuthenticationRequestContext;
@@ -86,6 +87,19 @@ public class McpApiKeyIdentityProvider implements IdentityProvider<TrustedAuthen
             TrustedAuthenticationRequest request, AuthenticationRequestContext context) {
         QuarkusSecurityIdentity.Builder identite =
                 QuarkusSecurityIdentity.builder().setPrincipal(new QuarkusPrincipal(request.getPrincipal()));
+        if (request.getAttribute(ApiKeyService.IDENTITY_ATTRIBUTE) instanceof ApiKeyService.Resolved key) {
+            // A named key (ADR 0136): the role of the door it opened, and the account its rights make, so
+            // every filter that narrows an account reads it the same way. Never the admin role.
+            return Uni.createFrom()
+                    .item(identite.addRole(
+                                    Boolean.TRUE.equals(request.getAttribute(
+                                                    McpApiKeyAuthenticationMechanism.ON_MCP_ATTRIBUTE))
+                                            ? ROLE_MCP
+                                            : key.role().roleName())
+                            .addAttribute(Compte.IDENTITY_ATTRIBUTE, ApiKeyService.account(key))
+                            .addAttribute(ApiKeyService.IDENTITY_ATTRIBUTE, key)
+                            .build());
+        }
         if (!McpApiKeyAuthenticationMechanism.PRINCIPAL.equals(request.getPrincipal())
                 && request.getAttribute(HttpSecurityUtils.ROUTING_CONTEXT_ATTRIBUTE) instanceof RoutingContext routing
                 && loggedOut(routing)) {

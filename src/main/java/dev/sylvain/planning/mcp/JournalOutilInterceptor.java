@@ -1,5 +1,6 @@
 package dev.sylvain.planning.mcp;
 
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.journal.Acteur;
 import dev.sylvain.planning.service.journal.ActionJournalisee;
 import dev.sylvain.planning.service.journal.CatalogueActions;
@@ -7,6 +8,7 @@ import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.PayloadIds;
 import io.quarkiverse.mcp.server.Tool;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.interceptor.AroundInvoke;
@@ -50,10 +52,13 @@ public class JournalOutilInterceptor {
 
     private final CurrentAction currentAction;
 
+    private final SecurityIdentity identity;
+
     @Inject
-    JournalOutilInterceptor(JournalActionService journal, CurrentAction currentAction) {
+    JournalOutilInterceptor(JournalActionService journal, CurrentAction currentAction, SecurityIdentity identity) {
         this.journal = journal;
         this.currentAction = currentAction;
+        this.identity = identity;
     }
 
     @AroundInvoke
@@ -83,7 +88,7 @@ public class JournalOutilInterceptor {
             // reads, so a « champs modifiés » column no longer depends on
             // which door the write came through.
             journal.recordAction(
-                    stated(action.get()), Acteur.ASSISTANT, PRINCIPAL, entiteId, currentAction.champs(), 200);
+                    stated(action.get()), Acteur.ASSISTANT, principal(), entiteId, currentAction.champs(), 200);
             return resultat;
         } catch (Exception e) {
             // A refused tool call is a fact worth keeping: an assistant that
@@ -93,7 +98,7 @@ public class JournalOutilInterceptor {
             journal.recordAction(
                     stated(action.get()),
                     Acteur.ASSISTANT,
-                    PRINCIPAL,
+                    principal(),
                     entiteId != null ? entiteId : currentAction.entiteId(),
                     List.of(),
                     400);
@@ -147,6 +152,13 @@ public class JournalOutilInterceptor {
     private static final Set<String> NOMS_ENTITE =
             Set.of("id", "animateurId", "standId", "creneauId", "posteId", "edition", "contrainte", "name");
 
-    /** The one identity an MCP call has: a shared key, no per-client name. */
+    /** The shared key of the instance has no per-client name. */
     private static final String PRINCIPAL = "mcp";
+
+    /** A named key (ADR 0136) is told apart by its id; the shared key is just « mcp ». */
+    private String principal() {
+        return identity.getAttribute(ApiKeyService.IDENTITY_ATTRIBUTE) instanceof ApiKeyService.Resolved key
+                ? ApiKeyService.PRINCIPAL_PREFIX + key.id()
+                : PRINCIPAL;
+    }
 }

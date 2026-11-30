@@ -127,6 +127,9 @@ compose file, in the following cases, each detailed on its line further down:
 | `PLANNING_MCP_TRUSTED_PROXIES` | (value of `CONNEXION_PROXYS_FIABLES`) | Proxies whose `X-Forwarded-For` is believed to count the calls |
 | `PLANNING_MCP_MAX_FAILURES` | `5` | Consecutive refused keys tolerated per address before blocking; `0` or less turns the lockout off |
 | `PLANNING_MCP_LOCKOUT_DURATION` | `PT10M` | Length of this block |
+| `API_KEYS_MAX` | `20` | Named API keys in force at once; beyond it, creation is refused |
+| `API_KEYS_MAX_REQUESTS` | `600` | Requests tolerated per key and per window, on `/api` and `/mcp` together; `0` or less turns the ceiling off |
+| `API_KEYS_RATE_WINDOW` | `PT1M` | Length of the window, in ISO-8601 format |
 
 ## Schedule solve
 

@@ -25,6 +25,7 @@ import { reglagesAvances } from '../../core/reglages-avances';
 import { ReglagesAvancesToggle } from '../../shared/reglages-avances';
 import { HistoriquePage } from '../historique/historique-page';
 import { McpPage } from '../mcp/mcp-page';
+import { ApiKeysCard } from './api-keys-card';
 import { AdminApi } from '../../core/api/admin-api';
 import { EditionsApi } from '../../core/api/editions-api';
 import { EditionStore } from '../../core/edition.store';
@@ -85,6 +86,7 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
     AffichageMuralLinks,
     HistoriquePage,
     McpPage,
+    ApiKeysCard,
     ContactOrganisationCard,
     ReglageResponsablesCard,
     GuichetsCard,

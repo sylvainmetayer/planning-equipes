@@ -2,6 +2,7 @@ package dev.sylvain.planning.mcp;
 
 import dev.sylvain.planning.config.ConfigMcp;
 import dev.sylvain.planning.config.ConfigOidc;
+import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.mcp.McpKeyService;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -48,6 +49,10 @@ import java.util.Set;
  * before this mechanism is ever consulted. What is written above is the reason
  * that does hold.
  *
+ * <p>Named keys (ADR 0136) go through the same mechanism: on {@code /mcp} after the instance key, on
+ * {@code /api} in the {@code X-Api-Key} header. A named key builds a restricted identity — the role of the door
+ * it opened, and the account its rights make — so the filters that narrow an account read it the same way.</p>
+ *
  * <p>Secure by default: with no {@code planning.mcp.api-key} configured,
  * {@link #authenticate} can never succeed, so every request under
  * {@code /mcp} is rejected (401) rather than served without authentication —
@@ -59,6 +64,12 @@ public class McpApiKeyAuthenticationMechanism implements HttpAuthenticationMecha
 
     static final String PRINCIPAL = "mcp";
 
+    /** The header a named key travels in on {@code /api} (ADR 0136). */
+    public static final String API_KEY_HEADER = "X-Api-Key";
+
+    /** Request attribute telling the provider which door the named key opened. */
+    static final String ON_MCP_ATTRIBUTE = "planning.cle-api.mcp";
+
     /** {@code AuthResource#oidcLogin} and the logout, which must be answered a redirect, not a 401. */
     private static final String CHEMIN_CONNEXION_OIDC = "/api/auth/oidc/";
 
@@ -68,19 +79,28 @@ public class McpApiKeyAuthenticationMechanism implements HttpAuthenticationMecha
 
     private final McpKeyService keys;
 
+    private final ApiKeyService namedKeys;
+
     @Inject
-    McpApiKeyAuthenticationMechanism(ConfigMcp config, ConfigOidc oidc, McpKeyService keys) {
+    McpApiKeyAuthenticationMechanism(ConfigMcp config, ConfigOidc oidc, McpKeyService keys, ApiKeyService namedKeys) {
         this.config = config;
         this.oidc = oidc;
         this.keys = keys;
+        this.namedKeys = namedKeys;
     }
 
     @Override
     public Uni<SecurityIdentity> authenticate(RoutingContext context, IdentityProviderManager identityProviderManager) {
-        if (!isMcpTransport(context.normalizedPath())) {
+        String path = context.normalizedPath();
+        boolean mcp = isMcpTransport(path);
+        if (!mcp && !isApi(path)) {
             return Uni.createFrom().nullItem();
         }
-        String presented = presentedKey(context);
+        // /mcp: the key of the instance or a named one, in the instance key's header or as a Bearer.
+        // /api: a named key only, in its own header — the key of the instance never reaches /api.
+        String presented = mcp ? presentedKey(context) : context.request().getHeader(API_KEY_HEADER);
+        // The proxy's headers are required of a named key on /api as on /mcp: the origin stays closed to a caller
+        // that reaches it without going through the access proxy.
         if (presented == null || !requiredHeadersPresent(context)) {
             return Uni.createFrom().nullItem();
         }
@@ -90,11 +110,24 @@ public class McpApiKeyAuthenticationMechanism implements HttpAuthenticationMecha
         // body already consumed and answered 500 instead of the 401 an OAuth client refreshes on.
         Context origin = Vertx.currentContext();
         return Uni.createFrom()
-                .item(() -> keys.accepts(presented))
+                .item(() -> mcp && keys.accepts(presented)
+                        ? new TrustedAuthenticationRequest(PRINCIPAL)
+                        : namedKeys
+                                .authenticate(presented)
+                                .map(key -> {
+                                    // The key's own identity (ADR 0136): its role is read by the provider
+                                    // from the path it opened, its scope from the account it stands for.
+                                    TrustedAuthenticationRequest request =
+                                            new TrustedAuthenticationRequest(ApiKeyService.PRINCIPAL_PREFIX + key.id());
+                                    request.setAttribute(ApiKeyService.IDENTITY_ATTRIBUTE, key);
+                                    request.setAttribute(ON_MCP_ATTRIBUTE, mcp);
+                                    return request;
+                                })
+                                .orElse(null))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool())
                 .emitOn(origin == null ? Runnable::run : task -> origin.runOnContext(ignored -> task.run()))
-                .chain(accepted -> accepted
-                        ? identityProviderManager.authenticate(new TrustedAuthenticationRequest(PRINCIPAL))
+                .chain(request -> request != null
+                        ? identityProviderManager.authenticate(request)
                         : Uni.createFrom().nullItem());
     }
 
@@ -147,6 +180,11 @@ public class McpApiKeyAuthenticationMechanism implements HttpAuthenticationMecha
      */
     public static boolean isMcpTransport(String path) {
         return path != null && (path.equals("/mcp") || path.startsWith("/mcp/"));
+    }
+
+    /** The REST API, where a named key opens what its role says. */
+    public static boolean isApi(String path) {
+        return path != null && path.startsWith("/api/");
     }
 
     /**

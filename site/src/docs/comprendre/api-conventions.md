@@ -89,9 +89,15 @@ Le formulaire `/j_security_check` répond `429` après cinq échecs depuis la m�
 
 `GET /api/mcp/prompts` sert les prompts que le serveur MCP annonce (nom, description, texte), pour que l'écran MCP les propose aux clients qui ne savent pas les récupérer. Il les lit au lieu de les recopier.
 
+Une clé s'utilise dans l'en-tête `X-Api-Key` de toute route de `/api` que son rôle ouvre, avec `X-Edition-Id` comme un compte. Une clé lecteur reçoit les réponses du droit Lecteur (`403` sur toute écriture, calcul compris), une clé organisateur celles d'un organisateur de ses éditions ; une édition hors de son périmètre est `EDITION_INCONNUE`. Une clé inconnue, expirée ou révoquée reçoit le `401` d'une requête sans clé, jamais une raison. Au-delà du plafond de la clé (`API_KEYS_MAX_REQUESTS` par fenêtre), `429` avec `Retry-After`. Le contexte est dans [l'ADR 0136](repo:docs/decisions/0136-cles-d-api-nommees-et-pas-un-mode-en-tete.md).
+
 Quarkus fabrique la redirection de connexion en URL absolue, depuis le schéma de la requête reçue. Derrière un proxy qui termine le TLS, cette requête arrive en clair : sans précaution, la redirection part en `http://`, que le navigateur refuse depuis une page `https`, et la connexion est impossible.
 
 `PROXY_ADDRESS_FORWARDING` (activé par défaut) fait suivre les `X-Forwarded-*` : schéma, hôte et chiffrement correspondent à ce que le visiteur a demandé, et le cookie de session est marqué `Secure`. Sans proxy en amont, rien ne change. Deux compléments :
 
 - `QUARKUS_HTTP_PROXY_TRUSTED_PROXIES`, à renseigner dès que l'origine est joignable sans passer par le proxy : sinon n'importe quel client annonce le schéma et l'adresse de son choix ;
 - `QUARKUS_HTTP_PROXY_ENABLE_FORWARDED_HOST` si le proxy réécrit `Host`.
+
+### Les clés d'API nommées
+
+`GET /api/cles-api` liste les clés (jamais une valeur : le préfixe, le nom, le rôle, les éditions, les dates de création, de dernière utilisation, de dernier refus et d'expiration, l'état), `POST /api/cles-api` en crée une et `POST /api/cles-api/{id}/rotation` en renouvelle la valeur ; `DELETE /api/cles-api/{id}` la révoque, la ligne restant dans la liste. Ces routes sont réservées aux administrateurs (`@InstanceOnly`) : une clé n'en atteint aucune. La création et le renouvellement exigent une connexion récente, avec le `409 RECONNEXION_REQUISE_<mode>` de la clé MCP, et sont les seules réponses qui portent la valeur (`valeur`), une fois.

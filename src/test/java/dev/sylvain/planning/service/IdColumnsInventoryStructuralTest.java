@@ -51,6 +51,10 @@ class IdColumnsInventoryStructuralTest {
                     "the edition a right is scoped to, NULL for all; no key so that a dump import, which deletes "
                             + "and recreates the editions, does not cascade the instance's rights away"),
             Map.entry(
+                    "cle_api_edition.edition_id",
+                    "an edition a named API key sees; no key for the same reason as habilitation.edition_id — "
+                            + "a dump import recreates the editions, and a key naming a vanished one opens nothing"),
+            Map.entry(
                     "habilitation_stand.stand_id",
                     "a stand a responsable de stand's right covers; no key for the same reason as "
                             + "habilitation.edition_id — a dump import recreates the stands, and a right "

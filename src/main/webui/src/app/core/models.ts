@@ -2950,6 +2950,43 @@ export interface GeneratedMcpKey extends CleMcp {
   ancienneExpireLe: string | null;
 }
 
+/** The two roles a named API key can stand for: the same rights as an account's, never an administrator's. */
+export type ApiKeyRole = 'LECTEUR' | 'ORGANISATEUR';
+
+/** Where a key stands: its value is not part of it, only the dates around it. */
+export type ApiKeyStatus = 'ACTIVE' | 'EXPIREE' | 'REVOQUEE';
+
+/** One named API key as the screen reads it: the value is never served again, only its first characters. */
+export interface ApiKey {
+  id: string;
+  nom: string;
+  role: ApiKeyRole;
+  editions: string[];
+  prefixe: string;
+  creeLe: string;
+  expireLe: string | null;
+  derniereUtilisationLe: string | null;
+  dernierRefusLe: string | null;
+  revoqueeLe: string | null;
+  /** When the value a renewal replaced stops working, `null` when none is still in force. */
+  ancienneExpireLe: string | null;
+  statut: ApiKeyStatus;
+}
+
+/** A key just made or renewed, with its value in clear: the one time it is shown. */
+export interface NewApiKey {
+  cle: ApiKey;
+  valeur: string;
+}
+
+/** What the creation form sends. */
+export interface ApiKeyRequest {
+  nom: string;
+  role: ApiKeyRole;
+  editions: string[];
+  expireLe: string | null;
+}
+
 /**
  * One prompt the MCP server announces, as `/api/mcp/prompts` serves it.
  *
