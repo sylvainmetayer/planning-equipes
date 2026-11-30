@@ -134,6 +134,8 @@ export class AccueilPage {
     const etat = this.etatEdition();
     return etat !== null && isEmptyEdition(etat);
   });
+  /** An empty edition, read by someone who can fill it: « Démarrer » comes first, and the feed waits. */
+  protected readonly demarrer = computed(() => this.vide() && !this.compte().lecteur);
   /** Folded during the event, where the day comes first; open otherwise. */
   private readonly checklistToggled = signal<boolean | null>(null);
   protected readonly checklistOpen = computed(
@@ -161,7 +163,7 @@ export class AccueilPage {
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly fil = viewChild(FilAccueil);
+  protected readonly fil = viewChild(FilAccueil);
 
   constructor() {
     // `/#a-traiter` from the bell: the router does not scroll to a fragment

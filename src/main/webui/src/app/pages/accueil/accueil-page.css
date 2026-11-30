@@ -265,13 +265,23 @@
 }
 
 .fil-gravite {
-  font: var(--mat-sys-label-small);
+  font: var(--mat-sys-label-medium);
   color: var(--mat-sys-on-surface-variant);
-  text-transform: uppercase;
 }
 
-.fil-liste [data-gravite='blocage'] .fil-gravite,
-.fil-liste [data-gravite='avertissement'] .fil-gravite {
+.fil-groupe {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.fil-groupe > li {
+  margin: 0.25rem 0;
+}
+
+.fil-liste [data-gravite='blocage'] > .fil-gravite,
+.fil-liste [data-gravite='avertissement'] > .fil-gravite,
+.fil-liste [data-gravite='blocage'] > .notification-body > .fil-gravite,
+.fil-liste [data-gravite='avertissement'] > .notification-body > .fil-gravite {
   color: var(--mat-sys-error);
 }
 

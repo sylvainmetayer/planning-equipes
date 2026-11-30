@@ -17,7 +17,13 @@
   @if (coherenceErreur()) {
     <p class="accueil-erreur" role="alert">{{ coherenceErreur() }}</p>
   }
-  <p class="empty-hint" i18n="@@fil.description">Du plus grave au plus récent. Une alerte ou une anomalie se referme en traitant ce qu'elle signale ; seuls les messages de l'application, gardés par ce navigateur, se marquent comme lus ou s'effacent.</p>
+  <button matButton type="button" [attr.aria-controls]="aideOuverte() ? 'fil-aide' : null" [attr.aria-expanded]="aideOuverte()" (click)="aideOuverte.set(!aideOuverte())">
+    <mat-icon>help_outline</mat-icon>
+    <ng-container i18n="@@fil.aide.bascule">Comment ce fil se vide</ng-container>
+  </button>
+  @if (aideOuverte()) {
+    <p id="fil-aide" class="empty-hint" i18n="@@fil.description">Du plus grave au plus récent. Une alerte ou une anomalie se referme en traitant ce qu'elle signale ; seuls les messages de l'application, gardés par ce navigateur, se marquent comme lus ou s'effacent.</p>
+  }
   @if ((type() === null && messagesCount() > 0) || messagesShown()) {
   <div class="card-actions">
     @if (type() === null && messagesCount() > 0) {
@@ -40,7 +46,9 @@
   }
   <div id="fil-liste">
   @if (items().length === 0) {
-    <p class="empty-hint" i18n="@@fil.aucun">Rien à signaler.</p>
+    @if (type() !== null) {
+      <p class="empty-hint" i18n="@@fil.aucun">Rien à signaler.</p>
+    }
   } @else {
     <ul class="notification-list fil-liste">
       @for (item of items(); track item.id) {
@@ -61,6 +69,24 @@
             @if (item.lien; as lien) {
               <a [routerLink]="lien.route" [queryParams]="lien.queryParams ?? null">{{ lien.libelle }}</a>
             }
+            @if (item.enfants; as enfants) {
+              <button matButton type="button" [attr.aria-controls]="ouverts().has(item.id) ? 'fil-groupe-' + $index : null"
+                      [attr.aria-expanded]="ouverts().has(item.id)" (click)="basculer(item.id)">
+                <mat-icon>{{ ouverts().has(item.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <ng-container i18n="@@fil.groupe.bascule">Voir les {{ enfants.length }} anomalie(s)</ng-container>
+              </button>
+              @if (ouverts().has(item.id)) {
+                <ul [id]="'fil-groupe-' + $index" class="fil-groupe">
+                  @for (enfant of enfants; track $index) {
+                    <li [attr.data-gravite]="enfant.gravite">
+                      <span class="fil-gravite">{{ graviteLabel(enfant.gravite, item.type) }}</span>
+                      {{ enfant.texte }}
+                      <a [routerLink]="enfant.lien.route" [queryParams]="enfant.lien.queryParams ?? null">{{ enfant.lien.libelle }}</a>
+                    </li>
+                  }
+                </ul>
+              }
+            }
             @if (item.message; as message) {
               @if (!message.read) {
                 <button matButton type="button" (click)="notifications.markRead(message.id)" i18n="@@fil.marquerLu">Marquer comme lu</button>
@@ -73,6 +99,9 @@
         </li>
       }
     </ul>
+    @if (autres() > 0) {
+      <button matButton type="button" (click)="voirTout()" i18n="@@fil.voirAutres">Voir les {{ autres() }} autres</button>
+    }
   }
   </div>
 </section>

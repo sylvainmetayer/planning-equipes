@@ -3,7 +3,7 @@
 // and, within a gravity, newest first. Pure functions, called at runtime so
 // `$localize` resolves after the catalog is loaded.
 
-import { AlerteView, CoherenceReport, ConstraintView } from '../../core/models';
+import { AlerteView, CoherenceFamily, CoherenceReport, ConstraintView } from '../../core/models';
 import { AppNotification, NotificationSeverity } from '../../core/notification.service';
 import type { LienEtat } from './accueil';
 import { niveauDeContrainte } from '../../core/problemes';
@@ -34,6 +34,20 @@ export interface FilItem {
   quand: number | null;
   /** A message of this browser's history: the only kind that is read and cleared. */
   message?: AppNotification;
+  /** The anomalies of one family, folded under it: the family is one line, with their count. */
+  enfants?: FilEnfant[];
+}
+
+/** One anomaly under its family's line. */
+export interface FilEnfant {
+  gravite: FilGravite;
+  texte: string;
+  lien: LienEtat;
+}
+
+/** How many things a line stands for: a family counts its anomalies. */
+export function poids(item: FilItem): number {
+  return item.enfants?.length ?? 1;
 }
 
 /** The type asked by the address; anything else shows the whole feed. */
@@ -114,24 +128,35 @@ export function buildFil(
       quand: null,
     });
   }
-  coherenceLines(coherence?.anomalies ?? []).forEach((ligne, index) => {
+  // One line per family, its anomalies folded under it: the family is named
+  // once, not repeated on every anomaly.
+  const familles = new Map<CoherenceFamily, FilEnfant[]>();
+  for (const ligne of coherenceLines(coherence?.anomalies ?? [])) {
     const gravite: FilGravite =
       ligne.gravite === 'BLOQUANT'
         ? 'blocage'
         : ligne.gravite === 'A_VERIFIER'
           ? 'avertissement'
           : 'message';
+    const enfants = familles.get(ligne.famille) ?? [];
+    enfants.push({ gravite, texte: ligne.sentence, lien: ligne.lien });
+    familles.set(ligne.famille, enfants);
+  }
+  for (const [famille, enfants] of familles) {
+    enfants.sort((gauche, droite) => RANG[gauche.gravite] - RANG[droite.gravite]);
+    const gravite = enfants[0].gravite;
+    const count = enfants.length;
     items.push({
-      id: `coherence|${index}`,
+      id: `coherence|${famille}`,
       type: 'coherence',
       gravite,
       variante: VARIANTE[gravite],
-      titre: familyTitle(ligne.famille),
-      texte: ligne.sentence,
-      lien: ligne.lien,
+      titre: familyTitle(famille),
+      texte: $localize`:@@fil.coherence.compte:${count}:count: anomalie(s)`,
       quand: null,
+      enfants,
     });
-  });
+  }
   // The history is what happened, not what is still open: always a message,
   // whatever the toast's severity was; its icon keeps it.
   for (const message of messages) {
