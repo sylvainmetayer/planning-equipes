@@ -18,6 +18,7 @@ api.AuthResource$PasswordChoice.password
 api.AuthResource$PasswordChoice.token
 api.AuthResource$StatutSession.authentifie
 api.AuthResource$StatutSession.compteId
+api.AuthResource$StatutSession.lectureSeule
 api.AuthResource$StatutSession.nom
 api.AuthResource$StatutSession.roles
 api.BackupResource$ActiveRequest.active

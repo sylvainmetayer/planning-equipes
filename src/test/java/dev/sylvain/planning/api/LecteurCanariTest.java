@@ -226,6 +226,26 @@ class LecteurCanariTest {
                             .delete("/api/stands/inconnu")
                             .statusCode())
                     .isEqualTo(403);
+            // The session says it per edition, which is what the screen's read-only follows.
+            assertThat(given().header("X-Edition-Id", "E1")
+                            .header("Authorization", bearer)
+                            .get("/api/auth/me")
+                            .jsonPath()
+                            .getBoolean("lectureSeule"))
+                    .isTrue();
+            assertThat(given().header("X-Edition-Id", autre)
+                            .header("Authorization", bearer)
+                            .get("/api/auth/me")
+                            .jsonPath()
+                            .getBoolean("lectureSeule"))
+                    .isFalse();
+            // No edition outside the account's rights is ever named to it.
+            assertThat(given().header("X-Edition-Id", autre)
+                            .header("Authorization", bearer)
+                            .get("/api/editions")
+                            .jsonPath()
+                            .getList("id", String.class))
+                    .containsExactlyInAnyOrder("E1", autre);
         } finally {
             editions.delete(autre);
         }

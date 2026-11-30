@@ -16,7 +16,9 @@ function guard(roles: string[] | null) {
         useValue: {
           ready: () => Promise.resolve(),
           statut: () =>
-            roles === null ? null : { authentifie: true, nom: 'a@b.fr', roles, compteId: 'c' },
+            roles === null
+              ? null
+              : { authentifie: true, nom: 'a@b.fr', roles, compteId: 'c', lectureSeule: false },
         },
       },
     ],

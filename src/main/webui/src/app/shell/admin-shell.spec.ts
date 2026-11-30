@@ -329,6 +329,43 @@ describe('AdminShell', () => {
     });
   });
 
+  describe('read-only follows the edition (#853)', () => {
+    const annee2026 = { id: 'A', nom: 'Année 2026', active: true, creeLe: null };
+    const bandeau = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('.lecture-seule-bandeau');
+    const compte = () =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-label^="Compte"]')
+        ?.getAttribute('aria-label');
+
+    async function signedIn(lectureSeule: boolean): Promise<void> {
+      adminApi.session.mockResolvedValue({
+        authentifie: true,
+        nom: 'mixte@example.org',
+        roles: ['lecteur', 'organisateur'],
+        compteId: 'c1',
+        lectureSeule,
+      });
+      createFixture();
+      seedStore(TestBed.inject(EditionStore), 'courant', annee2026);
+      await fixture.whenStable();
+    }
+
+    it('names the edition a lecteur reads, and the role in the account menu', async () => {
+      await signedIn(true);
+      expect(bandeau()?.textContent?.trim()).toBe(
+        "Vous consultez « Année 2026 » en lecture seule : rien ne s'y modifie ni ne s'y calcule.",
+      );
+      expect(compte()).toBe('Compte : mixte@example.org, Lecteur');
+    });
+
+    it('shows nothing of it in the edition the same account organises', async () => {
+      await signedIn(false);
+      expect(bandeau()).toBeNull();
+      expect(compte()).toBe('Compte : mixte@example.org, Organisateur');
+    });
+  });
+
   describe('the search button', () => {
     it('opens the Ctrl+K palette, and says its shortcut', () => {
       const palette = vi

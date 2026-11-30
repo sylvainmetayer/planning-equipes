@@ -18,7 +18,13 @@ describe('RhPage', () => {
     const adminApi = fakeOf<AdminApi>({
       logout: vi.fn(() => Promise.resolve({ urlDeconnexion: null })),
       session: () =>
-        Promise.resolve<StatutSession>({ authentifie: true, nom: 'X', roles, compteId: 'C1' }),
+        Promise.resolve<StatutSession>({
+          authentifie: true,
+          nom: 'X',
+          roles,
+          compteId: 'C1',
+          lectureSeule: false,
+        }),
     });
     TestBed.configureTestingModule({
       providers: [

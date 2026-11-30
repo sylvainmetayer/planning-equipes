@@ -246,6 +246,7 @@ describe('ResponsablePage', () => {
         nom: 'X',
         roles: ['responsable_stand', 'rh'],
         compteId: 'C',
+        lectureSeule: false,
       }),
     );
     const fixture = await render();

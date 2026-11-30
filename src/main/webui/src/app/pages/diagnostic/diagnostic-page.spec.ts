@@ -139,6 +139,7 @@ describe('DiagnosticPage', () => {
         nom: null,
         roles: qui.roles,
         compteId: 'C1',
+        lectureSeule: false,
       });
       TestBed.inject(EditionStore)['_courant'].set({
         id: 'E1',

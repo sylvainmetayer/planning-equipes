@@ -1,5 +1,6 @@
 package dev.sylvain.planning.api;
 
+import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.FailureLockout;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteAccesService;
@@ -57,14 +58,20 @@ public class AuthResource {
     private final CompteAccesService acces;
     private final AdminLoginLimiter limiteur;
     private final SessionOpenings openings;
+    private final EditionContext editionContext;
 
     @Inject
     public AuthResource(
-            SecurityIdentity identity, CompteAccesService acces, AdminLoginLimiter limiteur, SessionOpenings openings) {
+            SecurityIdentity identity,
+            CompteAccesService acces,
+            AdminLoginLimiter limiteur,
+            SessionOpenings openings,
+            EditionContext editionContext) {
         this.identity = identity;
         this.acces = acces;
         this.limiteur = limiteur;
         this.openings = openings;
+        this.editionContext = editionContext;
     }
 
     /**
@@ -84,7 +91,8 @@ public class AuthResource {
                         ? CompteAccesService.addressOf(identity.getPrincipal().getName())
                         : null,
                 authentifie ? List.copyOf(new TreeSet<>(identity.getRoles())) : List.of(),
-                compteId());
+                compteId(),
+                authentifie && editionContext.callerReadsOnly());
     }
 
     /** The id of the account the session is bound to; {@code null} for the configuration's own and for nobody. */
@@ -248,12 +256,16 @@ public class AuthResource {
      * @param compteId    the id of the account of the application the session is bound to,
      *                    {@code null} for the break-glass account: what the interface compares
      *                    with, never the address
+     * @param lectureSeule whether the edition the request names ({@code X-Edition-Id}) is only read by this
+     *                    session: a lecteur right there and no organiser one (ADR 0099). Per edition, so an
+     *                    account reading one edition and organising another writes in the second
      */
     public record StatutSession(
             boolean authentifie,
             @Schema(nullable = true) String nom,
             List<String> roles,
-            @Schema(nullable = true) String compteId) {}
+            @Schema(nullable = true) String compteId,
+            boolean lectureSeule) {}
 
     /** @param urlDeconnexion route ending the provider's session, {@code null} when there is none */
     public record Deconnexion(@Schema(nullable = true) String urlDeconnexion) {}

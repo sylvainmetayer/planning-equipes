@@ -27,7 +27,7 @@ export class SessionStore {
 
   readonly isAdmin = computed(() => this._statut()?.roles.includes(ROLE_ADMIN) ?? false);
 
-  /** A lecteur only: the interface hides what changes something (the server refuses it anyway). */
+  /** The edition on screen is only read by this session: the interface hides what changes something. */
   readonly lectureSeule = computed(() => lectureSeule(this._statut()));
 
   private reading: Promise<void> | null = null;

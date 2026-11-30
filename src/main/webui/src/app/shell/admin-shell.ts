@@ -42,7 +42,7 @@ import {
   purgeAllDrafts,
 } from '../core/brouillon-formulaire';
 import { EditionStore } from '../core/edition.store';
-import { ROLE_RESPONSABLE } from '../core/session';
+import { ROLE_RESPONSABLE, roleSurEdition } from '../core/session';
 import { SessionStore } from '../core/session.store';
 import { SESSION_END_BUS, announceLogout, onLogoutElsewhere } from '../core/session-end';
 import { AppLocale, getStoredLocale, setStoredLocaleAndReload } from '../core/locale';
@@ -124,7 +124,7 @@ export class AdminShell {
   protected readonly resolution = inject(PlanningResolutionStore);
   private readonly gelInvitation = inject(GelInvitation);
   protected readonly editions = inject(EditionStore);
-  private readonly session = inject(SessionStore);
+  protected readonly session = inject(SessionStore);
   protected readonly notifications = inject(NotificationService);
   protected readonly theme = inject(ThemeService);
   protected readonly news = inject(NewsSeenService);
@@ -148,6 +148,17 @@ export class AdminShell {
   /** A lecteur: the actions that change something are hidden (global rule of `styles/pages.css`). */
   protected readonly lectureSeule = this.session.lectureSeule;
   protected readonly phaseActions = inject(PhaseEditionActions);
+
+  /** The role this session holds on the edition on screen, as the account menu says it. */
+  protected readonly role = computed(() => roleSurEdition(this.session.statut()));
+
+  /** « Compte : a@b.fr, Lecteur » — the menu's heading, in the button's name. */
+  protected readonly compteLabel = computed(() => {
+    const qui = [this.session.statut()?.nom, this.role()].filter(Boolean).join(', ');
+    return qui
+      ? $localize`:@@shell.compte.qui:Compte : ${qui}:qui:`
+      : $localize`:@@shell.compte:Compte`;
+  });
 
   protected refiger(): void {
     void this.phaseActions.refreezeStructure();
