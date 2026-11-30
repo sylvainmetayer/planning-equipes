@@ -407,13 +407,14 @@ class PlanningPdfContenuTest {
         String text = textOf(service.exportGlobalPdf(planning));
         write("contenu-global.txt", text);
 
+        // Each entry of the summary carries the page it opens on.
         assertThat(text.lines().map(String::strip).toList())
                 .containsSubsequence(
                         "PLANNING GLOBAL · TOUTES LES AFFECTATIONS",
-                        "1  Vue d'ensemble",
-                        "2  Par journée",
-                        "3  Par stand",
-                        "4  Animateurs de A à Z");
+                        "1  Vue d'ensemble   p. 2",
+                        "2  Par journée   p. 3",
+                        "3  Par stand   p. 5",
+                        "4  Animateurs de A à Z   p. 6");
         assertThat(text)
                 .contains("Qui tient quel stand, chaque jour")
                 .contains("Animateurs présents")
