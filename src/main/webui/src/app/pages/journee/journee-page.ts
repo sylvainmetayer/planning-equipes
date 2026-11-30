@@ -16,6 +16,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -57,6 +58,7 @@ import { CarteJourView } from '../carte-jour/carte-jour-vue';
 import { PorteeCharge, readPorteeCharge } from '../carte-jour/charge-emplacement';
 import { DayNotes } from '../../shared/day-notes/day-notes';
 import { ConsigneLigne, peutPoserConsigne } from './consigne-ligne';
+import { DayStatesBatchDialog, DayStatesBatchDialogData } from './day-states-batch-dialog';
 import { MiniMois } from './mini-mois';
 import { RelectureBarre } from './relecture-barre';
 import { RailJourView, RailVue } from '../rail-jour/rail-jour-vue';
@@ -226,6 +228,7 @@ export class JourneePage implements OnInit {
   private readonly planningState = inject(PlanningStateService);
   private readonly route = inject(ActivatedRoute);
   private readonly validations = inject(ValidationsStore);
+  private readonly dialog = inject(MatDialog);
   private readonly consignes = inject(ConsignesStore);
   private readonly planningApi = inject(PlanningApi);
   private readonly editions = inject(EditionStore);
@@ -963,6 +966,22 @@ export class JourneePage implements OnInit {
 
   protected choisirAnimateur(ids: string[]): void {
     this.animateur.set(ids[0] ?? '');
+  }
+
+  /** A range picked in the day selector: the dialog moves its days to one state, and its sentence stays here. */
+  protected openBatch(plage: { debut: string; fin: string }): void {
+    this.dialog
+      .open<DayStatesBatchDialog, DayStatesBatchDialogData, string>(DayStatesBatchDialog, {
+        data: plage,
+        width: '40rem',
+        autoFocus: 'first-tabbable',
+      })
+      .afterClosed()
+      .subscribe((sentence) => {
+        if (sentence) {
+          this.message.set(sentence);
+        }
+      });
   }
 
   protected selectJour(key: string): void {

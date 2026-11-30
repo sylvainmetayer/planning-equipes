@@ -57,6 +57,12 @@ A reader sees the state with no button to change it; during a solve, the state c
 
 Only your gesture makes a day "Frozen": reviewing it never locks it ([locks](ajustements-et-verrous.md)). Removing the day lock makes it reviewed if it had been, to review otherwise. A frozen day counts as reviewed in the progress, even locked from the locks screen without having been reviewed. The edition's phase does not change the days' states.
 
+### Read or freeze several days at once
+
+The day before publishing, rather than day after day: in the day selector of the Journée page, "Read or freeze several days" takes the first, then the last day of a range. A window lists each day, its state and what is still to check, and lets you choose the state: to be read, read or frozen, with an optional comment. Days with a prerequisite plainly missed (an empty seat, a mandatory breach) are **passed** by default, boxes ticked; untick to include them. A day with no timeslot is ignored, without failing the rest.
+
+Each day is handled as if you had changed it alone, with the same rules and the same refusals; the operation is not all-or-nothing, and a refusal leaves the earlier days changed. "Frozen" asks for confirmation first and names the number of days, because it lays one lock per day. The report tells the days moved, already in that state, refused (with the reason) and passed. The history keeps a single line for the operation, with the range and the state, never the comment. The range stays within the event's dates, and the operation is refused during a solve.
+
 ### When a new solve removes a review
 
 A review only survives a solve if its day was not recomputed. A day already fully worked, or frozen, keeps its own. A solve started from the plan in place removes the review of the days where it moved a seat or removed a reviewed seat; "Start over from scratch" removes that of every recomputed day, even if it landed on the same crew.

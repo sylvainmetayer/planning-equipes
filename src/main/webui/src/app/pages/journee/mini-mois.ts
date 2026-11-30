@@ -79,6 +79,7 @@ import { CaseMois, emptySeatsByDate, initialesSemaine, libelleCase, eventMonths 
                                 [class.mini-mois-courant]="jour.key === courant()?.key"
                                 [class.mini-mois-aujourdhui]="cellule.aujourdhui"
                                 [class.mini-mois-trous]="cellule.vides > 0"
+                                [class.mini-mois-debut-plage]="jour.key === debutPlage()"
                                 [attr.aria-current]="jour.key === courant()?.key ? 'date' : null"
                                 [attr.aria-label]="libelle(cellule)" [matTooltip]="libelle(cellule)"
                                 (click)="choisir(jour.key)">
@@ -118,6 +119,18 @@ import { CaseMois, emptySeatsByDate, initialesSemaine, libelleCase, eventMonths 
             }
           </ul>
         }
+        @if (plageOffer()) {
+        <p class="mini-mois-plage">
+          <button class="write-action" matButton type="button" [attr.aria-pressed]="plageActive()"
+                  (click)="basculerPlage()">
+            <mat-icon>date_range</mat-icon>
+            <ng-container i18n="@@journee.mois.plage">Relire ou figer plusieurs journées</ng-container>
+          </button>
+          @if (plageActive()) {
+            <span aria-live="polite">{{ consignePlage() }}</span>
+          }
+        </p>
+        }
         <ul class="mini-mois-legende">
           <li><span class="mini-mois-point" aria-hidden="true"></span><ng-container i18n="@@journee.mois.legende.vides">sièges vides</ng-container></li>
           <li><mat-icon inline aria-hidden="true">task_alt</mat-icon><ng-container i18n="@@journee.mois.legende.relu">relue</ng-container></li>
@@ -145,6 +158,21 @@ export class MiniMois {
   readonly postes = input<readonly PosteAffectation[]>([]);
   /** A day was chosen, by its key. */
   readonly choisi = output<string>();
+  /** A range of days was picked — the first and last keys, in order — to move to one state at once. */
+  readonly plage = output<{ debut: string; fin: string }>();
+
+  /** « Plusieurs journées » : the next two clicks pick a range instead of a day. */
+  protected readonly plageActive = signal(false);
+  protected readonly debutPlage = signal<string | null>(null);
+  /** A range is dated days: offered only when every day of the plan carries its date. */
+  protected readonly plageOffer = computed(
+    () => this.jours().length > 1 && this.jours().every((jour) => jour.date !== null),
+  );
+  protected readonly consignePlage = computed(() =>
+    this.debutPlage()
+      ? $localize`:@@journee.mois.plage.fin:Choisissez la dernière journée.`
+      : $localize`:@@journee.mois.plage.debut:Choisissez la première journée.`,
+  );
 
   protected readonly ouvert = signal(false);
   protected readonly initiales = initialesSemaine();
@@ -213,8 +241,28 @@ export class MiniMois {
   }
 
   protected choisir(key: string): void {
+    if (this.plageActive()) {
+      const debut = this.debutPlage();
+      if (debut === null) {
+        this.debutPlage.set(key);
+        return;
+      }
+      // Keys are ISO dates (or, undated, numbered days in plan order): the order is the range's.
+      const index = (cle: string) => this.jours().findIndex((jour) => jour.key === cle);
+      const [premier, dernier] = index(debut) <= index(key) ? [debut, key] : [key, debut];
+      this.plageActive.set(false);
+      this.debutPlage.set(null);
+      this.plage.emit({ debut: premier, fin: dernier });
+      this.fermer();
+      return;
+    }
     this.choisi.emit(key);
     this.fermer();
+  }
+
+  protected basculerPlage(): void {
+    this.plageActive.update((active) => !active);
+    this.debutPlage.set(null);
   }
 
   protected decaler(delta: number): void {

@@ -246,6 +246,15 @@ app-mini-mois {
   color: var(--mat-sys-on-primary);
 }
 
+/* First day of the range being picked. */
+.mini-mois-debut-plage {
+  box-shadow: inset 0 0 0 2px var(--mat-sys-primary);
+}
+
+.mini-mois-plage {
+  margin: 0.5rem 0 0;
+}
+
 /* The server's today: a ring, whichever day is on screen. */
 .mini-mois-aujourdhui {
   box-shadow: inset 0 0 0 2px var(--mat-sys-tertiary);

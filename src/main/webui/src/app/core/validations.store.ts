@@ -9,7 +9,14 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ValidationsApi } from './api/validations-api';
 import { errorMessage } from './error-message';
 import { EtatEditionStore } from './etat-edition.store';
-import { DayState, DayStateView, KeptReading, ProgressionValidations } from './models';
+import {
+  BatchReport,
+  DayState,
+  DayStateBatch,
+  DayStateView,
+  KeptReading,
+  ProgressionValidations,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ValidationsStore {
@@ -72,6 +79,14 @@ export class ValidationsStore {
    */
   keptByColdStart(): Promise<KeptReading[]> {
     return this.api.keptByColdStart();
+  }
+
+  /** Moves a range of days, then re-reads. */
+  async setRange(debut: string, batch: DayStateBatch): Promise<BatchReport> {
+    const report = await this.api.setRange(debut, batch);
+    void this.etatEdition.reload();
+    await this.reload();
+    return report;
   }
 
   /** Moves one day, then re-reads: the banner and the panel must not drift. */

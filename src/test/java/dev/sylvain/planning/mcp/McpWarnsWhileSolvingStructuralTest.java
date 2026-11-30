@@ -71,7 +71,9 @@ class McpWarnsWhileSolvingStructuralTest {
                             + " PlanningPersistenceService.applyDirectedEchange"),
             Map.entry("appliquer_consigne", "ConsigneService.poser"),
             Map.entry("supprimer_consigne", "ConsigneService.lever"),
-            Map.entry("modifier_etat_journee", "ValidationJourneeService.setState"),
+            Map.entry(
+                    "modifier_etat_journee",
+                    "ValidationJourneeService.setState, ValidationJourneeBatchService.setStates"),
             Map.entry("restaurer_version", "PlanSnapshotService.restaurer"),
             Map.entry("importer_scenario", "ReferenceDataService.importFromPlanning"),
             Map.entry("supprimer_donnees_edition", "PlanningPersistenceService.clearDatabase"));

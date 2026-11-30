@@ -77,6 +77,7 @@ public final class CatalogueActions {
     private static final String VERROU_POSE = "VERROU_POSE";
     private static final String VERROU_RETIRE = "VERROU_RETIRE";
     private static final String JOURNEE_ETAT_CHANGE = "JOURNEE_ETAT_CHANGE";
+    private static final String JOURNEES_ETAT_CHANGE = "JOURNEES_ETAT_CHANGE";
     private static final String NOTE_SIEGE_ENREGISTREE = "NOTE_SIEGE_ENREGISTREE";
     private static final String NOTE_SIEGE_SUPPRIMEE = "NOTE_SIEGE_SUPPRIMEE";
     private static final String CONSIGNE_POSEE = "CONSIGNE_POSEE";
@@ -297,6 +298,8 @@ public final class CatalogueActions {
         // freezes, and lifts it when it leaves the frozen state: what a solve
         // is given may change, hence changesData.
         changesData(JOURNEE_ETAT_CHANGE, "État de la journée changé", Entite.PLANNING);
+        // One line per batch (the range and the state), never one per day nor the comment.
+        changesData(JOURNEES_ETAT_CHANGE, "États de plusieurs journées changés", Entite.PLANNING);
         // The text is free and may name somebody: only the field name is recorded, and no solve reads a note.
         action(NOTE_SIEGE_ENREGISTREE, "Note de siège enregistrée", Entite.PLANNING);
         action(NOTE_SIEGE_SUPPRIMEE, "Note de siège supprimée", Entite.PLANNING);
@@ -571,6 +574,7 @@ public final class CatalogueActions {
         route("VerrouillageResource#create", VERROU_POSE);
         route("VerrouillageResource#delete", VERROU_RETIRE);
         route("DayStateResource#set", JOURNEE_ETAT_CHANGE);
+        route("DayStateResource#setBatch", JOURNEES_ETAT_CHANGE);
         route("NoteSiegeResource#save", NOTE_SIEGE_ENREGISTREE);
         route("NoteSiegeResource#delete", NOTE_SIEGE_SUPPRIMEE);
         route("ConsigneResource#poser", CONSIGNE_POSEE);
