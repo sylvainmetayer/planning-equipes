@@ -44,7 +44,7 @@ même préfixe et le même filtre de jeton que les autres appels de l'espace.
   pas pour autant. Elles viennent de la clé `pwa-icon` de `BRANDING_IMAGES`
   (un PNG, mis à l'échelle), à défaut d'une icône neutre livrée.
 - La balise `<link rel="manifest">` n'est posée que par l'espace, jamais par
-  `index.html`. Aucun service worker ; le manifeste est `Cache-Control: private`.
+  `index.html`. Le raccourci n'exige aucun service worker (le seul de l'application est celui des notifications, [0139](0139-notifications-push-ecrites-avec-le-jdk.md), enregistré à l'activation) ; le manifeste est `Cache-Control: private`.
 
 ## Conséquences
 

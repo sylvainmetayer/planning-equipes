@@ -1,0 +1,33 @@
+/* Push notifications of the espace: one card, a one-sentence state, a full-width button within
+   thumb reach. The word "experimental" reads as a label, never as an alert. */
+
+.espace-notifications {
+  margin-bottom: 1rem;
+}
+
+.espace-notifications-badge {
+  margin-inline-start: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 999px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  vertical-align: middle;
+}
+
+.espace-notifications-etat {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.espace-notifications mat-card-content button {
+  width: 100%;
+}
+
+@media (min-width: 40rem) {
+  .espace-notifications mat-card-content button {
+    width: auto;
+  }
+}

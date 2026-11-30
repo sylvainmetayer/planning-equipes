@@ -93,7 +93,7 @@ On the application side: `quarkus.http.auth.permission.affichage-mural`.
 
 ## The home-screen shortcut: a manifest under the space's token
 
-"Add to home screen" gives a shortcut with the instance's name and icon that opens the person's space in a window with no address bar. It needs no service worker, no cache and does not work offline ([decision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
+"Add to home screen" gives a shortcut with the instance's name and icon that opens the person's space in a window with no address bar. It needs no service worker (the notifications' one is separate, and has no cache), no cache and does not work offline ([decision 0138](repo:docs/decisions/0138-le-manifeste-d-installation-vit-sous-le-jeton-de-l-espace.md)).
 
 The browser requires the manifest to say where the shortcut starts, and the only address that opens somebody's space is the one carrying their token. The manifest is therefore **specific to each space**, served under the space's address: `GET /api/espace-animateur/{jeton}/manifeste.webmanifest`. It adds no public route (the `/api/espace-animateur/*` prefix is already the space's, and the token is already in the path of every call), and answers exactly as the other space routes do to an unknown token or one of an inactive edition: the same `404`. It is read without a session, a browser sending no cookie for a manifest.
 

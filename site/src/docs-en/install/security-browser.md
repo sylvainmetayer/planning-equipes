@@ -47,6 +47,10 @@ The CORS filter is on and names **no** third-party origin: a request whose `Orig
 
 No variable opens a third-party origin, on purpose: do not set `QUARKUS_HTTP_CORS_ORIGINS`, which Quarkus reads by itself, because opening it for an MCP client in a browser would open it to the whole admin API. `QUARKUS_HTTP_CORS_ENABLED=false` switches the filter off and restores 4.0.0 behaviour, while you fix a proxy that does not forward these headers.
 
+### The notifications' service worker
+
+A single file of the application, `/sw.js`, is a service worker: it receives a push notification, shows it, and a tap on it opens the space. It has **no `fetch` handler, no cache and no offline mode**, and is only registered on the gesture of a person turning notifications on from their space, on the `/animateur/` scope. The default CSP allows it without widening anything (`worker-src 'self' blob:`, and `default-src 'self'` for the shortcut's manifest and the icons). The file is served like `index.html`, revalidated at every visit, so a fix reaches it at once.
+
 ### Settings
 
 | Variable | Default | Use |

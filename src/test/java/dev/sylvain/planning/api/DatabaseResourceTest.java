@@ -568,6 +568,8 @@ class DatabaseResourceTest {
                 .doesNotContain("espace_acces")
                 .doesNotContain("espace_session")
                 .doesNotContain("lien_affichage_mural")
+                .doesNotContain("abonnement_push")
+                .doesNotContain("envoi_push")
                 .doesNotContain("solver_job")
                 .doesNotContain("journal_action")
                 .doesNotContain("verification_besoin");

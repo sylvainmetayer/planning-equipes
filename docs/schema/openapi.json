@@ -9897,6 +9897,48 @@
         },
         "required" : [ "date", "label" ]
       },
+      "PushDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PushStateView" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "publicKey" : {
+            "type" : "string"
+          },
+          "devices" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxDevices" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "available", "publicKey", "devices", "maxDevices" ]
+      },
+      "PushSubscriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "type" : "string"
+          },
+          "p256dh" : {
+            "type" : "string"
+          },
+          "auth" : {
+            "type" : "string"
+          }
+        }
+      },
       "QrCodeRequest" : {
         "type" : "object",
         "properties" : {
@@ -17215,6 +17257,108 @@
         },
         "summary" : "Manifest",
         "tags" : [ "Espace Animateur Resource" ]
+      }
+    },
+    "/api/espace-animateur/{jeton}/notifications-push" : {
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushSubscriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushStateView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Subscribe",
+        "tags" : [ "Espace Push Resource" ],
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      },
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushStateView"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "State",
+        "tags" : [ "Espace Push Resource" ],
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      }
+    },
+    "/api/espace-animateur/{jeton}/notifications-push/retrait" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushStateView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Unsubscribe",
+        "tags" : [ "Espace Push Resource" ],
+        "parameters" : [ {
+          "name" : "jeton",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
       }
     },
     "/api/espace-animateur/{jeton}/planning.ics" : {

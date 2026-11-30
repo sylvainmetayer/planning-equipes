@@ -298,7 +298,11 @@ public class DatabaseDumpService {
             "journal_connexion",
             "sauvegarde_avant_vidage",
             "resolution_distante",
-            "animateur_contact");
+            "animateur_contact",
+            // A device's address designates a phone and is encrypted with the instance's key: it travels
+            // to no dump, no export and no duplication. Its outcome ledger goes with it.
+            "abonnement_push",
+            "envoi_push");
 
     private static final Set<String> ALLOWED_TABLES = Set.copyOf(TABLES);
 

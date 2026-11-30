@@ -44,20 +44,34 @@ class EspaceInstallationTest {
                 .isInstanceOf(IOException.class);
     }
 
-    /** The shortcut only opens the espace: no service worker, no cache, no offline mode, and no manifest elsewhere. */
+    /**
+     * The only service worker is the one of the push notifications: registered by one file, on a gesture of the
+     * person, doing nothing but show a notification and open the espace — no fetch, no cache, no offline mode —
+     * and only the espace lays a manifest.
+     */
     @Test
-    void noServiceWorkerIsRegisteredAndOnlyTheEspaceLaysAManifest() throws IOException {
+    void theOnlyServiceWorkerIsTheMinimalOneOfThePushNotifications() throws IOException {
         Path sources = Path.of("src/main/webui/src");
         try (Stream<Path> files = Files.walk(sources)) {
             assertThat(files.filter(f -> f.toString().endsWith(".ts")
                                     && !f.toString().endsWith(".spec.ts"))
                             .filter(f -> read(f).contains("serviceWorker"))
+                            .map(f -> sources.relativize(f).toString())
                             .toList())
-                    .as("a service worker would give the espace a cache nobody asked for")
-                    .isEmpty();
+                    .as("a second place registering a worker would be a cache nobody asked for")
+                    .containsExactlyInAnyOrder(
+                            "app/core/espace-push.service.ts", "app/pages/espace-animateur/espace-push.ts");
         }
-        assertThat(Path.of("src/main/webui/public/sw.js")).doesNotExist();
+        String worker = read(Path.of("src/main/webui/public/sw.js"));
+        assertThat(worker)
+                .contains("addEventListener('push'")
+                .contains("addEventListener('notificationclick'")
+                .doesNotContain("'fetch'")
+                .doesNotContain("caches")
+                .doesNotContain("importScripts")
+                .doesNotContain("skipWaiting");
         assertThat(read(sources.resolve("index.html"))).doesNotContain("rel=\"manifest\"");
+        assertThat(read(sources.resolve("main.ts"))).doesNotContain("serviceWorker");
     }
 
     private static String read(Path file) {

@@ -4,6 +4,8 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.mail.MailDeliveryOutcome;
 import dev.sylvain.planning.service.mail.MailMetrics;
 import dev.sylvain.planning.service.mail.MailTemplates;
+import dev.sylvain.planning.service.push.PushChannel;
+import dev.sylvain.planning.service.push.PushKind;
 import io.quarkus.logging.Log;
 import io.quarkus.mailer.Mailer;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -56,13 +58,27 @@ public class NotificationDispatcher {
 
     private final EditionContext editionContext;
 
+    private final PushChannel push;
+
+    /** The mail path alone, without the push channel: what the unit tests of the wording build. */
+    NotificationDispatcher(
+            Mailer mailer,
+            NotificationWriter redacteur,
+            MailTemplates templates,
+            MailMetrics metrics,
+            EditionContext editionContext) {
+        this(mailer, redacteur, templates, metrics, editionContext, PushChannel.NONE);
+    }
+
     @Inject
     public NotificationDispatcher(
             Mailer mailer,
             NotificationWriter redacteur,
             MailTemplates templates,
             MailMetrics metrics,
-            EditionContext editionContext) {
+            EditionContext editionContext,
+            PushChannel push) {
+        this.push = push;
         this.editionContext = editionContext;
         this.mailer = mailer;
         this.redacteur = redacteur;
@@ -109,6 +125,11 @@ public class NotificationDispatcher {
                         notification.getClass().getSimpleName());
                 return Optional.empty();
             }
+            // The same fact on the push channel, before the mail and apart from it: a person with
+            // no address still has a phone, and a mail that fails must not silence the push.
+            if (notification instanceof Notification.ToAnimateur toAnimateur) {
+                pushKind(notification).ifPresent(kind -> push.notify(toAnimateur.animateurId(), kind));
+            }
             Optional<MailDraft> draft = redacteur.rediger(notification, editionId);
             if (draft.isEmpty()) {
                 return Optional.empty();
@@ -127,6 +148,41 @@ public class NotificationDispatcher {
                     notification.getClass().getSimpleName());
             return Optional.of(MailDeliveryOutcome.failed(e));
         }
+    }
+
+    /**
+     * What a notification says on the push channel, when it says anything: the
+     * day-before reminder, and the organisation's answer to an absence a person
+     * reported (filed or recorded). Everything else — a swap, a collection, a
+     * backup — is mail only. A switch without {@code default}, so a new case
+     * does not compile until somebody decides whether a phone hears of it.
+     */
+    static Optional<PushKind> pushKind(Notification notification) {
+        return switch (notification) {
+            case Notification.RappelVeille _ -> Optional.of(PushKind.RAPPEL_VEILLE);
+            case Notification.AbsenceReportFiled _, Notification.AbsenceReportAccepted _ ->
+                Optional.of(PushKind.REPONSE_SIGNALEMENT);
+            case Notification.TargetSolicited _,
+                    Notification.DemandeDeclinee _,
+                    Notification.DemandesSoumises _,
+                    Notification.DeclarationSoumise _,
+                    Notification.EmpechementSignale _,
+                    Notification.CarpoolValidated _,
+                    Notification.ResolutionTerminee _,
+                    Notification.RelanceConfirmation _,
+                    Notification.RelanceCollecte _,
+                    Notification.PendingEchanges _,
+                    Notification.BackupFailed _,
+                    Notification.BackupRecovered _,
+                    Notification.WeatherAlert _,
+                    Notification.WeatherUnreachable _,
+                    Notification.ReplacementApplied _,
+                    Notification.SwapArbitrated _,
+                    Notification.ConsigneChanged _,
+                    Notification.ResumeStandDemain _,
+                    Notification.PublicationStandChangee _,
+                    Notification.MailBatchFailed _ -> Optional.empty();
+        };
     }
 
     /**

@@ -60,6 +60,7 @@ dev/sylvain/planning/api/EquiteResourceTest.java
 dev/sylvain/planning/api/EspaceAccesTest.java
 dev/sylvain/planning/api/EspacePlanPublieTest.java
 dev/sylvain/planning/api/EspaceInstallableTest.java
+dev/sylvain/planning/api/EspacePushTest.java
 dev/sylvain/planning/api/EtatEditionResourceTest.java
 dev/sylvain/planning/api/EtatEnvoisResourceTest.java
 dev/sylvain/planning/api/EtatsJourneeBatchTest.java
@@ -200,6 +201,8 @@ dev/sylvain/planning/service/notification/AlerteEchangeJobTest.java
 dev/sylvain/planning/service/notification/NotificationsPlanifieesTest.java
 dev/sylvain/planning/service/notification/RelanceCollecteJobTest.java
 dev/sylvain/planning/service/publication/ExclusionArchiveMigrationTest.java
+dev/sylvain/planning/service/push/PushNotificationsTest.java
+dev/sylvain/planning/service/push/WebPushSenderTest.java
 dev/sylvain/planning/service/referentiel/AnimateurCsvExempleTest.java
 dev/sylvain/planning/service/referentiel/AnimateurCsvImportServiceTest.java
 dev/sylvain/planning/service/referentiel/GabaritsMigrationTest.java

@@ -42,6 +42,8 @@ public class DemoInstance implements ConfigSourceInterceptor {
             // No outgoing call: webhooks refused, weather off.
             "planning.webhooks.enabled", "false",
             "planning.meteo.enabled", "false",
+            // Nor a push to a phone: the demo's people are visitors, and nothing is sent to them.
+            "planning.push.enabled", "false",
             // No OIDC at all, the two switches OidcConfiguration keeps in step plus the MCP tenant
             // (no key opens /mcp either: McpKeyService): a demo has no provider, and the admin form stays open.
             "planning.auth.oidc.enabled", "false",

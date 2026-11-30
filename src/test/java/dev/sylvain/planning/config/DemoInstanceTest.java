@@ -13,17 +13,18 @@ import org.junit.jupiter.api.Test;
 class DemoInstanceTest {
 
     /** An operator who set every one of them the other way. */
-    private static final Map<String, String> OPPOSITE = Map.of(
-            "planning.public-instance", "false",
-            "planning.legal.demo-instance", "false",
-            "quarkus.mailer.mock", "false",
-            "planning.auth.local.seconde-etape", "true",
-            "planning.webhooks.enabled", "true",
-            "planning.meteo.enabled", "true",
-            "quarkus.oidc.mcptransport.tenant-enabled", "true",
-            "planning.auth.oidc.enabled", "true",
-            "quarkus.oidc.tenant-enabled", "true",
-            "%prod.planning.webhooks.enabled", "true");
+    private static final Map<String, String> OPPOSITE = Map.ofEntries(
+            Map.entry("planning.public-instance", "false"),
+            Map.entry("planning.legal.demo-instance", "false"),
+            Map.entry("quarkus.mailer.mock", "false"),
+            Map.entry("planning.auth.local.seconde-etape", "true"),
+            Map.entry("planning.webhooks.enabled", "true"),
+            Map.entry("planning.meteo.enabled", "true"),
+            Map.entry("planning.push.enabled", "true"),
+            Map.entry("quarkus.oidc.mcptransport.tenant-enabled", "true"),
+            Map.entry("planning.auth.oidc.enabled", "true"),
+            Map.entry("quarkus.oidc.tenant-enabled", "true"),
+            Map.entry("%prod.planning.webhooks.enabled", "true"));
 
     private static SmallRyeConfig config(String demo) {
         Map<String, String> values = new HashMap<>(OPPOSITE);
@@ -49,6 +50,7 @@ class DemoInstanceTest {
                 .isFalse();
         assertThat(config.getValue("planning.webhooks.enabled", Boolean.class)).isFalse();
         assertThat(config.getValue("planning.meteo.enabled", Boolean.class)).isFalse();
+        assertThat(config.getValue("planning.push.enabled", Boolean.class)).isFalse();
         assertThat(config.getValue("quarkus.oidc.mcptransport.tenant-enabled", Boolean.class))
                 .isFalse();
         assertThat(config.getValue("planning.auth.oidc.enabled", Boolean.class)).isFalse();

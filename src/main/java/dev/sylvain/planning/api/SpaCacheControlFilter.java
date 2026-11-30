@@ -64,7 +64,7 @@ public class SpaCacheControlFilter {
      * rather than guessed from the extension, and kept in step with the folder
      * by {@code SpaCacheControlTest}.
      */
-    static final Set<String> UNHASHED_FILES = Set.of("/favicon.ico", "/robots.txt");
+    static final Set<String> UNHASHED_FILES = Set.of("/favicon.ico", "/robots.txt", "/sw.js");
 
     public void register(@Observes Filters filters) {
         filters.register(this::apply, PRIORITE);

@@ -125,6 +125,7 @@ api.EditionRefusalError.message
 api.EditionResource$PhaseChange.phase
 api.EspaceAnimateurResource$AbonnementToken.abonnementToken
 api.EspaceAnimateurResource$CodeSession.code
+api.EspacePushResource$PushDeviceRequest.endpoint
 api.FrozenReferentialError.code
 api.FrozenReferentialError.familles
 api.FrozenReferentialError.message
@@ -2018,6 +2019,13 @@ service.publication.RelanceManuelleService$RapportRelance.echecs
 service.publication.RelanceManuelleService$RapportRelance.envoyes
 service.publication.RelanceManuelleService$RapportRelance.sansEmail
 service.publication.RelanceManuelleService$RapportRelance.sansPoste
+service.push.PushService$PushStateView.available
+service.push.PushService$PushStateView.devices
+service.push.PushService$PushStateView.maxDevices
+service.push.PushService$PushStateView.publicKey
+service.push.PushService$PushSubscriptionRequest.auth
+service.push.PushService$PushSubscriptionRequest.endpoint
+service.push.PushService$PushSubscriptionRequest.p256dh
 service.referentiel.AnimateurCsvImportReport$ImportedRow.action
 service.referentiel.AnimateurCsvImportReport$ImportedRow.animateurId
 service.referentiel.AnimateurCsvImportReport$ImportedRow.doublonDe
