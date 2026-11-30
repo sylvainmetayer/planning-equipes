@@ -72,6 +72,16 @@
   }
   }
   }
+  <!-- Whether the plan on screen went out: the count Diffuser shows. « Publier » only leads there. -->
+  @if (ongletsPage.onglet() === 'plan' && etatPublication(); as etat) {
+    <p class="planning-publication" role="status">
+      <mat-icon inline aria-hidden="true">campaign</mat-icon>
+      <span>{{ etat }}</span>
+      @if (!lectureSeule()) {
+        <a matButton routerLink="/publication" i18n="@@planning.publication.publier">Publier</a>
+      }
+    </p>
+  }
 </div>
 
 @switch (ongletsPage.onglet()) {

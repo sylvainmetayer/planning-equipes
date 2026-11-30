@@ -32,6 +32,20 @@
   font-weight: 600;
 }
 
+/* The publication state, at the end of the head: unpublished changes are news. */
+.planning-publication {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0 auto;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.planning-publication mat-icon {
+  color: var(--mat-sys-tertiary);
+}
+
 .planning-barre {
   display: flex;
   flex-wrap: wrap;

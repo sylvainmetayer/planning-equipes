@@ -7,6 +7,7 @@ Vous lisez le planning calculé par jour, par stand, par personne ou sur la cart
 - Le jour se choisit sur un mini-mois dépliable dont chaque case dit ses sièges vides, sa relecture, son verrou et sa consigne. « Aujourd'hui » est la date du serveur.
 - Quatre vues : **Jour**, **Stand**, **Personne**, **Carte**, avec les mêmes filtres (stand, animateur, emplacement, typologie) d'une vue à l'autre ; saisissez deux lettres pour chercher.
 - Un compteur de relecture (sièges vides et pauses sans relais) mène aux problèmes du Diagnostic. La consigne du jour tient en une ligne.
+- En tête, l'état de la publication : « n personne(s) à prévenir » quand le plan enregistré a changé depuis la dernière publication (le chiffre de *Diffuser*), « Jamais publié » avant la première ; rien quand le plan en place est celui qui est publié. « Publier » mène à *Diffuser*, où l'envoi se confirme ; rien ne part depuis le Planning.
 - « Imprimer » met la journée entière sur papier. Le menu « Plus » mène au lien de l'affichage mural (« Afficher sur la TV »), pose une consigne sur la journée et actualise. « Légende » déplie ce que disent les couleurs et les touches du clavier.
 
 ![Le rail d'une journée](/images/fr/rail.webp "Le rail : une ligne par animateur")

@@ -366,7 +366,10 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   consigne only, the full solve once an adjustment or a lock was written: an
   incremental re-solve pins every seat still valid),
   `/journee` (« Planning », the former Journée, issue #712 — the plan at the
-  top: the title on one line with the renderings beside it; the day chosen on
+  top: the title on one line with the renderings beside it and the publication
+  state — the people `GET /api/planning/publication` counts as to be told, read
+  with the plan on every re-read, « Jamais publié », or nothing; « Publier »
+  only leads to Diffuser, hidden to a lecteur —; the day chosen on
   a foldable mini-month, `pages/journee/mini-mois.ts` over the pure `mois.ts`,
   each day marked with its empty seats, its reading, its lock and its
   consigne, « aujourd'hui » being the server's date from `ConsignesStore`;
