@@ -9,14 +9,23 @@ import { GelInvitation, alreadyOffered } from './gel-invitation';
 import { EditionPhase } from './models';
 import { NotificationService } from './notification.service';
 
+function forgetInvitations(): void {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('planning-equipes.gel-invitation.')) {
+      localStorage.removeItem(key);
+    }
+  }
+}
+
 describe('GelInvitation', () => {
   let phase: EditionPhase | null;
   let notify: ReturnType<typeof vi.fn>;
   let invitation: GelInvitation;
 
   beforeEach(() => {
-    // The key this spec writes, and only it: other spec files share the storage.
-    localStorage.removeItem('planning-equipes.gel-invitation.resolution');
+    // The keys this spec writes, and only them: other spec files share the storage, and one that
+    // left its edition in the tab makes the key carry that edition.
+    forgetInvitations();
     localStorage.removeItem('planning-equipes.editionId');
     phase = 'PREPARATION';
     notify = vi.fn();
@@ -31,7 +40,7 @@ describe('GelInvitation', () => {
   });
 
   afterEach(() => {
-    localStorage.removeItem('planning-equipes.gel-invitation.resolution');
+    forgetInvitations();
     vi.restoreAllMocks();
   });
 
