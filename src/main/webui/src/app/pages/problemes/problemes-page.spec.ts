@@ -284,11 +284,16 @@ describe('ProblemesPage — « Que faire ? »', () => {
     const all = cards().length;
     expect(all).toBeGreaterThan(0);
     const page = fixture.componentInstance;
+    const total = page['comptage']().total;
+    expect(total).toBe(all);
 
     page['jour'].set('2026-01-01');
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(cards()).toHaveLength(0);
+    // The heads follow the filter: nothing bites this day, nothing is counted.
+    expect(page['comptage']().total).toBe(0);
+    expect(root.querySelector('.probleme-counts')).toBeNull();
     expect(root.textContent).toContain('Aucun problème ne touche ce jour.');
     const chip = root.querySelector('[data-filtre="jour"]')!;
     expect(chip.textContent).toContain('Jour : jeudi 1 janvier');
@@ -296,6 +301,7 @@ describe('ProblemesPage — « Que faire ? »', () => {
     chip.querySelector<HTMLButtonElement>('button')!.click();
     fixture.detectChanges();
     expect(cards()).toHaveLength(all);
+    expect(page['comptage']().total).toBe(total);
     expect(root.querySelector('[data-filtre="jour"]')).toBeNull();
   });
 

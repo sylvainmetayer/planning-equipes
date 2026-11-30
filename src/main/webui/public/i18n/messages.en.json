@@ -3676,6 +3676,7 @@
   "journee.relecture.relue": "Reviewed",
   "journee.relecture.relueLe": "Reviewed on {$date}",
   "journee.relecture.rien": "Nothing to review",
+  "journee.repasPauses": "Meals and breaks of this day",
   "journee.siege.absent": "This seat is no longer in the schedule on screen: refresh the day.",
   "journee.siege.introuvable": "This seat is not in the saved schedule: no seat on this timeslot, or a timeslot created after the last solve.",
   "journee.validation.acceptee": "Reviewed on {$date}.",
