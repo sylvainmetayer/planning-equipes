@@ -111,7 +111,7 @@
 <mat-dialog-actions align="end">
   <button matButton type="button" (click)="cancel()" i18n="@@common.cancel">Annuler</button>
   @if (!createdId()) {
-    <button matButton type="button" [disabled]="!identityValid() || !typologiesValid() || saving() || editingLocked()" (click)="create(true)">
+    <button matButton type="button" class="write-action" [disabled]="!identityValid() || !typologiesValid() || saving() || editingLocked()" (click)="create(true)">
       <mat-icon>library_add</mat-icon>
       <ng-container i18n="@@stands.creation.unAutre">Créer et en ajouter un autre</ng-container>
     </button>

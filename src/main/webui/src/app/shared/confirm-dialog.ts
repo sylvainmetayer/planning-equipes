@@ -10,6 +10,7 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
+import { NewWindowLink } from './new-window-link';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -66,7 +67,7 @@ let nextDialogId = 0;
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [MatDialogModule, MatButtonModule, MatCheckboxModule, RouterLink],
+  imports: [MatDialogModule, MatButtonModule, MatCheckboxModule, RouterLink, NewWindowLink],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>
