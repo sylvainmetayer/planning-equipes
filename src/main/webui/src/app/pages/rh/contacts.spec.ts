@@ -57,8 +57,8 @@ describe('contacts', () => {
   });
 
   it('keeps nothing of a warning naming a minor in the notification log', () => {
-    const mineur: Avertissement = { type: 'MINEUR_SANS_REPRESENTANT', message: 'x' };
-    const autre: Avertissement = { type: 'STAND_JAMAIS_OUVERT', message: 'y' };
+    const mineur: Avertissement = { type: 'MINEUR_SANS_REPRESENTANT', message: 'x', targets: [] };
+    const autre: Avertissement = { type: 'STAND_JAMAIS_OUVERT', message: 'y', targets: [] };
     expect(journalText(mineur)).toBe('');
     expect(journalText(autre)).toBe('y');
   });

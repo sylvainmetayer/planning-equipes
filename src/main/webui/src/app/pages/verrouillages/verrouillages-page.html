@@ -105,16 +105,20 @@
 
 <mat-card appearance="outlined" class="page-card">
   <mat-card-header>
-    @if (onlyAnimateurs().length > 0) {
+    @if (narrowed()) {
       <h2 mat-card-title #listTitle tabindex="-1" i18n="@@verrouillages.list.titleFiltered">Verrouillages ({{ rows().length }} sur {{ totalCount() }})</h2>
     } @else {
       <h2 mat-card-title #listTitle tabindex="-1" i18n="@@verrouillages.list.title">Verrouillages ({{ rows().length }})</h2>
     }
   </mat-card-header>
-  @if (onlyAnimateurs().length > 0) {
+  @if (narrowed()) {
     <mat-card-content>
       <p class="calendar-meta">
-        <ng-container i18n="@@verrouillages.filter.animateurs">Seuls les verrouillages de ces animateurs sont affichés : {{ onlyAnimateurNames() }}.</ng-container>
+        @if (onlyAnimateurs().length > 0) {
+          <ng-container i18n="@@verrouillages.filter.animateurs">Seuls les verrouillages de ces animateurs sont affichés : {{ onlyAnimateurNames() }}.</ng-container>
+        } @else {
+          <ng-container i18n="@@verrouillages.filter.ids">Seuls les verrouillages signalés sont affichés.</ng-container>
+        }
         <button matButton type="button" (click)="showAll()" i18n="@@verrouillages.filter.showAll">Tout afficher</button>
       </p>
     </mat-card-content>
@@ -122,7 +126,7 @@
   <mat-card-content class="table-wrapper">
     @if (selection.hasSelection()) {
       <app-bulk-actions-bar [count]="selection.count()" [disabled]="editingLocked() || bulkRunning()"
-                            [filtre]="onlyAnimateurs().length > 0" [editable]="false"
+                            [filtre]="narrowed()" [editable]="false"
                             removeLabel="Déverrouiller la sélection" i18n-removeLabel="@@verrouillages.bulk.unlockSelection"
                             removeIcon="lock_open"
                             (remove)="unlockSelection()" (clear)="selection.clear()" />

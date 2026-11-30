@@ -2065,6 +2065,7 @@ service.referentiel.AnimateurCsvMapping.prenom
 service.referentiel.AnimateurCsvMapping.souhaits
 service.referentiel.AnimateurCsvMapping.telephone
 service.referentiel.Avertissement.message
+service.referentiel.Avertissement.targets
 service.referentiel.Avertissement.type
 service.referentiel.CoherenceAnalyzer$EmplacementsManquants.standIds
 service.referentiel.CoherenceAnalyzer$EmplacementsManquants.suggestions
@@ -2173,6 +2174,8 @@ service.referentiel.TypologieItem.label
 service.referentiel.TypologieItem.maxCreneauxParAnimateur
 service.referentiel.TypologieItem.modifieLe
 service.referentiel.TypologieItem.polyvalent
+service.referentiel.WarningTarget.ids
+service.referentiel.WarningTarget.screen
 service.referentiel.WrittenAnimateur.animateur
 service.referentiel.WrittenAnimateur.avertissements
 service.referentiel.WrittenContrainteAdHoc.avertissements

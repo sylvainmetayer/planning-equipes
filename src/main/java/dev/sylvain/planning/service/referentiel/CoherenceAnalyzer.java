@@ -144,31 +144,36 @@ public final class CoherenceAnalyzer {
         List<LocalDate> hors =
                 nouveaux.stream().filter(jour -> !jours.covers(jour)).toList();
         if (!hors.isEmpty()) {
-            avertissements.add(outsideEventWarning(hors, jours));
+            avertissements.add(outsideEventWarning(apres.getId(), hors, jours));
         }
         List<LocalDate> creux = nouveaux.stream()
                 .filter(jours::covers)
                 .filter(jour -> !jours.hasCreneauOn(jour))
                 .toList();
         if (!creux.isEmpty()) {
-            avertissements.add(dayWithoutTimeslotWarning(creux));
+            avertissements.add(dayWithoutTimeslotWarning(apres.getId(), creux));
         }
     }
 
-    private static Avertissement outsideEventWarning(List<LocalDate> hors, JoursEvenement jours) {
+    private static List<String> idsOf(Creneau creneau) {
+        return creneau.getId() == null ? List.of() : List.of(String.valueOf(creneau.getId()));
+    }
+
+    private static Avertissement outsideEventWarning(String animateurId, List<LocalDate> hors, JoursEvenement jours) {
         boolean seul = hors.size() == 1;
-        return new Avertissement(
+        return Avertissement.of(
                 TypeAvertissement.INDISPONIBILITE_HORS_EVENEMENT,
                 (seul ? "Indisponibilité hors de l'événement : " : "Indisponibilités hors de l'événement : ")
                         + citer(hors) + ". L'événement court du " + jours.first() + " au " + jours.last()
                         + " (dates des créneaux de l'édition) : "
                         + (seul ? "ce jour ne recouvre aucun créneau" : "ces jours ne recouvrent aucun créneau")
-                        + " et ne changera rien au planning. La saisie est enregistrée.");
+                        + " et ne changera rien au planning. La saisie est enregistrée.",
+                List.of(animateurId));
     }
 
-    private static Avertissement dayWithoutTimeslotWarning(List<LocalDate> creux) {
+    private static Avertissement dayWithoutTimeslotWarning(String animateurId, List<LocalDate> creux) {
         boolean seul = creux.size() == 1;
-        return new Avertissement(
+        return Avertissement.of(
                 TypeAvertissement.INDISPONIBILITE_JOUR_SANS_CRENEAU,
                 (seul
                                 ? "Indisponibilité sur un jour sans créneau : "
@@ -181,7 +186,8 @@ public final class CoherenceAnalyzer {
                         + (seul ? "l'affichera pas" : "les affichera pas")
                         + ", et la première déclaration de disponibilités appliquée "
                         + (seul ? "l'effacera" : "les effacera")
-                        + ". La saisie est enregistrée.");
+                        + ". La saisie est enregistrée.",
+                List.of(animateurId));
     }
 
     /**
@@ -229,17 +235,19 @@ public final class CoherenceAnalyzer {
         }
         String qui = "L'animateur " + apres.getId();
         if (majorite == null) {
-            return Optional.of(new Avertissement(
+            return Optional.of(Avertissement.of(
                     TypeAvertissement.MINEUR_PENDANT_EVENEMENT,
                     qui + " est mineur pendant tout l'événement (du " + debut + " au " + fin
                             + ") : les règles des jeunes travailleurs s'appliqueront à toutes ses affectations. "
-                            + "Si la date de naissance est une erreur de saisie, corrigez-la."));
+                            + "Si la date de naissance est une erreur de saisie, corrigez-la.",
+                    List.of(apres.getId())));
         }
-        return Optional.of(new Avertissement(
+        return Optional.of(Avertissement.of(
                 TypeAvertissement.MINEUR_PENDANT_EVENEMENT,
                 qui + " est mineur du " + debut + " au " + majorite.minusDays(1) + " et devient majeur le "
                         + majorite + " : les règles des jeunes travailleurs ne s'appliqueront qu'aux créneaux "
-                        + "antérieurs à cette date."));
+                        + "antérieurs à cette date.",
+                List.of(apres.getId())));
     }
 
     /* -------------------------------- Timeslot ------------------------------ */
@@ -272,12 +280,13 @@ public final class CoherenceAnalyzer {
                 .flatMap(List::stream)
                 .toList());
         if (ouverts.isEmpty()) {
-            return List.of(new Avertissement(
+            return List.of(Avertissement.of(
                     TypeAvertissement.CRENEAU_HORS_OUVERTURE_STANDS,
                     "Aucun des " + stands.size() + " stands de l'édition n'est ouvert pendant le créneau "
                             + libelle(creneau) + " : il n'ouvrira aucun siège et le calcul n'y placera personne. "
                             + "Vérifiez les horaires d'ouverture des stands sur cette date. Le créneau est "
-                            + "enregistré."));
+                            + "enregistré.",
+                    idsOf(creneau)));
         }
         int avant = ouverts.get(0)[0];
         int apres = duree - ouverts.get(ouverts.size() - 1)[1];
@@ -292,11 +301,12 @@ public final class CoherenceAnalyzer {
         if (debordements.isEmpty()) {
             return List.of();
         }
-        return List.of(new Avertissement(
+        return List.of(Avertissement.of(
                 TypeAvertissement.CRENEAU_DEBORDE_OUVERTURE_STANDS,
                 "Le créneau " + libelle(creneau) + " déborde l'amplitude d'ouverture de tous les stands : aucun "
                         + "n'est ouvert " + String.join(" ni ", debordements)
-                        + ". Personne ne pourra être placé sur ces minutes. Le créneau est enregistré."));
+                        + ". Personne ne pourra être placé sur ces minutes. Le créneau est enregistré.",
+                idsOf(creneau)));
     }
 
     /* --------------------------------- Stand -------------------------------- */
@@ -349,12 +359,13 @@ public final class CoherenceAnalyzer {
                 .forEach(horsEvenement::add);
         if (!horsEvenement.isEmpty()) {
             List<LocalDate> triees = horsEvenement.stream().distinct().sorted().toList();
-            avertissements.add(new Avertissement(
+            avertissements.add(Avertissement.of(
                     TypeAvertissement.STAND_EXCEPTION_HORS_EVENEMENT,
                     STAND_PREFIX + standLabel(apres) + " porte " + horsEvenement.size() + " exception(s) datée(s) hors "
                             + "des jours de l'événement (" + jours.first() + " → " + jours.last() + "), sur "
                             + triees.size() + " date(s) : " + citer(triees)
-                            + ". Aucun créneau ne les lira. Le stand est enregistré."));
+                            + ". Aucun créneau ne les lira. Le stand est enregistré.",
+                    List.of(apres.getId())));
         }
 
         List<OuvertureStandsAnalyzer.Anomaly> sansEffet =
@@ -372,22 +383,24 @@ public final class CoherenceAnalyzer {
             OuvertureStandsAnalyzer.Anomaly premiere = sansEffet.stream()
                     .min(Comparator.comparing(anomalie -> anomalie.date() != null ? anomalie.date() : LocalDate.MIN))
                     .orElse(sansEffet.get(0));
-            avertissements.add(new Avertissement(
+            avertissements.add(Avertissement.of(
                     TypeAvertissement.STAND_FENETRE_SANS_EFFET,
                     STAND_PREFIX + standLabel(apres) + " a " + sansEffet.size() + " fenêtre(s) qui ne recoupent aucun "
                             + "créneau de leur jour : " + citer(joursConcernes) + ". Par exemple le "
                             + premiere.date() + ", " + premiere.message()
-                            + " Vérifiez les heures saisies contre la grille de créneaux. Le stand est enregistré."));
+                            + " Vérifiez les heures saisies contre la grille de créneaux. Le stand est enregistré.",
+                    List.of(apres.getId())));
         }
 
         boolean ouvertQuelquePart = creneaux.stream()
                 .anyMatch(creneau -> !creneau.segmentsOuvertsMinutes(apres).isEmpty());
         if (!ouvertQuelquePart) {
-            avertissements.add(new Avertissement(
+            avertissements.add(Avertissement.of(
                     TypeAvertissement.STAND_JAMAIS_OUVERT,
                     STAND_PREFIX + standLabel(apres) + " n'est ouvert sur aucun des " + creneaux.size()
                             + " créneaux de l'édition : il n'ouvrira aucun siège et le calcul n'y placera personne. "
-                            + "Le stand est enregistré."));
+                            + "Le stand est enregistré.",
+                    List.of(apres.getId())));
         }
         return List.copyOf(avertissements);
     }
@@ -517,10 +530,11 @@ public final class CoherenceAnalyzer {
             return List.of();
         }
         return suggestion(apres, others).stream()
-                .map(suggestion -> new Avertissement(
+                .map(suggestion -> Avertissement.of(
                         TypeAvertissement.STAND_SANS_EMPLACEMENT,
                         STAND_PREFIX + standLabel(apres) + " n'a pas de lieu : " + suggestion.raison()
-                                + ". Rattacher celui-ci aussi ? Le stand est enregistré."))
+                                + ". Rattacher celui-ci aussi ? Le stand est enregistré.",
+                        List.of(apres.getId())))
                 .toList();
     }
 
@@ -671,13 +685,14 @@ public final class CoherenceAnalyzer {
         if (regles.isEmpty()) {
             return List.of();
         }
-        return List.of(new Avertissement(
+        return List.of(Avertissement.of(
                 TypeAvertissement.VERROUILLAGE_SUR_VIOLATION_DURE,
                 "Le verrouillage " + verrouillage.getId() + " fige au moins " + places + " situation(s) qui "
                         + (places == 1 ? "casse" : "cassent") + " déjà une règle obligatoire ("
                         + String.join(", ", regles)
                         + "). Un verrou n'exempte pas de ces règles : le prochain calcul les comptera toujours, "
-                        + "et ces écarts resteront comptés tant que le verrou tient. Le verrouillage est enregistré."));
+                        + "et ces écarts resteront comptés tant que le verrou tient. Le verrouillage est enregistré.",
+                List.of(verrouillage.getId())));
     }
 
     /**
@@ -747,12 +762,13 @@ public final class CoherenceAnalyzer {
         if (divergents.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new Avertissement(
+        return Optional.of(Avertissement.of(
                 TypeAvertissement.ARRIVEE_GROUPEE_JOURS_DIVERGENTS,
                 "Les animateurs " + String.join(", ", membres) + " de l'arrivée groupée " + contrainte.getId()
                         + " n'ont pas déclaré les mêmes jours d'indisponibilité (" + divergents.size()
                         + " jour(s), dont le " + divergents.get(0)
-                        + ") : ces jours-là, le groupe ne pourra pas arriver ensemble."));
+                        + ") : ces jours-là, le groupe ne pourra pas arriver ensemble.",
+                membres));
     }
 
     /* ------------------------------ Typologie ------------------------------ */

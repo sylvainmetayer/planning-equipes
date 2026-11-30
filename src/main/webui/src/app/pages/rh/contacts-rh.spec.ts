@@ -66,7 +66,11 @@ describe('ContactsRh', () => {
       Promise.resolve({
         contacts: {},
         avertissements: [
-          { type: 'MINEUR_SANS_REPRESENTANT', message: "L'animateur B1 est mineur" },
+          {
+            type: 'MINEUR_SANS_REPRESENTANT',
+            message: "L'animateur B1 est mineur",
+            targets: [{ screen: 'ANIMATEURS', ids: ['B1'] }],
+          },
         ],
       }),
     );
@@ -89,6 +93,8 @@ describe('ContactsRh', () => {
     const notification = notifications.notify.mock.calls[0][0];
     expect(notification.variant).toBe('warning');
     expect(notification.messageJournal).toBe('');
+    // /animateurs is closed to the HR account: no link out of this screen.
+    expect(notification.lien).toBeUndefined();
   });
 
   it('tells a refusal and keeps the form open', async () => {

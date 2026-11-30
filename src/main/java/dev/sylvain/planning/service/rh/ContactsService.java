@@ -122,7 +122,8 @@ public class ContactsService {
         ContactsAnimateur stored = contacts.stamped(repository.replace(animateurId, contacts));
         List<Avertissement> warnings = new ArrayList<>();
         if (representativeExpected(animateur) && !stored.hasRepresentative()) {
-            warnings.add(new Avertissement(TypeAvertissement.MINEUR_SANS_REPRESENTANT, warningMinor));
+            warnings.add(
+                    Avertissement.of(TypeAvertissement.MINEUR_SANS_REPRESENTANT, warningMinor, List.of(animateurId)));
         }
         return new Saved(stored, warnings);
     }

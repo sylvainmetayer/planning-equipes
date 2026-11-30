@@ -12,7 +12,10 @@ POST /api/animateurs  →  200
   "animateur": { "id": "A12", "prenom": "…", … },
   "avertissements": [
     { "type": "MINEUR_PENDANT_EVENEMENT",
-      "message": "L'animateur A12 est mineur du 2026-07-08 au 2026-07-08 et devient majeur le 2026-07-09 …" }
+      "message": "L'animateur A12 est mineur du 2026-07-08 au 2026-07-08 et devient majeur le 2026-07-09 …",
+      "targets": [ { "screen": "STANDS_RESERVE_MAJEURS", "ids": [] },
+                   { "screen": "VERROUILLAGES_ANIMATEURS", "ids": ["A12"] },
+                   { "screen": "ANIMATEURS", "ids": ["A12"] } ] }
   ]
 }
 ```
@@ -35,6 +38,10 @@ Cinq ressources répondent ainsi : animateurs, créneaux et stands (`POST` et `P
 | `STAND_SANS_EMPLACEMENT` | Le stand n'a pas d'emplacement alors que ses voisins en partagent un : même racine de nom (« Buvette 3 », « Buvette B »), à défaut mêmes typologies ; il faut au moins deux voisins placés et un emplacement tenu par plus de la moitié. Émis seulement quand l'écriture change l'emplacement, le nom ou les typologies, jamais sur une édition sans emplacement. Une suggestion, jamais une écriture (`GET /api/stands/suggestions-emplacement` donne la même lecture pour toute l'édition). |
 | `ARRIVEE_GROUPEE_JOURS_DIVERGENTS` | Les membres d'une arrivée groupée n'ont pas les mêmes jours d'indisponibilité : ces jours-là, le groupe ne peut pas arriver ensemble ([exceptions ad hoc](exceptions-ad-hoc.md)). |
 | `VERROUILLAGE_SUR_VIOLATION_DURE` | Le verrou fige des situations qui cassent déjà une règle dure dans la dernière analyse. Écrit quand même : un verrou fige sans exempter ([ADR 0003](repo:docs/decisions/0003-verrouillage-par-pin-natif.md)). Rien n'est dit sur une édition qu'aucune résolution n'a analysée. |
+
+## Où mène un avertissement
+
+`type` est le code stable. `targets` dit où regarder, en écrans typés et en identifiants de lignes, jamais en phrase à analyser : l'IHM en fait un lien « Aller à… » qui ouvre l'écran filtré sur la ligne, et n'écrit rien à la place de l'utilisateur. Chaque type a au moins une cible (`ANIMATEURS`, `STAND`, `CRENEAUX`, `STANDS_RESERVE_MAJEURS`, `VERROUILLAGES`, `VERROUILLAGES_ANIMATEURS`) ; `MINEUR_PENDANT_EVENEMENT` mène aux stands réservés aux majeurs, aux verrouillages qui nomment la personne et à sa fiche. Les cibles ne portent que des identifiants, et les outils MCP ne reçoivent que le code ([codes d'avertissement](mcp-outils.md)).
 
 ## Seul ce que l'écriture change est signalé
 

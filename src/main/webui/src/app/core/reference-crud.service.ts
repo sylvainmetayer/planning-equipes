@@ -6,6 +6,7 @@ import { ApiError, SessionExpireeError } from './api.service';
 import { Avertissement, estJournalisable } from './models';
 import { LienNotification, NotificationService, NotifyOptions } from './notification.service';
 import { IMPORTED_IDS_PARAM } from './imported-rows';
+import { linkOptionsOf } from './warning-links';
 import { PlanningResolutionStore } from './planning-resolution.store';
 import { BulkResult, RecordId, ReferenceDataStore, SaveResult } from './reference-data.store';
 import { ReferenceUsageService } from './reference-usage.service';
@@ -209,11 +210,13 @@ export class ReferenceCrudService {
           timeout: 0,
           // The dates to check live on the record just saved: one click
           // reopens it, instead of a search through the list behind the snack.
+          // Where the server says to look into each one when it says so.
           lien: {
             route: ROUTE_PAR_RESSOURCE[resource] ?? `/${resource}`,
             queryParams: { edit: String(identifiant) },
             libelle: $localize`:@@crud.voirFiche:Voir la fiche`,
           },
+          ...linkOptionsOf(avertissements),
         });
         return true;
       }
@@ -524,6 +527,7 @@ export function bulkNotifications(
         messageJournal: detailler(result.avertissements.filter(estJournalisable)),
         variant: 'warning',
         timeout: 0,
+        ...linkOptionsOf(result.avertissements),
       },
     ];
   }

@@ -14,6 +14,7 @@ import { LienNotification } from '../core/notification.service';
 export interface NotificationSnackData {
   message: string;
   lien: LienNotification;
+  autresLiens?: LienNotification[];
 }
 
 /**
@@ -29,9 +30,14 @@ export interface NotificationSnackData {
   template: `
     <span matSnackBarLabel>{{ data.message }}</span>
     <span matSnackBarActions>
-      <button matButton matSnackBarAction type="button" (click)="follow()">
+      <button matButton matSnackBarAction type="button" (click)="follow(data.lien)">
         {{ data.lien.libelle }}
       </button>
+      @for (autre of data.autresLiens ?? []; track autre.libelle) {
+        <button matButton matSnackBarAction type="button" (click)="follow(autre)">
+          {{ autre.libelle }}
+        </button>
+      }
       <button matButton matSnackBarAction type="button" (click)="ref.dismiss()" i18n="@@notification.close">
         Fermer
       </button>
@@ -46,8 +52,8 @@ export class NotificationSnack {
   private readonly router = inject(Router, { optional: true });
 
   /** The link is the action: pressing it goes there, and the bar closes with it. */
-  protected follow(): void {
-    const { route, queryParams } = this.data.lien;
+  protected follow(lien: LienNotification): void {
+    const { route, queryParams } = lien;
     this.ref.dismiss();
     void this.router?.navigate([route], { queryParams });
   }

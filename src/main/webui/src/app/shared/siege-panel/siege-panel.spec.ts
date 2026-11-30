@@ -479,6 +479,7 @@ describe('SeatPanel', () => {
       {
         type: 'VERROUILLAGE_SUR_VIOLATION_DURE',
         message: 'Un siège gelé casse une règle obligatoire.',
+        targets: [],
       },
     ]);
     const root = await mount('P1');
