@@ -28,15 +28,15 @@ export function buildGettingStartedSections(): HelpSection[] {
           kind: 'steps',
           items: [
             $localize`:@@aide.start.step1:Choisir ou créer l'édition. Rien ne circule d'une édition à l'autre. Seule l'édition active publie, écrit aux animateurs et ouvre leur espace : activez-la sur la page Éditions avant d'ouvrir la collecte.`,
-            $localize`:@@aide.start.step2.fichiers:Saisir les référentiels dans l'ordre du groupe Préparer : typologies, créneaux (c'est là que l'édition prend ses dates), lieux, stands, animateurs. Les animateurs s'importent aussi depuis un fichier CSV ou un collage de tableur, par le bouton « Importer » de leur écran ou par la page Fichiers ; un scénario YAML remplace l'étape entière et reprend tout le reste (typologies, lieux, stands et leurs horaires, créneaux).`,
+            $localize`:@@aide.start.step2.fichiers:Saisir les référentiels dans l'ordre du menu Préparer : typologies, lieux et stands, puis le calendrier (c'est là que l'édition prend ses dates), puis les animateurs. Les animateurs s'importent aussi depuis un fichier CSV ou un collage de tableur, par le bouton « Importer » de leur écran ou par la page Fichiers ; un scénario YAML remplace l'étape entière et reprend tout le reste (typologies, lieux, stands et leurs horaires, créneaux).`,
             $localize`:@@aide.start.step3:Ouvrir la collecte des disponibilités, case « prévenir » cochée : chacun reçoit le lien de son espace et y déclare ses absences et ses souhaits. Les fiches animateurs et les créneaux doivent donc déjà exister.`,
             $localize`:@@aide.start.step4:Appliquer ou refuser les déclarations reçues, puis fermer la collecte.`,
             $localize`:@@aide.start.step5:Vérifier les ouvertures des stands, puis le besoin en animateurs. Ces deux écrans répondent avant tout calcul.`,
             $localize`:@@aide.start.step6:Si vos journées ne sont décrites que par une amplitude d'ouverture, générer le découpage en vacations. Avec des gabarits, la grille est déjà prête.`,
-            $localize`:@@aide.start.step7:Lancer une résolution courte, lire la page Problèmes, corriger, puis relancer sur une durée longue. Ne changez qu'une chose à la fois entre deux essais.`,
+            $localize`:@@aide.start.step7:Lancer une résolution courte, lire l'onglet Problèmes du Diagnostic, corriger, puis relancer sur une durée longue. Ne changez qu'une chose à la fois entre deux essais.`,
             $localize`:@@aide.start.step8:Publier : seules les personnes dont l'emploi du temps a changé reçoivent un message. C'est aussi le seul moment où les agendas abonnés bougent.`,
             $localize`:@@aide.start.step9:Suivre les accusés de réception sur la page Animateurs : les envois de nuit de l'édition active relancent une fois les silencieux, et « Relancer » le fait à la main.`,
-            $localize`:@@aide.start.step10:Vérifier que la foire au planning est ouverte (elle l'est par défaut), puis la fermer quand le planning est figé. Le jour même, le mode jour J prend le relais.`,
+            $localize`:@@aide.start.step10:Vérifier que la foire au planning est ouverte (elle l'est par défaut), puis la fermer quand le planning est figé. Le jour même, l'écran Aujourd'hui prend le relais.`,
           ],
         },
         {
@@ -53,7 +53,7 @@ export function buildGettingStartedSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. La dernière résolution s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · places vides · absents · échanges à arbitrer ») et ouvre le mode jour J ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » vient en tête : importer un fichier, saisir à la main, repartir d'une autre édition (s'il en existe une) ou charger un exemple.`,
+          text: $localize`:@@aide.start.accueil.phases:La page d'accueil change selon la phase de l'édition. Pendant la préparation, elle reprend ces étapes en checklist : chaque ligne dit où vous en êtes, avec le chiffre qui compte et un lien vers l'écran qui fait avancer. La dernière résolution s'y lit en phrases, et la phase de l'édition y est rappelée, avec ses boutons pour la changer. Du premier au dernier jour de l'événement, la première ligne est celle du jour (« Aujourd'hui — J5 · stands ouverts · places vides · absents · échanges à arbitrer ») et ouvre l'écran Aujourd'hui ; « Afficher sur la TV » mène à l'affichage mural, et la checklist se déplie à la demande. Une fois l'événement passé, l'archive vient en tête. Sur une édition vide, un bloc « Démarrer » vient en tête : importer un fichier, saisir à la main, repartir d'une autre édition (s'il en existe une) ou charger un exemple.`,
         },
         {
           kind: 'paragraph',
@@ -90,6 +90,100 @@ export function buildGettingStartedSections(): HelpSection[] {
         { route: '/echanges', label: $localize`:@@nav.link.echanges:Échanges` },
         { route: '/parametres', label: $localize`:@@nav.link.parametres:Paramètres` },
       ],
+    },
+    {
+      id: 'mots-de-l-application',
+      icon: 'menu_book',
+      title: $localize`:@@aide.mots.title:Les mots de l'application`,
+      summary: $localize`:@@aide.mots.summary:Chaque mot des écrans, défini en une phrase.`,
+      blocks: [
+        {
+          kind: 'definitions',
+          items: [
+            {
+              term: $localize`:@@aide.mots.edition.terme:Édition`,
+              text: $localize`:@@aide.mots.edition.def:Une occurrence de l'événement (« Année 2026 ») avec ses stands, son équipe et son planning ; les éditions ne se mélangent jamais.`,
+            },
+            {
+              term: $localize`:@@aide.mots.phase.terme:Phase`,
+              text: $localize`:@@aide.mots.phase.def:L'étape où en est l'édition (En préparation, Prêt à calculer, Publiée, Terminée), qui décide ce qui est figé.`,
+            },
+            {
+              term: $localize`:@@aide.mots.fige.terme:Figé`,
+              text: $localize`:@@aide.mots.fige.def:Se dit d'un référentiel que la phase bloque : ses stands, créneaux, typologies ou lieux ne se modifient plus tant qu'on ne le débloque pas.`,
+            },
+            {
+              term: $localize`:@@aide.mots.typologie.terme:Typologie`,
+              text: $localize`:@@aide.mots.typologie.def:Une famille de jeux ou d'activités : un stand en propose, un animateur en maîtrise.`,
+            },
+            {
+              term: $localize`:@@aide.mots.polyvalent.terme:Polyvalent`,
+              text: $localize`:@@aide.mots.polyvalent.def:Un animateur qui détient la typologie polyvalente : il peut tenir n'importe quel stand, en renfort.`,
+            },
+            {
+              term: $localize`:@@aide.mots.lieu.terme:Lieu`,
+              text: $localize`:@@aide.mots.lieu.def:L'endroit, placé sur la carte, où se tient un stand.`,
+            },
+            {
+              term: $localize`:@@aide.mots.creneau.terme:Créneau, vacation`,
+              text: $localize`:@@aide.mots.creneau.def:Un créneau est une tranche horaire d'une journée ; une vacation est une tranche de travail réelle d'une personne sur un stand.`,
+            },
+            {
+              term: $localize`:@@aide.mots.gabarit.terme:Gabarit`,
+              text: $localize`:@@aide.mots.gabarit.def:Le modèle des créneaux d'une journée type, posé sur des dates du calendrier pour générer leurs créneaux.`,
+            },
+            {
+              term: $localize`:@@aide.mots.siege.terme:Siège`,
+              text: $localize`:@@aide.mots.siege.def:Une personne à trouver pour un stand sur un créneau : un stand qui demande trois animateurs a trois sièges.`,
+            },
+            {
+              term: $localize`:@@aide.mots.calcul.terme:Calcul`,
+              text: $localize`:@@aide.mots.calcul.def:La recherche automatique du planning, lancée depuis Planning, onglet Calculer.`,
+            },
+            {
+              term: $localize`:@@aide.mots.recalcul.terme:Recalcul partiel`,
+              text: $localize`:@@aide.mots.recalcul.def:Un calcul qui garde le planning en place et ne refait que ce qu'un changement a cassé : « Corriger après un changement ».`,
+            },
+            {
+              term: $localize`:@@aide.mots.obligatoire.terme:Règle obligatoire`,
+              text: $localize`:@@aide.mots.obligatoire.def:Une règle que le planning ne peut jamais enfreindre (règles légales, mineurs, indisponibilités) ; les autres sont des préférences, que le calcul respecte au mieux.`,
+            },
+            {
+              term: $localize`:@@aide.mots.ecart.terme:Écart`,
+              text: $localize`:@@aide.mots.ecart.def:Une fois où le planning ne respecte pas une règle ; le Diagnostic les compte règle par règle.`,
+            },
+            {
+              term: $localize`:@@aide.mots.score.terme:Score`,
+              text: $localize`:@@aide.mots.score.def:Le bilan d'un planning en trois niveaux (les règles obligatoires, les sièges vides, puis la qualité), que l'application traduit toujours en phrases.`,
+            },
+            {
+              term: $localize`:@@aide.mots.plancher.terme:Plancher`,
+              text: $localize`:@@aide.mots.plancher.def:La part d'une règle qu'aucun calcul ne peut améliorer, parce qu'une donnée manque.`,
+            },
+            {
+              term: $localize`:@@aide.mots.verrou.terme:Verrou`,
+              text: $localize`:@@aide.mots.verrou.def:Ce qu'un calcul a placé pour une personne, un stand ou une journée, et qu'aucun calcul suivant ne touchera plus ; ils se listent dans Règles du planning, onglet Verrouillages.`,
+            },
+            {
+              term: $localize`:@@aide.mots.relue.terme:Relue, figée`,
+              text: $localize`:@@aide.mots.relue.def:L'état d'une journée après relecture : « Relue » quand vous l'avez vérifiée, « Figée » quand vous l'avez aussi verrouillée, ce qui pose un verrou de journée.`,
+            },
+            {
+              term: $localize`:@@aide.mots.ajustement.terme:Ajustement manuel`,
+              text: $localize`:@@aide.mots.ajustement.def:Une exception posée à la main sur qui travaille avec qui : deux personnes à séparer, une paire à rapprocher, un groupe qui arrive ensemble.`,
+            },
+            {
+              term: $localize`:@@aide.mots.consigne.terme:Consigne`,
+              text: $localize`:@@aide.mots.consigne.def:Une fermeture imposée de l'extérieur (un arrêté, une canicule), appliquée à tous les stands pour une date.`,
+            },
+            {
+              term: $localize`:@@aide.mots.version.terme:Version`,
+              text: $localize`:@@aide.mots.version.def:Une copie du planning mise de côté (à la main, avant un calcul ou à la publication), qu'on peut remettre en place.`,
+            },
+          ],
+        },
+      ],
+      links: [{ route: '/', label: $localize`:@@nav.link.accueil:État de l'édition` }],
     },
   ];
 }

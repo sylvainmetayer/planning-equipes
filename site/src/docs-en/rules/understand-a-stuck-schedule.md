@@ -11,7 +11,7 @@ Everything is read in *Diagnostic* (menu entry) and, for the summary, at the top
 
 ## Read the assessment in a few sentences
 
-The score is told without technical vocabulary: the hard rules met or not, the seats left empty (and the day with the most), the two or three rules that weigh on the organisation, what comes from missing data (the floor, see [Tune the planning rules](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), the manual adjustments involved and, right after a solve, what changed compared with the previous plan. Each rule and each day cited leads to its row; no person is named.
+The score is told without technical vocabulary: the mandatory rules met or not, the seats left empty (and the day with the most), the two or three rules that weigh on the organisation, what comes from missing data (the floor, see [Tune the planning rules](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), the manual adjustments involved and, right after a solve, what changed compared with the previous plan. Each rule and each day cited leads to its row; no person is named.
 
 ## Find what blocks: the Problems tab
 
@@ -45,4 +45,4 @@ The *Meals and breaks* tab says where the legal breaks and the meals of a given 
 
 ## When a solve degrades the plan
 
-The previous score is shown next to the new one. If the new plan is worse without any hard rule being broken, the screen says so and offers to go back to the previous plan ([versions](calculer-planning.md#garder-des-versions-du-plan)). Who did what is found in [the action history](comptes-et-droits.md#lire-lhistorique-des-actions).
+The previous score is shown next to the new one. If the new plan is worse without any mandatory rule being broken, the screen says so and offers to go back to the previous plan ([versions](calculer-planning.md#garder-des-versions-du-plan)). Who did what is found in [the action history](comptes-et-droits.md#lire-lhistorique-des-actions).

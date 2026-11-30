@@ -3,7 +3,7 @@
   <mat-card appearance="outlined" class="page-card">
     <mat-card-header>
       <h2 mat-card-title i18n="@@solverBudget.title">Budget de calcul</h2>
-      <mat-card-subtitle i18n="@@solverBudget.instanceNote">Le même pour toutes les éditions : l'exploitant le règle sur le serveur (SOLVER_SECONDS_LIMIT, SOLVER_UNIMPROVED_SECONDS_LIMIT).</mat-card-subtitle>
+      <mat-card-subtitle i18n="@@solverBudget.instanceNote">Le même pour toutes les éditions : l'exploitant le règle sur le serveur.</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       @if (budgetText()) {
@@ -23,7 +23,7 @@
         <p class="calendar-meta" i18n="@@parametres.mailFin.destinataire">Destinataire : {{ adresse }}</p>
       } @else {
         <p class="locked-hint" i18n="@@parametres.mailFin.sansAdresse">
-          Aucune adresse administrateur n'est configurée (variable MAIL_ADMIN) : aucun e-mail ne peut partir.
+          Aucune adresse administrateur n'est configurée sur le serveur : aucun e-mail ne peut partir.
         </p>
       }
     </mat-card-content>

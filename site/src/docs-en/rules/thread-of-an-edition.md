@@ -38,7 +38,7 @@ The home screen takes the shape of the moment. **During preparation**, it is a l
 
 At the top of the home screen, "To handle today" gathers what awaits a decision that day: availability declarations, swaps to rule on (flagged once past the configured age), unreviewed days of the coming week, silent people to remind, data modified since the solve, people to notify, and what could not go out as long as the cause remains (a day-before reminder to a fiche still without an address, a reminder to someone still silent, a failed night backup, a published schedule whose sending failed). Each line opens the screen with its filter set.
 
-The bell in the toolbar opens this area, which ends with **a single feed of alerts and messages**: the plan's alerts (night sends, weather alert, people to notify after a removed exclusion), blockers (the hard rules the last solve could not keep, with a link to Diagnostic › Problems), referential coherence anomalies and the history of the application's messages. It is sorted from most serious to most recent, and a filter by type, kept in the address, narrows it.
+The bell in the toolbar opens this area, which ends with **a single feed of alerts and messages**: the plan's alerts (night sends, weather alert, people to notify after a removed exclusion), blockers (the mandatory rules the last solve could not keep, with a link to Diagnostic › Problems), referential coherence anomalies and the history of the application's messages. It is sorted from most serious to most recent, and a filter by type, kept in the address, narrows it.
 
 ## Who uses it
 
@@ -55,18 +55,26 @@ The last two accounts are granted in [Manage accounts and rights](comptes-et-dro
 
 | Word | What it means |
 | --- | --- |
-| Edition | One occurrence of the event ("Year 2026"): its stands, its team, its schedule. Editions never mix |
-| Timeslot, shift | A time slice of a day; a shift is an actual slice of work on a stand |
+| Edition | One occurrence of the event ("Year 2026") with its stands, its team and its schedule; editions never mix |
+| Phase | The step the edition has reached (Preparation, Ready to compute, Published, Finished), which decides what is frozen |
+| Frozen | Said of a referential the phase blocks: its stands, timeslots, game categories or locations can no longer be changed until it is unblocked |
+| Game category | A family of games or activities: a stand offers some, a staff member masters some |
+| All-rounder | A staff member holding the all-rounder category: they can work any stand, as a reinforcement |
+| Location | The place, set on the map, where a stand stands |
+| Timeslot, shift | A timeslot is a time slice of a day; a shift is an actual slice of work of one person on a stand |
+| Template | The model of the timeslots of a typical day, laid on dates of the calendar to generate their timeslots |
 | Seat | A person to find for a stand on a timeslot: a stand that needs three staff members has three seats |
-| Solver | The name of the screen that starts the **automatic solve** of the schedule; "resolution" means a solve |
-| Hard rule | A rule the schedule must never break (legal rules, minors, an unavailability). The other rules are preferences: the solve does its best |
-| Score | A schedule's balance sheet on three levels: the hard rules, the seats left empty, then quality (fairness, wishes, continuity). The application always turns it into sentences |
-| Floor | The part of a rule that no solve can improve, because data is missing |
-| Partial re-solve | A solve that keeps the schedule in place and redoes only what a change broke |
-| Lock | The schedule of a person, a stand or a day, which no solve will touch any more |
-| Manual adjustment | An exception set by hand: two people not to be put together, a pair to favour, a carpool |
-| Consigne | A closure imposed from outside (a prefectoral order, a heatwave) applied to all stands for a few dates |
-| Version | A copy of the schedule set aside (by hand, before a solve or at publication), which you can put back in place |
+| Calculation | The automatic search for the schedule, started from *Planning*, *Calculate* tab |
+| Partial recalculation | A calculation that keeps the schedule in place and redoes only what a change broke: "Fix after a change" |
+| Mandatory rule | A rule the schedule can never break (legal rules, minors, unavailability); the others are preferences, which the calculation honours as best it can |
+| Breach | One time the schedule does not respect a rule; the *Diagnostic* counts them rule by rule |
+| Score | A schedule's balance sheet on three levels (the mandatory rules, the empty seats, then quality), which the application always turns into sentences |
+| Floor | The part of a rule that no calculation can improve, because data is missing |
+| Lock | What a calculation placed for a person, a stand or a day, which no later calculation will touch; they are listed in *Planning rules*, *Locks* tab |
+| Reviewed, frozen | The state of a day after review: "Reviewed" once you have checked it, "Frozen" once you have also locked it, which sets a day lock |
+| Manual adjustment | An exception set by hand on who works with whom: two people to keep apart, a pair to bring together, a group arriving together |
+| Consigne | A closure imposed from outside (an order, a heatwave), applied to every stand for a date |
+| Version | A copy of the schedule set aside (by hand, before a calculation or at publication), which you can put back in place |
 
 ## What it does not do
 

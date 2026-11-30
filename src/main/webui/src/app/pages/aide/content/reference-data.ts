@@ -158,7 +158,7 @@ export function buildReferenceDataSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.data.ordre:Les référentiels se remplissent dans un ordre : les typologies d'abord, puis les créneaux qui donnent ses dates à l'édition, les stands qui proposent les typologies et ouvrent sur les créneaux, et les animateurs en dernier. Un tableau vide le rappelle, mène à l'étape précédente quand elle manque, et, sur une édition encore vide, propose « Charger un exemple ».`,
+          text: $localize`:@@aide.data.ordre:Les référentiels se remplissent dans l'ordre du menu Préparer : les typologies et les stands qui les proposent, puis le calendrier, dont les créneaux se génèrent depuis les horaires des stands, et les animateurs en dernier. Un tableau vide le rappelle, mène à la première étape qui manque, et, sur une édition encore vide, propose « Charger un exemple ».`,
         },
         {
           kind: 'paragraph',
@@ -254,7 +254,7 @@ export function buildReferenceDataSections(): HelpSection[] {
     {
       id: 'horaires-des-stands',
       icon: 'storefront',
-      title: $localize`:@@aide.ouvertures.title:Horaires des stands`,
+      title: $localize`:@@aide.ouvertures.title:Ouvertures des stands`,
       summary: $localize`:@@aide.ouvertures.resume:Le modèle récurrent et les plages datées d'un stand se lisent et se saisissent sur sa fiche.`,
       blocks: [
         {
@@ -263,7 +263,7 @@ export function buildReferenceDataSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.ouvertures.lecture:Le nombre de jours ouverts et de postes d'un stand s'affiche en tête de sa fiche, avant toute résolution. Un stand jamais ouvert, une fenêtre hors de tout créneau ou un segment trop court pour valoir une vacation sont comptés sur l'accueil (ligne « Horaires des stands ») et dans le contrôle du Calendrier. Un stand dont personne ne doit s'occuper à une heure donnée se déclare fermé, jamais à effectif zéro.`,
+          text: $localize`:@@aide.ouvertures.lecture:Le nombre de jours ouverts et de postes d'un stand s'affiche en tête de sa fiche, avant toute résolution. Un stand jamais ouvert, une fenêtre hors de tout créneau ou un segment trop court pour valoir une vacation sont comptés sur l'accueil (ligne « Ouvertures des stands ») et dans le contrôle du Calendrier. Un stand dont personne ne doit s'occuper à une heure donnée se déclare fermé, jamais à effectif zéro.`,
         },
       ],
       links: [

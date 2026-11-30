@@ -10,7 +10,7 @@ Le calcul affecte les animateurs aux places à pourvoir sous trois niveaux d'exi
 
 Dès qu'un plan existe, calculé ou importé, l'onglet s'ouvre aussi sur l'avancement de la relecture (journées relues ou figées, voir [Relire et retoucher le planning](relire-et-retoucher.md#changer-létat-dune-journée)). L'écran dit ce que le calcul prendra en compte : les verrouillages, les ajustements manuels, les consignes et leurs dates, les règles désactivées, les modifications faites depuis la dernière résolution, et les déclarations de disponibilité encore en attente, que le calcul **ne verra pas** tant qu'elles ne sont pas appliquées. Les deux boutons de lancement ouvrent l'onglet, avant ce récapitulatif ; un compteur à zéro n'est pas affiché, et quand tout est à zéro une phrase le dit. Chaque compteur mène à l'écran qui le liste ; seules les actions qui changent ce que le calcul reçoit sont comptées (un envoi ou un export ne périme rien).
 
-Si des exceptions posées à la main se contredisent, ou si un plafond de jours d'affilée ne peut pas tenir, « Calculer » demande confirmation avant de dépenser du temps sur un problème qui finira par enfreindre une règle impérative. Le manque de monde ne demande rien : le calcul l'atténue encore.
+Si des exceptions posées à la main se contredisent, ou si un plafond de jours d'affilée ne peut pas tenir, « Calculer » demande confirmation avant de dépenser du temps sur un problème qui finira par enfreindre une règle obligatoire. Le manque de monde ne demande rien : le calcul l'atténue encore.
 
 ## Choisir comment lancer
 
@@ -25,8 +25,8 @@ Deux boutons, chacun avec sa phrase sur la page, qui annonce d'où partira le pr
 
 ## Suivre le calcul
 
-- **La courbe de score en direct.** Les trois niveaux de la note (règles impératives, places à pourvoir, qualité) se tracent pendant la résolution, chacun à sa propre échelle : vous voyez quand le calcul plafonne et pouvez l'arrêter à propos.
-- **Plan faisable depuis…** Dès que le calcul tient un planning faisable (toutes les places pourvues, toutes les règles impératives tenues), la page le dit et compte depuis combien de temps ; la suite n'améliore plus que la qualité. « Arrêter et garder ce plan » enregistre ce planning sans attendre la fin du budget.
+- **La courbe de score en direct.** Les trois niveaux de la note (règles obligatoires, places à pourvoir, qualité) se tracent pendant la résolution, chacun à sa propre échelle : vous voyez quand le calcul plafonne et pouvez l'arrêter à propos.
+- **Plan faisable depuis…** Dès que le calcul tient un planning faisable (toutes les places pourvues, toutes les règles obligatoires tenues), la page le dit et compte depuis combien de temps ; la suite n'améliore plus que la qualité. « Arrêter et garder ce plan » enregistre ce planning sans attendre la fin du budget.
 - **La file d'attente.** Vous pouvez planifier une résolution derrière celle qui tourne : elle démarre d'elle-même. La file est **en mémoire** : un redémarrage du serveur perd les résolutions planifiées comme celle qui était en cours, signalées comme interrompues ; relancez-les. Un calcul planifié depuis votre navigateur qui quitte la file sans avoir démarré est signalé, avec le bouton pour le planifier de nouveau.
 - **Qui l'a lancé, qui l'a arrêté.** Le calcul en cours, le résultat du dernier calcul et la notification de fin nomment le compte qui l'a lancé et celui qui l'a arrêté, avec l'heure de l'arrêt. Un calcul d'une édition hors de vos droits n'est jamais nommé : l'écran dit seulement qu'un calcul occupe le moteur pour une autre édition, et vos saisies restent ouvertes. Pendant un calcul de votre édition, la saisie est suspendue.
 - **Un serveur qui ne répond plus.** Au bout de quarante-cinq secondes de silence, l'écran le dit et fige la barre ; l'issue du calcul s'affiche au retour du serveur.

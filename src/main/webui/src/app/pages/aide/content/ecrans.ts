@@ -138,7 +138,7 @@ export function buildScreenSections(): HelpSection[] {
       'checklist',
       '/',
       undefined,
-      ['prise-en-main'],
+      ['prise-en-main', 'mots-de-l-application'],
       'fil',
       $localize`:@@aide.ecran.accueil.title:État de l'édition`,
       $localize`:@@aide.ecran.accueil.repond:Où en est l'édition dans son cycle, et ce qui demande votre attention aujourd'hui.`,
@@ -202,7 +202,7 @@ export function buildScreenSections(): HelpSection[] {
       'animateurs',
       $localize`:@@aide.ecran.competences.title:Compétences`,
       $localize`:@@aide.ecran.competences.repond:Quel animateur sait tenir quelle typologie.`,
-      $localize`:@@aide.ecran.competences.geste:Cochez les cases de la grille, puis enregistrez : le calcul s'appuie sur ces compétences pour affecter chacun.`,
+      $localize`:@@aide.ecran.competences.geste:Donnez à chaque case un niveau (clic ou touches 0 à 3) et un cœur aux souhaits, puis enregistrez : le calcul s'appuie sur ces compétences pour affecter chacun.`,
     ],
     disponibilites: [
       'event_busy',
@@ -481,8 +481,8 @@ export function buildScreenSections(): HelpSection[] {
       ['configuration-solveur', 'tuner'],
       'regles',
       $localize`:@@aide.ecran.calcul.title:Budget de calcul`,
-      $localize`:@@aide.ecran.calcul.repond:Le temps que le solveur a le droit de chercher, et sa polyvalence.`,
-      $localize`:@@aide.ecran.calcul.geste:Fixez la durée du calcul puis enregistrez : un budget plus long cherche plus loin.`,
+      $localize`:@@aide.ecran.calcul.repond:Le temps qu'un calcul a le droit de chercher, le même pour toute l'instance, et ce que l'édition règle autour.`,
+      $localize`:@@aide.ecran.calcul.geste:Lisez la durée du calcul, réglée par l'exploitant du serveur ; enregistrez ici le courriel de fin de calcul, le début de soirée et la typologie polyvalente.`,
     ],
     mural: [
       'tv',

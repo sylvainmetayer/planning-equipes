@@ -56,6 +56,38 @@ describe('buildHelpSections', () => {
     expect(textOf(section)).toContain('indisponibilités');
   });
 
+  it('defines each word of the screens in one sentence, found by the search', () => {
+    const lexique = sections.find((section) => section.id === 'mots-de-l-application')!;
+    const [bloc] = lexique.blocks;
+    expect(bloc.kind).toBe('definitions');
+    const items = bloc.kind === 'definitions' ? bloc.items : [];
+    expect(items.map((item) => item.term)).toEqual(
+      expect.arrayContaining([
+        'Typologie',
+        'Polyvalent',
+        'Phase',
+        'Relue, figée',
+        'Écart',
+        'Gabarit',
+        'Lieu',
+        'Calcul',
+      ]),
+    );
+    for (const item of items) {
+      // One sentence: a single full stop, at the end.
+      expect(item.text.match(/\. /g), item.term).toBeNull();
+      expect(item.text.endsWith('.'), item.term).toBe(true);
+    }
+    // One word for a rule the plan can never break, and the menu's names.
+    expect(textOf(lexique)).toContain('Règle obligatoire');
+    expect(JSON.stringify(sections)).not.toMatch(
+      /règles? impératives?|règles? dures?|onglet Qualité|page Problèmes|mode jour J/i,
+    );
+    expect(filterHelpSections(sections, 'gabarit').map((each) => each.id)).toContain(
+      'mots-de-l-application',
+    );
+  });
+
   it('gives every section a unique anchor id', () => {
     const ids = sections.map((section) => section.id);
     expect(new Set(ids).size).toBe(ids.length);

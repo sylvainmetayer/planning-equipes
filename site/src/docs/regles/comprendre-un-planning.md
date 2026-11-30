@@ -8,7 +8,7 @@ Tout se lit dans *Diagnostic* (entrée du menu) et, pour le résumé, en tête d
 
 ## Lire le bilan en quelques phrases
 
-Le score se dit sans vocabulaire technique : les règles impératives respectées ou non, les places restées vides (et le jour qui en compte le plus), les deux ou trois règles qui pèsent sur l'organisation, ce qui vient d'une donnée absente (le plancher, voir [Régler les règles du planning](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), les ajustements manuels en cause et, juste après une résolution, ce qui a changé par rapport au plan d'avant. Chaque règle et chaque jour cités mènent à leur ligne ; aucune personne n'est nommée.
+Le score se dit sans vocabulaire technique : les règles obligatoires respectées ou non, les places restées vides (et le jour qui en compte le plus), les deux ou trois règles qui pèsent sur l'organisation, ce qui vient d'une donnée absente (le plancher, voir [Régler les règles du planning](regles-du-planning.md#quand-une-règle-ne-peut-pas-saméliorer--le-plancher)), les ajustements manuels en cause et, juste après une résolution, ce qui a changé par rapport au plan d'avant. Chaque règle et chaque jour cités mènent à leur ligne ; aucune personne n'est nommée.
 
 ## Trouver ce qui bloque : l'onglet Problèmes
 
@@ -42,4 +42,4 @@ L'onglet *Repas et pauses* dit où tombent, un jour donné (choisi en tête, gar
 
 ## Quand un calcul dégrade le plan
 
-Le score d'avant s'affiche à côté de celui d'après. Si le nouveau plan est moins bon sans qu'aucune règle impérative soit enfreinte, l'écran le dit et propose de revenir au plan précédent ([les versions](calculer-planning.md#garder-des-versions-du-plan)). Qui a fait quoi se retrouve dans [l'historique des actions](comptes-et-droits.md#lire-lhistorique-des-actions).
+Le score d'avant s'affiche à côté de celui d'après. Si le nouveau plan est moins bon sans qu'aucune règle obligatoire soit enfreinte, l'écran le dit et propose de revenir au plan précédent ([les versions](calculer-planning.md#garder-des-versions-du-plan)). Qui a fait quoi se retrouve dans [l'historique des actions](comptes-et-droits.md#lire-lhistorique-des-actions).

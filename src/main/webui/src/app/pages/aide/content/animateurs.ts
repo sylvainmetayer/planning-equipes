@@ -23,14 +23,14 @@ export function buildAnimateurSideSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.foire.echange:Il y consulte son planning à jour et peut proposer d'échanger un créneau avec un collègue, soit en le cédant simplement, soit en désignant en plus le créneau qu'il veut récupérer. Le collègue donne d'abord son accord depuis son propre espace : une demande n'arrive sur votre écran Échanges qu'une fois les deux d'accord, et un refus la clôt sans arbitrage. Chaque demande est prévalidée contre les règles dures ; une demande irréalisable est signalée mais vous est transmise quand même, et c'est vous qui tranchez.`,
+          text: $localize`:@@aide.foire.echange:Il y consulte son planning à jour et peut proposer d'échanger un créneau avec un collègue, soit en le cédant simplement, soit en désignant en plus le créneau qu'il veut récupérer. Le collègue donne d'abord son accord depuis son propre espace : une demande n'arrive sur votre écran Échanges qu'une fois les deux d'accord, et un refus la clôt sans arbitrage. Chaque demande est prévalidée contre les règles obligatoires ; une demande irréalisable est signalée mais vous est transmise quand même, et c'est vous qui tranchez.`,
         },
         {
           kind: 'definitions',
           items: [
             {
               term: $localize`:@@aide.foire.term.ecran:Écran Échanges`,
-              text: $localize`:@@aide.foire.def.ecran:L'écran s'ouvre sur la file : les demandes en attente de votre décision, avec pour chacune son impact mesuré (échange croisé ou simple reprise, effet sur le score, règles dures qui seraient cassées). Accepter applique l'échange immédiatement, exactement comme simulé, et le verrouille sur son créneau : une régénération ne le défera pas. Sa carte propose alors trois suites sur place : « Prévenir les 2 personnes » publie pour ces deux-là seulement, « Corriger le reste » lance une résolution incrémentale, et « Voir la journée » ouvre le jour concerné. Refuser ne modifie rien, et le motif est transmis à l'animateur. Une demande décidée reste marquée « pas encore communiquée » tant qu'elle n'a pas été publiée. L'en-tête compte les demandes arrivées depuis votre dernière visite sur ce navigateur.`,
+              text: $localize`:@@aide.foire.def.ecran:L'écran s'ouvre sur la file : les demandes en attente de votre décision, avec pour chacune son impact mesuré (échange croisé ou simple reprise, effet sur le score, règles obligatoires qui seraient cassées). Accepter applique l'échange immédiatement, exactement comme simulé, et le verrouille sur son créneau : une régénération ne le défera pas. Sa carte propose alors trois suites sur place : « Prévenir les 2 personnes » publie pour ces deux-là seulement, « Corriger le reste » lance une résolution incrémentale, et « Voir la journée » ouvre le jour concerné. Refuser ne modifie rien, et le motif est transmis à l'animateur. Une demande décidée reste marquée « pas encore communiquée » tant qu'elle n'a pas été publiée. L'en-tête compte les demandes arrivées depuis votre dernière visite sur ce navigateur.`,
             },
             {
               term: $localize`:@@aide.foire.term.statistiques:Statistiques de la foire`,
@@ -101,7 +101,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
           items: [
             {
               term: $localize`:@@aide.dispo.term.fenetre:Ouvrir la collecte`,
-              text: $localize`:@@aide.dispo.def.fenetre:La collecte s'ouvre et se ferme sur la page Paramètres, onglet Édition, carte Guichets ; la page Disponibilités en garde une ligne d'état, avec un bouton pour la fermer. Le covoiturage la suit : il s'ouvre et se ferme avec elle. Contrairement à la foire au planning, la collecte est fermée tant que vous ne l'ouvrez pas. Les deux dates sont facultatives et bornent la période ; l'interrupteur reste maître. Fermée, l'espace refuse toute déclaration côté serveur, mais l'animateur garde l'accès à ce qu'il a déclaré et à vos réponses.`,
+              text: $localize`:@@aide.dispo.def.fenetre:La collecte s'ouvre et se ferme sur la page Paramètres, onglet Édition, carte Guichets ; l'onglet Disponibilités d'Animateurs en garde une ligne d'état, avec un bouton pour la fermer. Le covoiturage la suit : il s'ouvre et se ferme avec elle. Contrairement à la foire au planning, la collecte est fermée tant que vous ne l'ouvrez pas. Les deux dates sont facultatives et bornent la période ; l'interrupteur reste maître. Fermée, l'espace refuse toute déclaration côté serveur, mais l'animateur garde l'accès à ce qu'il a déclaré et à vos réponses.`,
             },
             {
               term: $localize`:@@aide.dispo.term.prevenir:Prévenir les animateurs`,
@@ -133,7 +133,7 @@ export function buildAnimateurSideSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.dispo.term.competences:Ce qui ne se déclare pas`,
-              text: $localize`:@@aide.dispo.def.competences:Les compétences restent décidées avec vous : une compétence auto-déclarée alimente des règles dures (qui a le droit de tenir quel stand), là où une indisponibilité ou un souhait se rattrapent. Un animateur qui déclare un jour hors des dates de l'événement, ou une typologie inexistante, est refusé à l'envoi.`,
+              text: $localize`:@@aide.dispo.def.competences:Les compétences restent décidées avec vous : une compétence auto-déclarée alimente des règles obligatoires (qui a le droit de tenir quel stand), là où une indisponibilité ou un souhait se rattrapent. Un animateur qui déclare un jour hors des dates de l'événement, ou une typologie inexistante, est refusé à l'envoi.`,
             },
           ],
         },
