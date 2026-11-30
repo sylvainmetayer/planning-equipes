@@ -30,6 +30,24 @@ describe('toError', () => {
     expect(toError(response).message).toBe('Échec de la requête (code 409)');
   });
 
+  it('says the server is busy for a 429 whose body is a proxy page', () => {
+    const response = new HttpErrorResponse({
+      status: 429,
+      error: '<html>Too Many Requests</html>',
+    });
+    expect(toError(response).message).toBe(
+      'Le serveur est très sollicité : réessayez dans un instant.',
+    );
+  });
+
+  it('keeps the sentence the application itself puts in a 429', () => {
+    const response = new HttpErrorResponse({
+      status: 429,
+      error: { message: 'Trop de tentatives, patientez 60 s' },
+    });
+    expect(toError(response).message).toBe('Trop de tentatives, patientez 60 s');
+  });
+
   it('says a server out of reach is not answering, and proposes to try again', () => {
     // Status 0: the browser got no answer at all (network down, server stopped).
     const response = new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') });

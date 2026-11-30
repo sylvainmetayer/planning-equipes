@@ -1072,6 +1072,7 @@
   "api.injoignable": "The server is not answering: check the connection, then try again in a moment.",
   "api.requestFailed": "Request failed (code {$status})",
   "api.sessionExpiree": "Session expired — signing you back in.",
+  "api.surcharge": "The server is very busy: try again in a moment.",
   "aujourdhui.absent.label": "Mark absent: {$nom}",
   "aujourdhui.affectation.detail": "{$nom} takes this seat. Notify the people concerned from this screen.",
   "aujourdhui.affectation.detail.journal": "{$id} takes this seat.",

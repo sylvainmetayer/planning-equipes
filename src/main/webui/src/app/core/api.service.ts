@@ -259,6 +259,9 @@ function failureMessage(status: number): string {
   if (UNREACHABLE.has(status)) {
     return $localize`:@@api.injoignable:Le serveur ne répond pas : vérifiez la connexion, puis réessayez dans un instant.`;
   }
+  if (status === 429) {
+    return $localize`:@@api.surcharge:Le serveur est très sollicité : réessayez dans un instant.`;
+  }
   return $localize`:@@api.requestFailed:Échec de la requête (code ${status}:status:)`;
 }
 
