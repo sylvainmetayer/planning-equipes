@@ -513,9 +513,16 @@
           },
           "absent" : {
             "type" : "boolean"
+          },
+          "prochainPoste" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PersonSeat"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "animateurId", "nomAffiche", "postesRestants", "absent" ]
+        "required" : [ "animateurId", "nomAffiche", "postesRestants", "absent", "prochainPoste" ]
       },
       "AnimateurAvailability" : {
         "type" : "object",
@@ -8929,6 +8936,33 @@
           }
         },
         "required" : [ "assignments" ]
+      },
+      "PersonSeat" : {
+        "type" : "object",
+        "properties" : {
+          "standNom" : {
+            "type" : "string"
+          },
+          "lieu" : {
+            "type" : [ "string", "null" ]
+          },
+          "heureDebut" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "heureFin" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "enCours" : {
+            "type" : "boolean"
+          },
+          "coequipiers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "standNom", "lieu", "heureDebut", "heureFin", "enCours", "coequipiers" ]
       },
       "Personne" : {
         "type" : "object",

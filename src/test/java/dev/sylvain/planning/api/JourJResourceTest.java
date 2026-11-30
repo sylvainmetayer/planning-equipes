@@ -91,6 +91,40 @@ class JourJResourceTest {
         assertThat(etat.getList("animateursDeService.absent", Boolean.class)).containsOnly(false);
     }
 
+    /** Between the slots, everybody on duty is shown at the afternoon seat still to come. */
+    @Test
+    void etatShowsTheNextSeatOfEachPersonOnDuty() {
+        solveScenario();
+
+        JsonPath etat = etat(ENTRE_LES_DEUX);
+
+        assertThat(etat.getList("animateursDeService.prochainPoste.standNom", String.class))
+                .isNotEmpty()
+                .allSatisfy(nom -> assertThat(nom).isNotBlank());
+        assertThat(etat.getList("animateursDeService.prochainPoste.heureDebut", String.class))
+                .allSatisfy(heure -> assertThat(heure).startsWith("14:00"));
+        assertThat(etat.getList("animateursDeService.prochainPoste.enCours", Boolean.class))
+                .containsOnly(false);
+    }
+
+    /** Under way, the seat is flagged as such, ends after now, and names teammates by first name only. */
+    @Test
+    void etatShowsTheSeatUnderWayWithTeammates() {
+        solveScenario();
+
+        JsonPath etat = etat("15:00");
+
+        assertThat(etat.getList("animateursDeService.prochainPoste.enCours", Boolean.class))
+                .isNotEmpty()
+                .containsOnly(true);
+        assertThat(etat.getList("animateursDeService.prochainPoste.heureFin", String.class))
+                .allSatisfy(
+                        heure -> assertThat(java.time.LocalTime.parse(heure)).isAfter(java.time.LocalTime.of(15, 0)));
+        assertThat(etat.getList("animateursDeService.prochainPoste.coequipiers", List.class).stream()
+                        .flatMap(List<?>::stream))
+                .allSatisfy(prenom -> assertThat(prenom.toString()).isNotBlank().doesNotContain(" "));
+    }
+
     /* ------------------------------- Absence ------------------------------- */
 
     @Test

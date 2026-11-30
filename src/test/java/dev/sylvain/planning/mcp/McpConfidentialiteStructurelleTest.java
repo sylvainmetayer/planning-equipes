@@ -44,6 +44,8 @@ class McpConfidentialiteStructurelleTest {
             // assistant never does (site/src/docs/installer/rgpd.md).
             "telephone",
             "accesstoken",
+            // The first names of a seat's teammates, read on Aujourd'hui only.
+            "coequipiers",
             "commentaire",
             "commentaireadmin",
             "raison",

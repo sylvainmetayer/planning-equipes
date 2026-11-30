@@ -3,6 +3,7 @@ import type {
   AnimateurAffecte,
   CreneauJourJ,
   EtatJourJ,
+  PersonSeat,
   PosteAPourvoir,
   SuggestionsReparation,
 } from '../../core/models';
@@ -22,6 +23,7 @@ import {
   nextBatch,
   nomDuCandidat,
   nonPublieLibelle,
+  positionPersonne,
   nobodyForTheSeat,
   plage,
   SEARCH_FURTHER_CAP,
@@ -70,6 +72,7 @@ function animateur(overrides: Partial<AnimateurAffecte> = {}): AnimateurAffecte 
     nomAffiche: 'Alice Referente',
     postesRestants: 2,
     absent: false,
+    prochainPoste: null,
     ...overrides,
   };
 }
@@ -396,5 +399,40 @@ describe('the header of a day on a phone', () => {
       'mardi 10 août, 15 h 00',
     );
     expect(dateLongue(null)).toBe('');
+  });
+});
+
+describe('positionPersonne', () => {
+  const poste: PersonSeat = {
+    standNom: 'Stand stratégie',
+    lieu: 'Mairie',
+    heureDebut: '14:00:00',
+    heureFin: '18:00:00',
+    enCours: false,
+    coequipiers: ['Bruno'],
+  };
+
+  it('says where somebody is until the end of the timeslot under way', () => {
+    expect(positionPersonne({ ...poste, enCours: true })).toBe(
+      "En ce moment : Stand stratégie · Mairie · jusqu'à 18:00",
+    );
+  });
+
+  it('gives the next seat outside a timeslot, without a location when the stand has none', () => {
+    expect(positionPersonne({ ...poste, lieu: null })).toBe(
+      'Ensuite : Stand stratégie · 14:00 – 18:00',
+    );
+  });
+
+  it('says so when nothing is left', () => {
+    expect(positionPersonne(null)).toBe('Rien de prévu pour la suite de la journée');
+  });
+
+  it('is carried by the search result', () => {
+    const roster = etat({
+      animateursDeService: [animateur({ animateurId: 'A1', prochainPoste: poste })],
+      animateurs: [{ animateurId: 'A1', nomAffiche: 'Alice Referente', telephone: null }],
+    });
+    expect(searchPeople(roster, 'alice')[0].prochainPoste).toEqual(poste);
   });
 });

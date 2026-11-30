@@ -36,6 +36,17 @@
             @if (personne.telephone) {
               <a class="jour-j-detail" [href]="telHref(personne.telephone)">{{ personne.telephone }}</a>
             }
+            @if (!personne.absent) {
+              <span class="jour-j-detail jour-j-position">{{ position(personne.prochainPoste) }}</span>
+            }
+            @if (personne.prochainPoste; as poste) {
+              @if (poste.coequipiers.length) {
+                <details class="jour-j-detail jour-j-coequipiers">
+                  <summary i18n="@@aujourdhui.position.coequipiers">Avec qui ?</summary>
+                  {{ poste.coequipiers.join(', ') }}
+                </details>
+              }
+            }
           </div>
           @if (personne.absent) {
             <span class="jour-j-badge" i18n="@@jourJ.absents.deja">Déjà marqué absent</span>

@@ -1706,6 +1706,7 @@ service.espace.JourJService$AnimateurAffecte.absent
 service.espace.JourJService$AnimateurAffecte.animateurId
 service.espace.JourJService$AnimateurAffecte.nomAffiche
 service.espace.JourJService$AnimateurAffecte.postesRestants
+service.espace.JourJService$AnimateurAffecte.prochainPoste
 service.espace.JourJService$AnimateurNomme.animateurId
 service.espace.JourJService$AnimateurNomme.nomAffiche
 service.espace.JourJService$AnimateurNomme.telephone
@@ -1741,6 +1742,12 @@ service.espace.JourJService$EtatJourJ.maintenant
 service.espace.JourJService$EtatJourJ.postesAPourvoir
 service.espace.JourJService$EtatJourJ.signalements
 service.espace.JourJService$EtatJourJ.standsOuverts
+service.espace.JourJService$PersonSeat.coequipiers
+service.espace.JourJService$PersonSeat.enCours
+service.espace.JourJService$PersonSeat.heureDebut
+service.espace.JourJService$PersonSeat.heureFin
+service.espace.JourJService$PersonSeat.lieu
+service.espace.JourJService$PersonSeat.standNom
 service.espace.JourJService$PosteAPourvoir.creneauId
 service.espace.JourJService$PosteAPourvoir.heureDebut
 service.espace.JourJService$PosteAPourvoir.heureFin
