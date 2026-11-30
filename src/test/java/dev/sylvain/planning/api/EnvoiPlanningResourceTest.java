@@ -95,7 +95,10 @@ class EnvoiPlanningResourceTest {
         assertThat(mail.getText()).contains("Bonjour Alice").contains("/animateur/" + tokenOf("MAIL-A"));
         assertThat(mail.getAttachments()).hasSize(1);
         assertThat(mail.getAttachments().get(0).getName())
-                .isEqualTo(MailService.planningAttachmentName(LocalDate.now()));
+                .isEqualTo(MailService.planningAttachmentName(
+                        // The instance's day, not the machine's: they differ around midnight.
+                        LocalDate.now(java.time.ZoneId.of(org.eclipse.microprofile.config.ConfigProvider.getConfig()
+                                .getValue("planning.notifications.zone", String.class)))));
         assertThat(mail.getAttachments().get(0).getContentType()).isEqualTo("application/pdf");
     }
 
