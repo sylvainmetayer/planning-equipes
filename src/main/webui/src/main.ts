@@ -1,4 +1,3 @@
-import { loadTranslations } from '@angular/localize';
 import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -61,7 +60,11 @@ async function loadEnglishTranslations(): Promise<boolean> {
     return false;
   }
   try {
-    const response = await fetch('i18n/messages.en.json');
+    // The translation loader is fetched only by an English reader, alongside the catalog.
+    const [{ loadTranslations }, response] = await Promise.all([
+      import('@angular/localize'),
+      fetch('i18n/messages.en.json'),
+    ]);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
