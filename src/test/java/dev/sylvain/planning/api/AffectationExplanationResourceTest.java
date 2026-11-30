@@ -84,6 +84,39 @@ class AffectationExplanationResourceTest {
         }
     }
 
+    /**
+     * « Où placer cette personne ? »: a seat freed from its holder is offered
+     * back to that holder (they held it, so it passes the hard rules), the
+     * answer counts what it looked at, and an id the edition does not hold is a 404.
+     */
+    @Test
+    void thePlacementsOfAPersonIncludeTheSeatJustFreed() {
+        JsonPath solved = JsonPath.from(solveScenario());
+        String posteId = solved.getString("postes.find { it.animateur != null }.id");
+        String animateurId = solved.getString("postes.find { it.id == '" + posteId + "' }.animateur.id");
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/postes/" + posteId + "/affectation")
+                .then()
+                .statusCode(204);
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/animateurs/" + animateurId + "/placements-possibles")
+                .then()
+                .statusCode(200)
+                .body("animateurId", equalTo(animateurId))
+                .body("emptySeats", org.hamcrest.Matchers.greaterThanOrEqualTo(1))
+                .body("evaluatedSeats", org.hamcrest.Matchers.lessThanOrEqualTo(20))
+                .body("placements.posteId", org.hamcrest.Matchers.hasItem(posteId));
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/animateurs/inconnu-xyz/placements-possibles")
+                .then()
+                .statusCode(404);
+    }
+
     @Test
     void theExplanationOfAHeldSeatListsEveryConstraintOnOneSide() {
         JsonPath solved = JsonPath.from(solveScenario());

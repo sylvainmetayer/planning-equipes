@@ -24,6 +24,7 @@ AnimateurResource#exempleCsvAnimateurs GET /animateurs/import-csv/exemple
 AnimateurResource#importCsvAnimateurs POST /animateurs/import-csv
 AnimateurResource#listAnimateurs GET /animateurs
 AnimateurResource#markDayOff PUT /animateurs/{id}/jours-indisponibles/{date}
+AnimateurResource#possiblePlacements GET /animateurs/{id}/placements-possibles
 AnimateurResource#profile GET /animateurs/{id}/fiche
 AnimateurResource#recordListExport POST /animateurs/export-liste
 AnimateurResource#regenerateAnimateurToken POST /animateurs/{id}/token

@@ -389,6 +389,22 @@ public class PlanningService {
         return whatIf.suggererReparations(solved, posteId, plafondDemande);
     }
 
+    /** @see PlanningWhatIf#persistedPlacements */
+    public PlanningWhatIf.PlacementSearch persistedPlacements(String animateurId, Integer plafond) {
+        return whatIf.persistedPlacements(animateurId, plafond);
+    }
+
+    /** @see PlanningWhatIf#placements */
+    public PlanningWhatIf.PlacementSearch placements(PlanningEvenement solved, String animateurId, Integer plafond) {
+        return whatIf.placements(solved, animateurId, effectivePlacementCap(plafond));
+    }
+
+    private static int effectivePlacementCap(Integer plafond) {
+        return plafond == null || plafond <= 0
+                ? SUGGESTIONS_PLAFOND_DEFAUT
+                : Math.min(plafond, SUGGESTIONS_PLAFOND_MAX);
+    }
+
     /** @see PlanningWhatIf#creneauAvailability */
     public PlanningWhatIf.CreneauAvailability creneauAvailability(
             PlanningEvenement solved, Long creneauId, String standId, String posteId) {

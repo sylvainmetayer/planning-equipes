@@ -12,6 +12,7 @@ AlerteResource#alertes GET /alertes
 AnimateurResource#confirmations GET /animateurs/confirmations
 AnimateurResource#countAnimateurUsages GET /animateurs/usages
 AnimateurResource#listAnimateurs GET /animateurs
+AnimateurResource#possiblePlacements GET /animateurs/{id}/placements-possibles
 AnimateurResource#profile GET /animateurs/{id}/fiche
 AnimateurResource#syntheseConfirmations GET /animateurs/confirmations/synthese
 ArchiveEvenementResource#availability GET /exports/archive-evenement/disponibilite

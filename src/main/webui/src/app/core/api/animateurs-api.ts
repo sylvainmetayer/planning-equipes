@@ -10,6 +10,7 @@ import {
   DayOff,
   ImportCsvDemande,
   ImportCsvRapport,
+  PlacementSearch,
   RapportRelance,
   RapportSaisieCompetences,
   RelanceDemande,
@@ -25,6 +26,13 @@ export class AnimateursApi {
   profile(animateurId: string): Promise<AnimateurProfile> {
     return this.api.get<AnimateurProfile>(
       `/api/animateurs/${encodeURIComponent(animateurId)}/fiche`,
+    );
+  }
+
+  /** « Où la placer ? »: the empty seats this person fits, best score gain first. */
+  placements(animateurId: string): Promise<PlacementSearch> {
+    return this.api.get<PlacementSearch>(
+      `/api/animateurs/${encodeURIComponent(animateurId)}/placements-possibles`,
     );
   }
 

@@ -1,4 +1,4 @@
-// The fiche page over its one call: the seven sections, the first three open;
+// The fiche page over its one call: the eight sections, the first three open;
 // the head's gestures; « précédent / suivant » through the list the reader
 // came from; the strip's day made unavailable in two clicks, the seat it
 // frees offered to a replacement; the dependent sections announcing an empty
@@ -147,6 +147,7 @@ function person(id: string, prenom: string, nom: string): Animateur {
 describe('AnimateurFichePage', () => {
   const api = {
     profile: vi.fn(),
+    placements: vi.fn(),
     markDayOff: vi.fn(),
     cancelDayOff: vi.fn(),
     remind: vi.fn(),
@@ -294,7 +295,7 @@ describe('AnimateurFichePage', () => {
     return found as HTMLButtonElement;
   }
 
-  it('shows the seven sections, the first three open', async () => {
+  it('shows the eight sections, the first three open', async () => {
     api.profile.mockResolvedValue(profile());
     const content = await render();
 
@@ -306,6 +307,7 @@ describe('AnimateurFichePage', () => {
       'Identité et contact',
       'Disponibilités',
       'Planning',
+      'Où la placer',
       'Charge et équité',
       'Compétences et souhaits',
       'Fragilité',
@@ -315,6 +317,7 @@ describe('AnimateurFichePage', () => {
       true,
       true,
       true,
+      false,
       false,
       false,
       false,

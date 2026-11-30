@@ -35,6 +35,7 @@ Everywhere, a tool that reads a plan reads the **saved plan**, and a person come
 | `consulter_risques` | the Risks tab, under a `section`: `fragilite` (default, no name or sentence), `former` (never `REFERENT`; with no saved plan, `planPersiste` is `false`) or `tension` |
 | `consulter_charge` | the Load report, under a `vue`: `equite` (default; a column the solver does not weigh is information, not a defect) or `heures` (`source=persiste` by default, `source=publie` refused while nothing is published; `source` is refused outside `heures`) |
 | `consulter_repas_pauses` | the Meals and breaks report, under a `section`: `pauses` (default; a break nobody can relay is a hard breach) or `enchainements` (`geolocated=false` says no route could be computed, rather than an empty list that would read "all is well") |
+| `consulter_placements_possibles` | where to place a person: the empty seats of the saved plan where they respect the mandatory rules, best gain first, bounded by `plafond` (20 by default, 100 at most) and said to be cut; `motif` says why the list is empty; identifiers only |
 | `lister_typologies` | each game category with its counters and its `etat` (`ORPHELINE`, `FRAGILE`, `INUTILISEE`, `SANS_COMPETENT_INUTILISEE`, `NORMALE`) |
 | `analyser_arrivees_groupees` | per group and day, who works, who is missing, the gap between arrivals and departures |
 | `comparer_editions` | the Editions view of the Compare two versions screen, with no name: ids and the names of the differing fields, never their values |

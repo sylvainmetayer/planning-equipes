@@ -21,6 +21,7 @@ import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.EligibleAnimateurMoveFilter;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -741,6 +743,181 @@ public final class PlanningWhatIf {
         }
         preparation.accept(persiste);
         return suggererReparations(persiste, posteId, plafondDemande, depuisDemande);
+    }
+
+    /** One search at a time on the instance: a second asker is turned away, never queued (2 GB host). */
+    private final Semaphore placementSearch = new Semaphore(1);
+
+    /** Wall-clock budget of one placement search; what is left unevaluated is reported as truncated. */
+    private static final long PLACEMENT_BUDGET_NANOS = Duration.ofSeconds(10).toNanos();
+
+    /**
+     * « Where could this person go? » (issue #791): the angle opposite to
+     * {@link #suggererReparations}. Every empty seat the person may be handed
+     * is scored by the very same simulation ({@link #suggestion}, one full
+     * analyse each), so what is listed passes the hard rules and what is shown
+     * as gain is what the seat's own panel will show. Nothing is persisted;
+     * applying a line is the seat panel's existing gesture.
+     *
+     * <p>Bounded like the seat-side search: at most {@code plafondDemande}
+     * seats are simulated (default {@link #SUGGESTIONS_PLAFOND_DEFAUT}, at most
+     * {@link #SUGGESTIONS_PLAFOND_MAX}) and the work stops at a time budget. The
+     * seats are taken in the order most likely to pass — free at that moment,
+     * the lightest day first, then date — and the answer says how many were
+     * eligible against how many were looked at. Seats already started, locked
+     * (a frozen day included) or barred by a lock on the person are left out.</p>
+     *
+     * @throws BusinessError.NotFound  when the animateur is not in this edition
+     * @throws BusinessError.Conflict  when another search is running
+     */
+    public PlacementSearch persistedPlacements(String animateurId, Integer plafondDemande) {
+        if (referenceDataService.listAnimateurs().stream()
+                .noneMatch(a -> a.getId().equals(animateurId))) {
+            throw new BusinessError.NotFound("Animateur inconnu: " + animateurId);
+        }
+        int plafond = effectiveCandidateCap(plafondDemande);
+        // The budget counts from the entry of the search: the plan load and the analysis before are part of it.
+        long started = System.nanoTime();
+        if (!placementSearch.tryAcquire()) {
+            throw new BusinessError.Conflict(
+                    "Une recherche de placement est déjà en cours, réessayez dans un instant.");
+        }
+        try {
+            PlanningEvenement persiste = persistence.loadPersistedPlanning();
+            if (persiste == null
+                    || persiste.getPostes() == null
+                    || persiste.getPostes().isEmpty()) {
+                return PlacementSearch.empty(animateurId, plafond, PlacementSearch.NO_PLAN);
+            }
+            preparation.accept(persiste);
+            return placements(persiste, animateurId, plafond, started, PLACEMENT_BUDGET_NANOS);
+        } finally {
+            placementSearch.release();
+        }
+    }
+
+    public PlacementSearch placements(PlanningEvenement solved, String animateurId, int plafond) {
+        return placements(solved, animateurId, plafond, System.nanoTime(), PLACEMENT_BUDGET_NANOS);
+    }
+
+    /** @param started the {@link System#nanoTime()} at which the search began, the load and the analysis included */
+    PlacementSearch placements(
+            PlanningEvenement solved, String animateurId, int plafond, long started, long budgetNanos) {
+        Animateur person = solved.getAnimateurs().stream()
+                .filter(a -> a.getId().equals(animateurId))
+                .findFirst()
+                .orElseThrow(() -> new BusinessError.NotFound("Animateur inconnu: " + animateurId));
+        Set<LocalDate> dates = solved.getPostes().stream()
+                .map(poste ->
+                        poste.getCreneau() == null ? null : poste.getCreneau().getDate())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (!dates.isEmpty() && dates.stream().allMatch(person::isIndisponibleOn)) {
+            return PlacementSearch.empty(animateurId, plafond, PlacementSearch.UNAVAILABLE);
+        }
+        PastHorizon moment = horizon.get();
+        List<VerrouillagePlanning> locks = referenceDataService.listVerrouillages();
+        List<PosteAffectation> mine = solved.getPostes().stream()
+                .filter(poste -> poste.getAnimateur() != null
+                        && animateurId.equals(poste.getAnimateur().getId()))
+                .toList();
+        List<PosteAffectation> empty = solved.getPostes().stream()
+                .filter(poste -> poste.getAnimateur() == null && !FrozenPast.isPast(poste, moment))
+                .toList();
+        List<PosteAffectation> eligible = empty.stream()
+                .filter(poste -> EligibleAnimateurMoveFilter.isEligible(poste, person, solved.parametresLegaux()))
+                .filter(poste -> locks.stream().noneMatch(lock -> lock.couvre(poste)))
+                .filter(poste -> !receiverLocked(locks, animateurId, poste))
+                .sorted(placementOrder(mine))
+                .toList();
+        List<PosteAffectation> looked = eligible.subList(0, Math.min(plafond, eligible.size()));
+        PlanningAnalysis avant = constraintDiagnosticService.analyze(solved);
+        List<PlacementOption> options = new ArrayList<>();
+        int evaluated = 0;
+        for (PosteAffectation poste : looked) {
+            if (evaluated > 0 && System.nanoTime() - started > budgetNanos) {
+                break;
+            }
+            evaluated++;
+            List<ContrainteImpact> violeesAvant = impactsFor(avant, poste, true);
+            BaselineState baseline = new BaselineState(
+                    avant.score(),
+                    violeesAvant,
+                    violeesAvant.stream().map(ContrainteImpact::name).collect(Collectors.toSet()));
+            SuggestionReparation suggestion = suggestion(solved, poste, null, person, baseline);
+            if (suggestion != null) {
+                options.add(new PlacementOption(
+                        poste.getId(),
+                        poste.getStand() == null ? null : poste.getStand().getId(),
+                        poste.getCreneau().getDate(),
+                        poste.heureDebutEffectif(),
+                        poste.heureFinEffectif(),
+                        dayMinutes(mine, poste),
+                        suggestion.scoreApres(),
+                        suggestion.delta(),
+                        suggestion.violationsResolues(),
+                        suggestion.violationsIntroduites()));
+            }
+        }
+        options.sort(Comparator.comparing(
+                        PlacementOption::delta,
+                        Comparator.<HardMediumSoftScore>naturalOrder().reversed())
+                .thenComparingInt(PlacementOption::dayMinutes)
+                .thenComparing(PlacementOption::date)
+                .thenComparing(PlacementOption::heureDebut, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(PlacementOption::posteId, NaturalOrder.OF_IDS));
+        String reason = options.isEmpty()
+                ? (empty.isEmpty() ? PlacementSearch.NO_EMPTY_SEAT : PlacementSearch.NO_SEAT_FITS)
+                : null;
+        return new PlacementSearch(
+                animateurId,
+                avant.score(),
+                empty.size(),
+                eligible.size(),
+                evaluated,
+                plafond,
+                evaluated < eligible.size(),
+                reason,
+                List.copyOf(options));
+    }
+
+    /** Free at that moment first, then the lightest day for the person, then the calendar. */
+    private static Comparator<PosteAffectation> placementOrder(List<PosteAffectation> mine) {
+        return Comparator.comparing((PosteAffectation poste) -> overlapsAny(mine, poste))
+                .thenComparingInt(poste -> dayMinutes(mine, poste))
+                .thenComparing(poste -> poste.getCreneau().getDate())
+                .thenComparing(PosteAffectation::heureDebutEffectif, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(PosteAffectation::getId, NaturalOrder.OF_IDS);
+    }
+
+    private static boolean overlapsAny(List<PosteAffectation> mine, PosteAffectation poste) {
+        LocalDateTime[] fenetre = SeatSplit.window(poste);
+        if (fenetre == null) {
+            return false;
+        }
+        return mine.stream()
+                .map(SeatSplit::window)
+                .anyMatch(autre -> autre != null && autre[0].isBefore(fenetre[1]) && autre[1].isAfter(fenetre[0]));
+    }
+
+    /** Minutes the person already works on the date of {@code poste}. */
+    private static int dayMinutes(List<PosteAffectation> mine, PosteAffectation poste) {
+        LocalDate date = poste.getCreneau().getDate();
+        return mine.stream()
+                .filter(autre -> autre.getCreneau() != null
+                        && date.equals(autre.getCreneau().getDate()))
+                .mapToInt(PosteAffectation::getDureeEffectiveMinutes)
+                .sum();
+    }
+
+    private static boolean receiverLocked(
+            List<VerrouillagePlanning> locks, String animateurId, PosteAffectation poste) {
+        try {
+            refuseIfReceiverLocked(locks, animateurId, poste);
+            return false;
+        } catch (BusinessError.Invalid locked) {
+            return true;
+        }
     }
 
     /**
@@ -1828,6 +2005,48 @@ public final class PlanningWhatIf {
             int candidatsEvalues,
             int plafond,
             List<SuggestionReparation> suggestions) {}
+
+    /**
+     * Result of {@link #persistedPlacements}: where one animateur could be put,
+     * best gain first. {@code evaluatedSeats} of the {@code eligibleSeats} were
+     * simulated; when {@code truncated} the list is the best of what was seen,
+     * not exhaustive. {@code reason} says why the list is empty, else {@code null}.
+     */
+    public record PlacementSearch(
+            String animateurId,
+            @Schema(nullable = true) HardMediumSoftScore scoreBefore,
+            int emptySeats,
+            int eligibleSeats,
+            int evaluatedSeats,
+            int cap,
+            boolean truncated,
+            @Schema(nullable = true) String reason,
+            List<PlacementOption> placements) {
+        public static final String NO_PLAN = "NO_PLAN";
+        public static final String UNAVAILABLE = "UNAVAILABLE_ALL_PERIOD";
+        public static final String NO_EMPTY_SEAT = "NO_EMPTY_SEAT";
+        public static final String NO_SEAT_FITS = "NO_SEAT_FITS";
+
+        static PlacementSearch empty(String animateurId, int cap, String reason) {
+            return new PlacementSearch(animateurId, null, 0, 0, 0, cap, false, reason, List.of());
+        }
+    }
+
+    /**
+     * One empty seat the person passes the hard rules on. {@code dayMinutes}
+     * is what they already work that day, the tie-break after {@code delta}.
+     */
+    public record PlacementOption(
+            String posteId,
+            @Schema(nullable = true) String standId,
+            LocalDate date,
+            @Schema(nullable = true) LocalTime heureDebut,
+            @Schema(nullable = true) LocalTime heureFin,
+            int dayMinutes,
+            HardMediumSoftScore scoreApres,
+            HardMediumSoftScore delta,
+            List<ContrainteImpact> violationsResolues,
+            List<ContrainteImpact> violationsIntroduites) {}
 
     /**
      * One reason an animateur is not on this seat, named by the constraint

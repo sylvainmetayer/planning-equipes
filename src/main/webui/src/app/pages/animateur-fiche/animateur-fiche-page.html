@@ -316,6 +316,14 @@
         }
       </details>
 
+      <!-- 3b. Where to place them -->
+      <details class="fiche-section" id="fiche-section-placements" [open]="isOpen('placements')" (toggle)="onToggle('placements', $event)">
+        <summary><h2 i18n="@@fiche.section.placements">Où la placer</h2></summary>
+        @if (isOpen('placements')) {
+          <app-animateur-placements [animateurId]="animateurId()" />
+        }
+      </details>
+
       <!-- 4. Load and fairness: the indicators and the radar -->
       <details class="fiche-section" id="fiche-section-equite" [open]="isOpen('equite')" (toggle)="onToggle('equite', $event)">
         <summary><h2 i18n="@@fiche.section.chargeEquite">Charge et équité</h2></summary>

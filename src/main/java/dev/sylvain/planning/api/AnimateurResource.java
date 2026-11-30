@@ -16,6 +16,8 @@ import dev.sylvain.planning.service.referentiel.GrilleCompetences;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferenceUsage;
 import dev.sylvain.planning.service.referentiel.WrittenAnimateur;
+import dev.sylvain.planning.service.solve.PlanningService;
+import dev.sylvain.planning.service.solve.PlanningWhatIf.PlacementSearch;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -56,6 +58,8 @@ public class AnimateurResource {
 
     private final DayOffService dayOffService;
 
+    private final PlanningService planningService;
+
     @Inject
     public AnimateurResource(
             ReferenceDataService referenceDataService,
@@ -64,7 +68,8 @@ public class AnimateurResource {
             AnimateurCsvImportService csvImport,
             CompetencesGrilleService competencesGrille,
             AnimateurProfileService profileService,
-            DayOffService dayOffService) {
+            DayOffService dayOffService,
+            PlanningService planningService) {
         this.referenceDataService = referenceDataService;
         this.confirmationService = confirmationService;
         this.relanceService = relanceService;
@@ -72,6 +77,7 @@ public class AnimateurResource {
         this.competencesGrille = competencesGrille;
         this.profileService = profileService;
         this.dayOffService = dayOffService;
+        this.planningService = planningService;
     }
 
     @GET
@@ -91,6 +97,19 @@ public class AnimateurResource {
     @Path("/{id}/fiche")
     public AnimateurProfile profile(@PathParam("id") String id) {
         return profileService.profile(id);
+    }
+
+    /**
+     * « Où placer cette personne ? »: the empty seats of the persisted plan
+     * where the animateur passes the hard rules, best score gain first, the
+     * lightest day first on a tie. A {@code GET} that computes but writes
+     * nothing, bounded in seats ({@code plafond}, 20 by default, 100 at most)
+     * and in time, one at a time on the instance — a lecteur may ask it.
+     */
+    @GET
+    @Path("/{id}/placements-possibles")
+    public PlacementSearch possiblePlacements(@PathParam("id") String id, @QueryParam("plafond") Integer plafond) {
+        return planningService.persistedPlacements(id, plafond);
     }
 
     /**
