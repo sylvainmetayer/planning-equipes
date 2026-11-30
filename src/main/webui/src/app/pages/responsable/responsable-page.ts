@@ -24,7 +24,10 @@ import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { BrandLogo } from '../../shared/brand-logo';
+import { LanguageToggle } from '../../shared/language-toggle';
+import { LegalFooter } from '../../shared/legal-footer';
 import { StatusMessage } from '../../shared/status-message';
+import { contactOf } from '../espace-animateur/espace-contact';
 import {
   personLabels,
   repereOf,
@@ -46,6 +49,8 @@ import {
   imports: [
     BrandLogo,
     DatePipe,
+    LanguageToggle,
+    LegalFooter,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,
@@ -68,6 +73,12 @@ export class ResponsablePage {
   private readonly stands = resource({ loader: () => this.api.stands() });
   protected readonly view = retainedValue(this.stands);
   protected readonly erreur = errorText(this.stands);
+
+  private readonly contactRead = resource({ loader: () => this.api.contact() });
+  /** How to reach the organisation; `null` while unknown, failed, or when it names neither a phone nor an address. */
+  protected readonly contact = computed(() =>
+    contactOf({ contact: this.contactRead.hasValue() ? this.contactRead.value() : undefined }),
+  );
 
   protected readonly monStand = $localize`:@@responsable.title:Mon stand`;
   protected readonly windowLabel = windowLabel;

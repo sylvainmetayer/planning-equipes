@@ -2811,6 +2811,18 @@
           }
         }
       },
+      "ContactResponsable" : {
+        "type" : "object",
+        "properties" : {
+          "telephone" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "telephone", "email" ]
+      },
       "ContactsAnimateur" : {
         "type" : "object",
         "properties" : {
@@ -19579,6 +19591,33 @@
         },
         "summary" : "Get",
         "tags" : [ "Reglage Responsables Resource" ]
+      }
+    },
+    "/api/responsable/contact" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactResponsable"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "summary" : "Contact",
+        "tags" : [ "Responsable Resource" ],
+        "security" : [ {
+          "SecurityScheme" : [ "responsable_stand" ]
+        } ]
       }
     },
     "/api/responsable/stands" : {

@@ -3,3 +3,4 @@
 # A new line is a decision: it opens a door to somebody who is not an organiser.
 ResponsableResource#affichette GET /responsable/stands/{standId}/affichette.pdf
 ResponsableResource#stands GET /responsable/stands
+ResponsableResource#contact GET /responsable/contact

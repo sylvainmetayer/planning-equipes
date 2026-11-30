@@ -2,6 +2,7 @@
   <app-brand-logo />
   <span class="responsable-title" i18n="@@responsable.title">Mon stand</span>
   <span class="responsable-spacer"></span>
+  <app-language-toggle />
   <button matButton type="button" (click)="logout()">
     <mat-icon>logout</mat-icon>
     <ng-container i18n="@@responsable.logout">Se déconnecter</ng-container>
@@ -23,11 +24,43 @@
           <p class="calendar-meta" i18n="@@responsable.nonPublie">Le planning n'est pas encore publié : aucun horaire à montrer.</p>
         }
       }
+      @if (v.stands.length > 0 && contact(); as c) {
+          <p class="responsable-contact">
+            <mat-icon inline aria-hidden="true">support_agent</mat-icon>
+            <span i18n="@@responsable.contact.probleme">Un problème sur votre stand ?</span>
+            @if (c.telephone; as tel) {
+              <span i18n="@@responsable.contact.appelez">Appelez</span>
+              <a [href]="'tel:' + tel">{{ tel }}</a>
+            }
+            @if (c.telephone && c.email) {
+              <span aria-hidden="true">/</span>
+            }
+            @if (c.email; as mail) {
+              <span i18n="@@responsable.contact.ecrivez">Écrivez à</span>
+              <a [href]="'mailto:' + mail">{{ mail }}</a>
+            }
+          </p>
+      }
     </header>
     @if (v.stands.length === 0) {
       <output class="empty-hint status-paragraph" i18n="@@responsable.aucun">
-        Aucun stand à afficher pour l'instant : vos droits ne s'appliquent qu'à l'édition en cours.
+        Aucun stand ne vous est confié pour le moment.
       </output>
+      @if (contact(); as c) {
+        <p class="responsable-contact">
+          <mat-icon inline aria-hidden="true">support_agent</mat-icon>
+          <span i18n="@@responsable.contact.erreur">Si c'est une erreur, contactez l'organisation :</span>
+          @if (c.telephone; as tel) {
+            <a [href]="'tel:' + tel">{{ tel }}</a>
+          }
+          @if (c.telephone && c.email) {
+            <span aria-hidden="true">/</span>
+          }
+          @if (c.email; as mail) {
+            <a [href]="'mailto:' + mail">{{ mail }}</a>
+          }
+        </p>
+      }
     } @else {
       @if (v.stands.length > 1) {
         <mat-button-toggle-group class="responsable-onglets" [value]="standAffiche().standId" (change)="choisirStand($event.value)"
@@ -48,12 +81,14 @@
               <mat-card-subtitle>{{ stand.emplacementNom }}</mat-card-subtitle>
             }
           </mat-card-header>
-          <mat-card-actions>
-            <button matButton type="button" (click)="imprimer(stand)">
-              <mat-icon>print</mat-icon>
-              <ng-container i18n="@@responsable.affichette">Affichette à imprimer</ng-container>
-            </button>
-          </mat-card-actions>
+          @if (v.publieLe) {
+            <mat-card-actions>
+              <button matButton type="button" (click)="imprimer(stand)">
+                <mat-icon>print</mat-icon>
+                <ng-container i18n="@@responsable.affichette">Affichette à imprimer</ng-container>
+              </button>
+            </mat-card-actions>
+          }
           <mat-card-content>
             @if (stand.vacations.length > 0) {
               <p class="responsable-bilan" [class.responsable-vide]="vacancies(stand) > 0">{{ vacancyLabel(stand, aujourdhui()) }}</p>
@@ -63,7 +98,9 @@
             } @else if (!stand.nominatif) {
               <p class="calendar-meta" i18n="@@responsable.sansNoms">Les noms de l'équipe ne sont pas communiqués pour ce stand. C'est l'organisation qui en décide.</p>
             }
-            @if (repere.actif) {
+            @if (repere.termine) {
+              <p i18n="@@responsable.termine">L'événement est terminé.</p>
+            } @else if (repere.actif) {
               <section class="responsable-aujourdhui" aria-labelledby="responsable-aujourdhui-titre">
                 <h3 id="responsable-aujourdhui-titre" class="responsable-jour" i18n="@@responsable.aujourdhui">Aujourd'hui</h3>
                 @if (repere.ferme) {
@@ -174,3 +211,4 @@
     <output class="empty-hint status-paragraph" i18n="@@responsable.chargement">Chargement…</output>
   }
 </main>
+<app-legal-footer />

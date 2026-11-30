@@ -106,6 +106,11 @@ describe('responsable', () => {
       expect(repereOf(nuit, new Date(2026, 6, 12, 1, 0)).enCours).not.toBeNull();
     });
 
+    it('knows the event is over once the last shift has ended', () => {
+      expect(repereOf(stand, new Date(2026, 6, 13, 12, 30)).termine).toBe(true);
+      expect(repereOf(stand, new Date(2026, 6, 13, 11, 0)).termine).toBe(false);
+    });
+
     it('folds the days before today and keeps the ones after', () => {
       const { passes, avenir } = splitDays(stand, '2026-07-11');
       expect(passes.map((j) => j.jour)).toEqual(['2026-07-10']);
