@@ -13,12 +13,14 @@
   <app-edition-actuelle-bar />
   <span class="app-toolbar-spacer"></span>
   <!-- The palette, said in the bar (#819): its name carries the shortcut; a
-       phone keeps the icon alone. -->
+       phone keeps the icon alone. The name holds the visible text word for
+       word, « Rechercher » then « Ctrl K » (WCAG 2.5.3): axe drops what sits in
+       parentheses, and the space between the two is written, Angular dropping
+       the line break. -->
   <button matButton type="button" class="app-recherche" (click)="rechercher()"
-          aria-keyshortcuts="Control+K Meta+K" i18n-aria-label="@@shell.recherche" aria-label="Rechercher (Ctrl+K)">
+          aria-keyshortcuts="Control+K Meta+K" i18n-aria-label="@@shell.recherche" aria-label="Rechercher, Ctrl K">
     <mat-icon>search</mat-icon>
-    <span class="app-recherche-texte" i18n="@@shell.rechercheTexte">Rechercher</span>
-    <kbd class="app-recherche-raccourci">Ctrl K</kbd>
+    <span class="app-recherche-texte" i18n="@@shell.rechercheTexte">Rechercher</span>&ngsp;<kbd class="app-recherche-raccourci">Ctrl K</kbd>
   </button>
   <app-date-mock-indicator />
   <app-solver-running-indicator />
