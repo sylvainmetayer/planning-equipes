@@ -51,6 +51,21 @@
 /* Paramètres, automatic backup: the deployment's own facts (where the dumps
    go, how many are kept) read as a definition list, not as a form — none of
    them is editable from here. */
+/* « Prêt pour l'événement »: one line per check, the state said in words as well as by the icon. */
+.sante-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sante-liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0;
+}
+
 .parametres-faits {
   display: grid;
   grid-template-columns: auto 1fr;
