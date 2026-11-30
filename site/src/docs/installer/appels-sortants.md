@@ -11,13 +11,13 @@ Ils se configurent dans *Paramètres › Instance* (derrière « Réglages avanc
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` coupe toute sortie : rien n'est mis en file ni envoyé, le test est refusé |
-| `WEBHOOKS_SECRET_KEY` | — | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre au repos les secrets des webhooks |
+| `INSTANCE_SECRET_KEY` | — | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre au repos les secrets des webhooks |
 | `WEBHOOKS_RESEAUX_AUTORISES` | — | Adresses et blocs CIDR internes qu'un webhook peut viser (un n8n sur le réseau Docker) ; `http://` et tout port y sont acceptés. Mal formé : démarrage refusé |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | La reprise des livraisons en attente de réessai |
 
 ### Poser et ranger la clé
 
-Sans `WEBHOOKS_SECRET_KEY`, l'écran refuse de créer un webhook ; et **dès qu'un webhook existe, l'application refuse de démarrer sans elle**, ou avec une autre clé que celle qui a chiffré ses secrets, parce que des secrets illisibles laisseraient croire que les livraisons partent.
+Sans `INSTANCE_SECRET_KEY`, l'écran refuse de créer un webhook ; et **dès qu'un webhook existe, l'application refuse de démarrer sans elle**, ou avec une autre clé que celle qui a chiffré ses secrets, parce que des secrets illisibles laisseraient croire que les livraisons partent.
 
 Rangez-la avec `DB_PASSWORD` et `SESSION_ENCRYPTION_KEY`, **hors** de la sauvegarde de la base : la sauvegarde nocturne (`pg_dump` de tout le cluster) ne contient que le chiffré des secrets, et c'est tout l'intérêt, car un dump volé ne donne accès à aucun salon. Perdre la clé, c'est perdre les secrets : il faut alors recréer chaque webhook (ou, sur une base où l'on a perdu la clé, supprimer les lignes de la table `webhook` pour que l'application redémarre). Changer de clé n'est pas prévu : il n'y a pas de rotation, une nouvelle clé ne lit pas les anciens secrets.
 

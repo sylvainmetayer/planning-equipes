@@ -33,7 +33,7 @@ The guard **resolves the name** and checks all its addresses, and the connection
 
 ### Secrets at rest
 
-The HMAC secret of a generic webhook, the address of a Slack, Discord or Matrix webhook (which **is** the secret: holding it is enough to write in the room) and a Telegram bot's token are **encrypted** in the database (AES-256-GCM, key `WEBHOOKS_SECRET_KEY`). The SQL export does not contain them; the nightly backup, which takes the whole cluster, holds only the encrypted form. The screen never shows them again: the HMAC secret is shown once, a room address reduced to its host. The action log notes the **names** of the fields changed, never their value. Key management: [`exploitation.md`](exploitation.md), environment variables section.
+The HMAC secret of a generic webhook, the address of a Slack, Discord or Matrix webhook (which **is** the secret: holding it is enough to write in the room) and a Telegram bot's token are **encrypted** in the database (AES-256-GCM, key `INSTANCE_SECRET_KEY`). The SQL export does not contain them; the nightly backup, which takes the whole cluster, holds only the encrypted form. The screen never shows them again: the HMAC secret is shown once, a room address reduced to its host. The action log notes the **names** of the fields changed, never their value. Key management: [`exploitation.md`](exploitation.md), environment variables section.
 
 ### Cutting webhooks
 

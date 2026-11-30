@@ -130,7 +130,7 @@ export function buildToolsAndContactSections(supportEmail: string): HelpSection[
             },
             {
               term: $localize`:@@aide.webhooks.term.securite:Ce que l'application refuse`,
-              text: $localize`:@@aide.webhooks.def.securite:Une adresse doit être en https et viser l'extérieur : une adresse interne (la machine elle-même, un réseau privé, les métadonnées d'un hébergeur) est refusée, à l'enregistrement comme à chaque envoi, sauf dans les réseaux que l'exploitant a autorisés (WEBHOOKS_RESEAUX_AUTORISES), pour un n8n voisin par exemple. Les secrets sont chiffrés en base avec une clé que pose l'exploitant (WEBHOOKS_SECRET_KEY) : sans elle, aucun webhook ne se crée, et l'écran ne réaffiche jamais un secret. Aucun assistant MCP ne peut configurer un webhook.`,
+              text: $localize`:@@aide.webhooks.def.securite:Une adresse doit être en https et viser l'extérieur : une adresse interne (la machine elle-même, un réseau privé, les métadonnées d'un hébergeur) est refusée, à l'enregistrement comme à chaque envoi, sauf dans les réseaux que l'exploitant a autorisés (WEBHOOKS_RESEAUX_AUTORISES), pour un n8n voisin par exemple. Les secrets sont chiffrés en base avec une clé que pose l'exploitant (INSTANCE_SECRET_KEY) : sans elle, aucun webhook ne se crée, et l'écran ne réaffiche jamais un secret. Aucun assistant MCP ne peut configurer un webhook.`,
             },
           ],
         },

@@ -55,4 +55,72 @@ class RetiredVariablesTest {
                                 "true")::get))
                 .isEmpty();
     }
+
+    @Test
+    void formerSecretKeyAloneWarnsAndIsStillRead() throws Exception {
+        assertThat(RetiredVariables.renamedWarnings(Map.of("WEBHOOKS_SECRET_KEY", "abc")::get))
+                .singleElement()
+                .asString()
+                .contains("WEBHOOKS_SECRET_KEY", "INSTANCE_SECRET_KEY", "encore lu")
+                .doesNotContain("abc");
+        assertThat(secretKeyFrom(Map.of("WEBHOOKS_SECRET_KEY", "old"))).isEqualTo("old");
+    }
+
+    @Test
+    void newSecretKeyAloneSaysNothingAndIsRead() throws Exception {
+        assertThat(RetiredVariables.renamedWarnings(Map.of("INSTANCE_SECRET_KEY", "new")::get))
+                .isEmpty();
+        assertThat(secretKeyFrom(Map.of("INSTANCE_SECRET_KEY", "new"))).isEqualTo("new");
+        assertThat(secretKeyFrom(Map.of())).isEmpty();
+    }
+
+    @Test
+    void bothNamesWithDifferentValuesLetTheNewOneWinAndSaySo() throws Exception {
+        Map<String, String> env = Map.of("WEBHOOKS_SECRET_KEY", "old", "INSTANCE_SECRET_KEY", "new");
+        assertThat(RetiredVariables.renamedWarnings(env::get))
+                .singleElement()
+                .asString()
+                .contains("valeurs différentes", "INSTANCE_SECRET_KEY l'emporte")
+                .doesNotContain("old", "new");
+        assertThat(secretKeyFrom(env)).isEqualTo("new");
+    }
+
+    /** A variable passed through blank (a compose file) is not a key: the former name, when set, still opens the secrets. */
+    @Test
+    void aBlankNewNameFallsBackOnTheFormerOneAndTheWarningIsTrue() throws Exception {
+        Map<String, String> env = Map.of("WEBHOOKS_SECRET_KEY", "old", "INSTANCE_SECRET_KEY", "");
+        assertThat(secretKeyFrom(env)).isEqualTo("old");
+        assertThat(RetiredVariables.renamedWarnings(env::get))
+                .singleElement()
+                .asString()
+                .contains("encore lu");
+        assertThat(secretKeyFrom(Map.of("WEBHOOKS_SECRET_KEY", "old", "INSTANCE_SECRET_KEY", "  ")))
+                .isEqualTo("old");
+        assertThat(secretKeyFrom(Map.of("INSTANCE_SECRET_KEY", ""))).isEmpty();
+    }
+
+    /** What the real application.properties resolves the key to, with {@code env} as the environment. */
+    private static String secretKeyFrom(Map<String, String> env) throws Exception {
+        java.util.Properties props = new java.util.Properties();
+        try (var in = RetiredVariablesTest.class.getResourceAsStream("/application.properties")) {
+            props.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        var config = new io.smallrye.config.SmallRyeConfigBuilder()
+                .addDefaultInterceptors()
+                .withSources(
+                        new io.smallrye.config.PropertiesConfigSource(
+                                Map.of(
+                                        "planning.webhooks.secret-key",
+                                        props.getProperty("planning.webhooks.secret-key"),
+                                        "planning.webhooks.former-secret-key",
+                                        props.getProperty("planning.webhooks.former-secret-key")),
+                                "app",
+                                100),
+                        new io.smallrye.config.PropertiesConfigSource(env, "env", 300))
+                .build();
+        return ConfigWebhooks.effectiveSecretKey(
+                        config.getOptionalValue("planning.webhooks.secret-key", String.class),
+                        config.getOptionalValue("planning.webhooks.former-secret-key", String.class))
+                .orElse("");
+    }
 }

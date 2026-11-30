@@ -57,7 +57,7 @@ Le chemin d'un événement :
 - une édition n'émet que si `OutboundEditionPolicy` le permet, et la question se repose à chaque essai : un réessai ou un « Renvoyer » sur une édition devenue inactive est abandonné. L'échec de la sauvegarde nocturne, événement d'instance, part toujours ;
 - `WebhookDeliverer` rend le corps au format du webhook (`WebhookFormats`, une méthode pure par format, signature HMAC pour le format générique), passe l'adresse à `OutboundGuard`, qui la résout et la vérifie (https, ports 443 et 8443, aucune adresse interne sauf `WEBHOOKS_RESEAUX_AUTORISES`), puis envoie par le client Vert.x vers l'adresse vérifiée. Le corps de la réponse est jeté.
 
-Les corps portent des comptes et des identifiants, jamais une personne (`WebhookFormatsTest`). La configuration est celle de l'instance : `webhook` et `webhook_livraison` n'ont pas d'`edition_id` et restent hors de l'export SQL. Les secrets y sont chiffrés en AES-GCM avec `WEBHOOKS_SECRET_KEY`, sans laquelle le démarrage est refusé dès qu'un webhook existe. Aucun outil MCP ne les configure. La garde est détaillée dans [les appels sortants](../installer/securite-appels-sortants.md).
+Les corps portent des comptes et des identifiants, jamais une personne (`WebhookFormatsTest`). La configuration est celle de l'instance : `webhook` et `webhook_livraison` n'ont pas d'`edition_id` et restent hors de l'export SQL. Les secrets y sont chiffrés en AES-GCM avec `INSTANCE_SECRET_KEY`, sans laquelle le démarrage est refusé dès qu'un webhook existe. Aucun outil MCP ne les configure. La garde est détaillée dans [les appels sortants](../installer/securite-appels-sortants.md).
 
 ## L'alerte météo
 

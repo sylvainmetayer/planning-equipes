@@ -35,7 +35,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 - aucune porte n'ouvre l'administration (`OIDC_ENABLED=false` et
   `ADMIN_LOCAL_SECOURS=false`), ou `OIDC_CLIENT_SECRET` fait moins de 32
   caractères quand OIDC est actif ;
-- un webhook existe et `WEBHOOKS_SECRET_KEY` est absente ou invalide ;
+- un webhook ou un second facteur par application existe et `INSTANCE_SECRET_KEY` est absente ou n'ouvre pas son secret ;
 - `BACKUP_RETENTION` sort de 1 à 30, `SOLVER_SECONDS_LIMIT_MAX` est sous
   `SOLVER_SECONDS_LIMIT` (900 par défaut) ;
 - une entrée de `CONNEXION_PROXYS_FIABLES` ou de `WEBHOOKS_RESEAUX_AUTORISES`
@@ -189,7 +189,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` coupe toute sortie par webhook |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | Rythme de reprise des livraisons en attente de réessai |
-| `WEBHOOKS_SECRET_KEY` | *(vide)* | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre les secrets des webhooks et ceux du second facteur par application. Sans elle, créer un webhook ou activer un second facteur est refusé, et le démarrage l'est dès qu'un webhook existe ; une clé mal formée refuse le démarrage |
+| `INSTANCE_SECRET_KEY` | *(vide)* | Clé AES-256 (32 octets en base64, `openssl rand -base64 32`) qui chiffre les secrets des webhooks et ceux du second facteur par application. Sans elle, créer un webhook ou activer un second facteur est refusé, et le démarrage l'est dès qu'un webhook ou un second facteur existe ; une clé mal formée refuse le démarrage ; l'ancien nom `WEBHOOKS_SECRET_KEY` est encore lu, avec un avertissement au démarrage, et la nouvelle variable l'emporte si les deux sont posées |
 | `WEBHOOKS_RESEAUX_AUTORISES` | *(vide)* | Réseaux (adresses ou CIDR, séparés par des virgules) qu'un webhook peut viser alors que la garde les refuse d'ordinaire (boucle locale, réseaux privés) ; `http://` n'est accepté que vers eux. Une entrée mal formée empêche le démarrage |
 | `METEO_ENABLED` | `true` | `false` coupe l'alerte météo pour toute l'instance |
 | `METEO_CRON` | `0 0 6 * * ?` | Heure de l'interrogation du service météo |

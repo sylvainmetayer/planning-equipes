@@ -14,13 +14,13 @@ They are configured in *Settings › Instance* (behind "Advanced settings"), *We
 | Variable | Default | Role |
 | --- | --- | --- |
 | `WEBHOOKS_ENABLED` | `true` | `false` cuts all outbound traffic: nothing is queued or sent, the test is refused |
-| `WEBHOOKS_SECRET_KEY` | — | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts webhook secrets at rest |
+| `INSTANCE_SECRET_KEY` | — | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) that encrypts webhook secrets at rest |
 | `WEBHOOKS_RESEAUX_AUTORISES` | — | Internal addresses and CIDR blocks a webhook may target (an n8n on the Docker network); `http://` and any port are accepted there. Malformed: startup refused |
 | `WEBHOOKS_CRON` | `0 * * * * ?` | The retry of deliveries waiting to be retried |
 
 ### Set and store the key
 
-Without `WEBHOOKS_SECRET_KEY`, the screen refuses to create a webhook; and **as soon as a webhook exists, the application refuses to start without it**, or with a key other than the one that encrypted its secrets, because unreadable secrets would make you believe deliveries are going out.
+Without `INSTANCE_SECRET_KEY`, the screen refuses to create a webhook; and **as soon as a webhook exists, the application refuses to start without it**, or with a key other than the one that encrypted its secrets, because unreadable secrets would make you believe deliveries are going out.
 
 Store it with `DB_PASSWORD` and `SESSION_ENCRYPTION_KEY`, **outside** the database backup: the nightly backup (`pg_dump` of the whole cluster) contains only the encrypted form of the secrets, and that is the whole point, since a stolen dump gives access to no channel. Losing the key means losing the secrets: you then have to recreate every webhook (or, on a database whose key was lost, delete the rows of the `webhook` table so the application can restart). Changing the key is not supported: there is no rotation, and a new key does not read the old secrets.
 

@@ -60,7 +60,7 @@ The path of an event:
 - an edition emits only if `OutboundEditionPolicy` allows it, and the question is asked again at each attempt: a retry or a "Resend" on an edition that has become inactive is abandoned. The failure of the nightly backup, an instance event, always leaves;
 - `WebhookDeliverer` renders the body in the webhook's format (`WebhookFormats`, one pure method per format, HMAC signature for the generic format), passes the address to `OutboundGuard`, which resolves and checks it (https, ports 443 and 8443, no internal address except `WEBHOOKS_RESEAUX_AUTORISES`), then sends through the Vert.x client to the verified address. The response body is discarded.
 
-Bodies carry counts and identifiers, never a person (`WebhookFormatsTest`). The configuration is the instance's: `webhook` and `webhook_livraison` have no `edition_id` and stay out of the SQL export. Secrets are encrypted there in AES-GCM with `WEBHOOKS_SECRET_KEY`, without which startup is refused as soon as a webhook exists. No MCP tool configures them. The guard is detailed in [outgoing calls](../installer/securite-appels-sortants.md).
+Bodies carry counts and identifiers, never a person (`WebhookFormatsTest`). The configuration is the instance's: `webhook` and `webhook_livraison` have no `edition_id` and stay out of the SQL export. Secrets are encrypted there in AES-GCM with `INSTANCE_SECRET_KEY`, without which startup is refused as soon as a webhook exists. No MCP tool configures them. The guard is detailed in [outgoing calls](../installer/securite-appels-sortants.md).
 
 ## The weather alert
 

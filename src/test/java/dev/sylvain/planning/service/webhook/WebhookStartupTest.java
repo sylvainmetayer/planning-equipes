@@ -3,9 +3,8 @@ package dev.sylvain.planning.service.webhook;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.sylvain.planning.config.TrustedProxies;
+import dev.sylvain.planning.service.compte.CompteTotpRepository;
 import java.util.Base64;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -20,27 +19,31 @@ class WebhookStartupTest {
 
     private static final String OTHER_KEY = "HxwbGhkYFxYVFBMSERAPDg0MCwoJCAcGBQQDAgEAAAA=";
 
-    /** {@code storedSecret} empty: no webhook at all. */
-    private static WebhookService service(Optional<String> storedSecret, Optional<String> key) {
+    /** {@code webhook} / {@code totp} empty: nothing stored in that family. */
+    private static EncryptedSecretsStartupGuard service(
+            Optional<String> webhook, Optional<String> totp, Optional<String> key) {
         WebhookRepository repository = new WebhookRepository(null) {
             @Override
             public boolean any() {
-                return storedSecret.isPresent();
+                return webhook.isPresent();
             }
 
             @Override
             public Optional<String> anySecret() {
-                return storedSecret;
+                return webhook;
             }
         };
-        return new WebhookService(
-                repository,
-                new SecretCipher(key),
-                new OutboundGuard(TrustedProxies.of(List.of()), host -> new java.net.InetAddress[0]),
-                null,
-                null,
-                null,
-                null);
+        CompteTotpRepository totpRepository = new CompteTotpRepository(null) {
+            @Override
+            public Optional<String> anySecret() {
+                return totp;
+            }
+        };
+        return new EncryptedSecretsStartupGuard(new SecretCipher(key), repository, totpRepository);
+    }
+
+    private static EncryptedSecretsStartupGuard service(Optional<String> storedSecret, Optional<String> key) {
+        return service(storedSecret, Optional.empty(), key);
     }
 
     private static Optional<String> sealed() {
@@ -49,17 +52,17 @@ class WebhookStartupTest {
 
     @Test
     void aWebhookWithoutTheKeyStopsTheBoot() {
-        WebhookService service = service(sealed(), Optional.empty());
+        EncryptedSecretsStartupGuard service = service(sealed(), Optional.empty());
 
         assertThatThrownBy(() -> service.checkAtStartup(null))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("WEBHOOKS_SECRET_KEY");
+                .hasMessageContaining("INSTANCE_SECRET_KEY");
     }
 
     /** One secret is tried: a key opens all of them or none. */
     @Test
     void aWebhookUnderAnotherKeyStopsTheBootToo() {
-        WebhookService service = service(sealed(), Optional.of(OTHER_KEY));
+        EncryptedSecretsStartupGuard service = service(sealed(), Optional.of(OTHER_KEY));
 
         assertThatThrownBy(() -> service.checkAtStartup(null))
                 .isInstanceOf(IllegalStateException.class)
@@ -72,6 +75,33 @@ class WebhookStartupTest {
         assertThatCode(() -> service(Optional.empty(), Optional.empty()).checkAtStartup(null))
                 .doesNotThrowAnyException();
         assertThatCode(() -> service(sealed(), Optional.of(KEY)).checkAtStartup(null))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void aSecondFactorWithoutTheKeyStopsTheBoot() {
+        EncryptedSecretsStartupGuard guard = service(Optional.empty(), sealed(), Optional.empty());
+
+        assertThatThrownBy(() -> guard.checkAtStartup(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("INSTANCE_SECRET_KEY")
+                .hasMessageContaining("seconds facteurs");
+    }
+
+    @Test
+    void aSecondFactorUnderAnotherKeyStopsTheBoot() {
+        EncryptedSecretsStartupGuard guard = service(Optional.empty(), sealed(), Optional.of(OTHER_KEY));
+
+        assertThatThrownBy(() -> guard.checkAtStartup(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("n'ouvre pas")
+                .hasMessageContaining("seconds facteurs");
+    }
+
+    @Test
+    void aSecondFactorUnderTheRightKeyBoots() {
+        assertThatCode(() ->
+                        service(Optional.empty(), sealed(), Optional.of(KEY)).checkAtStartup(null))
                 .doesNotThrowAnyException();
     }
 }

@@ -23,7 +23,7 @@ Un compte administrateur ou organisateur peut **choisir** une application d'auth
 - **Mot de passe oublié** : le lien change le mot de passe et rien d'autre. Le second facteur reste exigé à la connexion suivante.
 - **Désactiver** le second facteur, ou **générer de nouveaux codes de secours**, demande une connexion récente (`AUTH_RECENT_WINDOW`, dix minutes par défaut).
 - **Un compte OIDC** n'a pas de second facteur ici : c'est celui du fournisseur.
-- **Chiffrement** : le secret est chiffré au repos avec `WEBHOOKS_SECRET_KEY`, comme les secrets des webhooks, et ne sort dans aucun export ni dump. Sans cette clé, l'activation est refusée plutôt que d'enregistrer le secret en clair.
+- **Chiffrement** : le secret est chiffré au repos avec `INSTANCE_SECRET_KEY`, comme les secrets des webhooks, et ne sort dans aucun export ni dump. Sans cette clé, l'activation est refusée plutôt que d'enregistrer le secret en clair ; et l'application refuse de démarrer si un second facteur existe alors que la clé manque ou n'ouvre pas son secret ([que faire](securite.md#lheure-du-serveur-pour-le-second-facteur)).
 
 Si vous êtes le seul administrateur, activez-le en gardant ses codes de secours, et rappelez-vous que le compte de secours de la configuration (voir plus bas) reste la dernière porte.
 

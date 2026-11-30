@@ -24,11 +24,27 @@ public interface ConfigWebhooks {
     String cron();
 
     /**
-     * {@code WEBHOOKS_SECRET_KEY}: 32 bytes in base64, the AES-GCM key of the
+     * {@code INSTANCE_SECRET_KEY}: 32 bytes in base64, the AES-GCM key of the
      * stored secrets. Absent, no webhook can be created, and the application
      * refuses to start once one exists.
      */
     Optional<String> secretKey();
+
+    /**
+     * {@code WEBHOOKS_SECRET_KEY}, the name {@code INSTANCE_SECRET_KEY} replaced: read apart, not as the
+     * property's fallback, because a variable passed through blank is the empty string and the
+     * {@code ${A:${B:}}} fallback does not treat that as missing. Use {@link #effectiveSecretKey()}.
+     */
+    Optional<String> formerSecretKey();
+
+    /** The key in force: {@code INSTANCE_SECRET_KEY} unless blank, else the former name unless blank. */
+    default Optional<String> effectiveSecretKey() {
+        return effectiveSecretKey(secretKey(), formerSecretKey());
+    }
+
+    static Optional<String> effectiveSecretKey(Optional<String> key, Optional<String> former) {
+        return key.filter(value -> !value.isBlank()).or(() -> former.filter(value -> !value.isBlank()));
+    }
 
     /**
      * {@code WEBHOOKS_RESEAUX_AUTORISES}: addresses and CIDR blocks a webhook

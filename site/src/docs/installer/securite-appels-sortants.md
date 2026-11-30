@@ -29,7 +29,7 @@ La garde **résout le nom** et vérifie toutes ses adresses, et la connexion par
 
 ### Les secrets au repos
 
-Le secret HMAC d'un webhook générique, l'adresse d'un webhook Slack, Discord ou Matrix (qui **est** le secret : la détenir suffit à écrire dans le salon) et le jeton d'un bot Telegram sont **chiffrés** en base (AES-256-GCM, clé `WEBHOOKS_SECRET_KEY`). L'export SQL ne les contient pas ; la sauvegarde nocturne, qui prend tout le cluster, n'en contient que le chiffré. L'écran ne les réaffiche jamais : le secret HMAC est montré une fois, une adresse de salon réduite à son hôte. Le journal des actions note les **noms** des champs modifiés, jamais leur valeur. Gestion de la clé : [`exploitation.md`](exploitation.md), rubrique des variables d'environnement.
+Le secret HMAC d'un webhook générique, l'adresse d'un webhook Slack, Discord ou Matrix (qui **est** le secret : la détenir suffit à écrire dans le salon) et le jeton d'un bot Telegram sont **chiffrés** en base (AES-256-GCM, clé `INSTANCE_SECRET_KEY`). L'export SQL ne les contient pas ; la sauvegarde nocturne, qui prend tout le cluster, n'en contient que le chiffré. L'écran ne les réaffiche jamais : le secret HMAC est montré une fois, une adresse de salon réduite à son hôte. Le journal des actions note les **noms** des champs modifiés, jamais leur valeur. Gestion de la clé : [`exploitation.md`](exploitation.md), rubrique des variables d'environnement.
 
 ### Couper les webhooks
 

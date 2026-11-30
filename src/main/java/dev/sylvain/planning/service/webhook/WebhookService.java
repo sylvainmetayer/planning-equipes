@@ -91,40 +91,14 @@ public class WebhookService {
     }
 
     /**
-     * Refuses to boot on a configuration that would lie: a malformed list of
-     * allowed networks or key (both parsed when their beans are built), or
-     * webhooks whose secrets the key cannot open — missing, or another one
-     * than the key they were sealed with: they would look configured while
-     * every delivery failed. One secret is tried; a key opens all or none.
+     * A malformed list of allowed networks or key fails the boot when their
+     * beans are built; whether the key opens the stored secrets is
+     * {@link EncryptedSecretsStartupGuard}'s.
      */
     void checkAtStartup(@Observes StartupEvent startup) {
         if (guard.opensInternalNetworks()) {
             LOG.info("Webhooks: WEBHOOKS_RESEAUX_AUTORISES opens internal networks to outgoing calls");
         }
-        checkKeyOpensSecrets();
-    }
-
-    void checkKeyOpensSecrets() {
-        if (!cipher.available()) {
-            if (repository.any()) {
-                throw new IllegalStateException(
-                        "Des webhooks sont configurés mais WEBHOOKS_SECRET_KEY n'est pas définie : "
-                                + "leurs secrets sont chiffrés avec cette clé, et sans elle aucune livraison ne pourrait "
-                                + "partir. Redéfinissez la clé d'origine (voir https://planning.sylvain.dev/docs/installer/appels-sortants/).");
-            }
-            return;
-        }
-        repository.anySecret().ifPresent(secret -> {
-            try {
-                cipher.decrypt(secret);
-            } catch (IllegalStateException e) {
-                throw new IllegalStateException(
-                        "WEBHOOKS_SECRET_KEY n'ouvre pas les secrets des webhooks configurés : ce n'est pas la clé "
-                                + "avec laquelle ils ont été chiffrés, et aucune livraison ne pourrait partir. "
-                                + "Redéfinissez la clé d'origine (voir https://planning.sylvain.dev/docs/installer/appels-sortants/).",
-                        e);
-            }
-        });
     }
 
     /* ---------------------------------- Views --------------------------------- */
@@ -538,7 +512,7 @@ public class WebhookService {
                     URI uri = URI.create(cipher.decrypt(webhook.encryptedSecret()));
                     yield uri.getScheme() + "://" + uri.getRawAuthority() + "/…";
                 } catch (RuntimeException _) {
-                    yield "(adresse illisible : clé WEBHOOKS_SECRET_KEY changée ?)";
+                    yield "(adresse illisible : clé INSTANCE_SECRET_KEY changée ?)";
                 }
             }
         };

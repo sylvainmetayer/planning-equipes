@@ -38,7 +38,38 @@ public class RetiredVariables {
                 .toList();
     }
 
+    static final String SECRET_KEY = "INSTANCE_SECRET_KEY";
+    static final String FORMER_SECRET_KEY = "WEBHOOKS_SECRET_KEY";
+
+    /**
+     * {@code WEBHOOKS_SECRET_KEY} was renamed {@link #SECRET_KEY} when the key began to
+     * encrypt the TOTP secrets too. The former name is still read (application.properties
+     * falls back on it) so that an update blocks nobody and the same value keeps opening
+     * what is already stored; the new one wins when both are set. Never a value.
+     */
+    static List<String> renamedWarnings(UnaryOperator<String> env) {
+        String former = env.apply(FORMER_SECRET_KEY);
+        if (former == null || former.isBlank()) {
+            return List.of();
+        }
+        String current = env.apply(SECRET_KEY);
+        if (current == null || current.isBlank()) {
+            return List.of("La variable " + FORMER_SECRET_KEY + " s'appelle désormais " + SECRET_KEY
+                    + " : l'ancien nom est encore lu, avec la même valeur, mais ce ne sera plus le cas à la prochaine "
+                    + "version majeure.");
+        }
+        return List.of(
+                former.equals(current)
+                        ? "La variable " + FORMER_SECRET_KEY + " est remplacée par " + SECRET_KEY
+                                + " : retirez l'ancienne, qui n'est plus lue que si la nouvelle manque."
+                        : "Les variables " + FORMER_SECRET_KEY + " et " + SECRET_KEY
+                                + " sont toutes deux posées, avec des valeurs différentes : " + SECRET_KEY
+                                + " l'emporte, " + FORMER_SECRET_KEY + " est ignorée. Si des secrets déjà "
+                                + "enregistrés ont été chiffrés avec l'ancienne valeur, ils deviendront illisibles.");
+    }
+
     void warn(@Observes StartupEvent startup) {
+        renamedWarnings(System::getenv).forEach(Log::warn);
         warnings(System::getenv).forEach(Log::warn);
         GroupedVariables.warnings(System::getenv).forEach(Log::warn);
     }
