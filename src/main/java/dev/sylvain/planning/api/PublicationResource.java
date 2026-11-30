@@ -6,11 +6,13 @@ import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.publication.PlanPublicationService.ApercuPublication;
 import dev.sylvain.planning.service.publication.PlanPublicationService.RapportPublication;
 import dev.sylvain.planning.service.publication.PlanPublieService;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeService;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository.Destinataire;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -18,7 +20,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.time.LocalDateTime;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * Publishing the planning (issue #245): the button that replaced « envoyer à
@@ -41,16 +45,20 @@ public class PublicationResource {
 
     private final EtatEnvoisService etatEnvoisService;
 
+    private final PublicationPlanifieeService planifiee;
+
     @Inject
     public PublicationResource(
             PlanPublicationService publicationService,
             PlanPublieService planPublieService,
             PublicationTraceRepository traceRepository,
-            EtatEnvoisService etatEnvoisService) {
+            EtatEnvoisService etatEnvoisService,
+            PublicationPlanifieeService planifiee) {
         this.publicationService = publicationService;
         this.planPublieService = planPublieService;
         this.traceRepository = traceRepository;
         this.etatEnvoisService = etatEnvoisService;
+        this.planifiee = planifiee;
     }
 
     /** Who would be written to and what they would read — sends nothing. */
@@ -130,5 +138,46 @@ public class PublicationResource {
         }
         PlanSnapshotService.SnapshotMeta derniere = planPublieService.lastPublication();
         return derniere == null ? List.of() : traceRepository.bySnapshot(derniere.id());
+    }
+
+    /**
+     * @param quand  the wall-clock time the messages leave at, in the zone of
+     *               the instance (the one the screen shows), within seven days
+     * @param cibles as for a publication: the only people to write to
+     */
+    @Schema(requiredProperties = {"quand"})
+    public record DemandePlanification(LocalDateTime quand, List<String> cibles) {}
+
+    /** The planned send of the edition: the latest one, its state and the zone its time is read in. */
+    @GET
+    @Path("/planifiee")
+    public PublicationPlanifieeService.EtatPlanifie planifieeEtat() {
+        return planifiee.etat();
+    }
+
+    /**
+     * Publishes now — the espace follows the plan at once — and plans the
+     * messages for a later time. Planning again before that time moves the one
+     * send; it announces the plan in force when it leaves.
+     */
+    @POST
+    @Path("/planifiee")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public PublicationPlanifieeService.EtatPlanifie planifier(DemandePlanification demande) {
+        return planifiee.planifier(demande == null ? null : demande.quand(), demande == null ? null : demande.cibles());
+    }
+
+    /** Withdraws the pending send. The plan stays published; nobody is written to. */
+    @DELETE
+    @Path("/planifiee")
+    public PublicationPlanifieeService.EtatPlanifie cancelPlanned() {
+        return planifiee.cancel();
+    }
+
+    /** « Envoyer maintenant »: carries the pending send out at once. */
+    @POST
+    @Path("/planifiee/envoi")
+    public PublicationPlanifieeService.EtatPlanifie sendPlannedNow() {
+        return planifiee.sendNow();
     }
 }

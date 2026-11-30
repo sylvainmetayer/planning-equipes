@@ -227,6 +227,12 @@
       courriel est vraiment parti. Un envoi en échec ou une fiche sans adresse
       le disent, pour que personne ne croie avoir reçu ce qui n'est pas parti.
     -->
+    @if (mailAnnonce(); as quand) {
+      <p class="espace-groupe" role="status">
+        <mat-icon inline>schedule_send</mat-icon>
+        <span i18n="@@espace.planning.mailAnnonce">Le planning a changé. Le courriel qui le détaille vous parviendra le {{ quand }}.</span>
+      </p>
+    }
     @switch (etatEnvoi()) {
       @case ('ECHEC') {
         <p class="espace-groupe espace-envoi-alerte">

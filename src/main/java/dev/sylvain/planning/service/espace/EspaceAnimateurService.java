@@ -25,6 +25,8 @@ import dev.sylvain.planning.service.publication.ConfirmationPlanningRepository;
 import dev.sylvain.planning.service.publication.ConfirmationPlanningService;
 import dev.sylvain.planning.service.publication.EnvoiPlanningRepository;
 import dev.sylvain.planning.service.publication.PlanPublieService;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeService;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieService;
@@ -102,6 +104,8 @@ public class EspaceAnimateurService {
 
     private final ContactsService contactsService;
 
+    private final PublicationPlanifieeService publicationsPlanifiees;
+
     @Inject
     public EspaceAnimateurService(
             ReferenceDataService referenceDataService,
@@ -120,7 +124,8 @@ public class EspaceAnimateurService {
             TeammateRequestService teammateRequestService,
             SignalementAbsenceService signalementService,
             EnvoiPlanningRepository envois,
-            ContactsService contactsService) {
+            ContactsService contactsService,
+            PublicationPlanifieeService publicationsPlanifiees) {
         this.referenceDataService = referenceDataService;
         this.planPublieService = planPublieService;
         this.consigneService = consigneService;
@@ -138,6 +143,7 @@ public class EspaceAnimateurService {
         this.signalementService = signalementService;
         this.envois = envois;
         this.contactsService = contactsService;
+        this.publicationsPlanifiees = publicationsPlanifiees;
     }
 
     /**
@@ -331,7 +337,15 @@ public class EspaceAnimateurService {
             boolean collecteOuverte,
             @Schema(nullable = true) LocalDate collecteFermeLe,
             @Schema(nullable = true) EnvoiEspaceView dernierEnvoi,
-            boolean representantLegalAttendu) {}
+            boolean representantLegalAttendu,
+            @Schema(nullable = true) MailAnnonceView mailAnnonce) {}
+
+    /**
+     * The mail that follows a plan already published, when the organisation chose
+     * the hour it leaves at: the espace says the plan has changed and when the
+     * message detailing it arrives. The hour is an instant, read in {@code fuseau}.
+     */
+    public record MailAnnonceView(Instant le, String fuseau) {}
 
     /**
      * The last delivery of my planning, as the Diffuser screen records it:
@@ -504,7 +518,18 @@ public class EspaceAnimateurService {
                 collecteOuverte,
                 collecteOuverte ? collecte.fin() : null,
                 lastDelivery(animateurId),
-                contactsService.representativeExpected(animateur));
+                contactsService.representativeExpected(animateur),
+                mailAnnonce(animateurId));
+    }
+
+    /** The hour the message of the plan leaves at for this person, {@code null} when none is pending for them. */
+    private MailAnnonceView mailAnnonce(String animateurId) {
+        PublicationPlanifieeService.EtatPlanifie etat = publicationsPlanifiees.etat();
+        PublicationPlanifieeRepository.Planifiee planifiee = etat.planifiee();
+        if (planifiee == null || !publicationsPlanifiees.concerns(planifiee, animateurId)) {
+            return null;
+        }
+        return new MailAnnonceView(planifiee.envoyerLe(), etat.fuseau());
     }
 
     /** My latest delivery, {@code null} when the organisation never mailed me my planning. */

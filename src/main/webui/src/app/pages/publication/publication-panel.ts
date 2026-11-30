@@ -13,6 +13,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PlanningApi } from '../../core/api/planning-api';
@@ -21,11 +23,13 @@ import { intlLocale } from '../../core/locale';
 import {
   ApercuPublication,
   DestinatairePublication,
+  PlannedPublicationView,
   ProgressionPublication,
 } from '../../core/models';
 import {
   libelleDernierePublication,
   libellePublier,
+  plannedSentence,
   raisonIndisponible,
   resumePublication,
 } from '../../core/publication';
@@ -71,7 +75,9 @@ import { isEditionInactive } from '../../core/edition-inactive';
     MatButtonToggleModule,
     MatCardModule,
     MatCheckboxModule,
+    MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatProgressBarModule,
     MatTooltipModule,
   ],
@@ -137,6 +143,30 @@ export class PublicationPanel implements OnInit {
     return progress && progress.total > 0 ? (100 * progress.envoyes) / progress.total : 0;
   });
   protected readonly listOpen = signal(false);
+
+  /** The latest planned send and the zone of the instance (« Prévenir plus tard »). */
+  protected readonly planned = signal<PlannedPublicationView | null>(null);
+  protected readonly plannedSentence = computed(() =>
+    plannedSentence(this.planned(), intlLocale()),
+  );
+  /** A send is waiting: the screen shows it, and offers to withdraw it or to bring it forward. */
+  protected readonly plannedPending = computed(
+    () => this.planned()?.planifiee?.etat === 'EN_ATTENTE',
+  );
+  /** The « Prévenir plus tard » box and the wall-clock time typed in the instance's zone, `YYYY-MM-DDTHH:mm`. */
+  protected readonly later = signal(false);
+  protected readonly laterAt = signal('');
+  protected readonly zoneName = computed(() => this.planned()?.fuseau ?? '');
+  /** What the time typed is read as, said beside the field so that nobody guesses the zone. */
+  protected readonly laterHint = computed(() => {
+    const zone = this.zoneName();
+    return $localize`:@@publication.plusTard.indice:Heure de ${zone}:zone:, dans les 7 prochains jours ; envoi au premier passage horaire qui suit.`;
+  });
+  protected readonly publishLabelNow = computed(() =>
+    this.later() && this.laterAt()
+      ? $localize`:@@publication.plusTard.bouton:Publier et prévenir plus tard`
+      : this.publishLabel(),
+  );
 
   /**
    * The order and the filter of the review table live in the URL (ADR 0012):
@@ -219,6 +249,7 @@ export class PublicationPanel implements OnInit {
   ngOnInit(): void {
     this.destroyed.onDestroy(() => (this.gone = true));
     void this.reloadPreview();
+    void this.reloadPlanned();
     // Back on the screen while a publication is still sending: show where it is.
     void this.follow();
   }
@@ -288,12 +319,25 @@ export class PublicationPanel implements OnInit {
     this.busy.set(true);
     this.recipientsInFlight.set(count);
     try {
-      const confirmed = await this.confirm.ask({
-        title: $localize`:@@publication.confirmTitre:Publier le planning ?`,
-        message: $localize`:@@publication.confirmMessage:${count}:count: personne(s) recevront leur planning à jour et le détail de ce qui change pour elles. Personne d'autre ne sera sollicité.`,
-        confirmLabel: $localize`:@@publication.confirmAction:Publier`,
-      });
+      const planifie = this.later() && this.laterAt() !== '';
+      const confirmed = await this.confirm.ask(
+        planifie
+          ? {
+              title: $localize`:@@publication.plusTard.confirmTitre:Publier maintenant et prévenir plus tard ?`,
+              message: $localize`:@@publication.plusTard.confirmMessage:Le plan est publié tout de suite. Les ${count}:count: personne(s) concernée(s) sont prévenues par e-mail à l'heure choisie, avec le plan en vigueur alors.`,
+              confirmLabel: $localize`:@@publication.plusTard.confirmAction:Publier`,
+            }
+          : {
+              title: $localize`:@@publication.confirmTitre:Publier le planning ?`,
+              message: $localize`:@@publication.confirmMessage:${count}:count: personne(s) recevront leur planning à jour et le détail de ce qui change pour elles. Personne d'autre ne sera sollicité.`,
+              confirmLabel: $localize`:@@publication.confirmAction:Publier`,
+            },
+      );
       if (!confirmed) {
+        return;
+      }
+      if (planifie) {
+        await this.schedule();
         return;
       }
       this.reported.emit($localize`:@@publication.enCours:Publication du planning...`);
@@ -320,6 +364,62 @@ export class PublicationPanel implements OnInit {
       }
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** Publishes now and plans the messages for the time typed: the plan is captured, nobody is written to yet. */
+  private async schedule(): Promise<void> {
+    this.reported.emit($localize`:@@publication.plusTard.enCours:Publication du planning...`);
+    try {
+      this.planned.set(await this.planningApi.schedulePublication({ quand: this.laterAt() }));
+      this.reported.emit(
+        $localize`:@@publication.plusTard.fait:Planning publié ; les messages partent à l'heure choisie.`,
+      );
+      this.later.set(false);
+      this.listOpen.set(false);
+      void this.etatEdition.reload();
+      this.published.emit();
+      void this.phaseActions.refresh().catch(() => undefined);
+    } catch (error) {
+      this.reported.emit(isEditionInactive(error) ? '' : errorPrefix(error));
+    } finally {
+      await this.reloadPreview();
+    }
+  }
+
+  /** Reads the planned send; silent when it cannot, like the preview. */
+  async reloadPlanned(): Promise<void> {
+    this.planned.set(await this.planningApi.plannedPublication().catch(() => null));
+  }
+
+  /** Withdraws the pending send. The plan stays published; nobody is written to. */
+  protected async cancelPlanned(): Promise<void> {
+    await this.runPlanned(() => this.planningApi.cancelPlannedPublication());
+  }
+
+  /** « Envoyer maintenant »: the pending send leaves at once. */
+  protected async sendPlannedNow(): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      title: $localize`:@@publication.plusTard.maintenant.titre:Envoyer maintenant ?`,
+      message: $localize`:@@publication.plusTard.maintenant.message:Les messages partent tout de suite, sans attendre l'heure choisie.`,
+      confirmLabel: $localize`:@@publication.plusTard.maintenant.action:Envoyer`,
+    });
+    if (confirmed) {
+      await this.runPlanned(() => this.planningApi.sendPlannedPublicationNow());
+    }
+  }
+
+  private async runPlanned(action: () => Promise<PlannedPublicationView>): Promise<void> {
+    this.busy.set(true);
+    try {
+      this.planned.set(await action());
+      void this.etatEdition.reload();
+      this.published.emit();
+    } catch (error) {
+      this.reported.emit(isEditionInactive(error) ? '' : errorPrefix(error));
+    } finally {
+      this.busy.set(false);
+      await this.reloadPreview();
     }
   }
 

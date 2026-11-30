@@ -106,6 +106,7 @@ dev/sylvain/planning/api/PlanningHoursResourceTest.java
 dev/sylvain/planning/api/PlanningResourceTest.java
 dev/sylvain/planning/api/PublicationCibleeTest.java
 dev/sylvain/planning/api/PublicationResourceTest.java
+dev/sylvain/planning/api/PublicationPlanifieeTest.java
 dev/sylvain/planning/api/ReferenceDataResourceTest.java
 dev/sylvain/planning/api/ReferenceDataResourceTypologiesTest.java
 dev/sylvain/planning/api/ReferenceUsageResourceTest.java

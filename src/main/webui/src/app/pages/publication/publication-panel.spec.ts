@@ -42,6 +42,10 @@ describe('PublicationPanel', () => {
     publicationPreview: vi.fn(),
     publish: vi.fn(),
     publicationProgress: vi.fn(),
+    plannedPublication: vi.fn(),
+    schedulePublication: vi.fn(),
+    cancelPlannedPublication: vi.fn(),
+    sendPlannedPublicationNow: vi.fn(),
   };
   const confirm = { ask: vi.fn() };
   const editingLocked = signal(false);
@@ -70,10 +74,15 @@ describe('PublicationPanel', () => {
       planningApi.publicationPreview,
       planningApi.publish,
       planningApi.publicationProgress,
+      planningApi.plannedPublication,
+      planningApi.schedulePublication,
+      planningApi.cancelPlannedPublication,
+      planningApi.sendPlannedPublicationNow,
       confirm.ask,
     ]) {
       stub.mockReset();
     }
+    planningApi.plannedPublication.mockResolvedValue({ planifiee: null, fuseau: 'Europe/Paris' });
     planningApi.publicationPreview.mockResolvedValue({});
     planningApi.publicationProgress.mockResolvedValue({
       enCours: false,
@@ -364,6 +373,80 @@ describe('PublicationPanel', () => {
       panel['chooseSort']('ampleur');
 
       expect(panel['rows']().map((ligne) => ligne.animateurId)).toEqual(['a2', 'a1']);
+    });
+  });
+
+  describe('Prévenir plus tard', () => {
+    const enAttente = {
+      planifiee: {
+        id: 1,
+        snapshotId: 4,
+        envoyerLe: '2026-12-02T08:00:00Z',
+        cibles: null,
+        etat: 'EN_ATTENTE',
+        envoyes: null,
+        echecs: null,
+        etatLe: '2026-12-01T20:00:00Z',
+      },
+      fuseau: 'Europe/Paris',
+    };
+
+    it('publishes now and plans the messages for the time typed, in the instance zone', async () => {
+      confirm.ask.mockResolvedValue(true);
+      planningApi.schedulePublication.mockResolvedValue(enAttente);
+      const panel = await panelPret();
+      panel['later'].set(true);
+      panel['laterAt'].set('2026-12-02T09:00');
+
+      await panel['publish']();
+
+      expect(planningApi.schedulePublication).toHaveBeenCalledWith({ quand: '2026-12-02T09:00' });
+      // Nothing was sent now: the immediate publication is not the one that runs.
+      expect(planningApi.publish).not.toHaveBeenCalled();
+      expect(panel['planned']()).toEqual(enAttente);
+      expect(published).toBe(1);
+    });
+
+    it('says the zone the time is read in beside the field', async () => {
+      const panel = await panelPret();
+      await vi.waitFor(() => expect(panel['zoneName']()).toBe('Europe/Paris'));
+      panel['later'].set(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('Europe/Paris');
+    });
+
+    it('shows the pending send and withdraws it', async () => {
+      planningApi.plannedPublication.mockResolvedValue(enAttente);
+      planningApi.cancelPlannedPublication.mockResolvedValue({
+        planifiee: { ...enAttente.planifiee, etat: 'ANNULEE' },
+        fuseau: 'Europe/Paris',
+      });
+      const panel = await panelPret();
+      await vi.waitFor(() => expect(panel['plannedPending']()).toBe(true));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Messages planifiés');
+
+      await panel['cancelPlanned']();
+
+      expect(planningApi.cancelPlannedPublication).toHaveBeenCalledOnce();
+      expect(panel['plannedPending']()).toBe(false);
+    });
+
+    it('brings the pending send forward after a confirmation', async () => {
+      planningApi.plannedPublication.mockResolvedValue(enAttente);
+      planningApi.sendPlannedPublicationNow.mockResolvedValue({
+        planifiee: { ...enAttente.planifiee, etat: 'ENVOYEE', envoyes: 3, echecs: 0 },
+        fuseau: 'Europe/Paris',
+      });
+      confirm.ask.mockResolvedValue(true);
+      const panel = await panelPret();
+      await vi.waitFor(() => expect(panel['plannedPending']()).toBe(true));
+
+      await panel['sendPlannedNow']();
+
+      expect(planningApi.sendPlannedPublicationNow).toHaveBeenCalledOnce();
+      expect(panel['plannedSentence']()).toContain('effectué');
     });
   });
 });

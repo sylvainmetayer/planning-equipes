@@ -37,6 +37,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
     collecteOuverte: false,
     collecteFermeLe: null,
     dernierEnvoi: null,
+    mailAnnonce: null,
     representantLegalAttendu: false,
     joursRepos: [],
     animateurId: 'alice',
@@ -423,5 +424,16 @@ describe('EspacePlanningPage — les trois onglets', () => {
 
     await rendre(view({ dernierEnvoi: { statut: 'ENVOYE', le: '2026-07-01T10:00:00Z' } }));
     expect(textOf()).toContain('Planning communiqué le');
+  });
+
+  it('says the plan has changed and when the message that details it arrives', async () => {
+    await rendre(view({ mailAnnonce: { le: '2026-12-02T08:00:00Z', fuseau: 'Asia/Tokyo' } }));
+
+    expect(textOf()).toContain('Le planning a changé');
+    // 08:00 UTC read in the instance's zone, not the browser's.
+    expect(textOf()).toContain('17:00');
+
+    await rendre(view({ mailAnnonce: null }));
+    expect(textOf()).not.toContain('Le planning a changé');
   });
 });

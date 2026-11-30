@@ -20,6 +20,7 @@ import { PlanningApi } from '../../core/api/planning-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
 import { LigneEnvoi } from '../../core/models';
+import { plannedSentence } from '../../core/publication';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { SolverJobService } from '../../core/solver-job.service';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
@@ -91,6 +92,14 @@ export class EnvoisTable {
     params: () => ({ version: this.version(), reload: this.reload() }),
     loader: () => this.planningApi.deliveryState(),
   });
+  /** The planned send, read with the states: the table says « planifié pour … » apart from « différé » and « échec ». */
+  private readonly planned = resource({
+    params: () => ({ version: this.version(), reload: this.reload() }),
+    loader: () => this.planningApi.plannedPublication(),
+  });
+  protected readonly plannedSentence = computed(() =>
+    plannedSentence(this.planned.hasValue() ? this.planned.value() : null, intlLocale()),
+  );
   protected readonly state = retainedValue(this.etat);
   protected readonly error = errorText(this.etat);
   protected readonly loading = computed(() => this.etat.isLoading());

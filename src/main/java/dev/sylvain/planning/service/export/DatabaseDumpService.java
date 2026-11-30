@@ -155,6 +155,9 @@ public class DatabaseDumpService {
             // Which of those mails reached their recipient: without it, a
             // restore says « envoyé » of nothing and hides every failure.
             "envoi_planning",
+            // The send planned for later: left out of a restore, it would lose
+            // the one message an organiser chose the hour of.
+            "publication_planifiee",
             // The same question for every mail to an animateur — what tells a
             // failed send from a silence on the Animateurs page, and what
             // keeps the reminders off an address the relay refused.
@@ -319,6 +322,8 @@ public class DatabaseDumpService {
             "publication_destinataire",
             // BIGSERIAL since V110.
             "envoi_planning",
+            // BIGSERIAL since V178.
+            "publication_planifiee",
             // BIGSERIAL since V119.
             "envoi_mail",
             // BIGSERIAL since V111.

@@ -185,11 +185,15 @@ PlanningResource#volumes GET /planning/volumetrie
 PlanningResource#walks GET /planning/enchainements
 PlanningResource#wipeBackups GET /planning/sauvegardes-avant-vidage
 PublicationResource#apercu GET /planning/publication
+PublicationResource#cancelPlanned DELETE /planning/publication/planifiee
 PublicationResource#destinataires GET /planning/publication/destinataires
 PublicationResource#etat GET /planning/publication/etat
 PublicationResource#exportCsv GET /planning/publication/export
+PublicationResource#planifieeEtat GET /planning/publication/planifiee
+PublicationResource#planifier POST /planning/publication/planifiee
 PublicationResource#progression GET /planning/publication/progression
 PublicationResource#publier POST /planning/publication
+PublicationResource#sendPlannedNow POST /planning/publication/planifiee/envoi
 ReferenceDataResource#exportCsv GET /reference-data/export-csv
 ReferenceDataResource#fileScenarioTarget POST /reference-data/cible-scenario-fichier
 ReferenceDataResource#impactImport GET /reference-data/impact-import

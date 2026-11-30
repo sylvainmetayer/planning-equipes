@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.LoginJournalService;
 import dev.sylvain.planning.service.mail.MailDeliveryRepository;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeJob;
 import dev.sylvain.planning.service.referentiel.ParametresService;
 import dev.sylvain.planning.service.responsable.AvisResponsableService;
 import dev.sylvain.planning.service.webhook.WebhookService;
@@ -77,6 +78,9 @@ public class NotificationsPlanifieesService {
     /** The admin logins, kept as long as the history (ADR 0076). */
     private final LoginJournalService loginJournal;
 
+    /** The planned publications, woken by this sweep rather than by a scheduler of their own. */
+    private final PublicationPlanifieeJob publicationsPlanifiees;
+
     private final String zone;
 
     @Inject
@@ -93,6 +97,7 @@ public class NotificationsPlanifieesService {
             MailDeliveryRepository deliveries,
             WebhookService webhooks,
             LoginJournalService loginJournal,
+            PublicationPlanifieeJob publicationsPlanifiees,
             @ConfigProperty(name = "planning.notifications.zone") String zone) {
         this.editionContext = editionContext;
         this.parametresService = parametresService;
@@ -106,6 +111,7 @@ public class NotificationsPlanifieesService {
         this.deliveries = deliveries;
         this.webhooks = webhooks;
         this.loginJournal = loginJournal;
+        this.publicationsPlanifiees = publicationsPlanifiees;
         this.zone = zone;
     }
 
@@ -140,6 +146,7 @@ public class NotificationsPlanifieesService {
     /** {@link #run()} at a given time — for the tests that place themselves in a day. */
     int run(ZonedDateTime maintenant) {
         purgeHistory();
+        publicationsPlanifiees.run(maintenant.toInstant());
         String active = editionContext.activeEditionId().orElse(null);
         if (active == null) {
             return 0;

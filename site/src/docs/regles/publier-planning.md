@@ -14,6 +14,22 @@ La publication envoie leur planning et le lien de leur espace aux seules personn
 
 **Prévenir seulement quelques personnes.** Après un échange accepté ou un remplacement le jour J, « Prévenir les N personnes » publie pour elles seules ; les autres restent à prévenir à la publication suivante.
 
+## Prévenir plus tard
+
+Pour ne pas réveiller cent cinquante personnes à 23 h, cochez « Prévenir plus tard » dans le panneau de publication et choisissez la date et l'heure. Le plan est publié tout de suite : l'espace de chacun le montre, avec la mention que le courriel qui le détaille suit à l'heure dite. Les messages, eux, partent à l'heure choisie.
+
+| À savoir | Comportement |
+| --- | --- |
+| L'heure | Dans le futur et dans les 7 prochains jours, lue dans le fuseau de l'instance, rappelé à côté du champ. Une heure qui n'existe pas la nuit du changement d'heure passe à la première qui existe |
+| Le départ | Le premier passage horaire qui suit l'heure choisie : un envoi pour 9 h part dans les minutes qui suivent 9 h |
+| Republier avant l'heure | Un seul envoi reste en attente, avec la dernière heure choisie : c'est le plan en vigueur à ce moment-là qui est annoncé, et chacun ne reçoit qu'un message |
+| Qui est prévenu | La liste est refaite à l'heure dite : une personne déjà prévenue entre-temps, retirée du plan ou sans adresse n'est pas jointe |
+| Prévenir quelques personnes | « Prévenir les N personnes » se planifie aussi, sur ces seules personnes |
+| Édition inactive à l'heure dite | Rien ne part, l'envoi est marqué « annulé : l'édition n'était plus active » |
+| Serveur arrêté | L'envoi part au premier passage qui suit, sauf s'il a plus de 12 heures de retard : il est alors marqué « manqué » et vous le voyez dans le panneau, avec une ligne dans l'historique |
+
+Le panneau montre ce qui attend, et propose « Envoyer maintenant » pour avancer l'envoi, ou « Annuler l'envoi planifié » : le plan reste publié, personne n'est écrit. Au-dessus de la table des envois, une ligne dit « Messages planifiés pour le … » : c'est un état à part, distinct d'un envoi différé ou en échec.
+
 ## Suivre qui a reçu quelle version
 
 Sur l'écran Diffuser, une table permanente couvre toute l'édition : pour chacun, la version reçue, l'état de l'envoi (envoyé, échec avec sa cause, sans e-mail, différé), le rappel de la veille, la relance et l'accusé de réception. Chaque ligne offre « Renvoyer son planning » et « Relancer » ; des filtres existent par état et par jour. Un envoi en échec se voit et empêche l'accueil de dire « à jour ».

@@ -258,3 +258,16 @@
   gap: 0.4rem;
   margin-top: 1rem;
 }
+
+.publication-plus-tard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.diffuser-planifiee {
+  margin: 0.5rem 0;
+  max-width: 70ch;
+  color: var(--mat-sys-on-surface-variant);
+}

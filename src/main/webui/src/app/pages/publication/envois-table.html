@@ -25,6 +25,9 @@
     }
   </div>
 
+  @if (plannedSentence(); as phrase) {
+    <p class="diffuser-planifiee" role="status">{{ phrase }}</p>
+  }
   <app-edition-inactive-note id="envois-edition-inactive" />
   <app-status-message [text]="error()" tone="error" />
   @if (loading()) {

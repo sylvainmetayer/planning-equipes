@@ -4258,6 +4258,21 @@
           }
         }
       },
+      "DemandePlanification" : {
+        "required" : [ "quand" ],
+        "type" : "object",
+        "properties" : {
+          "quand" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "cibles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "DemandePreselection" : {
         "required" : [ "date", "fermetureDebut" ],
         "type" : "object",
@@ -5245,9 +5260,20 @@
           },
           "representantLegalAttendu" : {
             "type" : "boolean"
+          },
+          "mailAnnonce" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MailAnnonceView"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi", "representantLegalAttendu" ]
+        "required" : [ "animateurId", "prenom", "nom", "publieLe", "foireOuverte", "postes", "joursRepos", "collegues", "statutConfirmation", "confirmeLe", "foireOuvreLe", "foireFermeLe", "abonnementToken", "pauses", "changements", "changementsLe", "dateDuJourFigee", "heureDuJourFigee", "consignes", "editionNom", "editionDebut", "editionFin", "covoiturage", "contact", "signalements", "signalementsActifs", "collecteOuverte", "collecteFermeLe", "dernierEnvoi", "representantLegalAttendu", "mailAnnonce" ]
+      },
+      "Etat" : {
+        "type" : "string",
+        "enum" : [ "EN_ATTENTE", "EN_COURS", "ENVOYEE", "ANNULEE", "MANQUEE", "EDITION_INACTIVE", "SANS_OBJET" ]
       },
       "EtatATraiter" : {
         "type" : "object",
@@ -5803,6 +5829,22 @@
           }
         },
         "required" : [ "anomalies", "fenetresSansEffet", "standsJamaisOuverts", "statut" ]
+      },
+      "EtatPlanifie" : {
+        "type" : "object",
+        "properties" : {
+          "planifiee" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Planifiee"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "fuseau" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "planifiee", "fuseau" ]
       },
       "EtatProblemes" : {
         "type" : "object",
@@ -7741,6 +7783,18 @@
           "url" : "https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6"
         }
       },
+      "MailAnnonceView" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "fuseau" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "le", "fuseau" ]
+      },
       "MailConfigView" : {
         "type" : "object",
         "properties" : {
@@ -8762,6 +8816,43 @@
           }
         },
         "required" : [ "typologies", "planPersiste", "aucuneCompetence", "aucunAnimateur" ]
+      },
+      "Planifiee" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "snapshotId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "envoyerLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "cibles" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "etat" : {
+            "$ref" : "#/components/schemas/Etat"
+          },
+          "envoyes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "echecs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "etatLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "id", "snapshotId", "envoyerLe", "cibles", "etat", "envoyes", "echecs", "etatLe" ]
       },
       "PlanningEvenement" : {
         "type" : "object",
@@ -19936,6 +20027,87 @@
           }
         },
         "summary" : "Export Csv",
+        "tags" : [ "Publication Resource" ]
+      }
+    },
+    "/api/planning/publication/planifiee" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DemandePlanification"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatPlanifie"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Planifier",
+        "tags" : [ "Publication Resource" ]
+      },
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatPlanifie"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Planifiee Etat",
+        "tags" : [ "Publication Resource" ]
+      },
+      "delete" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatPlanifie"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Cancel Planned",
+        "tags" : [ "Publication Resource" ]
+      }
+    },
+    "/api/planning/publication/planifiee/envoi" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatPlanifie"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Send Planned Now",
         "tags" : [ "Publication Resource" ]
       }
     },

@@ -45,6 +45,8 @@ import {
   seatReported,
   statutLabel,
 } from './espace-signalements';
+import { intlLocale } from '../../core/locale';
+import { plannedHour } from '../../core/publication';
 import { motifLabel } from '../../core/signalement-wording';
 import {
   aujourdhuiLocal,
@@ -306,6 +308,15 @@ export class EspacePlanningPage {
   protected readonly etatEnvoi = computed(() => {
     const statut = this.espace.view()?.dernierEnvoi?.statut ?? null;
     return statut === 'ECHEC' || statut === 'SANS_EMAIL' ? statut : null;
+  });
+
+  /**
+   * « Le planning a changé, le courriel suit à … »: the plan is already published and its
+   * message is waiting for the hour the organisation chose.
+   */
+  protected readonly mailAnnonce = computed(() => {
+    const annonce = this.espace.view()?.mailAnnonce;
+    return annonce ? plannedHour(annonce.le, annonce.fuseau, intlLocale()) : '';
   });
 
   protected async confirmer(): Promise<void> {
