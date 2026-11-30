@@ -38,7 +38,7 @@ describe('patchAnimateurEstVide', () => {
         patch({ competence: { mode: 'AJOUTER', typologie: '', niveau: 'REFERENT' } }),
       ),
     ).toBe(true);
-    expect(patchAnimateurEstVide(patch({ indisponibilite: { mode: 'AJOUTER', jour: '' } }))).toBe(
+    expect(patchAnimateurEstVide(patch({ indisponibilite: { mode: 'AJOUTER', jours: [] } }))).toBe(
       true,
     );
     expect(patchAnimateurEstVide(patch({ souhaits: { mode: 'AJOUTER', typologies: [] } }))).toBe(
@@ -93,13 +93,13 @@ describe('appliquerPatchAnimateur', () => {
   it('ajoute puis retire un jour d’indisponibilité', () => {
     const ajoute = appliquerPatchAnimateur(
       animateur(),
-      patch({ indisponibilite: { mode: 'AJOUTER', jour: '2026-08-02' } }),
+      patch({ indisponibilite: { mode: 'AJOUTER', jours: ['2026-08-02', '2026-08-03'] } }),
     );
-    expect(ajoute.joursIndisponibles).toEqual(['2026-08-01', '2026-08-02']);
+    expect(ajoute.joursIndisponibles).toEqual(['2026-08-01', '2026-08-02', '2026-08-03']);
 
     const retire = appliquerPatchAnimateur(
       ajoute,
-      patch({ indisponibilite: { mode: 'RETIRER', jour: '2026-08-01' } }),
+      patch({ indisponibilite: { mode: 'RETIRER', jours: ['2026-08-01', '2026-08-03'] } }),
     );
     expect(retire.joursIndisponibles).toEqual(['2026-08-02']);
   });

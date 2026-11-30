@@ -134,6 +134,14 @@
   }
   @if (pending().length === 0) {
     <p class="espace-vide" i18n="@@dispo.aucuneEnAttente">Aucune déclaration en attente.</p>
+  } @else if (pending().length > 1) {
+    <div class="dispo-admin-actions">
+      <button matButton="filled" type="button" [disabled]="editingLocked() || lotEnCours() || decisionEnCours() !== null"
+              (click)="applyAll()">
+        <mat-icon>done_all</mat-icon>
+        <span i18n="@@dispo.toutAppliquer">Appliquer les {{ pending().length }} déclarations affichées</span>
+      </button>
+    </div>
   }
   @for (declaration of pending(); track declaration.id) {
     <mat-card class="dispo-admin-declaration" appearance="outlined">
@@ -189,13 +197,13 @@
         <div class="dispo-admin-actions">
           <button
             matButton="filled"
-            [disabled]="editingLocked() || decisionEnCours() === declaration.id"
+            [disabled]="editingLocked() || lotEnCours() || decisionEnCours() === declaration.id"
             (click)="apply(declaration)"
           >
             <mat-icon>check</mat-icon>
             <span i18n="@@dispo.appliquer">Appliquer</span>
           </button>
-          <button matButton [disabled]="editingLocked() || decisionEnCours() === declaration.id" (click)="refuser(declaration)">
+          <button matButton [disabled]="editingLocked() || lotEnCours() || decisionEnCours() === declaration.id" (click)="refuser(declaration)">
             <mat-icon>close</mat-icon>
             <span i18n="@@dispo.refuser">Refuser</span>
           </button>

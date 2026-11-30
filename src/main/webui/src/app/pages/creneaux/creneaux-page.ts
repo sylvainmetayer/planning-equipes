@@ -49,6 +49,7 @@ import { RowMenu } from '../../shared/row-menu';
 import { RowWarning } from '../../shared/row-warning';
 import {
   IMPORTED_IDS_PARAM,
+  followImportedIds,
   importedIdsParam,
   keptByImportedIds,
   readImportedIds,
@@ -334,6 +335,7 @@ export class CreneauxPage implements OnInit {
 
   constructor() {
     keepViewInQueryParams(() => ({ [IMPORTED_IDS_PARAM]: importedIdsParam(this.importedIds()) }));
+    followImportedIds((ids) => this.importedIds.set(ids));
     const params = inject(ActivatedRoute, { optional: true })?.snapshot?.queryParamMap;
     if (params) {
       this.sort.set(readSort(params));

@@ -89,19 +89,24 @@
     <mat-form-field appearance="outline">
       <mat-label i18n="@@bulk.action">Action</mat-label>
       <mat-select name="indispoMode" [ngModel]="patch().indisponibilite.mode"
-                  (ngModelChange)="update({ indisponibilite: { mode: $event, jour: patch().indisponibilite.jour } })">
+                  (ngModelChange)="update({ indisponibilite: { mode: $event, jours: patch().indisponibilite.jours } })">
         @for (mode of modesEntree; track mode.value) {
           <mat-option [value]="mode.value">{{ mode.label }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label i18n="@@animateurs.indispo.jour">Jour</mat-label>
-      <input matInput name="indispoJour" type="date" [disabled]="patch().indisponibilite.mode === 'AUCUN'"
-             [ngModel]="patch().indisponibilite.jour"
-             (ngModelChange)="update({ indisponibilite: { mode: patch().indisponibilite.mode, jour: $event } })" />
-    </mat-form-field>
   </div>
+  @if (eventDays().length === 0) {
+    <p class="bulk-hint" i18n="@@animateurs.bulk.aucunJour">Aucun créneau dans l'édition : aucun jour à poser.</p>
+  } @else {
+    <mat-chip-listbox multiple name="indispoJours" [disabled]="patch().indisponibilite.mode === 'AUCUN'"
+                      aria-label="Jours de l'événement" i18n-aria-label="@@animateurs.bulk.joursEvenement">
+      @for (jour of eventDays(); track jour) {
+        <mat-chip-option [value]="jour" [selected]="patch().indisponibilite.jours.includes(jour)"
+                         (selectionChange)="toggleDay(jour, $event.selected)">{{ jour | date: 'EEE d MMM' }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+  }
 </div>
 </fieldset>
 </mat-dialog-content>

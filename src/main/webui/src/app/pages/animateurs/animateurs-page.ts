@@ -28,6 +28,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   IMPORTED_IDS_PARAM,
+  followImportedIds,
   importedIdsParam,
   keptByImportedIds,
   readImportedIds,
@@ -262,7 +263,7 @@ export class AnimateursPage implements OnInit {
     if (ids !== null) {
       chips.push({
         key: 'ids',
-        label: $localize`:@@animateurs.filtreImport:Lignes importées (${ids.size}:count:)`,
+        label: $localize`:@@animateurs.filtreImport:Lignes désignées (${ids.size}:count:)`,
       });
     }
     if (this.typologiesFiltrees().length > 0) {
@@ -514,6 +515,7 @@ export class AnimateursPage implements OnInit {
     this.importedIds.set(
       readImportedIds(this.route.snapshot.queryParamMap.get(IMPORTED_IDS_PARAM)),
     );
+    followImportedIds((ids) => this.importedIds.set(ids));
     const chargement = this.crud.reload();
     void chargement.then((loaded) => {
       if (loaded) {

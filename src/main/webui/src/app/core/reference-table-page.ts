@@ -20,6 +20,7 @@ import { PasteColumn, pastedText, planPaste } from './paste-rows';
 import { correspondAuFiltre } from './text-filter';
 import {
   IMPORTED_IDS_PARAM,
+  followImportedIds,
   importedIdsParam,
   keptByImportedIds,
   readImportedIds,
@@ -253,6 +254,7 @@ export abstract class ReferenceTablePage<T> {
     });
     this.importedIds.set(readImportedIds(currentViewParams().get(IMPORTED_IDS_PARAM)));
     keepViewInQueryParams(() => ({ [IMPORTED_IDS_PARAM]: importedIdsParam(this.importedIds()) }));
+    followImportedIds((ids) => this.importedIds.set(ids));
     const chargement = this.crud.reload();
     const drafts = config.drafts;
     if (drafts) {

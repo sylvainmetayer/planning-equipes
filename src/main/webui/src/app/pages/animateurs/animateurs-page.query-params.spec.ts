@@ -290,7 +290,7 @@ describe('AnimateursPage query-param sync', () => {
       await fixture.whenStable();
 
       expect(page['animateursFiltres']().map((each) => each.id)).toEqual(['bob']);
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Lignes importées (1)');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Lignes désignées (1)');
       expect(page['viewChanged']()).toBe(true);
       expect(replaceState).toHaveBeenLastCalledWith('/animateurs?ids=bob');
 

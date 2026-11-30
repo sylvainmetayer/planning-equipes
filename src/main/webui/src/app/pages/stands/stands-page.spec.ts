@@ -178,7 +178,7 @@ describe('StandsPage', () => {
     expect(page['filtre']()).toBe('jeux');
   });
 
-  /** `?ids=`: the rows an import just wrote, opened by « Voir les N lignes importées ». */
+  /** `?ids=`: the rows an import just wrote, opened by « Voir les N lignes désignées ». */
   describe('the rows an import just wrote', () => {
     afterEach(async () => {
       await TestBed.inject(Router).navigateByUrl('/');
@@ -197,7 +197,7 @@ describe('StandsPage', () => {
       const element = fixture.nativeElement as HTMLElement;
 
       expect(page['standsFiltres']().map((each) => each.id)).toEqual(['S1', 'S3']);
-      expect(element.textContent).toContain('Filtre : lignes importées (2)');
+      expect(element.textContent).toContain('Filtre : lignes désignées (2)');
 
       Array.from(element.querySelectorAll('button'))
         .find((button) => (button.textContent ?? '').includes('Tout afficher'))!
@@ -205,7 +205,7 @@ describe('StandsPage', () => {
       await fixture.whenStable();
 
       expect(page['standsFiltres']()).toHaveLength(3);
-      expect(element.textContent).not.toContain('lignes importées');
+      expect(element.textContent).not.toContain('lignes désignées');
     });
   });
 

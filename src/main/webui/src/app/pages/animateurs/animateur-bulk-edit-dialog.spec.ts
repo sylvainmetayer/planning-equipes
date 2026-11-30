@@ -57,7 +57,18 @@ function monter(
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      { provide: ReferenceDataStore, useValue: { typologies: signal(TYPOLOGIES) } },
+      {
+        provide: ReferenceDataStore,
+        useValue: {
+          typologies: signal(TYPOLOGIES),
+          // Two timeslots on the 14th, one on the 16th: the 15th is a gap day.
+          creneaux: signal([
+            { date: '2026-07-16' },
+            { date: '2026-07-14' },
+            { date: '2026-07-14' },
+          ]),
+        },
+      },
       {
         provide: SolverJobService,
         useValue: { editingLocked: signal(options.editingLocked ?? false) },
@@ -242,23 +253,30 @@ describe('AnimateurBulkEditDialog', () => {
     expect(payloads(saveMany)).toEqual(rowsWith('souhaits', [[], []]));
   });
 
-  it('adds an unavailable day to everyone, without duplicating it for those who had it', async () => {
+  it('adds the event days ticked to everyone, offering no day without a timeslot', async () => {
     const { fixture, saveMany } = monter(ANIMATEURS);
     await fixture.whenStable();
+
+    const chips = () =>
+      Array.from(racine(fixture).querySelectorAll<HTMLElement>('mat-chip-option button'));
+    // One chip per day carrying a timeslot, in order: never the gap day.
+    expect(chips()).toHaveLength(2);
 
     await choisir(fixture, 'indispoMode', 'Ajouter');
     expect(bouton(fixture).disabled).toBe(true); // no day yet
 
-    const jour = racine(fixture).querySelector('input[name="indispoJour"]') as HTMLInputElement;
-    jour.value = '2026-07-14';
-    jour.dispatchEvent(new Event('input'));
+    chips()[0].click();
+    chips()[1].click();
     await fixture.whenStable();
     expect(bouton(fixture).disabled).toBe(false);
 
     submit(fixture);
     await fixture.whenStable();
     expect(payloads(saveMany)).toEqual(
-      rowsWith('joursIndisponibles', [['2026-07-14'], ['2026-07-14']]),
+      rowsWith('joursIndisponibles', [
+        ['2026-07-14', '2026-07-16'],
+        ['2026-07-14', '2026-07-16'],
+      ]),
     );
   });
 

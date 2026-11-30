@@ -266,7 +266,7 @@ describe('CreneauxPage', () => {
     });
   });
 
-  /** `?ids=`: the timeslots an import just wrote, opened by « Voir les N lignes importées ». */
+  /** `?ids=`: the timeslots an import just wrote, opened by « Voir les N lignes désignées ». */
   it('lists only the timeslots an import wrote, and all of them again on « Tout afficher »', async () => {
     await TestBed.inject(Router).navigateByUrl('/?ids=12,14');
     seedStore(referenceData, 'creneaux', [
@@ -280,7 +280,7 @@ describe('CreneauxPage', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(page['creneauxAffiches']().map((row) => row.id)).toEqual([12, 14]);
-    expect(element.textContent).toContain('Filtre : lignes importées (2)');
+    expect(element.textContent).toContain('Filtre : lignes désignées (2)');
 
     Array.from(element.querySelectorAll('button'))
       .find((button) => (button.textContent ?? '').includes('Tout afficher'))!
