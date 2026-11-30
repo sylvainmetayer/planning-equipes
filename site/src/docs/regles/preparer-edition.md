@@ -45,4 +45,4 @@ La première publication fait passer l'édition en Publiée : la structure (stan
 
 ## Et ensuite
 
-Décrivez [les animateurs et leurs compétences](animateurs-et-competences.md), puis [le calendrier et les horaires](calendrier-et-horaires.md). Quand tout est en place, [calculez le planning](calculer-planning.md).
+Construisez [le calendrier et les horaires](calendrier-et-horaires.md), puis décrivez [les animateurs et leurs compétences](animateurs-et-competences.md). Quand tout est en place, [calculez le planning](calculer-planning.md).

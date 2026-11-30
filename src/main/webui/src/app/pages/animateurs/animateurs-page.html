@@ -254,9 +254,8 @@
     </table>
     }
     @if (store.animateurs().length === 0) {
-      <app-empty-state [addDisabled]="editingLocked()" (add)="openCreate()"
-                       [previous]="{ route: '/stands', queryParams: { onglet: 'typologies' }, label: previousStepLabel(), missing: store.typologies().length === 0 }">
-        <ng-container i18n="@@animateurs.referentiel.vide">Un animateur maîtrise des typologies et s'absente certains jours de l'édition : saisissez d'abord les typologies et les créneaux, puis les animateurs ici.</ng-container>
+      <app-empty-state [addDisabled]="editingLocked()" (add)="openCreate()" etape="animateurs">
+        <ng-container i18n="@@animateurs.referentiel.vide">Un animateur maîtrise des typologies et s'absente certains jours de l'édition : ajoutez les animateurs ici, une fois les créneaux générés.</ng-container>
         <app-import-button empty-state-import card="animateurs" [disabled]="editingLocked()" />
       </app-empty-state>
     } @else if (animateursFiltres().length === 0) {

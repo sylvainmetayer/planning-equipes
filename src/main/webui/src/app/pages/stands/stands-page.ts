@@ -483,10 +483,6 @@ export class StandsPage extends ReferenceTablePage<Stand> implements OnInit {
   }
 
   /** The step before the stands, named on the empty state. */
-  protected previousStepLabel(): string {
-    return $localize`:@@stands.empty.typologies:Saisir les typologies`;
-  }
-
   /** The stand's game categories, by label: its ids are generated (T1, T2…) and read as nothing. */
   protected typologiesOf(stand: Stand): { id: string; label: string }[] {
     const labels = typologieLabels(this.store.typologies());

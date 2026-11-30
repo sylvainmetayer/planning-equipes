@@ -4,8 +4,8 @@ pour: Organisez votre équipe, de la préparation au jour J, tâche par tâche.
 docs:
   - fil-d-une-edition
   - preparer-edition
-  - animateurs-et-competences
   - calendrier-et-horaires
+  - animateurs-et-competences
   - dimensionner-l-equipe
   - collecter-disponibilites
   - importer-exporter
@@ -33,8 +33,8 @@ Si vous découvrez Planning Équipes, commencez par [le fil d'une édition](fil-
 ## Je prépare mon événement
 
 - Je décris mes stands, leurs typologies et leurs lieux : [Préparer votre première édition](preparer-edition.md).
-- Je saisis mon équipe et ses compétences : [Saisir les animateurs et leurs compétences](animateurs-et-competences.md).
 - Je pose les créneaux et les horaires d'ouverture : [Construire le calendrier et les horaires](calendrier-et-horaires.md).
+- Je saisis mon équipe et ses compétences : [Saisir les animateurs et leurs compétences](animateurs-et-competences.md).
 - Je veux savoir combien de personnes il me faut : [Savoir combien de personnes recruter](dimensionner-l-equipe.md).
 - J'ai déjà des tableurs : [Importer et exporter des fichiers](importer-exporter.md).
 - Je demande à l'équipe ses jours d'indisponibilité : [Collecter les disponibilités des animateurs](collecter-disponibilites.md).

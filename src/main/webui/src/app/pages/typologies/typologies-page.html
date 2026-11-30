@@ -180,7 +180,7 @@
       </ng-template>
     </mat-menu>
     @if (store.typologies().length === 0) {
-      <app-empty-state [addDisabled]="creationLocked()" (add)="openCreate()">
+      <app-empty-state [addDisabled]="creationLocked()" (add)="openCreate()" etape="typologies">
         <ng-container i18n="@@typologies.empty">Tout part des typologies : un stand en propose, un animateur en maîtrise. Commencez ici.</ng-container>
       </app-empty-state>
     } @else if (typologiesFiltrees().length === 0) {

@@ -5,8 +5,8 @@ pour: Organise your team, from preparation to the event day, task by task.
 docs:
   - thread-of-an-edition
   - prepare-your-first-edition
-  - staff-and-skills
   - calendar-and-hours
+  - staff-and-skills
   - size-the-team
   - collect-availability
   - import-and-export
@@ -34,8 +34,8 @@ If you are new to Planning Équipes, start with [the thread of an edition](fil-d
 ## I am preparing my event
 
 - I describe my stands, their game categories and their locations: [Prepare your first edition](preparer-edition.md).
-- I enter my team and its skills: [Enter staff and their skills](animateurs-et-competences.md).
 - I set the timeslots and the opening hours: [Build the calendar and the hours](calendrier-et-horaires.md).
+- I enter my team and its skills: [Enter staff and their skills](animateurs-et-competences.md).
 - I want to know how many people I need: [Know how many people to recruit](dimensionner-l-equipe.md).
 - I already have spreadsheets: [Import and export files](importer-exporter.md).
 - I ask the team for their days of unavailability: [Collect staff availability](collecter-disponibilites.md).
