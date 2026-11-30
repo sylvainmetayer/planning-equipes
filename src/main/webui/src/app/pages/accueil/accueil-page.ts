@@ -135,6 +135,8 @@ export class AccueilPage {
     const etat = this.etatEdition();
     return etat !== null && isEmptyEdition(etat);
   });
+  /** « Repartir d'une édition » needs another one to start from. */
+  protected readonly autresEditions = computed(() => this.editions.autres().length > 0);
   /** An empty edition, read by someone who can fill it: « Démarrer » comes first, and the feed waits. */
   protected readonly demarrer = computed(() => this.vide() && !this.compte().lecteur);
   /** Folded during the event, where the day comes first; open otherwise. */

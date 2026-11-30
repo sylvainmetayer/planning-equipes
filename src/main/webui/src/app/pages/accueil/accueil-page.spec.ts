@@ -10,9 +10,11 @@ import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { ConstraintsApi } from '../../core/api/constraints-api';
+import { EditionStore } from '../../core/edition.store';
+import { seedStore } from '../../core/testing/seed-store';
 import { EditionsApi } from '../../core/api/editions-api';
 import { ConsignesStore } from '../../core/consignes.store';
-import { EtatEdition } from '../../core/models';
+import { Edition, EtatEdition } from '../../core/models';
 import { SolverJobService } from '../../core/solver-job.service';
 import { AccueilPage } from './accueil-page';
 
@@ -453,7 +455,7 @@ describe('AccueilPage', () => {
     expect(lien.getAttribute('href')).toBe('/fichiers?onglet=archive');
   });
 
-  it('offers three ways to start on an empty edition, and never the Débogage', async () => {
+  it('offers four ways to start on an empty edition, and never the Débogage', async () => {
     editionsApi.etat.mockResolvedValue(
       etat({
         referentiels: {
@@ -465,14 +467,29 @@ describe('AccueilPage', () => {
         },
       }),
     );
+    // Another edition to start from: « Repartir d'une édition » is offered.
+    seedStore(TestBed.inject(EditionStore), 'editions', [
+      { id: 'E2', nom: 'Année 2025' } as Edition,
+    ]);
     const page = createPage();
     await vi.waitFor(() => expect(page['etatEdition']()).not.toBeNull());
     await fixture.whenStable();
 
     const bloc = element().querySelector<HTMLElement>('[data-bloc="demarrer"]')!;
     expect(Array.from(bloc.querySelectorAll('a')).map((lien) => lien.getAttribute('href'))).toEqual(
-      ['/fichiers', '/editions', '/fichiers?onglet=importer&cible=exemples'],
+      [
+        '/fichiers',
+        '/stands?onglet=typologies',
+        '/editions',
+        '/fichiers?onglet=importer&cible=exemples',
+        '/aide#prise-en-main',
+      ],
     );
+    expect(bloc.textContent).toContain('Ordre de saisie, celui du menu Préparer');
+
+    // Alone in the database, the edition has nothing to start again from.
+    seedStore(TestBed.inject(EditionStore), 'editions', []);
+    expect(element().querySelector('[data-bloc="demarrer"] a[href="/editions"]')).toBeNull();
     expect(element().querySelectorAll('li.accueil-ligne')).toHaveLength(0);
     expect(text()).not.toContain('Débogage');
     // First on the page, the feed held back until there is something to feed it.

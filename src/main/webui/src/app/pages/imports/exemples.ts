@@ -56,6 +56,13 @@ interface Fiche {
 /** The hand-written fixtures, each described by what it shows. */
 function fixtures(): Record<string, Fiche> {
   return {
+    'vitrine-fete-du-jeu-de-pierrefeuille.yaml': {
+      famille: 'decouvrir',
+      rang: 0,
+      libelle: $localize`:@@exemples.pierrefeuille.libelle:Fête du jeu de Pierrefeuille`,
+      sujet: $localize`:@@exemples.pierrefeuille.sujet:l'exemple des guides et de la démo, chargé dans une édition à son nom`,
+      size: [14, 25, 72],
+    },
     'festival-realiste-canicule.yaml': {
       famille: 'decouvrir',
       rang: 1,
@@ -186,12 +193,7 @@ export function groupExamples(names: readonly string[]): GroupeExemples[] {
   })).filter((groupe) => groupe.exemples.length > 0);
 }
 
-/** The example offered first: the realistic one when it is shipped, else the first to discover. */
+/** The example offered first: the first to discover — the one the guides show, when it is shipped. */
 export function defaultExample(groupes: readonly GroupeExemples[]): string | null {
-  const all = groupes.flatMap((groupe) => groupe.exemples);
-  return (
-    all.find((exemple) => exemple.name === 'festival-realiste-canicule.yaml')?.name ??
-    all[0]?.name ??
-    null
-  );
+  return groupes.flatMap((groupe) => groupe.exemples)[0]?.name ?? null;
 }

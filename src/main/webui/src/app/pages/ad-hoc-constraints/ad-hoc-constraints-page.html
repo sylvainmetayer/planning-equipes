@@ -2,10 +2,12 @@
      one subtitle of its three tabs (issue #719). -->
 <mat-card appearance="outlined" class="page-card">
   <mat-card-actions class="card-actions">
-    <button matButton="filled" type="button" [disabled]="editingLocked()" (click)="openCreate()">
-      <mat-icon>add</mat-icon>
-      <ng-container i18n="@@common.add">Ajouter</ng-container>
-    </button>
+    @if (store.contraintes().length > 0) {
+      <button matButton="filled" type="button" [disabled]="editingLocked()" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        <ng-container i18n="@@common.add">Ajouter</ng-container>
+      </button>
+    }
     <app-table-filter [(value)]="personne" [matches]="rows().length" [total]="store.contraintes().length"
                       label="Personne" i18n-label="@@adHoc.filter.personne"
                       (enterTable)="navigation.focusCurrent()" />
@@ -117,7 +119,9 @@
           (keydown)="onRowKeydown($event, i, row)"></tr>
     </table>
     @if (store.contraintes().length === 0) {
-      <p class="empty-hint" i18n="@@adHoc.empty">Aucun ajustement manuel pour le moment.</p>
+      <app-empty-state [addDisabled]="editingLocked()" (add)="openCreate()">
+        <ng-container i18n="@@adHoc.empty">Aucun ajustement manuel. Par exemple : deux frères qui ne doivent jamais travailler ensemble, ou deux amis à placer sur le même stand.</ng-container>
+      </app-empty-state>
     }
   </mat-card-content>
 </mat-card>

@@ -340,7 +340,9 @@ describe('CarteJourView', () => {
   it('says what to do rather than showing an empty map when no plan is persisted', async () => {
     await rendre({ animateurs: [], postes: [], score: null });
 
-    expect(racine().textContent).toContain('Aucun planning enregistré');
+    expect(racine().querySelector('a[href="/journee?onglet=calculer"]')!.textContent).toContain(
+      'Ouvrir Calculer',
+    );
     expect(racine().querySelector('[data-test="carte-jour-curseur"]')).toBeNull();
   });
 });

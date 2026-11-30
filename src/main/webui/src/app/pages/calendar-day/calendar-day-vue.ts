@@ -21,6 +21,7 @@ import { Creneau, PlanningEvenement, PosteAffectation, Stand } from '../../core/
 import { aUneAppreciationPour } from '../../shared/affectation-explanation-rules';
 import { correspondAuFiltre } from '../../core/text-filter';
 import { formatHeure } from '../../core/time-of-day';
+import { SansPlanning } from '../../shared/sans-planning';
 
 interface AssignedEntry {
   poste: PosteAffectation;
@@ -200,6 +201,7 @@ export function tableauJour(day: DayCard, garde: (ligne: StandLine) => boolean):
 @Component({
   selector: 'app-calendar-day-vue',
   imports: [
+    SansPlanning,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,
