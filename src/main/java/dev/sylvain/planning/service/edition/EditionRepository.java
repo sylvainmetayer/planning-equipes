@@ -44,7 +44,9 @@ public class EditionRepository {
      * absent: their ids are DB-generated and need the remapping handled
      * separately below. Solver <i>results</i> ({@code poste_affectation},
      * {@code planning_resolution}) are absent too — duplicating an edition
-     * means "2026 = 2025 minus the assignments".
+     * means "2026 = 2025 minus the assignments". The notes laid on seats
+     * ({@code note_siege}) are of the same family — free text about last year's
+     * plan, possibly naming somebody — and are left behind too.
      *
      * <p><b>Every column of a table listed here is copied, or excused by name
      * in {@code EditionDuplicationStructurelleTest}.</b> The list is written by

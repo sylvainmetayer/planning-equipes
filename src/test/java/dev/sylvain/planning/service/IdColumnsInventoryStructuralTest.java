@@ -47,6 +47,11 @@ class IdColumnsInventoryStructuralTest {
                     "envoi_mail.animateur_id",
                     "who a mail was for; kept until JOURNAL_RETENTION or the edition goes, like the ledger"),
             Map.entry(
+                    "note_siege.stand_id",
+                    "the stand of the seat a note is laid on, part of the seat's natural key; no key, so that a dump "
+                            + "import or a solve recreating the stands does not cascade the notes away — a note "
+                            + "whose seat is gone is shown as an orphan"),
+            Map.entry(
                     "habilitation.edition_id",
                     "the edition a right is scoped to, NULL for all; no key so that a dump import, which deletes "
                             + "and recreates the editions, does not cascade the instance's rights away"),

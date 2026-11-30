@@ -221,6 +221,9 @@
         </a>
       </div>
     }
+    @if (noteKey(); as cle) {
+      <app-note-siege [key]="cle" />
+    }
     @if (frozen()) {
       <p class="siege-panel-muted" i18n="@@siege.fige">Un verrou tient ce siège : déverrouillez-le pour le modifier.</p>
     } @else if (editingLocked()) {

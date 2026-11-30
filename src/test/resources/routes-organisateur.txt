@@ -132,6 +132,9 @@ MesuresEditionResource#exportCsv GET /mesures-edition/realise/export
 MesuresEditionResource#listIndicators GET /mesures-edition/indicateurs
 MesuresEditionResource#previousEdition GET /mesures-edition/realise/precedente
 MesuresEditionResource#report GET /mesures-edition/realise
+NoteSiegeResource#delete DELETE /notes-sieges/{standId}/{jour}/{heureDebut}/{heureFin}
+NoteSiegeResource#list GET /notes-sieges
+NoteSiegeResource#save PUT /notes-sieges/{standId}/{jour}/{heureDebut}/{heureFin}
 OuvertureStandsResource#analyze GET /ouvertures-stands
 OuvertureStandsResource#saisir PUT /ouvertures-stands/grille
 ParametresResource#getCalcul GET /parametres/calcul

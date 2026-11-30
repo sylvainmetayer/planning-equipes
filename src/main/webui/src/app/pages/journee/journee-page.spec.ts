@@ -2,6 +2,7 @@
 // the day and the rendering come from the URL and go back to it, and that
 // switching the rendering fetches nothing again.
 
+import { NotesSiegesApi } from '../../core/api/notes-sieges-api';
 import { Location } from '@angular/common';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -156,6 +157,7 @@ describe('JourneePage', () => {
         { provide: PlanningStateService, useValue: { loadForDisplay, set } },
         { provide: AnalysesApi, useValue: analysesApi },
         { provide: PlanningApi, useValue: planningApi },
+        { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
         {
           provide: ConsignesStore,
           useValue: {

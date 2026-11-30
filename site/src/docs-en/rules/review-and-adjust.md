@@ -29,6 +29,10 @@ On a held seat, "Explain" says in sentences why this person is there: the rules 
 
 After each gesture of the panel (assign, move, place, free, mark absent, lock or unlock), "Undo" appears beside the result, as long as the panel stays on that seat. It replays the inverse gesture through the same checks: the former person gets their seat back, the lock laid is removed or the lock removed is laid again. "Mark absent" is undone whole: the day off leaves the fiche and the person gets their seats back. If the seat changed meanwhile (a colleague, a solve), "Undo" is refused and the panel says why. No e-mail leaves.
 
+### Leave a note on a seat
+
+"Julie takes over at 3 p.m., she has the storeroom key": the Seat panel carries a free note of 280 characters. It applies to every seat of the stand on that timeslot and those hours, not to a person: a new solve rewrites the seats, and the note stays on the seat with the same stand, day and hours. If that seat no longer exists, the note is flagged "Seat gone" on the Journée page and on Today, where it can be deleted; it is never attached elsewhere. The whole organisation reads it, read-only accounts included; it leaves in no message, espace, PDF or calendar and never shows on the wall display, and it can be written during a solve. It may name somebody: the history keeps only the fact that it changed, never its text, and it disappears with the edition.
+
 ### What the application checks for you
 
 An applied change (from the panel, the Today screen or an assistant) is **simulated again before writing**. It is refused if it breaks a mandatory rule (named), on a timeslot that has already started, on a locked seat and during a solve; if it costs quality, the application says so. *Free* always goes through: marking an absence on the event day must never be blocked by the plan being repaired. Then the panel offers to notify the people concerned (the change is not published) and, if a seat stayed empty, to fix the rest with a partial re-solve.

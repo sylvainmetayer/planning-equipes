@@ -4,6 +4,7 @@
 // what a lecteur may do, and what it says is left to do afterwards. The words themselves are
 // `seat.spec.ts`'s; the bench dialog is `bench-dialog.spec.ts`'s.
 
+import { NotesSiegesApi } from '../../core/api/notes-sieges-api';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
@@ -185,6 +186,7 @@ describe('SeatPanel', () => {
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: PostesApi, useValue: postesApi },
+        { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
         {
           provide: ConstraintsApi,
           useValue: {

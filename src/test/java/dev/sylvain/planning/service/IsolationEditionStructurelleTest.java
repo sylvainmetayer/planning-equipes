@@ -82,6 +82,7 @@ class IsolationEditionStructurelleTest {
             "ponderation_contrainte",
             "verrouillage_planning",
             "validation_journee",
+            "note_siege",
             "parametres_legaux",
             "parametres_qualite",
             "parametres_solveur",

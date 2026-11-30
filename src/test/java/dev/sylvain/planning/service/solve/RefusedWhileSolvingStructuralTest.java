@@ -342,6 +342,21 @@ class RefusedWhileSolvingStructuralTest {
                     "JourJService#cancelAbsence(String,LocalDate,Long)",
                     "removes the exceptions the absence wrote and hands no seat back: " + NOT_LANDED));
 
+    /**
+     * The note of a seat is written while a solve runs, and that is argued, not forgotten: it lives
+     * in {@code note_siege}, keyed by the seat's natural key, and a landing rewrites
+     * {@code poste_affectation} only — nothing it does can resurrect or undo a note, and a note whose
+     * seat the landing removed is shown as an orphan, never lost.
+     */
+    @Test
+    void theNoteOfASeatStaysOpenWhileSolving() throws IOException {
+        Path service = SOURCES.resolve("service/journee/NoteSiegeService.java");
+        assertThat(Files.readString(service)).doesNotContain("@RefusedWhileSolving", "refuseIfSolving");
+        // The seats are read to tell an orphan, never written.
+        assertThat(Files.readString(SOURCES.resolve("service/journee/NoteSiegeRepository.java")))
+                .doesNotContainPattern("(?i)(UPDATE|INSERT INTO|DELETE FROM)\\s+poste_affectation");
+    }
+
     @Test
     void everyWriteMethodOfAGuardedServiceIsClassified() throws IOException {
         List<String> unclassified = new ArrayList<>();

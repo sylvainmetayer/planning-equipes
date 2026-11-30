@@ -7816,6 +7816,50 @@
         "type" : "string",
         "enum" : [ "OBLIGATOIRE", "PREFERENCE_FORTE", "PREFERENCE_NORMALE", "PREFERENCE_LEGERE" ]
       },
+      "NoteSiegeView" : {
+        "type" : "object",
+        "properties" : {
+          "standId" : {
+            "type" : "string"
+          },
+          "jour" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "heureDebut" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "heureFin" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "modifieLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "orpheline" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "standId", "jour", "heureDebut", "heureFin", "texte", "modifieLe", "orpheline" ]
+      },
+      "NoteSiegeWrite" : {
+        "required" : [ "texte" ],
+        "type" : "object",
+        "properties" : {
+          "texte" : {
+            "type" : "string"
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
       "NouveauCompte" : {
         "type" : "object",
         "properties" : {
@@ -18177,6 +18221,143 @@
         },
         "summary" : "View",
         "tags" : [ "Mural Resource" ]
+      }
+    },
+    "/api/notes-sieges" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "jour",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoteSiegeView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Note Siege Resource" ]
+      }
+    },
+    "/api/notes-sieges/{standId}/{jour}/{heureDebut}/{heureFin}" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "heureDebut",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "heureFin",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "jour",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "standId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteSiegeWrite"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteSiegeView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save",
+        "tags" : [ "Note Siege Resource" ]
+      },
+      "delete" : {
+        "parameters" : [ {
+          "name" : "heureDebut",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "heureFin",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "jour",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "standId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "modifieLe",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            }
+          }
+        },
+        "summary" : "Delete",
+        "tags" : [ "Note Siege Resource" ]
       }
     },
     "/api/ouvertures-stands" : {

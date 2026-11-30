@@ -20,6 +20,10 @@
   gap: 0.5rem;
 }
 
+.siege-panel-note {
+  width: 100%;
+}
+
 .siege-panel-title {
   margin: 0;
   font: var(--mat-sys-title-medium);
