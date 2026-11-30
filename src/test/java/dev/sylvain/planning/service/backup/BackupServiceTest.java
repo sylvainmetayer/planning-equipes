@@ -275,7 +275,7 @@ class BackupServiceTest {
         assertThat(mailbox.getMailsSentTo(ADMIN)).hasSize(1);
         var mail = mailbox.getMailsSentTo(ADMIN).get(0);
         assertThat(mail.getSubject())
-                .contains("échec de la sauvegarde nocturne")
+                .contains("Échec de la sauvegarde nocturne")
                 .doesNotContain("consécutives");
         assertThat(mail.getText()).contains("connection refused").contains("Dernière sauvegarde réussie");
     }

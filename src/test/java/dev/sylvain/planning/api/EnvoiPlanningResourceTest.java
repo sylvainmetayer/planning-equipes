@@ -90,7 +90,7 @@ class EnvoiPlanningResourceTest {
         List<Mail> mails = mailbox.getMailsSentTo(EMAIL_ALICE);
         assertThat(mails).hasSize(1);
         Mail mail = mails.get(0);
-        assertThat(mail.getSubject()).contains("votre planning individuel");
+        assertThat(mail.getSubject()).contains("Votre planning est prêt");
         assertThat(mail.getText()).contains("Bonjour Alice").contains("/animateur/" + tokenOf("MAIL-A"));
         assertThat(mail.getAttachments()).hasSize(1);
         assertThat(mail.getAttachments().get(0).getName()).isEqualTo("planning-Alice-Martin.pdf");

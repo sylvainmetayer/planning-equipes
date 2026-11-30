@@ -295,6 +295,25 @@ public class PublicationDiffService {
         return byAnimateur;
     }
 
+    /** The seat an animateur starts with, from the plan: what a first mail says before the attachment is opened. */
+    public static java.util.Optional<Vacation> premiereVacation(PlanningEvenement planning, String animateurId) {
+        return vacationsByAnimateur(planning).getOrDefault(animateurId, List.of()).stream()
+                .filter(vacation -> vacation.date() != null)
+                .min(java.util.Comparator.comparing(Vacation::date)
+                        .thenComparing(
+                                Vacation::debut, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
+    }
+
+    /** « samedi 11/07 » — the one way a day is written in a subject, a sentence or a list. */
+    public static String libelleJour(LocalDate date) {
+        return date == null ? "date inconnue" : JOUR.format(date);
+    }
+
+    /** « 14h » or « 14h30 » — see {@link #heure}. */
+    public static String libelleHeure(LocalTime heure) {
+        return heure(heure);
+    }
+
     /** « samedi 11/07 : Cirque 14h-18h » — one vacation, worded as the change lines word it. */
     public String libelleVacation(Vacation vacation) {
         return jour(vacation) + " : " + creneau(vacation);

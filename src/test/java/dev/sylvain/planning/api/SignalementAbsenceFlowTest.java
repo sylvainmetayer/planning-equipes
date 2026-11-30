@@ -130,7 +130,7 @@ class SignalementAbsenceFlowTest {
         // Told at once, best effort, with the reason worded and no free text.
         List<Mail> mails = mailbox.getMailsSentTo(ADMIN);
         assertThat(mails).hasSize(1);
-        assertThat(mails.get(0).getSubject()).contains("empêchement signalé par Alice Martin");
+        assertThat(mails.get(0).getSubject()).contains("Empêchement signalé par Alice Martin");
         assertThat(mails.get(0).getText()).contains("toute la journée").contains("transport");
         // The espace reads it back.
         given().header("X-Edition-Id", "E1")
@@ -243,7 +243,7 @@ class SignalementAbsenceFlowTest {
         // Alice hears she is no longer expected on that seat.
         List<Mail> aAlice = mailbox.getMailsSentTo(EMAIL_ALICE);
         assertThat(aAlice).hasSize(1);
-        assertThat(aAlice.get(0).getSubject()).contains("votre absence est prise en compte");
+        assertThat(aAlice.get(0).getSubject()).contains("Votre absence est prise en compte");
         assertThat(aAlice.get(0).getText())
                 .contains("Stand signalé 09:00-12:00")
                 .contains("plus attendu");
@@ -316,7 +316,7 @@ class SignalementAbsenceFlowTest {
 
         List<Mail> aAlice = mailbox.getMailsSentTo(EMAIL_ALICE);
         assertThat(aAlice).hasSize(1);
-        assertThat(aAlice.get(0).getSubject()).contains("votre signalement a été classé");
+        assertThat(aAlice.get(0).getSubject()).contains("Votre signalement a été classé");
         assertThat(aAlice.get(0).getText())
                 .contains("pour la journée du")
                 .contains("ne modifie pas votre planning")

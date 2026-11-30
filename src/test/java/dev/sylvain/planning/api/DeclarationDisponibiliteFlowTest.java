@@ -189,7 +189,7 @@ class DeclarationDisponibiliteFlowTest {
 
         // The admin was told, and the mail names no day.
         assertThat(mailsToAdmin())
-                .anySatisfy(mail -> assertThat(mail.getSubject()).contains("déclaration de disponibilités"));
+                .anySatisfy(mail -> assertThat(mail.getSubject()).contains("Déclaration de disponibilités"));
     }
 
     @Test

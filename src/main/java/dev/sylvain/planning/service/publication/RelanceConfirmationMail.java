@@ -36,7 +36,7 @@ public final class RelanceConfirmationMail {
             MailTemplates templates, ProductName productName, String prenom, String lienEspace) {
         return templates.render(
                 TEMPLATE,
-                productName.subject("confirmez-vous votre planning ?"),
+                productName.subject("merci de confirmer votre planning"),
                 MailTemplates.values("prenom", blankToNull(prenom), "lienEspace", lienEspace));
     }
 

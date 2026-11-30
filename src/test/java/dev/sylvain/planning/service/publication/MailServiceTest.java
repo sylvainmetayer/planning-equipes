@@ -10,6 +10,7 @@ import dev.sylvain.planning.service.mail.MailTemplates.MailContent;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -90,16 +91,17 @@ class MailServiceTest {
                 "alice@example.org",
                 "Alice",
                 "https://planning.example.org/animateur/jeton-1",
+                new MailService.PremierCreneau("mardi 10/08", "9h", "Stand jeux"),
                 pdf,
                 "planning-Alice-Martin.pdf");
 
         assertThat(envoyes).hasSize(1);
         Mail mail = envoyes.get(0);
         assertThat(mail.getTo()).containsExactly("alice@example.org");
-        assertThat(mail.getSubject()).contains("votre planning individuel");
+        assertThat(mail.getSubject()).isEqualTo("Votre planning est prêt — Planning Équipes");
         assertThat(mail.getText())
                 .contains("Bonjour Alice,")
-                .contains("pièce jointe")
+                .contains("Votre premier créneau : mardi 10/08 à 9h, Stand jeux. Tout le planning est en pièce jointe.")
                 .contains("https://planning.example.org/animateur/jeton-1");
         assertThat(mail.getAttachments()).hasSize(1);
         assertThat(mail.getAttachments().get(0).getName()).isEqualTo("planning-Alice-Martin.pdf");
@@ -109,10 +111,13 @@ class MailServiceTest {
     /** With no public URL (no espace link), the mail leaves without the link. */
     @Test
     void thePlanningMailWithoutAnEspaceLinkIsStillComplete() {
-        service.sendIndividualPlanning("A1", "alice@example.org", null, null, new byte[] {1}, "planning.pdf");
+        service.sendIndividualPlanning("A1", "alice@example.org", null, null, null, new byte[] {1}, "planning.pdf");
 
         assertThat(envoyes).hasSize(1);
-        assertThat(envoyes.get(0).getText()).contains("Bonjour,").doesNotContain("espace en ligne");
+        assertThat(envoyes.get(0).getText())
+                .contains("Bonjour,")
+                .doesNotContain("Votre espace")
+                .doesNotContain("premier créneau");
     }
 
     /** The access code leaves in clear in the body, with how long it is valid. */
@@ -121,7 +126,10 @@ class MailServiceTest {
         service.sendAccessCode("A1", "alice@example.org", "Alice", "042137");
 
         assertThat(envoyes).hasSize(1);
-        assertThat(envoyes.get(0).getSubject()).contains("code d'accès");
+        // The code stays out of the subject: it would show on a locked screen.
+        assertThat(envoyes.get(0).getSubject())
+                .isEqualTo("Votre code d'accès — Planning Équipes")
+                .doesNotContain("042137");
         assertThat(envoyes.get(0).getText())
                 .contains("Bonjour Alice")
                 .contains("042137")
@@ -146,7 +154,7 @@ class MailServiceTest {
         service = failingService();
 
         assertThatThrownBy(() -> service.sendIndividualPlanning(
-                        "A1", "alice@example.org", "Alice", null, new byte[] {1}, "planning.pdf"))
+                        "A1", "alice@example.org", "Alice", null, null, new byte[] {1}, "planning.pdf"))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -176,7 +184,7 @@ class MailServiceTest {
         assertThat(envoyes).hasSize(1);
         Mail mail = envoyes.get(0);
         assertThat(mail.getTo()).containsExactly("alice@example.org");
-        assertThat(mail.getSubject()).isEqualTo(partage.subject()).contains("confirmez-vous votre planning ?");
+        assertThat(mail.getSubject()).isEqualTo(partage.subject()).contains("Merci de confirmer votre planning");
         assertThat(mail.getText())
                 .isEqualTo(partage.text())
                 .contains("Bonjour Alice,")
@@ -227,5 +235,19 @@ class MailServiceTest {
         assertThatThrownBy(failing::sendTestMail).isInstanceOf(IllegalStateException.class);
 
         assertThat(recorded).containsExactly("A1 mail/relance-confirmation AUTHENTIFICATION");
+    }
+
+    @Test
+    void theSubjectOfAChangedPlanningNamesTheDaysAndNeverStartsWithTheProduct() {
+        LocalDate mardi = LocalDate.of(2026, 8, 11);
+
+        assertThat(MailService.subjectChanged(List.of(mardi))).isEqualTo("votre planning a changé : mardi 11/08");
+        assertThat(MailService.subjectChanged(List.of(mardi, mardi.plusDays(1))))
+                .isEqualTo("votre planning a changé : mardi 11/08 et mercredi 12/08");
+        assertThat(MailService.subjectChanged(List.of(mardi, mardi.plusDays(1), mardi.plusDays(2))))
+                .isEqualTo("votre planning a changé : mardi 11/08 et 2 autres jours");
+        assertThat(ProductName.neutral().subject(MailService.subjectChanged(List.of(mardi))))
+                .startsWith("Votre planning a changé")
+                .doesNotStartWith("Planning Équipes");
     }
 }

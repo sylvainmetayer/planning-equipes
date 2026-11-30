@@ -77,7 +77,7 @@ class NotificationDispatcherTest {
 
         assertThat(envoyes).singleElement().satisfies(mail -> {
             assertThat(mail.getTo()).containsExactly("admin@example.org");
-            assertThat(mail.getSubject()).contains("nouvelle demande d'échange");
+            assertThat(mail.getSubject()).contains("Nouvelle demande d'échange");
         });
     }
 

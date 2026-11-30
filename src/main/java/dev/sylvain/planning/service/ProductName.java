@@ -72,11 +72,14 @@ public class ProductName {
     }
 
     /**
-     * A mail subject: the product first, then what the mail is about. Every
-     * subject of the application is built here so an inbox groups them
-     * together.
+     * A mail subject: what the mail says first — the news, the action — then
+     * the event it is about, or this deployment's name outside any edition.
+     * The product never opens a subject: on a phone, forty-five of them would
+     * read the same truncated start. Built here so every subject of the
+     * application ends the same way.
      */
     public String subject(String about) {
-        return value + " — " + about;
+        String head = about.isEmpty() ? about : Character.toUpperCase(about.charAt(0)) + about.substring(1);
+        return head + " — " + event().orElse(value);
     }
 }

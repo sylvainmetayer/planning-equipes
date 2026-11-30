@@ -668,7 +668,11 @@ public class PlanPublicationService {
                                     planning,
                                     reference,
                                     referencesParAnimateur.get(destinataire.animateurId()),
-                                    destinataire.animateurId()))));
+                                    destinataire.animateurId())),
+                            destinataire.jours(),
+                            MailService.PremierCreneau.of(
+                                    PublicationDiffService.premiereVacation(planning, destinataire.animateurId())
+                                            .orElse(null))));
             return new Issue(StatutEnvoi.ENVOYE, null);
         } catch (RuntimeException e) {
             Log.errorf(e, "Failed to mail the published planning of animateur %s", destinataire.animateurId());
