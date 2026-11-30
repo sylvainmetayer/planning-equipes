@@ -56,3 +56,13 @@ A 550 or 553 does not always mean "address refused": with an extended code, only
 ### How long the rows stay
 
 The rows live as long as the action history (`JOURNAL_RETENTION`, ninety days by default, see [data retention](conservation-des-donnees.md)): the night purge removes the oldest, all editions together, and they disappear with their edition. They travel in the SQL export and are not copied when an edition is duplicated. Day-before reminders and chasers go out from a scheduled job with its own rules: [the automatic sends](envois-automatiques.md).
+
+## 5. Limiting the sending rate
+
+Some relays cap sends per hour: a publication of a hundred and fifty mails can go over the cap, and the end of the list fails. `MAIL_MAX_PER_MINUTE` sets an instance limit, in mails per minute; `0`, the default, sets none and nothing changes.
+
+Pick the value by dividing your relay's cap by sixty, with some margin: 500 mails an hour give at most 8 a minute, 6 to be safe. The mails then leave steadily, one every `60 / value` seconds: a hundred and fifty mails at 6 a minute take twenty-five minutes.
+
+With a limit, **the publication alone** goes out in the background: it publishes the plan at once and answers "sending started", the *Send* tab of Share shows the progress ("63 / 150") and you can leave the screen. While it sends, **every other publication is refused**, "Notify the N people" of Today and of Swaps included: a hundred and fifty people at 10 a minute is a quarter of an hour of waiting, and that is what should decide your limit. A scheduled send ("Notify later") is not touched: it leaves at its hour for the people still to be told. After a restart, the progress counts only the people left ("12 / 87", not "63 / 150"). If the application restarts on the way, it resumes at boot where it was, without writing to the same person twice; a send that stops on an error is given back: it stays to be sent, and "Send now" or the hourly pass takes it up again. A planned publication follows the same rate. A negative value, like a value that is not a number, stops the application from starting, with a sentence saying so.
+
+In this version the limit does not apply to the chaser, the team message, the individual send or the invitation to declare: they stay synchronous. The access code to the espace, the test mail and the account mails are never slowed. Only the mails of a publication are counted: if those other sends leave right after a large publication, keep your relay's cap in mind.

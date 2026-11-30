@@ -173,6 +173,18 @@ class PublicationPlanifieeTest {
     }
 
     @Test
+    void aSendAlreadyBegunCarriesOnWhateverTheTimeThatPassed() {
+        planifier(inHours(3), 200);
+        // Cut short on the evening, found dead by the sweep long after the grace of a send never begun.
+        update("UPDATE publication_planifiee SET etat = 'EN_COURS', etat_le = now() - interval '2 hours'");
+
+        job.run(Instant.now().plus(Duration.ofHours(3 + 13)));
+
+        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).hasSize(1);
+        assertThat(etat().getString("planifiee.etat")).isEqualTo("ENVOYEE");
+    }
+
+    @Test
     void aSendOverdueByLessThanTwelveHoursStillLeaves() {
         planifier(inHours(3), 200);
 

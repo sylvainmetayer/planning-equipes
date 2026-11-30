@@ -22,6 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PostesApi } from '../../core/api/postes-api';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
+import { resumePublication } from '../../core/publication';
 import { telHref } from '../../core/tel-href';
 import { JourJService } from '../../core/jour-j.service';
 import {
@@ -593,12 +594,17 @@ export class JourJPage implements OnInit {
     this.notifyBusy.set(true);
     try {
       const rapport = await this.jourJ.prevenir(cibles);
-      this.notifications.notify({
-        title: $localize`:@@aujourdhui.prevenir.fait:${rapport.envoyes}:count: planning(s) envoyé(s)`,
-        message: [...rapport.sansEmail, ...rapport.echecs].join(', '),
-        messageJournal: $localize`:@@aujourdhui.prevenir.fait.journal:${rapport.sansEmail.length + rapport.echecs.length}:count: personne(s) non prévenue(s)`,
-        variant: rapport.echecs.length > 0 || rapport.sansEmail.length > 0 ? 'warning' : 'success',
-      });
+      this.notifications.notify(
+        rapport.envoiLance
+          ? { title: resumePublication(rapport).titre, variant: 'success' }
+          : {
+              title: $localize`:@@aujourdhui.prevenir.fait:${rapport.envoyes}:count: planning(s) envoyé(s)`,
+              message: [...rapport.sansEmail, ...rapport.echecs].join(', '),
+              messageJournal: $localize`:@@aujourdhui.prevenir.fait.journal:${rapport.sansEmail.length + rapport.echecs.length}:count: personne(s) non prévenue(s)`,
+              variant:
+                rapport.echecs.length > 0 || rapport.sansEmail.length > 0 ? 'warning' : 'success',
+            },
+      );
       await this.recharger();
     } catch (error) {
       // An inactive edition is told by the interceptor, once.

@@ -4678,6 +4678,7 @@
   "publication.reporte": "— not notified at the last publication",
   "publication.resume.differes": "Not notified, to pick up at the next publication: {$noms}",
   "publication.resume.echecs": "Send failed for: {$noms}",
+  "publication.resume.lance": "Sending started: the messages leave in the background; follow it in Share › Send.",
   "publication.resume.sansEmail": "No e-mail address: {$noms}",
   "publication.resume.succes": "Schedule published — {$count} person(s) notified",
   "publication.sansEmail": "— no e-mail address",

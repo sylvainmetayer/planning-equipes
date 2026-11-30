@@ -67,6 +67,11 @@ export function resumePublication(rapport: RapportPublication): {
   titre: string;
   details?: string;
 } {
+  if (rapport.envoiLance) {
+    return {
+      titre: $localize`:@@publication.resume.lance:Envoi lancé : les messages partent en arrière-plan ; suivez-le dans Diffuser › Envoyer.`,
+    };
+  }
   const titre = $localize`:@@publication.resume.succes:Planning publié — ${rapport.envoyes}:count: personne(s) prévenue(s)`;
   const details: string[] = [];
   if (rapport.sansEmail.length > 0) {

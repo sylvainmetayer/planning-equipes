@@ -10665,9 +10665,13 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "envoiLance" : {
+            "type" : "boolean",
+            "description" : "The instance limits the mail cadence: the plan is published, the mails leave in the background and the counters above are still zero; progress is read apart."
           }
         },
-        "required" : [ "snapshotId", "publieLe", "envoyes", "sansEmail", "echecs", "differes" ]
+        "required" : [ "snapshotId", "publieLe", "envoyes", "sansEmail", "echecs", "differes", "envoiLance" ]
       },
       "RapportRelance" : {
         "type" : "object",

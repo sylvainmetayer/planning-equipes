@@ -4,7 +4,9 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionRepository;
 import dev.sylvain.planning.service.message.MessageEquipeService;
+import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import org.jboss.logging.Logger;
@@ -35,16 +37,41 @@ public class PublicationPlanifieeJob {
 
     private final MessageEquipeService messages;
 
+    private final MailPacer pacer;
+
     @Inject
     public PublicationPlanifieeJob(
             PublicationPlanifieeService service,
             EditionContext editionContext,
             EditionRepository editions,
-            MessageEquipeService messages) {
+            MessageEquipeService messages,
+            MailPacer pacer) {
+        this.pacer = pacer;
         this.service = service;
         this.editionContext = editionContext;
         this.editions = editions;
         this.messages = messages;
+    }
+
+    /**
+     * With a cadence limit, a publication that was sending when the application stopped carries on at boot.
+     * Without one, nothing changes: the hourly sweep takes a dead claim back once it is stale.
+     */
+    void resumeAtStartup(@Observes StartupEvent event) {
+        if (pacer.enabled()) {
+            resume();
+        }
+    }
+
+    /** Gives back and resumes the active edition's send that a restart cut short. */
+    public void resume() {
+        try {
+            editionContext
+                    .activeEditionId()
+                    .ifPresent(active -> editionContext.executeIn(active, () -> service.resumeAfterRestart()));
+        } catch (RuntimeException e) {
+            LOG.errorf(e, "The publication cut short by the restart could not be resumed");
+        }
     }
 
     /** @return how many people the planned send of the active edition wrote to */

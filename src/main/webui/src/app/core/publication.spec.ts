@@ -89,10 +89,27 @@ describe('resumePublication', () => {
       sansEmail: [],
       echecs: [],
       differes: [],
+      envoiLance: false,
     });
 
     expect(resume.titre).toContain('3');
     expect(resume.details).toBeUndefined();
+  });
+
+  it("dit que l'envoi est lancé quand l'instance limite la cadence des mails", () => {
+    const resume = resumePublication({
+      snapshotId: 7,
+      publieLe: '2026-08-25T12:30:00Z',
+      envoyes: 0,
+      sansEmail: [],
+      echecs: [],
+      differes: [],
+      envoiLance: true,
+    });
+
+    expect(resume.titre).toContain('Envoi lancé');
+    expect(resume.titre).toContain('Diffuser › Envoyer');
+    expect(resume.titre).not.toContain('0 personne');
   });
 
   it("nomme les manqués, parce que l'admin agit sur des noms", () => {
@@ -103,6 +120,7 @@ describe('resumePublication', () => {
       sansEmail: ['Bruno Petit'],
       echecs: ['Chloé Durand'],
       differes: [],
+      envoiLance: false,
     });
 
     expect(resume.details).toContain('Bruno Petit');
@@ -121,6 +139,7 @@ describe('resumePublication', () => {
       sansEmail: [],
       echecs: [],
       differes: ['Bruno Petit'],
+      envoiLance: false,
     });
 
     expect(resume.details).toContain('Bruno Petit');

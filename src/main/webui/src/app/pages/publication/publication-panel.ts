@@ -26,6 +26,7 @@ import {
   DestinatairePublication,
   PlannedPublicationView,
   ProgressionPublication,
+  RapportPublication,
 } from '../../core/models';
 import {
   libelleDernierePublication,
@@ -123,6 +124,8 @@ export class PublicationPanel implements OnInit {
   protected readonly progress = signal<ProgressionPublication | null>(null);
   private readonly destroyed = inject(DestroyRef);
   private gone = false;
+  /** The server answered « envoi lancé »: the mails leave in the background, so the end is read here too. */
+  private launchedInBackground: RapportPublication | null = null;
   /**
    * How many people the send under way concerns, frozen when it starts: the
    * preview reloads at the end and would otherwise drop to zero mid-sentence.
@@ -288,17 +291,29 @@ export class PublicationPanel implements OnInit {
   private async follow(): Promise<void> {
     const resumed = !this.sending();
     let seen = false;
+    let lastSent = 0;
     while (!this.gone) {
       const progress = await this.planningApi.publicationProgress().catch(() => null);
       if (this.gone || (!progress?.enCours && !this.sending())) {
         break;
       }
       seen ||= !!progress?.enCours;
+      lastSent = progress?.enCours ? progress.envoyes : lastSent;
       this.progress.set(progress?.enCours ? progress : null);
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
     this.progress.set(null);
-    if (resumed && seen && !this.gone) {
+    if ((resumed || this.launchedInBackground) && seen && !this.gone) {
+      if (this.launchedInBackground) {
+        // The send ended: say it as an ordinary send does, with the people it went through.
+        const end = resumePublication({
+          ...this.launchedInBackground,
+          envoyes: lastSent,
+          envoiLance: false,
+        });
+        this.reported.emit(end.details ? `${end.titre} — ${end.details}` : end.titre);
+        this.launchedInBackground = null;
+      }
       await this.reloadPreview();
       // The menu's Diffuser mark counts the people still to warn.
       void this.etatEdition.reload();
@@ -370,6 +385,7 @@ export class PublicationPanel implements OnInit {
       void this.follow();
       try {
         const report = await this.planningApi.publish();
+        this.launchedInBackground = report.envoiLance ? report : null;
         const summary = resumePublication(report);
         this.reported.emit(
           summary.details ? `${summary.titre} — ${summary.details}` : summary.titre,
@@ -377,6 +393,7 @@ export class PublicationPanel implements OnInit {
         this.listOpen.set(false);
         // The menu's Diffuser mark counts the people still to warn.
         void this.etatEdition.reload();
+        void this.reloadPlanned();
         this.published.emit();
         // Publishing moved the edition to Publiée, which freezes its structure (ADR 0115).
         void this.phaseActions.refresh().catch(() => undefined);
