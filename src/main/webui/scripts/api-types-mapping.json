@@ -15,6 +15,8 @@
   ],
   "renommes": {
     "MachineCalcul": "ComputeMachine",
+    "AvisResponsable": "Ligne",
+    "AvisResponsableDemande": "AvisDemande",
     "ViolationDure": "HardViolation",
     "ParametreContrainte": "ConstraintParameter",
     "PlancherContrainte": "ConstraintFloor",

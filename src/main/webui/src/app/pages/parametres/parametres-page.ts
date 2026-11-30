@@ -36,6 +36,7 @@ import { AffichageMuralLinks } from './affichage-mural-links';
 import { ComptesCard } from './comptes-card';
 import { SessionStore } from '../../core/session.store';
 import { ContactOrganisationCard } from './contact-organisation-card';
+import { AvisResponsablesCard } from './avis-responsables-card';
 import { ReglageResponsablesCard } from './reglage-responsables-card';
 import { GuichetsCard } from './guichets-card';
 import { ParametresCalcul } from './parametres-calcul';
@@ -89,6 +90,7 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
     ApiKeysCard,
     ContactOrganisationCard,
     ReglageResponsablesCard,
+    AvisResponsablesCard,
     GuichetsCard,
     SingleKeyShortcutsToggle,
     DatePipe,

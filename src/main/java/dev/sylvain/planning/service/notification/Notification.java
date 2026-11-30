@@ -281,5 +281,20 @@ public sealed interface Notification {
      *
      * @param modele the batch: {@code publication} or {@code relance}
      */
+    /** One vacation of a stand as a responsable de stand's mail words it; names only when the view showed them. */
+    record AvisVacation(String libelle, String detail) {}
+
+    /** One stand of those mails, projected from {@code ResponsableView}: nothing it would not have shown. */
+    record AvisStand(String standNom, String emplacementNom, List<AvisVacation> vacations) {}
+
+    /** « Mon stand demain » (issue-less summary, best effort): the published shifts of the day after. */
+    record ResumeStandDemain(
+            String compteId, String email, String nom, LocalDate jour, List<AvisStand> stands, String lien)
+            implements Notification {}
+
+    /** A publication moved a seat of the stands of this responsable. */
+    record PublicationStandChangee(String compteId, String email, String nom, List<AvisStand> stands, String lien)
+            implements Notification {}
+
     record MailBatchFailed(String modele, int echecs, int total) implements Notification {}
 }

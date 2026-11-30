@@ -31,6 +31,8 @@ Le **responsable de stand** voit, en lecture seule, les horaires et les sièges 
 
 Il ne voit jamais de coordonnées ni d'âge.
 
+Par mail, il peut recevoir deux messages, que vous activez stand par stand dans Paramètres, onglet *Édition*, carte « Mails aux responsables de stand » (rien ne part tant que ce n'est pas fait) : le résumé de son stand la veille, au moment du rappel de la veille et seulement s'il y a quelque chose le lendemain, et une alerte quand une publication change une place de son stand (une seule par publication, rien si la place est libérée puis reprise dans la même publication). Les noms n'y figurent que si le réglage ci-dessus les autorise à cet instant, jamais pour une place vide ; seule l'édition active envoie. Un envoi qui échoue laisse un message d'alerte sur l'accueil, sans empêcher les autres.
+
 ## Donner accès à une personne des ressources humaines
 
 Le droit **RH**, accordé dans Paramètres, onglet *Comptes*, donne accès au **rapport de conformité** d'une édition, et à rien d'autre ; les administrateurs y ont accès aussi, et chaque consultation et chaque export est inscrit au journal.

@@ -104,6 +104,8 @@ public class NotificationWriter {
             case Notification.BackupRecovered n -> backupRecovered(n);
             case Notification.WeatherAlert n -> weatherAlert(n, editionId);
             case Notification.WeatherUnreachable n -> weatherUnreachable(n, editionId);
+            case Notification.ResumeStandDemain n -> resumeStandDemain(n);
+            case Notification.PublicationStandChangee n -> publicationStandChangee(n);
             // Facts for the webhooks alone: nobody is mailed about them.
             case Notification.ReplacementApplied _,
                     Notification.SwapArbitrated _,
@@ -490,6 +492,36 @@ public class NotificationWriter {
                         n.error() == null || n.error().isBlank() ? "raison inconnue" : n.error(),
                         "lien",
                         ApplicationLinks.inEdition(liens.parametresMeteoScreen().orElse(null), editionId))));
+    }
+
+    private Optional<MailDraft> resumeStandDemain(Notification.ResumeStandDemain n) {
+        if (withoutRecipient(n.email()) || n.stands().isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(draft(
+                n.email(),
+                "mail/resume-stand",
+                productName.subject("votre stand demain, " + PublicationDiffService.libelleJour(n.jour())),
+                MailTemplates.values(
+                        KEY_PRENOM,
+                        blankToNull(n.nom()),
+                        "jour",
+                        JOUR.format(n.jour()),
+                        "stands",
+                        n.stands(),
+                        "lien",
+                        n.lien())));
+    }
+
+    private Optional<MailDraft> publicationStandChangee(Notification.PublicationStandChangee n) {
+        if (withoutRecipient(n.email()) || n.stands().isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(draft(
+                n.email(),
+                "mail/stand-modifie",
+                productName.subject("le planning de votre stand a changé"),
+                MailTemplates.values(KEY_PRENOM, blankToNull(n.nom()), "stands", n.stands(), "lien", n.lien())));
     }
 
     private MailDraft draft(String destinataire, String template, String sujet, Map<String, Object> values) {

@@ -6,6 +6,7 @@ import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.LoginJournalService;
 import dev.sylvain.planning.service.mail.MailDeliveryRepository;
 import dev.sylvain.planning.service.referentiel.ParametresService;
+import dev.sylvain.planning.service.responsable.AvisResponsableService;
 import dev.sylvain.planning.service.webhook.WebhookService;
 import io.quarkus.scheduler.Scheduled;
 import io.quarkus.scheduler.Scheduler;
@@ -60,6 +61,8 @@ public class NotificationsPlanifieesService {
 
     private final RelanceCollecteJob relanceCollecte;
 
+    private final AvisResponsableService avisResponsables;
+
     private final Scheduler scheduler;
 
     /** Applies the history's retention, once a night (issue #406). */
@@ -84,6 +87,7 @@ public class NotificationsPlanifieesService {
             RelanceConfirmationJob relanceConfirmation,
             AlerteEchangeJob alerteEchange,
             RelanceCollecteJob relanceCollecte,
+            AvisResponsableService avisResponsables,
             Scheduler scheduler,
             JournalActionService journal,
             MailDeliveryRepository deliveries,
@@ -96,6 +100,7 @@ public class NotificationsPlanifieesService {
         this.relanceConfirmation = relanceConfirmation;
         this.alerteEchange = alerteEchange;
         this.relanceCollecte = relanceCollecte;
+        this.avisResponsables = avisResponsables;
         this.scheduler = scheduler;
         this.journal = journal;
         this.deliveries = deliveries;
@@ -209,7 +214,9 @@ public class NotificationsPlanifieesService {
         int envois = rappelVeille.run(parametres, maintenant)
                 + relanceConfirmation.run(parametres, maintenant.toInstant())
                 + alerteEchange.run(parametres, maintenant.toInstant())
-                + relanceCollecte.run(maintenant);
+                + relanceCollecte.run(maintenant)
+                // « Mon stand demain », at the time of the day-before reminder.
+                + avisResponsables.sendSummaries(maintenant, parametres.heureRappelVeille());
         if (envois > 0) {
             // The third seam of the history (issue #406): what the application
             // did on its own. Only when something actually left — a night that

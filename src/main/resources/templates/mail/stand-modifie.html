@@ -1,0 +1,20 @@
+{#include mail/layout}
+{#apercu}Le planning de votre stand a changé{/apercu}
+{#body}
+{#if prenom}
+<p style="margin:0 0 12px;">Bonjour {prenom},</p>
+{/if}
+<p style="margin:0 0 12px;">Une publication vient de changer le planning de votre stand.</p>
+{#for stand in stands}
+<p style="margin:0 0 4px;"><strong>{stand.standNom}</strong>{#if stand.emplacementNom} ({stand.emplacementNom}){/if}</p>
+<ul style="margin:0 0 12px;padding-left:20px;">
+{#for v in stand.vacations}
+<li style="margin:0 0 4px;">{v.libelle} : {v.detail}</li>
+{/for}
+</ul>
+{/for}
+{#if lien}
+{#include mail/bouton href=lien libelle="Voir mon stand" /}
+{/if}
+{/body}
+{/include}

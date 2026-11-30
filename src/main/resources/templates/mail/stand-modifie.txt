@@ -1,0 +1,16 @@
+{#if prenom}
+Bonjour {prenom},
+
+{/if}
+Une publication vient de changer le planning de votre stand.
+{#for stand in stands}
+
+{stand.standNom}{#if stand.emplacementNom} ({stand.emplacementNom}){/if}
+{#for v in stand.vacations}
+- {v.libelle} : {v.detail}
+{/for}
+{/for}
+{#if lien}
+
+Voir mon stand : {lien}
+{/if}

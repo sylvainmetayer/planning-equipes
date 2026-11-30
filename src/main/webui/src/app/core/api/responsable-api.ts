@@ -3,7 +3,13 @@
 
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
-import { ContactResponsable, ReglagesResponsables, ResponsableView } from '../models';
+import {
+  AvisResponsable,
+  AvisResponsableDemande,
+  ContactResponsable,
+  ReglagesResponsables,
+  ResponsableView,
+} from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class ResponsableApi {
@@ -37,5 +43,14 @@ export class ResponsableApi {
 
   saveReglages(reglages: ReglagesResponsables): Promise<ReglagesResponsables> {
     return this.api.put<ReglagesResponsables>('/api/reglage-responsables', reglages);
+  }
+
+  /** What each stand of each responsable right is mailed (administrators). */
+  avis(): Promise<AvisResponsable[]> {
+    return this.api.get<AvisResponsable[]>('/api/reglage-responsables/avis');
+  }
+
+  saveAvis(demande: AvisResponsableDemande): Promise<AvisResponsable> {
+    return this.api.put<AvisResponsable>('/api/reglage-responsables/avis', demande);
   }
 }

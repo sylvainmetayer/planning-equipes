@@ -227,6 +227,8 @@ public class WebhookEmitter {
                     // organisation already counts the missing declarations on
                     // the Disponibilités screen, and a reminder is not news.
                     Notification.RelanceCollecte _,
+                    Notification.ResumeStandDemain _,
+                    Notification.PublicationStandChangee _,
                     Notification.BackupRecovered _,
                     Notification.WeatherUnreachable _ -> Optional.empty();
         };

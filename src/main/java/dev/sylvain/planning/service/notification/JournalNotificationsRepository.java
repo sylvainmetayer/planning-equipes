@@ -97,7 +97,16 @@ public class JournalNotificationsRepository {
          * publication. One row per person, key: the animateur id — written by
          * the migration only, no job raises it.
          */
-        EXCLUSION_PUBLICATION_RETIREE
+        EXCLUSION_PUBLICATION_RETIREE,
+
+        /** One summary per responsable account and day (key {@code compte|date}). */
+        AVIS_RESPONSABLE_RESUME,
+
+        /** One alert per responsable account and publication (key {@code compte|snapshot}). */
+        AVIS_RESPONSABLE_PUBLICATION,
+
+        /** A summary or an alert whose mail did not leave: the alert the organisation reads. */
+        AVIS_RESPONSABLE_INJOIGNABLE
     }
 
     /**

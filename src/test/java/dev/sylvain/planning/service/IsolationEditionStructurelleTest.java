@@ -212,6 +212,8 @@ class IsolationEditionStructurelleTest {
      *       the right it hangs from (and so before any edition is bound to the
      *       request). Its stand ids are a scope, not a partition: no key to
      *       {@code stand}, which a dump import deletes and recreates.</li>
+     *   <li>{@code avis_responsable} — what each of those rights is mailed, stand by
+     *       stand: part of the right, with the same reasons.</li>
      * </ul>
      */
     private static final List<String> TABLES_HORS_EDITION = List.of(
@@ -235,7 +237,8 @@ class IsolationEditionStructurelleTest {
             "habilitation",
             "compte_jeton",
             "compte_defi",
-            "habilitation_stand");
+            "habilitation_stand",
+            "avis_responsable");
 
     /**
      * The deliberately cross-edition statements, and why.

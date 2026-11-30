@@ -157,6 +157,8 @@ public class NotificationDispatcher {
                     Notification.ReplacementApplied _,
                     Notification.SwapArbitrated _,
                     Notification.ConsigneChanged _,
+                    Notification.ResumeStandDemain _,
+                    Notification.PublicationStandChangee _,
                     Notification.MailBatchFailed _ -> true;
         };
     }
