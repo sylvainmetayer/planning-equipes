@@ -23,6 +23,14 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'leaflet-images/marker-shadow.png',
 });
 
+// Leaflet's stylesheet is built apart (angular.json, `inject: false`) to keep
+// it out of the initial bundle: the first map to load links it, once. Each map
+// host clips its own overflow, so the frame before it applies stays in its box.
+const leafletStyle = document.createElement('link');
+leafletStyle.rel = 'stylesheet';
+leafletStyle.href = 'leaflet.css';
+document.head.append(leafletStyle);
+
 /** Where a map opens with no point to show: France. */
 export const CENTRE_FRANCE: L.LatLngTuple = [46.6, 2.5];
 
