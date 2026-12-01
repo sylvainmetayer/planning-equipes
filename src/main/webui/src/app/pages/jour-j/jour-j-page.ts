@@ -1,3 +1,4 @@
+import { longDayLabel } from '../../core/date-utils';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -118,6 +119,7 @@ export class JourJPage implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
   protected readonly telHref = telHref;
+  protected readonly longDayLabel = longDayLabel;
   protected readonly position = positionPersonne;
 
   private readonly jourJ = inject(JourJService);
