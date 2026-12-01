@@ -124,7 +124,11 @@ public class StandClosureService {
             String animateurId,
             String displayName,
             @Schema(nullable = true) String phone,
-            List<String> standNames) {}
+            List<String> standNames,
+            @Schema(nullable = true) Replacement replaced) {}
+
+    /** Where a freed person holds a seat since — read from the plan, never stored. */
+    public record Replacement(String standName, LocalTime from, LocalTime to) {}
 
     /** The answer of the gesture. */
     public record ClosureOutcome(LocalDate date, LocalTime since, List<ClosedStand> stands, List<FreedPerson> freed) {}
@@ -160,7 +164,8 @@ public class StandClosureService {
             }
             return null;
         });
-        return new ClosureState(closures, freedPeople(standsByHolder));
+        List<FreedPerson> freed = freedPeople(standsByHolder);
+        return new ClosureState(closures, withReplacements(freed, closures, jour));
     }
 
     /** The closures that run to the end of today, one per stand: what « Rouvrir » lifts. */
@@ -448,6 +453,44 @@ public class StandClosureService {
         return freedPeople(standsByHolder);
     }
 
+    /**
+     * Marks who holds a seat again: one of the day, on a stand that is not closed, ending after the
+     * closure began. Derived on every read; the ones still to place come first.
+     */
+    private List<FreedPerson> withReplacements(List<FreedPerson> freed, List<StandClosure> closures, LocalDate jour) {
+        if (freed.isEmpty() || closures.isEmpty()) {
+            return freed;
+        }
+        Set<String> closedIds = closures.stream().map(StandClosure::standId).collect(Collectors.toSet());
+        LocalTime since = closures.stream()
+                .map(StandClosure::since)
+                .min(Comparator.naturalOrder())
+                .orElseThrow();
+        Map<String, Replacement> placed = new LinkedHashMap<>();
+        for (PosteAffectation poste : persistence.loadPersistedPlanning().getPostes()) {
+            if (poste.getAnimateur() == null
+                    || poste.getCreneau() == null
+                    || !jour.equals(poste.getCreneau().getDate())
+                    || closedIds.contains(poste.getStand().getId())
+                    || !poste.heureFinEffectif().isAfter(since)) {
+                continue;
+            }
+            placed.merge(
+                    poste.getAnimateur().getId(),
+                    new Replacement(poste.getStand().getNom(), poste.heureDebutEffectif(), poste.heureFinEffectif()),
+                    (first, second) -> first.from().isBefore(second.from()) ? first : second);
+        }
+        return freed.stream()
+                .map(person -> new FreedPerson(
+                        person.animateurId(),
+                        person.displayName(),
+                        person.phone(),
+                        person.standNames(),
+                        placed.get(person.animateurId())))
+                .sorted(Comparator.comparing((FreedPerson person) -> person.replaced() != null))
+                .toList();
+    }
+
     private List<FreedPerson> freedPeople(Map<String, Set<String>> standsByHolder) {
         Map<String, Animateur> animateurs = referenceDataService.listAnimateurs().stream()
                 .collect(Collectors.toMap(Animateur::getId, a -> a, (premier, second) -> premier));
@@ -459,7 +502,8 @@ public class StandClosureService {
                             entry.getKey(),
                             name,
                             animateur == null ? null : animateur.getTelephone(),
-                            List.copyOf(new LinkedHashSet<>(entry.getValue())));
+                            List.copyOf(new LinkedHashSet<>(entry.getValue())),
+                            null);
                 })
                 .sorted(Comparator.comparing(FreedPerson::displayName))
                 .toList();

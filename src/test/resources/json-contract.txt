@@ -1829,7 +1829,11 @@ service.espace.StandClosureService$ClosureState.freed
 service.espace.StandClosureService$FreedPerson.animateurId
 service.espace.StandClosureService$FreedPerson.displayName
 service.espace.StandClosureService$FreedPerson.phone
+service.espace.StandClosureService$FreedPerson.replaced
 service.espace.StandClosureService$FreedPerson.standNames
+service.espace.StandClosureService$Replacement.from
+service.espace.StandClosureService$Replacement.standName
+service.espace.StandClosureService$Replacement.to
 service.espace.StandClosureService$StandClosure.reason
 service.espace.StandClosureService$StandClosure.since
 service.espace.StandClosureService$StandClosure.standId

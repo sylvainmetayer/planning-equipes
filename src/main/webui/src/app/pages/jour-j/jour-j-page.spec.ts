@@ -167,6 +167,7 @@ describe('JourJPage', () => {
               displayName: 'Dora Libre',
               phone: '06 00 00 00 09',
               standNames: ['Stand 07'],
+              replaced: null,
             },
           ],
         }),
@@ -831,6 +832,14 @@ describe('JourJPage', () => {
           displayName: 'Dora Libre',
           phone: '06 00 00 00 09',
           standNames: ['Stand 07'],
+          replaced: null,
+        },
+        {
+          animateurId: 'A8',
+          displayName: 'Eli Replace',
+          phone: null,
+          standNames: ['Stand 07'],
+          replaced: { standName: 'Stand 08', from: '17:30:00', to: '19:00:00' },
         },
       ],
     });
@@ -839,6 +848,8 @@ describe('JourJPage', () => {
     expect(jourJ.fermer).toHaveBeenCalledWith(['S1'], 'Orage');
     expect(text()).toContain('Libérés par la fermeture');
     expect(text()).toContain('Dora Libre');
+    expect(text()).toContain('à replacer');
+    expect(text()).toContain('replacé(e) : Stand 08, 17 h 30–19 h 00');
     expect(racine().querySelector('a[href="tel:0600000009"]')).not.toBeNull();
     // The notification, which outlives the session in a log, names no one.
     expect(JSON.stringify(notify.mock.calls)).not.toContain('Dora');

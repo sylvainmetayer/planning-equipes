@@ -231,6 +231,33 @@ class StandClosureTest {
         assertThat(service.listState().freed()).isEmpty();
     }
 
+    /** « Replacée » is read from the plan: once somebody freed holds a seat elsewhere, the list says where. */
+    @Test
+    void aFreedPersonSeatedElsewhereIsMarkedPlacedAndTheOthersComeFirst() {
+        clock.setMocked(JOUR, LocalTime.of(15, 0));
+        service.close(new ClosureRequest(List.of("CLO-S1"), REASON));
+        assertThat(service.listState().freed())
+                .extracting(person -> person.replaced())
+                .containsOnlyNulls();
+
+        // A3 takes the seat of the neighbour stand in the evening timeslot.
+        Creneau soir = new Creneau(SOIR, 1, JOUR, LocalTime.of(17, 30), LocalTime.of(19, 0));
+        PosteAffectation nouveau = poste("CLO-P6", other, soir, a3);
+        List<PosteAffectation> postes =
+                new java.util.ArrayList<>(persistence.loadPersistedPlanning().getPostes());
+        postes.add(nouveau);
+        persistence.persist(new PlanningEvenement(JOUR, List.of(a1, a2, a3), postes));
+
+        var freed = service.listState().freed();
+        assertThat(freed).extracting(person -> person.animateurId()).containsExactly("CLO-A2", "CLO-A3");
+        assertThat(freed.get(0).replaced()).isNull();
+        assertThat(freed.get(1).replaced()).satisfies(placed -> {
+            assertThat(placed.standName()).isEqualTo("Stand voisin");
+            assertThat(placed.from()).isEqualTo(LocalTime.of(17, 30));
+            assertThat(placed.to()).isEqualTo(LocalTime.of(19, 0));
+        });
+    }
+
     @Test
     void liftingReopensTheStandWithoutGivingTheSeatsBack() {
         clock.setMocked(JOUR, LocalTime.of(15, 0));
