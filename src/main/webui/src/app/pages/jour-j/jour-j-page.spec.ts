@@ -141,6 +141,7 @@ describe('JourJPage', () => {
     fermetures: ReturnType<typeof vi.fn>;
     fermer: ReturnType<typeof vi.fn>;
     rouvrir: ReturnType<typeof vi.fn>;
+    controlSheet: ReturnType<typeof vi.fn>;
   };
   let reparations: { applyRepair: ReturnType<typeof vi.fn> };
   let notify: ReturnType<typeof vi.fn>;
@@ -154,6 +155,7 @@ describe('JourJPage', () => {
       etat: vi.fn(() => Promise.resolve(etats[Math.min(appel++, etats.length - 1)])),
       marquerAbsent: vi.fn(() => Promise.resolve(marquee())),
       annulerAbsence: vi.fn(() => Promise.resolve(undefined)),
+      controlSheet: vi.fn(() => Promise.resolve('')),
       suggestions: vi.fn(() => Promise.resolve(suggestions())),
       fermetures: vi.fn(() => Promise.resolve({ closures: [], freed: [] })),
       fermer: vi.fn(() =>
@@ -275,6 +277,22 @@ describe('JourJPage', () => {
     expect(text()).toContain("Revenir à aujourd'hui");
     expect(racine().querySelector('a[href="/journee?date=2026-07-08"]')).not.toBeNull();
     expect(text()).not.toContain('Demain');
+  });
+
+  it('downloads the control sheet of the day shown, and reminds that it holds phone numbers', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?date=2026-07-09');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const bouton = Array.from(racine().querySelectorAll('button')).find((b) =>
+      (b.textContent ?? '').includes('Feuille de régie'),
+    )!;
+    expect(bouton.classList).toContain('write-action');
+    bouton.click();
+    await fixture.whenStable();
+    expect(jourJ.controlSheet).toHaveBeenCalledWith('2026-07-09');
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('détruisez-la') }),
+    );
   });
 
   /** The work-in-progress banner is gone: the screen is the day's hub now. */

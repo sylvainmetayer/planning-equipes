@@ -503,6 +503,10 @@
       </a>
     }
     <app-aujourdhui-tv />
+    <button matButton="tonal" type="button" class="write-action" (click)="printControlSheet()">
+      <mat-icon>print</mat-icon>
+      <ng-container i18n="@@aujourdhui.feuille.imprimer">Feuille de régie (PDF)</ng-container>
+    </button>
     <!-- A consigne cannot touch a day already begun: tomorrow is the nearest
          date it can close (issue #719). -->
     <a matButton="tonal" class="write-action" routerLink="/regles" [queryParams]="{ onglet: 'consignes', date: 'demain', nouvelle: '1' }">

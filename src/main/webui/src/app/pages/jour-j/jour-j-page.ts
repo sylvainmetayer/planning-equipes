@@ -389,6 +389,20 @@ export class JourJPage implements OnInit {
     }
   }
 
+  /** The paper for the day the network fails: the sheet says it holds personal data, and so does the notice. */
+  protected async printControlSheet(): Promise<void> {
+    try {
+      await this.jourJ.controlSheet(this.jourDemande() ?? undefined);
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.feuille.titre:Feuille de régie`,
+        message: $localize`:@@aujourdhui.feuille.detail:Elle porte les numéros de téléphone : gardez-la sous clé et détruisez-la après l'événement.`,
+        variant: 'info',
+      });
+    } catch (error) {
+      this.erreur.set(messageDe(error));
+    }
+  }
+
   /** The counters of the header lead to a section of this very page. */
   protected allerA(section: string): void {
     document.getElementById(section)?.scrollIntoView({ block: 'start' });

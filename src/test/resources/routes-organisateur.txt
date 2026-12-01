@@ -130,6 +130,7 @@ JourJResource#cancelAbsence DELETE /jour-j/absences/{animateurId}
 JourJResource#close POST /jour-j/fermetures
 JourJResource#closures GET /jour-j/fermetures
 JourJResource#configureAbsenceReports PUT /jour-j/signalements/configuration
+JourJResource#controlSheet GET /jour-j/feuille-de-regie
 JourJResource#etat GET /jour-j
 JourJResource#fileAbsenceReport POST /jour-j/signalements/{signalementId}/classement
 JourJResource#lift DELETE /jour-j/fermetures/{standId}

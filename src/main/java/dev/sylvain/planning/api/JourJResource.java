@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.espace.ControlSheetService;
 import dev.sylvain.planning.service.espace.JourJService;
 import dev.sylvain.planning.service.espace.JourJService.AbsenceMarquee;
 import dev.sylvain.planning.service.espace.JourJService.EtatJourJ;
@@ -9,6 +10,7 @@ import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureOutcome;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureState;
+import dev.sylvain.planning.service.export.ControlSheetPdf;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -20,6 +22,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.time.LocalDate;
@@ -57,15 +60,36 @@ public class JourJResource {
     private final SignalementAbsenceService signalementService;
 
     private final StandClosureService closureService;
+    private final ControlSheetService controlSheetService;
 
     @Inject
     public JourJResource(
             JourJService jourJService,
             SignalementAbsenceService signalementService,
-            StandClosureService closureService) {
+            StandClosureService closureService,
+            ControlSheetService controlSheetService) {
         this.jourJService = jourJService;
         this.signalementService = signalementService;
         this.closureService = closureService;
+        this.controlSheetService = controlSheetService;
+    }
+
+    /**
+     * The control-room sheet of one day, to print for the day the network fails (ADR 0144): the
+     * only document that prints phone numbers, so never for a lecteur and never kept by a cache.
+     */
+    @GET
+    @Path("/feuille-de-regie")
+    @NotForLecteur
+    @Produces("application/pdf")
+    public Response controlSheet(@QueryParam("date") String date) {
+        ControlSheetService.Sheet sheet = controlSheetService.sheet(jour(date));
+        return Response.ok(sheet.content())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + ControlSheetPdf.fileName(sheet.jour()) + "\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .build();
     }
 
     /** The whole screen: remaining timeslots, who is on duty, the holes, the absences. */

@@ -53,6 +53,12 @@ The screen is dark, whatever the television's setting, and shifts by a few pixel
 
 By default the screen shows the first name and the initial; one more letter, then the full name, where two people would read the same. "Show on the TV", from the Planning and Today pages, leads to this link.
 
+## Print the control sheet for the day the network fails
+
+The evening before, on the *Today* screen, "Control sheet (PDF)" downloads a document for one day: for each stand, its hours, who holds each seat and their **phone number**, empty seats being written "to fill". If the site's network goes down, this paper is how you call a replacement. It reads the plan in place, like the screen, and the button follows the day shown ("Tomorrow" therefore prints the next day).
+
+This sheet is the **only** item of the application that prints a number, and only the administrator and the organiser can produce it (not the read-only account nor the stand lead); every download is written to the journal. Each page carries "Personal data — destroy after the event" and the time of printing: keep it under lock and destroy it once the event is over.
+
 ## Measure the realised against the planned
 
 The *Realised vs planned* view of the *Edition measures* screen (a link at the top of *Today*) gives, afterwards or day by day, the gap between the published schedule and what was held, stand by stand and day by day: seats published, held, absences marked on the event day, replacements, seats left empty, hours published, realised and lost, with totals per stand, per day, per game category and for the event. Reading rules:
