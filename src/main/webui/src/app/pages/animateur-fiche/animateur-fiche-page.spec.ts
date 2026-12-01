@@ -376,14 +376,19 @@ describe('AnimateurFichePage', () => {
     expect(links).toEqual([]);
   });
 
-  it('says the number is withheld from a lecteur, who has none to call', async () => {
-    // The server sends a lecteur the fiche with its number masked.
+  it('says the number and the address are withheld from a lecteur, who has none to call', async () => {
+    // The server sends a lecteur the fiche with its number and its address masked.
     const base = profile();
-    api.profile.mockResolvedValue({ ...base, animateur: { ...base.animateur, telephone: null } });
+    api.profile.mockResolvedValue({
+      ...base,
+      animateur: { ...base.animateur, telephone: null, email: null },
+    });
     await render({}, true);
 
     expect(root().querySelector('.fiche-joindre a')).toBeNull();
     expect(text()).toContain('TéléphoneNon communiqué en lecture seule');
+    expect(text()).toContain('E-mailNon communiqué en lecture seule');
+    expect(text()).not.toContain('ni planning ni code');
   });
 
   it('carries the head of actions', async () => {

@@ -12,10 +12,14 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.espace.JourJService;
 import dev.sylvain.planning.service.espace.StandClosureService;
+import dev.sylvain.planning.service.publication.PlanPublicationService;
+import dev.sylvain.planning.service.publication.PublicationTraceRepository;
 import io.quarkus.jackson.ObjectMapperCustomizer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * An animateur's espace token never reaches a lecteur (ADR 0099): whoever holds it opens that animateur's
@@ -25,7 +29,8 @@ import java.util.List;
  * carries no espace link. The key stays, so the JSON contract does not move.
  *
  * <p>The animateur's phone number goes the same way, on the fiche, on the roster Aujourd'hui names and on the people a closure freed: it is
- * the administrator's and the organiser's to read, no one else's.</p>
+ * the administrator's and the organiser's to read, no one else's. So does the e-mail address, on the fiche and
+ * on the recipients of a publication, previewed or sent.</p>
  *
  * <p>At the serialiser rather than in each view: a new route that returns an animateur is covered without
  * anybody remembering. Off a request ({@link EditionContext#callerReadsOnly}) nothing is masked, so a job,
@@ -38,6 +43,16 @@ public class LecteurTokenMask implements ObjectMapperCustomizer {
     static final String PROPERTY = "accessToken";
 
     static final String TELEPHONE = "telephone";
+
+    static final String EMAIL = "email";
+
+    /** What a lecteur reads as {@code null}, per serialised type; an {@link Animateur} subclass counts as one. */
+    private static final Map<Class<?>, Set<String>> MASKED = Map.of(
+            Animateur.class, Set.of(PROPERTY, TELEPHONE, EMAIL),
+            JourJService.AnimateurNomme.class, Set.of(TELEPHONE),
+            StandClosureService.FreedPerson.class, Set.of(TELEPHONE),
+            PlanPublicationService.DestinatairePublication.class, Set.of(EMAIL),
+            PublicationTraceRepository.Destinataire.class, Set.of(EMAIL));
 
     private final EditionContext editionContext;
 
@@ -54,18 +69,14 @@ public class LecteurTokenMask implements ObjectMapperCustomizer {
                     public List<BeanPropertyWriter> changeProperties(
                             SerializationConfig config, BeanDescription description, List<BeanPropertyWriter> writers) {
                         Class<?> type = description.getBeanClass();
-                        boolean animateur = Animateur.class.isAssignableFrom(type);
-                        if (!animateur
-                                && type != JourJService.AnimateurNomme.class
-                                && type != StandClosureService.FreedPerson.class) {
+                        Set<String> masked =
+                                MASKED.get(Animateur.class.isAssignableFrom(type) ? Animateur.class : type);
+                        if (masked == null) {
                             return writers;
                         }
                         // In place: Jackson filters this list afterwards (a mix-in's include list), so it stays
                         // mutable.
-                        writers.replaceAll(
-                                w -> TELEPHONE.equals(w.getName()) || animateur && PROPERTY.equals(w.getName())
-                                        ? new Masked(w)
-                                        : w);
+                        writers.replaceAll(w -> masked.contains(w.getName()) ? new Masked(w) : w);
                         return writers;
                     }
                 }));

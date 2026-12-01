@@ -81,10 +81,17 @@ class LecteurCanariTest {
 
     private static final String TELEPHONE = "+33 6 98 76 54 31";
 
+    private static final String EMAIL = "canari.lecteur@example.org";
+
+    /** What a lecteur never reads of an animateur, by what it is (the label of the failure). */
+    private static final java.util.Map<String, String> IDENTITE =
+            java.util.Map.of("téléphone", TELEPHONE, "e-mail", EMAIL);
+
     private Tokened tokenedAnimateur() {
         return editionContext.executeIn("E1", () -> {
             Animateur fiche = new Animateur(null, "Jeton", "Lecteur", LocalDate.of(1990, 1, 1), false);
             fiche.setTelephone(TELEPHONE);
+            fiche.setEmail(EMAIL);
             Animateur animateur = referenceData.createAnimateur(fiche);
             return new Tokened(animateur.getId(), referenceData.regenerateAnimateurToken(animateur.getId()));
         });
@@ -126,7 +133,7 @@ class LecteurCanariTest {
      * the sweep above sees no closure in its data, so one is made here.
      */
     @Test
-    void aClosureListsThePhoneOfTheFreedToTheOrganiserOnly() {
+    void aClosureListsThePhoneOfTheFreedToTheOrganiserOnly() throws Exception {
         io.quarkus.test.junit.QuarkusMock.installMockForType(
                 new dev.sylvain.planning.config.DevMode() {
                     @Override
@@ -171,6 +178,8 @@ class LecteurCanariTest {
                             .get("/api/jour-j/fermetures")
                             .asString())
                     .contains(TELEPHONE);
+            // With a plan in place, every read again: the closures and Aujourd'hui name people.
+            sweep(lecteur, tokened);
         } finally {
             clock.setMocked(null, null);
             editionContext.executeIn("E1", () -> {
@@ -206,7 +215,7 @@ class LecteurCanariTest {
             java.util.function.UnaryOperator<io.restassured.specification.RequestSpecification> as, Tokened tokened)
             throws Exception {
         List<String> fuites = new ArrayList<>();
-        List<String> telephones = new ArrayList<>();
+        java.util.Map<String, List<String>> identites = new java.util.TreeMap<>();
         JsonNode paths = new ObjectMapper()
                 .readTree(Files.readString(Path.of("docs/schema/openapi.json")))
                 .get("paths");
@@ -245,17 +254,19 @@ class LecteurCanariTest {
                 if (lu.contains(tokened.token())) {
                     fuites.add(chemin);
                 }
-                if (lu.contains(TELEPHONE)) {
-                    telephones.add(chemin);
-                }
+                IDENTITE.forEach((quoi, valeur) -> {
+                    if (lu.contains(valeur)) {
+                        identites.computeIfAbsent(quoi, k -> new ArrayList<>()).add(chemin);
+                    }
+                });
                 lues++;
             }
         }
         assertThat(fuites)
                 .as("réponses lues par un lecteur qui portent un jeton d'espace")
                 .isEmpty();
-        assertThat(telephones)
-                .as("réponses lues par un lecteur qui portent le téléphone d'un animateur")
+        assertThat(identites)
+                .as("réponses lues par un lecteur qui portent le téléphone ou l'e-mail d'un animateur")
                 .isEmpty();
         // The same reads by an organiser still carry them: the mask is the lecteur's, not everyone's.
         String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
@@ -264,7 +275,7 @@ class LecteurCanariTest {
                         .get("/api/animateurs")
                         .asString())
                 .contains(tokened.token())
-                .contains(TELEPHONE);
+                .contains(IDENTITE.values());
         assertThat(given().header("X-Edition-Id", "E1")
                         .header("Authorization", organisateur)
                         .get("/api/jour-j")

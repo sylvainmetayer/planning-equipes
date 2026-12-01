@@ -180,7 +180,7 @@ interface FreedSeatLine {
 export class AnimateurFichePage implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
-  /** A lecteur: the server masks the espace token and the phone number (ADR 0099), so neither is shown. */
+  /** A lecteur: the server masks the espace token, the phone number and the e-mail (ADR 0099), none is shown. */
   protected readonly lectureSeule = inject(SessionStore).lectureSeule;
   private readonly animateursApi = inject(AnimateursApi);
   private readonly planningApi = inject(PlanningApi);
