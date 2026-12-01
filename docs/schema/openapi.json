@@ -10834,9 +10834,13 @@
           },
           "guide" : {
             "type" : "string"
+          },
+          "compte" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
           }
         },
-        "required" : [ "code", "libelle", "etat", "guide" ]
+        "required" : [ "code", "libelle", "etat", "guide", "compte" ]
       },
       "ReadingLink" : {
         "type" : "object",
@@ -14433,6 +14437,32 @@
           }
         },
         "summary" : "Delete Animateur",
+        "tags" : [ "Animateur Resource" ]
+      }
+    },
+    "/api/animateurs/{id}/contacts" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactsAnimateur"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Contacts",
         "tags" : [ "Animateur Resource" ]
       }
     },

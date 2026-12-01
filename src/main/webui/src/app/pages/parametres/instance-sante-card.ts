@@ -39,6 +39,9 @@ import { StatusMessage } from '../../shared/status-message';
               <mat-icon aria-hidden="true">{{ icone(ligne) }}</mat-icon>
               <span>{{ libelle(ligne) }}</span>
               <strong>{{ etat(ligne) }}</strong>
+              @if (ligne.etat === 'ATTENTION' && ligne.code === 'MINORS_EMERGENCY_CONTACT' && ligne.compte !== null) {
+                <span i18n="@@parametres.sante.mineursUrgence.compte">{ligne.compte, plural, =1 {1 mineur sans contact d'urgence} other {{{ ligne.compte }} mineurs sans contact d'urgence}}</span>
+              }
               @if (ligne.etat === 'ATTENTION') {
                 <a [href]="guide(ligne)" target="_blank" rel="noopener" i18n="@@parametres.sante.guide">Voir le guide</a>
               }
@@ -115,6 +118,8 @@ export class InstanceSanteCard implements OnInit {
         return $localize`:@@parametres.sante.edition:L'édition de l'événement est active`;
       case 'PLAN_PUBLISHED':
         return $localize`:@@parametres.sante.plan:Le plan est publié`;
+      case 'MINORS_EMERGENCY_CONTACT':
+        return $localize`:@@parametres.sante.mineursUrgence:Chaque mineur a un contact d'urgence`;
       case 'SECRET_KEY':
         return $localize`:@@parametres.sante.cle:La clé de chiffrement de l'instance est présente`;
       default:
@@ -133,6 +138,8 @@ export class InstanceSanteCard implements OnInit {
         return $localize`:@@parametres.sante.guide.installation:https://planning.sylvain.dev/docs/installer/installation/`;
       case 'mentions-legales.md':
         return $localize`:@@parametres.sante.guide.mentions:https://planning.sylvain.dev/docs/installer/mentions-legales/`;
+      case 'rgpd.md':
+        return $localize`:@@parametres.sante.guide.rgpd:https://planning.sylvain.dev/docs/installer/rgpd/`;
       case 'appels-sortants.md':
         return $localize`:@@parametres.sante.guide.appelsSortants:https://planning.sylvain.dev/docs/installer/appels-sortants/`;
       default:

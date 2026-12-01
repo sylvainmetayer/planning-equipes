@@ -142,6 +142,7 @@ public final class CatalogueActions {
     private static final String EXPORT_CONFORMITE_PDF = "EXPORT_CONFORMITE_PDF";
     private static final String EXPORT_CONFORMITE_CSV = "EXPORT_CONFORMITE_CSV";
     private static final String CONTACTS_CONSULTES = "CONTACTS_CONSULTES";
+    private static final String CONTACT_URGENCE_CONSULTE = "CONTACT_URGENCE_CONSULTE";
     private static final String CONTACTS_MODIFIES = "CONTACTS_MODIFIES";
     private static final String CONTACTS_MODIFIES_PAR_ANIMATEUR = "CONTACTS_MODIFIES_PAR_ANIMATEUR";
     private static final String TELEPHONE_MODIFIE_PAR_ANIMATEUR = "TELEPHONE_MODIFIE_PAR_ANIMATEUR";
@@ -409,6 +410,8 @@ public final class CatalogueActions {
         export(EXPORT_CONFORMITE_PDF, "Rapport de conformité exporté en PDF", Entite.PLANNING);
         export(EXPORT_CONFORMITE_CSV, "Rapport de conformité exporté en CSV", Entite.PLANNING);
         action(CONTACTS_CONSULTES, "Contacts d'urgence et représentants légaux consultés", Entite.PLANNING);
+        // Written by RhService.emergencyContacts, like the RH reads: a plain GET is no route of this catalogue.
+        action(CONTACT_URGENCE_CONSULTE, "Contact d'urgence d'un animateur consulté", Entite.ANIMATEUR);
         action(CONTACTS_MODIFIES, "Contacts d'une fiche animateur modifiés par l'organisation", Entite.ANIMATEUR);
         action(
                 CONTACTS_MODIFIES_PAR_ANIMATEUR,

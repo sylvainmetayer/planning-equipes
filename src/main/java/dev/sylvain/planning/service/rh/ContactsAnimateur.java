@@ -10,7 +10,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *
  * <p>A third party's data, given by the animateur or their representative:
  * <b>never</b> part of {@code Animateur}, of the scenario file, of an export, of
- * the MCP tools or of a colleague's espace. Only the administrators and the RH
+ * the MCP tools or of a colleague's espace. Only the administrators, the organisers and the RH
  * right read it, and the animateur reads and writes their own.</p>
  *
  * @param modifieLe when the stored row was last written, {@code null} when there is none: sent back with a write,
@@ -39,6 +39,11 @@ public record ContactsAnimateur(
                 && urgenceTelephone == null
                 && representantNom == null
                 && representantTelephone == null;
+    }
+
+    /** Whether somebody to warn in an emergency is known: a name or a number. */
+    public boolean hasEmergencyContact() {
+        return urgenceNom != null || urgenceTelephone != null;
     }
 
     /** Whether a legal representative is known: a name or a number. */

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
  * « Prêt pour l'événement »: the list of what an operator checks before an
@@ -43,7 +44,8 @@ public final class InstanceReadiness {
         WEBHOOKS("Aucun webhook n'est en échec", "appels-sortants.md", false),
         EDITION_ACTIVE("L'édition de l'événement est active", "envois-automatiques.md", false),
         PLAN_PUBLISHED("Le plan est publié", "envois-automatiques.md", false),
-        SECRET_KEY("La clé de chiffrement de l'instance est présente", "appels-sortants.md", false);
+        SECRET_KEY("La clé de chiffrement de l'instance est présente", "appels-sortants.md", false),
+        MINORS_EMERGENCY_CONTACT("Chaque mineur a un contact d'urgence", "rgpd.md", false);
 
         private final String label;
         private final String guide;
@@ -102,10 +104,20 @@ public final class InstanceReadiness {
     }
 
     /** One line as the screen and the API carry it: the code is the {@link Check} name. */
-    public record ReadinessLine(String code, String libelle, State etat, String guide) {
+    public record ReadinessLine(
+            String code,
+            String libelle,
+            State etat,
+            String guide,
+            @Schema(nullable = true) Integer compte) {
 
         public static ReadinessLine of(Check check, State state) {
-            return new ReadinessLine(check.name(), check.label(), state, check.guide());
+            return of(check, state, null);
+        }
+
+        /** {@code compte}: how many were found wanting, for the checks that count (a number, never a value). */
+        public static ReadinessLine of(Check check, State state, Integer compte) {
+            return new ReadinessLine(check.name(), check.label(), state, check.guide(), compte);
         }
     }
 

@@ -16,6 +16,8 @@ import dev.sylvain.planning.service.referentiel.GrilleCompetences;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferenceUsage;
 import dev.sylvain.planning.service.referentiel.WrittenAnimateur;
+import dev.sylvain.planning.service.rh.ContactsAnimateur;
+import dev.sylvain.planning.service.rh.RhService;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.PlacementSearch;
 import jakarta.inject.Inject;
@@ -60,6 +62,8 @@ public class AnimateurResource {
 
     private final PlanningService planningService;
 
+    private final RhService rh;
+
     @Inject
     public AnimateurResource(
             ReferenceDataService referenceDataService,
@@ -69,7 +73,8 @@ public class AnimateurResource {
             CompetencesGrilleService competencesGrille,
             AnimateurProfileService profileService,
             DayOffService dayOffService,
-            PlanningService planningService) {
+            PlanningService planningService,
+            RhService rh) {
         this.referenceDataService = referenceDataService;
         this.confirmationService = confirmationService;
         this.relanceService = relanceService;
@@ -78,6 +83,7 @@ public class AnimateurResource {
         this.profileService = profileService;
         this.dayOffService = dayOffService;
         this.planningService = planningService;
+        this.rh = rh;
     }
 
     @GET
@@ -97,6 +103,18 @@ public class AnimateurResource {
     @Path("/{id}/fiche")
     public AnimateurProfile profile(@PathParam("id") String id) {
         return profileService.profile(id);
+    }
+
+    /**
+     * The person to warn about this animateur, and their legal representative when they are a minor:
+     * asked for one animateur at a time, never part of a list, and journalled on every read. Closed to a
+     * lecteur; an administrator and an organiser read it, like the phone numbers.
+     */
+    @GET
+    @Path("/{id}/contacts")
+    @NotForLecteur
+    public ContactsAnimateur contacts(@PathParam("id") String id) {
+        return rh.emergencyContacts(id);
     }
 
     /**

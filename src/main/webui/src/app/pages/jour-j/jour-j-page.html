@@ -40,6 +40,7 @@
                 <span class="jour-j-detail">{{ tel }}</span>
               }
             }
+            <app-contact-urgence class="jour-j-detail" [animateurId]="personne.animateurId" />
             @if (!personne.absent) {
               <span class="jour-j-detail jour-j-position">{{ position(personne.prochainPoste) }}</span>
             }

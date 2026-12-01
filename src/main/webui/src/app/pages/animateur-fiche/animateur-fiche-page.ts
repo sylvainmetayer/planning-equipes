@@ -112,6 +112,7 @@ import { EquiteRadar } from './equite-radar';
 import { OPTIONAL_AXES, readOptionalAxes } from './radar';
 import { copyEspaceLink } from '../../core/clipboard';
 import { espaceUrl } from '../../core/app-links';
+import { ContactUrgence } from '../../shared/contact-urgence';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
@@ -147,6 +148,7 @@ interface FreedSeatLine {
   selector: 'app-animateur-fiche-page',
   imports: [
     EditionInactiveNote,
+    ContactUrgence,
     DatePipe,
     DecimalPipe,
     PercentPipe,

@@ -24,6 +24,7 @@ The *Ready for the event* card, in *Settings*, *Instance* tab (administrator onl
 | An external probe watches `/q/health/ready` | the application cannot report its own absence | [Monitoring the instance](surveillance.md) |
 | Error tracking is connected | `SENTRY_DSN` filled in | [Connect error tracking](observabilite.md) |
 | The legal notice is complete | the card, on a public instance; `scripts/verifier-deploiement.sh` | [Fill in the legal notice](mentions-legales.md) |
+| Every minor has an emergency contact | the card counts the minors of the active edition with nobody to warn; fill it in on the fiche, before the event | [Keep your instance GDPR record](rgpd.md) |
 | No webhook is failing | the card; the delivery journal of each webhook | [Allow webhooks and the weather alert](appels-sortants.md) |
 | The instance encryption key is present | the card; `INSTANCE_SECRET_KEY`, required as soon as a webhook exists | [Allow webhooks and the weather alert](appels-sortants.md) |
 | The deployed version is named | application footer, `APP_VERSION` | [Update](mettre-a-jour.md) |

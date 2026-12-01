@@ -8,6 +8,7 @@ import dev.sylvain.planning.service.health.InstanceReadiness.ReadinessLine;
 import dev.sylvain.planning.service.health.InstanceReadiness.State;
 import dev.sylvain.planning.service.publication.AdminAddress;
 import dev.sylvain.planning.service.publication.PlanPublieService;
+import dev.sylvain.planning.service.rh.ContactsService;
 import dev.sylvain.planning.service.webhook.DeliveryStatus;
 import dev.sylvain.planning.service.webhook.SecretCipher;
 import dev.sylvain.planning.service.webhook.WebhookService;
@@ -35,6 +36,7 @@ public class InstanceHealthService {
     private final EditionContext editionContext;
     private final PlanPublieService published;
     private final RequiredMentionsLegales legalNotice;
+    private final ContactsService contacts;
     private final boolean mailMock;
     private final String mailHost;
     private final String mailFrom;
@@ -50,6 +52,7 @@ public class InstanceHealthService {
             EditionContext editionContext,
             PlanPublieService published,
             RequiredMentionsLegales legalNotice,
+            ContactsService contacts,
             @ConfigProperty(name = "quarkus.mailer.mock", defaultValue = "false") boolean mailMock,
             @ConfigProperty(name = "quarkus.mailer.host") Optional<String> mailHost,
             @ConfigProperty(name = "quarkus.mailer.from") Optional<String> mailFrom,
@@ -62,6 +65,7 @@ public class InstanceHealthService {
         this.editionContext = editionContext;
         this.published = published;
         this.legalNotice = legalNotice;
+        this.contacts = contacts;
         this.mailMock = mailMock;
         this.mailHost = mailHost.orElse(null);
         this.mailFrom = mailFrom.orElse(null);
@@ -74,8 +78,20 @@ public class InstanceHealthService {
         var webhookList = webhooks.list();
         Optional<String> active = editionContext.activeEditionId();
         return InstanceReadiness.applicable(publicInstance).stream()
-                .map(check -> ReadinessLine.of(check, state(check, webhookList, active)))
+                .map(check -> line(check, webhookList, active))
                 .toList();
+    }
+
+    private ReadinessLine line(Check check, List<WebhookService.WebhookView> webhookList, Optional<String> active) {
+        if (check != Check.MINORS_EMERGENCY_CONTACT) {
+            return ReadinessLine.of(check, state(check, webhookList, active));
+        }
+        // Minors are read in the active edition: none active, nothing to count yet.
+        if (active.isEmpty()) {
+            return ReadinessLine.of(check, State.NOT_APPLICABLE);
+        }
+        int missing = editionContext.executeIn(active.get(), contacts::minorsWithoutEmergencyContact);
+        return ReadinessLine.of(check, InstanceReadiness.state(missing == 0), missing);
     }
 
     private State state(Check check, List<WebhookService.WebhookView> webhookList, Optional<String> active) {
@@ -96,6 +112,7 @@ public class InstanceHealthService {
                 active.isEmpty()
                         ? State.NOT_APPLICABLE
                         : InstanceReadiness.state(!editionContext.executeIn(active.get(), published::jamaisPublie));
+            case MINORS_EMERGENCY_CONTACT -> throw new IllegalStateException("counted by line()");
             case SECRET_KEY ->
                 cipher.available()
                         ? State.OK

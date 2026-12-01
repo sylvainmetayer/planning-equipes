@@ -17,6 +17,7 @@ AlerteResource#alertes GET /alertes
 AnimateurResource#analyseCsvAnimateurs POST /animateurs/import-csv/analyse
 AnimateurResource#cancelDayOff DELETE /animateurs/{id}/jours-indisponibles/{date}
 AnimateurResource#confirmations GET /animateurs/confirmations
+AnimateurResource#contacts GET /animateurs/{id}/contacts
 AnimateurResource#countAnimateurUsages GET /animateurs/usages
 AnimateurResource#createAnimateur POST /animateurs
 AnimateurResource#deleteAnimateur DELETE /animateurs/{id}

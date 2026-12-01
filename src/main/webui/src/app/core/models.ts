@@ -4593,6 +4593,8 @@ export interface KpiHistoriqueEntry {
  */
 export interface ReadinessLine {
   code: string;
+  /** How many were found wanting, for the checks that count; `null` for the others. */
+  compte: number | null;
   libelle: string;
   etat: 'OK' | 'ATTENTION' | 'NOT_APPLICABLE';
   guide: string;
