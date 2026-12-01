@@ -15,6 +15,7 @@ import dev.sylvain.planning.service.analyse.PauseAnalyzer.RapportPauses;
 import dev.sylvain.planning.service.consigne.ConsigneService;
 import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.espace.JourJClock;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.export.QrCodeEspace;
 import dev.sylvain.planning.service.mural.AffichageMuralRepository.ResolvedLink;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
@@ -329,6 +330,12 @@ public class AffichageMuralService {
                         postes,
                         withBand ? breaksAround(plan, postes, jour) : null,
                         withBand ? consigneService.find(jour).orElse(null) : null,
+                        withBand
+                                ? StandClosureService.closuresOn(referenceDataService.listStands(), jour).stream()
+                                        .map(closure -> new AffichageMuralView.MuralClosure(
+                                                closure.standName(), closure.since(), closure.reason()))
+                                        .toList()
+                                : List.of(),
                         published,
                         unpublishedPeople.size(),
                         version),

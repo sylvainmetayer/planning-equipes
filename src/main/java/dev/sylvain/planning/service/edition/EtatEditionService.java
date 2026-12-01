@@ -585,8 +585,13 @@ public class EtatEditionService {
                 .flatMap(stand -> stand.vacations().stream())
                 .mapToInt(AffichageMuralView.MuralShift::emptySeats)
                 .sum();
-        return new JourFacts(
-                vue.jour(), vue.stands().size(), placesVides, jourJService.absentCount(vue.jour(), creneaux));
+        // The stands still holding a shift ahead — what the Aujourd'hui screen counts, so that a stand
+        // closed for the rest of the day leaves both numbers at once.
+        int standsOuverts = (int) vue.stands().stream()
+                .filter(stand ->
+                        stand.vacations().stream().anyMatch(shift -> shift.end().isAfter(vue.now())))
+                .count();
+        return new JourFacts(vue.jour(), standsOuverts, placesVides, jourJService.absentCount(vue.jour(), creneaux));
     }
 
     /** Before the first day, from the first to the last, after the last; before, too, without any day. */

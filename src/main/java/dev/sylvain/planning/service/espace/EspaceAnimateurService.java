@@ -332,6 +332,7 @@ public class EspaceAnimateurService {
             @Schema(nullable = true) LocalDate dateDuJourFigee,
             @Schema(nullable = true) LocalTime heureDuJourFigee,
             List<ConsigneEspaceView> consignes,
+            List<StandClosureEspaceView> closures,
             @Schema(nullable = true) String editionNom,
             @Schema(nullable = true) LocalDate editionDebut,
             @Schema(nullable = true) LocalDate editionFin,
@@ -378,6 +379,16 @@ public class EspaceAnimateurService {
             LocalTime fermetureDebut,
             @Schema(nullable = true) LocalTime fermetureFin,
             String motif) {}
+
+    /**
+     * A stand of the person's planning closed for the rest of a day from the Aujourd'hui screen: the
+     * espace says since when, and why, where it says the same of a consigne.
+     */
+    public record StandClosureEspaceView(
+            LocalDate date,
+            String standName,
+            LocalTime since,
+            @Schema(nullable = true) String reason) {}
 
     /**
      * One demande with every label resolved, shared by the espace and the
@@ -514,6 +525,7 @@ public class EspaceAnimateurService {
                 horloge.date(),
                 horloge.heure(),
                 consignesOf(postes, joursRepos, consigneService.byDate()),
+                closuresOf(postes, referenceDataService.listStands()),
                 edition.nom(),
                 edition.debut(),
                 edition.fin(),
@@ -565,6 +577,22 @@ public class EspaceAnimateurService {
                 .filter(Objects::nonNull)
                 .map(consigne -> new ConsigneEspaceView(
                         consigne.date(), consigne.fermetureDebut(), consigne.fermetureFin(), consigne.motif()))
+                .toList();
+    }
+
+    /** The closures of the stands this person holds a seat on, on the day they hold it. */
+    static List<StandClosureEspaceView> closuresOf(List<PosteAnimateurView> postes, List<Stand> stands) {
+        Map<String, Stand> byId =
+                stands.stream().collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
+        return postes.stream()
+                .filter(poste -> poste.date() != null && byId.containsKey(poste.standId()))
+                .map(poste -> StandClosureService.closureOf(byId.get(poste.standId()), poste.date())
+                        .map(closure -> new StandClosureEspaceView(
+                                poste.date(), closure.standName(), closure.since(), closure.reason())))
+                .flatMap(java.util.Optional::stream)
+                .distinct()
+                .sorted(Comparator.comparing(StandClosureEspaceView::date)
+                        .thenComparing(StandClosureEspaceView::standName))
                 .toList();
     }
 

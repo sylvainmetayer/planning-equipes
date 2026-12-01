@@ -98,6 +98,7 @@
           <li><span class="realise-pastille realise-remplace"></span><ng-container i18n="@@realise.legende.remplace">absence ou remplacement</ng-container></li>
           <li><span class="realise-pastille realise-vide"></span><ng-container i18n="@@realise.legende.vide">siège resté vide</ng-container></li>
           <li><span class="realise-pastille realise-retire"></span><ng-container i18n="@@realise.legende.retire">retiré ou ajouté</ng-container></li>
+          <li><span class="realise-pastille realise-ferme"></span><ng-container i18n="@@realise.legende.ferme">stand fermé pour la journée</ng-container></li>
         </ul>
         <app-planning-grille
           caption="Réalisé vs planifié : une ligne par stand, une colonne par journée écoulée, absences et sièges vides"
@@ -117,9 +118,13 @@
           <ng-template appGrilleCase let-ligne let-index="index">
             @let cellule = rangee(ligne).cellules[index];
             @if (cellule) {
-              <span class="realise-case-compte">{{ cellule.counts.absences }}/{{ cellule.counts.publishedSeats }}</span>
-              @if (cellule.counts.emptySeats > 0) {
-                <span class="realise-case-vides" i18n="@@realise.case.vides">{{ cellule.counts.emptySeats }} vide(s)</span>
+              @if (cellule.closed) {
+                <span class="realise-case-compte" i18n="@@realise.case.ferme">fermé</span>
+              } @else {
+                <span class="realise-case-compte">{{ cellule.counts.absences }}/{{ cellule.counts.publishedSeats }}</span>
+                @if (cellule.counts.emptySeats > 0) {
+                  <span class="realise-case-vides" i18n="@@realise.case.vides">{{ cellule.counts.emptySeats }} vide(s)</span>
+                }
               }
             }
           </ng-template>

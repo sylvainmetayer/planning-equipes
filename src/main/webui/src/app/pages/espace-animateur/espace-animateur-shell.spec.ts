@@ -46,6 +46,7 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
     foireFermeLe: null,
     abonnementToken: 'abo-1',
     consignes: [],
+    closures: [],
     pauses: [],
     dateDuJourFigee: null,
     heureDuJourFigee: null,

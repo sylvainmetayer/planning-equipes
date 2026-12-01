@@ -7,6 +7,7 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.RealisedSource.Realised;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.CellDetail;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.PreviousEdition;
+import dev.sylvain.planning.service.analyse.RealisedVsPlanned.RealisedCell;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedAnalyzer.ChosenReference;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedAnalyzer.DayReference;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedAnalyzer.DaySpan;
@@ -131,13 +132,23 @@ public class RealisedVsPlannedService {
         for (TypologieItem typologie : referenceDataService.listTypologies()) {
             labels.put(typologie.id(), typologie.label());
         }
-        return RealisedVsPlannedAnalyzer.analyse(
+        RealisedVsPlanned report = RealisedVsPlannedAnalyzer.analyse(
                 days,
                 realised,
                 !publications.isEmpty(),
                 planningService.pastHorizon() != null,
                 now.toLocalDate(),
                 labels);
+        // A stand closed for the day is told apart on the grid: what it lost is a closure's, not a gap.
+        Map<String, Stand> stands = new HashMap<>();
+        referenceDataService.listStands().forEach(stand -> stands.put(stand.getId(), stand));
+        return report.withCells(report.cells().stream()
+                .map(cell -> Optional.ofNullable(stands.get(cell.standId()))
+                        .flatMap(stand -> StandClosureService.closureOf(stand, cell.date()))
+                        .map(closure -> new RealisedCell(
+                                cell.standId(), cell.standNom(), cell.date(), cell.counts(), true, closure.reason()))
+                        .orElse(cell))
+                .toList());
     }
 
     /**

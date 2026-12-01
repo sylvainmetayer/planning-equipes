@@ -403,7 +403,7 @@
             <li class="jour-j-poste">
               <div class="jour-j-personne-identite">
                 <span class="jour-j-nom">{{ fermeture.standName }}</span>
-                <span class="jour-j-detail" i18n="@@aujourdhui.fermer.depuis">depuis {{ fermeture.since }}</span>
+                <span class="jour-j-detail" i18n="@@aujourdhui.fermer.depuis">depuis {{ heure(fermeture.since) }}</span>
                 @if (fermeture.reason) {
                   <span class="jour-j-raison">{{ fermeture.reason }}</span>
                 }
@@ -419,15 +419,21 @@
 
       <fieldset class="aujourdhui-fermer-stands">
         <legend i18n="@@aujourdhui.fermer.stands">Stands à fermer</legend>
-        @for (stand of standsFermables(); track stand.id) {
-          <mat-checkbox
-            name="fermer-stand"
-            [checked]="standsCoches().has(stand.id)"
-            (change)="cocher(stand.id, $event.checked)"
-          >{{ stand.nom }}</mat-checkbox>
-        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="aujourdhui-fermer-champ">
+          <mat-label i18n="@@aujourdhui.fermer.filtre">Chercher un stand</mat-label>
+          <input matInput type="search" autocomplete="off" [ngModel]="filtreStands()" (ngModelChange)="filtreStands.set($event)" name="filtre-stands" />
+        </mat-form-field>
+        <div class="aujourdhui-fermer-liste">
+          @for (stand of standsFermables(); track stand.id) {
+            <mat-checkbox
+              name="fermer-stand"
+              [checked]="standsCoches().has(stand.id)"
+              (change)="cocher(stand.id, $event.checked)"
+            >{{ stand.nom }}</mat-checkbox>
+          }
+        </div>
       </fieldset>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="aujourdhui-fermer-champ">
         <mat-label i18n="@@aujourdhui.fermer.motif">Raison de la fermeture</mat-label>
         <input matInput type="text" maxlength="255" [ngModel]="raisonFermeture()" (ngModelChange)="raisonFermeture.set($event)" name="raison-fermeture" />
       </mat-form-field>
@@ -439,14 +445,14 @@
         </button>
       </div>
 
-      @if (liberes(); as issue) {
+      @if (liberes().length > 0 || fermetures().length > 0) {
         <h3 i18n="@@aujourdhui.fermer.liberes.titre">Libérés par la fermeture</h3>
-        @if (issue.freed.length === 0) {
+        @if (liberes().length === 0) {
           <p class="jour-j-vide" i18n="@@aujourdhui.fermer.liberes.personne">Personne n'était attendu sur ces stands pour la suite de la journée.</p>
         } @else {
           <p class="jour-j-detail" i18n="@@aujourdhui.fermer.liberes.aide">Ils restent libres : placez-les à la main, avec les outils habituels.</p>
           <ul class="jour-j-liste">
-            @for (personne of issue.freed; track personne.animateurId) {
+            @for (personne of liberes(); track personne.animateurId) {
               <li class="jour-j-personne">
                 <div class="jour-j-personne-identite">
                   <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.displayName }}</a>

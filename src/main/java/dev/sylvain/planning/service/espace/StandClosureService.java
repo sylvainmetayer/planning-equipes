@@ -129,7 +129,39 @@ public class StandClosureService {
     /** The answer of the gesture. */
     public record ClosureOutcome(LocalDate date, LocalTime since, List<ClosedStand> stands, List<FreedPerson> freed) {}
 
+    /** What the screen reads: the stands closed for today and, kept by the server, who they freed. */
+    public record ClosureState(List<StandClosure> closures, List<FreedPerson> freed) {}
+
     /* --------------------------------- reads --------------------------------- */
+
+    /** Today's closures and the people they freed, as the screen shows them after a reload. */
+    public ClosureState listState() {
+        LocalDate jour = clock.today();
+        List<StandClosure> closures = listClosures();
+        Set<String> closedIds = closures.stream().map(StandClosure::standId).collect(Collectors.toSet());
+        Map<String, Stand> stands = referenceDataService.listStands().stream()
+                .collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
+        Map<String, Set<String>> standsByHolder = new LinkedHashMap<>();
+        scope.read("Failed to read the people freed by closures", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(
+                    connection,
+                    "SELECT stand_id, animateur_id FROM fermeture_stand_liberee WHERE edition_id = ? AND jour = ?")) {
+                ps.setObject(2, jour);
+                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        String standId = rs.getString("stand_id");
+                        if (closedIds.contains(standId)) {
+                            standsByHolder
+                                    .computeIfAbsent(rs.getString("animateur_id"), unused -> new TreeSet<>())
+                                    .add(stands.get(standId).getNom());
+                        }
+                    }
+                }
+            }
+            return null;
+        });
+        return new ClosureState(closures, freedPeople(standsByHolder));
+    }
 
     /** The closures that run to the end of today, one per stand: what « Rouvrir » lifts. */
     public List<StandClosure> listClosures() {
@@ -239,6 +271,7 @@ public class StandClosureService {
                 stamp.executeBatch();
             }
             persistence.closeSeats(connection, cuts, removals, StandClosureService::staleSeats);
+            rememberFreed(connection, jour, touched);
             validations.withdrawDays(connection, List.of(jour));
         });
         changeTracker.markModified();
@@ -275,6 +308,11 @@ public class StandClosureService {
                 delete.setString(2, standId);
                 delete.setObject(3, jour);
                 delete.executeUpdate();
+                try (PreparedStatement forget = scope.prepareScoped(
+                        connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ? AND stand_id = ?")) {
+                    forget.setString(2, standId);
+                    forget.executeUpdate();
+                }
                 stamp.setString(2, standId);
                 stamp.executeUpdate();
             }
@@ -283,6 +321,15 @@ public class StandClosureService {
     }
 
     /* ------------------------------- internals ------------------------------- */
+
+    /** The closures of every stand on {@code jour}, in stand-name order. */
+    public static List<StandClosure> closuresOn(List<Stand> stands, LocalDate jour) {
+        return stands.stream()
+                .map(stand -> closureOf(stand, jour))
+                .flatMap(java.util.Optional::stream)
+                .sorted(Comparator.comparing(StandClosure::standName))
+                .toList();
+    }
 
     /** The closure this gesture wrote on {@code stand} for {@code jour}, the earliest when several. */
     public static java.util.Optional<StandClosure> closureOf(Stand stand, LocalDate jour) {
@@ -363,6 +410,31 @@ public class StandClosureService {
                 .toList();
     }
 
+    /**
+     * Keeps who the closure freed, ids only, for the day — and drops what earlier days left. The seat a
+     * holder lost is a seat of a stand, so one row per person and stand.
+     */
+    private void rememberFreed(java.sql.Connection connection, LocalDate jour, List<PosteAffectation> touched)
+            throws java.sql.SQLException {
+        try (PreparedStatement purge = scope.prepareScoped(
+                        connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ? AND jour < ?");
+                PreparedStatement insert = scope.prepareScoped(connection, """
+                        INSERT INTO fermeture_stand_liberee (edition_id, jour, stand_id, animateur_id)
+                        VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
+            purge.setObject(2, jour);
+            purge.executeUpdate();
+            for (PosteAffectation poste : touched) {
+                if (poste.getAnimateur() != null) {
+                    insert.setObject(2, jour);
+                    insert.setString(3, poste.getStand().getId());
+                    insert.setString(4, poste.getAnimateur().getId());
+                    insert.addBatch();
+                }
+            }
+            insert.executeBatch();
+        }
+    }
+
     /** The holders of the seats the closure took, once each, with the stands they lost. */
     private List<FreedPerson> freed(List<PosteAffectation> touched) {
         Map<String, Set<String>> standsByHolder = new LinkedHashMap<>();
@@ -373,6 +445,10 @@ public class StandClosureService {
                         .add(poste.getStand().getNom());
             }
         }
+        return freedPeople(standsByHolder);
+    }
+
+    private List<FreedPerson> freedPeople(Map<String, Set<String>> standsByHolder) {
         Map<String, Animateur> animateurs = referenceDataService.listAnimateurs().stream()
                 .collect(Collectors.toMap(Animateur::getId, a -> a, (premier, second) -> premier));
         return standsByHolder.entrySet().stream()

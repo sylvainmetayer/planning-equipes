@@ -162,6 +162,8 @@ public class DatabaseDumpService {
             // show in the espace: a restore without them forgets who was told.
             "message_equipe",
             "message_equipe_destinataire",
+            // Who a « Fermer maintenant » freed, for the day: ids only.
+            "fermeture_stand_liberee",
             // The same question for every mail to an animateur — what tells a
             // failed send from a silence on the Animateurs page, and what
             // keeps the reminders off an address the relay refused.

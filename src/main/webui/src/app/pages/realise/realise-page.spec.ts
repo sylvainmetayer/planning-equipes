@@ -42,7 +42,16 @@ function rapport(overrides: Partial<RealisedVsPlanned> = {}): RealisedVsPlanned 
         lateReference: false,
       },
     ],
-    cells: [{ standId: 'cirque', standNom: 'Cirque', date: '2026-07-11', counts: counts() }],
+    cells: [
+      {
+        standId: 'cirque',
+        standNom: 'Cirque',
+        date: '2026-07-11',
+        counts: counts(),
+        closed: false,
+        closureReason: null,
+      },
+    ],
     byStand: [{ key: 'cirque', label: 'Cirque', counts: counts() }],
     byDay: [{ key: '2026-07-11', label: '2026-07-11', counts: counts() }],
     byTypologie: [{ key: 'T1', label: 'Jeux', counts: counts() }],

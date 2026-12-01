@@ -75,6 +75,9 @@ class StandClosureTest {
     JourJClock clock;
 
     @Inject
+    dev.sylvain.planning.service.JdbcEditionScope scope;
+
+    @Inject
     RealisedVsPlannedService realised;
 
     @Inject
@@ -114,6 +117,11 @@ class StandClosureTest {
 
     @AfterEach
     void handTheClockBack() {
+        scope.write("Failed to clean", connection -> {
+            try (var ps = scope.prepareScoped(connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ?")) {
+                ps.executeUpdate();
+            }
+        });
         clock.setMocked(null, null);
         persistence.persist(new PlanningEvenement(JOUR, List.of(), List.of()));
         referenceData.deleteStand("CLO-S1");
@@ -205,6 +213,22 @@ class StandClosureTest {
         assertThat(realised.detail(JOUR, "CLO-S1").closureReason()).isEqualTo(REASON);
         assertThat(realised.detail(JOUR, "CLO-S2").closureReason()).isNull();
         assertThat(realised.detail(JOUR, "CLO-S1").counts().absences()).isZero();
+    }
+
+    /** The list of the freed outlives the screen: the server reads it back, by ids, and lifting forgets it. */
+    @Test
+    void theFreedListSurvivesAReloadAndALiftForgetsIt() {
+        clock.setMocked(JOUR, LocalTime.of(15, 0));
+        service.close(new ClosureRequest(List.of("CLO-S1"), REASON));
+
+        var state = service.listState();
+        assertThat(state.closures()).hasSize(1);
+        assertThat(state.freed()).extracting(person -> person.animateurId()).containsExactly("CLO-A2", "CLO-A3");
+        assertThat(state.freed().getFirst().phone()).isEqualTo("0600000002");
+
+        service.lift("CLO-S1");
+
+        assertThat(service.listState().freed()).isEmpty();
     }
 
     @Test

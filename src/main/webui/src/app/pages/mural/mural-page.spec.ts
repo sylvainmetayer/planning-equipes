@@ -65,6 +65,7 @@ const VIEW: AffichageMuralView = {
     },
   ],
   consigne: null,
+  closures: [],
   unpublishedChanges: 0,
   version: '5.1.0',
 };
