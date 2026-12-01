@@ -3461,6 +3461,7 @@
   "historique.refuseTooltip": "The action was refused: it changed nothing.",
   "historique.subtitle": " What was done in this edition, and by whom; people's names are looked up on display, never kept here. ",
   "historique.title": "Action history",
+  "historique.title.connexions": "Login journal",
   "historique.verification.borneKo": "{$equipe}, exact bound: not enough (minimum {$minimum})",
   "historique.verification.borneOk": "{$equipe}, exact bound: enough (minimum {$minimum})",
   "historique.verification.echec": "{$essai}: {$erreur}",

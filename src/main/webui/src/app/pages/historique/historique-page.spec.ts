@@ -316,6 +316,16 @@ describe('HistoriquePage', () => {
     expect(lastAddress()).toBe('/historique?onglet=historique');
   });
 
+  it("titles the logins tab as the instance journal it is, not as this edition's actions", () => {
+    setUp({ onglet: 'connexions' });
+    const fixture = TestBed.createComponent(HistoriquePage);
+    fixture.detectChanges();
+    const titre = (fixture.nativeElement as HTMLElement).querySelector('h2')!.textContent;
+
+    expect(titre).toContain('Journal des connexions');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('dans cette édition');
+  });
+
   /** The logins tab names no edition: opened there, the page reads nothing of the history. */
   it('reads the actions only once their tab shows, and once', async () => {
     setUp({ onglet: 'connexions' });
