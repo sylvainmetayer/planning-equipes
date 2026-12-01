@@ -603,3 +603,9 @@
 .espace-signalement-aide {
   color: var(--mat-sys-on-surface-variant);
 }
+
+.espace-poste-ferme {
+  margin: 0.5rem 0 0;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+}

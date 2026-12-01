@@ -3017,6 +3017,8 @@
   "espace.planning.onglet.label": "My planning tab",
   "espace.planning.pause": "Break from {$INTERPOLATION} to {$INTERPOLATION_1}, on {$INTERPOLATION_2}",
   "espace.planning.pauseSansRelais": "— nobody else on the stand: ask the organisation for a relay",
+  "espace.planning.posteFerme": "Stand closed since {$heure}",
+  "espace.planning.posteFerme.motif": "Stand closed since {$heure} — {$motif}",
   "espace.planning.proposerEchange": "Propose a shift swap",
   "espace.planning.publieLe": "Schedule communicated on {$INTERPOLATION}",
   "espace.planning.recues": "{$INTERPOLATION} swap requests await your answer",

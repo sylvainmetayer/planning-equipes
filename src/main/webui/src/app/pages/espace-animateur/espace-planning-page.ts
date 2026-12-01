@@ -31,6 +31,7 @@ import {
   NouveauSignalement,
   PauseAnimateurView,
   PosteAnimateurView,
+  StandClosureEspaceView,
   SignalementView,
 } from '../../core/models';
 import {
@@ -75,6 +76,7 @@ import { EspaceContact } from './espace-contact';
 import { EspaceNotifications } from './espace-notifications';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
 import { formatHeure } from '../../core/time-of-day';
+import { timeInWords } from '../jour-j/jour-j-wording';
 
 /**
  * The animateur's own planning (issue #165): their seats from the last
@@ -139,7 +141,31 @@ export class EspacePlanningPage {
 
   /** The seats of a day that can still be reported: not over yet. */
   private signalables(jour: JourPlanning): PosteAnimateurView[] {
-    return jour.postes.filter((poste) => !this.isPosteTermine(poste));
+    return jour.postes.filter((poste) => !this.isPosteTermine(poste) && !this.closureOf(poste));
+  }
+
+  /**
+   * The closure that took this seat away — its stand closed from a minute to the end of the day,
+   * before the seat ends. The published plan still carries such a seat until the next publication:
+   * the card says so, and nothing is offered on it (no report of any kind).
+   */
+  protected closureOf(poste: PosteAnimateurView): StandClosureEspaceView | null {
+    return (
+      (this.espace.view()?.closures ?? []).find(
+        (closure) =>
+          closure.date === poste.date &&
+          closure.standId === poste.standId &&
+          poste.heureFin !== null &&
+          poste.heureFin > closure.since,
+      ) ?? null
+    );
+  }
+
+  protected closureNotice(closure: StandClosureEspaceView): string {
+    const since = timeInWords(closure.since);
+    return closure.reason
+      ? $localize`:@@espace.planning.posteFerme.motif:Stand fermé depuis ${since}:heure: — ${closure.reason}:motif:`
+      : $localize`:@@espace.planning.posteFerme:Stand fermé depuis ${since}:heure:`;
   }
 
   /**
@@ -165,6 +191,7 @@ export class EspacePlanningPage {
     return (
       this.reportsEnabled() &&
       !this.isPosteTermine(poste) &&
+      !this.closureOf(poste) &&
       !dayReported(this.signalements(), jour.date) &&
       !seatReported(this.signalements(), poste.creneauId, poste.standId)
     );

@@ -417,6 +417,9 @@
                   }
                 </p>
               }
+              @if (closureOf(poste); as closure) {
+                <p class="espace-poste-ferme"><mat-icon inline>storefront</mat-icon> {{ closureNotice(closure) }}</p>
+              }
               @if (canReportSeat(jour, poste)) {
                 <button matButton type="button" class="espace-poste-signaler" [disabled]="reportBusy()"
                         (click)="signaler(jour, poste)">

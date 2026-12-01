@@ -6011,6 +6011,7 @@ export interface ConsigneEspaceView {
 /** A stand of this person's planning closed for the rest of a day from the Aujourd'hui screen. */
 export interface StandClosureEspaceView {
   date: string;
+  standId: string;
   standName: string;
   since: string;
   reason: string | null;

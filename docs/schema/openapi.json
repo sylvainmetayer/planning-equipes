@@ -12640,6 +12640,9 @@
           "date" : {
             "$ref" : "#/components/schemas/LocalDate"
           },
+          "standId" : {
+            "type" : "string"
+          },
           "standName" : {
             "type" : "string"
           },
@@ -12650,7 +12653,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "date", "standName", "since", "reason" ]
+        "required" : [ "date", "standId", "standName", "since", "reason" ]
       },
       "StandResponsable" : {
         "type" : "object",
