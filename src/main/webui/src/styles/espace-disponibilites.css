@@ -234,6 +234,12 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  gap: 0.75rem;
+}
+
+/* « Mon numéro » is a form of its own: room for its floating label under « Enregistrer ». */
+.espace-contacts-form ~ .espace-contacts-form {
+  margin-top: 1.5rem;
 }
 
 .espace-contacts-form button {
