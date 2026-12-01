@@ -8,7 +8,7 @@ You describe your team: identity, skills per game category, wishes, unavailabili
 ## Add a staff member
 
 1. Open *Staff* and add a person.
-2. Fill in the identity, the skills per game category and level, the wishes, the unavailable days, the e-mail and the phone. E-mail and phone are optional; the phone is only used to call a replacement on the event day and never appears on the wall display, a schedule or an export. The legal regime (minor or adult) is deduced from age on the date of each timeslot: nothing to tick.
+2. Fill in the identity, the skills per game category and level, the wishes, the unavailable days, the e-mail and the phone. E-mail and phone are optional; the phone is only used to call a replacement on the event day and never appears on the wall display, a schedule or a shared export (CSV, PDF); it is in the scenario file, the complete copy of the edition. The legal regime (minor or adult) is deduced from age on the date of each timeslot: nothing to tick.
 3. In the form, a click on a day of the edition's timeline marks it absent, and an "absent from … to …" range is set in one gesture.
 
 For a team already in a spreadsheet, the CSV import saves typing: [Import and export files](importer-exporter.md#importer-vos-animateurs-depuis-un-tableur).

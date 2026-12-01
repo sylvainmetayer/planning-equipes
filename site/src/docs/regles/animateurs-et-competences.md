@@ -5,7 +5,7 @@ Vous décrivez votre équipe : identité, compétences par typologie, souhaits, 
 ## Ajouter un animateur
 
 1. Ouvrez *Animateurs* et ajoutez une personne.
-2. Renseignez l'identité, les compétences par typologie et niveau, les souhaits, les jours d'indisponibilité, l'e-mail et le téléphone. L'e-mail et le téléphone sont facultatifs ; le téléphone ne sert qu'à appeler un remplaçant le jour J et ne sort jamais sur l'affichage mural, un planning ou un export. Le régime légal (mineur ou majeur) se déduit de l'âge à la date de chaque créneau : rien à cocher.
+2. Renseignez l'identité, les compétences par typologie et niveau, les souhaits, les jours d'indisponibilité, l'e-mail et le téléphone. L'e-mail et le téléphone sont facultatifs ; le téléphone ne sert qu'à appeler un remplaçant le jour J et ne sort jamais sur l'affichage mural, un planning ni un export à diffuser (CSV, PDF) ; il figure dans le fichier de scénario, la copie complète de l'édition. Le régime légal (mineur ou majeur) se déduit de l'âge à la date de chaque créneau : rien à cocher.
 3. Dans le formulaire, un clic sur un jour de la frise de l'édition le marque absent, et une plage « absent du … au … » se pose d'un geste.
 
 Pour une équipe déjà dans un tableur, l'import CSV évite la saisie : [Importer et exporter des fichiers](importer-exporter.md#importer-vos-animateurs-depuis-un-tableur).

@@ -71,7 +71,7 @@ export interface Animateur {
   email?: string | null;
   /**
    * Phone number, to call a replacement on the day. Shown on the fiche and on
-   * Aujourd'hui only: never on the wall display, in a PDF or a CSV export.
+   * Aujourd'hui only: never on the wall display, in a PDF or a CSV export; it is in the scenario file.
    */
   telephone?: string | null;
   /** Access token of the espace animateur — the link printed on their PDF planning. Read-only: rotated via `/api/animateurs/{id}/token`. */
