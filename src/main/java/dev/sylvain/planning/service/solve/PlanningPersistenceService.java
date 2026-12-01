@@ -904,6 +904,22 @@ public class PlanningPersistenceService {
      */
     public record PlanningResolution(Instant resoluLe, Long snapshotBeforeSolveId) {}
 
+    /** A digest of who holds which seat and for which hours: moves when any seat is touched. */
+    public String getPlanFingerprint() {
+        String sql = """
+                SELECT md5(coalesce(string_agg(id || '|' || coalesce(animateur_id, '') || '|'
+                       || coalesce(heure_debut_effective::text, '') || '|'
+                       || coalesce(heure_fin_effective::text, ''), ',' ORDER BY id), ''))
+                FROM poste_affectation WHERE edition_id = ?""";
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getString(1) : null;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to fingerprint the persisted plan", e);
+        }
+    }
+
     /**
      * Number of assignment rows currently stored, used to confirm persistence.
      */

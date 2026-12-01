@@ -1627,6 +1627,8 @@ export interface ConstraintsView {
   pivotEcarts: CellulePivot[];
   /** The reading of the score of that analysis; empty until something is analysed. */
   lecture: ScoreSentence[];
+  /** The seats changed after this analysis: its reading no longer describes the plan in place. */
+  planChangedSince: boolean;
 }
 
 /** The axes a pivot of the breaches can be read against. */
@@ -5217,6 +5219,8 @@ export interface EtatResolution {
   faisable: boolean | null;
   /** Computed server-side: reference data changed after the solve. */
   dataStale: boolean;
+  /** The seats were edited after the analysis behind `lecture`. */
+  planChangedSince: boolean;
   solveEnCours: boolean;
   statut: StatutEtat;
   /** The last analysis read out in sentences — what the home screen shows instead of the raw score. */

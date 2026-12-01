@@ -32,6 +32,8 @@ export interface LigneEtat {
   panneau?: 'phase';
   /** Sentences read out below the detail — the reading of the score, never the score itself. */
   lecture?: ScoreSentence[];
+  /** The seats were edited after the analysis that reading comes from. */
+  retouche?: boolean;
 }
 
 /** Where a line leads: the screen that moves the step forward. */
@@ -339,6 +341,7 @@ function resolution(etat: EtatEdition): LigneEtat {
     detail: parts.join(' · '),
     // The verdict and the sentence after it: the rest is the Solveur's page.
     lecture: bloc.lecture.slice(0, LECTURE_SENTENCES),
+    retouche: bloc.planChangedSince,
     lien: {
       route: '/journee',
       queryParams: { date: etat.evenement.aujourdhui },

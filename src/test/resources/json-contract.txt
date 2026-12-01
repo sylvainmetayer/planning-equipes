@@ -92,6 +92,7 @@ api.ConstraintResource$ConstraintsView.faisabilite
 api.ConstraintResource$ConstraintsView.hardScore
 api.ConstraintResource$ConstraintsView.lecture
 api.ConstraintResource$ConstraintsView.pivotEcarts
+api.ConstraintResource$ConstraintsView.planChangedSince
 api.ConstraintResource$ConstraintsView.plancherMedium
 api.ConstraintResource$ConstraintsView.plancherSoft
 api.ConstraintResource$ConstraintsView.postesNonPourvus
@@ -1474,6 +1475,7 @@ service.edition.EtatEditionView$EtatRelecture.statut
 service.edition.EtatEditionView$EtatResolution.dataStale
 service.edition.EtatEditionView$EtatResolution.faisable
 service.edition.EtatEditionView$EtatResolution.lecture
+service.edition.EtatEditionView$EtatResolution.planChangedSince
 service.edition.EtatEditionView$EtatResolution.resoluLe
 service.edition.EtatEditionView$EtatResolution.resolue
 service.edition.EtatEditionView$EtatResolution.score

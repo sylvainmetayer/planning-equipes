@@ -57,6 +57,7 @@ function etat(partial: Partial<EtatEdition> = {}): EtatEdition {
       scoreHorsPlancher: null,
       faisable: null,
       dataStale: false,
+      planChangedSince: false,
       solveEnCours: false,
       statut: 'A_FAIRE',
       lecture: [],

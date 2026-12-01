@@ -64,6 +64,38 @@ public record EtatEditionView(
                 evenement);
     }
 
+    /** The same state, its last-calculation line saying the seats were edited after the analysis it reads. */
+    public EtatEditionView withPlanChanged() {
+        EtatResolution r = resolution;
+        return new EtatEditionView(
+                editionId,
+                editionNom,
+                referentiels,
+                gel,
+                coherence,
+                collecte,
+                ouvertures,
+                besoin,
+                new EtatResolution(
+                        r.resolue(),
+                        r.resoluLe(),
+                        r.score(),
+                        r.scoreHorsPlancher(),
+                        r.faisable(),
+                        r.dataStale(),
+                        r.solveEnCours(),
+                        r.statut(),
+                        r.lecture(),
+                        true),
+                problemes,
+                relecture,
+                publication,
+                confirmations,
+                foire,
+                aTraiter,
+                evenement);
+    }
+
     /**
      * The states a line of the checklist can be in, from the step still ahead
      * to the step behind. {@code INFO} sits between {@code ATTENTION} and
@@ -202,6 +234,8 @@ public record EtatEditionView(
      * @param lecture          the last analysis read out in sentences (« Lecture du
      *                         score »), what the home screen shows in place of the
      *                         raw score; empty without an analysis
+     * @param planChangedSince the seats were edited after that analysis: the reading
+     *                         no longer describes the plan in place
      */
     public record EtatResolution(
             boolean resolue,
@@ -212,7 +246,8 @@ public record EtatEditionView(
             boolean dataStale,
             boolean solveEnCours,
             Statut statut,
-            List<ScoreReading.ScoreSentence> lecture) {}
+            List<ScoreReading.ScoreSentence> lecture,
+            boolean planChangedSince) {}
 
     /**
      * @param bloquants        critical feasibility causes plus hard rules in default
