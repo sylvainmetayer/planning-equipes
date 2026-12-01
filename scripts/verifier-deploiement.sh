@@ -70,6 +70,11 @@ for outil in curl jq; do
   command -v "$outil" >/dev/null || { echo "✘ $outil est introuvable" >&2; exit 2; }
 done
 
+# jq présent mais qui échoue (un outil de versions qui ne le fournit pas dans ce dossier) : sans ce
+# contrôle, chaque lecture raterait en silence et l'application saine passerait pour indisponible.
+[[ "$(echo '{"a":1}' | jq -r '.a' 2>/dev/null)" == 1 ]] \
+  || { echo "✘ jq est présent mais ne fonctionne pas ici : installez-le ou changez d'environnement" >&2; exit 2; }
+
 URL="${POSITIONNELS[0]%/}"
 ATTENDUE="${POSITIONNELS[1]:-}"
 
@@ -102,11 +107,17 @@ trap 'rm -f "$REPONSE"' EXIT
 debut=$SECONDS
 while true; do
   code="$(curl -sS -o "$REPONSE" -w '%{http_code}' --max-time 10 "$URL/q/health/ready" 2>/dev/null || true)"
-  if [[ "$code" == "200" ]] && jq -e '.status == "UP"' "$REPONSE" >/dev/null 2>&1; then
-    ok "Disponible (/q/health/ready UP) après $((SECONDS - debut)) s"
-    break
+  lecture=0
+  if [[ "$code" == "200" ]]; then
+    jq -e '.status == "UP"' "$REPONSE" >/dev/null 2>&1 || lecture=$?
+    if (( lecture == 0 )); then
+      ok "Disponible (/q/health/ready UP) après $((SECONDS - debut)) s"
+      break
+    fi
   fi
   if (( SECONDS - debut >= ATTENTE )); then
+    # jq sort 1 quand la réponse se lit mais n'est pas UP ; tout autre code, c'est la lecture qui a échoué.
+    (( lecture <= 1 )) || ko "Réponse de /q/health/ready illisible (HTTP 200 mais jq a échoué, code $lecture) : l'application n'est pas en cause"
     detail="$(jq -c '[.checks[]? | select(.status != "UP") | .name]' "$REPONSE" 2>/dev/null || true)"
     ko "Indisponible après ${ATTENTE} s (dernier statut HTTP : ${code:-aucun}${detail:+, en échec : $detail})"
   fi
