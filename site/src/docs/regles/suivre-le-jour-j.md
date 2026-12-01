@@ -33,7 +33,7 @@ Un orage, une panne : « Fermer des stands maintenant », sur *Aujourd'hui*, fer
 - Les personnes que la fermeture libère restent libres : elles sont listées sous « Libérés par la fermeture », avec leur numéro de téléphone, et vous les replacez à la main avec les outils habituels. Rien n'est placé automatiquement.
 - « Rouvrir » remet le stand en service pour la suite de la journée, sans rendre les sièges : le prochain calcul, ou une affectation à la main, les pourvoit.
 - Le geste est refusé tant qu'un calcul est en cours, et quand un siège à fermer est verrouillé — journée figée comprise : déverrouillez d'abord. Il demande une confirmation, puisque les sièges retirés ne reviennent pas.
-- Dans *Réalisé vs planifié*, ces sièges sont des sièges retirés, pas des absences.
+- Dans *Réalisé vs planifié*, ces sièges sont des sièges retirés, pas des absences : la case du stand porte une ligne « Stand fermé » avec votre raison, et personne n'est compté absent.
 
 ## Afficher la journée sur un téléviseur
 
@@ -55,7 +55,7 @@ La vue *Réalisé vs planifié* de l'écran *Mesures d'édition* (un lien en tê
 
 - chaque journée écoulée (son dernier créneau terminé) est comparée au planning publié en vigueur à l'ouverture de son premier créneau : une republication en cours d'événement ne réécrit pas l'écart des journées passées, et la publication qui a servi de référence ne peut plus être supprimée ;
 - les journées à venir ne comptent pas ; une journée commencée avant toute publication est montrée sans entrer dans les totaux ; avant la première publication, il n'y a rien à comparer ;
-- un siège retiré par une consigne ou un créneau supprimé n'est pas une absence ;
+- un siège retiré par une consigne, un stand fermé ou un créneau supprimé n'est pas une absence ;
 - le réalisé est **déclaré** : ce que l'outil a enregistré, pas un pointage de présence ;
 - une case ouvre ses vacations, noms compris, à l'écran seulement ; l'export CSV ne contient que stands, jours et compteurs.
 

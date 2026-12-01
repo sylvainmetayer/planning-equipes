@@ -1739,9 +1739,12 @@
             "items" : {
               "$ref" : "#/components/schemas/RealisedLine"
             }
+          },
+          "closureReason" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "date", "standId", "standNom", "referenceAvailable", "referencePublishedAt", "lateReference", "counts", "lines" ]
+        "required" : [ "date", "standId", "standNom", "referenceAvailable", "referencePublishedAt", "lateReference", "counts", "lines", "closureReason" ]
       },
       "Cellule" : {
         "type" : "object",

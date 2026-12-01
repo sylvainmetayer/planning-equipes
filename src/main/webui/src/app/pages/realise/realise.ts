@@ -221,7 +221,7 @@ export function libelleIssue(issue: RealisedOutcome): string {
     case 'EMPTIED':
       return $localize`:@@realise.issue.vide:Resté vide`;
     case 'REMOVED':
-      return $localize`:@@realise.issue.retire:Retiré (consigne ou créneau supprimé)`;
+      return $localize`:@@realise.issue.retire:Retiré (consigne, stand fermé ou créneau supprimé)`;
     case 'HOURS_CHANGED':
       return $localize`:@@realise.issue.horaires:Horaires modifiés`;
     case 'REFILLED':

@@ -13,6 +13,7 @@ import dev.sylvain.planning.service.analyse.RealisedVsPlannedAnalyzer.DaySpan;
 import dev.sylvain.planning.service.analyse.RealisedVsPlannedAnalyzer.Publication;
 import dev.sylvain.planning.service.edition.EditionRepository;
 import dev.sylvain.planning.service.espace.JourJClock;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.publication.PlanPublieService.SnapshotPlans;
@@ -193,7 +194,13 @@ public class RealisedVsPlannedService {
                         .filter(each -> each.date().equals(day))
                         .findFirst()
                         .orElseGet(() -> DayReference.none(day));
-        return RealisedVsPlannedAnalyzer.detail(reference, standId, standNom, realised);
+        String closureReason = referenceDataService
+                .findStand(standId)
+                .flatMap(stand -> StandClosureService.closureOf(stand, day))
+                .map(StandClosureService.StandClosure::reason)
+                .orElse(null);
+        return RealisedVsPlannedAnalyzer.detail(reference, standId, standNom, realised)
+                .withClosureReason(closureReason);
     }
 
     /**

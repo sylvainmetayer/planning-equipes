@@ -77,6 +77,7 @@ const DETAIL: CellDetail = {
       absence: true,
     },
   ],
+  closureReason: null,
 };
 
 const NO_PREVIOUS_EDITION: PreviousEdition = {
@@ -166,6 +167,21 @@ describe('RealisePage', () => {
     expect(detail?.textContent).toContain('Camille Durand → Sasha Roy');
     expect(detail?.textContent).toContain('Remplacé');
     expect(detail?.textContent).toContain('absence');
+  });
+
+  // « Fermer maintenant »: a line of its own with the reason, and nobody counted absent for it.
+  it('says why a stand was closed for the day, when it was', async () => {
+    api.detail.mockResolvedValueOnce({ ...DETAIL, closureReason: 'Orage' });
+    const fixture = await render();
+    const racine = fixture.nativeElement as HTMLElement;
+
+    racine.querySelector<HTMLElement>('td.planning-grille-case-active')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const detail = racine.querySelector('.realise-detail');
+    expect(detail?.textContent).toContain('Stand fermé : Orage');
+    expect(detail?.textContent).toContain('ne sont pas des absences');
   });
 
   it('downloads the CSV through the API and says so', async () => {

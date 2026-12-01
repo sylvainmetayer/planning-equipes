@@ -5760,6 +5760,8 @@ export interface CellDetail {
   lateReference: boolean;
   counts: GapCounts;
   lines: RealisedLine[];
+  /** Why the stand was closed for the rest of the day (« Fermer maintenant »); `null` when it was not. */
+  closureReason: string | null;
 }
 
 /** The measure the previous edition left, frozen at the end of its event. */

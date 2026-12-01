@@ -325,7 +325,7 @@ public final class RealisedVsPlannedAnalyzer {
     /** One cell opened: its counters and its lines, holders named. */
     public static CellDetail detail(DayReference day, String standId, String standNom, Realised realised) {
         if (day.plan() == null) {
-            return new CellDetail(day.date(), standId, standNom, false, null, false, GapCounts.ZERO, List.of());
+            return new CellDetail(day.date(), standId, standNom, false, null, false, GapCounts.ZERO, List.of(), null);
         }
         StandDay standDay = classifyDay(day, realised).get(standId);
         if (standDay == null) {
@@ -337,7 +337,8 @@ public final class RealisedVsPlannedAnalyzer {
                     day.publishedAt(),
                     day.lateReference(),
                     GapCounts.ZERO,
-                    List.of());
+                    List.of(),
+                    null);
         }
         return new CellDetail(
                 day.date(),
@@ -347,7 +348,8 @@ public final class RealisedVsPlannedAnalyzer {
                 day.publishedAt(),
                 day.lateReference(),
                 standDay.counts(),
-                List.copyOf(standDay.lines));
+                List.copyOf(standDay.lines),
+                null);
     }
 
     /* ------------------------------- One day ------------------------------- */

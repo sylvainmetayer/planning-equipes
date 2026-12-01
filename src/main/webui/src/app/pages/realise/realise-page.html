@@ -145,6 +145,9 @@
         }
         <app-status-message [text]="detailErreur()" tone="error" />
         @if (detail(); as detail) {
+          @if (detail.closureReason) {
+            <p class="empty-hint" i18n="@@realise.detail.fermeture">Stand fermé : {{ detail.closureReason }}. Les sièges retirés ne sont pas des absences.</p>
+          }
           @if (!detail.referenceAvailable) {
             <p class="empty-hint" i18n="@@realise.detail.sansReference">Rien à comparer sur cette journée : elle n'est pas écoulée, ou rien n'était publié.</p>
           } @else if (detail.lines.length === 0) {
