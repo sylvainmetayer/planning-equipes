@@ -13,9 +13,16 @@ import dev.sylvain.planning.service.EmptyReferenceData;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.eclipse.microprofile.config.spi.ConfigProviderResolver;
 import org.junit.jupiter.api.Test;
@@ -115,6 +122,71 @@ class ConstraintAnalysisStoreRestartTest {
         assertThat(persistence.loads.get()).isEqualTo(loadsAfterRecording);
     }
 
+    /**
+     * After a restart every screen asks at once: readers arriving together on
+     * an empty store wait for one derivation instead of each scoring the plan.
+     */
+    @Test
+    void concurrentReadersOnAnEmptyStoreScoreThePlanOnce() throws Exception {
+        PersistenceStub persistence = new PersistenceStub() {
+            @Override
+            public PlanningEvenement loadPersistedPlanning() {
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return super.loadPersistedPlanning();
+            }
+        };
+        ConstraintAnalysisStore store = storeAfterRestart(persistence);
+        int readers = 8;
+        CyclicBarrier start = new CyclicBarrier(readers);
+        ExecutorService pool = Executors.newFixedThreadPool(readers);
+        try {
+            List<Future<ConstraintAnalysisStore.StoredAnalysis>> answers = new ArrayList<>();
+            for (int i = 0; i < readers; i++) {
+                answers.add(pool.submit(() -> {
+                    start.await();
+                    return store.latest();
+                }));
+            }
+            Set<ConstraintAnalysisStore.StoredAnalysis> distinct = new HashSet<>();
+            for (Future<ConstraintAnalysisStore.StoredAnalysis> answer : answers) {
+                distinct.add(answer.get(30, TimeUnit.SECONDS));
+            }
+
+            assertThat(persistence.loads.get()).isEqualTo(1);
+            assertThat(distinct).singleElement().isNotNull();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /**
+     * Sharing a derivation keeps nothing stale: once the plan is rewritten, the
+     * refresh of the Contraintes screen scores the new plan, and the readers
+     * after it are served that one.
+     */
+    @Test
+    void aRewrittenPlanIsScoredAfreshByTheRefresh() {
+        PersistenceStub persistence = new PersistenceStub();
+        ConstraintAnalysisStore store = storeAfterRestart(persistence);
+        assertThat(store.latest().diagnostic().contraintes())
+                .filteredOn(contrainte -> contrainte.name().equals(CONTRAINTE))
+                .singleElement()
+                .satisfies(contrainte -> assertThat(contrainte.matchCount()).isEqualTo(1));
+
+        persistence.violation = false;
+        ConstraintAnalysisStore.StoredAnalysis refreshed = store.refreshFromPersistedPlan();
+
+        assertThat(persistence.loads.get()).isEqualTo(2);
+        assertThat(store.latest()).isSameAs(refreshed);
+        assertThat(refreshed.diagnostic().contraintes())
+                .filteredOn(contrainte -> contrainte.name().equals(CONTRAINTE))
+                .allSatisfy(contrainte -> assertThat(contrainte.matchCount()).isZero());
+    }
+
     /** The store as a freshly started process holds it: empty, over a database that is not. */
     private static ConstraintAnalysisStore storeAfterRestart(PersistenceStub persistence) {
         return new ConstraintAnalysisStore(null, planningService(persistence), persistence);
@@ -141,6 +213,7 @@ class ConstraintAnalysisStoreRestartTest {
 
         private final AtomicInteger loads = new AtomicInteger();
         private int sieges = 1;
+        private boolean violation = true;
 
         @Override
         public int countPersistedAssignments() {
@@ -150,8 +223,15 @@ class ConstraintAnalysisStoreRestartTest {
         @Override
         public PlanningEvenement loadPersistedPlanning() {
             loads.incrementAndGet();
-            return planWithOneViolation();
+            return violation ? planWithOneViolation() : planWithoutViolation();
         }
+    }
+
+    /** The same seat held by a referent: {@code standComplexeAvecReferent} has nothing to say. */
+    private static PlanningEvenement planWithoutViolation() {
+        PlanningEvenement plan = planWithOneViolation();
+        plan.getPostes().getFirst().getAnimateur().setCompetences(Map.of("STRATEGIE", NiveauCompetence.REFERENT));
+        return plan;
     }
 
     /**
