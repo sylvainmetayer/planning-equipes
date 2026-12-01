@@ -466,6 +466,10 @@ jobs:
       run:
         working-directory: src/main/webui
 
+    # Chaque contrôle joue même si un précédent a échoué (`!cancelled()`) : une
+    # passe montre tous les défauts, pas le premier. Ceux d'après `npm ci` n'ont
+    # de sens qu'une fois l'installation réussie. Le job reste rouge si l'un
+    # échoue, et l'étape fautive l'est seule.
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -476,6 +480,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node
+        id: node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '26'
@@ -487,7 +492,7 @@ jobs:
       # personne : #392 a compté 14 trailers étrangers sur 50 commits. Ici,
       # parce que ce job a l'historique complet (fetch-depth: 0).
       - name: Check the commit messages of this branch
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         working-directory: .
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -498,7 +503,7 @@ jobs:
       # no longer above the base only warns, renumeroter-migration.py moves it
       # at merge. The other open pull requests are numeros-reserves.yml.
       - name: Check that no decision record reuses a number of the base
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         working-directory: .
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -507,7 +512,7 @@ jobs:
       # The net under a forgotten renumbering: on main, a migration that landed
       # under a version main already held fails here, before an image ships it.
       - name: Check that the push added no migration below main
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        if: ${{ !cancelled() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000' }}
         working-directory: .
         env:
           BEFORE: ${{ github.event.before }}
@@ -517,18 +522,21 @@ jobs:
       # The script the coordinator runs before a merge, played on a throwaway
       # repository: it rewrites files, so it is tested before anybody trusts it.
       - name: Test the migration renumbering script
+        if: ${{ !cancelled() }}
         working-directory: .
         run: python3 -B .github/scripts/test_renumeroter_migration.py
 
       # The check release.yml runs once a release is already out: a bug there
       # only shows on a real tag, too late, so it is played here first.
       - name: Test the release version check
+        if: ${{ !cancelled() }}
         working-directory: .
         run: python3 -B .github/scripts/test_check_release_version.py
 
       # Same job, same reason: the SHA a reformatting had on its branch is not
       # the one main received, and `git blame` ignores an unknown one silently.
       - name: Check that every ignored revision is an ancestor
+        if: ${{ !cancelled() }}
         working-directory: .
         run: bash .github/scripts/check-blame-ignore-revs.sh
 
@@ -537,12 +545,15 @@ jobs:
       # declare one (esbuild, lmdb, msgpackr-extract, @parcel/watcher,
       # fsevents) ship prebuilt binaries their scripts only verify or rebuild.
       - name: Install dependencies
+        id: install
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: npm ci --ignore-scripts
 
       # The conventions of this frontend (OnPush everywhere, function-based
       # input()/output(), @for with a track, no `any`) held by discipline alone
       # until now. This is what defends them when someone else contributes.
       - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
 
       # Formatting is not a review topic either: prettier decides for the
@@ -550,6 +561,7 @@ jobs:
       # templates are left out on purpose — in an Angular template a blank
       # between two inline elements is rendering, and a reflow changed one.
       - name: Format check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run format-check
 
       # Vitest runs in a Node/jsdom environment (no browser needed) and, when
@@ -558,6 +570,7 @@ jobs:
       # rather than two: instrumentation costs tens of seconds, a second pass
       # would cost the whole suite again.
       - name: Run unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:coverage
 
       # Rien d'autre ne voit dériver le catalogue anglais : `$localize` retombe
@@ -568,6 +581,7 @@ jobs:
       # Le script échoue aussi sur un placeholder divergent, qui casse à
       # l'affichage et en anglais seulement : le plus discret des trois cas.
       - name: Check the English catalogue against the source strings
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run i18n-check
 
       # `models.ts` est écrit à la main et rien ne le confrontait au serveur :
@@ -578,6 +592,7 @@ jobs:
       # publie, déposé par le build du job `test` ; ici, la version commitée
       # suffit, et le script signale si elle a pris du retard.
       - name: Check the hand-written models against the OpenAPI contract
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run api-types-check
 
       # Une page qui écrit `'/api/stands/…'` elle-même est une page qu'un
@@ -586,6 +601,7 @@ jobs:
       # littéral revienne dans une page déjà migrée, et fait maigrir la liste
       # des fichiers encore tolérés (#392, B3).
       - name: Check that no page writes an API path itself
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run api-paths-check
 
       # Et que les adresses de `core/api/` existent : chemin, verbe et
@@ -593,6 +609,7 @@ jobs:
       # assertaient l'URL exacte avant B3 ; huit services sur onze n'avaient
       # rien pris le relais.
       - name: Check the addresses of core/api against the OpenAPI contract
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run api-contract-check
 
       # A class used by a screen is defined in a stylesheet that screen loads:
@@ -600,17 +617,20 @@ jobs:
       # render without CSS, so nothing else would see a page styled only when
       # another route was visited first.
       - name: CSS scope check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run css-scope-check
 
       # Every colour is a light/dark pair of styles/tokens.css, and its text
       # pairs read at 4.5:1 on both schemes: a colour written anywhere else
       # does not follow the theme button, and nobody measured it.
       - name: Colour tokens check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run colour-tokens-check
 
       # The stores of core/ are read by the pages and written by themselves: a
       # public writable signal is a state nobody owns.
       - name: Read-only stores check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run stores-check
 
       # The specs' `as unknown as`, `as any` and `as never` only go down, file
@@ -618,6 +638,7 @@ jobs:
       # core/testing/fake.ts, typed on the class, rather than casting a shape
       # the compiler never checks.
       - name: Unknown casts ratchet
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run unknown-casts-check
 
       # MatIcon hides its host from assistive tech unless a *static*
@@ -625,47 +646,56 @@ jobs:
       # binding or a tooltip is an icon nobody hears (issue #39). This refuses
       # a new one.
       - name: Icon labels check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run icon-labels-check
 
       # One <h1> per screen, and `mat-card-title` as an attribute rather than
       # an element — the two conventions of site/src/docs/comprendre/demarrer.md § a11y that
       # the audit found broken 19 times (issue #43).
       - name: Headings check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run headings-check
 
       # An error or a verdict is announced, never merely printed: the ~30
       # silent `<p>{{ error() }}</p>` of issue #42 went through
       # `app-status-message`, and this refuses a new one.
       - name: Status messages check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run status-messages-check
 
       # Every <th> carries its `scope` — `MatHeaderCell` never writes one, and
       # the 106 `<th mat-header-cell>` of issue #44 carried none.
       - name: Table headers check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run table-headers-check
 
       # Every <input>, <select> and <textarea> is a Material control inside a
       # `mat-form-field`: Paramètres › Organisation shipped bare, unthemed ones.
       - name: Form controls check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run form-controls-check
 
       # A link opening a new window says so (issue #45): its component imports
       # `NewWindowLink`, or its `aria-label` goes through `newWindowLabel`.
       - name: New window links check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run new-window-check
 
       # A line break between prose and a link is not a space (Angular drops
       # whitespace-only nodes): the first line ends with `&ngsp;`.
       - name: Inline spacing check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run inline-spacing-check
 
       # « Réglages avancés » n'est dessiné que s'il y a quelque chose derrière.
       - name: Réglages avancés check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run reglages-avances-check
 
       # Un lecteur ne rencontre aucun refus du serveur en cliquant (ADR 0135) :
       # chaque commande qui écrit porte le marqueur qui la masque.
       - name: Lecture seule check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lecture-seule-check
 
       # Un cliquet, pas une barrière : la règle s'applique aux **lignes** que la
@@ -675,6 +705,7 @@ jobs:
       # Les lignes et non les fichiers : une PR qui renomme dans 130 fichiers ne
       # doit pas devoir traduire au passage ce qu'elle n'a pas écrit.
       - name: Check the language policy on the lines this branch writes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           BASE_REF: ${{ github.base_ref || 'main' }}
         run: npm run language-policy-modifies -- "origin/$BASE_REF"
@@ -684,6 +715,7 @@ jobs:
       # *backend* job, which made the signal unreadable. It also enforces the
       # bundle budget of angular.json, which nothing else does.
       - name: Build the production bundle
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
 
       - name: Upload the frontend coverage report
