@@ -10,8 +10,9 @@
 #   scripts/restaurer.sh --essai [dump]         # dans une base jetable, chronométré
 #
 # Enchaînement : contrôle du dump (lu en entier, version de son schéma comparée
-# à celle de l'image) → dump de précaution de l'état actuel → confirmation
-# retapée → arrêt de `app` → base supprimée et
+# à celle de l'image ; une version illisible refuse, sauf --sans-controle-version)
+# → dump de précaution de l'état actuel → confirmation retapée → arrêt de
+# `app` → base supprimée et
 # recréée, pg_restore en une seule transaction → redémarrage de `app` →
 # attente de la disponibilité (healthcheck /q/health/ready).
 #
@@ -55,6 +56,9 @@ Options :
   --essai              restaurer dans une base jetable (conteneur postgres temporaire),
                        sans toucher la production, et chronométrer
   --oui                ne rien demander (procédure écrite, CI) — la confirmation est réputée donnée
+  --sans-controle-version
+                       restaurer même si la version du schéma du dump ou de l'image est
+                       illisible (sans cette option, le script refuse, essai compris)
   -f, --compose <f>    fichier compose (défaut : docker-compose.prod.yml)
   --env-file <f>       fichier d'environnement (défaut : .env.prod)
   --attente <s>        délai maximal pour que l'application redevienne disponible (défaut : 300)
@@ -68,6 +72,7 @@ FICHIER=""
 NOM=""
 ESSAI=false
 OUI=false
+SANS_CONTROLE_VERSION=false
 ATTENTE=300
 valeur_option() {
   local option="$1" valeur="${2-}"
@@ -78,6 +83,7 @@ while [[ $# -gt 0 ]]; do
     --fichier) valeur_option "$@"; FICHIER="$2"; shift 2 ;;
     --essai) ESSAI=true; shift ;;
     --oui) OUI=true; shift ;;
+    --sans-controle-version) SANS_CONTROLE_VERSION=true; shift ;;
     -f|--compose) valeur_option "$@"; COMPOSE_FILE="$2"; shift 2 ;;
     --env-file) valeur_option "$@"; ENV_FILE="$2"; shift 2 ;;
     --attente) valeur_option "$@"; ATTENTE="$2"; shift 2 ;;
@@ -271,6 +277,31 @@ lecteur=(dc exec -T postgres)
   || ko "dump incomplet ou corrompu, illisible jusqu'au bout : $(tail -n1 "$TRAVAIL/lecture")"
 ok "dump lisible en entier ($(grep -c 'TABLE DATA' "$TRAVAIL/toc" || true) tables de données)"
 
+# A dump newer than the image (an image rolled back, a dump brought from
+# another instance): the application refuses to start on a schema it was never
+# written for (SchemaCompatibilityGuard), unless ALLOW_SCHEMA_AHEAD=true. Said,
+# and confirmed, before anything stops.
+# Read from a file, and believed only whole: the command must succeed and the
+# COPY block must reach its closing "\." line, else a lost or cut output would
+# read an older version and let a newer dump through unannounced.
+version_dump=""
+if "${lecteur[@]}" pg_restore --data-only --table=flyway_schema_history -f - < "$DUMP" \
+     > "$TRAVAIL/schema.sql" 2>/dev/null \
+   && grep -qxF '\.' "$TRAVAIL/schema.sql"; then
+  version_dump="$(derniere_migration < "$TRAVAIL/schema.sql")" || version_dump=""
+  [[ "$version_dump" =~ ^[0-9]+([.][0-9]+)*$ ]] || version_dump=""
+fi
+# The image's own migrations, read from the application jar in a throwaway
+# container: file names are stored uncompressed in a zip.
+# shellcheck disable=SC2016  # expanded inside the container, on purpose
+version_image="$(volume 'grep -aoh "db/migration/V[0-9][0-9._]*__" /app/app/*.jar 2>/dev/null' \
+  | sed 's|.*/V||; s|__$||; s|_|.|g' | sort -uV | tail -n1)" || version_image=""
+if [[ -z "$version_dump" || -z "$version_image" ]]; then
+  msg="version du schéma illisible (dump : ${version_dump:-?}, image : ${version_image:-?})"
+  [[ "$SANS_CONTROLE_VERSION" == true ]] || ko "$msg : impossible de savoir si le dump est plus récent que l'image, rien n'a été touché. Vérifiez le dump et l'accès à l'image, ou passez --sans-controle-version pour restaurer sans ce contrôle"
+  echo "  ⚠ $msg : contrôle sauté (--sans-controle-version)" >&2
+fi
+
 # 3a. Mode essai : une base jetable, rien d'autre.
 if [[ "$ESSAI" == true ]]; then
   etape "Essai dans une base jetable"
@@ -300,19 +331,8 @@ if [[ "$ESSAI" == true ]]; then
   exit 0
 fi
 
-# A dump newer than the image (an image rolled back, a dump brought from
-# another instance): the application refuses to start on a schema it was never
-# written for (SchemaCompatibilityGuard), unless ALLOW_SCHEMA_AHEAD=true. Said,
-# and confirmed, before anything stops.
-version_dump="$("${lecteur[@]}" pg_restore --data-only --table=flyway_schema_history -f - < "$DUMP" 2>/dev/null \
-  | derniere_migration)" || version_dump=""
-# The image's own migrations, read from the application jar in a throwaway
-# container: file names are stored uncompressed in a zip.
-# shellcheck disable=SC2016  # expanded inside the container, on purpose
-version_image="$(volume 'grep -aoh "db/migration/V[0-9][0-9._]*__" /app/app/*.jar 2>/dev/null' \
-  | sed 's|.*/V||; s|__$||; s|_|.|g' | sort -uV | tail -n1)" || version_image=""
 if [[ -z "$version_dump" || -z "$version_image" ]]; then
-  echo "  ⚠ version du schéma illisible (dump : ${version_dump:-?}, image : ${version_image:-?}) : contrôle sauté" >&2
+  :  # unreadable, already refused or waived above
 elif [[ "$version_dump" != "$version_image" \
         && "$(printf '%s\n' "$version_dump" "$version_image" | sort -V | tail -n1)" == "$version_dump" ]]; then
   echo "  ⚠ le schéma du dump (V$version_dump) est PLUS RÉCENT que celui de l'image déployée (V$version_image)." >&2
