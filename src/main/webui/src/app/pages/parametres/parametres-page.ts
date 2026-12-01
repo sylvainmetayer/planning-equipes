@@ -5,6 +5,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  untracked,
   inject,
   OnInit,
   signal,
@@ -191,6 +192,13 @@ export class ParametresPage implements OnInit {
         ONGLETS_ADMIN.includes(this.onglet())
       ) {
         this.onglet.set('edition');
+      }
+    });
+    // An address naming an expert tab opens the fold for real: the button then says
+    // « open », and leaving the tab does not fold the tabs away under the cursor.
+    effect(() => {
+      if (this.isAdvancedTab()) {
+        untracked(() => this.avance.ouvrir());
       }
     });
     keepViewInQueryParams(() =>

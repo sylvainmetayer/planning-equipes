@@ -13,7 +13,7 @@
     <mat-icon>notifications</mat-icon>
     <ng-container i18n="@@parametres.onglet.notifications">Notifications</ng-container>
   </mat-button-toggle>
-  @if (avance.ouvert() || isAdvancedTab()) {
+  @if (avance.ouvert()) {
   <mat-button-toggle value="legal">
     <mat-icon>gavel</mat-icon>
     <ng-container i18n="@@regles.onglet.legal">Légal</ng-container>
@@ -37,7 +37,7 @@
     <ng-container i18n="@@parametres.onglet.comptes">Comptes</ng-container>
   </mat-button-toggle>
   }
-  @if (avance.ouvert() || isAdvancedTab()) {
+  @if (avance.ouvert()) {
   @if (session.isAdmin()) {
   <mat-button-toggle value="instance">
     <mat-icon>dns</mat-icon>
