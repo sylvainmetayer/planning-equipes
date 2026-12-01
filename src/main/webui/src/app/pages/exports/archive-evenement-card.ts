@@ -5,6 +5,7 @@ import {
   inject,
   resource,
   signal,
+  ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -45,6 +46,9 @@ const DEFAULT_PARTS: readonly ArchivePart[] = [
   selector: 'app-archive-evenement-card',
   imports: [MatButtonModule, MatCardModule, MatCheckboxModule, MatIconModule, MatProgressBarModule],
   templateUrl: './archive-evenement-card.html',
+  // The Archive tab draws this card without the export panel that used to bring the sheet.
+  styleUrl: '../../../styles/import-animateurs.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArchiveEvenementCard {
