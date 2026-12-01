@@ -26,6 +26,7 @@ export interface NotificationSnackData {
  */
 @Component({
   selector: 'app-notification-snack',
+  host: { class: 'notification-snack' },
   imports: [MatButtonModule, MatSnackBarLabel, MatSnackBarActions, MatSnackBarAction],
   template: `
     <span matSnackBarLabel>{{ data.message }}</span>

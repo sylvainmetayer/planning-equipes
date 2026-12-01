@@ -16,6 +16,26 @@
   --mat-snack-bar-button-color: var(--mat-sys-tertiary);
 }
 
+/* The snack bar with links (shared/notification-snack): Material lays out only
+   its own simple bar, so this one stacks the sentence above its actions,
+   which wrap instead of squeezing a long label onto four lines. */
+.notification-snack {
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-snack .mat-mdc-snack-bar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0 8px 8px;
+}
+
+.notification-snack .mat-mdc-snack-bar-action {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+}
+
 /* A solve that scored lower than the plan it replaced (issue #274). As loud as
    an error: nothing else on the page says the run was a step back, and
    the snapshot that can undo it expires after a few solves. */
