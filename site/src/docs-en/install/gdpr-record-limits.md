@@ -30,7 +30,7 @@ The screen shows names to anyone walking past: who holds which stand, now and ne
 
 ## The phone number
 
-Optional, entered on the record or imported from a column of the staff file, it exists to call a replacement on the day. It is shown on the record and on the Today screen (admin session), and **nowhere else**: not on the wall display, in an individual PDF schedule, an ICS feed or a reference-data CSV, nor over MCP (the MCP confidentiality test refuses any view that carries it). It travels with the record wherever the record travels whole: SQL export, backups and the edition's YAML scenario, to be handled with the care of a dump.
+Optional, entered on the record or imported from a column of the staff file, it exists to call a replacement on the day. It is shown to the administrator and the organiser only, on the record, a seat's panel, the Today screen and the lines to call in Share; the read-only account and the reader key receive it empty in every response (the sweep of the reader right refuses a known number in each of them). **Nowhere else**: not on the wall display, in an individual PDF schedule, an ICS feed or a reference-data CSV, nor over MCP (the MCP confidentiality test refuses any view that carries it). It travels with the record wherever the record travels whole: SQL export, backups and the edition's YAML scenario, to be handled with the care of a dump.
 
 ## Backups, the SQL export and the end-of-event archive
 

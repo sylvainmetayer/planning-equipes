@@ -161,6 +161,8 @@
               } @else {
                 {{ tel }}
               }
+            } @else if (lectureSeule()) {
+              <span class="detail-muted" i18n="@@fiche.lienEspace.lecteur">Non communiqué en lecture seule</span>
             } @else {
               <span class="detail-muted" i18n="@@fiche.telephone.absent">Aucun</span>
             }
