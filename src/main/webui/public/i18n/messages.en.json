@@ -3140,6 +3140,7 @@
   "fiche.jour.annuler": "Cancel the absence",
   "fiche.jour.aucunLibere": "No seat to free.",
   "fiche.jour.aucunPoste": "No seat that day in the persisted plan.",
+  "fiche.jour.avertissement": "Absence saved — something to check.",
   "fiche.jour.commences": "{$INTERPOLATION} already started, kept as they are.",
   "fiche.jour.dejaCommences": "{$INTERPOLATION} seat(s) already started stay as they are.",
   "fiche.jour.dejaIndisponible": "Declared unavailable that day.",

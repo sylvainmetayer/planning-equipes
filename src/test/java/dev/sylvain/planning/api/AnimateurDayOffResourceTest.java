@@ -100,6 +100,8 @@ class AnimateurDayOffResourceTest {
                 .body("date", equalTo(held.date()))
                 .body("unavailable", equalTo(true))
                 .body("lockedSeatsKept.size()", equalTo(0))
+                // A day of the event raises nothing.
+                .body("avertissements.size()", equalTo(0))
                 .extract()
                 .jsonPath();
 
@@ -107,6 +109,21 @@ class AnimateurDayOffResourceTest {
         assertThat(liberes).containsExactlyInAnyOrderElementsOf(avant);
         assertThat(seatsOf(held.animateurId(), held.date())).isEmpty();
         assertThat(offDays(held.animateurId())).contains(held.date());
+    }
+
+    @Test
+    void aDayOutsideTheEventIsWrittenWithTheWarningOfTheFicheForm() {
+        Held held = solvedSeat();
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .put("/api/animateurs/" + held.animateurId() + "/jours-indisponibles/1999-01-01")
+                .then()
+                .statusCode(200)
+                .body("avertissements.size()", equalTo(1))
+                .body("avertissements[0].type", equalTo("INDISPONIBILITE_HORS_EVENEMENT"))
+                .body("avertissements[0].message", containsString("hors de l'événement"));
+        assertThat(offDays(held.animateurId())).contains("1999-01-01");
     }
 
     @Test

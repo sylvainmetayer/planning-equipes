@@ -8,6 +8,7 @@ import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.referentiel.Avertissement;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.FrozenPast;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
@@ -100,9 +101,13 @@ public class DayOffService {
                 aVenir.stream().filter(poste -> !verrouilles.contains(poste)).toList();
 
         Set<LocalDate> jours = new HashSet<>(animateur.getJoursIndisponibles());
+        List<Avertissement> avertissements = List.of();
         if (jours.add(date)) {
             animateur.setJoursIndisponibles(jours);
-            referenceDataService.writeAnimateur(animateurId, animateur);
+            // The same warnings the fiche form raises on this write (a day the event does not
+            // cover): the gesture used to drop them.
+            avertissements =
+                    referenceDataService.writeAnimateur(animateurId, animateur).avertissements();
         }
         if (!aLiberer.isEmpty()) {
             planningService.applyReparations(
@@ -113,7 +118,8 @@ public class DayOffService {
                 true,
                 aLiberer.stream().map(DayOffService::seat).toList(),
                 verrouilles.stream().map(DayOffService::seat).toList(),
-                duJour.size() - aVenir.size());
+                duJour.size() - aVenir.size(),
+                avertissements);
     }
 
     /**
@@ -133,7 +139,7 @@ public class DayOffService {
             animateur.setJoursIndisponibles(jours);
             referenceDataService.writeAnimateur(animateurId, animateur);
         }
-        return new DayOff(date, false, List.of(), List.of(), 0);
+        return new DayOff(date, false, List.of(), List.of(), 0, List.of());
     }
 
     private Animateur find(String animateurId) {
@@ -180,13 +186,16 @@ public class DayOffService {
      *                         under a lock, left in place, in time order
      * @param startedSeatsKept the seats of that day already started, kept
      *                         as they are (ADR 0044)
+     * @param avertissements   what writing the day raised on the fiche (a day the
+     *                         event does not cover); empty when cancelling
      */
     public record DayOff(
             LocalDate date,
             boolean unavailable,
             List<DaySeat> freedSeats,
             List<DaySeat> lockedSeatsKept,
-            int startedSeatsKept) {}
+            int startedSeatsKept,
+            List<Avertissement> avertissements) {}
 
     /** One seat of the day named: enough to name it and to open it in the Siège panel. */
     public record DaySeat(

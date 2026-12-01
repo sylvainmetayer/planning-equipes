@@ -482,6 +482,7 @@ describe('AnimateurFichePage', () => {
         date: '2026-07-11',
         unavailable: true,
         startedSeatsKept: 0,
+        avertissements: [],
         lockedSeatsKept: [],
         freedSeats: [
           {
@@ -518,6 +519,43 @@ describe('AnimateurFichePage', () => {
     expect(planningState.loadForDisplay.mock.calls.length).toBeGreaterThan(readsBefore);
   });
 
+  it('warns when the day written falls outside the event, naming the person by id', async () => {
+    api.profile.mockResolvedValue(
+      profile({
+        affectations: [],
+        animateur: { ...profile().animateur, joursIndisponibles: [] },
+      }),
+    );
+    api.markDayOff.mockResolvedValue({
+      date: '2026-07-11',
+      unavailable: true,
+      startedSeatsKept: 0,
+      freedSeats: [],
+      lockedSeatsKept: [],
+      avertissements: [
+        {
+          type: 'INDISPONIBILITE_HORS_EVENEMENT',
+          message: "Indisponibilité hors de l'événement : 2026-07-11 (a1).",
+          targets: [],
+        },
+      ],
+    });
+    await render();
+
+    root().querySelector<HTMLButtonElement>('button.fiche-jour')!.click();
+    await fixture.whenStable();
+    button('Indisponible ce jour').click();
+
+    await vi.waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variant: 'warning',
+          message: expect.stringContaining("hors de l'événement"),
+        }),
+      ),
+    );
+  });
+
   it('writes the day all the same under a lock, and names the seats the lock kept', async () => {
     const locked = { ...profile().affectations[0], passe: false, verrouille: true };
     api.profile.mockResolvedValue(
@@ -537,6 +575,7 @@ describe('AnimateurFichePage', () => {
         date: '2026-07-11',
         unavailable: true,
         startedSeatsKept: 0,
+        avertissements: [],
         freedSeats: [],
         lockedSeatsKept: [
           {
@@ -585,6 +624,7 @@ describe('AnimateurFichePage', () => {
       date: '2026-07-11',
       unavailable: true,
       startedSeatsKept: 0,
+      avertissements: [],
       freedSeats: [],
       lockedSeatsKept: [],
     });
