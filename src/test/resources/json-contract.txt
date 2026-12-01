@@ -334,6 +334,7 @@ domain.Animateur.email
 domain.Animateur.id
 domain.Animateur.joursIndisponibles
 domain.Animateur.manager
+domain.Animateur.mineur
 domain.Animateur.modifieLe
 domain.Animateur.nom
 domain.Animateur.polyvalent

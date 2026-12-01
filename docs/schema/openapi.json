@@ -455,7 +455,12 @@
             "type" : "string"
           },
           "dateNaissance" : {
-            "$ref" : "#/components/schemas/LocalDate"
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
           },
           "manager" : {
             "type" : "boolean"
@@ -501,6 +506,10 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "mineur" : {
+            "type" : [ "boolean", "null" ],
+            "readOnly" : true
           }
         }
       },
@@ -7724,7 +7733,7 @@
             "$ref" : "#/components/schemas/LocalDate"
           },
           "age" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "regime" : {

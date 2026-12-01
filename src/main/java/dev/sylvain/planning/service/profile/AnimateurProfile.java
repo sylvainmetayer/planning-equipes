@@ -67,9 +67,11 @@ public record AnimateurProfile(
     /**
      * The legal regime on one date, derived from the birth date — never stored.
      *
+     * @param age    in whole years; {@code null} to a read-only caller, who reads the bracket alone
      * @param regime {@code MOINS_DE_16}, {@code MINEUR} (16 to 18) or {@code MAJEUR}
      */
-    public record LegalRegime(LocalDate date, int age, String regime) {}
+    public record LegalRegime(
+            LocalDate date, @Schema(nullable = true) Integer age, String regime) {}
 
     /**
      * One seat of the persisted plan.

@@ -318,9 +318,16 @@ export function compareByColumn(
       // On the string the cell shows, not on the family name: the column reads
       // « Prénom Nom », and sorting on anything else looks broken on screen.
       return compareText(nomAffiche(a), nomAffiche(b));
-    case 'age':
-      // Both known here: an unknown age is set aside by `unknownLast` first.
-      return (ageOn(a, context.firstDay) ?? 0) - (ageOn(b, context.firstDay) ?? 0);
+    case 'age': {
+      // Both known or both unknown here: an unknown age is set aside by `unknownLast` first.
+      const left = ageOn(a, context.firstDay);
+      const right = ageOn(b, context.firstDay);
+      if (left === null || right === null) {
+        // A read-only session has no age: the minors first, as the youngest are.
+        return rankMinorFirst(a, context.firstDay) - rankMinorFirst(b, context.firstDay);
+      }
+      return left - right;
+    }
     case 'majorite':
       return rankMajorite(a) - rankMajorite(b);
     case 'manager':
@@ -384,6 +391,10 @@ const CONFIRMATION_RANKS: Record<StatutConfirmation, number> = {
   CONFIRME: 2,
 };
 
+function rankMinorFirst(animateur: Animateur, firstDay: string | null): number {
+  return majorite(animateur, firstDay) === 'mineur' ? 0 : 1;
+}
+
 function rankMajorite(animateur: Animateur): number {
   const statut = majorite(animateur);
   if (statut === 'majeur') {
@@ -426,7 +437,8 @@ export function majorite(
 ): 'majeur' | 'mineur' | 'inconnu' {
   const age = ageOn(animateur, date);
   if (age === null) {
-    return 'inconnu';
+    // A read-only session receives no birth date, only the server's reading on the first day.
+    return animateur.mineur == null ? 'inconnu' : animateur.mineur ? 'mineur' : 'majeur';
   }
   return age >= 18 ? 'majeur' : 'mineur';
 }

@@ -1,5 +1,6 @@
 package dev.sylvain.planning.domain;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -22,7 +23,13 @@ public class Animateur {
     private String id;
     private String prenom;
     private String nom;
+    /**
+     * Required when written; a response to a read-only caller carries it {@code null} (ADR 0099), and says
+     * who is a minor through {@link #getMineur()} instead.
+     */
+    @Schema(nullable = true)
     private LocalDate dateNaissance;
+
     private boolean manager;
     /** Contact address for échange notifications (issue #165); optional. */
     @Schema(nullable = true)
@@ -239,6 +246,19 @@ public class Animateur {
 
     public void setDateNaissance(LocalDate dateNaissance) {
         this.dateNaissance = dateNaissance;
+    }
+
+    /**
+     * Whether this animateur is a minor on the event's first day, the reference the RH contacts and the
+     * staffing check read too: what a lecteur, who receives no birth date, is shown instead. Derived, never
+     * stored, and never read by the application — {@code api.LecteurTokenMask} writes it into every
+     * response from the edition's timeslots, {@code null} while the edition has none (no bounds, no
+     * guess). This getter only declares the key.
+     */
+    @Schema(nullable = true, readOnly = true)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Boolean getMineur() {
+        return null;
     }
 
     /** Manages other animateurs; every animateur (manager or not) is paid. */
