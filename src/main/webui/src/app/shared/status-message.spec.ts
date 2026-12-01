@@ -37,4 +37,13 @@ describe('StatusMessage', () => {
     await fixture.whenStable();
     expect(paragraph()?.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('draws a warning with the warning icon', async () => {
+    fixture.componentRef.setInput('text', 'À vérifier');
+    fixture.componentRef.setInput('tone', 'warning');
+    await fixture.whenStable();
+    expect(paragraph()?.classList).toContain('status-message-warning');
+    expect(paragraph()?.querySelector('mat-icon')?.textContent?.trim()).toBe('warning_amber');
+    expect(paragraph()?.getAttribute('role')).toBe('status');
+  });
 });

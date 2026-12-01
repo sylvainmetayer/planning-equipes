@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { ReadingLink, ScoreSentence } from '../core/models';
 import { LearnMore } from './learn-more';
+import { StatusMessage } from './status-message';
 
 /** A piece of a sentence: plain words, or the words a link sits on. */
 export interface ReadingSegment {
@@ -50,18 +50,13 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
  */
 @Component({
   selector: 'app-lecture-score',
-  imports: [RouterLink, LearnMore, MatIconModule],
+  imports: [RouterLink, LearnMore, StatusMessage],
   template: `
     <div class="lecture-score" [attr.role]="hideHeading() ? null : 'region'" [attr.aria-labelledby]="hideHeading() ? null : headingId">
       @if (!hideHeading()) {
         <h2 class="lecture-score-titre" [id]="headingId" i18n="@@lectureScore.title">Lecture du score</h2>
       }
-      @if (retouche()) {
-        <p class="lecture-score-retouche" role="status">
-          <mat-icon aria-hidden="true">warning_amber</mat-icon>
-          <span i18n="@@lectureScore.retouche">Le planning a été retouché depuis cette analyse : ce qui suit peut ne plus être vrai. Actualisez l'analyse dans Diagnostic › Problèmes.</span>
-        </p>
-      }
+      <app-status-message [text]="retoucheNotice()" tone="warning" />
       @if (renderedSentences().length === 0) {
         <p class="lecture-score-vide" i18n="@@lectureScore.empty">Aucun calcul à lire.</p>
       } @else {
@@ -107,18 +102,7 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
       color: var(--mat-sys-error);
     }
     .lecture-score-attention {
-      color: var(--mat-sys-tertiary);
-    }
-    .lecture-score-retouche {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-      margin: 0 0 0.5rem;
       color: var(--color-notice);
-      font: var(--mat-sys-body-medium);
-    }
-    .lecture-score-retouche mat-icon {
-      flex-shrink: 0;
     }
     .lecture-score-note,
     .lecture-score-vide {
@@ -138,6 +122,12 @@ export class ScoreReadingPanel {
   readonly running = input(false);
   /** The seats were edited after the analysis this reading describes: said above it. */
   readonly retouche = input(false);
+
+  protected readonly retoucheNotice = computed(() =>
+    this.retouche()
+      ? $localize`:@@lectureScore.retouche:Le planning a été retouché depuis cette analyse : ce qui suit peut ne plus être vrai. Actualisez l'analyse dans Diagnostic › Problèmes.`
+      : '',
+  );
   /**
    * Drops the heading and the landmark, where the host already names the
    * reading — the Comparateur's `summary` — and a second name would only be

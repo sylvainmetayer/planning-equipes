@@ -77,6 +77,9 @@
      a notice: Material 3 has no success or warning role. Text colours. */
   --color-positive: light-dark(#1d6b2a, #8fd89a);
   --color-notice: light-dark(#8a5000, #f0b357);
+  /* The same amber as a ground (the warning snack bar) and the ink laid on it. */
+  --color-notice-container: light-dark(#ffe3bd, #4a2f00);
+  --color-on-notice-container: light-dark(#3b2400, #ffdfb0);
 
   /* Categorical palette of the game typologies (`styles/typologie-colors.css`):
      eight hues no one reads as "more" than the next, each ground with its ink. */

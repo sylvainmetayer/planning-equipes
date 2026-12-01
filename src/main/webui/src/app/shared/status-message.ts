@@ -43,7 +43,7 @@ export type StatusTone = 'error' | 'warning' | 'success' | 'info';
       color: var(--mat-sys-error);
     }
     .status-message-warning {
-      color: var(--mat-sys-tertiary);
+      color: var(--color-notice);
     }
     .status-message-success {
       color: var(--mat-sys-primary);
