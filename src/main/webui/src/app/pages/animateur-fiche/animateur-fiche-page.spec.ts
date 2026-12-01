@@ -352,6 +352,22 @@ describe('AnimateurFichePage', () => {
     expect(call.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('shows a number too long to dial as text, never as an empty link', async () => {
+    const base = profile();
+    api.profile.mockResolvedValue({
+      ...base,
+      animateur: { ...base.animateur, telephone: '12345678901234567890' },
+    });
+    await render();
+
+    expect(root().querySelector('.fiche-joindre a')).toBeNull();
+    expect(root().querySelector('.fiche-joindre')!.textContent).toContain('12345678901234567890');
+    const links = [...root().querySelectorAll('a')].filter((a) =>
+      a.textContent!.includes('12345678901234567890'),
+    );
+    expect(links).toEqual([]);
+  });
+
   it('carries the head of actions', async () => {
     api.profile.mockResolvedValue(profile());
     await render();

@@ -36,7 +36,11 @@
             <span i18n="@@responsable.contact.probleme">Un problème sur votre stand ?</span>
             @if (c.telephone; as tel) {
               <span i18n="@@responsable.contact.appelez">Appelez</span>
-              <a [href]="'tel:' + tel">{{ tel }}</a>
+              @if (telHref(tel); as appel) {
+                <a [href]="appel">{{ tel }}</a>
+              } @else {
+                <span>{{ tel }}</span>
+              }
             }
             @if (c.telephone && c.email) {
               <span aria-hidden="true">/</span>
@@ -57,7 +61,11 @@
           <mat-icon inline aria-hidden="true">support_agent</mat-icon>
           <span i18n="@@responsable.contact.erreur">Si c'est une erreur, contactez l'organisation :</span>
           @if (c.telephone; as tel) {
-            <a [href]="'tel:' + tel">{{ tel }}</a>
+            @if (telHref(tel); as appel) {
+              <a [href]="appel">{{ tel }}</a>
+            } @else {
+              <span>{{ tel }}</span>
+            }
           }
           @if (c.telephone && c.email) {
             <span aria-hidden="true">/</span>

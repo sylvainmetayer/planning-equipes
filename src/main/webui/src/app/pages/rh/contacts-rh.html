@@ -54,7 +54,11 @@
                       @if (ligne.contacts.urgenceNom || ligne.contacts.urgenceTelephone) {
                         {{ ligne.contacts.urgenceNom }}
                         @if (ligne.contacts.urgenceTelephone; as tel) {
-                          <a [href]="telHref(tel)">{{ tel }}</a>
+                          @if (telHref(tel); as appel) {
+                            <a [href]="appel">{{ tel }}</a>
+                          } @else {
+                            {{ tel }}
+                          }
                         }
                       } @else {
                         —
@@ -64,7 +68,11 @@
                       @if (hasRepresentative(ligne.contacts)) {
                         {{ ligne.contacts.representantNom }}
                         @if (ligne.contacts.representantTelephone; as tel) {
-                          <a [href]="telHref(tel)">{{ tel }}</a>
+                          @if (telHref(tel); as appel) {
+                            <a [href]="appel">{{ tel }}</a>
+                          } @else {
+                            {{ tel }}
+                          }
                         }
                       } @else if (ligne.mineur) {
                         <ng-container i18n="@@contacts.manquant">Non renseigné</ng-container>

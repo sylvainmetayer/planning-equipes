@@ -83,7 +83,11 @@
                 @if (ligne.animateur; as titulaire) {
                   <a [routerLink]="['/animateurs', titulaire.id]">{{ ligne.nom }}</a>
                   @if (titulaire.telephone; as tel) {
-                    · <a [href]="telHref(tel)">{{ tel }}</a>
+                    @if (telHref(tel); as appel) {
+                      · <a [href]="appel">{{ tel }}</a>
+                    } @else {
+                      · {{ tel }}
+                    }
                   }
                 } @else {
                   <a routerLink="/journee" [queryParams]="seatQuery(ligne.seat)" i18n="@@standFiche.aujourdhui.vide">Siège vide</a>
