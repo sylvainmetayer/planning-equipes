@@ -169,6 +169,12 @@
         }
       </button>
     }
+    @if (!poste.blocage) {
+      <button matButton type="button" class="jour-j-cible write-action" [disabled]="editingLocked()" (click)="addWalkIn(poste.posteId)">
+        <mat-icon>person_add</mat-icon>
+        <ng-container i18n="@@aujourdhui.ajouterPersonne">Ajouter une personne</ng-container>
+      </button>
+    }
     @if (enRecherche(poste.posteId)) {
       <mat-progress-bar mode="indeterminate" />
     }

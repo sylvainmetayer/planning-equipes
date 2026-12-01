@@ -13,7 +13,9 @@
 import { NotesSiegesApi } from '../../core/api/notes-sieges-api';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PostesApi } from '../../core/api/postes-api';
 import { AffichageMuralApi } from '../../core/api/affichage-mural-api';
@@ -147,6 +149,8 @@ describe('JourJPage', () => {
   };
   let reparations: { applyRepair: ReturnType<typeof vi.fn> };
   let notify: ReturnType<typeof vi.fn>;
+  let openFiche: ReturnType<typeof vi.fn>;
+  let ficheCreated = true;
 
   async function rendre(premierEtat: EtatJourJ, apresAbsence?: EtatJourJ): Promise<void> {
     const etats = apresAbsence
@@ -192,6 +196,7 @@ describe('JourJPage', () => {
     };
     reparations = { applyRepair: vi.fn(() => Promise.resolve(undefined)) };
     notify = vi.fn();
+    openFiche = vi.fn(() => ({ afterClosed: () => of(ficheCreated) }));
     const standsStore = signal<{ id: string; nom: string }[]>([]);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -215,6 +220,7 @@ describe('JourJPage', () => {
           },
         },
         { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
+        { provide: MatDialog, useValue: { open: openFiche } },
         { provide: NotificationService, useValue: { notify } },
         { provide: SolverJobService, useValue: { editingLocked: signal(false) } },
         { provide: ConfirmService, useValue: { ask: vi.fn(() => Promise.resolve(true)) } },
@@ -544,6 +550,54 @@ describe('JourJPage', () => {
 
     expect(reparations.applyRepair).toHaveBeenCalledWith('P2', 'A2');
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ variant: 'success' }));
+  });
+
+  it('adds a walk-in from a seat, then searches the candidates of that seat again', async () => {
+    ficheCreated = true;
+    await rendre(etat({ postesAPourvoir: [posteLibere] }));
+    await cliquer('Ajouter une personne');
+
+    expect(openFiche).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        data: expect.objectContaining({ animateur: null, competencesOuvertes: true }),
+      }),
+    );
+    expect(jourJ.etat).toHaveBeenCalledTimes(2);
+    expect(jourJ.suggestions).toHaveBeenCalledWith('P2');
+    expect(text()).toContain('Bruno Autonome');
+  });
+
+  it('loads the game categories and timeslots itself, so the walk-in form works on a direct arrival', () => {
+    expect(TestBed.inject(ReferenceDataStore).reload).toHaveBeenCalledWith([
+      'stands',
+      'typologies',
+      'creneaux',
+    ]);
+  });
+
+  it('names the seat in the form and confirms the creation', async () => {
+    ficheCreated = true;
+    await rendre(etat({ postesAPourvoir: [posteLibere] }));
+    await cliquer('Ajouter une personne');
+
+    expect(openFiche).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        data: expect.objectContaining({ pour: expect.stringContaining('Stand stratégie') }),
+      }),
+    );
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ variant: 'success' }));
+  });
+
+  it('searches nothing when the fiche form is dismissed', async () => {
+    ficheCreated = false;
+    await rendre(etat({ postesAPourvoir: [posteLibere] }));
+    await cliquer('Ajouter une personne');
+
+    expect(jourJ.etat).toHaveBeenCalledTimes(1);
+    expect(jourJ.suggestions).not.toHaveBeenCalled();
+    ficheCreated = true;
   });
 
   /** After a replacement: « Prévenir les N personnes », to them and nobody else. */
