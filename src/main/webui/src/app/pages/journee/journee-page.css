@@ -169,7 +169,12 @@ app-mini-mois {
 }
 
 .mini-mois-titre {
-  text-transform: capitalize;
+  display: inline-block;
+}
+
+/* Only the day's first letter: `capitalize` made « Jeudi 12 Août ». */
+.mini-mois-titre::first-letter {
+  text-transform: uppercase;
 }
 
 /* Unfolded over the page rather than pushing it down: it is a picker. */

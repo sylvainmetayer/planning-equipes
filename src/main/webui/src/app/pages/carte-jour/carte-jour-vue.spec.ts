@@ -323,7 +323,7 @@ describe('CarteJourView', () => {
     const entetes = Array.from(grille().querySelectorAll('thead th')).map((th) =>
       th.textContent!.trim(),
     );
-    expect(entetes).toEqual(['Lieu', 'Jour 1 — 2026-08-01', 'Jour 2 — 2026-08-02']);
+    expect(entetes).toEqual(['Lieu', 'Jour 1 — samedi 1 août', 'Jour 2 — dimanche 2 août']);
     expect(cellule('Place du Drapeau', 1).textContent!.trim()).toBe('1/1');
 
     cellule('Place du Drapeau', 1).click();

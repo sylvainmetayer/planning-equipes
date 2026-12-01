@@ -33,7 +33,7 @@ describe('planningDays', () => {
     ]);
 
     expect(jours.map((jour) => jour.key)).toEqual(['2026-08-01', '2026-08-02']);
-    expect(jours[0].title).toBe('Jour 1 — 2026-08-01');
+    expect(jours[0].title).toBe('Jour 1 — samedi 1 août');
   });
 
   it('keys a day without a date by its number, so it can still be selected', () => {

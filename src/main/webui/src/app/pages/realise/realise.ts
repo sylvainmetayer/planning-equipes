@@ -2,6 +2,7 @@
 // lines, the day columns and the footer of the shared planning grid, and the
 // words the cells and the detail say. Tested without rendering.
 
+import { longDayLabel } from '../../core/date-utils';
 import { GapCounts, RealisedCell, RealisedOutcome, RealisedVsPlanned } from '../../core/models';
 import { JourEvenement } from '../journee/journee';
 import { joursGrille } from '../planning-grille/jours-grille';
@@ -132,8 +133,8 @@ export function grilleRealise(report: RealisedVsPlanned): GrilleRealise {
       date: day.date,
       key: day.date,
       title: day.lateReference
-        ? $localize`:@@realise.jour.titreTardif:Jour ${index + 1}:numero: — ${day.date}:date: (référence tardive, non comptée)`
-        : $localize`:@@realise.jour.titre:Jour ${index + 1}:numero: — ${day.date}:date:`,
+        ? $localize`:@@realise.jour.titreTardif:Jour ${index + 1}:numero: — ${longDayLabel(day.date)}:date: (référence tardive, non comptée)`
+        : $localize`:@@realise.jour.titre:Jour ${index + 1}:numero: — ${longDayLabel(day.date)}:date:`,
     });
   });
   const colonnes = joursGrille(jours);

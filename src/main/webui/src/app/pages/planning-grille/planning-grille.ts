@@ -28,7 +28,7 @@ export interface JourGrille {
   label: string;
   /** Narrow weekday initial, empty on an undated plan. */
   initiale: string;
-  /** `Jour 5 — 2026-09-05`, for the header's title and the cells' labels. */
+  /** `Jour 5 — samedi 5 septembre`, for the header's title and the cells' labels. */
   titre: string;
   weekEnd: boolean;
   /** First column of a week band — never the first column of the grid. */

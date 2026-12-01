@@ -9,6 +9,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { longDayLabel } from '../../core/date-utils';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -521,7 +522,7 @@ function buildTimelineDay(
     jour,
     date,
     title: date
-      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${date}:date:`
+      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${longDayLabel(date)}:date:`
       : $localize`:@@calendarDay.dayTitle:Jour ${jour}:jour:`,
     amplitudeDebutMinutes,
     amplitudeMinutes: range,
