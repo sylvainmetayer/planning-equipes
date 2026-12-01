@@ -33,11 +33,11 @@ If the first candidates evaluated do not fit, "Search further" continues until i
 A storm, a breakdown: "Close stands now", on *Today*, closes the stands you tick at the current time, until the end of the day, with a reason you write. It is a gesture of the day itself, apart from the consigne, which targets every stand and a coming date.
 
 - The upcoming seats of these stands disappear from the planning, and the current timeslot is cut at the current time: what was held stays in the holders' names, as for an absence.
-- The people the closure frees stay free: they are listed under "Freed by the closure", with their phone number, and you place them by hand with the usual tools. Nothing is placed automatically.
+- The people the closure frees stay free: they are listed under "Freed by the closure", with their phone number, and you place them by hand with the usual tools. Nothing is placed automatically. The server keeps the list until the end of the day or until you reopen the stand: reloading the screen does not lose it.
 - "Reopen" puts the stand back in service for the rest of the day, without giving the seats back: the next solve, or a manual assignment, fills them.
 - The gesture is refused while a solve is running, and when a seat to close is locked — a frozen day included: unlock first. It asks for a confirmation, since the removed seats do not come back.
-- The next publication's e-mail says "modified hours" with your reason, for the days of the people concerned.
-- In *Realised vs planned*, these seats are removed seats, not absences: the stand's cell carries a "Stand closed" line with your reason, and nobody is counted absent.
+- The espace of each person concerned and the wall display say that the stand is closed from such an hour, with your reason, where they already say a consigne; the next publication's e-mail says "modified hours" with that reason. The PDF and the calendar do not say it yet.
+- In *Realised vs planned*, these seats are removed seats, not absences: the stand's cell is greyed "closed" in the grid and its detail carries a "Stand closed" line with your reason, and nobody is counted absent.
 
 ## Show the day on a television
 

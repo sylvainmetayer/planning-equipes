@@ -8,7 +8,7 @@ import dev.sylvain.planning.service.espace.SignalementAbsenceService;
 import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureOutcome;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest;
-import dev.sylvain.planning.service.espace.StandClosureService.StandClosure;
+import dev.sylvain.planning.service.espace.StandClosureService.ClosureState;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -25,7 +25,6 @@ import jakarta.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -159,11 +158,11 @@ public class JourJResource {
         return new AnnulationAbsence(jourJService.cancelAbsence(animateurId, jour(date), creneauId));
     }
 
-    /** The stands closed for the rest of today, as « Fermer maintenant » wrote them. */
+    /** The stands closed for the rest of today, as « Fermer maintenant » wrote them, and who they freed. */
     @GET
     @Path("/fermetures")
-    public List<StandClosure> closures() {
-        return closureService.listClosures();
+    public ClosureState closures() {
+        return closureService.listState();
     }
 
     /**

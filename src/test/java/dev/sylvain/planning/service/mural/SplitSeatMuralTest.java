@@ -72,6 +72,7 @@ class SplitSeatMuralTest {
                         plan.getPostes(),
                         null,
                         null,
+                        List.of(),
                         fixture.publishedBefore().getPostes(),
                         0,
                         "5.1.0"),

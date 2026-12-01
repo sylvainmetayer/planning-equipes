@@ -221,6 +221,12 @@
       <span i18n="@@espace.planning.consigne">Horaires modifiés le {{ consigne.date | date: 'EEEE d MMMM' }} : {{ consigne.motif }} (fermé de {{ consigne.bande }})</span>
     </output>
   }
+  @for (fermeture of fermetures(); track fermeture.date + fermeture.standName) {
+    <output class="espace-consigne">
+      <mat-icon inline>storefront</mat-icon>
+      <span i18n="@@espace.planning.fermeture">Horaires modifiés le {{ fermeture.date | date: 'EEEE d MMMM' }} : {{ fermeture.standName }} fermé dès {{ fermeture.since }}{{ fermeture.motif }}</span>
+    </output>
+  }
 
     <!--
       Ce que l'organisation m'a envoyé : « communiqué le » seulement quand le

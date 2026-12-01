@@ -48,13 +48,29 @@ const RAPPORT: RealisedVsPlanned = {
     },
   ],
   cells: [
-    { standId: 'cirque', standNom: 'Cirque', date: '2026-07-11', counts: ABSENCE },
-    { standId: 'cirque', standNom: 'Cirque', date: '2026-07-12', counts: counts() },
+    {
+      standId: 'cirque',
+      standNom: 'Cirque',
+      date: '2026-07-11',
+      counts: ABSENCE,
+      closed: false,
+      closureReason: null,
+    },
+    {
+      standId: 'cirque',
+      standNom: 'Cirque',
+      date: '2026-07-12',
+      counts: counts(),
+      closed: true,
+      closureReason: 'Orage',
+    },
     {
       standId: 'polyvalent',
       standNom: 'Polyvalent',
       date: '2026-07-12',
       counts: counts({ emptySeats: 1 }),
+      closed: false,
+      closureReason: null,
     },
   ],
   // The late day is summed nowhere: Polyvalent, drawn on it alone, has no total.
@@ -90,7 +106,9 @@ describe('grilleRealise', () => {
     expect(polyvalent.cases[1].classe).toBe('realise-vide realise-tardif');
     expect(polyvalent.cases[1].libelle).toContain('non comptée');
     expect(polyvalent.synthese['vides']?.texte).toBe('0');
-    expect(grille.lignes[0].cases[1].classe).toBe('realise-tenu realise-tardif');
+    // A stand closed for the day is told apart from one held as published.
+    expect(grille.lignes[0].cases[1].classe).toBe('realise-ferme realise-tardif');
+    expect(grille.lignes[0].cases[1].libelle).toContain('stand fermé');
   });
 
   it('totals the absences over the published seats of each counted day in its footer', () => {

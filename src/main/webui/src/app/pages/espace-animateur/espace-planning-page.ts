@@ -292,6 +292,16 @@ export class EspacePlanningPage {
     })),
   );
 
+  /** One line per stand of this person's planning closed from the Aujourd'hui screen, with its reason. */
+  protected readonly fermetures = computed(() =>
+    (this.espace.view()?.closures ?? []).map((fermeture) => ({
+      date: fermeture.date,
+      standName: fermeture.standName,
+      since: fermeture.since.slice(0, 5),
+      motif: fermeture.reason ? ` — ${fermeture.reason}` : '',
+    })),
+  );
+
   /* --------- « J'ai lu et je serai là » (issue #293) ---------- */
 
   protected readonly confirmationEnCours = signal(false);

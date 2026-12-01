@@ -31,6 +31,7 @@ function view(): EspaceAnimateurView {
     foireFermeLe: null,
     abonnementToken: 'abo-1',
     consignes: [],
+    closures: [],
     pauses: [],
     changements: [],
     changementsLe: null,

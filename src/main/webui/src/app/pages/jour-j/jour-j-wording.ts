@@ -184,6 +184,12 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
   return { actifs, calme };
 }
 
+/** « 15 h 00 » from `15:00` or `15:00:00`: the interface's own way to say an hour. */
+export function timeInWords(time: string): string {
+  const [h, m] = time.split(':');
+  return $localize`:@@aujourdhui.heure:${h}:h: h ${m}:m:`;
+}
+
 /**
  * « mardi 10 août, 15 h 00 »: the server's day and hour in words, the clock
  * the whole screen is read against — never the phone's.

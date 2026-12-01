@@ -377,6 +377,28 @@ class AffichageMuralViewBuilderTest {
         }
     }
 
+    /** The stands closed from the Aujourd'hui screen travel to the wall display as they are. */
+    @Test
+    void theStandClosuresOfTheDayReachTheView() {
+        Inputs avec = new Inputs(
+                "Année 2026",
+                "TV",
+                JOUR.atTime(10, 0),
+                JOUR,
+                List.of(),
+                List.of(),
+                null,
+                null,
+                List.of(new AffichageMuralView.MuralClosure("Stand 07", LocalTime.of(15, 0), "Orage")),
+                null,
+                0,
+                "5.1.0");
+
+        assertThat(AffichageMuralViewBuilder.build(avec, Settings.wholeEdition(false))
+                        .closures())
+                .containsExactly(new AffichageMuralView.MuralClosure("Stand 07", LocalTime.of(15, 0), "Orage"));
+    }
+
     /** « Jusqu'à minuit » is the consigne's own null end, and travels as such. */
     @Test
     void aConsigneUntilMidnightTravelsWithoutAnEnd() {
@@ -425,6 +447,7 @@ class AffichageMuralViewBuilderTest {
                 postes,
                 pauses,
                 consigne,
+                List.of(),
                 published,
                 unpublishedChanges,
                 "5.1.0");

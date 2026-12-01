@@ -162,13 +162,21 @@
       }
     }
 
-    @if (!impression() && (view.consigne || view.alerts.length > 0)) {
+    @if (!impression() && (view.consigne || view.closures.length > 0 || view.alerts.length > 0)) {
       <footer class="mural-bandeau" aria-label="Alertes" i18n-aria-label="@@mural.alertes">
         @if (view.consigne; as consigne) {
           <p class="mural-consigne">
             <span i18n="@@mural.consigne">Consigne : tous les stands fermés {{ hhmm(consigne.closedFrom) }}–{{ hhmm(consigne.closedUntil) }}</span>
             @if (consigne.motif) {
               — {{ consigne.motif }}
+            }
+          </p>
+        }
+        @for (fermeture of view.closures; track fermeture.standNom) {
+          <p class="mural-consigne">
+            <span i18n="@@mural.fermeture">{{ fermeture.standNom }} fermé dès {{ hhmm(fermeture.since) }}</span>
+            @if (fermeture.reason) {
+              — {{ fermeture.reason }}
             }
           </p>
         }

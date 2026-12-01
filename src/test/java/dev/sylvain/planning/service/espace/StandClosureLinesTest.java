@@ -52,4 +52,45 @@ class StandClosureLinesTest {
         assertThat(StandClosureService.closureLines(List.of(stand), List.of(JOUR)))
                 .containsExactly("mercredi 08/07 : horaires modifiés — Stand 07 fermé dès 15h05");
     }
+
+    /** The espace names a closure only on a stand the person holds a seat on, and on the day they hold it. */
+    @Test
+    void theEspaceSaysItOnlyForTheStandsAndDaysOfThePerson() {
+        Stand mine = stand("S1", "Stand 07", PlageStand.fermeture(1L, JOUR, LocalTime.of(15, 0), null, "Orage"));
+        Stand other = stand("S2", "Stand 08", PlageStand.fermeture(2L, JOUR, LocalTime.of(15, 0), null, "Orage"));
+        var seat = new EspaceAnimateurService.PosteAnimateurView(
+                1L,
+                JOUR,
+                LocalTime.of(14, 0),
+                LocalTime.of(18, 0),
+                "S1",
+                "Stand 07",
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                null);
+        var otherDay = new EspaceAnimateurService.PosteAnimateurView(
+                2L,
+                JOUR.plusDays(1),
+                LocalTime.of(14, 0),
+                LocalTime.of(18, 0),
+                "S1",
+                "Stand 07",
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                null);
+
+        assertThat(EspaceAnimateurService.closuresOf(List.of(seat, otherDay), List.of(mine, other)))
+                .singleElement()
+                .satisfies(closure -> {
+                    assertThat(closure.standName()).isEqualTo("Stand 07");
+                    assertThat(closure.since()).isEqualTo(LocalTime.of(15, 0));
+                    assertThat(closure.reason()).isEqualTo("Orage");
+                });
+    }
 }

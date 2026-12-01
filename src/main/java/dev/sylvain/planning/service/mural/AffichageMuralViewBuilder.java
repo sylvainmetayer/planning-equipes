@@ -121,6 +121,7 @@ public final class AffichageMuralViewBuilder {
             List<PosteAffectation> postes,
             RapportPauses pauses,
             ConsigneEdition consigne,
+            List<AffichageMuralView.MuralClosure> closures,
             List<PosteAffectation> published,
             int unpublishedChanges,
             String version) {}
@@ -166,6 +167,7 @@ public final class AffichageMuralViewBuilder {
                 consigne == null
                         ? null
                         : new MuralConsigne(consigne.fermetureDebut(), consigne.fermetureFin(), consigne.motif()),
+                inputs.closures() == null ? List.of() : inputs.closures(),
                 inputs.unpublishedChanges(),
                 inputs.version());
     }

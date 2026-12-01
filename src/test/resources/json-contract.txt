@@ -965,6 +965,8 @@ service.analyse.RealisedVsPlanned$PreviousEdition.event
 service.analyse.RealisedVsPlanned$PreviousEdition.firstDay
 service.analyse.RealisedVsPlanned$PreviousEdition.frozenAt
 service.analyse.RealisedVsPlanned$PreviousEdition.lastDay
+service.analyse.RealisedVsPlanned$RealisedCell.closed
+service.analyse.RealisedVsPlanned$RealisedCell.closureReason
 service.analyse.RealisedVsPlanned$RealisedCell.counts
 service.analyse.RealisedVsPlanned$RealisedCell.date
 service.analyse.RealisedVsPlanned$RealisedCell.standId
@@ -1641,6 +1643,7 @@ service.espace.EspaceAnimateurService$EspaceAnimateurView.abonnementToken
 service.espace.EspaceAnimateurService$EspaceAnimateurView.animateurId
 service.espace.EspaceAnimateurService$EspaceAnimateurView.changements
 service.espace.EspaceAnimateurService$EspaceAnimateurView.changementsLe
+service.espace.EspaceAnimateurService$EspaceAnimateurView.closures
 service.espace.EspaceAnimateurService$EspaceAnimateurView.collecteFermeLe
 service.espace.EspaceAnimateurService$EspaceAnimateurView.collecteOuverte
 service.espace.EspaceAnimateurService$EspaceAnimateurView.collegues
@@ -1683,6 +1686,10 @@ service.espace.EspaceAnimateurService$PosteAnimateurView.standId
 service.espace.EspaceAnimateurService$PosteAnimateurView.standNom
 service.espace.EspaceAnimateurService$PosteAnimateurView.typologieId
 service.espace.EspaceAnimateurService$PosteAnimateurView.typologieLibelle
+service.espace.EspaceAnimateurService$StandClosureEspaceView.date
+service.espace.EspaceAnimateurService$StandClosureEspaceView.reason
+service.espace.EspaceAnimateurService$StandClosureEspaceView.since
+service.espace.EspaceAnimateurService$StandClosureEspaceView.standName
 service.espace.EspaceAnimateurService$SuggestionEchangeView.animateurId
 service.espace.EspaceAnimateurService$SuggestionEchangeView.creneauCibleId
 service.espace.EspaceAnimateurService$SuggestionEchangeView.dateCible
@@ -1817,6 +1824,8 @@ service.espace.StandClosureService$ClosureOutcome.since
 service.espace.StandClosureService$ClosureOutcome.stands
 service.espace.StandClosureService$ClosureRequest.reason
 service.espace.StandClosureService$ClosureRequest.standIds
+service.espace.StandClosureService$ClosureState.closures
+service.espace.StandClosureService$ClosureState.freed
 service.espace.StandClosureService$FreedPerson.animateurId
 service.espace.StandClosureService$FreedPerson.displayName
 service.espace.StandClosureService$FreedPerson.phone
@@ -1931,6 +1940,9 @@ service.mural.AffichageMuralView$MuralAlert.nom
 service.mural.AffichageMuralView$MuralAlert.standNom
 service.mural.AffichageMuralView$MuralAlert.start
 service.mural.AffichageMuralView$MuralAlert.type
+service.mural.AffichageMuralView$MuralClosure.reason
+service.mural.AffichageMuralView$MuralClosure.since
+service.mural.AffichageMuralView$MuralClosure.standNom
 service.mural.AffichageMuralView$MuralConsigne.closedFrom
 service.mural.AffichageMuralView$MuralConsigne.closedUntil
 service.mural.AffichageMuralView$MuralConsigne.motif
@@ -1945,6 +1957,7 @@ service.mural.AffichageMuralView$MuralStand.standId
 service.mural.AffichageMuralView$MuralStand.standNom
 service.mural.AffichageMuralView$MuralStand.vacations
 service.mural.AffichageMuralView.alerts
+service.mural.AffichageMuralView.closures
 service.mural.AffichageMuralView.consigne
 service.mural.AffichageMuralView.edition
 service.mural.AffichageMuralView.jour

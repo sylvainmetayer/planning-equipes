@@ -74,7 +74,25 @@ public record RealisedVsPlanned(
             boolean lateReference) {}
 
     /** The gap of one stand on one day. */
-    public record RealisedCell(String standId, String standNom, LocalDate date, GapCounts counts) {}
+    public record RealisedCell(
+            String standId,
+            String standNom,
+            LocalDate date,
+            GapCounts counts,
+            boolean closed,
+            @Schema(nullable = true) String closureReason) {
+
+        /** The cell of a stand nobody closed that day. */
+        public RealisedCell(String standId, String standNom, LocalDate date, GapCounts counts) {
+            this(standId, standNom, date, counts, false, null);
+        }
+    }
+
+    /** The same report, its cells marked where a stand was closed for the day. */
+    public RealisedVsPlanned withCells(List<RealisedCell> newCells) {
+        return new RealisedVsPlanned(
+                referenceAvailable, nature, frozenPast, today, days, newCells, byStand, byDay, byTypologie, event);
+    }
 
     /**
      * A total over several cells.

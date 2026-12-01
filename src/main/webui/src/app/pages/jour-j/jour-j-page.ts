@@ -31,7 +31,7 @@ import { ReferenceDataStore } from '../../core/reference-data.store';
 import { RequiredFields } from '../../core/required-fields';
 import {
   AbsenceJourJ,
-  ClosureOutcome,
+  FreedPerson,
   EtatJourJ,
   PosteAPourvoir,
   SuggestionsReparation,
@@ -56,6 +56,7 @@ import {
   dayHeader,
   mergeSuggestions,
   dateLongue,
+  timeInWords,
   nextBatch,
   nomDuCandidat,
   nonPublieLibelle,
@@ -260,15 +261,19 @@ export class JourJPage implements OnInit {
   /** The stands ticked for the next closure. */
   protected readonly standsCoches = signal<ReadonlySet<string>>(new Set());
   protected readonly raisonFermeture = signal('');
+  /** What is typed to narrow the list of stands, by name. */
+  protected readonly filtreStands = signal('');
+  protected readonly heure = timeInWords;
   protected readonly closureInProgress = signal(false);
   /** Who the last closure freed: kept on screen until the next one, to be called and placed. */
-  protected readonly liberes = signal<ClosureOutcome | null>(null);
+  protected readonly liberes = signal<FreedPerson[]>([]);
   /** The stands still open for the rest of the day, by name. */
   protected readonly standsFermables = computed(() => {
     const fermes = new Set(this.fermetures().map((fermeture) => fermeture.standId));
     return this.referenceData
       .stands()
       .filter((stand) => !fermes.has(stand.id))
+      .filter((stand) => matchesFilter(stand.nom, this.filtreStands()))
       .map((stand) => ({ id: stand.id, nom: stand.nom }))
       .sort((a, b) => a.nom.localeCompare(b.nom));
   });
@@ -307,7 +312,10 @@ export class JourJPage implements OnInit {
     }
     const standIds = [...this.standsCoches()];
     const ok = await this.confirm.ask({
-      title: $localize`:@@aujourdhui.fermer.confirmationTitre:Fermer ${standIds.length}:count: stand(s) maintenant ?`,
+      title:
+        standIds.length === 1
+          ? $localize`:@@aujourdhui.fermer.confirmationTitre.un:Fermer 1 stand maintenant ?`
+          : $localize`:@@aujourdhui.fermer.confirmationTitre:Fermer ${standIds.length}:count: stands maintenant ?`,
       message: $localize`:@@aujourdhui.fermer.confirmation:Les sièges à venir de ces stands disparaissent du planning, et rouvrir un stand ne les rend pas. Le créneau en cours est coupé à l'heure ; ce qui a été tenu reste au nom de ses titulaires.`,
       confirmLabel: $localize`:@@aujourdhui.fermer.envoyer:Fermer maintenant`,
     });
@@ -320,11 +328,10 @@ export class JourJPage implements OnInit {
       const retires = issue.stands.reduce((somme, stand) => somme + stand.seatsRemoved, 0);
       const coupes = issue.stands.reduce((somme, stand) => somme + stand.seatsCut, 0);
       this.notifications.notify({
-        title: $localize`:@@aujourdhui.fermer.fait:${issue.stands.length}:count: stand(s) fermé(s) à ${issue.since}:heure:`,
-        message: $localize`:@@aujourdhui.fermer.detail:${retires}:retires: siège(s) retiré(s), ${coupes}:coupes: coupé(s) à l'heure.`,
+        title: closedTitle(issue.stands.length, this.heure(issue.since)),
+        message: closedDetail(retires, coupes),
         variant: 'success',
       });
-      this.liberes.set(issue);
       this.standsCoches.set(new Set());
       this.raisonFermeture.set('');
       await Promise.all([this.referenceData.reload(['stands']), this.recharger()]);
@@ -359,6 +366,8 @@ export class JourJPage implements OnInit {
   }
 
   ngOnInit(): void {
+    // The card lists the stands itself: arriving here by an address must not depend on another page.
+    void this.referenceData.reload(['stands']);
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.jourDemande.set(params.get('date'));
       void this.recharger();
@@ -370,7 +379,9 @@ export class JourJPage implements OnInit {
     this.erreur.set('');
     try {
       this.etat.set(await this.jourJ.etat(this.jourDemande() ?? undefined));
-      this.fermetures.set(await this.jourJ.fermetures());
+      const fermetures = await this.jourJ.fermetures();
+      this.fermetures.set(fermetures.closures);
+      this.liberes.set(fermetures.freed);
     } catch (error) {
       this.erreur.set(messageDe(error));
     } finally {
@@ -738,6 +749,36 @@ export class JourJPage implements OnInit {
       this.notifyBusy.set(false);
     }
   }
+}
+
+/** « 2 stands fermés à 15 h 00 »: a real plural, not « stand(s) ». */
+function closedTitle(count: number, heure: string): string {
+  return count === 1
+    ? $localize`:@@aujourdhui.fermer.fait.un:1 stand fermé à ${heure}:heure:`
+    : $localize`:@@aujourdhui.fermer.fait:${count}:count: stands fermés à ${heure}:heure:`;
+}
+
+/** « 3 sièges retirés, 1 coupé à l'heure. » */
+function closedDetail(removed: number, cut: number): string {
+  const retires =
+    removed === 1
+      ? $localize`:@@aujourdhui.fermer.retire.un:1 siège retiré`
+      : $localize`:@@aujourdhui.fermer.retire:${removed}:count: sièges retirés`;
+  const coupes =
+    cut === 1
+      ? $localize`:@@aujourdhui.fermer.coupe.un:1 coupé à l'heure`
+      : $localize`:@@aujourdhui.fermer.coupe:${cut}:count: coupés à l'heure`;
+  return `${retires}, ${coupes}.`;
+}
+
+/** Whether a name holds what is typed, ignoring case and accents. */
+function matchesFilter(name: string, typed: string): boolean {
+  const fold = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  return fold(name).includes(fold(typed.trim()));
 }
 
 /** The readable half of whatever `ApiService` rejected with. */

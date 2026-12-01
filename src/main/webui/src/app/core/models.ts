@@ -3484,6 +3484,7 @@ export interface EspaceAnimateurView {
    * every stand was shut on and why, said on the day card and above it.
    */
   consignes: ConsigneEspaceView[];
+  closures: StandClosureEspaceView[];
   /**
    * Name of the edition this planning belongs to (issue #608), `null` when the
    * server cannot resolve it. Somebody who came back from one year to the next
@@ -5017,6 +5018,12 @@ export interface ClosureOutcome {
   freed: FreedPerson[];
 }
 
+/** The closures of today and, kept by the server, who they freed. */
+export interface ClosureState {
+  closures: StandClosure[];
+  freed: FreedPerson[];
+}
+
 /** What « Fermer maintenant » sends. */
 export interface ClosureRequest {
   standIds: string[];
@@ -5716,6 +5723,9 @@ export interface RealisedCell {
   standNom: string;
   date: string;
   counts: GapCounts;
+  /** The stand was closed for the rest of that day (« Fermer maintenant »). */
+  closed: boolean;
+  closureReason: string | null;
 }
 
 /** A total over several cells: a stand id, a date or a game category id. */
@@ -5989,6 +5999,14 @@ export interface ConsigneEspaceView {
   motif: string;
 }
 
+/** A stand of this person's planning closed for the rest of a day from the Aujourd'hui screen. */
+export interface StandClosureEspaceView {
+  date: string;
+  standName: string;
+  since: string;
+  reason: string | null;
+}
+
 /** The consigne of the day the Jour J screen looks at. */
 export interface ConsigneJourJ {
   fermetureDebut: string;
@@ -6180,6 +6198,13 @@ export interface MuralAlert {
   nom: string | null;
 }
 
+/** A stand closed from a minute to the end of the day, and why. */
+export interface MuralClosure {
+  standNom: string;
+  since: string;
+  reason: string | null;
+}
+
 export interface MuralConsigne {
   closedFrom: string;
   /** `null` for a band running until midnight. */
@@ -6197,6 +6222,7 @@ export interface AffichageMuralView {
   stands: MuralStand[];
   alerts: MuralAlert[];
   consigne: MuralConsigne | null;
+  closures: MuralClosure[];
   /**
    * People whose schedule differs from the published plan: « peut différer de
    * celui envoyé » is said only when this is not zero, with the number.

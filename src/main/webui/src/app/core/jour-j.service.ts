@@ -16,7 +16,7 @@ import {
   ConfigurationSignalements,
   EtatJourJ,
   RapportPublication,
-  StandClosure,
+  ClosureState,
   SuggestionsReparation,
 } from './models';
 import { ApiService } from './api.service';
@@ -87,9 +87,9 @@ export class JourJService {
     });
   }
 
-  /** The stands closed from the screen for the rest of today. */
-  fermetures(): Promise<StandClosure[]> {
-    return this.api.get<StandClosure[]>('/api/jour-j/fermetures');
+  /** The stands closed from the screen for the rest of today, and who they freed. */
+  fermetures(): Promise<ClosureState> {
+    return this.api.get<ClosureState>('/api/jour-j/fermetures');
   }
 
   /**

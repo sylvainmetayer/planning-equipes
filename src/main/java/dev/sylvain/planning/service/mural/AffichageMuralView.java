@@ -30,6 +30,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *                     within the hour. The holes the published plan already
  *                     had stay in the tiles, faded, never in the band
  * @param consigne     the consigne of the day, {@code null} when none
+ * @param closures     the stands closed for the rest of the day from the Aujourd'hui screen
  * @param unpublishedChanges people whose schedule differs from the published
  *                     plan: the screen says « peut différer de celui envoyé »
  *                     only when this is not zero, with the number
@@ -46,6 +47,7 @@ public record AffichageMuralView(
         List<MuralStand> stands,
         List<MuralAlert> alerts,
         @Schema(nullable = true) MuralConsigne consigne,
+        List<MuralClosure> closures,
         int unpublishedChanges,
         String version) {
 
@@ -108,4 +110,10 @@ public record AffichageMuralView(
             LocalTime closedFrom,
             @Schema(nullable = true) LocalTime closedUntil,
             @Schema(nullable = true) String motif) {}
+
+    /** A stand closed from a minute to the end of the day, and why. */
+    public record MuralClosure(
+            String standNom,
+            LocalTime since,
+            @Schema(nullable = true) String reason) {}
 }

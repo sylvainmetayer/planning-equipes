@@ -155,7 +155,7 @@ describe('JourJPage', () => {
       marquerAbsent: vi.fn(() => Promise.resolve(marquee())),
       annulerAbsence: vi.fn(() => Promise.resolve(undefined)),
       suggestions: vi.fn(() => Promise.resolve(suggestions())),
-      fermetures: vi.fn(() => Promise.resolve([])),
+      fermetures: vi.fn(() => Promise.resolve({ closures: [], freed: [] })),
       fermer: vi.fn(() =>
         Promise.resolve({
           date: '2026-07-08',
@@ -186,6 +186,7 @@ describe('JourJPage', () => {
     };
     reparations = { applyRepair: vi.fn(() => Promise.resolve(undefined)) };
     notify = vi.fn();
+    const standsStore = signal<{ id: string; nom: string }[]>([]);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -196,11 +197,15 @@ describe('JourJPage', () => {
         {
           provide: ReferenceDataStore,
           useValue: {
-            stands: signal([
-              { id: 'S1', nom: 'Stand 07' },
-              { id: 'S2', nom: 'Stand 08' },
-            ]),
-            reload: vi.fn(() => Promise.resolve()),
+            stands: standsStore,
+            // Empty on arrival, as after an address or a refresh: the page has to ask for them.
+            reload: vi.fn(() => {
+              standsStore.set([
+                { id: 'S1', nom: 'Stand 07' },
+                { id: 'S2', nom: 'Stand 08' },
+              ]);
+              return Promise.resolve();
+            }),
           },
         },
         { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
@@ -791,6 +796,17 @@ describe('JourJPage', () => {
     expect(text()).toContain('1 retard annoncé');
   });
 
+  it('lists the stands itself on arrival, narrowed by what is typed', async () => {
+    expect(racine().querySelectorAll('mat-checkbox').length).toBe(2);
+    const champ = racine().querySelector('input[name="filtre-stands"]') as HTMLInputElement;
+    champ.value = '08';
+    champ.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(racine().querySelectorAll('mat-checkbox').length).toBe(1);
+    expect(text()).toContain('Stand 08');
+  });
+
   // « Fermer maintenant »: a storm at 15:00 — the stands, a reason, and who is left free.
   it('closes the ticked stands from now and lists who they freed, with a phone to call', async () => {
     // Sent incomplete: the button stays live and names what is missing.
@@ -806,6 +822,18 @@ describe('JourJPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
+    // The server keeps the list: the reload that follows the closure brings it back.
+    jourJ.fermetures.mockResolvedValue({
+      closures: [{ standId: 'S1', standName: 'Stand 07', since: '15:00', reason: 'Orage' }],
+      freed: [
+        {
+          animateurId: 'A9',
+          displayName: 'Dora Libre',
+          phone: '06 00 00 00 09',
+          standNames: ['Stand 07'],
+        },
+      ],
+    });
     await cliquer('Fermer maintenant');
 
     expect(jourJ.fermer).toHaveBeenCalledWith(['S1'], 'Orage');
@@ -817,13 +845,16 @@ describe('JourJPage', () => {
   });
 
   it('reopens a stand closed from here', async () => {
-    jourJ.fermetures.mockResolvedValue([
-      { standId: 'S1', standName: 'Stand 07', since: '15:00', reason: 'Orage' },
-    ]);
+    jourJ.fermetures.mockResolvedValue({
+      closures: [{ standId: 'S1', standName: 'Stand 07', since: '15:00:00', reason: 'Orage' }],
+      freed: [],
+    });
     await fixture.componentInstance['recharger']();
     fixture.detectChanges();
     expect(text()).toContain('Fermés pour la suite de la journée');
     expect(text()).toContain('Orage');
+    expect(text()).toContain('depuis 15 h 00');
+    expect(text()).not.toContain('15:00:00');
 
     await cliquer('Rouvrir');
 

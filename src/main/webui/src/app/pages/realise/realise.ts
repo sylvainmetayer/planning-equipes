@@ -163,14 +163,18 @@ export function grilleRealise(report: RealisedVsPlanned): GrilleRealise {
       if (cellule === null) {
         return { classe: 'realise-sans', libelle: '', active: false };
       }
-      const libelle = libelleCase(stand.nom, colonnes[index], cellule.counts);
+      const base = libelleCase(stand.nom, colonnes[index], cellule.counts);
+      const libelle = cellule.closed
+        ? $localize`:@@realise.case.libelleFerme:${base}:case: (stand fermé)`
+        : base;
+      const etat = cellule.closed ? 'realise-ferme' : etatCase(cellule.counts);
       return tardifs.has(cellule.date)
         ? {
-            classe: `${etatCase(cellule.counts)} realise-tardif`,
+            classe: `${etat} realise-tardif`,
             libelle: $localize`:@@realise.case.libelleTardif:${libelle}:case: (référence tardive, non comptée)`,
             active: true,
           }
-        : { classe: etatCase(cellule.counts), libelle, active: true };
+        : { classe: etat, libelle, active: true };
     });
     return {
       id: stand.id,

@@ -84,6 +84,7 @@
 }
 
 .realise-retire,
+.realise-ferme,
 .realise-ajoute {
   background: var(--mat-sys-surface-container-high);
   color: var(--mat-sys-on-surface-variant);
