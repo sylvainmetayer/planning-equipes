@@ -101,7 +101,7 @@
             <ng-container i18n="@@accueil.aTraiter.titre">À traiter aujourd'hui</ng-container>
           }
           @if (aTraiterFolded()) {
-            <span class="accueil-a-traiter-nombre">({{ today().length }})</span>
+            <span class="accueil-a-traiter-nombre">({{ today().length + (fil()?.visibleCount() ?? 0) }})</span>
           }
         </button>
       </h2>
