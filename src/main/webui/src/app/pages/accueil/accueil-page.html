@@ -162,7 +162,7 @@
               </div>
               <p class="accueil-detail">{{ ligne.detail }}</p>
               @if (ligne.lecture?.length) {
-                <app-lecture-score class="accueil-lecture" [sentences]="ligne.lecture" [hideHeading]="true" />
+                <app-lecture-score class="accueil-lecture" [sentences]="ligne.lecture" [retouche]="ligne.retouche ?? false" [hideHeading]="true" />
               }
             </div>
             @if (ligne.lien; as lien) {

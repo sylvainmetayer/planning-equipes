@@ -356,6 +356,7 @@ describe('SolverPage', () => {
       plancherSoft: null,
       pivotEcarts: [],
       lecture: [phrase(texte)],
+      planChangedSince: false,
     };
   }
 

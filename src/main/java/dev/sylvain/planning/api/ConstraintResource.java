@@ -122,7 +122,8 @@ public class ConstraintResource {
                 analysis == null ? null : analysis.diagnostic().plancherMedium(),
                 analysis == null ? null : analysis.diagnostic().plancherSoft(),
                 analysis == null ? List.of() : analysis.diagnostic().pivotEcarts(),
-                analysis == null ? List.of() : analysis.diagnostic().lecture());
+                analysis == null ? List.of() : analysis.diagnostic().lecture(),
+                analysisStore.planChangedSince(analysis));
     }
 
     /**
@@ -429,6 +430,9 @@ public class ConstraintResource {
      *                  (see {@code ScoreReading}) — what the Diagnostic and the
      *                  Solveur page show above the tables. Empty until
      *                  something has been analysed
+     * @param planChangedSince true when the seats changed (hand edit, swap,
+     *                  restore) after this analysis: its sentences then
+     *                  describe a plan that is no longer the one in place
      */
     public record ConstraintsView(
             @Schema(nullable = true) Instant analysedAt,
@@ -442,5 +446,6 @@ public class ConstraintResource {
             @Schema(nullable = true) Integer plancherMedium,
             @Schema(nullable = true) Integer plancherSoft,
             List<PivotEcarts.Cellule> pivotEcarts,
-            List<ScoreReading.ScoreSentence> lecture) {}
+            List<ScoreReading.ScoreSentence> lecture,
+            boolean planChangedSince) {}
 }

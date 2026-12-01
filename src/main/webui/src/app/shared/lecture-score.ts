@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { ReadingLink, ScoreSentence } from '../core/models';
 import { LearnMore } from './learn-more';
@@ -49,11 +50,17 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
  */
 @Component({
   selector: 'app-lecture-score',
-  imports: [RouterLink, LearnMore],
+  imports: [RouterLink, LearnMore, MatIconModule],
   template: `
     <div class="lecture-score" [attr.role]="hideHeading() ? null : 'region'" [attr.aria-labelledby]="hideHeading() ? null : headingId">
       @if (!hideHeading()) {
         <h2 class="lecture-score-titre" [id]="headingId" i18n="@@lectureScore.title">Lecture du score</h2>
+      }
+      @if (retouche()) {
+        <p class="lecture-score-retouche" role="status">
+          <mat-icon aria-hidden="true">warning_amber</mat-icon>
+          <span i18n="@@lectureScore.retouche">Le planning a été retouché depuis cette analyse : ce qui suit peut ne plus être vrai. Actualisez l'analyse dans Diagnostic › Problèmes.</span>
+        </p>
       }
       @if (renderedSentences().length === 0) {
         <p class="lecture-score-vide" i18n="@@lectureScore.empty">Aucun calcul à lire.</p>
@@ -102,6 +109,17 @@ export function segmentsOf(sentence: ScoreSentence): ReadingSegment[] {
     .lecture-score-attention {
       color: var(--mat-sys-tertiary);
     }
+    .lecture-score-retouche {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 0 0 0.5rem;
+      color: var(--color-notice);
+      font: var(--mat-sys-body-medium);
+    }
+    .lecture-score-retouche mat-icon {
+      flex-shrink: 0;
+    }
     .lecture-score-note,
     .lecture-score-vide {
       color: var(--mat-sys-on-surface-variant);
@@ -118,6 +136,8 @@ export class ScoreReadingPanel {
   readonly sentences = input<ScoreSentence[] | null | undefined>(null);
   /** A solve is running: the reading describes the plan it is about to replace, and says so. */
   readonly running = input(false);
+  /** The seats were edited after the analysis this reading describes: said above it. */
+  readonly retouche = input(false);
   /**
    * Drops the heading and the landmark, where the host already names the
    * reading — the Comparateur's `summary` — and a second name would only be

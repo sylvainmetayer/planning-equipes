@@ -10,7 +10,7 @@
   }
   <mat-card-content>
     <!-- The reading of the score comes first, in sentences: the figures are one hover away. -->
-    <app-lecture-score [sentences]="store.constraints()?.lecture" [running]="jobs.activeJob() !== null" />
+    <app-lecture-score [sentences]="store.constraints()?.lecture" [retouche]="store.constraints()?.planChangedSince ?? false" [running]="jobs.activeJob() !== null" />
     <div class="calendar-toolbar">
       <button matButton="tonal" type="button" [disabled]="store.loading()" (click)="refresh()">
         <mat-icon>refresh</mat-icon>

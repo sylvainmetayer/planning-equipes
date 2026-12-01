@@ -27,6 +27,7 @@ import {
 } from '../../core/problemes';
 import { parseDateKey } from '../../core/date-utils';
 import { FilterChip, FilterChips } from '../../shared/filter-chips';
+import { ConstraintsApi } from '../../core/api/constraints-api';
 import { ProblemesStore } from '../../core/problemes.store';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
@@ -86,6 +87,7 @@ export class ProblemesPage {
 
   protected readonly store = inject(ProblemesStore);
   protected readonly jobs = inject(SolverJobService);
+  private readonly constraintsApi = inject(ConstraintsApi);
   private readonly referentiel = inject(ReferenceDataStore);
   private readonly planningState = inject(PlanningStateService);
   private readonly placement = inject(SeatPlacement);
@@ -195,8 +197,14 @@ export class ProblemesPage {
     this.jour.set('');
   }
 
-  protected refresh(): void {
-    void this.store.reload();
+  /** Re-analyses the plan in place, then reads it again; a read-only account just reads. */
+  protected async refresh(): Promise<void> {
+    try {
+      await this.constraintsApi.diagnose();
+    } catch {
+      // Refused to a lecteur, or no plan yet: the reading below still loads.
+    }
+    await this.store.reload();
   }
 
   /** « Où se concentrent ces écarts » on a card: the pivot narrows to its rule. */

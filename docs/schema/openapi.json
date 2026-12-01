@@ -3041,9 +3041,12 @@
             "items" : {
               "$ref" : "#/components/schemas/ScoreSentence"
             }
+          },
+          "planChangedSince" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "analysedAt", "scoreGlobal", "postesNonPourvus", "faisabilite", "hardScore", "contraintes", "contraintesAdHocEnCause", "scoreHorsPlancher", "plancherMedium", "plancherSoft", "pivotEcarts", "lecture" ]
+        "required" : [ "analysedAt", "scoreGlobal", "postesNonPourvus", "faisabilite", "hardScore", "contraintes", "contraintesAdHocEnCause", "scoreHorsPlancher", "plancherMedium", "plancherSoft", "pivotEcarts", "lecture", "planChangedSince" ]
       },
       "ContactAnimateurView" : {
         "type" : "object",
@@ -6144,9 +6147,12 @@
             "items" : {
               "$ref" : "#/components/schemas/ScoreSentence"
             }
+          },
+          "planChangedSince" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "resolue", "resoluLe", "score", "scoreHorsPlancher", "faisable", "dataStale", "solveEnCours", "statut", "lecture" ]
+        "required" : [ "resolue", "resoluLe", "score", "scoreHorsPlancher", "faisable", "dataStale", "solveEnCours", "statut", "lecture", "planChangedSince" ]
       },
       "ExposedSlot" : {
         "type" : "object",

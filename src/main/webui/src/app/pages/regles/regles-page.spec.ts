@@ -120,6 +120,7 @@ function catalogue(contraintes: ConstraintView[]): ConstraintsView {
     plancherSoft: null,
     pivotEcarts: [],
     lecture: [],
+    planChangedSince: false,
     contraintes,
   };
 }

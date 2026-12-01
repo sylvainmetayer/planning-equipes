@@ -103,6 +103,47 @@ class ConstraintDiagnosticResourceTest {
         assertThat(again.getString("scoreGlobal")).isEqualTo(diagnostic.getString("scoreGlobal"));
     }
 
+    /** A seat freed by hand moves the plan: the stored analysis says it no longer describes it, until refreshed. */
+    @Test
+    void anAnalysisSaysWhenTheSeatsChangedAfterIt() {
+        importScenario();
+        solve();
+        given().header(HEADER, edition)
+                .when()
+                .post("/api/constraints/diagnostic")
+                .then()
+                .statusCode(200);
+        given().header(HEADER, edition).when().get("/api/constraints").then().body("planChangedSince", equalTo(false));
+
+        String posteId = given().header(HEADER, edition)
+                .when()
+                .get("/api/planning/persisted")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getString("postes.find { it.animateurId != null }.id");
+        given().header(HEADER, edition)
+                .when()
+                .post("/api/postes/" + posteId + "/affectation")
+                .then()
+                .statusCode(204);
+
+        given().header(HEADER, edition).when().get("/api/constraints").then().body("planChangedSince", equalTo(true));
+        // The home screen's « Dernier calcul » reads the same fact.
+        given().header(HEADER, edition)
+                .when()
+                .get("/api/editions/courant/etat")
+                .then()
+                .statusCode(200)
+                .body("resolution.planChangedSince", equalTo(true));
+        given().header(HEADER, edition)
+                .when()
+                .post("/api/constraints/diagnostic")
+                .then()
+                .body("planChangedSince", equalTo(false));
+    }
+
     /**
      * The floor reading of issue #495, end to end. {@code scenario.yml}
      * declares no wish on any animateur, so {@code souhaitsIncompatibles}

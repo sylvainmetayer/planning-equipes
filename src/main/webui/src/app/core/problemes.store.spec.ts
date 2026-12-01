@@ -55,6 +55,7 @@ function constraintsView(): ConstraintsView {
     plancherSoft: 0,
     pivotEcarts: [],
     lecture: [],
+    planChangedSince: false,
     contraintes: [
       {
         name: 'dureeHebdomadaireMax',

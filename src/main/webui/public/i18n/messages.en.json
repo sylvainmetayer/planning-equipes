@@ -3732,6 +3732,7 @@
   "kpi.delete.message": "The measurement of {$date} will be lost for good.",
   "kpi.delete.title": "Delete this history row?",
   "lectureScore.empty": "No solve to read.",
+  "lectureScore.retouche": "The schedule was edited since this analysis: what follows may no longer be true. Refresh the analysis in Diagnostic › Problems.",
   "lectureScore.running": "A solve is running: this reading describes the last analysed plan.",
   "lectureScore.title": "Reading of the score",
   "legalText.article.aria": "Read article {$article} on Légifrance",

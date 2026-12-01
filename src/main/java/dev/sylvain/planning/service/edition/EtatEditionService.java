@@ -414,7 +414,11 @@ public class EtatEditionService {
         Facts facts = facts();
         EtatEditionView view = assemble(facts);
         int enRetrait = categoriesBelowHistory(facts.staffing());
-        return enRetrait == 0 ? view : view.withBesoin(besoin(facts, enRetrait));
+        view = enRetrait == 0 ? view : view.withBesoin(besoin(facts, enRetrait));
+        // Read here, not in the facts: the fingerprint is one query of its own.
+        return facts.diagnostic() != null && analysisStore.planChangedSince(analysisStore.latest())
+                ? view.withPlanChanged()
+                : view;
     }
 
     /**
@@ -803,7 +807,8 @@ public class EtatEditionService {
                 dataStale,
                 facts.solveEnCours(),
                 statut,
-                diagnostic == null || diagnostic.lecture() == null ? List.of() : diagnostic.lecture());
+                diagnostic == null || diagnostic.lecture() == null ? List.of() : diagnostic.lecture(),
+                false);
     }
 
     /**

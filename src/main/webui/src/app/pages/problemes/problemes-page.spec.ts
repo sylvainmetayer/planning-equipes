@@ -115,6 +115,7 @@ const CONSTRAINTS: ConstraintsView = {
     { contrainte: 'equilibrerCharge', axe: 'STAND', cle: 'S1', ecarts: 2 },
   ],
   lecture: [],
+  planChangedSince: false,
 };
 
 const PAUSES: RapportPauses = {
@@ -203,6 +204,7 @@ describe('ProblemesPage — « Que faire ? »', () => {
   let fixture: ComponentFixture<ProblemesPage>;
   /** What `/api/feasibility` answers; a test may swap it before re-creating the page. */
   let feasibility: FeasibilityReport = FEASIBILITY;
+  let constraints: ConstraintsView = CONSTRAINTS;
   const api = {
     get: vi.fn((url: string) => {
       if (url === '/api/feasibility') {
@@ -217,7 +219,7 @@ describe('ProblemesPage — « Que faire ? »', () => {
       if (url === '/api/planning/volumetrie') {
         return Promise.resolve({});
       }
-      return Promise.resolve(CONSTRAINTS);
+      return Promise.resolve(constraints);
     }),
     getResponse: vi.fn(),
     getDansEdition: vi.fn(),
@@ -247,6 +249,7 @@ describe('ProblemesPage — « Que faire ? »', () => {
 
   beforeEach(async () => {
     feasibility = FEASIBILITY;
+    constraints = CONSTRAINTS;
     Object.values(api).forEach((stub) => stub.mockClear());
     placement.choose.mockClear();
     placement.place.mockClear();
@@ -324,6 +327,38 @@ describe('ProblemesPage — « Que faire ? »', () => {
       'Le planning est réalisable, avec 1 point(s) de vigilance listé(s) ci-dessous.',
     );
     expect(text).not.toContain('Aucun problème de capacité détecté');
+  });
+
+  it('warns that the plan was edited since the analysis, and only then', async () => {
+    expect(fixture.nativeElement.textContent).not.toContain('retouché depuis cette analyse');
+
+    constraints = { ...CONSTRAINTS, planChangedSince: true };
+    fixture = TestBed.createComponent(ProblemesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('retouché depuis cette analyse');
+  });
+
+  it('« Actualiser » re-analyses the plan in place, which clears the warning', async () => {
+    constraints = { ...CONSTRAINTS, planChangedSince: true };
+    api.post.mockImplementation(() => {
+      constraints = CONSTRAINTS;
+      return Promise.resolve(CONSTRAINTS);
+    });
+    fixture = TestBed.createComponent(ProblemesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('retouché depuis cette analyse');
+
+    const bouton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((each) => each.textContent?.includes('Actualiser'))!;
+    bouton.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain('retouché depuis cette analyse');
+    });
+    expect(api.post).toHaveBeenCalledWith('/api/constraints/diagnostic', {});
   });
 
   it('gives every problem at least one action, with its explanation and its button', () => {

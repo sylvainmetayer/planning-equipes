@@ -28,7 +28,8 @@ public class ConstraintAnalysisStore {
 
     private static final Logger LOG = Logger.getLogger(ConstraintAnalysisStore.class);
 
-    public record StoredAnalysis(Instant analysedAt, PlanningDiagnostic diagnostic) {}
+    /** {@code planFingerprint}: the seats as they stood when analysed; null when it could not be read. */
+    public record StoredAnalysis(Instant analysedAt, PlanningDiagnostic diagnostic, String planFingerprint) {}
 
     private final EditionContext editionContext;
 
@@ -50,7 +51,30 @@ public class ConstraintAnalysisStore {
 
     public void store(PlanningDiagnostic diagnostic) {
         if (diagnostic != null) {
-            latestByEdition.put(editionId(), new StoredAnalysis(Instant.now(), diagnostic));
+            latestByEdition.put(editionId(), new StoredAnalysis(Instant.now(), diagnostic, currentFingerprint()));
+        }
+    }
+
+    /**
+     * Whether the seats changed since {@code analysis} was made (a hand edit, a
+     * swap, a restore): a fingerprint compared on read, so every writer of the
+     * plan is covered without each one having to say so.
+     */
+    public boolean planChangedSince(StoredAnalysis analysis) {
+        String then = analysis == null ? null : analysis.planFingerprint();
+        String now = then == null ? null : currentFingerprint();
+        return now != null && !now.equals(then);
+    }
+
+    private String currentFingerprint() {
+        if (persistenceService == null) {
+            return null;
+        }
+        try {
+            return persistenceService.getPlanFingerprint();
+        } catch (RuntimeException e) {
+            LOG.warn("The plan fingerprint could not be read", e);
+            return null;
         }
     }
 
