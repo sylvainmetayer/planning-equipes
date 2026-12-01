@@ -40,7 +40,8 @@ import { StatusMessage } from '../../shared/status-message';
     @if (result(); as search) {
       <p class="detail-muted" i18n="@@fiche.placements.intro">
         Les sièges vides du dernier planning enregistré où cette personne respecte les règles
-        obligatoires, du meilleur gain de score au moindre.
+        obligatoires, du plus favorable au moins favorable (règles obligatoires, puis qualité, puis
+        préférences).
       </p>
       @if (reasonText(); as reason) {
         <p class="empty-hint">{{ reason }}</p>
