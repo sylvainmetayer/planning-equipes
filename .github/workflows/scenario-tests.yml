@@ -130,8 +130,12 @@ jobs:
       # base de données, donc rien à packager — et donc pas de Quinoa à
       # réveiller, contrairement au workflow Tests.
       # Le profil `scenario-tests` lève l'exclusion du tag ; `-Dtest` limite le
-      # run aux quatre classes concernées, le reste de la suite étant déjà
-      # couvert par le workflow Tests.
+      # run aux classes concernées, le reste de la suite étant déjà couvert par
+      # le workflow Tests. Une classe qui mêle cas par défaut et cas lent est
+      # nommée par sa méthode lente (`Classe#méthode`) : ses autres cas
+      # tournent déjà dans Tests. Les bancs de service/solve (SolverBenchTest,
+      # *RulesBenchTest, HandSearchFuzzTest…) n'y sont pas : sans leurs
+      # propriétés système, ils ne font rien.
       #
       # ScenarioLadderLargeTest joue les barreaux 16 à 25 de la gamme de
       # scénarios (les fichiers gamme-… de src/main/resources/scenarios) :
@@ -142,10 +146,16 @@ jobs:
       # sur des stands à horaires récurrents : la canicule découpée converge
       # en ~10 s, l'hivernal sur la grille de l'organisateur en ~80 s. Leur
       # plafond de sécurité de 900 s ne borne qu'un run qui ne converge pas.
+      #
+      # Sur taille réelle, mesurés seuls sur 8 cœurs : le différentiel des deux
+      # moteurs (~40 s), leurs périmètres (~155 s, trente secondes par
+      # résolution), la consigne sur l'hivernal (~35 s), « Où placer cette
+      # personne ? » sur le barreau 25 (~80 s). Le job reste sous la durée du
+      # job staffing-bound, qui tourne à côté.
       - name: Run the large-scenario tests
         run: >-
           ./mvnw -B --no-transfer-progress test -Pscenario-tests
-          -Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,PlanningServiceScenarioPublishedRunCapTest,ScenarioLadderLargeTest'
+          -Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,PlanningServiceScenarioPublishedRunCapTest,ScenarioLadderLargeTest,ScenarioPlacementDurationTest,ConsigneScenarioFestivalHivernalTest,HandSearchDifferentialTest#scoresEveryRuleLikeTheConstraintProviderOnAFullSizeGrid,SolveEnginesPerimetersTest#bothEnginesHonourAPerimeterOnAFullSizeGrid'
 
       - name: Upload test reports
         if: always()
