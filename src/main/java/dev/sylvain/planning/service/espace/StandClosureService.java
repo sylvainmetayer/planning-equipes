@@ -146,10 +146,11 @@ public class StandClosureService {
         Map<String, Stand> stands = referenceDataService.listStands().stream()
                 .collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
         Map<String, Set<String>> standsByHolder = new LinkedHashMap<>();
+        Map<String, LocalTime[]> lost = new LinkedHashMap<>();
         scope.read("Failed to read the people freed by closures", connection -> {
             try (PreparedStatement ps = scope.prepareScoped(
                     connection,
-                    "SELECT stand_id, animateur_id FROM fermeture_stand_liberee WHERE edition_id = ? AND jour = ?")) {
+                    "SELECT stand_id, animateur_id, heure_debut, heure_fin FROM fermeture_stand_liberee WHERE edition_id = ? AND jour = ?")) {
                 ps.setObject(2, jour);
                 try (java.sql.ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -158,6 +159,14 @@ public class StandClosureService {
                             standsByHolder
                                     .computeIfAbsent(rs.getString("animateur_id"), unused -> new TreeSet<>())
                                     .add(stands.get(standId).getNom());
+                            LocalTime from = rs.getObject("heure_debut", LocalTime.class);
+                            LocalTime to = rs.getObject("heure_fin", LocalTime.class);
+                            lost.merge(
+                                    rs.getString("animateur_id"),
+                                    new LocalTime[] {from, to},
+                                    (a, b) -> new LocalTime[] {
+                                        a[0].isBefore(b[0]) ? a[0] : b[0], a[1].isAfter(b[1]) ? a[1] : b[1]
+                                    });
                         }
                     }
                 }
@@ -165,7 +174,7 @@ public class StandClosureService {
             return null;
         });
         List<FreedPerson> freed = freedPeople(standsByHolder);
-        return new ClosureState(closures, withReplacements(freed, closures, jour));
+        return new ClosureState(closures, withReplacements(freed, closures, jour, lost));
     }
 
     /** The closures that run to the end of today, one per stand: what « Rouvrir » lifts. */
@@ -276,7 +285,7 @@ public class StandClosureService {
                 stamp.executeBatch();
             }
             persistence.closeSeats(connection, cuts, removals, StandClosureService::staleSeats);
-            rememberFreed(connection, jour, touched);
+            rememberFreed(connection, jour, depuis, touched);
             validations.withdrawDays(connection, List.of(jour));
         });
         changeTracker.markModified();
@@ -419,22 +428,39 @@ public class StandClosureService {
      * Keeps who the closure freed, ids only, for the day — and drops what earlier days left. The seat a
      * holder lost is a seat of a stand, so one row per person and stand.
      */
-    private void rememberFreed(java.sql.Connection connection, LocalDate jour, List<PosteAffectation> touched)
+    private void rememberFreed(
+            java.sql.Connection connection, LocalDate jour, LocalTime depuis, List<PosteAffectation> touched)
             throws java.sql.SQLException {
         try (PreparedStatement purge = scope.prepareScoped(
                         connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ? AND jour < ?");
                 PreparedStatement insert = scope.prepareScoped(connection, """
-                        INSERT INTO fermeture_stand_liberee (edition_id, jour, stand_id, animateur_id)
-                        VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
+                        INSERT INTO fermeture_stand_liberee (edition_id, jour, stand_id, animateur_id, heure_debut, heure_fin)
+                        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
             purge.setObject(2, jour);
             purge.executeUpdate();
+            // The hours each person lost on each closed stand: from the minute (or the seat's start, when
+            // it was still ahead) to the seat's end.
+            Map<String, LocalTime[]> lost = new LinkedHashMap<>();
             for (PosteAffectation poste : touched) {
                 if (poste.getAnimateur() != null) {
-                    insert.setObject(2, jour);
-                    insert.setString(3, poste.getStand().getId());
-                    insert.setString(4, poste.getAnimateur().getId());
-                    insert.addBatch();
+                    LocalTime from = poste.heureDebutEffectif().isBefore(depuis) ? depuis : poste.heureDebutEffectif();
+                    lost.merge(
+                            poste.getStand().getId() + "\u0000"
+                                    + poste.getAnimateur().getId(),
+                            new LocalTime[] {from, poste.heureFinEffectif()},
+                            (a, b) ->
+                                    new LocalTime[] {a[0].isBefore(b[0]) ? a[0] : b[0], a[1].isAfter(b[1]) ? a[1] : b[1]
+                                    });
                 }
+            }
+            for (Map.Entry<String, LocalTime[]> entry : lost.entrySet()) {
+                String[] key = entry.getKey().split("\u0000");
+                insert.setObject(2, jour);
+                insert.setString(3, key[0]);
+                insert.setString(4, key[1]);
+                insert.setObject(5, entry.getValue()[0]);
+                insert.setObject(6, entry.getValue()[1]);
+                insert.addBatch();
             }
             insert.executeBatch();
         }
@@ -457,22 +483,26 @@ public class StandClosureService {
      * Marks who holds a seat again: one of the day, on a stand that is not closed, ending after the
      * closure began. Derived on every read; the ones still to place come first.
      */
-    private List<FreedPerson> withReplacements(List<FreedPerson> freed, List<StandClosure> closures, LocalDate jour) {
+    /** Whether the seat covers — overlaps — the hours the person lost to the closure; none lost, none covered. */
+    private static boolean overlapsLost(PosteAffectation poste, LocalTime[] lost) {
+        return lost != null
+                && poste.heureDebutEffectif().isBefore(lost[1])
+                && poste.heureFinEffectif().isAfter(lost[0]);
+    }
+
+    private List<FreedPerson> withReplacements(
+            List<FreedPerson> freed, List<StandClosure> closures, LocalDate jour, Map<String, LocalTime[]> lost) {
         if (freed.isEmpty() || closures.isEmpty()) {
             return freed;
         }
         Set<String> closedIds = closures.stream().map(StandClosure::standId).collect(Collectors.toSet());
-        LocalTime since = closures.stream()
-                .map(StandClosure::since)
-                .min(Comparator.naturalOrder())
-                .orElseThrow();
         Map<String, Replacement> placed = new LinkedHashMap<>();
         for (PosteAffectation poste : persistence.loadPersistedPlanning().getPostes()) {
             if (poste.getAnimateur() == null
                     || poste.getCreneau() == null
                     || !jour.equals(poste.getCreneau().getDate())
                     || closedIds.contains(poste.getStand().getId())
-                    || !poste.heureFinEffectif().isAfter(since)) {
+                    || !overlapsLost(poste, lost.get(poste.getAnimateur().getId()))) {
                 continue;
             }
             placed.merge(
