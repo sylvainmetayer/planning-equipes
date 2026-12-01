@@ -178,7 +178,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | --- | --- | --- |
 | `BACKUP_DIR` | *(vide)* | Répertoire où la sauvegarde de nuit écrit ses `pg_dump` ; vide : sauvegarde désactivée (`/backup` dans le compose de production) |
 | `BACKUP_RETENTION` | `10` | Nombre de sauvegardes conservées, de 1 à 30 ; hors bornes, démarrage refusé |
-| `BACKUP_CRON` | `0 0 4 * * ?` | Horaire de la sauvegarde (expression cron) |
+| `BACKUP_CRON` | `0 0 4 * * ?` | Horaire de la sauvegarde (expression cron Quarkus à six champs, secondes en tête) |
 | `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé **dédiée** de chiffrement des sauvegardes (32 octets en base64, `openssl rand -base64 32`), distincte de `INSTANCE_SECRET_KEY`. Posée, chaque dump est chiffré avant d'atteindre le disque (`.dump.enc`) ; vide, il est écrit en clair, avec un avertissement au démarrage ; mal formée, démarrage refusé. **Clé perdue, sauvegardes chiffrées perdues** : voir [sauvegarder et restaurer](sauvegarde-et-restauration.md#chiffrer-les-sauvegardes) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel se lit cet horaire |
 | `PG_DUMP` | `pg_dump` | Binaire `pg_dump` à lancer |
