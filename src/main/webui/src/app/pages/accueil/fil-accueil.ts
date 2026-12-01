@@ -105,14 +105,14 @@ export class FilAccueil {
   protected readonly messagesShown = computed(
     () => this.type() === 'messages' || (this.type() === null && this.messagesInTout()),
   );
-  /** What « Tout » and the title count: the folded messages are not in the list, so not in the count. */
-  protected readonly visibles = computed(
+  /** What « Tout », the title and the folded home title count: the folded messages are not in the list, so not in the count. */
+  readonly visibleCount = computed(
     () =>
       this.tout().reduce((total, item) => total + poids(item), 0) -
       (this.messagesInTout() ? 0 : this.messagesCount()),
   );
   /** Nothing to deal with: the page then says « Rien n'attend de décision » once, for both. */
-  readonly rien = computed(() => this.visibles() === 0);
+  readonly rien = computed(() => this.visibleCount() === 0);
   private readonly filtered = computed(() =>
     filterFeed(this.tout(), this.type()).filter(
       (item) => item.type !== 'messages' || this.messagesShown(),
@@ -157,7 +157,7 @@ export class FilAccueil {
   protected readonly filtres = computed(() => {
     const compte = (type: FilType) => this.compte(type);
     const filtres = [
-      { type: null, libelle: $localize`:@@fil.filtre.tout:Tout`, compte: this.visibles() },
+      { type: null, libelle: $localize`:@@fil.filtre.tout:Tout`, compte: this.visibleCount() },
       {
         type: 'alertes' as const,
         libelle: $localize`:@@fil.filtre.alertes:Alertes du plan`,

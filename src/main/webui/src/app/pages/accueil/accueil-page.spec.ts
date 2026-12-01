@@ -406,6 +406,38 @@ describe('AccueilPage', () => {
     );
   });
 
+  it('counts the feed in the folded title too, so nothing is hidden uncounted', async () => {
+    editionsApi.etat.mockResolvedValue(
+      etat({ coherence: { bloquants: 0, aVerifier: 2, informations: 0, statut: 'ATTENTION' } }),
+    );
+    const anomalie = {
+      famille: 'CRENEAUX' as const,
+      gravite: 'A_VERIFIER' as const,
+      code: 'CRENEAU_HORS_OUVERTURE_STANDS',
+      message: "Aucun des 2 stands de l'édition n'est ouvert pendant le créneau.",
+      objet: 'CRENEAU' as const,
+      objetId: '7',
+      date: null,
+    };
+    editionsApi.coherence.mockResolvedValue({
+      bloquants: 0,
+      aVerifier: 2,
+      informations: 0,
+      familles: [{ famille: 'CRENEAUX', bloquants: 0, aVerifier: 2, informations: 0 }],
+      anomalies: [anomalie, { ...anomalie, objetId: '8' }],
+    });
+    const page = createPage();
+    await vi.waitFor(() => expect(page['fil']()?.visibleCount()).toBeGreaterThan(0));
+    const total = page['today']().length + page['fil']()!.visibleCount();
+
+    element()
+      .querySelector<HTMLButtonElement>('#a-traiter button.accueil-a-traiter-bascule')!
+      .click();
+    await fixture.whenStable();
+
+    expect(element().querySelector('.accueil-a-traiter-nombre')?.textContent).toBe(`(${total})`);
+  });
+
   it("folds « À traiter aujourd'hui » on a click, keeps the count, remembers it per edition", async () => {
     localStorage.setItem('planning-equipes.editionId', '7');
     editionsApi.etat.mockResolvedValue(
