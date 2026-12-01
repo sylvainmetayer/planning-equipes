@@ -158,11 +158,11 @@ describe('surQuoi', () => {
 
 describe('parJournee', () => {
   it('regroupe par jour civil dans l’ordre reçu', () => {
-    // Les jours attendus se dérivent de la même horloge que le code : écrits
-    // en dur, ce test tomberait sur une machine réglée sur un autre fuseau.
-    const midi = '2026-09-07T12:00:00Z';
-    const matin = '2026-09-07T09:05:00Z';
-    const veille = '2026-09-06T12:00:00Z';
+    // Built on the local clock, as the code groups: hard-coded UTC hours
+    // would change day with the time zone.
+    const midi = new Date(2026, 8, 7, 12).toISOString();
+    const matin = new Date(2026, 8, 7, 9, 5).toISOString();
+    const veille = new Date(2026, 8, 6, 12).toISOString();
     const journees = parJournee([
       entree({ id: 1, survenuLe: midi }),
       entree({ id: 2, survenuLe: matin }),
