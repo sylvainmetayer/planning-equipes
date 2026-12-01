@@ -6,6 +6,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
 import {
   AnimateurProfile,
+  ContactsAnimateur,
   ConfirmationView,
   DayOff,
   ImportCsvDemande,
@@ -26,6 +27,13 @@ export class AnimateursApi {
   profile(animateurId: string): Promise<AnimateurProfile> {
     return this.api.get<AnimateurProfile>(
       `/api/animateurs/${encodeURIComponent(animateurId)}/fiche`,
+    );
+  }
+
+  /** The person to warn about one animateur (and a minor's representative): read on request, journalled. */
+  contacts(animateurId: string): Promise<ContactsAnimateur> {
+    return this.api.get<ContactsAnimateur>(
+      `/api/animateurs/${encodeURIComponent(animateurId)}/contacts`,
     );
   }
 

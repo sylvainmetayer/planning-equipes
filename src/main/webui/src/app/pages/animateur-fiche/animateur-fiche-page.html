@@ -62,6 +62,10 @@
     }
   </mat-card-header>
   @if (profile(); as fiche) {
+    <!-- Below the name, not in the head: unfolded, it pushed the neighbours' arrows aside. -->
+    <mat-card-content>
+      <app-contact-urgence [animateurId]="fiche.animateur.id" />
+    </mat-card-content>
     <mat-card-actions class="card-actions fiche-actions">
       @if (!lectureSeule()) {
       <button matButton="tonal" type="button" [disabled]="!espaceLink()" (click)="copyEspaceLink()">

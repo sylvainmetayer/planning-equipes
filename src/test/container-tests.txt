@@ -42,6 +42,7 @@ dev/sylvain/planning/api/ConstraintDiagnosticResourceTest.java
 dev/sylvain/planning/api/ConstraintNiveauResourceTest.java
 dev/sylvain/planning/api/ConstraintPoidsResourceTest.java
 dev/sylvain/planning/api/ContactOrganisationResourceTest.java
+dev/sylvain/planning/api/ContactUrgenceResourceTest.java
 dev/sylvain/planning/api/ContrainteAdHocAuthorTest.java
 dev/sylvain/planning/api/CreneauAvailabilityResourceTest.java
 dev/sylvain/planning/api/CreneauResourceTest.java

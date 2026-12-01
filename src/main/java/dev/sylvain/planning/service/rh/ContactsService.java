@@ -104,6 +104,16 @@ public class ContactsService {
                 .toList();
     }
 
+    /** How many minors of the edition have nobody recorded to warn in an emergency. */
+    public int minorsWithoutEmergencyContact() {
+        Map<String, ContactsAnimateur> rows = repository.all();
+        return (int) referenceData.listAnimateurs().stream()
+                .filter(this::representativeExpected)
+                .filter(a ->
+                        !rows.getOrDefault(a.getId(), ContactsAnimateur.VIDE).hasEmergencyContact())
+                .count();
+    }
+
     /** The contacts of one animateur, empty when nothing was recorded. */
     public ContactsAnimateur of(String animateurId) {
         required(animateurId);

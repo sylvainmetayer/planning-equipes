@@ -137,9 +137,9 @@ A staff member (or their legal representative) can enter the name and phone of t
 | Question | Answer |
 | --- | --- |
 | Where it lives | Table `animateur_contact`, apart from the record: the staff member is read by the scenario, the exports, MCP and colleagues' space, and none of these must carry a line of it |
-| Who reads | Administrators and the edition's `RH` right; the staff member reads and edits their own in their space (*In an emergency*) |
+| Who reads | Administrators and the edition's `RH` right, and the administrator and the organiser one person at a time, through the *Emergency contact* button of *Today* and of the fiche (never the read-only account); the staff member reads and edits their own in their space (*In an emergency*) |
 | Never in | YAML scenario, export CSV and PDF, ICS, archive, e-mails, MCP, a colleague's space, stand lead, record list |
-| Log | Each read and edit by the organisation (`CONTACTS_CONSULTES`, `CONTACTS_MODIFIES`) and by the staff member (`CONTACTS_MODIFIES_PAR_ANIMATEUR`): ids, never a value |
+| Log | Each read and edit by the organisation (`CONTACTS_CONSULTES`, `CONTACT_URGENCE_CONSULTE`, `CONTACTS_MODIFIES`) and by the staff member (`CONTACTS_MODIFIES_PAR_ANIMATEUR`): ids, never a value |
 | Minor without representative | Optional: a warning on entry (by id, absent from the browser's notification log) and a line in the compliance report |
 | Retention | A deleted record takes its contacts with it (cascade), as does the edition's purge. An **edition duplication does not copy them**. A scenario import keeps the contacts of the records it keeps and removes those of the records it drops; a reset erases them all and its restore does not bring them back (absent from the saved scenario) |
 | Backup | The nightly `pg_dump` contains them, never downloadable. The test tooling's SQL export does not carry them (`DELIBERATELY_NOT_DUMPED`) |

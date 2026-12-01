@@ -1810,6 +1810,7 @@ service.export.ArchiveEvenementService$ArchiveAvailability.planResolu
 service.export.ArchiveEvenementService$ArchiveAvailability.publie
 service.export.ArchiveEvenementService$ArchiveAvailability.resolutionEnCours
 service.health.InstanceReadiness$ReadinessLine.code
+service.health.InstanceReadiness$ReadinessLine.compte
 service.health.InstanceReadiness$ReadinessLine.etat
 service.health.InstanceReadiness$ReadinessLine.guide
 service.health.InstanceReadiness$ReadinessLine.libelle

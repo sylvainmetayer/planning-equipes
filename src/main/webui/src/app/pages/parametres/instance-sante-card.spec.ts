@@ -15,6 +15,7 @@ function ligne(partial: Partial<ReadinessLine> = {}): ReadinessLine {
     libelle: "L'adresse d'administration (MAIL_ADMIN) est renseignée",
     etat: 'OK',
     guide: 'sauvegarde-et-restauration.md',
+    compte: null,
     ...partial,
   };
 }
@@ -55,6 +56,15 @@ describe('InstanceSanteCard', () => {
     expect(lignes[1].querySelector('a')?.getAttribute('href')).toBe(
       'https://planning.sylvain.dev/docs/installer/sauvegarde-et-restauration/',
     );
+  });
+
+  it('counts the minors without an emergency contact beside the state', async () => {
+    const page = await create([
+      ligne({ code: 'MINORS_EMERGENCY_CONTACT', etat: 'ATTENTION', guide: 'rgpd.md', compte: 3 }),
+    ]);
+
+    expect(page.querySelector('li')?.textContent).toContain("Chaque mineur a un contact d'urgence");
+    expect(page.querySelector('li')?.textContent).toContain("3 mineurs sans contact d'urgence");
   });
 
   it('shows the error and no line when the server refuses', async () => {

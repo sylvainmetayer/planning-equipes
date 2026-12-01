@@ -114,6 +114,16 @@ public class RhService {
         });
     }
 
+    /**
+     * The contacts of one animateur of the edition the call works in, for the administrator and the
+     * organiser (the caller is checked by the HTTP policy); the read is journalled on the id alone.
+     */
+    public ContactsAnimateur emergencyContacts(String animateurId) {
+        ContactsAnimateur read = contacts.of(animateurId);
+        journal.recordAdminAction("CONTACT_URGENCE_CONSULTE", animateurId);
+        return read;
+    }
+
     /** Saves the contacts of one animateur on behalf of the RH right or an administrator. */
     public ContactsService.Saved saveContacts(
             Compte compte, boolean admin, String editionId, String animateurId, ContactsAnimateur sent) {
