@@ -39,7 +39,12 @@ In *Planning rules*, *Rule list* tab, change the level of a preference, save, th
 
 ## 6. The event day
 
-During the event, *Today* shows the day under way: an absence is marked, and its seats are repaired by offering who can take them over.
+*Today* shows only the day under way. On the demonstration the clock is frozen in the middle of the event, at 3 pm, and put back that way at every reset: you do not have to wait for the event day.
+
+1. Open *Today*: the day under way, its open stands and the remaining shifts.
+2. Look up a person on duty, then mark them absent for the rest of the day.
+3. Read who can take over their seats and apply the replacement.
+4. Open the TV display from the bottom of the screen: it is the same day, as the control room would see it.
 
 ## What next
 

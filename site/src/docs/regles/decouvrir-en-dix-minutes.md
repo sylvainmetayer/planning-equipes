@@ -36,7 +36,12 @@ Dans *Règles du planning*, onglet *Liste des règles*, changez le niveau d'une 
 
 ## 6. Le jour J
 
-Pendant l'événement, *Aujourd'hui* montre la journée en cours : un absent se marque, et ses sièges se réparent en proposant qui peut les reprendre.
+*Aujourd'hui* ne montre que la journée en cours. Sur la démonstration, l'horloge est figée au milieu de l'événement, à 15 h, et remise ainsi à chaque remise à zéro : vous n'avez pas à attendre le jour J.
+
+1. Ouvrez *Aujourd'hui* : la journée en cours, ses stands ouverts et les vacations restantes.
+2. Cherchez une personne en service, puis marquez-la absente pour la suite de la journée.
+3. Lisez qui peut reprendre ses sièges et appliquez le remplacement.
+4. Ouvrez l'affichage TV depuis le bas de l'écran : c'est la même journée, telle que la verrait la salle de contrôle.
 
 ## Et ensuite
 

@@ -17,7 +17,7 @@ import { injectAppConfig } from './core/app-config';
   selector: 'app-root',
   imports: [RouterOutlet],
   template: `@if (demo) {
-      <p class="demo-banner" role="note"><ng-container i18n="@@demo.bandeau">Démonstration : données fictives, remise à zéro toutes les 30 minutes (à :00 et :30). N'y saisissez rien de réel ; les e-mails ne partent pas.</ng-container>&ngsp;<a href="https://planning.sylvain.dev/docs/regles/decouvrir-en-dix-minutes/" i18n-href="@@aide.ecran.guide.decouvrir" i18n="@@demo.decouvrir">Découvrir en dix minutes</a></p>
+      <p class="demo-banner" role="note"><ng-container i18n="@@demo.bandeau">Démo remise à zéro toutes les 30 min, horloge figée en plein événement : n'y saisissez rien de réel, aucun e-mail ne part.</ng-container>&ngsp;<a href="https://planning.sylvain.dev/docs/regles/decouvrir-en-dix-minutes/" i18n-href="@@aide.ecran.guide.decouvrir" i18n="@@demo.decouvrir">Découvrir en dix minutes</a></p>
     }
     <router-outlet />`,
   styles: `

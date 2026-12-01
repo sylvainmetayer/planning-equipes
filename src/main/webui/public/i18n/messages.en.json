@@ -2120,7 +2120,7 @@
   "debug.versions.empty": "No version has been recorded on this database yet.",
   "debug.versions.subtitle": " One row per change of version, the latest first, with the latest migration applied at that time: after a rollback, this is where you read which version migrated the database. ",
   "debug.versions.title": "Versions that opened this database",
-  "demo.bandeau": "Demo: fictitious data, reset every 30 minutes (at :00 and :30). Don't enter anything real; emails are not sent.",
+  "demo.bandeau": "Demo reset every 30 min, clock frozen mid-event: enter nothing real, no e-mail is sent.",
   "demo.decouvrir": "Discover in ten minutes",
   "deplacement.attribue": "{$cible} takes {$source}'s seat.",
   "deplacement.deplace": "{$source} changed seat; the old one stays free.",

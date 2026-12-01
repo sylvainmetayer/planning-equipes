@@ -31,7 +31,7 @@ The mode also refuses, with a message starting with `Instance de démonstration 
 
 Since no e-mail leaves, the espace animateur shows on screen the access code it would have sent: the espace's link, its token, stays the one key.
 
-It accepts the example passwords (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) that an ordinary instance refuses at startup. Every page, the login page included, carries a banner saying the data are fictitious and reset at :00 and :30, and leading to the guide [Discover in ten minutes](../regles/decouvrir-en-dix-minutes.md), written on these same data.
+It accepts the example passwords (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) that an ordinary instance refuses at startup. Every page, the login page included, carries a banner saying the data are fictitious and reset at :00 and :30, says the clock is frozen mid-event, and leads to the guide [Discover in ten minutes](../regles/decouvrir-en-dix-minutes.md), written on these same data.
 
 ## The variables
 
@@ -73,6 +73,8 @@ The accounts of the dump:
 | `lecteur@example.org` | reader of the edition |
 
 The animateur of the plan who has an address and the most seats receives the token `DEMO_ESPACE_TOKEN`: their espace opens at `/animateur/<token>`, the same address from one dump to the next, and the script prints it at the end.
+
+The script also freezes the clock on the middle day of the event, at 3 pm, just before writing the dump: *Today*, the wall display and the espace's marker then have a day under way to show, and every reset restores it since it lives in the dump. Demo mode grants the simulated clock for this, without `HORLOGE_SIMULEE_AUTORISEE`. A dump built before this version has no frozen clock: build it again.
 
 The dump is in `pg_dump -Fc` format, **without owner or privileges** (`--no-owner --no-acl`): its objects belong to the role that restores it. It is neither in the repository nor in the image: keep it on the demo's host.
 

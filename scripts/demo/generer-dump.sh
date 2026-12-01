@@ -148,6 +148,13 @@ code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/espace-animateur/$espa
 [[ $code != 404 ]] || { echo "l'espace $espace_token est inconnu" >&2; exit 1; }
 echo "   /animateur/$espace_token"
 
+echo "== Jour J"
+# The middle day of the event, at 15:00 (an afternoon timeslot under way): « Aujourd'hui », the wall display and the
+# espace's marker have something to show. The row travels in the dump, so every reset restores it.
+jour=$(api GET /api/creneaux "${h[@]}" | jq -r '[.[].date] | unique | .[length / 2 | floor]')
+api PUT /api/horloge -H 'Content-Type: application/json' -d "{\"dateDuJour\":\"$jour\",\"heureDuJour\":\"15:00\"}" >/dev/null
+echo "   $jour 15:00"
+
 echo "== Dump"
 # L'application arrêtée d'abord : rien ne s'écrit pendant la copie.
 "${compose[@]}" stop app >/dev/null

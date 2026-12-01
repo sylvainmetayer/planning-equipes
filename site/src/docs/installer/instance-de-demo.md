@@ -28,7 +28,7 @@ Le mode refuse aussi, avec un message qui commence par « Instance de démonstra
 
 Comme aucun e-mail ne part, l'espace animateur affiche à l'écran le code d'accès qu'il aurait envoyé : le lien de l'espace, son jeton, reste la seule clé.
 
-Il accepte les mots de passe d'exemple (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) qu'une instance ordinaire refuse au démarrage. Chaque page, la connexion comprise, porte un bandeau qui dit que les données sont fictives et remises à zéro à :00 et :30, et qui mène au guide [Découvrir en dix minutes](../regles/decouvrir-en-dix-minutes.md), écrit sur ces mêmes données.
+Il accepte les mots de passe d'exemple (`ADMIN_PASSWORD=admin`, `DB_PASSWORD=festival`) qu'une instance ordinaire refuse au démarrage. Chaque page, la connexion comprise, porte un bandeau qui dit que les données sont fictives et remises à zéro à :00 et :30, et qui dit que l'horloge est figée en plein événement, mène au guide [Découvrir en dix minutes](../regles/decouvrir-en-dix-minutes.md), écrit sur ces mêmes données.
 
 ## Les variables
 
@@ -70,6 +70,8 @@ Les comptes du dump :
 | `lecteur@example.org` | lecteur de l'édition |
 
 L'animateur du plan qui a une adresse et le plus de postes reçoit le jeton `DEMO_ESPACE_TOKEN` : son espace s'ouvre à `/animateur/<jeton>`, la même adresse d'un dump à l'autre, et le script l'affiche à la fin.
+
+Le script fige aussi l'horloge sur le jour du milieu de l'événement, à 15 h, juste avant d'écrire le dump : *Aujourd'hui*, l'affichage mural et le marqueur de l'espace ont alors une journée en cours à montrer, et chaque remise à zéro la rétablit puisqu'elle vit dans le dump. Le mode démo accorde pour cela l'horloge simulée, sans `HORLOGE_SIMULEE_AUTORISEE`. Un dump fabriqué avant cette version n'a pas d'horloge figée : refabriquez-le.
 
 Le dump est au format `pg_dump -Fc`, **sans propriétaire ni droits** (`--no-owner --no-acl`) : ses objets appartiennent au rôle qui le restaure. Il n'est pas dans le dépôt ni dans l'image : gardez-le sur l'hôte de la démo.
 

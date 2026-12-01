@@ -46,6 +46,9 @@ public class DemoInstance implements ConfigSourceInterceptor {
             Map.entry("planning.push.enabled", "false"),
             // No backup: the demo is reset every half hour, so a dump protects nothing. No directory, no night run.
             Map.entry("planning.backup.directory", ""),
+            // The simulated clock is granted: the reference dump freezes the day under way mid-event
+            // (scripts/demo/generer-dump.sh), and every reset restores it, so « Aujourd'hui » has something to show.
+            Map.entry("planning.horloge-simulee.autorisee", "true"),
             // No OIDC at all, the two switches OidcConfiguration keeps in step plus the MCP tenant
             // (no key opens /mcp either: McpKeyService): a demo has no provider, and the admin form stays open.
             Map.entry("planning.auth.oidc.enabled", "false"),

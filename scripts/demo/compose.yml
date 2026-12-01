@@ -38,6 +38,8 @@ services:
       PUBLIC_INSTANCE: "false"
       METEO_ENABLED: "false"
       WEBHOOKS_ENABLED: "false"
+      # The dump freezes the day under way (generer-dump.sh); the demo instance grants the same by itself.
+      HORLOGE_SIMULEE_AUTORISEE: "true"
       SOLVER_SECONDS_LIMIT: "40"
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /q/health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
