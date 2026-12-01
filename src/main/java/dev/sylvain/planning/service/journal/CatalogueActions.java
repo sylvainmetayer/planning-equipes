@@ -133,6 +133,7 @@ public final class CatalogueActions {
     private static final String EXPORT_HEURES = "EXPORT_HEURES";
     private static final String EXPORT_BASE = "EXPORT_BASE";
     private static final String EXPORT_PDF_GLOBAL = "EXPORT_PDF_GLOBAL";
+    private static final String EXPORT_FEUILLE_REGIE = "EXPORT_FEUILLE_REGIE";
     private static final String EXPORT_REFERENTIELS = "EXPORT_REFERENTIELS";
     private static final String EXPORT_SCENARIO = "EXPORT_SCENARIO";
     private static final String EXPORT_EQUITE = "EXPORT_EQUITE";
@@ -430,6 +431,7 @@ public final class CatalogueActions {
         export(EXPORT_HEURES, "Heures exportées en CSV", Entite.PLANNING);
         export(EXPORT_BASE, "Base de données exportée", Entite.SAUVEGARDE);
         export(EXPORT_PDF_GLOBAL, "Planning global exporté en PDF", Entite.PLANNING);
+        export(EXPORT_FEUILLE_REGIE, "Feuille de régie (avec téléphones) exportée en PDF", Entite.PLANNING);
         export(EXPORT_REFERENTIELS, "Référentiels exportés en CSV", Entite.PLANNING);
         export(EXPORT_SCENARIO, "Scénario de l'édition exporté en YAML", Entite.PLANNING);
         export(EXPORT_EQUITE, "Rapport d'équité exporté en CSV", Entite.PLANNING);
@@ -693,6 +695,7 @@ public final class CatalogueActions {
         route("DatabaseResource#export", EXPORT_BASE);
         route("PlanningHoursResource#exportCsv", EXPORT_HEURES);
         route("PlanningExportResource#exportGlobalPdf", EXPORT_PDF_GLOBAL);
+        route("JourJResource#controlSheet", EXPORT_FEUILLE_REGIE);
         route("ReferenceDataResource#exportCsv", EXPORT_REFERENTIELS);
         route("PlanningResource#exportScenario", EXPORT_SCENARIO);
         // The scenario saved before a wipe (ADR 0084): the same file, from another moment.

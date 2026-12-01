@@ -50,6 +50,12 @@ L'écran est sombre, quel que soit le réglage du téléviseur, et se décale de
 
 Par défaut l'écran montre le prénom et l'initiale ; une lettre de plus, puis le nom entier, là où deux personnes se liraient pareil. « Afficher sur la TV », depuis les pages Planning et Aujourd'hui, mène à ce lien.
 
+## Imprimer la feuille de régie pour le jour où le réseau lâche
+
+La veille au soir, sur l'écran *Aujourd'hui*, « Feuille de régie (PDF) » télécharge un document d'une seule journée : pour chaque stand, ses horaires, qui tient chaque siège et son **numéro de téléphone**, les sièges vides étant écrits « à pourvoir ». Si le réseau du site tombe, c'est ce papier qui permet d'appeler un remplaçant. Il lit le plan en place, comme l'écran, et le bouton suit la journée affichée (« Demain » imprime donc le lendemain).
+
+Cette feuille est la **seule** pièce de l'application qui imprime un numéro, et seuls l'administrateur et l'organisateur peuvent l'éditer (pas le compte en lecture seule ni le responsable de stand) ; chaque téléchargement est inscrit au journal. Chaque page porte « Données personnelles — à détruire après l'événement » et l'heure d'édition : rangez-la sous clé et détruisez-la une fois l'événement terminé.
+
 ## Mesurer le réalisé contre le prévu
 
 La vue *Réalisé vs planifié* de l'écran *Mesures d'édition* (un lien en tête d'*Aujourd'hui*) donne, après coup ou jour par jour, l'écart entre le planning publié et ce qui a été tenu, stand par stand et journée par journée : sièges publiés, tenus, absences marquées le jour J, remplacements, sièges restés vides, heures publiées, réalisées et perdues, avec les totaux par stand, par jour, par typologie et pour l'événement. Règles de lecture :

@@ -54,7 +54,7 @@
   <input matInput name="telephone" type="tel" autocomplete="off" maxlength="32"
          [ngModel]="draft().telephone" (ngModelChange)="patch({ telephone: $event })" />
   <mat-hint i18n="@@animateurs.hint.telephone">
-    Pour appeler un remplaçant le jour J. Affiché sur la fiche et sur Aujourd'hui, jamais dans un CSV, un PDF ni sur l'affichage mural ; présent dans le fichier de scénario.
+    Pour appeler un remplaçant le jour J. Affiché sur la fiche et sur Aujourd'hui, jamais dans un CSV, un PDF (hors feuille de régie) ni sur l'affichage mural ; présent dans le fichier de scénario.
   </mat-hint>
 </mat-form-field>
 @if (moinsDe16Ans()) {

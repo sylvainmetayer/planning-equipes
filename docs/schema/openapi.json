@@ -19810,6 +19810,27 @@
         "tags" : [ "Jour J Resource" ]
       }
     },
+    "/api/jour-j/feuille-de-regie" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : { }
+            }
+          }
+        },
+        "summary" : "Control Sheet",
+        "tags" : [ "Jour J Resource" ]
+      }
+    },
     "/api/jour-j/postes/{posteId}/suggestions" : {
       "post" : {
         "parameters" : [ {

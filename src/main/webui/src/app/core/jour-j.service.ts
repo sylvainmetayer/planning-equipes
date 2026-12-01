@@ -39,6 +39,18 @@ export class JourJService {
   }
 
   /**
+   * Saves the control-room sheet of one day (ADR 0144): the only PDF that prints phone numbers.
+   * `date` defaults server-side to the day under way.
+   */
+  controlSheet(date?: string): Promise<string> {
+    return this.api.downloadGetNamedByServer(
+      `/api/jour-j/feuille-de-regie${query({ date })}`,
+      'feuille-de-regie.pdf',
+      'application/pdf',
+    );
+  }
+
+  /**
    * The day joins the fiche's days off — `creneauId`, the Siège panel's shift,
    * only has to be one still ahead — and the seats it frees.
    */
