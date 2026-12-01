@@ -239,6 +239,7 @@ describe('AnimateurFichePage', () => {
             creneaux: signal([
               { id: 'c1', date: '2026-07-10', heureDebut: '10:00', heureFin: '12:00' },
             ]),
+            stands: signal([{ id: 'S1', nom: 'Accueil' }]),
             reload: vi.fn(() => Promise.resolve(undefined)),
           },
         },

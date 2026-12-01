@@ -72,7 +72,9 @@ describe('AnimateurPlacements', () => {
     expect(api.placements).toHaveBeenCalledWith('a1');
     expect(text).toContain('Plateau');
     expect(text).toContain('10:00–13:00');
-    expect(text).toContain('+4soft');
+    // Said as the Siège panel says it, never as raw score levels.
+    expect(text).toContain('+4 préférences');
+    expect(text).not.toMatch(/hard|medium|soft/);
     const link = fixture.nativeElement.querySelector('li a') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/journee?date=2027-09-04&siege=p7');
     expect(text).not.toContain('liste complète');

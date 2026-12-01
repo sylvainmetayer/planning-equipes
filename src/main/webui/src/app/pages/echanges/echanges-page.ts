@@ -36,7 +36,6 @@ import {
 import { DemandeEchangeView, EchangeSimulation, HardMediumSoftScore } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { SolverJobService } from '../../core/solver-job.service';
-import { formatDeltaScore } from '../../core/score-format';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { GuichetEtat } from '../../shared/guichet-etat';
 import { PromptDialog } from '../../shared/prompt-dialog';
@@ -62,6 +61,7 @@ import {
 } from './echanges-filter';
 import { readStatisticsPeriod, statisticsPeriodParams } from './statistics-format';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
+import { scoreEffect } from '../../shared/siege-panel/seat';
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { EditionStore } from '../../core/edition.store';
 import { EtatEditionStore } from '../../core/etat-edition.store';
@@ -473,9 +473,9 @@ export class EchangesPage implements OnInit {
     return this.impacts()[demande.id] ?? null;
   }
 
-  /** The delta is a score object — rendered through the shared formatter, never interpolated raw. */
+  /** The delta is a score object — said in words as the Siège panel says it, never interpolated raw. */
   protected formatDelta(delta: HardMediumSoftScore): string {
-    return formatDeltaScore(delta);
+    return scoreEffect(delta);
   }
 
   protected async chargerImpact(demande: DemandeRow): Promise<void> {
