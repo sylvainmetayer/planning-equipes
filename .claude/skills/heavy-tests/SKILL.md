@@ -41,7 +41,14 @@ Keep that path list in step with any move of those files — a solver tuning
 that ships without these tests having run is the hole this workflow exists to
 close.
 Add the same tag to any future test in this weight class instead of letting
-it slow down the default loop.
+it slow down the default loop, and name it in the `-Dtest` list of the job
+that owns it in `scenario-tests.yml` (`Class#method` when the class mixes
+default and slow cases): the workflow names its classes by hand, and
+`ScenarioTestsWorkflowStructuralTest` fails on a `scenario-lent` class or
+method no list runs, on a list entry that names none, and on an entry of its
+`ARGUED_ABSENT` list (the benches, which skip themselves without their system
+property) that is no longer needed. The `scenario-extreme` tests are outside
+it: no workflow runs them, by design.
 
 `HandSearchDifferentialTest` keeps one `scenario-lent` case beside its ten
 default ones: the direct engine's score against the constraint provider's,

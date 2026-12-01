@@ -79,7 +79,10 @@ the anonymised real-world fixtures need, and what to check on a Timefold bump
 are the `heavy-tests` skill. Four rules hold without it:
 
 - **Tag any future test in this weight class** `scenario-lent` (or
-  `scenario-extreme`) instead of letting it slow down the default loop.
+  `scenario-extreme`) instead of letting it slow down the default loop, and
+  name a `scenario-lent` one in a `-Dtest` list of `scenario-tests.yml` —
+  `ScenarioTestsWorkflowStructuralTest` refuses one no list runs, unless its
+  absence is argued there.
 - `.github/workflows/scenario-tests.yml` runs them only on the paths that can
   break convergence (`solver/`, `domain/`, `solverConfig.xml`,
   `application.properties`, the scenario files, `pom.xml`): keep that path
