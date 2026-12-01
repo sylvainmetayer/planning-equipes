@@ -165,7 +165,7 @@ export class PublicationPanel implements OnInit {
   /** What the time typed is read as, said beside the field so that nobody guesses the zone. */
   protected readonly laterHint = computed(() => {
     const zone = this.zoneName();
-    return $localize`:@@publication.plusTard.indice:Heure de ${zone}:zone:, dans les 7 prochains jours ; envoi au premier passage horaire qui suit.`;
+    return $localize`:@@publication.plusTard.indice:Heure locale de l'instance (${zone}:zone:), dans les 7 prochains jours ; envoi au premier passage horaire qui suit.`;
   });
   protected readonly publishLabelNow = computed(() =>
     this.later() && this.laterAt()
@@ -201,6 +201,9 @@ export class PublicationPanel implements OnInit {
     const count = this.notifiedCount();
     if (count <= 0) {
       return '';
+    }
+    if (count === 1) {
+      return $localize`:@@diffuser.publier.phrase.une:Envoie son nouveau planning à la personne dont il a changé et met à jour son espace. Les autres ne reçoivent rien.`;
     }
     return $localize`:@@diffuser.publier.phrase:Envoie leur nouveau planning aux ${count}:count: personne(s) dont il a changé et met à jour leur espace. Les autres ne reçoivent rien.`;
   });

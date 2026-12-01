@@ -420,6 +420,12 @@ describe('PublicationPanel', () => {
       expect(published).toBe(1);
     });
 
+    it('says one person in the singular, never « aux 1 personne(s) »', async () => {
+      const panel = await panelWith([recipient({})]);
+
+      expect(panel['publishSentence']()).toContain('à la personne dont il a changé');
+    });
+
     it('folds the minor changes away without excluding them', async () => {
       const panel = await panelWith([
         recipient({}),

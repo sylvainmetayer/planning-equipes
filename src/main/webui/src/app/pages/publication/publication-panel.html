@@ -132,10 +132,10 @@
                 <td>
                   <span class="publication-destinataire-nom">{{ destinataire.nomAffiche }}</span>
                   @if (!destinataire.email) {
-                    <span class="publication-sans-email" i18n="@@publication.sansEmail">— sans adresse e-mail</span>
+                    &ngsp;<span class="publication-sans-email" i18n="@@publication.sansEmail">— sans adresse e-mail</span>
                   }
                   @if (destinataire.reporte) {
-                    <span class="publication-reporte" i18n="@@publication.reporte">— non prévenu à la dernière publication</span>
+                    &ngsp;<span class="publication-reporte" i18n="@@publication.reporte">— non prévenu à la dernière publication</span>
                   }
                 </td>
                 <td>
