@@ -131,7 +131,7 @@
               <tr>
                 <td>
                   <span class="publication-destinataire-nom">{{ destinataire.nomAffiche }}</span>
-                  @if (!destinataire.email) {
+                  @if (!destinataire.email && !lectureSeule()) {
                     &ngsp;<span class="publication-sans-email" i18n="@@publication.sansEmail">— sans adresse e-mail</span>
                   }
                   @if (destinataire.reporte) {

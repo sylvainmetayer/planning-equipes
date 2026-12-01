@@ -55,6 +55,7 @@ import {
 import { EditionInactiveNote } from '../../shared/edition-inactive-note';
 import { PhaseEditionActions } from '../../shared/phase-edition-actions';
 import { EditionStore } from '../../core/edition.store';
+import { SessionStore } from '../../core/session.store';
 import { EtatEditionStore } from '../../core/etat-edition.store';
 import { isEditionInactive } from '../../core/edition-inactive';
 
@@ -90,6 +91,8 @@ import { isEditionInactive } from '../../core/edition-inactive';
 export class PublicationPanel implements OnInit {
   /** The edition worked in is not the active one: what reaches outside is refused (ADR 0072). */
   protected readonly editionInactive = inject(EditionStore).inactive;
+  /** A lecteur receives no address (the server masks it): « sans adresse e-mail » would name everybody. */
+  protected readonly lectureSeule = inject(SessionStore).lectureSeule;
   private readonly planningApi = inject(PlanningApi);
   private readonly etatEdition = inject(EtatEditionStore);
   private readonly phaseActions = inject(PhaseEditionActions);

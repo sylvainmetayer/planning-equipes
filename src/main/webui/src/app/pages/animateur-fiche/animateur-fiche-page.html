@@ -142,6 +142,8 @@
           <dd>
             @if (fiche.animateur.email) {
               {{ fiche.animateur.email }}
+            } @else if (lectureSeule()) {
+              <span class="detail-muted" i18n="@@fiche.lienEspace.lecteur">Non communiqué en lecture seule</span>
             } @else {
               <span class="detail-muted" i18n="@@fiche.email.absent">Aucun : ni planning ni code d'accès par e-mail</span>
             }
