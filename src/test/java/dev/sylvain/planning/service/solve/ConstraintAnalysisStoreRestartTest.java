@@ -64,6 +64,19 @@ class ConstraintAnalysisStoreRestartTest {
                 .satisfies(contrainte -> assertThat(contrainte.matchCount()).isEqualTo(1));
     }
 
+    /**
+     * A reloaded plan carries no score, and the derivation scores it once:
+     * the score the screens read is that one, not an empty one.
+     */
+    @Test
+    void theDerivedAnalysisCarriesTheScoreOfTheReloadedPlan() {
+        ConstraintAnalysisStore store = storeAfterRestart(new PersistenceStub());
+
+        String score = store.latest().diagnostic().score();
+
+        assertThat(score).matches("-?\\d+hard/-?\\d+medium/-?\\d+soft").isNotEqualTo("0hard/0medium/0soft");
+    }
+
     /** Derived once and kept: refreshing a screen must not re-score the plan every time. */
     @Test
     void theDerivedAnalysisIsKeptRatherThanRecomputedOnEveryRead() {
