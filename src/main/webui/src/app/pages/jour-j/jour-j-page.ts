@@ -32,7 +32,7 @@ import {
   SuggestionsReparation,
   SignalementJourJ,
 } from '../../core/models';
-import { motifLabel } from '../../core/signalement-wording';
+import { lateLabel, motifLabel } from '../../core/signalement-wording';
 import { NotificationService } from '../../core/notification.service';
 import { SolverJobService } from '../../core/solver-job.service';
 import { compareDelta } from '../../shared/affectation-explanation-rules';
@@ -224,7 +224,7 @@ export class JourJPage implements OnInit {
         signalement.portee === 'JOUR'
           ? $localize`:@@jourJ.signalement.journee:toute la journée`
           : `${signalement.standNom ?? signalement.standId ?? ''} · ${plage(signalement.heureDebut, signalement.heureFin)}`,
-      motifLibelle: signalement.motif ? motifLabel(signalement.motif) : '',
+      motifLibelle: reasonLabel(signalement),
     })),
   );
   /** The report being settled right now, so only its buttons wait. */
@@ -630,4 +630,12 @@ function messageDe(error: unknown): string {
   return error instanceof Error && error.message
     ? error.message
     : $localize`:@@jourJ.erreur.inconnue:Erreur inattendue.`;
+}
+
+/** « Retard d'environ 30 minutes », else the closed-list reason, else nothing. */
+function reasonLabel(signalement: SignalementJourJ): string {
+  if (signalement.delayMinutes) {
+    return lateLabel(signalement.delayMinutes);
+  }
+  return signalement.motif ? motifLabel(signalement.motif) : '';
 }

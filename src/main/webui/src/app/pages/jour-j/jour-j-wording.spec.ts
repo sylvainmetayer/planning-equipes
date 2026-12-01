@@ -394,10 +394,24 @@ describe('the header of a day on a phone', () => {
       { libelle: '2 échanges à arbitrer', lien: '/echanges' },
     ]);
     expect(counters.calme).toBe(
-      "Rien d'autre à signaler : aucun absent, aucun siège vide connu, personne à prévenir",
+      "Rien d'autre à signaler : aucun absent, aucun retard annoncé, aucun siège vide connu, personne à prévenir",
     );
     expect(dayCounters(etat({}), 0, 0).calme).toMatch(/^Rien à signaler : aucun absent/);
     expect(dayCounters(etat({ echangesAArbitrer: 1 }), 1, 1).calme).toContain('aucun absent');
+  });
+
+  it('counts the announced late arrivals among the reported ones, and only them', () => {
+    const signalement = (id: number, delayMinutes: number | null) =>
+      ({ id, delayMinutes }) as EtatJourJ['signalements'][number];
+    const counters = dayCounters(
+      etat({ signalements: [signalement(1, 30), signalement(2, null)] }),
+      0,
+      0,
+    );
+
+    expect(counters.actifs).toEqual([
+      { libelle: '1 retard annoncé', section: 'aujourdhui-retards' },
+    ]);
   });
 
   it('writes the day and hour of the server and hour in words', () => {

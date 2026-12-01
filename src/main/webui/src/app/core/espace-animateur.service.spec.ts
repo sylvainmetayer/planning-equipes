@@ -262,6 +262,7 @@ describe('EspaceAnimateurService', () => {
         creneauId: null,
         standId: null,
         motif: 'TRANSPORT',
+        delayMinutes: null,
       });
 
       expect(api.post).toHaveBeenCalledWith('/api/espace-animateur/tok/signalements', {
@@ -270,6 +271,7 @@ describe('EspaceAnimateurService', () => {
         creneauId: null,
         standId: null,
         motif: 'TRANSPORT',
+        delayMinutes: null,
       });
       expect(service.view()?.signalements).toEqual([signale]);
     });

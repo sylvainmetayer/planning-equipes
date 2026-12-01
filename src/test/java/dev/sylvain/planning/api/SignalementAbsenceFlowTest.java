@@ -157,6 +157,72 @@ class SignalementAbsenceFlowTest {
         assertThat(jour.getString("signalements[0].portee")).isEqualTo("JOUR");
     }
 
+    /** « J'arriverai en retard »: declarative, on one of her own seats, plan untouched, filed never replaced. */
+    @Test
+    void aLateArrivalIsReportedOnASeatReadOnTheDayScreenAndOnlyFiled() {
+        signaler(Map.of("portee", "JOUR", "date", JOUR.toString(), "delayMinutes", 30))
+                .statusCode(400);
+        signaler(Map.of(
+                        "portee",
+                        "POSTE",
+                        "date",
+                        JOUR.toString(),
+                        "creneauId",
+                        creneauId,
+                        "standId",
+                        "SIG-S1",
+                        "delayMinutes",
+                        20))
+                .statusCode(400);
+        signaler(Map.of(
+                        "portee",
+                        "POSTE",
+                        "date",
+                        JOUR.toString(),
+                        "creneauId",
+                        424242,
+                        "standId",
+                        "SIG-S1",
+                        "delayMinutes",
+                        30))
+                .statusCode(400);
+        long id = signaler(Map.of(
+                        "portee",
+                        "POSTE",
+                        "date",
+                        JOUR.toString(),
+                        "creneauId",
+                        creneauId,
+                        "standId",
+                        "SIG-S1",
+                        "delayMinutes",
+                        30))
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getLong("[0].id");
+        // No mail to the organisation: the absence wording would say the opposite.
+        assertThat(mailbox.getMailsSentTo(ADMIN)).isEmpty();
+        assertReportOpenAndPlanUntouched();
+        RestAssured.requestSpecification = null;
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/jour-j?date=" + JOUR)
+                .then()
+                .body("signalements[0].delayMinutes", equalTo(30));
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/jour-j/signalements/" + id + "/traitement")
+                .then()
+                .statusCode(400);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/jour-j/signalements/" + id + "/classement")
+                .then()
+                .statusCode(204);
+        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).isEmpty();
+    }
+
     @Test
     void theSameReportTwiceIsOneReportAndAForeignSeatIsRefused() {
         signaler(Map.of("portee", "POSTE", "date", JOUR.toString(), "creneauId", creneauId, "standId", "SIG-S1"))

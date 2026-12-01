@@ -33,25 +33,25 @@ import java.util.Optional;
 public class SignalementAbsenceRepository {
 
     private static final String SELECT_EDITION = """
-            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, statut, signale_le, traite_le
+            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, delay_minutes, statut, signale_le, traite_le
             FROM signalement_absence
             WHERE edition_id = ?
             ORDER BY jour, signale_le, id""";
 
     private static final String SELECT_ANIMATEUR = """
-            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, statut, signale_le, traite_le
+            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, delay_minutes, statut, signale_le, traite_le
             FROM signalement_absence
             WHERE edition_id = ? AND animateur_id = ?
             ORDER BY jour, signale_le, id""";
 
     private static final String SELECT_ID = """
-            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, statut, signale_le, traite_le
+            SELECT id, animateur_id, portee, jour, creneau_id, stand_id, motif, delay_minutes, statut, signale_le, traite_le
             FROM signalement_absence
             WHERE edition_id = ? AND id = ?""";
 
     private static final String INSERT = """
-            INSERT INTO signalement_absence (edition_id, animateur_id, portee, jour, creneau_id, stand_id, motif)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO signalement_absence (edition_id, animateur_id, portee, jour, creneau_id, stand_id, motif, delay_minutes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT DO NOTHING
             RETURNING id""";
 
@@ -127,7 +127,14 @@ public class SignalementAbsenceRepository {
      * @throws BusinessError.Conflict when the same person already has an open
      *         report on the same object — the unique index says so
      */
-    public long insert(String animateurId, Portee portee, LocalDate jour, Long creneauId, String standId, Motif motif) {
+    public long insert(
+            String animateurId,
+            Portee portee,
+            LocalDate jour,
+            Long creneauId,
+            String standId,
+            Motif motif,
+            Integer delayMinutes) {
         Long id = scope.writeAndReturn("Failed to record an absence report", connection -> {
             try (PreparedStatement ps = scope.prepareScoped(connection, INSERT)) {
                 ps.setString(2, animateurId);
@@ -136,6 +143,7 @@ public class SignalementAbsenceRepository {
                 ps.setObject(5, creneauId, Types.BIGINT);
                 ps.setString(6, standId);
                 ps.setString(7, motif == null ? null : motif.name());
+                ps.setObject(8, delayMinutes, Types.SMALLINT);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getLong(1) : null;
                 }
@@ -180,6 +188,8 @@ public class SignalementAbsenceRepository {
                 long creneauId = rs.getLong("creneau_id");
                 Long creneau = rs.wasNull() ? null : creneauId;
                 String motif = rs.getString("motif");
+                int delay = rs.getInt("delay_minutes");
+                Integer delayMinutes = rs.wasNull() ? null : delay;
                 OffsetDateTime traiteLe = rs.getObject("traite_le", OffsetDateTime.class);
                 signalements.add(new SignalementAbsence(
                         rs.getLong("id"),
@@ -189,6 +199,7 @@ public class SignalementAbsenceRepository {
                         creneau,
                         rs.getString("stand_id"),
                         motif == null ? null : Motif.valueOf(motif),
+                        delayMinutes,
                         Statut.valueOf(rs.getString("statut")),
                         rs.getObject("signale_le", OffsetDateTime.class).toInstant(),
                         traiteLe == null ? null : traiteLe.toInstant()));

@@ -20,6 +20,7 @@ function signalement(partiel: Partial<SignalementView>): SignalementView {
     heureDebut: null,
     heureFin: null,
     motif: null,
+    delayMinutes: null,
     statut: 'SIGNALE',
     signaleLe: '2026-07-10T08:00:00Z',
     traiteLe: null,
@@ -56,6 +57,9 @@ describe('espace-signalements', () => {
   it('words the object, the reason and the state', () => {
     expect(objectLabel(signalement({}))).toBe('Toute la journée');
     expect(objectLabel(poste)).toBe('Cirque, 09:00–12:00');
+    expect(objectLabel({ ...poste, delayMinutes: 30 })).toBe(
+      "Cirque, 09:00–12:00 · Retard d'environ 30 minutes",
+    );
     expect(motifLabel('TRANSPORT')).toBe('Transport');
     expect(statutLabel('SIGNALE')).toContain('en attente');
     expect(statutLabel('TRAITE')).toContain('Pris en compte');

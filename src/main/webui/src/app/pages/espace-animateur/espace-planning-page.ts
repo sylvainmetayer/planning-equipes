@@ -38,6 +38,7 @@ import {
   PosteSignalable,
   SignalementDialogData,
 } from './espace-signalement-dialog';
+import { EspaceRetardDialog, RetardDialogData } from './espace-retard-dialog';
 import {
   dayReported,
   objectLabel,
@@ -221,6 +222,32 @@ export class EspacePlanningPage {
       return;
     }
     await this.runReport(() => this.espace.signaler(nouveau));
+  }
+
+  /** « J'arriverai en retard » on one seat: a duration, nothing else changes. */
+  protected async prevenirRetard(jour: JourPlanning, poste: PosteAnimateurView): Promise<void> {
+    const data: RetardDialogData = {
+      date: jour.date,
+      poste: {
+        creneauId: poste.creneauId,
+        standId: poste.standId,
+        libelle: `${poste.standNom}, ${formatHeure(poste.heureDebut)}–${formatHeure(poste.heureFin)}`,
+      },
+    };
+    const nouveau = await new Promise<NouveauSignalement | undefined>((resolve) =>
+      this.dialog
+        .open<EspaceRetardDialog, RetardDialogData, NouveauSignalement>(EspaceRetardDialog, {
+          data,
+          width: '28rem',
+          maxWidth: '95vw',
+          autoFocus: 'first-tabbable',
+        })
+        .afterClosed()
+        .subscribe(resolve),
+    );
+    if (nouveau) {
+      await this.runReport(() => this.espace.signaler(nouveau));
+    }
   }
 
   protected async retirer(signalement: SignalementView): Promise<void> {
