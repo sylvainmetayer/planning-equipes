@@ -197,7 +197,7 @@ describe('EspaceAnimateurShell — quelle édition', () => {
 
     const contact = (fixture.nativeElement as HTMLElement).querySelector('.espace-contact-pied')!;
     expect(contact.textContent).toContain('Organisation');
-    expect(contact.querySelector('a[href="tel:04 00 00 00 00"]')).not.toBeNull();
+    expect(contact.querySelector('a[href="tel:0400000000"]')).not.toBeNull();
   });
 });
 
