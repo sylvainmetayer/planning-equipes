@@ -258,6 +258,35 @@ class StandClosureTest {
         });
     }
 
+    /** Another timeslot the same morning, or one held before the closure, is not a replacement of the lost hours. */
+    @Test
+    void aSeatElsewhereOutsideTheLostHoursDoesNotMakeThemPlaced() {
+        clock.setMocked(JOUR, LocalTime.of(15, 0));
+        service.close(new ClosureRequest(List.of("CLO-S1"), REASON));
+
+        // A2 lost 15:00-17:00 on the closed stand; the morning on the neighbour stand is another matter.
+        Creneau matin = new Creneau(MATIN, 1, JOUR, LocalTime.of(9, 0), LocalTime.of(12, 0));
+        List<PosteAffectation> postes =
+                new java.util.ArrayList<>(persistence.loadPersistedPlanning().getPostes());
+        postes.add(poste("CLO-P7", other, matin, a2));
+        persistence.persist(new PlanningEvenement(JOUR, List.of(a1, a2, a3), postes));
+
+        assertThat(service.listState().freed())
+                .filteredOn(person -> person.animateurId().equals("CLO-A2"))
+                .singleElement()
+                .satisfies(person -> assertThat(person.replaced()).isNull());
+
+        // Seated on the lost hours, elsewhere: placed.
+        Creneau apresMidi = new Creneau(APRES_MIDI, 1, JOUR, LocalTime.of(14, 0), LocalTime.of(17, 0));
+        postes.add(poste("CLO-P8", other, apresMidi, a2));
+        persistence.persist(new PlanningEvenement(JOUR, List.of(a1, a2, a3), postes));
+
+        assertThat(service.listState().freed())
+                .filteredOn(person -> person.animateurId().equals("CLO-A2"))
+                .singleElement()
+                .satisfies(person -> assertThat(person.replaced().standName()).isEqualTo("Stand voisin"));
+    }
+
     @Test
     void liftingReopensTheStandWithoutGivingTheSeatsBack() {
         clock.setMocked(JOUR, LocalTime.of(15, 0));
