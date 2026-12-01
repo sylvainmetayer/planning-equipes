@@ -33,6 +33,7 @@ Un orage, une panne : « Fermer des stands maintenant », sur *Aujourd'hui*, fer
 - Les personnes que la fermeture libère restent libres : elles sont listées sous « Libérés par la fermeture », avec leur numéro de téléphone, et vous les replacez à la main avec les outils habituels. Rien n'est placé automatiquement.
 - « Rouvrir » remet le stand en service pour la suite de la journée, sans rendre les sièges : le prochain calcul, ou une affectation à la main, les pourvoit.
 - Le geste est refusé tant qu'un calcul est en cours, et quand un siège à fermer est verrouillé — journée figée comprise : déverrouillez d'abord. Il demande une confirmation, puisque les sièges retirés ne reviennent pas.
+- Le courriel de la publication suivante dit « horaires modifiés » avec votre raison, pour les journées des personnes concernées.
 - Dans *Réalisé vs planifié*, ces sièges sont des sièges retirés, pas des absences : la case du stand porte une ligne « Stand fermé » avec votre raison, et personne n'est compté absent.
 
 ## Afficher la journée sur un téléviseur

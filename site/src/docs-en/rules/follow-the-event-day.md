@@ -36,6 +36,7 @@ A storm, a breakdown: "Close stands now", on *Today*, closes the stands you tick
 - The people the closure frees stay free: they are listed under "Freed by the closure", with their phone number, and you place them by hand with the usual tools. Nothing is placed automatically.
 - "Reopen" puts the stand back in service for the rest of the day, without giving the seats back: the next solve, or a manual assignment, fills them.
 - The gesture is refused while a solve is running, and when a seat to close is locked — a frozen day included: unlock first. It asks for a confirmation, since the removed seats do not come back.
+- The next publication's e-mail says "modified hours" with your reason, for the days of the people concerned.
 - In *Realised vs planned*, these seats are removed seats, not absences: the stand's cell carries a "Stand closed" line with your reason, and nobody is counted absent.
 
 ## Show the day on a television
