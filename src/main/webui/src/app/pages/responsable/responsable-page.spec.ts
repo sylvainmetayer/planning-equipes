@@ -34,6 +34,7 @@ describe('ResponsablePage', () => {
     const api = fakeOf<ResponsableApi>({
       stands,
       affichette: () => Promise.resolve('ok'),
+      signalerManque: vi.fn(() => Promise.resolve()),
       contact: () => Promise.resolve(contact),
     });
     const adminApi = fakeOf<AdminApi>({
@@ -161,6 +162,27 @@ describe('ResponsablePage', () => {
     expect(notifications.notify).toHaveBeenCalledWith(
       expect.objectContaining({ variant: 'error' }),
     );
+  });
+
+  it('reports a missing person on a shift, by its start and nothing else, and says it was told', async () => {
+    const { api } = setup(() => Promise.resolve({ stands: [STAND] }));
+    const fixture = await render();
+    const vacation = STAND.vacations[0];
+    await fixture.componentInstance['signalerManque'](STAND, vacation);
+    fixture.detectChanges();
+    expect(api.signalerManque).toHaveBeenCalledWith('S1', vacation.debut);
+    expect(fixture.componentInstance['signale'](STAND, vacation)).toBe(true);
+  });
+
+  it('notifies the error and keeps the button when the report is refused', async () => {
+    const { api, notifications } = setup(() => Promise.resolve({ stands: [STAND] }));
+    api.signalerManque.mockRejectedValue(new Error('refusé'));
+    const fixture = await render();
+    await fixture.componentInstance['signalerManque'](STAND, STAND.vacations[0]);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'error' }),
+    );
+    expect(fixture.componentInstance['signale'](STAND, STAND.vacations[0])).toBe(false);
   });
 
   describe('today first, one tab per stand', () => {

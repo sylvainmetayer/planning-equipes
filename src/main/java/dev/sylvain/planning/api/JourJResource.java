@@ -11,6 +11,7 @@ import dev.sylvain.planning.service.espace.StandClosureService.ClosureOutcome;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureState;
 import dev.sylvain.planning.service.export.ControlSheetPdf;
+import dev.sylvain.planning.service.responsable.SignalementManqueService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -59,6 +60,8 @@ public class JourJResource {
 
     private final SignalementAbsenceService signalementService;
 
+    private final SignalementManqueService manqueService;
+
     private final StandClosureService closureService;
     private final ControlSheetService controlSheetService;
 
@@ -66,10 +69,12 @@ public class JourJResource {
     public JourJResource(
             JourJService jourJService,
             SignalementAbsenceService signalementService,
+            SignalementManqueService manqueService,
             StandClosureService closureService,
             ControlSheetService controlSheetService) {
         this.jourJService = jourJService;
         this.signalementService = signalementService;
+        this.manqueService = manqueService;
         this.closureService = closureService;
         this.controlSheetService = controlSheetService;
     }
@@ -128,6 +133,15 @@ public class JourJResource {
     @Consumes(MediaType.WILDCARD)
     public AbsenceMarquee treatAbsenceReport(@PathParam("signalementId") long signalementId) {
         return signalementService.observe(signalementId);
+    }
+
+    /** « Classer » a « il manque quelqu'un » reported by a responsable de stand: read, nothing else moves. */
+    @POST
+    @Path("/manques/{manqueId}/classement")
+    @Consumes(MediaType.WILDCARD)
+    public Response fileMissingReport(@PathParam("manqueId") long manqueId) {
+        manqueService.file(manqueId);
+        return Response.noContent().build();
     }
 
     /**

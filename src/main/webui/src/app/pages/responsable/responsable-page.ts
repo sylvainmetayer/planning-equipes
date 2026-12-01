@@ -20,7 +20,7 @@ import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
 import { toDateKey } from '../../core/date-utils';
 import { errorMessage } from '../../core/error-message';
-import { StandResponsable } from '../../core/models';
+import { StandResponsable, VacationResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { ROLE_RH } from '../../core/session';
@@ -138,6 +138,30 @@ export class ResponsablePage {
   protected revenu(): void {
     if (document.visibilityState === 'visible') {
       this.stands.reload();
+    }
+  }
+
+  /** The shifts this screen reported « il manque quelqu'un » on, by stand and start. */
+  private readonly signales = signal<ReadonlySet<string>>(new Set());
+
+  protected signale(stand: StandResponsable, vacation: VacationResponsable): boolean {
+    return this.signales().has(`${stand.standId}|${vacation.debut}`);
+  }
+
+  /** One tap: the shift only, no name and no text; the organisation sees it on Aujourd'hui. */
+  protected async signalerManque(
+    stand: StandResponsable,
+    vacation: VacationResponsable,
+  ): Promise<void> {
+    try {
+      await this.api.signalerManque(stand.standId, vacation.debut);
+      this.signales.update((set) => new Set(set).add(`${stand.standId}|${vacation.debut}`));
+    } catch (error) {
+      this.notifications.notify({
+        title: $localize`:@@responsable.manque.echec:Signalement impossible`,
+        message: errorMessage(error),
+        variant: 'error',
+      });
     }
   }
 

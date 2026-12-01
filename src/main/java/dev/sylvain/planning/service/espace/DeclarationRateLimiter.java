@@ -63,4 +63,11 @@ public class DeclarationRateLimiter {
     public RateLimitVerdict submitReport(String animateurId) {
         return reportCounter.use(animateurId, config.maxEnvois(), config.fenetre());
     }
+
+    /** « Il manque quelqu'un » from a responsable de stand's screen, counted apart per account on the same ceiling. */
+    private final SlidingWindowCounter missingCounter = new SlidingWindowCounter();
+
+    public RateLimitVerdict submitMissing(String compteId) {
+        return missingCounter.use(compteId, config.maxEnvois(), config.fenetre());
+    }
 }

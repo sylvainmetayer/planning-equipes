@@ -26,7 +26,7 @@ If the first candidates evaluated do not fit, "Search further" continues until i
 
 ### Notify the people concerned
 
-"Notify the N people" publishes the plan, each espace showing the new version, and sends the e-mail only to the people concerned; the others remain to be notified at the next publication. A staff member can also report their absence from their espace ([The staff espace](espace-animateur.md#je-ne-pourrai-pas-venir)): you see it in the counters, confirm the absence and replace, or dismiss the report. An announced late arrival ("I will arrive late", with an approximate duration) has its own counter and a line in the same list: nothing is replaced, you are warned by e-mail, decide what follows and file it once read.
+"Notify the N people" publishes the plan, each espace showing the new version, and sends the e-mail only to the people concerned; the others remain to be notified at the next publication. A staff member can also report their absence from their espace ([The staff espace](espace-animateur.md#je-ne-pourrai-pas-venir)): you see it in the counters, confirm the absence and replace, or dismiss the report. An announced late arrival ("I will arrive late", with an approximate duration) has its own counter and a line in the same list: nothing is replaced, you are warned by e-mail, decide what follows and file it once read. A stand lead can, from their screen, report that someone is missing on the shift under way: the line names the stand and the shift, never a person, has its own counter, and changes nothing in the schedule or in what was actually worked; you check who holds those seats, decide, then file it.
 
 ### Close stands now
 

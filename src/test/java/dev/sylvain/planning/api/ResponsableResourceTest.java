@@ -56,8 +56,15 @@ import org.openpdf.text.pdf.parser.PdfTextExtractor;
  * the responsable must never read his name, nor S2's.</p>
  */
 @QuarkusTest
-@TestProfile(OidcTests.Profil.class)
+@TestProfile(ResponsableResourceTest.WithClock.class)
 class ResponsableResourceTest {
+
+    /** The sign-in of the OIDC tests, and a clock the test may set: « il manque quelqu'un » is for a shift under way. */
+    public static class WithClock extends OidcTests.Profil {
+        public WithClock() {
+            super(Map.of("planning.horloge-simulee.autorisee", "true"));
+        }
+    }
 
     private static final LocalDate JOUR = LocalDate.of(2026, 7, 11);
     private static final String S2 = "Billetterie secrete";
@@ -88,6 +95,9 @@ class ResponsableResourceTest {
 
     @Inject
     dev.sylvain.planning.service.responsable.ResponsableService responsables;
+
+    @Inject
+    dev.sylvain.planning.service.espace.JourJClock clock;
 
     @Inject
     DataSource dataSource;
@@ -133,6 +143,8 @@ class ResponsableResourceTest {
 
     @AfterEach
     void clean() {
+        clock.setMocked(null, null);
+        sql("DELETE FROM signalement_manque");
         sql("DELETE FROM version_plan");
         sql("DELETE FROM reglage_noms_responsable");
     }
@@ -511,6 +523,112 @@ class ResponsableResourceTest {
         org.junit.jupiter.api.Assertions.assertThrows(
                 dev.sylvain.planning.service.BusinessError.Invalid.class,
                 () -> comptes.grant(autre.id(), RoleHabilitation.ORGANISATEUR, edition, null, List.of("RESP-S1")));
+    }
+
+    private static final String MATIN = "{\"debut\":\"2026-07-11T10:00:00\"}";
+
+    private io.restassured.response.Response report(String corps, String standId) {
+        return given().header("Authorization", bearer())
+                .contentType("application/json")
+                .body(corps)
+                .post("/api/responsable/stands/" + standId + "/manques");
+    }
+
+    @Test
+    void aMissingReportReachesTodayAsAShiftWithoutAnyoneAndIsFiledByTheOrganisation() {
+        clock.setMocked(JOUR, LocalTime.of(10, 30));
+        report(MATIN, "RESP-S1").then().statusCode(204);
+        // One open report per shift: a second click leaves one line.
+        report(MATIN, "RESP-S1").then().statusCode(409);
+
+        String organisateur = bearer(RoleHabilitation.ORGANISATEUR, edition);
+        var etat = given().header("X-Edition-Id", edition)
+                .header("Authorization", organisateur)
+                .get("/api/jour-j?date=" + JOUR)
+                .then()
+                .statusCode(200)
+                .body("manques", hasSize(1))
+                .body("manques[0].standId", equalTo("RESP-S1"))
+                .body("manques[0].standNom", equalTo("Buvette"))
+                .body("manques[0].debut", equalTo("2026-07-11T10:00:00"))
+                .extract()
+                .path("manques[0].id");
+        long id = ((Number) etat).longValue();
+
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", organisateur)
+                .post("/api/jour-j/manques/" + id + "/classement")
+                .then()
+                .statusCode(204);
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", organisateur)
+                .post("/api/jour-j/manques/" + id + "/classement")
+                .then()
+                .statusCode(409);
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", organisateur)
+                .get("/api/jour-j?date=" + JOUR)
+                .then()
+                .body("manques", hasSize(0));
+        // Filed, the shift can be reported again.
+        report(MATIN, "RESP-S1").then().statusCode(204);
+    }
+
+    @Test
+    void aMissingReportIsRefusedOutsideTheShiftsOfTheCallersStands() {
+        clock.setMocked(JOUR, LocalTime.of(10, 30));
+        // Another stand, an unknown one and a window nobody publishes look the same: nothing there.
+        report("{\"debut\":\"2026-07-11T10:00:00\"}", "RESP-S2").then().statusCode(404);
+        report("{\"debut\":\"2026-07-11T10:00:00\"}", "NOPE").then().statusCode(404);
+        report("{\"debut\":\"2026-07-11T11:00:00\"}", "RESP-S1").then().statusCode(404);
+        report("{}", "RESP-S1").then().statusCode(400);
+        // Under way only: before the start and after the end there is nothing to report.
+        clock.setMocked(JOUR, LocalTime.of(9, 0));
+        report(MATIN, "RESP-S1").then().statusCode(400);
+        clock.setMocked(JOUR, LocalTime.of(12, 30));
+        report(MATIN, "RESP-S1").then().statusCode(400);
+    }
+
+    @Test
+    void aMissingReportIsRefusedWhenNobodyIsExpectedOnTheShift() {
+        clock.setMocked(JOUR, LocalTime.of(10, 30));
+        // Emptied and published again: the shift keeps both its seats, nobody holds either.
+        sql("UPDATE poste_affectation SET animateur_id = NULL WHERE id = 'RESP-P1'");
+        publication.publier();
+        given().header("Authorization", bearer())
+                .contentType("application/json")
+                .body(MATIN)
+                .post("/api/responsable/stands/RESP-S1/manques")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void onlyAResponsableReportsAndOnlyTheOrganisationFilesIt() {
+        for (String autre :
+                List.of(bearer(RoleHabilitation.ADMIN, null), bearer(RoleHabilitation.ORGANISATEUR, edition))) {
+            given().header("Authorization", autre)
+                    .contentType("application/json")
+                    .body(MATIN)
+                    .post("/api/responsable/stands/RESP-S1/manques")
+                    .then()
+                    .statusCode(403);
+        }
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", bearer())
+                .post("/api/jour-j/manques/1/classement")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void aBurstOfMissingReportsIsStoppedWith429() {
+        clock.setMocked(JOUR, LocalTime.of(10, 30));
+        int refused = 0;
+        for (int i = 0; i < 40 && refused == 0; i++) {
+            refused = report(MATIN, "RESP-S1").statusCode() == 429 ? 1 : 0;
+        }
+        assertThat(refused).as("a 429 within 40 reports").isEqualTo(1);
     }
 
     private String bearer() {

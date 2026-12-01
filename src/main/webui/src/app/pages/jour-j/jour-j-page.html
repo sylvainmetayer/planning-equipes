@@ -248,11 +248,25 @@
       </ul>
     }
 
-    @if (signalements().length > 0) {
+    @if (signalements().length > 0 || manques().length > 0) {
       <!-- Les empêchements signalés depuis les espaces (#533) : une information,
            jamais une écriture — l'organisation constate et répare, ou classe. -->
       <h3 id="aujourdhui-retards" i18n="@@jourJ.signalements.titre">Empêchements signalés</h3>
       <ul class="jour-j-liste">
+        @for (manque of manques(); track manque.id) {
+          <li class="jour-j-signalement">
+            <span>
+              <strong i18n="@@jourJ.manque.titre">Il manque quelqu'un</strong>
+              · {{ longDayLabel(manque.jour) }} · {{ manque.objet }}
+              · <span i18n="@@jourJ.manque.origine">signalé par le responsable du stand</span>
+            </span>
+            <span class="jour-j-signalement-actions">
+              <button matButton class="write-action" [disabled]="manqueBusy() === manque.id"
+                      (click)="classerManque(manque.id)"
+                      i18n="@@jourJ.signalement.classer">Classer</button>
+            </span>
+          </li>
+        }
         @for (signalement of signalements(); track signalement.id) {
           <li class="jour-j-signalement">
             <span>
@@ -277,7 +291,7 @@
       </ul>
     }
 
-    @if (trousNouveaux().length === 0 && signalements().length === 0 && alertes().length === 0) {
+    @if (trousNouveaux().length === 0 && signalements().length === 0 && manques().length === 0 && alertes().length === 0) {
       <p class="jour-j-vide" i18n="@@aujourdhui.nouveau.rien">Rien de nouveau depuis la publication.</p>
     }
     <ul class="jour-j-liste">

@@ -66,6 +66,7 @@ function etat(overrides: Partial<EtatJourJ> = {}): EtatJourJ {
     ],
     consigne: null,
     signalements: [],
+    manques: [],
     jourNumero: 5,
     standsOuverts: 60,
     alertes: [],
@@ -142,6 +143,7 @@ describe('JourJPage', () => {
     fermer: ReturnType<typeof vi.fn>;
     rouvrir: ReturnType<typeof vi.fn>;
     controlSheet: ReturnType<typeof vi.fn>;
+    classerManque: ReturnType<typeof vi.fn>;
   };
   let reparations: { applyRepair: ReturnType<typeof vi.fn> };
   let notify: ReturnType<typeof vi.fn>;
@@ -156,6 +158,7 @@ describe('JourJPage', () => {
       marquerAbsent: vi.fn(() => Promise.resolve(marquee())),
       annulerAbsence: vi.fn(() => Promise.resolve(undefined)),
       controlSheet: vi.fn(() => Promise.resolve('')),
+      classerManque: vi.fn(() => Promise.resolve(undefined)),
       suggestions: vi.fn(() => Promise.resolve(suggestions())),
       fermetures: vi.fn(() => Promise.resolve({ closures: [], freed: [] })),
       fermer: vi.fn(() =>
@@ -813,6 +816,33 @@ describe('JourJPage', () => {
     expect(lignes[0].textContent).not.toContain('Marquer absent et remplacer');
     expect(lignes[1].textContent).toContain('Marquer absent et remplacer');
     expect(text()).toContain('1 retard annoncé');
+  });
+
+  it('lists what a stand lead reported with « Classer » only, and files it', async () => {
+    await rendre(
+      etat({
+        manques: [
+          {
+            id: 7,
+            standId: 'S1',
+            standNom: 'Cirque',
+            debut: '2026-07-08T14:00:00',
+            fin: '2026-07-08T18:00:00',
+            signaleLe: '2026-07-08T14:20:00Z',
+          },
+        ],
+      }),
+    );
+
+    const lignes = Array.from(racine().querySelectorAll('.jour-j-signalement'));
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0].textContent).toContain("Il manque quelqu'un");
+    expect(lignes[0].textContent).toContain('Cirque');
+    expect(lignes[0].textContent).not.toContain('Marquer absent et remplacer');
+    expect(text()).toContain('1 manque signalé par un stand');
+    await cliquer('Classer');
+
+    expect(jourJ.classerManque).toHaveBeenCalledWith(7);
   });
 
   it('lists the stands itself on arrival, narrowed by what is typed', async () => {

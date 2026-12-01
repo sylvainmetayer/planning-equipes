@@ -144,6 +144,16 @@
                         @if (stand.nominatif && vacation.personnes.length > 0) {
                           <span class="calendar-meta">{{ personLabelList(vacation) }}</span>
                         }
+                        @if (vacation.pourvus > 0) {
+                          @if (signale(stand, vacation)) {
+                            <span class="calendar-meta" i18n="@@responsable.manque.signale">L'organisation est prévenue.</span>
+                          } @else {
+                            <button matButton type="button" class="write-action" (click)="signalerManque(stand, vacation)">
+                              <mat-icon>person_off</mat-icon>
+                              <ng-container i18n="@@responsable.manque.bouton">Signaler un manque</ng-container>
+                            </button>
+                          }
+                        }
                       </li>
                     }
                     @if (repere.suivante; as vacation) {

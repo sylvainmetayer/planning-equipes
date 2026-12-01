@@ -76,7 +76,7 @@ A `RESPONSABLE_STAND` right is granted for one edition and one or more of its st
 
 The role opens only `/api/responsable/*`. The rest of `/api/*` answers `403`, as to any account with no organiser right.
 
-- Read-only. Both routes are `GET`s (`ResponsableProjectionStructurelleTest` refuses any other method) and answer `Cache-Control: no-store`.
+- Read-only, with one exception. The two read routes are `GET`s and answer `Cache-Control: no-store`; the only write, `SignalementManqueService`, records "someone is missing" on a shift under way of one of its stands (checked against the same `ResponsableView` as the screen, 404 otherwise), with no name, no text, touching neither the plan nor what was worked, with a per-account limiter (`429`); the organisation reads it in the state of the Today screen and files it. `ResponsableProjectionStructurelleTest` refuses any other method than that one.
 - Active edition, published plan. The request names neither an edition nor a stand: `ResponsableService`, the only door to the seats, reads the active edition and the stands of the rights in force. An expired or withdrawn right, a deactivated account, an inactive edition all give the same empty view, which does not tell "not yours" from "does not exist".
 - A projection, never the domain. `ResponsableView` carries the hours, the filled and empty seats, and a name only if `ReglagesResponsables` says so at that moment: the edition's default, a per-stand exception in either direction, each with an optional opening date.
 - Names are set on the administrator side (`@InstanceOnly`); the setting request deletes only the exceptions it names. An edition duplication copies these settings closed ("Shifts only").

@@ -140,6 +140,8 @@ public class DatabaseDumpService {
             // « Je ne pourrai pas être là » (issue #533): what they reported,
             // and what the organisation decided about it.
             "signalement_absence",
+            // « Il manque quelqu'un »: what a responsable de stand reported on a shift.
+            "signalement_manque",
             "confirmation_planning",
             // The ledger of what the scheduled jobs have already sent. Read
             // JournalNotificationsRepository's javadoc for why this one is not
@@ -339,7 +341,9 @@ public class DatabaseDumpService {
             // BIGSERIAL since V119.
             "envoi_mail",
             // BIGSERIAL since V111.
-            "signalement_absence");
+            "signalement_absence",
+            // BIGSERIAL since V184.
+            "signalement_manque");
 
     /**
      * Advances each identity/serial sequence past the highest id now in its

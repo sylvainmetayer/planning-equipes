@@ -4952,6 +4952,8 @@ export interface EtatJourJ {
   consigne: ConsigneJourJ | null;
   /** Absences reported from the espaces and not settled yet, from this day on (issue #533). */
   signalements: SignalementJourJ[];
+  /** « Il manque quelqu'un » reported by a responsable de stand on a shift and not filed yet. */
+  manques: ManqueJourJ[];
   /** « J5 »: the day's rank from the event's first day. */
   jourNumero: number;
   /** Stands holding a seat over the remaining timeslots. */
@@ -4981,6 +4983,16 @@ export interface SignalementJourJ {
   heureFin: string | null;
   motif: MotifSignalement | null;
   delayMinutes: number | null;
+  signaleLe: string;
+}
+
+/** A shift a responsable de stand says somebody is missing on: a stand and a window, never a person. */
+export interface ManqueJourJ {
+  id: number;
+  standId: string;
+  standNom: string;
+  debut: string;
+  fin: string;
   signaleLe: string;
 }
 

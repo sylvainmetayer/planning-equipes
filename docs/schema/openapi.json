@@ -6062,6 +6062,12 @@
               "$ref" : "#/components/schemas/SignalementJourJ"
             }
           },
+          "manques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ManqueJourJ"
+            }
+          },
           "jourNumero" : {
             "type" : "integer",
             "format" : "int32"
@@ -6087,7 +6093,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "date", "maintenant", "creneauxDuJour", "creneauxRestants", "animateursDeService", "postesAPourvoir", "absences", "animateurs", "consigne", "signalements", "jourNumero", "standsOuverts", "alertes", "aPrevenir", "echangesAArbitrer" ]
+        "required" : [ "date", "maintenant", "creneauxDuJour", "creneauxRestants", "animateursDeService", "postesAPourvoir", "absences", "animateurs", "consigne", "signalements", "manques", "jourNumero", "standsOuverts", "alertes", "aPrevenir", "echangesAArbitrer" ]
       },
       "EtatOuverture" : {
         "type" : "string",
@@ -8290,6 +8296,40 @@
           }
         },
         "required" : [ "name", "short_name", "id", "start_url", "scope", "display", "theme_color", "background_color", "icons" ]
+      },
+      "Manque" : {
+        "required" : [ "debut" ],
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          }
+        }
+      },
+      "ManqueJourJ" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "standId" : {
+            "type" : "string"
+          },
+          "standNom" : {
+            "type" : "string"
+          },
+          "debut" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "fin" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "signaleLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "id", "standId", "standNom", "debut", "fin", "signaleLe" ]
       },
       "MediaType" : {
         "type" : "object",
@@ -19843,6 +19883,31 @@
         "tags" : [ "Jour J Resource" ]
       }
     },
+    "/api/jour-j/manques/{manqueId}/classement" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "manqueId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            }
+          }
+        },
+        "summary" : "File Missing Report",
+        "tags" : [ "Jour J Resource" ]
+      }
+    },
     "/api/jour-j/postes/{posteId}/suggestions" : {
       "post" : {
         "parameters" : [ {
@@ -22790,6 +22855,52 @@
           }
         },
         "summary" : "Affichette",
+        "tags" : [ "Responsable Resource" ],
+        "security" : [ {
+          "SecurityScheme" : [ "responsable_stand" ]
+        } ]
+      }
+    },
+    "/api/responsable/stands/{standId}/manques" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "standId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Manque"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Report Missing",
         "tags" : [ "Responsable Resource" ],
         "security" : [ {
           "SecurityScheme" : [ "responsable_stand" ]

@@ -81,6 +81,8 @@ public class JourJService {
 
     private final SignalementAbsenceRepository signalements;
 
+    private final dev.sylvain.planning.service.responsable.SignalementManqueRepository manques;
+
     private final AffichageMuralService muralService;
 
     private final DemandeEchangeService demandeEchangeService;
@@ -99,6 +101,7 @@ public class JourJService {
             PlanningService planningService,
             JourJClock clock,
             SignalementAbsenceRepository signalements,
+            dev.sylvain.planning.service.responsable.SignalementManqueRepository manques,
             AffichageMuralService muralService,
             DemandeEchangeService demandeEchangeService,
             PlanPublicationService publicationService,
@@ -111,6 +114,7 @@ public class JourJService {
         this.planningService = planningService;
         this.clock = clock;
         this.signalements = signalements;
+        this.manques = manques;
         this.muralService = muralService;
         this.demandeEchangeService = demandeEchangeService;
         this.publicationService = publicationService;
@@ -186,6 +190,7 @@ public class JourJService {
                                 new ConsigneJourJ(consigne.fermetureDebut(), consigne.fermetureFin(), consigne.motif()))
                         .orElse(null),
                 signalementsOuverts(jour, identites),
+                manquesOuverts(),
                 dayNumber(tousLesCreneaux, jour),
                 (int) postesRestants.stream()
                         .map(poste -> poste.getStand().getId())
@@ -218,6 +223,28 @@ public class JourJService {
     private static boolean isOver(PosteAffectation poste, LocalDateTime reference) {
         LocalDateTime[] fenetre = SeatSplit.window(poste);
         return fenetre != null && !fenetre[1].isAfter(reference);
+    }
+
+    /**
+     * What the responsables de stand reported on a shift (« il manque
+     * quelqu'un ») and nobody filed yet: a stand and a window, never a person.
+     * Not tied to the espaces' switch, which is about the animateurs' gesture.
+     */
+    private List<ManqueJourJ> manquesOuverts() {
+        Map<String, dev.sylvain.planning.domain.Stand> stands = new HashMap<>();
+        referenceDataService.listStands().forEach(stand -> stands.putIfAbsent(stand.getId(), stand));
+        return manques.open().stream()
+                .map(manque -> new ManqueJourJ(
+                        manque.id(),
+                        manque.standId(),
+                        stands.containsKey(manque.standId())
+                                        && stands.get(manque.standId()).getNom() != null
+                                ? stands.get(manque.standId()).getNom()
+                                : manque.standId(),
+                        manque.debut(),
+                        manque.fin(),
+                        manque.signaleLe()))
+                .toList();
     }
 
     /**
@@ -826,6 +853,7 @@ public class JourJService {
             List<AnimateurNomme> animateurs,
             @Schema(nullable = true) ConsigneJourJ consigne,
             List<SignalementJourJ> signalements,
+            List<ManqueJourJ> manques,
             int jourNumero,
             int standsOuverts,
             List<MuralAlert> alertes,
@@ -854,6 +882,14 @@ public class JourJService {
             @Schema(nullable = true) dev.sylvain.planning.domain.SignalementAbsence.Motif motif,
             @Schema(nullable = true) Integer delayMinutes,
             Instant signaleLe) {}
+
+    /**
+     * « Il manque quelqu'un », reported by the responsable of a stand on one of
+     * its shifts and not filed yet. The shift only: who holds its seats is on
+     * this screen already.
+     */
+    public record ManqueJourJ(
+            long id, String standId, String standNom, LocalDateTime debut, LocalDateTime fin, Instant signaleLe) {}
 
     /** The consigne governing the day (issue #4), {@code null} on an ordinary day. */
     public record ConsigneJourJ(

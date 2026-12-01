@@ -119,6 +119,7 @@ class IsolationEditionStructurelleTest {
             "declaration_disponibilite",
             "declaration_coequipier",
             "signalement_absence",
+            "signalement_manque",
             "parametres_collecte",
             "confirmation_planning",
             "parametres_notifications",

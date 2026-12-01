@@ -113,6 +113,8 @@ public final class CatalogueActions {
     private static final String EMPECHEMENT_RETIRE = "EMPECHEMENT_RETIRE";
     private static final String EMPECHEMENT_TRAITE = "EMPECHEMENT_TRAITE";
     private static final String EMPECHEMENT_CLASSE = "EMPECHEMENT_CLASSE";
+    private static final String MANQUE_SIGNALE = "MANQUE_SIGNALE";
+    private static final String MANQUE_CLASSE = "MANQUE_CLASSE";
     private static final String SIGNALEMENTS_CONFIGURES = "SIGNALEMENTS_CONFIGURES";
     private static final String INSTANTANE_CAPTURE = "INSTANTANE_CAPTURE";
     private static final String INSTANTANE_RESTAURE = "INSTANTANE_RESTAURE";
@@ -382,6 +384,9 @@ public final class CatalogueActions {
         action(EMPECHEMENT_RETIRE, "Empêchement retiré depuis l'espace", Entite.PLANNING);
         action(EMPECHEMENT_TRAITE, "Empêchement constaté : absence marquée", Entite.PLANNING);
         action(EMPECHEMENT_CLASSE, "Empêchement classé", Entite.PLANNING);
+        // Written by SignalementManqueService in the active edition (the responsable's request names none).
+        action(MANQUE_SIGNALE, "Manque signalé sur une vacation par un responsable de stand", Entite.PLANNING);
+        action(MANQUE_CLASSE, "Manque signalé par un responsable de stand : classé", Entite.PLANNING);
         action(SIGNALEMENTS_CONFIGURES, "Signalements d'empêchement activés ou désactivés", Entite.EDITION);
 
         /* -------------- Snapshots, publication, sends --------------- */
@@ -668,6 +673,7 @@ public final class CatalogueActions {
         route("JourJResource#treatAbsenceReport", EMPECHEMENT_TRAITE);
         route("JourJResource#fileAbsenceReport", EMPECHEMENT_CLASSE);
         route("JourJResource#configureAbsenceReports", SIGNALEMENTS_CONFIGURES);
+        route("JourJResource#fileMissingReport", MANQUE_CLASSE);
 
         route("VersionPlanResource#capture", INSTANTANE_CAPTURE);
         route("VersionPlanResource#restore", INSTANTANE_RESTAURE);
@@ -920,6 +926,9 @@ public final class CatalogueActions {
                 "ResponsableResource#affichette",
                 "The responsable's own sheet: what their screen already shows them, to the same person, "
                         + "for the stands of their rights — the setting decides the names, not this route.");
+        untracked(
+                "ResponsableResource#reportMissing",
+                "journalled by SignalementManqueService in the active edition (MANQUE_SIGNALE): the responsable's request names no edition, which the response filter files under");
         untracked(
                 "RhResource#saveContacts",
                 "journalled by RhService in the edition of the contacts (CONTACTS_MODIFIES), like every read of this resource");

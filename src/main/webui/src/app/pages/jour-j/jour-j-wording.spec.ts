@@ -46,6 +46,7 @@ function etat(overrides: Partial<EtatJourJ> = {}): EtatJourJ {
     animateurs: [],
     consigne: null,
     signalements: [],
+    manques: [],
     jourNumero: 5,
     standsOuverts: 60,
     alertes: [],
@@ -394,7 +395,7 @@ describe('the header of a day on a phone', () => {
       { libelle: '2 échanges à arbitrer', lien: '/echanges' },
     ]);
     expect(counters.calme).toBe(
-      "Rien d'autre à signaler : aucun absent, aucun retard annoncé, aucun siège vide connu, personne à prévenir",
+      "Rien d'autre à signaler : aucun absent, aucun retard annoncé, aucun manque signalé, aucun siège vide connu, personne à prévenir",
     );
     expect(dayCounters(etat({}), 0, 0).calme).toMatch(/^Rien à signaler : aucun absent/);
     expect(dayCounters(etat({ echangesAArbitrer: 1 }), 1, 1).calme).toContain('aucun absent');
@@ -411,6 +412,15 @@ describe('the header of a day on a phone', () => {
 
     expect(counters.actifs).toEqual([
       { libelle: '1 retard annoncé', section: 'aujourdhui-retards' },
+    ]);
+  });
+
+  it('counts what the responsables de stand reported, towards the reports list', () => {
+    const manque = { id: 1 } as EtatJourJ['manques'][number];
+    const counters = dayCounters(etat({ manques: [manque, manque] }), 0, 0);
+
+    expect(counters.actifs).toEqual([
+      { libelle: '2 manques signalés par des stands', section: 'aujourdhui-retards' },
     ]);
   });
 
