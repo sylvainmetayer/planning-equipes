@@ -3564,9 +3564,15 @@
           "startedSeatsKept" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "avertissements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Avertissement"
+            }
           }
         },
-        "required" : [ "date", "unavailable", "freedSeats", "lockedSeatsKept", "startedSeatsKept" ]
+        "required" : [ "date", "unavailable", "freedSeats", "lockedSeatsKept", "startedSeatsKept", "avertissements" ]
       },
       "DayPreview" : {
         "type" : "object",

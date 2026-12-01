@@ -6029,6 +6029,8 @@ export interface DayOff {
   freedSeats: DaySeat[];
   lockedSeatsKept: DaySeat[];
   startedSeatsKept: number;
+  /** What writing the day raised on the fiche (a day the event does not cover); empty when cancelling. */
+  avertissements: Avertissement[];
 }
 
 /* ----------------------------- Wall display ----------------------------- */

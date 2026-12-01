@@ -41,6 +41,7 @@ import {
   ConstraintView,
   DayOff,
   DaySeat,
+  estJournalisable,
   LastMailDelivery,
   NiveauCompetence,
   PlanningEvenement,
@@ -759,6 +760,27 @@ export class AnimateurFichePage implements OnInit {
       if (this.animateurId() === id) {
         this.dayOutcome.set(outcome);
       }
+      this.warnAboutDay(outcome);
+    });
+  }
+
+  /**
+   * The day is written all the same; what the server found worth a second look
+   * (a day the event does not cover) stays on screen until read, like on the form.
+   */
+  private warnAboutDay(outcome: DayOff): void {
+    if (outcome.avertissements.length === 0) {
+      return;
+    }
+    this.notifications.notify({
+      title: $localize`:@@fiche.jour.avertissement:Absence enregistrée — point à vérifier.`,
+      message: outcome.avertissements.map((each) => each.message).join(' · '),
+      messageJournal: outcome.avertissements
+        .filter(estJournalisable)
+        .map((each) => each.message)
+        .join(' · '),
+      variant: 'warning',
+      timeout: 0,
     });
   }
 

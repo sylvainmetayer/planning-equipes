@@ -1965,6 +1965,7 @@ service.profile.AnimateurProfile.planCalcule
 service.profile.AnimateurProfile.regimeDebut
 service.profile.AnimateurProfile.regimeFin
 service.profile.AnimateurProfile.verrous
+service.profile.DayOffService$DayOff.avertissements
 service.profile.DayOffService$DayOff.date
 service.profile.DayOffService$DayOff.freedSeats
 service.profile.DayOffService$DayOff.lockedSeatsKept
