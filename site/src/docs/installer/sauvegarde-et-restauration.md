@@ -48,7 +48,7 @@ AES-256-GCM par blocs, en flux : un en-tête de 16 octets (`PLBK`, la version `0
 
 ```python
 # Déchiffre un .dump.enc sans rien de l'application (pip install cryptography).
-# Usage : BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc > planning.dump
+# Usage : BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc planning.dump
 import base64, os, struct, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -59,14 +59,22 @@ assert header[:5] == b"PLBK\x01", "pas une sauvegarde chiffrée"
 size = struct.unpack(">I", header[5:9])[0]
 prefix = header[9:16]
 block, i = f.read(size + 16), 0
+out = open(sys.argv[2] + ".part", "wb")
 while True:
     following = f.read(size + 16)
     last = not following
-    # Une clé fausse, un fichier tronqué ou altéré lève InvalidTag : ne gardez rien de la sortie.
-    sys.stdout.buffer.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    # Une clé fausse, un fichier tronqué ou altéré lève InvalidTag : la sortie partielle est supprimée.
+    try:
+        out.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    except BaseException:
+        out.close()
+        os.remove(sys.argv[2] + ".part")
+        raise
     if last:
         break
     block, i = following, i + 1
+out.close()
+os.replace(sys.argv[2] + ".part", sys.argv[2])
 ```
 
 ### Suivre l'état de la sauvegarde

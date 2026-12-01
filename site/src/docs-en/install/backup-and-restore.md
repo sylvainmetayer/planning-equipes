@@ -52,7 +52,7 @@ Chunked AES-256-GCM, streamed: a 16-byte header (`PLBK`, the version `0x01`, the
 
 ```python
 # Decrypts a .dump.enc with nothing of the application (pip install cryptography).
-# Usage: BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc > planning.dump
+# Usage: BACKUP_ENCRYPTION_KEY=<clé> python3 dechiffrer.py planning-….dump.enc planning.dump
 import base64, os, struct, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -63,14 +63,22 @@ assert header[:5] == b"PLBK\x01", "not an encrypted backup"
 size = struct.unpack(">I", header[5:9])[0]
 prefix = header[9:16]
 block, i = f.read(size + 16), 0
+out = open(sys.argv[2] + ".part", "wb")
 while True:
     following = f.read(size + 16)
     last = not following
-    # A wrong key, a truncated or altered file raises InvalidTag: keep nothing of the output.
-    sys.stdout.buffer.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    # A wrong key, a truncated or altered file raises InvalidTag: the partial output is deleted.
+    try:
+        out.write(aes.decrypt(prefix + struct.pack(">IB", i, last), block, header))
+    except BaseException:
+        out.close()
+        os.remove(sys.argv[2] + ".part")
+        raise
     if last:
         break
     block, i = following, i + 1
+out.close()
+os.replace(sys.argv[2] + ".part", sys.argv[2])
 ```
 
 ### Follow the backup status
