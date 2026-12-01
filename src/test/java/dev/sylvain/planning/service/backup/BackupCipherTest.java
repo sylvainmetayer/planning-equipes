@@ -198,4 +198,22 @@ class BackupCipherTest {
                         new PrintStream(new ByteArrayOutputStream())))
                 .isEqualTo(2);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"encrypt", "decrypt"})
+    void commandLineFailsWhenTheOutputCannotBeWritten(String mode) throws IOException {
+        byte[] input = mode.equals("encrypt") ? random(1000) : encrypt(KEY, random(1000), CHUNK);
+        java.io.OutputStream full = new java.io.OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                throw new IOException("No space left on device");
+            }
+        };
+        ByteArrayOutputStream err = new ByteArrayOutputStream();
+
+        int code = BackupCipher.run(KEY, mode, new ByteArrayInputStream(input), full, new PrintStream(err));
+
+        assertThat(code).isNotZero();
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("No space left");
+    }
 }
