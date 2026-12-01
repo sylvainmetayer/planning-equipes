@@ -75,7 +75,7 @@
 
         @switch (etat.state.outcome) {
           @case ('READ') {
-            <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatLu">Prévisions lues le {{ etat.state.lastReadAt | date: 'd MMMM à HH:mm' }}.</output>
+            <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatLu">Prévisions lues le {{ etat.state.lastReadAt | date: 'd MMMM, HH:mm' }}.</output>
           }
           @case ('OUT_OF_FORECAST') {
             <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatHorsPrevision">Hors prévision : aucune date de l'événement dans les jours prévus.</output>
@@ -84,7 +84,7 @@
             <output class="calendar-meta status-paragraph" i18n="@@parametres.meteo.etatAucunLieu">Aucun lieu à interroger : aucun stand ouvert n'a de lieu géolocalisé.</output>
           }
           @case ('UNREACHABLE') {
-            <p class="locked-hint" role="alert" i18n="@@parametres.meteo.etatInjoignable">Service météo injoignable depuis le {{ etat.state.unreachableSince | date: 'd MMMM à HH:mm' }} : {{ etat.state.error }}</p>
+            <p class="locked-hint" role="alert" i18n="@@parametres.meteo.etatInjoignable">Service météo injoignable depuis le {{ etat.state.unreachableSince | date: 'd MMMM, HH:mm' }} : {{ etat.state.error }}</p>
           }
         }
 
