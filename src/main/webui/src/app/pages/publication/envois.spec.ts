@@ -16,7 +16,8 @@ function ligne(partiel: Partial<LigneEnvoi>): LigneEnvoi {
     nomAffiche: 'Alice Martin',
     email: true,
     affecte: true,
-    version: { snapshotId: 7, numero: 3, publieLe: '2026-09-01T08:01:00Z' },
+    // Local noon: the day shown is the reader's, so a fixed UTC hour would change day with the zone.
+    version: { snapshotId: 7, numero: 3, publieLe: new Date(2026, 8, 1, 12).toISOString() },
     envoi: {
       nature: 'PUBLICATION',
       statut: 'ENVOYE',
