@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.espace.JourJService;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import io.quarkus.jackson.ObjectMapperCustomizer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -23,7 +24,7 @@ import java.util.List;
  * plan, the snapshots, a job's result, and the PDF rendered from what the lecteur sends back, which then
  * carries no espace link. The key stays, so the JSON contract does not move.
  *
- * <p>The animateur's phone number goes the same way, on the fiche and on the roster Aujourd'hui names: it is
+ * <p>The animateur's phone number goes the same way, on the fiche, on the roster Aujourd'hui names and on the people a closure freed: it is
  * the administrator's and the organiser's to read, no one else's.</p>
  *
  * <p>At the serialiser rather than in each view: a new route that returns an animateur is covered without
@@ -54,7 +55,9 @@ public class LecteurTokenMask implements ObjectMapperCustomizer {
                             SerializationConfig config, BeanDescription description, List<BeanPropertyWriter> writers) {
                         Class<?> type = description.getBeanClass();
                         boolean animateur = Animateur.class.isAssignableFrom(type);
-                        if (!animateur && type != JourJService.AnimateurNomme.class) {
+                        if (!animateur
+                                && type != JourJService.AnimateurNomme.class
+                                && type != StandClosureService.FreedPerson.class) {
                             return writers;
                         }
                         // In place: Jackson filters this list afterwards (a mix-in's include list), so it stays

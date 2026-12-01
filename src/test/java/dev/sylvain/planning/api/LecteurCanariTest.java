@@ -111,6 +111,77 @@ class LecteurCanariTest {
         }
     }
 
+    @Inject
+    dev.sylvain.planning.service.espace.StandClosureService closures;
+
+    @Inject
+    dev.sylvain.planning.service.espace.JourJClock clock;
+
+    @Inject
+    dev.sylvain.planning.service.solve.PlanningPersistenceService persistence;
+
+    /**
+     * The people a closure frees are listed with their number to the organiser, and without it to a lecteur:
+     * the sweep above sees no closure in its data, so one is made here.
+     */
+    @Test
+    void aClosureListsThePhoneOfTheFreedToTheOrganiserOnly() {
+        io.quarkus.test.junit.QuarkusMock.installMockForType(
+                new dev.sylvain.planning.config.DevMode() {
+                    @Override
+                    public boolean isActive() {
+                        return true;
+                    }
+                },
+                dev.sylvain.planning.config.DevMode.class);
+        LocalDate jour = LocalDate.of(2031, 5, 6);
+        Tokened tokened = tokenedAnimateur();
+        String lecteur = bearer(RoleHabilitation.LECTEUR, "E1");
+        String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
+        try {
+            editionContext.executeIn("E1", () -> {
+                var stand = new dev.sylvain.planning.domain.Stand("LEC-S1", "Stand lecteur", Set.of(), 1, 1, false);
+                var creneau = new dev.sylvain.planning.domain.Creneau(
+                        9731L, 1, jour, java.time.LocalTime.of(14, 0), java.time.LocalTime.of(18, 0));
+                var animateur = referenceData.listAnimateurs().stream()
+                        .filter(a -> a.getId().equals(tokened.id()))
+                        .findFirst()
+                        .orElseThrow();
+                var poste = new dev.sylvain.planning.domain.PosteAffectation("LEC-P1", stand, creneau);
+                poste.setAnimateur(animateur);
+                persistence.persist(
+                        new dev.sylvain.planning.domain.PlanningEvenement(jour, List.of(animateur), List.of(poste)));
+                clock.setMocked(jour, java.time.LocalTime.of(13, 0));
+                closures.close(new dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest(
+                        List.of("LEC-S1"), "Orage"));
+                return null;
+            });
+
+            String lu = given().header("X-Edition-Id", "E1")
+                    .header("Authorization", lecteur)
+                    .get("/api/jour-j/fermetures")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .asString();
+            assertThat(lu).contains(tokened.id()).doesNotContain(TELEPHONE);
+            assertThat(given().header("X-Edition-Id", "E1")
+                            .header("Authorization", organisateur)
+                            .get("/api/jour-j/fermetures")
+                            .asString())
+                    .contains(TELEPHONE);
+        } finally {
+            clock.setMocked(null, null);
+            editionContext.executeIn("E1", () -> {
+                persistence.persist(new dev.sylvain.planning.domain.PlanningEvenement(jour, List.of(), List.of()));
+                referenceData.deleteStand("LEC-S1");
+                referenceData.deleteCreneaux(List.of(9731L));
+                referenceData.deleteAnimateur(tokened.id());
+                return null;
+            });
+        }
+    }
+
     /** A lecteur key is swept by the very net of the lecteur account (ADR 0136): the same routes, the same refusals. */
     @Inject
     dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;

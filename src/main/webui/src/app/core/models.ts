@@ -5006,7 +5006,7 @@ export interface ClosedStand {
 export interface FreedPerson {
   animateurId: string;
   displayName: string;
-  phone: string | null;
+  telephone: string | null;
   standNames: string[];
   /** Where they hold a seat again since, read from the plan; `null` while still to place. */
   replaced: Replacement | null;

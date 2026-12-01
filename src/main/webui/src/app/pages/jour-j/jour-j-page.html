@@ -462,7 +462,7 @@
                   } @else {
                     <span class="jour-j-badge jour-j-badge-mieux" i18n="@@aujourdhui.fermer.aReplacer">à replacer</span>
                   }
-                  @if (personne.phone; as tel) {
+                  @if (personne.telephone; as tel) {
                     @if (telHref(tel); as appel) {
                       <a class="jour-j-detail" [href]="appel">{{ tel }}</a>
                     } @else {
