@@ -80,7 +80,7 @@
           @let etat = delivery(ligne);
           <tr [class.diffuser-ligne-a-prevenir]="ligne.aPrevenir">
             <th scope="row"><a [routerLink]="['/animateurs', ligne.animateurId]">{{ ligne.nomAffiche }}</a></th>
-            <td class="diffuser-actions">
+            <td>
               @if (canResend(ligne)) {
                 <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="resend(ligne)"
                         i18n="@@diffuser.action.renvoyer">Renvoyer son planning</button>
