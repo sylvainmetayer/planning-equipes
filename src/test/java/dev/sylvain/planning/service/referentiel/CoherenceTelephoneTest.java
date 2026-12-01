@@ -55,6 +55,23 @@ class CoherenceTelephoneTest {
     }
 
     @Test
+    void aReadOnlyReportCarriesNoPhoneLineAndItsCountsFollow() {
+        Animateur avec = new Animateur();
+        avec.setId("a1");
+        avec.setTelephone("0600000000");
+        Animateur sans = new Animateur();
+        sans.setId("a2");
+        var full = CoherenceReferentielService.build(sources(List.of(avec, sans), Set.of("a2"), List.of()));
+        assertThat(full.aVerifier()).isEqualTo(1);
+
+        var reader = CoherenceReferentielService.withoutPhoneLine(full);
+
+        assertThat(reader.anomalies())
+                .noneMatch(l -> l.code().equals(CoherenceReferentielService.ANIMATEURS_SANS_TELEPHONE));
+        assertThat(reader.aVerifier()).isZero();
+    }
+
+    @Test
     void noPhoneLineWhenNobodyHasOne() {
         Animateur sansA = new Animateur();
         sansA.setId("a1");
