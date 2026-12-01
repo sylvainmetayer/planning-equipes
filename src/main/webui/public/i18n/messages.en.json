@@ -1098,6 +1098,7 @@
   "aujourdhui.compteur.nouvelles.aucune": "no new empty seat",
   "aujourdhui.compteur.nouvelles.une": "1 new empty seat",
   "aujourdhui.compteur.rien": "Nothing to report: {$liste}",
+  "aujourdhui.compteur.rienDautre": "Nothing else to report: {$liste}",
   "aujourdhui.connues.aucune": "The published schedule had no empty seat over the rest of the day.",
   "aujourdhui.connues.description": "The holes of the schedule as it was published: everybody already knew them.",
   "aujourdhui.connues.titre": "Known empty seats",

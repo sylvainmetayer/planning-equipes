@@ -389,8 +389,9 @@ describe('the header of a day on a phone', () => {
       { libelle: '2 échanges à arbitrer', lien: '/echanges' },
     ]);
     expect(counters.calme).toBe(
-      'Rien à signaler : aucun absent, aucun siège vide connu, personne à prévenir',
+      "Rien d'autre à signaler : aucun absent, aucun siège vide connu, personne à prévenir",
     );
+    expect(dayCounters(etat({}), 0, 0).calme).toMatch(/^Rien à signaler : aucun absent/);
     expect(dayCounters(etat({ echangesAArbitrer: 1 }), 1, 1).calme).toContain('aucun absent');
   });
 
