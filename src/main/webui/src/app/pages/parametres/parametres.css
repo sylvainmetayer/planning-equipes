@@ -164,6 +164,8 @@
   width: 100%;
   max-width: 18rem;
   margin-right: 1rem;
+  /* The outlined label rises above the box: room under the card's subtitle. */
+  margin-top: 0.75rem;
 }
 
 .horloge-simulee-actif {
