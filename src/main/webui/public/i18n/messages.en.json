@@ -1026,7 +1026,7 @@
   "animateurs.form.newTitle": "New staff member",
   "animateurs.hint.dateNaissance": "Determines the legal regime (under 16, 16 to 18, adult).",
   "animateurs.hint.email": "Address for the notifications sent to the staff member (access code, swaps, reminders).",
-  "animateurs.hint.telephone": "To call a replacement on the event day. Shown on the fiche and on Today, never on the wall display nor in an export.",
+  "animateurs.hint.telephone": "To call a replacement on the event day. Shown on the fiche and on Today, never in a CSV, a PDF or on the wall display; present in the scenario file.",
   "animateurs.indispo.au": "to",
   "animateurs.indispo.du": "Absent from",
   "animateurs.indispo.empty": "Available every day.",
