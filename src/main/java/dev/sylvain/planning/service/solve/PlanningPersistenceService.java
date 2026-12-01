@@ -649,6 +649,63 @@ public class PlanningPersistenceService {
     public record Narrowing(String posteId, String newId, LocalTime at, LocalTime expectedStart) {}
 
     /**
+     * One held seat under way cut short at a minute, no continuation: a stand
+     * closed from then on. The holder keeps the minutes already held.
+     * {@code expectedEnd} and {@code expectedHolderId} are the seat as the
+     * gesture read it ({@code null}: the timeslot's own end, nobody).
+     */
+    public record SeatCut(String posteId, LocalTime at, LocalTime expectedEnd, String expectedHolderId) {}
+
+    /** One seat removed from the plan, on the holder the gesture read ({@code null}: nobody). */
+    public record SeatRemoval(String posteId, String expectedHolderId) {}
+
+    /**
+     * What a stand closed « from now » does to its seats, in the caller's
+     * transaction: the seats under way are cut where they stand, the seats
+     * ahead — and an empty one under way, whose past part held nobody — leave
+     * the plan. Written against what the gesture read, like a split: a seat
+     * moved or re-held in between rolls the whole write back with
+     * {@code refusal}. Refused while a solve holds the edition.
+     */
+    @RefusedWhileSolving
+    public void closeSeats(
+            Connection connection,
+            List<SeatCut> cuts,
+            List<SeatRemoval> removals,
+            Supplier<? extends RuntimeException> refusal)
+            throws SQLException {
+        // Not prepareScoped: the SET clause claims placeholder 1.
+        try (PreparedStatement cut = connection.prepareStatement("""
+                        UPDATE poste_affectation SET heure_fin_effective = ?
+                        WHERE edition_id = ? AND id = ?
+                        AND heure_fin_effective IS NOT DISTINCT FROM ?
+                        AND animateur_id IS NOT DISTINCT FROM ?""");
+                PreparedStatement remove = connection.prepareStatement("""
+                        DELETE FROM poste_affectation
+                        WHERE edition_id = ? AND id = ?
+                        AND animateur_id IS NOT DISTINCT FROM ?""")) {
+            for (SeatCut seat : cuts) {
+                cut.setObject(1, seat.at());
+                cut.setString(2, editionId());
+                cut.setString(3, seat.posteId());
+                cut.setObject(4, seat.expectedEnd(), Types.TIME);
+                cut.setString(5, seat.expectedHolderId());
+                if (cut.executeUpdate() == 0) {
+                    throw refusal.get();
+                }
+            }
+            for (SeatRemoval seat : removals) {
+                remove.setString(1, editionId());
+                remove.setString(2, seat.posteId());
+                remove.setString(3, seat.expectedHolderId());
+                if (remove.executeUpdate() == 0) {
+                    throw refusal.get();
+                }
+            }
+        }
+    }
+
+    /**
      * The splits of the seats under way, the narrowings of the empty ones,
      * then the seats changing hands — one transaction: a split whose
      * continuation never got its new holder would

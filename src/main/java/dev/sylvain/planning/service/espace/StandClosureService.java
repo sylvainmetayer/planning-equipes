@@ -1,0 +1,352 @@
+package dev.sylvain.planning.service.espace;
+
+import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.ModeHoraire;
+import dev.sylvain.planning.domain.PastHorizon;
+import dev.sylvain.planning.domain.PlageStand;
+import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.JdbcEditionScope;
+import dev.sylvain.planning.service.ReferenceDataChangeTracker;
+import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.service.solve.PlanningPersistenceService;
+import dev.sylvain.planning.service.solve.PlanningPersistenceService.SeatCut;
+import dev.sylvain.planning.service.solve.PlanningPersistenceService.SeatRemoval;
+import dev.sylvain.planning.service.solve.RefusedWhileSolving;
+import dev.sylvain.planning.service.solve.SeatSplit;
+import dev.sylvain.planning.service.validation.ValidationJourneeService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.sql.PreparedStatement;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+/**
+ * « Fermer maintenant » on the Aujourd'hui screen: a storm or a breakdown at
+ * 15:00, and the organisation closes one or several stands for the rest of the
+ * day. A gesture of its own — the consigne, which closes every stand for a
+ * date, is left as it is.
+ *
+ * <p>Two writes in one transaction. The stand gets a <b>closure plage</b> from
+ * now to the end of the day, carrying the reason: the next build of the plan
+ * reads it through the ordinary resolver and generates no seat after it. And
+ * the persisted plan is brought to what that build would give, without
+ * waiting for it: the seats ahead leave the plan, a held seat under way is cut
+ * at the minute (the minutes held stay on its holder, as an absence leaves
+ * them), an empty one under way leaves with the rest. Nobody is replaced and
+ * nobody is moved: the people it frees stay free, and the answer lists them
+ * for the organisation to place by hand.</p>
+ *
+ * <p><b>Why the structure freeze of a published edition does not apply.</b>
+ * The freeze (ADR 0115) guards the referential's own write routes, by
+ * annotation on the stand services. This gesture is the day's own, like the
+ * consigne's grid write: it goes through its own SQL, never through those
+ * services, so a published edition stays frozen for everything else.</p>
+ *
+ * <p>Nothing already held is rewritten: a seat covered by a lock — a frozen
+ * day included — refuses the whole gesture before anything is written, and a
+ * seat over is never touched. Refused while a solve holds the edition (its
+ * landing would bring the seats back). Lifting the closure reopens the stand
+ * and gives no seat back: the next calculation decides who staffs it.</p>
+ *
+ * <p>Shortcut: the gesture works on the calendar day of the instance's clock;
+ * the remainder of an overnight shift, after midnight, belongs to the day
+ * before and is not closed by it.</p>
+ */
+@ApplicationScoped
+public class StandClosureService {
+
+    private static final int MOTIF_MAX = 255;
+
+    private final JdbcEditionScope scope;
+
+    private final JourJClock clock;
+
+    private final ReferenceDataService referenceDataService;
+
+    private final PlanningPersistenceService persistence;
+
+    private final ValidationJourneeService validations;
+
+    private final ReferenceDataChangeTracker changeTracker;
+
+    @Inject
+    public StandClosureService(
+            JdbcEditionScope scope,
+            JourJClock clock,
+            ReferenceDataService referenceDataService,
+            PlanningPersistenceService persistence,
+            ValidationJourneeService validations,
+            ReferenceDataChangeTracker changeTracker) {
+        this.scope = scope;
+        this.clock = clock;
+        this.referenceDataService = referenceDataService;
+        this.persistence = persistence;
+        this.validations = validations;
+        this.changeTracker = changeTracker;
+    }
+
+    /** What the screen sends: the stands to close and why. */
+    @Schema(requiredProperties = {"standIds", "reason"})
+    public record ClosureRequest(List<String> standIds, String reason) {}
+
+    /** A stand closed for the rest of the day, as the screen lists it. */
+    public record StandClosure(
+            String standId,
+            String standName,
+            LocalTime since,
+            @Schema(nullable = true) String reason) {}
+
+    /** What closing did to one stand's seats. */
+    public record ClosedStand(String standId, String standName, int seatsRemoved, int seatsCut) {}
+
+    /** Somebody a closure freed: still free, to be placed by hand. */
+    public record FreedPerson(
+            String animateurId,
+            String displayName,
+            @Schema(nullable = true) String phone,
+            List<String> standNames) {}
+
+    /** The answer of the gesture. */
+    public record ClosureOutcome(LocalDate date, LocalTime since, List<ClosedStand> stands, List<FreedPerson> freed) {}
+
+    /* --------------------------------- reads --------------------------------- */
+
+    /** The closures that run to the end of today, one per stand: what « Rouvrir » lifts. */
+    public List<StandClosure> listClosures() {
+        LocalDate jour = clock.today();
+        List<StandClosure> closures = new ArrayList<>();
+        for (Stand stand : referenceDataService.listStands()) {
+            openEndedClosures(stand, jour).stream()
+                    .min(Comparator.comparing(PlageStand::getHeureDebut))
+                    .ifPresent(plage -> closures.add(
+                            new StandClosure(stand.getId(), stand.getNom(), plage.getHeureDebut(), plage.getMotif())));
+        }
+        closures.sort(Comparator.comparing(StandClosure::standName));
+        return closures;
+    }
+
+    /* --------------------------------- writes -------------------------------- */
+
+    /**
+     * Closes {@code request.standIds()} from this minute to the end of the day.
+     *
+     * @throws BusinessError.Invalid when no stand or no reason is given, a stand
+     *         is unknown or already closed for the day, or a seat to close is
+     *         locked — the whole gesture is refused before anything is written
+     */
+    @RefusedWhileSolving
+    public ClosureOutcome close(ClosureRequest request) {
+        List<String> standIds = request == null || request.standIds() == null
+                ? List.of()
+                : request.standIds().stream().distinct().toList();
+        String reason = request == null || request.reason() == null
+                ? ""
+                : request.reason().strip();
+        if (standIds.isEmpty()) {
+            throw new BusinessError.Invalid("Choisissez au moins un stand à fermer.");
+        }
+        if (reason.isEmpty()) {
+            throw new BusinessError.Invalid("Indiquez la raison de la fermeture.");
+        }
+        if (reason.length() > MOTIF_MAX) {
+            throw new BusinessError.Invalid("La raison est trop longue (" + MOTIF_MAX + " caractères au plus).");
+        }
+        LocalDateTime maintenant = clock.dateTime();
+        LocalDate jour = maintenant.toLocalDate();
+        LocalTime depuis = maintenant.toLocalTime().truncatedTo(ChronoUnit.MINUTES);
+        Map<String, Stand> stands = referenceDataService.listStands().stream()
+                .collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
+        for (String standId : standIds) {
+            Stand stand = stands.get(standId);
+            if (stand == null) {
+                throw new BusinessError.Invalid("Stand inconnu : " + standId);
+            }
+            if (openEndedClosures(stand, jour).stream()
+                    .anyMatch(plage -> !plage.getHeureDebut().isAfter(depuis))) {
+                throw new BusinessError.Invalid(
+                        "Le stand " + stand.getNom() + " est déjà fermé pour la suite de la journée.");
+            }
+        }
+
+        PlanningEvenement plan = persistence.loadPersistedPlanning();
+        PastHorizon horizon = PastHorizon.of(LocalDateTime.of(jour, depuis));
+        LocalDateTime debut = LocalDateTime.of(jour, depuis);
+        List<SeatCut> cuts = new ArrayList<>();
+        List<SeatRemoval> removals = new ArrayList<>();
+        List<PosteAffectation> touched = new ArrayList<>();
+        Map<String, int[]> counts = new LinkedHashMap<>();
+        standIds.forEach(standId -> counts.put(standId, new int[2]));
+        for (PosteAffectation poste : plan.getPostes()) {
+            if (poste.getStand() == null
+                    || !counts.containsKey(poste.getStand().getId())
+                    || poste.getCreneau() == null
+                    || !jour.equals(poste.getCreneau().getDate())) {
+                continue;
+            }
+            LocalDateTime[] fenetre = SeatSplit.window(poste);
+            if (fenetre == null || !fenetre[1].isAfter(debut)) {
+                continue; // over: what was held stays held
+            }
+            String holder =
+                    poste.getAnimateur() == null ? null : poste.getAnimateur().getId();
+            int[] count = counts.get(poste.getStand().getId());
+            if (holder != null && fenetre[0].isBefore(debut)) {
+                cuts.add(new SeatCut(poste.getId(), depuis, poste.getHeureFinEffective(), holder));
+                count[1]++;
+            } else {
+                removals.add(new SeatRemoval(poste.getId(), holder));
+                count[0]++;
+            }
+            touched.add(poste);
+        }
+        refuseLockedSeats(touched);
+
+        scope.write("Failed to close the stands", connection -> {
+            try (PreparedStatement insert = scope.prepareScoped(connection, """
+                            INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
+                            heure_debut, heure_fin, motif)
+                            VALUES (?, ?, ?, ?, NULL, ?)""");
+                    PreparedStatement stamp = scope.prepareScoped(
+                            connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
+                for (String standId : standIds) {
+                    insert.setString(2, standId);
+                    insert.setObject(3, jour);
+                    insert.setObject(4, depuis);
+                    insert.setString(5, reason);
+                    insert.addBatch();
+                    // A stand form opened before would write the day back as it was.
+                    stamp.setString(2, standId);
+                    stamp.addBatch();
+                }
+                insert.executeBatch();
+                stamp.executeBatch();
+            }
+            persistence.closeSeats(connection, cuts, removals, StandClosureService::staleSeats);
+            validations.withdrawDays(connection, List.of(jour));
+        });
+        changeTracker.markModified();
+
+        return new ClosureOutcome(jour, depuis, closedStands(standIds, stands, counts), freed(touched));
+    }
+
+    /**
+     * Lifts today's closure of one stand: the stand is open again for the rest
+     * of the day. The seats it lost are not handed back — who staffs the stand
+     * again is the next calculation's, or the organisation's, to decide.
+     *
+     * @throws BusinessError.NotFound when the stand has no closure running to
+     *         the end of today
+     */
+    @RefusedWhileSolving
+    public void lift(String standId) {
+        LocalDate jour = clock.today();
+        Stand stand = referenceDataService.listStands().stream()
+                .filter(candidate -> candidate.getId().equals(standId))
+                .findFirst()
+                .orElseThrow(() -> new BusinessError.NotFound("Stand inconnu : " + standId));
+        if (openEndedClosures(stand, jour).isEmpty()) {
+            throw new BusinessError.NotFound(
+                    "Le stand " + stand.getNom() + " n'est pas fermé pour la suite de la journée.");
+        }
+        scope.write("Failed to lift the closure of a stand", connection -> {
+            try (PreparedStatement delete = scope.prepareScoped(connection, """
+                            DELETE FROM stand_indisponibilite
+                            WHERE edition_id = ? AND stand_id = ? AND date_indisponibilite = ?
+                            AND heure_fin IS NULL AND NOT consigne AND NOT depliee""");
+                    PreparedStatement stamp = scope.prepareScoped(
+                            connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
+                delete.setString(2, standId);
+                delete.setObject(3, jour);
+                delete.executeUpdate();
+                stamp.setString(2, standId);
+                stamp.executeUpdate();
+            }
+        });
+        changeTracker.markModified();
+    }
+
+    /* ------------------------------- internals ------------------------------- */
+
+    /**
+     * Closures typed on {@code jour} that run to the end of it — what this
+     * gesture writes. The consigne's own and the unfolded ones are other
+     * mechanisms' and are not read here.
+     */
+    private static List<PlageStand> openEndedClosures(Stand stand, LocalDate jour) {
+        return stand.getPlages().stream()
+                .filter(plage -> plage.getMode() == ModeHoraire.FERMETURE
+                        && jour.equals(plage.getDate())
+                        && plage.getHeureFin() == null
+                        && plage.getHeureDebut() != null
+                        && !plage.isConsigne()
+                        && !plage.isDepliee())
+                .toList();
+    }
+
+    private void refuseLockedSeats(List<PosteAffectation> postes) {
+        List<VerrouillagePlanning> verrouillages = referenceDataService.listVerrouillages();
+        List<String> bloques = postes.stream()
+                .filter(poste -> verrouillages.stream().anyMatch(verrouillage -> verrouillage.couvre(poste)))
+                .map(poste -> poste.getStand().getNom() + " (" + poste.heureDebutEffectif() + ")")
+                .distinct()
+                .toList();
+        if (!bloques.isEmpty()) {
+            throw new BusinessError.Invalid("Ces sièges sont verrouillés et ne peuvent pas être retirés : "
+                    + String.join(", ", bloques) + ". Déverrouillez-les, ou la journée, avant de fermer le stand.");
+        }
+    }
+
+    private static BusinessError staleSeats() {
+        return new BusinessError.Conflict("Le planning a changé depuis la lecture des sièges du stand : "
+                + "actualisez l'écran avant de fermer le stand.");
+    }
+
+    private static List<ClosedStand> closedStands(
+            List<String> standIds, Map<String, Stand> stands, Map<String, int[]> counts) {
+        return standIds.stream()
+                .map(id -> new ClosedStand(id, stands.get(id).getNom(), counts.get(id)[0], counts.get(id)[1]))
+                .toList();
+    }
+
+    /** The holders of the seats the closure took, once each, with the stands they lost. */
+    private List<FreedPerson> freed(List<PosteAffectation> touched) {
+        Map<String, Set<String>> standsByHolder = new LinkedHashMap<>();
+        for (PosteAffectation poste : touched) {
+            if (poste.getAnimateur() != null) {
+                standsByHolder
+                        .computeIfAbsent(poste.getAnimateur().getId(), unused -> new TreeSet<>())
+                        .add(poste.getStand().getNom());
+            }
+        }
+        Map<String, Animateur> animateurs = referenceDataService.listAnimateurs().stream()
+                .collect(Collectors.toMap(Animateur::getId, a -> a, (premier, second) -> premier));
+        return standsByHolder.entrySet().stream()
+                .map(entry -> {
+                    Animateur animateur = animateurs.get(entry.getKey());
+                    String name = animateur == null ? entry.getKey() : animateur.nomAffiche();
+                    return new FreedPerson(
+                            entry.getKey(),
+                            name,
+                            animateur == null ? null : animateur.getTelephone(),
+                            List.copyOf(new LinkedHashSet<>(entry.getValue())));
+                })
+                .sorted(Comparator.comparing(FreedPerson::displayName))
+                .toList();
+    }
+}

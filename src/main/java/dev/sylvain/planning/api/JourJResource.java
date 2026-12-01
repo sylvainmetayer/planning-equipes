@@ -5,6 +5,10 @@ import dev.sylvain.planning.service.espace.JourJService;
 import dev.sylvain.planning.service.espace.JourJService.AbsenceMarquee;
 import dev.sylvain.planning.service.espace.JourJService.EtatJourJ;
 import dev.sylvain.planning.service.espace.SignalementAbsenceService;
+import dev.sylvain.planning.service.espace.StandClosureService;
+import dev.sylvain.planning.service.espace.StandClosureService.ClosureOutcome;
+import dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest;
+import dev.sylvain.planning.service.espace.StandClosureService.StandClosure;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.SuggestionsReparation;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -21,6 +25,7 @@ import jakarta.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
@@ -52,10 +57,16 @@ public class JourJResource {
 
     private final SignalementAbsenceService signalementService;
 
+    private final StandClosureService closureService;
+
     @Inject
-    public JourJResource(JourJService jourJService, SignalementAbsenceService signalementService) {
+    public JourJResource(
+            JourJService jourJService,
+            SignalementAbsenceService signalementService,
+            StandClosureService closureService) {
         this.jourJService = jourJService;
         this.signalementService = signalementService;
+        this.closureService = closureService;
     }
 
     /** The whole screen: remaining timeslots, who is on duty, the holes, the absences. */
@@ -146,6 +157,32 @@ public class JourJResource {
             @QueryParam("date") String date,
             @QueryParam("creneauId") Long creneauId) {
         return new AnnulationAbsence(jourJService.cancelAbsence(animateurId, jour(date), creneauId));
+    }
+
+    /** The stands closed for the rest of today, as « Fermer maintenant » wrote them. */
+    @GET
+    @Path("/fermetures")
+    public List<StandClosure> closures() {
+        return closureService.listClosures();
+    }
+
+    /**
+     * « Fermer maintenant »: closes the stands from this minute to the end of
+     * the day. The seats ahead leave the plan, the one under way is cut at the
+     * minute; the people it frees are listed, not replaced.
+     */
+    @POST
+    @Path("/fermetures")
+    public ClosureOutcome close(ClosureRequest request) {
+        return closureService.close(request);
+    }
+
+    /** Reopens a stand closed from the screen: its seats are not handed back. */
+    @DELETE
+    @Path("/fermetures/{standId}")
+    public Response lift(@PathParam("standId") String standId) {
+        closureService.lift(standId);
+        return Response.noContent().build();
     }
 
     /**

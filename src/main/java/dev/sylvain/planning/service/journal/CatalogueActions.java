@@ -105,6 +105,8 @@ public final class CatalogueActions {
     private static final String AFFECTATION_POSEE = "AFFECTATION_POSEE";
     private static final String ABSENCE_ENREGISTREE = "ABSENCE_ENREGISTREE";
     private static final String ABSENCE_ANNULEE = "ABSENCE_ANNULEE";
+    private static final String STANDS_FERMES_MAINTENANT = "STANDS_FERMES_MAINTENANT";
+    private static final String FERMETURE_MAINTENANT_LEVEE = "FERMETURE_MAINTENANT_LEVEE";
     private static final String EMPECHEMENT_SIGNALE = "EMPECHEMENT_SIGNALE";
     private static final String NOTIFICATIONS_PUSH_ACTIVEES = "NOTIFICATIONS_PUSH_ACTIVEES";
     private static final String NOTIFICATIONS_PUSH_DESACTIVEES = "NOTIFICATIONS_PUSH_DESACTIVEES";
@@ -365,6 +367,8 @@ public final class CatalogueActions {
         action(AFFECTATION_POSEE, "Siège attribué à la main", Entite.PLANNING);
         action(ABSENCE_ENREGISTREE, "Absence déclarée en mode jour J", Entite.PLANNING);
         action(ABSENCE_ANNULEE, "Absence levée en mode jour J", Entite.PLANNING);
+        action(STANDS_FERMES_MAINTENANT, "Stands fermés pour la suite de la journée", Entite.PLANNING);
+        action(FERMETURE_MAINTENANT_LEVEE, "Fermeture d'un stand levée en mode jour J", Entite.PLANNING);
         action(EMPECHEMENT_SIGNALE, "Empêchement signalé depuis l'espace", Entite.PLANNING);
         action(
                 NOTIFICATIONS_PUSH_ACTIVEES,
@@ -657,6 +661,8 @@ public final class CatalogueActions {
         route("AffectationExplanationResource#applyPlacement", AFFECTATION_POSEE);
         route("JourJResource#recordAbsence", ABSENCE_ENREGISTREE);
         route("JourJResource#cancelAbsence", ABSENCE_ANNULEE);
+        route("JourJResource#close", STANDS_FERMES_MAINTENANT);
+        route("JourJResource#lift", FERMETURE_MAINTENANT_LEVEE);
         route("JourJResource#treatAbsenceReport", EMPECHEMENT_TRAITE);
         route("JourJResource#fileAbsenceReport", EMPECHEMENT_CLASSE);
         route("JourJResource#configureAbsenceReports", SIGNALEMENTS_CONFIGURES);

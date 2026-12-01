@@ -2030,6 +2030,65 @@
         },
         "required" : [ "total", "parEntite", "dernieres" ]
       },
+      "ClosedStand" : {
+        "type" : "object",
+        "properties" : {
+          "standId" : {
+            "type" : "string"
+          },
+          "standName" : {
+            "type" : "string"
+          },
+          "seatsRemoved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seatsCut" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "standId", "standName", "seatsRemoved", "seatsCut" ]
+      },
+      "ClosureOutcome" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "since" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "stands" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClosedStand"
+            }
+          },
+          "freed" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FreedPerson"
+            }
+          }
+        },
+        "required" : [ "date", "since", "stands", "freed" ]
+      },
+      "ClosureRequest" : {
+        "required" : [ "standIds", "reason" ],
+        "type" : "object",
+        "properties" : {
+          "standIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        }
+      },
       "CodeSession" : {
         "type" : "object",
         "properties" : {
@@ -6394,6 +6453,27 @@
             "type" : "string"
           }
         }
+      },
+      "FreedPerson" : {
+        "type" : "object",
+        "properties" : {
+          "animateurId" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "standNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "animateurId", "displayName", "phone", "standNames" ]
       },
       "Gabarit" : {
         "type" : "object",
@@ -12459,6 +12539,24 @@
             } ]
           }
         }
+      },
+      "StandClosure" : {
+        "type" : "object",
+        "properties" : {
+          "standId" : {
+            "type" : "string"
+          },
+          "standName" : {
+            "type" : "string"
+          },
+          "since" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "standId", "standName", "since", "reason" ]
       },
       "StandResponsable" : {
         "type" : "object",
@@ -19541,6 +19639,80 @@
           }
         },
         "summary" : "Cancel Absence",
+        "tags" : [ "Jour J Resource" ]
+      }
+    },
+    "/api/jour-j/fermetures" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StandClosure"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Closures",
+        "tags" : [ "Jour J Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClosureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClosureOutcome"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Close",
+        "tags" : [ "Jour J Resource" ]
+      }
+    },
+    "/api/jour-j/fermetures/{standId}" : {
+      "delete" : {
+        "parameters" : [ {
+          "name" : "standId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            }
+          }
+        },
+        "summary" : "Lift",
         "tags" : [ "Jour J Resource" ]
       }
     },
