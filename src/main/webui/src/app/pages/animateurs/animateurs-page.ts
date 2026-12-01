@@ -784,6 +784,10 @@ export class AnimateursPage implements OnInit {
   protected ageLabel(animateur: Animateur): string {
     const age = ageOn(animateur, this.firstDay());
     if (age === null) {
+      // A read-only session receives no birth date: the server's « mineur », or nothing.
+      if (animateur.mineur != null) {
+        return animateur.mineur ? $localize`:@@animateurs.age.mineurSansAge:mineur` : '';
+      }
       return '—';
     }
     return age < 18

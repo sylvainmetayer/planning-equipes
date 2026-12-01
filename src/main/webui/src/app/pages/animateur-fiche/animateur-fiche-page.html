@@ -117,7 +117,15 @@
           <dt i18n="@@common.id">Id</dt>
           <dd>{{ fiche.animateur.id }}</dd>
           <dt i18n="@@animateurs.field.dateNaissance">Date de naissance</dt>
-          <dd>{{ fiche.animateur.dateNaissance || '—' }}</dd>
+          <dd>
+            @if (fiche.animateur.dateNaissance; as naissance) {
+              {{ naissance }}
+            } @else if (lectureSeule()) {
+              <span class="detail-muted" i18n="@@fiche.lienEspace.lecteur">Non communiqué en lecture seule</span>
+            } @else {
+              —
+            }
+          </dd>
           <dt i18n="@@fiche.regime">Régime légal</dt>
           <dd>
             @if (fiche.regimeDebut; as debut) {

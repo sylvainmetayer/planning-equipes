@@ -83,13 +83,16 @@ class LecteurCanariTest {
 
     private static final String EMAIL = "canari.lecteur@example.org";
 
+    /** A birth date no other fixture uses, so finding it anywhere is finding this animateur's. */
+    private static final LocalDate NAISSANCE = LocalDate.of(1987, 3, 29);
+
     /** What a lecteur never reads of an animateur, by what it is (the label of the failure). */
     private static final java.util.Map<String, String> IDENTITE =
-            java.util.Map.of("téléphone", TELEPHONE, "e-mail", EMAIL);
+            java.util.Map.of("téléphone", TELEPHONE, "e-mail", EMAIL, "date de naissance", NAISSANCE.toString());
 
     private Tokened tokenedAnimateur() {
         return editionContext.executeIn("E1", () -> {
-            Animateur fiche = new Animateur(null, "Jeton", "Lecteur", LocalDate.of(1990, 1, 1), false);
+            Animateur fiche = new Animateur(null, "Jeton", "Lecteur", NAISSANCE, false);
             fiche.setTelephone(TELEPHONE);
             fiche.setEmail(EMAIL);
             Animateur animateur = referenceData.createAnimateur(fiche);
@@ -266,7 +269,8 @@ class LecteurCanariTest {
                 .as("réponses lues par un lecteur qui portent un jeton d'espace")
                 .isEmpty();
         assertThat(identites)
-                .as("réponses lues par un lecteur qui portent le téléphone ou l'e-mail d'un animateur")
+                .as(
+                        "réponses lues par un lecteur qui portent le téléphone, l'e-mail ou la date de naissance d'un animateur")
                 .isEmpty();
         // The same reads by an organiser still carry them: the mask is the lecteur's, not everyone's.
         String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");

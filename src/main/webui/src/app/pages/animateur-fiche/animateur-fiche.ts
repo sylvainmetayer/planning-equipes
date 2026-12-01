@@ -18,9 +18,19 @@ import { parseDateKey } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { formatHeure } from '../../core/time-of-day';
 
-/** Wording of a legal regime, age included. */
+/** Wording of a legal regime, age included — the bracket alone when the age is withheld (read-only session). */
 export function regimeLabel(regime: LegalRegime): string {
   const age = regime.age;
+  if (age === null) {
+    switch (regime.regime) {
+      case 'MOINS_DE_16':
+        return $localize`:@@fiche.regime.moinsDe16.tranche:Mineur de moins de 16 ans`;
+      case 'MINEUR':
+        return $localize`:@@fiche.regime.mineur.tranche:Mineur de 16 à 18 ans`;
+      case 'MAJEUR':
+        return $localize`:@@fiche.regime.majeur.tranche:Majeur`;
+    }
+  }
   switch (regime.regime) {
     case 'MOINS_DE_16':
       return $localize`:@@fiche.regime.moinsDe16:Mineur de moins de 16 ans (${age}:age: ans)`;

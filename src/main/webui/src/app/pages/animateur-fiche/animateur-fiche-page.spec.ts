@@ -376,12 +376,14 @@ describe('AnimateurFichePage', () => {
     expect(links).toEqual([]);
   });
 
-  it('says the number and the address are withheld from a lecteur, who has none to call', async () => {
-    // The server sends a lecteur the fiche with its number and its address masked.
+  it('says the number, the address and the birth date are withheld from a lecteur', async () => {
+    // The server sends a lecteur the fiche with them masked, and the legal regime without the age.
     const base = profile();
     api.profile.mockResolvedValue({
       ...base,
-      animateur: { ...base.animateur, telephone: null, email: null },
+      animateur: { ...base.animateur, telephone: null, email: null, dateNaissance: null },
+      regimeDebut: base.regimeDebut && { ...base.regimeDebut, age: null },
+      regimeFin: base.regimeFin && { ...base.regimeFin, age: null },
     });
     await render({}, true);
 
@@ -389,6 +391,9 @@ describe('AnimateurFichePage', () => {
     expect(text()).toContain('TéléphoneNon communiqué en lecture seule');
     expect(text()).toContain('E-mailNon communiqué en lecture seule');
     expect(text()).not.toContain('ni planning ni code');
+    expect(text()).toContain('Date de naissanceNon communiqué en lecture seule');
+    expect(text()).toContain('Régime légal Majeur au premier jour');
+    expect(text()).not.toContain(' ans)');
   });
 
   it('carries the head of actions', async () => {

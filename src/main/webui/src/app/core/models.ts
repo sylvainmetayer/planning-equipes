@@ -58,8 +58,16 @@ export interface Animateur {
    */
   modifieLe?: string | null;
 
-  /** ISO date; required on both directions of the API — the legal regime is derived from it. */
-  dateNaissance: string;
+  /**
+   * ISO date; required when written — the legal regime is derived from it. `null` in a response to a
+   * read-only session, which reads `mineur` instead.
+   */
+  dateNaissance: string | null;
+  /**
+   * Minor on the event's first day, derived by the server for every caller; `null` while the edition has
+   * no timeslot. Never sent back.
+   */
+  mineur?: boolean | null;
   /** Manages other animateurs; every animateur (manager or not) is paid. */
   manager: boolean;
   /** Administrator's appreciation, after formation — shown as "Appréciation" in the UI. */
@@ -6042,7 +6050,8 @@ export type RegimeLegal = 'MOINS_DE_16' | 'MINEUR' | 'MAJEUR';
 /** The legal regime on one date, derived from the birth date — never stored. */
 export interface LegalRegime {
   date: string;
-  age: number;
+  /** `null` to a read-only session, which reads the bracket alone. */
+  age: number | null;
   regime: RegimeLegal;
 }
 

@@ -82,6 +82,16 @@ describe('regime', () => {
     expect(regimeLabel({ date: '2026-07-11', age: 30, regime: 'MAJEUR' })).toContain('Majeur');
   });
 
+  it('words the bracket alone when the age is withheld from a read-only session', () => {
+    expect(regimeLabel({ date: '2026-07-11', age: null, regime: 'MOINS_DE_16' })).toBe(
+      'Mineur de moins de 16 ans',
+    );
+    expect(regimeLabel({ date: '2026-07-11', age: null, regime: 'MINEUR' })).toBe(
+      'Mineur de 16 à 18 ans',
+    );
+    expect(regimeLabel({ date: '2026-07-11', age: null, regime: 'MAJEUR' })).toBe('Majeur');
+  });
+
   it('says the regime changes when a birthday falls during the event', () => {
     expect(regimeChanges(profile())).toBe(true);
     expect(

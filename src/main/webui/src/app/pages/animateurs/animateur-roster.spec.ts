@@ -77,6 +77,25 @@ describe('animateur roster', () => {
     expect(rosterOrder(roster, view, context).map((each) => each.id)).toEqual(['a3', 'a1']);
   });
 
+  it('reads a read-only session, which has no birth date, by the derived minor: filter and age sort', () => {
+    const roster = [
+      person('a1', 'Adulte', { dateNaissance: null, mineur: false }),
+      person('a2', 'Jeune', { dateNaissance: null, mineur: true }),
+      person('a3', 'Sans bornes', { dateNaissance: null, mineur: null }),
+    ];
+
+    expect(
+      rosterOrder(roster, { ...WHOLE_ROSTER, mineurs: true }, context).map((each) => each.id),
+    ).toEqual(['a2']);
+    expect(
+      rosterOrder(
+        roster,
+        { ...WHOLE_ROSTER, sort: { active: 'age', direction: 'asc' } },
+        context,
+      ).map((each) => each.id),
+    ).toEqual(['a2', 'a1', 'a3']);
+  });
+
   it("keeps the minors on the edition's first day and the managers, a view the URL carries", () => {
     const roster = [
       person('a10', 'Zoé', { dateNaissance: '2008-07-15', manager: true }),
