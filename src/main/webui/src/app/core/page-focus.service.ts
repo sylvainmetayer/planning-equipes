@@ -28,6 +28,11 @@ export class PageFocusService {
   /** Skip link: `href="#contenu"` alone would move the caret but not the focus. */
   skipTo(event: Event, main: HTMLElement | undefined): void {
     event.preventDefault();
-    main?.focus();
+    if (main) {
+      // The ring is drawn for this arrival only: `arriveOn` moves the focus too, with no ring.
+      main.classList.add('skip-focused');
+      main.addEventListener('blur', () => main.classList.remove('skip-focused'), { once: true });
+      main.focus();
+    }
   }
 }

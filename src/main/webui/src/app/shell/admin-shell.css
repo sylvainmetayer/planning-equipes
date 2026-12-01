@@ -4,15 +4,18 @@
   height: 100%;
 }
 
-/* The content region is focused on every navigation; the ring would otherwise
-   draw a box around the whole page. */
+/* The content region is focused on every navigation (and at first load): the
+   ring would otherwise draw a box around the whole page. It shows only when the
+   skip link put the focus there. */
 .app-page:focus {
   outline: none;
 }
 
-.app-page:focus-visible {
+.app-page.skip-focused:focus-visible {
   outline: 2px solid var(--app-accent);
   outline-offset: -2px;
+  /* Focusing scrolls the sheet into view: room above it, so the top edge of the ring stays under the toolbar's lower edge. */
+  scroll-margin-top: 5rem;
 }
 
 .nav-toolbar {
