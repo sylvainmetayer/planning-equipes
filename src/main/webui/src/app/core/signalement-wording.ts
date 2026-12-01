@@ -15,3 +15,26 @@ export function motifLabel(motif: MotifSignalement): string {
       return $localize`:@@espace.signalement.motif.autre:Autre raison`;
   }
 }
+
+/** The durations a late arrival can announce, in minutes — the server's closed list. */
+export const DELAYS: readonly number[] = [15, 30, 60, 120];
+
+/** « 30 minutes », « 1 heure »: how late, as the animateur chose it. */
+export function delayLabel(minutes: number): string {
+  switch (minutes) {
+    case 15:
+      return $localize`:@@espace.signalement.retard.duree.15:15 minutes`;
+    case 30:
+      return $localize`:@@espace.signalement.retard.duree.30:30 minutes`;
+    case 60:
+      return $localize`:@@espace.signalement.retard.duree.60:1 heure`;
+    default:
+      return $localize`:@@espace.signalement.retard.duree.120:2 heures ou plus`;
+  }
+}
+
+/** « Retard d'environ 30 minutes »: the late arrival, said on both sides. */
+export function lateLabel(minutes: number): string {
+  const duree = delayLabel(minutes);
+  return $localize`:@@espace.signalement.retard.libelle:Retard d'environ ${duree}:duree:`;
+}

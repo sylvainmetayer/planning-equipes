@@ -1777,6 +1777,7 @@ service.espace.JourJService$PosteAPourvoir.verrouille
 service.espace.JourJService$SignalementJourJ.animateurId
 service.espace.JourJService$SignalementJourJ.creneauId
 service.espace.JourJService$SignalementJourJ.date
+service.espace.JourJService$SignalementJourJ.delayMinutes
 service.espace.JourJService$SignalementJourJ.heureDebut
 service.espace.JourJService$SignalementJourJ.heureFin
 service.espace.JourJService$SignalementJourJ.id
@@ -1788,11 +1789,13 @@ service.espace.JourJService$SignalementJourJ.standId
 service.espace.JourJService$SignalementJourJ.standNom
 service.espace.SignalementAbsenceService$NouveauSignalement.creneauId
 service.espace.SignalementAbsenceService$NouveauSignalement.date
+service.espace.SignalementAbsenceService$NouveauSignalement.delayMinutes
 service.espace.SignalementAbsenceService$NouveauSignalement.motif
 service.espace.SignalementAbsenceService$NouveauSignalement.portee
 service.espace.SignalementAbsenceService$NouveauSignalement.standId
 service.espace.SignalementAbsenceService$SignalementView.creneauId
 service.espace.SignalementAbsenceService$SignalementView.date
+service.espace.SignalementAbsenceService$SignalementView.delayMinutes
 service.espace.SignalementAbsenceService$SignalementView.heureDebut
 service.espace.SignalementAbsenceService$SignalementView.heureFin
 service.espace.SignalementAbsenceService$SignalementView.id

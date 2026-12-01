@@ -3644,6 +3644,8 @@ export interface SignalementView {
   heureDebut: string | null;
   heureFin: string | null;
   motif: MotifSignalement | null;
+  /** Minutes of an announced late arrival on the seat; `null` for an absence. */
+  delayMinutes: number | null;
   statut: StatutSignalement;
   signaleLe: string;
   traiteLe: string | null;
@@ -3656,6 +3658,8 @@ export interface NouveauSignalement {
   creneauId: number | null;
   standId: string | null;
   motif: MotifSignalement | null;
+  /** 15, 30, 60 or 120 for « J'arriverai en retard » on a seat; `null` for an absence. */
+  delayMinutes: number | null;
 }
 
 /**
@@ -4965,6 +4969,7 @@ export interface SignalementJourJ {
   heureDebut: string | null;
   heureFin: string | null;
   motif: MotifSignalement | null;
+  delayMinutes: number | null;
   signaleLe: string;
 }
 

@@ -140,13 +140,16 @@ public class SignalementAbsenceService {
      *
      * @param creneauId with {@code standId}, the seat — for {@link Portee#POSTE} only
      * @param motif     optional
+     * @param delayMinutes set for « J'arriverai en retard » on a seat, one of
+     *                  {@link SignalementAbsence#DELAYS}; {@code null} for an absence
      */
     public record NouveauSignalement(
             Portee portee,
             LocalDate date,
             @Schema(nullable = true) Long creneauId,
             @Schema(nullable = true) String standId,
-            @Schema(nullable = true) Motif motif) {}
+            @Schema(nullable = true) Motif motif,
+            @Schema(nullable = true) Integer delayMinutes) {}
 
     /**
      * One report as the espace shows it back: what, when, why, and where it
@@ -162,6 +165,7 @@ public class SignalementAbsenceService {
             @Schema(nullable = true) LocalTime heureDebut,
             @Schema(nullable = true) LocalTime heureFin,
             @Schema(nullable = true) Motif motif,
+            @Schema(nullable = true) Integer delayMinutes,
             Statut statut,
             Instant signaleLe,
             @Schema(nullable = true) Instant traiteLe) {}
@@ -178,9 +182,7 @@ public class SignalementAbsenceService {
      * @throws TooManyRequests         over the ceiling
      */
     public SignalementAbsence report(String animateurId, NouveauSignalement nouveau) {
-        if (nouveau == null || nouveau.portee() == null || nouveau.date() == null) {
-            throw new BusinessError.Invalid("Indiquez la journée, et le siège s'il ne s'agit que d'un créneau.");
-        }
+        requireWellFormed(nouveau);
         // A gesture the edition switched off is refused before it is counted,
         // like a closed collection: a stale page tapping it must not spend the
         // quota of the first real report once it is switched back on.
@@ -200,20 +202,59 @@ public class SignalementAbsenceService {
             throw new BusinessError.Invalid(
                     "Vous n'avez aucun siège ce jour-là dans le planning communiqué : rien à signaler.");
         }
-        PosteAffectation poste = null;
-        if (nouveau.portee() == Portee.POSTE) {
-            poste = duJour.stream()
-                    .filter(candidat -> Objects.equals(candidat.getCreneau().getId(), nouveau.creneauId())
-                            && candidat.getStand().getId().equals(nouveau.standId()))
-                    .findFirst()
-                    .orElseThrow(() -> new BusinessError.Invalid(
-                            "Ce siège n'est pas le vôtre dans le planning communiqué : rien à signaler."));
-            if (isOver(poste, maintenant)) {
-                throw new BusinessError.Invalid("Ce siège est terminé : il n'y a plus rien à signaler.");
-            }
-        } else if (duJour.stream().allMatch(candidat -> isOver(candidat, maintenant))) {
-            throw new BusinessError.Invalid("Vos sièges de la journée sont terminés : il n'y a plus rien à signaler.");
+        PosteAffectation poste = seatReported(nouveau, duJour, maintenant);
+        requireDayNotAlreadyReported(animateurId, nouveau);
+        Long creneauId = poste == null ? null : poste.getCreneau().getId();
+        String standId = poste == null ? null : poste.getStand().getId();
+        boolean late = nouveau.delayMinutes() != null;
+        long id = repository.insert(
+                animateurId,
+                nouveau.portee(),
+                nouveau.date(),
+                creneauId,
+                standId,
+                late ? null : nouveau.motif(),
+                nouveau.delayMinutes());
+        // A late arrival is read on the day's screen only: the absence mail and webhook say « cannot come ».
+        if (!late) {
+            fireReported(animateurId, nouveau, poste);
         }
+        return repository.byId(id).orElseThrow();
+    }
+
+    private static void requireWellFormed(NouveauSignalement nouveau) {
+        if (nouveau == null || nouveau.portee() == null || nouveau.date() == null) {
+            throw new BusinessError.Invalid("Indiquez la journée, et le siège s'il ne s'agit que d'un créneau.");
+        }
+        if (nouveau.delayMinutes() != null
+                && (nouveau.portee() != Portee.POSTE || !SignalementAbsence.DELAYS.contains(nouveau.delayMinutes()))) {
+            throw new BusinessError.Invalid("Un retard se signale sur un siège, avec une durée proposée.");
+        }
+    }
+
+    /** The reported seat among the day's, {@code null} for a whole day; refuses what is not theirs or is over. */
+    private static PosteAffectation seatReported(
+            NouveauSignalement nouveau, List<PosteAffectation> duJour, LocalDateTime maintenant) {
+        if (nouveau.portee() != Portee.POSTE) {
+            if (duJour.stream().allMatch(candidat -> isOver(candidat, maintenant))) {
+                throw new BusinessError.Invalid(
+                        "Vos sièges de la journée sont terminés : il n'y a plus rien à signaler.");
+            }
+            return null;
+        }
+        PosteAffectation poste = duJour.stream()
+                .filter(candidat -> Objects.equals(candidat.getCreneau().getId(), nouveau.creneauId())
+                        && candidat.getStand().getId().equals(nouveau.standId()))
+                .findFirst()
+                .orElseThrow(() -> new BusinessError.Invalid(
+                        "Ce siège n'est pas le vôtre dans le planning communiqué : rien à signaler."));
+        if (isOver(poste, maintenant)) {
+            throw new BusinessError.Invalid("Ce siège est terminé : il n'y a plus rien à signaler.");
+        }
+        return poste;
+    }
+
+    private void requireDayNotAlreadyReported(String animateurId, NouveauSignalement nouveau) {
         boolean journeeDejaSignalee = repository.listForAnimateur(animateurId).stream()
                 .anyMatch(existant -> existant.ouvert()
                         && existant.portee() == Portee.JOUR
@@ -221,15 +262,14 @@ public class SignalementAbsenceService {
         if (journeeDejaSignalee) {
             throw new BusinessError.Conflict("Vous avez déjà signalé toute cette journée : l'organisation l'a reçu.");
         }
-        Long creneauId = poste == null ? null : poste.getCreneau().getId();
-        String standId = poste == null ? null : poste.getStand().getId();
-        long id = repository.insert(animateurId, nouveau.portee(), nouveau.date(), creneauId, standId, nouveau.motif());
+    }
+
+    private void fireReported(String animateurId, NouveauSignalement nouveau, PosteAffectation poste) {
         notifications.fire(new Notification.EmpechementSignale(
                 nomComplet(animateurId),
                 nouveau.date(),
                 poste == null ? null : libellePoste(poste),
                 motif(nouveau.motif())));
-        return repository.byId(id).orElseThrow();
     }
 
     /**
@@ -278,7 +318,9 @@ public class SignalementAbsenceService {
         if (!repository.settle(signalement.id(), Statut.CLASSE, Instant.now())) {
             throw alreadySettled();
         }
-        tellReporter(signalement, false);
+        if (signalement.delayMinutes() == null) {
+            tellReporter(signalement, false);
+        }
     }
 
     /**
@@ -304,6 +346,9 @@ public class SignalementAbsenceService {
     public AbsenceMarquee observe(long id) {
         requireEnabled();
         SignalementAbsence signalement = open(id);
+        if (signalement.delayMinutes() != null) {
+            throw new BusinessError.Invalid("Un retard n'a personne à remplacer : classez-le une fois lu.");
+        }
         String raison =
                 "signalé depuis l'espace" + (signalement.motif() == null ? "" : ", " + motif(signalement.motif()));
         Instant le = Instant.now();
@@ -467,6 +512,7 @@ public class SignalementAbsenceService {
                 creneau == null ? null : creneau.getHeureDebut(),
                 creneau == null ? null : creneau.getHeureFin(),
                 signalement.motif(),
+                signalement.delayMinutes(),
                 signalement.statut(),
                 signalement.signaleLe(),
                 signalement.traiteLe());

@@ -103,6 +103,7 @@ export class EspaceSignalementDialog {
       creneauId: poste?.creneauId ?? null,
       standId: poste?.standId ?? null,
       motif: this.motif(),
+      delayMinutes: null,
     });
   }
 }

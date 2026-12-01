@@ -3,6 +3,7 @@
 // words each state and reason put on screen.
 
 import { SignalementView, StatutSignalement } from '../../core/models';
+import { lateLabel } from '../../core/signalement-wording';
 
 /** My reports of one day, withdrawn ones left out: what the day card says. */
 export function reportsOfDay(
@@ -55,5 +56,6 @@ export function objectLabel(signalement: SignalementView): string {
   }
   const debut = signalement.heureDebut?.slice(0, 5) ?? '';
   const fin = signalement.heureFin?.slice(0, 5) ?? '';
-  return `${signalement.standNom ?? signalement.standId ?? ''}, ${debut}–${fin}`;
+  const seat = `${signalement.standNom ?? signalement.standId ?? ''}, ${debut}–${fin}`;
+  return signalement.delayMinutes ? `${seat} · ${lateLabel(signalement.delayMinutes)}` : seat;
 }

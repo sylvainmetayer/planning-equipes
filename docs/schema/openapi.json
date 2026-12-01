@@ -8532,6 +8532,10 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "delayMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
           }
         }
       },
@@ -11828,11 +11832,15 @@
               "type" : "null"
             } ]
           },
+          "delayMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
           "signaleLe" : {
             "$ref" : "#/components/schemas/Instant"
           }
         },
-        "required" : [ "id", "animateurId", "nomAffiche", "portee", "date", "creneauId", "standId", "standNom", "heureDebut", "heureFin", "motif", "signaleLe" ]
+        "required" : [ "id", "animateurId", "nomAffiche", "portee", "date", "creneauId", "standId", "standNom", "heureDebut", "heureFin", "motif", "delayMinutes", "signaleLe" ]
       },
       "SignalementView" : {
         "type" : "object",
@@ -11880,6 +11888,10 @@
               "type" : "null"
             } ]
           },
+          "delayMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
           "statut" : {
             "$ref" : "#/components/schemas/Statut1"
           },
@@ -11895,7 +11907,7 @@
             } ]
           }
         },
-        "required" : [ "id", "portee", "date", "creneauId", "standId", "standNom", "heureDebut", "heureFin", "motif", "statut", "signaleLe", "traiteLe" ]
+        "required" : [ "id", "portee", "date", "creneauId", "standId", "standNom", "heureDebut", "heureFin", "motif", "delayMinutes", "statut", "signaleLe", "traiteLe" ]
       },
       "SimulatedBounds" : {
         "type" : "object",

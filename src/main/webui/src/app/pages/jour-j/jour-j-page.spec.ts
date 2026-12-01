@@ -712,4 +712,51 @@ describe('JourJPage', () => {
 
     expect(jourJ.annulerAbsence).toHaveBeenCalledWith('A1', undefined, undefined);
   });
+
+  it('offers only « Classer » on an announced late arrival, and counts it', async () => {
+    await rendre(
+      etat({
+        signalements: [
+          {
+            id: 4,
+            animateurId: 'A1',
+            nomAffiche: 'Alice Referente',
+            portee: 'POSTE',
+            date: '2026-07-08',
+            creneauId: 2,
+            standId: 'S1',
+            standNom: 'Cirque',
+            heureDebut: '14:00:00',
+            heureFin: '18:00:00',
+            motif: null,
+            delayMinutes: 30,
+            signaleLe: '2026-07-08T11:30:00Z',
+          },
+          {
+            id: 5,
+            animateurId: 'A2',
+            nomAffiche: 'Bruno Petit',
+            portee: 'JOUR',
+            date: '2026-07-08',
+            creneauId: null,
+            standId: null,
+            standNom: null,
+            heureDebut: null,
+            heureFin: null,
+            motif: 'TRANSPORT',
+            delayMinutes: null,
+            signaleLe: '2026-07-08T11:31:00Z',
+          },
+        ],
+      }),
+    );
+
+    const lignes = Array.from(racine().querySelectorAll('.jour-j-signalement'));
+    expect(lignes).toHaveLength(2);
+    expect(lignes[0].textContent).toContain("Retard d'environ 30 minutes");
+    expect(lignes[0].textContent).toContain('Classer');
+    expect(lignes[0].textContent).not.toContain('Marquer absent et remplacer');
+    expect(lignes[1].textContent).toContain('Marquer absent et remplacer');
+    expect(text()).toContain('1 retard annoncé');
+  });
 });

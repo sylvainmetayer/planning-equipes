@@ -251,7 +251,7 @@
     @if (signalements().length > 0) {
       <!-- Les empêchements signalés depuis les espaces (#533) : une information,
            jamais une écriture — l'organisation constate et répare, ou classe. -->
-      <h3 i18n="@@jourJ.signalements.titre">Empêchements signalés</h3>
+      <h3 id="aujourdhui-retards" i18n="@@jourJ.signalements.titre">Empêchements signalés</h3>
       <ul class="jour-j-liste">
         @for (signalement of signalements(); track signalement.id) {
           <li class="jour-j-signalement">
@@ -263,9 +263,11 @@
               }
             </span>
             <span class="jour-j-signalement-actions">
-              <button matButton="filled" [disabled]="editingLocked() || reportBusy() === signalement.id"
-                      (click)="traiterSignalement(signalement.id)"
-                      i18n="@@jourJ.signalement.traiter">Marquer absent et remplacer</button>
+              @if (!signalement.delayMinutes) {
+                <button matButton="filled" [disabled]="editingLocked() || reportBusy() === signalement.id"
+                        (click)="traiterSignalement(signalement.id)"
+                        i18n="@@jourJ.signalement.traiter">Marquer absent et remplacer</button>
+              }
               <button matButton class="write-action" [disabled]="reportBusy() === signalement.id"
                       (click)="classerSignalement(signalement.id)"
                       i18n="@@jourJ.signalement.classer">Classer</button>

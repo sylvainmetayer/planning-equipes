@@ -417,6 +417,11 @@
                   <mat-icon>event_busy</mat-icon>
                   <span i18n="@@espace.signalement.boutonPoste">Je ne pourrai pas venir sur ce poste</span>
                 </button>
+                <button matButton type="button" class="espace-poste-signaler" [disabled]="reportBusy()"
+                        (click)="prevenirRetard(jour, poste)">
+                  <mat-icon>schedule</mat-icon>
+                  <span i18n="@@espace.signalement.boutonRetard">J'arriverai en retard</span>
+                </button>
               }
             </mat-card-content>
           </mat-card>

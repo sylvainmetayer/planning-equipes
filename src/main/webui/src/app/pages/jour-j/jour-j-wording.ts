@@ -107,6 +107,7 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
   const missing = etat.absences.length;
   const echanges = etat.echangesAArbitrer;
   const aPrevenir = etat.aPrevenir.length;
+  const late = etat.signalements.filter((each) => each.delayMinutes).length;
   const all: {
     count: number;
     none: () => string;
@@ -121,6 +122,15 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
           ? $localize`:@@aujourdhui.compteur.absents.un:1 absent`
           : $localize`:@@aujourdhui.compteur.absents:${missing}:count: absents`,
       at: { section: 'aujourdhui-absences' },
+    },
+    {
+      count: late,
+      none: () => $localize`:@@aujourdhui.compteur.retards.aucun:aucun retard annoncé`,
+      some: () =>
+        late === 1
+          ? $localize`:@@aujourdhui.compteur.retards.un:1 retard annoncé`
+          : $localize`:@@aujourdhui.compteur.retards:${late}:count: retards annoncés`,
+      at: { section: 'aujourdhui-retards' },
     },
     {
       count: nouvelles,

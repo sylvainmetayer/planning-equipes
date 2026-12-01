@@ -17,6 +17,9 @@ import java.time.LocalDate;
  * @param creneauId set for a seat only
  * @param standId   set for a seat only
  * @param motif     optional, from a closed list — never free text
+ * @param delayMinutes set when the animateur announces a late arrival on a seat
+ *                     instead of an absence (15, 30, 60 or 120 minutes): the plan
+ *                     is never touched, the organisation only files it
  * @param traiteLe  when the organisation settled it, or when it was withdrawn
  */
 public record SignalementAbsence(
@@ -27,6 +30,7 @@ public record SignalementAbsence(
         Long creneauId,
         String standId,
         Motif motif,
+        Integer delayMinutes,
         Statut statut,
         Instant signaleLe,
         Instant traiteLe) {
@@ -60,6 +64,9 @@ public record SignalementAbsence(
         /** The animateur withdrew it before it was settled. */
         ANNULE
     }
+
+    /** The durations a late arrival can announce, in minutes. */
+    public static final java.util.List<Integer> DELAYS = java.util.List.of(15, 30, 60, 120);
 
     /** Whether the organisation still has to act on it. */
     public boolean ouvert() {

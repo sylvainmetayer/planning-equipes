@@ -251,6 +251,7 @@ public class JourJService {
                             vue.heureDebut(),
                             vue.heureFin(),
                             vue.motif(),
+                            vue.delayMinutes(),
                             vue.signaleLe());
                 })
                 .toList();
@@ -837,6 +838,7 @@ public class JourJService {
      *
      * @param creneauId with {@code standId}, the seat reported; {@code null}
      *                  for a whole day
+     * @param delayMinutes set for an announced late arrival: nothing to replace
      */
     public record SignalementJourJ(
             long id,
@@ -850,6 +852,7 @@ public class JourJService {
             @Schema(nullable = true) LocalTime heureDebut,
             @Schema(nullable = true) LocalTime heureFin,
             @Schema(nullable = true) dev.sylvain.planning.domain.SignalementAbsence.Motif motif,
+            @Schema(nullable = true) Integer delayMinutes,
             Instant signaleLe) {}
 
     /** The consigne governing the day (issue #4), {@code null} on an ordinary day. */
