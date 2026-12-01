@@ -41,7 +41,13 @@ function etatVide(partial: Partial<EtatEdition> = {}): EtatEdition {
       statut: 'INFO',
     },
     // Nothing entered, nothing incoherent: the Référentiels line carries the « à faire ».
-    coherence: { bloquants: 0, aVerifier: 0, informations: 0, statut: 'FAIT' },
+    coherence: {
+      bloquants: 0,
+      aVerifier: 0,
+      informations: 0,
+      statut: 'FAIT',
+      report: { bloquants: 0, aVerifier: 0, informations: 0, familles: [], anomalies: [] },
+    },
     collecte: {
       ouverte: false,
       declarationsEnAttente: 0,
@@ -615,7 +621,13 @@ describe('statut rendering', () => {
 
   it('counts the coherence checklist and leads to its type in the feed', () => {
     const withIssues = etatComplet({
-      coherence: { bloquants: 1, aVerifier: 3, informations: 2, statut: 'ATTENTION' },
+      coherence: {
+        bloquants: 1,
+        aVerifier: 3,
+        informations: 2,
+        statut: 'ATTENTION',
+        report: { bloquants: 1, aVerifier: 3, informations: 2, familles: [], anomalies: [] },
+      },
     });
     const ligne = buildLignes(withIssues).find((each) => each.id === 'coherence')!;
     expect(ligne.titre).toBe('Cohérence du référentiel');
@@ -874,7 +886,13 @@ describe('the forms of the home screen', () => {
 });
 
 describe('the coherence line', () => {
-  const coherence = { bloquants: 0, aVerifier: 16, informations: 0, statut: 'ATTENTION' as const };
+  const coherence = {
+    bloquants: 0,
+    aVerifier: 16,
+    informations: 0,
+    statut: 'ATTENTION' as const,
+    report: { bloquants: 0, aVerifier: 16, informations: 0, familles: [], anomalies: [] },
+  };
   const gap = (date: string) => ({
     famille: 'CRENEAUX' as const,
     gravite: 'A_VERIFIER' as const,

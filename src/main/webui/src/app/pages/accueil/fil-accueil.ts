@@ -56,7 +56,6 @@ const SEVERITY_ICONS: Record<NotificationSeverity, string> = {
 export class FilAccueil {
   /** The checklist of the referential, read by the page that also counts it. */
   readonly coherence = input<CoherenceReport | null>(null);
-  readonly coherenceErreur = input('');
 
   protected readonly notifications = inject(NotificationService);
   private readonly analysesApi = inject(AnalysesApi);

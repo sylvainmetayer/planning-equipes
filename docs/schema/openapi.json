@@ -5688,9 +5688,12 @@
           },
           "statut" : {
             "$ref" : "#/components/schemas/Statut"
+          },
+          "report" : {
+            "$ref" : "#/components/schemas/CoherenceReport"
           }
         },
-        "required" : [ "bloquants", "aVerifier", "informations", "statut" ]
+        "required" : [ "bloquants", "aVerifier", "informations", "statut", "report" ]
       },
       "EtatCollecte" : {
         "type" : "object",

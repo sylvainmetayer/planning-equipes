@@ -4,7 +4,6 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
 import {
   ActivationPreview,
-  CoherenceReport,
   Edition,
   EditionDelta,
   EditionPhase,
@@ -30,11 +29,6 @@ export class EditionsApi {
   /** The checklist of the current edition's cycle, one call for the home screen. */
   etat(): Promise<EtatEdition> {
     return this.api.get<EtatEdition>('/api/editions/courant/etat');
-  }
-
-  /** The coherence checklist of the referential, line by line — read when its panel is unfolded. */
-  coherence(): Promise<CoherenceReport> {
-    return this.api.get<CoherenceReport>('/api/editions/courant/coherence');
   }
 
   /** The freeze of the referential, family by family (ADR 0052). */

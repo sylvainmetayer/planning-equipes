@@ -22,7 +22,13 @@ export function etatEditionVide(partial: Partial<EtatEdition> = {}): EtatEdition
       statut: 'INFO',
     },
     // Nothing entered, nothing incoherent: the Référentiels line carries the « à faire ».
-    coherence: { bloquants: 0, aVerifier: 0, informations: 0, statut: 'FAIT' },
+    coherence: {
+      bloquants: 0,
+      aVerifier: 0,
+      informations: 0,
+      statut: 'FAIT',
+      report: { bloquants: 0, aVerifier: 0, informations: 0, familles: [], anomalies: [] },
+    },
     collecte: {
       ouverte: false,
       declarationsEnAttente: 0,

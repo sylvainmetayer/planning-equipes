@@ -5284,15 +5284,14 @@ export interface EtatGelReferentiel {
   statut: StatutEtat;
 }
 
-/**
- * The coherence checklist of the referential, counted by severity — the detail
- * is `GET /api/editions/courant/coherence`.
- */
+/** The coherence checklist of the referential, counted by severity and line by line. */
 export interface EtatCoherence {
   bloquants: number;
   aVerifier: number;
   informations: number;
   statut: StatutEtat;
+  /** The checklist line by line, worded for this caller — the home screen reads it here. */
+  report: CoherenceReport;
 }
 
 export interface EtatCollecte {

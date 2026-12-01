@@ -1440,6 +1440,7 @@ service.edition.EtatEditionView$EtatBesoin.typologiesEnRetrait
 service.edition.EtatEditionView$EtatCoherence.aVerifier
 service.edition.EtatEditionView$EtatCoherence.bloquants
 service.edition.EtatEditionView$EtatCoherence.informations
+service.edition.EtatEditionView$EtatCoherence.report
 service.edition.EtatEditionView$EtatCoherence.statut
 service.edition.EtatEditionView$EtatCollecte.declarationsEnAttente
 service.edition.EtatEditionView$EtatCollecte.declarationsTraitees

@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.edition;
 
 import dev.sylvain.planning.service.analyse.ScoreReading;
+import dev.sylvain.planning.service.referentiel.CoherenceReferentielService;
 import dev.sylvain.planning.service.referentiel.GelReferentielService;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -190,13 +191,21 @@ public record EtatEditionView(
     /**
      * The coherence checklist of the referential, counted by severity: every
      * anomaly the application detects on what was entered, read on the whole
-     * edition — the detail is {@code GET /api/editions/courant/coherence}.
+     * edition.
      *
      * @param bloquants    lines that guarantee a failed solve (contradictory exceptions, a malformed grid)
      * @param aVerifier    write-time warnings replayed, opening anomalies, the staffing bound
      * @param informations what is said for information only — a minor, rules that overlap
+     * @param report       the checklist line by line, as {@code GET /api/editions/courant/coherence}
+     *                     words it for this caller: the home screen reads it here rather than
+     *                     computing the whole checklist a second time
      */
-    public record EtatCoherence(int bloquants, int aVerifier, int informations, Statut statut) {}
+    public record EtatCoherence(
+            int bloquants,
+            int aVerifier,
+            int informations,
+            Statut statut,
+            CoherenceReferentielService.CoherenceReport report) {}
 
     /**
      * @param ouverte               the collection window as configured

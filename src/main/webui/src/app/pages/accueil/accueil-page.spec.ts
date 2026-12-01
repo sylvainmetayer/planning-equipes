@@ -14,7 +14,7 @@ import { EditionStore } from '../../core/edition.store';
 import { seedStore } from '../../core/testing/seed-store';
 import { EditionsApi } from '../../core/api/editions-api';
 import { ConsignesStore } from '../../core/consignes.store';
-import { Edition, EtatEdition } from '../../core/models';
+import { CoherenceReport, Edition, EtatEdition } from '../../core/models';
 import { SolverJobService } from '../../core/solver-job.service';
 import { AccueilPage } from './accueil-page';
 
@@ -36,7 +36,13 @@ function etat(partial: Partial<EtatEdition> = {}): EtatEdition {
       ],
       statut: 'FAIT',
     },
-    coherence: { bloquants: 0, aVerifier: 0, informations: 0, statut: 'FAIT' },
+    coherence: {
+      bloquants: 0,
+      aVerifier: 0,
+      informations: 0,
+      statut: 'FAIT',
+      report: { bloquants: 0, aVerifier: 0, informations: 0, familles: [], anomalies: [] },
+    },
     collecte: {
       ouverte: true,
       declarationsEnAttente: 3,
@@ -128,7 +134,7 @@ function deferred<T>(): {
 }
 
 describe('AccueilPage', () => {
-  const editionsApi = { etat: vi.fn(), coherence: vi.fn() };
+  const editionsApi = { etat: vi.fn() };
   const analysesApi = { alerts: vi.fn(() => Promise.resolve([])) };
   const jobs = {
     onResult: vi.fn<(type: string, handler: () => void) => () => void>(() => () => undefined),
@@ -137,7 +143,6 @@ describe('AccueilPage', () => {
 
   beforeEach(() => {
     editionsApi.etat.mockReset();
-    editionsApi.coherence.mockReset();
     jobs.onResult.mockClear();
     TestBed.configureTestingModule({
       providers: [
@@ -313,10 +318,7 @@ describe('AccueilPage', () => {
   // The sentence naming a minor is shown, never logged (AVERTISSEMENTS_HORS_JOURNAL):
   // the panel reads it from the API and writes nothing to the browser's storage.
   it('writes nothing to localStorage, the line about a minor included', async () => {
-    editionsApi.etat.mockResolvedValue(
-      etat({ coherence: { bloquants: 0, aVerifier: 0, informations: 1, statut: 'INFO' } }),
-    );
-    editionsApi.coherence.mockResolvedValue({
+    const report: CoherenceReport = {
       bloquants: 0,
       aVerifier: 0,
       informations: 1,
@@ -332,7 +334,18 @@ describe('AccueilPage', () => {
           date: null,
         },
       ],
-    });
+    };
+    editionsApi.etat.mockResolvedValue(
+      etat({
+        coherence: {
+          bloquants: 0,
+          aVerifier: 0,
+          informations: 1,
+          statut: 'INFO',
+          report,
+        },
+      }),
+    );
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     try {
       const page = createPage();
@@ -363,9 +376,6 @@ describe('AccueilPage', () => {
   // The coherence line counts, and leads to the feed narrowed to its type;
   // the feed lists each anomaly with the fiche that fixes it.
   it('leads the coherence line to the feed, which lists the anomalies with their fiche', async () => {
-    editionsApi.etat.mockResolvedValue(
-      etat({ coherence: { bloquants: 0, aVerifier: 2, informations: 0, statut: 'ATTENTION' } }),
-    );
     const horsOuverture = {
       famille: 'CRENEAUX' as const,
       gravite: 'A_VERIFIER' as const,
@@ -375,17 +385,27 @@ describe('AccueilPage', () => {
       objetId: '7',
       date: null,
     };
-    editionsApi.coherence.mockResolvedValue({
+    const report: CoherenceReport = {
       bloquants: 0,
       aVerifier: 2,
       informations: 0,
       familles: [{ famille: 'CRENEAUX', bloquants: 0, aVerifier: 2, informations: 0 }],
       anomalies: [horsOuverture, { ...horsOuverture, objetId: '8' }],
-    });
+    };
+    editionsApi.etat.mockResolvedValue(
+      etat({
+        coherence: {
+          bloquants: 0,
+          aVerifier: 2,
+          informations: 0,
+          statut: 'ATTENTION',
+          report,
+        },
+      }),
+    );
     const page = createPage();
     await vi.waitFor(() => expect(page['etatEdition']()).not.toBeNull());
     await fixture.whenStable();
-    await vi.waitFor(() => expect(editionsApi.coherence).toHaveBeenCalledOnce());
 
     const lien = element().querySelector<HTMLAnchorElement>(
       'li[data-ligne="coherence"] a.accueil-lien',
@@ -408,9 +428,6 @@ describe('AccueilPage', () => {
   });
 
   it('counts the feed in the folded title too, so nothing is hidden uncounted', async () => {
-    editionsApi.etat.mockResolvedValue(
-      etat({ coherence: { bloquants: 0, aVerifier: 2, informations: 0, statut: 'ATTENTION' } }),
-    );
     const anomaly = {
       famille: 'CRENEAUX' as const,
       gravite: 'A_VERIFIER' as const,
@@ -420,13 +437,24 @@ describe('AccueilPage', () => {
       objetId: '7',
       date: null,
     };
-    editionsApi.coherence.mockResolvedValue({
+    const report: CoherenceReport = {
       bloquants: 0,
       aVerifier: 2,
       informations: 0,
       familles: [{ famille: 'CRENEAUX', bloquants: 0, aVerifier: 2, informations: 0 }],
       anomalies: [anomaly, { ...anomaly, objetId: '8' }],
-    });
+    };
+    editionsApi.etat.mockResolvedValue(
+      etat({
+        coherence: {
+          bloquants: 0,
+          aVerifier: 2,
+          informations: 0,
+          statut: 'ATTENTION',
+          report,
+        },
+      }),
+    );
     const page = createPage();
     await vi.waitFor(() => expect(page['fil']()?.visibleCount()).toBeGreaterThan(0));
     const total = page['today']().length + page['fil']()!.visibleCount();
@@ -597,27 +625,39 @@ describe('AccueilPage', () => {
     expect(element().querySelectorAll('li.accueil-ligne')).toHaveLength(12);
   });
 
-  /** The checklist of the referential is read with the page, and follows a solve. */
-  it('reads the coherence report again when a solve lands', async () => {
-    editionsApi.etat.mockResolvedValue(
-      etat({ coherence: { bloquants: 0, aVerifier: 1, informations: 0, statut: 'ATTENTION' } }),
-    );
-    editionsApi.coherence.mockResolvedValue({
+  /**
+   * The checklist of the referential comes with the edition's state, in one
+   * computation on the server, and follows a solve.
+   */
+  it('reads the checklist from the edition state, again when a solve lands', async () => {
+    const report: CoherenceReport = {
       bloquants: 0,
       aVerifier: 1,
       informations: 0,
       familles: [],
       anomalies: [],
-    });
+    };
+    editionsApi.etat.mockResolvedValue(
+      etat({
+        coherence: {
+          bloquants: 0,
+          aVerifier: 1,
+          informations: 0,
+          statut: 'ATTENTION',
+          report,
+        },
+      }),
+    );
     const page = createPage();
     await vi.waitFor(() => expect(page['etatEdition']()).not.toBeNull());
     await fixture.whenStable();
-    await vi.waitFor(() => expect(editionsApi.coherence).toHaveBeenCalledOnce());
+    // No second request computes the checklist again: the stub offers none.
+    expect(editionsApi.etat).toHaveBeenCalledOnce();
+    expect(page['coherenceReport']()).toEqual(report);
     const [[, surSolve]] = jobs.onResult.mock.calls;
 
     surSolve();
     await vi.waitFor(() => expect(editionsApi.etat).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() => expect(editionsApi.coherence).toHaveBeenCalledTimes(2));
   });
 
   /**
