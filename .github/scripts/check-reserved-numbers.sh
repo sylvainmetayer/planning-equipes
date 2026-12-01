@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the numbers a branch adds against those its base already holds:
-#   - a decision record NNNN added by the branch must carry a number no record
+#   - a decision record NNNN added by the branch must carry a number no other record
 #     of the base carries, or the check fails;
 #   - a migration V<n> added by the branch must end up strictly above the
 #     highest version of the base — Flyway refuses an out-of-order version once
@@ -61,9 +61,11 @@ while IFS= read -r file; do
     highest="$v"; highest_file="$file"
   fi
 done <<< "$base_migrations"
+# Every path per number: the record itself on the base, under the same path
+# (already squash-merged, or the push to main), is not a collision.
 while IFS= read -r file; do
   if n="$(decision_number "$file")"; then
-    base_decisions["$n"]="$file"
+    base_decisions["$n"]+="$file"$'\n'
   fi
 done <<< "$base_records"
 
@@ -79,8 +81,9 @@ while IFS= read -r file; do
     fi
   elif n="$(decision_number "$file")"; then
     checked=$((checked + 1))
-    if [[ -n "${base_decisions[$n]:-}" ]]; then
-      echo "$file: number $n is already ${base_decisions[$n]} on $base"
+    other="$(grep -vxF -- "$file" <<< "${base_decisions[$n]:-}" | grep -m1 . || true)"
+    if [[ -n "$other" ]]; then
+      echo "$file: number $n is already $other on $base"
       status=1
     fi
   fi

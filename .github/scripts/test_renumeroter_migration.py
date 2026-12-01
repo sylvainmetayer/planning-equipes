@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""renumeroter-migration.py, played on a throwaway git repository.
+"""renumeroter-migration.py and check-reserved-numbers.sh, played on a
+throwaway git repository.
 
     python3 .github/scripts/test_renumeroter_migration.py
 """
@@ -12,6 +13,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / 'renumeroter-migration.py'
+CHECK = Path(__file__).resolve().parent / 'check-reserved-numbers.sh'
 MIG = 'src/main/resources/db/migration'
 FP = 'src/test/resources/migrations-empreintes.txt'
 # The machine's git configuration (signing, hooks, identity) stays out of it
@@ -141,6 +143,54 @@ class Renumbering(unittest.TestCase):
         self.assertTrue((self.repo / f'{MIG}/V5__mine.sql').exists())
         self.assertTrue((self.repo / f'{MIG}/V6__mine_too.sql').exists())
         self.assertIn('Then `V6` after `V5`.', self.read('docs/guide.md'))
+
+
+class ReservedDecisionNumbers(unittest.TestCase):
+    """The decision-record half of check-reserved-numbers.sh."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.git('init', '-q', '-b', 'main')
+        self.write('docs/decisions/0001-a.md', 'A.\n')
+        self.commit('base')
+        self.git('checkout', '-q', '-b', 'branche')
+        self.write('docs/decisions/0002-mine.md', 'Mine.\n')
+        self.commit('mine')
+        self.git('checkout', '-q', 'main')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    git = Renumbering.git
+    write = Renumbering.write
+    commit = Renumbering.commit
+
+    def run_check(self, base):
+        self.git('checkout', '-q', 'branche')
+        return subprocess.run(['bash', str(CHECK), base], cwd=self.repo, env=ENV, capture_output=True, text=True)
+
+    def test_refuses_a_number_another_record_holds_on_the_base(self):
+        self.write('docs/decisions/0002-theirs.md', 'Theirs.\n')
+        self.commit('theirs')
+        result = self.run_check('main')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('0002-theirs.md', result.stdout)
+
+    def test_accepts_the_same_record_already_on_the_base(self):
+        # The branch's record squash-merged on main, the branch not yet rebased
+        self.write('docs/decisions/0002-mine.md', 'Mine.\n')
+        self.commit('squash of mine')
+        result = self.run_check('main')
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_refuses_another_record_even_beside_the_same_one(self):
+        self.write('docs/decisions/0002-mine.md', 'Mine.\n')
+        self.write('docs/decisions/0002-theirs.md', 'Theirs.\n')
+        self.commit('both')
+        result = self.run_check('main')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('0002-theirs.md', result.stdout)
 
 
 if __name__ == '__main__':
