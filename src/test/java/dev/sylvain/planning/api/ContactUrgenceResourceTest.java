@@ -7,11 +7,13 @@ import static org.hamcrest.Matchers.equalTo;
 
 import dev.sylvain.planning.OidcTests;
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.RoleHabilitation;
 import dev.sylvain.planning.service.edition.EditionRepository;
+import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.rh.ContactsAnimateur;
 import dev.sylvain.planning.service.rh.ContactsService;
@@ -50,6 +52,9 @@ class ContactUrgenceResourceTest {
 
     @Inject
     EditionRepository editions;
+
+    @Inject
+    EditionService editionService;
 
     @Inject
     DataSource dataSource;
@@ -143,6 +148,46 @@ class ContactUrgenceResourceTest {
                         .asString())
                 .doesNotContain(NUMERO)
                 .doesNotContain("Camille");
+    }
+
+    @Test
+    void theReadIsNeverKeptByABrowserOrAProxy() {
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", bearer(RoleHabilitation.ORGANISATEUR, edition, null))
+                .get(path())
+                .then()
+                .statusCode(200)
+                .header("Cache-Control", "no-store");
+        given().header("Authorization", bearer(RoleHabilitation.RH, edition, null))
+                .get("/api/rh/editions/" + edition + "/contacts")
+                .then()
+                .statusCode(200)
+                .header("Cache-Control", "no-store");
+    }
+
+    @Test
+    void anOrganiserReadsInTheActiveEditionOnlyAndAnAdministratorKeepsEveryEdition() {
+        String other = editionService
+                .create(new Edition(null, "AUTRE-" + UUID.randomUUID(), false, null))
+                .getId();
+        // Entitled on the inactive edition: still refused, it is not the one under way.
+        given().header("X-Edition-Id", other)
+                .header("Authorization", bearer(RoleHabilitation.ORGANISATEUR, other, null))
+                .get(path())
+                .then()
+                .statusCode(409);
+        // Entitled on the active one, asking in another: refused.
+        given().header("X-Edition-Id", other)
+                .header("Authorization", bearer(RoleHabilitation.ORGANISATEUR, edition, null))
+                .get(path())
+                .then()
+                .statusCode(org.hamcrest.Matchers.anyOf(equalTo(400), equalTo(403), equalTo(404)));
+        // The administrator is not held to the active edition: the animateur is simply not there.
+        given().header("X-Edition-Id", other)
+                .header("Authorization", bearer(RoleHabilitation.ADMIN, null, null))
+                .get(path())
+                .then()
+                .statusCode(404);
     }
 
     @Test

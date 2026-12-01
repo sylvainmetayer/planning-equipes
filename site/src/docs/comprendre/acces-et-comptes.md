@@ -83,7 +83,7 @@ Le rôle n'ouvre que `/api/responsable/*`. Le reste de `/api/*` répond `403`, c
 
 ## Le droit RH : le rapport de conformité
 
-Un droit `RH` s'accorde pour une seule édition (la base refuse un droit RH sans édition) et ouvre le rapport de conformité et les contacts d'urgence ([ADR 0096](repo:docs/decisions/0096-le-droit-rh-lit-le-rapport-de-conformite.md)). Il s'ajoute aux autres droits : un organisateur sans ce droit ne lit rien du rapport, et un RH qui est aussi organisateur garde la portée d'organisateur.
+Un droit `RH` s'accorde pour une seule édition (la base refuse un droit RH sans édition) et ouvre le rapport de conformité et les contacts d'urgence ([ADR 0096](repo:docs/decisions/0096-le-droit-rh-lit-le-rapport-de-conformite.md)) ; l'organisateur lit en plus le contact d'urgence d'une personne à la fois, dans l'édition active ([ADR 0143](repo:docs/decisions/0143-l-organisateur-lit-le-contact-d-urgence-d-une-personne.md)). Il s'ajoute aux autres droits : un organisateur sans ce droit ne lit rien du rapport, et un RH qui est aussi organisateur garde la portée d'organisateur.
 
 - L'édition est dans le chemin, jamais dans `X-Edition-Id` : un compte qui n'est que RH n'est organisateur d'aucune édition, et l'en-tête lui serait refusé. `RhService` décide du droit édition par édition ; une édition sans droit et une édition inconnue répondent le même `404`.
 - Le rapport lit le plan publié (`409` sans publication) et applique les plafonds légaux tels que les règles les lisent, que l'organisateur ait éteint la règle ou non. Ni date de naissance ni adresse : un nom et le statut de mineur.
