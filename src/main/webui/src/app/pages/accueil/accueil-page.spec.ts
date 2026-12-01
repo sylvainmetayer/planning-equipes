@@ -410,7 +410,7 @@ describe('AccueilPage', () => {
     editionsApi.etat.mockResolvedValue(
       etat({ coherence: { bloquants: 0, aVerifier: 2, informations: 0, statut: 'ATTENTION' } }),
     );
-    const anomalie = {
+    const anomaly = {
       famille: 'CRENEAUX' as const,
       gravite: 'A_VERIFIER' as const,
       code: 'CRENEAU_HORS_OUVERTURE_STANDS',
@@ -424,7 +424,7 @@ describe('AccueilPage', () => {
       aVerifier: 2,
       informations: 0,
       familles: [{ famille: 'CRENEAUX', bloquants: 0, aVerifier: 2, informations: 0 }],
-      anomalies: [anomalie, { ...anomalie, objetId: '8' }],
+      anomalies: [anomaly, { ...anomaly, objetId: '8' }],
     });
     const page = createPage();
     await vi.waitFor(() => expect(page['fil']()?.visibleCount()).toBeGreaterThan(0));
