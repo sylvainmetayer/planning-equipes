@@ -21,3 +21,8 @@ CREATE TABLE fermeture_stand_liberee (
     FOREIGN KEY (edition_id, stand_id) REFERENCES stand (edition_id, id) ON DELETE CASCADE,
     FOREIGN KEY (edition_id, animateur_id) REFERENCES animateur (edition_id, id) ON DELETE CASCADE
 );
+
+-- Les clés étrangères se suivent par leur référençant : la suppression d'un stand ou d'une fiche
+-- ne parcourt pas la table.
+CREATE INDEX idx_fermeture_stand_liberee_stand_id ON fermeture_stand_liberee (edition_id, stand_id);
+CREATE INDEX idx_fermeture_stand_liberee_animateur_id ON fermeture_stand_liberee (edition_id, animateur_id);
