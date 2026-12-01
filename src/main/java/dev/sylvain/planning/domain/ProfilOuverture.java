@@ -111,22 +111,28 @@ public final class ProfilOuverture {
         }
         int dureeSecondes = dureeMinutes * 60;
         int effectifStand = stand == null ? 0 : stand.getEffectifMin();
-        boolean ouvertureJour = creneau.getDate() != null && hasOpeningOn(stand, creneau.getDate());
+        // The stand's plages span the whole event while only two days can bear
+        // on this timeslot: picked once here, every reading below walks a
+        // handful of plages instead of filtering all of them again.
+        List<PlageStand> openings = new ArrayList<>();
+        List<PlageStand> closings = new ArrayList<>();
+        bearingPlages(creneau, stand, openings, closings);
+        boolean ouvertureJour = creneau.getDate() != null && hasOpeningOn(openings, creneau.getDate());
         boolean ouvertureLendemain = creneau.getDate() != null
                 && traverseMinuit(creneau)
-                && hasOpeningOn(stand, creneau.getDate().plusDays(1));
+                && hasOpeningOn(openings, creneau.getDate().plusDays(1));
         if (ouvertureJour != ouvertureLendemain) {
-            return mixedDays(creneau, stand, dureeSecondes, ouvertureJour);
+            return mixedDays(creneau, stand, openings, closings, dureeSecondes, ouvertureJour);
         }
         if (ouvertureJour) {
             // The day has at least one PlageStand: closed-by-default. This
             // slot's open segments are exactly whichever of that day's opening
             // windows overlap it — possibly none at all, i.e. this slot is
             // fully closed even though the stand does open elsewhere that day.
-            List<int[]> ouverturesSecondes = ouverturesInSeconds(creneau, stand, dureeSecondes);
+            List<int[]> ouverturesSecondes = ouverturesInSeconds(creneau, stand, openings, dureeSecondes);
             return ouverturesSecondes.isEmpty() ? List.of() : profilEffectif(ouverturesSecondes);
         }
-        List<int[]> fermeturesSecondes = closingsInSeconds(creneau, stand, dureeSecondes);
+        List<int[]> fermeturesSecondes = closingsInSeconds(creneau, closings, dureeSecondes);
         if (fermeturesSecondes.isEmpty()) {
             return List.of(new SegmentOuvert(0, dureeMinutes, effectifStand));
         }
@@ -135,6 +141,32 @@ public final class ProfilOuverture {
             ouverts.add(new SegmentOuvert(reste[0] / 60, reste[1] / 60, effectifStand));
         }
         return ouverts;
+    }
+
+    /**
+     * The stand's effective plages dated the timeslot's day or the next one —
+     * the only two {@link #decalageJourFenetre} and {@link #hasOpeningOn} can
+     * accept — split by mode, in their order. Nothing for a stand or a date
+     * that is {@code null}.
+     */
+    private static void bearingPlages(
+            Creneau creneau, Stand stand, List<PlageStand> openings, List<PlageStand> closings) {
+        LocalDate day = creneau.getDate();
+        if (stand == null || day == null) {
+            return;
+        }
+        LocalDate nextDay = day.plusDays(1);
+        for (PlageStand plage : stand.getPlagesEffectives()) {
+            LocalDate date = plage.getDate();
+            if (!day.equals(date) && !nextDay.equals(date)) {
+                continue;
+            }
+            if (plage.getMode() == ModeHoraire.OUVERTURE) {
+                openings.add(plage);
+            } else if (plage.getMode() == ModeHoraire.FERMETURE) {
+                closings.add(plage);
+            }
+        }
     }
 
     /**
@@ -150,12 +182,17 @@ public final class ProfilOuverture {
      * bounded opening closed although nothing closes it.
      */
     private static List<SegmentOuvert> mixedDays(
-            Creneau creneau, Stand stand, int dureeSecondes, boolean ouvertureJour) {
+            Creneau creneau,
+            Stand stand,
+            List<PlageStand> openings,
+            List<PlageStand> closings,
+            int dureeSecondes,
+            boolean ouvertureJour) {
         int debutSlotSecondes = creneau.getHeureDebut().toSecondOfDay();
         int minuit = Math.min(dureeSecondes, SECONDES_PAR_JOUR - debutSlotSecondes);
         int decalageDefaut = ouvertureJour ? SECONDES_PAR_JOUR : 0;
         List<int[]> fermetures = new ArrayList<>();
-        for (PlageStand fermeture : stand.getIndisponibilitesEffectives()) {
+        for (PlageStand fermeture : closings) {
             if (fermeture.hasValidRange() && decalageJourFenetre(creneau, fermeture.getDate()) == decalageDefaut) {
                 int[] fenetre = clampedInSeconds(creneau, fermeture, debutSlotSecondes, dureeSecondes, 2);
                 if (fenetre.length > 0) {
@@ -164,7 +201,7 @@ public final class ProfilOuverture {
             }
         }
         // Only the opening-mode day has openings: that is what its mode means.
-        List<int[]> fenetres = new ArrayList<>(ouverturesInSeconds(creneau, stand, dureeSecondes));
+        List<int[]> fenetres = new ArrayList<>(ouverturesInSeconds(creneau, stand, openings, dureeSecondes));
         int debutDefaut = ouvertureJour ? minuit : 0;
         int finDefaut = ouvertureJour ? dureeSecondes : minuit;
         for (int[] reste : subtract(debutDefaut, finDefaut, fermetures)) {
@@ -193,16 +230,13 @@ public final class ProfilOuverture {
     }
 
     /** Closure windows of {@code stand} overlapping the créneau, clamped to {@code [0, dureeSecondes]}, in seconds since its start. */
-    private static List<int[]> closingsInSeconds(Creneau creneau, Stand stand, int dureeSecondes) {
-        if (stand == null
-                || stand.getIndisponibilitesEffectives().isEmpty()
-                || creneau.getHeureDebut() == null
-                || creneau.getDate() == null) {
+    private static List<int[]> closingsInSeconds(Creneau creneau, List<PlageStand> closings, int dureeSecondes) {
+        if (closings.isEmpty() || creneau.getHeureDebut() == null || creneau.getDate() == null) {
             return List.of();
         }
         int debutSlotSecondes = creneau.getHeureDebut().toSecondOfDay();
         List<int[]> fermetures = new ArrayList<>();
-        for (PlageStand indispo : stand.getIndisponibilitesEffectives()) {
+        for (PlageStand indispo : closings) {
             int[] fermeture = clampedInSeconds(creneau, indispo, debutSlotSecondes, dureeSecondes, 2);
             if (fermeture.length > 0) {
                 fermetures.add(fermeture);
@@ -284,11 +318,8 @@ public final class ProfilOuverture {
      * is what makes a slot falling entirely outside every opening of its day
      * come out fully closed, instead of falling back to open-by-default.
      */
-    private static boolean hasOpeningOn(Stand stand, LocalDate date) {
-        if (stand == null) {
-            return false;
-        }
-        for (PlageStand ouverture : stand.getOuverturesEffectives()) {
+    private static boolean hasOpeningOn(List<PlageStand> openings, LocalDate date) {
+        for (PlageStand ouverture : openings) {
             if (ouverture.hasValidRange() && date.equals(ouverture.getDate())) {
                 return true;
             }
@@ -302,16 +333,14 @@ public final class ProfilOuverture {
      * {@code {debut, fin, effectif}} — the effectif already resolved against
      * {@link Stand#getEffectifMin()} for a window that names none.
      */
-    private static List<int[]> ouverturesInSeconds(Creneau creneau, Stand stand, int dureeSecondes) {
-        if (stand == null
-                || stand.getOuverturesEffectives().isEmpty()
-                || creneau.getHeureDebut() == null
-                || creneau.getDate() == null) {
+    private static List<int[]> ouverturesInSeconds(
+            Creneau creneau, Stand stand, List<PlageStand> openings, int dureeSecondes) {
+        if (openings.isEmpty() || creneau.getHeureDebut() == null || creneau.getDate() == null) {
             return List.of();
         }
         int debutSlotSecondes = creneau.getHeureDebut().toSecondOfDay();
         List<int[]> ouvertures = new ArrayList<>();
-        for (PlageStand ouverture : stand.getOuverturesEffectives()) {
+        for (PlageStand ouverture : openings) {
             int[] fenetre = clampedInSeconds(creneau, ouverture, debutSlotSecondes, dureeSecondes, 3);
             if (fenetre.length > 0) {
                 Integer effectif = ouverture.getEffectif();
