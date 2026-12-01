@@ -93,7 +93,7 @@
 }
 
 .notification-item-warning .notification-icon {
-  color: var(--mat-sys-tertiary);
+  color: var(--color-notice);
 }
 
 .notification-item-alert .notification-icon {

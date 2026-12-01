@@ -25,10 +25,10 @@
 }
 
 .probleme-badge-avertissement {
-  background: var(--mat-sys-tertiary-container);
-  color: var(--mat-sys-on-tertiary-container);
-  --mdc-chip-elevated-container-color: var(--mat-sys-tertiary-container);
-  --mdc-chip-label-text-color: var(--mat-sys-on-tertiary-container);
+  background: var(--color-notice-container);
+  color: var(--color-on-notice-container);
+  --mdc-chip-elevated-container-color: var(--color-notice-container);
+  --mdc-chip-label-text-color: var(--color-on-notice-container);
 }
 
 .probleme-badge-mineur {
