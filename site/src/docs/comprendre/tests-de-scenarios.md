@@ -18,6 +18,8 @@ Les tests de cette classe de poids sont étiquetés `@Tag("scenario-lent")`, exc
 
 La CI les joue seulement quand quelque chose qui peut casser la convergence change : `.github/workflows/scenario-tests.yml` se déclenche sur `solver/`, `domain/`, `solverConfig.xml`, `application.properties`, les fichiers de scénario, la borne du besoin (`StaffingAnalyzer`) et `pom.xml`. Gardez cette liste de chemins à jour quand ces fichiers bougent : un réglage du solveur livré sans que ces tests aient tourné est le trou que ce workflow ferme.
 
+Ce workflow nomme ses classes à la main, dans ses listes `-Dtest` : un test étiqueté `scenario-lent` qu'on oublie d'y ajouter ne tourne nulle part. Nommez-le dans la liste du job qui en a la charge, `Classe#méthode` quand la classe mêle cas par défaut et cas lent. `ScenarioTestsWorkflowStructuralTest` refuse une classe ou une méthode lente qu'aucune liste ne lance, sauf si son absence est argumentée dans le test (les bancs, qui se sautent sans leur propriété système), ainsi qu'une entrée de liste qui ne nomme plus rien et une absence argumentée devenue inutile.
+
 ## La gamme de scénarios
 
 Les trente fichiers `gamme-…` sont rangés par taille : un jour, deux stands et trois animateurs au barreau 1 ; un mois, 150 stands et 320 animateurs au barreau 25. Chaque barreau exerce une partie de ce qu'un fichier sait dire : rotation du midi, stands premium, mineurs et jour férié, exceptions ad hoc, horaires récurrents sous toutes leurs portées, relève de repas à effectif plein, gabarits, contraintes désactivées, effectifs portés par la fenêtre, édition cible. Les barreaux 26 à 30 ne doivent jamais se résoudre, chacun pour une raison nommée, et le test dit si l'analyse de faisabilité la voit.
