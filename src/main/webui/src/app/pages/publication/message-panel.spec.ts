@@ -108,7 +108,11 @@ describe('MessagePanel', () => {
 
     await panel['send']();
 
-    expect(confirm.ask.mock.calls[0][0].message).toContain('2');
+    // Two selected, one without an address: the confirmation says both numbers.
+    const question = confirm.ask.mock.calls[0][0];
+    expect(question.message).toContain('part par e-mail à 1 personne(s)');
+    expect(question.message).toContain('Les personnes sans adresse e-mail (1) ne recevront rien');
+    expect(question.confirmLabel).toBe('Envoyer à 1 personne(s)');
     const demande = api.send.mock.calls[0][0];
     expect(demande).toMatchObject({
       perimetre: 'TOUS',
