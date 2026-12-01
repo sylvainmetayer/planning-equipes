@@ -6504,9 +6504,16 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "replaced" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Replacement"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "animateurId", "displayName", "phone", "standNames" ]
+        "required" : [ "animateurId", "displayName", "phone", "standNames", "replaced" ]
       },
       "Gabarit" : {
         "type" : "object",
@@ -11401,6 +11408,21 @@
             "type" : "string"
           }
         }
+      },
+      "Replacement" : {
+        "type" : "object",
+        "properties" : {
+          "standName" : {
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          }
+        },
+        "required" : [ "standName", "from", "to" ]
       },
       "ReplanificationScope" : {
         "type" : "object",

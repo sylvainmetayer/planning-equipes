@@ -5008,6 +5008,15 @@ export interface FreedPerson {
   displayName: string;
   phone: string | null;
   standNames: string[];
+  /** Where they hold a seat again since, read from the plan; `null` while still to place. */
+  replaced: Replacement | null;
+}
+
+/** The seat a freed person holds elsewhere, from the closure on. */
+export interface Replacement {
+  standName: string;
+  from: string;
+  to: string;
 }
 
 /** The answer of « Fermer maintenant ». */

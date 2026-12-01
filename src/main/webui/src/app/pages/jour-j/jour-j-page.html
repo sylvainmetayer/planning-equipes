@@ -457,6 +457,11 @@
                 <div class="jour-j-personne-identite">
                   <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.displayName }}</a>
                   <span class="jour-j-detail">{{ personne.standNames.join(', ') }}</span>
+                  @if (personne.replaced; as placement) {
+                    <span class="jour-j-badge" i18n="@@aujourdhui.fermer.replace">replacé(e) : {{ placement.standName }}, {{ heure(placement.from) }}–{{ heure(placement.to) }}</span>
+                  } @else {
+                    <span class="jour-j-badge jour-j-badge-mieux" i18n="@@aujourdhui.fermer.aReplacer">à replacer</span>
+                  }
                   @if (personne.phone; as tel) {
                     @if (telHref(tel); as appel) {
                       <a class="jour-j-detail" [href]="appel">{{ tel }}</a>
