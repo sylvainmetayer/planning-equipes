@@ -6496,7 +6496,7 @@
           "displayName" : {
             "type" : "string"
           },
-          "phone" : {
+          "telephone" : {
             "type" : [ "string", "null" ]
           },
           "standNames" : {
@@ -6513,7 +6513,7 @@
             } ]
           }
         },
-        "required" : [ "animateurId", "displayName", "phone", "standNames", "replaced" ]
+        "required" : [ "animateurId", "displayName", "telephone", "standNames", "replaced" ]
       },
       "Gabarit" : {
         "type" : "object",

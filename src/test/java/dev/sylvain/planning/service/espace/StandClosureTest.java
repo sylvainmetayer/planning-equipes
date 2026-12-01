@@ -157,7 +157,7 @@ class StandClosureTest {
         assertThat(outcome.freed())
                 .filteredOn(person -> person.animateurId().equals("CLO-A2"))
                 .singleElement()
-                .satisfies(person -> assertThat(person.phone()).isEqualTo("0600000002"));
+                .satisfies(person -> assertThat(person.telephone()).isEqualTo("0600000002"));
         assertThat(outcome.freed())
                 .extracting(person -> person.standNames())
                 .allSatisfy(names -> assertThat(names).containsExactly("Stand fermé"));
@@ -224,7 +224,7 @@ class StandClosureTest {
         var state = service.listState();
         assertThat(state.closures()).hasSize(1);
         assertThat(state.freed()).extracting(person -> person.animateurId()).containsExactly("CLO-A2", "CLO-A3");
-        assertThat(state.freed().getFirst().phone()).isEqualTo("0600000002");
+        assertThat(state.freed().getFirst().telephone()).isEqualTo("0600000002");
 
         service.lift("CLO-S1");
 

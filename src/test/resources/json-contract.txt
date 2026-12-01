@@ -1829,9 +1829,9 @@ service.espace.StandClosureService$ClosureState.closures
 service.espace.StandClosureService$ClosureState.freed
 service.espace.StandClosureService$FreedPerson.animateurId
 service.espace.StandClosureService$FreedPerson.displayName
-service.espace.StandClosureService$FreedPerson.phone
 service.espace.StandClosureService$FreedPerson.replaced
 service.espace.StandClosureService$FreedPerson.standNames
+service.espace.StandClosureService$FreedPerson.telephone
 service.espace.StandClosureService$Replacement.from
 service.espace.StandClosureService$Replacement.standName
 service.espace.StandClosureService$Replacement.to

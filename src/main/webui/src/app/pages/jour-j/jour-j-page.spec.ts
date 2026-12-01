@@ -165,7 +165,7 @@ describe('JourJPage', () => {
             {
               animateurId: 'A9',
               displayName: 'Dora Libre',
-              phone: '06 00 00 00 09',
+              telephone: '06 00 00 00 09',
               standNames: ['Stand 07'],
               replaced: null,
             },
@@ -830,14 +830,14 @@ describe('JourJPage', () => {
         {
           animateurId: 'A9',
           displayName: 'Dora Libre',
-          phone: '06 00 00 00 09',
+          telephone: '06 00 00 00 09',
           standNames: ['Stand 07'],
           replaced: null,
         },
         {
           animateurId: 'A8',
           displayName: 'Eli Replace',
-          phone: null,
+          telephone: null,
           standNames: ['Stand 07'],
           replaced: { standName: 'Stand 08', from: '17:30:00', to: '19:00:00' },
         },

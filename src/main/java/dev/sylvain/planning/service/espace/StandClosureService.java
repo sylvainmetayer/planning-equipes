@@ -123,7 +123,7 @@ public class StandClosureService {
     public record FreedPerson(
             String animateurId,
             String displayName,
-            @Schema(nullable = true) String phone,
+            @Schema(nullable = true) String telephone,
             List<String> standNames,
             @Schema(nullable = true) Replacement replaced) {}
 
@@ -484,7 +484,7 @@ public class StandClosureService {
                 .map(person -> new FreedPerson(
                         person.animateurId(),
                         person.displayName(),
-                        person.phone(),
+                        person.telephone(),
                         person.standNames(),
                         placed.get(person.animateurId())))
                 .sorted(Comparator.comparing((FreedPerson person) -> person.replaced() != null))
