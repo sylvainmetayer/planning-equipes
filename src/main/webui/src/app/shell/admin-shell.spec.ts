@@ -405,6 +405,19 @@ describe('AdminShell', () => {
       expect(bandeau()).toBeNull();
       expect(compte()).toBe('Compte : mixte@example.org, Organisateur');
     });
+
+    it('offers « Mon compte » on a wide screen too, not only in the phone menu', async () => {
+      await signedIn(false);
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('[aria-label^="Compte"]')!
+        .click();
+      await fixture.whenStable();
+
+      const lien = document.querySelector('a[href="/compte"]');
+      expect(lien?.textContent).toContain('Mon compte');
+      // `app-menu-narrow` hides an item from 600 px up.
+      expect(lien?.classList.contains('app-menu-narrow')).toBe(false);
+    });
   });
 
   describe('the search button', () => {
