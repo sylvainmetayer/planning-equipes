@@ -3867,7 +3867,7 @@
   "message.compte.titre": "Report",
   "message.confirmAction": "Send to {$count} person(s)",
   "message.confirmMessage": "The message goes by e-mail to {$count} person(s), as you wrote it. It cannot be taken back.",
-  "message.confirmMessageSansEmail": "The message goes by e-mail to {$count} person(s), as you wrote it. People without an e-mail address ({$sansEmail}) will receive nothing. It cannot be taken back.",
+  "message.confirmMessageSansEmail": "The message goes by e-mail to {$count} person(s), as you wrote it. People without an e-mail address ({$withoutEmail}) will receive nothing. It cannot be taken back.",
   "message.confirmTitre": "Send this message?",
   "message.envoye": "Message sent to the team.",
   "message.envoyer": "Send to {$INTERPOLATION} person(s)",
