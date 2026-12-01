@@ -127,6 +127,11 @@ describe('resumeDuJour', () => {
     expect(text).toContain('13:30');
   });
 
+  it('says the last timeslot in the singular, never « 1 créneau(x) restants »', () => {
+    const text = resumeDuJour(etat({ creneauxRestants: [creneau()] }));
+    expect(text).toBe('Dernier créneau sur 4, à partir de 13:30 (heure du serveur)');
+  });
+
   it('says the day is over rather than showing a zero', () => {
     expect(resumeDuJour(etat({ creneauxDuJour: 4 }))).toContain('terminée');
   });

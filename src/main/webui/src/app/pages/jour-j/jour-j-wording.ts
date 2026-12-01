@@ -53,7 +53,10 @@ export function resumeDuJour(etat: EtatJourJ | null): string {
   if (restants === 0) {
     return $localize`:@@jourJ.resume.termine:La journée est terminée : plus aucun créneau à couvrir.`;
   }
-  return $localize`:@@jourJ.resume.restants:${restants}:restants: créneau(x) restants sur ${etat.creneauxDuJour}:total:, à partir de ${heureDe(etat.maintenant)}:heure: (heure du serveur)`;
+  if (restants === 1) {
+    return $localize`:@@jourJ.resume.restant:Dernier créneau sur ${etat.creneauxDuJour}:total:, à partir de ${heureDe(etat.maintenant)}:heure: (heure du serveur)`;
+  }
+  return $localize`:@@jourJ.resume.restants:${restants}:restants: créneaux restants sur ${etat.creneauxDuJour}:total:, à partir de ${heureDe(etat.maintenant)}:heure: (heure du serveur)`;
 }
 
 /**
