@@ -304,6 +304,28 @@ class NotificationWriterTest {
     }
 
     @Test
+    void anAnnouncedLateArrivalSaysTheDelayAndNeverAnAbsence() {
+        MailDraft courrier = rediger(new Notification.RetardAnnonce(
+                "Alice Dupont", java.time.LocalDate.of(2026, 7, 11), "Cirque 09:00-12:00", 30));
+
+        assertThat(courrier.destinataire()).isEqualTo("admin@example.org");
+        assertThat(courrier.sujet()).contains("Retard annoncé par Alice Dupont");
+        assertThat(courrier.corps())
+                .contains("retard d'environ 30 minutes sur son poste Cirque 09:00-12:00")
+                .contains("samedi 11 juillet")
+                .doesNotContain("pas pouvoir être là");
+    }
+
+    @Test
+    void withoutAnAdminAddressNoLateArrivalIsNotified() {
+        redacteur = writer(adminAddress(null), linksTo("https://planning.example.org"));
+
+        assertThat(redacteur.rediger(new Notification.RetardAnnonce(
+                        "Alice Dupont", java.time.LocalDate.of(2026, 7, 11), "Cirque 09:00-12:00", 60)))
+                .isEmpty();
+    }
+
+    @Test
     void aReportedDayWithoutAReasonSaysTheWholeDay() {
         MailDraft courrier = rediger(
                 new Notification.EmpechementSignale("Bruno Petit", java.time.LocalDate.of(2026, 7, 12), null, null));

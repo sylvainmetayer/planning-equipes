@@ -88,6 +88,17 @@ public sealed interface Notification {
             implements Notification {}
 
     /**
+     * An animateur announced from their espace that they will arrive late on
+     * one seat: a declaration, never a presence check. Told to the
+     * organisation like an absence, with a wording of its own.
+     *
+     * @param poste        the seat, worded (« Stand 07 09:00-12:00 »)
+     * @param delayMinutes the approximate delay, one of 15, 30, 60 or 120
+     */
+    record RetardAnnonce(String animateurNomComplet, LocalDate jour, String poste, int delayMinutes)
+            implements Notification {}
+
+    /**
      * The organisation filed an absence reported from an espace (« Classer »):
      * told to the one who reported it, so that silence never reads as « it was
      * taken into account ». The plan was left as it stood.

@@ -1,0 +1,9 @@
+{#include mail/layout}
+{#body}
+<p style="margin:0 0 12px;">{nom} annonce depuis son espace un retard d'environ {minutes} minutes sur son poste {poste}, le {jour}.</p>
+<p style="margin:0 0 12px;">Rien n'est modifié au planning : c'est à vous de décider de la suite.</p>
+{#if lien}
+{#include mail/bouton href=lien libelle="Ouvrir la journée" /}
+{/if}
+{/body}
+{/include}

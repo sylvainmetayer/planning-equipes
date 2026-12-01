@@ -92,6 +92,7 @@ public class NotificationWriter {
             case Notification.DemandesSoumises n -> demandesSoumises(n, editionId);
             case Notification.DeclarationSoumise n -> declarationSoumise(n, editionId);
             case Notification.EmpechementSignale n -> empechementSignale(n, editionId);
+            case Notification.RetardAnnonce n -> retardAnnonce(n, editionId);
             case Notification.AbsenceReportFiled n -> absenceReportFiled(n);
             case Notification.AbsenceReportAccepted n -> absenceReportAccepted(n);
             case Notification.CarpoolValidated n -> carpoolValidated(n);
@@ -157,6 +158,29 @@ public class NotificationWriter {
                         n.poste(),
                         KEY_MOTIF,
                         n.motif(),
+                        "lien",
+                        ApplicationLinks.inEdition(liens.jourScreen().orElse(null), editionId))));
+    }
+
+    /** A late arrival announced from an espace: the organisation hears it, worded as what it is. */
+    private Optional<MailDraft> retardAnnonce(Notification.RetardAnnonce n, String editionId) {
+        Optional<String> admin = adminAddress.resolue();
+        if (admin.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(draft(
+                admin.get(),
+                "mail/retard-annonce",
+                productName.subject("retard annoncé par " + n.animateurNomComplet()),
+                MailTemplates.values(
+                        "nom",
+                        n.animateurNomComplet(),
+                        "jour",
+                        JOUR.format(n.jour()),
+                        KEY_POSTE,
+                        n.poste(),
+                        "minutes",
+                        n.delayMinutes(),
                         "lien",
                         ApplicationLinks.inEdition(liens.jourScreen().orElse(null), editionId))));
     }

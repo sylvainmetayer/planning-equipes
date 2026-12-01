@@ -215,8 +215,10 @@ public class SignalementAbsenceService {
                 standId,
                 late ? null : nouveau.motif(),
                 nouveau.delayMinutes());
-        // A late arrival is read on the day's screen only: the absence mail and webhook say « cannot come ».
-        if (!late) {
+        if (late) {
+            notifications.fire(new Notification.RetardAnnonce(
+                    nomComplet(animateurId), nouveau.date(), libellePoste(poste), nouveau.delayMinutes()));
+        } else {
             fireReported(animateurId, nouveau, poste);
         }
         return repository.byId(id).orElseThrow();
@@ -318,9 +320,7 @@ public class SignalementAbsenceService {
         if (!repository.settle(signalement.id(), Statut.CLASSE, Instant.now())) {
             throw alreadySettled();
         }
-        if (signalement.delayMinutes() == null) {
-            tellReporter(signalement, false);
-        }
+        tellReporter(signalement, false);
     }
 
     /**
