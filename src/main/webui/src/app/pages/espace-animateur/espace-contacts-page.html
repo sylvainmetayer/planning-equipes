@@ -40,7 +40,8 @@
     <p role="status" i18n="@@espace.contacts.enregistre">Vos contacts sont enregistrés.</p>
   }
   <form class="espace-contacts-form" (submit)="$event.preventDefault(); saveTelephone()">
-    <mat-form-field appearance="outline">
+    <!-- Dynamic: the two-line hint pushes the button down instead of running under it. -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label i18n="@@espace.telephone.label">Mon numéro</mat-label>
       <input matInput type="tel" maxlength="30" [ngModel]="telephone()" (ngModelChange)="telephone.set($event); telephoneSaved.set(false)" name="telephone" />
       <mat-hint i18n="@@espace.telephone.aide">Celui que l'organisation compose pour vous joindre, le jour J compris. Seule l'équipe d'organisation le voit.</mat-hint>
