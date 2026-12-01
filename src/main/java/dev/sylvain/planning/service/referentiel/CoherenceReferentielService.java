@@ -6,6 +6,7 @@ import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PastHorizon;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer.RapportOuvertures;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.ConstraintDiagnostic;
@@ -77,6 +78,8 @@ public class CoherenceReferentielService {
 
     private final JourJClock clock;
 
+    private final EditionContext editionContext;
+
     @Inject
     public CoherenceReferentielService(
             ReferenceDataService referenceDataService,
@@ -85,7 +88,8 @@ public class CoherenceReferentielService {
             Instance<ConstraintAnalysisStore> analyses,
             Instance<PlanningPersistenceService> plan,
             Instance<PlanningService> planning,
-            JourJClock clock) {
+            JourJClock clock,
+            EditionContext editionContext) {
         this.referenceDataService = referenceDataService;
         this.staffingService = staffingService;
         this.coherence = coherence;
@@ -93,6 +97,7 @@ public class CoherenceReferentielService {
         this.plan = plan;
         this.planning = planning;
         this.clock = clock;
+        this.editionContext = editionContext;
     }
 
     /** The families the checklist is grouped by, in reading order. */
@@ -211,7 +216,7 @@ public class CoherenceReferentielService {
     public CoherenceReport report(
             List<Stand> stands, List<Creneau> creneaux, RapportOuvertures ouvertures, StaffingSummary staffing) {
         List<VerrouillagePlanning> verrouillages = referenceDataService.listVerrouillages();
-        return build(new Sources(
+        CoherenceReport full = build(new Sources(
                 referenceDataService.listAnimateurs(),
                 creneaux,
                 stands,
@@ -225,6 +230,17 @@ public class CoherenceReferentielService {
                 staffing,
                 coherence.findMissingEmplacements(stands),
                 this::animateursAssignedAhead));
+        return editionContext.callerReadsOnly() ? withoutPhoneLine(full) : full;
+    }
+
+    /**
+     * What a read-only account is shown: a reader receives no phone number, so the line counting
+     * the fiches without one would lead them to a list naming everybody. Counts follow.
+     */
+    static CoherenceReport withoutPhoneLine(CoherenceReport report) {
+        return summarize(report.anomalies().stream()
+                .filter(issue -> !ANIMATEURS_SANS_TELEPHONE.equals(issue.code()))
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
     }
 
     private Set<String> animateursAssignedAhead() {
