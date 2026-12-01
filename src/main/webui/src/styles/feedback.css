@@ -5,14 +5,14 @@
 }
 
 .snack-error {
-  --mdc-snackbar-container-color: var(--mat-sys-error-container);
-  --mdc-snackbar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
   --mat-snack-bar-button-color: var(--mat-sys-error);
 }
 
 .snack-warning {
-  --mdc-snackbar-container-color: var(--mat-sys-tertiary-container);
-  --mdc-snackbar-supporting-text-color: var(--mat-sys-on-tertiary-container);
+  --mat-snack-bar-container-color: var(--mat-sys-tertiary-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-tertiary-container);
   --mat-snack-bar-button-color: var(--mat-sys-tertiary);
 }
 
