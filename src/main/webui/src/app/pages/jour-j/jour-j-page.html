@@ -257,7 +257,7 @@
           <li class="jour-j-signalement">
             <span>
               <strong>{{ signalement.nomAffiche }}</strong>
-              · {{ signalement.date }} · {{ signalement.objet }}
+              · {{ longDayLabel(signalement.date) }} · {{ signalement.objet }}
               @if (signalement.motifLibelle) {
                 · {{ signalement.motifLibelle }}
               }
