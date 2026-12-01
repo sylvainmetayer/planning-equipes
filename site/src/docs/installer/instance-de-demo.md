@@ -16,6 +16,7 @@ N'utilisez jamais ce mode pour une instance en service : il accepte les mots de 
 | `AUTH_LOCAL_SECONDE_ETAPE=false` | la connexion d'un compte local ne demande pas de code par e-mail |
 | `WEBHOOKS_ENABLED=false` | créer ou tester un webhook est refusé, rien n'est envoyé |
 | `METEO_ENABLED=false` | l'alerte météo n'interroge aucun service |
+| `BACKUP_DIR` ignoré | aucune sauvegarde de nuit : rien ne la lance, rien n'est enregistré ni alerté |
 | `OIDC_ENABLED=false` | aucun fournisseur de connexion : le formulaire du compte `admin` reste ouvert |
 | `PLANNING_MCP_API_KEY` ignorée, OAuth MCP fermé | aucune clé n'ouvre `/mcp`, et la clé configurée n'est pas révélée |
 
@@ -86,4 +87,4 @@ docker compose exec -T postgres pg_restore -U festival -d festival --no-owner --
 docker compose start app
 ```
 
-Avec systemd, un service `oneshot` qui lance ces commandes et un timer `OnCalendar=*:00,30`. La sauvegarde de nuit n'a pas d'objet sur la démo : laissez `BACKUP_DIR` vide, et elle ne tourne pas.
+Avec systemd, un service `oneshot` qui lance ces commandes et un timer `OnCalendar=*:00,30`. La sauvegarde de nuit n'a pas d'objet sur la démo : le mode démo ignore `BACKUP_DIR`, et elle ne tourne pas.

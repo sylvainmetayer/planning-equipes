@@ -32,23 +32,25 @@ public class DemoInstance implements ConfigSourceInterceptor {
      * not here — an unset value cannot be forced through the build's recorded
      * defaults — and {@code McpKeyService} ignores it on a demo instead.
      */
-    static final Map<String, String> FORCED = Map.of(
+    static final Map<String, String> FORCED = Map.ofEntries(
             // Public: the solve quota applies, and the boot needs a legal notice or the next key.
-            "planning.public-instance", "true",
-            "planning.legal.demo-instance", "true",
+            Map.entry("planning.public-instance", "true"),
+            Map.entry("planning.legal.demo-instance", "true"),
             // No mail leaves: the mock mailer records them, and a sign-in needs no mailed code.
-            "quarkus.mailer.mock", "true",
-            "planning.auth.local.seconde-etape", "false",
+            Map.entry("quarkus.mailer.mock", "true"),
+            Map.entry("planning.auth.local.seconde-etape", "false"),
             // No outgoing call: webhooks refused, weather off.
-            "planning.webhooks.enabled", "false",
-            "planning.meteo.enabled", "false",
+            Map.entry("planning.webhooks.enabled", "false"),
+            Map.entry("planning.meteo.enabled", "false"),
             // Nor a push to a phone: the demo's people are visitors, and nothing is sent to them.
-            "planning.push.enabled", "false",
+            Map.entry("planning.push.enabled", "false"),
+            // No backup: the demo is reset every half hour, so a dump protects nothing. No directory, no night run.
+            Map.entry("planning.backup.directory", ""),
             // No OIDC at all, the two switches OidcConfiguration keeps in step plus the MCP tenant
             // (no key opens /mcp either: McpKeyService): a demo has no provider, and the admin form stays open.
-            "planning.auth.oidc.enabled", "false",
-            "quarkus.oidc.tenant-enabled", "false",
-            "quarkus.oidc.mcptransport.tenant-enabled", "false");
+            Map.entry("planning.auth.oidc.enabled", "false"),
+            Map.entry("quarkus.oidc.tenant-enabled", "false"),
+            Map.entry("quarkus.oidc.mcptransport.tenant-enabled", "false"));
 
     @Override
     public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
