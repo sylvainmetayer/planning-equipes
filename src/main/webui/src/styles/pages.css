@@ -681,3 +681,9 @@ fieldset.formulaire-lecteur:disabled .mat-mdc-select {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
 }
+
+/* A card's subtitle is a sentence under the title, not a second title: the
+   doubled class outranks Material's own weight token. */
+.mat-mdc-card .mat-mdc-card-subtitle {
+  font-weight: 400;
+}
