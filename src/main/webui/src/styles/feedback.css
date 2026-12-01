@@ -11,9 +11,9 @@
 }
 
 .snack-warning {
-  --mat-snack-bar-container-color: var(--mat-sys-tertiary-container);
-  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-tertiary-container);
-  --mat-snack-bar-button-color: var(--mat-sys-tertiary);
+  --mat-snack-bar-container-color: var(--color-notice-container);
+  --mat-snack-bar-supporting-text-color: var(--color-on-notice-container);
+  --mat-snack-bar-button-color: var(--color-notice);
 }
 
 /* The snack bar with links (shared/notification-snack): Material lays out only
