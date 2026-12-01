@@ -9,6 +9,7 @@ import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.NiveauCompetence;
+import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
@@ -122,13 +123,38 @@ class PlanningExportServiceTest {
                 jourRepos.plusYears(1),
                 consigne(jourRepos.plusYears(1), "Hors planning"));
 
-        Map<LocalDate, String> notes = PlanningExportService.journeesModifiees(postesAda, repos, consignes);
+        Map<LocalDate, String> notes = PlanningExportService.journeesModifiees(postesAda, repos, consignes, Map.of());
 
         assertThat(notes)
                 .containsEntry(jourRepos, "Horaires modifiés — Canicule")
                 .containsEntry(jourTravaille, "Horaires modifiés — Orage")
                 .hasSize(2);
-        assertThat(PlanningExportService.journeesModifiees(postesAda, repos, Map.of()))
+        assertThat(PlanningExportService.journeesModifiees(postesAda, repos, Map.of(), Map.of()))
+                .isEmpty();
+    }
+
+    /** A closure written in the day is said under the date, after the consigne's sentence when there is one. */
+    @Test
+    void journeesModifieesSayAStandClosedInTheDay() {
+        PlanningEvenement planning = fakePlanning();
+        PosteAffectation seat = planning.getPostes().stream()
+                .filter(poste -> poste.getAnimateur() != null)
+                .findFirst()
+                .orElseThrow();
+        LocalDate day = seat.getCreneau().getDate();
+        Stand referentiel = new Stand();
+        referentiel.setId(seat.getStand().getId());
+        referentiel.setNom("Stand 07");
+        referentiel.setPlages(List.of(PlageStand.fermeture(1L, day, LocalTime.of(15, 0), null, "Orage")));
+
+        Map<LocalDate, String> notes = PlanningExportService.journeesModifiees(
+                List.of(seat),
+                List.of(),
+                Map.of(day, consigne(day, "Canicule")),
+                Map.of(referentiel.getId(), referentiel));
+
+        assertThat(notes.get(day)).isEqualTo("Horaires modifiés — Canicule · Stand 07 fermé depuis 15 h 00 — Orage");
+        assertThat(PlanningExportService.journeesModifiees(List.of(seat), List.of(), Map.of(), Map.of()))
                 .isEmpty();
     }
 

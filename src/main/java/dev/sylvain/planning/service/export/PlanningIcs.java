@@ -4,9 +4,11 @@ import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.ProductName;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.solve.SeatSplit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -18,6 +20,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -134,6 +137,20 @@ public class PlanningIcs {
             List<PauseAnalyzer.PauseAnimateurView> pauses,
             EtiquetteEdition edition,
             int alarmeMinutes) {
+        return exportAnimateurIcs(planning, animateurId, pauses, edition, alarmeMinutes, Map.of());
+    }
+
+    /**
+     * The same feed, saying under a shift that its stand was closed in the day: the closure
+     * lives on the referential's stand, read as the espace reads it.
+     */
+    public String exportAnimateurIcs(
+            PlanningEvenement planning,
+            String animateurId,
+            List<PauseAnalyzer.PauseAnimateurView> pauses,
+            EtiquetteEdition edition,
+            int alarmeMinutes,
+            Map<String, Stand> standsById) {
         List<PosteAffectation> postes = planning.getPostes().stream()
                 .filter(poste -> poste.getAnimateur() != null
                         && animateurId.equals(poste.getAnimateur().getId()))
@@ -191,7 +208,8 @@ public class PlanningIcs {
                     .append("\r\n")
                     .append("DESCRIPTION:")
                     .append(escapeIcs("Stand " + poste.getStand().getNom() + " - slot "
-                            + poste.getCreneau().getId() + descriptionPauses(pauses, poste)))
+                            + poste.getCreneau().getId() + descriptionPauses(pauses, poste)
+                            + descriptionFermeture(poste, standsById)))
                     .append("\r\n");
             Emplacement emplacement = poste.getStand().getEmplacement();
             if (emplacement != null
@@ -295,6 +313,17 @@ public class PlanningIcs {
                 .replace(",", "\\,")
                 .replace(";", "\\;")
                 .replace("\n", "\\n");
+    }
+
+    /** « Stand fermé depuis 15 h 00 — Orage », appended to a shift on a stand closed in the day. */
+    private static String descriptionFermeture(PosteAffectation poste, Map<String, Stand> standsById) {
+        Stand stand = standsById.get(poste.getStand().getId());
+        if (stand == null || poste.getCreneau().getDate() == null) {
+            return "";
+        }
+        return StandClosureService.closureOf(stand, poste.getCreneau().getDate())
+                .map(closure -> " - Stand " + closure.sinceSentence())
+                .orElse("");
     }
 
     /** « Pause de 18:20 à 18:40 (20 min) », appended to the event the break falls in. */

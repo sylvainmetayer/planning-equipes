@@ -112,7 +112,14 @@ public class StandClosureService {
             String standId,
             String standName,
             LocalTime since,
-            @Schema(nullable = true) String reason) {}
+            @Schema(nullable = true) String reason) {
+
+        /** « fermé depuis 15 h 00 — Orage »: what the printed documents say of the closure. */
+        public String sinceSentence() {
+            String time = String.format("%d h %02d", since.getHour(), since.getMinute());
+            return "fermé depuis " + time + (reason == null || reason.isBlank() ? "" : " — " + reason);
+        }
+    }
 
     /** What closing did to one stand's seats. */
     public record ClosedStand(String standId, String standName, int seatsRemoved, int seatsCut) {}

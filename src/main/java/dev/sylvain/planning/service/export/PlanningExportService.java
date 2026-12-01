@@ -5,11 +5,14 @@ import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PauseAnalyzer;
 import dev.sylvain.planning.service.consigne.ConsigneService;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
+import dev.sylvain.planning.service.espace.StandClosureService;
+import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -27,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -61,6 +65,9 @@ public class PlanningExportService {
      */
     private final Instance<ConsigneService> consignes;
 
+    /** The stands as the referential holds them — where a closure written in the day lives; {@code null} in a unit test. */
+    private final Instance<ReferenceDataService> referentiel;
+
     /** Tells whether the caller only reads the edition; {@code null} in a unit test (nobody to hide from). */
     private final EditionContext editionContext;
 
@@ -77,7 +84,7 @@ public class PlanningExportService {
             PlanningIcs ics,
             ExportProvenance provenance,
             Instance<ConsigneService> consignes) {
-        this(liens, pdfAnimateur, feuilleAnimateur, pdfGlobal, ics, provenance, consignes, null);
+        this(liens, pdfAnimateur, feuilleAnimateur, pdfGlobal, ics, provenance, consignes, null, null);
     }
 
     @Inject
@@ -89,8 +96,10 @@ public class PlanningExportService {
             PlanningIcs ics,
             ExportProvenance provenance,
             Instance<ConsigneService> consignes,
-            EditionContext editionContext) {
+            EditionContext editionContext,
+            Instance<ReferenceDataService> referentiel) {
         this.editionContext = editionContext;
+        this.referentiel = referentiel;
         this.liens = liens;
         this.pdfAnimateur = pdfAnimateur;
         this.feuilleAnimateur = feuilleAnimateur;
@@ -195,7 +204,7 @@ public class PlanningExportService {
         String nom = resolveAnimateurName(planning, animateurId);
         Map<String, List<String>> coequipiers = teammatesByPoste(planning, animateurId);
         String lien = lienEspaceAnimateur(planning, animateurId);
-        Map<LocalDate, String> notes = journeesModifiees(animateurPostes, joursRepos, consignesByDate());
+        Map<LocalDate, String> notes = journeesModifiees(animateurPostes, joursRepos, consignesByDate(), standsById());
         // Two layouts of one content: the booklet an animateur reads from their
         // espace, the double-sided sheet the organisation prints by the hundred.
         DocumentAnimateur document = format == FormatPlanning.FEUILLE ? feuilleAnimateur : pdfAnimateur;
@@ -211,6 +220,14 @@ public class PlanningExportService {
                         provenance.contact()),
                 lien,
                 provenanceDuPlan);
+    }
+
+    /** The referential's stands by id, the closures written in the day read on them like the espace does. */
+    private Map<String, Stand> standsById() {
+        if (referentiel == null || !referentiel.isResolvable()) {
+            return Map.of();
+        }
+        return referentiel.get().listStands().stream().collect(Collectors.toMap(Stand::getId, stand -> stand));
     }
 
     private Map<LocalDate, ConsigneEdition> consignesByDate() {
@@ -229,25 +246,44 @@ public class PlanningExportService {
     static Map<LocalDate, String> journeesModifiees(
             List<PosteAffectation> postes,
             List<JourRepos> joursRepos,
-            Map<LocalDate, ConsigneEdition> consignesByDate) {
-        if (consignesByDate.isEmpty()) {
-            return Map.of();
-        }
-        Map<LocalDate, String> lignes = new LinkedHashMap<>();
+            Map<LocalDate, ConsigneEdition> consignesByDate,
+            Map<String, Stand> standsById) {
+        Map<LocalDate, List<String>> lignes = new LinkedHashMap<>();
         for (PosteAffectation poste : postes) {
-            note(lignes, poste.getCreneau() == null ? null : poste.getCreneau().getDate(), consignesByDate);
+            LocalDate date =
+                    poste.getCreneau() == null ? null : poste.getCreneau().getDate();
+            note(lignes, date, consignesByDate);
+            Stand stand = poste.getStand() == null
+                    ? null
+                    : standsById.get(poste.getStand().getId());
+            if (date != null && stand != null) {
+                StandClosureService.closureOf(stand, date)
+                        .map(closure -> closure.standName() + " " + closure.sinceSentence())
+                        .ifPresent(sentence -> {
+                            List<String> day = lignes.computeIfAbsent(date, ignored -> new ArrayList<>());
+                            if (!day.contains(sentence)) {
+                                day.add(sentence);
+                            }
+                        });
+            }
         }
         for (JourRepos repos : joursRepos) {
             note(lignes, repos.date(), consignesByDate);
         }
-        return lignes;
+        Map<LocalDate, String> notes = new LinkedHashMap<>();
+        lignes.forEach((date, day) -> notes.put(date, String.join(" · ", day)));
+        return notes;
     }
 
     private static void note(
-            Map<LocalDate, String> lignes, LocalDate date, Map<LocalDate, ConsigneEdition> consignesByDate) {
+            Map<LocalDate, List<String>> lignes, LocalDate date, Map<LocalDate, ConsigneEdition> consignesByDate) {
         ConsigneEdition consigne = date == null ? null : consignesByDate.get(date);
         if (consigne != null) {
-            lignes.put(date, "Horaires modifiés — " + consigne.motif());
+            List<String> day = lignes.computeIfAbsent(date, ignored -> new ArrayList<>());
+            String sentence = "Horaires modifiés — " + consigne.motif();
+            if (!day.contains(sentence)) {
+                day.addFirst(sentence);
+            }
         }
     }
 
@@ -373,7 +409,8 @@ public class PlanningExportService {
                 animateurId,
                 pauses.pausesAnimateur(planning, animateurId),
                 provenance.publiee().edition(),
-                provenance.alarmeVacationMinutes());
+                provenance.alarmeVacationMinutes(),
+                standsById());
     }
 
     /**
@@ -407,6 +444,7 @@ public class PlanningExportService {
     }
 
     public byte[] exportAllIcsZip(PlanningEvenement planning) {
+        Map<String, Stand> stands = standsById();
         Map<String, List<PauseAnalyzer.PauseAnimateurView>> parAnimateur = pauses.pausesByAnimateur(planning);
         return buildZip(
                 planning,
@@ -417,7 +455,8 @@ public class PlanningExportService {
                                         id,
                                         parAnimateur.getOrDefault(id, List.of()),
                                         provenance.courante().edition(),
-                                        provenance.alarmeVacationMinutes())
+                                        provenance.alarmeVacationMinutes(),
+                                        stands)
                                 .getBytes(StandardCharsets.UTF_8))));
     }
 

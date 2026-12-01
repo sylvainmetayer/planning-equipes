@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.sylvain.planning.OidcTests;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
+import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
@@ -63,6 +64,7 @@ class ControlSheetResourceTest {
         Animateur alice = new Animateur("CS-A", "Alice", "Martin", LocalDate.of(1990, 1, 1), false);
         alice.setTelephone(PHONE);
         Stand stand = new Stand("CS-S", "Buvette", Set.of(), 1, 1, false);
+        stand.setPlages(List.of(PlageStand.fermeture(null, DAY, LocalTime.of(11, 0), null, "Orage")));
         Creneau slot = new Creneau(9601L, 1, DAY, LocalTime.of(10, 0), LocalTime.of(12, 0));
         PosteAffectation seat = new PosteAffectation("CS-P", stand, slot);
         seat.setAnimateur(alice);
@@ -132,6 +134,21 @@ class ControlSheetResourceTest {
             }
         }
         assertThat(journalCount()).isEqualTo(before + 2);
+    }
+
+    @Test
+    void aStandClosedInTheDayIsMarkedWithItsReason() throws Exception {
+
+        var response = get(bearer(RoleHabilitation.ORGANISATEUR, edition));
+
+        response.then().statusCode(200);
+        PdfReader reader = new PdfReader(response.asByteArray());
+        try {
+            assertThat(new PdfTextExtractor(reader).getTextFromPage(1).replaceAll("\\s+", " "))
+                    .contains("fermé depuis 11 h 00 — Orage");
+        } finally {
+            reader.close();
+        }
     }
 
     @Test

@@ -49,9 +49,10 @@ class ControlSheetPdfTest {
                                 LocalTime.of(10, 0),
                                 LocalTime.of(12, 0),
                                 "Ada Lovelace",
-                                "06 99 88 77 66"),
+                                "06 99 88 77 66",
+                                null),
                         new ControlSheetPdf.Line(
-                                "Buvette", "Hall", LocalTime.of(10, 0), LocalTime.of(12, 0), null, null)),
+                                "Buvette", "Hall", LocalTime.of(10, 0), LocalTime.of(12, 0), null, null, null)),
                 provenance,
                 Instant.parse("2026-07-10T18:30:00Z"));
 
@@ -65,6 +66,24 @@ class ControlSheetPdfTest {
     }
 
     @Test
+    void marksAStandClosedInTheDay() throws Exception {
+        byte[] bytes = pdf.render(
+                DAY,
+                List.of(new ControlSheetPdf.Line(
+                        "Buvette",
+                        null,
+                        LocalTime.of(10, 0),
+                        LocalTime.of(12, 0),
+                        "Ada Lovelace",
+                        null,
+                        "fermé depuis 15 h 00 — Orage")),
+                provenance,
+                Instant.now());
+
+        assertThat(page(bytes, 1).replace("\n", "")).contains("Buvette — fermé depuis 15 h 00 — Orage");
+    }
+
+    @Test
     void aDayOfEventSizeFitsAndEveryPageCarriesTheNotice() throws Exception {
         List<ControlSheetPdf.Line> lines = new ArrayList<>();
         for (int stand = 0; stand < 65; stand++) {
@@ -75,7 +94,8 @@ class ControlSheetPdfTest {
                         LocalTime.of(9 + person * 3, 0),
                         LocalTime.of(12 + person * 3, 0),
                         "Personne " + stand + "-" + person,
-                        "06 00 00 " + (10 + person) + " " + (10 + stand)));
+                        "06 00 00 " + (10 + person) + " " + (10 + stand),
+                        null));
             }
         }
         byte[] bytes = pdf.render(DAY, lines, provenance, Instant.now());

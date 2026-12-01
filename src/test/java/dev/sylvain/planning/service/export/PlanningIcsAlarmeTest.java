@@ -133,4 +133,25 @@ class PlanningIcsAlarmeTest {
         assertThat(ics.replace("\r\n ", ""))
                 .contains("DESCRIPTION:Stand " + nom.replace(",", "\\,") + " à 09:00 (Salle des fêtes");
     }
+
+    @Test
+    void aShiftOnAStandClosedInTheDaySaysSo() {
+        PlanningEvenement planning = planning("Stand A", null);
+        Stand referentiel = new Stand();
+        referentiel.setId("S");
+        referentiel.setPlages(List.of(dev.sylvain.planning.domain.PlageStand.fermeture(
+                1L, LocalDate.of(2026, 2, 8), LocalTime.of(11, 30), null, "Orage")));
+
+        String ics = new PlanningIcs()
+                .exportAnimateurIcs(
+                        planning,
+                        "A1",
+                        List.<PauseAnalyzer.PauseAnimateurView>of(),
+                        EtiquetteEdition.INCONNUE,
+                        0,
+                        java.util.Map.of("S", referentiel));
+
+        assertThat(ics).contains("Stand fermé depuis 11 h 30 — Orage");
+        assertThat(ics(planning, 0)).doesNotContain("fermé depuis");
+    }
 }
