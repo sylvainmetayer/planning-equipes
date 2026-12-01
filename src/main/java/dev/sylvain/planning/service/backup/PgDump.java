@@ -91,17 +91,7 @@ public class PgDump {
         } catch (IOException e) {
             throw new IOException("Could not run " + binary + ": " + e.getMessage(), e);
         }
-        AtomicBoolean timedOut = new AtomicBoolean();
-        Thread.startVirtualThread(() -> {
-            try {
-                if (!process.waitFor(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
-                    timedOut.set(true);
-                    process.destroyForcibly();
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+        AtomicBoolean timedOut = watchdog(process);
         // The error output is drained beside the dump: a full pipe would stop pg_dump.
         StringBuilder errors = new StringBuilder();
         Thread reader = Thread.startVirtualThread(() -> {
@@ -140,6 +130,22 @@ public class PgDump {
         }
     }
 
+    /** Kills {@code process} once the configured timeout has run, and says so through the flag. */
+    private AtomicBoolean watchdog(Process process) {
+        AtomicBoolean timedOut = new AtomicBoolean();
+        Thread.startVirtualThread(() -> {
+            try {
+                if (!process.waitFor(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
+                    timedOut.set(true);
+                    process.destroyForcibly();
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        return timedOut;
+    }
+
     private List<String> command(String fileOption) {
         DatabaseCoordinates coordinates = DatabaseCoordinates.parse(
                 jdbcUrl.orElseThrow(() -> new IllegalStateException("No datasource URL is configured")));
@@ -166,20 +172,20 @@ public class PgDump {
         } catch (IOException e) {
             throw new IOException("Could not run " + binary + ": " + e.getMessage(), e);
         }
+        AtomicBoolean timedOut = watchdog(process);
+        // Read beside the watchdog: a silent dump blocks this read, so the timeout must not wait behind it.
         String output;
         try (InputStream stream = process.getInputStream()) {
             output = new String(stream.readAllBytes(), StandardCharsets.UTF_8).trim();
         }
-        boolean finished;
         try {
-            finished = process.waitFor(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS);
+            process.waitFor();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             process.destroyForcibly();
             throw new IOException("Interrupted while waiting for " + binary, e);
         }
-        if (!finished) {
-            process.destroyForcibly();
+        if (timedOut.get()) {
             throw new IOException(binary + " did not finish within " + configuration.timeout());
         }
         if (process.exitValue() != 0) {
