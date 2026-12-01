@@ -27,6 +27,8 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
+  /* « Rien d'autre à signaler » reads on the same line as the counter beside it. */
+  align-items: baseline;
   gap: 0.25rem 0.5rem;
 }
 
