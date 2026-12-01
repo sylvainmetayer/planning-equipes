@@ -53,9 +53,8 @@ Read before working on constraints or the domain model:
 ## Build, test, run
 
 - Full test suite (fast — excludes `scenario-lent`, see below): `./mvnw test`
-- Inner loop, without a container: `./mvnw test -Punit` — the 1405 tests that
-  need nothing but a JVM, in about a minute and a half, with neither Docker nor
-  PostgreSQL. The classes it leaves out are the ones that boot the application,
+- Inner loop, without a container: `./mvnw test -Punit` — every test that
+  needs nothing but a JVM, with neither Docker nor PostgreSQL. The classes it leaves out are the ones that boot the application,
   listed in `src/test/container-tests.txt`; see *La boucle sans conteneur* in
   `site/src/docs/comprendre/tests.md`. It is the loop while writing, never the proof: CI
   plays the whole suite, and so should you before pushing.
@@ -70,7 +69,7 @@ Read before working on constraints or the domain model:
 
 ### Costly test jobs
 
-Five scenario tests solve large fixtures to hard-feasibility and are tagged
+Several scenario tests solve large fixtures to hard-feasibility and are tagged
 `@Tag("scenario-lent")`, excluded from the default `./mvnw test`/`verify` and
 from the main CI workflow; the scenario ladder (the `gamme-…` files) and the
 extreme scenarios (the `extreme-…` files, `@Tag("scenario-extreme")`) sit
@@ -326,7 +325,9 @@ Single Quarkus service, no separate solver microservice. Package root:
     shares between both doors; the state is in memory and dropped on every write,
     so a revocation plays on the next request. Not a « header mode » (ADR 0102).
   - `service/responsable/` — the responsable de stand (`RESPONSABLE_STAND`
-    right of an account, one edition and the stands it names): read-only, the
+    right of an account, one edition and the stands it names): reads, and writes
+    one thing only — « il manque quelqu'un » on a shift of its stand
+    (`SignalementManqueService`, `POST /api/responsable/stands/{standId}/manques`); the
     **active** edition only (ADR 0072), the **published** plan, shifts and empty
     seats without a name unless `ReglagesResponsables` says so at this instant
     (the edition's default, a per-stand exception either way, each with an
@@ -573,7 +574,8 @@ Single Quarkus service, no separate solver microservice. Package root:
   **A `LECTEUR` right reads and never writes** (ADR 0099): `api/LecteurFilter` refuses every
   non-`GET` (calculations included) and every `@NotForLecteur` raw export per edition, the MCP
   interceptor every tool but `readOnlyHint = true` without `@Computes`, and `api/LecteurTokenMask`
-  serialises an animateur's `accessToken` as `null` to them; a new route is classified by
+  serialises an animateur's `accessToken` — and the phone, e-mail and birth date, which
+  stay the organiser's — as `null` to them; a new route is classified by
   `RoutesLecteurStructuralTest` (`routes-lecteur.txt`). There is **no header mode**:
   an access proxy never authenticates in the application's place (ADR 0102,
   `REMOTE_USER_*` removed in 4.0). **A removed variable warns, never refuses
@@ -583,14 +585,15 @@ Single Quarkus service, no separate solver microservice. Package root:
   and that warning goes with the next major, as the one of the 4.0 removals
   went with 5.0. Hardening for an
   Internet-facing deployment — browser security headers
-  (`SecurityHeadersFilter`), HTTP limits, the four rate limiters
+  (`SecurityHeadersFilter`), HTTP limits, the rate limiters
   (`AdminLoginLimiter` on `/j_security_check`, which also writes the
   instance's admin login journal — logins, failures, lockouts, never what was
   typed, ADR 0076 —,
   `CodeRequestLimiter` on the espace access codes, `McpRateLimiter` on the
   `/mcp` transport, which carries two guards of its own — a rate ceiling on
   every request and a lockout on a run of refused keys —, and
-  `AffichageMuralRateLimiter` on `/api/mural/`; the three address-keyed
+  `AffichageMuralRateLimiter` on `/api/mural/`, and the espace's per-animateur
+  `DeclarationRateLimiter` and `ColleagueLookupLimiter`; the three address-keyed
   classes share `ClientAddress`, which reads `X-Forwarded-For` from the right
   and is the half that makes any of them count anything), the production compose
   stack and what is left to the reverse proxy — lives in `site/src/docs/installer/securite.md`;
