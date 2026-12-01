@@ -17,7 +17,7 @@
     @if (silentReachable().length > 0) {
       <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remindAll()">
         <mat-icon>notifications_active</mat-icon>
-        <ng-container i18n="@@diffuser.relancerTous">Relancer les {{ silentReachable().length }} silencieux</ng-container>
+        <ng-container i18n="@@diffuser.relancerTous">Relancer les {{ silentReachable().length }} silencieux joignables par e-mail</ng-container>
       </button>
     }
     @if (relanceBilan(); as bilan) {
