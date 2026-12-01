@@ -1,7 +1,7 @@
 // The pure side of the Planning page: which days the plan holds, which view
 // the `vue` and `mode` query params name, and how a day is keyed in the URL.
 
-import { parseDateKey, toDateKey } from '../../core/date-utils';
+import { parseDateKey, toDateKey, longDayLabel } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { ApercuPublication, PosteAffectation, RapportPauses } from '../../core/models';
 import { continuedSeatIds } from '../../core/seat-places';
@@ -124,7 +124,7 @@ export function planningDays(postes: readonly PosteAffectation[]): JourEvenement
       date,
       key: dayKey(jour, date),
       title: date
-        ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${date}:date:`
+        ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${longDayLabel(date)}:date:`
         : $localize`:@@calendarDay.dayTitle:Jour ${jour}:jour:`,
     }));
 }

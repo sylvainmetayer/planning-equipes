@@ -13,7 +13,7 @@
 // Pure functions, kept out of the component so the counting and the wording
 // are unit-tested without rendering 150 rows.
 
-import { parseDateKey } from '../../core/date-utils';
+import { parseDateKey, longDayLabel } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { Animateur, PosteAffectation } from '../../core/models';
 import { endMinutesOfDay, formatDuration, minutesOfDay } from '../../core/time-of-day';
@@ -34,7 +34,7 @@ export interface ColonneJour {
   date: string | null;
   /** `J3`, the column header — the date is on the header's tooltip. */
   label: string;
-  /** `Jour 3 — 2026-07-16`, used by the tooltips and the accessible labels. */
+  /** `Jour 3 — jeudi 16 juillet`, used by the tooltips and the accessible labels. */
   titre: string;
   /**
    * Narrow weekday initial (`L`, `M`, … in French) in the UI's own locale, or
@@ -198,7 +198,7 @@ function colonnes(dates: Map<number, string | null>): ColonneJour[] {
         date,
         label: $localize`:@@heatmap.dayColumn:J${jour}:jour:`,
         titre: date
-          ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${date}:date:`
+          ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${longDayLabel(date)}:date:`
           : $localize`:@@calendarDay.dayTitle:Jour ${jour}:jour:`,
         initiale: date ? initiales.format(parseDateKey(date)) : '',
         weekEnd: jourSemaine === 0 || jourSemaine === 6,

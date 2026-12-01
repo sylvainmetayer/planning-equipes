@@ -21,6 +21,7 @@
 //
 // Windows are half-open: a stand closing at 12:00 is closed at 12:00.
 
+import { longDayLabel } from '../../core/date-utils';
 import { Emplacement, PosteAffectation } from '../../core/models';
 import { endMinutesOfDay, formatHeure, minutesOfDay } from '../../core/time-of-day';
 
@@ -199,7 +200,7 @@ function buildJourneeCarte(jour: number, contenu: ContenuJour): JourneeCarte {
     jour,
     date: contenu.date,
     title: contenu.date
-      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${contenu.date}:date:`
+      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${longDayLabel(contenu.date)}:date:`
       : $localize`:@@calendarDay.dayTitle:Jour ${jour}:jour:`,
     debutMinutes,
     finMinutes,

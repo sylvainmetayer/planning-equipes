@@ -49,7 +49,7 @@
     <p class="empty-hint" i18n="@@realise.aucuneJournee">Aucune journée écoulée : l'écart se lit une fois une journée terminée.</p>
   } @else {
     @if (unreferenced().length > 0) {
-      <p class="calendar-meta" i18n="@@realise.joursSansReference">Journées sans publication en vigueur, non comptées : {{ unreferenced().join(', ') }}</p>
+      <p class="calendar-meta" i18n="@@realise.joursSansReference">Journées sans publication en vigueur, non comptées : {{ unreferencedLabels() }}</p>
     }
     @if (lateReference().length > 0) {
       <p class="calendar-meta" i18n="@@realise.joursTardifs">Commencées avant toute publication, donc comparées à la suivante : hachurées, et comptées dans aucun total ni dans la mesure transmise à l'édition suivante : {{ lateReference().join(', ') }}</p>
@@ -131,7 +131,7 @@
       <section class="realise-detail" aria-labelledby="realise-detail-titre">
         <div class="realise-detail-entete">
           <h2 id="realise-detail-titre" class="realise-titre">
-            {{ detail()?.standNom ?? cellule.standId }} — {{ cellule.jour }}
+            {{ detail()?.standNom ?? cellule.standId }} — {{ longDayLabel(cellule.jour) }}
           </h2>
           <a matButton [routerLink]="['/journee']" [queryParams]="{ date: cellule.jour, vue: 'jour', mode: 'tableau', stand: cellule.standId }"
              i18n="@@realise.detail.journee">Voir la journée</a>

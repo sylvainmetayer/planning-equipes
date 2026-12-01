@@ -5,6 +5,7 @@
 // Pure functions, kept out of the component so the geometry and the wording of
 // a line are unit-tested without rendering 150 rows.
 
+import { longDayLabel } from '../../core/date-utils';
 import {
   Animateur,
   WalkView,
@@ -365,7 +366,7 @@ function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources)
     jour,
     date,
     title: date
-      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${date}:date:`
+      ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${jour}:jour: — ${longDayLabel(date)}:date:`
       : $localize`:@@calendarDay.dayTitle:Jour ${jour}:jour:`,
     debutMinutes,
     finMinutes,

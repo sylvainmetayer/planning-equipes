@@ -1,5 +1,7 @@
 // Calendar date helpers (week starts on Monday).
 
+import { intlLocale } from './locale';
+
 export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
     date.getDate(),
@@ -9,6 +11,15 @@ export function toDateKey(date: Date): string {
 export function parseDateKey(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(year, month - 1, day);
+}
+
+/** `2027-08-09` → `lundi 9 août` (`Monday, August 9` in English): the day as a person says it. */
+export function longDayLabel(dateKey: string): string {
+  return parseDateKey(dateKey).toLocaleDateString(intlLocale(), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 }
 
 export function toMonthKey(date: Date): string {

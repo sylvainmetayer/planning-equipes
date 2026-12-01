@@ -10,6 +10,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { longDayLabel } from '../../core/date-utils';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -562,7 +563,7 @@ export function buildDays(postes: PosteAffectation[]): DayCard[] {
         jour: day.jour,
         date: day.date,
         title: day.date
-          ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${day.jour}:jour: — ${day.date}:date:`
+          ? $localize`:@@calendarDay.dayTitleWithDate:Jour ${day.jour}:jour: — ${longDayLabel(day.date)}:date:`
           : $localize`:@@calendarDay.dayTitle:Jour ${day.jour}:jour:`,
         slots,
         understaffed: slots.some((slot) => slot.stands.some(isStandLineUnderstaffed)),

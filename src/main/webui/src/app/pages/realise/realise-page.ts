@@ -1,3 +1,4 @@
+import { longDayLabel } from '../../core/date-utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,8 @@ interface OpenedCell {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RealisePage {
+  protected readonly longDayLabel = longDayLabel;
+
   private readonly api = inject(RealiseApi);
 
   private readonly rapportResource = resource({ loader: () => this.api.report() });
@@ -88,6 +91,9 @@ export class RealisePage {
     return rapport ? grilleRealise(rapport) : null;
   });
   protected readonly syntheses = colonnesSynthese();
+  protected readonly unreferencedLabels = computed(() =>
+    this.unreferenced().map(longDayLabel).join(', '),
+  );
   protected readonly unreferenced = computed(() => {
     const rapport = this.rapport();
     return rapport ? unreferencedDays(rapport) : [];
