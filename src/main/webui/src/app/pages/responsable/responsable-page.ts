@@ -25,6 +25,7 @@ import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { ROLE_RH } from '../../core/session';
 import { SessionStore } from '../../core/session.store';
+import { telHref } from '../../core/tel-href';
 import { currentViewParams, keepViewInQueryParams } from '../../core/view-query-params';
 import { BrandLogo } from '../../shared/brand-logo';
 import { LanguageToggle } from '../../shared/language-toggle';
@@ -86,6 +87,7 @@ export class ResponsablePage {
 
   protected readonly monStand = $localize`:@@responsable.title:Mon stand`;
   protected readonly windowLabel = windowLabel;
+  protected readonly telHref = telHref;
   protected readonly staffingLabel = staffingLabel;
   protected readonly repereOf = repereOf;
   protected readonly splitDays = splitDays;

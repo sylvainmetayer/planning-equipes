@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { MatIconModule } from '@angular/material/icon';
 import { EspaceAnimateurService } from '../../core/espace-animateur.service';
 import { ContactOrganisation, EspaceAnimateurView } from '../../core/models';
+import { telHref } from '../../core/tel-href';
 
 /**
  * The organisation's contact carried by the espace view — as Paramètres ›
@@ -32,7 +33,11 @@ export function contactOf(
     }
     <span i18n="@@espace.contact.libelle">Organisation :</span>
     @if (contact.telephone; as tel) {
-      <a [href]="'tel:' + tel">{{ tel }}</a>
+      @if (telHref(tel); as appel) {
+        <a [href]="appel">{{ tel }}</a>
+      } @else {
+        <span>{{ tel }}</span>
+      }
     }
     @if (contact.telephone && contact.email) {
       <span aria-hidden="true">·</span>
@@ -51,4 +56,5 @@ export class EspaceContact {
   readonly inline = input(false);
 
   protected readonly contact = computed(() => contactOf(this.espace.view()));
+  protected readonly telHref = telHref;
 }

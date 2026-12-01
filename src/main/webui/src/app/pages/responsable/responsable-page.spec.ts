@@ -213,7 +213,7 @@ describe('ResponsablePage', () => {
       );
       const fixture = await render();
       expect(text(fixture)).toContain('Un problème sur votre stand ?');
-      expect(links(fixture)).toEqual(['tel:06 12 34 56 78', 'mailto:orga@example.org']);
+      expect(links(fixture)).toEqual(['tel:0612345678', 'mailto:orga@example.org']);
     });
 
     it('shows no contact line when the organisation gave none', async () => {
@@ -227,7 +227,7 @@ describe('ResponsablePage', () => {
       const fixture = await render();
       expect(text(fixture)).toContain('Aucun stand ne vous est confié pour le moment.');
       expect(text(fixture)).toContain("Si c'est une erreur, contactez");
-      expect(links(fixture)).toEqual(['tel:06 12 34 56 78', 'mailto:orga@example.org']);
+      expect(links(fixture)).toEqual(['tel:0612345678', 'mailto:orga@example.org']);
     });
 
     it('offers no sheet to print while nothing is published', async () => {

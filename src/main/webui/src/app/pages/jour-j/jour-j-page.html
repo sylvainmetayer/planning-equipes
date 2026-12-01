@@ -33,8 +33,12 @@
           <div class="jour-j-personne-identite">
             <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.nomAffiche }}</a>
             <span class="jour-j-detail">{{ charge(personne.postesRestants) }}</span>
-            @if (personne.telephone) {
-              <a class="jour-j-detail" [href]="telHref(personne.telephone)">{{ personne.telephone }}</a>
+            @if (personne.telephone; as tel) {
+              @if (telHref(tel); as appel) {
+                <a class="jour-j-detail" [href]="appel">{{ tel }}</a>
+              } @else {
+                <span class="jour-j-detail">{{ tel }}</span>
+              }
             }
             @if (!personne.absent) {
               <span class="jour-j-detail jour-j-position">{{ position(personne.prochainPoste) }}</span>
@@ -183,8 +187,12 @@
         @for (candidat of candidats(poste.posteId); track candidat.animateurId) {
           <li>
             <span class="jour-j-nom">{{ candidat.nom }}</span>
-            @if (candidat.telephone) {
-              <a class="jour-j-detail" [href]="telHref(candidat.telephone)">{{ candidat.telephone }}</a>
+            @if (candidat.telephone; as tel) {
+              @if (telHref(tel); as appel) {
+                <a class="jour-j-detail" [href]="appel">{{ tel }}</a>
+              } @else {
+                <span class="jour-j-detail">{{ tel }}</span>
+              }
             }
             @if (candidat.ameliore) {
               <span class="jour-j-badge jour-j-badge-mieux" i18n="@@jourJ.suggestions.ameliore">Améliore le planning</span>

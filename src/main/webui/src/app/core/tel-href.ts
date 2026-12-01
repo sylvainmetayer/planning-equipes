@@ -1,5 +1,6 @@
 // The one `tel:` address of the application, wherever a number is shown to be
-// called: the RH contacts, the fiche, Aujourd'hui and the Siège panel.
+// called: the RH contacts, the fiche, Aujourd'hui, Diffuser, the Siège panel, the stand's
+// fiche, « Mon stand » and the espace. A number it refuses is shown as text, never as a link.
 
 const MAX_DIGITS = 15;
 

@@ -113,7 +113,8 @@
   }
 }
 
-.fiche-joindre {
+/* Doubled class: Material's later `.mat-mdc-card-subtitle { display: block }` would win. */
+.mat-mdc-card-subtitle.fiche-joindre {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;

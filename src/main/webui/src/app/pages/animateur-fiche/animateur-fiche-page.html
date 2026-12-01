@@ -47,7 +47,11 @@
       <!-- On the day, a phone in hand: the number to call, then where the person is. -->
       <mat-card-subtitle class="fiche-joindre">
         @if (fiche.animateur.telephone; as tel) {
-          <a [href]="telHref(tel)"><mat-icon inline aria-hidden="true">call</mat-icon> {{ tel }}</a>
+          @if (telHref(tel); as appel) {
+            <a [href]="appel"><mat-icon inline aria-hidden="true">call</mat-icon> {{ tel }}</a>
+          } @else {
+            <span>{{ tel }}</span>
+          }
         }
         @if (whereNow(); as ou) {
           <span>{{ ou }}</span>
@@ -149,8 +153,12 @@
           </dd>
           <dt i18n="@@animateurs.field.telephone">Téléphone</dt>
           <dd>
-            @if (fiche.animateur.telephone) {
-              <a [href]="telHref(fiche.animateur.telephone)">{{ fiche.animateur.telephone }}</a>
+            @if (fiche.animateur.telephone; as tel) {
+              @if (telHref(tel); as appel) {
+                <a [href]="appel">{{ tel }}</a>
+              } @else {
+                {{ tel }}
+              }
             } @else {
               <span class="detail-muted" i18n="@@fiche.telephone.absent">Aucun</span>
             }

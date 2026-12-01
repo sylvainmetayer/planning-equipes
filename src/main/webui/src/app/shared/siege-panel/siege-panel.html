@@ -22,10 +22,14 @@
       </p>
       @if (seat.animateur.telephone; as tel) {
         <p class="siege-panel-holder">
-          <a [href]="telHref(tel)" [attr.aria-label]="callLabel(tel)">
-            <mat-icon inline aria-hidden="true">call</mat-icon>
+          @if (telHref(tel); as appel) {
+            <a [href]="appel" [attr.aria-label]="callLabel(tel)">
+              <mat-icon inline aria-hidden="true">call</mat-icon>
+              {{ tel }}
+            </a>
+          } @else {
             {{ tel }}
-          </a>
+          }
         </p>
       }
     } @else {
