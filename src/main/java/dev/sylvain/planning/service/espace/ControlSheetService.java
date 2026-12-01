@@ -17,7 +17,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The control-room sheet of one day (ADR 0144). It reads what the Aujourd'hui screen reads — the
@@ -83,12 +85,16 @@ public class ControlSheetService {
         List<PosteAffectation> seats = plan.getPostes() == null ? List.of() : plan.getPostes();
         // The origin of a seat split on the day is history: its continuation is the seat.
         Set<String> continued = SeatPlaces.continuedIds(seats);
+        Map<String, String> closures = referenceDataService.listStands().stream()
+                .flatMap(stand -> StandClosureService.closureOf(stand, jour).stream())
+                .collect(Collectors.toMap(
+                        StandClosureService.StandClosure::standId, closure -> closure.sinceSentence()));
         List<ControlSheetPdf.Line> lines = seats.stream()
                 .filter(seat -> seat.getStand() != null
                         && seat.getCreneau() != null
                         && jour.equals(seat.getCreneau().getDate())
                         && !continued.contains(seat.getId()))
-                .map(ControlSheetService::line)
+                .map(seat -> line(seat, closures.get(seat.getStand().getId())))
                 .sorted(Comparator.comparing(ControlSheetPdf.Line::standNom, String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(ControlSheetPdf.Line::debut)
                         .thenComparing(ControlSheetPdf.Line::fin)
@@ -98,7 +104,7 @@ public class ControlSheetService {
         return new Sheet(jour, pdf.render(jour, lines, provenance.courante(), Instant.now()));
     }
 
-    private static ControlSheetPdf.Line line(PosteAffectation seat) {
+    private static ControlSheetPdf.Line line(PosteAffectation seat, String closure) {
         Animateur holder = seat.getAnimateur();
         Creneau slot = seat.getCreneau();
         Emplacement place = seat.getStand().getEmplacement();
@@ -113,6 +119,7 @@ public class ControlSheetService {
                 seat.heureDebutEffectif() != null ? seat.heureDebutEffectif() : slot.getHeureDebut(),
                 seat.heureFinEffectif() != null ? seat.heureFinEffectif() : slot.getHeureFin(),
                 holder == null ? null : holder.nomAffiche(),
-                phone);
+                phone,
+                closure);
     }
 }

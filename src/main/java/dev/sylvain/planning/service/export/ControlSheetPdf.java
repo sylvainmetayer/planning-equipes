@@ -46,9 +46,16 @@ public class ControlSheetPdf {
      *
      * @param person    {@code null} for a seat nobody holds
      * @param telephone {@code null} when the fiche has no number
+     * @param closure   « fermé depuis 15 h 00 — Orage », {@code null} when the stand was not closed in the day
      */
     public record Line(
-            String standNom, String placeNom, LocalTime debut, LocalTime fin, String person, String telephone) {}
+            String standNom,
+            String placeNom,
+            LocalTime debut,
+            LocalTime fin,
+            String person,
+            String telephone,
+            String closure) {}
 
     public static String fileName(LocalDate jour) {
         return "feuille-de-regie-" + jour + ".pdf";
@@ -89,7 +96,9 @@ public class ControlSheetPdf {
         table.setHeaderRows(1);
         String previous = null;
         for (Line line : lines) {
-            String stand = line.standNom() + (line.placeNom() == null ? "" : " (" + line.placeNom() + ")");
+            String stand = line.standNom()
+                    + (line.placeNom() == null ? "" : " (" + line.placeNom() + ")")
+                    + (line.closure() == null ? "" : " — " + line.closure());
             boolean first = !stand.equals(previous);
             previous = stand;
             // The stand is repeated on every row so a page break never leaves a row without it.
