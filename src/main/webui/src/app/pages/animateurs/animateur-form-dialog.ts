@@ -41,6 +41,13 @@ export interface AnimateurFormData {
    * share one.
    */
   modele?: Animateur | null;
+  /**
+   * « Ajouter une personne » from Aujourd'hui: a walk-in is placed within
+   * minutes, so the appreciations are typed here instead of in the grid.
+   */
+  competencesOuvertes?: boolean;
+  /** The seat the person is added for (stand, hours), shown in the title. */
+  pour?: string;
 }
 
 /**
@@ -94,7 +101,9 @@ export class AnimateurFormDialog {
    * them itself.
    */
   protected readonly competencesEditable = computed(
-    () => this.editingId() === null && this.gel.isFrozen('COMPETENCES'),
+    () =>
+      this.editingId() === null &&
+      (this.data.competencesOuvertes === true || this.gel.isFrozen('COMPETENCES')),
   );
   protected readonly levels = COMPETENCE_LEVELS;
   protected readonly levelLabel = libelleNiveau;
@@ -179,7 +188,9 @@ export class AnimateurFormDialog {
     const name = (animateur && animateurName(animateur)) || id;
     return id
       ? $localize`:@@animateurs.form.editTitle:Modifier l'animateur ${name}:nom:`
-      : $localize`:@@animateurs.form.newTitle:Nouvel animateur`;
+      : this.data.pour
+        ? $localize`:@@animateurs.form.newTitlePour:Nouvel animateur pour ${this.data.pour}:siege:`
+        : $localize`:@@animateurs.form.newTitle:Nouvel animateur`;
   });
   protected readonly submitLabel = computed(() =>
     this.editingId()

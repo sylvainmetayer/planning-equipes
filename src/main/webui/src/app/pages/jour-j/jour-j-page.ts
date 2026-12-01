@@ -12,16 +12,19 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AnimateurFormData, AnimateurFormDialog } from '../animateurs/animateur-form-dialog';
 import { PostesApi } from '../../core/api/postes-api';
 import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { resumePublication } from '../../core/publication';
@@ -117,7 +120,7 @@ interface Trou extends PosteAPourvoir {
     MatProgressBarModule,
   ],
   templateUrl: './jour-j-page.html',
-  styleUrl: './jour-j-page.css',
+  styleUrls: ['../../../styles/animateur-form.css', './jour-j-page.css'],
   // Global by design (AGENTS.md): loaded with the route, unscoped like the partial it was.
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,6 +136,7 @@ export class JourJPage implements OnInit {
   private readonly postesApi = inject(PostesApi);
   private readonly notifications = inject(NotificationService);
   private readonly confirm = inject(ConfirmService);
+  private readonly dialog = inject(MatDialog);
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   /**
@@ -377,7 +381,7 @@ export class JourJPage implements OnInit {
 
   ngOnInit(): void {
     // The card lists the stands itself: arriving here by an address must not depend on another page.
-    void this.referenceData.reload(['stands']);
+    void this.referenceData.reload(['stands', 'typologies', 'creneaux']);
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.jourDemande.set(params.get('date'));
       void this.recharger();
@@ -650,6 +654,40 @@ export class JourJPage implements OnInit {
       this.rechercheEnCours.update((liste) =>
         liste.filter((identifiant) => identifiant !== posteId),
       );
+    }
+  }
+
+  /**
+   * « Ajouter une personne »: a walk-in volunteer. The ordinary fiche form (birth
+   * date required, so the legal regime applies), then the same search as « Qui
+   * peut tenir ce siège ? » — the person is placed by the same « Affecter », under
+   * the same rules.
+   */
+  protected async addWalkIn(posteId: string): Promise<void> {
+    const seat = this.trous().find((trou) => trou.posteId === posteId);
+    const created = await firstValueFrom(
+      this.dialog
+        .open<AnimateurFormDialog, AnimateurFormData, boolean>(AnimateurFormDialog, {
+          data: {
+            animateur: null,
+            competencesOuvertes: true,
+            pour: seat ? `${seat.standNom} · ${seat.plage}` : undefined,
+          },
+          width: '44rem',
+          maxWidth: '95vw',
+          autoFocus: 'first-tabbable',
+        })
+        .afterClosed(),
+    );
+    if (created) {
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.ajouterPersonne.fait:Personne ajoutée`,
+        message: $localize`:@@aujourdhui.ajouterPersonne.detail:Choisissez-la dans la liste pour lui donner le siège.`,
+        variant: 'success',
+      });
+      // The new fiche has to be in the roster the candidates are named from.
+      await this.recharger();
+      await this.chercherRemplacants(posteId);
     }
   }
 

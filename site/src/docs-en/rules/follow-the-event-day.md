@@ -24,6 +24,10 @@ What these screens change during the event is told in [the event day of a festiv
 
 If the first candidates evaluated do not fit, "Search further" continues until it finds someone, or says that nobody can hold the seat without breaking a mandatory rule. A marked absence appears under "Today's absences" and can be cancelled, even before any publication. The current timeslot can also be repaired: the seat is cut at the current time, what was held stays in the absentee's name, the rest of the timeslot is replaced. Seats opened since this morning are told apart from the gaps already known at publication.
 
+### Welcome a reinforcement
+
+Someone turns up to help without being on the team. Under an empty seat, "Add a person" opens the record of a new staff member without leaving *Today*: first name, last name, **date of birth**, phone and skills. The date of birth is mandatory, as everywhere: without it, neither the minors' regime nor the adults' would apply, and there is no "treated as a minor to be safe" reinforcement. Once the record is saved, the seat's search starts again and the person is listed if their skills fit; "Assign" places them under the same mandatory rules as any replacement.
+
 ### Notify the people concerned
 
 "Notify the N people" publishes the plan, each espace showing the new version, and sends the e-mail only to the people concerned; the others remain to be notified at the next publication. A staff member can also report their absence from their espace ([The staff espace](espace-animateur.md#je-ne-pourrai-pas-venir)): you see it in the counters, confirm the absence and replace, or dismiss the report. An announced late arrival ("I will arrive late", with an approximate duration) has its own counter and a line in the same list: nothing is replaced, you are warned by e-mail, decide what follows and file it once read. A stand lead can, from their screen, report that someone is missing on the shift under way: the line names the stand and the shift, never a person, has its own counter, and changes nothing in the schedule or in what was actually worked; you check who holds those seats, decide, then file it.
