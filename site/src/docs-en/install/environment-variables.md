@@ -183,7 +183,7 @@ compose file, in the following cases, each detailed on its line further down:
 | `BACKUP_DIR` | *(empty)* | Directory where the nightly backup writes its `pg_dump`s; empty: backup turned off (`/backup` in the production compose file) |
 | `BACKUP_RETENTION` | `10` | Number of backups kept, from 1 to 30; out of bounds, startup is refused |
 | `BACKUP_ENCRYPTION_KEY` | *(empty)* | **Dedicated** key encrypting the backups (32 bytes in base64, `openssl rand -base64 32`), distinct from `INSTANCE_SECRET_KEY`. Set, every dump is encrypted before it reaches the disk (`.dump.enc`); empty, it is written in clear, with a warning at startup; malformed, startup is refused. **Key lost, encrypted backups lost**: see [back up and restore](sauvegarde-et-restauration.md#chiffrer-les-sauvegardes) |
-| `BACKUP_CRON` | `0 0 4 * * ?` | Backup schedule (cron expression) |
+| `BACKUP_CRON` | `0 0 4 * * ?` | Backup schedule (Quarkus cron expression with six fields, seconds first) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which this schedule is read |
 | `PG_DUMP` | `pg_dump` | `pg_dump` binary to run |
 | `BACKUP_TIMEOUT` | `PT30M` | Time allowed for a dump |

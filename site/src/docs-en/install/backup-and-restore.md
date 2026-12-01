@@ -21,8 +21,10 @@ The application dumps the database **by itself, every night at 4 am**, as soon a
 | `BACKUP_DIR` | *(empty)* | Backup directory. Empty: **nothing is scheduled**, and *Settings › Instance* (behind "Advanced settings") says so. The production compose sets it to `/backup` |
 | `BACKUP_RETENTION` | `10` | Number of copies kept, between 1 and 30. Out of bounds, **startup is refused**: a retention trimmed silently is only discovered the day you look for the missing dump |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which "4 am" is read and the file is named, independent of `TZ` |
-| `BACKUP_CRON` | `0 0 4 * * ?` | The schedule itself, if 4 am does not suit |
+| `BACKUP_CRON` | `0 0 4 * * ?` | The schedule itself, if 4 am does not suit: **six fields**, seconds first (Quarkus syntax, `0 46 9 * * ?` for 9:46 am), read in `BACKUP_TIMEZONE` |
 | `BACKUP_ENCRYPTION_KEY` | *(empty)* | Encryption key of the dumps, **dedicated** (never `INSTANCE_SECRET_KEY`): 32 bytes in base64, `openssl rand -base64 32`. Set, every dump is encrypted before it reaches the disk; empty, it is written in clear and startup says so. Malformed, **startup is refused** |
+
+> A variable changed in `.env.prod` is only read when the container is **created**: `docker compose restart` does not reread it, run `docker compose up -d --force-recreate app`.
 
 `docker-compose.prod.yml` also sets **`TZ`** (default `Europe/Paris`) on both containers. It does not enter the two nightly schedules, which each have their own zone, but decides **the day boundary** everywhere else: which timeslots are "already started" and so frozen during the event, when the availability collection and the swap fair open and close, the time on PDFs, the date of exported files. It must be the event's: in UTC, everything would switch one to two hours after midnight, Paris time.
 

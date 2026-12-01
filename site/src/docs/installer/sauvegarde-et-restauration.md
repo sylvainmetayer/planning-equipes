@@ -17,8 +17,10 @@ L'application dumpe la base **toute seule, chaque nuit à 4 h**, dès que `BACKU
 | `BACKUP_DIR` | *(vide)* | Répertoire des sauvegardes. Vide : **rien n'est planifié**, et *Paramètres › Instance* (derrière « Réglages avancés ») l'annonce. Le compose de production le pose sur `/backup` |
 | `BACKUP_RETENTION` | `10` | Nombre de copies conservées, entre 1 et 30. Hors bornes, **le démarrage est refusé** : une rétention rognée en silence ne se découvre que le jour où l'on cherche le dump manquant |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel « 4 h » se lit et le fichier est nommé, indépendant de `TZ` |
-| `BACKUP_CRON` | `0 0 4 * * ?` | La planification elle-même, si 4 h ne convient pas |
+| `BACKUP_CRON` | `0 0 4 * * ?` | La planification elle-même, si 4 h ne convient pas : **six champs**, secondes en tête (syntaxe Quarkus, `0 46 9 * * ?` pour 9 h 46), lus dans `BACKUP_TIMEZONE` |
 | `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé de chiffrement des dumps, **dédiée** (jamais `INSTANCE_SECRET_KEY`) : 32 octets en base64, `openssl rand -base64 32`. Posée, chaque dump est chiffré avant d'atteindre le disque ; vide, il est écrit en clair et le démarrage le signale. Mal formée, **le démarrage est refusé** |
+
+> Une variable changée dans `.env.prod` n'est lue qu'à la **création** du conteneur : `docker compose restart` ne la relit pas, faites `docker compose up -d --force-recreate app`.
 
 `docker-compose.prod.yml` règle aussi **`TZ`** (défaut `Europe/Paris`) sur les deux conteneurs. Il n'entre pas dans les deux planifications de nuit, qui ont chacune leur fuseau, mais décide de **la limite du jour** partout ailleurs : quels créneaux sont « déjà commencés » donc figés pendant l'événement, l'ouverture et la fermeture de la collecte de disponibilités et de la foire aux échanges, l'heure des PDF, la date des fichiers exportés. Il doit être celui de l'événement : en UTC, tout basculerait une à deux heures après minuit, heure de Paris.
 
