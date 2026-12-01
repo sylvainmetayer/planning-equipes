@@ -179,6 +179,10 @@ public record RealisedVsPlanned(
      * @param referenceAvailable false when the day has no reference, or is not
      *                           elapsed: nothing to compare, {@code lines}
      *                           empty
+     * @param closureReason      why the stand was closed for the rest of the day
+     *                           (« Fermer maintenant »), {@code null} when it
+     *                           was not: the seats it took out are a closure's,
+     *                           not absences, and nobody is counted missing
      */
     public record CellDetail(
             LocalDate date,
@@ -188,7 +192,23 @@ public record RealisedVsPlanned(
             @Schema(nullable = true) Instant referencePublishedAt,
             boolean lateReference,
             GapCounts counts,
-            List<RealisedLine> lines) {}
+            List<RealisedLine> lines,
+            @Schema(nullable = true) String closureReason) {
+
+        /** The same detail, with the reason the stand was closed that day. */
+        public CellDetail withClosureReason(String reason) {
+            return new CellDetail(
+                    date,
+                    standId,
+                    standNom,
+                    referenceAvailable,
+                    referencePublishedAt,
+                    lateReference,
+                    counts,
+                    lines,
+                    reason);
+        }
+    }
 
     /**
      * One shift of the cell whose holder or hours moved since the

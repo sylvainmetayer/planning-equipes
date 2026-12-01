@@ -132,10 +132,7 @@ public class StandClosureService {
         LocalDate jour = clock.today();
         List<StandClosure> closures = new ArrayList<>();
         for (Stand stand : referenceDataService.listStands()) {
-            openEndedClosures(stand, jour).stream()
-                    .min(Comparator.comparing(PlageStand::getHeureDebut))
-                    .ifPresent(plage -> closures.add(
-                            new StandClosure(stand.getId(), stand.getNom(), plage.getHeureDebut(), plage.getMotif())));
+            closureOf(stand, jour).ifPresent(closures::add);
         }
         closures.sort(Comparator.comparing(StandClosure::standName));
         return closures;
@@ -282,6 +279,13 @@ public class StandClosureService {
     }
 
     /* ------------------------------- internals ------------------------------- */
+
+    /** The closure this gesture wrote on {@code stand} for {@code jour}, the earliest when several. */
+    public static java.util.Optional<StandClosure> closureOf(Stand stand, LocalDate jour) {
+        return openEndedClosures(stand, jour).stream()
+                .min(Comparator.comparing(PlageStand::getHeureDebut))
+                .map(plage -> new StandClosure(stand.getId(), stand.getNom(), plage.getHeureDebut(), plage.getMotif()));
+    }
 
     /**
      * Closures typed on {@code jour} that run to the end of it — what this

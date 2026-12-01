@@ -932,6 +932,7 @@ service.analyse.RapportConformite.publieLe
 service.analyse.RapportConformite.regles
 service.analyse.RapportConformite.semaines
 service.analyse.RapportConformite.synthese
+service.analyse.RealisedVsPlanned$CellDetail.closureReason
 service.analyse.RealisedVsPlanned$CellDetail.counts
 service.analyse.RealisedVsPlanned$CellDetail.date
 service.analyse.RealisedVsPlanned$CellDetail.lateReference

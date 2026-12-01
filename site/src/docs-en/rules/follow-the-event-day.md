@@ -36,7 +36,7 @@ A storm, a breakdown: "Close stands now", on *Today*, closes the stands you tick
 - The people the closure frees stay free: they are listed under "Freed by the closure", with their phone number, and you place them by hand with the usual tools. Nothing is placed automatically.
 - "Reopen" puts the stand back in service for the rest of the day, without giving the seats back: the next solve, or a manual assignment, fills them.
 - The gesture is refused while a solve is running, and when a seat to close is locked — a frozen day included: unlock first. It asks for a confirmation, since the removed seats do not come back.
-- In *Realised vs planned*, these seats are removed seats, not absences.
+- In *Realised vs planned*, these seats are removed seats, not absences: the stand's cell carries a "Stand closed" line with your reason, and nobody is counted absent.
 
 ## Show the day on a television
 
@@ -58,7 +58,7 @@ The *Realised vs planned* view of the *Edition measures* screen (a link at the t
 
 - each elapsed day (its last timeslot over) is compared with the published schedule in force when its first timeslot opened: a republication during the event does not rewrite the gap of past days, and the publication that served as reference can no longer be deleted;
 - upcoming days do not count; a day started before any publication is shown without entering the totals; before the first publication, there is nothing to compare;
-- a seat removed by a consigne or a deleted timeslot is not an absence;
+- a seat removed by a consigne, a closed stand or a deleted timeslot is not an absence;
 - the realised is **declared**: what the tool recorded, not an attendance check;
 - a cell opens its shifts, names included, on screen only; the CSV export contains only stands, days and counters.
 
