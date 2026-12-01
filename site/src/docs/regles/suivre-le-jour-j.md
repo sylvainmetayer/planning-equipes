@@ -23,7 +23,7 @@ Si les premiers candidats évalués ne conviennent pas, « Chercher plus loin »
 
 ### Prévenir les personnes concernées
 
-« Prévenir les N personnes » publie le plan, chaque espace montrant la nouvelle version, et n'envoie le courriel qu'aux personnes concernées ; les autres restent à prévenir à la publication suivante. Un animateur peut aussi signaler son absence depuis son espace ([L'espace des animateurs](espace-animateur.md#je-ne-pourrai-pas-venir)) : vous le voyez dans les compteurs, constatez l'absence et remplacez, ou classez le signalement. Un retard annoncé (« J'arriverai en retard », avec une durée approximative) a son propre compteur et sa ligne dans la même liste : rien n'est remplacé, vous êtes prévenu par e-mail, décidez de la suite et le classez une fois lu.
+« Prévenir les N personnes » publie le plan, chaque espace montrant la nouvelle version, et n'envoie le courriel qu'aux personnes concernées ; les autres restent à prévenir à la publication suivante. Un animateur peut aussi signaler son absence depuis son espace ([L'espace des animateurs](espace-animateur.md#je-ne-pourrai-pas-venir)) : vous le voyez dans les compteurs, constatez l'absence et remplacez, ou classez le signalement. Un retard annoncé (« J'arriverai en retard », avec une durée approximative) a son propre compteur et sa ligne dans la même liste : rien n'est remplacé, vous êtes prévenu par e-mail, décidez de la suite et le classez une fois lu. Un responsable de stand peut, depuis son écran, signaler qu'il manque quelqu'un sur la vacation en cours : la ligne dit le stand et la vacation, jamais une personne, a son propre compteur, et ne change rien au planning ni au réalisé ; vous regardez qui tient ces sièges, décidez, puis la classez.
 
 ### Fermer des stands maintenant
 

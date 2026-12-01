@@ -279,6 +279,7 @@ api.ReglageResponsablesResource$AvisDemande.habilitationId
 api.ReglageResponsablesResource$AvisDemande.modifieLe
 api.ReglageResponsablesResource$AvisDemande.resume
 api.ReglageResponsablesResource$AvisDemande.standId
+api.ResponsableResource$Manque.debut
 api.SolverJobResource$Heartbeat.at
 api.SolverJobResource$JobView.arreteLe
 api.SolverJobResource$JobView.arretePar
@@ -1766,9 +1767,16 @@ service.espace.JourJService$EtatJourJ.date
 service.espace.JourJService$EtatJourJ.echangesAArbitrer
 service.espace.JourJService$EtatJourJ.jourNumero
 service.espace.JourJService$EtatJourJ.maintenant
+service.espace.JourJService$EtatJourJ.manques
 service.espace.JourJService$EtatJourJ.postesAPourvoir
 service.espace.JourJService$EtatJourJ.signalements
 service.espace.JourJService$EtatJourJ.standsOuverts
+service.espace.JourJService$ManqueJourJ.debut
+service.espace.JourJService$ManqueJourJ.fin
+service.espace.JourJService$ManqueJourJ.id
+service.espace.JourJService$ManqueJourJ.signaleLe
+service.espace.JourJService$ManqueJourJ.standId
+service.espace.JourJService$ManqueJourJ.standNom
 service.espace.JourJService$PersonSeat.coequipiers
 service.espace.JourJService$PersonSeat.enCours
 service.espace.JourJService$PersonSeat.heureDebut

@@ -45,9 +45,10 @@ class ResponsableProjectionStructurelleTest {
     }
 
     @Test
-    void theResourceOnlyReads() {
+    void theResourceOnlyReadsBesidesTheOneNarrowReport() {
         for (Method methode : ResponsableResource.class.getDeclaredMethods()) {
-            if (Modifier.isPublic(methode.getModifiers())) {
+            // « Il manque quelqu'un »: the one write of the role — a shift of its own stand, no name, no text.
+            if (Modifier.isPublic(methode.getModifiers()) && !methode.getName().equals("reportMissing")) {
                 assertThat(methode.isAnnotationPresent(GET.class))
                         .as(methode.getName() + " must be a GET")
                         .isTrue();

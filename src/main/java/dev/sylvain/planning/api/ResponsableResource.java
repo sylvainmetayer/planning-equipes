@@ -4,19 +4,25 @@ import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.responsable.ContactResponsable;
 import dev.sylvain.planning.service.responsable.ResponsableService;
 import dev.sylvain.planning.service.responsable.ResponsableView;
+import dev.sylvain.planning.service.responsable.SignalementManqueService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
+import java.time.LocalDateTime;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
- * The responsable de stand's reads — reads only: no method here writes, and
- * {@code ResponsableProjectionStructurelleTest} refuses one.
+ * The responsable de stand's reads, and one write — {@link #reportMissing}, « il manque quelqu'un »:
+ * every other method is a {@code GET}, and {@code ResponsableProjectionStructurelleTest} refuses a second write.
  *
  * <p>Two floors. The HTTP policy {@code role-responsable} and
  * {@code @RolesAllowed} let in only an identity carrying
@@ -34,11 +40,14 @@ public class ResponsableResource {
     private static final String ROLE = "responsable_stand";
 
     private final ResponsableService responsables;
+    private final SignalementManqueService manques;
     private final SecurityIdentity identity;
 
     @Inject
-    public ResponsableResource(ResponsableService responsables, SecurityIdentity identity) {
+    public ResponsableResource(
+            ResponsableService responsables, SignalementManqueService manques, SecurityIdentity identity) {
         this.responsables = responsables;
+        this.manques = manques;
         this.identity = identity;
     }
 
@@ -73,6 +82,31 @@ public class ResponsableResource {
         return Response.ok(affichette.pdf())
                 .header("Content-Disposition", "inline; filename=\"" + affichette.fileName() + "\"")
                 .build();
+    }
+
+    /** The shift of a stand a responsable reports a missing person on: its start, the stand being the path's. */
+    @Schema(requiredProperties = {"debut"})
+    public record Manque(LocalDateTime debut) {}
+
+    /**
+     * « Il manque quelqu'un »: the one write of this role, narrow on purpose — a shift under way of one of the
+     * caller's own stands, no name and no text. The organisation reads it on Aujourd'hui; the plan is untouched.
+     * {@code 429} with a {@code Retry-After} over the ceiling.
+     */
+    @POST
+    @RolesAllowed(ROLE)
+    @Path("/stands/{standId}/manques")
+    @Consumes("application/json")
+    public Response reportMissing(@PathParam("standId") String standId, Manque manque) {
+        try {
+            manques.report(compte(), standId, manque == null ? null : manque.debut());
+        } catch (SignalementManqueService.TooManyRequests e) {
+            return Response.status(429)
+                    .header(HttpHeaders.RETRY_AFTER, e.secondsBeforeNextTry())
+                    .entity(new ValidationError(e.getMessage()))
+                    .build();
+        }
+        return Response.noContent().build();
     }
 
     private Compte compte() {

@@ -84,6 +84,11 @@ export class JourJService {
     return this.api.post<void>(`/api/jour-j/signalements/${signalementId}/classement`, null);
   }
 
+  /** « Classer » a missing-person report from a stand lead: read, nothing else moves. */
+  classerManque(manqueId: number): Promise<void> {
+    return this.api.post<void>(`/api/jour-j/manques/${manqueId}/classement`, null);
+  }
+
   /** Whether the edition offers « Je ne pourrai pas venir » to the espaces. */
   configurationSignalements(): Promise<ConfigurationSignalements> {
     return this.api.get<ConfigurationSignalements>('/api/jour-j/signalements/configuration');

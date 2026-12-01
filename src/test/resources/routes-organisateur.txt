@@ -128,6 +128,7 @@ JourJResource#configureAbsenceReports PUT /jour-j/signalements/configuration
 JourJResource#controlSheet GET /jour-j/feuille-de-regie
 JourJResource#etat GET /jour-j
 JourJResource#fileAbsenceReport POST /jour-j/signalements/{signalementId}/classement
+JourJResource#fileMissingReport POST /jour-j/manques/{manqueId}/classement
 JourJResource#lift DELETE /jour-j/fermetures/{standId}
 JourJResource#recordAbsence POST /jour-j/absences
 JourJResource#suggestions POST /jour-j/postes/{posteId}/suggestions

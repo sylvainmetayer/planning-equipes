@@ -239,6 +239,16 @@ export class JourJPage implements OnInit {
   /** The report being settled right now, so only its buttons wait. */
   protected readonly reportBusy = signal<number | null>(null);
 
+  /** « Il manque quelqu'un » from the responsables de stand: the shift, never a person. */
+  protected readonly manques = computed(() =>
+    (this.etat()?.manques ?? []).map((manque) => ({
+      ...manque,
+      jour: manque.debut.slice(0, 10),
+      objet: `${manque.standNom} · ${plage(manque.debut.slice(11), manque.fin.slice(11))}`,
+    })),
+  );
+  protected readonly manqueBusy = signal<number | null>(null);
+
   protected readonly absences = computed(() =>
     (this.etat()?.absences ?? []).map((absence: AbsenceJourJ) => ({
       ...absence,
@@ -550,6 +560,23 @@ export class JourJPage implements OnInit {
       });
     } finally {
       this.reportBusy.set(null);
+    }
+  }
+
+  /** « Classer » a manque reported by a responsable de stand: read, nothing to change in the plan. */
+  protected async classerManque(manqueId: number): Promise<void> {
+    this.manqueBusy.set(manqueId);
+    try {
+      await this.jourJ.classerManque(manqueId);
+      await this.recharger();
+    } catch (error) {
+      this.notifications.notify({
+        title: $localize`:@@jourJ.manque.classementEchec:Classement impossible`,
+        message: messageDe(error),
+        variant: 'error',
+      });
+    } finally {
+      this.manqueBusy.set(null);
     }
   }
 

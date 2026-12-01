@@ -37,6 +37,13 @@ export class ResponsableApi {
     );
   }
 
+  /** « Il manque quelqu'un » on the shift of one of the caller's stands that started at `debut`. */
+  signalerManque(standId: string, debut: string): Promise<void> {
+    return this.api.post<void>(`/api/responsable/stands/${encodeURIComponent(standId)}/manques`, {
+      debut,
+    });
+  }
+
   reglages(): Promise<ReglagesResponsables> {
     return this.api.get<ReglagesResponsables>('/api/reglage-responsables');
   }

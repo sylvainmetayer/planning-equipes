@@ -25,7 +25,7 @@ Each role (administrator, organiser, reader, stand lead, HR right) opens a preci
 
 An account (OIDC or local) can carry a `RESPONSABLE_STAND` right (Settings › Accounts): **one edition, one or more of its stands**, an optional expiry. It gives the `responsable_stand` role: `/api/*` outside `/api/responsable/*` answers `403` (`role-gestion` does not contain it, and `@RolesAllowed` doubles the HTTP rule on each method).
 
-- **Read-only**: both routes are `GET`s (`ResponsableProjectionStructurelleTest` refuses any other method).
+- **Read-only, with one exception**: the two read routes are `GET`s, and a single write exists, "someone is missing" (`POST /api/responsable/stands/{standId}/manques`): a shift under way of one of its stands, with no name or text, which changes neither the plan nor what was worked and which the organisation files on the Today screen. It is rate-limited per account and logged; `ResponsableProjectionStructurelleTest` refuses any other method.
 - **Active edition only** (ADR 0072): the request names neither edition nor stand. The service reads the active edition and the stands of the rights in force, and returns an empty view when nothing opens (expired or withdrawn right, deactivated account, inactive edition): the answer does not tell "not yours" from "does not exist".
 - **A projection, never the domain**: hours, filled and empty seats and, per setting, first and last name. No address, phone, age or minor status. The plan read is the **published** one, never the working plan.
 - **No cache**: `Cache-Control: no-store`.
