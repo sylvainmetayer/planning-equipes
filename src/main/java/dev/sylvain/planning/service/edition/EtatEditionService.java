@@ -708,7 +708,7 @@ public class EtatEditionService {
         } else {
             statut = Statut.FAIT;
         }
-        return new EtatCoherence(rapport.bloquants(), rapport.aVerifier(), rapport.informations(), statut);
+        return new EtatCoherence(rapport.bloquants(), rapport.aVerifier(), rapport.informations(), statut, rapport);
     }
 
     /**

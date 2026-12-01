@@ -195,6 +195,67 @@ class LecteurCanariTest {
         }
     }
 
+    /**
+     * The home screen reads the coherence checklist inside the edition state: it is worded for each
+     * caller, so a lecteur's never carries the line counting the fiches without a phone, while the
+     * organiser's does, and each caller's counts are those of its own lines.
+     */
+    @Test
+    void theChecklistInTheEditionStateIsWordedForEachCaller() {
+        Tokened tokened = tokenedAnimateur();
+        String sansTelephone = editionContext.executeIn(
+                "E1",
+                () -> referenceData
+                        .createAnimateur(new Animateur(null, "Sans", "Telephone", NAISSANCE, false))
+                        .getId());
+        String lecteur = bearer(RoleHabilitation.LECTEUR, "E1");
+        String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
+        try {
+            JsonNode deLecteur = coherenceOf(lecteur);
+            JsonNode dOrganisateur = coherenceOf(organisateur);
+
+            assertThat(codes(dOrganisateur)).contains("ANIMATEURS_SANS_TELEPHONE");
+            assertThat(codes(deLecteur)).doesNotContain("ANIMATEURS_SANS_TELEPHONE");
+            for (JsonNode coherence : List.of(deLecteur, dOrganisateur)) {
+                for (String count : List.of("bloquants", "aVerifier", "informations")) {
+                    assertThat(coherence.get(count).asInt())
+                            .as(count)
+                            .isEqualTo(coherence.get("report").get(count).asInt());
+                }
+            }
+        } finally {
+            editionContext.executeIn("E1", () -> {
+                referenceData.deleteAnimateur(sansTelephone);
+                referenceData.deleteAnimateur(tokened.id());
+                return null;
+            });
+        }
+    }
+
+    private static JsonNode coherenceOf(String bearer) {
+        String body = given().header("X-Edition-Id", "E1")
+                .header("Authorization", bearer)
+                .get("/api/editions/courant/etat")
+                .then()
+                .statusCode(200)
+                .extract()
+                .asString();
+        try {
+            return new ObjectMapper().readTree(body).get("coherence");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static List<String> codes(JsonNode coherence) {
+        List<String> codes = new ArrayList<>();
+        coherence
+                .get("report")
+                .get("anomalies")
+                .forEach(issue -> codes.add(issue.get("code").asText()));
+        return codes;
+    }
+
     /** A lecteur key is swept by the very net of the lecteur account (ADR 0136): the same routes, the same refusals. */
     @Inject
     dev.sylvain.planning.service.apikey.ApiKeyService apiKeys;

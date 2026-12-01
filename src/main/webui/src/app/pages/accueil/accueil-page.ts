@@ -165,9 +165,7 @@ export class AccueilPage {
    * anomalies and the checklist line counts their subjects. Identical
    * anomalies are merged into one subject.
    */
-  private readonly coherence = resource({ loader: () => this.editionsApi.coherence() });
-  protected readonly coherenceReport = retainedValue(this.coherence);
-  protected readonly coherenceError = errorText(this.coherence);
+  protected readonly coherenceReport = computed(() => this.etatEdition()?.coherence.report ?? null);
 
   /** The order of the preparation, word for word as every empty screen says it. */
   protected readonly entryOrder = entryOrder();
@@ -219,8 +217,6 @@ export class AccueilPage {
       destroyRef.onDestroy(
         this.jobs.onResult(type, () => {
           this.etat.reload();
-          // The referential's checklist reads the plan's staffing too.
-          this.coherence.reload();
           this.fil()?.reload();
         }),
       );
@@ -230,7 +226,6 @@ export class AccueilPage {
 
   protected recharger(): void {
     this.etat.reload();
-    this.coherence.reload();
     this.fil()?.reload();
     void this.consignes.reload();
   }
