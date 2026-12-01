@@ -86,7 +86,7 @@ The role opens only `/api/responsable/*`. The rest of `/api/*` answers `403`, as
 
 ## The HR right: the compliance report
 
-An `RH` right is granted for a single edition (the database refuses an HR right with no edition) and opens the compliance report and the emergency contacts ([ADR 0096](repo:docs/decisions/0096-le-droit-rh-lit-le-rapport-de-conformite.md)). It adds to the other rights: an organiser without this right reads nothing of the report, and an HR user who is also an organiser keeps the organiser scope.
+An `RH` right is granted for a single edition (the database refuses an HR right with no edition) and opens the compliance report and the emergency contacts ([ADR 0096](repo:docs/decisions/0096-le-droit-rh-lit-le-rapport-de-conformite.md); the organiser also reads the emergency contact of one person at a time, in the active edition ([ADR 0143](repo:docs/decisions/0143-l-organisateur-lit-le-contact-d-urgence-d-une-personne.md))). It adds to the other rights: an organiser without this right reads nothing of the report, and an HR user who is also an organiser keeps the organiser scope.
 
 - The edition is in the path, never in `X-Edition-Id`: an account that is only HR is an organiser of no edition, and the header would be refused. `RhService` decides the right edition by edition; an edition without a right and an unknown edition answer the same `404`.
 - The report reads the published plan (`409` with no publication) and applies the legal ceilings as the rules read them, whether or not the organiser switched the rule off. No birth date and no address: a name and the minor status.

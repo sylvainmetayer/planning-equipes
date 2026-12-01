@@ -1,6 +1,6 @@
 # 0096 — Le droit RH lit le rapport de conformité : un droit par édition, des règles relues telles qu'écrites
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté · la réserve des contacts au droit RH est prolongée par [0143](0143-l-organisateur-lit-le-contact-d-urgence-d-une-personne.md), qui ouvre aussi à l'organisateur la lecture d'une personne à la fois
 - **Date** : novembre 2026
 - **Portée** : droits des comptes, rapport de conformité, journal des actions
 - **Prolonge** : [0093](0093-connexion-par-un-fournisseur-oidc-et-secours-ferme.md) (les comptes et leurs droits), [0095](0095-le-responsable-de-stand-lit-son-stand.md) (un rôle qui n'ouvre qu'un préfixe)

@@ -20,6 +20,7 @@ import dev.sylvain.planning.service.rh.ContactsAnimateur;
 import dev.sylvain.planning.service.rh.RhService;
 import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.PlanningWhatIf.PlacementSearch;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -64,6 +65,8 @@ public class AnimateurResource {
 
     private final RhService rh;
 
+    private final SecurityIdentity identity;
+
     @Inject
     public AnimateurResource(
             ReferenceDataService referenceDataService,
@@ -74,7 +77,8 @@ public class AnimateurResource {
             AnimateurProfileService profileService,
             DayOffService dayOffService,
             PlanningService planningService,
-            RhService rh) {
+            RhService rh,
+            SecurityIdentity identity) {
         this.referenceDataService = referenceDataService;
         this.confirmationService = confirmationService;
         this.relanceService = relanceService;
@@ -84,6 +88,7 @@ public class AnimateurResource {
         this.dayOffService = dayOffService;
         this.planningService = planningService;
         this.rh = rh;
+        this.identity = identity;
     }
 
     @GET
@@ -108,13 +113,14 @@ public class AnimateurResource {
     /**
      * The person to warn about this animateur, and their legal representative when they are a minor:
      * asked for one animateur at a time, never part of a list, and journalled on every read. Closed to a
-     * lecteur; an administrator and an organiser read it, like the phone numbers.
+     * lecteur; an administrator and an organiser read it, like the phone numbers, the organiser in the
+     * active edition only.
      */
     @GET
     @Path("/{id}/contacts")
     @NotForLecteur
     public ContactsAnimateur contacts(@PathParam("id") String id) {
-        return rh.emergencyContacts(id);
+        return rh.emergencyContacts(id, identity.hasRole("admin"));
     }
 
     /**

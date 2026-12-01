@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.analyse.RapportConformiteService;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.edition.EditionService;
+import dev.sylvain.planning.service.edition.RequiresActiveEditionInterceptor;
 import dev.sylvain.planning.service.export.RapportConformitePdf;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -117,8 +118,13 @@ public class RhService {
     /**
      * The contacts of one animateur of the edition the call works in, for the administrator and the
      * organiser (the caller is checked by the HTTP policy); the read is journalled on the id alone.
+     * An organiser reads in the active edition only, like everything that leaves for a phone (ADR 0072):
+     * an administrator keeps every edition.
      */
-    public ContactsAnimateur emergencyContacts(String animateurId) {
+    public ContactsAnimateur emergencyContacts(String animateurId, boolean admin) {
+        if (!admin) {
+            RequiresActiveEditionInterceptor.refuseIfInactive(editionContext);
+        }
         ContactsAnimateur read = contacts.of(animateurId);
         journal.recordAdminAction("CONTACT_URGENCE_CONSULTE", animateurId);
         return read;

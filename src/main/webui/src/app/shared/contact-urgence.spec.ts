@@ -56,6 +56,22 @@ describe('ContactUrgence', () => {
     expect(page.querySelector('a')?.getAttribute('href')).toBe('tel:0612345678');
   });
 
+  it('closes the card again, and reads afresh when reopened', async () => {
+    const { page, detect } = create();
+    page.querySelector('button')?.click();
+    await vi.waitFor(() => {
+      detect();
+      expect(page.querySelector('a')).not.toBeNull();
+    });
+
+    page.querySelector('button')?.click();
+    detect();
+
+    expect(page.querySelector('a')).toBeNull();
+    expect(page.textContent).not.toContain('Camille Durand');
+    expect(page.querySelector('button')?.textContent).toContain("Contact d'urgence");
+  });
+
   it('offers nothing to a read-only account', () => {
     lectureSeule.set(true);
     const { page } = create();

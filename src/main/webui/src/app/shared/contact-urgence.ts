@@ -44,6 +44,10 @@ import { StatusMessage } from './status-message';
             <li i18n="@@contactUrgence.aucun">Aucun contact d'urgence n'est renseigné.</li>
           }
         </ul>
+        <button matButton type="button" (click)="contacts.set(null)">
+          <mat-icon>visibility_off</mat-icon>
+          <ng-container i18n="@@contactUrgence.masquer">Masquer</ng-container>
+        </button>
       }
       <app-status-message [text]="erreur()" tone="error" />
     }
