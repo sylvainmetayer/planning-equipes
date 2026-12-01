@@ -79,7 +79,8 @@
       </p>
     }
     @if (session.statut()?.compteId) {
-      <a mat-menu-item class="app-menu-narrow" routerLink="/compte">
+      <!-- On every width: the toolbar carries no other way to « Mon compte ». -->
+      <a mat-menu-item routerLink="/compte">
         <mat-icon>manage_accounts</mat-icon>
         <span i18n="@@shell.monCompte">Mon compte</span>
       </a>
