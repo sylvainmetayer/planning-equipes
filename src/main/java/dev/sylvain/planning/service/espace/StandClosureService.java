@@ -73,6 +73,10 @@ public class StandClosureService {
 
     private static final int MOTIF_MAX = 255;
 
+    /** Same shape as the consigne's own lines: « mercredi 08/07 ». */
+    private static final java.time.format.DateTimeFormatter DAY =
+            java.time.format.DateTimeFormatter.ofPattern("EEEE dd/MM", java.util.Locale.FRENCH);
+
     private final JdbcEditionScope scope;
 
     private final JourJClock clock;
@@ -285,6 +289,37 @@ public class StandClosureService {
         return openEndedClosures(stand, jour).stream()
                 .min(Comparator.comparing(PlageStand::getHeureDebut))
                 .map(plage -> new StandClosure(stand.getId(), stand.getNom(), plage.getHeureDebut(), plage.getMotif()));
+    }
+
+    /**
+     * What a mail says of the days a closure changed, in date order: « mercredi 08/07 : horaires modifiés
+     * — Orage (Stand 07, Stand 08 fermés dès 15h) ». Pure: the stands are the caller's.
+     */
+    public static List<String> closureLines(List<Stand> stands, java.util.Collection<LocalDate> dates) {
+        List<String> lines = new ArrayList<>();
+        for (LocalDate jour : dates.stream().distinct().sorted().toList()) {
+            Map<String, List<StandClosure>> byReason = new LinkedHashMap<>();
+            for (Stand stand : stands) {
+                closureOf(stand, jour)
+                        .ifPresent(closure -> byReason.computeIfAbsent(
+                                        closure.reason() == null ? "" : closure.reason(), unused -> new ArrayList<>())
+                                .add(closure));
+            }
+            byReason.forEach((reason, closures) -> {
+                String what = closures.stream().map(StandClosure::standName).collect(Collectors.joining(", "))
+                        + (closures.size() > 1 ? " fermés dès " : " fermé dès ")
+                        + shortTime(closures.getFirst().since());
+                lines.add(DAY.format(jour) + " : horaires modifiés — "
+                        + (reason.isEmpty() ? what : reason + " (" + what + ")"));
+            });
+        }
+        return lines;
+    }
+
+    private static String shortTime(LocalTime heure) {
+        return heure.getMinute() == 0
+                ? heure.getHour() + "h"
+                : heure.getHour() + "h" + String.format("%02d", heure.getMinute());
     }
 
     /**

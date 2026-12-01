@@ -11,6 +11,7 @@ import dev.sylvain.planning.service.analyse.PlanningDiagnosticService;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import dev.sylvain.planning.service.export.PlanningExportService;
 import dev.sylvain.planning.service.mail.MailFailureCategory;
 import dev.sylvain.planning.service.notification.JournalNotificationsRepository;
@@ -34,6 +35,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -141,6 +143,13 @@ public class PlanPublicationService {
         thread.setDaemon(true);
         return thread;
     });
+
+    /** The days a consigne or a closure changed, as the mail words them. */
+    private List<String> changedDayLines(java.util.Collection<LocalDate> dates) {
+        List<String> lines = new ArrayList<>(consigneService.lignesJourneesModifiees(dates));
+        lines.addAll(StandClosureService.closureLines(referenceDataService.listStands(), dates));
+        return lines;
+    }
 
     @Inject
     public PlanPublicationService(
@@ -1013,7 +1022,7 @@ public class PlanPublicationService {
                             destinataire.premiereDiffusion(),
                             destinataire.changements(),
                             destinataire.demandes(),
-                            consigneService.lignesJourneesModifiees(datesConcernees(
+                            changedDayLines(datesConcernees(
                                     planning,
                                     reference,
                                     referencesParAnimateur.get(destinataire.animateurId()),
