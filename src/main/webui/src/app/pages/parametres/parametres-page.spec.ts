@@ -320,6 +320,27 @@ describe('ParametresPage rendering', () => {
     expect(racine().textContent).toContain('seuil franchi : chaleur');
   });
 
+  it('opens the advanced fold for an expert tab, and leaving it does not fold the tabs away', async () => {
+    await rendre();
+    const bouton = () =>
+      Array.from(racine().querySelectorAll('button')).find((each) =>
+        each.textContent!.includes('Réglages avancés'),
+      )!;
+    expect(bouton().getAttribute('aria-expanded')).toBe('false');
+
+    fixture.componentInstance['changerOnglet']('instance');
+    await fixture.whenStable();
+    expect(bouton().getAttribute('aria-expanded')).toBe('true');
+
+    fixture.componentInstance['changerOnglet']('comptes');
+    await fixture.whenStable();
+    const noms = Array.from(racine().querySelectorAll('mat-button-toggle')).map(
+      (each) => each.textContent ?? '',
+    );
+    expect(noms.some((nom) => nom.includes('Instance'))).toBe(true);
+    expect(bouton().getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('points to « Règles du planning » for what decides the plan', async () => {
     await rendre();
 
