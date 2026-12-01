@@ -749,8 +749,13 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     expect(racine().querySelector('.espace-poste-ferme')?.textContent).toContain(
       'Stand fermé depuis 09 h 00 — Orage',
     );
-    // Only the open seat keeps its gesture; the day's button needs two seats still reportable.
-    expect(racine().querySelectorAll('.espace-poste-signaler').length).toBe(1);
+    // The closed seat's card carries no report of any kind; the open one keeps its own.
+    const cartes = Array.from(racine().querySelectorAll('.espace-poste-carte'));
+    const closedCard = cartes.find((carte) => carte.querySelector('.espace-poste-ferme'));
+    const openCard = cartes.find((carte) => !carte.querySelector('.espace-poste-ferme'));
+    expect(closedCard).toBeDefined();
+    expect(closedCard?.querySelectorAll('.espace-poste-signaler').length).toBe(0);
+    expect(openCard?.querySelectorAll('.espace-poste-signaler').length).toBeGreaterThan(0);
     expect(racine().querySelector('.espace-signaler')).toBeNull();
   });
 
