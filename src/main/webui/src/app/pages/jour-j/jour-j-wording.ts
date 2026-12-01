@@ -158,15 +158,17 @@ export function dayCounters(etat: EtatJourJ, nouvelles: number, connues: number)
   ];
   const zeros = all.filter((counter) => counter.count === 0).map((counter) => counter.none());
   const liste = zeros.join(', ');
-  return {
-    actifs: all
-      .filter((counter) => counter.count > 0)
-      .map((counter) => ({ ...counter.at, libelle: counter.some() })),
-    calme:
-      zeros.length > 0
+  const actifs = all
+    .filter((counter) => counter.count > 0)
+    .map((counter) => ({ ...counter.at, libelle: counter.some() }));
+  // Beside a counter that counts something, « Rien à signaler » would contradict it.
+  const calme =
+    zeros.length === 0
+      ? ''
+      : actifs.length === 0
         ? $localize`:@@aujourdhui.compteur.rien:Rien à signaler : ${liste}:liste:`
-        : '',
-  };
+        : $localize`:@@aujourdhui.compteur.rienDautre:Rien d'autre à signaler : ${liste}:liste:`;
+  return { actifs, calme };
 }
 
 /**
