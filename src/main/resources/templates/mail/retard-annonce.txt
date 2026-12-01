@@ -1,0 +1,7 @@
+{nom} annonce depuis son espace un retard d'environ {minutes} minutes sur son poste {poste}, le {jour}.
+
+Rien n'est modifié au planning : c'est à vous de décider de la suite.
+{#if lien}
+
+À voir depuis l'écran du jour : {lien}
+{/if}

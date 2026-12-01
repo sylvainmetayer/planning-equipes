@@ -201,8 +201,13 @@ class SignalementAbsenceFlowTest {
                 .extract()
                 .jsonPath()
                 .getLong("[0].id");
-        // No mail to the organisation: the absence wording would say the opposite.
-        assertThat(mailbox.getMailsSentTo(ADMIN)).isEmpty();
+        // The organisation is told, in words of its own: a delay, never « cannot be there ».
+        List<Mail> mails = mailbox.getMailsSentTo(ADMIN);
+        assertThat(mails).hasSize(1);
+        assertThat(mails.get(0).getSubject()).contains("Retard annoncé par Alice Martin");
+        assertThat(mails.get(0).getText())
+                .contains("retard d'environ 30 minutes")
+                .doesNotContain("pas pouvoir être là");
         assertReportOpenAndPlanUntouched();
         RestAssured.requestSpecification = null;
         given().header("X-Edition-Id", "E1")
@@ -220,7 +225,8 @@ class SignalementAbsenceFlowTest {
                 .post("/api/jour-j/signalements/" + id + "/classement")
                 .then()
                 .statusCode(204);
-        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).isEmpty();
+        // Filing answers the reporter, exactly as it does for an absence.
+        assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).hasSize(1);
     }
 
     @Test
