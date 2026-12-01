@@ -528,7 +528,7 @@ function buildTimelineDay(
     amplitudeDebut,
     amplitudeFin,
     amplitudeElevee: amplitudeFinMinutes - amplitudeDebutMinutes > AMPLITUDE_ELEVEE_HEURES * 60,
-    amplitudeLabel: $localize`:@@timeline.amplitude:${amplitudeDebut}:debut: – ${amplitudeFin}:fin: (${formatDuration(amplitudeFinMinutes - amplitudeDebutMinutes)}:duree:)`,
+    amplitudeLabel: $localize`:@@timeline.amplitude:${formatHeure(amplitudeDebut)}:debut: – ${formatHeure(amplitudeFin)}:fin: (${formatDuration(amplitudeFinMinutes - amplitudeDebutMinutes)}:duree:)`,
     blocks,
     gaps,
   };

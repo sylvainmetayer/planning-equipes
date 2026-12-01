@@ -62,6 +62,22 @@ function poste(overrides: Partial<PosteAffectation> & { id: string }): PosteAffe
 }
 
 describe('buildAnimateurTimeline', () => {
+  it('says the opening span in hours and minutes, never with the seconds the server sends', () => {
+    const days = buildAnimateurTimeline(
+      [
+        poste({
+          id: 'p1',
+          creneau: creneau({ id: 1, jour: 1, heureDebut: '10:00:00', heureFin: '18:00:00' }),
+          stand: stand('S1'),
+          animateur: animateur('A'),
+        }),
+      ],
+      'A',
+    );
+
+    expect(days[0].amplitudeLabel).toBe('10:00 – 18:00 (8 h)');
+  });
+
   it('positions a single vacation spanning the whole amplitude at 0% offset and 100% width', () => {
     const days = buildAnimateurTimeline(
       [

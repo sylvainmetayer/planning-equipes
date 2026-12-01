@@ -36,7 +36,9 @@
         @if (fiche.regimeDebut; as debut) {
           {{ regimeLabel(debut) }} ·
         }
-        {{ fiche.animateur.email || '—' }} ·
+        @if (fiche.animateur.email; as email) {
+          {{ email }} ·
+        }
         <ng-container i18n="@@fiche.resume.postes">{{ fiche.affectations.length }} siège(s)</ng-container>
         @if (hours(fiche); as heures) {
           · {{ heures | number: '1.0-1' }} h
