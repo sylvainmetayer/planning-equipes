@@ -150,10 +150,16 @@ export class MessagePanel implements OnInit {
     this.busy.set(true);
     try {
       const count = preview.nombre;
+      // Those without an address are in the selection but receive nothing: say both numbers.
+      const sansEmail = preview.sansEmail;
+      const recus = count - sansEmail;
       const confirmed = await this.confirm.ask({
         title: $localize`:@@message.confirmTitre:Envoyer ce message ?`,
-        message: $localize`:@@message.confirmMessage:Le message part par e-mail à ${count}:count: personne(s), tel que vous l'avez écrit. Il ne peut pas être repris.`,
-        confirmLabel: $localize`:@@message.confirmAction:Envoyer à ${count}:count: personne(s)`,
+        message:
+          sansEmail > 0
+            ? $localize`:@@message.confirmMessageSansEmail:Le message part par e-mail à ${recus}:count: personne(s), tel que vous l'avez écrit. Les personnes sans adresse e-mail (${sansEmail}:sansEmail:) ne recevront rien. Il ne peut pas être repris.`
+            : $localize`:@@message.confirmMessage:Le message part par e-mail à ${count}:count: personne(s), tel que vous l'avez écrit. Il ne peut pas être repris.`,
+        confirmLabel: $localize`:@@message.confirmAction:Envoyer à ${recus}:count: personne(s)`,
       });
       if (!confirmed) {
         return;
