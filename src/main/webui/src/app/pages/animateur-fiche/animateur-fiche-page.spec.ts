@@ -27,6 +27,7 @@ import { NotificationService } from '../../core/notification.service';
 import { PlanningStateService } from '../../core/planning-state.service';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
+import { SessionStore } from '../../core/session.store';
 import { SolverJobService } from '../../core/solver-job.service';
 import { VerrouillageStore } from '../../core/verrouillage.store';
 import { ConfirmService } from '../../shared/confirm-dialog';
@@ -254,8 +255,14 @@ describe('AnimateurFichePage', () => {
     paramMap = new BehaviorSubject(convertToParamMap({ id: 'a1' }));
   });
 
-  async function render(queryParams: Record<string, string> = {}): Promise<string> {
+  async function render(
+    queryParams: Record<string, string> = {},
+    lecteur = false,
+  ): Promise<string> {
     configure(queryParams);
+    if (lecteur) {
+      Object.assign(TestBed.inject(SessionStore), { lectureSeule: signal(true) });
+    }
     fixture = TestBed.createComponent(AnimateurFichePage);
     fixture.detectChanges();
     await vi.waitFor(() => {
@@ -367,6 +374,16 @@ describe('AnimateurFichePage', () => {
       a.textContent!.includes('12345678901234567890'),
     );
     expect(links).toEqual([]);
+  });
+
+  it('says the number is withheld from a lecteur, who has none to call', async () => {
+    // The server sends a lecteur the fiche with its number masked.
+    const base = profile();
+    api.profile.mockResolvedValue({ ...base, animateur: { ...base.animateur, telephone: null } });
+    await render({}, true);
+
+    expect(root().querySelector('.fiche-joindre a')).toBeNull();
+    expect(text()).toContain('TéléphoneNon communiqué en lecture seule');
   });
 
   it('carries the head of actions', async () => {

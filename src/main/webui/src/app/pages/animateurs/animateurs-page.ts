@@ -59,6 +59,7 @@ import { ProblemesStore } from '../../core/problemes.store';
 import { libelleDernierePublication } from '../../core/publication';
 import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
+import { SessionStore } from '../../core/session.store';
 import { animateurName } from '../../core/reference-labels';
 import { SolverJobService } from '../../core/solver-job.service';
 import { TableNavigation, trackRowById } from '../../core/table-navigation';
@@ -251,6 +252,8 @@ export class AnimateursPage implements OnInit {
   protected readonly managers = signal(false);
   /** `?telephone=aucun`: only the fiches with no phone number. */
   protected readonly withoutPhone = signal(false);
+  /** A lecteur reads no phone number (the server masks it), so « Sans téléphone » would name everybody. */
+  protected readonly lectureSeule = inject(SessionStore).lectureSeule;
 
   /** The edition's first day, from its timeslots: the day a minor is a minor on; today when there is none. */
   private readonly firstDay = computed(() =>

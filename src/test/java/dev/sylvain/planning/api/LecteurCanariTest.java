@@ -72,13 +72,19 @@ class LecteurCanariTest {
     @Inject
     ReferenceDataService referenceData;
 
-    /** An animateur of E1 holding an espace token, which no response read by a lecteur may carry. */
+    /**
+     * An animateur of E1 holding an espace token and a phone number, neither of which any response read by a
+     * lecteur may carry: the number is the administrator's and the organiser's to read, no one else's.
+     */
     private record Tokened(String id, String token) {}
+
+    private static final String TELEPHONE = "+33 6 98 76 54 31";
 
     private Tokened tokenedAnimateur() {
         return editionContext.executeIn("E1", () -> {
-            Animateur animateur = referenceData.createAnimateur(
-                    new Animateur(null, "Jeton", "Lecteur", LocalDate.of(1990, 1, 1), false));
+            Animateur fiche = new Animateur(null, "Jeton", "Lecteur", LocalDate.of(1990, 1, 1), false);
+            fiche.setTelephone(TELEPHONE);
+            Animateur animateur = referenceData.createAnimateur(fiche);
             return new Tokened(animateur.getId(), referenceData.regenerateAnimateurToken(animateur.getId()));
         });
     }
@@ -128,6 +134,7 @@ class LecteurCanariTest {
             java.util.function.UnaryOperator<io.restassured.specification.RequestSpecification> as, Tokened tokened)
             throws Exception {
         List<String> fuites = new ArrayList<>();
+        List<String> telephones = new ArrayList<>();
         JsonNode paths = new ObjectMapper()
                 .readTree(Files.readString(Path.of("docs/schema/openapi.json")))
                 .get("paths");
@@ -166,18 +173,31 @@ class LecteurCanariTest {
                 if (lu.contains(tokened.token())) {
                     fuites.add(chemin);
                 }
+                if (lu.contains(TELEPHONE)) {
+                    telephones.add(chemin);
+                }
                 lues++;
             }
         }
         assertThat(fuites)
                 .as("réponses lues par un lecteur qui portent un jeton d'espace")
                 .isEmpty();
-        // The same read by an organiser still carries it: the mask is the lecteur's, not everyone's.
+        assertThat(telephones)
+                .as("réponses lues par un lecteur qui portent le téléphone d'un animateur")
+                .isEmpty();
+        // The same reads by an organiser still carry them: the mask is the lecteur's, not everyone's.
+        String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
         assertThat(given().header("X-Edition-Id", "E1")
-                        .header("Authorization", bearer(RoleHabilitation.ORGANISATEUR, "E1"))
+                        .header("Authorization", organisateur)
                         .get("/api/animateurs")
                         .asString())
-                .contains(tokened.token());
+                .contains(tokened.token())
+                .contains(TELEPHONE);
+        assertThat(given().header("X-Edition-Id", "E1")
+                        .header("Authorization", organisateur)
+                        .get("/api/jour-j")
+                        .asString())
+                .contains(TELEPHONE);
         assertThat(ecritures).as("routes d'écriture que le lecteur atteint").isEmpty();
         assertThat(refusees).as("écritures refusées en 403").isGreaterThan(100);
         assertThat(lues).as("routes lues").isGreaterThan(50);

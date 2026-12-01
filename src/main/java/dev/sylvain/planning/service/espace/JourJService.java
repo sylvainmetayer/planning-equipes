@@ -860,7 +860,8 @@ public class JourJService {
 
     /**
      * An animateur of the edition, named, with the phone number to call them
-     * on when the fiche has one — an admin screen only, never over MCP.
+     * on when the fiche has one — an admin screen only, never over MCP, and
+     * {@code null} to a lecteur ({@code LecteurTokenMask}).
      */
     public record AnimateurNomme(
             String animateurId,

@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.espace.JourJService;
 import io.quarkus.jackson.ObjectMapperCustomizer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -22,6 +23,9 @@ import java.util.List;
  * plan, the snapshots, a job's result, and the PDF rendered from what the lecteur sends back, which then
  * carries no espace link. The key stays, so the JSON contract does not move.
  *
+ * <p>The animateur's phone number goes the same way, on the fiche and on the roster Aujourd'hui names: it is
+ * the administrator's and the organiser's to read, no one else's.</p>
+ *
  * <p>At the serialiser rather than in each view: a new route that returns an animateur is covered without
  * anybody remembering. Off a request ({@link EditionContext#callerReadsOnly}) nothing is masked, so a job,
  * a snapshot or a solve exchange keeps the token.</p>
@@ -31,6 +35,8 @@ import java.util.List;
 public class LecteurTokenMask implements ObjectMapperCustomizer {
 
     static final String PROPERTY = "accessToken";
+
+    static final String TELEPHONE = "telephone";
 
     private final EditionContext editionContext;
 
@@ -46,12 +52,17 @@ public class LecteurTokenMask implements ObjectMapperCustomizer {
                     @Override
                     public List<BeanPropertyWriter> changeProperties(
                             SerializationConfig config, BeanDescription description, List<BeanPropertyWriter> writers) {
-                        if (!Animateur.class.isAssignableFrom(description.getBeanClass())) {
+                        Class<?> type = description.getBeanClass();
+                        boolean animateur = Animateur.class.isAssignableFrom(type);
+                        if (!animateur && type != JourJService.AnimateurNomme.class) {
                             return writers;
                         }
                         // In place: Jackson filters this list afterwards (a mix-in's include list), so it stays
                         // mutable.
-                        writers.replaceAll(w -> PROPERTY.equals(w.getName()) ? new Masked(w) : w);
+                        writers.replaceAll(
+                                w -> TELEPHONE.equals(w.getName()) || animateur && PROPERTY.equals(w.getName())
+                                        ? new Masked(w)
+                                        : w);
                         return writers;
                     }
                 }));

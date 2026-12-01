@@ -26,7 +26,7 @@ L'écran montre des noms à quiconque passe devant : qui tient quel stand, maint
 
 ## Le numéro de téléphone
 
-Facultatif, saisi sur la fiche ou importé d'une colonne du fichier d'animateurs, il sert à appeler un remplaçant le jour J. Il s'affiche sur la fiche et sur l'écran Aujourd'hui (session d'administration), et **nulle part ailleurs** : ni affichage mural, ni planning PDF, flux ICS ou CSV de référentiel, ni MCP (le test de confidentialité MCP refuse toute vue qui le porterait). Il voyage avec la fiche là où elle voyage entière : export SQL, sauvegardes et scénario YAML de l'édition, à traiter avec les égards d'un dump.
+Facultatif, saisi sur la fiche ou importé d'une colonne du fichier d'animateurs, il sert à appeler un remplaçant le jour J. Il s'affiche à l'administrateur et à l'organisateur seulement, sur la fiche, le panneau d'un siège, l'écran Aujourd'hui et les lignes à appeler de Diffuser ; le compte en lecture seule et la clé lecteur le reçoivent vide dans toute réponse (le balayage du droit lecteur refuse un numéro connu dans chacune). **Nulle part ailleurs** : ni affichage mural, ni planning PDF, flux ICS ou CSV de référentiel, ni MCP (le test de confidentialité MCP refuse toute vue qui le porterait). Il voyage avec la fiche là où elle voyage entière : export SQL, sauvegardes et scénario YAML de l'édition, à traiter avec les égards d'un dump.
 
 ## Les sauvegardes, l'export SQL et l'archive de fin d'événement
 
