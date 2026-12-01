@@ -4,7 +4,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
-import { Compte, NouveauCompte, NouvelleHabilitation } from '../models';
+import { Compte, NouveauCompte, NouvelleHabilitation, ResultatResponsables } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class ComptesApi {
@@ -64,5 +64,15 @@ export class ComptesApi {
     return this.api.deleteReturning<Compte>(
       `/api/comptes/${encodeURIComponent(compteId)}/habilitations/${encodeURIComponent(habilitationId)}`,
     );
+  }
+
+  /** Reads a pasted list « address ; stands » against the accounts and stands: writes nothing. */
+  previewResponsables(texte: string): Promise<ResultatResponsables> {
+    return this.api.post<ResultatResponsables>('/api/comptes/responsables/apercu', { texte });
+  }
+
+  /** Does the list line by line: the accounts, the rights, the invitations. */
+  inviteResponsables(texte: string): Promise<ResultatResponsables> {
+    return this.api.post<ResultatResponsables>('/api/comptes/responsables', { texte });
   }
 }

@@ -215,6 +215,16 @@
   flex-basis: 100%;
 }
 
+/* Bulk invitation: the pasted list takes the card's width, each previewed line stands apart. */
+.comptes-lot mat-form-field {
+  flex-basis: 100%;
+}
+
+.comptes-lot .comptes-liste > li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
 .comptes-octroi-aide {
   flex-basis: 100%;
   margin: 0;

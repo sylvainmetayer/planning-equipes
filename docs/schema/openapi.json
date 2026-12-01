@@ -7901,6 +7901,46 @@
         },
         "required" : [ "standId", "regles", "exceptions", "effectifMin", "effectifMax", "compacte", "raison" ]
       },
+      "LigneResponsable" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "stands" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "standsAjoutes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "compteACreer" : {
+            "type" : "boolean"
+          },
+          "droitExistant" : {
+            "type" : "boolean"
+          },
+          "droitAAccorder" : {
+            "type" : "boolean"
+          },
+          "invitationAEnvoyer" : {
+            "type" : "boolean"
+          },
+          "refus" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "numero", "email", "stands", "standsAjoutes", "compteACreer", "droitExistant", "droitAAccorder", "invitationAEnvoyer", "refus" ]
+      },
       "LigneStand" : {
         "type" : "object",
         "properties" : {
@@ -8034,6 +8074,14 @@
           }
         },
         "required" : [ "typologie", "label", "polyvalent", "maxCreneauxParAnimateur", "description", "animateursAffectes", "animateursCompetents", "competentsJamaisAffectes", "affectesSansCompetence", "heures", "postes", "heuresParJour" ]
+      },
+      "ListeResponsables" : {
+        "type" : "object",
+        "properties" : {
+          "texte" : {
+            "type" : "string"
+          }
+        }
       },
       "LocalDate" : {
         "type" : "string",
@@ -11341,6 +11389,21 @@
       "ResultatLigne" : {
         "type" : "string",
         "enum" : [ "WRITTEN", "STALE", "REJECTED" ]
+      },
+      "ResultatResponsables" : {
+        "type" : "object",
+        "properties" : {
+          "applique" : {
+            "type" : "boolean"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneResponsable"
+            }
+          }
+        },
+        "required" : [ "applique", "lignes" ]
       },
       "RetraitDates" : {
         "required" : [ "dates" ],
@@ -15155,6 +15218,86 @@
           }
         },
         "summary" : "Create",
+        "tags" : [ "Compte Resource" ],
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    },
+    "/api/comptes/responsables" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ListeResponsables"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatResponsables"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Invite Responsables",
+        "tags" : [ "Compte Resource" ],
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    },
+    "/api/comptes/responsables/apercu" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ListeResponsables"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatResponsables"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Preview Responsables",
         "tags" : [ "Compte Resource" ],
         "security" : [ {
           "SecurityScheme" : [ "admin" ]
