@@ -152,6 +152,16 @@
   margin: 1.5rem 0;
 }
 
+/* The outlined labels rise above their boxes: room under the sentence before them. */
+.staffing-what-if .staffing-verification-actions {
+  margin-top: 1rem;
+}
+
+/* A hypothesis or a stand name reads whole rather than cut by the default field width. */
+.staffing-what-if .mat-mdc-form-field-infix {
+  width: 16rem;
+}
+
 .staffing-what-if-ecart {
   color: var(--mat-sys-on-surface-variant);
 }
