@@ -276,6 +276,12 @@
   padding: 0;
 }
 
+/* The shared row is sized for a <button> (border-box); as an <li> its padding
+   would push its separator past the card. */
+.fil-liste > .notification-item {
+  box-sizing: border-box;
+}
+
 .fil-gravite {
   font: var(--mat-sys-label-medium);
   color: var(--mat-sys-on-surface-variant);
