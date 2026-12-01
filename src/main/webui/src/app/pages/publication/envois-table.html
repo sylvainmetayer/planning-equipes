@@ -45,9 +45,10 @@
       <mat-button-toggle value="differes" i18n="@@diffuser.filtre.differes">Différés · {{ comptes().differes }}</mat-button-toggle>
     </mat-button-toggle-group>
     @if (jours().length > 0 || jour()) {
-      <mat-form-field class="diffuser-jour" subscriptSizing="dynamic">
+      <!-- Outlined like the page's other fields; « tous les jours » shown while no day is chosen, never an empty box. -->
+      <mat-form-field class="diffuser-jour" appearance="outline" floatLabel="always" subscriptSizing="dynamic">
         <mat-label i18n="@@diffuser.jour.label">Ce qui change le</mat-label>
-        <mat-select [value]="jour()" (selectionChange)="chooseDay($event.value)">
+        <mat-select [value]="jour()" (selectionChange)="chooseDay($event.value)" placeholder="tous les jours" i18n-placeholder="@@diffuser.jour.tous">
           <mat-option [value]="null" i18n="@@diffuser.jour.tous">tous les jours</mat-option>
           @for (candidat of jours(); track candidat) {
             <mat-option [value]="candidat">{{ dayLabel(candidat) }}</mat-option>
