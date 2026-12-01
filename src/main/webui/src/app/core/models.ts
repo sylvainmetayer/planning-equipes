@@ -2985,6 +2985,28 @@ export interface NouveauCompte {
   invite?: boolean | null;
 }
 
+/** One line of a pasted list of responsables de stand, read (preview) or done (answer of the apply). */
+export interface LigneResponsable {
+  numero: number;
+  email: string | null;
+  stands: string[];
+  /** The stands the person does not hold yet, which the line adds. */
+  standsAjoutes: string[];
+  compteACreer: boolean;
+  /** Already responsable de stand in the edition: the stands are added to theirs. */
+  droitExistant: boolean;
+  /** False for a line with nothing to do (every stand already granted). */
+  droitAAccorder: boolean;
+  invitationAEnvoyer: boolean;
+  refus: string | null;
+}
+
+/** Answer of `POST /api/comptes/responsables[/apercu]`; `applique` is false for a preview. */
+export interface ResultatResponsables {
+  applique: boolean;
+  lignes: LigneResponsable[];
+}
+
 /**
  * Answer of `POST /api/auth/connexion`, the password step of a local sign-in:
  * the one-time challenge the form post exchanges, with the code that went by

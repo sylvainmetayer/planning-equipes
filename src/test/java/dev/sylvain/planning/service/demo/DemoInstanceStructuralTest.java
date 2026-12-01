@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.backup.BackupService;
+import dev.sylvain.planning.service.compte.BulkResponsablesService;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.CompteTotpService;
@@ -26,6 +27,7 @@ class DemoInstanceStructuralTest {
     private static final List<Class<?>> GUARDED = List.of(
             CompteService.class,
             CompteAccesService.class,
+            BulkResponsablesService.class,
             CompteTotpService.class,
             McpKeyService.class,
             ApiKeyService.class,

@@ -23,6 +23,7 @@ import { errorMessage } from '../../core/error-message';
 import { Compte, Habilitation, RoleHabilitation } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { SessionStore } from '../../core/session.store';
+import { ResponsablesBatch } from './responsables-batch';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import {
   ROLES,
@@ -55,6 +56,7 @@ const ALL_EDITIONS = '*';
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    ResponsablesBatch,
   ],
   templateUrl: './comptes-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,6 +130,11 @@ export class ComptesCard implements OnInit {
   protected own(compte: Compte): boolean {
     const id = this.session.statut()?.compteId;
     return !!id && id === compte.id;
+  }
+
+  /** The lot made accounts and rights: the list is read again. */
+  protected reload(): void {
+    void this.load();
   }
 
   protected async add(): Promise<void> {

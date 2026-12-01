@@ -35,6 +35,7 @@ api.BrandingResource$BrandingView.mascotUrl
 api.BrandingResource$BrandingView.organisation
 api.BrandingResource$BrandingView.productName
 api.BrandingResource$BrandingView.supportEmail
+api.CompteResource$ListeResponsables.texte
 api.CompteResource$NouveauCompte.email
 api.CompteResource$NouveauCompte.invite
 api.CompteResource$NouveauCompte.nom
@@ -1239,6 +1240,17 @@ service.backup.BackupState.manualRunning
 service.backup.BackupState.nextRun
 service.backup.BackupState.retention
 service.backup.BackupState.zone
+service.compte.BulkResponsablesService$LigneResponsable.compteACreer
+service.compte.BulkResponsablesService$LigneResponsable.droitAAccorder
+service.compte.BulkResponsablesService$LigneResponsable.droitExistant
+service.compte.BulkResponsablesService$LigneResponsable.email
+service.compte.BulkResponsablesService$LigneResponsable.invitationAEnvoyer
+service.compte.BulkResponsablesService$LigneResponsable.numero
+service.compte.BulkResponsablesService$LigneResponsable.refus
+service.compte.BulkResponsablesService$LigneResponsable.stands
+service.compte.BulkResponsablesService$LigneResponsable.standsAjoutes
+service.compte.BulkResponsablesService$ResultatResponsables.applique
+service.compte.BulkResponsablesService$ResultatResponsables.lignes
 service.compte.Compte.creeLe
 service.compte.Compte.derniereConnexionLe
 service.compte.Compte.desactiveLe

@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.compte.BulkResponsablesService;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
@@ -42,6 +43,7 @@ public class CompteResource {
     private final CompteService comptes;
     private final CompteAccesService acces;
     private final CompteTotpService totp;
+    private final BulkResponsablesService bulk;
     private final RecentAuthentication recent;
     private final SecurityIdentity identity;
 
@@ -50,11 +52,13 @@ public class CompteResource {
             CompteService comptes,
             CompteAccesService acces,
             CompteTotpService totp,
+            BulkResponsablesService bulk,
             RecentAuthentication recent,
             SecurityIdentity identity) {
         this.comptes = comptes;
         this.acces = acces;
         this.totp = totp;
+        this.bulk = bulk;
         this.recent = recent;
         this.identity = identity;
     }
@@ -149,12 +153,29 @@ public class CompteResource {
                         habilitation.standIds());
     }
 
+    /** Reads a pasted list of responsables against the accounts and stands as they are: writes nothing. */
+    @POST
+    @Path("/responsables/apercu")
+    public BulkResponsablesService.ResultatResponsables previewResponsables(ListeResponsables liste) {
+        return bulk.preview(liste == null ? null : liste.texte());
+    }
+
+    /** Does what the preview showed, line by line: a refused line does not stop the others. */
+    @POST
+    @Path("/responsables")
+    public BulkResponsablesService.ResultatResponsables inviteResponsables(ListeResponsables liste) {
+        return bulk.apply(liste == null ? null : liste.texte());
+    }
+
     /** Withdraws a right: it stays in the list, dated, and opens nothing any more. */
     @DELETE
     @Path("/{id}/habilitations/{habilitationId}")
     public Compte withdraw(@PathParam("id") String id, @PathParam("habilitationId") String habilitationId) {
         return comptes.withdraw(id, habilitationId);
     }
+
+    /** @param texte one « address ; stand, stand » per line */
+    public record ListeResponsables(String texte) {}
 
     public record NouveauCompte(
             String email,

@@ -26,6 +26,7 @@ dev/sylvain/planning/api/AuthentificationAdminTest.java
 dev/sylvain/planning/api/AvertissementsEcritureTest.java
 dev/sylvain/planning/api/BrandingConfigureeResourceTest.java
 dev/sylvain/planning/api/BrandingResourceTest.java
+dev/sylvain/planning/api/BulkResponsablesTest.java
 dev/sylvain/planning/api/CarpoolFlowTest.java
 dev/sylvain/planning/api/ChangementsJourneeResourceTest.java
 dev/sylvain/planning/api/CodeRequestLimiterTest.java

@@ -203,6 +203,7 @@ public final class CatalogueActions {
     private static final String SESSION_ESPACE_OUVERTE = "SESSION_ESPACE_OUVERTE";
     private static final String DECONNEXION = "DECONNEXION";
     private static final String COMPTE_CREE = "COMPTE_CREE";
+    private static final String RESPONSABLES_INVITES = "RESPONSABLES_INVITES";
     private static final String COMPTE_DESACTIVE = "COMPTE_DESACTIVE";
     private static final String COMPTE_REACTIVE = "COMPTE_REACTIVE";
     private static final String COMPTE_INVITE = "COMPTE_INVITE";
@@ -519,6 +520,8 @@ public final class CatalogueActions {
         // Accounts and rights are instance-wide; they are filed under the
         // edition the administrator was working in, like the logout above.
         action(COMPTE_CREE, "Compte créé", Entite.PARAMETRES);
+        // The lot itself; each account it creates, grants or invites also has its own line, as by hand.
+        action(RESPONSABLES_INVITES, "Responsables de stand invités en lot", Entite.PARAMETRES);
         action(COMPTE_DESACTIVE, "Compte désactivé", Entite.PARAMETRES);
         action(COMPTE_REACTIVE, "Compte réactivé", Entite.PARAMETRES);
         action(COMPTE_INVITE, "Invitation à choisir un mot de passe envoyée", Entite.PARAMETRES);
@@ -735,6 +738,7 @@ public final class CatalogueActions {
         route("CompteTotpResource#disable", TOTP_DESACTIVE);
         route("CompteTotpResource#regenerateBackupCodes", TOTP_CODES_SECOURS_GENERES);
         route("CompteResource#invite", COMPTE_INVITE);
+        route("CompteResource#inviteResponsables", RESPONSABLES_INVITES);
         route("CompteResource#reset", COMPTE_REINITIALISE);
         route("CompteResource#grant", HABILITATION_ACCORDEE);
         route("CompteResource#withdraw", HABILITATION_RETIREE);
@@ -899,6 +903,7 @@ public final class CatalogueActions {
                 "CompteTotpResource#begin",
                 "draws a secret and a QR code to show, keeps nothing: the activation that follows is the action");
         untracked("AnimateurResource#analyseCsvAnimateurs", ANALYSE_FICHIER);
+        untracked("CompteResource#previewResponsables", "aperçu d'une liste de responsables, n'écrit rien");
         untracked(
                 "ResponsableResource#affichette",
                 "The responsable's own sheet: what their screen already shows them, to the same person, "
