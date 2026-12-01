@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.backup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -92,6 +93,18 @@ class PgDumpTest {
         assertThatThrownBy(() -> dump.dumpTo(new ByteArrayOutputStream()))
                 .isInstanceOf(IOException.class)
                 .hasMessageContaining("did not finish");
+    }
+
+    /** A dump that says nothing and never ends: the output read must not hold the timeout back. */
+    @Test
+    void stopsASilentFileDumpAtItsTimeout() throws IOException {
+        PgDump dump = with("exec sleep 30", Duration.ofMillis(300));
+
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(10),
+                () -> assertThatThrownBy(() -> dump.dumpTo(directory.resolve("out.dump")))
+                        .isInstanceOf(IOException.class)
+                        .hasMessageContaining("did not finish"));
     }
 
     @Test
