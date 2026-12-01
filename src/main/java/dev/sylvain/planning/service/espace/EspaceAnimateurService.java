@@ -386,6 +386,7 @@ public class EspaceAnimateurService {
      */
     public record StandClosureEspaceView(
             LocalDate date,
+            String standId,
             String standName,
             LocalTime since,
             @Schema(nullable = true) String reason) {}
@@ -588,7 +589,11 @@ public class EspaceAnimateurService {
                 .filter(poste -> poste.date() != null && byId.containsKey(poste.standId()))
                 .map(poste -> StandClosureService.closureOf(byId.get(poste.standId()), poste.date())
                         .map(closure -> new StandClosureEspaceView(
-                                poste.date(), closure.standName(), closure.since(), closure.reason())))
+                                poste.date(),
+                                closure.standId(),
+                                closure.standName(),
+                                closure.since(),
+                                closure.reason())))
                 .flatMap(java.util.Optional::stream)
                 .distinct()
                 .sorted(Comparator.comparing(StandClosureEspaceView::date)

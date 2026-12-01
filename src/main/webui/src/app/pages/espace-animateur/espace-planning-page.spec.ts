@@ -724,6 +724,36 @@ describe("EspacePlanningPage — la page pendant l'événement", () => {
     ).toBeTruthy();
   });
 
+  // The published plan still carries a seat a closure took away: the card says so and offers nothing.
+  it('says a closed stand on its seat and offers no report of any kind on it', async () => {
+    await rendre(
+      new Date(2026, 6, 10, 8, 0),
+      view({
+        postes: [
+          poste(),
+          poste({ creneauId: 2, standId: 'stand-2', heureDebut: '14:00', heureFin: '16:00' }),
+        ],
+        signalementsActifs: true,
+        closures: [
+          {
+            date: '2026-07-10',
+            standId: 'stand-1',
+            standName: 'Stand un',
+            since: '09:00:00',
+            reason: 'Orage',
+          },
+        ],
+      }),
+    );
+
+    expect(racine().querySelector('.espace-poste-ferme')?.textContent).toContain(
+      'Stand fermé depuis 09 h 00 — Orage',
+    );
+    // Only the open seat keeps its gesture; the day's button needs two seats still reportable.
+    expect(racine().querySelectorAll('.espace-poste-signaler').length).toBe(1);
+    expect(racine().querySelector('.espace-signaler')).toBeNull();
+  });
+
   it('offers neither button when the edition has the gesture switched off', async () => {
     await rendre(
       new Date(2026, 6, 10, 8, 0),
