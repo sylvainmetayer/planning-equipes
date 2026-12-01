@@ -12,12 +12,12 @@ import { RouterLink } from '@angular/router';
 import { AnimateursApi } from '../../core/api/animateurs-api';
 import { ApiError } from '../../core/api.service';
 import { errorPrefix } from '../../core/error-message';
-import { PlacementEmptyReason } from '../../core/models';
+import { HardMediumSoftScore, PlacementEmptyReason } from '../../core/models';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { labelOf, standNames } from '../../core/reference-labels';
 import { errorText } from '../../core/resource-state';
-import { formatDeltaScore } from '../../core/score-format';
 import { formatDuration, formatHeure } from '../../core/time-of-day';
+import { scoreEffect } from '../../shared/siege-panel/seat';
 import { StatusMessage } from '../../shared/status-message';
 
 /**
@@ -126,8 +126,9 @@ export class AnimateurPlacements {
     return start && end ? `${formatHeure(start)}–${formatHeure(end)}` : '';
   }
 
-  protected gain(delta: Parameters<typeof formatDeltaScore>[0]): string {
-    return formatDeltaScore(delta);
+  /** Said as the Siège panel says a candidate's effect, never as raw score levels. */
+  protected gain(delta: HardMediumSoftScore): string {
+    return scoreEffect(delta);
   }
 
   protected duration(minutes: number): string {

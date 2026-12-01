@@ -505,13 +505,16 @@ export class AnimateurFichePage implements OnInit {
   ngOnInit(): void {
     // The game categories name the appreciations, the roster orders
     // « précédent / suivant » — the minors on the edition's first day, read
-    // from its timeslots: read once if no page has yet.
+    // from its timeslots, « Où la placer » names the stands: read once if no page has yet.
     if (
       this.store.typologies().length === 0 ||
       this.store.animateurs().length === 0 ||
-      this.store.creneaux().length === 0
+      this.store.creneaux().length === 0 ||
+      this.store.stands().length === 0
     ) {
-      void this.store.reload(['typologies', 'animateurs', 'creneaux']).catch(() => undefined);
+      void this.store
+        .reload(['typologies', 'animateurs', 'creneaux', 'stands'])
+        .catch(() => undefined);
     }
     if (needsConfirmations(this.rosterView)) {
       void this.loadRosterConfirmations();
