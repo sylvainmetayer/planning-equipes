@@ -202,6 +202,7 @@ dev/sylvain/planning/service/demo/DemoInstanceGuardTest.java
 dev/sylvain/planning/service/edition/EditionDuplicationStructurelleTest.java
 dev/sylvain/planning/service/edition/PhaseMigrationTest.java
 dev/sylvain/planning/service/espace/CarpoolArchiveMigrationTest.java
+dev/sylvain/planning/service/espace/StandClosureTest.java
 dev/sylvain/planning/service/export/DatabaseDumpCoverageTest.java
 dev/sylvain/planning/service/mcp/McpKeyServiceTest.java
 dev/sylvain/planning/service/notification/AlerteEchangeJobTest.java

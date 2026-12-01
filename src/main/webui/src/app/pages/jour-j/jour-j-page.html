@@ -386,6 +386,88 @@
   </mat-card>
 }
 
+@if (etat() && !jourDemande()) {
+  <!-- Un orage, une panne : un geste du jour, à part de la consigne (qui vise tous les stands et un jour à venir). -->
+  <mat-card appearance="outlined" class="page-card" id="aujourdhui-fermer">
+    <mat-card-header>
+      <h2 mat-card-title i18n="@@aujourdhui.fermer.titre">Fermer des stands maintenant</h2>
+      <mat-card-subtitle i18n="@@aujourdhui.fermer.description">
+        Orage, panne : les stands choisis ferment maintenant, jusqu'à la fin de la journée. Leurs sièges à venir disparaissent du planning ; le créneau en cours est coupé à l'heure.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (fermetures().length > 0) {
+        <h3 i18n="@@aujourdhui.fermer.deja">Fermés pour la suite de la journée</h3>
+        <ul class="jour-j-liste">
+          @for (fermeture of fermetures(); track fermeture.standId) {
+            <li class="jour-j-poste">
+              <div class="jour-j-personne-identite">
+                <span class="jour-j-nom">{{ fermeture.standName }}</span>
+                <span class="jour-j-detail" i18n="@@aujourdhui.fermer.depuis">depuis {{ fermeture.since }}</span>
+                @if (fermeture.reason) {
+                  <span class="jour-j-raison">{{ fermeture.reason }}</span>
+                }
+              </div>
+              <button matButton type="button" class="write-action" [disabled]="editingLocked()" (click)="rouvrir(fermeture)">
+                <mat-icon>lock_open</mat-icon>
+                <ng-container i18n="@@aujourdhui.fermer.rouvrir">Rouvrir</ng-container>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <fieldset class="aujourdhui-fermer-stands">
+        <legend i18n="@@aujourdhui.fermer.stands">Stands à fermer</legend>
+        @for (stand of standsFermables(); track stand.id) {
+          <mat-checkbox
+            name="fermer-stand"
+            [checked]="standsCoches().has(stand.id)"
+            (change)="cocher(stand.id, $event.checked)"
+          >{{ stand.nom }}</mat-checkbox>
+        }
+      </fieldset>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n="@@aujourdhui.fermer.motif">Raison de la fermeture</mat-label>
+        <input matInput type="text" maxlength="255" [ngModel]="raisonFermeture()" (ngModelChange)="raisonFermeture.set($event)" name="raison-fermeture" />
+      </mat-form-field>
+      <app-status-message [text]="closureRequired.message() ?? ''" tone="error" />
+      <div class="jour-j-confirmation-actions">
+        <button matButton="filled" type="button" class="write-action" [disabled]="editingLocked() || closureInProgress()" (click)="fermerMaintenant()">
+          <mat-icon>storefront</mat-icon>
+          <ng-container i18n="@@aujourdhui.fermer.envoyer">Fermer maintenant</ng-container>
+        </button>
+      </div>
+
+      @if (liberes(); as issue) {
+        <h3 i18n="@@aujourdhui.fermer.liberes.titre">Libérés par la fermeture</h3>
+        @if (issue.freed.length === 0) {
+          <p class="jour-j-vide" i18n="@@aujourdhui.fermer.liberes.personne">Personne n'était attendu sur ces stands pour la suite de la journée.</p>
+        } @else {
+          <p class="jour-j-detail" i18n="@@aujourdhui.fermer.liberes.aide">Ils restent libres : placez-les à la main, avec les outils habituels.</p>
+          <ul class="jour-j-liste">
+            @for (personne of issue.freed; track personne.animateurId) {
+              <li class="jour-j-personne">
+                <div class="jour-j-personne-identite">
+                  <a class="jour-j-nom" [routerLink]="['/animateurs', personne.animateurId]">{{ personne.displayName }}</a>
+                  <span class="jour-j-detail">{{ personne.standNames.join(', ') }}</span>
+                  @if (personne.phone; as tel) {
+                    @if (telHref(tel); as appel) {
+                      <a class="jour-j-detail" [href]="appel">{{ tel }}</a>
+                    } @else {
+                      <span class="jour-j-detail">{{ tel }}</span>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+}
+
 <!-- Less urgent on the day: below the work. -->
 @if (etat()) {
   <div class="aujourdhui-actions">

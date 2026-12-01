@@ -4981,6 +4981,48 @@ export interface AbsenceMarquee {
   postesLiberes: PosteAPourvoir[];
 }
 
+/** A stand closed from the screen for the rest of today (« Fermer maintenant »). */
+export interface StandClosure {
+  standId: string;
+  standName: string;
+  /** The minute it closed at, `HH:mm`. */
+  since: string;
+  /** What the organisation typed; `null` for a closure written by hand elsewhere. */
+  reason: string | null;
+}
+
+/** What closing one stand did to its seats. */
+export interface ClosedStand {
+  standId: string;
+  standName: string;
+  /** Seats that left the plan: the ones ahead, and an empty one under way. */
+  seatsRemoved: number;
+  /** Held seats under way, cut at the minute: what was held stays held. */
+  seatsCut: number;
+}
+
+/** Somebody a closure freed: still free, to be placed by hand. */
+export interface FreedPerson {
+  animateurId: string;
+  displayName: string;
+  phone: string | null;
+  standNames: string[];
+}
+
+/** The answer of « Fermer maintenant ». */
+export interface ClosureOutcome {
+  date: string;
+  since: string;
+  stands: ClosedStand[];
+  freed: FreedPerson[];
+}
+
+/** What « Fermer maintenant » sends. */
+export interface ClosureRequest {
+  standIds: string[];
+  reason: string;
+}
+
 /* ----------------------- Tabular import of animateurs ---------------------- */
 
 /**

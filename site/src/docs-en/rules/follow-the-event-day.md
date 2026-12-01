@@ -28,6 +28,16 @@ If the first candidates evaluated do not fit, "Search further" continues until i
 
 "Notify the N people" publishes the plan, each espace showing the new version, and sends the e-mail only to the people concerned; the others remain to be notified at the next publication. A staff member can also report their absence from their espace ([The staff espace](espace-animateur.md#je-ne-pourrai-pas-venir)): you see it in the counters, confirm the absence and replace, or dismiss the report. An announced late arrival ("I will arrive late", with an approximate duration) has its own counter and a line in the same list: nothing is replaced, you are warned by e-mail, decide what follows and file it once read.
 
+### Close stands now
+
+A storm, a breakdown: "Close stands now", on *Today*, closes the stands you tick at the current time, until the end of the day, with a reason you write. It is a gesture of the day itself, apart from the consigne, which targets every stand and a coming date.
+
+- The upcoming seats of these stands disappear from the planning, and the current timeslot is cut at the current time: what was held stays in the holders' names, as for an absence.
+- The people the closure frees stay free: they are listed under "Freed by the closure", with their phone number, and you place them by hand with the usual tools. Nothing is placed automatically.
+- "Reopen" puts the stand back in service for the rest of the day, without giving the seats back: the next solve, or a manual assignment, fills them.
+- The gesture is refused while a solve is running, and when a seat to close is locked — a frozen day included: unlock first. It asks for a confirmation, since the removed seats do not come back.
+- In *Realised vs planned*, these seats are removed seats, not absences.
+
 ## Show the day on a television
 
 The **wall display** is a screen for the control-room TV, readable from three metres. It shows the day's open stands grouped by location, the current and the next shift, the seats empty since this morning in red ("new") and the gaps already known faded, closed stands on a single line, and at the bottom what is new: the shift starting within half an hour with an empty seat, the break with no relay within the hour and the day's consigne (the same computation as the Today screen). Under the clock, one line reads from afar: "46 on post · 2 empty seats", or "Every seat is held"; a tile with an empty seat is framed, titled "1 empty seat" and moves to the front. Before the opening and between two shifts, it shows the team of the next shift ("At 10:00"); after the last one, "Day over" and the next day. It updates every minute, keeps its last state if it loses the network — greyed, with the hour of the data, beyond three minutes — and rotates its pages when everything does not fit; it reloads itself after an update of the application. It only says "may differ from the schedule sent" when that is the case, with the number of people.

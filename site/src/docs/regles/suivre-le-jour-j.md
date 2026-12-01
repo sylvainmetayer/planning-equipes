@@ -25,6 +25,16 @@ Si les premiers candidats évalués ne conviennent pas, « Chercher plus loin »
 
 « Prévenir les N personnes » publie le plan, chaque espace montrant la nouvelle version, et n'envoie le courriel qu'aux personnes concernées ; les autres restent à prévenir à la publication suivante. Un animateur peut aussi signaler son absence depuis son espace ([L'espace des animateurs](espace-animateur.md#je-ne-pourrai-pas-venir)) : vous le voyez dans les compteurs, constatez l'absence et remplacez, ou classez le signalement. Un retard annoncé (« J'arriverai en retard », avec une durée approximative) a son propre compteur et sa ligne dans la même liste : rien n'est remplacé, vous êtes prévenu par e-mail, décidez de la suite et le classez une fois lu.
 
+### Fermer des stands maintenant
+
+Un orage, une panne : « Fermer des stands maintenant », sur *Aujourd'hui*, ferme les stands que vous cochez à l'heure qu'il est, jusqu'à la fin de la journée, avec une raison que vous écrivez. C'est un geste du jour même, à part de la consigne, qui vise tous les stands et une date à venir.
+
+- Les sièges à venir de ces stands disparaissent du planning, et le créneau en cours est coupé à l'heure : ce qui a été tenu reste au nom de ses titulaires, comme pour une absence.
+- Les personnes que la fermeture libère restent libres : elles sont listées sous « Libérés par la fermeture », avec leur numéro de téléphone, et vous les replacez à la main avec les outils habituels. Rien n'est placé automatiquement.
+- « Rouvrir » remet le stand en service pour la suite de la journée, sans rendre les sièges : le prochain calcul, ou une affectation à la main, les pourvoit.
+- Le geste est refusé tant qu'un calcul est en cours, et quand un siège à fermer est verrouillé — journée figée comprise : déverrouillez d'abord. Il demande une confirmation, puisque les sièges retirés ne reviennent pas.
+- Dans *Réalisé vs planifié*, ces sièges sont des sièges retirés, pas des absences.
+
 ## Afficher la journée sur un téléviseur
 
 L'**affichage mural** est un écran pour la TV de la salle de contrôle, lisible à trois mètres. Il montre les stands ouverts du jour regroupés par lieu, la vacation en cours et la suivante, les sièges libres depuis ce matin en rouge (« nouvelles ») et les trous déjà connus estompés, les stands fermés sur une seule ligne, et en bas ce qui est nouveau : la vacation qui commence dans la demi-heure avec un siège vide, la pause sans relais dans l'heure et la consigne du jour (le même calcul que l'écran Aujourd'hui). Sous l'horloge, une ligne se lit de loin : « 46 en poste · 2 sièges libres », ou « Tout est pourvu » ; une tuile qui a un siège libre est encadrée, titrée « 1 siège libre » et passe en tête. Avant l'ouverture et entre deux vacations, il montre l'équipe de la prochaine vacation (« À 10:00 ») ; après la dernière, « Journée terminée » et le jour suivant. Il se met à jour chaque minute, garde son dernier état s'il perd le réseau — grisé, avec l'heure des données, au-delà de trois minutes — et tourne ses pages quand tout ne tient pas ; il se recharge seul après une mise à jour de l'application. Il ne dit « peut différer du planning envoyé » que lorsque c'est le cas, avec le nombre de personnes.

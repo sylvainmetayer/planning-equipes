@@ -15,6 +15,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -26,12 +27,16 @@ import { focusApresSuppression } from '../../core/focus-apres-suppression';
 import { resumePublication } from '../../core/publication';
 import { telHref } from '../../core/tel-href';
 import { JourJService } from '../../core/jour-j.service';
+import { ReferenceDataStore } from '../../core/reference-data.store';
+import { RequiredFields } from '../../core/required-fields';
 import {
   AbsenceJourJ,
+  ClosureOutcome,
   EtatJourJ,
   PosteAPourvoir,
   SuggestionsReparation,
   SignalementJourJ,
+  StandClosure,
 } from '../../core/models';
 import { lateLabel, motifLabel } from '../../core/signalement-wording';
 import { NotificationService } from '../../core/notification.service';
@@ -104,6 +109,7 @@ interface Trou extends PosteAPourvoir {
     RouterLink,
     MatButtonModule,
     MatCardModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -246,6 +252,112 @@ export class JourJPage implements OnInit {
     })),
   );
 
+  /* ----------------------- « Fermer maintenant » ------------------------- */
+
+  private readonly referenceData = inject(ReferenceDataStore);
+  /** Stands closed from here for the rest of today, read with the day. */
+  protected readonly fermetures = signal<StandClosure[]>([]);
+  /** The stands ticked for the next closure. */
+  protected readonly standsCoches = signal<ReadonlySet<string>>(new Set());
+  protected readonly raisonFermeture = signal('');
+  protected readonly closureInProgress = signal(false);
+  /** Who the last closure freed: kept on screen until the next one, to be called and placed. */
+  protected readonly liberes = signal<ClosureOutcome | null>(null);
+  /** The stands still open for the rest of the day, by name. */
+  protected readonly standsFermables = computed(() => {
+    const fermes = new Set(this.fermetures().map((fermeture) => fermeture.standId));
+    return this.referenceData
+      .stands()
+      .filter((stand) => !fermes.has(stand.id))
+      .map((stand) => ({ id: stand.id, nom: stand.nom }))
+      .sort((a, b) => a.nom.localeCompare(b.nom));
+  });
+  protected readonly closureRequired = new RequiredFields(() => [
+    {
+      libelle: $localize`:@@aujourdhui.fermer.stands:Stands à fermer`,
+      manquant: this.standsCoches().size === 0,
+      nom: 'fermer-stand',
+    },
+    {
+      libelle: $localize`:@@aujourdhui.fermer.motif:Raison de la fermeture`,
+      manquant: this.raisonFermeture().trim() === '',
+      nom: 'raison-fermeture',
+    },
+  ]);
+
+  protected cocher(standId: string, coche: boolean): void {
+    this.standsCoches.update((courant) => {
+      const suivant = new Set(courant);
+      if (coche) {
+        suivant.add(standId);
+      } else {
+        suivant.delete(standId);
+      }
+      return suivant;
+    });
+  }
+
+  /**
+   * Closes the ticked stands from now. Confirmed first: the seats ahead leave
+   * the plan and reopening a stand does not give them back.
+   */
+  protected async fermerMaintenant(): Promise<void> {
+    if (!this.closureRequired.check()) {
+      return;
+    }
+    const standIds = [...this.standsCoches()];
+    const ok = await this.confirm.ask({
+      title: $localize`:@@aujourdhui.fermer.confirmationTitre:Fermer ${standIds.length}:count: stand(s) maintenant ?`,
+      message: $localize`:@@aujourdhui.fermer.confirmation:Les sièges à venir de ces stands disparaissent du planning, et rouvrir un stand ne les rend pas. Le créneau en cours est coupé à l'heure ; ce qui a été tenu reste au nom de ses titulaires.`,
+      confirmLabel: $localize`:@@aujourdhui.fermer.envoyer:Fermer maintenant`,
+    });
+    if (!ok) {
+      return;
+    }
+    this.closureInProgress.set(true);
+    try {
+      const issue = await this.jourJ.fermer(standIds, this.raisonFermeture());
+      const retires = issue.stands.reduce((somme, stand) => somme + stand.seatsRemoved, 0);
+      const coupes = issue.stands.reduce((somme, stand) => somme + stand.seatsCut, 0);
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.fermer.fait:${issue.stands.length}:count: stand(s) fermé(s) à ${issue.since}:heure:`,
+        message: $localize`:@@aujourdhui.fermer.detail:${retires}:retires: siège(s) retiré(s), ${coupes}:coupes: coupé(s) à l'heure.`,
+        variant: 'success',
+      });
+      this.liberes.set(issue);
+      this.standsCoches.set(new Set());
+      this.raisonFermeture.set('');
+      await Promise.all([this.referenceData.reload(['stands']), this.recharger()]);
+    } catch (error) {
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.fermer.echec:Fermeture refusée`,
+        message: messageDe(error),
+        variant: 'error',
+        timeout: 0,
+      });
+    } finally {
+      this.closureInProgress.set(false);
+    }
+  }
+
+  protected async rouvrir(fermeture: StandClosure): Promise<void> {
+    try {
+      await this.jourJ.rouvrir(fermeture.standId);
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.fermer.rouvert:${fermeture.standName}:stand: est rouvert`,
+        message: $localize`:@@aujourdhui.fermer.rouvert.detail:Ses sièges ne sont pas rendus : le prochain calcul, ou une affectation à la main, les pourvoit.`,
+        variant: 'success',
+      });
+      await Promise.all([this.referenceData.reload(['stands']), this.recharger()]);
+    } catch (error) {
+      this.notifications.notify({
+        title: $localize`:@@aujourdhui.fermer.rouvrirEchec:Réouverture impossible`,
+        message: messageDe(error),
+        variant: 'error',
+      });
+    }
+  }
+
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.jourDemande.set(params.get('date'));
@@ -258,6 +370,7 @@ export class JourJPage implements OnInit {
     this.erreur.set('');
     try {
       this.etat.set(await this.jourJ.etat(this.jourDemande() ?? undefined));
+      this.fermetures.set(await this.jourJ.fermetures());
     } catch (error) {
       this.erreur.set(messageDe(error));
     } finally {

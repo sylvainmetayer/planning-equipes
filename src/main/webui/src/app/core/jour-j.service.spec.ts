@@ -97,4 +97,18 @@ describe('JourJService', () => {
       cibles: ['A1', 'A2'],
     });
   });
+
+  it('closes stands from now with a trimmed reason, and reopens one by its id', async () => {
+    await service.fermer(['S1', 'S2'], '  Orage ');
+    expect(api.post).toHaveBeenCalledWith('/api/jour-j/fermetures', {
+      standIds: ['S1', 'S2'],
+      reason: 'Orage',
+    });
+
+    await service.rouvrir('S/1');
+    expect(api.delete).toHaveBeenCalledWith('/api/jour-j/fermetures/S%2F1');
+
+    await service.fermetures();
+    expect(api.get).toHaveBeenCalledWith('/api/jour-j/fermetures');
+  });
 });

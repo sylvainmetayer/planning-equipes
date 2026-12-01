@@ -12,9 +12,11 @@
 import { Injectable, inject } from '@angular/core';
 import {
   AbsenceMarquee,
+  ClosureOutcome,
   ConfigurationSignalements,
   EtatJourJ,
   RapportPublication,
+  StandClosure,
   SuggestionsReparation,
 } from './models';
 import { ApiService } from './api.service';
@@ -83,6 +85,28 @@ export class JourJService {
     return this.api.put<ConfigurationSignalements>('/api/jour-j/signalements/configuration', {
       actifs,
     });
+  }
+
+  /** The stands closed from the screen for the rest of today. */
+  fermetures(): Promise<StandClosure[]> {
+    return this.api.get<StandClosure[]>('/api/jour-j/fermetures');
+  }
+
+  /**
+   * « Fermer maintenant »: the stands close from this minute to the end of the
+   * day — the seats ahead leave the plan, the one under way is cut — and the
+   * people it frees come back, still free.
+   */
+  fermer(standIds: readonly string[], reason: string): Promise<ClosureOutcome> {
+    return this.api.post<ClosureOutcome>('/api/jour-j/fermetures', {
+      standIds,
+      reason: reason.trim(),
+    });
+  }
+
+  /** Reopens a stand closed from the screen; its seats are not handed back. */
+  rouvrir(standId: string): Promise<void> {
+    return this.api.delete(`/api/jour-j/fermetures/${encodeURIComponent(standId)}`);
   }
 
   /** Undoes an absence: one timeslot when `creneauId` is given, the whole day otherwise. */

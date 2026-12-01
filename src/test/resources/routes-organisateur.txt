@@ -127,9 +127,12 @@ HistoriqueResource#list GET /historique
 HorlogeResource#dateJourJ GET /horloge
 JourJResource#absenceReportsConfiguration GET /jour-j/signalements/configuration
 JourJResource#cancelAbsence DELETE /jour-j/absences/{animateurId}
+JourJResource#close POST /jour-j/fermetures
+JourJResource#closures GET /jour-j/fermetures
 JourJResource#configureAbsenceReports PUT /jour-j/signalements/configuration
 JourJResource#etat GET /jour-j
 JourJResource#fileAbsenceReport POST /jour-j/signalements/{signalementId}/classement
+JourJResource#lift DELETE /jour-j/fermetures/{standId}
 JourJResource#recordAbsence POST /jour-j/absences
 JourJResource#suggestions POST /jour-j/postes/{posteId}/suggestions
 JourJResource#treatAbsenceReport POST /jour-j/signalements/{signalementId}/traitement

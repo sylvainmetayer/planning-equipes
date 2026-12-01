@@ -18,6 +18,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PostesApi } from '../../core/api/postes-api';
 import { AffichageMuralApi } from '../../core/api/affichage-mural-api';
 import { JourJService } from '../../core/jour-j.service';
+import { ReferenceDataStore } from '../../core/reference-data.store';
 import { ApiError } from '../../core/api.service';
 import { CODE_EDITION_INACTIVE } from '../../core/edition-inactive';
 import { EditionStore } from '../../core/edition.store';
@@ -137,6 +138,9 @@ describe('JourJPage', () => {
     annulerAbsence: ReturnType<typeof vi.fn>;
     suggestions: ReturnType<typeof vi.fn>;
     prevenir: ReturnType<typeof vi.fn>;
+    fermetures: ReturnType<typeof vi.fn>;
+    fermer: ReturnType<typeof vi.fn>;
+    rouvrir: ReturnType<typeof vi.fn>;
   };
   let reparations: { applyRepair: ReturnType<typeof vi.fn> };
   let notify: ReturnType<typeof vi.fn>;
@@ -151,6 +155,23 @@ describe('JourJPage', () => {
       marquerAbsent: vi.fn(() => Promise.resolve(marquee())),
       annulerAbsence: vi.fn(() => Promise.resolve(undefined)),
       suggestions: vi.fn(() => Promise.resolve(suggestions())),
+      fermetures: vi.fn(() => Promise.resolve([])),
+      fermer: vi.fn(() =>
+        Promise.resolve({
+          date: '2026-07-08',
+          since: '15:00',
+          stands: [{ standId: 'S1', standName: 'Stand 07', seatsRemoved: 2, seatsCut: 1 }],
+          freed: [
+            {
+              animateurId: 'A9',
+              displayName: 'Dora Libre',
+              phone: '06 00 00 00 09',
+              standNames: ['Stand 07'],
+            },
+          ],
+        }),
+      ),
+      rouvrir: vi.fn(() => Promise.resolve(undefined)),
       prevenir: vi.fn(() =>
         Promise.resolve({
           snapshotId: 9,
@@ -172,6 +193,16 @@ describe('JourJPage', () => {
         provideRouter([]),
         { provide: JourJService, useValue: jourJ },
         { provide: PostesApi, useValue: reparations },
+        {
+          provide: ReferenceDataStore,
+          useValue: {
+            stands: signal([
+              { id: 'S1', nom: 'Stand 07' },
+              { id: 'S2', nom: 'Stand 08' },
+            ]),
+            reload: vi.fn(() => Promise.resolve()),
+          },
+        },
         { provide: NotesSiegesApi, useValue: { ofDay: () => Promise.resolve([]) } },
         { provide: NotificationService, useValue: { notify } },
         { provide: SolverJobService, useValue: { editingLocked: signal(false) } },
@@ -758,5 +789,44 @@ describe('JourJPage', () => {
     expect(lignes[0].textContent).not.toContain('Marquer absent et remplacer');
     expect(lignes[1].textContent).toContain('Marquer absent et remplacer');
     expect(text()).toContain('1 retard annoncé');
+  });
+
+  // « Fermer maintenant »: a storm at 15:00 — the stands, a reason, and who is left free.
+  it('closes the ticked stands from now and lists who they freed, with a phone to call', async () => {
+    // Sent incomplete: the button stays live and names what is missing.
+    await cliquer('Fermer maintenant');
+    expect(jourJ.fermer).not.toHaveBeenCalled();
+    expect(text()).toContain('À compléter');
+
+    const case07 = racine().querySelector('mat-checkbox input') as HTMLInputElement;
+    case07.click();
+    const champ = racine().querySelector('input[name="raison-fermeture"]') as HTMLInputElement;
+    champ.value = 'Orage';
+    champ.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await cliquer('Fermer maintenant');
+
+    expect(jourJ.fermer).toHaveBeenCalledWith(['S1'], 'Orage');
+    expect(text()).toContain('Libérés par la fermeture');
+    expect(text()).toContain('Dora Libre');
+    expect(racine().querySelector('a[href="tel:0600000009"]')).not.toBeNull();
+    // The notification, which outlives the session in a log, names no one.
+    expect(JSON.stringify(notify.mock.calls)).not.toContain('Dora');
+  });
+
+  it('reopens a stand closed from here', async () => {
+    jourJ.fermetures.mockResolvedValue([
+      { standId: 'S1', standName: 'Stand 07', since: '15:00', reason: 'Orage' },
+    ]);
+    await fixture.componentInstance['recharger']();
+    fixture.detectChanges();
+    expect(text()).toContain('Fermés pour la suite de la journée');
+    expect(text()).toContain('Orage');
+
+    await cliquer('Rouvrir');
+
+    expect(jourJ.rouvrir).toHaveBeenCalledWith('S1');
   });
 });
