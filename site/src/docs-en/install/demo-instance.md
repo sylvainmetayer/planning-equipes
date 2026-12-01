@@ -19,6 +19,7 @@ Never use this mode for an instance in service: it accepts the example passwords
 | `AUTH_LOCAL_SECONDE_ETAPE=false` | signing in to a local account asks for no e-mailed code |
 | `WEBHOOKS_ENABLED=false` | creating or testing a webhook is refused, nothing is sent |
 | `METEO_ENABLED=false` | the weather alert queries no service |
+| `BACKUP_DIR` ignored | no nightly backup: nothing starts it, nothing is recorded or alerted |
 | `OIDC_ENABLED=false` | no sign-in provider: the `admin` account's form stays open |
 | `PLANNING_MCP_API_KEY` ignored, MCP OAuth closed | no key opens `/mcp`, and the configured one is not revealed |
 
@@ -89,4 +90,4 @@ docker compose exec -T postgres pg_restore -U festival -d festival --no-owner --
 docker compose start app
 ```
 
-With systemd, a `oneshot` service running these commands and a timer `OnCalendar=*:00,30`. The nightly backup has no purpose on the demo: leave `BACKUP_DIR` empty, and it does not run.
+With systemd, a `oneshot` service running these commands and a timer `OnCalendar=*:00,30`. The nightly backup has no purpose on the demo: demo mode ignores `BACKUP_DIR`, and it does not run.

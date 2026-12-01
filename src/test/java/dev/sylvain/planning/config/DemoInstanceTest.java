@@ -21,6 +21,7 @@ class DemoInstanceTest {
             Map.entry("planning.webhooks.enabled", "true"),
             Map.entry("planning.meteo.enabled", "true"),
             Map.entry("planning.push.enabled", "true"),
+            Map.entry("planning.backup.directory", "/var/backups"),
             Map.entry("quarkus.oidc.mcptransport.tenant-enabled", "true"),
             Map.entry("planning.auth.oidc.enabled", "true"),
             Map.entry("quarkus.oidc.tenant-enabled", "true"),
@@ -51,6 +52,9 @@ class DemoInstanceTest {
         assertThat(config.getValue("planning.webhooks.enabled", Boolean.class)).isFalse();
         assertThat(config.getValue("planning.meteo.enabled", Boolean.class)).isFalse();
         assertThat(config.getValue("planning.push.enabled", Boolean.class)).isFalse();
+        // No directory: BackupConfiguration.configured() is false, so the night run never starts pg_dump.
+        assertThat(config.getOptionalValue("planning.backup.directory", String.class))
+                .isEmpty();
         assertThat(config.getValue("quarkus.oidc.mcptransport.tenant-enabled", Boolean.class))
                 .isFalse();
         assertThat(config.getValue("planning.auth.oidc.enabled", Boolean.class)).isFalse();
@@ -75,6 +79,8 @@ class DemoInstanceTest {
             assertThat(config.getValue("planning.webhooks.enabled", Boolean.class))
                     .isTrue();
             assertThat(config.getValue("quarkus.mailer.mock", Boolean.class)).isFalse();
+            assertThat(config.getValue("planning.backup.directory", String.class))
+                    .isEqualTo("/var/backups");
         }
     }
 }
