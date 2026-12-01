@@ -1,7 +1,6 @@
 package dev.sylvain.planning.service.analyse;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
-import ai.timefold.solver.core.api.solver.SolutionManager;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.ContrainteAdHoc;
@@ -60,12 +59,6 @@ public final class PlanningDiagnosticService {
 
     private final ConstraintDiagnosticService constraintDiagnosticService;
 
-    /**
-     * Kept for {@link SolutionManager#update} alone — a freshly reloaded plan
-     * carries no score until it runs, and {@link #diagnose} reads that score.
-     */
-    private final SolutionManager<PlanningEvenement, ?> solutionManager;
-
     private final FeasibilityAnalyzer feasibilityAnalyzer;
 
     /** The plan currently in the database, read only by {@link #diagnosePersistedPlan()}. */
@@ -80,12 +73,10 @@ public final class PlanningDiagnosticService {
 
     public PlanningDiagnosticService(
             ConstraintDiagnosticService constraintDiagnosticService,
-            SolutionManager<PlanningEvenement, ?> solutionManager,
             FeasibilityAnalyzer feasibilityAnalyzer,
             Supplier<PlanningEvenement> planPersiste,
             Consumer<PlanningEvenement> preparation) {
         this.constraintDiagnosticService = constraintDiagnosticService;
-        this.solutionManager = solutionManager;
         this.feasibilityAnalyzer = feasibilityAnalyzer;
         this.planPersiste = planPersiste;
         this.preparation = preparation;
@@ -111,9 +102,8 @@ public final class PlanningDiagnosticService {
             return null;
         }
         preparation.accept(persisted);
-        // diagnose() reads the solution's own score (hardScore, medium
-        // breakdown): a freshly reloaded plan has none until update() sets it.
-        solutionManager.update(persisted);
+        // No update() first: a reloaded plan carries no score, but diagnose()
+        // scores it once and writes that score onto it before reading it back.
         return diagnose(persisted);
     }
 

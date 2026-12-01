@@ -159,7 +159,6 @@ public class PlanningService {
                 horizon);
         this.diagnosticService = new PlanningDiagnosticService(
                 solverConfiguration.diagnosticService(),
-                solverConfiguration.solutionManager(),
                 feasibilityAnalyzer,
                 // A lambda, not a method reference: the plain tests pass null,
                 // which a method reference would dereference right here.
