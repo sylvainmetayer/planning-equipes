@@ -121,6 +121,11 @@
   margin: 0.25rem 0 0;
 }
 
+/* The call icon sits on the number's line rather than above it. */
+.fiche-joindre .mat-icon {
+  vertical-align: middle;
+}
+
 .fiche-actions {
   flex-wrap: wrap;
   gap: 0.5rem;
