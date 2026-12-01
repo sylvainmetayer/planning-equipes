@@ -49,6 +49,9 @@ public class ConstraintAnalysisStore {
 
     private final Map<String, StoredAnalysis> latestByEdition = new ConcurrentHashMap<>();
 
+    /** One monitor per edition, so readers arriving together on an empty store score the plan once. */
+    private final Map<String, Object> derivingByEdition = new ConcurrentHashMap<>();
+
     public void store(PlanningDiagnostic diagnostic) {
         if (diagnostic != null) {
             latestByEdition.put(editionId(), new StoredAnalysis(Instant.now(), diagnostic, currentFingerprint()));
@@ -154,16 +157,27 @@ public class ConstraintAnalysisStore {
         if (planningService == null || persistenceService == null) {
             return null;
         }
-        try {
-            if (persistenceService.countPersistedAssignments() == 0) {
+        String edition = editionId();
+        // After a restart every screen asks at once (the shell, the home page, the
+        // checklist, for each organiser): the first one derives, the others wait
+        // for its result instead of each scoring the same plan. In memory, like
+        // the store: one instance.
+        synchronized (derivingByEdition.computeIfAbsent(edition, key -> new Object())) {
+            StoredAnalysis meanwhile = latestByEdition.get(edition);
+            if (meanwhile != null) {
+                return meanwhile;
+            }
+            try {
+                if (persistenceService.countPersistedAssignments() == 0) {
+                    return null;
+                }
+                store(planningService.diagnosePersistedPlan());
+            } catch (RuntimeException e) {
+                LOG.warn("The persisted plan could not be analysed; the screens show no analysis yet", e);
                 return null;
             }
-            store(planningService.diagnosePersistedPlan());
-        } catch (RuntimeException e) {
-            LOG.warn("The persisted plan could not be analysed; the screens show no analysis yet", e);
-            return null;
+            return latestByEdition.get(edition);
         }
-        return latestByEdition.get(editionId());
     }
 
     /**
