@@ -369,6 +369,21 @@ class StandClosureTest {
     }
 
     @Test
+    void aTooLongReasonAndAnUnclosedOrUnknownStandAreRefused() {
+        clock.setMocked(JOUR, LocalTime.of(15, 0));
+
+        assertThatThrownBy(() -> service.close(new ClosureRequest(List.of("CLO-S1"), "x".repeat(256))))
+                .isInstanceOf(BusinessError.Invalid.class)
+                .hasMessageContaining("trop longue");
+        assertThatThrownBy(() -> service.close(null)).isInstanceOf(BusinessError.Invalid.class);
+        assertThatThrownBy(() -> service.lift("CLO-S1"))
+                .isInstanceOf(BusinessError.NotFound.class)
+                .hasMessageContaining("n'est pas fermé");
+        assertThatThrownBy(() -> service.lift("INCONNU")).isInstanceOf(BusinessError.NotFound.class);
+        assertThat(seats()).containsKeys("CLO-P2", "CLO-P3", "CLO-P4");
+    }
+
+    @Test
     void aStandAlreadyClosedForTheDayIsRefused() {
         clock.setMocked(JOUR, LocalTime.of(15, 0));
         service.close(new ClosureRequest(List.of("CLO-S1"), REASON));

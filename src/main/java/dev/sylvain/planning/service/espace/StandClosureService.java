@@ -2,9 +2,7 @@ package dev.sylvain.planning.service.espace;
 
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.ModeHoraire;
-import dev.sylvain.planning.domain.PastHorizon;
 import dev.sylvain.planning.domain.PlageStand;
-import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
@@ -202,9 +200,38 @@ public class StandClosureService {
         List<String> standIds = request == null || request.standIds() == null
                 ? List.of()
                 : request.standIds().stream().distinct().toList();
-        String reason = request == null || request.reason() == null
-                ? ""
-                : request.reason().strip();
+        String reason = checkRequest(standIds, request == null ? null : request.reason());
+        LocalDateTime maintenant = clock.dateTime();
+        LocalDate jour = maintenant.toLocalDate();
+        LocalTime depuis = maintenant.toLocalTime().truncatedTo(ChronoUnit.MINUTES);
+        Map<String, Stand> stands = referenceDataService.listStands().stream()
+                .collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
+        checkStands(standIds, stands, jour, depuis);
+
+        SeatPlan seats = planSeats(standIds, jour, depuis);
+        refuseLockedSeats(seats.touched());
+
+        scope.write("Failed to close the stands", connection -> {
+            writeClosures(connection, standIds, jour, depuis, reason);
+            persistence.closeSeats(connection, seats.cuts(), seats.removals(), StandClosureService::staleSeats);
+            rememberFreed(connection, jour, depuis, seats.touched());
+            validations.withdrawDays(connection, List.of(jour));
+        });
+        changeTracker.markModified();
+
+        return new ClosureOutcome(jour, depuis, closedStands(standIds, stands, seats.counts()), freed(seats.touched()));
+    }
+
+    /** What closing does to the persisted seats: cut, removed, and who loses what, per stand. */
+    private record SeatPlan(
+            List<SeatCut> cuts,
+            List<SeatRemoval> removals,
+            List<PosteAffectation> touched,
+            Map<String, int[]> counts) {}
+
+    /** The reason, stripped, once the request is known to name a stand and a reason of a decent length. */
+    private static String checkRequest(List<String> standIds, String rawReason) {
+        String reason = rawReason == null ? "" : rawReason.strip();
         if (standIds.isEmpty()) {
             throw new BusinessError.Invalid("Choisissez au moins un stand à fermer.");
         }
@@ -214,11 +241,11 @@ public class StandClosureService {
         if (reason.length() > MOTIF_MAX) {
             throw new BusinessError.Invalid("La raison est trop longue (" + MOTIF_MAX + " caractères au plus).");
         }
-        LocalDateTime maintenant = clock.dateTime();
-        LocalDate jour = maintenant.toLocalDate();
-        LocalTime depuis = maintenant.toLocalTime().truncatedTo(ChronoUnit.MINUTES);
-        Map<String, Stand> stands = referenceDataService.listStands().stream()
-                .collect(Collectors.toMap(Stand::getId, stand -> stand, (premier, second) -> premier));
+        return reason;
+    }
+
+    private static void checkStands(
+            List<String> standIds, Map<String, Stand> stands, LocalDate jour, LocalTime depuis) {
         for (String standId : standIds) {
             Stand stand = stands.get(standId);
             if (stand == null) {
@@ -230,67 +257,69 @@ public class StandClosureService {
                         "Le stand " + stand.getNom() + " est déjà fermé pour la suite de la journée.");
             }
         }
+    }
 
-        PlanningEvenement plan = persistence.loadPersistedPlanning();
-        PastHorizon horizon = PastHorizon.of(LocalDateTime.of(jour, depuis));
+    /** The seats of the stands on the day that the minute reaches: cut when held and under way, removed otherwise. */
+    private SeatPlan planSeats(List<String> standIds, LocalDate jour, LocalTime depuis) {
+        SeatPlan plan = new SeatPlan(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new LinkedHashMap<>());
+        standIds.forEach(standId -> plan.counts().put(standId, new int[2]));
         LocalDateTime debut = LocalDateTime.of(jour, depuis);
-        List<SeatCut> cuts = new ArrayList<>();
-        List<SeatRemoval> removals = new ArrayList<>();
-        List<PosteAffectation> touched = new ArrayList<>();
-        Map<String, int[]> counts = new LinkedHashMap<>();
-        standIds.forEach(standId -> counts.put(standId, new int[2]));
-        for (PosteAffectation poste : plan.getPostes()) {
-            if (poste.getStand() == null
-                    || !counts.containsKey(poste.getStand().getId())
-                    || poste.getCreneau() == null
-                    || !jour.equals(poste.getCreneau().getDate())) {
-                continue;
+        for (PosteAffectation poste : persistence.loadPersistedPlanning().getPostes()) {
+            if (isOfClosedStandToday(poste, plan.counts(), jour)) {
+                planSeat(poste, plan, debut, depuis);
             }
-            LocalDateTime[] fenetre = SeatSplit.window(poste);
-            if (fenetre == null || !fenetre[1].isAfter(debut)) {
-                continue; // over: what was held stays held
-            }
-            String holder =
-                    poste.getAnimateur() == null ? null : poste.getAnimateur().getId();
-            int[] count = counts.get(poste.getStand().getId());
-            if (holder != null && fenetre[0].isBefore(debut)) {
-                cuts.add(new SeatCut(poste.getId(), depuis, poste.getHeureFinEffective(), holder));
-                count[1]++;
-            } else {
-                removals.add(new SeatRemoval(poste.getId(), holder));
-                count[0]++;
-            }
-            touched.add(poste);
         }
-        refuseLockedSeats(touched);
+        return plan;
+    }
 
-        scope.write("Failed to close the stands", connection -> {
-            try (PreparedStatement insert = scope.prepareScoped(connection, """
-                            INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
-                            heure_debut, heure_fin, motif)
-                            VALUES (?, ?, ?, ?, NULL, ?)""");
-                    PreparedStatement stamp = scope.prepareScoped(
-                            connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
-                for (String standId : standIds) {
-                    insert.setString(2, standId);
-                    insert.setObject(3, jour);
-                    insert.setObject(4, depuis);
-                    insert.setString(5, reason);
-                    insert.addBatch();
-                    // A stand form opened before would write the day back as it was.
-                    stamp.setString(2, standId);
-                    stamp.addBatch();
-                }
-                insert.executeBatch();
-                stamp.executeBatch();
+    private static boolean isOfClosedStandToday(PosteAffectation poste, Map<String, int[]> counts, LocalDate jour) {
+        return poste.getStand() != null
+                && counts.containsKey(poste.getStand().getId())
+                && poste.getCreneau() != null
+                && jour.equals(poste.getCreneau().getDate());
+    }
+
+    private static void planSeat(PosteAffectation poste, SeatPlan plan, LocalDateTime debut, LocalTime depuis) {
+        LocalDateTime[] fenetre = SeatSplit.window(poste);
+        if (fenetre == null || !fenetre[1].isAfter(debut)) {
+            return; // over: what was held stays held
+        }
+        String holder =
+                poste.getAnimateur() == null ? null : poste.getAnimateur().getId();
+        int[] count = plan.counts().get(poste.getStand().getId());
+        if (holder != null && fenetre[0].isBefore(debut)) {
+            plan.cuts().add(new SeatCut(poste.getId(), depuis, poste.getHeureFinEffective(), holder));
+            count[1]++;
+        } else {
+            plan.removals().add(new SeatRemoval(poste.getId(), holder));
+            count[0]++;
+        }
+        plan.touched().add(poste);
+    }
+
+    /** The closure plage of each stand, from the minute to the end of the day, and the stamp a stale form meets. */
+    private void writeClosures(
+            java.sql.Connection connection, List<String> standIds, LocalDate jour, LocalTime depuis, String reason)
+            throws java.sql.SQLException {
+        try (PreparedStatement insert = scope.prepareScoped(connection, """
+                        INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
+                        heure_debut, heure_fin, motif)
+                        VALUES (?, ?, ?, ?, NULL, ?)""");
+                PreparedStatement stamp = scope.prepareScoped(
+                        connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
+            insert.setObject(3, jour);
+            insert.setObject(4, depuis);
+            insert.setString(5, reason);
+            for (String standId : standIds) {
+                insert.setString(2, standId);
+                insert.addBatch();
+                // A stand form opened before would write the day back as it was.
+                stamp.setString(2, standId);
+                stamp.addBatch();
             }
-            persistence.closeSeats(connection, cuts, removals, StandClosureService::staleSeats);
-            rememberFreed(connection, jour, depuis, touched);
-            validations.withdrawDays(connection, List.of(jour));
-        });
-        changeTracker.markModified();
-
-        return new ClosureOutcome(jour, depuis, closedStands(standIds, stands, counts), freed(touched));
+            insert.executeBatch();
+            stamp.executeBatch();
+        }
     }
 
     /**
@@ -438,6 +467,7 @@ public class StandClosureService {
                         VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
             purge.setObject(2, jour);
             purge.executeUpdate();
+            insert.setObject(2, jour);
             // The hours each person lost on each closed stand: from the minute (or the seat's start, when
             // it was still ahead) to the seat's end.
             Map<String, LocalTime[]> lost = new LinkedHashMap<>();
@@ -455,7 +485,6 @@ public class StandClosureService {
             }
             for (Map.Entry<String, LocalTime[]> entry : lost.entrySet()) {
                 String[] key = entry.getKey().split("\u0000");
-                insert.setObject(2, jour);
                 insert.setString(3, key[0]);
                 insert.setString(4, key[1]);
                 insert.setObject(5, entry.getValue()[0]);
@@ -479,17 +508,19 @@ public class StandClosureService {
         return freedPeople(standsByHolder);
     }
 
-    /**
-     * Marks who holds a seat again: one of the day, on a stand that is not closed, ending after the
-     * closure began. Derived on every read; the ones still to place come first.
-     */
     /** Whether the seat covers — overlaps — the hours the person lost to the closure; none lost, none covered. */
     private static boolean overlapsLost(PosteAffectation poste, LocalTime[] lost) {
         return lost != null
+                && poste.heureDebutEffectif() != null
+                && poste.heureFinEffectif() != null
                 && poste.heureDebutEffectif().isBefore(lost[1])
                 && poste.heureFinEffectif().isAfter(lost[0]);
     }
 
+    /**
+     * Marks who holds a seat again: one of the day, on a stand that is not closed, covering the hours the
+     * person lost. Derived on every read; the ones still to place come first.
+     */
     private List<FreedPerson> withReplacements(
             List<FreedPerson> freed, List<StandClosure> closures, LocalDate jour, Map<String, LocalTime[]> lost) {
         if (freed.isEmpty() || closures.isEmpty()) {
@@ -499,6 +530,7 @@ public class StandClosureService {
         Map<String, Replacement> placed = new LinkedHashMap<>();
         for (PosteAffectation poste : persistence.loadPersistedPlanning().getPostes()) {
             if (poste.getAnimateur() == null
+                    || poste.getStand() == null
                     || poste.getCreneau() == null
                     || !jour.equals(poste.getCreneau().getDate())
                     || closedIds.contains(poste.getStand().getId())
