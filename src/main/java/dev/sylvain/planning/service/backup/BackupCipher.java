@@ -229,7 +229,13 @@ public final class BackupCipher {
      */
     public static void main(String[] args) {
         String mode = args.length > 0 ? args[0] : "decrypt";
-        System.exit(run(System.getenv("BACKUP_ENCRYPTION_KEY"), mode, System.in, System.out, System.err));
+        // Not System.out: a PrintStream swallows write errors, so a full disk would exit 0.
+        System.exit(run(
+                System.getenv("BACKUP_ENCRYPTION_KEY"),
+                mode,
+                System.in,
+                new java.io.FileOutputStream(java.io.FileDescriptor.out),
+                System.err));
     }
 
     static int run(String key, String mode, InputStream in, OutputStream out, java.io.PrintStream err) {
