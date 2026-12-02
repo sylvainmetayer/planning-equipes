@@ -13,7 +13,7 @@ import {
 } from './responsable';
 
 function vacation(debut: string, fin: string, pourvus = 1, vides = 0): VacationResponsable {
-  return { debut, fin, pourvus, vides, personnes: [] };
+  return { debut, fin, pourvus, vides, manqueSignale: false, personnes: [] };
 }
 
 describe('responsable', () => {

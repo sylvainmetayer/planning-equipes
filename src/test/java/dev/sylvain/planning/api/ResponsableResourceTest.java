@@ -537,7 +537,16 @@ class ResponsableResourceTest {
     @Test
     void aMissingReportReachesTodayAsAShiftWithoutAnyoneAndIsFiledByTheOrganisation() {
         clock.setMocked(JOUR, LocalTime.of(10, 30));
+        given().header("Authorization", bearer())
+                .get("/api/responsable/stands")
+                .then()
+                .body("stands[0].vacations[0].manqueSignale", equalTo(false));
         report(MATIN, "RESP-S1").then().statusCode(204);
+        // The view says so after a reload, which is what keeps the button away.
+        given().header("Authorization", bearer())
+                .get("/api/responsable/stands")
+                .then()
+                .body("stands[0].vacations[0].manqueSignale", equalTo(true));
         // One open report per shift: a second click leaves one line.
         report(MATIN, "RESP-S1").then().statusCode(409);
 

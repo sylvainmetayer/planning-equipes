@@ -3113,6 +3113,8 @@ export interface VacationResponsable {
   fin: string;
   pourvus: number;
   vides: number;
+  /** A « il manque quelqu'un » report is already open on this shift. */
+  manqueSignale: boolean;
   personnes: PersonneVacation[];
 }
 

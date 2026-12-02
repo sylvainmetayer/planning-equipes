@@ -20,6 +20,7 @@ const STAND: StandResponsable = {
       fin: '2026-08-01T12:00:00',
       pourvus: 1,
       vides: 1,
+      manqueSignale: false,
       personnes: [{ prenom: 'Ada', nom: 'Lovelace' }],
     },
   ],
@@ -172,6 +173,13 @@ describe('ResponsablePage', () => {
     fixture.detectChanges();
     expect(api.signalerManque).toHaveBeenCalledWith('S1', vacation.debut);
     expect(fixture.componentInstance['signale'](STAND, vacation)).toBe(true);
+  });
+
+  it('says the organisation is told, with no button, when a report is already open after a reload', async () => {
+    const opened = { ...STAND, vacations: [{ ...STAND.vacations[0], manqueSignale: true }] };
+    setup(() => Promise.resolve({ stands: [opened] }));
+    const fixture = await render();
+    expect(fixture.componentInstance['signale'](opened, opened.vacations[0])).toBe(true);
   });
 
   it('notifies the error and keeps the button when the report is refused', async () => {
