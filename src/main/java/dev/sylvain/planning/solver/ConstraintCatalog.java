@@ -532,7 +532,7 @@ public final class ConstraintCatalog {
                     CATEGORIE_LEGAL_MINEURS,
                     "Un mineur ne peut pas être affecté sur un créneau qui empiète sur sa nuit légale : "
                             + "20 h-6 h avant 16 ans, 22 h-6 h de 16 à 18 ans "
-                            + "(Code du travail art. L3163-1).",
+                            + "(Code du travail art. L3163-1, qui définit la nuit, et L3163-2, qui l'interdit).",
                     "Pas de travail de nuit pour les mineurs"),
             new ConstraintDefinition(
                     "dureeQuotidienneMax",
