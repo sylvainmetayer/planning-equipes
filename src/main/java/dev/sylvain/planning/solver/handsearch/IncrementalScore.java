@@ -157,7 +157,7 @@ final class IncrementalScore {
     private final boolean[] otherHas;
 
     /** Filled by a pass under {@link #explain}: units of each rule, before its weight. */
-    private final long[] acc = new long[Rule.values().length];
+    private final long[] acc = new long[Rule.TOTAL];
 
     private boolean explain;
 
