@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
@@ -157,11 +158,14 @@ public class HistoriqueResource {
                 avant,
                 limite);
         Map<String, String> noms = noms();
+        Map<String, String> stands = standNoms();
         Map<Long, StaffingVerification> checks = verifications.findAll(entrees.stream()
                 .map(HistoriqueResource::verificationId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        return entrees.stream().map(entree -> view(entree, noms::get, checks)).toList();
+        return entrees.stream()
+                .map(entree -> view(entree, noms::get, stands::get, checks))
+                .toList();
     }
 
     /**
@@ -263,13 +267,14 @@ public class HistoriqueResource {
     public ChangementsView changements(@QueryParam("depuis") String depuis) {
         ReferenceDataChanges changements = journal.changesSince(instant(depuis), RECENT_LINES);
         Map<String, String> noms = changements.dernieres().isEmpty() ? Map.of() : noms();
+        Map<String, String> stands = changements.dernieres().isEmpty() ? Map.of() : standNoms();
         return new ChangementsView(
                 changements.total(),
                 changements.parEntite().stream()
                         .map(compte -> new CompteEntiteView(compte.entite().name(), compte.nombre()))
                         .toList(),
                 changements.dernieres().stream()
-                        .map(entree -> view(entree, noms::get, Map.of()))
+                        .map(entree -> view(entree, noms::get, stands::get, Map.of()))
                         .toList());
     }
 
@@ -409,8 +414,31 @@ public class HistoriqueResource {
         return noms;
     }
 
+    private static String entiteNom(
+            EntreeJournal entree, UnaryOperator<String> nomDe, UnaryOperator<String> standNomDe) {
+        if ("ANIMATEUR".equals(entree.entite())) {
+            return nomDe.apply(entree.entiteId());
+        }
+        return targetsStand(entree) ? standNomDe.apply(entree.entiteId()) : null;
+    }
+
+    /** Stand names by id, joined at read time like the people's: a line keeps the id, a deleted stand names nothing. */
+    private Map<String, String> standNoms() {
+        return referenceData.listStands().stream()
+                .filter(stand -> stand.getNom() != null)
+                .collect(Collectors.toMap(Stand::getId, Stand::getNom, (a, b) -> a));
+    }
+
+    /** A line whose target id is a stand's: the family itself, and the report of a missing person on a shift. */
+    private static boolean targetsStand(EntreeJournal entree) {
+        return "STAND".equals(entree.entite()) || "MANQUE_SIGNALE".equals(entree.action());
+    }
+
     private static EntreeHistoriqueView view(
-            EntreeJournal entree, UnaryOperator<String> nomDe, Map<Long, StaffingVerification> checks) {
+            EntreeJournal entree,
+            UnaryOperator<String> nomDe,
+            UnaryOperator<String> standNomDe,
+            Map<Long, StaffingVerification> checks) {
         Long verificationId = verificationId(entree);
         return new EntreeHistoriqueView(
                 entree.id(),
@@ -422,7 +450,7 @@ public class HistoriqueResource {
                 CatalogueActions.label(entree.action()),
                 entree.entite(),
                 entree.entiteId(),
-                "ANIMATEUR".equals(entree.entite()) ? nomDe.apply(entree.entiteId()) : null,
+                entiteNom(entree, nomDe, standNomDe),
                 entree.champs(),
                 entree.resultat().name(),
                 entree.statut(),

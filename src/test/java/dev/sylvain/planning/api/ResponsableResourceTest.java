@@ -557,6 +557,13 @@ class ResponsableResourceTest {
                 .get("/api/responsable/stands")
                 .then()
                 .body("stands[0].vacations[0].manqueSignale", equalTo(true));
+        // The history names the stand, joined on read, while the line keeps its id.
+        given().header("X-Edition-Id", edition)
+                .header("Authorization", bearer(RoleHabilitation.ADMIN, null))
+                .get("/api/historique")
+                .then()
+                .body("find { it.action == 'MANQUE_SIGNALE' }.entiteId", equalTo("RESP-S1"))
+                .body("find { it.action == 'MANQUE_SIGNALE' }.entiteNom", equalTo("Buvette"));
         // One open report per shift: a second click leaves one line.
         report(MATIN, "RESP-S1").then().statusCode(409);
 
