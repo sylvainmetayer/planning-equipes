@@ -173,6 +173,33 @@ class PlanSnapshotResourceTest {
                 .body("affectations.size()", greaterThan(0));
     }
 
+    /** A seat freed before the capture is stored without a holder, and the contract says so. */
+    @Test
+    void aSeatLeftEmptyIsReadBackWithoutAnimateur() {
+        persistedPlan();
+        String posteId = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/planning/persisted")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getString("postes.find { it.animateur != null }.id");
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .post("/api/postes/" + posteId + "/affectation")
+                .then()
+                .statusCode(204);
+        long id = capture("Un poste vide");
+
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/planning/versions/" + id)
+                .then()
+                .statusCode(200)
+                .body("affectations.animateurId", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.nullValue()));
+    }
+
     /**
      * The constraints screen must describe the plan actually in place: a
      * restore rewrites {@code poste_affectation} outside of any solve, so the
