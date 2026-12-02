@@ -1,5 +1,10 @@
 <h2 mat-dialog-title i18n="@@stands.creation.titre">Ajouter un stand</h2>
 <mat-dialog-content>
+  @if (formDraft.found(); as found) {
+    @if (!editingLocked()) {
+      <app-draft-banner [savedAt]="found.savedAt" (resumeDraft)="formDraft.resume()" (ignoreDraft)="formDraft.ignore()" />
+    }
+  }
   <mat-stepper orientation="vertical" [linear]="true" (selectionChange)="onStep($event.selectedIndex)">
     <mat-step [completed]="identityValid()">
       <ng-template matStepLabel><ng-container i18n="@@stands.creation.identite">Identité</ng-container></ng-template>

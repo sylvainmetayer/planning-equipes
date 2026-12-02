@@ -37,7 +37,13 @@ export interface UnsavedEntry {
 /** A stored draft older than this is not « being typed » any more. */
 export const RECENT_DRAFT_MS = 10 * 60 * 1000;
 
-const DRAFT_TYPES: readonly DraftFormType[] = ['animateur', 'stand', 'consigne', 'ajustement'];
+const DRAFT_TYPES: readonly DraftFormType[] = [
+  'animateur',
+  'stand',
+  'creationStand',
+  'consigne',
+  'ajustement',
+];
 
 /**
  * How an unsaved entry is named: the form and the record's id — never an
@@ -51,6 +57,7 @@ export function unsavedEntryLabel(type: DraftFormType, recordId: string | null):
         ? $localize`:@@saisies.label.animateurNouveau:un nouvel animateur`
         : $localize`:@@saisies.label.animateur:la fiche de l'animateur ${recordId}:id:`;
     case 'stand':
+    case 'creationStand':
       return isNew
         ? $localize`:@@saisies.label.standNouveau:un nouveau stand`
         : $localize`:@@saisies.label.stand:la fiche du stand ${recordId}:id:`;
@@ -174,7 +181,8 @@ export class ModifiedFormsRegistry {
         const animateurs = this.injector.get(ReferenceDataStore).animateurs();
         return animateurs.length === 0 ? null : animateurs.some((row) => row.id === recordId);
       }
-      case 'stand': {
+      case 'stand':
+      case 'creationStand': {
         const stands = this.injector.get(ReferenceDataStore).stands();
         return stands.length === 0 ? null : stands.some((row) => row.id === recordId);
       }
