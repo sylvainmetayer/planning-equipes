@@ -9,16 +9,16 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.StatutDeclaration;
+import dev.sylvain.planning.service.EditionReadCache;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
-import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer.FeasibilityReport;
+import dev.sylvain.planning.service.analyse.FeasibilityService;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer.RapportOuvertures;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.ConstraintDiagnostic;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.PlanningDiagnostic;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
 import dev.sylvain.planning.service.analyse.StaffingHistoryService;
-import dev.sylvain.planning.service.analyse.StaffingService;
 import dev.sylvain.planning.service.backup.BackupRun;
 import dev.sylvain.planning.service.backup.BackupService;
 import dev.sylvain.planning.service.edition.EtatEditionView.EtatATraiter;
@@ -62,7 +62,6 @@ import dev.sylvain.planning.service.solve.ConstraintAnalysisStore;
 import dev.sylvain.planning.service.solve.ConstraintAnalysisStore.StoredAnalysis;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService.PlanningResolution;
-import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.validation.ValidationPrerequisService;
 import dev.sylvain.planning.service.validation.ValidationPrerequisService.ProgressionValidations;
@@ -111,16 +110,10 @@ public class EtatEditionService {
 
     private final DeclarationDisponibiliteService declarationService;
 
-    private final StaffingService staffingService;
+    private final FeasibilityService feasibilityService;
 
-    private final FeasibilityAnalyzer feasibilityAnalyzer;
-
-    /**
-     * For its {@code pastHorizon()} alone — see the note above on never
-     * touching the solver: reading the moment the frozen past is judged against
-     * (ADR 0044) starts nothing and waits for nothing.
-     */
-    private final PlanningService planningService;
+    /** The state the cached checklist and feasibility check are filed under, read before any list. */
+    private final EditionReadCache readCache;
 
     private final ConstraintAnalysisStore analysisStore;
 
@@ -164,9 +157,8 @@ public class EtatEditionService {
             EditionService editionService,
             ReferenceDataService referenceDataService,
             DeclarationDisponibiliteService declarationService,
-            StaffingService staffingService,
-            FeasibilityAnalyzer feasibilityAnalyzer,
-            PlanningService planningService,
+            FeasibilityService feasibilityService,
+            EditionReadCache readCache,
             ConstraintAnalysisStore analysisStore,
             PlanningPersistenceService persistenceService,
             ReferenceDataChangeTracker changeTracker,
@@ -186,9 +178,8 @@ public class EtatEditionService {
         this.editionService = editionService;
         this.referenceDataService = referenceDataService;
         this.declarationService = declarationService;
-        this.staffingService = staffingService;
-        this.feasibilityAnalyzer = feasibilityAnalyzer;
-        this.planningService = planningService;
+        this.feasibilityService = feasibilityService;
+        this.readCache = readCache;
         this.analysisStore = analysisStore;
         this.persistenceService = persistenceService;
         this.changeTracker = changeTracker;
@@ -436,6 +427,8 @@ public class EtatEditionService {
     }
 
     private Facts facts() {
+        // Before every read below: the cached reports are filed under it.
+        EditionReadCache.State state = readCache.state();
         Edition edition = editionService.editionCourante();
         List<DeclarationDisponibilite> declarations = declarationService.list();
         List<Instant> declarationsEnAttente = declarations.stream()
@@ -456,8 +449,9 @@ public class EtatEditionService {
         LocalDateTime moment = jourJClock.dateTime();
         // Computed once and read twice: by their own lines, and by the
         // coherence checklist that lists their anomalies.
-        RapportOuvertures ouvertures = OuvertureStandsAnalyzer.analyze(stands, creneaux);
-        StaffingSummary staffing = staffingService.analyzeEdition();
+        CoherenceReferentielService.Checklist checklist = coherenceService.checklist(state, stands, creneaux);
+        RapportOuvertures ouvertures = checklist.ouvertures();
+        StaffingSummary staffing = checklist.staffing();
         List<LocalDate> joursEvenement = creneaux.stream()
                 .map(Creneau::getDate)
                 .filter(Objects::nonNull)
@@ -488,24 +482,13 @@ public class EtatEditionService {
                 analysis == null ? null : analysis.diagnostic(),
                 changeTracker.lastModifiedAt(),
                 solveRunning(edition.getId()),
-                feasibilityAnalyzer.analyze(
-                        animateurs,
-                        stands,
-                        creneaux,
-                        contraintes,
-                        FeasibilityAnalyzer.encadrementMineursActif(referenceDataService.getContraintesDesactivees()),
-                        FeasibilityAnalyzer.ConsecutiveDaysRule.of(
-                                referenceDataService.getContraintesDesactivees(),
-                                referenceDataService.getNiveauxObligatoires(),
-                                referenceDataService.getParametresQualite()),
-                        new FeasibilityAnalyzer.PlanContext(
-                                planningService.pastHorizon(), persistenceService::loadEmployedByDay)),
+                feasibilityService.report(state, animateurs, stands, creneaux, contraintes),
                 publicationService.lightPreview(),
                 confirmationService.synthese(),
                 demandeEchangeService.isFoireOpen(),
                 demandes.size(),
                 prerequisService.progression(),
-                coherenceService.report(stands, creneaux, ouvertures, staffing),
+                coherenceService.forCaller(checklist.full()),
                 new TodayFacts(
                         moment.toLocalDate(),
                         // The real clock's reading is the machine's local time,

@@ -7,6 +7,7 @@ import dev.sylvain.planning.domain.PastHorizon;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.EditionReadCache;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer;
 import dev.sylvain.planning.service.analyse.OuvertureStandsAnalyzer.RapportOuvertures;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.ConstraintDiagnostic;
@@ -80,6 +81,8 @@ public class CoherenceReferentielService {
 
     private final EditionContext editionContext;
 
+    private final EditionReadCache cache;
+
     @Inject
     public CoherenceReferentielService(
             ReferenceDataService referenceDataService,
@@ -89,7 +92,8 @@ public class CoherenceReferentielService {
             Instance<PlanningPersistenceService> plan,
             Instance<PlanningService> planning,
             JourJClock clock,
-            EditionContext editionContext) {
+            EditionContext editionContext,
+            EditionReadCache cache) {
         this.referenceDataService = referenceDataService;
         this.staffingService = staffingService;
         this.coherence = coherence;
@@ -98,6 +102,7 @@ public class CoherenceReferentielService {
         this.planning = planning;
         this.clock = clock;
         this.editionContext = editionContext;
+        this.cache = cache;
     }
 
     /** The families the checklist is grouped by, in reading order. */
@@ -197,26 +202,56 @@ public class CoherenceReferentielService {
             CoherenceAnalyzer.EmplacementsManquants missingEmplacements,
             Supplier<Set<String>> animateursAssignedAhead) {}
 
-    /** The checklist of the current edition, every source read now. */
+    /**
+     * The checklist and the two costly reports it lists the anomalies of, in
+     * their full form — the one an organiser reads; {@link #forCaller} narrows
+     * it. Kept by {@link EditionReadCache} while nothing it reads has moved.
+     */
+    public record Checklist(RapportOuvertures ouvertures, StaffingSummary staffing, CoherenceReport full) {}
+
+    /** The checklist of the current edition, as the caller is allowed to read it. */
     public CoherenceReport report() {
-        List<Stand> stands = referenceDataService.listSolvedStands();
-        List<Creneau> creneaux = referenceDataService.listCreneaux();
-        return report(
-                stands, creneaux, OuvertureStandsAnalyzer.analyze(stands, creneaux), staffingService.analyzeEdition());
+        EditionReadCache.State state = cache.state();
+        return forCaller(checklist(state, () -> {
+                    List<Stand> stands = referenceDataService.listSolvedStands();
+                    List<Creneau> creneaux = referenceDataService.listCreneaux();
+                    return compute(stands, creneaux);
+                })
+                .full());
     }
 
     /**
-     * The checklist with what the caller already holds — the home screen has
-     * read the stands and timeslots and computed both costly reports for its
-     * own lines, and pays each of them once.
+     * The checklist on the stands and timeslots the caller already read — the
+     * home screen counts them for its own lines — after taking {@code state}.
      *
+     * @param state    read before {@code stands} and {@code creneaux}
      * @param stands   the edition's stands, resolved ({@code listSolvedStands})
      * @param creneaux the edition's timeslots
      */
-    public CoherenceReport report(
+    public Checklist checklist(EditionReadCache.State state, List<Stand> stands, List<Creneau> creneaux) {
+        return checklist(state, () -> compute(stands, creneaux));
+    }
+
+    /**
+     * Besides the database, the checklist reads the date (the seats ahead of
+     * today) and the analysis held in memory (the lock warning): both are in
+     * the key.
+     */
+    private Checklist checklist(EditionReadCache.State state, Supplier<Checklist> compute) {
+        return cache.get(
+                "coherence", state, List.of(clock.today(), EditionReadCache.identity(latestAnalysis())), compute);
+    }
+
+    private Checklist compute(List<Stand> stands, List<Creneau> creneaux) {
+        RapportOuvertures ouvertures = OuvertureStandsAnalyzer.analyze(stands, creneaux);
+        StaffingSummary staffing = staffingService.analyzeEdition();
+        return new Checklist(ouvertures, staffing, full(stands, creneaux, ouvertures, staffing));
+    }
+
+    private CoherenceReport full(
             List<Stand> stands, List<Creneau> creneaux, RapportOuvertures ouvertures, StaffingSummary staffing) {
         List<VerrouillagePlanning> verrouillages = referenceDataService.listVerrouillages();
-        CoherenceReport full = build(new Sources(
+        return build(new Sources(
                 referenceDataService.listAnimateurs(),
                 creneaux,
                 stands,
@@ -230,6 +265,10 @@ public class CoherenceReferentielService {
                 staffing,
                 coherence.findMissingEmplacements(stands),
                 this::animateursAssignedAhead));
+    }
+
+    /** The full checklist as this request's caller may read it. */
+    public CoherenceReport forCaller(CoherenceReport full) {
         return editionContext.callerReadsOnly() ? withoutPhoneLine(full) : full;
     }
 
@@ -257,11 +296,12 @@ public class CoherenceReferentielService {
         return ids;
     }
 
+    private ConstraintAnalysisStore.StoredAnalysis latestAnalysis() {
+        return analyses.isResolvable() ? analyses.get().latest() : null;
+    }
+
     private List<ConstraintDiagnostic> latestDiagnostics() {
-        if (!analyses.isResolvable()) {
-            return List.of();
-        }
-        ConstraintAnalysisStore.StoredAnalysis stockee = analyses.get().latest();
+        ConstraintAnalysisStore.StoredAnalysis stockee = latestAnalysis();
         return stockee == null || stockee.diagnostic() == null
                 ? List.of()
                 : stockee.diagnostic().contraintes();
