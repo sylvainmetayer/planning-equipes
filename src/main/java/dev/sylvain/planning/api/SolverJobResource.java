@@ -37,8 +37,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.extensions.Extension;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 /**
  * Non-blocking counterpart of {@link PlanningResource}: submits a solve or an
@@ -254,6 +257,12 @@ public class SolverJobResource {
     @GET
     @Path("/jobs/stream")
     @Produces(MediaType.SERVER_SENT_EVENTS)
+    // Declared by hand: the Multi<OutboundSseEvent> is the transport's envelope, and its
+    // schema (every field required) is not what a client reads from one event.
+    @APIResponse(
+            responseCode = "200",
+            description = "OK",
+            content = @Content(mediaType = MediaType.SERVER_SENT_EVENTS, schema = @Schema(type = SchemaType.OBJECT)))
     public Multi<OutboundSseEvent> streamJobs() {
         // Per connection, not per server: this method runs once per request, so
         // the cursor below belongs to exactly one subscriber and two clients

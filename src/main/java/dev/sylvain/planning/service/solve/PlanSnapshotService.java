@@ -165,7 +165,7 @@ public class PlanSnapshotService {
             String date,
             String heureDebut,
             String heureFin,
-            String animateurId,
+            @Schema(nullable = true) String animateurId,
             @Schema(nullable = true) String heureDebutEffective,
             @Schema(nullable = true) String heureFinEffective,
             @Schema(nullable = true) String suiteDe) {
