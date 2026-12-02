@@ -8,7 +8,7 @@
     {
       "id": "apres-22h",
       "q": "Un animateur de 16 ans peut-il travailler après 22 h ?",
-      "a": "Non. Aucun poste entre 22 h et 6 h de 16 à 18 ans et dès 20 h avant 16 ans (la nuit est définie à l'article L3163-1). Le calcul refuse un tel poste et cite l'article."
+      "a": "Non. Aucun poste entre 22 h et 6 h de 16 à 18 ans et dès 20 h avant 16 ans (article L3163-2 ; la nuit est définie à l'article L3163-1). Le calcul refuse un tel poste et cite l'article."
     },
     {
       "id": "heures",
@@ -69,7 +69,7 @@
       {
         "id": "apres-22h",
         "q": "Can a 16-year-old work after 10 pm?",
-        "a": "No. No shift between 22:00 and 06:00 from 16 to 18 and from 20:00 before 16 (night is defined in article L3163-1). The solver refuses such a shift and cites the article."
+        "a": "No. No shift between 22:00 and 06:00 from 16 to 18 and from 20:00 before 16 (article L3163-2; night is defined in article L3163-1). The solver refuses such a shift and cites the article."
       },
       {
         "id": "heures",

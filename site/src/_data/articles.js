@@ -59,10 +59,10 @@ const articles = [
     en: { subject: 'Under-18s: breaks', rule: 'A break of at least 30 minutes after 4 hours 30 of continuous work.' },
   },
   {
-    number: 'L3163-1',
+    number: 'L3163-2',
     mineurs: true,
-    fr: { subject: 'Mineurs : nuit', rule: "Aucun poste de nuit : entre 20 h et 6 h avant 16 ans, entre 22 h et 6 h de 16 à 18 ans. Cet article définit la nuit ; l'interdiction elle-même est posée par l'article suivant du code." },
-    en: { subject: 'Under-18s: nights', rule: 'No night shift: between 20:00 and 06:00 before 16, between 22:00 and 06:00 from 16 to 18. This article defines night; the ban itself is in the next article of the code.' },
+    fr: { subject: 'Mineurs : nuit', rule: "Aucun poste de nuit : entre 20 h et 6 h avant 16 ans, entre 22 h et 6 h de 16 à 18 ans. La nuit d'un mineur est définie à l'article L3163-1." },
+    en: { subject: 'Under-18s: nights', rule: 'No night shift: between 20:00 and 06:00 before 16, between 22:00 and 06:00 from 16 to 18. The night of a minor is defined in article L3163-1.' },
   },
   {
     number: 'L3164-1',
