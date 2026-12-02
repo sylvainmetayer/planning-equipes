@@ -69,7 +69,7 @@ class RunCapMergeEquivalenceTest {
     private static List<String> scoreEveryCase(boolean obligatoire) {
         List<String> lines = new ArrayList<>();
         for (String scenario : SCENARIOS) {
-            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.loadWithoutBatchRules(scenario);
             PlanningEvenement problem = loaded.problem();
             problem.setParametresQualite(
                     List.of(threeDays(problem.getParametresQualite().getFirst())));
