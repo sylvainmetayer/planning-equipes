@@ -3,7 +3,7 @@
   "titre": "Planning et Code du travail, mineurs compris | Planning Équipes",
   "description": "{Articles} articles du Code du travail appliqués au planning de votre événement, dont les règles pour les mineurs : durée, nuit, repos, jours fériés.",
   "h1": "Le planning respecte-t-il le Code du travail ?",
-  "reponse": "**Oui.** Le calcul applique {articles} articles du Code du travail et ne peut pas les enfreindre : un poste hors des clous est refusé, et le refus cite l'article.",
+  "reponse": "**Il applique les règles de durée, de repos et d'âge que vous avez réglées, et refuse un poste qui les enfreint : le refus cite l'article.** Ce n'est pas une garantie de conformité : conventions collectives, statuts et autorisations ne sont pas vérifiés, comme le dit la liste plus bas.",
   "articlesH": "Les {articles} articles appliqués",
   "colonnes": [
     "Article",
@@ -21,7 +21,11 @@
     },
     {
       "h2": "Ce que le logiciel ne décide pas",
-      "texte": "**L'organisation qui publie le planning reste l'employeur.** Désactiver une règle légale demande une confirmation, et l'écran montre ce qui est désactivé.\n\nSeul le Code du travail est appliqué, pas une convention collective. Une dérogation, comme celle de l'article R3164-2 pour les mineurs, n'est pas appliquée d'office. Pour voir comment le calcul tient ces règles, lisez [comment marche le calcul](/comment-marche-le-calcul/)."
+      "texte": "**L'organisation qui publie le planning reste l'employeur.** Désactiver une règle légale demande une confirmation, et l'écran montre ce qui est désactivé.\n\nLe logiciel applique les articles du tableau, avec les seuils que vous avez réglés. Une dérogation, comme celle des jours fériés pour les mineurs (article R3164-2), n'est pas appliquée d'office. Pour voir comment le calcul tient ces règles, lisez [comment marche le calcul](/comment-marche-le-calcul/)."
+    },
+    {
+      "h2": "Ce qui n'est pas couvert",
+      "texte": "Un planning sans refus n'est pas pour autant un planning dont la conformité est garantie. Le logiciel ne vérifie pas :\n\n- les conventions collectives et les accords d'entreprise ;\n- le contrat d'engagement éducatif, souvent utilisé pour les animateurs d'accueils de mineurs ;\n- le statut de la fonction publique, pour les agents d'une collectivité ;\n- le taux d'encadrement d'un accueil collectif de mineurs ;\n- les heures supplémentaires et leurs majorations ;\n- la demande à l'inspection du travail pour employer un mineur de moins de 16 ans.\n\nLes réponses courtes sont dans [les questions fréquentes](/questions/#taux-d-encadrement)."
     },
     {
       "h2": "Où lire les règles exactes",
@@ -45,7 +49,7 @@
     "titre": "Rota software and the French Labour Code: under-18s, rest, breaks",
     "description": "{Articles} articles of the French Labour Code applied to your event's rota, including the rules for under-18s: hours, nights, rest, public holidays.",
     "h1": "Does the rota comply with the French Labour Code?",
-    "reponse": "**Yes.** The solver applies {articles} articles of the French Labour Code and cannot break them: a shift that breaks one is refused, and the refusal cites the article.",
+    "reponse": "**It applies the rules on hours, rest and age that you have set, and refuses a shift that breaks them: the refusal cites the article.** It is not a guarantee of compliance: collective agreements, public-service status and permits are not checked, as the list below says.",
     "articlesH": "The {articles} articles applied",
     "colonnes": [
       "Article",
@@ -63,7 +67,11 @@
       },
       {
         "h2": "What the software does not decide",
-        "texte": "**The organisation that publishes the rota remains the employer.** Disabling a legal rule asks for confirmation, and the screen shows what is disabled.\n\nOnly the Labour Code is applied, not a collective agreement. A derogation, such as article R3164-2 for under-18s, is not applied by default. To see how the calculation keeps these rules, read [how the calculation works](/en/how-the-calculation-works/)."
+        "texte": "**The organisation that publishes the rota remains the employer.** Disabling a legal rule asks for confirmation, and the screen shows what is disabled.\n\nThe software applies the articles in the table, with the thresholds you have set. A derogation, such as the public-holiday one for under-18s (article R3164-2), is not applied by default. To see how the calculation keeps these rules, read [how the calculation works](/en/how-the-calculation-works/)."
+      },
+      {
+        "h2": "What is not covered",
+        "texte": "A rota with no refusal is not thereby a rota whose compliance is guaranteed. The software does not check:\n\n- collective agreements and company agreements;\n- the contrat d'engagement éducatif, often used for staff of youth holiday programmes;\n- public-service status, for the staff of a local authority;\n- the supervision ratio of a group childcare or holiday programme;\n- overtime and its premiums;\n- the request to the labour inspectorate for employing someone under 16.\n\nThe short answers are in [the questions](/en/questions/#taux-d-encadrement)."
       },
       {
         "h2": "Where to read the exact rules",

@@ -17,8 +17,8 @@ const articles = [
   },
   {
     number: 'L3121-22',
-    fr: { subject: 'Durée sur deux semaines', rule: "Pas deux semaines ISO consécutives au plafond hebdomadaire : 48 h puis 48 h est refusé, 47 h puis 48 h reste permis." },
-    en: { subject: 'Hours over two weeks', rule: 'Not two consecutive ISO weeks at the weekly ceiling: 48 h then 48 h is refused, 47 h then 48 h is allowed.' },
+    fr: { subject: 'Durée sur deux semaines', rule: "Forme courte de la moyenne de 44 h sur douze semaines : pas deux semaines ISO consécutives au plafond hebdomadaire. 48 h puis 48 h est refusé, 47 h puis 48 h reste permis." },
+    en: { subject: 'Hours over two weeks', rule: 'Short form of the 44-hour average over twelve weeks: not two consecutive ISO weeks at the weekly ceiling. 48 h then 48 h is refused, 47 h then 48 h is allowed.' },
   },
   {
     number: 'L3121-16',
@@ -43,8 +43,14 @@ const articles = [
   {
     number: 'L3162-1',
     mineurs: true,
-    fr: { subject: 'Mineurs : durée', rule: "8 heures par jour et 35 par semaine au plus, ramenées à 7 heures par jour avant 16 ans." },
-    en: { subject: 'Under-18s: hours', rule: 'At most 8 hours a day and 35 a week, down to 7 hours a day before 16.' },
+    fr: { subject: 'Mineurs : durée', rule: "8 heures par jour et 35 par semaine au plus." },
+    en: { subject: 'Under-18s: hours', rule: 'At most 8 hours a day and 35 a week.' },
+  },
+  {
+    number: 'D4153-3',
+    mineurs: true,
+    fr: { subject: 'Mineurs de moins de 16 ans : durée', rule: "7 heures par jour et 35 par semaine au plus, pour les 14 à moins de 16 ans employés pendant les vacances scolaires." },
+    en: { subject: 'Under-16s: hours', rule: 'At most 7 hours a day and 35 a week, for 14 to under 16 employed during school holidays.' },
   },
   {
     number: 'L3162-3',
@@ -55,8 +61,8 @@ const articles = [
   {
     number: 'L3163-1',
     mineurs: true,
-    fr: { subject: 'Mineurs : nuit', rule: "Aucun poste entre 20 h et 6 h avant 16 ans, entre 22 h et 6 h de 16 à 18 ans." },
-    en: { subject: 'Under-18s: nights', rule: 'No shift between 20:00 and 06:00 before 16, between 22:00 and 06:00 from 16 to 18.' },
+    fr: { subject: 'Mineurs : nuit', rule: "Aucun poste de nuit : entre 20 h et 6 h avant 16 ans, entre 22 h et 6 h de 16 à 18 ans. Cet article définit la nuit ; l'interdiction elle-même est posée par l'article suivant du code." },
+    en: { subject: 'Under-18s: nights', rule: 'No night shift: between 20:00 and 06:00 before 16, between 22:00 and 06:00 from 16 to 18. This article defines night; the ban itself is in the next article of the code.' },
   },
   {
     number: 'L3164-1',

@@ -60,7 +60,7 @@
       {
         "q": "Coût",
         "tableur": "Gratuit, déjà là.",
-        "logiciel": "Logiciel libre (AGPL-3.0) ; tarif après échange si on l'héberge pour vous."
+        "logiciel": "Logiciel libre (AGPL-3.0) ; vous l'installez chez vous ; un hébergement par nous se discute."
       }
     ]
   },
@@ -134,7 +134,7 @@
         {
           "q": "Cost",
           "tableur": "Free, already there.",
-          "logiciel": "Free software (AGPL-3.0); price after a conversation if we host it for you."
+          "logiciel": "Free software (AGPL-3.0); you install it yourself; hosting by us is open for discussion."
         }
       ]
     },

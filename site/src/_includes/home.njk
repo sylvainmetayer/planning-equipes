@@ -123,7 +123,7 @@
     <h2 id="ev-t">{{ c.types.h2 | typo(lang) }}</h2>
     <p class="lead">{{ c.types.intro | typo(lang) }}</p>
     <ul>
-      {% for k in ['festival', 'salon', 'sport', 'tableur', 'mineurs'] %}<li><a href="{{ urls[lang][k] }}">{{ copy[lang][k].h1 | typo(lang) }}</a></li>{% endfor %}
+      {% for k in ['festival', 'salon', 'sport', 'services', 'tableur', 'mineurs'] %}<li><a href="{{ urls[lang][k] }}">{{ copy[lang][k].h1 | typo(lang) }}</a></li>{% endfor %}
     </ul>
   </div>
 </section>

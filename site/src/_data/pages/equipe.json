@@ -7,7 +7,7 @@
   "sections": [
     {
       "h2": "Salariés, bénévoles ou les deux",
-      "texte": "L'outil ne fait pas de différence : chacun a des disponibilités, des compétences et des souhaits, et il est placé sur un stand et un créneau. Ce qui change pour des bénévoles est dans [les questions](/questions/#benevoles). Pour un salon ou une foire, voir [un planning de salon ou de foire](/planning-salon-foire/). Combien de personnes recruter se calcule avant toute saisie : voir [dimensionner l'équipe](/docs/regles/dimensionner-l-equipe/). Pour un festival, voir [le planning de festival](/planning-festival/) ; pour une course ou un tournoi, [l'événement sportif](/planning-evenement-sportif/)."
+      "texte": "Dans l'application, un **animateur** est toute personne que l'on place sur un poste, salariée ou bénévole : le mot vient du métier de départ, pas d'un statut. Pour des bénévoles, les règles de durée, de repos et d'âge sont celles que l'organisation choisit de s'imposer : elles s'appliquent par défaut, et elle peut en désactiver, en confirmant. L'outil ne fait pas d'autre différence : chacun a des disponibilités, des compétences et des souhaits, et il est placé sur un stand et un créneau. Ce qui change pour des bénévoles est dans [les questions](/questions/#benevoles). Pour un salon ou une foire, voir [un planning de salon ou de foire](/planning-salon-foire/). Combien de personnes recruter se calcule avant toute saisie : voir [dimensionner l'équipe](/docs/regles/dimensionner-l-equipe/). Pour un festival, voir [le planning de festival](/planning-festival/) ; pour une course ou un tournoi, [l'événement sportif](/planning-evenement-sportif/)."
     },
     {
       "h2": "Importer le tableur",
@@ -46,7 +46,7 @@
     "sections": [
       {
         "h2": "Paid staff, volunteers or both",
-        "texte": "The tool makes no difference: everyone has availability, skills and wishes, and is placed on a stand and a shift. What changes for volunteers is in [the questions](/en/questions/#benevoles). For a trade show or fair, see [a trade show staff rota](/en/trade-show-staff-rota/). How many people to recruit can be worked out before any entry: see [sizing the team](/en/docs/rules/size-the-team/). For a festival, see [the festival rota](/en/festival-staff-rota/); for a race or a tournament, [the sports event](/en/sports-event-volunteer-rota/)."
+        "texte": "In the application, a staff member (*animateur* in the French interface and the code) is anyone you place on a post, employee or volunteer: the word comes from the original trade, not from a status. For volunteers, the rules on hours, rest and age are the ones the organisation chooses to impose on itself: they apply by default, and it can disable some, after confirming. The tool makes no difference: everyone has availability, skills and wishes, and is placed on a stand and a shift. What changes for volunteers is in [the questions](/en/questions/#benevoles). For a trade show or fair, see [a trade show staff rota](/en/trade-show-staff-rota/). How many people to recruit can be worked out before any entry: see [sizing the team](/en/docs/rules/size-the-team/). For a festival, see [the festival rota](/en/festival-staff-rota/); for a race or a tournament, [the sports event](/en/sports-event-volunteer-rota/)."
       },
       {
         "h2": "Import the spreadsheet",

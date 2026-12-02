@@ -545,7 +545,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -567,7 +567,7 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
   - name: equipe
     label: Page équipe
@@ -592,7 +592,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -614,7 +614,7 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
   - name: hebergement
     label: Page héberger soi-même
@@ -640,7 +640,7 @@ content:
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
       - { name: guide, label: "Bouton vers le guide d'installation", type: string }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -663,7 +663,7 @@ content:
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
           - { name: guide, label: "Bouton vers le guide d'installation", type: string }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
   - name: calcul
     label: Page « comment marche le calcul »
@@ -688,7 +688,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -710,7 +710,7 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
   - name: faq
     label: Questions fréquentes
@@ -736,7 +736,7 @@ content:
           - { name: a, label: Réponse, type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -758,7 +758,7 @@ content:
               - { name: a, label: Réponse, type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
   - name: contact
     label: Page contact (formulaire)
@@ -994,7 +994,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -1016,7 +1016,7 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
 
   - name: salon
@@ -1042,7 +1042,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -1064,7 +1064,7 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
 
   - name: sport
@@ -1090,7 +1090,7 @@ content:
           - { name: texte, label: Texte (Markdown), type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -1112,7 +1112,55 @@ content:
               - { name: texte, label: Texte (Markdown), type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
+
+
+  - name: services
+    label: Page service événementiel
+    type: file
+    path: site/src/_data/pages/services.json
+    format: json
+    fields:
+      - { name: slug, label: Adresse (sans les barres), type: string, required: true, pattern: { regex: "^[a-z0-9-]+$", message: "Minuscules, chiffres et tirets" } }
+      - { name: titre, label: Titre Google (65 caractères au plus), type: string, required: true, options: { maxlength: 65 } }
+      - { name: description, label: Description Google (155 caractères au plus), type: text, required: true, options: { maxlength: 155 } }
+      - { name: h1, label: Question de la page, type: string, required: true }
+      - { name: reponse, label: Réponse directe (Markdown), type: text, required: true }
+      - { name: articlesH, label: Titre du tableau des articles, type: string }
+      - { name: colonnes, label: Colonnes du tableau des articles, type: string, list: true }
+      - name: sections
+        label: Sections
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{h2}" }
+        fields:
+          - { name: h2, label: Titre, type: string, required: true }
+          - { name: texte, label: Texte (Markdown), type: text, required: true }
+      - { name: cta, label: Invitation à nous écrire, type: string, required: true }
+      - { name: bouton, label: Bouton, type: string, required: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
+      - name: en
+        label: Version anglaise
+        type: object
+        fields:
+          - { name: slug, label: Adresse (sans les barres), type: string, required: true, pattern: { regex: "^[a-z0-9-]+$", message: "Minuscules, chiffres et tirets" } }
+          - { name: titre, label: Titre Google (65 caractères au plus), type: string, required: true, options: { maxlength: 65 } }
+          - { name: description, label: Description Google (155 caractères au plus), type: text, required: true, options: { maxlength: 155 } }
+          - { name: h1, label: Question de la page, type: string, required: true }
+          - { name: reponse, label: Réponse directe (Markdown), type: text, required: true }
+          - { name: articlesH, label: Titre du tableau des articles, type: string }
+          - { name: colonnes, label: Colonnes du tableau des articles, type: string, list: true }
+          - name: sections
+            label: Sections
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{h2}" }
+            fields:
+              - { name: h2, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte (Markdown), type: text, required: true }
+          - { name: cta, label: Invitation à nous écrire, type: string, required: true }
+          - { name: bouton, label: Bouton, type: string, required: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
 
   - name: tableur
@@ -1153,7 +1201,7 @@ content:
               - { name: logiciel, label: Avec le logiciel, type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -1190,7 +1238,7 @@ content:
                   - { name: logiciel, label: Avec le logiciel, type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
 
   - name: mineurs
@@ -1216,7 +1264,7 @@ content:
           - { name: a, label: Réponse, type: text, required: true }
       - { name: cta, label: Invitation à nous écrire, type: string, required: true }
       - { name: bouton, label: Bouton, type: string, required: true }
-      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+      - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
       - name: en
         label: Version anglaise
         type: object
@@ -1237,5 +1285,5 @@ content:
               - { name: a, label: Réponse, type: text, required: true }
           - { name: cta, label: Invitation à nous écrire, type: string, required: true }
           - { name: bouton, label: Bouton, type: string, required: true }
-          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, tableur, mineurs), type: string, list: true }
+          - { name: liens, label: Pages à lire aussi (legal, equipe, calcul, hebergement, faq, festival, salon, sport, services, tableur, mineurs), type: string, list: true }
 
