@@ -116,10 +116,15 @@ public class StandClosureService {
 
         /** « fermé depuis 15 h 00 — Orage »: what the printed documents say of the closure. */
         public String sinceSentence() {
-            String time = String.format("%d h %02d", since.getHour(), since.getMinute());
-            return "fermé depuis " + time + (reason == null || reason.isBlank() ? "" : " — " + reason);
+            return "fermé depuis " + clock(since) + (reason == null || reason.isBlank() ? "" : " — " + reason);
         }
     }
+
+    /** The hours somebody lost on a closed stand on a day, as kept by the closure — ids and times, no name. */
+    public record LostSeat(LocalDate jour, String standId, LocalTime from, LocalTime to) {}
+
+    /** What one person's own documents say of a seat they lost: the date, the stand, and the sentence. */
+    public record LostSeatNote(LocalDate jour, String standName, String sentence) {}
 
     /** What closing did to one stand's seats. */
     public record ClosedStand(String standId, String standName, int seatsRemoved, int seatsCut) {}
@@ -191,6 +196,59 @@ public class StandClosureService {
         }
         closures.sort(Comparator.comparing(StandClosure::standName));
         return closures;
+    }
+
+    /** What the closures kept of {@code animateurId}: the hours of each stand they lost, whatever the day. */
+    public List<LostSeat> findLostSeats(String animateurId) {
+        List<LostSeat> lost = new ArrayList<>();
+        scope.read("Failed to read the seats lost to closures", connection -> {
+            try (PreparedStatement ps = scope.prepareScoped(
+                    connection,
+                    "SELECT jour, stand_id, heure_debut, heure_fin FROM fermeture_stand_liberee WHERE edition_id = ? AND animateur_id = ?")) {
+                ps.setString(2, animateurId);
+                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lost.add(new LostSeat(
+                                rs.getObject("jour", LocalDate.class),
+                                rs.getString("stand_id"),
+                                rs.getObject("heure_debut", LocalTime.class),
+                                rs.getObject("heure_fin", LocalTime.class)));
+                    }
+                }
+            }
+            return null;
+        });
+        return lost;
+    }
+
+    /**
+     * The seats a person lost to a closure that still stands, said as their documents print them:
+     * « Stand 07 fermé depuis 15 h 00 — Orage : votre poste de 14 h 00 à 18 h 00 n'a plus lieu ».
+     * A stand the person still holds a piece of that day is left out: its shift already carries the
+     * closure. Pure: the stands and the seats held are the caller's.
+     */
+    public static List<LostSeatNote> lostSeatNotes(
+            List<LostSeat> lost, Map<String, Stand> standsById, List<PosteAffectation> held) {
+        return lost.stream()
+                .filter(seat -> held.stream()
+                        .noneMatch(poste -> poste.getStand() != null
+                                && poste.getCreneau() != null
+                                && seat.standId().equals(poste.getStand().getId())
+                                && seat.jour().equals(poste.getCreneau().getDate())))
+                .flatMap(seat -> java.util.Optional.ofNullable(standsById.get(seat.standId())).stream()
+                        .flatMap(stand -> closureOf(stand, seat.jour()).stream()
+                                .map(closure -> new LostSeatNote(
+                                        seat.jour(),
+                                        stand.getNom(),
+                                        stand.getNom() + " " + closure.sinceSentence() + " : votre poste de "
+                                                + clock(seat.from()) + " à " + clock(seat.to())
+                                                + " n'a plus lieu"))))
+                .sorted(Comparator.comparing(LostSeatNote::jour).thenComparing(LostSeatNote::standName))
+                .toList();
+    }
+
+    private static String clock(LocalTime time) {
+        return String.format("%d h %02d", time.getHour(), time.getMinute());
     }
 
     /* --------------------------------- writes -------------------------------- */

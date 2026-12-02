@@ -68,6 +68,9 @@ public class PlanningExportService {
     /** The stands as the referential holds them — where a closure written in the day lives; {@code null} in a unit test. */
     private final Instance<ReferenceDataService> referentiel;
 
+    /** What closures kept of the seats people lost; {@code null} in a unit test. */
+    private final Instance<StandClosureService> closures;
+
     /** Tells whether the caller only reads the edition; {@code null} in a unit test (nobody to hide from). */
     private final EditionContext editionContext;
 
@@ -84,7 +87,7 @@ public class PlanningExportService {
             PlanningIcs ics,
             ExportProvenance provenance,
             Instance<ConsigneService> consignes) {
-        this(liens, pdfAnimateur, feuilleAnimateur, pdfGlobal, ics, provenance, consignes, null, null);
+        this(liens, pdfAnimateur, feuilleAnimateur, pdfGlobal, ics, provenance, consignes, null, null, null);
     }
 
     @Inject
@@ -97,7 +100,9 @@ public class PlanningExportService {
             ExportProvenance provenance,
             Instance<ConsigneService> consignes,
             EditionContext editionContext,
-            Instance<ReferenceDataService> referentiel) {
+            Instance<ReferenceDataService> referentiel,
+            Instance<StandClosureService> closures) {
+        this.closures = closures;
         this.editionContext = editionContext;
         this.referentiel = referentiel;
         this.liens = liens;
@@ -204,7 +209,12 @@ public class PlanningExportService {
         String nom = resolveAnimateurName(planning, animateurId);
         Map<String, List<String>> coequipiers = teammatesByPoste(planning, animateurId);
         String lien = lienEspaceAnimateur(planning, animateurId);
-        Map<LocalDate, String> notes = journeesModifiees(animateurPostes, joursRepos, consignesByDate(), standsById());
+        Map<LocalDate, String> notes = journeesModifiees(
+                animateurPostes,
+                joursRepos,
+                consignesByDate(),
+                standsById(),
+                lostSeatNotes(animateurId, animateurPostes));
         // Two layouts of one content: the booklet an animateur reads from their
         // espace, the double-sided sheet the organisation prints by the hundred.
         DocumentAnimateur document = format == FormatPlanning.FEUILLE ? feuilleAnimateur : pdfAnimateur;
@@ -220,6 +230,17 @@ public class PlanningExportService {
                         provenance.contact()),
                 lien,
                 provenanceDuPlan);
+    }
+
+    private List<StandClosureService.LostSeat> findLostSeats(String animateurId) {
+        return closures == null || !closures.isResolvable()
+                ? List.of()
+                : closures.get().findLostSeats(animateurId);
+    }
+
+    /** The seats the person lost to a closure and holds no piece of any more, for their documents to say. */
+    private List<StandClosureService.LostSeatNote> lostSeatNotes(String animateurId, List<PosteAffectation> held) {
+        return StandClosureService.lostSeatNotes(findLostSeats(animateurId), standsById(), held);
     }
 
     /** The referential's stands by id, the closures written in the day read on them like the espace does. */
@@ -248,6 +269,15 @@ public class PlanningExportService {
             List<JourRepos> joursRepos,
             Map<LocalDate, ConsigneEdition> consignesByDate,
             Map<String, Stand> standsById) {
+        return journeesModifiees(postes, joursRepos, consignesByDate, standsById, List.of());
+    }
+
+    static Map<LocalDate, String> journeesModifiees(
+            List<PosteAffectation> postes,
+            List<JourRepos> joursRepos,
+            Map<LocalDate, ConsigneEdition> consignesByDate,
+            Map<String, Stand> standsById,
+            List<StandClosureService.LostSeatNote> lostSeats) {
         Map<LocalDate, List<String>> lignes = new LinkedHashMap<>();
         for (PosteAffectation poste : postes) {
             LocalDate date =
@@ -269,6 +299,12 @@ public class PlanningExportService {
         }
         for (JourRepos repos : joursRepos) {
             note(lignes, repos.date(), consignesByDate);
+        }
+        for (StandClosureService.LostSeatNote lost : lostSeats) {
+            List<String> day = lignes.computeIfAbsent(lost.jour(), ignored -> new ArrayList<>());
+            if (!day.contains(lost.sentence())) {
+                day.add(lost.sentence());
+            }
         }
         Map<LocalDate, String> notes = new LinkedHashMap<>();
         lignes.forEach((date, day) -> notes.put(date, String.join(" · ", day)));
@@ -410,7 +446,8 @@ public class PlanningExportService {
                 pauses.pausesAnimateur(planning, animateurId),
                 provenance.publiee().edition(),
                 provenance.alarmeVacationMinutes(),
-                standsById());
+                standsById(),
+                findLostSeats(animateurId));
     }
 
     /**
@@ -456,7 +493,8 @@ public class PlanningExportService {
                                         parAnimateur.getOrDefault(id, List.of()),
                                         provenance.courante().edition(),
                                         provenance.alarmeVacationMinutes(),
-                                        stands)
+                                        stands,
+                                        findLostSeats(id))
                                 .getBytes(StandardCharsets.UTF_8))));
     }
 
@@ -489,6 +527,7 @@ public class PlanningExportService {
             throws IOException {
         Map<String, List<PauseAnalyzer.PauseAnimateurView>> parAnimateur = pauses.pausesByAnimateur(planning);
         Map<String, List<PauseAnalyzer.CoupureAnimateurView>> coupures = pauses.coupuresByAnimateur(planning);
+        Map<String, Stand> stands = standsById();
         writeEntries(
                 planning,
                 List.of(
@@ -508,7 +547,9 @@ public class PlanningExportService {
                                                 id,
                                                 parAnimateur.getOrDefault(id, List.of()),
                                                 provenance.courante().edition(),
-                                                provenance.alarmeVacationMinutes())
+                                                provenance.alarmeVacationMinutes(),
+                                                stands,
+                                                findLostSeats(id))
                                         .getBytes(StandardCharsets.UTF_8))),
                 zip,
                 prefix);
