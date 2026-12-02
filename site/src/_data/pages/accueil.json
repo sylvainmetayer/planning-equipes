@@ -1,16 +1,16 @@
 {
   "titre": "Logiciel de planning animateurs et bénévoles | Planning Équipes",
-  "description": "Le planning de vos animateurs et bénévoles en quelques minutes : Code du travail et mineurs vérifiés, planning sur le téléphone de chacun.",
+  "description": "Le planning de vos animateurs et bénévoles en quelques minutes : règles de durée, de repos et d'âge appliquées, planning sur le téléphone de chacun.",
   "ogTitre": "Planning Équipes : planifiez en minutes, pas en week-ends",
   "h1": "Planifiez en minutes, pas en week-ends.",
-  "lede": "Animateurs, bénévoles et mineurs placés sur vos stands, Code du travail compris.",
+  "lede": "Animateurs, bénévoles et mineurs placés sur vos stands, selon vos règles.",
   "cta": "Essayer la démo",
   "cta2": "Voir le code sur GitHub",
   "heroAlt": "Planning par jour de l'application : chaque stand, chaque créneau et les personnes affectées.",
   "heroLegende": "Une journée de la Fête du jeu de Pierrefeuille, festival fictif.",
   "loi": {
     "h2": "La règle d'or",
-    "reponse": "Le calcul applique {articles} articles du Code du travail, dont {mineurs} pour les mineurs. Quand il refuse un poste, **il cite l'article**.",
+    "reponse": "Le calcul applique, avec les seuils que vous avez réglés, {articles} articles du Code du travail sur la durée, le repos et l'âge, dont {mineurs} pour les mineurs. Quand il refuse un poste, **il cite l'article**.",
     "refusTitre": "Un samedi, quatre postes refusés",
     "refusColonnes": [
       "Qui",
@@ -46,7 +46,7 @@
     ],
     "exemple": "Exemple fictif.",
     "lien": "Les {articles} articles et les règles des mineurs",
-    "mention": "Le logiciel aide à décider. L'organisation qui publie le planning reste l'employeur."
+    "mention": "Le logiciel aide à décider. L'organisation qui publie le planning reste l'employeur. Conventions collectives, statuts et taux d'encadrement ne sont pas vérifiés."
   },
   "jourj": {
     "h2": "Déroulement d'une journée",
@@ -109,7 +109,7 @@
     "niveaux": [
       {
         "titre": "D'abord la loi",
-        "texte": "Les règles impératives ne sont jamais franchies : Code du travail, incompatibilités, affectations imposées."
+        "texte": "Les règles impératives ne sont jamais franchies : durée, repos et âge, incompatibilités, affectations imposées."
       },
       {
         "titre": "Puis chaque place",
@@ -254,17 +254,17 @@
   "ticketTitre": "Poste refusé",
   "en": {
     "titre": "Staff and volunteer scheduling software | Planning Équipes",
-    "description": "Your staff and volunteer rota in minutes: French Labour Code and under-18s checked, the rota on everyone's phone.",
+    "description": "Your staff and volunteer rota in minutes: rules on hours, rest and age applied, the rota on everyone's phone.",
     "ogTitre": "Planning Équipes: schedule in minutes, not weekends",
     "h1": "Schedule in minutes, not weekends.",
-    "lede": "Staff, volunteers and under-18s on your stands, French Labour Code included.",
+    "lede": "Staff, volunteers and under-18s on your stands, under your own rules.",
     "cta": "Try the demo",
     "cta2": "See the code on GitHub",
     "heroAlt": "The schedule by day in the application: every stand, every time slot and the people assigned.",
     "heroLegende": "One day of the Fête du jeu de Pierrefeuille, a fictional festival.",
     "loi": {
       "h2": "The golden rule",
-      "reponse": "The solver applies {articles} articles of the French Labour Code, {mineurs} of them for under-18s. When it refuses a shift, **it cites the article**.",
+      "reponse": "The solver applies, with the thresholds you have set, {articles} articles of the French Labour Code on hours, rest and age, {mineurs} of them for under-18s. When it refuses a shift, **it cites the article**.",
       "refusTitre": "One Saturday, four shifts refused",
       "refusColonnes": [
         "Who",
@@ -300,7 +300,7 @@
       ],
       "exemple": "Fictional example.",
       "lien": "The {articles} articles and the rules for under-18s",
-      "mention": "The software helps you decide. The organisation that publishes the rota remains the employer."
+      "mention": "The software helps you decide. The organisation that publishes the rota remains the employer. Collective agreements, public-service status and supervision ratios are not checked."
     },
     "jourj": {
       "h2": "How a day plays out",
@@ -363,7 +363,7 @@
       "niveaux": [
         {
           "titre": "The law first",
-          "texte": "Mandatory rules are never broken: Labour Code, incompatibilities, imposed assignments."
+          "texte": "Mandatory rules are never broken: hours, rest and age, incompatibilities, imposed assignments."
         },
         {
           "titre": "Then every seat",

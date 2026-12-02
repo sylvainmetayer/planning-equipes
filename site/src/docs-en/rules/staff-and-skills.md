@@ -5,6 +5,8 @@ twin: regles/animateurs-et-competences
 
 You describe your team: identity, skills per game category, wishes, unavailabilities, and you find everything known about a person on a single fiche. Under-18s fall under a separate regime: [what the presence of minor staff changes](/animateurs-mineurs/) is explained in short questions, with the articles.
 
+> A **staff member** (*Animateur* in the French interface and the code) is anyone you place on a post, employee or volunteer. For volunteers, the rules on hours, rest and age are the ones your organisation chooses to impose on itself: they apply by default, and you can disable some, after confirming.
+
 ## Add a staff member
 
 1. Open *Staff* and add a person.

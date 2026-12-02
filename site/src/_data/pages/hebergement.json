@@ -3,8 +3,12 @@
   "titre": "Héberger Planning Équipes soi-même : Docker, PostgreSQL, AGPL",
   "description": "Installer Planning Équipes chez vous : une image Docker et PostgreSQL, 2,5 Go de mémoire, sauvegarde chaque nuit, calcul sur une autre machine.",
   "h1": "Peut-on l'héberger soi-même ?",
-  "reponse": "**Oui.** C'est un logiciel libre sous licence AGPL-3.0 : une application et une base PostgreSQL, en conteneurs. On peut aussi l'héberger pour vous.",
+  "reponse": "**Oui.** C'est un logiciel libre sous licence AGPL-3.0 : une application et une base PostgreSQL, en conteneurs. Vous l'installez chez vous ; un hébergement par nous se discute.",
   "sections": [
+    {
+      "h2": "Logiciel libre : ce que vous payez",
+      "texte": "Le droit d'utiliser Planning Équipes ne se paie pas : la licence AGPL-3.0 l'accorde à tous, et le code est public. Ce qui peut se payer, c'est le travail d'une personne : **l'hébergement** et **l'accompagnement** (préparer une édition, former l'équipe). Vous l'installez chez vous ; un hébergement par nous se discute.\n\n**Vos données** restent chez vous si vous hébergez vous-même. Si l'éditeur héberge, il est votre sous-traitant au sens du RGPD : la convention de sous-traitance se conclut avec l'accord ([ce qu'elle contient](/docs/installer/rgpd/#signer-la-convention-de-sous-traitance))."
+    },
     {
       "h2": "Ce qu'il faut",
       "texte": "- un nom de domaine et un certificat TLS : les liens imprimés sur les PDF doivent rester joignables ;\n- un relais SMTP, car codes d'accès et plannings partent par e-mail ;\n- un reverse proxy devant l'application ;\n- 2,5 Go de mémoire : 2 Go pour l'application, 512 Mo pour PostgreSQL.\n\nLe guide complet est dans [la documentation d'exploitation](/docs/installer/exploitation/)."
@@ -30,7 +34,7 @@
       "texte": "Chaque version porte un numéro `vX.Y.Z` qui suit [SemVer](https://semver.org/lang/fr/), et ses notes disent ce qui demande une action à la mise à jour. On déploie une version précise, jamais `latest`. Pour passer d'une version à l'autre, suivez [mettre à jour vers une nouvelle version](/docs/installer/mettre-a-jour/)."
     }
   ],
-  "cta": "Vous préférez qu'on l'héberge pour vous ?",
+  "cta": "Un hébergement par nous vous intéresse ?",
   "bouton": "Parlons-en",
   "guide": "Installer chez vous",
   "liens": [
@@ -43,8 +47,12 @@
     "titre": "Self-hosting Planning Équipes: Docker, PostgreSQL, AGPL",
     "description": "Run Planning Équipes yourself: a Docker image and PostgreSQL, 2.5 GB of memory, nightly backup, the solver on another machine.",
     "h1": "Can we host it ourselves?",
-    "reponse": "**Yes.** It is free software under the AGPL-3.0 licence: one application and one PostgreSQL database, in containers. We can also host it for you.",
+    "reponse": "**Yes.** It is free software under the AGPL-3.0 licence: one application and one PostgreSQL database, in containers. You install it yourself; hosting by us is open for discussion.",
     "sections": [
+      {
+        "h2": "Free software: what you pay for",
+        "texte": "The right to use Planning Équipes is not for sale: the AGPL-3.0 licence grants it to everyone, and the code is public. What can be paid for is a person's work: **hosting** and **support** (preparing an edition, training the team). You install it yourself; hosting by us is open for discussion.\n\n**Your data** stays with you if you host it yourself. If the publisher hosts it, it is your processor under the GDPR: the data-processing agreement is concluded with the arrangement ([what it contains](/en/docs/install/gdpr/#sign-the-processing-agreement))."
+      },
       {
         "h2": "What you need",
         "texte": "- a domain name and a TLS certificate: the links printed on the PDFs must stay reachable;\n- an SMTP relay, since access codes and rotas go out by e-mail;\n- a reverse proxy in front of the application;\n- 2.5 GB of memory: 2 GB for the application, 512 MB for PostgreSQL.\n\nThe full guide is in [the operations documentation](/en/docs/install/run-the-instance/)."
@@ -70,7 +78,7 @@
         "texte": "Each version carries a `vX.Y.Z` number that follows [SemVer](https://semver.org/), and its notes say what needs action at upgrade. You deploy a precise version, never `latest`. To move from one version to the next, follow [updating to a new version](/en/docs/install/upgrade/)."
       }
     ],
-    "cta": "Would you rather we hosted it for you?",
+    "cta": "Interested in hosting by us?",
     "bouton": "Let's talk",
     "guide": "Install it yourself",
     "liens": [

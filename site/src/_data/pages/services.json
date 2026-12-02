@@ -1,0 +1,84 @@
+{
+  "slug": "planning-services-evenementiels",
+  "titre": "Planning service événementiel de collectivité | Planning Équipes",
+  "description": "Service de ville ou d'intercommunalité enchaînant les événements : reprise d'une édition, comptes par rôle, consignes. Complément de la gestion des temps.",
+  "h1": "Un logiciel de planning pour le service événementiel d'une collectivité ?",
+  "reponse": "**Oui, comme complément de votre outil de gestion des temps, pas comme remplaçant.** Il prépare, calcule et publie le planning de chaque événement, en repartant de l'édition précédente. La paie, les cycles de travail des agents et le décompte des heures restent dans vos outils.",
+  "sections": [
+    {
+      "h2": "Plusieurs événements par an",
+      "texte": "Chaque événement est une **édition**, cloisonnée des autres. La suivante se crée en copiant la précédente, avec ou sans les personnes : les stands, les horaires et les paramètres sont repris, il reste à ajuster les dates et les effectifs. Une seule édition est active à la fois : elle seule publie, écrit aux équipes et ouvre leur espace, ce qui permet de préparer le prochain événement sans risque pour celui en cours. Deux éditions se comparent, l'an dernier et cette année. Le geste est décrit dans [enchaîner les éditions](/docs/regles/enchainer-les-editions/)."
+    },
+    {
+      "h2": "Des comptes par rôle",
+      "texte": "Chacun voit ce qui le concerne, et seulement cela :\n\n- l'**organisateur** prépare, calcule et publie les éditions que vous lui nommez ;\n- le **lecteur** consulte une édition en lecture seule, sans rien modifier ;\n- le **responsable de stand** voit les horaires et les places à pourvoir de son stand, dans le planning publié, et imprime son affichette ;\n- la **personne des ressources humaines** accède au rapport de conformité, exportable en PDF ou en CSV, et à rien d'autre.\n\nChaque action est inscrite dans un historique. Le détail est dans [gérer les comptes et les droits](/docs/regles/comptes-et-droits/)."
+    },
+    {
+      "h2": "Quand l'autorité décide",
+      "texte": "Un arrêté ferme une tranche horaire pour tous les stands, une canicule impose une fermeture l'après-midi : la **consigne** la pose sur les dates concernées, propose les compensations et montre l'effet avant de l'appliquer. Elle se lève de la même façon, sans refaire la grille. Voir [appliquer une consigne de l'autorité](/docs/regles/appliquer-une-consigne/)."
+    },
+    {
+      "h2": "Un complément, pas un remplaçant",
+      "texte": "Le logiciel ne vérifie pas le statut de la fonction publique (cycles de travail, durée annuelle), ne compte pas les heures supplémentaires ni leurs majorations, ne contrôle aucun taux d'encadrement et ne remplace pas votre outil de gestion des temps : il produit le planning, que cet outil ou vos services RH reprennent pour la suite. Les seuils de durée et de repos se règlent, à poser en connaissance du statut de vos agents. La liste complète est sur [la page du Code du travail](/code-du-travail/), et l'organisation qui publie le planning reste l'employeur."
+    },
+    {
+      "h2": "Libre, donc réversible",
+      "texte": "Le logiciel est libre, sous licence AGPL-3.0, et le code est public. Une édition entière se sort dans un seul fichier, qui se réimporte, et une archive réunit à la fin de l'événement le planning, les heures travaillées et les plannings individuels. Rien ne vous enferme : vous l'installez chez vous ; un hébergement par nous se discute. Voir [héberger soi-même](/heberger/) et [importer et exporter des fichiers](/docs/regles/importer-exporter/)."
+    },
+    {
+      "h2": "Salariés, agents et bénévoles",
+      "texte": "Dans l'application, un **animateur** est toute personne que l'on place sur un poste, salariée, agent ou bénévole. Pour des bénévoles, les règles de durée, de repos et d'âge sont celles que l'organisation choisit de s'imposer. Voir [organiser son équipe](/organiser-son-equipe/)."
+    }
+  ],
+  "cta": "Un service événementiel à équiper ?",
+  "bouton": "Parlons-en",
+  "liens": [
+    "legal",
+    "equipe",
+    "hebergement",
+    "festival",
+    "faq"
+  ],
+  "en": {
+    "slug": "municipal-events-team-rota",
+    "titre": "Rota software for local authority events | Planning Équipes",
+    "description": "A city or inter-municipal events department running several events a year: reuse an edition, accounts by role, consignes. A complement to time management.",
+    "h1": "Rota software for a local authority's events department?",
+    "reponse": "**Yes, as a complement to your time-management tool, not a replacement.** It prepares, calculates and publishes the rota of each event, starting from the previous edition. Payroll, public-service working cycles and the count of hours stay in your tools.",
+    "sections": [
+      {
+        "h2": "Several events a year",
+        "texte": "Each event is an **edition**, walled off from the others. The next one is created by copying the previous one, with or without the people: stands, hours and settings carry over, and you only adjust dates and headcounts. Only one edition is active at a time: it alone publishes, writes to the teams and opens their space, so you can prepare the next event without risk to the current one. Two editions can be compared, last year and this year. The steps are in [chaining editions](/en/docs/rules/chain-editions/)."
+      },
+      {
+        "h2": "Accounts by role",
+        "texte": "Everyone sees what concerns them, and only that:\n\n- the **organiser** prepares, calculates and publishes the editions you name for them;\n- the **reader** consults an edition read-only, changing nothing;\n- the **stand lead** sees the hours and the open seats of their stand, in the published rota, and prints their sheet;\n- the **human-resources person** gets the compliance report, exportable as PDF or CSV, and nothing else.\n\nEvery action is recorded in a history. The detail is in [managing accounts and rights](/en/docs/rules/accounts-and-rights/)."
+      },
+      {
+        "h2": "When the authorities decide",
+        "texte": "An order shuts a time band for all stands, a heatwave calls for an afternoon closure: the **consigne** lays it on the dates concerned, proposes compensations and shows the effect before applying it. It is lifted the same way, without redoing the grid. See [applying an authority's order](/en/docs/rules/apply-a-consigne/)."
+      },
+      {
+        "h2": "A complement, not a replacement",
+        "texte": "The software does not check public-service status (working cycles, annual hours), does not count overtime or its premiums, checks no supervision ratio and does not replace your time-management tool: it produces the rota, which that tool or your HR department picks up for what follows. The thresholds for hours and rest can be set, to be set knowing your staff's status. The full list is on [the Labour Code page](/en/labour-code/), and the organisation that publishes the rota remains the employer."
+      },
+      {
+        "h2": "Free software, so reversible",
+        "texte": "The software is free, under the AGPL-3.0 licence, and the code is public. A whole edition comes out in a single file, which can be re-imported, and an archive gathers the rota, the hours worked and the individual rotas at the end of the event. Nothing locks you in: you install it yourself; hosting by us is open for discussion. See [self-hosting](/en/self-hosting/) and [importing and exporting files](/en/docs/rules/import-and-export/)."
+      },
+      {
+        "h2": "Employees, civil servants and volunteers",
+        "texte": "In the application, a staff member (*animateur* in the French interface and the code) is anyone you place on a post, employee, civil servant or volunteer. For volunteers, the rules on hours, rest and age are the ones the organisation chooses to impose on itself. See [organising your team](/en/organising-your-team/)."
+      }
+    ],
+    "cta": "An events department to equip?",
+    "bouton": "Let's talk",
+    "liens": [
+      "legal",
+      "equipe",
+      "hebergement",
+      "festival",
+      "faq"
+    ]
+  }
+}

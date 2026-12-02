@@ -15,13 +15,13 @@
       "id": "donnees",
       "accueil": true,
       "q": "Que deviennent les données de nos animateurs ?",
-      "a": "Elles restent chez vous, et on ne demande que ce dont le planning a besoin. La date de naissance sert uniquement à appliquer le droit de l'âge réel le jour du créneau. L'assistant IA ne la voit jamais, et les messageries ne reçoivent que des chiffres, pas de noms."
+      "a": "Si vous hébergez l'application vous-même, elles restent chez vous. Vous l'installez chez vous ; un hébergement par nous se discute, et l'éditeur serait alors votre sous-traitant au sens du RGPD, avec une convention de sous-traitance conclue avec l'accord ([ce qu'elle contient](/docs/installer/rgpd/#signer-la-convention-de-sous-traitance)). Dans les deux cas, on ne demande que ce dont le planning a besoin. La date de naissance sert uniquement à appliquer le droit de l'âge réel le jour du créneau. L'assistant IA ne la voit jamais, et les messageries ne reçoivent que des chiffres, pas de noms."
     },
     {
       "id": "informaticien",
       "accueil": true,
       "q": "Faut-il un informaticien chez nous ?",
-      "a": "Non, si on héberge pour vous. Tout se fait dans le navigateur, en français ou en anglais, et les animateurs n'installent rien. Pour l'installer vous-même, voir [héberger soi-même](/heberger/)."
+      "a": "Pour s'en servir, non : tout se fait dans le navigateur. Pour l'installer, il faut quelqu'un qui sache déployer des conteneurs ; un hébergement par nous se discute. L'interface est en français ou en anglais, et les animateurs n'installent rien. Le détail est dans [héberger soi-même](/heberger/)."
     },
     {
       "id": "mineurs",
@@ -51,6 +51,11 @@
       "a": "[Le tarif dépend de la taille](/#contact) de votre événement : dites-nous combien de personnes et combien de jours, et on vous envoie un chiffre. Le logiciel est libre, vous pouvez aussi [l'héberger chez vous](/heberger/)."
     },
     {
+      "id": "libre-ce-que-vous-payez",
+      "q": "Logiciel libre : que paie-t-on ?",
+      "a": "Pas le droit de l'utiliser : la licence AGPL-3.0 l'accorde à tous. On paie l'hébergement et l'accompagnement, et seulement si on les demande. Voir [héberger soi-même](/heberger/)."
+    },
+    {
       "id": "licence",
       "q": "Est-ce un logiciel libre ?",
       "a": "Oui, sous licence AGPL-3.0. Le code source, y compris celui des règles du Code du travail, est publié sur GitHub."
@@ -58,12 +63,27 @@
     {
       "id": "regles-propres",
       "q": "Et si mon événement a des règles particulières ?",
-      "a": "Aujourd'hui, l'outil applique les règles du Code du travail. Des contraintes propres à votre événement ne sont pas encore disponibles, mais elles sont prévues. Si vous avez un besoin précis, [écrivez-nous](/contact/) et on en parle."
+      "a": "Aujourd'hui, l'outil applique les règles de durée, de repos et d'âge du Code du travail, avec les seuils que vous avez réglés. Des contraintes propres à votre événement ne sont pas encore disponibles, mais elles sont prévues. Si vous avez un besoin précis, [écrivez-nous](/contact/) et on en parle."
     },
     {
       "id": "convention",
       "q": "Applique-t-il ma convention collective ?",
-      "a": "Non. Il applique le Code du travail, et lui seul, avec des seuils réglables pour certaines règles. Ce qui relève d'une convention ou d'un accord d'entreprise est à vérifier de votre côté. L'organisation qui publie le planning reste l'employeur."
+      "a": "Non. Il applique les articles du Code du travail listés sur [la page dédiée](/code-du-travail/), avec des seuils réglables pour certaines règles, et rien d'autre. Ce qui relève d'une convention ou d'un accord d'entreprise est à vérifier de votre côté. L'organisation qui publie le planning reste l'employeur."
+    },
+    {
+      "id": "taux-d-encadrement",
+      "q": "Vérifie-t-il le taux d'encadrement d'un centre de loisirs ?",
+      "a": "Non. Vous fixez pour chaque stand un effectif minimum et maximum, mais le logiciel ne connaît pas les enfants accueillis et ne contrôle aucun taux d'encadrement. Une règle facultative, éteinte par défaut, demande qu'un majeur accompagne chaque mineur sur son stand : c'est une règle de sécurité de l'organisateur, pas un taux réglementaire."
+    },
+    {
+      "id": "autorisation-inspection-du-travail",
+      "q": "Gère-t-il l'autorisation de l'inspection du travail pour les moins de 16 ans ?",
+      "a": "Non. Il applique les durées, la nuit et les repos des mineurs, mais ne fait aucune démarche : employer un mineur de moins de 16 ans suppose en règle générale une demande à l'inspection du travail, à faire de votre côté avant l'embauche."
+    },
+    {
+      "id": "agents-publics",
+      "q": "Convient-il à des agents publics ?",
+      "a": "Il ne vérifie pas le statut de la fonction publique (cycles de travail, durée annuelle). Pour les agents d'une collectivité, il complète l'outil de gestion des temps, il ne le remplace pas : voir [un service événementiel de collectivité](/planning-services-evenementiels/)."
     },
     {
       "id": "recevoir",
@@ -112,13 +132,13 @@
         "id": "donnees",
         "accueil": true,
         "q": "What happens to our staff's data?",
-        "a": "It stays with you, and we only ask for what scheduling needs. The date of birth is only used to apply the law of each person's real age on the day of a shift. The AI assistant never sees it, and team chats only get numbers, never names."
+        "a": "If you host the application yourself, it stays with you. You install it yourself; hosting by us is open for discussion, and the publisher would then be your processor under the GDPR, with a data-processing agreement concluded with the arrangement ([what it contains](/en/docs/install/gdpr/#sign-the-processing-agreement)). Either way, we only ask for what scheduling needs. The date of birth is only used to apply the law of each person's real age on the day of a shift. The AI assistant never sees it, and team chats only get numbers, never names."
       },
       {
         "id": "informaticien",
         "accueil": true,
         "q": "Do we need someone technical?",
-        "a": "Not if we host it for you. Everything happens in the browser, in English or French, and your staff install nothing. To install it yourself, see [self-hosting](/en/self-hosting/)."
+        "a": "To use it, no: everything happens in the browser. To install it, you need someone who can deploy containers; hosting by us is open for discussion. The interface is in English or French, and your staff install nothing. The detail is in [self-hosting](/en/self-hosting/)."
       },
       {
         "id": "mineurs",
@@ -148,6 +168,11 @@
         "a": "[The price depends on the size](/en/#contact) of your event: tell us how many people and how many days, and we'll send you a figure. The software is free software, so you can also [host it on your own](/en/self-hosting/)."
       },
       {
+        "id": "libre-ce-que-vous-payez",
+        "q": "Free software: what do you pay for?",
+        "a": "Not the right to use it: the AGPL-3.0 licence grants that to everyone. You pay for hosting and support, and only if you ask for them. See [self-hosting](/en/self-hosting/)."
+      },
+      {
         "id": "licence",
         "q": "Is it free software?",
         "a": "Yes, under the AGPL-3.0 licence. The source code, including the Labour Code rules, is published on GitHub."
@@ -155,12 +180,27 @@
       {
         "id": "regles-propres",
         "q": "What if my event has its own rules?",
-        "a": "Today the tool applies the rules of the French Labour Code. Constraints specific to your event are not available yet, but they are planned. If you have a particular need, [write to us](/en/contact/) and we will talk it through."
+        "a": "Today the tool applies the French Labour Code's rules on hours, rest and age, with the thresholds you have set. Constraints specific to your event are not available yet, but they are planned. If you have a particular need, [write to us](/en/contact/) and we will talk it through."
       },
       {
         "id": "convention",
         "q": "Does it apply my collective agreement?",
-        "a": "No. It applies the French Labour Code and nothing else, with adjustable thresholds for some rules. Anything that comes from a collective agreement or a company agreement is for you to check. The organisation that publishes the rota remains the employer."
+        "a": "No. It applies the articles of the French Labour Code listed on [the dedicated page](/en/labour-code/), with adjustable thresholds for some rules, and nothing else. Anything that comes from a collective agreement or a company agreement is for you to check. The organisation that publishes the rota remains the employer."
+      },
+      {
+        "id": "taux-d-encadrement",
+        "q": "Does it check the supervision ratio of a holiday programme?",
+        "a": "No. You set a minimum and maximum headcount for each stand, but the software does not know the children taken in and checks no supervision ratio. An optional rule, off by default, asks that an adult accompanies every minor on their stand: it is an organiser's safety rule, not a regulatory ratio."
+      },
+      {
+        "id": "autorisation-inspection-du-travail",
+        "q": "Does it handle the labour inspectorate's approval for under-16s?",
+        "a": "No. It applies the hours, night and rest rules for under-18s, but takes no step on your behalf: employing someone under 16 generally means a request to the labour inspectorate, to be made on your side before hiring."
+      },
+      {
+        "id": "agents-publics",
+        "q": "Is it suitable for public-sector employees?",
+        "a": "It does not check public-service status (working cycles, annual hours). For the staff of a local authority, it complements the time-management tool and does not replace it: see [a local authority's events department](/en/municipal-events-team-rota/)."
       },
       {
         "id": "recevoir",

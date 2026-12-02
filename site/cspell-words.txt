@@ -23,6 +23,7 @@ echanges
 empoisonnable
 equipe
 evenement
+evenementiels
 focalisable
 GELF
 Gmail
