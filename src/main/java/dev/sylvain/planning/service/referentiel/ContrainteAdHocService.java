@@ -33,6 +33,8 @@ public class ContrainteAdHocService {
 
     private final CreneauService creneauService;
 
+    private final StandRepository stands;
+
     private final ReferenceDataChangeTracker changeTracker;
 
     private final IdGenerator ids;
@@ -44,11 +46,13 @@ public class ContrainteAdHocService {
     public ContrainteAdHocService(
             ContrainteAdHocRepository repository,
             CreneauService creneauService,
+            StandRepository stands,
             ReferenceDataChangeTracker changeTracker,
             IdGenerator ids,
             JournalActionService journal) {
         this.repository = repository;
         this.creneauService = creneauService;
+        this.stands = stands;
         this.changeTracker = changeTracker;
         this.ids = ids;
         this.journal = journal;
@@ -77,6 +81,7 @@ public class ContrainteAdHocService {
             contrainte.setId(ids.next(IdGenerator.Kind.CONTRAINTE));
         }
         checkShape(contrainte);
+        requireKnownStand(contrainte);
         refuseContradiction(contrainte);
         nameVacation(contrainte);
         stampAuthor(contrainte);
@@ -129,6 +134,15 @@ public class ContrainteAdHocService {
     private void refuseIfCarpoolBacked(String id) {
         if (repository.isCarpoolBacked(id)) {
             throw new BusinessError.Conflict(CARPOOL_BACKED);
+        }
+    }
+
+    /** A stand the ajustement names must exist: the foreign key would answer with a 500. */
+    private void requireKnownStand(ContrainteAdHoc contrainte) {
+        if (contrainte.getStand() != null
+                && !stands.standExists(contrainte.getStand().getId())) {
+            throw new BusinessError.Invalid(
+                    "Stand inconnu : " + contrainte.getStand().getId());
         }
     }
 
