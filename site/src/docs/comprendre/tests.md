@@ -39,7 +39,7 @@ Un conteneur neuf joue la suite entière avec JDK 25 et PostgreSQL pris dans `ap
 
 ## La boucle sans conteneur
 
-`./mvnw test -Punit` joue environ quatorze cents tests en une minute et demie, sans Docker, sans PostgreSQL et sans dev services. C'est la boucle de travail, jamais la preuve : la CI joue la suite entière et c'est elle qu'il faut avoir vue verte avant de pousser.
+`./mvnw test -Punit` joue l'essentiel de la suite, plusieurs milliers de tests, sans Docker, sans PostgreSQL et sans dev services. C'est la boucle de travail, jamais la preuve : la CI joue la suite entière et c'est elle qu'il faut avoir vue verte avant de pousser.
 
 Ce que le profil écarte est écrit dans `src/test/container-tests.txt`, un chemin par ligne, que le profil passe à surefire comme `excludesFile`. C'est une exclusion à la sélection et non une étiquette JUnit : un `@Tag` est filtré après la découverte, or charger une classe `@QuarkusTest` construit l'application, dev services compris, avant que le moindre filtre ne soit consulté.
 
