@@ -595,9 +595,11 @@
                                     <excludes combine.self="override">
                                         <exclude>**/NoSuchClass.java</exclude>
                                     </excludes>
-                                    <includes>
-                                        <include>**/BatchRule*Test.java</include>
-                                    </includes>
+                                    <!-- Set here, so it wins over a -Dtest naming another class:
+                                         a targeted run would otherwise play that class a second
+                                         time, with the example batch on its classpath. -->
+                                    <test>BatchRule*Test</test>
+                                    <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
                                     <additionalClasspathElements>
                                         <additionalClasspathElement>${project.basedir}/src/test/batch-example</additionalClasspathElement>
                                     </additionalClasspathElements>
