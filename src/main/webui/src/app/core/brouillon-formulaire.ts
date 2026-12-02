@@ -1,5 +1,5 @@
-// The auto-saved draft of the long admin forms — fiche animateur, stand,
-// consigne, manual adjustment: a net against the accident (a tab closed, a session expired, a
+// The auto-saved draft of the long admin forms — fiche animateur, stand and
+// its guided creation, consigne, manual adjustment: a net against the accident (a tab closed, a session expired, a
 // reload), never a workspace. Nothing here reaches the server, the history,
 // an export or the MCP; see site/src/docs/installer/rgpd.md §7 for where each draft lives and
 // how long.
@@ -22,7 +22,7 @@ export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 
 };
 
 /** The forms that keep a draft. */
-export type DraftFormType = 'animateur' | 'stand' | 'consigne' | 'ajustement';
+export type DraftFormType = 'animateur' | 'stand' | 'creationStand' | 'consigne' | 'ajustement';
 
 /**
  * Bumped whenever a draft's shape changes: an envelope of another version is
@@ -66,7 +66,8 @@ export function defaultDraftStorage(kind: 'local' | 'session'): DraftStorage | n
 }
 
 /**
- * Where the drafts carrying no personal data live: stand and consigne. The
+ * Where the drafts carrying no personal data live: stand (form and guided
+ * creation) and consigne. The
  * browser's localStorage, so a tab closed by accident is covered too.
  */
 export const LOCAL_DRAFT_STORAGE = new InjectionToken<DraftStorage | null>('LOCAL_DRAFT_STORAGE', {

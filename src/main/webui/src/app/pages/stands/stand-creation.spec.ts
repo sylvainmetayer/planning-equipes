@@ -6,11 +6,15 @@ import { describe, expect, it } from 'vitest';
 import { JourAmplitude } from '../../core/models';
 import { ColonneGrille, colonneId } from './grille-horaires';
 import {
+  EMPTY_CREATION_DRAFT,
   creationBounds,
   creationCells,
   creationWeekdays,
   creationWindows,
+  isCreationModified,
   isDefaultOpening,
+  readCreationDraft,
+  sameLayout,
   weekdayOf,
 } from './stand-creation';
 
@@ -98,5 +102,38 @@ describe('stand creation', () => {
 
     expect(isDefaultOpening(windows, weekdays, 1)).toBe(false);
     expect(creationBounds(windows, { min: 1, max: 1 })).toEqual({ min: 3, max: 3 });
+  });
+});
+
+describe('the guided creation draft', () => {
+  const window = { key: '10:00-12:00', label: '10:00–12:00', open: true, effectif: 1 };
+
+  it('counts what was typed, not the hours step merely laid', () => {
+    expect(isCreationModified(EMPTY_CREATION_DRAFT)).toBe(false);
+    expect(
+      isCreationModified({
+        ...EMPTY_CREATION_DRAFT,
+        windows: [window],
+        weekdays: [{ day: 6, open: true }],
+      }),
+    ).toBe(false);
+    expect(isCreationModified({ ...EMPTY_CREATION_DRAFT, nom: 'Dixit' })).toBe(true);
+    expect(
+      isCreationModified({ ...EMPTY_CREATION_DRAFT, windows: [{ ...window, open: false }] }),
+    ).toBe(true);
+  });
+
+  it('takes back its own shape only', () => {
+    expect(readCreationDraft(EMPTY_CREATION_DRAFT)).toEqual(EMPTY_CREATION_DRAFT);
+    expect(readCreationDraft({ ...EMPTY_CREATION_DRAFT, windows: [{ key: 1 }] })).toBeNull();
+    expect(readCreationDraft('texte')).toBeNull();
+  });
+
+  it('keeps restored hours only while the edition lays the same windows and days', () => {
+    const draft = { windows: [window], weekdays: [{ day: 6, open: false }] };
+    expect(sameLayout(draft, [{ ...window, effectif: 2 }], [{ day: 6, open: true }])).toBe(true);
+    expect(sameLayout(draft, [{ ...window, key: '14:00-16:00' }], [{ day: 6, open: true }])).toBe(
+      false,
+    );
   });
 });

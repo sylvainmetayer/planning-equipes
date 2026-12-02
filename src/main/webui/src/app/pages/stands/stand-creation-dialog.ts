@@ -25,16 +25,21 @@ import { ReferenceCrudService } from '../../core/reference-crud.service';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
 import { Stand } from '../../core/models';
+import { DraftBanner, FormDraft } from '../../shared/brouillon-dialog';
 import { StatusMessage } from '../../shared/status-message';
 import { colonnes, saisie } from './grille-horaires';
 import {
+  CreationDraft,
   CreationWeekday,
   CreationWindow,
   creationBounds,
   creationCells,
   creationWeekdays,
   creationWindows,
+  isCreationModified,
   isDefaultOpening,
+  readCreationDraft,
+  sameLayout,
 } from './stand-creation';
 import { toDraft, versStand } from './stand-draft';
 import { NEW_LOCATION, createLocation } from './new-location';
@@ -50,6 +55,9 @@ import { NEW_LOCATION, createLocation } from './new-location';
  * Closes with the new stand's id, for the page to open its fiche — cancelled
  * too, once the stand is written: only its hours failed then, and its fiche is
  * where they are typed again.
+ *
+ * Keeps a draft like the fiche stand (`shared/brouillon-dialog.ts`): a wizard
+ * interrupted — tab closed, session expired — is offered back at the next opening.
  */
 @Component({
   selector: 'app-stand-creation-dialog',
@@ -65,6 +73,7 @@ import { NEW_LOCATION, createLocation } from './new-location';
     MatSelectModule,
     MatStepperModule,
     StatusMessage,
+    DraftBanner,
   ],
   templateUrl: './stand-creation-dialog.html',
   styleUrl: './stand-creation-dialog.css',
@@ -105,7 +114,41 @@ export class StandCreationDialog {
   /** The last step's lines, laid once the columns are in, at the minimum typed in the first. */
   private windowsLaid = false;
   /** The headcount the windows were laid at: left as it is, it writes no grid. */
-  private laidEffectif = 1;
+  private readonly laidEffectif = signal(1);
+  /** Hours taken back from a draft, poured into the last step when it is laid. */
+  private readonly restoredHours = signal<Pick<
+    CreationDraft,
+    'windows' | 'weekdays' | 'laidEffectif'
+  > | null>(null);
+
+  /** The four steps as they stand — the hours still waiting to be laid included. */
+  private readonly draftState = computed<CreationDraft>(() => ({
+    nom: this.nom(),
+    code: this.code(),
+    effectifMin: this.effectifMin(),
+    effectifMax: this.effectifMax(),
+    reserveMajeurs: this.reserveMajeurs(),
+    typologies: this.typologies(),
+    emplacementId: this.emplacementId(),
+    ...(this.restoredHours() ?? {
+      windows: this.windows(),
+      weekdays: this.weekdays(),
+      laidEffectif: this.laidEffectif(),
+    }),
+  }));
+
+  /** The interrupted entry, in localStorage: a stand carries no personal data. */
+  protected readonly formDraft = new FormDraft<CreationDraft>({
+    type: 'creationStand',
+    recordId: null,
+    modifieLe: null,
+    state: () => this.draftState(),
+    modified: () => isCreationModified(this.draftState()),
+    read: readCreationDraft,
+    apply: (draft) => this.applyDraft(draft),
+    dialogRef: this.dialogRef,
+    cancelResult: null,
+  });
 
   protected readonly saving = signal(false);
   /**
@@ -137,9 +180,32 @@ export class StandCreationDialog {
       return;
     }
     this.windowsLaid = true;
-    this.laidEffectif = this.effectifMin();
-    this.windows.set(creationWindows(this.colonnes(), this.laidEffectif));
-    this.weekdays.set(creationWeekdays(this.openings.value().jours));
+    const windows = creationWindows(this.colonnes(), this.effectifMin());
+    const weekdays = creationWeekdays(this.openings.value().jours);
+    const restored = this.restoredHours();
+    const kept = restored !== null && sameLayout(restored, windows, weekdays);
+    this.laidEffectif.set(kept ? restored.laidEffectif : this.effectifMin());
+    this.windows.set(kept ? restored.windows : windows);
+    this.weekdays.set(kept ? restored.weekdays : weekdays);
+    this.restoredHours.set(null);
+  }
+
+  /** A draft taken back: the first steps at once, the hours when their step is laid. */
+  private applyDraft(draft: CreationDraft): void {
+    this.nom.set(draft.nom);
+    this.code.set(draft.code);
+    this.effectifMin.set(draft.effectifMin);
+    this.effectifMax.set(draft.effectifMax);
+    this.reserveMajeurs.set(draft.reserveMajeurs);
+    this.typologies.set(draft.typologies);
+    this.emplacementId.set(draft.emplacementId);
+    if (draft.windows.length > 0) {
+      this.restoredHours.set({
+        windows: draft.windows,
+        weekdays: draft.weekdays,
+        laidEffectif: draft.laidEffectif,
+      });
+    }
   }
 
   protected toggleTypologie(id: string, selected: boolean): void {
@@ -224,7 +290,7 @@ export class StandCreationDialog {
       }
       if (
         this.windows().length > 0 &&
-        !isDefaultOpening(this.windows(), this.weekdays(), this.laidEffectif)
+        !isDefaultOpening(this.windows(), this.weekdays(), this.laidEffectif())
       ) {
         await this.saveHours(id);
       }
@@ -236,8 +302,11 @@ export class StandCreationDialog {
         timeout: 4000,
       });
       if (another) {
+        // The stand is saved; what stays in the wizard drafts the next one.
+        this.formDraft.ignore();
         this.startAnother();
       } else {
+        this.formDraft.complete();
         this.dialogRef.close(id);
       }
     } catch (error) {
@@ -294,8 +363,17 @@ export class StandCreationDialog {
     await this.store.reload(['stands']);
   }
 
-  /** Once the stand is written, closing opens its fiche: it exists, whatever became of its hours. */
+  /**
+   * Once the stand is written, closing opens its fiche: it exists, whatever
+   * became of its hours. Before, closing a modified wizard asks first.
+   */
   protected cancel(): void {
-    this.dialogRef.close(this.createdId());
+    const id = this.createdId();
+    if (id === null) {
+      void this.formDraft.close();
+      return;
+    }
+    this.formDraft.complete();
+    this.dialogRef.close(id);
   }
 }

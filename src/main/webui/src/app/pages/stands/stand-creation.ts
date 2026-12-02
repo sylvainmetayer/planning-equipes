@@ -114,3 +114,94 @@ export function creationBounds(
   }
   return { min: Math.min(...effectifs), max: Math.max(...effectifs) };
 }
+
+/**
+ * What the guided creation keeps as its draft (`core/brouillon-formulaire.ts`,
+ * localStorage: a stand carries no personal data): the four steps as left.
+ * The last three fields stay empty until the hours step was reached.
+ */
+export interface CreationDraft {
+  nom: string;
+  code: string;
+  effectifMin: number;
+  effectifMax: number;
+  reserveMajeurs: boolean;
+  typologies: string[];
+  emplacementId: string | null;
+  windows: CreationWindow[];
+  weekdays: CreationWeekday[];
+  /** The headcount the windows were laid at, what `isDefaultOpening` compares with. */
+  laidEffectif: number;
+}
+
+/** The wizard as it opens. */
+export const EMPTY_CREATION_DRAFT: CreationDraft = {
+  nom: '',
+  code: '',
+  effectifMin: 1,
+  effectifMax: 2,
+  reserveMajeurs: false,
+  typologies: [],
+  emplacementId: null,
+  windows: [],
+  weekdays: [],
+  laidEffectif: 1,
+};
+
+/** True when something was typed: the hours step merely laid out is not an entry. */
+export function isCreationModified(draft: CreationDraft): boolean {
+  const { windows, weekdays, laidEffectif, ...identity } = draft;
+  const { windows: _w, weekdays: _d, laidEffectif: _l, ...empty } = EMPTY_CREATION_DRAFT;
+  return (
+    JSON.stringify(identity) !== JSON.stringify(empty) ||
+    !isDefaultOpening(windows, weekdays, laidEffectif)
+  );
+}
+
+/** What the storage hands back, checked on its shape: `null` for anything the wizard could not hold. */
+export function readCreationDraft(raw: unknown): CreationDraft | null {
+  if (typeof raw !== 'object' || raw === null) {
+    return null;
+  }
+  const draft = raw as Record<string, unknown>;
+  const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+  const valid =
+    typeof draft['nom'] === 'string' &&
+    typeof draft['code'] === 'string' &&
+    isNumber(draft['effectifMin']) &&
+    isNumber(draft['effectifMax']) &&
+    typeof draft['reserveMajeurs'] === 'boolean' &&
+    Array.isArray(draft['typologies']) &&
+    draft['typologies'].every((id) => typeof id === 'string') &&
+    (draft['emplacementId'] === null || typeof draft['emplacementId'] === 'string') &&
+    Array.isArray(draft['windows']) &&
+    draft['windows'].every(
+      (window: Partial<CreationWindow> | null) =>
+        typeof window?.key === 'string' &&
+        typeof window.label === 'string' &&
+        typeof window.open === 'boolean' &&
+        isNumber(window.effectif),
+    ) &&
+    Array.isArray(draft['weekdays']) &&
+    draft['weekdays'].every(
+      (weekday: Partial<CreationWeekday> | null) =>
+        isNumber(weekday?.day) && typeof weekday?.open === 'boolean',
+    ) &&
+    isNumber(draft['laidEffectif']);
+  return valid ? (draft as unknown as CreationDraft) : null;
+}
+
+/**
+ * Whether hours kept in a draft still fit the edition: the same windows and
+ * the same weekdays as laid now. A timeslot added or removed since lays the
+ * step afresh rather than pouring stale windows into it.
+ */
+export function sameLayout(
+  draft: Pick<CreationDraft, 'windows' | 'weekdays'>,
+  windows: readonly CreationWindow[],
+  weekdays: readonly CreationWeekday[],
+): boolean {
+  const keys = (list: readonly { key: string }[]) => list.map((each) => each.key).join('|');
+  const days = (list: readonly CreationWeekday[]) => list.map((each) => each.day).join('|');
+  return keys(draft.windows) === keys(windows) && days(draft.weekdays) === days(weekdays);
+}
