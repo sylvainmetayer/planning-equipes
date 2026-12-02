@@ -42,7 +42,7 @@ A fresh container runs the whole suite with JDK 25 and PostgreSQL taken from `ap
 
 ## The loop without a container
 
-`./mvnw test -Punit` runs about fourteen hundred tests in a minute and a half, with no Docker, no PostgreSQL and no dev services. It is the working loop, never the proof: CI runs the whole suite and that is the one you must have seen green before pushing.
+`./mvnw test -Punit` runs most of the suite, several thousand tests, with no Docker, no PostgreSQL and no dev services. It is the working loop, never the proof: CI runs the whole suite and that is the one you must have seen green before pushing.
 
 What the profile leaves out is written in `src/test/container-tests.txt`, one path per line, which the profile passes to surefire as `excludesFile`. It is an exclusion at selection time and not a JUnit tag: a `@Tag` is filtered after discovery, yet loading a `@QuarkusTest` class builds the application, dev services included, before any filter is consulted.
 
