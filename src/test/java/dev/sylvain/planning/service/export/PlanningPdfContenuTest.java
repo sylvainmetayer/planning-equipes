@@ -280,6 +280,8 @@ class PlanningPdfContenuTest {
 
         assertThat(textOf(pdf).lines().map(String::strip).toList())
                 .containsSubsequence("Vendredi 14 août", "Horaires modifiés — arrêté préfectoral · canicule", "09:00");
+        // The sun is also drawn for a stand closed in the day: the key must not say « consigne » alone.
+        assertThat(textOf(pdf).replaceAll("\\s+", " ")).contains("consigne ou par la fermeture d'un stand");
     }
 
     /**
