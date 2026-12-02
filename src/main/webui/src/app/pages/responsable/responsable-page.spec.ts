@@ -197,8 +197,15 @@ describe('ResponsablePage', () => {
     const second = { ...STAND, standId: 'S2', standNom: 'Tombola', vacations: [] };
 
     it('puts today block first and folds the days already gone', async () => {
-      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 7, 1, 11, 0) });
-      setup(() => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }));
+      // The phone says 2030: only the server's clock counts.
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2030, 0, 1, 3, 0) });
+      setup(() =>
+        Promise.resolve({
+          publieLe: '2026-07-01T08:00:00',
+          maintenant: '2026-08-01T11:00:00',
+          stands: [STAND],
+        }),
+      );
       const fixture = await render();
       const root = fixture.nativeElement as HTMLElement;
       expect(root.querySelector('.responsable-aujourdhui')?.textContent).toContain('10:00 – 12:00');
@@ -275,11 +282,15 @@ describe('ResponsablePage', () => {
     });
 
     it('says the event is over once every shift has ended', async () => {
-      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 1, 9, 0) });
-      setup(() => Promise.resolve({ publieLe: '2026-07-01T08:00:00', stands: [STAND] }));
+      setup(() =>
+        Promise.resolve({
+          publieLe: '2026-07-01T08:00:00',
+          maintenant: '2026-09-01T09:00:00',
+          stands: [STAND],
+        }),
+      );
       const fixture = await render();
       expect(text(fixture)).toContain("L'événement est terminé.");
-      vi.useRealTimers();
     });
   });
 

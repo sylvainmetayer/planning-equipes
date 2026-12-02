@@ -3134,6 +3134,8 @@ export interface ResponsableView {
   editionNom?: string | null;
   /** `null` while the edition has published nothing. */
   publieLe?: string | null;
+  /** The instance's clock when the view was read; `null` when nothing is open. */
+  maintenant?: string | null;
   stands: StandResponsable[];
 }
 

@@ -18,11 +18,15 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param editionNom the active edition's name; {@code null} when no right of the caller opens anything now
  * @param publieLe   when the plan read was published; {@code null} while the edition has published nothing —
  *                   every stand then shows no shift at all, which the screen says rather than « personne »
+ * @param maintenant the instance's clock when the view was read ({@code JourJClock}: its zone, a simulated
+ *                   clock included), which is the « now » the screen compares the shifts with, never the phone's;
+ *                   {@code null} when nothing is open
  * @param stands     the stands of the caller's rights, by location then name; empty when nothing is open now
  */
 public record ResponsableView(
         @Schema(nullable = true) String editionNom,
         @Schema(nullable = true) Instant publieLe,
+        @Schema(nullable = true) LocalDateTime maintenant,
         List<StandResponsable> stands) {
 
     /**

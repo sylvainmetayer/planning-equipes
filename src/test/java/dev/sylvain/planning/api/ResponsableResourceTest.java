@@ -535,6 +535,16 @@ class ResponsableResourceTest {
     }
 
     @Test
+    void theViewCarriesTheInstanceClockNotTheCallers() {
+        clock.setMocked(JOUR, LocalTime.of(10, 30));
+        given().header("Authorization", bearer())
+                .get("/api/responsable/stands")
+                .then()
+                .statusCode(200)
+                .body("maintenant", equalTo("2026-07-11T10:30:00"));
+    }
+
+    @Test
     void aMissingReportReachesTodayAsAShiftWithoutAnyoneAndIsFiledByTheOrganisation() {
         clock.setMocked(JOUR, LocalTime.of(10, 30));
         given().header("Authorization", bearer())

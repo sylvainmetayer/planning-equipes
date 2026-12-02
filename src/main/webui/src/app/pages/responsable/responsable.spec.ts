@@ -91,7 +91,7 @@ describe('responsable', () => {
     };
 
     it('names the shift under way, the next one and the rest of the day', () => {
-      const repere = repereOf(stand, new Date(2026, 6, 11, 11, 0));
+      const repere = repereOf(stand, '2026-07-11T11:00:00');
       expect(repere.enCours?.debut).toBe('2026-07-11T10:00:00');
       expect(repere.suivante?.debut).toBe('2026-07-11T14:00:00');
       expect(repere.reste.map((v) => v.debut)).toEqual(['2026-07-11T17:00:00']);
@@ -99,23 +99,23 @@ describe('responsable', () => {
     });
 
     it('says the stand is closed on a day inside the event without a shift', () => {
-      const repere = repereOf(stand, new Date(2026, 6, 12, 9, 0));
+      const repere = repereOf(stand, '2026-07-12T09:00:00');
       expect(repere).toMatchObject({ actif: true, ferme: true, enCours: null, suivante: null });
     });
 
     it('stays silent outside the days of the stand', () => {
-      expect(repereOf(stand, new Date(2026, 5, 1, 9, 0)).actif).toBe(false);
-      expect(repereOf(stand, new Date(2026, 8, 1, 9, 0)).actif).toBe(false);
+      expect(repereOf(stand, '2026-06-01T09:00:00').actif).toBe(false);
+      expect(repereOf(stand, '2026-09-01T09:00:00').actif).toBe(false);
     });
 
     it('still names a shift that started yesterday and runs past midnight', () => {
       const nuit = { vacations: [vacation('2026-07-11T22:00:00', '2026-07-12T02:00:00')] };
-      expect(repereOf(nuit, new Date(2026, 6, 12, 1, 0)).enCours).not.toBeNull();
+      expect(repereOf(nuit, '2026-07-12T01:00:00').enCours).not.toBeNull();
     });
 
     it('knows the event is over once the last shift has ended', () => {
-      expect(repereOf(stand, new Date(2026, 6, 13, 12, 30)).termine).toBe(true);
-      expect(repereOf(stand, new Date(2026, 6, 13, 11, 0)).termine).toBe(false);
+      expect(repereOf(stand, '2026-07-13T12:30:00').termine).toBe(true);
+      expect(repereOf(stand, '2026-07-13T11:00:00').termine).toBe(false);
     });
 
     it('folds the days before today and keeps the ones after', () => {

@@ -18,7 +18,6 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
-import { toDateKey } from '../../core/date-utils';
 import { errorMessage } from '../../core/error-message';
 import { StandResponsable, VacationResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
@@ -96,9 +95,9 @@ export class ResponsablePage {
     stand.vacations.reduce((n, v) => n + v.vides, 0);
   protected readonly personLabelList = personLabels;
 
-  /** The moment the page reads « today » and « now » on: the phone's clock, refreshed each minute. */
-  protected readonly maintenant = signal(new Date());
-  protected readonly aujourdhui = computed(() => toDateKey(this.maintenant()));
+  /** « Now » as the server's instance clock read it with the stands, never the phone's. */
+  protected readonly maintenant = computed(() => this.view()?.maintenant ?? '');
+  protected readonly aujourdhui = computed(() => this.maintenant().slice(0, 10));
   /** When the stands were last read, for « À jour à 10:42 ». */
   protected readonly updatedAt = signal<Date | null>(null);
 
@@ -117,13 +116,13 @@ export class ResponsablePage {
 
   constructor() {
     void this.session.ready();
-    const minute = setInterval(() => this.maintenant.set(new Date()), 60_000);
+    // The clock lives on the server: asking again each minute is what moves « en cours ».
+    const minute = setInterval(() => this.revenu(), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(minute));
     effect(() => {
       if (this.stands.hasValue()) {
         this.stands.value();
         this.updatedAt.set(new Date());
-        this.maintenant.set(new Date());
       }
     });
     keepViewInQueryParams(() => ({

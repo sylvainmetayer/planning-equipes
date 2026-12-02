@@ -2348,6 +2348,7 @@ service.responsable.ResponsableView$VacationResponsable.personnes
 service.responsable.ResponsableView$VacationResponsable.pourvus
 service.responsable.ResponsableView$VacationResponsable.vides
 service.responsable.ResponsableView.editionNom
+service.responsable.ResponsableView.maintenant
 service.responsable.ResponsableView.publieLe
 service.responsable.ResponsableView.stands
 service.rh.ContactsAnimateur.modifieLe
