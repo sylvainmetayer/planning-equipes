@@ -14,6 +14,7 @@ import dev.sylvain.planning.service.EmptyReferenceData;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import dev.sylvain.planning.service.referentiel.HoraireStandResolver;
 import dev.sylvain.planning.service.scenario.ScenarioYamlReader;
+import dev.sylvain.planning.solver.ConstraintCatalog;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,6 +65,14 @@ class PlanningServiceScenarioPublishedRunCapTest {
                     defaults.reposSouhaiteApresServiceTardifMinutes(),
                     defaults.typologiesDistinctesMax(),
                     consecutiveDaysMax);
+        }
+
+        /** The example rule batch of the test classpath (ADR 0145) is off: this solve's convergence is tuned without it. */
+        @Override
+        public Map<String, Boolean> getEtatsContraintes() {
+            Map<String, Boolean> states = new HashMap<>();
+            ConstraintCatalog.batchRules().forEach(rule -> states.put(rule.name(), false));
+            return states;
         }
 
         @Override
