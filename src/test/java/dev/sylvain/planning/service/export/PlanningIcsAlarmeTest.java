@@ -154,4 +154,30 @@ class PlanningIcsAlarmeTest {
         assertThat(ics).contains("Stand fermé depuis 11 h 30 — Orage");
         assertThat(ics(planning, 0)).doesNotContain("fermé depuis");
     }
+
+    @Test
+    void aSeatEntirelyLostToAClosureIsSaidOnItsDay() {
+        PlanningEvenement planning = planning("Stand A", null);
+        Stand closed = new Stand();
+        closed.setId("S-FERME");
+        closed.setNom("Stand B");
+        closed.setPlages(List.of(dev.sylvain.planning.domain.PlageStand.fermeture(
+                1L, LocalDate.of(2026, 2, 9), LocalTime.of(15, 0), null, "Orage")));
+
+        String ics = new PlanningIcs()
+                .exportAnimateurIcs(
+                        planning,
+                        "A1",
+                        List.<PauseAnalyzer.PauseAnimateurView>of(),
+                        EtiquetteEdition.INCONNUE,
+                        0,
+                        java.util.Map.of("S-FERME", closed),
+                        List.of(new dev.sylvain.planning.service.espace.StandClosureService.LostSeat(
+                                LocalDate.of(2026, 2, 9), "S-FERME", LocalTime.of(14, 0), LocalTime.of(18, 0))));
+
+        assertThat(ics.replace("\r\n ", ""))
+                .contains("DTSTART;VALUE=DATE:20260209")
+                .contains("SUMMARY:Stand B fermé")
+                .contains("Stand B fermé depuis 15 h 00 — Orage : votre poste de 14 h 00 à 18 h 00 n'a plus lieu");
+    }
 }

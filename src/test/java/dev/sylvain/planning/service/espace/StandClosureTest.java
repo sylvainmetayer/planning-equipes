@@ -231,6 +231,35 @@ class StandClosureTest {
         assertThat(service.listState().freed()).isEmpty();
     }
 
+    /** What the documents read: the hours each person lost, by ids; nothing for the others, nothing once lifted. */
+    @Test
+    void lostSeatsOfReadsWhatTheClosureKeptAndForgetsItOnLift() {
+        clock.setMocked(JOUR, LocalTime.of(15, 0));
+        service.close(new ClosureRequest(List.of("CLO-S1"), REASON));
+
+        assertThat(service.findLostSeats("CLO-A3"))
+                .containsExactly(
+                        new StandClosureService.LostSeat(JOUR, "CLO-S1", LocalTime.of(17, 30), LocalTime.of(19, 0)));
+        assertThat(service.findLostSeats("CLO-A2"))
+                .containsExactly(
+                        new StandClosureService.LostSeat(JOUR, "CLO-S1", LocalTime.of(15, 0), LocalTime.of(17, 0)));
+        assertThat(service.findLostSeats("CLO-A1")).isEmpty();
+        var notes = StandClosureService.lostSeatNotes(
+                service.findLostSeats("CLO-A3"),
+                referenceData.listStands().stream().collect(java.util.stream.Collectors.toMap(Stand::getId, st -> st)),
+                List.of());
+        assertThat(notes)
+                .singleElement()
+                .satisfies(
+                        note -> assertThat(note.sentence())
+                                .isEqualTo(
+                                        "Stand fermé fermé depuis 15 h 00 — Orage : votre poste de 17 h 30 à 19 h 00 n'a plus lieu"));
+
+        service.lift("CLO-S1");
+
+        assertThat(service.findLostSeats("CLO-A3")).isEmpty();
+    }
+
     /** « Replacée » is read from the plan: once somebody freed holds a seat elsewhere, the list says where. */
     @Test
     void aFreedPersonSeatedElsewhereIsMarkedPlacedAndTheOthersComeFirst() {

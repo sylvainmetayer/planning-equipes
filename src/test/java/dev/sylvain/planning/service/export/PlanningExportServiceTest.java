@@ -16,6 +16,7 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import dev.sylvain.planning.service.espace.ApplicationLinks;
+import dev.sylvain.planning.service.espace.StandClosureService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -155,6 +156,42 @@ class PlanningExportServiceTest {
 
         assertThat(notes.get(day)).isEqualTo("Horaires modifiés — Canicule · Stand 07 fermé depuis 15 h 00 — Orage");
         assertThat(PlanningExportService.journeesModifiees(List.of(seat), List.of(), Map.of(), Map.of()))
+                .isEmpty();
+    }
+
+    /** A seat entirely lost to a closure leaves no shift to carry the banner: the day says it, no name in it. */
+    @Test
+    void journeesModifieesSayASeatEntirelyLostToAClosure() {
+        PlanningEvenement planning = fakePlanning();
+        PosteAffectation seat = planning.getPostes().stream()
+                .filter(poste -> poste.getAnimateur() != null)
+                .findFirst()
+                .orElseThrow();
+        LocalDate day = seat.getCreneau().getDate();
+        Stand closed = new Stand();
+        closed.setId("S-FERME");
+        closed.setNom("Stand 09");
+        closed.setPlages(List.of(PlageStand.fermeture(1L, day, LocalTime.of(15, 0), null, "Orage")));
+        var lost = List.of(new StandClosureService.LostSeat(day, "S-FERME", LocalTime.of(14, 0), LocalTime.of(18, 0)));
+
+        var notes = StandClosureService.lostSeatNotes(lost, Map.of("S-FERME", closed), List.of(seat));
+
+        assertThat(notes)
+                .extracting(StandClosureService.LostSeatNote::sentence)
+                .containsExactly(
+                        "Stand 09 fermé depuis 15 h 00 — Orage : votre poste de 14 h 00 à 18 h 00 n'a plus lieu");
+        assertThat(PlanningExportService.journeesModifiees(
+                        List.of(seat), List.of(), Map.of(), Map.of("S-FERME", closed), notes))
+                .containsEntry(day, notes.getFirst().sentence());
+        // A person who keeps a piece of the stand that day is told by the shift itself.
+        PosteAffectation kept = new PosteAffectation();
+        kept.setStand(closed);
+        kept.setCreneau(seat.getCreneau());
+        assertThat(StandClosureService.lostSeatNotes(lost, Map.of("S-FERME", closed), List.of(kept)))
+                .isEmpty();
+        // The closure lifted, nothing is left to say.
+        closed.setPlages(List.of());
+        assertThat(StandClosureService.lostSeatNotes(lost, Map.of("S-FERME", closed), List.of()))
                 .isEmpty();
     }
 

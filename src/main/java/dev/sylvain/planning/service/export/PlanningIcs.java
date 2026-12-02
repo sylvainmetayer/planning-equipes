@@ -151,6 +151,21 @@ public class PlanningIcs {
             EtiquetteEdition edition,
             int alarmeMinutes,
             Map<String, Stand> standsById) {
+        return exportAnimateurIcs(planning, animateurId, pauses, edition, alarmeMinutes, standsById, List.of());
+    }
+
+    /**
+     * The same feed, with the seats the person lost to a closure said as an all-day, transparent
+     * event on their day: no shift remains there for the closure to be written under.
+     */
+    public String exportAnimateurIcs(
+            PlanningEvenement planning,
+            String animateurId,
+            List<PauseAnalyzer.PauseAnimateurView> pauses,
+            EtiquetteEdition edition,
+            int alarmeMinutes,
+            Map<String, Stand> standsById,
+            List<StandClosureService.LostSeat> lostSeats) {
         List<PosteAffectation> postes = planning.getPostes().stream()
                 .filter(poste -> poste.getAnimateur() != null
                         && animateurId.equals(poste.getAnimateur().getId()))
@@ -263,6 +278,36 @@ public class PlanningIcs {
                     .append(DATE_SEULE.format(jourRepos.date().plusDays(1)))
                     .append("\r\n")
                     .append("SUMMARY:Repos\r\n")
+                    .append("TRANSP:TRANSPARENT\r\n")
+                    .append("END:VEVENT\r\n");
+        }
+
+        for (StandClosureService.LostSeatNote lost : StandClosureService.lostSeatNotes(lostSeats, standsById, postes)) {
+            builder.append("BEGIN:VEVENT\r\n")
+                    .append("UID:fermeture-")
+                    .append(lost.jour())
+                    .append("-")
+                    .append(escapeIcs(lost.standName()).replace(' ', '_'))
+                    .append("-")
+                    .append(animateurId)
+                    .append("@")
+                    .append(uidDomain)
+                    .append("\r\n")
+                    .append("DTSTAMP:")
+                    .append(HORODATAGE_UTC.format(Instant.now()))
+                    .append("\r\n")
+                    .append("DTSTART;VALUE=DATE:")
+                    .append(DATE_SEULE.format(lost.jour()))
+                    .append("\r\n")
+                    .append("DTEND;VALUE=DATE:")
+                    .append(DATE_SEULE.format(lost.jour().plusDays(1)))
+                    .append("\r\n")
+                    .append("SUMMARY:")
+                    .append(escapeIcs(lost.standName() + " fermé"))
+                    .append("\r\n")
+                    .append("DESCRIPTION:")
+                    .append(escapeIcs(lost.sentence()))
+                    .append("\r\n")
                     .append("TRANSP:TRANSPARENT\r\n")
                     .append("END:VEVENT\r\n");
         }

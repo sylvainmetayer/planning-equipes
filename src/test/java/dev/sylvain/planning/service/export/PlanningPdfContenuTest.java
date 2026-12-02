@@ -136,6 +136,32 @@ class PlanningPdfContenuTest {
                 .containsSubsequence("Samedi 15 août", "Horaires modifiés — Canicule");
     }
 
+    /** A seat entirely lost to a closure leaves the day without a shift: the day still says why. */
+    @Test
+    void aSeatLostToAClosureIsSaidUnderItsDay() throws IOException {
+        PlanningEvenement planning = planning();
+        List<PosteAffectation> postesAda = planning.getPostes().stream()
+                .filter(poste -> poste.getAnimateur() != null
+                        && "A-ADA".equals(poste.getAnimateur().getId()))
+                .toList();
+        String sentence = "Stand 09 fermé depuis 15 h 00 — Orage : votre poste de 14 h 00 à 18 h 00 n'a plus lieu";
+
+        byte[] pdf = new AnimateurPlanningPdf(new PdfTheme(), TYPOLOGIES)
+                .render(
+                        new DocumentAnimateur.Contenu(
+                                "Ada Lovelace",
+                                postesAda,
+                                Map.of(),
+                                PlanningExportService.daysOff(planning, "A-ADA"),
+                                List.of(),
+                                List.of(),
+                                Map.of(LocalDate.of(2026, 8, 15), sentence)),
+                        null,
+                        PROVENANCE.publiee());
+
+        assertThat(textOf(pdf).replaceAll("\\s+", " ")).contains("votre poste de 14 h 00 à 18 h 00 n'a plus lieu");
+    }
+
     @Test
     void lePdfIndividuelAnnonceLaPauseSousLaVacationQuiLaDoit() throws IOException {
         // 13:00-20:00 on one stand with a colleague: the break is owed at 19:00
