@@ -89,7 +89,7 @@ public class ResponsableService {
 
     /** The stands of the caller's rights on the active edition, with their published shifts. */
     public ResponsableView view(Compte compte) {
-        return read(compte, null).map(Lecture::vue).orElseGet(() -> new ResponsableView(null, null, List.of()));
+        return read(compte, null).map(Lecture::vue).orElseGet(() -> new ResponsableView(null, null, null, List.of()));
     }
 
     /**
@@ -221,9 +221,8 @@ public class ResponsableService {
         List<PosteAffectation> sieges =
                 publiee.map(p -> seatsOf(p.plan(), standIds)).orElse(List.of());
         ReglagesResponsables reglage = reglages.get();
-        Set<String> signales = manques.open().stream()
-                .map(m -> m.standId() + "|" + m.debut())
-                .collect(Collectors.toUnmodifiableSet());
+        Set<String> signales =
+                manques.open().stream().map(m -> m.standId() + "|" + m.debut()).collect(Collectors.toUnmodifiableSet());
         List<StandResponsable> vues = stands.stream()
                 .map(stand -> stand(stand, sieges, reglage.forStand(stand.getId()), maintenant, signales))
                 .sorted(Comparator.comparing(
@@ -238,7 +237,7 @@ public class ResponsableService {
                 .findFirst()
                 .orElse(null);
         return new ResponsableView(
-                nom, publiee.map(p -> p.publication().publieLe()).orElse(null), vues);
+                nom, publiee.map(p -> p.publication().publieLe()).orElse(null), clock.dateTime(), vues);
     }
 
     /** The one door to the seats of the plan: those standing on a stand of the scope, held or not. */
@@ -254,11 +253,7 @@ public class ResponsableService {
     }
 
     private static StandResponsable stand(
-            Stand stand,
-            List<PosteAffectation> sieges,
-            ReglageNoms reglage,
-            Instant maintenant,
-            Set<String> signales) {
+            Stand stand, List<PosteAffectation> sieges, ReglageNoms reglage, Instant maintenant, Set<String> signales) {
         boolean nominatif = reglage.visibleA(maintenant);
         Map<List<LocalDateTime>, List<PosteAffectation>> parFenetre = new LinkedHashMap<>();
         for (PosteAffectation siege : sieges) {
@@ -300,7 +295,12 @@ public class ResponsableService {
                         .toList()
                 : List.of();
         return new ResponsableView.VacationResponsable(
-                fenetre.get(0), fenetre.get(1), titulaires.size(), sieges.size() - titulaires.size(), signale, personnes);
+                fenetre.get(0),
+                fenetre.get(1),
+                titulaires.size(),
+                sieges.size() - titulaires.size(),
+                signale,
+                personnes);
     }
 
     private static String nonNull(String valeur) {

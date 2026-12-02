@@ -1,7 +1,6 @@
 // What the « Mon stand » screen says about a shift, kept out of the component so it is
 // tested without rendering. Wordings are built on call, never at module scope.
 
-import { toDateKey } from '../../core/date-utils';
 import { ContactResponsable, StandResponsable, VacationResponsable } from '../../core/models';
 
 /** « 10:00 – 12:00 », read off the two local date-times of a shift. */
@@ -74,13 +73,6 @@ export function contactOf(contact: ContactResponsable | null): ContactResponsabl
 /** The day of a shift, as `AAAA-MM-JJ`. */
 const dayOf = (vacation: Pick<VacationResponsable, 'debut'>): string => vacation.debut.slice(0, 10);
 
-/** `AAAA-MM-JJTHH:mm`, comparable as text with the start and the end of a shift. */
-function minuteKey(maintenant: Date): string {
-  return `${toDateKey(maintenant)}T${String(maintenant.getHours()).padStart(2, '0')}:${String(
-    maintenant.getMinutes(),
-  ).padStart(2, '0')}`;
-}
-
 /** What the « Aujourd'hui » block of a stand says, read at one moment. */
 export interface RepereStand {
   /** The shift under way, `null` between two of them. */
@@ -97,13 +89,16 @@ export interface RepereStand {
   ferme: boolean;
 }
 
-/** The shifts of a stand around `maintenant`; the clock comes in so it is tested on any day. */
+/**
+ * The shifts of a stand around `maintenant`: the instance's clock as the server read it
+ * (`AAAA-MM-JJTHH:mm:ss`, local), never the phone's, so it is tested on any day.
+ */
 export function repereOf(
   stand: Pick<StandResponsable, 'vacations'>,
-  maintenant: Date,
+  maintenant: string,
 ): RepereStand {
-  const now = minuteKey(maintenant);
-  const today = toDateKey(maintenant);
+  const now = maintenant.slice(0, 16);
+  const today = maintenant.slice(0, 10);
   const vacations = stand.vacations;
   const current =
     vacations.find((v) => v.debut.slice(0, 16) <= now && now < v.fin.slice(0, 16)) ?? null;

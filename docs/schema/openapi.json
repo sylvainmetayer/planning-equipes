@@ -11543,6 +11543,14 @@
               "type" : "null"
             } ]
           },
+          "maintenant" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDateTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "stands" : {
             "type" : "array",
             "items" : {
@@ -11550,7 +11558,7 @@
             }
           }
         },
-        "required" : [ "editionNom", "publieLe", "stands" ]
+        "required" : [ "editionNom", "publieLe", "maintenant", "stands" ]
       },
       "Restoration" : {
         "type" : "object",
@@ -13496,6 +13504,9 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "manqueSignale" : {
+            "type" : "boolean"
+          },
           "personnes" : {
             "type" : "array",
             "items" : {
@@ -13503,7 +13514,7 @@
             }
           }
         },
-        "required" : [ "debut", "fin", "pourvus", "vides", "personnes" ]
+        "required" : [ "debut", "fin", "pourvus", "vides", "manqueSignale", "personnes" ]
       },
       "VacationType" : {
         "type" : "object",
