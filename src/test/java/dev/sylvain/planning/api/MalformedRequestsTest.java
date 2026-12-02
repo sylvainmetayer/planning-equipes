@@ -68,6 +68,14 @@ class MalformedRequestsTest {
                         "/api/contraintes-ad-hoc",
                         "{\"type\": \"INCOMPATIBILITE\", \"stand\": {\"id\": \"\"}}",
                         400),
+                // A stand the exception names that exists nowhere hit the foreign key.
+                Arguments.of(
+                        "POST",
+                        "/api/contraintes-ad-hoc",
+                        "{\"type\": \"INCOMPATIBILITE\", \"stand\": {\"id\": \"S-INCONNU\"}}",
+                        400),
+                // A null plage of a new stand was dereferenced by the loop that unmarks them.
+                Arguments.of("POST", "/api/stands", "{\"nom\": \"Sans plage\", \"plages\": [null]}", 400),
                 // A text longer than its column: PostgreSQL's 22001, the caller's error.
                 Arguments.of("POST", "/api/editions", "{\"nom\": \"" + "a".repeat(5000) + "\"}", 400),
                 // U+0000 reaches PostgreSQL, which refuses it in any text.
@@ -81,6 +89,26 @@ class MalformedRequestsTest {
                 .contentType(ContentType.JSON)
                 .body(body);
         request.when().request(method, path).then().statusCode(status);
+    }
+
+    @Test
+    void aNullPlageInAnExistingStandIsRefused() {
+        String id = given().header("X-Edition-Id", EDITION)
+                .contentType(ContentType.JSON)
+                .body("{\"nom\": \"Stand a plages\", \"effectifMin\": 1, \"effectifMax\": 2}")
+                .when()
+                .post("/api/stands")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("stand.id");
+        given().header("X-Edition-Id", EDITION)
+                .contentType(ContentType.JSON)
+                .body("{\"id\": \"" + id + "\", \"plages\": [null]}")
+                .when()
+                .put("/api/stands/" + id)
+                .then()
+                .statusCode(400);
     }
 
     @Test
