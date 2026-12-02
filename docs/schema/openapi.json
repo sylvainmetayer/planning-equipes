@@ -286,7 +286,7 @@
             "type" : "string"
           },
           "animateurId" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "heureDebutEffective" : {
             "type" : [ "string", "null" ]
@@ -8334,34 +8334,6 @@
         },
         "required" : [ "id", "standId", "standNom", "debut", "fin", "signaleLe" ]
       },
-      "MediaType" : {
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string"
-          },
-          "subtype" : {
-            "type" : "string"
-          },
-          "parameters" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "hash" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "wildcardType" : {
-            "type" : "boolean"
-          },
-          "wildcardSubtype" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "type", "subtype", "parameters", "hash", "wildcardType", "wildcardSubtype" ]
-      },
       "MemberHoursView" : {
         "type" : "object",
         "properties" : {
@@ -8804,38 +8776,6 @@
       "Origine" : {
         "type" : "string",
         "enum" : [ "MANUELLE", "AVANT_CALCUL", "PUBLIEE" ]
-      },
-      "OutboundSseEvent" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "comment" : {
-            "type" : "string"
-          },
-          "reconnectDelay" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "reconnectDelaySet" : {
-            "type" : "boolean"
-          },
-          "type" : {
-            "type" : "object"
-          },
-          "genericType" : {
-            "type" : "object"
-          },
-          "mediaType" : {
-            "$ref" : "#/components/schemas/MediaType"
-          },
-          "data" : { }
-        },
-        "required" : [ "id", "name", "comment", "reconnectDelay", "reconnectDelaySet", "type", "genericType", "mediaType", "data" ]
       },
       "Outcome" : {
         "type" : "string",
@@ -19611,7 +19551,7 @@
             "content" : {
               "text/event-stream" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/OutboundSseEvent"
+                  "type" : "object"
                 }
               }
             }
