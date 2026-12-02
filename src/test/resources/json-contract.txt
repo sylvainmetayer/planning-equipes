@@ -2343,6 +2343,7 @@ service.responsable.ResponsableView$StandResponsable.standNom
 service.responsable.ResponsableView$StandResponsable.vacations
 service.responsable.ResponsableView$VacationResponsable.debut
 service.responsable.ResponsableView$VacationResponsable.fin
+service.responsable.ResponsableView$VacationResponsable.manqueSignale
 service.responsable.ResponsableView$VacationResponsable.personnes
 service.responsable.ResponsableView$VacationResponsable.pourvus
 service.responsable.ResponsableView$VacationResponsable.vides

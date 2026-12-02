@@ -63,6 +63,7 @@ public class ResponsableService {
     private final ExportProvenance provenance;
     private final StandAffichettePdf affichette;
     private final JourJClock clock;
+    private final SignalementManqueRepository manques;
 
     @Inject
     public ResponsableService(
@@ -73,7 +74,8 @@ public class ResponsableService {
             ReglageResponsableRepository reglages,
             ExportProvenance provenance,
             StandAffichettePdf affichette,
-            JourJClock clock) {
+            JourJClock clock,
+            SignalementManqueRepository manques) {
         this.editions = editions;
         this.editionContext = editionContext;
         this.planPublieService = planPublieService;
@@ -82,6 +84,7 @@ public class ResponsableService {
         this.provenance = provenance;
         this.affichette = affichette;
         this.clock = clock;
+        this.manques = manques;
     }
 
     /** The stands of the caller's rights on the active edition, with their published shifts. */
@@ -218,8 +221,11 @@ public class ResponsableService {
         List<PosteAffectation> sieges =
                 publiee.map(p -> seatsOf(p.plan(), standIds)).orElse(List.of());
         ReglagesResponsables reglage = reglages.get();
+        Set<String> signales = manques.open().stream()
+                .map(m -> m.standId() + "|" + m.debut())
+                .collect(Collectors.toUnmodifiableSet());
         List<StandResponsable> vues = stands.stream()
-                .map(stand -> stand(stand, sieges, reglage.forStand(stand.getId()), maintenant))
+                .map(stand -> stand(stand, sieges, reglage.forStand(stand.getId()), maintenant, signales))
                 .sorted(Comparator.comparing(
                                 (StandResponsable s) -> s.emplacementNom() == null ? "" : s.emplacementNom(),
                                 String.CASE_INSENSITIVE_ORDER)
@@ -248,7 +254,11 @@ public class ResponsableService {
     }
 
     private static StandResponsable stand(
-            Stand stand, List<PosteAffectation> sieges, ReglageNoms reglage, Instant maintenant) {
+            Stand stand,
+            List<PosteAffectation> sieges,
+            ReglageNoms reglage,
+            Instant maintenant,
+            Set<String> signales) {
         boolean nominatif = reglage.visibleA(maintenant);
         Map<List<LocalDateTime>, List<PosteAffectation>> parFenetre = new LinkedHashMap<>();
         for (PosteAffectation siege : sieges) {
@@ -260,7 +270,11 @@ public class ResponsableService {
             }
         }
         List<VacationResponsable> vacations = parFenetre.entrySet().stream()
-                .map(e -> vacation(e.getKey(), e.getValue(), nominatif))
+                .map(e -> vacation(
+                        e.getKey(),
+                        e.getValue(),
+                        nominatif,
+                        signales.contains(stand.getId() + "|" + e.getKey().get(0))))
                 .sorted(Comparator.comparing(VacationResponsable::debut).thenComparing(VacationResponsable::fin))
                 .toList();
         return new StandResponsable(
@@ -273,7 +287,7 @@ public class ResponsableService {
     }
 
     private static VacationResponsable vacation(
-            List<LocalDateTime> fenetre, List<PosteAffectation> sieges, boolean nominatif) {
+            List<LocalDateTime> fenetre, List<PosteAffectation> sieges, boolean nominatif, boolean signale) {
         List<Animateur> titulaires = sieges.stream()
                 .map(PosteAffectation::getAnimateur)
                 .filter(Objects::nonNull)
@@ -286,7 +300,7 @@ public class ResponsableService {
                         .toList()
                 : List.of();
         return new ResponsableView.VacationResponsable(
-                fenetre.get(0), fenetre.get(1), titulaires.size(), sieges.size() - titulaires.size(), personnes);
+                fenetre.get(0), fenetre.get(1), titulaires.size(), sieges.size() - titulaires.size(), signale, personnes);
     }
 
     private static String nonNull(String valeur) {

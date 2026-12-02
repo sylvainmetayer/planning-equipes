@@ -47,10 +47,16 @@ public record ResponsableView(
      * @param fin       on the calendar — the next day past midnight
      * @param pourvus   seats somebody holds
      * @param vides     seats nobody holds
+     * @param manqueSignale whether a « il manque quelqu'un » report is open on this shift
      * @param personnes who holds them, first and last name, when the stand is shown by name; always empty otherwise
      */
     public record VacationResponsable(
-            LocalDateTime debut, LocalDateTime fin, int pourvus, int vides, List<PersonneVacation> personnes) {}
+            LocalDateTime debut,
+            LocalDateTime fin,
+            int pourvus,
+            int vides,
+            boolean manqueSignale,
+            List<PersonneVacation> personnes) {}
 
     /** A name, and nothing else — no address, no phone, no date of birth. */
     public record PersonneVacation(String prenom, String nom) {}

@@ -145,7 +145,7 @@ export class ResponsablePage {
   private readonly signales = signal<ReadonlySet<string>>(new Set());
 
   protected signale(stand: StandResponsable, vacation: VacationResponsable): boolean {
-    return this.signales().has(`${stand.standId}|${vacation.debut}`);
+    return vacation.manqueSignale || this.signales().has(`${stand.standId}|${vacation.debut}`);
   }
 
   /** One tap: the shift only, no name and no text; the organisation sees it on Aujourd'hui. */
