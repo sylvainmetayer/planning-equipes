@@ -180,7 +180,8 @@ class ConstraintCatalogTest {
                     assertThat(definition.niveau()).isEqualTo(ConstraintCatalog.Niveau.MEDIUM);
                     assertThat(definition.categorie()).isEqualTo(ConstraintCatalog.CATEGORIE_QUALITE);
                 })
-                .hasSize(15);
+                // The 15 shipped ones, and the example batch of the test classpath (ADR 0145).
+                .hasSize(15 + ConstraintCatalog.batchRules().size());
 
         // Nothing protected is presented as a dial.
         assertThat(ConstraintCatalog.definitions())

@@ -473,7 +473,7 @@ class DocumentationStructuralTest {
                 .map(line -> line.split(" \\| ", 3))
                 .map(cells -> cells[0].replace("| ", "") + " " + cells[1])
                 .toList();
-        List<String> attendu = ConstraintCatalog.definitions().stream()
+        List<String> attendu = shippedDefinitions().stream()
                 .map(definition -> "`" + definition.name() + "` " + definition.niveau())
                 .toList();
         assertThat(actuel)
@@ -481,8 +481,16 @@ class DocumentationStructuralTest {
                 .containsExactlyElementsOf(attendu);
     }
 
+    /** The rules the product ships: the catalogue less the rules of a batch (ADR 0145), which the pages do not describe. */
+    private static List<ConstraintCatalog.ConstraintDefinition> shippedDefinitions() {
+        return ConstraintCatalog.definitions().stream()
+                .filter(definition -> ConstraintCatalog.batchRules().stream()
+                        .noneMatch(rule -> rule.name().equals(definition.name())))
+                .toList();
+    }
+
     private static String tableau() {
-        String lignes = ConstraintCatalog.definitions().stream()
+        String lignes = shippedDefinitions().stream()
                 .map(definition ->
                         "| `" + definition.name() + "` | " + definition.niveau() + " | " + definition.categorie()
                                 + " | " + definition.description().replace("|", "\\|") + " |")
