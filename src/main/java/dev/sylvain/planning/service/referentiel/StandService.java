@@ -139,6 +139,7 @@ public class StandService {
     @RefusedWhileFrozen(ReferentialFamily.STANDS)
     public Stand create(Stand stand) {
         refuseRetiredScheduleKeys(stand);
+        refuseNullPlage(stand);
         // A new stand has nothing stored to be unfolded from: whatever a client marked is a typed plage.
         stand.getPlages().forEach(plage -> {
             plage.setDepliee(false);
@@ -262,6 +263,14 @@ public class StandService {
         return repository.findStand(id);
     }
 
+    /** A {@code null} element of {@code plages} is no plage: refused, never dereferenced. */
+    private static void refuseNullPlage(Stand stand) {
+        if (stand.getPlages().contains(null)) {
+            throw new BusinessError.Invalid(
+                    "Une plage de la fiche est vide : chaque élément de \"plages\" est une plage.");
+        }
+    }
+
     /**
      * {@code ouvertures} and {@code indisponibilites}, the per-mode lists of 3.x, left the wire in 5.0.
      * Refused by name rather than ignored: a body that carries only them would save a stand open all day.
@@ -291,6 +300,7 @@ public class StandService {
         // that knows nothing of plages.
         boolean blind = stand.getModifieLe() == null;
         refuseRetiredScheduleKeys(stand);
+        refuseNullPlage(stand);
         Stand stored = blind || !stand.getPlages().isEmpty() ? repository.findStand(id) : null;
         if (blind) {
             keepConsignePlages(stand, stored.getPlages());
