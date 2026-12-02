@@ -93,15 +93,18 @@ class MalformedRequestsTest {
 
     @Test
     void aNullPlageInAnExistingStandIsRefused() {
-        String id = given().header("X-Edition-Id", EDITION)
-                .contentType(ContentType.JSON)
-                .body("{\"nom\": \"Stand a plages\", \"effectifMin\": 1, \"effectifMax\": 2}")
+        given().header("X-Edition-Id", EDITION)
                 .when()
-                .post("/api/stands")
+                .post("/api/reference-data/import-scenario?name=scenario.yml")
+                .then()
+                .statusCode(200);
+        String id = given().header("X-Edition-Id", EDITION)
+                .when()
+                .get("/api/stands")
                 .then()
                 .statusCode(200)
                 .extract()
-                .path("stand.id");
+                .path("[0].id");
         given().header("X-Edition-Id", EDITION)
                 .contentType(ContentType.JSON)
                 .body("{\"id\": \"" + id + "\", \"plages\": [null]}")
