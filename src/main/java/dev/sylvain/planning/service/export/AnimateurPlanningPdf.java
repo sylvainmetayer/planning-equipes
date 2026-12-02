@@ -355,7 +355,7 @@ public class AnimateurPlanningPdf implements DocumentAnimateur {
         PdfPCell note = new PdfPCell(new Phrase(
                 "La couleur d'une barre est la catégorie de jeu du stand. Repas, pauses et jours de repos sont "
                         + "écrits dans le détail de la journée ; un soleil marque une journée dont les horaires "
-                        + "ont été modifiés par une consigne.",
+                        + "ont été modifiés par une consigne ou par la fermeture d'un stand.",
                 theme.sousTitreFont()));
         note.setColspan(4);
         note.setBorder(Rectangle.NO_BORDER);
