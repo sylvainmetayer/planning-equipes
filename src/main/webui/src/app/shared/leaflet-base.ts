@@ -17,6 +17,10 @@ import * as L from 'leaflet';
 // "assets" entry in angular.json (same mechanism as the public/ folder), so
 // point the default icon at that served path instead of importing the PNGs
 // (esbuild has no loader configured for image imports here).
+// The empty imagePath stops Leaflet guessing a prefix from its stylesheet: the
+// bundled one names a hashed image, so the guess fell back on the URL of
+// leaflet.css minus its file name, without the slash, and every marker broke.
+L.Icon.Default.imagePath = '';
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'leaflet-images/marker-icon-2x.png',
   iconUrl: 'leaflet-images/marker-icon.png',
