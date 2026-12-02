@@ -121,6 +121,18 @@ final class HandSearchFixtures {
         return new Loaded(problem, configuration);
     }
 
+    /**
+     * The same, with every rule of the rule batches on the test classpath (ADR 0145) switched off: for the
+     * tests that hold a score to a reference recorded before such a rule existed.
+     */
+    static Loaded loadWithoutBatchRules(String scenario) {
+        Loaded loaded = load(scenario);
+        List<ConstraintToggle> toggles = new ArrayList<>(loaded.problem().getConstraintsDesactivees());
+        ConstraintCatalog.batchRules().forEach(rule -> toggles.add(new ConstraintToggle(rule.name(), false)));
+        loaded.problem().setConstraintsDesactivees(toggles);
+        return loaded;
+    }
+
     /** Searches for {@code seconds} with the direct engine and leaves its plan on the problem. */
     static HardMediumSoftScore search(PlanningEvenement problem, long seconds, long seed) {
         return new HandSearch(problem)
