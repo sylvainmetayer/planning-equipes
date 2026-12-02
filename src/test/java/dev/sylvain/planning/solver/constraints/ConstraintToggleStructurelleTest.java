@@ -111,9 +111,6 @@ class ConstraintToggleStructurelleTest {
         assertThat(eteignables.stream().sorted().toList())
                 .containsExactlyElementsOf(ConstraintCatalog.definitions().stream()
                         .map(ConstraintCatalog.ConstraintDefinition::name)
-                        // The rules of a batch (ADR 0145) are wrapped by the generated constraints, not by a family.
-                        .filter(name -> ConstraintCatalog.batchRules().stream()
-                                .noneMatch(rule -> rule.name().equals(name)))
                         .sorted()
                         .toList());
     }

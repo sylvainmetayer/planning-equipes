@@ -28,22 +28,7 @@ class HandSearchCoverageStructuralTest {
     private static final Path ENGINE = Path.of("src/main/java/dev/sylvain/planning/solver/handsearch");
 
     private static Set<String> engineRules() {
-        // The constants of Rule, and the rules of the batches (ADR 0145), which the engine charges through
-        // the one generic term of FlatProblem.staticTerms and which have no constant.
-        Set<String> names =
-                Arrays.stream(Rule.values()).map(Rule::constraintName).collect(Collectors.toCollection(TreeSet::new));
-        ConstraintCatalog.batchRules().forEach(rule -> names.add(rule.name()));
-        return names;
-    }
-
-    @Test
-    void everyRuleOfTheBatchesIsInTheEnginesBreakdownUnderItsName() {
-        assertThat(ConstraintCatalog.batchRules()).isNotEmpty();
-        for (int r = Rule.COUNT; r < Rule.TOTAL; r++) {
-            assertThat(FlatProblem.ruleName(r))
-                    .isEqualTo(
-                            ConstraintCatalog.batchRules().get(r - Rule.COUNT).name());
-        }
+        return Arrays.stream(Rule.values()).map(Rule::constraintName).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Test

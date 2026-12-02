@@ -45,9 +45,6 @@ class WeightScaleMigrationTest {
                 .filter(definition -> definition.niveau() != Niveau.HARD)
                 .map(ConstraintDefinition::name)
                 .filter(name -> !ADDED_AFTER_MIGRATION.contains(name))
-                // A rule of a batch (ADR 0145) was never stored on the old scale.
-                .filter(name -> ConstraintCatalog.batchRules().stream()
-                        .noneMatch(rule -> rule.name().equals(name)))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertThat(lists.get(0))
                 .as("every medium or soft rule of the catalogue, and nothing else")

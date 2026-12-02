@@ -2,6 +2,7 @@ package dev.sylvain.planning.solver.batch;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.solver.ConstraintCatalog;
@@ -12,19 +13,28 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The mechanism of the rule batches: loading, metadata, collisions, and the example's place in the catalogue. */
-class RuleBatchesTest {
+/**
+ * The mechanism of the rule batches: loading, metadata, collisions, and the
+ * example's place in the catalogue. Played in the {@code batch-rules} surefire
+ * execution (see {@code pom.xml}), the only JVM whose classpath carries the
+ * example's {@code META-INF/services}: the other tests never see a batch.
+ */
+class BatchRuleLoadingTest {
 
     private static final Set<String> NO_NAMES = Set.of();
 
     @Test
     void theExampleBatchOfTheTestClasspathReachesTheCatalogue() {
+        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
         ConstraintCatalog.ConstraintDefinition definition = ConstraintCatalog.PAR_NOM.get("eviterDebutantLeDimanche");
 
         assertThat(definition).isNotNull();
         assertThat(definition.niveau()).isEqualTo(Niveau.MEDIUM);
         assertThat(definition.niveauReglable()).isTrue();
         assertThat(definition.activeByDefault()).isTrue();
+        assertThat(definition.levers()).containsExactly(ConstraintCatalog.Lever.RULE);
+        assertThat(ConstraintCatalog.definitions()).contains(definition);
+        assertThat(ConstraintCatalog.NOMS_DURS).doesNotContain(definition.name());
         assertThat(ConstraintCatalog.batchRules())
                 .extracting(SingleSeatRule::name)
                 .contains("eviterDebutantLeDimanche");
