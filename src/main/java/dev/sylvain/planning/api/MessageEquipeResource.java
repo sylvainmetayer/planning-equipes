@@ -49,6 +49,7 @@ public class MessageEquipeResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public RapportMessage send(DemandeMessage demande) {
+        RequiredBody.require(demande);
         return messages.send(demande);
     }
 

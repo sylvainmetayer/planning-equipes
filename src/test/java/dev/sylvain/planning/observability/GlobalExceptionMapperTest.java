@@ -41,6 +41,14 @@ class GlobalExceptionMapperTest {
     }
 
     @Test
+    void aTextLongerThanItsColumnIsTheCallersError() {
+        Response response = mapper.toResponse(new RuntimeException(new SQLException("value too long", "22001")));
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(response.getEntity()).asString().contains("trop long");
+    }
+
+    @Test
     void aNulCharacterIsTheCallersError() {
         Response response = mapper.toResponse(new RuntimeException(new SQLException("invalid byte sequence", "22021")));
 

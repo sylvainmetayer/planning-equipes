@@ -24,6 +24,11 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
 
     private static final Logger LOG = Logger.getLogger(GlobalExceptionMapper.class);
 
+    /** string_data_right_truncation: a text longer than its column, the caller's error like a U+0000. */
+    private static final String TOO_LONG_SQLSTATE = "22001";
+
+    private static final String TOO_LONG_MESSAGE = "Un texte est trop long pour son champ.";
+
     @Override
     public Response toResponse(Throwable exception) {
         if (exception instanceof WebApplicationException webException) {
@@ -32,6 +37,12 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
         if (NulCharacterRefusal.causedBy(exception)) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(new ErrorBody(NulCharacterRefusal.MESSAGE))
+                    .type(MediaType.APPLICATION_JSON)
+                    .build();
+        }
+        if (TOO_LONG_SQLSTATE.equals(NulCharacterRefusal.sqlState(exception))) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorBody(TOO_LONG_MESSAGE))
                     .type(MediaType.APPLICATION_JSON)
                     .build();
         }

@@ -211,6 +211,7 @@ public class EditionResource {
             @PathParam("id") String id,
             @QueryParam("avecAnimateurs") @DefaultValue("true") boolean avecAnimateurs,
             Edition target) {
+        RequiredBody.require(target);
         return Response.ok(editionService.duplicate(id, target, avecAnimateurs)).build();
     }
 
