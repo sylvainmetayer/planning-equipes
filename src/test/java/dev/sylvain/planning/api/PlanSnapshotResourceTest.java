@@ -184,7 +184,7 @@ class PlanSnapshotResourceTest {
                 .statusCode(200)
                 .extract()
                 .jsonPath()
-                .getString("postes.find { it.animateur != null }.id");
+                .getString("postes.find { it.animateurId != null }.id");
         given().header("X-Edition-Id", "E1")
                 .when()
                 .post("/api/postes/" + posteId + "/affectation")
