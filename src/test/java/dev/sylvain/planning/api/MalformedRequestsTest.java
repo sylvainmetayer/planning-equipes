@@ -58,6 +58,18 @@ class MalformedRequestsTest {
                 Arguments.of("PUT", "/api/animateurs/competences/grille", "{\"animateurs\": [{}]}", 400),
                 // A null line of the calendar went to the checks as if it were one.
                 Arguments.of("PUT", "/api/generateur-creneaux/calendrier", "[null]", 400),
+                // Routes added since the first pass, still reading their body unguarded.
+                Arguments.of("POST", "/api/messages-equipe", "", 400),
+                Arguments.of("POST", "/api/editions/E1/dupliquer", "", 400),
+                // A stand reference without an id was stored as no stand, or hit the foreign key.
+                Arguments.of("POST", "/api/contraintes-ad-hoc", "{\"type\": \"INCOMPATIBILITE\", \"stand\": {}}", 400),
+                Arguments.of(
+                        "POST",
+                        "/api/contraintes-ad-hoc",
+                        "{\"type\": \"INCOMPATIBILITE\", \"stand\": {\"id\": \"\"}}",
+                        400),
+                // A text longer than its column: PostgreSQL's 22001, the caller's error.
+                Arguments.of("POST", "/api/editions", "{\"nom\": \"" + "a".repeat(5000) + "\"}", 400),
                 // U+0000 reaches PostgreSQL, which refuses it in any text.
                 Arguments.of("POST", "/api/typologies", "{\"label\": \"a\\u0000b\"}", 400));
     }

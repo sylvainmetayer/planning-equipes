@@ -192,6 +192,12 @@ public class ContrainteAdHocService {
         if (contrainte.getType() == null) {
             throw new BusinessError.Invalid("Le type de l'ajustement " + contrainte.getId() + " est obligatoire.");
         }
+        if (contrainte.getStand() != null
+                && (contrainte.getStand().getId() == null
+                        || contrainte.getStand().getId().isBlank())) {
+            throw new BusinessError.Invalid(
+                    "Le stand de l'ajustement " + contrainte.getId() + " doit porter un identifiant.");
+        }
         if (contrainte.getType() != TypeContrainteAdHoc.ARRIVEE_GROUPEE) {
             return;
         }
