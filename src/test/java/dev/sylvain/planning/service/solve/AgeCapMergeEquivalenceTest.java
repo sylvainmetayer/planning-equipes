@@ -78,7 +78,7 @@ class AgeCapMergeEquivalenceTest {
     private static List<String> scoreEveryCase() {
         List<String> lines = new ArrayList<>();
         for (String scenario : SCENARIOS) {
-            HandSearchFixtures.Loaded loaded = HandSearchFixtures.loadWithoutBatchRules(scenario);
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
             SplittableRandom random = new SplittableRandom(scenario.hashCode());
             for (int i = 0; i < 3; i++) {
                 HandSearchFixtures.randomPlan(loaded.problem(), random);

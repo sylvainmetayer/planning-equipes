@@ -33,12 +33,9 @@ class ConstraintFloorRulesTest {
 
     @Test
     void everyNonHardConstraintOfTheCatalogueHasAFloorRule() {
-        // A rule of a batch (ADR 0145) has no floor rule: it is read like any rule without one.
-        Set<String> batch = batchRuleNames();
         List<String> nonHard = ConstraintCatalog.definitions().stream()
                 .filter(definition -> definition.niveau() != ConstraintCatalog.Niveau.HARD)
                 .map(ConstraintCatalog.ConstraintDefinition::name)
-                .filter(name -> !batch.contains(name))
                 .toList();
 
         assertThat(nonHard)
@@ -191,11 +188,5 @@ class ConstraintFloorRulesTest {
                     .hasSizeLessThanOrEqualTo(200);
             assertThat(missingData.lien()).as(missingData.name()).startsWith("/");
         }
-    }
-
-    private static Set<String> batchRuleNames() {
-        return ConstraintCatalog.batchRules().stream()
-                .map(dev.sylvain.planning.solver.batch.SingleSeatRule::name)
-                .collect(java.util.stream.Collectors.toSet());
     }
 }
