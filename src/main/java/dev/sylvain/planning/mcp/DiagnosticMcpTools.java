@@ -3,8 +3,8 @@ package dev.sylvain.planning.mcp;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.service.BusinessError;
-import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer;
 import dev.sylvain.planning.service.analyse.FeasibilityAnalyzer.FeasibilityReport;
+import dev.sylvain.planning.service.analyse.FeasibilityService;
 import dev.sylvain.planning.service.analyse.FormationAnalyzer.PlanFormation;
 import dev.sylvain.planning.service.analyse.FormationAnalyzer.TypologieAFormer;
 import dev.sylvain.planning.service.analyse.FormationService;
@@ -42,7 +42,6 @@ import dev.sylvain.planning.service.referentiel.ImportImpact;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferenceUsage;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
-import dev.sylvain.planning.service.solve.PlanningService;
 import dev.sylvain.planning.service.solve.ProblemScaleService;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
@@ -98,11 +97,9 @@ public class DiagnosticMcpTools {
 
     private final FragiliteAnalyzer fragiliteAnalyzer;
 
-    private final FeasibilityAnalyzer feasibilityAnalyzer;
+    private final FeasibilityService feasibilityService;
 
     private final ProblemScaleService problemScaleService;
-
-    private final PlanningService planningService;
 
     @Inject
     DiagnosticMcpTools(
@@ -118,9 +115,8 @@ public class DiagnosticMcpTools {
             GroupedArrivalAnalyzer groupedArrivalAnalyzer,
             TypologieAnalyzer typologieAnalyzer,
             FragiliteAnalyzer fragiliteAnalyzer,
-            FeasibilityAnalyzer feasibilityAnalyzer,
-            ProblemScaleService problemScaleService,
-            PlanningService planningService) {
+            FeasibilityService feasibilityService,
+            ProblemScaleService problemScaleService) {
         this.referenceDataService = referenceDataService;
         this.staffingService = staffingService;
         this.margeService = margeService;
@@ -133,9 +129,8 @@ public class DiagnosticMcpTools {
         this.groupedArrivalAnalyzer = groupedArrivalAnalyzer;
         this.typologieAnalyzer = typologieAnalyzer;
         this.fragiliteAnalyzer = fragiliteAnalyzer;
-        this.feasibilityAnalyzer = feasibilityAnalyzer;
+        this.feasibilityService = feasibilityService;
         this.problemScaleService = problemScaleService;
-        this.planningService = planningService;
     }
 
     private static final String MARGE = "marge";
@@ -279,18 +274,7 @@ public class DiagnosticMcpTools {
     }
 
     private FeasibilityReport analyzeFeasibility() {
-        return feasibilityAnalyzer.analyze(
-                referenceDataService.listAnimateurs(),
-                referenceDataService.listSolvedStands(),
-                referenceDataService.listCreneaux(),
-                referenceDataService.listContraintesAdHoc(),
-                FeasibilityAnalyzer.encadrementMineursActif(referenceDataService.getContraintesDesactivees()),
-                FeasibilityAnalyzer.ConsecutiveDaysRule.of(
-                        referenceDataService.getContraintesDesactivees(),
-                        referenceDataService.getNiveauxObligatoires(),
-                        referenceDataService.getParametresQualite()),
-                new FeasibilityAnalyzer.PlanContext(
-                        planningService.pastHorizon(), persistenceService::loadEmployedByDay));
+        return feasibilityService.report();
     }
 
     /** The same reading as {@code GET /api/planning/arrivees-groupees}: ids only. */
