@@ -44,7 +44,7 @@ Two layering rules hold the split together. An MCP tool delegates to services, n
 | `diagnostic/` | The score breakdown, rule by rule |
 | `referentiel/` | The reference data (stands, staff, timeslots, game categories...), their validations, their imports, the freeze |
 | `scenario/` | Reading and writing the scenario file, import |
-| `edition/` | Editions, their activation, their comparison |
+| `edition/` | Editions and their activation |
 | `publication/` | Publishing, sending, acknowledging receipt; `MailService` |
 | `espace/` | The staff espace, swaps, the event-day clock |
 | `compte/`, `responsable/`, `rh/` | Accounts and their rights ([access and accounts](acces-et-comptes.md)) |

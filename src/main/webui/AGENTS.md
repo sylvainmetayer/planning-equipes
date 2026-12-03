@@ -104,7 +104,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   toolbar's account menu: the second factor by authenticator app of the signed-in local
   account — the secret, the QR code and the backup codes live in signals only, and the
   gestures that change the factor ask for a recent sign-in), `/comparer` (opened from the
-  Versions and Éditions pages) and the Quarkus Dev UI in development; `buildLegalLinks()` the legal pages.
+  Versions page) and the Quarkus Dev UI in development; `buildLegalLinks()` the legal pages.
   `nav-groups.spec.ts` fails on a route of `app.routes.ts` that none of the
   three knows. The standalone routes `/login`, `/mot-de-passe` (the page of the mailed single-use link,
   ADR 0094: the token rides in the URL fragment, the page makes the one call that
@@ -590,18 +590,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `/comparer?vue=versions&comparer=a,b`;
   under the table, `pages/versions/edition-precedente.ts` says the Réalisé vs
   planifié measure the previous edition froze, and nothing when there is none),
-  `/editions`, `/comparer` (« Comparer deux versions » — one screen,
-  `pages/comparer-editions/comparer-page.ts`, two views chosen by `?vue=`
-  through `ongletHote`'s `vue` key: `versions` (default,
-  `comparer-versions-view.ts`, two lists over `GET /api/planning/versions/comparables`
+  `/editions`, `/comparer` (« Comparer deux versions »,
+  `pages/comparer/comparer-page.ts`, a thin host of
+  `comparer-versions-view.ts`: two lists over `GET /api/planning/versions/comparables`
   and the A/B comparator of `pages/versions/comparaison-panel.ts`, the pair in
-  `?comparer=a,b`, the older side the reference) and `editions` — the
-  referential delta of `GET /api/editions/{a}/delta/{b}`, the pair in `?a=&b=`,
-  served without a menu entry and opened from the Versions and Éditions pages: a summary
-  sentence, the banner of a duplication without the people, the two Volumétries
-  side by side, one foldable panel per family, each line saying what matched it
-  and opening its fiche in the edition holding it through `EditionStore.openIn`,
-  which switches the browser's edition),
+  `?comparer=a,b`, the older side the reference; the editions' comparison it hosted
+  until 5.x was removed in 6.0, and a `?vue=editions` address opens the versions),
+  served without a menu entry and opened from the Versions page),
   `/parametres?onglet=historique` (« Historique des actions » — the nature
   (`?nature=exports|donnees`) and the period (`?depuis=&jusqua=`, instants,
   `depuis` exclusive as the server counts) and one fiche (`?entite=&fiche=`,

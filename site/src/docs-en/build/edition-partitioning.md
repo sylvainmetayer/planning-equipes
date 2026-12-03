@@ -3,7 +3,7 @@ twin: comprendre/cloisonnement-par-edition
 ---
 # One edition, one partition of the data
 
-No request can read or write another edition, and this is not a matter of discipline: the edition predicate is set by a single helper and checked by a test that reads all the backend's SQL. You will know how a request's edition is resolved, how a write travels through the code up to the commit, how two editions are compared without ever being mixed, and what changes when only one is active.
+No request can read or write another edition, and this is not a matter of discipline: the edition predicate is set by a single helper and checked by a test that reads all the backend's SQL. You will know how a request's edition is resolved, how a write travels through the code up to the commit, how versions of two editions are compared without ever being mixed, and what changes when only one is active.
 
 The initial choices, and what made them evolve, are in [ADR 0001](repo:docs/decisions/0001-cloisonnement-par-edition.md).
 
@@ -50,11 +50,9 @@ There is no transaction manager. Each `JdbcEditionScope.write` or `writeAndRetur
 
 A unit of work that must write everything or nothing (a stand with the game categories and the location it names, an import) does its writes under a single `write` and passes its `Connection` to the repositories and services that take one. A method that takes a `Connection` joins the caller's transaction; one that does not commits on its own. The rule is in the signature, and that is why `@Transactional` was not chosen: an interceptor would give the same call one meaning or the other depending on an annotation placed several frames up, and the scope's manual `commit()` would throw under JTA.
 
-## Comparing two editions without mixing them
+## Comparing versions of two editions without mixing them
 
-Comparing two snapshots, or the reference data of two editions (`EditionDeltaService`), requires no cross-edition query. Each side is read in its own edition, through `EditionContext.executeIn` and the ordinary services, then the comparison is done in memory.
-
-It never matches two rows by their identifier: two editions number their records from the same counter, so that `A151` can designate two people ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). For the same reason, no date is compared as is: the grid, and the dated windows or date-based rules of a stand, are aligned on the rank of the opening day.
+Comparing two plan versions, even of two editions, requires no cross-edition query. Each side is read in its own edition, through `EditionContext.executeIn` and the ordinary services, then the comparison is done in memory.
 
 ## Only one edition speaks to the outside
 

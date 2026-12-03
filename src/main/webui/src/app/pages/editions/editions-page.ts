@@ -18,7 +18,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
 import { EditionsApi } from '../../core/api/editions-api';
 import { DateMockService } from '../../core/date-mock.service';
 import { situationText } from '../../core/situation-wording';
@@ -62,7 +61,6 @@ const NOM_FORME_ID = /^[Ee][1-9]\d*$/;
     MatInputModule,
     MatTableModule,
     MatTooltipModule,
-    RouterLink,
     EmptyEditionCard,
     PhaseEditionControl,
   ],

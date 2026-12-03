@@ -24,7 +24,7 @@ With the provider configured, `/mcp` is a protected resource in the sense of the
 The token is valid only for an **active account** of the application holding an administrator or organiser right in force; its roles at the provider do not count. An unknown, disabled or stand-lead-only account gets `403`.
 
 - An **administrator** has the same tools as with the key.
-- An **organiser** designates only the editions of their rights: another is refused as unknown. They lack the instance tools (creating, renaming, duplicating, activating, deleting and comparing editions, backups), and the job tools are limited to their editions. `McpEditionStructurelleTest` requires every tool without an edition to be `@InstanceOnlyTool` or argued.
+- An **organiser** designates only the editions of their rights: another is refused as unknown. They lack the instance tools (creating, renaming, duplicating, activating, deleting editions, backups), and the job tools are limited to their editions. `McpEditionStructurelleTest` requires every tool without an edition to be `@InstanceOnlyTool` or argued.
 - A **reader** has only the tools with `readOnlyHint = true` that do not compute (`@Computes`: simulations, previews, repairs…), on their editions ([ADR 0099](repo:docs/decisions/0099-le-lecteur-voit-sans-rien-ecrire.md)).
 
 The action journal keeps the assistant as the author, as with the key.

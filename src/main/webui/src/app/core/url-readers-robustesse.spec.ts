@@ -12,7 +12,6 @@ import { readOptionalAxes } from '../pages/animateur-fiche/radar';
 import { readSection } from '../pages/animateur-fiche/animateur-fiche';
 import { readInstant as readInstantCarte } from '../pages/carte-jour/carte-jour';
 import { readPorteeCharge } from '../pages/carte-jour/charge-emplacement';
-import { readComparerView } from '../pages/comparer-editions/comparer-page';
 import { readFiltreSieges } from '../pages/calendar-day/calendar-day-vue';
 import {
   readDay,
@@ -151,7 +150,6 @@ const SINGLE: Reader[] = [
   ['readSection', readSection],
   ['readInstantCarte', readInstantCarte],
   ['readPorteeCharge', readPorteeCharge],
-  ['readComparerView', readComparerView],
   ['readFiltreSieges', readFiltreSieges],
   ['readEchangesTab', readEchangesTab],
   ['readToArbitrate', readToArbitrate],

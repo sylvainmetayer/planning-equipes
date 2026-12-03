@@ -1,6 +1,6 @@
 # Enchaîner les éditions
 
-Vous créez une édition, vous activez celle qui commence, vous repartez de l'année précédente et vous comparez deux éditions. Tout le référentiel (stands, animateurs, créneaux…) et les résultats sont cloisonnés par édition (« Année 2025 », « Année 2026 »), et deux onglets du navigateur peuvent travailler sur deux éditions à la fois.
+Vous créez une édition, vous activez celle qui commence, vous repartez de l'année précédente. Tout le référentiel (stands, animateurs, créneaux…) et les résultats sont cloisonnés par édition (« Année 2025 », « Année 2026 »), et deux onglets du navigateur peuvent travailler sur deux éditions à la fois.
 
 ## Créer une édition
 
@@ -22,10 +22,6 @@ Une seule édition est **active**. Elle seule publie, écrit aux animateurs, et 
 3. Confirmez avec « Activer ».
 
 L'activation est refusée tant qu'un calcul tourne sur l'une des deux éditions. Un compteur, dans la barre du haut, dit combien de situations attendent une décision ; il déplie une ligne « Action requise » par situation : il nomme l'édition et propose le geste (Activer, Désactiver, Activer la suivante) avec la confirmation de l'écran Éditions ; un lecteur n'a que le lien vers cet écran, et « Ne plus afficher » masque une ligne, pour cette édition et cette situation, dans ce navigateur. Désactiver une édition ferme tout : plus aucune édition n'est active, rien n'est publié ni envoyé, et les liens d'espace, les calendriers et l'affichage mural cessent de répondre. Pour travailler dans une autre édition sans l'activer, utilisez « Travailler dans cette édition » sur sa ligne : la barre du haut nomme celle que vous consultez, avec une pastille « inactive » tant qu'elle ne l'est pas.
-
-## Comparer deux éditions
-
-La vue *Éditions* de l'écran *Comparer deux versions* (bouton « Comparer deux éditions » de la page Éditions ; la vue *Versions du plan* compare deux plans) montre ce qui a changé dans le référentiel d'une édition à l'autre, l'an dernier et cette année ou une édition et sa variante : un résumé chiffré en tête (« +3 stands, −12 animateurs, +410 heures à pourvoir »), puis le détail (stands, animateurs arrivés et partis, typologies, lieux, gabarits, créneaux alignés sur le rang du jour d'ouverture, paramètres, ajustements par type, volumétrie côte à côte). Chaque ligne dit sur quoi elle a été rapprochée (code, nom à vérifier, e-mail, identité), jamais sur l'identifiant, et ouvre sa fiche ; une duplication sans les personnes est dite en tête plutôt que de lister toute l'équipe comme partie.
 
 ## Repartir de zéro
 

@@ -21,7 +21,7 @@ Avec le fournisseur configuré, `/mcp` est une ressource protégée au sens de l
 Le jeton ne vaut que pour **un compte actif** de l'application qui a un droit d'administrateur ou d'organisateur en vigueur ; ses rôles chez le fournisseur ne comptent pas. Un compte inconnu, désactivé ou seulement responsable de stand reçoit `403`.
 
 - Un **administrateur** dispose des mêmes outils qu'avec la clé.
-- Un **organisateur** ne désigne que les éditions de ses droits : une autre est refusée comme inconnue. Il n'a pas les outils d'instance (création, renommage, duplication, activation, suppression et comparaison d'éditions, sauvegardes), et les outils de jobs se limitent à ses éditions. `McpEditionStructurelleTest` impose que tout outil sans édition soit `@InstanceOnlyTool` ou justifié.
+- Un **organisateur** ne désigne que les éditions de ses droits : une autre est refusée comme inconnue. Il n'a pas les outils d'instance (création, renommage, duplication, activation, suppression d'éditions, sauvegardes), et les outils de jobs se limitent à ses éditions. `McpEditionStructurelleTest` impose que tout outil sans édition soit `@InstanceOnlyTool` ou justifié.
 - Un **lecteur** n'a que les outils `readOnlyHint = true` sans calculer (`@Computes` : simulations, prévisualisations, réparations…), sur ses éditions ([ADR 0099](repo:docs/decisions/0099-le-lecteur-voit-sans-rien-ecrire.md)).
 
 Le journal des actions garde l'assistant comme auteur, comme avec la clé.

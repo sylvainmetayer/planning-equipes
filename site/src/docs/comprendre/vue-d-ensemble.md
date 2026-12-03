@@ -41,7 +41,7 @@ Deux règles de couche tiennent le découpage. Un outil MCP délègue aux servic
 | `diagnostic/` | La décomposition du score règle par règle |
 | `referentiel/` | Les référentiels (stands, animateurs, créneaux, typologies…), leurs validations, leurs imports, le gel |
 | `scenario/` | Lecture et écriture du fichier de scénario, import |
-| `edition/` | Les éditions, leur activation, leur comparaison |
+| `edition/` | Les éditions et leur activation |
 | `publication/` | Publier, envoyer, accuser réception ; `MailService` |
 | `espace/` | L'espace animateur, les échanges, l'horloge du jour J |
 | `compte/`, `responsable/`, `rh/` | Les comptes et leurs droits ([accès et comptes](acces-et-comptes.md)) |

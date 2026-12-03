@@ -1,6 +1,6 @@
 # Une édition, une partition des données
 
-Aucune requête ne peut lire ou écrire l'édition d'une autre, et ce n'est pas une affaire de discipline : le prédicat d'édition est posé par un assistant unique et vérifié par un test qui lit tout le SQL du backend. Vous saurez comment l'édition d'une requête est résolue, comment une écriture traverse le code jusqu'au commit, comment on compare deux éditions sans jamais les mélanger, et ce que change le fait qu'une seule soit active.
+Aucune requête ne peut lire ou écrire l'édition d'une autre, et ce n'est pas une affaire de discipline : le prédicat d'édition est posé par un assistant unique et vérifié par un test qui lit tout le SQL du backend. Vous saurez comment l'édition d'une requête est résolue, comment une écriture traverse le code jusqu'au commit, comment on compare des versions de deux éditions sans jamais les mélanger, et ce que change le fait qu'une seule soit active.
 
 Les choix de départ, et ce qui les a fait évoluer, sont dans [l'ADR 0001](repo:docs/decisions/0001-cloisonnement-par-edition.md).
 
@@ -47,11 +47,9 @@ Il n'y a pas de gestionnaire de transactions. Chaque `JdbcEditionScope.write` ou
 
 Une unité de travail qui doit tout écrire ou rien (un stand avec les typologies et l'emplacement qu'il nomme, un import) fait ses écritures sous un seul `write` et passe sa `Connection` aux dépôts et services qui en prennent une. Une méthode qui prend une `Connection` rejoint la transaction de l'appelant ; une qui n'en prend pas valide seule. La règle est dans la signature, et c'est la raison pour laquelle `@Transactional` n'a pas été retenu : un intercepteur donnerait au même appel l'un ou l'autre sens selon une annotation posée plusieurs cadres plus haut, et le `commit()` manuel du scope lèverait sous JTA.
 
-## Comparer deux éditions sans les mélanger
+## Comparer des versions de deux éditions sans les mélanger
 
-Comparer deux instantanés, ou le référentiel de deux éditions (`EditionDeltaService`), ne demande aucune requête inter-éditions. Chaque côté est lu dans son édition, par `EditionContext.executeIn` et les services ordinaires, puis la comparaison se fait en mémoire.
-
-Elle ne rapproche jamais deux lignes par leur identifiant : deux éditions numérotent leurs fiches à partir du même compteur, si bien que `A151` peut désigner deux personnes ([ADR 0050](repo:docs/decisions/0050-identifiants-generes-par-edition.md)). Pour la même raison, aucune date n'est comparée telle quelle : la grille, et les fenêtres datées ou règles à dates d'un stand, s'alignent sur le rang du jour d'ouverture.
+Comparer deux versions du plan, même de deux éditions, ne demande aucune requête inter-éditions. Chaque côté est lu dans son édition, par `EditionContext.executeIn` et les services ordinaires, puis la comparaison se fait en mémoire.
 
 ## Une seule édition parle à l'extérieur
 

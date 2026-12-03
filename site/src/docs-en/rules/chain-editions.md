@@ -3,7 +3,7 @@ twin: regles/enchainer-les-editions
 ---
 # Chain editions
 
-You create an edition, activate the one that starts, start again from the previous year and compare two editions. All the reference data (stands, staff, timeslots...) and the results are partitioned by edition ("Year 2025", "Year 2026"), and two browser tabs can work on two editions at once.
+You create an edition, activate the one that starts, start again from the previous year. All the reference data (stands, staff, timeslots...) and the results are partitioned by edition ("Year 2025", "Year 2026"), and two browser tabs can work on two editions at once.
 
 ## Create an edition
 
@@ -25,10 +25,6 @@ Only one edition is **active**. Only it publishes, writes to staff, and opens th
 3. Confirm with "Activate".
 
 Activation is refused while a solve runs on either edition. A counter, in the top bar, says how many situations await a decision; it unfolds one "Action required" line per situation: it names the edition and offers the action (Activate, Deactivate, Activate the next one) with the confirmation of the Editions screen; a reader only gets the link to that screen, and "Do not show again" hides a line, for that edition and situation, in that browser. Deactivating an edition closes everything: no edition is active any more, nothing is published or sent, and the espace links, calendars and the wall display stop answering. To work in another edition without activating it, use "Work in this edition" on its row: the top bar names the one you are viewing, with an "inactive" pill as long as it is not the active one.
-
-## Compare two editions
-
-The *Editions* view of the *Compare two versions* screen ("Compare two editions" button of the Editions page; the *Plan versions* view compares two plans) shows what changed in the reference data from one edition to the other, last year and this year or an edition and its variant: a summary in figures at the top ("+3 stands, -12 staff, +410 hours to fill"), then the detail (stands, staff arrived and left, game categories, locations, templates, timeslots aligned on the rank of the opening day, settings, adjustments by type, volumetry side by side). Each line says what it was matched on (code, name to check, e-mail, identity), never the identifier, and opens its fiche; a duplication without the people is said at the top rather than listing the whole team as gone.
 
 ## Start from scratch
 

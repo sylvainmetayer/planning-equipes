@@ -458,21 +458,12 @@ export function buildOffMenuLinks(devMode: boolean): NavLink[] {
   return [
     // The toolbar's « ? » icon, on every admin page.
     { path: '/aide', label: $localize`:@@nav.link.aide:Aide`, icon: 'help_outline' },
-    // Opened from Versions and from the Éditions page with the pair to compare;
-    // reached here too: two plan versions, or `?vue=editions` two editions.
+    // Opened from Versions with the pair to compare; reached here too.
     {
       path: '/comparer',
       label: $localize`:@@nav.link.comparer:Comparer deux versions`,
       icon: 'difference',
-      keywords: $localize`:@@nav.keywords.comparer:différences écart score couverture année précédente référentiel`,
-      tabs: [
-        tab(
-          'vue',
-          'editions',
-          $localize`:@@nav.link.comparerEditions:Comparer deux éditions`,
-          $localize`:@@nav.keywords.comparerEditions:delta différences année précédente référentiel`,
-        ),
-      ],
+      keywords: $localize`:@@nav.keywords.comparer:différences écart score couverture versions plan`,
     },
     // Opened from the account menu of the toolbar: the second factor of the signed-in account.
     {

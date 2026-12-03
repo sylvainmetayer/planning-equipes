@@ -64,13 +64,6 @@ test('deux lignes cochées ouvrent « Comparer deux versions », et l’adresse 
   await expect(page.getByRole('complementary', { name: 'Comparaison' })).toHaveCount(0);
   await expect(page).not.toHaveURL(/comparer=/);
 
-  // The editions are the other view of the same screen.
-  await page
-    .getByRole('radiogroup', { name: "Ce que l'on compare" })
-    .getByRole('radio', { name: 'Éditions' })
-    .click();
-  await expect(page).toHaveURL(/vue=editions/);
-  await expect(page.locator('.delta-choix')).toBeVisible();
   await page.context().close();
 });
 
@@ -81,8 +74,8 @@ test('les anciennes adresses des versions ne mènent plus nulle part', async ({ 
     await page.goto(ancienne);
     await expect.poll(() => new URL(page.url()).pathname, { message: ancienne }).toBe('/');
   }
-  // The editions' comparison is a view of « Comparer deux versions », its pair in the address.
+  // 6.0: the editions' comparison is gone; its address opens the versions comparison.
   await page.goto('/comparer?vue=editions&a=E1&b=E2');
-  await expect(page).toHaveURL(/\/comparer\?vue=editions&a=E1&b=E2/);
+  await expect(page.getByRole('heading', { name: 'Comparer deux versions' })).toBeVisible();
   await page.context().close();
 });

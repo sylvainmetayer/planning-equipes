@@ -59,7 +59,7 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 ## C'est le jour J, ou après
 
 - Un absent à remplacer, une TV pour la salle de contrôle : [Suivre le jour J](suivre-le-jour-j.md).
-- Je prépare l'année suivante, je compare deux éditions : [Enchaîner les éditions](enchainer-les-editions.md).
+- Je prépare l'année suivante : [Enchaîner les éditions](enchainer-les-editions.md).
 - Je donne accès à un responsable de stand ou aux ressources humaines, je relis l'historique : [Gérer les comptes et les droits](comptes-et-droits.md).
 - Webhooks, assistant IA, sauvegarde, aide, raccourcis, pages légales : [Les outils de l'organisateur](outils-de-l-organisateur.md).
 

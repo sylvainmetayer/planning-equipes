@@ -38,7 +38,6 @@ Everywhere, a tool that reads a plan reads the **saved plan**, and a person come
 | `consulter_placements_possibles` | where to place a person: the empty seats of the saved plan where they respect the mandatory rules, best gain first, bounded by `plafond` (20 by default, 100 at most) and said to be cut; `motif` says why the list is empty; identifiers only |
 | `lister_typologies` | each game category with its counters and its `etat` (`ORPHELINE`, `FRAGILE`, `INUTILISEE`, `SANS_COMPETENT_INUTILISEE`, `NORMALE`) |
 | `analyser_arrivees_groupees` | per group and day, who works, who is missing, the gap between arrivals and departures |
-| `comparer_editions` | the Editions view of the Compare two versions screen, with no name: ids and the names of the differing fields, never their values |
 
 The break is set through `consulter_parametres` and `modifier_parametres` (`legal` section): a single duration, `dureePauseMinutes` (30 by default), refused below its public-order floor of 20 minutes and capped by nothing. The 30 minutes owed to a minor apply at reading time, not in the setting: an edition at 25 gives 25 to adults and 30 to minors ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). The same section holds `heureDebutSoiree` and `dureeVacationMaxMinutes`.
 
@@ -122,6 +121,7 @@ The 4.0 renames, groups or removes tools of the 3.x ([ADR 0100](repo:docs/decisi
 | `capturer_instantane` | `creer_version` |
 | `changements_journee` | `comparer_journee` |
 | `compacter_horaires_stands` | removed |
+| `comparer_editions` | removed |
 | `comparer_instantanes` | `comparer_versions` |
 | `configurer_collecte_disponibilites` | `modifier_collecte_disponibilites` |
 | `configurer_foire_echanges` | `modifier_foire_echanges` |
