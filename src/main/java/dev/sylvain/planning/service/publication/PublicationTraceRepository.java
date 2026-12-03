@@ -137,7 +137,7 @@ public class PublicationTraceRepository {
  premiere_diffusion
  FROM publication_destinataire
  WHERE edition_id = ? AND snapshot_id = ?
- ORDER BY nom_affiche""";
+ ORDER BY nom_affiche COLLATE "und-x-icu\"""";
         try (Connection connection = dataSource.getConnection();
                 BoundStatement ps = scope.prepare(connection, sql)) {
             ps.setLong(snapshotId);

@@ -386,7 +386,7 @@ public class ConsigneRepository {
                     SELECT id, nom, fermeture_debut, fermeture_fin, motif, cree_le, modifie_le,
                            repas_midi_debut, repas_midi_fin, repas_soir_debut, repas_soir_fin,
                            repas_coupure_minutes, repas_justification
-                    FROM prereglage_consigne WHERE edition_id = ? ORDER BY lower(nom), id""")) {
+                    FROM prereglage_consigne WHERE edition_id = ? ORDER BY lower(nom) COLLATE "und-x-icu", id""")) {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         parId.put(

@@ -124,6 +124,10 @@ services:
     environment:
       POSTGRES_DB: festival
       POSTGRES_USER: festival
+      # Une base neuve ne dépend pas de la glibc de l'image pour trier : les
+      # clés sont en COLLATE "C" (V186), les libellés triés par ICU dans les
+      # requêtes. Lu à la création du volume seulement, sans effet ensuite.
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
       TZ: ${TZ:-Europe/Paris}
     healthcheck:

@@ -71,7 +71,7 @@ public class RealisedHistoryRepository {
  sieges_ajoutes, minutes_publiees, minutes_realisees, minutes_perdues
  FROM mesure_edition
  WHERE nature = 'REALISE' AND edition_id = ?
- ORDER BY typologie_nom, typologie_id""";
+ ORDER BY typologie_nom COLLATE "und-x-icu", typologie_id""";
 
     /** The event row of every edition but the reader's, deleted ones included, oldest event first. */
     private static final String SELECT_OTHER_EVENTS = """
