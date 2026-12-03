@@ -20,7 +20,10 @@ last two run the **anonymised real-world fixtures**
 animateurs, 65 stands, 45 premium, per-stand recurring schedules) — the only ones whose
 stands carry recurring horaires, which a plain-Java harness must expand with
 `HoraireStandResolver.appliquer` before building postes or it solves a problem
-five times too large.
+five times too large. `PlanningServiceScenarioPublishedRunCapTest` reuses the
+canicule fixture: it solves it, publishes it, then solves it again from the
+plan in place, on the direct engine, under the run-of-days rule made
+obligatoire and tightened to six, on a 120 s budget, and asserts zero hard.
 They are tagged `@Tag("scenario-lent")`, excluded from the
 default
 `./mvnw test`/`./mvnw verify` run via the `test.excludedGroups` property in
