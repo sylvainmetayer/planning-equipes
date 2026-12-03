@@ -166,7 +166,7 @@ class RuleBenchTest {
             solver = SolverFactory.<PlanningEvenement>create(solverConfig).buildSolver();
         } else {
             solver = new HandSearchSolver(
-                    new SolverConfiguration.SearchSettings(seconds, plateau, 0, SolverEngine.HAND),
+                    new SolverConfiguration.SearchSettings(seconds, plateau, 0),
                     configuration.plateauGainMedium(problem),
                     configuration.solutionManager(),
                     seed);

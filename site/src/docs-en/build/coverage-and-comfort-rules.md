@@ -58,10 +58,9 @@ The "Organisation quality" rules read their thresholds in `ParametresQualite`, *
 
 ### Keeping feasibility despite stability
 
-When a change adds seats (a new stand open all day), filling a new seat at peak hours requires a chain of moves that every stability point makes impassable step by step. Three mechanisms answer this:
+When a change adds seats (a new stand open all day), filling a new seat at peak hours requires a chain of moves that every stability point makes impassable step by step. Two mechanisms answer this:
 
 - the feasibility phase carries a *ruin and recreate* selector restricted to the seats of a hole's hour (`HoleNeighbourPosteFilter`, `solverConfig.xml`), which evaluates the chain as a single move;
-- as soon as a plan is published and the rule is active, the solve runs **in two stages within the same job**: feasibility first, stability weighted at zero in memory, at most two thirds of the budget; then polishing, stability restored, which gives their published seats back to as many people as possible. The Calculate tab's summary says so, with the number of seats returned ([ADR 0067](repo:docs/decisions/0067-la-faisabilite-avant-la-stabilite-apres-publication.md));
 - another hole resists *ruin and recreate* because its chain goes through another day of the week: `WeekRelocationMoveIteratorFactory` plays the whole chain as a single move, with colleagues eligible in the sense of `EligibleAnimateurMoveFilter`; when the edition holds consecutive days hard, the returned day may be in the other week.
 
 **A changing grid takes the rule's grip away**: a derivation or a template calendar replacing the grid (the saved plan goes with it) reshuffles all stand × timeslot lines; an added stand does not move the others. **The count beside the score**: each solve returns `impactPublication.personnes`, the number of people the publication would notify, computed as the publication computes it (a person changing two seats counts two points and one person): the screen shows this count.

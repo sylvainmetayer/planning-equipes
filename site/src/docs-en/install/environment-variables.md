@@ -139,7 +139,6 @@ compose file, in the following cases, each detailed on its line further down:
 
 | Variable | Default | Role |
 | --- | --- | --- |
-| `SOLVER_ENGINE` | `hand` | `hand`: direct engine, each plan scored again by the constraints; `timefold`: the search from before 3.0.0 |
 | `SOLVER_SECONDS_LIMIT` | `900` | The instance's solve budget: maximum duration of a solve, in seconds. The same for every edition |
 | `SOLVER_UNIMPROVED_SECONDS_LIMIT` | `180` | Stop if the already feasible plan has not improved for this long, in seconds; `0`: never |
 | `SOLVER_SECONDS_LIMIT_MAX` | `3600` | Cap, in seconds, on the time a launch may request (`?seconds=`, MCP); below `SOLVER_SECONDS_LIMIT`, startup is refused |

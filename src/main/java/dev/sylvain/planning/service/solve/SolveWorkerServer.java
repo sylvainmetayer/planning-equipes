@@ -198,8 +198,7 @@ public final class SolveWorkerServer implements AutoCloseable {
         SolverConfiguration.SearchSettings settings = new SolverConfiguration.SearchSettings(
                 Long.parseLong(required(query, "seconds")),
                 Long.parseLong(required(query, "plateau")),
-                Double.parseDouble(required(query, "gain")),
-                SolverEngine.of(required(query, "engine")));
+                Double.parseDouble(required(query, "gain")));
         answer(exchange, 201, Map.of("id", worker.submit(payload, settings)));
     }
 

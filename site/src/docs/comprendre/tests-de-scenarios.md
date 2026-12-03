@@ -216,8 +216,8 @@ Ajouter une contrainte demande donc trois écritures : le flux dans `solver/cons
 Quatre classes tiennent ce qui entoure la recherche :
 
 - `HandSearchSolverTest` : le moteur derrière l'interface du solveur, l'arrêt, et le refus d'un plan que l'arbitre ne score pas pareil.
-- `SolveEnginesPerimetersTest` : périmètre incrémental, réamorçage, verrous, passé figé et plan publié, construits par les pièces mêmes de `ProblemBuilder` puis résolus par `SolveRunner.solvePrepared` une fois par moteur. Un siège épinglé ne bouge sous aucun des deux, la recherche part du plan en place, le plan rendu est celui que les contraintes scorent. Sans conteneur ; son cas `scenario-lent` joue un jour rouvert et un réamorçage sur `festival-hivernal`.
-- `SolverJobHandEngineTest` : l'application démarrée sous `planning.solver.engine=hand`. Le réglage atteint la couture, et un job passé par la file laisse sa courbe, son plan enregistré et son analyse des contraintes, et s'arrête quand on l'arrête, en résolution complète, réamorcée et incrémentale. Elle démarre l'application, donc figure dans `container-tests.txt`.
+- `SolveEnginesPerimetersTest` : périmètre incrémental, réamorçage, verrous, passé figé et plan publié, construits par les pièces mêmes de `ProblemBuilder` puis résolus par `SolveRunner.solvePrepared`. Un siège épinglé ne bouge pas, la recherche part du plan en place, le plan rendu est celui que les contraintes scorent. Sans conteneur ; son cas `scenario-lent` joue un jour rouvert et un réamorçage sur `festival-hivernal`.
+- `SolverJobHandEngineTest` : l'application démarrée. La couture résout avec le moteur direct, et un job passé par la file laisse sa courbe, son plan enregistré et son analyse des contraintes, et s'arrête quand on l'arrête, en résolution complète, réamorcée et incrémentale. Elle démarre l'application, donc figure dans `container-tests.txt`.
 - `PlateauTest` : l'arrêt sur plateau du moteur direct, sur des suites de scores datées à la main. Les instants attendus sont déduits des sources des terminaisons de Timefold, que le test ne fait pas tourner.
 
 ## Les tests de mutation

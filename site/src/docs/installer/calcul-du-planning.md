@@ -1,6 +1,6 @@
 # Régler le calcul du planning
 
-Vous fixez le budget de calcul de l'instance, vous la protégez contre l'enchaînement de calculs, vous dimensionnez la mémoire et vous choisissez le moteur de recherche. Le solveur est **un seul pour toute l'instance** : une résolution à la fois, toutes éditions confondues. Il n'utilise qu'un cœur : une machine plus rapide fait gagner du temps ([Résoudre sur une autre machine](calcul-sur-une-autre-machine.md)).
+Vous fixez le budget de calcul de l'instance, vous la protégez contre l'enchaînement de calculs, vous dimensionnez la mémoire et vous savez ce que fait le moteur de recherche. Le solveur est **un seul pour toute l'instance** : une résolution à la fois, toutes éditions confondues. Il n'utilise qu'un cœur : une machine plus rapide fait gagner du temps ([Résoudre sur une autre machine](calcul-sur-une-autre-machine.md)).
 
 ## Fixer le budget de calcul de l'instance
 
@@ -43,19 +43,15 @@ Sur une petite machine (Raspberry Pi 4, trois cœurs, image construite sur place
 - Ne gardez pas 1 Go avec cette image : le conteneur risque d'être tué en plein calcul. Un hôte qui ne peut pas donner 2 Go redéfinit `JDK_JAVA_OPTIONS` avec un pourcentage plus bas et accepte un calcul plus lent.
 - Pour changer ces options, redéfinissez `JDK_JAVA_OPTIONS` dans `environment:` ; la valeur remplace celle de l'image en entier, reprenez ce que vous gardez. `JAVA_TOOL_OPTIONS` ne convient pas : la JVM le lit avant la ligne de commande, la valeur de l'image gagne sur le tas, et un autre collecteur choisi là (`-XX:+UseG1GC`, que certains agents de supervision injectent) **empêche la JVM de démarrer** (« Multiple garbage collectors selected »), le conteneur redémarrant en boucle.
 
-## Choisir le moteur de recherche
+## Le moteur de recherche
 
-| Variable | Défaut | Rôle |
-| --- | --- | --- |
-| `SOLVER_ENGINE` | `hand` | `hand` : les résolutions cherchent leur plan avec le moteur direct ; `timefold` : avec la recherche de Timefold, comme avant la 3.0.0 ([décision 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)) |
+Il n'y a qu'un moteur : les résolutions cherchent leur plan avec le moteur direct. Le choix de l'ancien moteur, `SOLVER_ENGINE`, est retiré en 6.0 : la variable n'est plus lue et le démarrage s'en plaint sans refuser de démarrer ([décision 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)). La vérification du besoin par un calcul suit ce moteur ; les résolutions « jusqu'à la faisabilité » restent sur Timefold.
 
-C'est un réglage d'**instance** : une machine de calcul suit celui de l'application qui lui envoie le problème. La vérification du besoin par un calcul suit le moteur de l'instance ; les résolutions « jusqu'à la faisabilité » restent sur Timefold.
-
-Le moteur direct ([décision 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), qui donne les mesures et la commande) atteint un plan sans écart dur trois à quatre fois plus tôt que la recherche de Timefold sur `festival-hivernal`, sans demander plus de mémoire sur une petite machine. Il n'est pas cru sur parole : chaque plan qu'il rend est re-scoré par les contraintes de l'application avant d'être enregistré.
+Le moteur direct ([décision 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), qui donne les mesures et la commande) atteint un plan sans écart dur trois à quatre fois plus tôt que ne le faisait la recherche de Timefold sur `festival-hivernal`, sans demander plus de mémoire sur une petite machine. Il n'est pas cru sur parole : chaque plan qu'il rend est re-scoré par les contraintes de l'application avant d'être enregistré.
 
 - Une résolution qui repart du plan en place préfère y rester : à score égal, elle garde le titulaire trouvé au lieu d'échanger des animateurs que les règles ne distinguent pas. C'est une préférence de la recherche, pas une garantie siège par siège ; une résolution de zéro n'est pas concernée, et un plan publié reste protégé par sa propre règle.
-- Un écart entre les deux scores fait échouer le calcul, avec un message qui donne les deux ; le plan enregistré n'est pas touché et rien ne bascule seul sur l'autre moteur. C'est un défaut à signaler ; en attendant, `SOLVER_ENGINE=timefold` et un redémarrage rendent la main à la recherche d'origine.
-- Le moteur refuse de lui-même, par un message sur la tâche, ce qu'il ne sait pas scorer ; le remède est le même, `SOLVER_ENGINE=timefold`.
+- Un écart entre les deux scores fait échouer le calcul, avec un message qui donne les deux ; le plan enregistré n'est pas touché et rien ne bascule seul sur une autre recherche. C'est un défaut à signaler.
+- Le moteur refuse de lui-même, par un message sur la tâche, ce qu'il ne sait pas scorer.
 
   | Refus | Quand |
   | --- | --- |
@@ -63,5 +59,5 @@ Le moteur direct ([décision 0087](repo:docs/decisions/0087-un-second-moteur-de-
   | « le siège … n'a pas de stand ou pas d'horaire complet » | Un créneau sans heure de fin |
   | « le siège … est tenu par un animateur absent du problème » | Un plan de départ qui nomme quelqu'un que l'édition ne connaît plus |
   | « … porte deux états », « … porte deux plafonds », « pas exactement un jeu de paramètres » | Un fait en double, qu'aucune table ne permet |
-  | « … couples siège × animateur » | Plus de 15 millions de couples (15 000 sièges pour 1 000 animateurs) : la table du moteur n'y tient plus dans une petite machine. Une édition courante en compte moins d'un million. Sous le défaut `hand`, la tâche **échoue** sans repli : une instance de cette taille règle `SOLVER_ENGINE=timefold` avant de calculer |
+  | « … couples siège × animateur » | Plus de 15 millions de couples (15 000 sièges pour 1 000 animateurs) : la table du moteur n'y tient plus dans une petite machine. Une édition courante en compte moins d'un million. La tâche **échoue** sans repli ; une instance de cette taille n'est pas prise en charge |
   | « le score … sort de ce que le moteur sait ordonner » | Plus de 500 millions de points soft, ou un medium du même ordre : des poids démesurés |

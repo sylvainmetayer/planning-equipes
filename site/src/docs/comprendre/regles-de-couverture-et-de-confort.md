@@ -55,10 +55,9 @@ Les règles de « Qualité d'organisation » lisent leurs seuils dans `Parametre
 
 ### Faire tenir la faisabilité malgré la stabilité
 
-Quand un changement ajoute des sièges (un stand nouveau ouvert toute la journée), pourvoir un siège neuf aux heures pleines demande une chaîne de déplacements que chaque point de stabilité rend infranchissable pas à pas. Trois mécanismes y répondent :
+Quand un changement ajoute des sièges (un stand nouveau ouvert toute la journée), pourvoir un siège neuf aux heures pleines demande une chaîne de déplacements que chaque point de stabilité rend infranchissable pas à pas. Deux mécanismes y répondent :
 
 - la phase de faisabilité porte un sélecteur *ruin and recreate* restreint aux sièges de l'heure d'un trou (`HoleNeighbourPosteFilter`, `solverConfig.xml`), qui évalue la chaîne comme un seul mouvement ;
-- dès qu'un plan est publié et que la règle est active, la résolution se fait **en deux étapes dans le même job** : la faisabilité d'abord, stabilité pesée à zéro en mémoire, au plus deux tiers du budget ; puis le polissage, stabilité rétablie, qui rend leurs sièges publiés à autant de personnes que possible. Le récapitulatif de l'onglet Calculer le dit, avec le nombre de places rendues ([ADR 0067](repo:docs/decisions/0067-la-faisabilite-avant-la-stabilite-apres-publication.md)) ;
 - un autre trou résiste au *ruin and recreate* parce que sa chaîne passe par un autre jour de la semaine : `WeekRelocationMoveIteratorFactory` joue la chaîne entière comme un seul mouvement, avec des collègues éligibles au sens de `EligibleAnimateurMoveFilter` ; quand l'édition tient les jours d'affilée en dur, le jour rendu peut être de l'autre semaine.
 
 **Une grille qui change retire sa prise à la règle** : une dérivation ou un calendrier de gabarits qui remplace la grille (le plan enregistré part avec) rebat toutes les lignes stand × créneau ; un stand ajouté ne déplace pas les autres. **Le compte à côté du score** : chaque résolution rend `impactPublication.personnes`, le nombre de personnes que la publication préviendrait, calculé comme la publication le calcule (une personne qui change deux sièges compte deux points et une personne) : l'écran montre ce compte.

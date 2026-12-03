@@ -25,22 +25,19 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What a solve is handed besides an empty grid — a perimeter to re-open, a
  * plan to start from, locks, a past already lived, a published plan — reaches
- * both engines through the same prepared problem, and both must honour it the
- * same way: <b>a pinned seat never moves</b>, the search starts from the plan
+ * the direct engine through the prepared problem, and it must honour it: <b>a pinned seat never moves</b>, the search starts from the plan
  * in place, and the plan that comes out is the one the constraint provider
  * scores.
  *
  * <p>The problems are built with the very pieces {@link ProblemBuilder} runs
  * ({@code figerPostesIncremental}, {@code reamorcerDepuisAffectations},
  * {@code applyVerrouillages}, {@link FrozenPast}) from a plan solved once,
- * then solved through {@link SolveRunner#solvePrepared} — the seam where the
- * engine is chosen — once per engine. No database.</p>
+ * then solved through {@link SolveRunner#solvePrepared} — the seam every
+ * full solve goes through. No database.</p>
  */
 class SolveEnginesPerimetersTest {
 
@@ -63,9 +60,8 @@ class SolveEnginesPerimetersTest {
                 .toList();
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void anIncrementalSolveLeavesEverySeatOutsideItsPerimeterWhereItWas(SolverEngine engine) {
+    @Test
+    void anIncrementalSolveLeavesEverySeatOutsideItsPerimeterWhereItWas() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         ReplanificationScope oneDay = new ReplanificationScope(Set.of(), Set.of(days.get(3)), Set.of());
@@ -81,15 +77,14 @@ class SolveEnginesPerimetersTest {
                         .map(PosteAffectation::getId)
                         .collect(Collectors.toSet()));
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         assertThat(pinnedHolders(solved)).isEqualTo(pinned);
         assertSolvedAndRefereed(loaded, solved);
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void anIncrementalSolveRefillsWhatAFreshUnavailabilityFreedAndNothingElse(SolverEngine engine) {
+    @Test
+    void anIncrementalSolveRefillsWhatAFreshUnavailabilityFreedAndNothingElse() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         LocalDate day = days.get(2);
@@ -108,7 +103,7 @@ class SolveEnginesPerimetersTest {
         assertThat(built.postesLiberes()).isPositive();
         Map<String, String> pinned = pinnedHolders(problem);
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         assertThat(pinnedHolders(solved)).isEqualTo(pinned);
         assertThat(solved.getPostes())
@@ -117,9 +112,8 @@ class SolveEnginesPerimetersTest {
         assertSolvedAndRefereed(loaded, solved);
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void aReseededSolveStartsFromThePlanInPlace(SolverEngine engine) {
+    @Test
+    void aReseededSolveStartsFromThePlanInPlace() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         int[] seededAndFreed =
@@ -128,16 +122,15 @@ class SolveEnginesPerimetersTest {
         HardMediumSoftScore start = loaded.configuration().solutionManager().update(problem);
         assertThat(start.isFeasible()).isTrue();
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         // Never worse than where it started: the plan in place is the first best plan.
         assertThat(solved.getScore()).isGreaterThanOrEqualTo(start);
         assertSolvedAndRefereed(loaded, solved);
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void lockedSeatsKeepTheirHolderWhileTheRestIsSolvedAroundThem(SolverEngine engine) {
+    @Test
+    void lockedSeatsKeepTheirHolderWhileTheRestIsSolvedAroundThem() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         VerrouillagePlanning day = new VerrouillagePlanning("lock-day", TypeVerrouillage.JOUR);
@@ -152,15 +145,14 @@ class SolveEnginesPerimetersTest {
         assertThat(pinned).isNotEmpty().doesNotContainValue(null);
         assertThat(problem.getPostes()).anyMatch(poste -> poste.getAnimateur() == null);
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         assertThat(pinnedHolders(solved)).isEqualTo(pinned);
         assertSolvedAndRefereed(loaded, solved);
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void theDaysAlreadyLivedStayAsTheyWere(SolverEngine engine) {
+    @Test
+    void theDaysAlreadyLivedStayAsTheyWere() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         ProblemBuilder.reamorcerDepuisAffectations(problem.getPostes(), problem.getAnimateurs(), persisted);
@@ -170,27 +162,26 @@ class SolveEnginesPerimetersTest {
         problem.setPastHorizon(noonOnTheThirdDay);
         Map<String, String> pinned = pinnedHolders(problem);
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         assertThat(pinnedHolders(solved)).isEqualTo(pinned);
         assertThat(solved.getPostes()).filteredOn(PosteAffectation::isPasse).isNotEmpty();
         assertSolvedAndRefereed(loaded, solved);
     }
 
-    @ParameterizedTest
-    @EnumSource(SolverEngine.class)
-    void aPublishedPlanWeighsOnTheSolveThatStartsFromIt(SolverEngine engine) {
+    @Test
+    void aPublishedPlanWeighsOnTheSolveThatStartsFromIt() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         PlanningEvenement problem = loaded.problem();
         ProblemBuilder.reamorcerDepuisAffectations(problem.getPostes(), problem.getAnimateurs(), persisted);
         problem.setAffectationsPubliees(publishedFrom(problem));
         HardMediumSoftScore start = loaded.configuration().solutionManager().update(problem);
 
-        PlanningEvenement solved = solve(engine, loaded, 2);
+        PlanningEvenement solved = solve(loaded, 2);
 
         assertThat(solved.getScore()).isGreaterThanOrEqualTo(start);
         // The plan in place is the published one: leaving it must have paid for itself.
-        // Neither engine moves a seat here today; without the published plan the direct one moves most of
+        // The direct engine moves no seat here today; without the published plan it moves most of
         // them (the reseeded line of the full-size comparison). One in twenty leaves room for a move that pays.
         assertThat(FeasibilityFirstSolve.publishedSeatsChanged(solved))
                 .isLessThanOrEqualTo(solved.getPostes().size() / 20);
@@ -198,13 +189,12 @@ class SolveEnginesPerimetersTest {
     }
 
     /**
-     * The same perimeters on a full-size grid, both engines side by side: the
-     * lines it prints are the comparison {@code site/src/docs/comprendre/tests-de-scenarios.md} points
-     * at. Thirty seconds a solve.
+     * The same perimeters on a full-size grid, the lines it
+     * prints are what {@code site/src/docs/comprendre/tests-de-scenarios.md} points at. Thirty seconds a solve.
      */
     @Test
     @Tag("scenario-lent")
-    void bothEnginesHonourAPerimeterOnAFullSizeGrid() {
+    void theDirectEngineHonoursAPerimeterOnAFullSizeGrid() {
         String scenario = "festival-hivernal.yaml";
         HandSearchFixtures.Loaded base = HandSearchFixtures.load(scenario);
         assertThat(HandSearchFixtures.search(base.problem(), 30, 0).isFeasible())
@@ -218,7 +208,7 @@ class SolveEnginesPerimetersTest {
                 .findFirst()
                 .orElseThrow();
         for (String perimeter : List.of("one day re-opened", "reseeded")) {
-            for (SolverEngine engine : SolverEngine.values()) {
+            {
                 HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
                 PlanningEvenement problem = loaded.problem();
                 if (perimeter.startsWith("one day")) {
@@ -235,7 +225,7 @@ class SolveEnginesPerimetersTest {
                 AtomicLong feasibleAt = new AtomicLong(-1);
                 long start = System.nanoTime();
 
-                PlanningEvenement solved = solve(engine, loaded, 30, feasibleAt);
+                PlanningEvenement solved = solve(loaded, 30, feasibleAt);
 
                 long changedOutside = pinned.entrySet().stream()
                         .filter(seat -> !java.util.Objects.equals(
@@ -249,7 +239,7 @@ class SolveEnginesPerimetersTest {
                         "PERIMETER | %s | %s | seats %d | pinned %d | changed outside %d | changed %d | feasible"
                                 + " at %d ms | %s | %d s%n",
                         perimeter,
-                        engine.configValue(),
+                        "hand",
                         problem.getPostes().size(),
                         pinned.size(),
                         changedOutside,
@@ -265,19 +255,17 @@ class SolveEnginesPerimetersTest {
 
     /* ------------------------------ helpers ------------------------------ */
 
-    private static PlanningEvenement solve(SolverEngine engine, HandSearchFixtures.Loaded loaded, long seconds) {
-        return solve(engine, loaded, seconds, new AtomicLong());
+    private static PlanningEvenement solve(HandSearchFixtures.Loaded loaded, long seconds) {
+        return solve(loaded, seconds, new AtomicLong());
     }
 
-    /** Through the seam a worker goes through: settings alone decide the engine. */
-    private static PlanningEvenement solve(
-            SolverEngine engine, HandSearchFixtures.Loaded loaded, long seconds, AtomicLong feasibleAt) {
+    /** Through the seam a worker goes through: settings alone, no reference data. */
+    private static PlanningEvenement solve(HandSearchFixtures.Loaded loaded, long seconds, AtomicLong feasibleAt) {
         SolverConfiguration ofSettings =
-                SolverConfiguration.ofSettings(new SolverConfiguration.SearchSettings(seconds, 0, 0, engine));
+                SolverConfiguration.ofSettings(new SolverConfiguration.SearchSettings(seconds, 0, 0));
         return new SolveRunner(ofSettings, null, null)
                 .solvePrepared(loaded.problem(), new SolveBudget(seconds, 0L), solver -> {
-                    // Without this every assertion here would hold with the setting ignored.
-                    assertThat(solver instanceof HandSearchSolver).isEqualTo(engine == SolverEngine.HAND);
+                    assertThat(solver).isInstanceOf(HandSearchSolver.class);
                     solver.addEventListener(event -> {
                         if (feasibleAt.get() < 0
                                 && event.isNewBestSolutionInitialized()

@@ -13,6 +13,17 @@ class RetiredVariablesTest {
     }
 
     @Test
+    void theRemovedEngineChoiceIsNamedAndNeverPrintedBack() {
+        assertThat(RetiredVariables.sixZeroWarnings(Map.of("SOLVER_ENGINE", "timefold")::get))
+                .singleElement()
+                .asString()
+                .contains("SOLVER_ENGINE", "n'a plus aucun effet", "6.0")
+                .doesNotContain("timefold");
+        assertThat(RetiredVariables.sixZeroWarnings(Map.of("SOLVER_ENGINE", " ")::get))
+                .isEmpty();
+    }
+
+    @Test
     void blankValueIsNotSet() {
         assertThat(RetiredVariables.warnings(Map.of("LEGAL_CONTACT", "  ")::get))
                 .isEmpty();

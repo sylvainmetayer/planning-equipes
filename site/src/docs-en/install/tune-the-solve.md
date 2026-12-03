@@ -3,7 +3,7 @@ twin: installer/calcul-du-planning
 ---
 # Tune the schedule solve
 
-You set the instance's solve budget, protect it against back-to-back solves, size the memory and choose the search engine. The solver is **one for the whole instance**: one solve at a time, all editions together. It uses a single core: a faster machine saves time ([Solve on another machine](calcul-sur-une-autre-machine.md)).
+You set the instance's solve budget, protect it against back-to-back solves, size the memory and know what the search engine does. The solver is **one for the whole instance**: one solve at a time, all editions together. It uses a single core: a faster machine saves time ([Solve on another machine](calcul-sur-une-autre-machine.md)).
 
 ## Set the instance's solve budget
 
@@ -46,19 +46,15 @@ On a small machine (Raspberry Pi 4, three cores, image built on site for arm64: 
 - Do not keep 1 GB with this image: the container risks being killed mid-solve. A host that cannot give 2 GB redefines `JDK_JAVA_OPTIONS` with a lower percentage and accepts a slower solve.
 - To change these options, redefine `JDK_JAVA_OPTIONS` in `environment:`; the value replaces the image's entirely, repeat what you keep. `JAVA_TOOL_OPTIONS` does not work: the JVM reads it before the command line, the image's value wins on the heap, and another collector chosen there (`-XX:+UseG1GC`, which some monitoring agents inject) **prevents the JVM from starting** ("Multiple garbage collectors selected"), the container restarting in a loop.
 
-## Choose the search engine
+## The search engine
 
-| Variable | Default | Role |
-| --- | --- | --- |
-| `SOLVER_ENGINE` | `hand` | `hand`: solves search their plan with the direct engine; `timefold`: with Timefold's search, as before 3.0.0 ([decision 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)) |
+There is a single engine: solves search their plan with the direct engine. The choice of the former engine, `SOLVER_ENGINE`, is removed in 6.0: the variable is no longer read and startup complains about it without refusing to start ([decision 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)). The staffing check by a solve follows this engine; "until feasibility" solves stay on Timefold.
 
-This is an **instance** setting: a compute machine follows that of the application that sends it the problem. The staffing check by a solve follows the instance's engine; "until feasibility" solves stay on Timefold.
-
-The direct engine ([decision 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), which gives the measurements and the command) reaches a plan with no hard breach three to four times sooner than Timefold's search on `festival-hivernal`, asking for no more memory on a small machine. It is not taken on trust: every plan it returns is scored again by the application's constraints before being saved.
+The direct engine ([decision 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), which gives the measurements and the command) reaches a plan with no hard breach three to four times sooner than Timefold's search did on `festival-hivernal`, asking for no more memory on a small machine. It is not taken on trust: every plan it returns is scored again by the application's constraints before being saved.
 
 - A solve that restarts from the plan in place prefers to stay there: at equal score, it keeps the holder it found instead of swapping staff members the rules do not tell apart. This is a preference of the search, not a seat-by-seat guarantee; a solve from scratch is not concerned, and a published plan stays protected by its own rule.
-- A gap between the two scores fails the solve, with a message giving both; the saved plan is untouched and nothing switches to the other engine by itself. It is a defect to report; meanwhile, `SOLVER_ENGINE=timefold` and a restart give back the original search.
-- The engine refuses by itself, with a message on the job, what it cannot score; the remedy is the same, `SOLVER_ENGINE=timefold`.
+- A gap between the two scores fails the solve, with a message giving both; the saved plan is untouched and nothing switches to another search by itself. It is a defect to report.
+- The engine refuses by itself, with a message on the job, what it cannot score.
 
   | Refusal | When |
   | --- | --- |
@@ -66,5 +62,5 @@ The direct engine ([decision 0087](repo:docs/decisions/0087-un-second-moteur-de-
   | "the seat … has no stand or no complete schedule" | A timeslot with no end time |
   | "the seat … is held by a staff member absent from the problem" | A starting plan that names someone the edition no longer knows |
   | "… carries two states", "… carries two ceilings", "not exactly one set of parameters" | A duplicated fact, which no table allows |
-  | "… seat × staff member pairs" | More than 15 million pairs (15,000 seats for 1,000 staff members): the engine's table no longer fits on a small machine. A usual edition has fewer than a million. Under the `hand` default, the job **fails** with no fallback: an instance of that size sets `SOLVER_ENGINE=timefold` before solving |
+  | "… seat × staff member pairs" | More than 15 million pairs (15,000 seats for 1,000 staff members): the engine's table no longer fits on a small machine. A usual edition has fewer than a million. The job **fails** with no fallback; an instance of that size is not supported |
   | "the score … is beyond what the engine can order" | More than 500 million soft points, or a medium of the same order: absurd weights |

@@ -145,7 +145,7 @@ class RemoteSolvesTest {
         WorkerClient other = new WorkerClient(new WorkerClient.Endpoint(workerUrl, SECRET, null), json);
         String busy = other.submit(
                 new SolveExchange(json).outbound(aPreparedProblem()).payload(),
-                new SolverConfiguration.SearchSettings(60, 0, 0, SolverEngine.TIMEFOLD),
+                new SolverConfiguration.SearchSettings(60, 0, 0),
                 VERSION);
         try {
             JsonPath failed = pollUntilFinished(launch("seconds=1&distant=true"));

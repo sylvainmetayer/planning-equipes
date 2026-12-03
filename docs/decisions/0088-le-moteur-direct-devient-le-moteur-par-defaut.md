@@ -1,6 +1,6 @@
 # 0088 — Le moteur direct devient le moteur par défaut
 
-- **Statut** : accepté · version 3.0.0 · révise le point « livré désactivé » de [0087](0087-un-second-moteur-de-recherche-arbitre-par-timefold.md)
+- **Statut** : accepté · version 3.0.0 · révise le point « livré désactivé » de [0087](0087-un-second-moteur-de-recherche-arbitre-par-timefold.md) · **le choix de l'ancien moteur est retiré par [0147](0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)** en 6.0
 - **Date** : novembre 2026
 - **Portée** : la valeur par défaut de `planning.solver.engine` (`SOLVER_ENGINE`) ; ni le moteur, ni les règles, ni l'arbitrage ne changent
 - **Voisine de** : [0086](0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md) (le worker suit le réglage de l'instance)
