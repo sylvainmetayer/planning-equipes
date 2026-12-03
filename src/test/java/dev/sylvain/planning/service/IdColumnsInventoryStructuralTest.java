@@ -89,9 +89,6 @@ class IdColumnsInventoryStructuralTest {
             Map.entry("journal_conservation.detail", "counts per table as a JSON object, no id"),
             Map.entry("mesure_edition.edition_id", "an edition id; the indicators outlive a deleted edition"),
             Map.entry("mesure_edition.kpi", "figures only, no id"),
-            Map.entry(
-                    "mesure_edition.typologie_id",
-                    "a game category id of that edition, empty for the whole event's row; its name is kept beside"),
             Map.entry("planning_resolution.dosage", "rule names and weights, no id"),
             Map.entry(
                     "webhook.chat_id",

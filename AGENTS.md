@@ -738,8 +738,8 @@ Single Quarkus service, no separate solver microservice. Package root:
 - **`mesure_edition` holds the indicators of every solve, and nothing else**
   (V148 folded the former `kpi_historique` into it, `INDICATEURS`; 6.0 removed
   the « Réalisé vs planifié » measure that shared the table, ADR 0149, and `V191`
-  deleted its `REALISE` rows — the columns only they filled stay, a CHECK ties
-  them to `nature`). It carries no foreign key and keeps the names it shows: a
+  deleted its `REALISE` rows, `V192` the columns only they filled; `nature` stays,
+  one value left, for a later kind of measure). It carries no foreign key and keeps the names it shows: a
   row outlives the deletion of its edition. Its routes are
   `/api/mesures-edition/indicateurs*`; nothing computes, serves or stores the
   realised, and a publication is deleted like any version but the last one (and
