@@ -524,7 +524,7 @@
         },
         {
           "titre": "To plug into your tools",
-          "texte": "The team is imported from your sign-up spreadsheet, the hours are exported to your payroll software, and updates go to Slack, Discord, Matrix or Telegram."
+          "texte": "The team is imported from your sign-up spreadsheet, the hours are exported to your payroll software, and updates go to Slack or Discord."
         }
       ],
       "lien": "Everything it does, and what to use alongside"
@@ -548,7 +548,7 @@
       },
       {
         "titre": "À brancher sur vos outils",
-        "texte": "L'équipe s'importe depuis votre tableur d'inscription, les heures s'exportent vers votre logiciel de paie, et les annonces partent vers Slack, Discord, Matrix ou Telegram."
+        "texte": "L'équipe s'importe depuis votre tableur d'inscription, les heures s'exportent vers votre logiciel de paie, et les annonces partent vers Slack ou Discord."
       }
     ],
     "lien": "Tout ce que fait l'outil, et quoi prendre à côté"

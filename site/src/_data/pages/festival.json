@@ -57,7 +57,8 @@
     "legal",
     "calcul",
     "salon",
-    "sport"
+    "sport",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "festival-staff-rota",
@@ -118,7 +119,8 @@
       "legal",
       "calcul",
       "salon",
-      "sport"
+      "sport",
+      "fonctionnalites"
     ]
   }
 }
