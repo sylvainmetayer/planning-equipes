@@ -4360,6 +4360,7 @@
   "parametres.sante.mineursUrgence.compte": "{VAR_PLURAL, plural, =1 {1 minor without an emergency contact} other {{INTERPOLATION} minors without an emergency contact}}",
   "parametres.sante.plan": "The plan is published",
   "parametres.sante.sauvegarde": "A recent nightly backup exists",
+  "parametres.sante.sauvegardeEspace": "The backup volume has enough free space",
   "parametres.sante.subtitle": " What the application can check by itself, without calling anything outside. The rest of the list is in the operations guide. ",
   "parametres.sante.title": "Ready for the event",
   "parametres.sante.urlPublique": "The public address (PUBLIC_URL) is https",

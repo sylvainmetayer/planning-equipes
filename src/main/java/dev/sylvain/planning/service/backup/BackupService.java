@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.jboss.logging.Logger;
 
 /**
@@ -69,6 +70,8 @@ public class BackupService {
 
     private final PgDump pgDump;
 
+    private final DumpChecker checker;
+
     private final Scheduler scheduler;
 
     private final AdminAddress adminAddress;
@@ -82,6 +85,7 @@ public class BackupService {
             BackupConfiguration configuration,
             BackupRepository repository,
             PgDump pgDump,
+            DumpChecker checker,
             Scheduler scheduler,
             AdminAddress adminAddress,
             Event<Notification> notifications,
@@ -89,6 +93,7 @@ public class BackupService {
         this.configuration = configuration;
         this.repository = repository;
         this.pgDump = pgDump;
+        this.checker = checker;
         this.scheduler = scheduler;
         this.adminAddress = adminAddress;
         this.notifications = notifications;
@@ -312,9 +317,15 @@ public class BackupService {
         try {
             store.prepare();
             Optional<BackupCipher> cipher = configuration.cipher();
+            AtomicReference<String> unchecked = new AtomicReference<>();
             Path dump = store.publishManual(
-                    cipher.isPresent(),
-                    cipher.isPresent() ? partial -> writeEncrypted(cipher.get(), partial) : pgDump::dumpTo);
+                    cipher.isPresent(), readBack(cipher.isPresent(), dumpWriter(cipher), unchecked));
+            if (unchecked.get() != null) {
+                LOG.warnf("Manual database backup %s kept but not checked: %s", dump, unchecked.get());
+                manualRun.set(new BackupRun(
+                        attemptedAt, false, dump.getFileName().toString(), notChecked(dump, unchecked.get())));
+                return;
+            }
             LOG.infof("Manual database backup written to %s", dump);
             manualRun.set(new BackupRun(attemptedAt, true, dump.getFileName().toString(), null));
         } catch (IOException | RuntimeException e) {
@@ -335,30 +346,118 @@ public class BackupService {
         BackupStore store = new BackupStore(directory);
         long started = System.nanoTime();
         BackupRun outcome;
+        String name = null;
         try {
             store.prepare();
             Optional<BackupCipher> cipher = configuration.cipher();
+            AtomicReference<String> unchecked = new AtomicReference<>();
             // With a key the dump never exists in clear on disk: pg_dump's output is encrypted on its way to the file.
+            // It is read back before it is published, so an unreadable one never counts as a copy kept.
             Path dump = store.publish(
                     LocalDateTime.ofInstant(attemptedAt, zoneId()),
                     cipher.isPresent(),
-                    cipher.isPresent() ? partial -> writeEncrypted(cipher.get(), partial) : pgDump::dumpTo);
+                    readBack(cipher.isPresent(), dumpWriter(cipher), unchecked));
+            name = dump.getFileName().toString();
+            long size = sizeOf(dump);
+            if (unchecked.get() != null) {
+                // Not proven bad: kept, but nothing is rotated out on the strength of a dump nobody could read.
+                throw new IOException(notChecked(dump, unchecked.get()));
+            }
             List<String> deleted = store.rotate(configuration.retention());
-            String name = dump.getFileName().toString();
             LOG.infof("Database backup written to %s (%d older dump(s) removed)", dump, deleted.size());
+            String lowSpace = lowSpaceMessage(directory, size);
+            if (lowSpace != null) {
+                // The dump is good and counts for the metrics; the run still fails, so the alert goes out in time.
+                metrics.attempted(false, Duration.ofNanos(System.nanoTime() - started));
+                metrics.succeeded(attemptedAt, size);
+                LOG.error(lowSpace);
+                outcome = new BackupRun(attemptedAt, false, name, lowSpace);
+                return new Attempt(outcome, recordOutcome(outcome));
+            }
             // No message on success: the screen shows the file and its size,
             // and a sentence written here would be a French one shipped from a
             // backend whose UI is translated at runtime.
             outcome = new BackupRun(attemptedAt, true, name, null);
             metrics.attempted(true, Duration.ofNanos(System.nanoTime() - started));
-            metrics.succeeded(attemptedAt, sizeOf(dump));
+            metrics.succeeded(attemptedAt, size);
         } catch (IOException | RuntimeException e) {
             LOG.error("Database backup failed", e);
             reportToErrorTracker(e);
-            outcome = new BackupRun(attemptedAt, false, null, reason(e));
+            outcome = new BackupRun(attemptedAt, false, name, reason(e));
             metrics.attempted(false, Duration.ofNanos(System.nanoTime() - started));
         }
         return new Attempt(outcome, recordOutcome(outcome));
+    }
+
+    private BackupStore.DumpWriter dumpWriter(Optional<BackupCipher> cipher) {
+        return cipher.isPresent() ? partial -> writeEncrypted(cipher.get(), partial) : pgDump::dumpTo;
+    }
+
+    /**
+     * Wraps {@code write} so the partial file is read back before it is published. A dump proven unreadable fails
+     * the write, and the store then removes the partial, leaving the directory (and the previous manual copy) as it
+     * found it. A dump that could not be <i>checked</i> is published all the same, and the reason lands in
+     * {@code unchecked}.
+     */
+    private BackupStore.DumpWriter readBack(
+            boolean encrypted, BackupStore.DumpWriter write, AtomicReference<String> unchecked) {
+        return partial -> {
+            write.writeTo(partial);
+            try {
+                checker.verify(partial, encrypted);
+            } catch (DumpChecker.UnreadableDumpException e) {
+                throw new IOException(
+                        "The dump was written but cannot be read back, so it was discarded: " + reason(e), e);
+            } catch (IOException | RuntimeException e) {
+                unchecked.set(reason(e));
+            }
+        };
+    }
+
+    private static String notChecked(Path dump, String why) {
+        return "The dump " + dump.getFileName() + " was written and kept but could not be checked: " + why;
+    }
+
+    /** {@code null} when the volume has room; otherwise what to tell, the dump being there all the same. */
+    private String lowSpaceMessage(Path directory, long dumpSize) throws IOException {
+        int factor = configuration.freeSpaceFactor();
+        if (factor <= 0) {
+            return null;
+        }
+        long free = checker.freeBytes(directory);
+        return spaceSufficient(free, dumpSize, factor)
+                ? null
+                : "The dump was written, but the backup volume has " + mebibytes(free) + " MiB left, less than "
+                        + factor + " times the last dump (" + mebibytes(dumpSize)
+                        + " MiB): it is about to fill up";
+    }
+
+    static boolean spaceSufficient(long freeBytes, long lastDumpBytes, int factor) {
+        return freeBytes >= factor * lastDumpBytes;
+    }
+
+    private static long mebibytes(long bytes) {
+        return bytes / (1024 * 1024);
+    }
+
+    /**
+     * Whether the backup volume still has room for {@code BACKUP_FREE_SPACE_FACTOR} dumps of the last one's size;
+     * empty when there is nothing to say: no backup directory, the check off, or no dump yet to size it by.
+     * An unreadable volume answers {@code false}.
+     */
+    public Optional<Boolean> freeSpaceSufficient() {
+        int factor = configuration.freeSpaceFactor();
+        Optional<Path> directory = configuration.targetDirectory();
+        long size = directory.isPresent() && factor > 0 ? newestDumpSize() : 0L;
+        if (size == 0L) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(spaceSufficient(checker.freeBytes(directory.get()), size, factor));
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("Could not read the free space of the backup volume", e);
+            return Optional.of(false);
+        }
     }
 
     private void writeEncrypted(BackupCipher cipher, Path partial) throws IOException {

@@ -13,7 +13,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *
  * @param attemptedAt when the attempt started, {@code null} when none ever ran
  * @param succeeded   whether it produced a dump
- * @param file        the dump it wrote, {@code null} on failure
+ * @param file        the dump it wrote, {@code null} when none survived; a failed run can still name one (a dump
+ *                    written and kept but not checked, or written onto a nearly full volume)
  * @param message     what happened, in the words shown on the Paramètres screen
  */
 public record BackupRun(

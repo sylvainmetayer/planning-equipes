@@ -40,6 +40,8 @@ class BackupConfigurationTest {
                 "0 0 4 * * ?",
                 "Europe/Paris",
                 "pg_dump",
+                "pg_restore",
+                3,
                 Duration.ofMinutes(30),
                 Optional.ofNullable(key));
     }

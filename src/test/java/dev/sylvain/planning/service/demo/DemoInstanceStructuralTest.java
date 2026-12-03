@@ -64,6 +64,7 @@ class DemoInstanceStructuralTest {
             Map.entry("BackupService#run", "the nightly run's body, called by tests and the scheduler only"),
             Map.entry("BackupService#lastConfiguredRun", "reads"),
             Map.entry("BackupService#state", "reads"),
+            Map.entry("BackupService#freeSpaceSufficient", "reads"),
             Map.entry("BackupService#setActive", "suspends the nightly run, changes no account nor right"),
             Map.entry("WebhookService#list", "reads"),
             Map.entry("WebhookService#deliveries", "reads"),

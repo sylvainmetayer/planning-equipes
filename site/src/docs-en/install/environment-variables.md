@@ -186,6 +186,8 @@ compose file, in the following cases, each detailed on its line further down:
 | `BACKUP_CRON` | `0 0 4 * * ?` | Backup schedule (Quarkus cron expression with six fields, seconds first) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which this schedule is read |
 | `PG_DUMP` | `pg_dump` | `pg_dump` binary to run |
+| `PG_RESTORE` | `pg_restore` | `pg_restore` binary that reads each dump back once it is written |
+| `BACKUP_FREE_SPACE_FACTOR` | `3` | Free space required on the backup volume, in multiples of the last dump's size (`3`: room for three more dumps); below it, the backup counts as a failure. `0` turns the check off; negative, startup is refused |
 | `BACKUP_TIMEOUT` | `PT30M` | Time allowed for a dump |
 | `JOURNAL_RETENTION` | `P90D` | Retention period of the action history, the login journal and the result of the mails sent to staff members |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Wake-up rhythm of the night sends (day-before reminders, reminders of the unconfirmed) |

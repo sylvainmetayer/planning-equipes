@@ -70,7 +70,7 @@ class BackupServiceTest {
 
         @Override
         public Set<Class<?>> getEnabledAlternatives() {
-            return Set.of(PgDumpStub.class, DatabaseOutage.class);
+            return Set.of(PgDumpStub.class, DumpCheckerStub.class, DatabaseOutage.class);
         }
     }
 
@@ -151,6 +151,36 @@ class BackupServiceTest {
         }
     }
 
+    /** Reads nothing and measures nothing: no test runs {@code pg_restore} nor depends on the real disk. */
+    @Alternative
+    @Priority(1)
+    @Singleton
+    public static class DumpCheckerStub extends DumpChecker {
+        static String unreadable;
+        static String unchecked;
+        static long free = Long.MAX_VALUE;
+
+        @Inject
+        public DumpCheckerStub(BackupConfiguration configuration) {
+            super(configuration);
+        }
+
+        @Override
+        public void verify(Path dump, boolean encrypted) throws IOException {
+            if (unreadable != null) {
+                throw new UnreadableDumpException(unreadable, null);
+            }
+            if (unchecked != null) {
+                throw new IOException(unchecked);
+            }
+        }
+
+        @Override
+        public long freeBytes(Path directory) {
+            return free;
+        }
+    }
+
     @Inject
     BackupService backupService;
 
@@ -170,6 +200,9 @@ class BackupServiceTest {
     void emptyTheDirectory() throws IOException {
         mailbox.clear();
         dumpFails = false;
+        DumpCheckerStub.unreadable = null;
+        DumpCheckerStub.unchecked = null;
+        DumpCheckerStub.free = Long.MAX_VALUE;
         hold = null;
         DatabaseOutage.readFails = false;
         DatabaseOutage.writeFails = false;
@@ -232,6 +265,76 @@ class BackupServiceTest {
         assertThat(run.message()).contains("connection refused");
         assertThat(entries()).isEmpty();
         assertThat(repository.lastRun().succeeded()).isFalse();
+    }
+
+    /** A truncated dump fails the night, says so, and is not kept nor allowed to evict a good copy. */
+    @Test
+    void anUnreadableDumpFailsTheBackupAndEvictsNothing() throws IOException {
+        seed("planning-20260302-040000.dump", "planning-20260303-040000.dump");
+        DumpCheckerStub.unreadable = "pg_restore could not read the dump: unexpected end of file";
+
+        BackupRun run = backupService.run();
+
+        assertThat(run.succeeded()).isFalse();
+        assertThat(run.message()).contains("cannot be read back").contains("unexpected end of file");
+        assertThat(names()).containsExactlyInAnyOrder("planning-20260302-040000.dump", "planning-20260303-040000.dump");
+        assertThat(repository.lastRun().succeeded()).isFalse();
+    }
+
+    /** A checker that cannot run proves nothing against the file: kept, reported, and no good copy is rotated out. */
+    @Test
+    void anUncheckedDumpIsKeptAndRotatesNothing() throws IOException {
+        seed("planning-20260301-040000.dump", "planning-20260302-040000.dump", "planning-20260303-040000.dump");
+        DumpCheckerStub.unchecked = "Could not run pg_restore: No such file or directory";
+
+        BackupRun run = backupService.run();
+
+        assertThat(run.succeeded()).isFalse();
+        assertThat(run.message())
+                .contains("written and kept but could not be checked")
+                .contains("pg_restore");
+        assertThat(run.file()).isNotNull();
+        assertThat(names()).hasSize(4).contains("planning-20260301-040000.dump", run.file());
+    }
+
+    /** A manual dump that fails its read-back leaves the previous manual copy where it was. */
+    @Test
+    void aManualDumpFailingTheReadBackKeepsThePreviousManualCopy() throws IOException {
+        backupService.runManual(DIRECTORY);
+        Path manual = DIRECTORY.resolve("planning-manuel.dump");
+        Files.writeString(manual, "previous");
+        DumpCheckerStub.unreadable = "unexpected end of file";
+
+        backupService.runManual(DIRECTORY);
+
+        assertThat(backupService.state().manualRun().succeeded()).isFalse();
+        assertThat(backupService.state().manualRun().message()).contains("cannot be read back");
+        assertThat(Files.readString(manual)).isEqualTo("previous");
+        assertThat(entries()).hasSize(1);
+    }
+
+    /** The dump is good but the volume is nearly full: a failure, so the alert goes out while there is still room. */
+    @Test
+    void aCrossedFreeSpaceThresholdIsABackupFailure() throws IOException {
+        DumpCheckerStub.free = 2L * "PGDMP stub".length();
+
+        BackupRun run = backupService.run();
+
+        assertThat(run.succeeded()).isFalse();
+        assertThat(run.message()).contains("volume").contains("3 times");
+        // The dump is there: the run names it, and the last-success gauge follows it.
+        assertThat(run.file()).matches("planning-\\d{8}-\\d{6}\\.dump");
+        assertThat(entries()).hasSize(1);
+        assertThat(repository.lastRun().file()).isEqualTo(run.file());
+        assertThat(backupService.freeSpaceSufficient()).contains(false);
+    }
+
+    @Test
+    void theFreeSpaceIsSufficientWhenThereIsRoomForTheFactor() {
+        backupService.run();
+        DumpCheckerStub.free = 3L * "PGDMP stub".length();
+
+        assertThat(backupService.freeSpaceSufficient()).contains(true);
     }
 
     /** A success is timed, and dates and sizes the last good backup for the scraper. */

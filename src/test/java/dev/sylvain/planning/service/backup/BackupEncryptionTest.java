@@ -41,7 +41,7 @@ class BackupEncryptionTest {
 
         @Override
         public Set<Class<?>> getEnabledAlternatives() {
-            return Set.of(BackupServiceTest.PgDumpStub.class);
+            return Set.of(BackupServiceTest.PgDumpStub.class, BackupServiceTest.DumpCheckerStub.class);
         }
     }
 

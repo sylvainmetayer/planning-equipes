@@ -34,6 +34,8 @@ class PgDumpTest {
                 "0 0 4 * * ?",
                 "Europe/Paris",
                 binary.toString(),
+                "pg_restore",
+                3,
                 timeout,
                 Optional.empty());
         return new PgDump(
