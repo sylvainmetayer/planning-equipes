@@ -1,6 +1,6 @@
 # 0067 — La faisabilité avant la stabilité, après publication
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté · **sans objet depuis la 6.0** : la résolution en deux étapes n'existait que sous la recherche de Timefold, retirée par [0147](0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)
 - **Date** : septembre 2026
 - **Portée** : solveur (déroulé d'une résolution quand un plan est publié)
 - **Complète** : [0025](0025-stabilite-du-plan-publie.md)

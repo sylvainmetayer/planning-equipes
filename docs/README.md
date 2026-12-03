@@ -13,7 +13,7 @@ garde que ce qui sert aux contributeurs et aux outils.
 | [`diagrammes/`](diagrammes/) | Les diagrammes PlantUML (sources `.puml`, SVG générés), montrés par les pages du site. Régénération et contrôles : voir la page de développement du site |
 | [`licences-tierces.md`](licences-tierces.md) | L'inventaire des licences des composants que l'image redistribue. Généré, jamais modifié à la main ; le site l'affiche dans la partie « Installer chez vous » |
 | [`memoire-du-projet.md`](memoire-du-projet.md) | Ce que l'historique portait : les mesures qui ont tranché un réglage du solveur, les pistes abandonnées, l'incident derrière chaque garde-fou. À lire quand on se demande « pourquoi est-ce écrit comme ça ? » |
-| [`perimetre.md`](perimetre.md) | Ce que l'application fait, ce qu'elle ne fait pas, et ce qui part à la 6.0. À lire avant de proposer une fonctionnalité |
+| [`perimetre.md`](perimetre.md) | Ce que l'application fait, ce qu'elle ne fait pas, et ce que la 6.0 a retiré. À lire avant de proposer une fonctionnalité |
 
 La mémoire destinée aux agents IA est dans [`../AGENTS.md`](../AGENTS.md) et, pour
 le frontend, [`../src/main/webui/AGENTS.md`](../src/main/webui/AGENTS.md).
