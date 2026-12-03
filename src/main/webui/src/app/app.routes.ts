@@ -175,14 +175,12 @@ const adminRoutes: Routes = [
     loadComponent: () => import('./pages/editions/editions-page').then((m) => m.EditionsPage),
   },
   {
-    // « Comparer deux versions »: two plan versions (`?vue=versions&comparer=a,b`,
-    // the default) or two editions' reference data (`?vue=editions&a=&b=`).
-    // Served without a menu entry: Versions and Éditions open it.
+    // « Comparer deux versions »: two plan versions (`?comparer=a,b`).
+    // Served without a menu entry: Versions opens it.
     path: 'comparer',
     title: () => $localize`:@@route.comparer:Comparer deux versions`,
     data: { aide: 'ecran-comparer' },
-    loadComponent: () =>
-      import('./pages/comparer-editions/comparer-page').then((m) => m.ComparerPage),
+    loadComponent: () => import('./pages/comparer/comparer-page').then((m) => m.ComparerPage),
   },
   {
     path: 'stands',

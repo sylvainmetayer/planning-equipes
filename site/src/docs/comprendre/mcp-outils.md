@@ -35,7 +35,6 @@ Partout, un outil qui lit un plan lit le **plan enregistré**, et une personne s
 | `consulter_placements_possibles` | où placer une personne : les sièges vides du plan enregistré où elle respecte les règles obligatoires, du meilleur gain au moindre, bornés par `plafond` (20 par défaut, 100 au plus) et dits tronqués ; `motif` dit pourquoi la liste est vide ; des identifiants seulement |
 | `lister_typologies` | chaque typologie avec ses compteurs et son `etat` (`ORPHELINE`, `FRAGILE`, `INUTILISEE`, `SANS_COMPETENT_INUTILISEE`, `NORMALE`) |
 | `analyser_arrivees_groupees` | par groupe et par jour, qui travaille, qui manque, l'écart des arrivées et des départs |
-| `comparer_editions` | la vue Éditions de l'écran Comparer deux versions, sans aucun nom : des ids et le nom des champs qui diffèrent, jamais leurs valeurs |
 
 La pause se règle par `consulter_parametres` et `modifier_parametres` (section `legal`) : une seule durée, `dureePauseMinutes` (30 par défaut), refusée sous son plancher d'ordre public de 20 minutes et que rien ne plafonne. Les 30 minutes dues à un mineur s'appliquent à la lecture, pas au réglage : une édition à 25 donne 25 aux majeurs et 30 aux mineurs ([ADR 0048](repo:docs/decisions/0048-une-seule-regle-de-pause.md)). La même section porte `heureDebutSoiree` et `dureeVacationMaxMinutes`.
 
@@ -119,6 +118,7 @@ La 4.0 renomme, regroupe ou retire des outils de la 3.x ([ADR 0100](repo:docs/de
 | `capturer_instantane` | `creer_version` |
 | `changements_journee` | `comparer_journee` |
 | `compacter_horaires_stands` | retiré |
+| `comparer_editions` | retiré |
 | `comparer_instantanes` | `comparer_versions` |
 | `configurer_collecte_disponibilites` | `modifier_collecte_disponibilites` |
 | `configurer_foire_echanges` | `modifier_foire_echanges` |

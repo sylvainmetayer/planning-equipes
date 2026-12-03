@@ -604,8 +604,8 @@ export function buildScreenSections(): HelpSection[] {
       [],
       'calculer',
       $localize`:@@aide.ecran.comparer.title:Comparer deux versions`,
-      $localize`:@@aide.ecran.comparer.repond:Les différences entre deux versions du plan, ou entre les données de deux éditions.`,
-      $localize`:@@aide.ecran.comparer.geste:Choisissez les deux versions (ou les deux éditions) : l'écart de score et de couverture s'affiche.`,
+      $localize`:@@aide.ecran.comparer.repond:Les différences entre deux versions du plan.`,
+      $localize`:@@aide.ecran.comparer.geste:Choisissez les deux versions : l'écart de score et de couverture s'affiche.`,
     ],
   };
   return Object.entries(rows).map(([key, row]) => screenHelp(key, row));

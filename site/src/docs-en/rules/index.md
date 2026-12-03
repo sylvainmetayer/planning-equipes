@@ -60,7 +60,7 @@ If you are new to Planning Équipes, tour the example of the guides in [ten minu
 ## It is the event day, or after
 
 - An absentee to replace, a TV for the control room: [Follow the event day](suivre-le-jour-j.md).
-- I prepare next year, I compare two editions: [Chain editions](enchainer-les-editions.md).
+- I prepare next year: [Chain editions](enchainer-les-editions.md).
 - I give access to a stand manager or to human resources, I read the history: [Manage accounts and rights](comptes-et-droits.md).
 - Webhooks, AI assistant, backup, help, shortcuts, legal pages: [The organiser's toolkit](outils-de-l-organisateur.md).
 

@@ -8,7 +8,7 @@
   <mat-card-content>
     <p class="hint" i18n="@@editions.intro.active">Une seule édition est active : elle seule publie, envoie des courriels et ouvre l'espace animateur, les calendriers et l'affichage mural.</p>
     @if (session.known() && !session.isAdmin()) {
-      <p class="hint" i18n="@@editions.intro.admin">Créer, renommer, comparer, activer ou supprimer une édition : demandez à un administrateur.</p>
+      <p class="hint" i18n="@@editions.intro.admin">Créer, renommer, activer ou supprimer une édition : demandez à un administrateur.</p>
     }
   </mat-card-content>
 </mat-card>
@@ -38,7 +38,7 @@
   </mat-card>
 }
 
-<!-- Creating, renaming, comparing, activating and deleting an edition are the
+<!-- Creating, renaming, activating and deleting an edition are the
      administrators' (the server refuses them to anybody else): not offered. -->
 @if (session.isAdmin()) {
 <mat-card appearance="outlined" class="page-card">
@@ -93,14 +93,6 @@
   <mat-card-header>
     <h2 mat-card-title i18n="@@editions.list.title">Éditions ({{ store.editions().length }})</h2>
   </mat-card-header>
-  @if (session.isAdmin() && store.editions().length > 1) {
-    <mat-card-actions>
-      <a matButton routerLink="/comparer" [queryParams]="{ vue: 'editions' }">
-        <mat-icon>difference</mat-icon>
-        <ng-container i18n="@@editions.action.comparerDeux">Comparer deux éditions</ng-container>
-      </a>
-    </mat-card-actions>
-  }
   <mat-card-content class="table-wrapper">
     <table mat-table [dataSource]="store.editions()">
       <caption class="visually-hidden" i18n="@@editions.table.caption">Éditions de l'événement : nom, identifiant, phase, état et actions</caption>
@@ -144,12 +136,6 @@
             <mat-icon>login</mat-icon>
           </button>
           @if (session.isAdmin()) {
-          <a matIconButton i18n-matTooltip="@@editions.action.comparer" matTooltip="Comparer à l'édition consultée"
-             i18n-aria-label="@@editions.action.comparer" aria-label="Comparer à l'édition consultée"
-             [disabled]="edition.id === courantId()"
-             routerLink="/comparer" [queryParams]="{ vue: 'editions', a: edition.id, b: courantId() }">
-            <mat-icon>difference</mat-icon>
-          </a>
           @if (edition.active) {
             <button class="write-action" matIconButton i18n-matTooltip="@@editions.action.desactiver" matTooltip="Désactiver : plus rien ne part vers l'extérieur"
                     i18n-aria-label="@@editions.action.desactiver" aria-label="Désactiver : plus rien ne part vers l'extérieur"

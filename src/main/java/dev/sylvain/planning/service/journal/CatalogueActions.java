@@ -157,7 +157,6 @@ public final class CatalogueActions {
     private static final String TELEPHONE_MODIFIE_PAR_ANIMATEUR = "TELEPHONE_MODIFIE_PAR_ANIMATEUR";
     private static final String EXPORT_LISTE_ANIMATEURS = "EXPORT_LISTE_ANIMATEURS";
     private static final String EXPORT_REALISE = "EXPORT_REALISE";
-    private static final String EXPORT_DELTA_EDITIONS = "EXPORT_DELTA_EDITIONS";
     private static final String EXPORT_JOURNAL_ACTIONS = "EXPORT_JOURNAL_ACTIONS";
     private static final String EXPORT_JOURNAL_CONNEXIONS = "EXPORT_JOURNAL_CONNEXIONS";
     private static final String SCENARIO_IMPORTE = "SCENARIO_IMPORTE";
@@ -465,7 +464,6 @@ public final class CatalogueActions {
         export(EXPORT_REALISE, "Réalisé vs planifié exporté en CSV", Entite.PLANNING);
         // Ids and field names, no person named: journalled like every file
         // that leaves, against the edition compared from.
-        export(EXPORT_DELTA_EDITIONS, "Différences entre deux éditions exportées en CSV", Entite.EDITION);
         // The journals themselves, leaving the purge: the line carries the
         // period asked for, never a line of what was exported.
         export(EXPORT_JOURNAL_ACTIONS, "Historique des actions exporté en CSV", null);
@@ -726,7 +724,6 @@ public final class CatalogueActions {
         route("FormationResource#exportCsv", EXPORT_FORMATION);
         route("AnimateurResource#recordListExport", EXPORT_LISTE_ANIMATEURS);
         route("MesuresEditionResource#exportCsv", EXPORT_REALISE);
-        route("EditionResource#exportDeltaCsv", EXPORT_DELTA_EDITIONS);
         route("HistoriqueResource#exportActions", EXPORT_JOURNAL_ACTIONS);
         route("HistoriqueResource#exportConnexions", EXPORT_JOURNAL_CONNEXIONS);
         route("DatabaseResource#importDump", BASE_IMPORTEE);

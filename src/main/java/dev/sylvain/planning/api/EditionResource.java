@@ -4,8 +4,6 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.domain.EditionPhase;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionActivationService;
-import dev.sylvain.planning.service.edition.EditionDelta;
-import dev.sylvain.planning.service.edition.EditionDeltaService;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.edition.EtatEditionService;
@@ -52,8 +50,6 @@ public class EditionResource {
 
     private final EditionActivationService activationService;
 
-    private final EditionDeltaService deltaService;
-
     private final EditionContext editionContext;
 
     @Inject
@@ -64,7 +60,6 @@ public class EditionResource {
             GelReferentielService gelService,
             EditionPhaseService phaseService,
             EditionActivationService activationService,
-            EditionDeltaService deltaService,
             EditionContext editionContext) {
         this.editionContext = editionContext;
         this.activationService = activationService;
@@ -73,7 +68,6 @@ public class EditionResource {
         this.coherenceService = coherenceService;
         this.gelService = gelService;
         this.phaseService = phaseService;
-        this.deltaService = deltaService;
     }
 
     @GET
@@ -213,30 +207,6 @@ public class EditionResource {
             Edition target) {
         RequiredBody.require(target);
         return Response.ok(editionService.duplicate(id, target, avecAnimateurs)).build();
-    }
-
-    /**
-     * What changed in the referential from edition {@code id} to edition
-     * {@code cible}: stands, animateurs, timeslots, settings and volumes, rows
-     * matched by code, name or e-mail — never by id, which two editions share
-     * by coincidence. Read-only; animateurs are named, for this
-     * administrator's screen only.
-     */
-    @InstanceOnly
-    @GET
-    @Path("/{id}/delta/{cible}")
-    public EditionDelta delta(@PathParam("id") String id, @PathParam("cible") String cible) {
-        return deltaService.compareNamingAnimateurs(id, cible);
-    }
-
-    /** The same delta as a CSV: no animateur is named, an animateur line carries its ids only. */
-    @InstanceOnly
-    @GET
-    @Path("/{id}/delta/{cible}/export.csv")
-    @NotForLecteur
-    @Produces("text/csv")
-    public Response exportDeltaCsv(@PathParam("id") String id, @PathParam("cible") String cible) {
-        return CsvDownload.attachment(deltaService.csv(id, cible), "delta-" + id + "-" + cible + ".csv");
     }
 
     /**

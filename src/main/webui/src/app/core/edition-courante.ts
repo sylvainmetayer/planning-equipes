@@ -83,8 +83,8 @@ export function setStoredEditionIdAndReload(editionId: string): void {
 }
 
 /**
- * Switches edition and opens `url` in it — « ouvrir dans l'édition B » of
- * the comparison of two editions. A full load rather than a router
+ * Switches edition and opens `url` in it — what a link to a fiche of another
+ * edition does. A full load rather than a router
  * navigation, for the reason {@link setStoredEditionIdAndReload} gives: no
  * screen may keep rendering the previous edition's rows.
  */
