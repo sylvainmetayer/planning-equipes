@@ -1,0 +1,14 @@
+{#include mail/layout}
+{#body}
+<p style="margin:0 0 12px;">L'édition « <strong>{edition}</strong> » arrive au terme de sa durée de conservation : elle sera supprimée en entier le <strong>{purgeLe}</strong>, avec tout ce qu'elle contient (animateurs, plannings, publications, liens d'accès).</p>
+<p style="margin:0 0 6px;">Ce qu'il faut faire d'ici là :</p>
+<ul style="margin:0 0 12px;padding-left:20px;">
+<li>si vous devez en garder une trace, téléchargez l'archive de fin d'événement et la sauvegarde de la base avant cette date ;</li>
+<li>si l'édition doit vivre plus longtemps, allongez la durée de conservation de l'instance (<code>EDITION_RETENTION</code>) ; un nouveau message annoncera alors la nouvelle date.</li>
+</ul>
+{#if lien}
+{#include mail/bouton href=lien libelle="Voir le journal de conservation" /}
+{/if}
+<p style="margin:0;color:{muted};">La suppression est inscrite au journal de conservation, sans nom ni adresse, pour le registre.</p>
+{/body}
+{/include}

@@ -10,6 +10,7 @@ import {
   EtatSauvegarde,
   MentionsLegales,
   ParametresNotifications,
+  ConservationLineView,
   ReadinessLine,
   Deconnexion,
   SessionExpiration,
@@ -38,6 +39,11 @@ export class AdminApi {
   /** « Prêt pour l'événement »: one state per check, no configuration value. */
   instanceReadiness(): Promise<ReadinessLine[]> {
     return this.api.get<ReadinessLine[]>('/api/instance/sante');
+  }
+
+  /** The journal of conservation: what was purged or pseudonymised, newest first. */
+  conservationJournal(): Promise<ConservationLineView[]> {
+    return this.api.get<ConservationLineView[]>('/api/instance/journal-conservation');
   }
 
   /* --------------------------------- mail --------------------------------- */

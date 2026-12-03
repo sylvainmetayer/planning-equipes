@@ -78,7 +78,7 @@ Vous hébergez Planning Équipes pour un organisateur, ou pour vous-même : une 
 
 ## Je dois tenir mes obligations
 
-- [Purger et conserver les données](conservation-des-donnees.md) : la purge annuelle.
+- [Purger et conserver les données](conservation-des-donnees.md) : la purge des éditions et des comptes.
 - [Tenir le registre RGPD de votre instance](rgpd.md), avec la [convention de sous-traitance](rgpd.md#signer-la-convention-de-sous-traitance).
 - [Publier votre déclaration d'accessibilité](accessibilite.md).
 

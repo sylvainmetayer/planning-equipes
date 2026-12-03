@@ -280,7 +280,8 @@ public class EditionService {
     private String currentEditionOrNone() {
         try {
             return editionContext.editionIdCourant();
-        } catch (BusinessError.EditionRefused _) {
+        } catch (BusinessError.EditionRefused | IllegalStateException _) {
+            // No request and no executeIn (the retention sweep, on a scheduler thread): no current edition.
             return null;
         }
     }

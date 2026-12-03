@@ -228,6 +228,14 @@ public sealed interface Notification {
     record BackupRecovered(ZonedDateTime attemptedAt, String file, int failuresBefore) implements Notification {}
 
     /**
+     * An edition has outlived its retention and will be deleted on {@code purgeLe}
+     * (ADR 0145), unless the operator moves the setting first. Told to the
+     * administrators once, thirty days ahead; the edition is named by its own
+     * name, which is not personal data, and no person appears in it.
+     */
+    record PurgeAnnoncee(String editionNom, LocalDate purgeLe) implements Notification {}
+
+    /**
      * The morning weather query found something to prepare for (ADR 0074):
      * one notification per run, carrying every alert it raised. Told to the
      * admin, who decides — nothing is applied.

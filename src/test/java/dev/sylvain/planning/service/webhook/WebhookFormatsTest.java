@@ -207,6 +207,7 @@ class WebhookFormatsTest {
                         List.of(new Notification.WeatherAlert.Line(
                                 LocalDate.of(2026, 7, 15), "orage", "Orage prévu.", 95, 95, 0, 1, null, null))),
                 new Notification.WeatherUnreachable("Année 2026", LocalDate.of(2026, 7, 11), "500"),
+                new Notification.PurgeAnnoncee("Année 2023", LocalDate.of(2027, 1, 12)),
                 new Notification.ReplacementApplied(LocalDate.of(2026, 7, 12), "Stand 1 09:00-12:00"),
                 new Notification.SwapArbitrated(true),
                 new Notification.ConsigneChanged(List.of(LocalDate.of(2026, 7, 12)), true),

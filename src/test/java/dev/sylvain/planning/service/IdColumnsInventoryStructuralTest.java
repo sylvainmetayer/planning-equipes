@@ -82,6 +82,15 @@ class IdColumnsInventoryStructuralTest {
                     "an id of the referential column entite names — any of them, hence no key; "
                             + "a deleted row's line keeps naming it"),
             Map.entry(
+                    "journal_conservation.objet_id",
+                    "the edition or account an operation of the retention journal concerned; the line must outlive"
+                            + " both, so no key, and it holds an identifier, never a name"),
+            Map.entry(
+                    "journal_conservation.compte_id",
+                    "the account that asked for the operation, when a person did; an account is never deleted, but"
+                            + " the journal is an instance trail and keeps no key to anything it describes"),
+            Map.entry("journal_conservation.detail", "counts per table as a JSON object, no id"),
+            Map.entry(
                     "mesure_edition.edition_id",
                     "an edition id; the indicators and the frozen realised measure outlive a deleted edition"),
             Map.entry("mesure_edition.kpi", "figures only, no id"),

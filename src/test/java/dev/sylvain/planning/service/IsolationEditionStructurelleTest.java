@@ -70,7 +70,7 @@ class IsolationEditionStructurelleTest {
      * backend queries, so a table renamed or added without passing here is a
      * failure rather than a silent hole.
      */
-    private static final List<String> TABLES_METIER = List.of(
+    static final List<String> TABLES_METIER = List.of(
             "stand",
             "animateur",
             "creneau",
@@ -201,6 +201,10 @@ class IsolationEditionStructurelleTest {
      *       form login is handled before any request names an edition, and a
      *       login opens every edition at once: there is no edition to file
      *       it under, and the screen shows it whatever edition is chosen.</li>
+     *   <li>{@code journal_conservation} — what the instance purged or
+     *       pseudonymised (ADR 0145). The line saying an edition was purged must
+     *       outlive that edition, so it carries no {@code edition_id} and no key to
+     *       {@code edition}; it holds counts and an id, never a name.</li>
      *   <li>{@code resolution_distante} — the solve a job left on the
      *       worker (ADR 0086), which a restart looks for before any request
      *       names an edition; the job a remote solve belongs to carries its
@@ -223,7 +227,7 @@ class IsolationEditionStructurelleTest {
      *       stand: part of the right, with the same reasons.</li>
      * </ul>
      */
-    private static final List<String> TABLES_HORS_EDITION = List.of(
+    static final List<String> TABLES_HORS_EDITION = List.of(
             "edition",
             "backup_settings",
             "horloge_jour_j",
@@ -239,6 +243,7 @@ class IsolationEditionStructurelleTest {
             "compte_totp",
             "compte_totp_secours",
             "journal_connexion",
+            "journal_conservation",
             "resolution_distante",
             "compte",
             "habilitation",

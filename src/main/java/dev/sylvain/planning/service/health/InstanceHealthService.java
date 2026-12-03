@@ -1,11 +1,14 @@
 package dev.sylvain.planning.service.health;
 
+import dev.sylvain.planning.config.ConfigRetention;
 import dev.sylvain.planning.config.RequiredMentionsLegales;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.backup.BackupService;
+import dev.sylvain.planning.service.edition.EditionConservationService;
 import dev.sylvain.planning.service.health.InstanceReadiness.Check;
 import dev.sylvain.planning.service.health.InstanceReadiness.ReadinessLine;
 import dev.sylvain.planning.service.health.InstanceReadiness.State;
+import dev.sylvain.planning.service.notification.NotificationsPlanifieesService;
 import dev.sylvain.planning.service.publication.AdminAddress;
 import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.rh.ContactsService;
@@ -15,8 +18,10 @@ import dev.sylvain.planning.service.webhook.WebhookService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -37,6 +42,9 @@ public class InstanceHealthService {
     private final PlanPublieService published;
     private final RequiredMentionsLegales legalNotice;
     private final ContactsService contacts;
+    private final EditionConservationService conservation;
+    private final NotificationsPlanifieesService schedule;
+    private final ConfigRetention retention;
     private final boolean mailMock;
     private final String mailHost;
     private final String mailFrom;
@@ -53,6 +61,9 @@ public class InstanceHealthService {
             PlanPublieService published,
             RequiredMentionsLegales legalNotice,
             ContactsService contacts,
+            EditionConservationService conservation,
+            NotificationsPlanifieesService schedule,
+            ConfigRetention retention,
             @ConfigProperty(name = "quarkus.mailer.mock", defaultValue = "false") boolean mailMock,
             @ConfigProperty(name = "quarkus.mailer.host") Optional<String> mailHost,
             @ConfigProperty(name = "quarkus.mailer.from") Optional<String> mailFrom,
@@ -66,6 +77,9 @@ public class InstanceHealthService {
         this.published = published;
         this.legalNotice = legalNotice;
         this.contacts = contacts;
+        this.conservation = conservation;
+        this.schedule = schedule;
+        this.retention = retention;
         this.mailMock = mailMock;
         this.mailHost = mailHost.orElse(null);
         this.mailFrom = mailFrom.orElse(null);
@@ -83,6 +97,9 @@ public class InstanceHealthService {
     }
 
     private ReadinessLine line(Check check, List<WebhookService.WebhookView> webhookList, Optional<String> active) {
+        if (check == Check.PURGE_ANNOUNCED) {
+            return purgeLine();
+        }
         if (check != Check.MINORS_EMERGENCY_CONTACT) {
             return ReadinessLine.of(check, state(check, webhookList, active));
         }
@@ -92,6 +109,24 @@ public class InstanceHealthService {
         }
         int missing = editionContext.executeIn(active.get(), contacts::minorsWithoutEmergencyContact);
         return ReadinessLine.of(check, InstanceReadiness.state(missing == 0), missing);
+    }
+
+    /**
+     * The editions announced for purge: each by its name and the day it falls
+     * due. Nothing to watch while no edition retention is set.
+     */
+    private ReadinessLine purgeLine() {
+        if (conservation.retention().isEmpty()) {
+            return ReadinessLine.of(Check.PURGE_ANNOUNCED, State.NOT_APPLICABLE);
+        }
+        var announced = conservation.announced(LocalDate.now(schedule.zoneId()), schedule.zoneId());
+        String detail = announced.isEmpty()
+                ? null
+                : announced.stream()
+                        .map(a -> a.editionNom() + " : " + a.purgeLe())
+                        .collect(Collectors.joining(" ; "));
+        return ReadinessLine.of(
+                Check.PURGE_ANNOUNCED, InstanceReadiness.state(announced.isEmpty()), announced.size(), detail);
     }
 
     private State state(Check check, List<WebhookService.WebhookView> webhookList, Optional<String> active) {
@@ -114,7 +149,10 @@ public class InstanceHealthService {
                 active.isEmpty()
                         ? State.NOT_APPLICABLE
                         : InstanceReadiness.state(!editionContext.executeIn(active.get(), published::jamaisPublie));
-            case MINORS_EMERGENCY_CONTACT -> throw new IllegalStateException("counted by line()");
+            case MINORS_EMERGENCY_CONTACT, PURGE_ANNOUNCED -> throw new IllegalStateException("counted by line()");
+            case RETENTION_CONFIGURED ->
+                InstanceReadiness.state(
+                        retention.edition().isPresent() && retention.account().isPresent());
             case SECRET_KEY ->
                 cipher.available()
                         ? State.OK

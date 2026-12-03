@@ -257,6 +257,10 @@ public class DatabaseDumpService {
      *       since the dump deletes what it carries; like the webhooks, the
      *       state of this machine — another instance's logins and addresses
      *       would claim connections it never received.</li>
+     *   <li>{@code journal_conservation} — what this instance purged or
+     *       pseudonymised (ADR 0145), for its register: an operating trail an
+     *       import must neither erase nor replace by another instance's, which
+     *       would claim purges it never made. No name or address in it.</li>
      *   <li>{@code sauvegarde_avant_vidage} — the scenario and plan saved
      *       before each reset, import or restore of an edition (ADR 0084), to
      *       undo that gesture on this instance. It repeats what the dump
@@ -300,6 +304,7 @@ public class DatabaseDumpService {
             "compte_totp",
             "compte_totp_secours",
             "journal_connexion",
+            "journal_conservation",
             "sauvegarde_avant_vidage",
             "resolution_distante",
             "animateur_contact",

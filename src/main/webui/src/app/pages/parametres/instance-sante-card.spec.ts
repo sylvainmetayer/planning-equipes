@@ -16,6 +16,7 @@ function ligne(partial: Partial<ReadinessLine> = {}): ReadinessLine {
     etat: 'OK',
     guide: 'sauvegarde-et-restauration.md',
     compte: null,
+    detail: null,
     ...partial,
   };
 }
@@ -65,6 +66,26 @@ describe('InstanceSanteCard', () => {
 
     expect(page.querySelector('li')?.textContent).toContain("Chaque mineur a un contact d'urgence");
     expect(page.querySelector('li')?.textContent).toContain("3 mineurs sans contact d'urgence");
+  });
+
+  it('says which edition is announced for purge and the day, beside the state', async () => {
+    const page = await create([
+      ligne({
+        code: 'PURGE_ANNOUNCED',
+        etat: 'ATTENTION',
+        guide: 'conservation-des-donnees.md',
+        compte: 1,
+        detail: 'Année 2023 : 2027-01-12',
+      }),
+    ]);
+
+    expect(page.querySelector('li')?.textContent).toContain(
+      "Aucune purge d'édition n'est annoncée",
+    );
+    expect(page.querySelector('li')?.textContent).toContain('Année 2023 : 2027-01-12');
+    expect(page.querySelector('li a')?.getAttribute('href')).toBe(
+      'https://planning.sylvain.dev/docs/installer/conservation-des-donnees/',
+    );
   });
 
   it('shows the error and no line when the server refuses', async () => {

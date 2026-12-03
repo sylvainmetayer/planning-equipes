@@ -177,6 +177,7 @@ public class NotificationDispatcher {
                     Notification.PendingEchanges _,
                     Notification.BackupFailed _,
                     Notification.BackupRecovered _,
+                    Notification.PurgeAnnoncee _,
                     Notification.WeatherAlert _,
                     Notification.WeatherUnreachable _,
                     Notification.ReplacementApplied _,
@@ -195,7 +196,8 @@ public class NotificationDispatcher {
      */
     static boolean editionScoped(Notification notification) {
         return switch (notification) {
-            case Notification.BackupFailed _, Notification.BackupRecovered _ -> false;
+            // The edition announced is, by definition, not the active one: the instance speaks.
+            case Notification.BackupFailed _, Notification.BackupRecovered _, Notification.PurgeAnnoncee _ -> false;
             case Notification.TargetSolicited _,
                     Notification.DemandeDeclinee _,
                     Notification.DemandesSoumises _,

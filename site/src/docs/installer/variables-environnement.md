@@ -186,6 +186,8 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `BACKUP_FREE_SPACE_FACTOR` | `3` | Place libre exigée sur le volume des sauvegardes, en multiples de la taille du dernier dump (`3` : la place de trois dumps de plus) ; en dessous, la sauvegarde compte comme un échec. `0` désactive le contrôle ; négatif, démarrage refusé |
 | `BACKUP_TIMEOUT` | `PT30M` | Temps accordé à un dump |
 | `JOURNAL_RETENTION` | `P90D` | Durée de conservation de l'historique des actions, du journal des connexions et du résultat des mails envoyés aux animateurs |
+| `EDITION_RETENTION` | *(vide)* | Durée (ISO 8601 en jours, `P1095D` pour trois ans, de `P30D` à `P3650D`, hors bornes démarrage refusé) au-delà de laquelle une édition est supprimée en entier, depuis son dernier créneau. Vide : rien n'est purgé. L'édition active ne l'est jamais ; annoncée trente jours avant. Voir [purger et conserver les données](conservation-des-donnees.md) |
+| `ACCOUNT_RETENTION` | *(vide)* | Durée (mêmes formats et bornes, `P730D` conseillé) au-delà de laquelle un compte désactivé est pseudonymisé, depuis sa désactivation. Vide : rien n'est pseudonymisé |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Rythme du réveil des envois de nuit (rappels, relances) |
 | `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Fuseau de l'instance : l'heure de ces envois et de l'alerte météo, et toute heure imprimée hors du navigateur (PDF, agenda, archive, courriels, « Publication en cours depuis … ») |
 | `EDITIONS_RAPPEL_JOURS` | `7` | Nombre de jours avant le premier créneau où l'on rappelle d'activer l'édition |

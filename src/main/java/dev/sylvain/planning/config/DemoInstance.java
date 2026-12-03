@@ -46,6 +46,10 @@ public class DemoInstance implements ConfigSourceInterceptor {
             Map.entry("planning.push.enabled", "false"),
             // No backup: the demo is reset every half hour, so a dump protects nothing. No directory, no night run.
             Map.entry("planning.backup.directory", ""),
+            // No retention: a demo is reset every half hour from a reference dump, so no purge or
+            // pseudonymisation may run on it (ADR 0145).
+            Map.entry("planning.retention.edition", ""),
+            Map.entry("planning.retention.account", ""),
             // The simulated clock is granted: the reference dump freezes the day under way mid-event
             // (scripts/demo/generer-dump.sh), and every reset restores it, so « Aujourd'hui » has something to show.
             Map.entry("planning.horloge-simulee.autorisee", "true"),

@@ -34,7 +34,7 @@ LEGAL_MENTIONS="editeur=Association Exemple, 1 rue des Pions, 79000 Niort;heberg
 
 The five required keys make a **public instance** fail to start when empty, like an `ADMIN_PASSWORD` left on its example. On an instance not declared public (`PUBLIC_INSTANCE` absent or `false`), the same sentence is a startup-log **warning** and the application starts: an instance only your team reaches has nobody to publish a page to. In both cases the message names **all of them at once**. The other two stay optional on purpose: an empty `responsable-traitement` falls back to the publisher, and not every publisher is required to have a publication director.
 
-Pay attention to `conservation`: this period is shown in the privacy policy and **nothing in the code enforces it**. Announce only what you will keep, through the [annual purge](conservation-des-donnees.md#la-purge-annuelle).
+Pay attention to `conservation`: this period is shown in the privacy policy and **the application enforces it only if you set `EDITION_RETENTION` and `ACCOUNT_RETENTION`** (empty, nothing is purged). Announce only what you will keep, through the instance's [purge](conservation-des-donnees.md#ce-que-la-purge-automatique-supprime).
 
 The seven old variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) are no longer read since 5.0: startup names those still set, and a public instance that carries its notices through them alone refuses to start ([Moving from 4.x to 5.0](passer-a-la-5-0.md)).
 

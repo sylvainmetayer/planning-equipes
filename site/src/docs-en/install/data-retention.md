@@ -4,7 +4,7 @@ twin: installer/conservation-des-donnees
 
 # Purge and retain data
 
-You know what the application erases by itself, what it keeps until you delete it, and you run the annual purge that makes the period announced to staff members hold.
+You know what the application erases by itself, what it keeps until you delete it, and you set the purge that makes the period announced to staff members hold.
 
 ## What erases itself
 
@@ -12,13 +12,41 @@ The action history, the admin sign-in log and the outcome of e-mails to staff ([
 
 The *History* page reads it; nobody writes it by hand and nothing erases it at the click of a button. The *Export as CSV* button of the *History* page (administrator only, by period) **takes these lines out of the purge**: the file is not erased with them, and how long it is kept is up to you, to be recorded like the tables' period. Login addresses are truncated in it. Lengthening it is a choice to own: the table goes into every backup, and it is a processing recorded in the register ([what a host must keep](rgpd.md)).
 
+## What the automatic purge deletes
+
+The period of the `conservation` key of `LEGAL_MENTIONS` is shown in the privacy policy: two variables make it hold, **empty by default**, and empty means nothing is deleted (an upgrade never deletes an edition by surprise; the *Ready for the event* card of Settings, Instance tab, flags the periods not filled in). They are set in ISO 8601 days (`P1095D`, three years), from `P30D` to `P3650D`: outside these bounds, **the application refuses to start**. The night task of the automatic sends applies them, and never does on a demo instance.
+
+| Variable | What it deletes | Recommended |
+| --- | --- | --- |
+| `EDITION_RETENTION` | a whole edition, once this period has elapsed since its **last timeslot** | three years, `P1095D` |
+| `ACCOUNT_RETENTION` | the identity of a **deactivated** account (pseudonymised), once this period has elapsed since its deactivation | two years, `P730D` |
+
+### Expired editions
+
+The edition is deleted **through the path of the *Delete* button of the *Editions* screen**: staff, schedules, publications, copies before a wipe, access links and the scope of API keys go with it, and a test checks that the deletion forgets no table carrying its data. What survives is stated: the realised measure (`mesure_edition`, with no person in it, described below) and the rights of accounts that targeted the edition, withdrawn and dated. Four safeguards:
+
+- **the active edition is never purged**, whatever its dates, nor one still in **preparation** (last year's copy, never activated: its dated timeslots are not an event's): only reported in the application log;
+- **an edition with no timeslot has no date**: it is never purged, only reported in the application log;
+- **never without notice**: thirty days ahead, the *Ready for the event* card announces the edition and the day of its purge, and an e-mail goes to the administrators (`MAIL_ADMIN`), with the edition's name and no person. The thirty days run only once the notice has gone out: a failed send is retried at the next pass. **With no `MAIL_ADMIN` address**, no e-mail can leave and the card is the only notice: fill it in before setting the period. A period set on old editions announces them first: the first purge falls thirty days after the first notice, never the same evening;
+- **a refusal is respected**: an edition a computation still works on, or the last one left, is left for the next pass.
+
+**The purge takes no dump before deleting.** The notice is there for that: during those thirty days, download the end-of-event archive and take a dump out of the rotation ([back up by hand](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main)), encrypted, off the machine. Lengthening `EDITION_RETENTION` before the deadline cancels the notice: a new message announces the new date.
+
+### Deactivated accounts
+
+The account's row is **pseudonymised**, never deleted, as [the limits to record](rgpd-limites-a-consigner.md#les-comptes-des-organisateurs) describe. An active account is never touched.
+
+### The retention journal
+
+Each operation of the task writes a line in `journal_conservation`: the **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`), the date, the **number of objects** deleted (in total and per table) and the edition's identifier. **Never a name or an address.** The table belongs to the instance, with no `edition_id`: the line outlives the edition it describes, is not purged (it holds no personal data) and does not go into the SQL export. The administrator reads it in Settings, Instance tab, *Retention journal* card: it is what you carry over to the [register](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
+
 ## What stays until you delete it
 
-For everything else, the period of the `conservation` key of `LEGAL_MENTIONS` is shown in the privacy policy and **nothing in the code enforces it**. A written commitment that is not kept exposes more than no commitment: the purge is therefore done by hand, on a fixed date. This is deliberate; what automation will have to carry is written in [decision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md).
+As long as the variables are not set, **nothing in the code enforces the announced period**, and a written commitment that is not kept exposes more than no commitment: the purge is then done by hand, on a fixed date. What neither covers: erasure requested by a person (below), the 3.x archives, the copies before a wipe deleted separately. The reasoning is in [decision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), which replaces [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md).
 
-### The annual purge
+### The manual purge
 
-Once a year, after the event:
+Variables absent, once a year, after the event:
 
 1. export a dump ([back up by hand](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main)) and archive it **encrypted**: it is the trace;
 2. delete, from the *Editions* screen, the **editions** whose period has expired: the cascade on `edition_id` takes staff, schedules, snapshots and tokens with them;
@@ -29,7 +57,7 @@ Once a year, after the event:
 
 For a staff member of an edition that is **still active**, delete their record by hand, **then the copies before a wipe of their edition that still carry it**, that is all those taken before the record's deletion: list them with `GET /api/planning/sauvegardes-avant-vidage`, delete them one by one with `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (logged). The GDPR framing is in [the limits to record](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
 
-These copies are **never purged automatically** ([decision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)): one per wipe, unless the state is identical to the previous one, kept until the edition is deleted, which the annual purge therefore covers. Each weighs a few hundred kilobytes to a megabyte; deleting those no longer needed is an administrator's act, through the same route.
+These copies are **never purged automatically** ([decision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)): one per wipe, unless the state is identical to the previous one, kept until the edition is deleted, which the purge therefore covers. Each weighs a few hundred kilobytes to a megabyte; deleting those no longer needed is an administrator's act, through the same route.
 
 ### The 3.x carpool archive
 

@@ -24,6 +24,8 @@ Comme `backup`, il a un cron et un fuseau configurables, saute son tour en cas d
 
 La même passe purge, avec la durée de `JOURNAL_RETENTION` (90 jours par défaut), l'historique des actions, les résultats d'envoi de mail et le journal des connexions, et, avec sa propre échéance de trente jours, les livraisons de webhooks. Une purge qui échoue laisse grossir une table, elle ne fait pas échouer la nuit.
 
+Elle porte aussi la conservation des éditions et des comptes ([décision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md)), sans `@Scheduled` de plus : le réveil horaire est idempotent par construction (le préavis se réserve en base avant d'écrire, une édition purgée n'est plus là au passage suivant) et sert l'instance entière, pas l'édition active. Chaque moitié est au mieux et isolée : un échec se journalise, le passage suivant recommence, et les envois de nuit continuent.
+
 ## Deux politiques d'échec pour les mails
 
 Un mail qui accompagne une opération déjà faite (demande soumise, décision prise, calcul terminé) ne doit jamais la faire échouer : un SMTP en panne n'annule pas ce qui a eu lieu. Un mail qui est l'opération (le code d'accès sans lequel l'animateur n'entre pas, le planning qu'on croit diffusé) doit échouer bruyamment pour que l'appelant dise qui n'a pas été joint. La séparation est structurelle :

@@ -473,6 +473,30 @@ class NotificationWriterTest {
                 .isEmpty();
     }
 
+    // --- Purge notice (admin) -----------------------------------------------
+
+    @Test
+    void thePurgeNoticeNamesTheEditionAndTheDayAndNobodyElse() {
+        MailDraft courrier = rediger(new Notification.PurgeAnnoncee("Année 2023", java.time.LocalDate.of(2027, 1, 12)));
+
+        assertThat(courrier.destinataire()).isEqualTo("admin@example.org");
+        assertThat(courrier.sujet()).contains("Année 2023").contains("12 janvier 2027");
+        assertThat(courrier.corps())
+                .contains("« Année 2023 »")
+                .contains("12 janvier 2027")
+                .contains("EDITION_RETENTION")
+                .contains("https://planning.example.org/parametres?onglet=instance");
+        assertThat(courrier.html()).contains("Année 2023").contains("12 janvier 2027");
+    }
+
+    @Test
+    void withoutAnAdminAddressNoPurgeNoticeIsWritten() {
+        redacteur = writer(adminAddress(null), linksTo("https://planning.example.org"));
+
+        assertThat(redacteur.rediger(new Notification.PurgeAnnoncee("Année 2023", java.time.LocalDate.of(2027, 1, 12))))
+                .isEmpty();
+    }
+
     // --- Covoiturage (animateur) -------------------------------------------
 
     @Test

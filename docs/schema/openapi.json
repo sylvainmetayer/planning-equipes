@@ -2745,6 +2745,35 @@
         },
         "required" : [ "animateurId", "nomAffiche", "statut", "affecte", "confirmeLe", "relanceLe", "dernierEnvoi" ]
       },
+      "ConservationLineView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "survenuLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "objetId" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombreObjets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
+          },
+          "compteId" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "survenuLe", "nature", "objetId", "nombreObjets", "detail", "compteId" ]
+      },
       "ConsigneEdition" : {
         "type" : "object",
         "properties" : {
@@ -11020,9 +11049,12 @@
           "compte" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "code", "libelle", "etat", "guide", "compte" ]
+        "required" : [ "code", "libelle", "etat", "guide", "compte", "detail" ]
       },
       "ReadingLink" : {
         "type" : "object",
@@ -19446,6 +19478,35 @@
         },
         "summary" : "Date Jour J",
         "tags" : [ "Horloge Resource" ]
+      }
+    },
+    "/api/instance/journal-conservation" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "limite",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConservationLineView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Recent",
+        "tags" : [ "Conservation Journal Resource" ]
       }
     },
     "/api/instance/sante" : {
