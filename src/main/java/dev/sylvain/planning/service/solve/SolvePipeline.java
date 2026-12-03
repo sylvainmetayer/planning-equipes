@@ -137,8 +137,6 @@ public class SolvePipeline {
      * @param interruption how the run was cut short by the server going
      *                     down; {@code null} for a solve that reached its own
      *                     end — its budget, feasibility, or a cancel
-     * @param feasibilityFirst the two stages of a solve that had two
-     *                     ({@link FeasibilityFirstSolve}); {@code null} otherwise
      */
     public record Resolution<P>(
             P probleme,
@@ -147,8 +145,7 @@ public class SolvePipeline {
             PreviousPlan previousPlan,
             ImpactPublication impactPublication,
             ImpactValidations impactValidations,
-            Interruption interruption,
-            FeasibilityFirstReport feasibilityFirst) {}
+            Interruption interruption) {}
 
     /**
      * A solve the server stopped under — a graceful shutdown, or the CDI
@@ -274,10 +271,9 @@ public class SolvePipeline {
         Instant debutSolve = Instant.now();
         // On a worker when the job asked for it (ADR 0086), here otherwise;
         // everything before and after is the same solve.
-        SolveRunner.Solved solved = attacheSolveur instanceof SolveListener listener && listener.remote() != null
+        PlanningEvenement resolu = attacheSolveur instanceof SolveListener listener && listener.remote() != null
                 ? remoteSolves.solve(planningService, planningOf.apply(probleme), budget, listener)
-                : planningService.solveReporting(planningOf.apply(probleme), budget, attacheSolveur);
-        PlanningEvenement resolu = solved.planning();
+                : planningService.solve(planningOf.apply(probleme), budget, attacheSolveur);
         // What the solver was handed, never the edition as it stands at the
         // end: a weight changed while the solve runs, or toggles a client sent
         // in place of the edition's, must not be charged to this run in the
@@ -289,7 +285,7 @@ public class SolvePipeline {
         // Either signal means the run was cut short by the server, not by the
         // problem, and its plan must not overwrite a better one.
         if (shutdownRequested.getAsBoolean() || Thread.currentThread().isInterrupted()) {
-            return interrupted(probleme, solved, replaced, scoreBefore, dureeSolveSecondes, dosage);
+            return interrupted(probleme, resolu, replaced, scoreBefore, dureeSolveSecondes, dosage);
         }
         // Read before the persist overwrites it: what the plan in place held is
         // the only thing the days that moved can be compared against.
@@ -317,8 +313,7 @@ public class SolvePipeline {
                 impactPublication(resolu),
                 avant.map(image -> impactValidations(image, resolu, startedCold(probleme)))
                         .orElse(null),
-                null,
-                solved.feasibilityFirst());
+                null);
     }
 
     /**
@@ -342,12 +337,11 @@ public class SolvePipeline {
      */
     private <P> Resolution<P> interrupted(
             P probleme,
-            SolveRunner.Solved solved,
+            PlanningEvenement resolu,
             PlanSnapshotService.SnapshotMeta replaced,
             String scoreBefore,
             long dureeSolveSecondes,
             Dosage dosage) {
-        PlanningEvenement resolu = solved.planning();
         // Cleared before touching the database: a connection pool refuses an
         // interrupted thread, and a plan worth keeping must be writable.
         Thread.interrupted();
@@ -378,8 +372,7 @@ public class SolvePipeline {
                 // solve that finished, and nothing else would ever withdraw them.
                 avant.map(image -> impactValidations(image, resolu, startedCold(probleme)))
                         .orElse(null),
-                new Interruption(kept, diagnostic.score(), scoreBefore),
-                solved.feasibilityFirst());
+                new Interruption(kept, diagnostic.score(), scoreBefore));
     }
 
     /**

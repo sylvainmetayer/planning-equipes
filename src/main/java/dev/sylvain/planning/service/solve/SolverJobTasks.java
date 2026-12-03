@@ -12,7 +12,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -97,8 +96,7 @@ public class SolverJobTasks {
                             probleme.postesPassesVides()),
                     resolution.impactPublication(),
                     resolution.impactValidations(),
-                    resolution.interruption(),
-                    resolution.feasibilityFirst());
+                    resolution.interruption());
         };
     }
 
@@ -120,8 +118,7 @@ public class SolverJobTasks {
                     resolution.previousPlan(),
                     resolution.impactPublication(),
                     resolution.impactValidations(),
-                    resolution.interruption(),
-                    resolution.feasibilityFirst());
+                    resolution.interruption());
         };
     }
 
@@ -132,8 +129,7 @@ public class SolverJobTasks {
                 null,
                 resolution.impactPublication(),
                 resolution.impactValidations(),
-                resolution.interruption(),
-                resolution.feasibilityFirst());
+                resolution.interruption());
     }
 
     /**
@@ -142,9 +138,6 @@ public class SolverJobTasks {
      *                       solves here
      */
     private SolveListener onSolverReady(SolverJob job, BooleanSupplier remoteShutdown) {
-        // A solve may hand over two solvers, one per stage (FeasibilityFirstSolve):
-        // the job holds the latest, the curve goes on from the first.
-        AtomicBoolean followed = new AtomicBoolean();
         return new SolveListener() {
             @Override
             public void startingScore(HardMediumSoftScore score) {
@@ -155,7 +148,7 @@ public class SolverJobTasks {
 
             @Override
             public void accept(Solver<PlanningEvenement> solver) {
-                handOver(job, solver, followed);
+                handOver(job, solver);
             }
 
             @Override
@@ -171,9 +164,8 @@ public class SolverJobTasks {
     }
 
     /**
-     * Records the first feasible plan of {@code job}, on the job's own clock —
-     * so the two stages of a two-stage solve read as one run — and announces
-     * it at once rather than at the next poll.
+     * Records the first feasible plan of {@code job}, on the job's own clock,
+     * and announces it at once rather than at the next poll.
      */
     private void markFeasible(SolverJob job) {
         if (job.getStartedAt() != null
@@ -183,16 +175,14 @@ public class SolverJobTasks {
         }
     }
 
-    private void handOver(SolverJob job, Solver<PlanningEvenement> solver, AtomicBoolean followed) {
+    private void handOver(SolverJob job, Solver<PlanningEvenement> solver) {
         // Holding it first: attachSolver honours a cancel that arrived
         // while the problem was being built, by terminating the solver
         // before it ever starts.
         job.attachSolver(solver);
         // Timefold clears a stop requested before solve() started — a
-        // cancel that raced the hand-over, or one that reached the second
-        // stage of a two-stage solve before it began. Asked again at each
-        // new best, the job's own flag, which nothing clears, has the last
-        // word.
+        // cancel that raced the hand-over. Asked again at each new best, the
+        // job's own flag, which nothing clears, has the last word.
         solver.addEventListener(event -> {
             if (job.isStopRequested() && !solver.isTerminateEarly()) {
                 solver.terminateEarly();
@@ -212,10 +202,6 @@ public class SolverJobTasks {
             // solve that finished minutes ago.
             return;
         }
-        if (followed.compareAndSet(false, true)) {
-            scoreTrace.follow(job.getId(), job.getEditionId(), solver);
-        } else {
-            scoreTrace.followNext(job.getId(), solver);
-        }
+        scoreTrace.follow(job.getId(), job.getEditionId(), solver);
     }
 }

@@ -114,7 +114,7 @@ public class RemoteSolves {
      * sent, followed, and its plan laid back on {@code problem} — which is
      * returned, carrying it.
      */
-    SolveRunner.Solved solve(
+    PlanningEvenement solve(
             PlanningService planning, PlanningEvenement problem, SolveBudget budget, SolveListener listener) {
         SolveListener.RemoteTicket ticket = listener.remote();
         planning.prepareToSolve(problem, listener);
@@ -138,7 +138,7 @@ public class RemoteSolves {
         listener.accept(solver);
         boolean detached = false;
         try {
-            return new SolveRunner.Solved(solver.solve(problem), solver.feasibilityFirst());
+            return solver.solve(problem);
         } catch (RemoteSolver.Detached e) {
             detached = true;
             throw e;

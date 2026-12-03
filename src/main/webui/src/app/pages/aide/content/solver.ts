@@ -302,7 +302,7 @@ export function buildSolverSections(): HelpSection[] {
             },
             {
               term: $localize`:@@aide.results.term.recalculApresPublication:Recalculer après une publication`,
-              text: $localize`:@@aide.results.def.recalculApresPublication:Dès qu'un planning est publié, le calcul se fait en deux étapes dans le même job : d'abord trouver un planning sans écart aux règles obligatoires, sans tenir compte de la stabilité, puis un polissage qui ramène sur leur siège publié autant de personnes que les règles obligatoires et le temps restant le permettent. Sans cela, la stabilité pouvait empêcher d'atteindre zéro en hard. Le récapitulatif du calcul dit combien de sièges publiés la seconde étape a rendues à leur titulaire. Resserrer une règle après publication, comme allumer la règle obligatoire des jours d'affilée ou baisser un seuil, déplace forcément du monde, et la prochaine publication préviendra chacun. Pour déplacer moins de monde, resserrez avant la première publication, ou verrouillez les journées qui ne doivent plus bouger.`,
+              text: $localize`:@@aide.results.def.recalculApresPublication:Resserrer une règle après publication, comme allumer la règle obligatoire des jours d'affilée ou baisser un seuil, déplace forcément du monde, et la prochaine publication préviendra chacun. Pour déplacer moins de monde, resserrez avant la première publication, ou verrouillez les journées qui ne doivent plus bouger.`,
             },
             {
               term: $localize`:@@aide.results.term.pourquoiLui:« Expliquer »`,

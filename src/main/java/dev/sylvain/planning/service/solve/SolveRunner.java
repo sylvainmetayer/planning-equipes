@@ -94,18 +94,6 @@ final class SolveRunner {
     /** The same, under a whole {@link SolveBudget} — duration and plateau — as a job resolves it. */
     public PlanningEvenement solve(
             PlanningEvenement problem, SolveBudget budget, Consumer<Solver<PlanningEvenement>> onSolverReady) {
-        return solveReporting(problem, budget, onSolverReady).planning();
-    }
-
-    /**
-     * The same solve, telling whether it ran in two stages
-     * ({@link FeasibilityFirstSolve}) and what each did. {@code onSolverReady}
-     * then receives one solver per stage, in order: a caller holding the solver
-     * to stop it must hold the latest, and one following the score must keep
-     * one curve across both.
-     */
-    Solved solveReporting(
-            PlanningEvenement problem, SolveBudget budget, Consumer<Solver<PlanningEvenement>> onSolverReady) {
         prepareToSolve(problem, onSolverReady);
         return solvePrepared(problem, budget, onSolverReady);
     }
@@ -127,10 +115,10 @@ final class SolveRunner {
      * nothing reads the reference data, which is what lets the same search run
      * on a problem that arrived through {@link SolveExchange} (ADR 0085).
      */
-    Solved solvePrepared(
+    PlanningEvenement solvePrepared(
             PlanningEvenement prepared, SolveBudget budget, Consumer<Solver<PlanningEvenement>> onSolverReady) {
-        // One stage, whatever is published: the direct engine is the only search
-        // a full solve runs (ADR 0087, ADR 0147), Timefold referees its plan.
+        // The direct engine is the only search a full solve runs (ADR 0087,
+        // ADR 0147), whatever is published; Timefold referees its plan.
         Solver<PlanningEvenement> direct = new HandSearchSolver(
                 configuration.searchSettings(budget),
                 configuration.plateauGainMedium(prepared),
@@ -138,7 +126,7 @@ final class SolveRunner {
         if (onSolverReady != null) {
             onSolverReady.accept(direct);
         }
-        return new Solved(direct.solve(prepared), null);
+        return direct.solve(prepared);
     }
 
     /**
@@ -158,9 +146,6 @@ final class SolveRunner {
         }
         listener.startingScore(configuration.solutionManager().update(problem));
     }
-
-    /** A solved plan, and the report of its two stages when it had two; {@code null} otherwise. */
-    record Solved(PlanningEvenement planning, FeasibilityFirstReport feasibilityFirst) {}
 
     /**
      * Solves until the plan becomes hard-feasible (or {@code secondsLimitSecurite}
@@ -229,9 +214,8 @@ final class SolveRunner {
     PlanningEvenement solvePreparedUntilFeasible(
             PlanningEvenement problem, long secondsLimitSecurite, Consumer<Solver<PlanningEvenement>> onSolverReady) {
         FrozenPast.pin(problem.getPostes());
-        // The first stage of a two-stage solve (FeasibilityFirstSolve) is
-        // exactly this search — until feasibility, stability suspended — so a
-        // scenario test validates what production runs.
+        // Until feasibility with the stability rule suspended when a plan is
+        // published (FeasibilityFirstSolve, ADR 0067).
         ConstraintWeightOverrides<HardMediumSoftScore> weights = problem.getPonderationsContraintes();
         boolean suspend = FeasibilityFirstSolve.applies(problem);
         if (suspend) {

@@ -194,8 +194,7 @@ public final class SolveExchange {
 
     /**
      * The answer to send back for {@code solved}. The score is computed here,
-     * under the weights the problem came with: a two-stage solve stopped in
-     * its first stage returns a plan still scored with stability suspended.
+     * under the weights the problem came with, not the solver's own.
      */
     public Result resultOf(
             PlanningEvenement solved, SolutionManager<PlanningEvenement, HardMediumSoftScore> solutionManager) {

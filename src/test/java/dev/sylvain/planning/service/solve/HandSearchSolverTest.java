@@ -364,11 +364,10 @@ class HandSearchSolverTest {
         SolverConfiguration ofWorker = SolverConfiguration.ofSettings(hand(2));
         AtomicReference<Solver<PlanningEvenement>> handed = new AtomicReference<>();
 
-        SolveRunner.Solved solved = new SolveRunner(ofWorker, null, null)
+        PlanningEvenement solved = new SolveRunner(ofWorker, null, null)
                 .solvePrepared(loaded.problem(), new SolveBudget(2L, 0L), handed::set);
 
         assertThat(handed.get()).isInstanceOf(HandSearchSolver.class);
-        assertThat(solved.feasibilityFirst()).isNull();
-        assertThat(solved.planning().getScore().isFeasible()).isTrue();
+        assertThat(solved.getScore().isFeasible()).isTrue();
     }
 }
