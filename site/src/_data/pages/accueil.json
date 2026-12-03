@@ -509,10 +509,48 @@
     "types": {
       "h2": "Which kind of event?",
       "intro": "Festival, trade show, race or tournament: what the software changes depending on what you run."
+    },
+    "perimetre": {
+      "h2": "What it does, and what it does not",
+      "intro": "Planning Équipes places a team on stands during an event, from preparation to the day itself. The rest belongs to other tools.",
+      "cartes": [
+        {
+          "titre": "In the box",
+          "texte": "Describe the stands, the shifts and the team. Compute a rota that follows the law, review it, fix it, send it to everyone. On the day: swaps, absences, orders from an authority."
+        },
+        {
+          "titre": "Not in the box",
+          "texte": "Recruitment and sign-up, payroll, attendance tracking, a chat, logistics (equipment, meals, accommodation, ticketing) and year-round rotas. No app to install on phones either."
+        },
+        {
+          "titre": "To plug into your tools",
+          "texte": "The team is imported from your sign-up spreadsheet, the hours are exported to your payroll software, and updates go to Slack, Discord, Matrix or Telegram."
+        }
+      ],
+      "lien": "Everything it does, and what to use alongside"
     }
   },
   "types": {
     "h2": "Pour quel événement ?",
     "intro": "Festival, salon, course ou tournoi : ce que le logiciel change selon ce que vous organisez."
+  },
+  "perimetre": {
+    "h2": "Ce que ça fait, ce que ça ne fait pas",
+    "intro": "Planning Équipes place une équipe sur des stands pendant un événement, de la préparation au jour J. Le reste appartient à d'autres outils.",
+    "cartes": [
+      {
+        "titre": "Dans la boîte",
+        "texte": "Décrire les stands, les créneaux et l'équipe. Calculer un planning qui respecte la loi, le relire, le corriger, l'envoyer à chacun. Le jour J : les échanges, les absents, les consignes."
+      },
+      {
+        "titre": "Pas dans la boîte",
+        "texte": "Le recrutement et les inscriptions, la paie, le pointage des présences, une messagerie, la logistique (matériel, repas, hébergement, billetterie) et les plannings à l'année. Pas d'application à installer sur les téléphones non plus."
+      },
+      {
+        "titre": "À brancher sur vos outils",
+        "texte": "L'équipe s'importe depuis votre tableur d'inscription, les heures s'exportent vers votre logiciel de paie, et les annonces partent vers Slack, Discord, Matrix ou Telegram."
+      }
+    ],
+    "lien": "Tout ce que fait l'outil, et quoi prendre à côté"
   }
 }

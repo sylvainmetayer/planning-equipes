@@ -206,3 +206,14 @@ writable
 zoneless
 édition
 journée
+Asso
+badgeuse
+Billetweb
+Dolibarr
+fonctionnalites
+Framaforms
+Kimai
+Paheko
+pretix
+Skello
+Weezevent

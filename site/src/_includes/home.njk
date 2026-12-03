@@ -118,6 +118,19 @@
   </div>
 </section>
 
+<section class="sec" data-player="2" id="perimetre" aria-labelledby="p-titre">
+  <div class="container">
+    <div class="head">
+      <h2 id="p-titre">{{ c.perimetre.h2 | typo(lang) }}</h2>
+      <p class="lead">{{ c.perimetre.intro | typo(lang) }}</p>
+    </div>
+    <ul class="cards">
+      {% for k in c.perimetre.cartes %}<li class="card card--text" data-player="{{ loop.index + 1 }}"><h3>{{ k.titre | typo(lang) }}</h3><p>{{ k.texte | typo(lang) }}</p></li>{% endfor %}
+    </ul>
+    <p class="more"><a href="{{ urls[lang].fonctionnalites }}">{{ c.perimetre.lien | typo(lang) }}</a></p>
+  </div>
+</section>
+
 <section class="sec sec--tint" data-player="3" id="evenements" aria-labelledby="ev-t">
   <div class="container related">
     <h2 id="ev-t">{{ c.types.h2 | typo(lang) }}</h2>

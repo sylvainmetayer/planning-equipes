@@ -43,6 +43,10 @@ then in the reader's language. `app.routes.spec.ts` refuses a literal.
 Quarkus + Timefold Solver application that schedules ~150 `Animateur`s (staff)
 onto `Stand`s over the days of an event, under hard/medium/soft constraints.
 
+**Read `docs/perimetre.md` before proposing a feature**: what the application
+does, what it does not, and the test an idea must pass to enter. An idea out
+of scope is sent to an existing tool, never built here.
+
 Read before working on constraints or the domain model:
 
 - `site/src/docs/regles/` (start with `fil-d-une-edition.md`) — functional scope and business capabilities, in business language
@@ -1018,7 +1022,8 @@ The doc layout is intentional — respect it when adding or updating docs.
    `decisions/` (never published; linked on GitHub), `schema/` (the OpenAPI
    contract and the scenario schema), `diagrammes/` (PlantUML sources and SVGs;
    the pages show the SVGs), `licences-tierces.md` (generated; the site shows it
-   in the hosting part) and `memoire-du-projet.md`. Adding a topic means adding a
+   in the hosting part), `memoire-du-projet.md` and `perimetre.md` (the product's
+   scope). Adding a topic means adding a
    page to the right part and its slug to that part's `index.md` — not a new
    root-level file and not a new README section.
 4. Docs are written in **French and in English**, page for page. The French
