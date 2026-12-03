@@ -181,6 +181,14 @@ public class AnimateurRepository {
         scope.write("Failed to delete animator " + id, connection -> deleteAnimateurTx(connection, id));
     }
 
+    /**
+     * The same delete on a caller's transaction, for the erasure of one person (ADR 0146), which
+     * deletes every other row naming them in that same transaction before this one.
+     */
+    public void deleteAnimateurInTransaction(Connection connection, String id) throws SQLException {
+        deleteAnimateurTx(connection, id);
+    }
+
     /** The same delete, on a caller's connection — see {@link #importAnimateurs}. */
     private void deleteAnimateurTx(Connection connection, String id) throws SQLException {
         try (BoundStatement ps = scope.prepare(

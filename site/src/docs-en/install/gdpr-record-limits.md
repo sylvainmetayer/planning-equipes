@@ -10,7 +10,7 @@ Your register must describe the measures as they are, without claiming they are 
 
 The announced retention period is enforced by the application as soon as you set `EDITION_RETENTION`: every night it deletes whole the editions whose last timeslot is older than that period, through the path of the *Delete* button of the *Editions* screen ([decision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), which replaces [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)). **Variable absent, nothing is purged**: an upgrade never deletes an edition by surprise, and the *Ready for the event* card says so. Record the measure as it is: "automatic purge at `EDITION_RETENTION`, thirty days' notice, recorded in the [retention journal](conservation-des-donnees.md#le-journal-de-conservation)", or, variable absent, "manual purge, on a fixed date, recorded in the [purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations)".
 
-Four limits remain to record: the active edition is never purged, whatever its dates; an edition with no timeslot has no date and is not either; the purge **takes no dump** before deleting (the thirty days' notice is there to archive, see [Purge and keep data](conservation-des-donnees.md)); erasure requested by a person on an edition under way stays a manual act.
+Three limits remain to record: the active edition is never purged, whatever its dates; an edition with no timeslot has no date and is not either; the purge **takes no dump** before deleting (the thirty days' notice is there to archive, see [Purge and keep data](conservation-des-donnees.md)). A person who asks to be erased does not go through the purge: the *A person's request* screen handles it, whatever the edition's phase.
 
 ## Access tokens in the proxy logs
 
@@ -113,11 +113,26 @@ Before each wipe (reset, scenario import, backup restore) the edition is copied 
 
 - **Retention**: one copy per wipe (unless the state is identical to the previous one), **as long as the edition**. The only purge is the deletion of the edition (cascade on `edition_id`), so the edition purge of the [purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations): record the edition's lifetime. An administrator can delete one (`DELETE /api/planning/sauvegardes-avant-vidage/{id}`, logged).
 - **Access**: neither SQL export nor MCP; only an administrator lists, downloads, restores or deletes one, through the API. The downloaded file is a full export, kept like the database. Download, restore and deletion are logged; the plain list (dates and origins, no personal data) is not.
-- **Limit**: a deleted record stays in the copies taken before its deletion, and restoring one brings it back.
+- **Limit**: deleting a person through the *A person's request* screen deletes the copies that carry them; a record deleted any other way stays in the copies taken before its deletion, and restoring one brings it back.
 
 ## Erasure requested by a staff member
 
-On an edition that is still active there is no tooled procedure: delete their record by hand, **then every copy before a wipe of their edition that carries it** (`DELETE /api/planning/sauvegardes-avant-vidage/{id}`; simplest is to delete all those taken before the record's deletion). An erasure request is not refused on the grounds that the event is not over.
+The *A person's request* screen (*Administer*) answers a person who asks what the application holds of them (GDPR article 15) or to be erased (article 17). It is reserved for administrators, refused on a demo instance, open whatever the edition's phase — an erasure request is not refused on the grounds that the event is not over — and refused only while a computation holds one of the editions concerned ([decision 0146](repo:docs/decisions/0146-droits-d-une-personne-acces-et-effacement.md)).
+
+1. **Find the person**: by address or by name, in every edition. A person has a record per edition, sometimes under two addresses or two spellings: the search proposes, you confirm the records the request covers.
+2. **Read the preview**: for each record, the rows each outcome would touch, table by table, and what neither can touch.
+3. **Record who asks**: the person or their legal representative (a minor's request may come from them), and how the identity was checked, two closed lists, never a name.
+4. **Choose**: export, anonymise or delete. Neither anonymisation nor deletion is chosen for you.
+
+| Outcome | What it does |
+| --- | --- |
+| Export | One readable PDF, every confirmed record together, every table that carries the person; no token, access code or fingerprint is printed in it |
+| Anonymisation | The record stays, with its hours and the equity statistics, but nothing says who the person is any more: first and last name replaced by "Personne" and the identifier; address, phone, tokens, emergency contacts, sessions, devices and free text written by or about them emptied. **The date of birth is kept**: it decides the minor or adult regime of the schedule |
+| Deletion | The record and everything that names it disappear, and the schedule stays coherent: seats emptied, locks lifted, the person taken out of the plan versions, the publication recipients and the teammate lists |
+
+In both cases the copies before a wipe that contain the person are **deleted**: the preview lists them first. Three limits are to be recorded, and the preview says them: the nightly backups keep the person until they rotate (`BACKUP_RETENTION`); papers, archives and e-mails already downloaded or sent are out of reach; the organisation's free text (seat notes, day review comments, version labels) is not tied to a person and is neither searched nor changed.
+
+Each export, anonymisation and deletion writes **one line per edition** to the [retention journal](conservation-des-donnees.md#le-journal-de-conservation): the nature, the date, the number of rows touched per table, the account that acted and the two answers of step 3, never a name or an address.
 
 ## Duplicating an edition
 

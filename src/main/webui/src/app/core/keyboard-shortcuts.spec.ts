@@ -219,6 +219,21 @@ describe('chercherCommandes', () => {
     expect(chercherCommandes('swagger', organiser).some((c) => c.route === '/debug')).toBe(false);
   });
 
+  // « Demande d'une personne » is the administrators' too: the palette neither lists nor finds it.
+  it('leaves the requests of a person out of an organiser’s palette', () => {
+    const organiser = { ...sources, destinations: buildDestinationsNavigation(false, false) };
+    expect(chercherCommandes('', organiser).some((c) => c.route === '/demande-personne')).toBe(
+      false,
+    );
+    expect(chercherCommandes('rgpd', organiser).some((c) => c.route === '/demande-personne')).toBe(
+      false,
+    );
+    const admin = { ...sources, destinations: buildDestinationsNavigation(false, true) };
+    expect(chercherCommandes('rgpd', admin).some((c) => c.route === '/demande-personne')).toBe(
+      true,
+    );
+  });
+
   it.each([
     ['problèmes', '/diagnostic', { onglet: 'problemes' }],
     ['probl', '/diagnostic', { onglet: 'problemes' }],

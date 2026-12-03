@@ -64,8 +64,8 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   (`/stands`, `/calendrier`, `/animateurs`), Fichiers, Planning (with its
   « Calculer » tab), Diagnostic, Règles, Diffuser (`/publication`,
   `/echanges`), Aujourd'hui, Administrer (`/parametres`, `/editions`,
-  `/mesures`, `/debug` — the last offered to an admin only, like the
-  palette): an entry that is one page is drawn as its link, one gathering
+  `/mesures`, `/demande-personne`, `/debug` — the last two offered to an admin
+  only, like the palette): an entry that is one page is drawn as its link, one gathering
   several as a disclosure button (`aria-expanded`, `aria-controls`) over a
   `role="group"` named after it, folded and remembered by `core/nav-collapse`;
   a lecteur sees the same entries. Préparer, Planning, Diagnostic, Diffuser
@@ -189,6 +189,18 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   sorted by gravity — blocking, to check, message — then newest first, and
   narrowed by `?type=alertes|blocages|coherence|messages` read from the address;
   only the messages are read and cleared),
+  `/demande-personne` (« Demande d'une personne » — a page of Administrer
+  offered to an admin only, one question and no tab: a person asks what the
+  application holds of them (GDPR article 15) or to be erased (article 17).
+  The search by address or name (`POST /api/demandes-personne/candidats`, edition
+  by edition) only proposes; the administrator confirms the fiches, one per
+  edition and possibly two spellings, reads the preview of both outcomes (rows
+  per table, what stays, what is emptied, what goes; the copies before a wipe
+  that would be deleted; what no outcome can reach), says who asks and how the
+  identity was checked (two closed lists, which the server insists on and
+  records, never a name), then exports one PDF, anonymises or deletes — the
+  last two only once the preview was read, behind a confirmation;
+  `pages/demande-personne/`, `core/api/demande-personne-api.ts`, ADR 0146),
   `/debug` (« Débogage » — the raw and the technical only, a page of
   Administrer offered to an admin, also reached by its address or Ctrl+K: two tabs chosen by
   `?onglet=resolution|verifications`, the raw analysis with the version, the

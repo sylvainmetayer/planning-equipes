@@ -4648,13 +4648,104 @@ export interface ReadinessLine {
 export interface ConservationLineView {
   id: number;
   survenuLe: string;
-  /** `EDITION_PURGEE` or `COMPTE_PSEUDONYMISE` today. */
+  /** `EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`, or `EXPORT_PERSONNE`, `ANONYMISATION_PERSONNE`, `SUPPRESSION_PERSONNE`. */
   nature: string;
   objetId: string | null;
   nombreObjets: number;
   /** The counts table by table, a JSON object. */
   detail: string | null;
   compteId: string | null;
+}
+
+/** What an outcome of a person's request does to the rows of one table. */
+export type RowFate = 'KEPT' | 'REDACTED' | 'REMOVED' | 'EMPTIED';
+
+/** Who made a request about a person's data: the person, or their legal representative. */
+export type RequesterKind = 'PERSONNE' | 'REPRESENTANT_LEGAL';
+
+/** How the requester's identity was checked: a closed list, so that no free text can hold a name. */
+export type IdentityCheck =
+  | 'PIECE_IDENTITE'
+  | 'COURRIEL_DEPUIS_ADRESSE_CONNUE'
+  | 'CONNU_DE_L_ORGANISATION'
+  | 'AUTRE_JUSTIFICATIF';
+
+/** One fiche of one edition, as the administrator confirmed it for a request. */
+export interface FicheRef {
+  editionId: string;
+  animateurId: string;
+}
+
+/** A fiche the search proposes (`GET /api/demandes-personne/candidats`): nothing here decides it is the person. */
+export interface PersonCandidate {
+  editionId: string;
+  editionNom: string;
+  animateurId: string;
+  prenom: string;
+  nom: string;
+  email: string | null;
+  dateNaissance: string;
+}
+
+/** The rows a fiche holds in one table, and what each outcome does to them. */
+export interface PreviewLine {
+  table: string;
+  lignes: number;
+  anonymisation: RowFate;
+  suppression: RowFate;
+}
+
+export interface FichePreview {
+  editionId: string;
+  editionNom: string;
+  animateurId: string;
+  prenom: string;
+  nom: string;
+  lines: PreviewLine[];
+}
+
+/** A copy taken before a wipe that holds the person: deleted by both outcomes. */
+export interface CopyPreview {
+  editionId: string;
+  id: number;
+  origine: string;
+  creeLe: string;
+}
+
+/** A sentence of the preview, by code; `portee` is `ANONYMISATION`, `SUPPRESSION` or `TOUTES`. */
+export interface PreviewNote {
+  code: string;
+  portee: string;
+}
+
+/** What each outcome would touch, and what neither can (`POST /api/demandes-personne/apercu`). */
+export interface PersonPreview {
+  fiches: FichePreview[];
+  copies: CopyPreview[];
+  dumpsConserves: number;
+  notes: PreviewNote[];
+}
+
+/** A request about a person: the confirmed fiches, who asked and how their identity was checked. */
+export interface PersonRequest {
+  fiches: FicheRef[];
+  demandeur?: RequesterKind;
+  verification?: IdentityCheck;
+}
+
+/** What an operation did to one edition's fiche: counts per table, never a name. */
+export interface EditionOutcome {
+  editionId: string;
+  objets: Record<string, number>;
+  /** Done now, found already done by a retry, or failed — the others of the request are not undone. */
+  etat: 'DONE' | 'ALREADY_DONE' | 'FAILED';
+  /** Why it failed, a sentence naming nobody; `null` unless failed. */
+  refus: string | null;
+}
+
+export interface PersonOutcome {
+  editions: EditionOutcome[];
+  copiesSupprimees: number;
 }
 
 /** One dump present in the automatic-backup directory (`GET /api/backups`). */

@@ -66,8 +66,8 @@ class EditionDataInventoryTest {
             "The editions a named API key may see: a scope, not a partition. ApiKeyService.withdrawForEdition runs in"
                     + " EditionService.delete.");
 
-    // #486 plugs in here: the inventory of what holds one PERSON (which tables, which column, and how each one
-    // leaves on an access or erasure request) belongs next to this one, built on the same catalogue query.
+    // What holds one PERSON (which tables, which column, how each one leaves on an access or erasure request) is
+    // PersonDataInventoryTest's, built on the same catalogue reading: CatalogueReader.
 
     @Inject
     DataSource dataSource;
@@ -156,10 +156,7 @@ class EditionDataInventoryTest {
 
     /** The tables holding an {@code edition_id} column, from the catalogue. */
     private Set<String> carriers() throws SQLException {
-        return column("SELECT c.table_name FROM information_schema.columns c"
-                + " JOIN information_schema.tables t ON t.table_name = c.table_name AND t.table_schema = c.table_schema"
-                + " WHERE c.column_name = 'edition_id' AND c.table_schema = 'public'"
-                + " AND t.table_type = 'BASE TABLE'");
+        return CatalogueReader.tablesCarrying(dataSource, "edition_id");
     }
 
     /**
@@ -211,18 +208,6 @@ class EditionDataInventoryTest {
             }
         }
         return found;
-    }
-
-    private Set<String> column(String sql) throws SQLException {
-        Set<String> values = new TreeSet<>();
-        try (Connection connection = dataSource.getConnection();
-                Statement st = connection.createStatement();
-                ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                values.add(rs.getString(1));
-            }
-        }
-        return values;
     }
 
     private static Set<String> union(Set<String> a, Set<String> b) {

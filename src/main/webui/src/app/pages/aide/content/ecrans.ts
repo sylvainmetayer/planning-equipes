@@ -587,6 +587,16 @@ export function buildScreenSections(): HelpSection[] {
       $localize`:@@aide.ecran.debug.repond:L'état technique de l'instance : version, calcul, vérifications. Réservé aux administrateurs.`,
       $localize`:@@aide.ecran.debug.geste:Ouvrez Calcul pour la version et l'analyse brute, Vérifications pour les contrôles techniques.`,
     ],
+    demandePersonne: [
+      'person_search',
+      '/demande-personne',
+      undefined,
+      [],
+      'outils',
+      $localize`:@@aide.ecran.demandePersonne.title:Demande d'une personne`,
+      $localize`:@@aide.ecran.demandePersonne.repond:Répondre à une personne qui demande ce que l'application détient d'elle, ou à être effacée. Réservé aux administrateurs.`,
+      $localize`:@@aide.ecran.demandePersonne.geste:Cherchez la personne, confirmez ses fiches, lisez l'aperçu des deux issues, indiquez qui demande et comment son identité a été vérifiée, puis exportez, anonymisez ou supprimez.`,
+    ],
     comparer: [
       'compare',
       '/comparer',

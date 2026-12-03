@@ -38,7 +38,7 @@ The account's row is **pseudonymised**, never deleted, as [the limits to record]
 
 ### The retention journal
 
-Each operation of the task writes a line in `journal_conservation`: the **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`), the date, the **number of objects** deleted (in total and per table) and the edition's identifier. **Never a name or an address.** The table belongs to the instance, with no `edition_id`: the line outlives the edition it describes, is not purged (it holds no personal data) and does not go into the SQL export. The administrator reads it in Settings, Instance tab, *Retention journal* card: it is what you carry over to the [register](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
+Each operation of the task writes a line in `journal_conservation`: the **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`, and for a person's requests `EXPORT_PERSONNE`, `ANONYMISATION_PERSONNE`, `SUPPRESSION_PERSONNE`), the date, the **number of objects** deleted (in total and per table) and the edition's identifier. **Never a name or an address.** The table belongs to the instance, with no `edition_id`: the line outlives the edition it describes, is not purged (it holds no personal data) and does not go into the SQL export. The administrator reads it in Settings, Instance tab, *Retention journal* card: it is what you carry over to the [register](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
 
 ## What stays until you delete it
 
@@ -55,7 +55,7 @@ Variables absent, once a year, after the event:
 
 ### Erasure requested during an edition
 
-For a staff member of an edition that is **still active**, delete their record by hand, **then the copies before a wipe of their edition that still carry it**, that is all those taken before the record's deletion: list them with `GET /api/planning/sauvegardes-avant-vidage`, delete them one by one with `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (logged). The GDPR framing is in [the limits to record](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
+A person who asks to be erased, or to know what the application holds of them, is handled on the *A person's request* screen (*Administer*, for administrators only), whatever the edition's phase: the choice between anonymising and deleting is yours, after a preview, and the copies before a wipe that carry them are deleted with them. The copies of another record are listed with `GET /api/planning/sauvegardes-avant-vidage` and deleted one by one with `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (logged). The GDPR framing is in [the limits to record](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
 
 These copies are **never purged automatically** ([decision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)): one per wipe, unless the state is identical to the previous one, kept until the edition is deleted, which the purge therefore covers. Each weighs a few hundred kilobytes to a megabyte; deleting those no longer needed is an administrator's act, through the same route.
 

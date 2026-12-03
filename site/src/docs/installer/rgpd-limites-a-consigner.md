@@ -6,7 +6,7 @@ Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre q
 
 La durée annoncée est tenue par l'application dès que vous posez `EDITION_RETENTION` : chaque nuit, elle supprime en entier les éditions dont le dernier créneau est plus ancien que cette durée, par le chemin du bouton *Supprimer* de l'écran *Éditions* ([décision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), qui remplace la [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)). **Variable absente, rien n'est purgé** : une montée de version n'efface jamais une édition par surprise, et la carte *Prêt pour l'événement* le dit. Consignez la mesure telle qu'elle est : « purge automatique à `EDITION_RETENTION`, préavis de trente jours, tracée au [journal de conservation](conservation-des-donnees.md#le-journal-de-conservation) », ou, variable absente, « purge manuelle, à date fixe, tracée au [journal des purges](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ».
 
-Quatre limites restent à consigner : l'édition active n'est jamais purgée, quelles que soient ses dates ; une édition sans créneau n'a pas de date et ne l'est pas non plus ; la purge **ne prend pas de dump** avant de supprimer (le préavis de trente jours est fait pour archiver, voir [Purger et conserver les données](conservation-des-donnees.md)) ; l'effacement demandé par une personne sur une édition en cours reste un geste manuel.
+Trois limites restent à consigner : l'édition active n'est jamais purgée, quelles que soient ses dates ; une édition sans créneau n'a pas de date et ne l'est pas non plus ; la purge **ne prend pas de dump** avant de supprimer (le préavis de trente jours est fait pour archiver, voir [Purger et conserver les données](conservation-des-donnees.md)). Une personne qui demande à être effacée ne passe pas par la purge : l'écran *Demande d'une personne* la traite, quelle que soit la phase de l'édition.
 
 ## Les jetons d'accès dans les journaux du proxy
 
@@ -109,11 +109,26 @@ Avant chaque vidage (réinitialisation, import de scénario, restauration d'une 
 
 - **Conservation** : une copie par vidage (sauf état identique à la précédente), **aussi longtemps que l'édition**. La seule purge est la suppression de l'édition (cascade sur `edition_id`), donc la purge des éditions du [journal des purges](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) : consignez la durée de l'édition. Un administrateur peut en supprimer une (`DELETE /api/planning/sauvegardes-avant-vidage/{id}`, journalisé).
 - **Accès** : ni export SQL ni MCP ; seul un administrateur en liste, télécharge, restaure ou supprime une, par l'API. Le fichier téléchargé est un export complet, à garder comme la base. Téléchargement, restauration et suppression sont journalisés ; la simple liste (dates et origines, aucune donnée de personne) ne l'est pas.
-- **Limite** : une fiche supprimée reste dans les copies prises avant sa suppression, et en restaurer une la fait revenir.
+- **Limite** : la suppression d'une personne par l'écran *Demande d'une personne* supprime les copies qui la portent ; une fiche supprimée autrement reste dans les copies prises avant sa suppression, et en restaurer une la fait revenir.
 
 ## L'effacement demandé par un animateur
 
-Sur une édition encore active, il n'y a pas de procédure outillée : supprimez sa fiche à la main, **puis chaque copie avant vidage de son édition qui la porte** (`DELETE /api/planning/sauvegardes-avant-vidage/{id}` ; le plus simple est de supprimer toutes celles prises avant la suppression de la fiche). Une demande d'effacement ne se refuse pas au motif que l'événement n'est pas terminé.
+L'écran *Demande d'une personne* (*Administrer*) répond à une personne qui demande ce que l'application détient d'elle (article 15 du RGPD) ou à être effacée (article 17). Il est réservé aux administrateurs, refusé sur une instance de démonstration, ouvert quelle que soit la phase de l'édition — une demande d'effacement ne se refuse pas au motif que l'événement n'est pas terminé — et refusé seulement le temps d'un calcul qui tient l'une des éditions concernées ([décision 0146](repo:docs/decisions/0146-droits-d-une-personne-acces-et-effacement.md)).
+
+1. **Retrouver la personne** : par adresse ou par nom, dans toutes les éditions. Une personne a une fiche par édition, parfois sous deux adresses ou deux orthographes : la recherche propose, vous confirmez les fiches que la demande couvre.
+2. **Lire l'aperçu** : pour chaque fiche, les lignes que chaque issue toucherait, table par table, et ce qu'aucune ne peut toucher.
+3. **Consigner qui demande** : la personne ou son représentant légal (la demande d'un mineur peut venir de lui), et comment l'identité a été vérifiée, deux listes fermées, jamais un nom.
+4. **Choisir** : exporter, anonymiser ou supprimer. Ni l'anonymisation ni la suppression n'est choisie à votre place.
+
+| Issue | Ce qu'elle fait |
+| --- | --- |
+| Export | Un seul PDF lisible, toutes les fiches confirmées ensemble, toutes les tables qui portent la personne ; ni jeton, ni code d'accès, ni empreinte n'y sont imprimés |
+| Anonymisation | La fiche reste, avec ses heures et les statistiques d'équité, mais plus rien ne dit qui est la personne : nom et prénom remplacés par « Personne » et l'identifiant ; adresse, téléphone, jetons, contacts d'urgence, sessions, appareils et textes libres écrits par ou sur elle vidés. **La date de naissance est conservée** : elle décide du régime mineur ou majeur du planning |
+| Suppression | La fiche et tout ce qui la nomme disparaissent, et le plan reste cohérent : places vidées, verrous levés, personne retirée des versions du planning, des destinataires des publications et des listes de coéquipiers |
+
+Dans les deux cas, les copies avant vidage qui contiennent la personne sont **supprimées** : l'aperçu les liste avant. Trois limites sont à consigner, et l'aperçu les dit : les sauvegardes de nuit gardent la personne jusqu'à leur rotation (`BACKUP_RETENTION`) ; les papiers, archives et courriels déjà téléchargés ou envoyés sont hors de portée ; les textes libres de l'organisation (notes de siège, commentaires de relecture d'une journée, libellés de versions) ne sont pas rattachés à une personne et ne sont ni cherchés ni modifiés.
+
+Chaque export, anonymisation et suppression écrit **une ligne par édition** au [journal de conservation](conservation-des-donnees.md#le-journal-de-conservation) : la nature, la date, le nombre de lignes touchées par table, le compte qui a agi et les deux réponses de l'étape 3, jamais un nom ni une adresse.
 
 ## La duplication d'une édition
 

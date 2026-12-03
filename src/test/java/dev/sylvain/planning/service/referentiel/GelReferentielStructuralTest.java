@@ -511,6 +511,28 @@ class GelReferentielStructuralTest {
         return false;
     }
 
+    /**
+     * The requests of one person are open in every phase, and argued: an erasure request is not
+     * refused for an edition under computation, published or finished, since the law does not wait
+     * for the event to end (ADR 0146). They live in their own package, which writes the people's
+     * rows — their competences go with the fiche, as {@code AnimateurService#delete} lets them —
+     * and never a stand, a timeslot, a game category or a location.
+     */
+    @Test
+    void theRequestsOfOnePersonStayOpenInEveryPhase() throws IOException {
+        try (Stream<Path> files = Files.list(SOURCES.resolve("service/rgpd"))) {
+            for (Path file :
+                    files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                String source = Files.readString(file);
+                assertThat(source)
+                        .as(file.getFileName().toString())
+                        .doesNotContain("@RefusedWhileFrozen", "refuseIfFrozen", "GelReferentielService")
+                        .doesNotContainPattern(
+                                "(?i)(UPDATE|INSERT INTO|DELETE FROM)\\s+(stand|creneau|typologie|emplacement)\\b");
+            }
+        }
+    }
+
     /** A classification naming a method that no longer exists reads as a decision; it is stale. */
     @Test
     void theListsNameExistingMethods() {

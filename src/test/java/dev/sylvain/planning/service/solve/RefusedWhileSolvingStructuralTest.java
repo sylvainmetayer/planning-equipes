@@ -101,10 +101,16 @@ class RefusedWhileSolvingStructuralTest {
             + "|stateOf|view|refuseIfFrozen|hasValidations|states|reviewedDays|keptByColdStart).*");
 
     /** Method → why it keeps an explicit {@code refuseIfSolving} call rather than the annotation. */
-    private static final Map<String, String> IMPERATIVE = Map.ofEntries(Map.entry(
-            "PlanningPersistenceService#refuseIfSolving()",
-            "the guard itself, asked on its own by PlanningWhatIf#prepareSeating, where no interceptor"
-                    + " can run (see IMPERATIVE_ELSEWHERE)"));
+    private static final Map<String, String> IMPERATIVE = Map.ofEntries(
+            Map.entry(
+                    "PlanningPersistenceService#refuseIfSolving()",
+                    "the guard itself, asked on its own by PlanningWhatIf#prepareSeating, where no interceptor"
+                            + " can run (see IMPERATIVE_ELSEWHERE)"),
+            Map.entry(
+                    "PersonRequestGuard#refuseIfSolvingIn(Collection)",
+                    "a request of one person spans several editions and designates none: the annotation resolves"
+                            + " the one edition of the call, so the guard asks each edition itself, before anything"
+                            + " is written (ADR 0146)"));
 
     /**
      * The explicit calls outside the guarded services, as {@code Class#method},

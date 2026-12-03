@@ -42,6 +42,9 @@ public final class CatalogueActions {
     private static final String ANIMATEUR_MODIFIE = "ANIMATEUR_MODIFIE";
     private static final String ANIMATEUR_SUPPRIME = "ANIMATEUR_SUPPRIME";
     private static final String ANIMATEUR_JETON_REGENERE = "ANIMATEUR_JETON_REGENERE";
+    private static final String PERSONNE_EXPORTEE = "PERSONNE_EXPORTEE";
+    private static final String PERSONNE_ANONYMISEE = "PERSONNE_ANONYMISEE";
+    private static final String PERSONNE_SUPPRIMEE = "PERSONNE_SUPPRIMEE";
     private static final String ANIMATEURS_IMPORTES = "ANIMATEURS_IMPORTES";
     private static final String ANIMATEUR_COMPETENCES_GRILLE = "ANIMATEUR_COMPETENCES_GRILLE";
     private static final String ANIMATEURS_RELANCES = "ANIMATEURS_RELANCES";
@@ -264,6 +267,10 @@ public final class CatalogueActions {
         changesData(ANIMATEUR_MODIFIE, "Fiche animateur modifiée", Entite.ANIMATEUR);
         changesData(ANIMATEUR_SUPPRIME, "Animateur supprimé", Entite.ANIMATEUR);
         action(ANIMATEUR_JETON_REGENERE, "Lien d'espace régénéré", Entite.ANIMATEUR);
+        // The requests of one person (ADR 0146): the line names no fiche, the journal of conservation holds the counts.
+        export(PERSONNE_EXPORTEE, "Données d'une personne exportées à sa demande", Entite.ANIMATEUR);
+        changesData(PERSONNE_ANONYMISEE, "Personne anonymisée à sa demande", Entite.ANIMATEUR);
+        changesData(PERSONNE_SUPPRIMEE, "Personne effacée à sa demande", Entite.ANIMATEUR);
         changesData(ANIMATEURS_IMPORTES, "Animateurs importés depuis un fichier", Entite.ANIMATEUR);
         changesData(ANIMATEUR_COMPETENCES_GRILLE, "Grille des compétences enregistrée", Entite.ANIMATEUR);
         action(ANIMATEURS_RELANCES, "Animateurs relancés à la main", Entite.ANIMATEUR);
@@ -597,6 +604,9 @@ public final class CatalogueActions {
         route("AnimateurResource#updateAnimateur", ANIMATEUR_MODIFIE);
         route("AnimateurResource#deleteAnimateur", ANIMATEUR_SUPPRIME);
         route("AnimateurResource#regenerateAnimateurToken", ANIMATEUR_JETON_REGENERE);
+        route("PersonRequestResource#export", PERSONNE_EXPORTEE);
+        route("PersonRequestResource#anonymise", PERSONNE_ANONYMISEE);
+        route("PersonRequestResource#erase", PERSONNE_SUPPRIMEE);
         route("AnimateurResource#importCsvAnimateurs", ANIMATEURS_IMPORTES);
         route("AnimateurResource#saveCompetencesGrid", ANIMATEUR_COMPETENCES_GRILLE);
         route("AnimateurResource#relancer", ANIMATEURS_RELANCES);
@@ -921,6 +931,10 @@ public final class CatalogueActions {
                 "CompteTotpResource#begin",
                 "draws a secret and a QR code to show, keeps nothing: the activation that follows is the action");
         untracked("AnimateurResource#analyseCsvAnimateurs", ANALYSE_FICHIER);
+        untracked("PersonRequestResource#preview", "aperçu des deux issues d'une demande de personne, n'écrit rien");
+        untracked(
+                "PersonRequestResource#candidates",
+                "cherche des fiches par nom ou adresse, n écrit rien ; en POST pour que le nom ne soit jamais dans une adresse (journaux du proxy, historique du navigateur)");
         untracked("CompteResource#previewResponsables", "aperçu d'une liste de responsables, n'écrit rien");
         untracked(
                 "ResponsableResource#affichette",

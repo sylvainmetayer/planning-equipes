@@ -30,7 +30,7 @@ Before the first production release, even for free hosting, you sign with your c
 | Categories of data and people | The base of the [entry template](rgpd.md#remplir-une-entrée-du-registre), including **minors**: that word justifies the reinforced measures |
 | Processor's obligations | Act only on documented instruction, confidentiality of authorised persons, security measures, **no sub-processing without authorisation**: name in the document the components of the sub-processor list |
 | Fate of the data at the end of the contract | Return or deletion, **at the controller's choice**, to be settled explicitly. Return through the SQL export ([exports and archives](../comprendre/exports-et-archives.md)), deletion through the purge procedure of [`exploitation.md`](exploitation.md) |
-| Assistance | Help with data-subject requests, and **breach notification without delay**: copy the clause and the committed delay from [the breach procedure](rgpd-atteinte-aux-donnees.md) |
+| Assistance | Help with data-subject requests (the *A person's request* screen, [its procedure](rgpd-limites-a-consigner.md)), and **breach notification without delay**: copy the clause and the committed delay from [the breach procedure](rgpd-atteinte-aux-donnees.md) |
 | Audit | Making available the instance's register and the description of its hardening ([Expose the instance on the Internet](securite.md)) |
 
 Do not copy a generic DPA template: they are written for multi-client SaaS providers and promise what a lone integrator cannot keep (on-call duty, on-site audit, certified sub-processors), and an obligation signed but not kept is an enforceable commitment. Start from the CNIL's template for small organisations.
@@ -81,7 +81,7 @@ The base is **identical for every instance** (same application, same model, same
 
 ## Keep the purge and restore log
 
-The automatic purge writes its own journal ([retention journal](conservation-des-donnees.md#le-journal-de-conservation)): carry its lines over to the register. The manual procedure of [`exploitation.md`](exploitation.md) ends with "note the date and scope in the register": one line per operation, in the same document as the register.
+The automatic purge writes its own journal ([retention journal](conservation-des-donnees.md#le-journal-de-conservation)): carry its lines over to the register; the requests of a person (export, anonymisation, deletion) write a line per edition there too, with no name. The manual procedure of [`exploitation.md`](exploitation.md) ends with "note the date and scope in the register": one line per operation, in the same document as the register.
 
 | Column | Content |
 | --- | --- |

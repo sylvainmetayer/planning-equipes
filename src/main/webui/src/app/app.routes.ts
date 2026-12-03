@@ -161,6 +161,14 @@ const adminRoutes: Routes = [
     loadComponent: () => import('./pages/aide/aide-page').then((m) => m.AidePage),
   },
   {
+    // « Demande d'une personne »: access and erasure under GDPR (administrator only, the server refuses the rest).
+    path: 'demande-personne',
+    title: () => $localize`:@@route.demandePersonne:Demande d'une personne`,
+    data: { aide: 'ecran-demande-personne' },
+    loadComponent: () =>
+      import('./pages/demande-personne/demande-personne-page').then((m) => m.DemandePersonnePage),
+  },
+  {
     path: 'editions',
     title: () => $localize`:@@route.editions:Éditions`,
     data: { aide: 'ecran-editions' },

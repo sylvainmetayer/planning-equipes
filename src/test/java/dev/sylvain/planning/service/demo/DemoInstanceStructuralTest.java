@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.compte.CompteAccesService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.CompteTotpService;
 import dev.sylvain.planning.service.mcp.McpKeyService;
+import dev.sylvain.planning.service.rgpd.PersonRequestService;
 import dev.sylvain.planning.service.webhook.WebhookService;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -32,7 +33,8 @@ class DemoInstanceStructuralTest {
             McpKeyService.class,
             ApiKeyService.class,
             WebhookService.class,
-            BackupService.class);
+            BackupService.class,
+            PersonRequestService.class);
 
     /** Methods a demo instance keeps open, with the reason. */
     private static final Map<String, String> OPEN = Map.ofEntries(

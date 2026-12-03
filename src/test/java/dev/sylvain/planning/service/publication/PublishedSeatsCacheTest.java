@@ -130,9 +130,9 @@ class PublishedSeatsCacheTest {
     }
 
     /**
-     * The cache's one premise: a snapshot's content never changes once
-     * written. The only update of {@code version_plan} the backend makes is
-     * its score.
+     * The cache's one premise: a snapshot's content never changes once written. The only update of
+     * {@code version_plan} the backend makes is its score — and the erasure of a person, which takes
+     * them out of the seats and drops the cache entry of its edition (ADR 0146).
      */
     @Test
     void noStatementRewritesASnapshotsContent() throws IOException {
@@ -143,11 +143,20 @@ class PublishedSeatsCacheTest {
                     sources.filter(path -> path.toString().endsWith(".java")).toList()) {
                 Matcher matcher = update.matcher(Files.readString(source));
                 while (matcher.find()) {
-                    columns.add(matcher.group(1));
+                    String column = matcher.group(1).toLowerCase(java.util.Locale.ROOT);
+                    // The erasure's rewrite is argued, and answered by forgetSeats.
+                    boolean erasure = column.equals("contenu")
+                            && source.getFileName().toString().equals("PersonRequestRepository.java");
+                    if (!erasure) {
+                        columns.add(column);
+                    }
                 }
             }
         }
-        assertThat(columns).isNotEmpty().allMatch("score"::equalsIgnoreCase);
+        assertThat(columns).isNotEmpty().allMatch("score"::equals);
+        assertThat(Files.readString(
+                        Path.of("src/main/java/dev/sylvain/planning/service/rgpd/PersonRequestService.java")))
+                .contains(".forgetSeats(");
     }
 
     private static List<String> holders(PlanningEvenement plan) {

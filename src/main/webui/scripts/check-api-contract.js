@@ -49,6 +49,7 @@ const VERBES = {
   post: 'post',
   postPreservingHttpError: 'post',
   downloadPost: 'post',
+  downloadPostNamedByServer: 'post',
   postRaw: 'post',
   put: 'put',
   delete: 'delete',

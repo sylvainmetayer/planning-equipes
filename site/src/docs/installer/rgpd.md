@@ -26,7 +26,7 @@ Avant la première mise en production, même pour un hébergement gratuit, vous 
 | Catégories de données et de personnes | Le socle du [gabarit d'entrée](rgpd.md#remplir-une-entrée-du-registre), dont des **mineurs** : ce mot justifie les mesures renforcées |
 | Obligations du sous-traitant | N'agir que sur instruction documentée, confidentialité des personnes autorisées, mesures de sécurité, **pas de sous-traitance ultérieure sans autorisation** : nommez dans l'écrit les briques de la liste des sous-traitants ultérieurs |
 | Sort des données en fin de contrat | Restitution ou suppression, **au choix du responsable**, à trancher explicitement. Restitution par l'export SQL ([exports et archives](../comprendre/exports-et-archives.md)), suppression par la procédure de purge d'[`exploitation.md`](exploitation.md) |
-| Assistance | Aide aux demandes d'exercice de droits, et **notification d'atteinte sans délai** : la clause et le délai engagé se recopient de [la procédure d'atteinte](rgpd-atteinte-aux-donnees.md) |
+| Assistance | Aide aux demandes d'exercice de droits (l'écran *Demande d'une personne*, [sa procédure](rgpd-limites-a-consigner.md)), et **notification d'atteinte sans délai** : la clause et le délai engagé se recopient de [la procédure d'atteinte](rgpd-atteinte-aux-donnees.md) |
 | Audit | Mise à disposition du registre de l'instance et de la description de son durcissement ([Exposer l'instance sur Internet](securite.md)) |
 
 Ne recopiez pas un modèle de DPA générique : ils sont écrits pour des prestataires SaaS multi-clients et promettent ce qu'un intégrateur seul ne tient pas (astreinte, audit sur site, sous-traitants certifiés), et une obligation signée sans être tenue est un engagement opposable. Partez du modèle de la CNIL pour les petites structures.
@@ -77,7 +77,7 @@ Le socle est **identique pour toutes les instances** (même application, même m
 
 ## Tenir le journal des purges et des restaurations
 
-La purge automatique écrit elle-même son journal ([journal de conservation](conservation-des-donnees.md#le-journal-de-conservation)) : reportez-en les lignes au registre. La procédure manuelle d'[`exploitation.md`](exploitation.md), elle, se termine par « noter la date et le périmètre dans le registre » : une ligne par opération, dans le même document que le registre.
+La purge automatique écrit elle-même son journal ([journal de conservation](conservation-des-donnees.md#le-journal-de-conservation)) : reportez-en les lignes au registre ; les demandes d'une personne (export, anonymisation, suppression) y inscrivent aussi une ligne par édition, sans nom. La procédure manuelle d'[`exploitation.md`](exploitation.md), elle, se termine par « noter la date et le périmètre dans le registre » : une ligne par opération, dans le même document que le registre.
 
 | Colonne | Contenu |
 | --- | --- |
