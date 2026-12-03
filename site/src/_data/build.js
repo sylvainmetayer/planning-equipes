@@ -14,6 +14,17 @@ export default function build() {
   } catch {
     // no git: keep today
   }
+  // The last release tag, for softwareVersion; a clone without tags says nothing rather than guess
+  let version;
+  try {
+    const tag = execFileSync(GIT, ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (/^v\d+\.\d+\.\d+$/.test(tag)) version = tag.slice(1);
+  } catch {
+    // no tag: no version
+  }
   const env = process.env.ELEVENTY_ENV || 'production';
-  return { modified, env, analytics: env === 'production' };
+  return { modified, version, env, analytics: env === 'production' };
 }

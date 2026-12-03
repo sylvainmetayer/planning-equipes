@@ -27,6 +27,26 @@ test('every internal link and resource resolves', () => {
   }
 });
 
+test('every page names the application, and the home page says where to get it and whose its screenshots are', () => {
+  const graphOf = (f) => JSON.parse(read(f).match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1])['@graph'];
+  for (const page of pages.filter((p) => !p.endsWith('404.html'))) {
+    const graph = graphOf(page);
+    const about = graph.map((n) => n.about?.['@id']).find(Boolean);
+    assert.equal(about, `${ORIGIN}/#app`, `${page} : about`);
+    assert.ok(graph.some((n) => n['@id'] === about && n['@type'] === 'SoftwareApplication'), `${page} : #app`);
+  }
+  for (const home of ['index.html', 'en/index.html']) {
+    const app = graphOf(join(dist, home)).find((n) => n['@type'] === 'SoftwareApplication');
+    // The price is given after an exchange: no figure a search engine could quote as « free »
+    assert.equal(app.offers, undefined);
+    assert.match(app.softwareVersion ?? '0.0.0', /^\d+\.\d+\.\d+$/);
+    for (const url of [app.softwareHelp.url, ...app.screenshot.map((s) => s.contentUrl), app.screenshot[0].acquireLicensePage]) {
+      assert.ok(resolves(url.replace(ORIGIN, '')), `${home} : ${url}`);
+    }
+    assert.ok(app.screenshot.every((s) => s.license && s.creator), `${home} : screenshot rights`);
+  }
+});
+
 test('every page has one title, one h1, one canonical and a parsable JSON-LD', () => {
   for (const page of pages.filter((p) => !p.endsWith('404.html'))) {
     const html = read(page);
