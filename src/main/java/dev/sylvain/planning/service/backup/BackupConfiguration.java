@@ -37,6 +37,8 @@ public class BackupConfiguration {
     private final String cron;
     private final String zone;
     private final String pgDump;
+    private final String pgRestore;
+    private final int freeSpaceFactor;
     private final Duration timeout;
     private final Optional<BackupCipher> cipher;
 
@@ -47,6 +49,8 @@ public class BackupConfiguration {
             @ConfigProperty(name = "planning.backup.cron", defaultValue = "0 0 4 * * ?") String cron,
             @ConfigProperty(name = "planning.backup.zone", defaultValue = "Europe/Paris") String zone,
             @ConfigProperty(name = "planning.backup.pg-dump", defaultValue = "pg_dump") String pgDump,
+            @ConfigProperty(name = "planning.backup.pg-restore", defaultValue = "pg_restore") String pgRestore,
+            @ConfigProperty(name = "planning.backup.free-space-factor", defaultValue = "3") int freeSpaceFactor,
             @ConfigProperty(name = "planning.backup.timeout", defaultValue = "PT30M") Duration timeout,
             @ConfigProperty(name = "planning.backup.encryption-key") Optional<String> encryptionKey) {
         this.directory = directory;
@@ -54,6 +58,8 @@ public class BackupConfiguration {
         this.cron = cron;
         this.zone = zone;
         this.pgDump = pgDump;
+        this.pgRestore = pgRestore;
+        this.freeSpaceFactor = freeSpaceFactor;
         this.timeout = timeout;
         // Read here, not at the first dump: a key of the wrong length refuses the boot instead of
         // failing every night, and the value is never kept beyond the cipher.
@@ -66,6 +72,11 @@ public class BackupConfiguration {
     /** Fails the boot rather than let a nonsensical retention decide what gets deleted. */
     void validate(@Observes StartupEvent startup) {
         checkRetention(retention);
+        if (freeSpaceFactor < 0) {
+            throw new IllegalStateException(
+                    "planning.backup.free-space-factor (BACKUP_FREE_SPACE_FACTOR) must be 0 or more, found: "
+                            + freeSpaceFactor);
+        }
     }
 
     /** Said once: dumps hold minors' data, and without the key they are written as they come. */
@@ -112,6 +123,15 @@ public class BackupConfiguration {
 
     public String pgDumpCommand() {
         return pgDump;
+    }
+
+    public String pgRestoreCommand() {
+        return pgRestore;
+    }
+
+    /** Room wanted on the volume, in multiples of the last dump's size; {@code 0} turns the check off. */
+    public int freeSpaceFactor() {
+        return freeSpaceFactor;
     }
 
     public Duration timeout() {

@@ -40,6 +40,7 @@ public final class InstanceReadiness {
         MAIL_ADMIN("L'adresse d'administration (MAIL_ADMIN) est renseignée", "sauvegarde-et-restauration.md", false),
         PUBLIC_URL_HTTPS("L'adresse publique (PUBLIC_URL) est en https", "installation.md", false),
         BACKUP_RECENT("Une sauvegarde de nuit récente existe", "sauvegarde-et-restauration.md", false),
+        BACKUP_SPACE("Le volume de sauvegarde a assez d'espace libre", "sauvegarde-et-restauration.md", false),
         LEGAL_NOTICE("Les mentions légales sont complètes", "mentions-legales.md", true),
         WEBHOOKS("Aucun webhook n'est en échec", "appels-sortants.md", false),
         EDITION_ACTIVE("L'édition de l'événement est active", "envois-automatiques.md", false),

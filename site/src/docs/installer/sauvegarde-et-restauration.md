@@ -19,6 +19,9 @@ L'application dumpe la base **toute seule, chaque nuit à 4 h**, dès que `BACKU
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel « 4 h » se lit et le fichier est nommé, indépendant de `TZ` |
 | `BACKUP_CRON` | `0 0 4 * * ?` | La planification elle-même, si 4 h ne convient pas : **six champs**, secondes en tête (syntaxe Quarkus, `0 46 9 * * ?` pour 9 h 46), lus dans `BACKUP_TIMEZONE` |
 | `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé de chiffrement des dumps, **dédiée** (jamais `INSTANCE_SECRET_KEY`) : 32 octets en base64, `openssl rand -base64 32`. Posée, chaque dump est chiffré avant d'atteindre le disque ; vide, il est écrit en clair et le démarrage le signale. Mal formée, **le démarrage est refusé** |
+| `BACKUP_FREE_SPACE_FACTOR` | `3` | Place libre exigée sur le volume, en multiples de la taille du dernier dump. En dessous, la sauvegarde compte comme **un échec** (alerte, état visible) alors que le dump est écrit. `0` désactive le contrôle |
+
+Après chaque dump, l'application le **relit en entier** avec `pg_restore` (binaire `PG_RESTORE`), sans toucher à la base ; un dump chiffré est déchiffré pour l'occasion, ce qui prouve aussi qu'il est complet. Un dump illisible ou tronqué **fait échouer la sauvegarde**, avec un message qui le dit : il est écarté, et il ne chasse aucune bonne copie de la rotation. Si la relecture elle-même est impossible (`pg_restore` introuvable, délai dépassé), la sauvegarde échoue aussi mais le dump est **gardé**, et rien n'est supprimé cette nuit-là. L'espace libre du volume figure dans la carte *Prêt pour l'événement*.
 
 > Une variable changée dans `.env.prod` n'est lue qu'à la **création** du conteneur : `docker compose restart` ne la relit pas, faites `docker compose up -d --force-recreate app`.
 

@@ -23,6 +23,9 @@ The application dumps the database **by itself, every night at 4 am**, as soon a
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Time zone in which "4 am" is read and the file is named, independent of `TZ` |
 | `BACKUP_CRON` | `0 0 4 * * ?` | The schedule itself, if 4 am does not suit: **six fields**, seconds first (Quarkus syntax, `0 46 9 * * ?` for 9:46 am), read in `BACKUP_TIMEZONE` |
 | `BACKUP_ENCRYPTION_KEY` | *(empty)* | Encryption key of the dumps, **dedicated** (never `INSTANCE_SECRET_KEY`): 32 bytes in base64, `openssl rand -base64 32`. Set, every dump is encrypted before it reaches the disk; empty, it is written in clear and startup says so. Malformed, **startup is refused** |
+| `BACKUP_FREE_SPACE_FACTOR` | `3` | Free space required on the volume, in multiples of the last dump's size. Below it, the backup counts as **a failure** (alert, visible state) even though the dump is written. `0` turns the check off |
+
+After each dump, the application **reads it back in full** with `pg_restore` (binary `PG_RESTORE`), without touching the database; an encrypted dump is decrypted for the purpose, which also proves it is complete. An unreadable or truncated dump **fails the backup**, with a message saying so: it is discarded, and it pushes no good copy out of the rotation. If the read-back itself is impossible (`pg_restore` not found, time exceeded), the backup also fails but the dump is **kept**, and nothing is deleted that night. The volume's free space appears in the *Ready for the event* card.
 
 > A variable changed in `.env.prod` is only read when the container is **created**: `docker compose restart` does not reread it, run `docker compose up -d --force-recreate app`.
 

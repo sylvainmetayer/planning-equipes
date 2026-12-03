@@ -102,6 +102,8 @@ public class InstanceHealthService {
             case PUBLIC_URL_HTTPS -> InstanceReadiness.state(InstanceReadiness.httpsUrl(publicUrl));
             case BACKUP_RECENT ->
                 InstanceReadiness.state(InstanceReadiness.backupRecent(backups.lastConfiguredRun(), Instant.now()));
+            case BACKUP_SPACE ->
+                backups.freeSpaceSufficient().map(InstanceReadiness::state).orElse(State.NOT_APPLICABLE);
             case LEGAL_NOTICE -> InstanceReadiness.state(legalNotice.complete());
             case WEBHOOKS ->
                 webhookList.isEmpty()

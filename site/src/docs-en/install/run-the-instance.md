@@ -20,6 +20,7 @@ The *Ready for the event* card, in *Settings*, *Instance* tab (administrator onl
 | The event's edition is active | the card, or the *Editions* page: without it, no reminder goes out | [Tune the automatic sends](envois-automatiques.md) |
 | The plan is published | the card: the day-before reminder reads the published plan, never the working plan | [Tune the automatic sends](envois-automatiques.md) |
 | A recent nightly backup exists | the card: a successful backup less than 36 hours old | [Back up and restore](sauvegarde-et-restauration.md) |
+| The backup volume has enough free space | the card: room for `BACKUP_FREE_SPACE_FACTOR` dumps like the last one | [Back up and restore](sauvegarde-et-restauration.md) |
 | You have already done a trial restore | `scripts/restaurer.sh --essai` | [Back up and restore](sauvegarde-et-restauration.md#3-restaurer) |
 | An external probe watches `/q/health/ready` | the application cannot report its own absence | [Monitoring the instance](surveillance.md) |
 | Error tracking is connected | `SENTRY_DSN` filled in | [Connect error tracking](observabilite.md) |

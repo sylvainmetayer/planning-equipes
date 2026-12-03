@@ -182,6 +182,8 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `BACKUP_ENCRYPTION_KEY` | *(vide)* | Clé **dédiée** de chiffrement des sauvegardes (32 octets en base64, `openssl rand -base64 32`), distincte de `INSTANCE_SECRET_KEY`. Posée, chaque dump est chiffré avant d'atteindre le disque (`.dump.enc`) ; vide, il est écrit en clair, avec un avertissement au démarrage ; mal formée, démarrage refusé. **Clé perdue, sauvegardes chiffrées perdues** : voir [sauvegarder et restaurer](sauvegarde-et-restauration.md#chiffrer-les-sauvegardes) |
 | `BACKUP_TIMEZONE` | `Europe/Paris` | Fuseau dans lequel se lit cet horaire |
 | `PG_DUMP` | `pg_dump` | Binaire `pg_dump` à lancer |
+| `PG_RESTORE` | `pg_restore` | Binaire `pg_restore` qui relit chaque dump après son écriture |
+| `BACKUP_FREE_SPACE_FACTOR` | `3` | Place libre exigée sur le volume des sauvegardes, en multiples de la taille du dernier dump (`3` : la place de trois dumps de plus) ; en dessous, la sauvegarde compte comme un échec. `0` désactive le contrôle ; négatif, démarrage refusé |
 | `BACKUP_TIMEOUT` | `PT30M` | Temps accordé à un dump |
 | `JOURNAL_RETENTION` | `P90D` | Durée de conservation de l'historique des actions, du journal des connexions et du résultat des mails envoyés aux animateurs |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Rythme du réveil des envois de nuit (rappels, relances) |

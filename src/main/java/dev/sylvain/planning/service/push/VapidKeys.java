@@ -109,10 +109,10 @@ public class VapidKeys {
             // Sign and verify: the only way to know the scalar belongs to the point.
             byte[] probe = "vapid".getBytes(StandardCharsets.US_ASCII);
             byte[] raw = WebPushCrypto.signEs256(probe, signing);
-            Signature verifier = Signature.getInstance("SHA256withECDSA");
-            verifier.initVerify(WebPushCrypto.publicKeyFromPoint(point));
-            verifier.update(probe);
-            if (!verifier.verify(WebPushCrypto.rawToDer(raw))) {
+            Signature checker = Signature.getInstance("SHA256withECDSA");
+            checker.initVerify(WebPushCrypto.publicKeyFromPoint(point));
+            checker.update(probe);
+            if (!checker.verify(WebPushCrypto.rawToDer(raw))) {
                 throw new IllegalArgumentException("the private key does not match the public key");
             }
             return Optional.of(new Pair(signing, point));

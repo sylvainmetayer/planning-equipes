@@ -110,6 +110,8 @@ export class InstanceSanteCard implements OnInit {
         return $localize`:@@parametres.sante.urlPublique:L'adresse publique (PUBLIC_URL) est en https`;
       case 'BACKUP_RECENT':
         return $localize`:@@parametres.sante.sauvegarde:Une sauvegarde de nuit récente existe`;
+      case 'BACKUP_SPACE':
+        return $localize`:@@parametres.sante.sauvegardeEspace:Le volume de sauvegarde a assez d'espace libre`;
       case 'LEGAL_NOTICE':
         return $localize`:@@parametres.sante.mentions:Les mentions légales sont complètes`;
       case 'WEBHOOKS':
