@@ -5,7 +5,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 ## System
 - Genre: editorial
 - Theme: custom (by request). Idea: the site is the rulebook of a modern board game whose game is the event's staff rota.
-- Shape of the first page: Rulebook. The cover (head, the real planning capture, a rule card laid on its corner), then the chapters in sentence case: what's in the box (the screens), the golden rule (the Labour Code), setting up (the solver), what each team member gets, how a day plays out, questions, starting a game (the quote).
+- Shape of the first page: Rulebook. The cover (head, the real planning capture, a rule card laid on its corner), then the chapters in sentence case: what's in the box (the screens), the golden rule (the Labour Code), setting up (the solver), what each team member gets, how a day plays out, what's in the box and what is not (three text cards), which kind of event, questions, starting a game (the quote).
 - Axes: light/grotesk-sans/chromatic-green · posture: full-palette, four player colours used as markers, never as fills
 - Answer pages: a banner (the question, its answer, the quote button), chapters as rows, the quote band, related questions
 - Dark mode: derived in `tokens.css` under `prefers-color-scheme: dark`, never inverted
