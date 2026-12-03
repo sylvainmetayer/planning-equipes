@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.espace;
 
 import dev.sylvain.planning.config.SimulatedClockPermission;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -191,12 +191,12 @@ public class JourJClock {
         if (!permission.isGranted()) {
             return Horloge.REELLE;
         }
-        // Not prepareScoped: this table carries no edition_id — it describes the
+        // Not scope.prepare: this table carries no edition_id — it describes the
         // server's clock, not an event.
         return scope.read("Failed to read the mocked date", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "SELECT date_du_jour, heure_du_jour FROM horloge_jour_j WHERE id = ?")) {
-                ps.setInt(1, LIGNE_UNIQUE);
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "SELECT date_du_jour, heure_du_jour FROM horloge_jour_j WHERE id = ?")) {
+                ps.setInt(LIGNE_UNIQUE);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()
                             ? new Horloge(
@@ -228,13 +228,13 @@ public class JourJClock {
                     + " » se lirait sur la date de la machine, qui change à minuit.");
         }
         scope.write("Failed to save the mocked date", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     INSERT INTO horloge_jour_j (id, date_du_jour, heure_du_jour) VALUES (?, ?, ?)
                     ON CONFLICT (id) DO UPDATE
                     SET date_du_jour = EXCLUDED.date_du_jour, heure_du_jour = EXCLUDED.heure_du_jour""")) {
-                ps.setInt(1, LIGNE_UNIQUE);
-                ps.setObject(2, date);
-                ps.setObject(3, heure);
+                ps.setInt(LIGNE_UNIQUE);
+                ps.setObject(date);
+                ps.setObject(heure);
                 ps.executeUpdate();
             }
         });

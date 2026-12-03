@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.responsable;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -24,7 +24,7 @@ public class ReglageResponsableRepository {
     public ReglagesResponsables get() {
         return scope.read("Failed to load the responsable settings", connection -> {
             ReglageNoms parDefaut = ReglageNoms.HORAIRES_SEULS;
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT noms_visibles, ouverture_le FROM reglage_noms_responsable WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
@@ -33,7 +33,7 @@ public class ReglageResponsableRepository {
                 }
             }
             Map<String, ReglageNoms> parStand = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT stand_id, noms_visibles, ouverture_le FROM reglage_noms_stand "
                                     + "WHERE edition_id = ? ORDER BY stand_id");
@@ -59,13 +59,13 @@ public class ReglageResponsableRepository {
      */
     public void replace(ReglagesResponsables reglages) {
         scope.write("Failed to save the responsable settings", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, UPSERT_DEFAULT)) {
-                bind(ps, 2, reglages.parDefaut());
+            try (BoundStatement ps = scope.prepare(connection, UPSERT_DEFAULT)) {
+                bind(ps, reglages.parDefaut());
                 ps.executeUpdate();
             }
-            try (PreparedStatement delete = scope.prepareScoped(
+            try (BoundStatement delete = scope.prepare(
                             connection, "DELETE FROM reglage_noms_stand WHERE edition_id = ? AND stand_id = ?");
-                    PreparedStatement upsert = scope.prepareScoped(connection, """
+                    BoundStatement upsert = scope.prepare(connection, """
                             INSERT INTO reglage_noms_stand (edition_id, stand_id, noms_visibles, ouverture_le)
                             VALUES (?, ?, ?, ?)
                             ON CONFLICT (edition_id, stand_id)
@@ -73,11 +73,11 @@ public class ReglageResponsableRepository {
                             ouverture_le = EXCLUDED.ouverture_le""")) {
                 for (var exception : reglages.parStand().entrySet()) {
                     if (exception.getValue() == null) {
-                        delete.setString(2, exception.getKey());
+                        delete.setString(exception.getKey());
                         delete.executeUpdate();
                     } else {
-                        upsert.setString(2, exception.getKey());
-                        bind(upsert, 3, exception.getValue());
+                        upsert.setString(exception.getKey());
+                        bind(upsert, exception.getValue());
                         upsert.executeUpdate();
                     }
                 }
@@ -90,10 +90,10 @@ public class ReglageResponsableRepository {
         return new ReglageNoms(rs.getBoolean("noms_visibles"), ouverture == null ? null : ouverture.toInstant());
     }
 
-    private static void bind(PreparedStatement ps, int index, ReglageNoms reglage) throws java.sql.SQLException {
-        ps.setBoolean(index, reglage.nomsVisibles());
+    private static void bind(BoundStatement ps, ReglageNoms reglage) throws java.sql.SQLException {
+        ps.setBoolean(reglage.nomsVisibles());
         // The date means nothing while names are off: not kept, so a later « on » never inherits a stale one.
         Instant ouverture = reglage.nomsVisibles() ? reglage.ouvertureLe() : null;
-        ps.setTimestamp(index + 1, ouverture == null ? null : Timestamp.from(ouverture));
+        ps.setTimestamp(ouverture == null ? null : Timestamp.from(ouverture));
     }
 }

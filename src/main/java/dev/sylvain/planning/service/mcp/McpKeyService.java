@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.mcp;
 
 import dev.sylvain.planning.config.ConfigMcp;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.demo.RefusedOnDemoInstance;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -10,7 +11,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -189,10 +189,10 @@ public class McpKeyService {
     /** Retires every key in force: the generated ones, and the configured one on the first generation. */
     private Optional<Instant> retire(Connection connection, Instant limit) throws SQLException {
         Optional<Instant> expiry = Optional.empty();
-        try (PreparedStatement ps = connection.prepareStatement(
-                "UPDATE mcp_cle SET expire_le = ? WHERE expire_le IS NULL OR expire_le > ?")) {
-            ps.setTimestamp(1, Timestamp.from(limit));
-            ps.setTimestamp(2, Timestamp.from(limit));
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection, "UPDATE mcp_cle SET expire_le = ? WHERE expire_le IS NULL OR expire_le > ?")) {
+            ps.setTimestamp(Timestamp.from(limit));
+            ps.setTimestamp(Timestamp.from(limit));
             if (ps.executeUpdate() > 0) {
                 expiry = Optional.of(limit);
             }
@@ -206,8 +206,8 @@ public class McpKeyService {
     }
 
     private static boolean anyGenerated(Connection connection) throws SQLException {
-        try (PreparedStatement ps =
-                        connection.prepareStatement("SELECT 1 FROM mcp_cle WHERE origine = 'GENEREE' LIMIT 1");
+        try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "SELECT 1 FROM mcp_cle WHERE origine = 'GENEREE' LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next();
         }
@@ -215,14 +215,14 @@ public class McpKeyService {
 
     private static void insert(Connection connection, String origin, String fingerprint, Instant now, Instant expiry)
             throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO mcp_cle (id, origine, empreinte, cree_le, expire_le) VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (empreinte) DO UPDATE SET expire_le = EXCLUDED.expire_le""")) {
-            ps.setString(1, UUID.randomUUID().toString());
-            ps.setString(2, origin);
-            ps.setString(3, fingerprint);
-            ps.setTimestamp(4, Timestamp.from(now));
-            ps.setTimestamp(5, expiry == null ? null : Timestamp.from(expiry));
+            ps.setString(UUID.randomUUID().toString());
+            ps.setString(origin);
+            ps.setString(fingerprint);
+            ps.setTimestamp(Timestamp.from(now));
+            ps.setTimestamp(expiry == null ? null : Timestamp.from(expiry));
             ps.executeUpdate();
         }
     }
@@ -249,8 +249,8 @@ public class McpKeyService {
         Map<String, Row> rows = new HashMap<>();
         boolean anyGenerated = false;
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps =
-                        connection.prepareStatement("SELECT origine, empreinte, cree_le, expire_le FROM mcp_cle");
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "SELECT origine, empreinte, cree_le, expire_le FROM mcp_cle");
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Timestamp expiry = rs.getTimestamp("expire_le");

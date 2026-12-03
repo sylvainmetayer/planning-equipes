@@ -3,10 +3,10 @@ package dev.sylvain.planning.service.espace;
 import dev.sylvain.planning.domain.DemandeCoequipier;
 import dev.sylvain.planning.domain.NatureCoequipier;
 import dev.sylvain.planning.domain.StatutDemandeCoequipier;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -64,15 +64,15 @@ public class TeammateDeclarationRepository {
     /** Replaces the animateur's pending demand of that nature with {@code demande}. */
     public void replacePending(DemandeCoequipier demande) {
         scope.write("Failed to store the teammates of animateur " + demande.animateurId(), connection -> {
-            try (PreparedStatement upsert = scope.prepareScoped(connection, UPSERT_SQL)) {
-                upsert.setString(2, demande.id());
-                upsert.setString(3, demande.animateurId());
-                upsert.setString(4, demande.nature().name());
-                upsert.setString(5, String.join("\n", demande.coequipiers()));
-                upsert.setString(6, demande.statut().name());
-                upsert.setString(7, demande.contrainteId());
-                upsert.setTimestamp(8, Timestamp.from(demande.creeLe()));
-                upsert.setTimestamp(9, demande.decideLe() == null ? null : Timestamp.from(demande.decideLe()));
+            try (BoundStatement upsert = scope.prepare(connection, UPSERT_SQL)) {
+                upsert.setString(demande.id());
+                upsert.setString(demande.animateurId());
+                upsert.setString(demande.nature().name());
+                upsert.setString(String.join("\n", demande.coequipiers()));
+                upsert.setString(demande.statut().name());
+                upsert.setString(demande.contrainteId());
+                upsert.setTimestamp(Timestamp.from(demande.creeLe()));
+                upsert.setTimestamp(demande.decideLe() == null ? null : Timestamp.from(demande.decideLe()));
                 upsert.executeUpdate();
             }
         });
@@ -81,12 +81,12 @@ public class TeammateDeclarationRepository {
     /** Withdraws the animateur's pending demand of that nature, when a new request names nobody. */
     public void deletePending(String animateurId, NatureCoequipier nature) {
         scope.write("Failed to withdraw the teammates of animateur " + animateurId, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "DELETE FROM declaration_coequipier WHERE edition_id = ? AND animateur_id = ? AND nature = ? "
                             + "AND statut = 'EN_ATTENTE'")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, nature.name());
+                ps.setString(animateurId);
+                ps.setString(nature.name());
                 ps.executeUpdate();
             }
         });
@@ -99,16 +99,16 @@ public class TeammateDeclarationRepository {
      */
     public int validate(String id, String contrainteId, Timestamp decideLe) {
         return scope.writeAndReturn("Failed to record the validation of teammates " + id, connection -> {
-            // Not prepareScoped: the SET clause claims the first placeholders,
+            // Not scope.prepare: the SET clause claims the first placeholders,
             // so the edition_id predicate is bound explicitly.
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE declaration_coequipier
                     SET statut = 'VALIDEE', contrainte_id = ?, decide_le = ?
                     WHERE edition_id = ? AND id = ? AND statut = 'EN_ATTENTE'""")) {
-                ps.setString(1, contrainteId);
-                ps.setTimestamp(2, decideLe);
-                ps.setString(3, scope.editionId());
-                ps.setString(4, id);
+                ps.setString(contrainteId);
+                ps.setTimestamp(decideLe);
+                ps.setString(scope.editionId());
+                ps.setString(id);
                 return ps.executeUpdate();
             }
         });
@@ -122,10 +122,10 @@ public class TeammateDeclarationRepository {
      */
     public int deletePendingById(String id) {
         return scope.writeAndReturn("Failed to delete the teammates " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "DELETE FROM declaration_coequipier WHERE edition_id = ? AND id = ? AND statut = 'EN_ATTENTE'")) {
-                ps.setString(2, id);
+                ps.setString(id);
                 return ps.executeUpdate();
             }
         });
@@ -147,19 +147,19 @@ public class TeammateDeclarationRepository {
     public int cancelGroup(String contrainteId) {
         return scope.writeAndReturn("Failed to cancel the grouped arrival " + contrainteId, connection -> {
             int annulees;
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "DELETE FROM declaration_coequipier WHERE edition_id = ? AND contrainte_id = ? "
                             + "AND statut = 'VALIDEE'")) {
-                ps.setString(2, contrainteId);
+                ps.setString(contrainteId);
                 annulees = ps.executeUpdate();
             }
             if (annulees == 0) {
                 return 0;
             }
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM contrainte_ad_hoc WHERE edition_id = ? AND id = ?")) {
-                ps.setString(2, contrainteId);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM contrainte_ad_hoc WHERE edition_id = ? AND id = ?")) {
+                ps.setString(contrainteId);
                 if (ps.executeUpdate() == 0) {
                     // The exception went first: the demands stay as they were.
                     connection.rollback();
@@ -177,9 +177,9 @@ public class TeammateDeclarationRepository {
                 + " ORDER BY cree_le DESC, id";
         return scope.read("Failed to list the declared teammates", connection -> {
             List<DemandeCoequipier> demandes = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
                 if (parametre != null) {
-                    ps.setString(2, parametre);
+                    ps.setString(parametre);
                 }
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 try (ResultSet rs = ps.executeQuery()) {

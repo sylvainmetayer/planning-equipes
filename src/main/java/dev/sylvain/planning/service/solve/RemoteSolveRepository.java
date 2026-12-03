@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.solve;
 
+import dev.sylvain.planning.service.BoundStatement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -40,9 +40,9 @@ public class RemoteSolveRepository {
 
     Optional<PendingSolve> findPending(String jobId) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
-                        "SELECT solve_id, identifiants FROM resolution_distante WHERE job_id = ?")) {
-            statement.setString(1, jobId);
+                BoundStatement statement = BoundStatement.prepare(
+                        connection, "SELECT solve_id, identifiants FROM resolution_distante WHERE job_id = ?")) {
+            statement.setString(jobId);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next()
                         ? Optional.of(new PendingSolve(rows.getString("solve_id"), rows.getString("identifiants")))
@@ -59,9 +59,9 @@ public class RemoteSolveRepository {
 
     private void update(String sql, Object... values) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-            for (int i = 0; i < values.length; i++) {
-                statement.setObject(i + 1, values[i]);
+                BoundStatement statement = BoundStatement.prepare(connection, sql)) {
+            for (Object value : values) {
+                statement.setObject(value);
             }
             statement.executeUpdate();
         } catch (SQLException e) {

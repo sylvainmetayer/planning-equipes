@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.notification;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -158,17 +158,17 @@ public class JournalNotificationsRepository {
      */
     public boolean claim(Type type, String cle, String animateurId, String libelle, Severite severite) {
         return scope.writeAndReturn("Failed to record a scheduled notification", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO notification_planifiee (edition_id, type, cle, declenche_le, libelle,
                     severite, animateur_id)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (edition_id, type, cle) DO NOTHING""")) {
-                ps.setString(2, type.name());
-                ps.setString(3, cle);
-                ps.setTimestamp(4, Timestamp.from(Instant.now()));
-                ps.setString(5, libelle);
-                ps.setString(6, severite == null ? null : severite.name());
-                ps.setString(7, animateurId);
+                ps.setString(type.name());
+                ps.setString(cle);
+                ps.setTimestamp(Timestamp.from(Instant.now()));
+                ps.setString(libelle);
+                ps.setString(severite == null ? null : severite.name());
+                ps.setString(animateurId);
                 return ps.executeUpdate() == 1;
             }
         });
@@ -189,10 +189,10 @@ public class JournalNotificationsRepository {
      */
     public void release(Type type, String cle) {
         scope.write("Failed to release a scheduled notification", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "DELETE FROM notification_planifiee WHERE edition_id = ? AND type = ? AND cle = ?")) {
-                ps.setString(2, type.name());
-                ps.setString(3, cle);
+                ps.setString(type.name());
+                ps.setString(cle);
                 ps.executeUpdate();
             }
         });
@@ -222,8 +222,8 @@ public class JournalNotificationsRepository {
                     WHERE rang <= ?
                     ORDER BY declenche_le DESC""";
         return scope.read("Failed to load the scheduled notification alerts", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setInt(2, limite);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setInt(limite);
                 try (ResultSet rs = ps.executeQuery()) {
                     List<Alerte> alertes = new ArrayList<>();
                     while (rs.next()) {
@@ -258,8 +258,8 @@ public class JournalNotificationsRepository {
                 WHERE edition_id = ? AND type = ? AND animateur_id IS NOT NULL
                 GROUP BY animateur_id""";
         return scope.read("Failed to load the scheduled notifications per animateur", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, type.name());
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(type.name());
                 try (ResultSet rs = ps.executeQuery()) {
                     Map<String, Instant> derniers = new HashMap<>();
                     while (rs.next()) {

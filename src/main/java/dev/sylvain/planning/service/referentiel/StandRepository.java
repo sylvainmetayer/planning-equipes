@@ -9,6 +9,7 @@ import dev.sylvain.planning.domain.NiveauEffort;
 import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.TypeJoursHoraire;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.NaturalOrder;
@@ -17,7 +18,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Array;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.DayOfWeek;
@@ -72,7 +72,7 @@ public class StandRepository {
     public List<Stand> listStands() {
         Map<String, Stand> byId = new LinkedHashMap<>();
         try (Connection connection = dataSource.getConnection()) {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT s.id, s.code, s.nom, s.effectif_min, s.effectif_max, s.reserve_majeurs,
                     s.premium, s.niveau_effort, s.modifie_le, e.id AS emplacement_id, e.code AS emplacement_code,
                     e.nom AS emplacement_nom,
@@ -107,7 +107,7 @@ public class StandRepository {
                     byId.put(stand.getId(), stand);
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection, "SELECT stand_id, typologie FROM stand_typologie WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -117,7 +117,7 @@ public class StandRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, stand_id, date_indisponibilite, heure_debut, heure_fin, motif, depliee, consigne
                     FROM stand_indisponibilite
                     WHERE edition_id = ?
@@ -138,7 +138,7 @@ public class StandRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, stand_id, date_ouverture, heure_debut, heure_fin, motif, effectif, depliee, consigne
                     FROM stand_ouverture
                     WHERE edition_id = ?
@@ -172,8 +172,7 @@ public class StandRepository {
 
     /** True when some stand of the edition holds a model: the cheap test before any unfolding. */
     boolean hasModels(Connection connection) throws SQLException {
-        try (PreparedStatement ps =
-                        scope.prepareScoped(connection, "SELECT 1 FROM stand_horaire WHERE edition_id = ? LIMIT 1");
+        try (BoundStatement ps = scope.prepare(connection, "SELECT 1 FROM stand_horaire WHERE edition_id = ? LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next();
         }
@@ -190,13 +189,13 @@ public class StandRepository {
             return;
         }
         Map<String, List<PlageStand>> declared = new LinkedHashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT stand_id, date_ouverture AS jour FROM stand_ouverture WHERE edition_id = ?");
                 ResultSet rs = ps.executeQuery()) {
             collectDeclaredDays(rs, declared);
         }
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT stand_id, date_indisponibilite AS jour FROM stand_indisponibilite WHERE edition_id = ?");
                 ResultSet rs = ps.executeQuery()) {
@@ -236,7 +235,7 @@ public class StandRepository {
      */
     Map<String, List<Regle>> loadHoraires(Connection connection) throws SQLException {
         Map<Long, List<FenetreHoraire>> fenetres = new LinkedHashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 SELECT horaire_id, heure_debut, heure_fin, effectif
                 FROM stand_horaire_fenetre
                 WHERE edition_id = ?
@@ -251,7 +250,7 @@ public class StandRepository {
             }
         }
         Map<String, List<Regle>> parStand = new LinkedHashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 SELECT id, stand_id, mode, type_jours, jours_semaine, date_debut, date_fin, dates::text[] AS dates, motif
                 FROM stand_horaire
                 WHERE edition_id = ?
@@ -339,9 +338,8 @@ public class StandRepository {
         if (code == null || code.isBlank()) {
             return null;
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "SELECT id FROM stand WHERE edition_id = ? AND code = ?")) {
-            ps.setString(2, code);
+        try (BoundStatement ps = scope.prepare(connection, "SELECT id FROM stand WHERE edition_id = ? AND code = ?")) {
+            ps.setString(code);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("id") : null;
             }
@@ -408,14 +406,13 @@ public class StandRepository {
      */
     public void deleteStand(String id) {
         scope.write("Failed to delete stand " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "DELETE FROM poste_affectation WHERE edition_id = ? AND stand_id = ?")) {
-                ps.setString(2, id);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM poste_affectation WHERE edition_id = ? AND stand_id = ?")) {
+                ps.setString(id);
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM stand WHERE edition_id = ? AND id = ?")) {
-                ps.setString(2, id);
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM stand WHERE edition_id = ? AND id = ?")) {
+                ps.setString(id);
                 ps.executeUpdate();
             }
         });
@@ -426,7 +423,7 @@ public class StandRepository {
     }
 
     void upsertStand(Connection connection, Stand stand, boolean failIfPresent) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO stand (edition_id, id, code, nom, effectif_min, effectif_max,
                 reserve_majeurs, premium, emplacement_id, niveau_effort)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -441,48 +438,47 @@ public class StandRepository {
                      OR date_trunc('milliseconds', stand.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""")) {
-            ps.setString(2, stand.getId());
-            ps.setString(3, stand.getCode());
-            ps.setString(4, stand.getNom());
-            ps.setInt(5, stand.getEffectifMin());
-            ps.setInt(6, stand.getEffectifMax());
-            ps.setBoolean(7, stand.isReserveMajeurs());
-            ps.setBoolean(8, stand.isPremium());
-            ps.setString(
-                    9, stand.getEmplacement() != null ? stand.getEmplacement().getId() : null);
-            ps.setString(10, stand.getNiveauEffort().name());
-            WriteStamp.bindPrecondition(ps, 11, !failIfPresent, stand.getModifieLe());
+            ps.setString(stand.getId());
+            ps.setString(stand.getCode());
+            ps.setString(stand.getNom());
+            ps.setInt(stand.getEffectifMin());
+            ps.setInt(stand.getEffectifMax());
+            ps.setBoolean(stand.isReserveMajeurs());
+            ps.setBoolean(stand.isPremium());
+            ps.setString(stand.getEmplacement() != null ? stand.getEmplacement().getId() : null);
+            ps.setString(stand.getNiveauEffort().name());
+            WriteStamp.bindPrecondition(ps, !failIfPresent, stand.getModifieLe());
             Instant ecrit = WriteStamp.writtenOrRefused(ps);
             if (ecrit == null) {
                 staleWrites.refuse(failIfPresent, "stand", stand.getId());
             }
             stand.setModifieLe(ecrit);
         }
-        try (PreparedStatement del =
-                scope.prepareScoped(connection, "DELETE FROM stand_typologie WHERE edition_id = ? AND stand_id = ?")) {
-            del.setString(2, stand.getId());
+        try (BoundStatement del =
+                scope.prepare(connection, "DELETE FROM stand_typologie WHERE edition_id = ? AND stand_id = ?")) {
+            del.setString(stand.getId());
             del.executeUpdate();
         }
         if (stand.getTypologiesProposees() != null
                 && !stand.getTypologiesProposees().isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(
+            try (BoundStatement ins = scope.prepare(
                     connection, "INSERT INTO stand_typologie (edition_id, stand_id, typologie) VALUES (?, ?, ?)")) {
                 for (String typologie : stand.getTypologiesProposees()) {
-                    ins.setString(2, stand.getId());
-                    ins.setString(3, typologie);
+                    ins.setString(stand.getId());
+                    ins.setString(typologie);
                     ins.addBatch();
                 }
                 ins.executeBatch();
             }
         }
-        try (PreparedStatement del = scope.prepareScoped(
-                connection, "DELETE FROM stand_indisponibilite WHERE edition_id = ? AND stand_id = ?")) {
-            del.setString(2, stand.getId());
+        try (BoundStatement del =
+                scope.prepare(connection, "DELETE FROM stand_indisponibilite WHERE edition_id = ? AND stand_id = ?")) {
+            del.setString(stand.getId());
             del.executeUpdate();
         }
-        try (PreparedStatement del =
-                scope.prepareScoped(connection, "DELETE FROM stand_ouverture WHERE edition_id = ? AND stand_id = ?")) {
-            del.setString(2, stand.getId());
+        try (BoundStatement del =
+                scope.prepare(connection, "DELETE FROM stand_ouverture WHERE edition_id = ? AND stand_id = ?")) {
+            del.setString(stand.getId());
             del.executeUpdate();
         }
         insertPlages(connection, stand.getId(), stand.getPlages());
@@ -497,18 +493,18 @@ public class StandRepository {
                 .filter(p -> p.getMode() == ModeHoraire.FERMETURE)
                 .toList();
         if (!fermetures.isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(connection, """
+            try (BoundStatement ins = scope.prepare(connection, """
                     INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
                     heure_debut, heure_fin, motif, depliee, consigne)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")) {
                 for (PlageStand indispo : fermetures) {
-                    ins.setString(2, standId);
-                    ins.setObject(3, indispo.getDate());
-                    ins.setObject(4, indispo.getHeureDebut());
-                    ins.setObject(5, indispo.getHeureFin());
-                    ins.setString(6, indispo.getMotif());
-                    ins.setBoolean(7, indispo.isDepliee());
-                    ins.setBoolean(8, indispo.isConsigne());
+                    ins.setString(standId);
+                    ins.setObject(indispo.getDate());
+                    ins.setObject(indispo.getHeureDebut());
+                    ins.setObject(indispo.getHeureFin());
+                    ins.setString(indispo.getMotif());
+                    ins.setBoolean(indispo.isDepliee());
+                    ins.setBoolean(indispo.isConsigne());
                     ins.addBatch();
                 }
                 ins.executeBatch();
@@ -518,20 +514,20 @@ public class StandRepository {
                 .filter(p -> p.getMode() == ModeHoraire.OUVERTURE)
                 .toList();
         if (!ouvertures.isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(connection, """
+            try (BoundStatement ins = scope.prepare(connection, """
                     INSERT INTO stand_ouverture
                         (edition_id, stand_id, date_ouverture, heure_debut, heure_fin, motif, effectif, depliee,
                          consigne)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""")) {
                 for (PlageStand ouverture : ouvertures) {
-                    ins.setString(2, standId);
-                    ins.setObject(3, ouverture.getDate());
-                    ins.setObject(4, ouverture.getHeureDebut());
-                    ins.setObject(5, ouverture.getHeureFin());
-                    ins.setString(6, ouverture.getMotif());
-                    ins.setObject(7, ouverture.getEffectif());
-                    ins.setBoolean(8, ouverture.isDepliee());
-                    ins.setBoolean(9, ouverture.isConsigne());
+                    ins.setString(standId);
+                    ins.setObject(ouverture.getDate());
+                    ins.setObject(ouverture.getHeureDebut());
+                    ins.setObject(ouverture.getHeureFin());
+                    ins.setString(ouverture.getMotif());
+                    ins.setObject(ouverture.getEffectif());
+                    ins.setBoolean(ouverture.isDepliee());
+                    ins.setBoolean(ouverture.isConsigne());
                     ins.addBatch();
                 }
                 ins.executeBatch();
@@ -541,26 +537,26 @@ public class StandRepository {
 
     /** Replaces the stand's model wholesale — the windows go with their rule through {@code ON DELETE CASCADE}. */
     private void upsertHoraires(Connection connection, Stand stand) throws SQLException {
-        try (PreparedStatement del =
-                scope.prepareScoped(connection, "DELETE FROM stand_horaire WHERE edition_id = ? AND stand_id = ?")) {
-            del.setString(2, stand.getId());
+        try (BoundStatement del =
+                scope.prepare(connection, "DELETE FROM stand_horaire WHERE edition_id = ? AND stand_id = ?")) {
+            del.setString(stand.getId());
             del.executeUpdate();
         }
         for (Regle regle : stand.getHoraires()) {
             long horaireId;
-            try (PreparedStatement ins = scope.prepareScoped(connection, """
+            try (BoundStatement ins = scope.prepare(connection, """
                     INSERT INTO stand_horaire (edition_id, stand_id, mode, type_jours,
                     jours_semaine, date_debut, date_fin, dates, motif)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     RETURNING id""")) {
-                ins.setString(2, stand.getId());
-                ins.setString(3, regle.mode().name());
-                ins.setString(4, regle.jours().name());
-                ins.setString(5, joinWeekdays(regle.joursSemaine()));
-                ins.setObject(6, regle.dateDebut());
-                ins.setObject(7, regle.dateFin());
-                ins.setArray(8, dateArray(connection, regle.dates()));
-                ins.setString(9, regle.motif());
+                ins.setString(stand.getId());
+                ins.setString(regle.mode().name());
+                ins.setString(regle.jours().name());
+                ins.setString(joinWeekdays(regle.joursSemaine()));
+                ins.setObject(regle.dateDebut());
+                ins.setObject(regle.dateFin());
+                ins.setArray(dateArray(connection, regle.dates()));
+                ins.setString(regle.motif());
                 try (ResultSet rs = ins.executeQuery()) {
                     rs.next();
                     horaireId = rs.getLong("id");
@@ -569,18 +565,18 @@ public class StandRepository {
             if (regle.fenetres().isEmpty()) {
                 continue;
             }
-            try (PreparedStatement ins = scope.prepareScoped(connection, """
+            try (BoundStatement ins = scope.prepare(connection, """
                     INSERT INTO stand_horaire_fenetre
                         (edition_id, horaire_id, position, heure_debut, heure_fin, effectif)
                     VALUES (?, ?, ?, ?, ?, ?)""")) {
-                // A parameter keeps its value across addBatch() until it is set again.
-                ins.setLong(2, horaireId);
                 int position = 0;
                 for (FenetreHoraire fenetre : regle.fenetres()) {
-                    ins.setInt(3, position++);
-                    ins.setObject(4, fenetre.getHeureDebut());
-                    ins.setObject(5, fenetre.getHeureFin());
-                    ins.setObject(6, fenetre.getEffectif());
+                    // addBatch() rewinds the cursor: every row binds all its placeholders.
+                    ins.setLong(horaireId);
+                    ins.setInt(position++);
+                    ins.setObject(fenetre.getHeureDebut());
+                    ins.setObject(fenetre.getHeureFin());
+                    ins.setObject(fenetre.getEffectif());
                     ins.addBatch();
                 }
                 ins.executeBatch();

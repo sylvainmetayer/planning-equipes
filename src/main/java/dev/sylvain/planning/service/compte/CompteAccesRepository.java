@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.compte;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -35,10 +35,10 @@ public class CompteAccesRepository {
 
     public Optional<Credentials> credentials(String email) {
         return scope.read("Failed to read the credentials of an account", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     SELECT id, email, nom, mot_de_passe_hash, desactive_le IS NULL AS actif
                     FROM compte WHERE lower(email) = lower(?)""")) {
-                ps.setString(1, email);
+                ps.setString(email);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()
                             ? Optional.of(new Credentials(
@@ -61,14 +61,14 @@ public class CompteAccesRepository {
     public void replaceLink(String compteId, String tokenHash, String objet, Instant expireLe) {
         scope.write("Failed to store a password link", connection -> {
             purgeLinks(connection);
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     INSERT INTO compte_jeton (jeton_hash, compte_id, objet, expire_le) VALUES (?, ?, ?, ?)
                     ON CONFLICT (compte_id) DO UPDATE SET jeton_hash = EXCLUDED.jeton_hash,
                     objet = EXCLUDED.objet, expire_le = EXCLUDED.expire_le, cree_le = now()""")) {
-                ps.setString(1, tokenHash);
-                ps.setString(2, compteId);
-                ps.setString(3, objet);
-                ps.setTimestamp(4, Timestamp.from(expireLe));
+                ps.setString(tokenHash);
+                ps.setString(compteId);
+                ps.setString(objet);
+                ps.setTimestamp(Timestamp.from(expireLe));
                 ps.executeUpdate();
             }
         });
@@ -77,9 +77,9 @@ public class CompteAccesRepository {
     /** Whether a link still in force exists: asking for another must not cancel it. */
     public boolean hasLiveLink(String compteId) {
         return scope.read("Failed to read a password link", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "SELECT 1 FROM compte_jeton WHERE compte_id = ? AND expire_le > now()")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "SELECT 1 FROM compte_jeton WHERE compte_id = ? AND expire_le > now()")) {
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next();
                 }
@@ -97,9 +97,10 @@ public class CompteAccesRepository {
     public Optional<String> useLink(String tokenHash, String passwordHash) {
         return scope.writeAndReturn("Failed to use a password link", connection -> {
             String compteId;
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "DELETE FROM compte_jeton WHERE jeton_hash = ? AND expire_le > now() RETURNING compte_id")) {
-                ps.setString(1, tokenHash);
+                ps.setString(tokenHash);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return Optional.empty();
@@ -107,11 +108,11 @@ public class CompteAccesRepository {
                     compteId = rs.getString(1);
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE compte SET mot_de_passe_hash = ?, mot_de_passe_le = now(), sessions_depuis = now()
                     WHERE id = ? AND desactive_le IS NULL""")) {
-                ps.setString(1, passwordHash);
-                ps.setString(2, compteId);
+                ps.setString(passwordHash);
+                ps.setString(compteId);
                 if (ps.executeUpdate() != 1) {
                     return Optional.empty();
                 }
@@ -129,9 +130,10 @@ public class CompteAccesRepository {
      */
     public long sessionEpoch(String compteId) {
         return scope.read("Failed to read a session epoch", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "SELECT (date_part('epoch', sessions_depuis) * 1000)::bigint FROM compte WHERE id = ?")) {
-                ps.setString(1, compteId);
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getLong(1) : 0L;
                 }
@@ -151,12 +153,12 @@ public class CompteAccesRepository {
             String compteId, String challengeHash, String codeHash, int attempts, Instant expireLe) {
         scope.write("Failed to store a sign-in challenge", connection -> {
             purgeChallenges(connection);
-            try (PreparedStatement ps = connection.prepareStatement(UPSERT_CHALLENGE)) {
-                ps.setString(1, challengeHash);
-                ps.setString(2, compteId);
-                ps.setString(3, codeHash);
-                ps.setInt(4, attempts);
-                ps.setTimestamp(5, Timestamp.from(expireLe));
+            try (BoundStatement ps = BoundStatement.prepare(connection, UPSERT_CHALLENGE)) {
+                ps.setString(challengeHash);
+                ps.setString(compteId);
+                ps.setString(codeHash);
+                ps.setInt(attempts);
+                ps.setTimestamp(Timestamp.from(expireLe));
                 ps.executeUpdate();
             }
         });
@@ -176,10 +178,10 @@ public class CompteAccesRepository {
             String compteId;
             String attendu;
             int restantes;
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     SELECT compte_id, code_hash, tentatives_restantes FROM compte_defi
                     WHERE defi_hash = ? AND expire_le > now() FOR UPDATE""")) {
-                ps.setString(1, challengeHash);
+                ps.setString(challengeHash);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return Optional.empty();
@@ -198,15 +200,16 @@ public class CompteAccesRepository {
                                     attendu.getBytes(java.nio.charset.StandardCharsets.UTF_8),
                                     codeHash.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             if (bon || restantes <= 1) {
-                try (PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM compte_defi WHERE defi_hash = ?")) {
-                    ps.setString(1, challengeHash);
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE defi_hash = ?")) {
+                    ps.setString(challengeHash);
                     ps.executeUpdate();
                 }
             } else {
-                try (PreparedStatement ps = connection.prepareStatement(
+                try (BoundStatement ps = BoundStatement.prepare(
+                        connection,
                         "UPDATE compte_defi SET tentatives_restantes = tentatives_restantes - 1 WHERE defi_hash = ?")) {
-                    ps.setString(1, challengeHash);
+                    ps.setString(challengeHash);
                     ps.executeUpdate();
                 }
             }
@@ -215,21 +218,23 @@ public class CompteAccesRepository {
     }
 
     private static void deleteChallenges(Connection connection, String compteId) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM compte_defi WHERE compte_id = ?")) {
-            ps.setString(1, compteId);
+        try (BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE compte_id = ?")) {
+            ps.setString(compteId);
             ps.executeUpdate();
         }
     }
 
     /** Expired rows go when the next one is written: no job for tables this small. */
     private static void purgeLinks(Connection connection) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM compte_jeton WHERE expire_le < now()")) {
+        try (BoundStatement ps =
+                BoundStatement.prepare(connection, "DELETE FROM compte_jeton WHERE expire_le < now()")) {
             ps.executeUpdate();
         }
     }
 
     private static void purgeChallenges(Connection connection) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM compte_defi WHERE expire_le < now()")) {
+        try (BoundStatement ps =
+                BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE expire_le < now()")) {
             ps.executeUpdate();
         }
     }

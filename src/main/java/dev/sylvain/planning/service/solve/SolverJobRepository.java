@@ -2,12 +2,12 @@ package dev.sylvain.planning.service.solve;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.solve.SolverJobService.JobStatus;
 import dev.sylvain.planning.service.solve.SolverJobService.JobType;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -88,25 +88,24 @@ public class SolverJobRepository {
  DO UPDATE SET statut = EXCLUDED.statut, erreur = EXCLUDED.erreur, demarre_le = EXCLUDED.demarre_le,
  termine_le = EXCLUDED.termine_le, arrete_par = EXCLUDED.arrete_par, arrete_le = EXCLUDED.arrete_le""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, ligne.id());
-            ps.setString(2, ligne.editionId());
-            ps.setString(3, ligne.editionNom());
-            ps.setString(4, ligne.type().name());
-            ps.setString(5, ligne.statut().name());
-            setLong(ps, 6, ligne.secondsLimit());
-            ps.setString(7, writeScope(ligne.scope()));
-            ps.setString(
-                    8, ligne.reamorcage() == null ? null : ligne.reamorcage().name());
-            ps.setBoolean(9, ligne.rejouable());
-            ps.setString(10, ligne.erreur());
-            ps.setTimestamp(11, horodatage(ligne.soumisLe()));
-            ps.setTimestamp(12, horodatage(ligne.demarreLe()));
-            ps.setTimestamp(13, horodatage(ligne.termineLe()));
-            setLong(ps, 14, ligne.plateauSeconds());
-            ps.setString(15, ligne.lancePar());
-            ps.setString(16, ligne.arretePar());
-            ps.setTimestamp(17, horodatage(ligne.arreteLe()));
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setString(ligne.id());
+            ps.setString(ligne.editionId());
+            ps.setString(ligne.editionNom());
+            ps.setString(ligne.type().name());
+            ps.setString(ligne.statut().name());
+            setLong(ps, ligne.secondsLimit());
+            ps.setString(writeScope(ligne.scope()));
+            ps.setString(ligne.reamorcage() == null ? null : ligne.reamorcage().name());
+            ps.setBoolean(ligne.rejouable());
+            ps.setString(ligne.erreur());
+            ps.setTimestamp(horodatage(ligne.soumisLe()));
+            ps.setTimestamp(horodatage(ligne.demarreLe()));
+            ps.setTimestamp(horodatage(ligne.termineLe()));
+            setLong(ps, ligne.plateauSeconds());
+            ps.setString(ligne.lancePar());
+            ps.setString(ligne.arretePar());
+            ps.setTimestamp(horodatage(ligne.arreteLe()));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to persist solver job " + ligne.id(), e);
@@ -126,7 +125,7 @@ public class SolverJobRepository {
  ORDER BY ordre""";
         List<LigneJob> lignes = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql);
+                BoundStatement ps = BoundStatement.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lignes.add(read(rs));
@@ -138,14 +137,14 @@ public class SolverJobRepository {
     }
 
     public void delete(String id) {
-        execute("DELETE FROM solver_job WHERE id = ?", ps -> ps.setString(1, id), "Failed to delete solver job " + id);
+        execute("DELETE FROM solver_job WHERE id = ?", ps -> ps.setString(id), "Failed to delete solver job " + id);
     }
 
     /** Drops the finished jobs older than {@code cutoff}, mirroring the in-memory retention. */
     public void purgeFinishedBefore(Instant cutoff) {
         execute(
                 "DELETE FROM solver_job WHERE termine_le IS NOT NULL AND termine_le < ?",
-                ps -> ps.setTimestamp(1, horodatage(cutoff)),
+                ps -> ps.setTimestamp(horodatage(cutoff)),
                 "Failed to purge solver jobs");
     }
 
@@ -216,12 +215,12 @@ public class SolverJobRepository {
     }
 
     private interface Parametrage {
-        void apply(PreparedStatement ps) throws SQLException;
+        void apply(BoundStatement ps) throws SQLException;
     }
 
     private void execute(String sql, Parametrage parametrage, String message) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
             parametrage.apply(ps);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -229,11 +228,11 @@ public class SolverJobRepository {
         }
     }
 
-    private static void setLong(PreparedStatement ps, int index, Long valeur) throws SQLException {
+    private static void setLong(BoundStatement ps, Long valeur) throws SQLException {
         if (valeur == null) {
-            ps.setNull(index, Types.BIGINT);
+            ps.setNull(Types.BIGINT);
         } else {
-            ps.setLong(index, valeur);
+            ps.setLong(valeur);
         }
     }
 

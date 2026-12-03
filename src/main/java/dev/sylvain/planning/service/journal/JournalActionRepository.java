@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.journal;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Array;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -23,7 +23,7 @@ import java.util.Map;
  *
  * <p>Plain JDBC through {@link JdbcEditionScope} like every other repository
  * here — the project ships no ORM — and the field is named {@code scope}
- * because the isolation scan anchors on {@code scope.prepareScoped(}.</p>
+ * because the isolation scan anchors on {@code scope.prepare(}.</p>
  */
 @ApplicationScoped
 public class JournalActionRepository {
@@ -88,22 +88,22 @@ public class JournalActionRepository {
      */
     public void append(EntreeJournal entree) {
         scope.write("Failed to record an action in the history", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO journal_action (edition_id, survenu_le, acteur, acteur_id, action,
                     entite, entite_id, champs, resultat, statut)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")) {
-                ps.setTimestamp(2, Timestamp.from(entree.survenuLe()));
-                ps.setString(3, entree.acteur().name());
-                ps.setString(4, entree.acteurId());
-                ps.setString(5, entree.action());
-                ps.setString(6, entree.entite());
-                ps.setString(7, entree.entiteId());
-                ps.setString(8, entree.champs().isEmpty() ? null : String.join(",", entree.champs()));
-                ps.setString(9, entree.resultat().name());
+                ps.setTimestamp(Timestamp.from(entree.survenuLe()));
+                ps.setString(entree.acteur().name());
+                ps.setString(entree.acteurId());
+                ps.setString(entree.action());
+                ps.setString(entree.entite());
+                ps.setString(entree.entiteId());
+                ps.setString(entree.champs().isEmpty() ? null : String.join(",", entree.champs()));
+                ps.setString(entree.resultat().name());
                 if (entree.statut() == null) {
-                    ps.setNull(10, Types.INTEGER);
+                    ps.setNull(Types.INTEGER);
                 } else {
-                    ps.setInt(10, entree.statut());
+                    ps.setInt(entree.statut());
                 }
                 ps.executeUpdate();
             }
@@ -134,8 +134,8 @@ public class JournalActionRepository {
         return scope.read("Failed to read the history", connection -> {
             Timestamp cursor = null;
             if (before != null) {
-                try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_CURSOR)) {
-                    ps.setLong(2, before);
+                try (BoundStatement ps = scope.prepare(connection, SELECT_CURSOR)) {
+                    ps.setLong(before);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
                             return List.of();
@@ -147,25 +147,25 @@ public class JournalActionRepository {
             Array codes = filter.codes() == null
                     ? null
                     : connection.createArrayOf(SQL_VARCHAR, filter.codes().toArray());
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_PAGE)) {
-                setArray(ps, 2, codes);
-                setArray(ps, 3, codes);
-                ps.setBoolean(4, filter.successOnly());
-                setInstant(ps, 5, filter.since());
-                setInstant(ps, 6, filter.until());
-                ps.setString(7, filter.author());
-                ps.setString(8, filter.author());
-                ps.setString(9, filter.entity());
-                ps.setString(10, filter.entity());
-                ps.setString(11, filter.entityId());
-                ps.setString(12, filter.entityId());
-                ps.setTimestamp(13, cursor);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_PAGE)) {
+                setArray(ps, codes);
+                setArray(ps, codes);
+                ps.setBoolean(filter.successOnly());
+                setInstant(ps, filter.since());
+                setInstant(ps, filter.until());
+                ps.setString(filter.author());
+                ps.setString(filter.author());
+                ps.setString(filter.entity());
+                ps.setString(filter.entity());
+                ps.setString(filter.entityId());
+                ps.setString(filter.entityId());
+                ps.setTimestamp(cursor);
                 if (cursor == null) {
-                    ps.setNull(14, Types.BIGINT);
+                    ps.setNull(Types.BIGINT);
                 } else {
-                    ps.setLong(14, before);
+                    ps.setLong(before);
                 }
-                ps.setInt(15, plafond);
+                ps.setInt(plafond);
                 try (ResultSet rs = ps.executeQuery()) {
                     List<EntreeJournal> entrees = new ArrayList<>();
                     while (rs.next()) {
@@ -177,19 +177,19 @@ public class JournalActionRepository {
         });
     }
 
-    private static void setArray(PreparedStatement ps, int index, Array value) throws SQLException {
+    private static void setArray(BoundStatement ps, Array value) throws SQLException {
         if (value == null) {
-            ps.setNull(index, Types.ARRAY);
+            ps.setNull(Types.ARRAY);
         } else {
-            ps.setArray(index, value);
+            ps.setArray(value);
         }
     }
 
-    private static void setInstant(PreparedStatement ps, int index, Instant value) throws SQLException {
+    private static void setInstant(BoundStatement ps, Instant value) throws SQLException {
         if (value == null) {
-            ps.setNull(index, Types.TIMESTAMP_WITH_TIMEZONE);
+            ps.setNull(Types.TIMESTAMP_WITH_TIMEZONE);
         } else {
-            ps.setTimestamp(index, Timestamp.from(value));
+            ps.setTimestamp(Timestamp.from(value));
         }
     }
 
@@ -209,13 +209,13 @@ public class JournalActionRepository {
         }
         return scope.read("Failed to count the changes since the last solve", connection -> {
             Array bound = connection.createArrayOf(SQL_VARCHAR, codes.toArray());
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT action, COUNT(*) AS nombre
                     FROM journal_action
                     WHERE edition_id = ? AND survenu_le > ? AND resultat = 'SUCCES' AND action = ANY(?)
                     GROUP BY action""")) {
-                ps.setTimestamp(2, Timestamp.from(depuis));
-                ps.setArray(3, bound);
+                ps.setTimestamp(Timestamp.from(depuis));
+                ps.setArray(bound);
                 try (ResultSet rs = ps.executeQuery()) {
                     Map<String, Integer> comptes = new LinkedHashMap<>();
                     while (rs.next()) {
@@ -234,7 +234,7 @@ public class JournalActionRepository {
      */
     public List<String> authors() {
         return scope.read("Failed to list the authors of the history", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT DISTINCT CASE WHEN acteur = 'SYSTEME' THEN 'systeme' ELSE acteur_id END AS valeur
                     FROM journal_action
                     WHERE edition_id = ? AND (acteur = 'SYSTEME' OR acteur_id IS NOT NULL)
@@ -253,10 +253,10 @@ public class JournalActionRepository {
     /** Whether the current edition still keeps a line written before {@code instant}. */
     public boolean hasLinesBefore(Instant instant) {
         return scope.read("Failed to read the history", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "SELECT EXISTS (SELECT 1 FROM journal_action WHERE edition_id = ? AND survenu_le < ?)")) {
-                ps.setTimestamp(2, Timestamp.from(instant));
+                ps.setTimestamp(Timestamp.from(instant));
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() && rs.getBoolean(1);
                 }
@@ -272,10 +272,10 @@ public class JournalActionRepository {
         int plafond = Math.clamp(limite, 1, LIMITE_MAX);
         return scope.read("Failed to read the changes since the last solve", connection -> {
             Array bound = connection.createArrayOf(SQL_VARCHAR, codes.toArray());
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_SINCE)) {
-                ps.setTimestamp(2, Timestamp.from(depuis));
-                ps.setArray(3, bound);
-                ps.setInt(4, plafond);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_SINCE)) {
+                ps.setTimestamp(Timestamp.from(depuis));
+                ps.setArray(bound);
+                ps.setInt(plafond);
                 try (ResultSet rs = ps.executeQuery()) {
                     List<EntreeJournal> entrees = new ArrayList<>();
                     while (rs.next()) {
@@ -293,7 +293,7 @@ public class JournalActionRepository {
      * <p>Deliberately not edition-scoped: the purge is a housekeeping sweep
      * run by the nightly job, which has no edition of its own, and scoping it
      * would leave the editions nobody visits growing forever. Run through a
-     * plain statement rather than {@link JdbcEditionScope#prepareScoped}, and
+     * plain statement rather than {@link JdbcEditionScope#prepare}, and
      * named in {@code EXCEPTIONS_ASSUMEES} for that reason.
      *
      * <p><b>It scans.</b> {@code idx_journal_action_recent} leads on
@@ -308,9 +308,9 @@ public class JournalActionRepository {
      */
     public int purgeBefore(Instant cutoff) {
         return scope.writeAndReturn("Failed to purge the history", connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("DELETE FROM journal_action WHERE survenu_le < ?")) {
-                ps.setTimestamp(1, Timestamp.from(cutoff));
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "DELETE FROM journal_action WHERE survenu_le < ?")) {
+                ps.setTimestamp(Timestamp.from(cutoff));
                 return ps.executeUpdate();
             }
         });

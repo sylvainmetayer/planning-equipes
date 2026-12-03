@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.journal;
 
+import dev.sylvain.planning.service.BoundStatement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -38,12 +38,13 @@ public class LoginJournalRepository {
     /** Appends the lines of one attempt, in order, in one transaction. */
     public void append(List<LoginJournalEntry> entries) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
+                BoundStatement ps = BoundStatement.prepare(
+                        connection,
                         "INSERT INTO journal_connexion (survenu_le, evenement, adresse) VALUES (?, ?, ?)")) {
             for (LoginJournalEntry entry : entries) {
-                ps.setTimestamp(1, Timestamp.from(entry.survenuLe()));
-                ps.setString(2, entry.evenement().name());
-                ps.setString(3, entry.adresse());
+                ps.setTimestamp(Timestamp.from(entry.survenuLe()));
+                ps.setString(entry.evenement().name());
+                ps.setString(entry.adresse());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -63,9 +64,9 @@ public class LoginJournalRepository {
         try (Connection connection = dataSource.getConnection()) {
             Timestamp cursor = null;
             if (before != null) {
-                try (PreparedStatement ps =
-                        connection.prepareStatement("SELECT survenu_le FROM journal_connexion WHERE id = ?")) {
-                    ps.setLong(1, before);
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "SELECT survenu_le FROM journal_connexion WHERE id = ?")) {
+                    ps.setLong(before);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
                             return List.of();
@@ -74,19 +75,19 @@ public class LoginJournalRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     SELECT id, survenu_le, evenement, adresse
                     FROM journal_connexion
                     WHERE (survenu_le, id) < (COALESCE(?::timestamptz, 'infinity'), COALESCE(?::bigint, 9223372036854775807))
                     ORDER BY survenu_le DESC, id DESC
                     LIMIT ?""")) {
-                ps.setTimestamp(1, cursor);
+                ps.setTimestamp(cursor);
                 if (cursor == null) {
-                    ps.setNull(2, Types.BIGINT);
+                    ps.setNull(Types.BIGINT);
                 } else {
-                    ps.setLong(2, before);
+                    ps.setLong(before);
                 }
-                ps.setInt(3, plafond);
+                ps.setInt(plafond);
                 try (ResultSet rs = ps.executeQuery()) {
                     List<LoginJournalEntry> entries = new ArrayList<>();
                     while (rs.next()) {
@@ -107,9 +108,9 @@ public class LoginJournalRepository {
     /** Drops what is older than {@code cutoff}; returns how many lines went. */
     public int purgeBefore(Instant cutoff) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM journal_connexion WHERE survenu_le < ?")) {
-            ps.setTimestamp(1, Timestamp.from(cutoff));
+                BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM journal_connexion WHERE survenu_le < ?")) {
+            ps.setTimestamp(Timestamp.from(cutoff));
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to purge the admin logins", e);

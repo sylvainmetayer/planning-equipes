@@ -1,6 +1,5 @@
 package dev.sylvain.planning.service;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -24,7 +23,7 @@ public final class WriteStamp {
      * row: the write and its check are one statement (issue #362), so "no row
      * came back" is the refusal, not an error.
      */
-    public static Instant writtenOrRefused(PreparedStatement ps) throws SQLException {
+    public static Instant writtenOrRefused(BoundStatement ps) throws SQLException {
         try (ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
                 return null;
@@ -34,8 +33,8 @@ public final class WriteStamp {
     }
 
     /**
-     * Binds the three placeholders every referential write ends with, starting
-     * at {@code index}: may this write land on a row that already exists, and
+     * Binds the three placeholders every referential write ends with, which
+     * come next: may this write land on a row that already exists, and
      * — when set — the {@code modifie_le} the caller read before editing. The
      * clause itself is written out in each statement, like every other SQL
      * here, and reads the <b>stored</b> row, never the proposed one. Compared
@@ -43,11 +42,9 @@ public final class WriteStamp {
      * through a {@code Date} does not, and two writes of the same row in the
      * same millisecond are not a case worth a false conflict.
      */
-    public static void bindPrecondition(PreparedStatement ps, int index, boolean updateAllowed, Instant expected)
+    public static void bindPrecondition(BoundStatement ps, boolean updateAllowed, Instant expected)
             throws SQLException {
-        ps.setBoolean(index, updateAllowed);
         Timestamp attendu = expected == null ? null : Timestamp.from(expected);
-        ps.setTimestamp(index + 1, attendu);
-        ps.setTimestamp(index + 2, attendu);
+        ps.setBoolean(updateAllowed).setTimestamp(attendu).setTimestamp(attendu);
     }
 }

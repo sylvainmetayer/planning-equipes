@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.schema;
 
+import dev.sylvain.planning.service.BoundStatement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -45,15 +45,15 @@ public class ApplicationVersionRepository {
      */
     public boolean recordStart(String version, String latestMigration, Instant now) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         INSERT INTO version_applicative (version, premier_demarrage, derniere_migration)
                         SELECT ?, ?, ?
                         WHERE ? IS DISTINCT FROM
                               (SELECT version FROM version_applicative ORDER BY id DESC LIMIT 1)""")) {
-            statement.setString(1, version);
-            statement.setTimestamp(2, Timestamp.from(now));
-            statement.setString(3, latestMigration);
-            statement.setString(4, version);
+            statement.setString(version);
+            statement.setTimestamp(Timestamp.from(now));
+            statement.setString(latestMigration);
+            statement.setString(version);
             return statement.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to record the application version", e);
@@ -63,7 +63,7 @@ public class ApplicationVersionRepository {
     /** Every line, the latest first: the Débogage page reads the current version at the top. */
     public List<ApplicationVersion> list() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         SELECT version, premier_demarrage, derniere_migration
                         FROM version_applicative ORDER BY id DESC""");
                 ResultSet rows = statement.executeQuery()) {
@@ -88,10 +88,10 @@ public class ApplicationVersionRepository {
      */
     public Optional<String> firstVersionAt(String migration) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         SELECT version FROM version_applicative
                         WHERE derniere_migration = ? ORDER BY id LIMIT 1""")) {
-            statement.setString(1, migration);
+            statement.setString(migration);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next() ? Optional.of(rows.getString("version")) : Optional.empty();
             }

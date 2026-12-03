@@ -32,7 +32,7 @@ Outside a request, `EditionContext` throws instead of guessing. Work that outliv
 
 ## The predicate is set by a helper, checked by a test
 
-`JdbcEditionScope` prepares each query with the current edition already bound to its first parameter (`prepareScoped`): the `edition_id = ?` predicate is written first and the other parameters count from 2. It also opens transactions (see below).
+`JdbcEditionScope` prepares each query with the current edition already bound to its first parameter (`scope.prepare`): the `edition_id = ?` predicate is written before any other `?`, and the other parameters are bound in the order the query writes them (`BoundStatement`), with no index to count; a test refuses a `?` placed before the edition's and any index written by hand. It also opens transactions (see below).
 
 It is not the helper that guarantees the predicate, it is `IsolationEditionStructurelleTest`. It reads the SQL of the whole backend and fails on any query aimed at a business table without `edition_id`. It follows indirection: `static final` constant, local variable, concatenation, parameter of a private helper.
 

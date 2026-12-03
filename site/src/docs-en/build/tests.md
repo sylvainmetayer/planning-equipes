@@ -67,6 +67,7 @@ A structural test plays no scenario: it reads the code (sources, annotations, SQ
 | Only the active edition publishes and sends mails | `ActiveEditionEmissionStructuralTest` |
 | Every write route and write tool is in the catalogue of journalled actions | `JournalCoverageStructurelleTest` |
 | Every referential table carries `modifie_le` and its write precondition | `WriteStampStructurelleTest` |
+| No SQL parameter bound by a hand-written index, no `prepareStatement` outside the binder; the first `?` of a query handed to the scope is the edition's | `BoundStatementStructuralTest`, `IsolationEditionStructurelleTest` |
 | An applied migration does not change; a new one has its fingerprint line | `FlywayMigrationsFrozenTest` (`migrations-empreintes.txt`) |
 | The routes open to the organiser and to the stand manager, one by one | `InstanceRoutesStructuralTest`, `RoutesOuvertesStructuralTest` |
 | The language policy of the code | `LanguagePolicyStructuralTest` |

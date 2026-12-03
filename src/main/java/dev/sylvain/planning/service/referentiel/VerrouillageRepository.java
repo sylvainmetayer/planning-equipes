@@ -2,11 +2,11 @@ package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -55,8 +55,8 @@ public class VerrouillageRepository {
     public List<VerrouillagePlanning> listVerrouillages() {
         List<VerrouillagePlanning> verrouillages = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps =
-                        scope.prepareScoped(connection, SELECT_VERROUILLAGE_SQL + " ORDER BY v.cree_le DESC, v.id")) {
+                BoundStatement ps =
+                        scope.prepare(connection, SELECT_VERROUILLAGE_SQL + " ORDER BY v.cree_le DESC, v.id")) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     verrouillages.add(readVerrouillage(rs));
@@ -99,20 +99,19 @@ public class VerrouillageRepository {
  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
  ON CONFLICT DO NOTHING""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, verrouillage.getId());
-            ps.setString(
-                    3, verrouillage.getType() != null ? verrouillage.getType().name() : null);
-            ps.setString(4, verrouillage.getAnimateurId());
-            ps.setString(5, verrouillage.getStandId());
-            ps.setObject(6, verrouillage.getCreneauId());
-            ps.setObject(7, verrouillage.getCreneauDate());
-            ps.setObject(8, verrouillage.getCreneauHeureDebut());
-            ps.setObject(9, verrouillage.getCreneauHeureFin());
-            ps.setObject(10, verrouillage.getJour());
-            ps.setString(11, verrouillage.getRaison());
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(verrouillage.getId());
+            ps.setString(verrouillage.getType() != null ? verrouillage.getType().name() : null);
+            ps.setString(verrouillage.getAnimateurId());
+            ps.setString(verrouillage.getStandId());
+            ps.setObject(verrouillage.getCreneauId());
+            ps.setObject(verrouillage.getCreneauDate());
+            ps.setObject(verrouillage.getCreneauHeureDebut());
+            ps.setObject(verrouillage.getCreneauHeureFin());
+            ps.setObject(verrouillage.getJour());
+            ps.setString(verrouillage.getRaison());
             Instant creeLe = verrouillage.getCreeLe() != null ? verrouillage.getCreeLe() : Instant.now();
-            ps.setTimestamp(12, Timestamp.from(creeLe));
+            ps.setTimestamp(Timestamp.from(creeLe));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save planning lock " + verrouillage.getId(), e);

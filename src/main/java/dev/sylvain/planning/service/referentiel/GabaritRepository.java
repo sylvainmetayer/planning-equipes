@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.referentiel;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Gabarit;
 import dev.sylvain.planning.domain.VacationType;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
@@ -11,7 +12,6 @@ import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation.Pla
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -76,7 +76,7 @@ public class GabaritRepository {
 
     private List<Gabarit> listTx(Connection connection) throws SQLException {
         Map<Long, Gabarit> parId = new LinkedHashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_JOURNEES_SQL);
+        try (BoundStatement ps = scope.prepare(connection, SELECT_JOURNEES_SQL);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Gabarit journeeType = new Gabarit(rs.getLong("id"), rs.getString("nom"), List.of());
@@ -85,7 +85,7 @@ public class GabaritRepository {
                 parId.put(journeeType.getId(), journeeType);
             }
         }
-        try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_VACATIONS_SQL);
+        try (BoundStatement ps = scope.prepare(connection, SELECT_VACATIONS_SQL);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Gabarit journeeType = parId.get(rs.getLong("gabarit_id"));
@@ -107,7 +107,7 @@ public class GabaritRepository {
 
     private List<Affectation> calendrierTx(Connection connection) throws SQLException {
         List<Affectation> calendrier = new ArrayList<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_CALENDRIER_SQL);
+        try (BoundStatement ps = scope.prepare(connection, SELECT_CALENDRIER_SQL);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 calendrier.add(new Affectation(rs.getObject("date_jour", LocalDate.class), rs.getLong("gabarit_id")));
@@ -129,11 +129,11 @@ public class GabaritRepository {
     }
 
     private void insertTx(Connection connection, Gabarit journeeType) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO gabarit (edition_id, nom)
                 VALUES (?, ?)
                 RETURNING id, modifie_le""")) {
-            ps.setString(2, journeeType.getNom());
+            ps.setString(journeeType.getNom());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 journeeType.setId(rs.getLong("id"));
@@ -145,16 +145,16 @@ public class GabaritRepository {
     }
 
     private void insertVacationsTx(Connection connection, Gabarit journeeType) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO gabarit_vacation
                 (edition_id, gabarit_id, position, heure_debut, heure_fin)
                 VALUES (?, ?, ?, ?, ?)""")) {
             int position = 0;
             for (VacationType vacation : journeeType.getVacations()) {
-                ps.setLong(2, journeeType.getId());
-                ps.setInt(3, position++);
-                ps.setObject(4, vacation.heureDebut());
-                ps.setObject(5, vacation.heureFin());
+                ps.setLong(journeeType.getId());
+                ps.setInt(position++);
+                ps.setObject(vacation.heureDebut());
+                ps.setObject(vacation.heureFin());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -167,24 +167,24 @@ public class GabaritRepository {
      */
     public void update(Gabarit journeeType) {
         scope.write("Failed to save day template " + journeeType.getId(), connection -> {
-            // Not prepareScoped: an UPDATE's first placeholder belongs to its SET clause.
-            try (PreparedStatement ps = connection.prepareStatement(UPDATE_JOURNEE_SQL)) {
-                ps.setString(1, journeeType.getNom());
-                ps.setString(2, scope.editionId());
-                ps.setLong(3, journeeType.getId());
+            // Not scope.prepare: an UPDATE's first placeholder belongs to its SET clause.
+            try (BoundStatement ps = BoundStatement.prepare(connection, UPDATE_JOURNEE_SQL)) {
+                ps.setString(journeeType.getNom());
+                ps.setString(scope.editionId());
+                ps.setLong(journeeType.getId());
                 Timestamp attendu =
                         journeeType.getModifieLe() == null ? null : Timestamp.from(journeeType.getModifieLe());
-                ps.setTimestamp(4, attendu);
-                ps.setTimestamp(5, attendu);
+                ps.setTimestamp(attendu);
+                ps.setTimestamp(attendu);
                 Instant ecrit = WriteStamp.writtenOrRefused(ps);
                 if (ecrit == null) {
                     staleWrites.refuseStale("gabarit", journeeType.getId());
                 }
                 journeeType.setModifieLe(ecrit);
             }
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "DELETE FROM gabarit_vacation WHERE edition_id = ? AND gabarit_id = ?")) {
-                ps.setLong(2, journeeType.getId());
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM gabarit_vacation WHERE edition_id = ? AND gabarit_id = ?")) {
+                ps.setLong(journeeType.getId());
                 ps.executeUpdate();
             }
             insertVacationsTx(connection, journeeType);
@@ -203,15 +203,15 @@ public class GabaritRepository {
     }
 
     private void replaceCalendrierTx(Connection connection, List<Affectation> calendrier) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, "DELETE FROM gabarit_date WHERE edition_id = ?")) {
+        try (BoundStatement ps = scope.prepare(connection, "DELETE FROM gabarit_date WHERE edition_id = ?")) {
             ps.executeUpdate();
         }
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO gabarit_date (edition_id, date_jour, gabarit_id)
                 VALUES (?, ?, ?)""")) {
             for (Affectation affectation : calendrier) {
-                ps.setObject(2, affectation.date());
-                ps.setLong(3, affectation.gabaritId());
+                ps.setObject(affectation.date());
+                ps.setLong(affectation.gabaritId());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -226,7 +226,7 @@ public class GabaritRepository {
      */
     public void replaceAll(List<Gabarit> gabarits, List<Affectation> calendrier) {
         scope.write("Failed to replace the day templates", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, "DELETE FROM gabarit WHERE edition_id = ?")) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM gabarit WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
             Map<Long, Long> remap = new HashMap<>();
@@ -252,7 +252,7 @@ public class GabaritRepository {
     public Map<Long, Integer> seatsByCreneau() {
         return scope.read("Failed to count seats per timeslot", connection -> {
             Map<Long, Integer> comptes = new HashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                             SELECT creneau_id, COUNT(*) AS n
                             FROM poste_affectation
                             WHERE edition_id = ?
@@ -277,14 +277,14 @@ public class GabaritRepository {
                 creneau.setId(null);
                 creneaux.insertCreneauTx(connection, creneau);
             }
-            try (PreparedStatement postes = scope.prepareScoped(
+            try (BoundStatement postes = scope.prepare(
                             connection, "DELETE FROM poste_affectation WHERE edition_id = ? AND creneau_id = ?");
-                    PreparedStatement lignes =
-                            scope.prepareScoped(connection, "DELETE FROM creneau WHERE edition_id = ? AND id = ?")) {
+                    BoundStatement lignes =
+                            scope.prepare(connection, "DELETE FROM creneau WHERE edition_id = ? AND id = ?")) {
                 for (Creneau creneau : plan.aSupprimer()) {
-                    postes.setLong(2, creneau.getId());
+                    postes.setLong(creneau.getId());
                     postes.addBatch();
-                    lignes.setLong(2, creneau.getId());
+                    lignes.setLong(creneau.getId());
                     lignes.addBatch();
                 }
                 postes.executeBatch();

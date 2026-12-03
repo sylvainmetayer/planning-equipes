@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.publication;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
@@ -53,7 +53,7 @@ public class NotifiedPlanRepository {
  SELECT id, plan_notifie_id FROM animateur
  WHERE edition_id = ? AND plan_notifie_id IS NOT NULL""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             Map<String, Long> marqueurs = new LinkedHashMap<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -86,11 +86,11 @@ public class NotifiedPlanRepository {
  UPDATE animateur SET plan_notifie_id = ?
  WHERE edition_id = ? AND id = ?""";
         scope.write("Failed to move the notified plan markers", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setLong(1, snapshotId);
-                ps.setString(2, scope.editionId());
+            try (BoundStatement ps = BoundStatement.prepare(connection, sql)) {
                 for (String animateurId : ids) {
-                    ps.setString(3, animateurId);
+                    ps.setLong(snapshotId);
+                    ps.setString(scope.editionId());
+                    ps.setString(animateurId);
                     ps.addBatch();
                 }
                 ps.executeBatch();

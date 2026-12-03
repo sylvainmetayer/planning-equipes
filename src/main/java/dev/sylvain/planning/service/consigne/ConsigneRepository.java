@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.ModeHoraire;
 import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.PrereglageConsigne;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
@@ -11,7 +12,6 @@ import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -48,7 +48,7 @@ public class ConsigneRepository {
     public List<ConsigneEdition> list() {
         return scope.read("Failed to list the edition's consignes", connection -> {
             Map<LocalDate, ConsigneEdition> consignesByDate = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT date_jour, fermeture_debut, fermeture_fin, motif, prereglage_nom, cree_le, modifie_le,
                            repas_midi_debut, repas_midi_fin, repas_soir_debut, repas_soir_fin,
                            repas_coupure_minutes, repas_justification
@@ -77,7 +77,7 @@ public class ConsigneRepository {
                 return List.of();
             }
             Map<LocalDate, List<ConsigneEdition.Fenetre>> fenetres = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT date_jour, heure_debut, heure_fin FROM consigne_edition_fenetre
                     WHERE edition_id = ? ORDER BY date_jour, position""")) {
                 try (ResultSet rs = ps.executeQuery()) {
@@ -90,7 +90,7 @@ public class ConsigneRepository {
                 }
             }
             Map<LocalDate, List<ConsigneEdition.Ouverture>> ouvertures = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT date_jour, stand_id, heure_debut, heure_fin, effectif FROM consigne_edition_ouverture
                     WHERE edition_id = ? ORDER BY date_jour, stand_id, position""")) {
                 try (ResultSet rs = ps.executeQuery()) {
@@ -110,7 +110,7 @@ public class ConsigneRepository {
                 }
             }
             Map<LocalDate, List<Long>> creneaux = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT date_jour, creneau_id FROM consigne_edition_creneau
                     WHERE edition_id = ? ORDER BY date_jour, creneau_id""")) {
                 try (ResultSet rs = ps.executeQuery()) {
@@ -175,9 +175,9 @@ public class ConsigneRepository {
 
     /** The stamp the stored consigne of {@code date} carries now, {@code null} when it has none. */
     private Instant lastWriteOf(Connection connection, LocalDate date) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                 connection, "SELECT modifie_le FROM consigne_edition WHERE edition_id = ? AND date_jour = ?")) {
-            ps.setObject(2, date);
+            ps.setObject(date);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? instant(rs.getTimestamp("modifie_le")) : null;
             }
@@ -190,7 +190,7 @@ public class ConsigneRepository {
      * failure on the third must leave nothing of the first two.
      */
     public void save(Connection connection, ConsigneEdition consigne) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO consigne_edition (edition_id, date_jour, fermeture_debut, fermeture_fin, motif,
                                                   prereglage_nom, cree_le, modifie_le, repas_midi_debut,
                                                   repas_midi_fin, repas_soir_debut, repas_soir_fin,
@@ -213,13 +213,13 @@ public class ConsigneRepository {
                          OR date_trunc('milliseconds', consigne_edition.modifie_le)
                             = date_trunc('milliseconds', CAST(? AS timestamptz)))
                     RETURNING modifie_le""")) {
-            ps.setObject(2, consigne.date());
-            ps.setObject(3, consigne.fermetureDebut());
-            ps.setObject(4, consigne.fermetureFin());
-            ps.setString(5, consigne.motif());
-            ps.setString(6, consigne.prereglage());
-            bindRepas(ps, 7, consigne.repas());
-            WriteStamp.bindPrecondition(ps, 13, true, consigne.modifieLe());
+            ps.setObject(consigne.date());
+            ps.setObject(consigne.fermetureDebut());
+            ps.setObject(consigne.fermetureFin());
+            ps.setString(consigne.motif());
+            ps.setString(consigne.prereglage());
+            bindRepas(ps, consigne.repas());
+            WriteStamp.bindPrecondition(ps, true, consigne.modifieLe());
             if (WriteStamp.writtenOrRefused(ps) == null) {
                 throw ConcurrentModificationGuard.stale("consigne_edition", lastWriteOf(connection, consigne.date()));
             }
@@ -236,32 +236,32 @@ public class ConsigneRepository {
                 connection,
                 "DELETE FROM consigne_edition_creneau WHERE edition_id = ? AND date_jour = ?",
                 consigne.date());
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO consigne_edition_fenetre (edition_id, date_jour, position, heure_debut, heure_fin)
                     VALUES (?, ?, ?, ?, ?)""")) {
             int position = 0;
             for (ConsigneEdition.Fenetre fenetre : consigne.fenetres()) {
-                ps.setObject(2, consigne.date());
-                ps.setInt(3, position++);
-                ps.setObject(4, fenetre.debut());
-                ps.setObject(5, fenetre.fin());
+                ps.setObject(consigne.date());
+                ps.setInt(position++);
+                ps.setObject(fenetre.debut());
+                ps.setObject(fenetre.fin());
                 ps.addBatch();
             }
             ps.executeBatch();
         }
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO consigne_edition_ouverture (edition_id, date_jour, stand_id, position,
                                                             heure_debut, heure_fin, effectif)
                     VALUES (?, ?, ?, ?, ?, ?, ?)""")) {
             Map<String, Integer> positions = new LinkedHashMap<>();
             for (ConsigneEdition.Ouverture ouverture : consigne.ouvertures()) {
                 int position = positions.merge(ouverture.standId(), 1, Integer::sum) - 1;
-                ps.setObject(2, consigne.date());
-                ps.setString(3, ouverture.standId());
-                ps.setInt(4, position);
-                ps.setObject(5, ouverture.debut());
-                ps.setObject(6, ouverture.fin());
-                ps.setObject(7, ouverture.effectif());
+                ps.setObject(consigne.date());
+                ps.setString(ouverture.standId());
+                ps.setInt(position);
+                ps.setObject(ouverture.debut());
+                ps.setObject(ouverture.fin());
+                ps.setObject(ouverture.effectif());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -271,12 +271,13 @@ public class ConsigneRepository {
 
     private void insertCreneaux(Connection connection, LocalDate date, Collection<Long> creneauIds)
             throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO consigne_edition_creneau (edition_id, date_jour, creneau_id)
                 VALUES (?, ?, ?) ON CONFLICT DO NOTHING""")) {
-            ps.setObject(2, date);
             for (Long id : creneauIds) {
-                ps.setLong(3, id);
+                // addBatch() rewinds the cursor: every row binds all its placeholders.
+                ps.setObject(date);
+                ps.setLong(id);
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -284,8 +285,8 @@ public class ConsigneRepository {
     }
 
     private void deleteDated(Connection connection, String sql, LocalDate date) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setObject(2, date);
+        try (BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setObject(date);
             ps.executeUpdate();
         }
     }
@@ -301,9 +302,9 @@ public class ConsigneRepository {
     /** Same removal, inside the caller's transaction: a lift also removes the timeslots the consigne added. */
     public boolean delete(Connection connection, LocalDate date) throws SQLException {
         removePlages(connection, date);
-        try (PreparedStatement ps = scope.prepareScoped(
-                connection, "DELETE FROM consigne_edition WHERE edition_id = ? AND date_jour = ?")) {
-            ps.setObject(2, date);
+        try (BoundStatement ps =
+                scope.prepare(connection, "DELETE FROM consigne_edition WHERE edition_id = ? AND date_jour = ?")) {
+            ps.setObject(date);
             return ps.executeUpdate() > 0;
         }
     }
@@ -328,24 +329,24 @@ public class ConsigneRepository {
     /** Adds the consigne's marked plages of {@code date}, nothing removed: a stand created under a consigne. */
     public void insertPlages(Connection connection, LocalDate date, Map<String, List<PlageStand>> plagesParStand)
             throws SQLException {
-        try (PreparedStatement fermeture = scope.prepareScoped(connection, """
+        try (BoundStatement fermeture = scope.prepare(connection, """
                         INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
                         heure_debut, heure_fin, motif, consigne)
                         VALUES (?, ?, ?, ?, ?, ?, TRUE)""");
-                PreparedStatement ouverture = scope.prepareScoped(connection, """
+                BoundStatement ouverture = scope.prepare(connection, """
                         INSERT INTO stand_ouverture (edition_id, stand_id, date_ouverture,
                         heure_debut, heure_fin, motif, effectif, consigne)
                         VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)""")) {
             for (Map.Entry<String, List<PlageStand>> entree : plagesParStand.entrySet()) {
                 for (PlageStand plage : entree.getValue()) {
-                    PreparedStatement ps = plage.getMode() == ModeHoraire.FERMETURE ? fermeture : ouverture;
-                    ps.setString(2, entree.getKey());
-                    ps.setObject(3, date);
-                    ps.setObject(4, plage.getHeureDebut());
-                    ps.setObject(5, plage.getHeureFin());
-                    ps.setString(6, plage.getMotif());
+                    BoundStatement ps = plage.getMode() == ModeHoraire.FERMETURE ? fermeture : ouverture;
+                    ps.setString(entree.getKey());
+                    ps.setObject(date);
+                    ps.setObject(plage.getHeureDebut());
+                    ps.setObject(plage.getHeureFin());
+                    ps.setString(plage.getMotif());
                     if (ps == ouverture) {
-                        ps.setObject(7, plage.getEffectif());
+                        ps.setObject(plage.getEffectif());
                     }
                     ps.addBatch();
                 }
@@ -369,8 +370,8 @@ public class ConsigneRepository {
                 connection,
                 "DELETE FROM stand_ouverture WHERE edition_id = ? AND date_ouverture = ? AND consigne",
                 date);
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ?")) {
+        try (BoundStatement ps =
+                scope.prepare(connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ?")) {
             ps.executeUpdate();
         }
     }
@@ -381,7 +382,7 @@ public class ConsigneRepository {
     public List<PrereglageConsigne> listPrereglages() {
         return scope.read("Failed to list the consigne presets", connection -> {
             Map<String, PrereglageConsigne> parId = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, nom, fermeture_debut, fermeture_fin, motif, cree_le, modifie_le,
                            repas_midi_debut, repas_midi_fin, repas_soir_debut, repas_soir_fin,
                            repas_coupure_minutes, repas_justification
@@ -407,7 +408,7 @@ public class ConsigneRepository {
                 return List.of();
             }
             Map<String, List<ConsigneEdition.Fenetre>> fenetres = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT prereglage_id, heure_debut, heure_fin FROM prereglage_consigne_fenetre
                     WHERE edition_id = ? ORDER BY prereglage_id, position""")) {
                 try (ResultSet rs = ps.executeQuery()) {
@@ -459,33 +460,33 @@ public class ConsigneRepository {
                             = date_trunc('milliseconds', CAST(? AS timestamptz)))
                     RETURNING modifie_le""";
         scope.write("Failed to save the consigne preset " + prereglage.id(), connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, prereglage.id());
-                ps.setString(3, prereglage.nom());
-                ps.setObject(4, prereglage.fermetureDebut());
-                ps.setObject(5, prereglage.fermetureFin());
-                ps.setString(6, prereglage.motif());
-                bindRepas(ps, 7, prereglage.repas());
-                WriteStamp.bindPrecondition(ps, 13, true, prereglage.modifieLe());
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(prereglage.id());
+                ps.setString(prereglage.nom());
+                ps.setObject(prereglage.fermetureDebut());
+                ps.setObject(prereglage.fermetureFin());
+                ps.setString(prereglage.motif());
+                bindRepas(ps, prereglage.repas());
+                WriteStamp.bindPrecondition(ps, true, prereglage.modifieLe());
                 if (WriteStamp.writtenOrRefused(ps) == null) {
                     throw ConcurrentModificationGuard.stale(
                             "prereglage_consigne", scope.lastWriteOf("prereglage_consigne", prereglage.id()));
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "DELETE FROM prereglage_consigne_fenetre WHERE edition_id = ? AND prereglage_id = ?")) {
-                ps.setString(2, prereglage.id());
+                ps.setString(prereglage.id());
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO prereglage_consigne_fenetre (edition_id, prereglage_id, position, heure_debut, heure_fin)
                     VALUES (?, ?, ?, ?, ?)""")) {
                 int position = 0;
                 for (ConsigneEdition.Fenetre fenetre : prereglage.fenetres()) {
-                    ps.setString(2, prereglage.id());
-                    ps.setInt(3, position++);
-                    ps.setObject(4, fenetre.debut());
-                    ps.setObject(5, fenetre.fin());
+                    ps.setString(prereglage.id());
+                    ps.setInt(position++);
+                    ps.setObject(fenetre.debut());
+                    ps.setObject(fenetre.fin());
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -496,9 +497,9 @@ public class ConsigneRepository {
     /** Removes one preset; says whether there was one. */
     public boolean deletePrereglage(String id) {
         return scope.writeAndReturn("Failed to delete the consigne preset " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "DELETE FROM prereglage_consigne WHERE edition_id = ? AND id = ?")) {
-                ps.setString(2, id);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM prereglage_consigne WHERE edition_id = ? AND id = ?")) {
+                ps.setString(id);
                 return ps.executeUpdate() > 0;
             }
         });
@@ -518,16 +519,15 @@ public class ConsigneRepository {
         return repas.surcharge() ? repas : null;
     }
 
-    /** Binds the six meal columns from {@code index}, all {@code NULL} without an override. */
-    private static void bindRepas(PreparedStatement ps, int index, ConsigneEdition.RepasConsigne repas)
-            throws SQLException {
+    /** Binds the six meal columns, all {@code NULL} without an override. */
+    private static void bindRepas(BoundStatement ps, ConsigneEdition.RepasConsigne repas) throws SQLException {
         ConsigneEdition.RepasConsigne r = repas != null && repas.surcharge() ? repas : null;
-        ps.setObject(index, r == null ? null : r.midiDebut());
-        ps.setObject(index + 1, r == null ? null : r.midiFin());
-        ps.setObject(index + 2, r == null ? null : r.soirDebut());
-        ps.setObject(index + 3, r == null ? null : r.soirFin());
-        ps.setObject(index + 4, r == null ? null : r.coupureMinutes());
-        ps.setString(index + 5, r == null ? null : r.justification());
+        ps.setObject(r == null ? null : r.midiDebut());
+        ps.setObject(r == null ? null : r.midiFin());
+        ps.setObject(r == null ? null : r.soirDebut());
+        ps.setObject(r == null ? null : r.soirFin());
+        ps.setObject(r == null ? null : r.coupureMinutes());
+        ps.setString(r == null ? null : r.justification());
     }
 
     private static Instant instant(Timestamp timestamp) {

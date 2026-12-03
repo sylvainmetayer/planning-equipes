@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.mail;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -45,14 +45,13 @@ public class MailDeliveryRepository implements MailDeliveryLog {
             // envoye_le is the database's now(), the clock the fiche's
             // modifie_le is written with: the two are compared to tell
             // whether the fiche was edited after a failure.
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO envoi_mail (edition_id, animateur_id, type, statut, categorie_echec)
                     VALUES (?, ?, ?, ?, ?)""")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, MailMetrics.label(template));
-                ps.setString(4, outcome.status().name());
+                ps.setString(animateurId);
+                ps.setString(MailMetrics.label(template));
+                ps.setString(outcome.status().name());
                 ps.setString(
-                        5,
                         outcome.category() == null ? null : outcome.category().name());
                 ps.executeUpdate();
             }
@@ -68,7 +67,7 @@ public class MailDeliveryRepository implements MailDeliveryLog {
                 ORDER BY animateur_id, envoye_le DESC, id DESC""";
         return scope.read("Failed to read the mail deliveries", connection -> {
             Map<String, MailDelivery> latest = new HashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql);
+            try (BoundStatement ps = scope.prepare(connection, sql);
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     MailDelivery delivery = read(rs);
@@ -98,9 +97,9 @@ public class MailDeliveryRepository implements MailDeliveryLog {
                 WHERE edition_id = ? AND type = ? AND statut = ?""";
         return scope.read("Failed to read the mail deliveries of a template", connection -> {
             Set<String> reached = new HashSet<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, MailMetrics.label(template));
-                ps.setString(3, MailDeliveryOutcome.Status.ENVOYE.name());
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(MailMetrics.label(template));
+                ps.setString(MailDeliveryOutcome.Status.ENVOYE.name());
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         reached.add(rs.getString("animateur_id"));
@@ -123,8 +122,8 @@ public class MailDeliveryRepository implements MailDeliveryLog {
      */
     public int purgeBefore(Instant cutoff) {
         return scope.writeAndReturn("Failed to purge the mail deliveries", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("DELETE FROM envoi_mail WHERE envoye_le < ?")) {
-                ps.setTimestamp(1, Timestamp.from(cutoff));
+            try (BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM envoi_mail WHERE envoye_le < ?")) {
+                ps.setTimestamp(Timestamp.from(cutoff));
                 return ps.executeUpdate();
             }
         });

@@ -2,11 +2,11 @@ package dev.sylvain.planning.service.publication;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -112,17 +112,17 @@ public class PublicationTraceRepository {
  statut, envoye_le, changements, demandes, premiere_diffusion)
  VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?)""";
         scope.write("Failed to record the publication recipients", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setLong(2, snapshotId);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
                 for (Destinataire destinataire : destinataires) {
-                    ps.setString(3, destinataire.animateurId());
-                    ps.setString(4, destinataire.nomAffiche());
-                    ps.setString(5, destinataire.email());
-                    ps.setString(6, destinataire.statut().name());
-                    ps.setTimestamp(7, Timestamp.from(destinataire.envoyeLe()));
-                    ps.setString(8, serialize(destinataire.changements()));
-                    ps.setString(9, serialize(destinataire.demandes()));
-                    ps.setBoolean(10, destinataire.premiereDiffusion());
+                    ps.setLong(snapshotId);
+                    ps.setString(destinataire.animateurId());
+                    ps.setString(destinataire.nomAffiche());
+                    ps.setString(destinataire.email());
+                    ps.setString(destinataire.statut().name());
+                    ps.setTimestamp(Timestamp.from(destinataire.envoyeLe()));
+                    ps.setString(serialize(destinataire.changements()));
+                    ps.setString(serialize(destinataire.demandes()));
+                    ps.setBoolean(destinataire.premiereDiffusion());
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -139,8 +139,8 @@ public class PublicationTraceRepository {
  WHERE edition_id = ? AND snapshot_id = ?
  ORDER BY nom_affiche""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setLong(2, snapshotId);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setLong(snapshotId);
             return read(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to read the recipients of publication " + snapshotId, e);
@@ -156,8 +156,8 @@ public class PublicationTraceRepository {
  WHERE edition_id = ? AND animateur_id = ?
  ORDER BY envoye_le DESC, id DESC""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, animateurId);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(animateurId);
             return read(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to read the publications sent to " + animateurId, e);
@@ -181,7 +181,7 @@ public class PublicationTraceRepository {
  WHERE edition_id = ?
  ORDER BY animateur_id, envoye_le DESC, id DESC""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             Set<String> differes = new LinkedHashSet<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -227,8 +227,8 @@ public class PublicationTraceRepository {
  ORDER BY envoye_le DESC, id DESC
  LIMIT 1""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, animateurId);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(animateurId);
             List<Destinataire> lignes = read(ps);
             return lignes.isEmpty() ? null : lignes.get(0);
         } catch (SQLException e) {
@@ -236,7 +236,7 @@ public class PublicationTraceRepository {
         }
     }
 
-    private List<Destinataire> read(PreparedStatement ps) throws SQLException {
+    private List<Destinataire> read(BoundStatement ps) throws SQLException {
         List<Destinataire> destinataires = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

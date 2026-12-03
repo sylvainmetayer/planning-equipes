@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.validation;
 
 import dev.sylvain.planning.domain.ValidationJournee;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -39,8 +39,8 @@ public class ValidationJourneeRepository {
     public List<ValidationJournee> list() {
         List<ValidationJournee> validations = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
-                        connection, SELECT_VALIDATION_SQL + " ORDER BY valide_le DESC, jour DESC, id")) {
+                BoundStatement ps =
+                        scope.prepare(connection, SELECT_VALIDATION_SQL + " ORDER BY valide_le DESC, jour DESC, id")) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     validations.add(read(rs));
@@ -78,12 +78,12 @@ public class ValidationJourneeRepository {
                     valide_par = EXCLUDED.valide_par,
                     commentaire = EXCLUDED.commentaire""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, validation.id());
-            ps.setObject(3, validation.jour());
-            ps.setTimestamp(4, Timestamp.from(validation.valideLe() != null ? validation.valideLe() : Instant.now()));
-            ps.setString(5, validation.validePar());
-            ps.setString(6, validation.commentaire());
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(validation.id());
+            ps.setObject(validation.jour());
+            ps.setTimestamp(Timestamp.from(validation.valideLe() != null ? validation.valideLe() : Instant.now()));
+            ps.setString(validation.validePar());
+            ps.setString(validation.commentaire());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save day validation " + validation.id(), e);
@@ -93,9 +93,9 @@ public class ValidationJourneeRepository {
     /** Removes one validation by id; an unknown id changes nothing. */
     public int delete(String id) {
         return scope.writeAndReturn("Failed to delete day validation " + id, connection -> {
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM validation_journee WHERE edition_id = ? AND id = ?")) {
-                ps.setString(2, id);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM validation_journee WHERE edition_id = ? AND id = ?")) {
+                ps.setString(id);
                 return ps.executeUpdate();
             }
         });
@@ -119,10 +119,10 @@ public class ValidationJourneeRepository {
     /** Same withdrawal, inside the caller's transaction: a consigne lays its dates down as one write or none. */
     public int deleteJours(Connection connection, Collection<LocalDate> jours) throws SQLException {
         int retirees = 0;
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "DELETE FROM validation_journee WHERE edition_id = ? AND jour = ?")) {
+        try (BoundStatement ps =
+                scope.prepare(connection, "DELETE FROM validation_journee WHERE edition_id = ? AND jour = ?")) {
             for (LocalDate jour : jours) {
-                ps.setObject(2, jour);
+                ps.setObject(jour);
                 retirees += ps.executeUpdate();
             }
         }

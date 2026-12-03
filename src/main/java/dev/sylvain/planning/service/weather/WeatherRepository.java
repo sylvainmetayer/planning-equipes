@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.weather;
 
 import dev.sylvain.planning.domain.ParametresMeteo;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -55,7 +55,7 @@ public class WeatherRepository {
 
     public ParametresMeteo settings() {
         return scope.read("Failed to load the weather settings", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT actif, horizon_jours, seuil_temperature, seuil_rafales, orage,
                     prereglage_chaleur, prereglage_vent, prereglage_orage, modifie_le
                     FROM parametres_meteo WHERE edition_id = ?""");
@@ -87,16 +87,16 @@ public class WeatherRepository {
      */
     public Instant save(ParametresMeteo parametres) {
         return scope.writeAndReturn("Failed to save the weather settings", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SAVE_SETTINGS)) {
-                ps.setBoolean(2, parametres.actif());
-                ps.setInt(3, parametres.horizonJours());
-                ps.setInt(4, parametres.seuilTemperature());
-                ps.setInt(5, parametres.seuilRafales());
-                ps.setBoolean(6, parametres.orage());
-                ps.setString(7, parametres.prereglageChaleur());
-                ps.setString(8, parametres.prereglageVent());
-                ps.setString(9, parametres.prereglageOrage());
-                WriteStamp.bindPrecondition(ps, 10, true, parametres.modifieLe());
+            try (BoundStatement ps = scope.prepare(connection, SAVE_SETTINGS)) {
+                ps.setBoolean(parametres.actif());
+                ps.setInt(parametres.horizonJours());
+                ps.setInt(parametres.seuilTemperature());
+                ps.setInt(parametres.seuilRafales());
+                ps.setBoolean(parametres.orage());
+                ps.setString(parametres.prereglageChaleur());
+                ps.setString(parametres.prereglageVent());
+                ps.setString(parametres.prereglageOrage());
+                WriteStamp.bindPrecondition(ps, true, parametres.modifieLe());
                 return WriteStamp.writtenOrRefused(ps);
             }
         });
@@ -105,7 +105,7 @@ public class WeatherRepository {
     /** What the last query of this edition saw, {@link WeatherState#never()} before the first. */
     public WeatherState state() {
         return scope.read("Failed to load the weather state", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT issue, derniere_tentative, derniere_lecture, injoignable_depuis, erreur
                     FROM meteo_etat WHERE edition_id = ?""");
                     ResultSet rs = ps.executeQuery()) {
@@ -125,12 +125,12 @@ public class WeatherRepository {
 
     public void saveState(WeatherState etat) {
         scope.write("Failed to save the weather state", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SAVE_STATE)) {
-                ps.setString(2, etat.outcome() == null ? null : etat.outcome().name());
-                ps.setTimestamp(3, timestamp(etat.lastAttemptAt()));
-                ps.setTimestamp(4, timestamp(etat.lastReadAt()));
-                ps.setTimestamp(5, timestamp(etat.unreachableSince()));
-                ps.setString(6, etat.error());
+            try (BoundStatement ps = scope.prepare(connection, SAVE_STATE)) {
+                ps.setString(etat.outcome() == null ? null : etat.outcome().name());
+                ps.setTimestamp(timestamp(etat.lastAttemptAt()));
+                ps.setTimestamp(timestamp(etat.lastReadAt()));
+                ps.setTimestamp(timestamp(etat.unreachableSince()));
+                ps.setString(etat.error());
                 ps.executeUpdate();
             }
         });

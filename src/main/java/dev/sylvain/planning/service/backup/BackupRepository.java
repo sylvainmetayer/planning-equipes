@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.backup;
 
+import dev.sylvain.planning.service.BoundStatement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -32,8 +32,8 @@ public class BackupRepository {
 
     public boolean isActive() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement("SELECT actif FROM backup_settings WHERE id = TRUE");
+                BoundStatement statement =
+                        BoundStatement.prepare(connection, "SELECT actif FROM backup_settings WHERE id = TRUE");
                 ResultSet rows = statement.executeQuery()) {
             return rows.next() && rows.getBoolean("actif");
         } catch (SQLException e) {
@@ -43,10 +43,10 @@ public class BackupRepository {
 
     public void setActive(boolean active) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         INSERT INTO backup_settings (id, actif) VALUES (TRUE, ?)
                         ON CONFLICT (id) DO UPDATE SET actif = EXCLUDED.actif""")) {
-            statement.setBoolean(1, active);
+            statement.setBoolean(active);
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save the automatic backup settings", e);
@@ -55,7 +55,7 @@ public class BackupRepository {
 
     public BackupRun lastRun() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         SELECT derniere_tentative, dernier_succes, dernier_fichier, dernier_message
                         FROM backup_settings WHERE id = TRUE""");
                 ResultSet rows = statement.executeQuery()) {
@@ -82,8 +82,8 @@ public class BackupRepository {
      */
     public Instant lastSuccessAt() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement("SELECT dernier_succes_le FROM backup_settings WHERE id = TRUE");
+                BoundStatement statement = BoundStatement.prepare(
+                        connection, "SELECT dernier_succes_le FROM backup_settings WHERE id = TRUE");
                 ResultSet rows = statement.executeQuery()) {
             if (!rows.next()) {
                 return null;
@@ -119,7 +119,7 @@ public class BackupRepository {
      */
     public BackupStreak saveLastRun(BackupRun run, int unrecordedFailures) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement("""
+                BoundStatement statement = BoundStatement.prepare(connection, """
                         UPDATE backup_settings AS apres
                         SET derniere_tentative = ?, dernier_succes = ?, dernier_fichier = ?, dernier_message = ?,
                             echecs_consecutifs = CASE WHEN ? THEN apres.echecs_consecutifs + 1 + ? ELSE 0 END,
@@ -130,17 +130,17 @@ public class BackupRepository {
                                   avant.echecs_consecutifs + ? AS echecs_avant""")) {
             Timestamp attemptedAt = run.attemptedAt() == null ? null : Timestamp.from(run.attemptedAt());
             boolean failed = run.ranAtLeastOnce() && !run.succeeded();
-            statement.setTimestamp(1, attemptedAt);
-            statement.setBoolean(2, run.succeeded());
-            statement.setString(3, run.file());
-            statement.setString(4, run.message());
+            statement.setTimestamp(attemptedAt);
+            statement.setBoolean(run.succeeded());
+            statement.setString(run.file());
+            statement.setString(run.message());
             int folded = run.ranAtLeastOnce() ? unrecordedFailures : 0;
-            statement.setBoolean(5, failed);
-            statement.setInt(6, folded);
-            statement.setBoolean(7, run.succeeded());
-            statement.setTimestamp(8, attemptedAt);
-            statement.setBoolean(9, !run.ranAtLeastOnce());
-            statement.setInt(10, folded);
+            statement.setBoolean(failed);
+            statement.setInt(folded);
+            statement.setBoolean(run.succeeded());
+            statement.setTimestamp(attemptedAt);
+            statement.setBoolean(!run.ranAtLeastOnce());
+            statement.setInt(folded);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return BackupStreak.none();

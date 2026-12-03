@@ -4,12 +4,12 @@ import dev.sylvain.planning.domain.SignalementAbsence;
 import dev.sylvain.planning.domain.SignalementAbsence.Motif;
 import dev.sylvain.planning.domain.SignalementAbsence.Portee;
 import dev.sylvain.planning.domain.SignalementAbsence.Statut;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -76,7 +76,7 @@ public class SignalementAbsenceRepository {
      */
     public boolean enabled() {
         return scope.read("Failed to read whether absence reports are enabled", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_ACTIFS);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_ACTIFS);
                     ResultSet rs = ps.executeQuery()) {
                 return !rs.next() || rs.getBoolean(1);
             }
@@ -86,8 +86,8 @@ public class SignalementAbsenceRepository {
     /** Switches the gesture on or off for the edition. */
     public void setEnabled(boolean enabled) {
         scope.write("Failed to store whether absence reports are enabled", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, UPSERT_ACTIFS)) {
-                ps.setBoolean(2, enabled);
+            try (BoundStatement ps = scope.prepare(connection, UPSERT_ACTIFS)) {
+                ps.setBoolean(enabled);
                 ps.executeUpdate();
             }
         });
@@ -96,7 +96,7 @@ public class SignalementAbsenceRepository {
     /** Every report of the edition, by day then by arrival. */
     public List<SignalementAbsence> list() {
         return scope.read("Failed to read the absence reports", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_EDITION)) {
+            try (BoundStatement ps = scope.prepare(connection, SELECT_EDITION)) {
                 return read(ps);
             }
         });
@@ -105,8 +105,8 @@ public class SignalementAbsenceRepository {
     /** One animateur's reports, what their espace shows back. */
     public List<SignalementAbsence> listForAnimateur(String animateurId) {
         return scope.read("Failed to read the absence reports of an animateur", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_ANIMATEUR)) {
-                ps.setString(2, animateurId);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_ANIMATEUR)) {
+                ps.setString(animateurId);
                 return read(ps);
             }
         });
@@ -114,8 +114,8 @@ public class SignalementAbsenceRepository {
 
     public Optional<SignalementAbsence> byId(long id) {
         return scope.read("Failed to read an absence report", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_ID)) {
-                ps.setLong(2, id);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_ID)) {
+                ps.setLong(id);
                 return read(ps).stream().findFirst();
             }
         });
@@ -136,14 +136,14 @@ public class SignalementAbsenceRepository {
             Motif motif,
             Integer delayMinutes) {
         Long id = scope.writeAndReturn("Failed to record an absence report", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, INSERT)) {
-                ps.setString(2, animateurId);
-                ps.setString(3, portee.name());
-                ps.setObject(4, jour);
-                ps.setObject(5, creneauId, Types.BIGINT);
-                ps.setString(6, standId);
-                ps.setString(7, motif == null ? null : motif.name());
-                ps.setObject(8, delayMinutes, Types.SMALLINT);
+            try (BoundStatement ps = scope.prepare(connection, INSERT)) {
+                ps.setString(animateurId);
+                ps.setString(portee.name());
+                ps.setObject(jour);
+                ps.setObject(creneauId, Types.BIGINT);
+                ps.setString(standId);
+                ps.setString(motif == null ? null : motif.name());
+                ps.setObject(delayMinutes, Types.SMALLINT);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getLong(1) : null;
                 }
@@ -169,19 +169,19 @@ public class SignalementAbsenceRepository {
 
     /** The same move, on the caller's transaction: rolled back with whatever else it writes. */
     public boolean settle(Connection connection, long id, Statut statut, Instant le) throws SQLException {
-        // Not prepareScoped: the SET clause claims the first placeholders.
-        try (PreparedStatement ps = connection.prepareStatement("""
+        // Not scope.prepare: the SET clause claims the first placeholders.
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 UPDATE signalement_absence SET statut = ?, traite_le = ?
                 WHERE edition_id = ? AND id = ? AND statut = 'SIGNALE'""")) {
-            ps.setString(1, statut.name());
-            ps.setObject(2, le.atOffset(ZoneOffset.UTC));
-            ps.setString(3, scope.editionId());
-            ps.setLong(4, id);
+            ps.setString(statut.name());
+            ps.setObject(le.atOffset(ZoneOffset.UTC));
+            ps.setString(scope.editionId());
+            ps.setLong(id);
             return ps.executeUpdate() > 0;
         }
     }
 
-    private static List<SignalementAbsence> read(PreparedStatement ps) throws SQLException {
+    private static List<SignalementAbsence> read(BoundStatement ps) throws SQLException {
         List<SignalementAbsence> signalements = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

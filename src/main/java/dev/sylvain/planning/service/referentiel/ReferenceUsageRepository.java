@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.referentiel;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Array;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
@@ -25,11 +25,11 @@ import java.util.Collection;
  * over a bound array): a bulk delete of fifty rows must cost one round trip per
  * counter, not fifty. The ids travel bound, never concatenated.</p>
  *
- * <p><b>Each statement is written at its own {@code prepareScoped} call</b>,
+ * <p><b>Each statement is written at its own {@code scope.prepare} call</b>,
  * and the nine of them are spelled out rather than passed to one shared helper.
  * That repetition is the price of being <em>seen</em>:
  * {@code IsolationEditionStructurelleTest} reads the SQL of the backend by
- * collecting the literals between the parentheses of a {@code prepareScoped(}
+ * collecting the literals between the parentheses of a {@code scope.prepare(}
  * call, so a statement handed over as a variable is invisible to it — and a
  * future edit dropping an {@code edition_id} predicate would then aggregate
  * across every edition with the guard built for exactly that saying
@@ -62,16 +62,16 @@ public class ReferenceUsageRepository {
         Object[] values = ids.toArray();
         return scope.read(FAILURE, connection -> {
             Array bound = connection.createArrayOf("varchar", values);
-            try (PreparedStatement seats = scope.prepareScoped(connection, """
+            try (BoundStatement seats = scope.prepare(connection, """
                     SELECT COUNT(*) FROM poste_affectation
                     WHERE edition_id = ? AND animateur_id IS NOT NULL AND stand_id = ANY(?)""");
-                    PreparedStatement adHoc = scope.prepareScoped(connection, """
+                    BoundStatement adHoc = scope.prepare(connection, """
                             SELECT COUNT(*) FROM contrainte_ad_hoc
                             WHERE edition_id = ? AND stand_id = ANY(?)""");
-                    PreparedStatement locks = scope.prepareScoped(connection, """
+                    BoundStatement locks = scope.prepare(connection, """
                             SELECT COUNT(*) FROM verrouillage_planning
                             WHERE edition_id = ? AND stand_id = ANY(?)""");
-                    PreparedStatement consignes = scope.prepareScoped(connection, """
+                    BoundStatement consignes = scope.prepare(connection, """
                             SELECT COUNT(DISTINCT date_jour) FROM consigne_edition_ouverture
                             WHERE edition_id = ? AND stand_id = ANY(?)""")) {
                 return new ReferenceUsage(
@@ -95,13 +95,13 @@ public class ReferenceUsageRepository {
         Object[] values = ids.toArray();
         return scope.read(FAILURE, connection -> {
             Array bound = connection.createArrayOf("varchar", values);
-            try (PreparedStatement seats = scope.prepareScoped(connection, """
+            try (BoundStatement seats = scope.prepare(connection, """
                     SELECT COUNT(*) FROM poste_affectation
                     WHERE edition_id = ? AND animateur_id = ANY(?)""");
-                    PreparedStatement adHoc = scope.prepareScoped(connection, """
+                    BoundStatement adHoc = scope.prepare(connection, """
                             SELECT COUNT(DISTINCT contrainte_id) FROM contrainte_animateur
                             WHERE edition_id = ? AND animateur_id = ANY(?)""");
-                    PreparedStatement locks = scope.prepareScoped(connection, """
+                    BoundStatement locks = scope.prepare(connection, """
                             SELECT COUNT(*) FROM verrouillage_planning
                             WHERE edition_id = ? AND animateur_id = ANY(?)""")) {
                 // A consigne names stands and timeslots, never a person.
@@ -120,16 +120,16 @@ public class ReferenceUsageRepository {
         Object[] values = ids.toArray();
         return scope.read(FAILURE, connection -> {
             Array bound = connection.createArrayOf("bigint", values);
-            try (PreparedStatement seats = scope.prepareScoped(connection, """
+            try (BoundStatement seats = scope.prepare(connection, """
                     SELECT COUNT(*) FROM poste_affectation
                     WHERE edition_id = ? AND animateur_id IS NOT NULL AND creneau_id = ANY(?)""");
-                    PreparedStatement adHoc = scope.prepareScoped(connection, """
+                    BoundStatement adHoc = scope.prepare(connection, """
                             SELECT COUNT(*) FROM contrainte_ad_hoc
                             WHERE edition_id = ? AND creneau_id = ANY(?)""");
-                    PreparedStatement locks = scope.prepareScoped(connection, """
+                    BoundStatement locks = scope.prepare(connection, """
                             SELECT COUNT(*) FROM verrouillage_planning
                             WHERE edition_id = ? AND creneau_id = ANY(?)""");
-                    PreparedStatement consignes = scope.prepareScoped(connection, """
+                    BoundStatement consignes = scope.prepare(connection, """
                             SELECT COUNT(*) FROM consigne_edition_creneau
                             WHERE edition_id = ? AND creneau_id = ANY(?)""")) {
                 return new ReferenceUsage(
@@ -141,8 +141,8 @@ public class ReferenceUsageRepository {
     }
 
     /** Binds the selection to a statement already prepared above, and reads its single row. */
-    private static int count(PreparedStatement statement, Array ids) throws SQLException {
-        statement.setArray(2, ids);
+    private static int count(BoundStatement statement, Array ids) throws SQLException {
+        statement.setArray(ids);
         try (ResultSet rs = statement.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
         }

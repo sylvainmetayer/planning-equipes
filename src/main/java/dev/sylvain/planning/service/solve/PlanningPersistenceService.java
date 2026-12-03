@@ -10,13 +10,13 @@ import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.RefusedWhileFrozen;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -53,7 +53,7 @@ import javax.sql.DataSource;
 public class PlanningPersistenceService {
 
     /**
-     * Seats one animateur. Not prepareScoped: the SET clause claims
+     * Seats one animateur. Unscoped statement: the SET clause claims
      * placeholder 1, so the edition_id predicate is bound explicitly.
      */
     private static final String SET_ANIMATEUR_SQL =
@@ -205,14 +205,13 @@ public class PlanningPersistenceService {
     private void clearPlanningTables(Connection connection) throws SQLException {
         for (String table : TABLES_A_VIDER) {
             // Table names come from the literal list above, never from user input.
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM " + table + " WHERE edition_id = ?")) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM " + table + " WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
         }
         // The stands the responsables' rights covered are gone: withdrawn, dated, kept
         // (the same as when the edition itself is deleted). Not edition-partitioned: the right names it.
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 UPDATE habilitation SET retiree_le = now(), retiree_par = 'systeme'
                 WHERE edition_id = ? AND role = 'RESPONSABLE_STAND' AND retiree_le IS NULL""")) {
             ps.executeUpdate();
@@ -238,13 +237,13 @@ public class PlanningPersistenceService {
  DO UPDATE SET nom = EXCLUDED.nom, effectif_min = EXCLUDED.effectif_min, effectif_max = EXCLUDED.effectif_max,
  reserve_majeurs = EXCLUDED.reserve_majeurs""";
         List<Stand> distinctStands = dedupById(stands, Stand::getId);
-        try (PreparedStatement ps = scope.prepareScoped(connection, upsertStand)) {
+        try (BoundStatement ps = scope.prepare(connection, upsertStand)) {
             for (Stand stand : distinctStands) {
-                ps.setString(2, stand.getId());
-                ps.setString(3, stand.getNom());
-                ps.setInt(4, stand.getEffectifMin());
-                ps.setInt(5, stand.getEffectifMax());
-                ps.setBoolean(6, stand.isReserveMajeurs());
+                ps.setString(stand.getId());
+                ps.setString(stand.getNom());
+                ps.setInt(stand.getEffectifMin());
+                ps.setInt(stand.getEffectifMax());
+                ps.setBoolean(stand.isReserveMajeurs());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -260,12 +259,12 @@ public class PlanningPersistenceService {
  ON CONFLICT (id)
  DO UPDATE SET date_creneau = EXCLUDED.date_creneau, heure_debut = EXCLUDED.heure_debut, heure_fin = EXCLUDED.heure_fin
  WHERE creneau.edition_id = EXCLUDED.edition_id""";
-        try (PreparedStatement ps = scope.prepareScoped(connection, upsertCreneau)) {
+        try (BoundStatement ps = scope.prepare(connection, upsertCreneau)) {
             for (Creneau creneau : dedupById(creneaux, Creneau::getId)) {
-                ps.setLong(2, creneau.getId());
-                ps.setObject(3, creneau.getDate());
-                ps.setObject(4, creneau.getHeureDebut());
-                ps.setObject(5, creneau.getHeureFin());
+                ps.setLong(creneau.getId());
+                ps.setObject(creneau.getDate());
+                ps.setObject(creneau.getHeureDebut());
+                ps.setObject(creneau.getHeureFin());
                 ps.addBatch();
             }
             // The id is global: a conflict on another edition's timeslot updates
@@ -284,15 +283,15 @@ public class PlanningPersistenceService {
  ON CONFLICT (edition_id, id)
  DO UPDATE SET prenom = EXCLUDED.prenom, nom = EXCLUDED.nom, date_naissance = EXCLUDED.date_naissance,
  manager = EXCLUDED.manager""";
-        try (PreparedStatement ps = scope.prepareScoped(connection, upsertAnimateur)) {
+        try (BoundStatement ps = scope.prepare(connection, upsertAnimateur)) {
             List<Animateur> animateurs = planning.getAnimateurs() != null ? planning.getAnimateurs() : List.of();
             List<Animateur> distinctAnimateurs = dedupById(animateurs, Animateur::getId);
             for (Animateur animateur : distinctAnimateurs) {
-                ps.setString(2, animateur.getId());
-                ps.setString(3, animateur.getPrenom());
-                ps.setString(4, animateur.getNom());
-                ps.setObject(5, animateur.getDateNaissance());
-                ps.setBoolean(6, animateur.isManager());
+                ps.setString(animateur.getId());
+                ps.setString(animateur.getPrenom());
+                ps.setString(animateur.getNom());
+                ps.setObject(animateur.getDateNaissance());
+                ps.setBoolean(animateur.isManager());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -308,7 +307,7 @@ public class PlanningPersistenceService {
      */
     private Map<String, String> typologieIdsByCode(Connection connection) throws SQLException {
         Map<String, String> parCode = new java.util.HashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                         connection, "SELECT id, code FROM typologie WHERE edition_id = ? AND code IS NOT NULL");
                 java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -320,20 +319,20 @@ public class PlanningPersistenceService {
 
     private void rewriteStandTypologies(Connection connection, List<Stand> stands, Map<String, String> parCode)
             throws SQLException {
-        try (PreparedStatement delete = scope.prepareScoped(
-                        connection, "DELETE FROM stand_typologie WHERE edition_id = ? AND stand_id = ?");
-                PreparedStatement insert = scope.prepareScoped(
+        try (BoundStatement delete =
+                        scope.prepare(connection, "DELETE FROM stand_typologie WHERE edition_id = ? AND stand_id = ?");
+                BoundStatement insert = scope.prepare(
                         connection, "INSERT INTO stand_typologie (edition_id, stand_id, typologie) VALUES (?, ?, ?)")) {
             for (Stand stand : stands) {
-                delete.setString(2, stand.getId());
+                delete.setString(stand.getId());
                 delete.addBatch();
                 if (stand.getTypologiesProposees() != null) {
                     Set<String> ids = new java.util.LinkedHashSet<>();
                     stand.getTypologiesProposees()
                             .forEach(typologie -> ids.add(parCode.getOrDefault(typologie, typologie)));
                     for (String typologie : ids) {
-                        insert.setString(2, stand.getId());
-                        insert.setString(3, typologie);
+                        insert.setString(stand.getId());
+                        insert.setString(typologie);
                         insert.addBatch();
                     }
                 }
@@ -344,24 +343,24 @@ public class PlanningPersistenceService {
     }
 
     private void rewriteStandIndisponibilites(Connection connection, List<Stand> stands) throws SQLException {
-        try (PreparedStatement delete = scope.prepareScoped(
+        try (BoundStatement delete = scope.prepare(
                         connection, "DELETE FROM stand_indisponibilite WHERE edition_id = ? AND stand_id = ?");
-                PreparedStatement insert = scope.prepareScoped(connection, """
+                BoundStatement insert = scope.prepare(connection, """
                         INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
                         heure_debut, heure_fin, motif, depliee, consigne)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")) {
             for (Stand stand : stands) {
-                delete.setString(2, stand.getId());
+                delete.setString(stand.getId());
                 delete.addBatch();
                 if (stand.getIndisponibilites() != null) {
                     for (PlageStand indispo : stand.getIndisponibilites()) {
-                        insert.setString(2, stand.getId());
-                        insert.setObject(3, indispo.getDate());
-                        insert.setObject(4, indispo.getHeureDebut());
-                        insert.setObject(5, indispo.getHeureFin());
-                        insert.setString(6, indispo.getMotif());
-                        insert.setBoolean(7, indispo.isDepliee());
-                        insert.setBoolean(8, indispo.isConsigne());
+                        insert.setString(stand.getId());
+                        insert.setObject(indispo.getDate());
+                        insert.setObject(indispo.getHeureDebut());
+                        insert.setObject(indispo.getHeureFin());
+                        insert.setString(indispo.getMotif());
+                        insert.setBoolean(indispo.isDepliee());
+                        insert.setBoolean(indispo.isConsigne());
                         insert.addBatch();
                     }
                 }
@@ -372,25 +371,25 @@ public class PlanningPersistenceService {
     }
 
     private void rewriteStandOuvertures(Connection connection, List<Stand> stands) throws SQLException {
-        try (PreparedStatement delete = scope.prepareScoped(
-                        connection, "DELETE FROM stand_ouverture WHERE edition_id = ? AND stand_id = ?");
-                PreparedStatement insert = scope.prepareScoped(connection, """
+        try (BoundStatement delete =
+                        scope.prepare(connection, "DELETE FROM stand_ouverture WHERE edition_id = ? AND stand_id = ?");
+                BoundStatement insert = scope.prepare(connection, """
                         INSERT INTO stand_ouverture (edition_id, stand_id, date_ouverture,
                         heure_debut, heure_fin, motif, effectif, depliee, consigne)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""")) {
             for (Stand stand : stands) {
-                delete.setString(2, stand.getId());
+                delete.setString(stand.getId());
                 delete.addBatch();
                 if (stand.getOuvertures() != null) {
                     for (PlageStand ouverture : stand.getOuvertures()) {
-                        insert.setString(2, stand.getId());
-                        insert.setObject(3, ouverture.getDate());
-                        insert.setObject(4, ouverture.getHeureDebut());
-                        insert.setObject(5, ouverture.getHeureFin());
-                        insert.setString(6, ouverture.getMotif());
-                        insert.setObject(7, ouverture.getEffectif());
-                        insert.setBoolean(8, ouverture.isDepliee());
-                        insert.setBoolean(9, ouverture.isConsigne());
+                        insert.setString(stand.getId());
+                        insert.setObject(ouverture.getDate());
+                        insert.setObject(ouverture.getHeureDebut());
+                        insert.setObject(ouverture.getHeureFin());
+                        insert.setString(ouverture.getMotif());
+                        insert.setObject(ouverture.getEffectif());
+                        insert.setBoolean(ouverture.isDepliee());
+                        insert.setBoolean(ouverture.isConsigne());
                         insert.addBatch();
                     }
                 }
@@ -402,20 +401,20 @@ public class PlanningPersistenceService {
 
     private void rewriteAnimateurDetails(Connection connection, List<Animateur> animateurs, Map<String, String> parCode)
             throws SQLException {
-        try (PreparedStatement deleteComp = scope.prepareScoped(
+        try (BoundStatement deleteComp = scope.prepare(
                         connection, "DELETE FROM animateur_competence WHERE edition_id = ? AND animateur_id = ?");
-                PreparedStatement insertComp = scope.prepareScoped(connection, """
+                BoundStatement insertComp = scope.prepare(connection, """
                         INSERT INTO animateur_competence (edition_id, animateur_id, typologie, niveau)
                         VALUES (?, ?, ?, ?)""");
-                PreparedStatement deleteJour = scope.prepareScoped(
+                BoundStatement deleteJour = scope.prepare(
                         connection, "DELETE FROM animateur_jour_indispo WHERE edition_id = ? AND animateur_id = ?");
-                PreparedStatement insertJour = scope.prepareScoped(
+                BoundStatement insertJour = scope.prepare(
                         connection,
                         "INSERT INTO animateur_jour_indispo (edition_id, animateur_id, jour) VALUES (?, ?, ?)")) {
             for (Animateur animateur : animateurs) {
-                deleteComp.setString(2, animateur.getId());
+                deleteComp.setString(animateur.getId());
                 deleteComp.addBatch();
-                deleteJour.setString(2, animateur.getId());
+                deleteJour.setString(animateur.getId());
                 deleteJour.addBatch();
                 if (animateur.getCompetences() != null) {
                     Map<String, NiveauCompetence> parId = new java.util.LinkedHashMap<>();
@@ -424,16 +423,16 @@ public class PlanningPersistenceService {
                             .forEach((typologie, niveau) ->
                                     parId.put(parCode.getOrDefault(typologie, typologie), niveau));
                     for (Map.Entry<String, NiveauCompetence> entry : parId.entrySet()) {
-                        insertComp.setString(2, animateur.getId());
-                        insertComp.setString(3, entry.getKey());
-                        insertComp.setString(4, entry.getValue().name());
+                        insertComp.setString(animateur.getId());
+                        insertComp.setString(entry.getKey());
+                        insertComp.setString(entry.getValue().name());
                         insertComp.addBatch();
                     }
                 }
                 if (animateur.getJoursIndisponibles() != null) {
                     for (LocalDate jour : animateur.getJoursIndisponibles()) {
-                        insertJour.setString(2, animateur.getId());
-                        insertJour.setObject(3, jour);
+                        insertJour.setString(animateur.getId());
+                        insertJour.setObject(jour);
                         insertJour.addBatch();
                     }
                 }
@@ -446,8 +445,7 @@ public class PlanningPersistenceService {
     }
 
     private int rewriteAssignments(Connection connection, List<PosteAffectation> postes) throws SQLException {
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
+        try (BoundStatement ps = scope.prepare(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
             ps.executeUpdate();
         }
 
@@ -456,19 +454,18 @@ public class PlanningPersistenceService {
  heure_debut_effective, heure_fin_effective, suite_de)
  VALUES (?, ?, ?, ?, ?, ?, ?, ?)""";
         int count = 0;
-        try (PreparedStatement ps = scope.prepareScoped(connection, insert)) {
+        try (BoundStatement ps = scope.prepare(connection, insert)) {
             for (PosteAffectation poste : postes) {
                 if (poste.getStand() == null || poste.getCreneau() == null) {
                     continue;
                 }
-                ps.setString(2, poste.getId());
-                ps.setString(3, poste.getStand().getId());
-                ps.setLong(4, poste.getCreneau().getId());
-                ps.setString(
-                        5, poste.getAnimateur() != null ? poste.getAnimateur().getId() : null);
-                ps.setObject(6, poste.getHeureDebutEffective());
-                ps.setObject(7, poste.getHeureFinEffective());
-                ps.setString(8, poste.getSuiteDe());
+                ps.setString(poste.getId());
+                ps.setString(poste.getStand().getId());
+                ps.setLong(poste.getCreneau().getId());
+                ps.setString(poste.getAnimateur() != null ? poste.getAnimateur().getId() : null);
+                ps.setObject(poste.getHeureDebutEffective());
+                ps.setObject(poste.getHeureFinEffective());
+                ps.setString(poste.getSuiteDe());
                 ps.addBatch();
                 count++;
             }
@@ -561,12 +558,12 @@ public class PlanningPersistenceService {
     @RefusedWhileSolving
     public boolean reaffecterPoste(String posteId, String animateurId) {
         return scope.writeAndReturn("Failed to reassign the poste", connection -> {
-                    // Not prepareScoped: the SET clause claims placeholder 1, so the
+                    // Unscoped statement: the SET clause claims placeholder 1, so the
                     // edition_id predicate is bound explicitly here.
-                    try (PreparedStatement ps = connection.prepareStatement(SET_ANIMATEUR_SQL)) {
-                        ps.setString(1, animateurId);
-                        ps.setString(2, editionId());
-                        ps.setString(3, posteId);
+                    try (BoundStatement ps = BoundStatement.prepare(connection, SET_ANIMATEUR_SQL)) {
+                        ps.setString(animateurId);
+                        ps.setString(editionId());
+                        ps.setString(posteId);
                         return ps.executeUpdate();
                     }
                 })
@@ -590,15 +587,15 @@ public class PlanningPersistenceService {
     @RefusedWhileSolving
     public boolean reassignSeatIfHeldBy(String posteId, String animateurId, String expectedHolderId) {
         return scope.writeAndReturn("Failed to reassign the poste", connection -> {
-                    // Not prepareScoped: the SET clause claims placeholder 1. IS NOT
+                    // Unscoped statement: the SET clause claims placeholder 1. IS NOT
                     // DISTINCT FROM lets a null expected holder mean « still empty ».
-                    try (PreparedStatement ps = connection.prepareStatement("""
+                    try (BoundStatement ps = BoundStatement.prepare(connection, """
                             UPDATE poste_affectation SET animateur_id = ?
                             WHERE edition_id = ? AND id = ? AND animateur_id IS NOT DISTINCT FROM ?""")) {
-                        ps.setString(1, animateurId);
-                        ps.setString(2, editionId());
-                        ps.setString(3, posteId);
-                        ps.setString(4, expectedHolderId);
+                        ps.setString(animateurId);
+                        ps.setString(editionId());
+                        ps.setString(posteId);
+                        ps.setString(expectedHolderId);
                         return ps.executeUpdate();
                     }
                 })
@@ -614,12 +611,12 @@ public class PlanningPersistenceService {
     @RefusedWhileSolving
     public void reaffecterPostes(Map<String, String> animateurParPoste) {
         scope.write("Failed to move the seats", connection -> {
-            // Not prepareScoped: the SET clause claims placeholder 1.
-            try (PreparedStatement ps = connection.prepareStatement(SET_ANIMATEUR_SQL)) {
-                ps.setString(2, editionId());
+            // Unscoped statement: the SET clause claims placeholder 1.
+            try (BoundStatement ps = BoundStatement.prepare(connection, SET_ANIMATEUR_SQL)) {
                 for (Map.Entry<String, String> entree : animateurParPoste.entrySet()) {
-                    ps.setString(1, entree.getValue());
-                    ps.setString(3, entree.getKey());
+                    ps.setString(entree.getValue());
+                    ps.setString(editionId());
+                    ps.setString(entree.getKey());
                     if (ps.executeUpdate() == 0) {
                         throw new SQLException("Aucun siège " + entree.getKey() + " dans cette édition");
                     }
@@ -674,30 +671,30 @@ public class PlanningPersistenceService {
             List<SeatRemoval> removals,
             Supplier<? extends RuntimeException> refusal)
             throws SQLException {
-        // Not prepareScoped: the SET clause claims placeholder 1.
-        try (PreparedStatement cut = connection.prepareStatement("""
+        // Unscoped statement: the SET clause claims placeholder 1.
+        try (BoundStatement cut = BoundStatement.prepare(connection, """
                         UPDATE poste_affectation SET heure_fin_effective = ?
                         WHERE edition_id = ? AND id = ?
                         AND heure_fin_effective IS NOT DISTINCT FROM ?
                         AND animateur_id IS NOT DISTINCT FROM ?""");
-                PreparedStatement remove = connection.prepareStatement("""
+                BoundStatement remove = BoundStatement.prepare(connection, """
                         DELETE FROM poste_affectation
                         WHERE edition_id = ? AND id = ?
                         AND animateur_id IS NOT DISTINCT FROM ?""")) {
             for (SeatCut seat : cuts) {
-                cut.setObject(1, seat.at());
-                cut.setString(2, editionId());
-                cut.setString(3, seat.posteId());
-                cut.setObject(4, seat.expectedEnd(), Types.TIME);
-                cut.setString(5, seat.expectedHolderId());
+                cut.setObject(seat.at());
+                cut.setString(editionId());
+                cut.setString(seat.posteId());
+                cut.setObject(seat.expectedEnd(), Types.TIME);
+                cut.setString(seat.expectedHolderId());
                 if (cut.executeUpdate() == 0) {
                     throw refusal.get();
                 }
             }
             for (SeatRemoval seat : removals) {
-                remove.setString(1, editionId());
-                remove.setString(2, seat.posteId());
-                remove.setString(3, seat.expectedHolderId());
+                remove.setString(editionId());
+                remove.setString(seat.posteId());
+                remove.setString(seat.expectedHolderId());
                 if (remove.executeUpdate() == 0) {
                     throw refusal.get();
                 }
@@ -757,18 +754,18 @@ public class PlanningPersistenceService {
             Supplier<? extends RuntimeException> refusal)
             throws SQLException {
         applyScissions(connection, scissions, refusal);
-        // Not prepareScoped either: the SET clause claims placeholders 1 and 2.
-        try (PreparedStatement retrecir = connection.prepareStatement("""
+        // Unscoped statement too: the SET clause claims placeholders 1 and 2.
+        try (BoundStatement retrecir = BoundStatement.prepare(connection, """
                 UPDATE poste_affectation SET id = ?, heure_debut_effective = ?
                 WHERE edition_id = ? AND id = ?
                 AND heure_debut_effective IS NOT DISTINCT FROM ?
                 AND animateur_id IS NULL""")) {
             for (Narrowing narrowing : narrowings) {
-                retrecir.setString(1, narrowing.newId());
-                retrecir.setObject(2, narrowing.at());
-                retrecir.setString(3, editionId());
-                retrecir.setString(4, narrowing.posteId());
-                retrecir.setObject(5, narrowing.expectedStart(), Types.TIME);
+                retrecir.setString(narrowing.newId());
+                retrecir.setObject(narrowing.at());
+                retrecir.setString(editionId());
+                retrecir.setString(narrowing.posteId());
+                retrecir.setObject(narrowing.expectedStart(), Types.TIME);
                 if (retrecir.executeUpdate() == 0) {
                     throw refusal.get();
                 }
@@ -781,41 +778,40 @@ public class PlanningPersistenceService {
     private void applyScissions(
             Connection connection, List<Scission> scissions, Supplier<? extends RuntimeException> refusal)
             throws SQLException {
-        // Not prepareScoped: the SET clause claims placeholder 1. IS NOT
+        // Unscoped statement: the SET clause claims placeholder 1. IS NOT
         // DISTINCT FROM lets a null before-image mean « the timeslot's
         // end » and « nobody ».
-        try (PreparedStatement raccourcir = connection.prepareStatement("""
+        try (BoundStatement raccourcir = BoundStatement.prepare(connection, """
                         UPDATE poste_affectation SET heure_fin_effective = ?
                         WHERE edition_id = ? AND id = ?
                         AND heure_fin_effective IS NOT DISTINCT FROM ?
                         AND animateur_id IS NOT DISTINCT FROM ?""");
-                PreparedStatement inserer = scope.prepareScoped(connection, """
+                BoundStatement inserer = scope.prepare(connection, """
                         INSERT INTO poste_affectation (edition_id, id, stand_id, creneau_id, animateur_id,
                         heure_debut_effective, heure_fin_effective, suite_de)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT DO NOTHING
                         RETURNING id""")) {
             for (Scission scission : scissions) {
-                raccourcir.setObject(1, scission.at());
-                raccourcir.setString(2, editionId());
-                raccourcir.setString(3, scission.posteId());
-                raccourcir.setObject(4, scission.expectedEnd(), Types.TIME);
-                raccourcir.setString(5, scission.expectedHolderId());
+                raccourcir.setObject(scission.at());
+                raccourcir.setString(editionId());
+                raccourcir.setString(scission.posteId());
+                raccourcir.setObject(scission.expectedEnd(), Types.TIME);
+                raccourcir.setString(scission.expectedHolderId());
                 if (raccourcir.executeUpdate() == 0) {
                     throw refusal.get();
                 }
                 PosteAffectation suite = scission.suite();
-                inserer.setString(2, suite.getId());
-                inserer.setString(3, suite.getStand().getId());
-                inserer.setLong(4, suite.getCreneau().getId());
+                inserer.setString(suite.getId());
+                inserer.setString(suite.getStand().getId());
+                inserer.setLong(suite.getCreneau().getId());
                 inserer.setString(
-                        5,
                         suite.getAnimateur() == null
                                 ? null
                                 : suite.getAnimateur().getId());
-                inserer.setObject(6, suite.getHeureDebutEffective());
-                inserer.setObject(7, suite.getHeureFinEffective());
-                inserer.setString(8, suite.getSuiteDe());
+                inserer.setObject(suite.getHeureDebutEffective());
+                inserer.setObject(suite.getHeureFinEffective());
+                inserer.setString(suite.getSuiteDe());
                 try (ResultSet inseree = inserer.executeQuery()) {
                     if (!inseree.next()) {
                         throw refusal.get();
@@ -832,18 +828,17 @@ public class PlanningPersistenceService {
             Map<String, String> expectedHolders,
             Supplier<? extends RuntimeException> refusal)
             throws SQLException {
-        try (PreparedStatement libre = connection.prepareStatement(SET_ANIMATEUR_SQL);
-                PreparedStatement conditionnel = connection.prepareStatement("""
+        try (BoundStatement libre = BoundStatement.prepare(connection, SET_ANIMATEUR_SQL);
+                BoundStatement conditionnel = BoundStatement.prepare(connection, """
                         UPDATE poste_affectation SET animateur_id = ?
                         WHERE edition_id = ? AND id = ? AND animateur_id IS NOT DISTINCT FROM ?""")) {
-            libre.setString(2, editionId());
-            conditionnel.setString(2, editionId());
             for (Map.Entry<String, String> entree : animateurParPoste.entrySet()) {
-                PreparedStatement ps = expectedHolders.containsKey(entree.getKey()) ? conditionnel : libre;
-                ps.setString(1, entree.getValue());
-                ps.setString(3, entree.getKey());
+                BoundStatement ps = expectedHolders.containsKey(entree.getKey()) ? conditionnel : libre;
+                ps.setString(entree.getValue());
+                ps.setString(editionId());
+                ps.setString(entree.getKey());
                 if (ps == conditionnel) {
-                    ps.setString(4, expectedHolders.get(entree.getKey()));
+                    ps.setString(expectedHolders.get(entree.getKey()));
                 }
                 if (ps.executeUpdate() == 0) {
                     if (ps == conditionnel) {
@@ -883,17 +878,17 @@ public class PlanningPersistenceService {
     private int reaffecterSiege(
             Connection connection, long creneauId, String standId, String occupantActuelId, String nouvelOccupantId)
             throws SQLException {
-        // Not prepareScoped: the SET clause claims placeholder 1, so the
+        // Unscoped statement: the SET clause claims placeholder 1, so the
         // edition_id predicate is bound explicitly here.
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 UPDATE poste_affectation
                 SET animateur_id = ?
                 WHERE edition_id = ? AND creneau_id = ? AND stand_id = ? AND animateur_id = ?""")) {
-            ps.setString(1, nouvelOccupantId);
-            ps.setString(2, editionId());
-            ps.setLong(3, creneauId);
-            ps.setString(4, standId);
-            ps.setString(5, occupantActuelId);
+            ps.setString(nouvelOccupantId);
+            ps.setString(editionId());
+            ps.setLong(creneauId);
+            ps.setString(standId);
+            ps.setString(occupantActuelId);
             return ps.executeUpdate();
         }
     }
@@ -921,11 +916,11 @@ public class PlanningPersistenceService {
  snapshot_avant_solve_id = CASE WHEN ? THEN EXCLUDED.snapshot_avant_solve_id
  ELSE planning_resolution.snapshot_avant_solve_id END,
  dosage = CASE WHEN ? THEN NULL ELSE planning_resolution.dosage END""";
-        try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setTimestamp(2, Timestamp.from(Instant.now()));
-            ps.setObject(3, fromSolve ? snapshotBeforeSolveId : null, Types.BIGINT);
-            ps.setBoolean(4, fromSolve);
-            ps.setBoolean(5, fromSolve);
+        try (BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setTimestamp(Timestamp.from(Instant.now()));
+            ps.setObject(fromSolve ? snapshotBeforeSolveId : null, Types.BIGINT);
+            ps.setBoolean(fromSolve);
+            ps.setBoolean(fromSolve);
             ps.executeUpdate();
         }
     }
@@ -938,7 +933,7 @@ public class PlanningPersistenceService {
     public PlanningResolution loadResolution() {
         String sql = "SELECT resolu_le, snapshot_avant_solve_id FROM planning_resolution WHERE edition_id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
                 return null;
@@ -969,7 +964,7 @@ public class PlanningPersistenceService {
                        || coalesce(heure_fin_effective::text, ''), ',' ORDER BY id), ''))
                 FROM poste_affectation WHERE edition_id = ?""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getString(1) : null;
         } catch (SQLException e) {
@@ -983,7 +978,7 @@ public class PlanningPersistenceService {
     public int countPersistedAssignments() {
         String sql = "SELECT COUNT(*) FROM poste_affectation WHERE edition_id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
         } catch (SQLException e) {
@@ -1019,7 +1014,7 @@ public class PlanningPersistenceService {
  WHERE edition_id = ? AND animateur_id IS NOT NULL
  ORDER BY id""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 parStandCreneau
@@ -1052,7 +1047,7 @@ public class PlanningPersistenceService {
  WHERE pa.edition_id = ? AND pa.animateur_id IS NOT NULL
  ORDER BY pa.id""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String key = standCreneauKey(rs.getString(COL_STAND_ID), rs.getLong(COL_CRENEAU_ID));
@@ -1084,7 +1079,7 @@ public class PlanningPersistenceService {
  JOIN creneau c ON c.edition_id = pa.edition_id AND c.id = pa.creneau_id
  WHERE pa.edition_id = ? AND pa.animateur_id IS NOT NULL""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 LocalDate date = rs.getObject("date_creneau", LocalDate.class);
@@ -1345,7 +1340,7 @@ public class PlanningPersistenceService {
  WHERE edition_id = ?
  ORDER BY id""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 sieges.add(new Siege(

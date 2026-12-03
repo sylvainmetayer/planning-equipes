@@ -6,13 +6,13 @@ import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.domain.ParametresQualite;
 import dev.sylvain.planning.domain.ParametresSolveur;
 import dev.sylvain.planning.domain.PlacementRepas;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -45,7 +45,7 @@ public class ParametresRepository {
 
     public ParametresLegaux getParametresLegaux() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT duree_hebdomadaire_max_minutes, duree_hebdomadaire_max_mineur_minutes,
                         repos_quotidien_minimal_minutes,
                         coupure_repas_minutes, coupure_repas_midi_debut,
@@ -85,7 +85,7 @@ public class ParametresRepository {
      */
     public Instant saveParametresLegaux(ParametresLegaux parametres) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO parametres_legaux (edition_id, duree_hebdomadaire_max_minutes,
                         duree_hebdomadaire_max_mineur_minutes,
                         repos_quotidien_minimal_minutes, coupure_repas_minutes,
@@ -111,18 +111,18 @@ public class ParametresRepository {
                              OR date_trunc('milliseconds', parametres_legaux.modifie_le)
                                 = date_trunc('milliseconds', CAST(? AS timestamptz)))
                         RETURNING modifie_le""")) {
-            ps.setInt(2, parametres.getDureeHebdomadaireMaxMinutes());
-            ps.setInt(3, parametres.getDureeHebdomadaireMaxMineurMinutes());
-            ps.setInt(4, parametres.getReposQuotidienMinimalMinutes());
-            ps.setInt(5, parametres.getCoupureRepasMinutes());
-            ps.setObject(6, parametres.getCoupureRepasMidiDebut());
-            ps.setObject(7, parametres.getCoupureRepasMidiFin());
-            ps.setObject(8, parametres.getCoupureRepasSoirDebut());
-            ps.setObject(9, parametres.getCoupureRepasSoirFin());
-            ps.setObject(10, parametres.getHeureDebutSoiree());
-            ps.setInt(11, parametres.getDureeVacationMaxMinutes());
-            ps.setInt(12, parametres.getDureePauseMinutes());
-            WriteStamp.bindPrecondition(ps, 13, true, parametres.getModifieLe());
+            ps.setInt(parametres.getDureeHebdomadaireMaxMinutes());
+            ps.setInt(parametres.getDureeHebdomadaireMaxMineurMinutes());
+            ps.setInt(parametres.getReposQuotidienMinimalMinutes());
+            ps.setInt(parametres.getCoupureRepasMinutes());
+            ps.setObject(parametres.getCoupureRepasMidiDebut());
+            ps.setObject(parametres.getCoupureRepasMidiFin());
+            ps.setObject(parametres.getCoupureRepasSoirDebut());
+            ps.setObject(parametres.getCoupureRepasSoirFin());
+            ps.setObject(parametres.getHeureDebutSoiree());
+            ps.setInt(parametres.getDureeVacationMaxMinutes());
+            ps.setInt(parametres.getDureePauseMinutes());
+            WriteStamp.bindPrecondition(ps, true, parametres.getModifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save legal parameters", e);
@@ -147,7 +147,7 @@ public class ParametresRepository {
      */
     public ParametresQualite getParametresQualite(ParametresQualite defauts) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT max_emplacements_distincts_par_jour, heure_service_tardif,
                         heure_service_matinal, repos_souhaite_apres_service_tardif_minutes,
                         typologies_distinctes_max, jours_consecutifs_max,
@@ -180,7 +180,7 @@ public class ParametresRepository {
     /** Same precondition as {@link #saveParametresLegaux}. */
     public Instant saveParametresQualite(ParametresQualite parametres) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO parametres_qualite (edition_id, max_emplacements_distincts_par_jour,
                         heure_service_tardif, heure_service_matinal,
                         repos_souhaite_apres_service_tardif_minutes, typologies_distinctes_max,
@@ -207,18 +207,18 @@ public class ParametresRepository {
                              OR date_trunc('milliseconds', parametres_qualite.modifie_le)
                                 = date_trunc('milliseconds', CAST(? AS timestamptz)))
                         RETURNING modifie_le""")) {
-            ps.setInt(2, parametres.maxEmplacementsDistinctsParJour());
-            ps.setObject(3, parametres.heureServiceTardif());
-            ps.setObject(4, parametres.heureServiceMatinal());
-            ps.setInt(5, parametres.reposSouhaiteApresServiceTardifMinutes());
-            ps.setInt(6, parametres.typologiesDistinctesMax());
-            ps.setInt(7, parametres.joursConsecutifsMax());
-            ps.setBigDecimal(8, BigDecimal.valueOf(parametres.vitesseMarcheKmH()));
-            ps.setBigDecimal(9, BigDecimal.valueOf(parametres.facteurDetour()));
-            ps.setInt(10, parametres.toleranceTrajetMinutes());
-            ps.setInt(11, parametres.toleranceArriveeGroupeeMinutes());
-            ps.setString(12, parametres.placementRepas().name());
-            WriteStamp.bindPrecondition(ps, 13, true, parametres.modifieLe());
+            ps.setInt(parametres.maxEmplacementsDistinctsParJour());
+            ps.setObject(parametres.heureServiceTardif());
+            ps.setObject(parametres.heureServiceMatinal());
+            ps.setInt(parametres.reposSouhaiteApresServiceTardifMinutes());
+            ps.setInt(parametres.typologiesDistinctesMax());
+            ps.setInt(parametres.joursConsecutifsMax());
+            ps.setBigDecimal(BigDecimal.valueOf(parametres.vitesseMarcheKmH()));
+            ps.setBigDecimal(BigDecimal.valueOf(parametres.facteurDetour()));
+            ps.setInt(parametres.toleranceTrajetMinutes());
+            ps.setInt(parametres.toleranceArriveeGroupeeMinutes());
+            ps.setString(parametres.placementRepas().name());
+            WriteStamp.bindPrecondition(ps, true, parametres.modifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save quality parameters", e);
@@ -229,7 +229,7 @@ public class ParametresRepository {
 
     public ParametresSolveur getParametresSolveur() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT mail_fin_resolution, modifie_le
                         FROM parametres_solveur
                         WHERE edition_id = ?""");
@@ -246,7 +246,7 @@ public class ParametresRepository {
     /** Same precondition as {@link #saveParametresLegaux}. */
     public Instant saveParametresSolveur(ParametresSolveur parametres) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO parametres_solveur (edition_id, mail_fin_resolution)
                         VALUES (?, ?)
                         ON CONFLICT (edition_id)
@@ -257,8 +257,8 @@ public class ParametresRepository {
                              OR date_trunc('milliseconds', parametres_solveur.modifie_le)
                                 = date_trunc('milliseconds', CAST(? AS timestamptz)))
                         RETURNING modifie_le""")) {
-            ps.setBoolean(2, parametres.mailFinResolution());
-            WriteStamp.bindPrecondition(ps, 3, true, parametres.modifieLe());
+            ps.setBoolean(parametres.mailFinResolution());
+            WriteStamp.bindPrecondition(ps, true, parametres.modifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save solver parameters", e);
@@ -269,7 +269,7 @@ public class ParametresRepository {
 
     public ParametresNotifications getParametresNotifications() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT heure_rappel_veille, delai_relance_heures, anciennete_echange_jours,
                         alarme_vacation_minutes, modifie_le
                         FROM parametres_notifications
@@ -292,7 +292,7 @@ public class ParametresRepository {
     /** Same precondition as {@link #saveParametresLegaux}. */
     public Instant saveParametresNotifications(ParametresNotifications parametres) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO parametres_notifications (edition_id, heure_rappel_veille,
                         delai_relance_heures, anciennete_echange_jours, alarme_vacation_minutes)
                         VALUES (?, ?, ?, ?, ?)
@@ -307,11 +307,11 @@ public class ParametresRepository {
                              OR date_trunc('milliseconds', parametres_notifications.modifie_le)
                                 = date_trunc('milliseconds', CAST(? AS timestamptz)))
                         RETURNING modifie_le""")) {
-            ps.setObject(2, parametres.heureRappelVeille());
-            ps.setInt(3, parametres.delaiRelanceHeures());
-            ps.setInt(4, parametres.ancienneteEchangeJours());
-            ps.setInt(5, parametres.alarmeVacationMinutes());
-            WriteStamp.bindPrecondition(ps, 6, true, parametres.modifieLe());
+            ps.setObject(parametres.heureRappelVeille());
+            ps.setInt(parametres.delaiRelanceHeures());
+            ps.setInt(parametres.ancienneteEchangeJours());
+            ps.setInt(parametres.alarmeVacationMinutes());
+            WriteStamp.bindPrecondition(ps, true, parametres.modifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save notification parameters", e);
@@ -322,7 +322,7 @@ public class ParametresRepository {
 
     public ContactOrganisation getContactOrganisation() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT telephone, email
                         FROM contact_organisation
                         WHERE edition_id = ?""");
@@ -338,14 +338,14 @@ public class ParametresRepository {
 
     public void saveContactOrganisation(ContactOrganisation contact) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO contact_organisation (edition_id, telephone, email)
                         VALUES (?, ?, ?)
                         ON CONFLICT (edition_id)
                         DO UPDATE SET telephone = EXCLUDED.telephone,
                         email = EXCLUDED.email""")) {
-            ps.setString(2, contact.telephone());
-            ps.setString(3, contact.email());
+            ps.setString(contact.telephone());
+            ps.setString(contact.email());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save the organisation's contact", e);
@@ -362,8 +362,8 @@ public class ParametresRepository {
      */
     public Map<String, Boolean> getEtatsContraintes() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
-                        connection, "SELECT nom, actif FROM constraint_toggle WHERE edition_id = ?");
+                BoundStatement ps =
+                        scope.prepare(connection, "SELECT nom, actif FROM constraint_toggle WHERE edition_id = ?");
                 ResultSet rs = ps.executeQuery()) {
             Map<String, Boolean> etats = new LinkedHashMap<>();
             while (rs.next()) {
@@ -385,7 +385,7 @@ public class ParametresRepository {
      */
     public Map<String, Integer> getConstraintWeights() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT nom, poids FROM ponderation_contrainte WHERE edition_id = ? AND poids IS NOT NULL");
                 ResultSet rs = ps.executeQuery()) {
@@ -406,7 +406,7 @@ public class ParametresRepository {
      */
     public Map<String, Boolean> getNiveauxObligatoires() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT nom, obligatoire FROM ponderation_contrainte"
                                 + " WHERE edition_id = ? AND obligatoire IS NOT NULL");
@@ -430,26 +430,26 @@ public class ParametresRepository {
         scope.write("Failed to save constraint level", connection -> {
             if (obligatoire == null) {
                 // The row goes first when it holds no weight, or the update below would leave it empty.
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         DELETE FROM ponderation_contrainte
                         WHERE edition_id = ? AND nom = ? AND poids IS NULL""")) {
-                    ps.setString(2, nom);
+                    ps.setString(nom);
                     ps.executeUpdate();
                 }
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         UPDATE ponderation_contrainte SET obligatoire = NULL
                         WHERE edition_id = ? AND nom = ?""")) {
-                    ps.setString(2, nom);
+                    ps.setString(nom);
                     ps.executeUpdate();
                 }
             } else {
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO ponderation_contrainte (edition_id, nom, obligatoire)
                         VALUES (?, ?, ?)
                         ON CONFLICT (edition_id, nom)
                         DO UPDATE SET obligatoire = EXCLUDED.obligatoire""")) {
-                    ps.setString(2, nom);
-                    ps.setBoolean(3, obligatoire);
+                    ps.setString(nom);
+                    ps.setBoolean(obligatoire);
                     ps.executeUpdate();
                 }
             }
@@ -465,26 +465,26 @@ public class ParametresRepository {
         scope.write("Failed to save constraint weight", connection -> {
             if (poids == null) {
                 // The row may hold the level chosen for this rule: then only the weight goes.
-                try (PreparedStatement ps = scope.prepareScoped(
+                try (BoundStatement ps = scope.prepare(
                         connection,
                         "DELETE FROM ponderation_contrainte WHERE edition_id = ? AND nom = ? AND obligatoire IS NULL")) {
-                    ps.setString(2, nom);
+                    ps.setString(nom);
                     ps.executeUpdate();
                 }
-                try (PreparedStatement ps = scope.prepareScoped(
+                try (BoundStatement ps = scope.prepare(
                         connection,
                         "UPDATE ponderation_contrainte SET poids = NULL WHERE edition_id = ? AND nom = ?")) {
-                    ps.setString(2, nom);
+                    ps.setString(nom);
                     ps.executeUpdate();
                 }
             } else {
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO ponderation_contrainte (edition_id, nom, poids)
                         VALUES (?, ?, ?)
                         ON CONFLICT (edition_id, nom)
                         DO UPDATE SET poids = EXCLUDED.poids""")) {
-                    ps.setString(2, nom);
-                    ps.setInt(3, poids);
+                    ps.setString(nom);
+                    ps.setInt(poids);
                     ps.executeUpdate();
                 }
             }
@@ -501,19 +501,19 @@ public class ParametresRepository {
     public void setEtatContrainte(String nom, Boolean actif) {
         scope.write("Failed to save constraint toggle", connection -> {
             if (actif == null) {
-                try (PreparedStatement ps = scope.prepareScoped(
-                        connection, "DELETE FROM constraint_toggle WHERE edition_id = ? AND nom = ?")) {
-                    ps.setString(2, nom);
+                try (BoundStatement ps =
+                        scope.prepare(connection, "DELETE FROM constraint_toggle WHERE edition_id = ? AND nom = ?")) {
+                    ps.setString(nom);
                     ps.executeUpdate();
                 }
             } else {
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO constraint_toggle (edition_id, nom, actif)
                         VALUES (?, ?, ?)
                         ON CONFLICT (edition_id, nom)
                         DO UPDATE SET actif = EXCLUDED.actif""")) {
-                    ps.setString(2, nom);
-                    ps.setBoolean(3, actif);
+                    ps.setString(nom);
+                    ps.setBoolean(actif);
                     ps.executeUpdate();
                 }
             }

@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.NiveauCompetence;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.IdGenerator;
 import dev.sylvain.planning.service.JdbcEditionScope;
@@ -11,7 +12,6 @@ import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -55,7 +55,7 @@ public class AnimateurRepository {
     public List<Animateur> listAnimateurs() {
         Map<String, Animateur> byId = new LinkedHashMap<>();
         try (Connection connection = dataSource.getConnection()) {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, prenom, nom, date_naissance, manager, email, telephone, access_token, modifie_le
                     FROM animateur
                     WHERE edition_id = ?
@@ -76,7 +76,7 @@ public class AnimateurRepository {
                     byId.put(animateur.getId(), animateur);
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT animateur_id, typologie, niveau FROM animateur_competence WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
@@ -89,7 +89,7 @@ public class AnimateurRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection, "SELECT animateur_id, jour FROM animateur_jour_indispo WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -99,7 +99,7 @@ public class AnimateurRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection, "SELECT animateur_id, typologie FROM animateur_souhait WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -113,7 +113,7 @@ public class AnimateurRepository {
             // holding the polyvalent typologie is what makes an animateur dispatchable
             // on any stand, so the flag is derived here once competences are known.
             String typologiePolyvalent = null;
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection, "SELECT id FROM typologie WHERE edition_id = ? AND polyvalent LIMIT 1");
                     ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -183,15 +183,14 @@ public class AnimateurRepository {
 
     /** The same delete, on a caller's connection — see {@link #importAnimateurs}. */
     private void deleteAnimateurTx(Connection connection, String id) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                 connection,
                 "UPDATE poste_affectation SET animateur_id = NULL WHERE edition_id = ? AND animateur_id = ?")) {
-            ps.setString(2, id);
+            ps.setString(id);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "DELETE FROM animateur WHERE edition_id = ? AND id = ?")) {
-            ps.setString(2, id);
+        try (BoundStatement ps = scope.prepare(connection, "DELETE FROM animateur WHERE edition_id = ? AND id = ?")) {
+            ps.setString(id);
             ps.executeUpdate();
         }
     }
@@ -235,7 +234,7 @@ public class AnimateurRepository {
      */
     public int countWithOutsideLinks() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT count(*) FROM animateur
                         WHERE edition_id = ? AND (access_token IS NOT NULL OR abonnement_token IS NOT NULL)""");
                 ResultSet rs = ps.executeQuery()) {
@@ -254,12 +253,12 @@ public class AnimateurRepository {
      */
     public String regenerateAnimateurToken(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         UPDATE animateur
                         SET access_token = gen_random_uuid()::text
                         WHERE edition_id = ? AND id = ?
                         RETURNING access_token""")) {
-            ps.setString(2, id);
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString(1) : null;
             }
@@ -278,12 +277,12 @@ public class AnimateurRepository {
      */
     public String regenerateAbonnementToken(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         UPDATE animateur
                         SET abonnement_token = gen_random_uuid()::text
                         WHERE edition_id = ? AND id = ?
                         RETURNING abonnement_token""")) {
-            ps.setString(2, id);
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString(1) : null;
             }
@@ -295,9 +294,9 @@ public class AnimateurRepository {
     /** The animateur's current ICS subscription token, {@code null} when unknown. */
     public String abonnementToken(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection, "SELECT abonnement_token FROM animateur WHERE edition_id = ? AND id = ?")) {
-            ps.setString(2, id);
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString(1) : null;
             }
@@ -321,9 +320,9 @@ public class AnimateurRepository {
             return null;
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
-                        "SELECT edition_id, id, email FROM animateur WHERE access_token = ?")) {
-            ps.setString(1, token);
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "SELECT edition_id, id, email FROM animateur WHERE access_token = ?")) {
+            ps.setString(token);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next()
                         ? new TokenOwner(rs.getString("edition_id"), rs.getString("id"), rs.getString("email"))
@@ -350,9 +349,9 @@ public class AnimateurRepository {
             return null;
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
-                        "SELECT edition_id, id FROM animateur WHERE abonnement_token = ?")) {
-            ps.setString(1, token);
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "SELECT edition_id, id FROM animateur WHERE abonnement_token = ?")) {
+            ps.setString(token);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? new TokenOwner(rs.getString("edition_id"), rs.getString("id"), null) : null;
             }
@@ -363,11 +362,11 @@ public class AnimateurRepository {
 
     /** One more day off on the fiche, on the caller's transaction; a day already there is left as it is. */
     void addJourIndisponible(Connection connection, String animateurId, LocalDate jour) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO animateur_jour_indispo (edition_id, animateur_id, jour) VALUES (?, ?, ?)
                 ON CONFLICT DO NOTHING""")) {
-            ps.setString(2, animateurId);
-            ps.setObject(3, jour);
+            ps.setString(animateurId);
+            ps.setObject(jour);
             ps.executeUpdate();
         }
     }
@@ -375,11 +374,11 @@ public class AnimateurRepository {
     /** The day leaves the days off of the fiche. */
     void removeJourIndisponible(String animateurId, LocalDate jour) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "DELETE FROM animateur_jour_indispo WHERE edition_id = ? AND animateur_id = ? AND jour = ?")) {
-            ps.setString(2, animateurId);
-            ps.setObject(3, jour);
+            ps.setString(animateurId);
+            ps.setObject(jour);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to remove a day off", e);
@@ -417,7 +416,7 @@ public class AnimateurRepository {
                 ? "email = COALESCE(EXCLUDED.email, animateur.email),"
                         + " telephone = COALESCE(EXCLUDED.telephone, animateur.telephone)"
                 : "email = EXCLUDED.email, telephone = EXCLUDED.telephone";
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO animateur (edition_id, id, prenom, nom, date_naissance, manager, email, telephone)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (edition_id, id)
@@ -428,69 +427,69 @@ public class AnimateurRepository {
                      OR date_trunc('milliseconds', animateur.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""")) {
-            ps.setString(2, animateur.getId());
-            ps.setString(3, animateur.getPrenom());
-            ps.setString(4, animateur.getNom());
-            ps.setObject(5, animateur.getDateNaissance());
-            ps.setBoolean(6, animateur.isManager());
-            ps.setString(7, animateur.getEmail());
-            ps.setString(8, storedTelephone(animateur.getTelephone()));
-            WriteStamp.bindPrecondition(ps, 9, !failIfPresent, animateur.getModifieLe());
+            ps.setString(animateur.getId());
+            ps.setString(animateur.getPrenom());
+            ps.setString(animateur.getNom());
+            ps.setObject(animateur.getDateNaissance());
+            ps.setBoolean(animateur.isManager());
+            ps.setString(animateur.getEmail());
+            ps.setString(storedTelephone(animateur.getTelephone()));
+            WriteStamp.bindPrecondition(ps, !failIfPresent, animateur.getModifieLe());
             Instant ecrit = WriteStamp.writtenOrRefused(ps);
             if (ecrit == null) {
                 staleWrites.refuse(failIfPresent, "animateur", animateur.getId());
             }
             animateur.setModifieLe(ecrit);
         }
-        try (PreparedStatement del = scope.prepareScoped(
+        try (BoundStatement del = scope.prepare(
                 connection, "DELETE FROM animateur_competence WHERE edition_id = ? AND animateur_id = ?")) {
-            del.setString(2, animateur.getId());
+            del.setString(animateur.getId());
             del.executeUpdate();
         }
         if (animateur.getCompetences() != null && !animateur.getCompetences().isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(connection, """
+            try (BoundStatement ins = scope.prepare(connection, """
                     INSERT INTO animateur_competence (edition_id, animateur_id, typologie, niveau)
                     VALUES (?, ?, ?, ?)""")) {
                 for (Map.Entry<String, NiveauCompetence> entry :
                         animateur.getCompetences().entrySet()) {
-                    ins.setString(2, animateur.getId());
-                    ins.setString(3, entry.getKey());
-                    ins.setString(4, entry.getValue().name());
+                    ins.setString(animateur.getId());
+                    ins.setString(entry.getKey());
+                    ins.setString(entry.getValue().name());
                     ins.addBatch();
                 }
                 ins.executeBatch();
             }
         }
-        try (PreparedStatement del = scope.prepareScoped(
+        try (BoundStatement del = scope.prepare(
                 connection, "DELETE FROM animateur_jour_indispo WHERE edition_id = ? AND animateur_id = ?")) {
-            del.setString(2, animateur.getId());
+            del.setString(animateur.getId());
             del.executeUpdate();
         }
         if (animateur.getJoursIndisponibles() != null
                 && !animateur.getJoursIndisponibles().isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(
+            try (BoundStatement ins = scope.prepare(
                     connection,
                     "INSERT INTO animateur_jour_indispo (edition_id, animateur_id, jour) VALUES (?, ?, ?)")) {
                 for (LocalDate jour : animateur.getJoursIndisponibles()) {
-                    ins.setString(2, animateur.getId());
-                    ins.setObject(3, jour);
+                    ins.setString(animateur.getId());
+                    ins.setObject(jour);
                     ins.addBatch();
                 }
                 ins.executeBatch();
             }
         }
-        try (PreparedStatement del = scope.prepareScoped(
-                connection, "DELETE FROM animateur_souhait WHERE edition_id = ? AND animateur_id = ?")) {
-            del.setString(2, animateur.getId());
+        try (BoundStatement del =
+                scope.prepare(connection, "DELETE FROM animateur_souhait WHERE edition_id = ? AND animateur_id = ?")) {
+            del.setString(animateur.getId());
             del.executeUpdate();
         }
         if (animateur.getSouhaits() != null && !animateur.getSouhaits().isEmpty()) {
-            try (PreparedStatement ins = scope.prepareScoped(
+            try (BoundStatement ins = scope.prepare(
                     connection,
                     "INSERT INTO animateur_souhait (edition_id, animateur_id, typologie) VALUES (?, ?, ?)")) {
                 for (String typologie : animateur.getSouhaits()) {
-                    ins.setString(2, animateur.getId());
-                    ins.setString(3, typologie);
+                    ins.setString(animateur.getId());
+                    ins.setString(typologie);
                     ins.addBatch();
                 }
                 ins.executeBatch();

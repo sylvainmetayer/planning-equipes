@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.push;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +40,11 @@ public class PushSubscriptionRepository {
     public boolean save(
             String animateurId, String fingerprint, String encryptedAddress, String encryptedKeys, int cap) {
         return scope.writeAndReturn("Failed to register a push subscription", connection -> {
-            try (PreparedStatement count = scope.prepareScoped(connection, """
+            try (BoundStatement count = scope.prepare(connection, """
                     SELECT count(*) FROM abonnement_push
                     WHERE edition_id = ? AND animateur_id = ? AND empreinte <> ?""")) {
-                count.setString(2, animateurId);
-                count.setString(3, fingerprint);
+                count.setString(animateurId);
+                count.setString(fingerprint);
                 try (ResultSet rs = count.executeQuery()) {
                     rs.next();
                     if (rs.getInt(1) >= cap) {
@@ -52,17 +52,17 @@ public class PushSubscriptionRepository {
                     }
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO abonnement_push (edition_id, animateur_id, empreinte, adresse_chiffree, cles_chiffrees)
                     VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT (edition_id, empreinte) DO UPDATE
                     SET animateur_id = EXCLUDED.animateur_id,
                         adresse_chiffree = EXCLUDED.adresse_chiffree,
                         cles_chiffrees = EXCLUDED.cles_chiffrees""")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, fingerprint);
-                ps.setString(4, encryptedAddress);
-                ps.setString(5, encryptedKeys);
+                ps.setString(animateurId);
+                ps.setString(fingerprint);
+                ps.setString(encryptedAddress);
+                ps.setString(encryptedKeys);
                 ps.executeUpdate();
             }
             return true;
@@ -73,10 +73,10 @@ public class PushSubscriptionRepository {
     public List<Stored> ofAnimateur(String animateurId) {
         return scope.read("Failed to read the push subscriptions", connection -> {
             List<Stored> found = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, animateur_id, adresse_chiffree, cles_chiffrees FROM abonnement_push
                     WHERE edition_id = ? AND animateur_id = ? ORDER BY id""")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         found.add(new Stored(
@@ -93,9 +93,9 @@ public class PushSubscriptionRepository {
 
     public int count(String animateurId) {
         return scope.read("Failed to count the push subscriptions", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "SELECT count(*) FROM abonnement_push WHERE edition_id = ? AND animateur_id = ?")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     return rs.getInt(1);
@@ -107,11 +107,11 @@ public class PushSubscriptionRepository {
     /** Withdraws one device of this person — never somebody else's with the same fingerprint. */
     public boolean remove(String animateurId, String fingerprint) {
         return scope.writeAndReturn("Failed to withdraw a push subscription", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "DELETE FROM abonnement_push WHERE edition_id = ? AND animateur_id = ? AND empreinte = ?")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, fingerprint);
+                ps.setString(animateurId);
+                ps.setString(fingerprint);
                 return ps.executeUpdate() > 0;
             }
         });
@@ -120,9 +120,9 @@ public class PushSubscriptionRepository {
     /** Drops a subscription the push service said no longer exists, or that cannot be read. */
     public void delete(long id) {
         scope.write("Failed to delete a push subscription", connection -> {
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM abonnement_push WHERE edition_id = ? AND id = ?")) {
-                ps.setLong(2, id);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM abonnement_push WHERE edition_id = ? AND id = ?")) {
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });

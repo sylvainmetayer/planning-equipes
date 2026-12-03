@@ -2,13 +2,13 @@ package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -48,7 +48,7 @@ public class TypologieRepository {
     public List<TypologieItem> listTypologies() {
         List<TypologieItem> typologies = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT id, code, label, polyvalent, max_creneaux_par_animateur, description, modifie_le
                         FROM typologie WHERE edition_id = ? ORDER BY id""");
                 ResultSet rs = ps.executeQuery()) {
@@ -71,7 +71,7 @@ public class TypologieRepository {
     /** Id of the single typologie flagged polyvalent, empty when the referential has none. */
     public Optional<String> findTypologiePolyvalent() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection, "SELECT id FROM typologie WHERE edition_id = ? AND polyvalent LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? Optional.of(rs.getString("id")) : Optional.empty();
@@ -90,9 +90,9 @@ public class TypologieRepository {
         if (code == null || code.isBlank()) {
             return null;
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "SELECT id FROM typologie WHERE edition_id = ? AND code = ?")) {
-            ps.setString(2, code);
+        try (BoundStatement ps =
+                scope.prepare(connection, "SELECT id FROM typologie WHERE edition_id = ? AND code = ?")) {
+            ps.setString(code);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("id") : null;
             }
@@ -132,11 +132,11 @@ public class TypologieRepository {
         // edition predicate as the index it protects — without it, flagging a
         // polyvalent here would silently clear the one of every other edition.
         if (typologie.polyvalent()) {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     UPDATE typologie
                     SET polyvalent = FALSE, modifie_le = now()
                     WHERE edition_id = ? AND polyvalent AND id <> ?""")) {
-                ps.setString(2, typologie.id());
+                ps.setString(typologie.id());
                 ps.executeUpdate();
             }
         }
@@ -149,17 +149,17 @@ public class TypologieRepository {
 
     public boolean typologieInUse(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT 1
                         WHERE EXISTS (SELECT 1 FROM stand_typologie WHERE edition_id = ?
                         AND typologie = ?) OR EXISTS (SELECT 1 FROM animateur_competence WHERE edition_id = ?
                         AND typologie = ?) OR EXISTS (SELECT 1 FROM animateur_souhait WHERE edition_id = ?
                         AND typologie = ?)""")) {
-            ps.setString(2, id);
-            ps.setString(3, scope.editionId());
-            ps.setString(4, id);
-            ps.setString(5, scope.editionId());
-            ps.setString(6, id);
+            ps.setString(id);
+            ps.setString(scope.editionId());
+            ps.setString(id);
+            ps.setString(scope.editionId());
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -170,7 +170,7 @@ public class TypologieRepository {
 
     private TypologieItem upsertTypologie(Connection connection, TypologieItem typologie, boolean failIfPresent)
             throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO typologie (edition_id, id, code, label, polyvalent, max_creneaux_par_animateur, description)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (edition_id, id)
@@ -182,13 +182,13 @@ public class TypologieRepository {
                      OR date_trunc('milliseconds', typologie.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""")) {
-            ps.setString(2, typologie.id());
-            ps.setString(3, typologie.code());
-            ps.setString(4, typologie.label());
-            ps.setBoolean(5, typologie.polyvalent());
-            ps.setObject(6, typologie.maxCreneauxParAnimateur(), java.sql.Types.INTEGER);
-            ps.setString(7, typologie.description());
-            WriteStamp.bindPrecondition(ps, 8, !failIfPresent, typologie.modifieLe());
+            ps.setString(typologie.id());
+            ps.setString(typologie.code());
+            ps.setString(typologie.label());
+            ps.setBoolean(typologie.polyvalent());
+            ps.setObject(typologie.maxCreneauxParAnimateur(), java.sql.Types.INTEGER);
+            ps.setString(typologie.description());
+            WriteStamp.bindPrecondition(ps, !failIfPresent, typologie.modifieLe());
             Instant ecrit = WriteStamp.writtenOrRefused(ps);
             if (ecrit == null) {
                 staleWrites.refuse(failIfPresent, TABLE, typologie.id());
@@ -205,13 +205,13 @@ public class TypologieRepository {
      * next, is what writes those (see {@code ScenarioImportService}).
      */
     void insertTypologieDerivee(Connection connection, TypologieItem typologie) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO typologie (edition_id, id, code, label, polyvalent)
                 VALUES (?, ?, ?, ?, FALSE)
                 ON CONFLICT DO NOTHING""")) {
-            ps.setString(2, typologie.id());
-            ps.setString(3, typologie.code());
-            ps.setString(4, typologie.label());
+            ps.setString(typologie.id());
+            ps.setString(typologie.code());
+            ps.setString(typologie.label());
             ps.executeUpdate();
         }
     }

@@ -2,12 +2,12 @@ package dev.sylvain.planning.service.edition;
 
 import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.domain.EditionPhase;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -171,7 +171,8 @@ public class EditionRepository {
     public List<Edition> listEditions() {
         List<Edition> editions = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
+                BoundStatement ps = BoundStatement.prepare(
+                        connection,
                         "SELECT id, nom, active, cree_le, phase, phase_depuis, structure_debloquee FROM edition"
                                 + " ORDER BY cree_le, id");
                 ResultSet rs = ps.executeQuery()) {
@@ -214,8 +215,8 @@ public class EditionRepository {
 
     public boolean exists(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM edition WHERE id = ?")) {
-            ps.setString(1, id);
+                BoundStatement ps = BoundStatement.prepare(connection, "SELECT 1 FROM edition WHERE id = ?")) {
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -231,7 +232,7 @@ public class EditionRepository {
      */
     public Optional<String> activeEditionId() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("SELECT id FROM edition WHERE active");
+                BoundStatement ps = BoundStatement.prepare(connection, "SELECT id FROM edition WHERE active");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? Optional.of(rs.getString("id")) : Optional.empty();
         } catch (SQLException e) {
@@ -245,13 +246,13 @@ public class EditionRepository {
      */
     public void save(Edition edition) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         INSERT INTO edition (id, nom, active)
                         VALUES (?, ?, FALSE)
                         ON CONFLICT (id)
                         DO UPDATE SET nom = EXCLUDED.nom""")) {
-            ps.setString(1, edition.getId());
-            ps.setString(2, edition.getNom());
+            ps.setString(edition.getId());
+            ps.setString(edition.getNom());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save edition " + edition.getId(), e);
@@ -269,15 +270,17 @@ public class EditionRepository {
         scope.write("Failed to activate edition " + id, connection -> {
             // Serialises two switches: under READ COMMITTED both would clear the
             // same former row, and the second would then break the unique index.
-            try (PreparedStatement ps =
-                    connection.prepareStatement("SELECT pg_advisory_xact_lock(hashtext('edition.active'))")) {
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "SELECT pg_advisory_xact_lock(hashtext('edition.active'))")) {
                 ps.execute();
             }
-            try (PreparedStatement ps = connection.prepareStatement("UPDATE edition SET active = FALSE WHERE active")) {
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "UPDATE edition SET active = FALSE WHERE active")) {
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = connection.prepareStatement("UPDATE edition SET active = TRUE WHERE id = ?")) {
-                ps.setString(1, id);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "UPDATE edition SET active = TRUE WHERE id = ?")) {
+                ps.setString(id);
                 ps.executeUpdate();
             }
         });
@@ -325,9 +328,9 @@ public class EditionRepository {
 
     private int update(String failure, String sql, Object... parameters) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            for (int i = 0; i < parameters.length; i++) {
-                ps.setObject(i + 1, parameters[i]);
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            for (Object parameter : parameters) {
+                ps.setObject(parameter);
             }
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -338,8 +341,9 @@ public class EditionRepository {
     /** Leaves no edition active — the state between two events. */
     public void deactivate(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("UPDATE edition SET active = FALSE WHERE id = ?")) {
-            ps.setString(1, id);
+                BoundStatement ps =
+                        BoundStatement.prepare(connection, "UPDATE edition SET active = FALSE WHERE id = ?")) {
+            ps.setString(id);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to deactivate edition " + id, e);
@@ -349,8 +353,8 @@ public class EditionRepository {
     /** Drops the edition and, by {@code ON DELETE CASCADE}, its whole reference model. */
     public void delete(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("DELETE FROM edition WHERE id = ?")) {
-            ps.setString(1, id);
+                BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM edition WHERE id = ?")) {
+            ps.setString(id);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to delete edition " + id, e);
@@ -404,12 +408,13 @@ public class EditionRepository {
     private void copyTable(Connection connection, TableToCopy table, String sourceId, String cibleId)
             throws SQLException {
         // Column lists come from the constant above, never from user input.
-        try (PreparedStatement ps =
-                connection.prepareStatement("INSERT INTO " + table.nom() + " (edition_id, " + table.colonnes() + ") "
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection,
+                "INSERT INTO " + table.nom() + " (edition_id, " + table.colonnes() + ") "
                         + "SELECT ?, " + table.colonnes() + " FROM " + table.nom() + " WHERE edition_id = ?"
                         + table.condition())) {
-            ps.setString(1, cibleId);
-            ps.setString(2, sourceId);
+            ps.setString(cibleId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
     }
@@ -426,39 +431,39 @@ public class EditionRepository {
             statement.execute("CREATE TEMPORARY TABLE creneau_remap ("
                     + "ancien_id BIGINT PRIMARY KEY, nouvel_id BIGINT NOT NULL) ON COMMIT DROP");
         }
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO creneau_remap (ancien_id, nouvel_id)
                 SELECT id, nextval(pg_get_serial_sequence('creneau', 'id'))
                 FROM creneau
                 WHERE edition_id = ?""")) {
-            ps.setString(1, sourceId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO creneau (id, edition_id, date_creneau, heure_debut, heure_fin)
                 SELECT r.nouvel_id, ?, c.date_creneau, c.heure_debut, c.heure_fin
                 FROM creneau c
                 JOIN creneau_remap r ON r.ancien_id = c.id
                 WHERE c.edition_id = ?""")) {
-            ps.setString(1, cibleId);
-            ps.setString(2, sourceId);
+            ps.setString(cibleId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO creneau_stand_ouvert (edition_id, creneau_id, stand_id)
                 SELECT ?, r.nouvel_id, cso.stand_id
                 FROM creneau_stand_ouvert cso
                 JOIN creneau_remap r ON r.ancien_id = cso.creneau_id
                 WHERE cso.edition_id = ?""")) {
-            ps.setString(1, cibleId);
-            ps.setString(2, sourceId);
+            ps.setString(cibleId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
     }
 
     /** Ad hoc constraints last: they reference both a stand and a (remapped) créneau. */
     private void copyContraintesAdHoc(Connection connection, String sourceId, String cibleId) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO contrainte_ad_hoc (edition_id, id, type, creneau_id, stand_id, raison, cree_par, cree_le,
                 creneau_date, creneau_heure_debut, creneau_heure_fin)
                 SELECT ?, c.id, c.type, r.nouvel_id, c.stand_id, c.raison, c.cree_par, c.cree_le,
@@ -466,17 +471,17 @@ public class EditionRepository {
                 FROM contrainte_ad_hoc c
                 LEFT JOIN creneau_remap r ON r.ancien_id = c.creneau_id
                 WHERE c.edition_id = ?""")) {
-            ps.setString(1, cibleId);
-            ps.setString(2, sourceId);
+            ps.setString(cibleId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO contrainte_animateur (edition_id, contrainte_id, animateur_id, position)
                 SELECT ?, contrainte_id, animateur_id, position
                 FROM contrainte_animateur
                 WHERE edition_id = ?""")) {
-            ps.setString(1, cibleId);
-            ps.setString(2, sourceId);
+            ps.setString(cibleId);
+            ps.setString(sourceId);
             ps.executeUpdate();
         }
     }

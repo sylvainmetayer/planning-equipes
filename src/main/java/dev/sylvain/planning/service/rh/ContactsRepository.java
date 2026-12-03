@@ -1,12 +1,12 @@
 package dev.sylvain.planning.service.rh;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -31,7 +31,7 @@ public class ContactsRepository {
     public Map<String, ContactsAnimateur> all() {
         return scope.read("Failed to load the contacts", connection -> {
             Map<String, ContactsAnimateur> rows = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT animateur_id, urgence_nom, urgence_telephone, representant_nom, "
                                     + "representant_telephone, modifie_le FROM animateur_contact WHERE edition_id = ? "
@@ -47,11 +47,11 @@ public class ContactsRepository {
 
     public Optional<ContactsAnimateur> find(String animateurId) {
         return scope.read("Failed to load the contacts of an animateur", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "SELECT animateur_id, urgence_nom, urgence_telephone, representant_nom, representant_telephone, "
                             + "modifie_le FROM animateur_contact WHERE edition_id = ? AND animateur_id = ?")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? Optional.of(row(rs)) : Optional.empty();
                 }
@@ -76,17 +76,17 @@ public class ContactsRepository {
         Instant ecrit = scope.writeAndReturn("Failed to save the contacts of an animateur", connection -> {
             if (contacts.isEmpty()) {
                 // Nothing to delete is no refusal unless a row exists that the caller never saw.
-                try (PreparedStatement ps = scope.prepareScoped(connection, """
+                try (BoundStatement ps = scope.prepare(connection, """
                         DELETE FROM animateur_contact WHERE edition_id = ? AND animateur_id = ?
                         AND date_trunc('milliseconds', modifie_le)
                             = date_trunc('milliseconds', CAST(? AS timestamptz))""")) {
-                    ps.setString(2, animateurId);
-                    ps.setTimestamp(3, attendu == null ? null : Timestamp.from(attendu));
+                    ps.setString(animateurId);
+                    ps.setTimestamp(attendu == null ? null : Timestamp.from(attendu));
                     refuse[0] = ps.executeUpdate() == 0 && lastWrite(connection, animateurId) != null;
                 }
                 return null;
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO animateur_contact (edition_id, animateur_id, urgence_nom, urgence_telephone,
                         representant_nom, representant_telephone, modifie_le)
                     VALUES (?, ?, ?, ?, ?, ?, now())
@@ -101,12 +101,12 @@ public class ContactsRepository {
                          OR date_trunc('milliseconds', animateur_contact.modifie_le)
                             = date_trunc('milliseconds', CAST(? AS timestamptz)))
                     RETURNING modifie_le""")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, contacts.urgenceNom());
-                ps.setString(4, contacts.urgenceTelephone());
-                ps.setString(5, contacts.representantNom());
-                ps.setString(6, contacts.representantTelephone());
-                WriteStamp.bindPrecondition(ps, 7, attendu != null, attendu);
+                ps.setString(animateurId);
+                ps.setString(contacts.urgenceNom());
+                ps.setString(contacts.urgenceTelephone());
+                ps.setString(contacts.representantNom());
+                ps.setString(contacts.representantTelephone());
+                WriteStamp.bindPrecondition(ps, attendu != null, attendu);
                 Instant stamp = WriteStamp.writtenOrRefused(ps);
                 refuse[0] = stamp == null;
                 return stamp;
@@ -125,9 +125,9 @@ public class ContactsRepository {
     }
 
     private Instant lastWrite(Connection connection, String animateurId) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(
+        try (BoundStatement ps = scope.prepare(
                 connection, "SELECT modifie_le FROM animateur_contact WHERE edition_id = ? AND animateur_id = ?")) {
-            ps.setString(2, animateurId);
+            ps.setString(animateurId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next()
                         ? rs.getObject("modifie_le", OffsetDateTime.class).toInstant()

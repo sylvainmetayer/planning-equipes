@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.mural;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -43,7 +43,7 @@ public class AffichageMuralRepository {
         return scope.read("Failed to list the wall display links", connection -> {
             Map<Long, List<String>> emplacements = emplacementsByLink(connection);
             List<AffichageMuralLink> links = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT id, libelle, noms_complets, restreint, cree_le, dernier_acces_le
                     FROM lien_affichage_mural
                     WHERE edition_id = ? AND revoque_le IS NULL
@@ -63,25 +63,25 @@ public class AffichageMuralRepository {
     public AffichageMuralLink insert(String libelle, boolean fullNames, List<String> emplacements, String tokenHash) {
         return scope.writeAndReturn("Failed to create a wall display link", connection -> {
             AffichageMuralLink link;
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO lien_affichage_mural (edition_id, token_hash, libelle, noms_complets, restreint)
                     VALUES (?, ?, ?, ?, ?)
                     RETURNING id, libelle, noms_complets, restreint, cree_le, dernier_acces_le""")) {
-                ps.setString(2, tokenHash);
-                ps.setString(3, libelle);
-                ps.setBoolean(4, fullNames);
-                ps.setBoolean(5, !emplacements.isEmpty());
+                ps.setString(tokenHash);
+                ps.setString(libelle);
+                ps.setBoolean(fullNames);
+                ps.setBoolean(!emplacements.isEmpty());
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     link = link(rs, emplacements);
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO lien_affichage_mural_emplacement (edition_id, lien_id, emplacement_id)
                     VALUES (?, ?, ?)""")) {
                 for (String emplacement : emplacements) {
-                    ps.setLong(2, link.id());
-                    ps.setString(3, emplacement);
+                    ps.setLong(link.id());
+                    ps.setString(emplacement);
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -93,10 +93,10 @@ public class AffichageMuralRepository {
     /** Revokes a live link of the current edition; {@code false} when there is none by that id. */
     public boolean revoke(long id) {
         return scope.writeAndReturn("Failed to revoke wall display link " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     UPDATE lien_affichage_mural SET revoque_le = now()
                     WHERE edition_id = ? AND id = ? AND revoque_le IS NULL""")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 return ps.executeUpdate() > 0;
             }
         });
@@ -108,11 +108,12 @@ public class AffichageMuralRepository {
      */
     public ResolvedLink resolve(String tokenHash) {
         return scope.read("Failed to resolve a wall display token", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "SELECT l.edition_id, e.nom AS edition_nom, l.id, l.libelle, l.noms_complets, l.restreint"
                             + " FROM lien_affichage_mural l JOIN edition e ON e.id = l.edition_id"
                             + " WHERE l.token_hash = ? AND l.revoque_le IS NULL")) {
-                ps.setString(1, tokenHash);
+                ps.setString(tokenHash);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()
                             ? new ResolvedLink(
@@ -132,10 +133,10 @@ public class AffichageMuralRepository {
     public List<String> emplacementsOf(long id) {
         return scope.read("Failed to read the emplacements of wall display link " + id, connection -> {
             List<String> emplacements = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT emplacement_id FROM lien_affichage_mural_emplacement
                     WHERE edition_id = ? AND lien_id = ? ORDER BY emplacement_id""")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         emplacements.add(rs.getString(1));
@@ -152,11 +153,11 @@ public class AffichageMuralRepository {
      */
     public void touch(long id) {
         scope.write("Failed to stamp the last read of wall display link " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     UPDATE lien_affichage_mural SET dernier_acces_le = now()
                     WHERE edition_id = ? AND id = ?
                       AND (dernier_acces_le IS NULL OR dernier_acces_le < now() - INTERVAL '1 minute')""")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });
@@ -164,7 +165,7 @@ public class AffichageMuralRepository {
 
     private Map<Long, List<String>> emplacementsByLink(Connection connection) throws SQLException {
         Map<Long, List<String>> byLink = new LinkedHashMap<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 SELECT lien_id, emplacement_id FROM lien_affichage_mural_emplacement
                 WHERE edition_id = ? ORDER BY lien_id, emplacement_id""")) {
             try (ResultSet rs = ps.executeQuery()) {

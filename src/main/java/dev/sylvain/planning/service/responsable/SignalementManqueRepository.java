@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.responsable;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -47,7 +47,7 @@ public class SignalementManqueRepository {
     public List<Manque> open() {
         return scope.read("Failed to read the missing-person reports", connection -> {
             List<Manque> manques = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_OUVERTS);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_OUVERTS);
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     manques.add(new Manque(
@@ -65,10 +65,10 @@ public class SignalementManqueRepository {
     /** @throws BusinessError.Conflict when the shift already has an open report */
     public long insert(String standId, LocalDateTime debut, LocalDateTime fin) {
         Long id = scope.writeAndReturn("Failed to record a missing-person report", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, INSERT)) {
-                ps.setString(2, standId);
-                ps.setObject(3, debut);
-                ps.setObject(4, fin);
+            try (BoundStatement ps = scope.prepare(connection, INSERT)) {
+                ps.setString(standId);
+                ps.setObject(debut);
+                ps.setObject(fin);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getLong(1) : null;
                 }
@@ -84,13 +84,13 @@ public class SignalementManqueRepository {
     /** Files an open report; {@code false} when it does not exist or was already settled. */
     public boolean settle(long id, Instant le) {
         return scope.writeAndReturn("Failed to settle a missing-person report", connection -> {
-            // Not prepareScoped: the SET clause claims the first placeholder.
-            try (PreparedStatement ps = connection.prepareStatement("""
+            // Not scope.prepare: the SET clause claims the first placeholder.
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE signalement_manque SET traite_le = ?
                     WHERE edition_id = ? AND id = ? AND traite_le IS NULL""")) {
-                ps.setObject(1, le.atOffset(ZoneOffset.UTC));
-                ps.setString(2, scope.editionId());
-                ps.setLong(3, id);
+                ps.setObject(le.atOffset(ZoneOffset.UTC));
+                ps.setString(scope.editionId());
+                ps.setLong(id);
                 return ps.executeUpdate() > 0;
             }
         });

@@ -8,6 +8,7 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.StatutDemandeEchange;
 import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.JdbcEditionScope;
@@ -24,7 +25,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -50,7 +50,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *
  * <p>Carries its own {@code demande_echange} SQL, like
  * {@link PlanSnapshotService}: every statement is edition-scoped through
- * {@code prepareScoped}, same convention as the referential repositories.</p>
+ * {@code scope.prepare}, same convention as the referential repositories.</p>
  */
 @ApplicationScoped
 public class DemandeEchangeService {
@@ -221,20 +221,20 @@ public class DemandeEchangeService {
     /** The demandeur withdraws one of their own, still-pending demandes. */
     public void cancel(String demandeurId, String demandeId) {
         checkFoireOpen();
-        // Not prepareScoped: the SET clause claims placeholder 1, so the
+        // Not scope.prepare: the SET clause claims placeholder 1, so the
         // edition_id predicate is bound explicitly.
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE demande_echange
                         SET statut = 'ANNULEE', annule_le = ?
                         WHERE edition_id = ?
                         AND id = ?
                         AND demandeur_id = ?
                         AND statut IN ('PROPOSEE', 'EN_ATTENTE_CIBLE')""")) {
-            ps.setObject(1, withOffset(Instant.now()));
-            ps.setString(2, editionContext.editionIdCourant());
-            ps.setString(3, demandeId);
-            ps.setString(4, demandeurId);
+            ps.setObject(withOffset(Instant.now()));
+            ps.setString(editionContext.editionIdCourant());
+            ps.setString(demandeId);
+            ps.setString(demandeurId);
             if (ps.executeUpdate() == 0) {
                 throw new BusinessError.Invalid("Demande introuvable ou déjà décidée");
             }
@@ -279,19 +279,19 @@ public class DemandeEchangeService {
 
     private DemandeEchange decidedByTarget(String cibleId, String demandeId, StatutDemandeEchange statut) {
         Instant maintenant = Instant.now();
-        // Not prepareScoped: the SET clause claims placeholder 1, so the
+        // Not scope.prepare: the SET clause claims placeholder 1, so the
         // edition_id predicate is bound explicitly. The cible_id predicate is
         // the authorisation: nobody answers a demande that does not target them.
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE demande_echange
                         SET statut = ?, cible_decide_le = ?
                         WHERE edition_id = ? AND id = ? AND cible_id = ? AND statut = 'EN_ATTENTE_CIBLE'""")) {
-            ps.setString(1, statut.name());
-            ps.setObject(2, withOffset(maintenant));
-            ps.setString(3, editionContext.editionIdCourant());
-            ps.setString(4, demandeId);
-            ps.setString(5, cibleId);
+            ps.setString(statut.name());
+            ps.setObject(withOffset(maintenant));
+            ps.setString(editionContext.editionIdCourant());
+            ps.setString(demandeId);
+            ps.setString(cibleId);
             if (ps.executeUpdate() == 0) {
                 throw new BusinessError.Invalid("Demande introuvable, déjà traitée, ou ne vous concernant pas");
             }
@@ -354,7 +354,7 @@ public class DemandeEchangeService {
     /** The window as the admin configured it, open and unbounded while nobody has. */
     public FenetreFoire fenetre() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT foire_ouverte, date_debut, date_fin FROM parametres_echange "
                                 + "WHERE edition_id = ?");
@@ -408,16 +408,16 @@ public class DemandeEchangeService {
             throw new BusinessError.Invalid("La fin de la foire précède son début");
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO parametres_echange (edition_id, foire_ouverte, date_debut, date_fin)
                         VALUES (?, ?, ?, ?)
                         ON CONFLICT (edition_id)
                         DO UPDATE SET foire_ouverte = EXCLUDED.foire_ouverte,
                         date_debut = EXCLUDED.date_debut,
                         date_fin = EXCLUDED.date_fin""")) {
-            ps.setBoolean(2, demandee.ouverte());
-            ps.setObject(3, demandee.debut());
-            ps.setObject(4, demandee.fin());
+            ps.setBoolean(demandee.ouverte());
+            ps.setObject(demandee.debut());
+            ps.setObject(demandee.fin());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to store the foire state", e);
@@ -582,17 +582,17 @@ public class DemandeEchangeService {
 
     private void recordDecision(DemandeEchange demande, StatutDemandeEchange statut, String commentaire) {
         Instant decideLe = Instant.now();
-        // Not prepareScoped for the same reason as cancel: SET comes first.
+        // Not scope.prepare for the same reason as cancel: SET comes first.
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE demande_echange
                         SET statut = ?, commentaire_admin = ?, decide_le = ?
                         WHERE edition_id = ? AND id = ? AND statut IN ('PROPOSEE', 'EN_ATTENTE_CIBLE')""")) {
-            ps.setString(1, statut.name());
-            ps.setString(2, commentaire == null || commentaire.isBlank() ? null : commentaire);
-            ps.setObject(3, withOffset(decideLe));
-            ps.setString(4, editionContext.editionIdCourant());
-            ps.setString(5, demande.getId());
+            ps.setString(statut.name());
+            ps.setString(commentaire == null || commentaire.isBlank() ? null : commentaire);
+            ps.setObject(withOffset(decideLe));
+            ps.setString(editionContext.editionIdCourant());
+            ps.setString(demande.getId());
             if (ps.executeUpdate() == 0) {
                 throw new BusinessError.Invalid("La demande n'est plus en attente");
             }
@@ -689,14 +689,14 @@ public class DemandeEchangeService {
         if (demandeIds.isEmpty()) {
             return;
         }
-        // Not prepareScoped for the same reason as recordDecision: SET comes first.
+        // Not scope.prepare for the same reason as recordDecision: SET comes first.
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
-                        "UPDATE demande_echange SET communiquee_le = ? WHERE edition_id = ? AND id = ?")) {
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "UPDATE demande_echange SET communiquee_le = ? WHERE edition_id = ? AND id = ?")) {
             for (String demandeId : demandeIds) {
-                ps.setObject(1, withOffset(communiqueeLe));
-                ps.setString(2, editionContext.editionIdCourant());
-                ps.setString(3, demandeId);
+                ps.setObject(withOffset(communiqueeLe));
+                ps.setString(editionContext.editionIdCourant());
+                ps.setString(demandeId);
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -717,35 +717,34 @@ public class DemandeEchangeService {
      * publication alone ({@link #markAsCommunicated}) and {@code annule_le} by
      * the demandeur's own withdrawal ({@link #cancel}); neither can be set at
      * insertion, and keeping them out of {@link #COLONNES} keeps the INSERT and
-     * its hand-counted parameter indexes untouched.
+     * its bindings untouched.
      */
     private static final String COLONNES_LECTURE = COLONNES + ", communiquee_le, annule_le";
 
     private void inserer(DemandeEchange demande) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "INSERT INTO demande_echange (edition_id, " + COLONNES + ") "
                                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
-            ps.setString(2, demande.getId());
-            ps.setString(3, demande.getDemandeurId());
-            ps.setString(4, demande.getCibleId());
-            ps.setLong(5, demande.getCreneauId());
-            ps.setString(6, demande.getStandId());
-            ps.setObject(7, demande.getCreneauCibleId());
-            ps.setString(8, demande.getStandCibleId());
-            ps.setString(9, demande.getMotif());
-            ps.setString(10, demande.getStatut().name());
-            ps.setObject(11, demande.getPrevalidationOk());
+            ps.setString(demande.getId());
+            ps.setString(demande.getDemandeurId());
+            ps.setString(demande.getCibleId());
+            ps.setLong(demande.getCreneauId());
+            ps.setString(demande.getStandId());
+            ps.setObject(demande.getCreneauCibleId());
+            ps.setString(demande.getStandCibleId());
+            ps.setString(demande.getMotif());
+            ps.setString(demande.getStatut().name());
+            ps.setObject(demande.getPrevalidationOk());
             ps.setString(
-                    12,
                     demande.getContraintesViolees().isEmpty()
                             ? null
                             : String.join("\n", demande.getContraintesViolees()));
-            ps.setString(13, demande.getCommentaireAdmin());
-            ps.setObject(14, withOffset(demande.getCreeLe()));
-            ps.setObject(15, withOffset(demande.getCibleDecideLe()));
-            ps.setObject(16, withOffset(demande.getDecideLe()));
+            ps.setString(demande.getCommentaireAdmin());
+            ps.setObject(withOffset(demande.getCreeLe()));
+            ps.setObject(withOffset(demande.getCibleDecideLe()));
+            ps.setObject(withOffset(demande.getDecideLe()));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to store demande " + demande.getId(), e);
@@ -769,9 +768,9 @@ public class DemandeEchangeService {
                 + predicatSupplementaire
                 + " ORDER BY cree_le DESC, id";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             if (parametre != null) {
-                ps.setString(2, parametre);
+                ps.setString(parametre);
             }
             // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
             try (ResultSet rs = ps.executeQuery()) {

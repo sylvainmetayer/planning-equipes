@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.publication;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.publication.PublicationTraceRepository.StatutEnvoi;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -106,14 +106,14 @@ public class EnvoiPlanningRepository {
  INSERT INTO envoi_planning (edition_id, animateur_id, snapshot_id, nature, statut, cause, envoye_le)
  VALUES (?, ?, ?, ?, ?, ?, ?)""";
         scope.write("Failed to record the planning deliveries", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
                 for (Envoi envoi : envois) {
-                    ps.setString(2, envoi.animateurId());
-                    ps.setObject(3, envoi.snapshotId(), Types.BIGINT);
-                    ps.setString(4, envoi.nature().name());
-                    ps.setString(5, envoi.statut().name());
-                    ps.setString(6, envoi.cause() == null ? null : envoi.cause().name());
-                    ps.setTimestamp(7, Timestamp.from(envoi.envoyeLe()));
+                    ps.setString(envoi.animateurId());
+                    ps.setObject(envoi.snapshotId(), Types.BIGINT);
+                    ps.setString(envoi.nature().name());
+                    ps.setString(envoi.statut().name());
+                    ps.setString(envoi.cause() == null ? null : envoi.cause().name());
+                    ps.setTimestamp(Timestamp.from(envoi.envoyeLe()));
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -124,7 +124,7 @@ public class EnvoiPlanningRepository {
     /** The publications somebody was actually written to or deferred on: the ones the organisation announced. */
     public java.util.Set<Long> announcedSnapshots() {
         return scope.read("Failed to read the announced publications", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT DISTINCT snapshot_id FROM envoi_planning
                     WHERE edition_id = ? AND nature = 'PUBLICATION' AND statut <> 'EXCLU' AND snapshot_id IS NOT NULL""");
                     ResultSet rs = ps.executeQuery()) {
@@ -156,7 +156,7 @@ public class EnvoiPlanningRepository {
  ORDER BY animateur_id, statut = 'EXCLU', envoye_le DESC, id DESC""";
         return scope.read("Failed to read the planning deliveries", connection -> {
             Map<String, Envoi> derniers = new LinkedHashMap<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql);
+            try (BoundStatement ps = scope.prepare(connection, sql);
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Envoi envoi = read(rs);
@@ -182,8 +182,8 @@ public class EnvoiPlanningRepository {
  LIMIT 2""";
         return scope.read("Failed to read the planning deliveries", connection -> {
             Envoi retenu = null;
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, animateurId);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Envoi envoi = read(rs);

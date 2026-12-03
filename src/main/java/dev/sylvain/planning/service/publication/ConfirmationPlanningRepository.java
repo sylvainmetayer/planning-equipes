@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.publication;
 
 import dev.sylvain.planning.domain.StatutConfirmation;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -41,7 +41,7 @@ public class ConfirmationPlanningRepository {
     /** Every stored answer of this edition, by animateur id. Absent means NON_VU. */
     public Map<String, Confirmation> byAnimateur() {
         return scope.read("Failed to load the planning confirmations", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT animateur_id, statut, confirme_le, relance_le
                     FROM confirmation_planning
                     WHERE edition_id = ?""");
@@ -68,11 +68,11 @@ public class ConfirmationPlanningRepository {
      */
     public Optional<Confirmation> byId(String animateurId) {
         return scope.read("Failed to load a planning confirmation", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT animateur_id, statut, confirme_le, relance_le
                     FROM confirmation_planning
                     WHERE edition_id = ? AND animateur_id = ?""")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return Optional.<Confirmation>empty();
@@ -103,9 +103,9 @@ public class ConfirmationPlanningRepository {
                     DO UPDATE SET statut = 'CONFIRME',
                     confirme_le = COALESCE(confirmation_planning.confirme_le, EXCLUDED.confirme_le)""";
         scope.write("Failed to record the planning confirmation of an animateur", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, animateurId);
-                ps.setTimestamp(3, Timestamp.from(confirmeLe));
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(animateurId);
+                ps.setTimestamp(Timestamp.from(confirmeLe));
                 ps.executeUpdate();
             }
         });
@@ -124,9 +124,9 @@ public class ConfirmationPlanningRepository {
                     DO UPDATE SET statut = 'RELANCE', relance_le = EXCLUDED.relance_le
                     WHERE confirmation_planning.statut <> 'CONFIRME'""";
         scope.write("Failed to record a confirmation reminder", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, animateurId);
-                ps.setTimestamp(3, Timestamp.from(relanceLe));
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(animateurId);
+                ps.setTimestamp(Timestamp.from(relanceLe));
                 ps.executeUpdate();
             }
         });
@@ -141,10 +141,10 @@ public class ConfirmationPlanningRepository {
             return;
         }
         scope.write("Failed to reset the planning confirmations", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "DELETE FROM confirmation_planning WHERE edition_id = ? AND animateur_id = ?")) {
                 for (String animateurId : animateurIds) {
-                    ps.setString(2, animateurId);
+                    ps.setString(animateurId);
                     ps.addBatch();
                 }
                 ps.executeBatch();

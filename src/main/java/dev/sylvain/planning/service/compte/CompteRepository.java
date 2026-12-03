@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.compte;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * edition-scoped — one account serves every edition, and a right's edition is
  * the scope it grants, not a partition (see
  * {@code IsolationEditionStructurelleTest.TABLES_HORS_EDITION}) — hence plain
- * {@code prepareStatement} rather than {@code scope.prepareScoped}.
+ * {@code BoundStatement.prepare} rather than {@code scope.prepare}.
  *
  * <p>No statement here deletes a row: accounts are deactivated and rights
  * withdrawn, so the history keeps meaning something.</p>
@@ -45,7 +45,7 @@ public class CompteRepository {
         return scope.read("Failed to list the accounts", connection -> {
             Map<String, List<Habilitation>> habilitations = habilitations(connection, null);
             List<Compte> comptes = new ArrayList<>();
-            try (PreparedStatement ps = connection.prepareStatement(SELECT_COMPTE + " ORDER BY lower(email)");
+            try (BoundStatement ps = BoundStatement.prepare(connection, SELECT_COMPTE + " ORDER BY lower(email)");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     comptes.add(compte(rs, habilitations));
@@ -74,11 +74,12 @@ public class CompteRepository {
      */
     public boolean bindSubject(String id, String sujet) {
         return scope.writeAndReturn("Failed to bind an account to its subject", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "UPDATE compte SET oidc_sujet = ? WHERE id = ? AND (oidc_sujet IS NULL OR oidc_sujet = ?)")) {
-                ps.setString(1, sujet);
-                ps.setString(2, id);
-                ps.setString(3, sujet);
+                ps.setString(sujet);
+                ps.setString(id);
+                ps.setString(sujet);
                 return ps.executeUpdate() == 1;
             }
         });
@@ -87,11 +88,11 @@ public class CompteRepository {
     /** Stamps the last sign-in, at most once an hour: this runs on every request. */
     public void touchSignIn(String id) {
         scope.write("Failed to stamp a sign-in", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE compte SET derniere_connexion_le = now()
                     WHERE id = ? AND (derniere_connexion_le IS NULL
                                       OR derniere_connexion_le < now() - interval '1 hour')""")) {
-                ps.setString(1, id);
+                ps.setString(id);
                 ps.executeUpdate();
             }
         });
@@ -99,8 +100,8 @@ public class CompteRepository {
 
     private Optional<Compte> find(String sql, String valeur) {
         return scope.read("Failed to read an account", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setString(1, valeur);
+            try (BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+                ps.setString(valeur);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return Optional.empty();
@@ -130,11 +131,11 @@ public class CompteRepository {
      */
     public boolean insertIfAbsent(String id, String email, String nom) {
         return scope.writeAndReturn("Failed to create an account", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO compte (id, email, nom) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
-                ps.setString(1, id);
-                ps.setString(2, email.trim().toLowerCase(Locale.ROOT));
-                ps.setString(3, nom);
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "INSERT INTO compte (id, email, nom) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
+                ps.setString(id);
+                ps.setString(email.trim().toLowerCase(Locale.ROOT));
+                ps.setString(nom);
                 return ps.executeUpdate() == 1;
             }
         });
@@ -157,16 +158,16 @@ public class CompteRepository {
             AND c.desactive_le IS NULL AND h.compte_id <> ? AND h.id <> ?""";
 
     private static void lock(Connection connection) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(ADMIN_LOCK)) {
+        try (BoundStatement ps = BoundStatement.prepare(connection, ADMIN_LOCK)) {
             ps.execute();
         }
     }
 
     private static boolean otherAdmin(Connection connection, String compteId, String habilitationId)
             throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(OTHER_ADMIN)) {
-            ps.setString(1, compteId);
-            ps.setString(2, habilitationId);
+        try (BoundStatement ps = BoundStatement.prepare(connection, OTHER_ADMIN)) {
+            ps.setString(compteId);
+            ps.setString(habilitationId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -185,11 +186,12 @@ public class CompteRepository {
             if (desactiveLe != null && isActiveAdmin(connection, id) && !otherAdmin(connection, id, "")) {
                 return Outcome.LAST_ADMIN;
             }
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "UPDATE compte SET desactive_le = ?, desactive_par = ?, sessions_depuis = now() WHERE id = ?")) {
-                ps.setTimestamp(1, desactiveLe == null ? null : Timestamp.from(desactiveLe));
-                ps.setString(2, desactiveLe == null ? null : par);
-                ps.setString(3, id);
+                ps.setTimestamp(desactiveLe == null ? null : Timestamp.from(desactiveLe));
+                ps.setString(desactiveLe == null ? null : par);
+                ps.setString(id);
                 if (ps.executeUpdate() != 1) {
                     return Outcome.NOT_FOUND;
                 }
@@ -197,14 +199,14 @@ public class CompteRepository {
             if (desactiveLe != null) {
                 // A deactivated account keeps no pending credential: a link mailed
                 // before must not work the day it is reactivated.
-                try (PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM compte_jeton WHERE compte_id = ?")) {
-                    ps.setString(1, id);
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_jeton WHERE compte_id = ?")) {
+                    ps.setString(id);
                     ps.executeUpdate();
                 }
-                try (PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM compte_defi WHERE compte_id = ?")) {
-                    ps.setString(1, id);
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE compte_id = ?")) {
+                    ps.setString(id);
                     ps.executeUpdate();
                 }
             }
@@ -213,11 +215,11 @@ public class CompteRepository {
     }
 
     private static boolean isActiveAdmin(Connection connection, String compteId) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 SELECT 1 FROM habilitation h JOIN compte c ON c.id = h.compte_id
                 WHERE h.compte_id = ? AND h.role = 'ADMIN' AND h.retiree_le IS NULL
                 AND (h.expire_le IS NULL OR h.expire_le > now()) AND c.desactive_le IS NULL""")) {
-            ps.setString(1, compteId);
+            ps.setString(compteId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -231,34 +233,34 @@ public class CompteRepository {
      */
     public boolean insertHabilitation(String compteId, Habilitation habilitation) {
         return scope.writeAndReturn("Failed to grant a right", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE habilitation SET retiree_le = now(), retiree_par = ?
                     WHERE compte_id = ? AND role = ? AND COALESCE(edition_id, '') = COALESCE(?, '')
                     AND retiree_le IS NULL AND expire_le IS NOT NULL AND expire_le <= now()""")) {
-                ps.setString(1, habilitation.creePar());
-                ps.setString(2, compteId);
-                ps.setString(3, habilitation.role().name());
-                ps.setString(4, habilitation.editionId());
+                ps.setString(habilitation.creePar());
+                ps.setString(compteId);
+                ps.setString(habilitation.role().name());
+                ps.setString(habilitation.editionId());
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     INSERT INTO habilitation (id, compte_id, role, edition_id, expire_le, cree_par)
                     VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
-                ps.setString(1, habilitation.id());
-                ps.setString(2, compteId);
-                ps.setString(3, habilitation.role().name());
-                ps.setString(4, habilitation.editionId());
-                ps.setTimestamp(5, habilitation.expireLe() == null ? null : Timestamp.from(habilitation.expireLe()));
-                ps.setString(6, habilitation.creePar());
+                ps.setString(habilitation.id());
+                ps.setString(compteId);
+                ps.setString(habilitation.role().name());
+                ps.setString(habilitation.editionId());
+                ps.setTimestamp(habilitation.expireLe() == null ? null : Timestamp.from(habilitation.expireLe()));
+                ps.setString(habilitation.creePar());
                 if (ps.executeUpdate() != 1) {
                     return false;
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO habilitation_stand (habilitation_id, stand_id) VALUES (?, ?)")) {
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "INSERT INTO habilitation_stand (habilitation_id, stand_id) VALUES (?, ?)")) {
                 for (String standId : habilitation.standIds()) {
-                    ps.setString(1, habilitation.id());
-                    ps.setString(2, standId);
+                    ps.setString(habilitation.id());
+                    ps.setString(standId);
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -275,12 +277,12 @@ public class CompteRepository {
         return scope.writeAndReturn("Failed to withdraw a right", connection -> {
             lock(connection);
             boolean admin;
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     SELECT h.role, (c.desactive_le IS NULL AND (h.expire_le IS NULL OR h.expire_le > now())) AS vivant
                     FROM habilitation h JOIN compte c ON c.id = h.compte_id
                     WHERE h.id = ? AND h.compte_id = ? AND h.retiree_le IS NULL""")) {
-                ps.setString(1, habilitationId);
-                ps.setString(2, compteId);
+                ps.setString(habilitationId);
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return Outcome.NOT_FOUND;
@@ -291,11 +293,11 @@ public class CompteRepository {
             if (admin && !otherAdmin(connection, "", habilitationId)) {
                 return Outcome.LAST_ADMIN;
             }
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "UPDATE habilitation SET retiree_le = ?, retiree_par = ? WHERE id = ?")) {
-                ps.setTimestamp(1, Timestamp.from(retireeLe));
-                ps.setString(2, par);
-                ps.setString(3, habilitationId);
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "UPDATE habilitation SET retiree_le = ?, retiree_par = ? WHERE id = ?")) {
+                ps.setTimestamp(Timestamp.from(retireeLe));
+                ps.setString(par);
+                ps.setString(habilitationId);
                 ps.executeUpdate();
                 return Outcome.DONE;
             }
@@ -305,11 +307,12 @@ public class CompteRepository {
     /** Withdraws every right still in force on a deleted edition: it can open nothing any more. */
     public void withdrawForEdition(String editionId, Instant retireeLe, String par) {
         scope.write("Failed to withdraw the rights of an edition", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "UPDATE habilitation SET retiree_le = ?, retiree_par = ? WHERE edition_id = ? AND retiree_le IS NULL")) {
-                ps.setTimestamp(1, Timestamp.from(retireeLe));
-                ps.setString(2, par);
-                ps.setString(3, editionId);
+                ps.setTimestamp(Timestamp.from(retireeLe));
+                ps.setString(par);
+                ps.setString(editionId);
                 ps.executeUpdate();
             }
         });
@@ -320,12 +323,12 @@ public class CompteRepository {
             throws SQLException {
         Map<String, List<Habilitation>> parCompte = new LinkedHashMap<>();
         Map<String, List<String>> stands = new LinkedHashMap<>();
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 SELECT hs.habilitation_id, hs.stand_id FROM habilitation_stand hs
                 JOIN habilitation h ON h.id = hs.habilitation_id
                 WHERE (CAST(? AS VARCHAR) IS NULL OR h.compte_id = ?) ORDER BY hs.stand_id""")) {
-            ps.setString(1, compteId);
-            ps.setString(2, compteId);
+            ps.setString(compteId);
+            ps.setString(compteId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     stands.computeIfAbsent(rs.getString(1), ignore -> new ArrayList<>())
@@ -333,11 +336,11 @@ public class CompteRepository {
                 }
             }
         }
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 SELECT id, compte_id, role, edition_id, expire_le, cree_par, cree_le, retiree_le, retiree_par
                 FROM habilitation WHERE (CAST(? AS VARCHAR) IS NULL OR compte_id = ?) ORDER BY cree_le, id""")) {
-            ps.setString(1, compteId);
-            ps.setString(2, compteId);
+            ps.setString(compteId);
+            ps.setString(compteId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     parCompte

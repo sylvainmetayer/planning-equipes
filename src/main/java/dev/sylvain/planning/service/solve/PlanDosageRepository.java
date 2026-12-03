@@ -2,11 +2,11 @@ package dev.sylvain.planning.service.solve;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.Dosage;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import org.jboss.logging.Logger;
 
@@ -41,12 +41,11 @@ public class PlanDosageRepository {
             throw new IllegalStateException("Failed to write the plan's dosage", e);
         }
         scope.write("Failed to record the plan's dosage", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = BoundStatement.prepare(
                     connection, "UPDATE planning_resolution SET dosage = ?::jsonb WHERE edition_id = ?")) {
-                // prepareScoped binds the edition to the first placeholder:
-                // rebind both in the order the statement reads them.
-                ps.setString(1, json);
-                ps.setString(2, scope.editionId());
+                // The SET clause claims the first placeholder, so the edition is bound explicitly.
+                ps.setString(json);
+                ps.setString(scope.editionId());
                 ps.executeUpdate();
             }
         });
@@ -55,7 +54,7 @@ public class PlanDosageRepository {
     /** The dosage of the persisted plan, {@code null} when unknown — a plan older than the column, or none. */
     public Dosage current() {
         String json = scope.read("Failed to read the plan's dosage", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection, "SELECT dosage::text AS dosage FROM planning_resolution WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("dosage") : null;
