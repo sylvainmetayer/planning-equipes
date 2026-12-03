@@ -27,6 +27,10 @@ The list shows age and regime, skills as chips, unavailabilities and, once a sch
 
 The fiche gathers everything known about a person, and what you do for them: copy the link to their espace, send them their schedule by e-mail, chase them; download their PDF or ICS file; lock or unlock their whole schedule, set an adjustment already in their name; edit their skills and wishes. It also shows their schedule day by day (opening span, shifts, breaks, walks, each shift leading to the Planning page), the empty seats where to place them (the "Where to place them" section: those where they respect the mandatory rules, from the most favourable to the least, mandatory rules then quality then preferences, bounded in number and flagged when cut, each opening in the Planning page), their workload and fairness with a radar and "Compare with…", their fragility (lock, train) and their follow-up.
 
+### Track the authorisations of a staff member under 16
+
+For a staff member under 16 on the first day of the event, the fiche (once saved) shows an *Authorisations* block: the labour inspectorate's authorisation and the legal representative's written agreement. For each, choose *To request*, *Requested* or *Received* (with the date), or *Not applicable*: the inspectorate's authorisation is only owed for an employee, not for a volunteer. The schedule does not change and no solve is refused: an authorisation to request or requested is only flagged in *Ready for the event* (Settings › Instance) and in the compliance report. Only the state and the date are recorded; the document is not kept.
+
 ### Declare an absence from the fiche
 
 A click on a day of the timeline makes the person unavailable. In the same gesture, their seats of that day are freed in the saved schedule, and each is immediately offered to a replacement ("Who can hold this seat?"). A locked seat stays in place: the fiche names it, with the link to the locks. The absence can be cancelled without giving the seats back.

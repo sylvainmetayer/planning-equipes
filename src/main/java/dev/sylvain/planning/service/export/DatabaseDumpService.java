@@ -276,6 +276,10 @@ public class DatabaseDumpService {
      *       number, read by the RH right and the administrators only. A file
      *       that leaves the instance does not carry them; restoring a dump
      *       recreates the fiches without them.</li>
+     *   <li>{@code animateur_autorisation} — where the authorisations of an
+     *       animateur under 16 stand (L4153-3, D4153-5): administrative data about
+     *       a minor, kept with the instance like the contacts. Restoring a dump
+     *       recreates the fiches with every authorisation back at « à demander ».</li>
      * </ul>
      */
     static final List<String> DELIBERATELY_NOT_DUMPED = List.of(
@@ -308,6 +312,7 @@ public class DatabaseDumpService {
             "sauvegarde_avant_vidage",
             "resolution_distante",
             "animateur_contact",
+            "animateur_autorisation",
             // A device's address designates a phone and is encrypted with the instance's key: it travels
             // to no dump, no export and no duplication. Its outcome ledger goes with it.
             "abonnement_push",

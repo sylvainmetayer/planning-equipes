@@ -51,7 +51,9 @@ public final class InstanceReadiness {
                 "Les durées de conservation (EDITION_RETENTION, ACCOUNT_RETENTION) sont renseignées",
                 "conservation-des-donnees.md",
                 false),
-        PURGE_ANNOUNCED("Aucune purge d'édition n'est annoncée", "conservation-des-donnees.md", false);
+        PURGE_ANNOUNCED("Aucune purge d'édition n'est annoncée", "conservation-des-donnees.md", false),
+        MINORS_AUTHORISATIONS(
+                "Aucune autorisation de mineur de moins de 16 ans ne manque", "rgpd-limites-a-consigner.md", false);
 
         private final String label;
         private final String guide;

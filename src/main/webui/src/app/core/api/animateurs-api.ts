@@ -6,6 +6,10 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
 import {
   AnimateurProfile,
+  Autorisation,
+  AutorisationEnvoyee,
+  AutorisationsMineur,
+  TypeAutorisation,
   ContactsAnimateur,
   ConfirmationView,
   DayOff,
@@ -34,6 +38,25 @@ export class AnimateursApi {
   contacts(animateurId: string): Promise<ContactsAnimateur> {
     return this.api.get<ContactsAnimateur>(
       `/api/animateurs/${encodeURIComponent(animateurId)}/contacts`,
+    );
+  }
+
+  /** Where the authorisations of a minor under 16 on the first day of the event stand; states and dates only. */
+  autorisations(animateurId: string): Promise<AutorisationsMineur> {
+    return this.api.get<AutorisationsMineur>(
+      `/api/animateurs/${encodeURIComponent(animateurId)}/autorisations`,
+    );
+  }
+
+  /** Writes one authorisation; « à demander » deletes its row. */
+  saveAutorisation(
+    animateurId: string,
+    type: TypeAutorisation,
+    demande: AutorisationEnvoyee,
+  ): Promise<Autorisation> {
+    return this.api.put<Autorisation>(
+      `/api/animateurs/${encodeURIComponent(animateurId)}/autorisations/${type}`,
+      demande,
     );
   }
 

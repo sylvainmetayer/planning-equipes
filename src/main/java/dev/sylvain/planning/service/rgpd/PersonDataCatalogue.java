@@ -122,6 +122,13 @@ public final class PersonDataCatalogue {
                     RowFate.REMOVED,
                     RowFate.REMOVED,
                     "animateur_id"),
+            // A state and a date per authorisation, no document: nothing identifying to empty.
+            byColumns(
+                    "animateur_autorisation",
+                    "Autorisations d'un mineur de moins de 16 ans",
+                    RowFate.KEPT,
+                    RowFate.REMOVED,
+                    "animateur_id"),
             byColumns("animateur_competence", "Compétences", RowFate.KEPT, RowFate.REMOVED, "animateur_id"),
             byColumns("animateur_souhait", "Souhaits de typologies", RowFate.KEPT, RowFate.REMOVED, "animateur_id"),
             byColumns(

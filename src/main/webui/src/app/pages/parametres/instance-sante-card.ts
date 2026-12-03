@@ -45,6 +45,9 @@ import { StatusMessage } from '../../shared/status-message';
               @if (ligne.detail !== null) {
                 <span>{{ ligne.detail }}</span>
               }
+              @if (ligne.etat === 'ATTENTION' && ligne.code === 'MINORS_AUTHORISATIONS' && ligne.compte !== null) {
+                <span i18n="@@parametres.sante.mineursAutorisations.compte">{ligne.compte, plural, =1 {1 autorisation manquante} other {{{ ligne.compte }} autorisations manquantes}}</span>
+              }
               @if (ligne.etat === 'ATTENTION') {
                 <a [href]="guide(ligne)" target="_blank" rel="noopener" i18n="@@parametres.sante.guide">Voir le guide</a>
               }
@@ -129,6 +132,8 @@ export class InstanceSanteCard implements OnInit {
         return $localize`:@@parametres.sante.conservation:Les durées de conservation (EDITION_RETENTION, ACCOUNT_RETENTION) sont renseignées`;
       case 'PURGE_ANNOUNCED':
         return $localize`:@@parametres.sante.purge:Aucune purge d'édition n'est annoncée`;
+      case 'MINORS_AUTHORISATIONS':
+        return $localize`:@@parametres.sante.mineursAutorisations:Aucune autorisation de mineur de moins de 16 ans ne manque`;
       case 'SECRET_KEY':
         return $localize`:@@parametres.sante.cle:La clé de chiffrement de l'instance est présente`;
       default:
@@ -149,6 +154,8 @@ export class InstanceSanteCard implements OnInit {
         return $localize`:@@parametres.sante.guide.mentions:https://planning.sylvain.dev/docs/installer/mentions-legales/`;
       case 'rgpd.md':
         return $localize`:@@parametres.sante.guide.rgpd:https://planning.sylvain.dev/docs/installer/rgpd/`;
+      case 'rgpd-limites-a-consigner.md':
+        return $localize`:@@parametres.sante.guide.limitesRgpd:https://planning.sylvain.dev/docs/installer/rgpd-limites-a-consigner/`;
       case 'conservation-des-donnees.md':
         return $localize`:@@parametres.sante.guide.conservation:https://planning.sylvain.dev/docs/installer/conservation-des-donnees/`;
       case 'appels-sortants.md':

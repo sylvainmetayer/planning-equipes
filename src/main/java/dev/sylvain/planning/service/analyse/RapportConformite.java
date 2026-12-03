@@ -1,5 +1,6 @@
 package dev.sylvain.planning.service.analyse;
 
+import dev.sylvain.planning.service.rh.AutorisationsMineur;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param regles    every legal rule, with its number of breaches (zero is the expected value)
  * @param personnes every animateur holding at least one seat, by name
  * @param mineursSansRepresentant the minors among them whose legal representative is not recorded
+ * @param autorisationsManquantes the authorisations still to obtain (L4153-3, D4153-5) for those of them under 16 on
+ *     the first day of the edition, one line per authorisation: nothing the plan or the solver knows
  */
 public record RapportConformite(
         String editionId,
@@ -32,13 +35,67 @@ public record RapportConformite(
         List<String> semaines,
         List<Regle> regles,
         List<Personne> personnes,
-        List<MinorWithoutRepresentative> mineursSansRepresentant) {
+        List<MinorWithoutRepresentative> mineursSansRepresentant,
+        List<MissingAuthorisation> autorisationsManquantes) {
 
     /** The same report with the minors whose legal representative is missing — known to the contacts, not to the plan. */
     public RapportConformite withMinorsWithoutRepresentative(List<MinorWithoutRepresentative> manquants) {
         return new RapportConformite(
-                editionId, editionNom, publieLe, genereLe, plafonds, synthese, semaines, regles, personnes, manquants);
+                editionId,
+                editionNom,
+                publieLe,
+                genereLe,
+                plafonds,
+                synthese,
+                semaines,
+                regles,
+                personnes,
+                manquants,
+                autorisationsManquantes);
     }
+
+    /** The same report with the authorisations still to obtain — known to the follow-up, not to the plan. */
+    public RapportConformite withMissingAuthorisations(List<MissingAuthorisation> manquantes) {
+        return new RapportConformite(
+                editionId,
+                editionNom,
+                publieLe,
+                genereLe,
+                plafonds,
+                synthese,
+                semaines,
+                regles,
+                personnes,
+                mineursSansRepresentant,
+                manquantes);
+    }
+
+    /**
+     * One authorisation still to obtain for an animateur under 16 on the first day of the edition: an id and a
+     * name, with the state it stands at and the date of that state ({@code null} while nothing was asked).
+     */
+    @Schema(name = "MissingAuthorisation")
+    public record MissingAuthorisation(
+            String animateurId,
+            String nom,
+            AutorisationsMineur.Type type,
+            AutorisationsMineur.Etat etat,
+            @Schema(nullable = true) java.time.LocalDate date) {
+
+        /** « autorisation de l'inspection du travail : demandée le 12/03/2026 », the way the CSV and the PDF say it. */
+        public String label() {
+            String quoi = type == AutorisationsMineur.Type.INSPECTION_TRAVAIL
+                    ? "autorisation de l'inspection du travail"
+                    : "accord écrit du représentant légal";
+            String ou = etat == AutorisationsMineur.Etat.DEMANDEE
+                    ? "demandée" + (date == null ? "" : " le " + date.format(DATE_FR))
+                    : "à demander";
+            return quoi + " : " + ou;
+        }
+    }
+
+    private static final java.time.format.DateTimeFormatter DATE_FR =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /** A minor of the plan with no legal representative recorded: an id and a name, nothing of the contact itself. */
     @Schema(name = "MinorWithoutRepresentative")

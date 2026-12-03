@@ -132,6 +132,7 @@ public class RapportConformiteService {
                 heures.semaines(),
                 regles,
                 personnes,
+                List.of(),
                 List.of());
     }
 

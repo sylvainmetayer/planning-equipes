@@ -35,6 +35,15 @@ const RAPPORT: RapportConformite = {
     { nom: 'dureeHebdomadaireMax', libelle: 'Plafond hebdomadaire', mineurs: false, ecarts: 1 },
   ],
   mineursSansRepresentant: [{ animateurId: 'B1', nom: 'Bob Test' }],
+  autorisationsManquantes: [
+    {
+      animateurId: 'B1',
+      nom: 'Bob Test',
+      type: 'INSPECTION_TRAVAIL',
+      etat: 'DEMANDEE',
+      date: '2026-03-01',
+    },
+  ],
   personnes: [
     {
       animateurId: 'A1',
@@ -115,6 +124,7 @@ describe('ConformiteRapport', () => {
   it('lists the minors whose legal representative is missing', async () => {
     setup(() => Promise.resolve(RAPPORT));
     expect(text(await render())).toContain('Représentant légal non renseigné');
+    expect(text(await render())).toContain('Autorisations manquantes');
   });
 
   it('says so when nobody is a minor', async () => {

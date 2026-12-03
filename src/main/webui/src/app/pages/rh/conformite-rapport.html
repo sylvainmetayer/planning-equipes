@@ -97,6 +97,16 @@
           }
         </p>
       }
+      @if (v.autorisationsManquantes.length > 0) {
+        <p class="conformite-alerte" i18n="@@conformite.autorisationsManquantes">Autorisations manquantes (Code du travail, art. L4153-3 et D4153-5) :</p>
+        <ul>
+          @for (a of v.autorisationsManquantes; track a.animateurId + a.type) {
+            <li>
+              <strong>{{ a.nom }}</strong> — {{ typeLabel(a.type) }} : {{ etatLabel(a.etat) }}@if (a.date) { ({{ a.date | date: 'shortDate' }})}
+            </li>
+          }
+        </ul>
+      }
       @if (minorsOf(v.personnes).length === 0) {
         <p i18n="@@conformite.mineurs.aucun">Aucun mineur n'est planifié dans cette édition.</p>
       } @else {

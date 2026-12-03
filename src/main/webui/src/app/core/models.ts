@@ -6562,6 +6562,45 @@ export interface RapportConformite {
   personnes: PersonneConformite[];
   /** The minors of the plan whose legal representative is not recorded. */
   mineursSansRepresentant: MinorWithoutRepresentative[];
+  /** The authorisations still to obtain (L4153-3, D4153-5) for the minors under 16 on the first day of the edition. */
+  autorisationsManquantes: MissingAuthorisation[];
+}
+
+/** One authorisation still to obtain: an id and a name, the state it stands at and that state's date. */
+export interface MissingAuthorisation {
+  animateurId: string;
+  nom: string;
+  type: TypeAutorisation;
+  etat: EtatAutorisation;
+  date: string | null;
+}
+
+/** The two authorisations an animateur under 16 on the first day of the event needs (L4153-3, D4153-5). */
+export type TypeAutorisation = 'INSPECTION_TRAVAIL' | 'REPRESENTANT_LEGAL';
+
+/** « sans objet »: not due, e.g. a volunteer — the inspectorate's authorisation is only owed for an employee. */
+export type EtatAutorisation = 'A_DEMANDER' | 'DEMANDEE' | 'RECUE' | 'SANS_OBJET';
+
+/** One authorisation: its state and the date of that state (asked or received), never the document. */
+export interface Autorisation {
+  type: TypeAutorisation;
+  etat: EtatAutorisation;
+  date: string | null;
+  /** The stored stamp, `null` while at « à demander »: sent back with a write as its precondition. */
+  modifieLe: string | null;
+}
+
+/** `GET /api/animateurs/{id}/autorisations`: `concerne` is false unless under 16 on the first day of the edition. */
+export interface AutorisationsMineur {
+  concerne: boolean;
+  autorisations: Autorisation[];
+}
+
+/** The body of `PUT /api/animateurs/{id}/autorisations/{type}`. */
+export interface AutorisationEnvoyee {
+  etat: EtatAutorisation;
+  date: string | null;
+  modifieLe: string | null;
 }
 
 /** A minor of the plan with no legal representative recorded: an id and a name, nothing of a contact. */

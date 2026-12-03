@@ -22,6 +22,7 @@ import { injectGelReferentiel } from '../../core/gel-referentiel.store';
 import { typologieLabel, typologieLabels } from '../../core/typologie-colors';
 import { Router } from '@angular/router';
 import { addRange, editionDays, toggleDayOff } from './jours-indisponibles';
+import { AnimateurAutorisations } from './animateur-autorisations';
 import { DraftBanner, FormDraft } from '../../shared/brouillon-dialog';
 import { StatusMessage } from '../../shared/status-message';
 import { NewWindowLink } from '../../shared/new-window-link';
@@ -59,6 +60,7 @@ export interface AnimateurFormData {
 @Component({
   selector: 'app-animateur-form-dialog',
   imports: [
+    AnimateurAutorisations,
     DraftBanner,
     StatusMessage,
     NewWindowLink,
@@ -77,9 +79,7 @@ export interface AnimateurFormData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnimateurFormDialog {
-  // The two obligations the under-16 warning says stay outside the application:
-  // whoever has to satisfy them should be able to read them.
-  protected readonly articleAutorisationInspection = urlLegifrance('L4153-3');
+  // The rest condition the under-16 warning says stays outside the application.
   protected readonly articleReposVacancesScolaires = urlLegifrance('D4153-2');
   protected readonly store = inject(ReferenceDataStore);
   protected readonly jobs = inject(SolverJobService);
@@ -227,10 +227,10 @@ export class AnimateurFormDialog {
   });
 
   /**
-   * True when the birth date puts the animateur under 16 <i>today</i>. Only a
-   * data-entry hint: the rules themselves re-derive the age bracket at each
-   * créneau's date (see `Animateur.estMoinsDe16AnsLe`), and nothing about the
-   * bracket is ever stored.
+   * True when the birth date puts the animateur under 16 on the first day of the edition (today while it
+   * has no timeslot) — the reading the server's follow-up of the authorisations makes too. Only a
+   * data-entry hint: the rules themselves re-derive the age bracket at each créneau's date (see
+   * `Animateur.estMoinsDe16AnsLe`), and nothing about the bracket is ever stored.
    */
   protected readonly moinsDe16Ans = computed(() => {
     const naissance = this.draft().dateNaissance;
@@ -242,7 +242,8 @@ export class AnimateurFormDialog {
       return false;
     }
     const seizeAns = new Date(date.getFullYear() + 16, date.getMonth(), date.getDate());
-    return seizeAns > new Date();
+    const premierJour = this.editionDays()[0];
+    return seizeAns > (premierJour ? new Date(premierJour) : new Date());
   });
 
   protected patch(patch: Partial<AnimateurDraft>): void {

@@ -46,6 +46,7 @@ public class RhService {
     private final RapportConformitePdf pdf;
     private final JournalActionService journal;
     private final ContactsService contacts;
+    private final AutorisationsMineurService authorisations;
     private final ZoneId zone;
 
     @Inject
@@ -56,6 +57,7 @@ public class RhService {
             RapportConformitePdf pdf,
             JournalActionService journal,
             ContactsService contacts,
+            AutorisationsMineurService authorisations,
             @ConfigProperty(name = "planning.notifications.zone") String zone) {
         this.zone = ZoneId.of(zone);
         this.editions = editions;
@@ -64,6 +66,7 @@ public class RhService {
         this.pdf = pdf;
         this.journal = journal;
         this.contacts = contacts;
+        this.authorisations = authorisations;
     }
 
     /** The editions the caller may read the report of: every one for an administrator, the ones of its RH rights otherwise. */
@@ -78,8 +81,7 @@ public class RhService {
     public RapportConformite rapport(Compte compte, boolean admin, String editionId) {
         return authorized(compte, admin, editionId, edition -> {
             RapportConformite base = rapports.build(editionId, edition.getNom());
-            RapportConformite rapport =
-                    base.withMinorsWithoutRepresentative(contacts.minorsWithoutRepresentative(base.personnes()));
+            RapportConformite rapport = withContacts(base);
             journal.recordAdminAction("CONFORMITE_CONSULTEE", null);
             return rapport;
         });
@@ -103,7 +105,10 @@ public class RhService {
     }
 
     private RapportConformite withContacts(RapportConformite base) {
-        return base.withMinorsWithoutRepresentative(contacts.minorsWithoutRepresentative(base.personnes()));
+        return base.withMinorsWithoutRepresentative(contacts.minorsWithoutRepresentative(base.personnes()))
+                .withMissingAuthorisations(authorisations.missing(base.personnes().stream()
+                        .map(RapportConformite.Personne::animateurId)
+                        .collect(java.util.stream.Collectors.toSet())));
     }
 
     /** The contacts of the edition: every animateur holding some, and every minor. Journalled like the report. */

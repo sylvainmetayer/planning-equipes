@@ -61,6 +61,10 @@ Le rapport des pauses liste la coupure due, le plus grand trou libre et ce qui m
 
 Elle **ne s'applique pas** : l'organisation a confirmé qu'elle n'en relève pas ; tout ce que le code cite est le Code du travail seul. C'est un **fait déclaré, pas une vérification juridique**. Si elle s'appliquait, l'art. 5.3 imposerait 45 minutes de coupure à toute journée (les 30 minutes retenues sont sous ce plancher) et plafonnerait l'amplitude à 12 h, et l'art. 5.2 donnerait deux jours de repos consécutifs à tout salarié, ce qui interdirait les douze jours d'affilée. Une réserve reste à lever : une page Légifrance rendait ces articles « non en vigueur » alors que les textes consolidés de 2024 les portent « en vigueur, étendu ».
 
+## Autorisations des moins de 16 ans : suivies, jamais imposées au solveur
+
+Employer pendant les vacances scolaires une personne de moins de 16 ans suppose l'autorisation de l'inspection du travail ([L4153-3], [D4153-5]), réputée accordée sans refus motivé dans les huit jours francs ([R4153-6]), et l'accord écrit du représentant légal ([D4153-5]). L'application ne les impose pas : **aucune règle du solveur, et aucun calcul refusé**. Elle suit, pour chaque animateur de moins de 16 ans le premier jour de l'édition (le premier créneau ; celui qui a 16 ans pendant l'événement reste suivi), l'état de ces deux autorisations : à demander (par défaut), demandée (avec sa date), reçue (avec sa date) ou sans objet (un bénévole : l'autorisation de l'inspection n'est due que pour un salarié, ce que l'application ne sait pas). Une autorisation à demander ou demandée est *manquante* ; elle alimente la ligne de la carte « Prêt pour l'événement » (tous les animateurs suivis de l'édition active) et la section Mineurs du rapport de conformité (écran, CSV et PDF), qui ne compte que ceux qui ont un siège dans le plan publié. Le document lui-même n'est jamais conservé, et la visite médicale ([R4624-18]) comme le consentement parental d'un bénévole ne sont pas suivis. La condition de repos continu des vacances scolaires ([D4153-2]) reste à vérifier hors de l'application.
+
 ## Hors périmètre assumé
 
 **Durée hebdomadaire moyenne de 44 h sur 12 semaines ([L3121-22]).** Un événement couvre quelques semaines ISO au plus : le solveur ne connaît ni les semaines précédentes ni les suivantes. C'est une limite structurelle. Le contrôle relève du service RH, à partir du cumul hebdomadaire que le Planning par personne expose.
@@ -71,11 +75,11 @@ Elle **ne s'applique pas** : l'organisation a confirmé qu'elle n'en relève pas
 |---|---|
 | Heures supplémentaires, contingent annuel ([L3121-30]) | Le planning produit est l'assiette du décompte, pas le décompte |
 | Nature des indisponibilités | `joursIndisponibles` est un `Set<LocalDate>` non typé : impossible de distinguer un repos légal, un congé payé et une convenance |
-| Autorisation d'inspection pour les moins de 16 ans ([L4153-3], [D4153-2]) | Donnée administrative absente du modèle, à vérifier manuellement |
 | Dérogation sectorielle aux jours fériés ([R3164-2]) | Non instruite ; le défaut le plus protecteur s'applique |
 | Repos dominical des mineurs ([L3132-3], [L3164-3] à [L3164-5], [R3164-1]) | Les dérogations de L3132-4 et L3132-8 ne s'appliquent pas aux moins de 18 ans, et seuls des apprentis de douze secteurs énumérés peuvent travailler le dimanche. Le secteur de l'organisateur et le statut de chaque animateur sont des faits que le dépôt ne contient pas : un mineur placé un dimanche est accepté, à contrôler manuellement |
 
 [D4153-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-2
+[D4153-5]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-5
 [L3121-16]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-16
 [L3121-22]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-22
 [L3121-30]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-30
@@ -92,3 +96,5 @@ Elle **ne s'applique pas** : l'organisation a confirmé qu'elle n'en relève pas
 [L4153-3]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L4153-3
 [R3164-1]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R3164-1
 [R3164-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R3164-2
+[R4153-6]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R4153-6
+[R4624-18]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R4624-18

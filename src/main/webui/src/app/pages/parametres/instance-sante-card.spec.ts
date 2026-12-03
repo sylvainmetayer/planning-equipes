@@ -88,6 +88,17 @@ describe('InstanceSanteCard', () => {
     );
   });
 
+  it('counts the missing authorisations of the minors under 16 beside the state', async () => {
+    const page = await create([
+      ligne({ code: 'MINORS_AUTHORISATIONS', etat: 'ATTENTION', guide: 'rgpd.md', compte: 2 }),
+    ]);
+
+    expect(page.querySelector('li')?.textContent).toContain(
+      'Aucune autorisation de mineur de moins de 16 ans ne manque',
+    );
+    expect(page.querySelector('li')?.textContent).toContain('2 autorisations manquantes');
+  });
+
   it('shows the error and no line when the server refuses', async () => {
     api.instanceReadiness.mockRejectedValue(new Error('refus'));
     const fixture = TestBed.createComponent(InstanceSanteCard);

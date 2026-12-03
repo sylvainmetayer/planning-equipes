@@ -103,6 +103,14 @@ public class RapportConformitePdf {
                                 + ".",
                         theme.tableAlertFont()));
             }
+            if (!rapport.autorisationsManquantes().isEmpty()) {
+                document.add(new Paragraph(
+                        "Autorisations manquantes (Code du travail, art. L4153-3 et D4153-5) :",
+                        theme.tableAlertFont()));
+                for (RapportConformite.MissingAuthorisation a : rapport.autorisationsManquantes()) {
+                    document.add(new Paragraph("- " + a.nom() + " : " + a.label(), theme.tableAlertFont()));
+                }
+            }
         }
 
         List<Personne> avecEcarts = rapport.personnes().stream()

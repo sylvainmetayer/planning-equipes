@@ -1324,6 +1324,73 @@
         },
         "required" : [ "fiableDepuis", "auteurs" ]
       },
+      "Autorisation" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "$ref" : "#/components/schemas/Type"
+          },
+          "etat" : {
+            "$ref" : "#/components/schemas/Etat"
+          },
+          "date" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "type", "etat", "date", "modifieLe" ]
+      },
+      "AutorisationEnvoyee" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "$ref" : "#/components/schemas/Etat"
+          },
+          "date" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "modifieLe" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Instant"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "AutorisationsMineur" : {
+        "type" : "object",
+        "properties" : {
+          "concerne" : {
+            "type" : "boolean"
+          },
+          "autorisations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Autorisation"
+            }
+          }
+        },
+        "required" : [ "concerne", "autorisations" ]
+      },
       "Avertissement" : {
         "type" : "object",
         "properties" : {
@@ -5623,6 +5690,10 @@
       },
       "Etat" : {
         "type" : "string",
+        "enum" : [ "A_DEMANDER", "DEMANDEE", "RECUE", "SANS_OBJET" ]
+      },
+      "Etat1" : {
+        "type" : "string",
         "enum" : [ "EN_ATTENTE", "EN_COURS", "ENVOYEE", "ANNULEE", "MANQUEE", "EDITION_INACTIVE", "SANS_OBJET" ]
       },
       "EtatATraiter" : {
@@ -8536,6 +8607,32 @@
         },
         "required" : [ "animateurId", "nom" ]
       },
+      "MissingAuthorisation" : {
+        "type" : "object",
+        "properties" : {
+          "animateurId" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/Type"
+          },
+          "etat" : {
+            "$ref" : "#/components/schemas/Etat"
+          },
+          "date" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "animateurId", "nom", "type", "etat", "date" ]
+      },
       "Mode" : {
         "type" : "string",
         "enum" : [ "AVANT", "APRES" ]
@@ -9698,7 +9795,7 @@
             }
           },
           "etat" : {
-            "$ref" : "#/components/schemas/Etat"
+            "$ref" : "#/components/schemas/Etat1"
           },
           "envoyes" : {
             "type" : [ "integer", "null" ],
@@ -10802,9 +10899,15 @@
             "items" : {
               "$ref" : "#/components/schemas/MinorWithoutRepresentative"
             }
+          },
+          "autorisationsManquantes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MissingAuthorisation"
+            }
           }
         },
-        "required" : [ "editionId", "editionNom", "publieLe", "genereLe", "plafonds", "synthese", "semaines", "regles", "personnes", "mineursSansRepresentant" ]
+        "required" : [ "editionId", "editionNom", "publieLe", "genereLe", "plafonds", "synthese", "semaines", "regles", "personnes", "mineursSansRepresentant", "autorisationsManquantes" ]
       },
       "RapportEquite" : {
         "type" : "object",
@@ -13430,6 +13533,10 @@
         "type" : "string",
         "enum" : [ "RESET", "IMPORT", "RESTORE" ]
       },
+      "Type" : {
+        "type" : "string",
+        "enum" : [ "INSPECTION_TRAVAIL", "REPRESENTANT_LEGAL" ]
+      },
       "TypeAvertissement" : {
         "type" : "string",
         "enum" : [ "INDISPONIBILITE_HORS_EVENEMENT", "INDISPONIBILITE_JOUR_SANS_CRENEAU", "MINEUR_PENDANT_EVENEMENT", "AGE_TRES_BAS", "MINEUR_SANS_REPRESENTANT", "CRENEAU_HORS_OUVERTURE_STANDS", "CRENEAU_DEBORDE_OUVERTURE_STANDS", "STAND_EXCEPTION_HORS_EVENEMENT", "STAND_FENETRE_SANS_EFFET", "STAND_JAMAIS_OUVERT", "ARRIVEE_GROUPEE_JOURS_DIVERGENTS", "VERROUILLAGE_SUR_VIOLATION_DURE", "STAND_SANS_EMPLACEMENT" ]
@@ -14981,6 +15088,78 @@
           }
         },
         "summary" : "Delete Animateur",
+        "tags" : [ "Animateur Resource" ]
+      }
+    },
+    "/api/animateurs/{id}/autorisations" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AutorisationsMineur"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Authorisations",
+        "tags" : [ "Animateur Resource" ]
+      }
+    },
+    "/api/animateurs/{id}/autorisations/{type}" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "type",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Type"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AutorisationEnvoyee"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Autorisation"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save Authorisation",
         "tags" : [ "Animateur Resource" ]
       }
     },

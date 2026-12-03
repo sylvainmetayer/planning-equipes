@@ -148,6 +148,17 @@ It remains personal data: the correspondence table, kept in the database for the
 
 The labour-inspection report (*Compliance* tab of Diagnostics) lists, by name, the hours, the applicable ceilings, the breaches of legal rules and the minor status of each person scheduled, with no date of birth, address or contact details. It is readable only by administrators and accounts holding an `RH` right on the edition; **each consultation and each export is written in the action log** (`CONFORMITE_CONSULTEE`, `EXPORT_CONFORMITE_PDF`, `EXPORT_CONFORMITE_CSV`), under the purge of that log. The downloaded PDF and CSV fall under the retention of the organisation that produces them; MCP never exposes them.
 
+## Authorisations of under-16s: a state, never the document
+
+For a staff member under 16 on the first day of the edition, the application records where two steps stand: the labour inspectorate's authorisation and the legal representative's written agreement. It keeps only the state (to request, requested, received, not applicable) and its date; **never the document**.
+
+| Question | Answer |
+| --- | --- |
+| Where it lives | Table `animateur_autorisation`, apart from the record (same reason as the contacts: the record is read by the scenario, the exports and MCP) |
+| Who reads | The organiser and the administrators, on the record; the `RH` right only reads the missing lines, in the compliance report; never the read-only account |
+| Log | Each change (`AUTORISATION_MINEUR_MODIFIEE`): the record's id, never a value |
+| Retention | The deleted record takes its authorisations with it (cascade), like the edition purge. An edition duplication, the test tooling's SQL export and the YAML scenario do not carry them |
+
 ## The emergency contact and the legal representative: a third party, a separate table
 
 A staff member (or their legal representative) can enter the name and phone of the person to call in case of illness and, for a minor, of their legal representative. These are **data of a third party who asked for nothing**: the privacy policy announces it, with its purpose (people's safety during the event).

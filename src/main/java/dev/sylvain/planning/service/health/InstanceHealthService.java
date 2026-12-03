@@ -11,6 +11,7 @@ import dev.sylvain.planning.service.health.InstanceReadiness.State;
 import dev.sylvain.planning.service.notification.NotificationsPlanifieesService;
 import dev.sylvain.planning.service.publication.AdminAddress;
 import dev.sylvain.planning.service.publication.PlanPublieService;
+import dev.sylvain.planning.service.rh.AutorisationsMineurService;
 import dev.sylvain.planning.service.rh.ContactsService;
 import dev.sylvain.planning.service.webhook.DeliveryStatus;
 import dev.sylvain.planning.service.webhook.SecretCipher;
@@ -45,6 +46,7 @@ public class InstanceHealthService {
     private final EditionConservationService conservation;
     private final NotificationsPlanifieesService schedule;
     private final ConfigRetention retention;
+    private final AutorisationsMineurService authorisations;
     private final boolean mailMock;
     private final String mailHost;
     private final String mailFrom;
@@ -64,6 +66,7 @@ public class InstanceHealthService {
             EditionConservationService conservation,
             NotificationsPlanifieesService schedule,
             ConfigRetention retention,
+            AutorisationsMineurService authorisations,
             @ConfigProperty(name = "quarkus.mailer.mock", defaultValue = "false") boolean mailMock,
             @ConfigProperty(name = "quarkus.mailer.host") Optional<String> mailHost,
             @ConfigProperty(name = "quarkus.mailer.from") Optional<String> mailFrom,
@@ -80,6 +83,7 @@ public class InstanceHealthService {
         this.conservation = conservation;
         this.schedule = schedule;
         this.retention = retention;
+        this.authorisations = authorisations;
         this.mailMock = mailMock;
         this.mailHost = mailHost.orElse(null);
         this.mailFrom = mailFrom.orElse(null);
@@ -100,14 +104,18 @@ public class InstanceHealthService {
         if (check == Check.PURGE_ANNOUNCED) {
             return purgeLine();
         }
-        if (check != Check.MINORS_EMERGENCY_CONTACT) {
+        if (check != Check.MINORS_EMERGENCY_CONTACT && check != Check.MINORS_AUTHORISATIONS) {
             return ReadinessLine.of(check, state(check, webhookList, active));
         }
         // Minors are read in the active edition: none active, nothing to count yet.
         if (active.isEmpty()) {
             return ReadinessLine.of(check, State.NOT_APPLICABLE);
         }
-        int missing = editionContext.executeIn(active.get(), contacts::minorsWithoutEmergencyContact);
+        int missing = editionContext.executeIn(
+                active.get(),
+                check == Check.MINORS_EMERGENCY_CONTACT
+                        ? contacts::minorsWithoutEmergencyContact
+                        : authorisations::missingCount);
         return ReadinessLine.of(check, InstanceReadiness.state(missing == 0), missing);
     }
 
@@ -149,7 +157,8 @@ public class InstanceHealthService {
                 active.isEmpty()
                         ? State.NOT_APPLICABLE
                         : InstanceReadiness.state(!editionContext.executeIn(active.get(), published::jamaisPublie));
-            case MINORS_EMERGENCY_CONTACT, PURGE_ANNOUNCED -> throw new IllegalStateException("counted by line()");
+            case MINORS_EMERGENCY_CONTACT, MINORS_AUTHORISATIONS, PURGE_ANNOUNCED ->
+                throw new IllegalStateException("counted by line()");
             case RETENTION_CONFIGURED ->
                 InstanceReadiness.state(
                         retention.edition().isPresent() && retention.account().isPresent());

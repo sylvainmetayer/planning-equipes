@@ -24,6 +24,10 @@ La liste montre l'âge et le régime, les compétences en pastilles, les indispo
 
 La fiche réunit tout ce qu'on sait d'une personne, et ce qu'on fait pour elle : copier le lien de son espace, lui envoyer son planning par e-mail, la relancer ; télécharger son PDF ou son fichier ICS ; verrouiller ou déverrouiller tout son planning, poser un ajustement déjà à son nom ; modifier ses compétences et ses souhaits. Elle montre aussi son planning jour par jour (amplitude, vacations, coupures, pauses, trajets, chaque vacation menant à la page Planning), les sièges vides où la placer (la section « Où la placer » : ceux où elle respecte les règles obligatoires, du plus favorable au moins favorable, règles obligatoires puis qualité puis préférences, en nombre borné et signalés comme tronqués, chacun s'ouvrant dans la page Planning), sa charge et son équité avec un radar et « Comparer avec… », sa fragilité (verrouiller, former) et son suivi.
 
+### Suivre les autorisations d'un animateur de moins de 16 ans
+
+Pour un animateur qui a moins de 16 ans le premier jour de l'événement, la fiche (une fois enregistrée) affiche un bloc *Autorisations* : l'autorisation de l'inspection du travail et l'accord écrit du représentant légal. Choisissez pour chacune *À demander*, *Demandée* ou *Reçue* (avec la date), ou *Sans objet* : l'autorisation de l'inspection n'est due que pour un salarié, pas pour un bénévole. Le planning ne change pas et aucun calcul n'est refusé : une autorisation à demander ou demandée est seulement signalée dans *Prêt pour l'événement* (Paramètres › Instance) et dans le rapport de conformité. Seuls l'état et la date sont notés ; le document n'est pas conservé.
+
 ### Déclarer une absence depuis la fiche
 
 Un clic sur un jour de la frise rend la personne indisponible. Dans le même geste, ses sièges de ce jour sont libérés dans le planning enregistré, et chacun est proposé aussitôt à un remplaçant (« Qui peut tenir ce siège ? »). Un siège verrouillé reste en place : la fiche le nomme, avec le lien vers les verrouillages. L'absence s'annule sans rendre les sièges.

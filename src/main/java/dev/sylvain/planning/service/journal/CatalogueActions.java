@@ -151,6 +151,7 @@ public final class CatalogueActions {
     private static final String EXPORT_CONFORMITE_CSV = "EXPORT_CONFORMITE_CSV";
     private static final String CONTACTS_CONSULTES = "CONTACTS_CONSULTES";
     private static final String CONTACT_URGENCE_CONSULTE = "CONTACT_URGENCE_CONSULTE";
+    private static final String AUTORISATION_MINEUR_MODIFIEE = "AUTORISATION_MINEUR_MODIFIEE";
     private static final String CONTACTS_MODIFIES = "CONTACTS_MODIFIES";
     private static final String CONTACTS_MODIFIES_PAR_ANIMATEUR = "CONTACTS_MODIFIES_PAR_ANIMATEUR";
     private static final String TELEPHONE_MODIFIE_PAR_ANIMATEUR = "TELEPHONE_MODIFIE_PAR_ANIMATEUR";
@@ -430,6 +431,7 @@ public final class CatalogueActions {
         action(CONTACTS_CONSULTES, "Contacts d'urgence et représentants légaux consultés", Entite.PLANNING);
         // Written by RhService.emergencyContacts, like the RH reads: a plain GET is no route of this catalogue.
         action(CONTACT_URGENCE_CONSULTE, "Contact d'urgence d'un animateur consulté", Entite.ANIMATEUR);
+        action(AUTORISATION_MINEUR_MODIFIEE, "Autorisation d'un mineur de moins de 16 ans modifiée", Entite.ANIMATEUR);
         action(CONTACTS_MODIFIES, "Contacts d'une fiche animateur modifiés par l'organisation", Entite.ANIMATEUR);
         action(
                 CONTACTS_MODIFIES_PAR_ANIMATEUR,
@@ -612,6 +614,7 @@ public final class CatalogueActions {
         route("AnimateurResource#relancer", ANIMATEURS_RELANCES);
         route("AnimateurResource#markDayOff", ANIMATEUR_JOUR_INDISPONIBLE);
         route("AnimateurResource#cancelDayOff", ANIMATEUR_JOUR_DISPONIBLE);
+        route("AnimateurResource#saveAuthorisation", AUTORISATION_MINEUR_MODIFIEE);
 
         route("StandResource#createStand", STAND_CREE);
         route("StandResource#updateStand", STAND_MODIFIE);
