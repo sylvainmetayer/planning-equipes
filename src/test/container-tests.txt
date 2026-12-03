@@ -99,7 +99,6 @@ dev/sylvain/planning/api/McpResourcePangolinTokenTest.java
 dev/sylvain/planning/api/McpResourceRotationTest.java
 dev/sylvain/planning/api/McpResourceTest.java
 dev/sylvain/planning/api/MentionsLegalesResourceTest.java
-dev/sylvain/planning/api/MessageEquipeTest.java
 dev/sylvain/planning/api/MesuresEditionResourceTest.java
 dev/sylvain/planning/api/NoteSiegeResourceTest.java
 dev/sylvain/planning/api/OpenApiResourceTest.java

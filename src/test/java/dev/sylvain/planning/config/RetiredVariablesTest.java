@@ -24,6 +24,17 @@ class RetiredVariablesTest {
     }
 
     @Test
+    void aVariableRetiredIn60IsNamedWithoutItsValue() {
+        assertThat(RetiredVariables.sixZeroWarnings(Map.<String, String>of()::get))
+                .isEmpty();
+        assertThat(RetiredVariables.sixZeroWarnings(Map.of("MESSAGE_EQUIPE_FENETRE", "PT2H")::get))
+                .singleElement()
+                .asString()
+                .contains("MESSAGE_EQUIPE_FENETRE", "6.0")
+                .doesNotContain("PT2H");
+    }
+
+    @Test
     void blankValueIsNotSet() {
         assertThat(RetiredVariables.warnings(Map.of("LEGAL_CONTACT", "  ")::get))
                 .isEmpty();

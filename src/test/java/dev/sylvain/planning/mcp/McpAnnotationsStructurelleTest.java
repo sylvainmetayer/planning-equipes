@@ -91,7 +91,6 @@ class McpAnnotationsStructurelleTest {
             "publier_planning",
             "envoyer_planning_animateur",
             "envoyer_relance_animateurs",
-            "envoyer_message_equipe",
             "modifier_collecte_disponibilites");
 
     @Test

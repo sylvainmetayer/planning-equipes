@@ -14,7 +14,7 @@ La publication envoie leur planning et le lien de leur espace aux seules personn
 
 **Prévenir seulement quelques personnes.** Après un échange accepté ou un remplacement le jour J, « Prévenir les N personnes » publie pour elles seules ; les autres restent à prévenir à la publication suivante.
 
-**Quand votre messagerie plafonne.** Si l'instance limite la cadence des mails (`MAIL_MAX_PER_MINUTE`), la publication répond tout de suite « envoi lancé » : le plan est publié, les mails partent au rythme réglé et l'onglet *Envoyer* montre la progression. Vous pouvez quitter l'écran ; un redémarrage reprend l'envoi sans écrire deux fois à la même personne. Tant que l'envoi dure, toute autre publication est refusée, « Prévenir les N personnes » comprise (cent cinquante personnes à 10 par minute : un quart d'heure). La relance, le message à l'équipe et l'envoi individuel restent immédiats et ne sont pas freinés.
+**Quand votre messagerie plafonne.** Si l'instance limite la cadence des mails (`MAIL_MAX_PER_MINUTE`), la publication répond tout de suite « envoi lancé » : le plan est publié, les mails partent au rythme réglé et l'onglet *Envoyer* montre la progression. Vous pouvez quitter l'écran ; un redémarrage reprend l'envoi sans écrire deux fois à la même personne. Tant que l'envoi dure, toute autre publication est refusée, « Prévenir les N personnes » comprise (cent cinquante personnes à 10 par minute : un quart d'heure). La relance et l'envoi individuel restent immédiats et ne sont pas freinés.
 
 ## Prévenir plus tard
 
@@ -57,20 +57,6 @@ Il n'y a qu'une relance par personne et par publication, que la nuit ou vous l'a
 ### Les rappels automatiques de la nuit
 
 La veille au soir, chacun reçoit la liste de ses sièges du lendemain ; les silencieux sont relancés une fois, sauf si vous l'avez déjà fait à la main ; les demandes d'échange qui dorment remontent à l'organisation. Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne ne reçoit deux fois le même message.
-
-## Écrire à l'équipe
-
-L'onglet *Message* de Diffuser envoie vos propres mots, ceux qui ne sont pas un planning : « les portes ouvrent à 8 h 30 », « apportez une pièce d'identité », « le stand 12 change de lieu ». Il est réservé à l'organisation : un responsable de stand n'écrit à personne.
-
-1. Choisissez à qui : tout le monde, un jour, un stand, les silencieux ou une catégorie de jeu. Les jours et les stands se lisent dans le plan publié, les catégories dans les compétences des fiches.
-2. « Voir les destinataires » donne le nombre exact et la liste, avec ceux qui n'ont pas d'adresse e-mail et ne recevront rien. À zéro, rien ne part.
-3. Écrivez un sujet et un texte. Le texte est libre et part tel quel : rien n'est relu ni analysé, n'y mettez aucune information sur un mineur ni donnée personnelle.
-4. Choisissez jusqu'à quand les mots restent en tête de l'espace des destinataires du message (les autres ne les voient pas), pour ceux qui ont perdu le mail : sept jours par défaut, une autre date si vous voulez, ou aucune pour ne pas l'afficher dans l'espace.
-5. « Envoyer à N personnes » demande de confirmer le nombre. Si la sélection a changé entre l'aperçu et l'envoi (une republication, une fiche modifiée), l'envoi est refusé et la liste est relue.
-
-Le compte rendu dit combien de messages sont partis, qui n'a pas d'adresse et qui n'a pas pu être joint ; un échec n'arrête jamais les autres. Un double clic n'envoie qu'une fois. Seule l'édition active écrit, et l'application plafonne le nombre de personnes d'un message et celui des messages par heure.
-
-Le journal sous le formulaire garde l'état de chaque envoi (quand, à qui, combien) mais jamais le texte, qui n'est conservé que le temps de son affichage dans l'espace, puis effacé. L'historique de l'application note le périmètre et le nombre, pas les mots.
 
 ## Envoyer les documents
 

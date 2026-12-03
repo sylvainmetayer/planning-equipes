@@ -17,7 +17,7 @@ Publication sends their schedule and the link to their espace only to the people
 
 **Notify only a few people.** After an accepted swap or a replacement on the event day, "Notify the N people" publishes for those people only; the others remain to be notified at the next publication.
 
-**When your mail service caps sends.** If the instance limits the mail rate (`MAIL_MAX_PER_MINUTE`), publication answers "sending started" at once: the plan is published, the mails leave at the set pace and the *Send* tab shows the progress. You can leave the screen; a restart resumes the send without writing to the same person twice. While the send lasts, every other publication is refused, "Notify the N people" included (a hundred and fifty people at 10 a minute: a quarter of an hour). The chaser, the team message and the individual send stay immediate and are not slowed.
+**When your mail service caps sends.** If the instance limits the mail rate (`MAIL_MAX_PER_MINUTE`), publication answers "sending started" at once: the plan is published, the mails leave at the set pace and the *Send* tab shows the progress. You can leave the screen; a restart resumes the send without writing to the same person twice. While the send lasts, every other publication is refused, "Notify the N people" included (a hundred and fifty people at 10 a minute: a quarter of an hour). The chaser and the individual send stay immediate and are not slowed.
 
 ## Notify later
 
@@ -60,20 +60,6 @@ There is only one chaser per person and per publication, whether the night or yo
 ### The automatic night reminders
 
 The evening before, everyone receives the list of their seats for the next day; the silent ones are chased once, unless you already did it by hand; swap requests that sleep are brought up to the organisation. Nothing goes out from an edition that did not explicitly ask for it, and nobody receives the same message twice.
-
-## Write to the team
-
-The *Message* tab of Share sends your own words, the ones that are not a schedule: "the doors open at 8:30", "bring an ID", "stand 12 is moving". It is reserved to the organisation: a stand lead writes to nobody.
-
-1. Choose who to write to: everybody, one day, one stand, the silent ones or one game category. Days and stands are read in the published plan, categories in the skills of the fiches.
-2. "See the recipients" gives the exact count and the list, with those who have no e-mail address and will receive nothing. At zero, nothing leaves.
-3. Write a subject and a text. The text is free and goes as typed: nothing is reviewed or analysed, put no information about a minor and no personal data in it.
-4. Choose until when the words stay on top of the espace of the message's recipients (nobody else sees them), for those who lost the mail: seven days by default, another date if you like, or none not to show it in the espace.
-5. "Send to N people" asks you to confirm the count. If the selection changed between the preview and the send (a republication, an edited fiche), the send is refused and the list is read again.
-
-The report says how many messages left, who has no address and who could not be reached; a failure never stops the others. A double click only sends once. Only the active edition writes, and the application caps the number of people in a message and the number of messages per hour.
-
-The journal under the form keeps the state of each send (when, to whom, how many) but never the text, which is kept only as long as it is shown in the espace, then erased. The application's history records the scope and the count, not the words.
 
 ## Send the documents
 

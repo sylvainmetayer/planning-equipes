@@ -43,7 +43,13 @@ public class RetiredVariables {
     static final java.util.Map<String, String> RETIRED_IN_6_0 = java.util.Map.of(
             "SOLVER_ENGINE",
             "le calcul tourne toujours sur le moteur direct, que Timefold arbitre ; retirez la variable "
-                    + "(site/src/docs/installer/passer-a-la-6-0.md)");
+                    + "(site/src/docs/installer/passer-a-la-6-0.md)",
+            "MESSAGE_EQUIPE_MAX_DESTINATAIRES",
+            "le message à l'équipe est retiré ; retirez la variable (site/src/docs/installer/passer-a-la-6-0.md)",
+            "MESSAGE_EQUIPE_MAX_ENVOIS",
+            "le message à l'équipe est retiré ; retirez la variable (site/src/docs/installer/passer-a-la-6-0.md)",
+            "MESSAGE_EQUIPE_FENETRE",
+            "le message à l'équipe est retiré ; retirez la variable (site/src/docs/installer/passer-a-la-6-0.md)");
 
     /** The 6.0 retired variables {@code env} sets to a non-blank value, as warning lines. Never a value. */
     static List<String> sixZeroWarnings(UnaryOperator<String> env) {

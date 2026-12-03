@@ -565,8 +565,6 @@ export class DemandePersonnePage {
         return $localize`:@@demandePersonne.table.envoiPlanning:Envois du planning`;
       case 'envoi_push':
         return $localize`:@@demandePersonne.table.envoiPush:Notifications poussées envoyées`;
-      case 'message_equipe_destinataire':
-        return $localize`:@@demandePersonne.table.messageEquipeDestinataire:Messages à l'équipe reçus`;
       case 'abonnement_push':
         return $localize`:@@demandePersonne.table.abonnementPush:Appareils abonnés aux notifications`;
       case 'espace_acces':

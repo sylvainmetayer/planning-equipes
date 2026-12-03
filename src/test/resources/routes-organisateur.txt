@@ -138,9 +138,6 @@ JourJResource#treatAbsenceReport POST /jour-j/signalements/{signalementId}/trait
 JoursFeriesResource#list GET /jours-feries
 MargeResource#analyze GET /marge
 MargeResource#tension GET /marge/tension
-MessageEquipeResource#history GET /messages-equipe
-MessageEquipeResource#preview GET /messages-equipe/destinataires
-MessageEquipeResource#send POST /messages-equipe
 MesuresEditionResource#deleteIndicator DELETE /mesures-edition/indicateurs/{id}
 MesuresEditionResource#detail GET /mesures-edition/realise/detail
 MesuresEditionResource#exportCsv GET /mesures-edition/realise/export

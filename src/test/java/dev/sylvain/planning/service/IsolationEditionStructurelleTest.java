@@ -111,8 +111,6 @@ class IsolationEditionStructurelleTest {
             "publication_destinataire",
             "envoi_planning",
             "publication_planifiee",
-            "message_equipe",
-            "message_equipe_destinataire",
             "fermeture_stand_liberee",
             "envoi_mail",
             "abonnement_push",

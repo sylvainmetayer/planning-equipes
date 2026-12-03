@@ -1,0 +1,9 @@
+---
+ordre: 10
+---
+
+### Le message à l'équipe est retiré
+
+- **Avant (5.x)** : l'onglet *Message* de Diffuser envoyait un texte libre à toute l'équipe ou à une partie, et le mot restait affiché en tête de l'espace des destinataires jusqu'à sa date. Les routes `GET /api/messages-equipe`, `GET /api/messages-equipe/destinataires` et `POST /api/messages-equipe` et les outils de l'assistant `previsualiser_message_equipe` et `envoyer_message_equipe` y donnaient accès. Trois variables réglaient les plafonds : `MESSAGE_EQUIPE_MAX_DESTINATAIRES`, `MESSAGE_EQUIPE_MAX_ENVOIS` et `MESSAGE_EQUIPE_FENETRE`.
+- **Après (6.0)** : l'onglet, les routes et les deux outils n'existent plus ; une requête vers l'une de ces routes répond `404`, un appel à l'un de ces outils est refusé. L'espace ne montre plus de mot de l'organisation, et la clé `motOrganisation` a quitté la vue de l'espace. Les trois variables ne sont plus lues : si l'une est encore posée, l'application démarre et le dit une fois dans son journal. La mise à jour **supprime pour de bon** les messages déjà envoyés (leur journal, leurs destinataires et les mots affichés dans l'espace) ; une sauvegarde faite avant la mise à jour est le seul moyen de les retrouver. Tous les courriels automatiques restent : publication du planning, planning individuel, rappel de la veille, relance des non-confirmés, échanges, fin de calcul, codes d'accès. L'historique des actions et le suivi des courriels gardent leurs lignes, qui disent qu'un message est parti, jamais son texte.
+- **Ce que vous faites** : écrivez à l'équipe avec votre propre messagerie ou votre outil de discussion habituel. Si vous voulez garder la trace des messages déjà envoyés, faites une sauvegarde avant la mise à jour. Retirez les trois variables `MESSAGE_EQUIPE_*` de votre configuration, et tout script ou assistant qui appelait ces routes ou ces outils.

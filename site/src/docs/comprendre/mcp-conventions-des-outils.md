@@ -61,7 +61,7 @@ Le refus d'une écriture figée est posé sur les services : `modifier_stand` qu
 
 ## Signaler un courriel sortant
 
-Cinq outils font sortir un courriel et sont les seuls à s'annoncer `openWorldHint = true` : `publier_planning` (toute la liste), `envoyer_planning_animateur` (une personne), `envoyer_relance_animateurs` (les silencieux désignés), `envoyer_message_equipe` (un message libre à un périmètre, après `previsualiser_message_equipe` dont il confirme le nombre) et `modifier_collecte_disponibilites` lorsqu'il prévient les animateurs. Chacun a son verbe : un envoi n'est jamais un `mode` d'un autre outil, pour qu'un argument oublié n'écrive pas à toute l'équipe. Ils sont refusés sur une édition inactive (`409 EDITION_INACTIVE`), et `ActiveEditionEmissionStructuralTest` échoue sur un outil sortant ni gardé ni argumenté.
+Quatre outils font sortir un courriel et sont les seuls à s'annoncer `openWorldHint = true` : `publier_planning` (toute la liste), `envoyer_planning_animateur` (une personne), `envoyer_relance_animateurs` (les silencieux désignés), et `modifier_collecte_disponibilites` lorsqu'il prévient les animateurs. Chacun a son verbe : un envoi n'est jamais un `mode` d'un autre outil, pour qu'un argument oublié n'écrive pas à toute l'équipe. Ils sont refusés sur une édition inactive (`409 EDITION_INACTIVE`), et `ActiveEditionEmissionStructuralTest` échoue sur un outil sortant ni gardé ni argumenté.
 
 `publier_planning` capture d'abord l'instantané publié puis écrit aux gens : un envoi qui échoue à mi-chemin laisse un plan publié cohérent et la trace de qui a été manqué (`consulter_publication`, vue `destinataires`, par id). `envoyer_relance_animateurs` suit la règle de la relance de nuit : **une seule relance par personne et par publication**.
 

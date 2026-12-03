@@ -162,21 +162,6 @@ class ResponsableResourceTest {
         given().get("/api/responsable/stands").then().statusCode(401);
     }
 
-    /** A responsable de stand reads their stands and writes to nobody: the organisation's messages are closed to them. */
-    @Test
-    void aResponsableCannotWriteToTheTeam() {
-        given().header("Authorization", bearer())
-                .contentType("application/json")
-                .body("{\"cle\":\"x\",\"perimetre\":\"TOUS\",\"objet\":\"o\",\"texte\":\"t\",\"nombreAttendu\":1}")
-                .post("/api/messages-equipe")
-                .then()
-                .statusCode(403);
-        given().header("Authorization", bearer())
-                .get("/api/messages-equipe/destinataires?perimetre=TOUS")
-                .then()
-                .statusCode(403);
-    }
-
     @Test
     void theContactOfTheOrganisationIsServedToAResponsableAndToNobodyElse() {
         editionContext.executeIn(

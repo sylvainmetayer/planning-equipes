@@ -160,10 +160,6 @@ public class DatabaseDumpService {
             // The send planned for later: left out of a restore, it would lose
             // the one message an organiser chose the hour of.
             "publication_planifiee",
-            // What the organisation wrote to the team, and the words still on
-            // show in the espace: a restore without them forgets who was told.
-            "message_equipe",
-            "message_equipe_destinataire",
             // Who a « Fermer maintenant » freed, for the day: ids only.
             "fermeture_stand_liberee",
             // The same question for every mail to an animateur — what tells a
@@ -346,8 +342,6 @@ public class DatabaseDumpService {
             "envoi_planning",
             // BIGSERIAL since V178.
             "publication_planifiee",
-            // BIGSERIAL since V179.
-            "message_equipe",
             // BIGSERIAL since V119.
             "envoi_mail",
             // BIGSERIAL since V111.

@@ -78,7 +78,6 @@ function view(overrides: Partial<EspaceAnimateurView> = {}): EspaceAnimateurView
     collecteFermeLe: null,
     dernierEnvoi: null,
     mailAnnonce: null,
-    motOrganisation: null,
     representantLegalAttendu: false,
     joursRepos: [],
     animateurId: 'alice',

@@ -59,7 +59,6 @@ class MalformedRequestsTest {
                 // A null line of the calendar went to the checks as if it were one.
                 Arguments.of("PUT", "/api/generateur-creneaux/calendrier", "[null]", 400),
                 // Routes added since the first pass, still reading their body unguarded.
-                Arguments.of("POST", "/api/messages-equipe", "", 400),
                 Arguments.of("POST", "/api/editions/E1/dupliquer", "", 400),
                 // A stand reference without an id was stored as no stand, or hit the foreign key.
                 Arguments.of("POST", "/api/contraintes-ad-hoc", "{\"type\": \"INCOMPATIBILITE\", \"stand\": {}}", 400),
