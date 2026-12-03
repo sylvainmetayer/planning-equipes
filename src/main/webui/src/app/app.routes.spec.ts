@@ -127,8 +127,9 @@ describe('app.routes', () => {
     // `/mot-de-passe`, the page of a mailed link, and `/responsable` (« Mon stand »)
     // brought one each, and `/rh` (« Conformité RH ») and `/animateur/:jeton/contacts` one more each;
     // `/solveur` gave its own up when it became the Planning's « Calculer » tab;
-    // `/compte` (« Mon compte », the second factor) brought one, and `/mon-compte` (the same, outside the shell) another.
-    expect(titrees).toHaveLength(38);
+    // `/compte` (« Mon compte », the second factor) brought one, and `/mon-compte` (the same, outside the shell) another;
+    // `/demande-personne` (« Demande d'une personne », the administrator's GDPR requests) brought one.
+    expect(titrees).toHaveLength(39);
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideRouter([])],
     });

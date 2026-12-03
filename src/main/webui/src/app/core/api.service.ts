@@ -111,6 +111,20 @@ export class ApiService {
     return this.saveAs(response.body ?? new Blob(), filename, contentType);
   }
 
+  /** {@link downloadGetNamedByServer} for a file asked with a body: the server names it, `fallback` when it did not. */
+  async downloadPostNamedByServer(
+    url: string,
+    payload: unknown,
+    fallback: string,
+    contentType: string,
+  ): Promise<string> {
+    const response = await this.runDownload(
+      this.http.post(url, payload, { responseType: 'blob', observe: 'response' }),
+    );
+    const filename = attachmentName(response.headers.get('Content-Disposition')) ?? fallback;
+    return this.saveAs(response.body ?? new Blob(), filename, contentType);
+  }
+
   /**
    * A file the page built itself — a list exported as it is displayed —
    * saved the way a server download is, and answered with the same status

@@ -3363,6 +3363,25 @@
         },
         "required" : [ "contrainteId", "type", "raison", "violations", "contraintes" ]
       },
+      "CopyPreview" : {
+        "type" : "object",
+        "properties" : {
+          "editionId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "origine" : {
+            "type" : "string"
+          },
+          "creeLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "editionId", "id", "origine", "creeLe" ]
+      },
       "CoteComparaison" : {
         "type" : "object",
         "properties" : {
@@ -5171,6 +5190,28 @@
         },
         "required" : [ "reference", "target", "summary", "noAnimateurMatched", "typologies", "emplacements", "stands", "animateurs", "journeesTypes", "creneaux", "parametres", "ajustements", "referenceVolumes", "targetVolumes" ]
       },
+      "EditionOutcome" : {
+        "type" : "object",
+        "properties" : {
+          "editionId" : {
+            "type" : "string"
+          },
+          "objets" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "etat" : {
+            "$ref" : "#/components/schemas/OutcomeState"
+          },
+          "refus" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "editionId", "objets", "etat", "refus" ]
+      },
       "EditionPhase" : {
         "type" : "string",
         "enum" : [ "PREPARATION", "CALCUL", "PUBLIEE", "TERMINEE" ]
@@ -6529,6 +6570,56 @@
           }
         }
       },
+      "FichePreview" : {
+        "type" : "object",
+        "properties" : {
+          "editionId" : {
+            "type" : "string"
+          },
+          "editionNom" : {
+            "type" : "string"
+          },
+          "animateurId" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PreviewLine"
+            }
+          }
+        },
+        "required" : [ "editionId", "editionNom", "animateurId", "prenom", "nom", "lines" ]
+      },
+      "FicheRef" : {
+        "type" : "object",
+        "properties" : {
+          "editionId" : {
+            "type" : "string"
+          },
+          "animateurId" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FichesBody" : {
+        "required" : [ "fiches" ],
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FicheRef"
+            }
+          }
+        }
+      },
       "ForgotRequest" : {
         "type" : "object",
         "properties" : {
@@ -7189,6 +7280,10 @@
             "type" : "string"
           }
         }
+      },
+      "IdentityCheck" : {
+        "type" : "string",
+        "enum" : [ "PIECE_IDENTITE", "COURRIEL_DEPUIS_ADRESSE_CONNUE", "CONNU_DE_L_ORGANISATION", "AUTRE_JUSTIFICATIF" ]
       },
       "ImportAction" : {
         "type" : "string",
@@ -8810,6 +8905,10 @@
         "type" : "string",
         "enum" : [ "READ", "OUT_OF_FORECAST", "NO_PLACE", "UNREACHABLE" ]
       },
+      "OutcomeState" : {
+        "type" : "string",
+        "enum" : [ "DONE", "ALREADY_DONE", "FAILED" ]
+      },
       "Ouverture" : {
         "required" : [ "standId", "debut" ],
         "type" : "object",
@@ -9175,6 +9274,95 @@
           }
         },
         "required" : [ "assignments" ]
+      },
+      "PersonCandidate" : {
+        "type" : "object",
+        "properties" : {
+          "editionId" : {
+            "type" : "string"
+          },
+          "editionNom" : {
+            "type" : "string"
+          },
+          "animateurId" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "dateNaissance" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "required" : [ "editionId", "editionNom", "animateurId", "prenom", "nom", "email", "dateNaissance" ]
+      },
+      "PersonOutcome" : {
+        "type" : "object",
+        "properties" : {
+          "editions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EditionOutcome"
+            }
+          },
+          "copiesSupprimees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "editions", "copiesSupprimees" ]
+      },
+      "PersonPreview" : {
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FichePreview"
+            }
+          },
+          "copies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CopyPreview"
+            }
+          },
+          "dumpsConserves" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PreviewNote"
+            }
+          }
+        },
+        "required" : [ "fiches", "copies", "dumpsConserves", "notes" ]
+      },
+      "PersonRequest" : {
+        "required" : [ "fiches" ],
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FicheRef"
+            }
+          },
+          "demandeur" : {
+            "$ref" : "#/components/schemas/RequesterKind"
+          },
+          "verification" : {
+            "$ref" : "#/components/schemas/IdentityCheck"
+          }
+        }
       },
       "PersonSeat" : {
         "type" : "object",
@@ -10093,6 +10281,37 @@
           }
         },
         "required" : [ "date", "creneauxDuJour", "stands" ]
+      },
+      "PreviewLine" : {
+        "type" : "object",
+        "properties" : {
+          "table" : {
+            "type" : "string"
+          },
+          "lignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "anonymisation" : {
+            "$ref" : "#/components/schemas/RowFate"
+          },
+          "suppression" : {
+            "$ref" : "#/components/schemas/RowFate"
+          }
+        },
+        "required" : [ "table", "lignes", "anonymisation", "suppression" ]
+      },
+      "PreviewNote" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "portee" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "portee" ]
       },
       "PreviousEdition" : {
         "type" : "object",
@@ -11479,6 +11698,10 @@
           }
         }
       },
+      "RequesterKind" : {
+        "type" : "string",
+        "enum" : [ "PERSONNE", "REPRESENTANT_LEGAL" ]
+      },
       "ResetSummary" : {
         "type" : "object",
         "properties" : {
@@ -11618,6 +11841,10 @@
       "RoleHabilitation" : {
         "type" : "string",
         "enum" : [ "ADMIN", "ORGANISATEUR", "RESPONSABLE_STAND", "RH", "LECTEUR" ]
+      },
+      "RowFate" : {
+        "type" : "string",
+        "enum" : [ "KEPT", "REDACTED", "REMOVED", "EMPTIED" ]
       },
       "RunningCheck" : {
         "type" : "object",
@@ -11778,6 +12005,15 @@
           }
         },
         "required" : [ "sujet", "niveau", "texte", "liens" ]
+      },
+      "SearchBody" : {
+        "required" : [ "q" ],
+        "type" : "object",
+        "properties" : {
+          "q" : {
+            "type" : "string"
+          }
+        }
       },
       "SeatChangeType" : {
         "type" : "string",
@@ -16614,6 +16850,160 @@
         },
         "summary" : "Application Versions",
         "tags" : [ "Debug Resource" ]
+      }
+    },
+    "/api/demandes-personne/anonymisation" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PersonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonOutcome"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Anonymise",
+        "tags" : [ "Person Request Resource" ]
+      }
+    },
+    "/api/demandes-personne/apercu" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FichesBody"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonPreview"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Preview",
+        "tags" : [ "Person Request Resource" ]
+      }
+    },
+    "/api/demandes-personne/candidats" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SearchBody"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonCandidate"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Candidates",
+        "tags" : [ "Person Request Resource" ]
+      }
+    },
+    "/api/demandes-personne/export" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PersonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : { }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Export",
+        "tags" : [ "Person Request Resource" ]
+      }
+    },
+    "/api/demandes-personne/suppression" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PersonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonOutcome"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Erase",
+        "tags" : [ "Person Request Resource" ]
       }
     },
     "/api/disponibilites" : {

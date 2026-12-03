@@ -45,7 +45,7 @@ Le prix de cette relecture à chaque requête (deux lectures brèves) est une d�
 
 | Rôle | Ce qu'il ouvre |
 | --- | --- |
-| `admin` | Toute l'instance : comptes (`/api/comptes`), webhooks, clé MCP, sauvegardes, export et import de toute la base, écran Débogage, machine de calcul, journal des connexions, horloge simulée, création, renommage, duplication, activation et suppression d'une édition |
+| `admin` | Toute l'instance : comptes (`/api/comptes`), webhooks, clé MCP, sauvegardes, export et import de toute la base, écran Débogage, machine de calcul, journal des connexions, demande d'une personne (RGPD), horloge simulée, création, renommage, duplication, activation et suppression d'une édition |
 | `organisateur` | Tout ce qu'une édition porte, dans les éditions que ses droits en vigueur nomment (un droit « toutes éditions » les couvre toutes), et rien de ce qui est de l'instance (`403`) |
 | `responsable_stand` | `/api/responsable/*` et rien d'autre |
 | `rh` | `/api/rh/*` et rien d'autre ; s'ajoute aux autres droits du compte |

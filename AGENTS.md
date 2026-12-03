@@ -377,6 +377,32 @@ Single Quarkus service, no separate solver microservice. Package root:
     `ConsigneCoucheStructurelleTest` refuses any other production caller of
     `HoraireStandResolver.apply` / `applyOwnHours` that is not argued in its
     lists, the same net as the edition-scoping tests.
+  - `service/rgpd/` — the requests of one person (ADR 0146): access (article
+    15) and erasure (article 17), for the administrator alone (`@InstanceOnly`
+    `PersonRequestResource`, refused to organiser, lecteur, demo — every method of
+    `PersonRequestService` is `@RefusedOnDemoInstance`; **no MCP tool**, names
+    never leave that way). `PersonDataCatalogue` is the inventory of what holds
+    one person — table, column, what the PDF export (`export/PersonDataPdf`)
+    prints, what each outcome does (`RowFate`) — and `PersonDataInventoryTest`
+    reads the database and fails by name on a column naming a person that is
+    neither there nor excluded with a reason: **a new table with an `animateur_id`
+    (or `demandeur_id`, an address, a phone…) is written there, with its export
+    and its fate, or the build fails**. The search goes edition by edition
+    through `EditionContext.executeIn` (never without an edition predicate) and
+    only proposes; the administrator confirms the fiches. **Neither anonymisation
+    nor deletion is a default**: the preview shows both, the administrator chooses
+    each time, and who asked and how the identity was checked (two closed lists)
+    are required before an export or an outcome. Anonymisation keeps the fiche,
+    its hours and its birth date; deletion empties the seats, lifts the locks
+    and takes the person out of the snapshots (`version_plan`, a seat's id becomes
+    `null`) and the publication recipients; the pre-wipe copies that hold the
+    person are deleted by both. Every operation writes one line per edition to
+    `journal_conservation` (`EXPORT_PERSONNE`, `ANONYMISATION_PERSONNE`,
+    `SUPPRESSION_PERSONNE`: counts, never a name) and to the action journal.
+    Open in every phase (`GelReferentielStructuralTest` argues it) and refused
+    while a solve holds an edition it covers: `PersonRequestGuard` makes the
+    explicit `refuseIfSolving` call edition by edition, since the annotation
+    resolves the one edition of a call and this one designates none.
   - `service/edition/`; `service/publication/` (publishing, delivery,
     confirmations, `MailService`); `service/export/` (`PlanningExportService`
     over `AnimateurPlanningPdf`, `AnimateurFeuillePdf`, `GlobalPlanningPdf`

@@ -228,6 +228,10 @@ dev/sylvain/planning/service/referentiel/ReferentielCsvExportServiceTest.java
 dev/sylvain/planning/service/referentiel/StandHoraireDatesMigrationTest.java
 dev/sylvain/planning/service/referentiel/WeightHistoryArchiveMigrationTest.java
 dev/sylvain/planning/service/responsable/AvisResponsableTest.java
+dev/sylvain/planning/service/rgpd/PersonDataInventoryTest.java
+dev/sylvain/planning/service/rgpd/PersonRequestAccessTest.java
+dev/sylvain/planning/service/rgpd/PersonRequestDemoTest.java
+dev/sylvain/planning/service/rgpd/PersonRequestServiceTest.java
 dev/sylvain/planning/service/scenario/ScenarioLadderImportTest.java
 dev/sylvain/planning/service/schema/ArchivesRemovalMigrationTest.java
 dev/sylvain/planning/service/schema/SchemaCompatibilityGuardTest.java

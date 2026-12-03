@@ -54,6 +54,7 @@ import {
   toggleCollapsedGroup,
   writeCollapsedGroups,
 } from '../core/nav-collapse';
+import { ADMIN_ONLY_PAGES } from '../core/keyboard-shortcuts';
 import { KeyboardShortcutsService } from '../core/keyboard-shortcuts.service';
 import { NotificationService } from '../core/notification.service';
 import { PlanningResolutionStore } from '../core/planning-resolution.store';
@@ -206,15 +207,16 @@ export class AdminShell {
 
   /**
    * The entries as drawn: the same for everybody, a lecteur included, but for
-   * Débogage, which the server refuses to anyone but an admin — the palette
-   * hides it from them the same way (`keyboard-shortcuts.ts`).
+   * Débogage and « Demande d'une personne », which the server refuses to
+   * anyone but an admin — the palette hides them from them the same way
+   * (`keyboard-shortcuts.ts`).
    */
   protected readonly visibleGroups = computed(() =>
     this.session.isAdmin()
       ? this.navGroups
       : this.navGroups.map((group) => ({
           ...group,
-          links: group.links.filter((link) => link.path !== '/debug'),
+          links: group.links.filter((link) => !ADMIN_ONLY_PAGES.has(link.path)),
         })),
   );
 

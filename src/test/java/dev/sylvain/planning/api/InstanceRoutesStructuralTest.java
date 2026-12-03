@@ -107,6 +107,7 @@ class InstanceRoutesStructuralTest {
             "BackupResource",
             "InstanceHealthResource",
             "ConservationJournalResource",
+            "PersonRequestResource",
             "DebugResource",
             "DatabaseResource",
             "ComputeMachineResource",

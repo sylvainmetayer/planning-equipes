@@ -415,6 +415,13 @@ export function buildNavGroups(): NavGroup[] {
             ),
           ],
         },
+        // What a person asks about their data (GDPR articles 15 and 17): the server refuses it to anyone but an admin.
+        {
+          path: '/demande-personne',
+          label: $localize`:@@nav.link.demandePersonne:Demande d'une personne`,
+          icon: 'person_search',
+          keywords: $localize`:@@nav.keywords.demandePersonne:rgpd effacement anonymisation accès données personnelles export article 15 article 17`,
+        },
         // The raw and the technical: the server refuses it to an organiser, and
         // the drawer and the palette offer it to an admin only.
         {

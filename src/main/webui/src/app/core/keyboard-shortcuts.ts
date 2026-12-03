@@ -89,13 +89,16 @@ export function buildDestinationsNavigation(devMode = false, admin = true): Comm
   return admin ? all : all.filter((entry) => !adminOnly(entry));
 }
 
+/** The pages the server refuses to anyone but an admin: neither the drawer nor the palette offers them. */
+export const ADMIN_ONLY_PAGES: ReadonlySet<string> = new Set(['/debug', '/demande-personne']);
+
 /** The tabs of Paramètres the server refuses to an organiser (`ONGLETS_ADMIN` there, plus the connections journal). */
 const ONGLETS_PARAMETRES_ADMIN = new Set(['comptes', 'instance', 'mcp', 'connexions']);
 
 function adminOnly(entry: CommandePalette): boolean {
   const onglet = entry.queryParams?.['onglet'];
   return (
-    entry.route === '/debug' ||
+    ADMIN_ONLY_PAGES.has(entry.route ?? '') ||
     (entry.route === '/parametres' && !!onglet && ONGLETS_PARAMETRES_ADMIN.has(onglet))
   );
 }

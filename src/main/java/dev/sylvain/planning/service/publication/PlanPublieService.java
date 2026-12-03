@@ -50,7 +50,8 @@ import java.util.concurrent.ConcurrentMap;
  * edition, keyed on the snapshot itself: a snapshot's content is written once
  * and never updated, so a new publication, a deleted edition or a wiped one is
  * a different key — or none — on the very next read, with nothing to
- * invalidate. The referential is <b>not</b> kept: it changes without any
+ * invalidate. The one rewrite is the erasure of a person, which takes them out
+ * of the seats (ADR 0146) and then {@link #forgetSeats drops the entry}. The referential is <b>not</b> kept: it changes without any
  * republication, and every read still resolves the seats against today's.
  * Without that, each espace read parsed the whole snapshot again, which is what
  * saturated the processor in the minute after a publication mail.</p>
@@ -70,6 +71,14 @@ public class PlanPublieService {
      * seat list per edition ever read, harmless at a handful of editions.
      */
     private final ConcurrentMap<String, PublishedSeats> seatsInForce = new ConcurrentHashMap<>();
+
+    /**
+     * Drops the seats kept for an edition: the erasure of a person rewrote the content of its
+     * snapshots, the one case where a snapshot's content changes after it was written.
+     */
+    public void forgetSeats(String editionId) {
+        seatsInForce.remove(editionId);
+    }
 
     /** A snapshot's seats and what identifies the snapshot: its id, then its two dates against a reused id. */
     private record PublishedSeats(

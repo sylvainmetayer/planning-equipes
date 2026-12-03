@@ -855,8 +855,9 @@ describe('AdminShell', () => {
 
     // The server refuses Débogage to anyone but an admin: neither the drawer
     // nor the palette offers it to them.
-    it('hides Débogage from anyone but an admin', () => {
+    it('hides Débogage and the requests of a person from anyone but an admin', () => {
       expect(rendered(createFixture())).not.toContain('/debug');
+      expect(rendered(createFixture())).not.toContain('/demande-personne');
     });
 
     it('lists Débogage under Administrer for an admin', async () => {
@@ -870,7 +871,7 @@ describe('AdminShell', () => {
       );
       expect(
         Array.from(administrer?.querySelectorAll('a') ?? []).map((a) => a.getAttribute('href')),
-      ).toEqual(['/parametres', '/editions', '/mesures', '/debug']);
+      ).toEqual(['/parametres', '/editions', '/mesures', '/demande-personne', '/debug']);
     });
 
     it('lists the legal pages and the news at the foot of the menu, not in a group', () => {

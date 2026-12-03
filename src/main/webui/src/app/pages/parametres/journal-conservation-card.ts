@@ -22,8 +22,8 @@ import { StatusMessage } from '../../shared/status-message';
       <mat-card-header>
         <h2 mat-card-title i18n="@@parametres.conservation.title">Journal de conservation</h2>
         <mat-card-subtitle i18n="@@parametres.conservation.subtitle">
-          Ce que l'instance a purgé ou pseudonymisé d'elle-même, pour le registre des traitements. Ni nom ni adresse :
-          la nature de l'opération, sa date, le nombre d'objets et l'identifiant concerné.
+          Ce que l'instance a purgé ou pseudonymisé, et les demandes d'une personne traitées, pour le registre. Ni nom ni
+          adresse : la nature, la date, le nombre d'objets et l'identifiant concerné.
         </mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
@@ -94,6 +94,12 @@ export class JournalConservationCard implements OnInit {
         return $localize`:@@parametres.conservation.nature.edition:Édition purgée`;
       case 'COMPTE_PSEUDONYMISE':
         return $localize`:@@parametres.conservation.nature.compte:Comptes pseudonymisés`;
+      case 'EXPORT_PERSONNE':
+        return $localize`:@@parametres.conservation.nature.export:Données d'une personne exportées`;
+      case 'ANONYMISATION_PERSONNE':
+        return $localize`:@@parametres.conservation.nature.anonymisation:Personne anonymisée`;
+      case 'SUPPRESSION_PERSONNE':
+        return $localize`:@@parametres.conservation.nature.suppression:Personne effacée`;
       default:
         return ligne.nature;
     }

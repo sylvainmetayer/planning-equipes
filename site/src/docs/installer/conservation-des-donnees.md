@@ -34,7 +34,7 @@ La ligne du compte est **pseudonymisée**, jamais supprimée, comme le décriven
 
 ### Le journal de conservation
 
-Chaque opération de la tâche écrit une ligne dans `journal_conservation` : la **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`), la date, le **nombre d'objets** supprimés (au total et par table) et l'identifiant de l'édition. **Jamais un nom ni une adresse.** La table est de l'instance, sans `edition_id` : la ligne survit à l'édition qu'elle décrit, n'est pas purgée (elle ne contient aucune donnée personnelle) et n'entre pas dans l'export SQL. L'administrateur la lit dans Paramètres, onglet Instance, carte *Journal de conservation* : c'est elle que vous reportez au [registre](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
+Chaque opération de la tâche écrit une ligne dans `journal_conservation` : la **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`, et pour les demandes d'une personne `EXPORT_PERSONNE`, `ANONYMISATION_PERSONNE`, `SUPPRESSION_PERSONNE`), la date, le **nombre d'objets** supprimés (au total et par table) et l'identifiant de l'édition. **Jamais un nom ni une adresse.** La table est de l'instance, sans `edition_id` : la ligne survit à l'édition qu'elle décrit, n'est pas purgée (elle ne contient aucune donnée personnelle) et n'entre pas dans l'export SQL. L'administrateur la lit dans Paramètres, onglet Instance, carte *Journal de conservation* : c'est elle que vous reportez au [registre](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
 
 ## Ce qui reste jusqu'à ce que vous le supprimiez
 
@@ -51,7 +51,7 @@ Variables absentes, une fois par an, après l'événement :
 
 ### L'effacement demandé en cours d'édition
 
-Pour un animateur d'une édition **encore active**, supprimez sa fiche à la main, **puis les copies avant vidage de son édition qui la portent encore**, soit toutes celles prises avant la suppression de la fiche : listez-les par `GET /api/planning/sauvegardes-avant-vidage`, supprimez-les une à une par `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (journalisé). Le cadre RGPD est dans [les limites à consigner](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
+Une personne qui demande à être effacée, ou à savoir ce que l'application détient d'elle, se traite à l'écran *Demande d'une personne* (*Administrer*, réservé aux administrateurs), quelle que soit la phase de l'édition : le choix entre anonymiser et supprimer est le vôtre, après un aperçu, et les copies avant vidage qui la portent sont supprimées avec elle. Les copies d'une autre fiche se listent par `GET /api/planning/sauvegardes-avant-vidage` et se suppriment une à une par `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (journalisé). Le cadre RGPD est dans [les limites à consigner](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
 
 Ces copies ne sont **jamais purgées automatiquement** ([décision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) : une par vidage, hors état identique au précédent, gardée jusqu'à la suppression de l'édition, que la purge couvre donc. Chacune pèse de quelques centaines de kilooctets à un mégaoctet ; supprimer celles qui ne servent plus est un geste d'administrateur, par la même route.
 

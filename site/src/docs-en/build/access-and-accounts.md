@@ -48,7 +48,7 @@ The price of rereading on every request (two short reads) is a deactivation that
 
 | Role | What it opens |
 | --- | --- |
-| `admin` | The whole instance: accounts (`/api/comptes`), webhooks, MCP key, backups, export and import of the whole database, the Debug screen, the solve machine, the sign-in log, the simulated clock, creating, renaming, duplicating, activating and deleting an edition |
+| `admin` | The whole instance: accounts (`/api/comptes`), webhooks, MCP key, backups, export and import of the whole database, the Debug screen, the solve machine, the sign-in log, a person's request (GDPR), the simulated clock, creating, renaming, duplicating, activating and deleting an edition |
 | `organisateur` | Everything an edition carries, in the editions that its rights in force name (an "all editions" right covers them all), and nothing that belongs to the instance (`403`) |
 | `responsable_stand` | `/api/responsable/*` and nothing else |
 | `rh` | `/api/rh/*` and nothing else; added to the account's other rights |

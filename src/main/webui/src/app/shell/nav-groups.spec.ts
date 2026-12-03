@@ -132,7 +132,13 @@ describe('buildNavGroups', () => {
 
     expect(pagesOf('preparer')).toEqual(['/stands', '/calendrier', '/animateurs']);
     expect(pagesOf('diffuser')).toEqual(['/publication', '/echanges']);
-    expect(pagesOf('administrer')).toEqual(['/parametres', '/editions', '/mesures', '/debug']);
+    expect(pagesOf('administrer')).toEqual([
+      '/parametres',
+      '/editions',
+      '/mesures',
+      '/demande-personne',
+      '/debug',
+    ]);
     for (const group of buildNavGroups().filter((entry) => !isFoldable(entry))) {
       expect(group.links, group.id).toHaveLength(1);
       expect(group.title, group.id).toBe(group.links[0].label);
