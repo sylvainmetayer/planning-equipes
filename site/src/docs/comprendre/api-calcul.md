@@ -107,10 +107,9 @@ Un instantané dit s'il est encore à jour (`perime`, `referenceModifieLe`) : le
 
 ### Publication et suppression
 
-Un instantané peut porter l'état « publié » (`publieLe`) : le plan que les animateurs ont reçu, qui sort de la purge. Une restauration remet le plan avec le dosage sous lequel il avait été calculé. Deux refus `409` à la suppression :
+Un instantané peut porter l'état « publié » (`publieLe`) : le plan que les animateurs ont reçu, qui sort de la purge. Une restauration remet le plan avec le dosage sous lequel il avait été calculé. Un refus `409` à la suppression :
 
 - **la dernière publication** : l'espace la lit, et la supprimer reprendrait sans un mot ce qui a été annoncé. Les publications remplacées se suppriment comme n'importe quel instantané ;
-- **une publication qui mesure une journée écoulée** : Réalisé vs planifié compare chaque journée terminée au plan publié en vigueur à son premier créneau, et la supprimer réécrirait l'écart après coup. Le refus nomme la date de la journée, jamais une personne (aussi pour `supprimer_version`), et est évalué avant la suppression, car la réponse dépend de l'horloge.
 
 Le repère de comparaison d'une personne différée (`animateur.plan_notifie_id`) peut désigner l'une de ces publications : la supprimer la fait relire « jamais prévenue », et sa prochaine publication lui annoncera son planning entier plutôt que ses écarts.
 

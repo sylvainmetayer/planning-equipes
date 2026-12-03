@@ -31,7 +31,7 @@ The *Tension* section crosses the day with the time band on the saved schedule: 
 
 ## Test the plan against absences: Simulate withdrawals
 
-"Does my plan hold if 8 % of the team is missing, like last year?" The *Simulate withdrawals* section answers before the day itself. You give an absence rate, the same for the whole team: it is proposed from the previous edition's actual figures when they were measured, and otherwise the screen asks you to enter it. The application then draws at random, hundreds of times, who does not come each day, looks each time for substitutes with the same criteria as "Who can hold this seat?" (competence, availability, the mandatory rules for minors, nobody already busy elsewhere), and counts how often each timeslot falls below the minimum headcount.
+"Does my plan hold if 8 % of the team is missing, like last year?" The *Simulate withdrawals* section answers before the day itself. You give an absence rate, the same for the whole team: the screen asks you to enter it. The application then draws at random, hundreds of times, who does not come each day, looks each time for substitutes with the same criteria as "Who can hold this seat?" (competence, availability, the mandatory rules for minors, nobody already busy elsewhere), and counts how often each timeslot falls below the minimum headcount.
 
 The result reads as sentences: the chance that at least one timeslot falls below the minimum headcount ("about 3 chances in 10"), the most exposed timeslots, and for each one what one more person able to hold it would change. One sentence gives the precision of the result, which depends on the number of draws. Each timeslot opens its seat; the links to fragility, tension and "To train" say where to act.
 

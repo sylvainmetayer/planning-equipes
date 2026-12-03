@@ -155,7 +155,6 @@ public final class CatalogueActions {
     private static final String CONTACTS_MODIFIES_PAR_ANIMATEUR = "CONTACTS_MODIFIES_PAR_ANIMATEUR";
     private static final String TELEPHONE_MODIFIE_PAR_ANIMATEUR = "TELEPHONE_MODIFIE_PAR_ANIMATEUR";
     private static final String EXPORT_LISTE_ANIMATEURS = "EXPORT_LISTE_ANIMATEURS";
-    private static final String EXPORT_REALISE = "EXPORT_REALISE";
     private static final String EXPORT_JOURNAL_ACTIONS = "EXPORT_JOURNAL_ACTIONS";
     private static final String EXPORT_JOURNAL_CONNEXIONS = "EXPORT_JOURNAL_CONNEXIONS";
     private static final String SCENARIO_IMPORTE = "SCENARIO_IMPORTE";
@@ -457,11 +456,6 @@ public final class CatalogueActions {
         // Built in the browser from the rows the screen shows: the file never
         // reaches the server, the screen announces it before saving it.
         export(EXPORT_LISTE_ANIMATEURS, "Liste des animateurs exportée en CSV", Entite.PLANNING);
-        // Counts only, no person: journalled all the same, like every file
-        // that leaves the application.
-        export(EXPORT_REALISE, "Réalisé vs planifié exporté en CSV", Entite.PLANNING);
-        // Ids and field names, no person named: journalled like every file
-        // that leaves, against the edition compared from.
         // The journals themselves, leaving the purge: the line carries the
         // period asked for, never a line of what was exported.
         export(EXPORT_JOURNAL_ACTIONS, "Historique des actions exporté en CSV", null);
@@ -567,10 +561,6 @@ public final class CatalogueActions {
         // purge in the log. `chaqueActionEstAtteignable` keeps this honest by
         // failing on any entry no entry point can reach.
         action("NOTIFICATIONS_ENVOYEES", "Envois automatiques de nuit", Entite.PLANNING);
-        // The first freeze of an edition's realised measure, by the nightly job
-        // (ADR 0070): it belongs to one edition, and it happens once — the
-        // nights after rewrite the same figures and record nothing.
-        action("REALISE_FIGE", "Réalisé de fin d'événement figé", Entite.PLANNING);
         // The end of a staffing check, on its own thread: it belongs to the
         // edition it was started from, which the service enters to write it.
         action("VERIFICATION_BESOIN_TERMINEE", "Vérification du besoin terminée", Entite.VERIFICATION_BESOIN);
@@ -720,7 +710,6 @@ public final class CatalogueActions {
         route("ArchiveEvenementResource#export", EXPORT_ARCHIVE_EVENEMENT);
         route("FormationResource#exportCsv", EXPORT_FORMATION);
         route("AnimateurResource#recordListExport", EXPORT_LISTE_ANIMATEURS);
-        route("MesuresEditionResource#exportCsv", EXPORT_REALISE);
         route("HistoriqueResource#exportActions", EXPORT_JOURNAL_ACTIONS);
         route("HistoriqueResource#exportConnexions", EXPORT_JOURNAL_CONNEXIONS);
         route("DatabaseResource#importDump", BASE_IMPORTEE);
@@ -1068,7 +1057,24 @@ public final class CatalogueActions {
                             false,
                             false),
                     new ActionJournalisee("GEL_POSE", "Gel du référentiel posé", Entite.EDITION, false, false),
-                    new ActionJournalisee("GEL_LEVE", "Gel du référentiel levé", Entite.EDITION, false, false))
+                    new ActionJournalisee("GEL_LEVE", "Gel du référentiel levé", Entite.EDITION, false, false),
+                    // Removed in 6.0 with their features (docs/perimetre.md).
+                    new ActionJournalisee(
+                            "MESSAGE_EQUIPE_ENVOYE",
+                            "Message de l'organisation envoyé à l'équipe",
+                            Entite.PLANNING,
+                            false,
+                            false),
+                    new ActionJournalisee(
+                            "EXPORT_REALISE", "Réalisé vs planifié exporté en CSV", Entite.PLANNING, false, true),
+                    new ActionJournalisee(
+                            "EXPORT_DELTA_EDITIONS",
+                            "Différences entre deux éditions exportées en CSV",
+                            Entite.EDITION,
+                            false,
+                            true),
+                    new ActionJournalisee(
+                            "REALISE_FIGE", "Réalisé de fin d'événement figé", Entite.PLANNING, false, false))
             .collect(Collectors.toUnmodifiableMap(ActionJournalisee::code, action -> action));
 
     /** The action a journal line was written under, current or retired; empty for a code nobody knows. */

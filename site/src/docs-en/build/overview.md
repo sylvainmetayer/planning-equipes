@@ -40,7 +40,7 @@ Two layering rules hold the split together. An MCP tool delegates to services, n
 | Subpackage | Question it answers |
 | --- | --- |
 | `solve/` | How a problem is built, solved, stored, queued or sent to a worker |
-| `analyse/` | What is read from a plan without solving it again (fairness, hours, realised versus planned) |
+| `analyse/` | What is read from a plan without solving it again (fairness, hours, diagnosis) |
 | `diagnostic/` | The score breakdown, rule by rule |
 | `referentiel/` | The reference data (stands, staff, timeslots, game categories...), their validations, their imports, the freeze |
 | `scenario/` | Reading and writing the scenario file, import |

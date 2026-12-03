@@ -1,71 +1,14 @@
-// « Mesures d'édition »: the view rides in `?vue=`, and the indicators view
-// lists every edition's solves and deletes the row the operator picked.
+// « Mesures d'édition »: the one view lists every edition's solves and deletes
+// the row the operator picked; the old `?vue=realise` address lands on it too.
 
-import { Location } from '@angular/common';
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { KpiHistoriqueEntry, PlanningKpi } from '../../core/models';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { IndicateursView } from './indicateurs-view';
-import { MesuresPage, readMesuresView } from './mesures-page';
-import { RealisePage } from '../realise/realise-page';
-
-describe('readMesuresView', () => {
-  it('opens the realised by default and the indicators on request', () => {
-    expect(readMesuresView(null)).toBe('realise');
-    expect(readMesuresView('inconnu')).toBe('realise');
-    expect(readMesuresView('indicateurs')).toBe('indicateurs');
-  });
-});
-
-@Component({ selector: 'app-indicateurs-view', template: 'vue-indicateurs' })
-class IndicateursStub {}
-@Component({ selector: 'app-realise-page', template: 'vue-realise' })
-class RealiseStub {}
-
-describe('MesuresPage', () => {
-  const replaceState = vi.fn();
-  let path: string;
-
-  function page() {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideZonelessChangeDetection(),
-        { provide: Location, useValue: { path: () => path, replaceState } },
-      ],
-    }).overrideComponent(MesuresPage, {
-      remove: { imports: [IndicateursView, RealisePage] },
-      add: { imports: [IndicateursStub, RealiseStub] },
-    });
-    return TestBed.createComponent(MesuresPage);
-  }
-
-  it('opens the realised by default, the indicators on ?vue=indicateurs', async () => {
-    path = '/mesures';
-    let fixture = page();
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('vue-realise');
-
-    path = '/mesures?vue=indicateurs';
-    fixture = page();
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('vue-indicateurs');
-  });
-
-  it('switches view and writes it in the address', async () => {
-    path = '/mesures';
-    replaceState.mockReset();
-    const fixture = page();
-    await fixture.whenStable();
-    await fixture.componentInstance['views'].changer('indicateurs');
-    await fixture.whenStable();
-    expect(replaceState).toHaveBeenCalledWith('/mesures?vue=indicateurs');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('vue-indicateurs');
-  });
-});
+import { MesuresPage } from './mesures-page';
 
 const KPI: PlanningKpi = {
   score: '0hard/-12medium/-40soft',
@@ -167,5 +110,23 @@ describe('IndicateursView', () => {
     await fixture.whenStable();
     expect(rows()).toHaveLength(2);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('refusé');
+  });
+});
+
+describe('MesuresPage', () => {
+  it('shows the indicators, whatever an old ?vue= says', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: AnalysesApi, useValue: { kpiHistory: () => Promise.resolve([]) } },
+        { provide: ConfirmService, useValue: { ask: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(MesuresPage);
+    await fixture.whenStable();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('app-indicateurs-view'),
+    ).not.toBeNull();
   });
 });

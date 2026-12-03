@@ -37,7 +37,7 @@ Deux règles de couche tiennent le découpage. Un outil MCP délègue aux servic
 | Sous-paquet | Question à laquelle il répond |
 | --- | --- |
 | `solve/` | Comment un problème est construit, résolu, enregistré, mis en file ou envoyé à un worker |
-| `analyse/` | Ce qu'on lit d'un plan sans le recalculer (équité, heures, réalisé contre planifié) |
+| `analyse/` | Ce qu'on lit d'un plan sans le recalculer (équité, heures, diagnostic) |
 | `diagnostic/` | La décomposition du score règle par règle |
 | `referentiel/` | Les référentiels (stands, animateurs, créneaux, typologies…), leurs validations, leurs imports, le gel |
 | `scenario/` | Lecture et écriture du fichier de scénario, import |

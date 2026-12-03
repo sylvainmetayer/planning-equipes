@@ -111,10 +111,9 @@ A snapshot says whether it is still current (`perime`, `referenceModifieLe`): th
 
 ### Publication and deletion
 
-A snapshot may carry the "published" state (`publieLe`): the plan the staff members received, which leaves the purge. A restore puts the plan back with the dosage under which it was computed. Two `409` refusals at deletion:
+A snapshot may carry the "published" state (`publieLe`): the plan the staff members received, which leaves the purge. A restore puts the plan back with the dosage under which it was computed. One `409` refusal at deletion:
 
 - **the last publication**: the space reads it, and deleting it would silently take back what was announced. Replaced publications are deleted like any snapshot;
-- **a publication measuring an elapsed day**: Realised vs planned compares each finished day to the published plan in force at its first timeslot, and deleting it would rewrite the gap afterwards. The refusal names the day's date, never a person (also for `supprimer_version`), and is evaluated before deletion, since the answer depends on the clock.
 
 The comparison marker of a deferred person (`animateur.plan_notifie_id`) may designate one of these publications: deleting it makes them read as "never notified", and their next publication will announce their whole schedule rather than their changes.
 

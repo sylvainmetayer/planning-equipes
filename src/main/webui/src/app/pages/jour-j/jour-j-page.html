@@ -502,10 +502,6 @@
 <!-- Less urgent on the day: below the work. -->
 @if (etat()) {
   <div class="aujourdhui-actions">
-    <a matButton routerLink="/mesures">
-      <mat-icon>balance</mat-icon>
-      <ng-container i18n="@@aujourdhui.lienMesures">Réalisé vs planifié, dans les Mesures d'édition</ng-container>
-    </a>
     @if (jourDemande()) {
       <a matButton routerLink="/aujourdhui">
         <mat-icon>today</mat-icon>

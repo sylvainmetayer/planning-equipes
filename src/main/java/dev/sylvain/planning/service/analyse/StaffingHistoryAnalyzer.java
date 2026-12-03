@@ -25,9 +25,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * there is no reference at all, and below it by {@link #ALERT_GAP} or worse
  * the category is flagged — unless no animateur is entered yet, which the
  * screen already says louder.</li>
- * <li><b>An absence margin.</b> The median absence rate the past editions
- * measured once over, and the team the exact minimum would need for it:
- * shown next to the minimum, never instead of it.</li>
  * </ul>
  *
  * <p>Categories are paired by id and label first, then by label alone — case,
@@ -59,9 +56,6 @@ public final class StaffingHistoryAnalyzer {
     /** The latest indicators of one past edition that carry the categories. */
     public record PastCategories(String editionId, String editionNom, List<TypologieKpi> parTypologie) {}
 
-    /** The absence rate one past edition measured, once it was over. */
-    public record PastAbsence(String editionId, String editionNom, double taux) {}
-
     /**
      * One game category of the current edition against the past ones.
      *
@@ -83,23 +77,8 @@ public final class StaffingHistoryAnalyzer {
             boolean alerte,
             List<String> editionsReference) {}
 
-    /**
-     * @param tauxMedian      the median absence rate of the past editions,
-     *                        {@code null} with fewer than {@link #MIN_EDITIONS}
-     * @param editions        the names of the editions it is read on
-     * @param minimumTotal    the exact minimum, untouched
-     * @param effectifSuggere {@code ⌈minimumTotal ÷ (1 − tauxMedian)⌉}, {@code null}
-     *                        without a rate
-     */
-    public record AbsenceHistory(
-            @Schema(nullable = true) Double tauxMedian,
-            List<String> editions,
-            int minimumTotal,
-            @Schema(nullable = true) Integer effectifSuggere) {}
-
     /** {@code GET /api/staffing/historique}. */
-    public record StaffingHistory(
-            List<TypologieHistory> parTypologie, int typologiesEnRetrait, AbsenceHistory absence) {}
+    public record StaffingHistory(List<TypologieHistory> parTypologie, int typologiesEnRetrait) {}
 
     /** What a finished calcul keeps of the categories: the polyvalent row aside, as the comparison reads them. */
     public static List<TypologieKpi> figuresOf(StaffingSummary summary) {
@@ -109,8 +88,7 @@ public final class StaffingHistoryAnalyzer {
                 .toList();
     }
 
-    public static StaffingHistory analyze(
-            StaffingSummary current, String currentEditionId, List<PastCategories> past, List<PastAbsence> absences) {
+    public static StaffingHistory analyze(StaffingSummary current, String currentEditionId, List<PastCategories> past) {
         List<PastCategories> passees = past.stream()
                 .filter(edition -> !Objects.equals(edition.editionId(), currentEditionId))
                 .toList();
@@ -142,29 +120,8 @@ public final class StaffingHistoryAnalyzer {
                     equipeConnue && ecart != null && ecart <= ALERT_GAP + 1e-9,
                     reference == null ? List.of() : List.copyOf(noms)));
         }
-        List<PastAbsence> taux = absences.stream()
-                .filter(absence -> !Objects.equals(absence.editionId(), currentEditionId))
-                .toList();
-        Double tauxMedian = taux.size() >= MIN_EDITIONS
-                ? median(taux.stream().map(PastAbsence::taux).toList())
-                : null;
-        int minimum = current.minimumTotal();
-        Integer suggere =
-                tauxMedian == null || tauxMedian >= 1 ? null : (int) Math.ceil(minimum / (1 - tauxMedian) - 1e-9);
-        return new StaffingHistory(
-                List.copyOf(lignes),
-                (int) lignes.stream().filter(TypologieHistory::alerte).count(),
-                new AbsenceHistory(
-                        tauxMedian,
-                        tauxMedian == null
-                                ? List.of()
-                                : taux.stream()
-                                        .map(absence -> absence.editionNom() == null
-                                                ? absence.editionId()
-                                                : absence.editionNom())
-                                        .toList(),
-                        minimum,
-                        suggere));
+        return new StaffingHistory(List.copyOf(lignes), (int)
+                lignes.stream().filter(TypologieHistory::alerte).count());
     }
 
     /** By id and label, then by label, then by id — see the class javadoc. */

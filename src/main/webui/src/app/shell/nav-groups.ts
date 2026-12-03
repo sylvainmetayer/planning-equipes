@@ -399,21 +399,12 @@ export function buildNavGroups(): NavGroup[] {
           icon: 'layers',
           keywords: $localize`:@@nav.keywords.editions:phase préparation calcul publiée terminée gel figer débloquer structure`,
         },
-        // What the edition leaves behind (issue #272): the realised against the
-        // published plan, and the indicators of the solves.
+        // What the edition leaves behind (issue #272): the indicators of the solves.
         {
           path: '/mesures',
           label: $localize`:@@nav.link.mesures:Mesures d'édition`,
-          icon: 'balance',
-          keywords: $localize`:@@nav.keywords.mesures:réalisé écart bilan absences remplacements tenu publié indicateurs historique kpi`,
-          tabs: [
-            tab(
-              'vue',
-              'indicateurs',
-              $localize`:@@mesures.vue.indicateurs:Indicateurs des calculs`,
-              $localize`:@@nav.keywords.mesuresIndicateurs:historique kpi résolutions score couverture comparer éditions`,
-            ),
-          ],
+          icon: 'monitoring',
+          keywords: $localize`:@@nav.keywords.mesures:indicateurs historique kpi résolutions score couverture comparer éditions`,
         },
         // What a person asks about their data (GDPR articles 15 and 17): the server refuses it to anyone but an admin.
         {

@@ -11,7 +11,6 @@ Partout, un outil qui lit un plan lit le **plan enregistré**, et une personne s
 - Le bloc `coherence` compte les anomalies de saisie ; `lister_anomalies_referentiel` en donne le détail (famille, gravité, code, fiche par `objet` et `objetId`), sans la phrase ni la date de l'écran : l'avertissement sur un mineur date sa majorité.
 - Le bloc `aTraiter` répond à « que dois-je faire ce matin ? » : déclarations et échanges en attente, journées non relues des sept jours à venir, silencieux à relancer. « Aujourd'hui » est celui de `JourJClock`, date simulée comprise.
 - `consulter_planning` dit quand le solveur a tourné pour la dernière fois, `consulter_publication` quand les animateurs ont été prévenus. Seule la seconde décrit ce que les gens ont sous les yeux : un plan calculé ce matin et publié la semaine dernière est, pour eux, celui de la semaine dernière. `consulter_publication` dit aussi qui serait concerné par la prochaine publication, sans rien envoyer.
-- `comparer_realise_planifie` rend l'écran du même nom pour chaque stand et chaque journée **écoulée** : sièges publiés, tenus, absences, remplacements, vides, retirés (consigne, créneau supprimé : jamais une absence) ou ajoutés, minutes publiées, réalisées et perdues. Chaque journée est comparée à la publication en vigueur à son premier créneau ; une journée commencée avant toute publication (`lateReference`) n'entre dans aucun total. `nature` vaut `DECLARED` : ce qui a été enregistré, pas un pointage.
 
 ## Calculer et corriger le plan
 
@@ -177,7 +176,7 @@ La 4.0 renomme, regroupe ou retire des outils de la 3.x ([ADR 0100](repo:docs/de
 | `previsualiser_creneaux_recurrents` | `previsualiser_generateur_creneaux` |
 | `previsualiser_derivation_creneaux` | `previsualiser_generateur_creneaux` |
 | `previsualiser_reconnaissance_journees_types` | `previsualiser_generateur_creneaux` |
-| `realise_vs_planifie` | `comparer_realise_planifie` |
+| `realise_vs_planifie` | retiré |
 | `reconnaitre_journees_types` | `appliquer_generateur_creneaux` |
 | `refuser_declaration_disponibilite` | `modifier_declaration_disponibilite` |
 | `refuser_demande_echange` | `modifier_demande_echange` |

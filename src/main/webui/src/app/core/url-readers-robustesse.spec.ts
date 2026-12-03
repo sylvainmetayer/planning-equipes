@@ -50,7 +50,6 @@ import { readOngletRegles } from '../pages/regles/regles';
 import { readComparison } from '../pages/versions/versions';
 import { readRecipientSort } from '../pages/publication/publication-diff';
 import { readEtatsParam } from '../pages/typologies/usage-typologies';
-import { readMesuresView } from '../pages/mesures/mesures-page';
 import {
   readDensitePersonne,
   readHoursSource,
@@ -184,7 +183,6 @@ const SINGLE: Reader[] = [
   ['readComparison', readComparison],
   ['readRecipientSort', readRecipientSort],
   ['readEtatsParam', readEtatsParam],
-  ['readMesuresView', readMesuresView],
   ['readDensitePersonne', readDensitePersonne],
   ['readHoursSource', readHoursSource],
   ['readPersonView', readPersonView],

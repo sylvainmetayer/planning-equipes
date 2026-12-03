@@ -174,10 +174,9 @@ public class DatabaseDumpService {
             // Last in the list because it depends on nothing: deletes are
             // issued in reverse, so it goes first, and nothing references it.
             //
-            // Since 4.0 (V148) it carries the realised measure of finished
-            // editions (ADR 0070, 0092) beside the indicators: no foreign key
-            // either, for the same reason — it outlives the edition it
-            // describes, and a restore must bring it back.
+            // Since 4.0 (V148) it carries the indicators of every solve: no
+            // foreign key either, for the same reason — it outlives the
+            // edition it describes, and a restore must bring it back.
             "mesure_edition");
 
     /**

@@ -231,9 +231,8 @@ Single Quarkus service, no separate solver microservice. Package root:
     until feasible on its own thread, outside the queue — it gives way to any
     solve that starts, on `SolveStarting`, and keeps every check in
     `verification_besoin`).
-  - `service/analyse/` — what is read from a plan without solving it —
-    Réalisé vs planifié included (`RealisedVsPlannedService`, computed on
-    demand and cached, see below).
+  - `service/analyse/` — what is read from a plan without solving it
+    (equity, hours, the Besoin and the indicators of the solves).
   - `service/referentiel/` — `ReferenceDataService` (facade over one service
     per referential family — `StandService`, `AnimateurService`,
     `CreneauService`, … — over one repository per family, plus
@@ -736,29 +735,16 @@ Single Quarkus service, no separate solver microservice. Package root:
   table with an `edition_id` that is neither an `ON DELETE CASCADE` chain from
   `edition` nor argued (`SURVIVORS`, `DELETED_BY_THE_SERVICE`) — a new
   edition-partitioned table needs no line when its key cascades.
-- **Réalisé vs planifié is computed on demand, never by a job** (ADR 0092,
-  which replaces the nightly `RealisedFreezeJob` of ADR 0070 — the
-  application has four `@Scheduled`, not five): `RealisedVsPlannedService.report`
-  answers from the plan, and the first report asked once the edition's last
-  timeslot has ended, with something published, writes the measure into
-  `mesure_edition` as a cache, where the next edition reads it. **It writes
-  once**: an edition that has its rows is left alone (`ON CONFLICT DO NOTHING`
-  behind the check), so `cree_le` of the `REALISE` rows is the first read after the event; a report
-  whose past is not frozen is not cached and is logged; a failed write is
-  logged, never propagated; re-freezing is an operator's SQL `DELETE` of the
-  edition's `REALISE` rows, never a route. `mesure_edition` (V148: the former
-  `kpi_historique` — the indicators of each solve, `INDICATEURS` — and
-  `kpi_realise`, whose `*_avant_4_0` archives 5.0 dropped) carries no foreign
-  key and keeps the names it shows: the measure outlives the deletion of its
-  edition. Its routes are `/api/mesures-edition/*`; the 3.x paths left in 5.0.
-  The measure itself is `RealisedVsPlannedAnalyzer`, over
-  `ChangementsJourneeService.compareSeats` — never a comparison of its own —
-  each day elapsed (its last timeslot over) against the publication in force
-  when its first timeslot started; a day measured against a later
-  publication is shown and summed nowhere, and a publication that is the
-  reference of an elapsed day refuses deletion (`PlanSnapshotService.delete`).
-  The realised is read from a `RealisedSource` (the declared one today; a
-  presence check-in would replace that bean, not the measure).
+- **`mesure_edition` holds the indicators of every solve, and nothing else**
+  (V148 folded the former `kpi_historique` into it, `INDICATEURS`; 6.0 removed
+  the « Réalisé vs planifié » measure that shared the table, ADR 0149, and `V191`
+  deleted its `REALISE` rows — the columns only they filled stay, a CHECK ties
+  them to `nature`). It carries no foreign key and keeps the names it shows: a
+  row outlives the deletion of its edition. Its routes are
+  `/api/mesures-edition/indicateurs*`; nothing computes, serves or stores the
+  realised, and a publication is deleted like any version but the last one (and
+  the one somebody still waits to hear the changes of). The application has four
+  `@Scheduled`, none of them for a measure.
 - **`service/webhook/WebhookDeliverer` is the third `@Scheduled`** (ADR
   0074): every minute (`WEBHOOKS_CRON`) it re-delivers the outgoing webhook
   deliveries whose retry is due (1 min, 5 min, 30 min, 2 h, 12 h), and resumes

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PreviousEdition, WithdrawalSimulation } from '../../core/models';
-import { chancesSur10, phraseBorne, phraseIncertitude, tauxPropose } from './desistements';
+import { WithdrawalSimulation } from '../../core/models';
+import { chancesSur10, phraseBorne, phraseIncertitude } from './desistements';
 
 function simulation(partiel: Partial<WithdrawalSimulation>): WithdrawalSimulation {
   return {
@@ -50,29 +50,5 @@ describe('phraseBorne', () => {
       '120 tirages sur les 500',
     );
     expect(phraseBorne(simulation({ bound: 'SIZE', drawsDone: 80 }))).toContain('mémoire');
-  });
-});
-
-describe('tauxPropose', () => {
-  const precedente = (absenceRate: number | null): PreviousEdition => ({
-    available: true,
-    editionId: 'e1',
-    editionNom: '2025',
-    firstDay: null,
-    lastDay: null,
-    countedDays: null,
-    frozenAt: null,
-    event: { absenceRate } as PreviousEdition['event'],
-    byTypologie: [],
-  });
-
-  it('proposes the measured rate in percent', () => {
-    expect(tauxPropose(precedente(0.0834))).toBe(8.3);
-  });
-
-  it('invents nothing without a measured edition', () => {
-    expect(tauxPropose(precedente(null))).toBeNull();
-    expect(tauxPropose(null)).toBeNull();
-    expect(tauxPropose({ ...precedente(0.1), available: false })).toBeNull();
   });
 });

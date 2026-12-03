@@ -11,30 +11,6 @@
         },
         "required" : [ "abonnementToken" ]
       },
-      "AbsenceHistory" : {
-        "type" : "object",
-        "properties" : {
-          "tauxMedian" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "editions" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "minimumTotal" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "effectifSuggere" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int32"
-          }
-        },
-        "required" : [ "tauxMedian", "editions", "minimumTotal", "effectifSuggere" ]
-      },
       "AbsenceJourJ" : {
         "type" : "object",
         "properties" : {
@@ -1263,14 +1239,11 @@
           "publie" : {
             "type" : "boolean"
           },
-          "bilanDisponible" : {
-            "type" : "boolean"
-          },
           "resolutionEnCours" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "planResolu", "publie", "bilanDisponible", "resolutionEnCours" ]
+        "required" : [ "planResolu", "publie", "resolutionEnCours" ]
       },
       "AuteurView" : {
         "type" : "object",
@@ -1769,47 +1742,6 @@
           }
         },
         "required" : [ "type", "severite", "message", "creneauId", "date", "heureDebut", "heureFin", "standIds", "contrainteIds", "demande", "capacite", "manque", "actions" ]
-      },
-      "CellDetail" : {
-        "type" : "object",
-        "properties" : {
-          "date" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "standId" : {
-            "type" : "string"
-          },
-          "standNom" : {
-            "type" : "string"
-          },
-          "referenceAvailable" : {
-            "type" : "boolean"
-          },
-          "referencePublishedAt" : {
-            "type" : [ "string", "null" ],
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/Instant"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "lateReference" : {
-            "type" : "boolean"
-          },
-          "counts" : {
-            "$ref" : "#/components/schemas/GapCounts"
-          },
-          "lines" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RealisedLine"
-            }
-          },
-          "closureReason" : {
-            "type" : [ "string", "null" ]
-          }
-        },
-        "required" : [ "date", "standId", "standNom", "referenceAvailable", "referencePublishedAt", "lateReference", "counts", "lines", "closureReason" ]
       },
       "Cellule" : {
         "type" : "object",
@@ -6360,75 +6292,6 @@
           }
         }
       },
-      "GapCounts" : {
-        "type" : "object",
-        "properties" : {
-          "publishedSeats" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "keptSeats" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "absences" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "replacements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "emptySeats" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "removedSeats" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "addedSeats" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "publishedMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "realisedMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "lostMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "absenceRate" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "replacementRate" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          }
-        },
-        "required" : [ "publishedSeats", "keptSeats", "absences", "replacements", "emptySeats", "removedSeats", "addedSeats", "publishedMinutes", "realisedMinutes", "lostMinutes", "absenceRate", "replacementRate" ]
-      },
-      "GapTotal" : {
-        "type" : "object",
-        "properties" : {
-          "key" : {
-            "type" : "string"
-          },
-          "label" : {
-            "type" : "string"
-          },
-          "counts" : {
-            "$ref" : "#/components/schemas/GapCounts"
-          }
-        },
-        "required" : [ "key", "label", "counts" ]
-      },
       "Generation" : {
         "type" : "object",
         "properties" : {
@@ -9987,62 +9850,6 @@
         },
         "required" : [ "code", "portee" ]
       },
-      "PreviousEdition" : {
-        "type" : "object",
-        "properties" : {
-          "available" : {
-            "type" : "boolean"
-          },
-          "editionId" : {
-            "type" : [ "string", "null" ]
-          },
-          "editionNom" : {
-            "type" : [ "string", "null" ]
-          },
-          "firstDay" : {
-            "type" : [ "string", "null" ],
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/LocalDate"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "lastDay" : {
-            "type" : [ "string", "null" ],
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/LocalDate"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "countedDays" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int32"
-          },
-          "frozenAt" : {
-            "type" : [ "string", "null" ],
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/Instant"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "event" : {
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/GapCounts"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "byTypologie" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/GapTotal"
-            }
-          }
-        },
-        "required" : [ "available", "editionId", "editionNom", "firstDay", "lastDay", "countedDays", "frozenAt", "event", "byTypologie" ]
-      },
       "ProbableDuplicate" : {
         "type" : "object",
         "properties" : {
@@ -10953,127 +10760,6 @@
       "ReadingTone" : {
         "type" : "string",
         "enum" : [ "OK", "INFO", "ATTENTION", "BLOQUANT" ]
-      },
-      "RealisedCell" : {
-        "type" : "object",
-        "properties" : {
-          "standId" : {
-            "type" : "string"
-          },
-          "standNom" : {
-            "type" : "string"
-          },
-          "date" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "counts" : {
-            "$ref" : "#/components/schemas/GapCounts"
-          },
-          "closed" : {
-            "type" : "boolean"
-          },
-          "closureReason" : {
-            "type" : [ "string", "null" ]
-          }
-        },
-        "required" : [ "standId", "standNom", "date", "counts", "closed", "closureReason" ]
-      },
-      "RealisedDay" : {
-        "type" : "object",
-        "properties" : {
-          "date" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "counted" : {
-            "type" : "boolean"
-          },
-          "referencePublishedAt" : {
-            "type" : [ "string", "null" ],
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/Instant"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "lateReference" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "date", "counted", "referencePublishedAt", "lateReference" ]
-      },
-      "RealisedLine" : {
-        "type" : "object",
-        "properties" : {
-          "seat" : {
-            "$ref" : "#/components/schemas/SeatLine"
-          },
-          "outcome" : {
-            "$ref" : "#/components/schemas/RealisedOutcome"
-          },
-          "absence" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "seat", "outcome", "absence" ]
-      },
-      "RealisedNature" : {
-        "type" : "string",
-        "enum" : [ "DECLARED", "OBSERVED" ]
-      },
-      "RealisedOutcome" : {
-        "type" : "string",
-        "enum" : [ "REPLACED", "EMPTIED", "REMOVED", "HOURS_CHANGED", "REFILLED", "ADDED" ]
-      },
-      "RealisedVsPlanned" : {
-        "type" : "object",
-        "properties" : {
-          "referenceAvailable" : {
-            "type" : "boolean"
-          },
-          "nature" : {
-            "$ref" : "#/components/schemas/RealisedNature"
-          },
-          "frozenPast" : {
-            "type" : "boolean"
-          },
-          "today" : {
-            "$ref" : "#/components/schemas/LocalDate"
-          },
-          "days" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RealisedDay"
-            }
-          },
-          "cells" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RealisedCell"
-            }
-          },
-          "byStand" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/GapTotal"
-            }
-          },
-          "byDay" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/GapTotal"
-            }
-          },
-          "byTypologie" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/GapTotal"
-            }
-          },
-          "event" : {
-            "$ref" : "#/components/schemas/GapCounts"
-          }
-        },
-        "required" : [ "referenceAvailable", "nature", "frozenPast", "today", "days", "cells", "byStand", "byDay", "byTypologie", "event" ]
       },
       "Reamorcage" : {
         "type" : "string",
@@ -12245,12 +11931,9 @@
           "typologiesEnRetrait" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "absence" : {
-            "$ref" : "#/components/schemas/AbsenceHistory"
           }
         },
-        "required" : [ "parTypologie", "typologiesEnRetrait", "absence" ]
+        "required" : [ "parTypologie", "typologiesEnRetrait" ]
       },
       "StaffingSimulation" : {
         "type" : "object",
@@ -18781,12 +18464,6 @@
     "/api/exports/archive-evenement" : {
       "get" : {
         "parameters" : [ {
-          "name" : "bilan",
-          "in" : "query",
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
           "name" : "equite",
           "in" : "query",
           "schema" : {
@@ -20399,87 +20076,6 @@
           }
         },
         "summary" : "Delete Indicator",
-        "tags" : [ "Mesures Edition Resource" ]
-      }
-    },
-    "/api/mesures-edition/realise" : {
-      "get" : {
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RealisedVsPlanned"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Report",
-        "tags" : [ "Mesures Edition Resource" ]
-      }
-    },
-    "/api/mesures-edition/realise/detail" : {
-      "get" : {
-        "parameters" : [ {
-          "name" : "jour",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "stand",
-          "in" : "query",
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CellDetail"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Detail",
-        "tags" : [ "Mesures Edition Resource" ]
-      }
-    },
-    "/api/mesures-edition/realise/export" : {
-      "get" : {
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "text/csv" : { }
-            }
-          }
-        },
-        "summary" : "Export Csv",
-        "tags" : [ "Mesures Edition Resource" ]
-      }
-    },
-    "/api/mesures-edition/realise/precedente" : {
-      "get" : {
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PreviousEdition"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Previous Edition",
         "tags" : [ "Mesures Edition Resource" ]
       }
     },

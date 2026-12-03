@@ -3,7 +3,7 @@ twin: regles/suivre-le-jour-j
 ---
 # Follow the event day
 
-You handle the day's unforeseen events from a phone (an absentee to replace, an empty seat to fill), put the day on a television, then measure afterwards the gap between planned and realised.
+You handle the day's unforeseen events from a phone (an absentee to replace, an empty seat to fill), put the day on a television, then compare the solves from one edition to the next.
 
 What these screens change during the event is told in [the event day of a festival](/planning-festival/) and in [the control room of a trade show or fair](/planning-salon-foire/).
 
@@ -41,7 +41,6 @@ A storm, a breakdown: "Close stands now", on *Today*, closes the stands you tick
 - "Reopen" puts the stand back in service for the rest of the day, without giving the seats back: the next solve, or a manual assignment, fills them.
 - The gesture is refused while a solve is running, and when a seat to close is locked — a frozen day included: unlock first. It asks for a confirmation, since the removed seats do not come back.
 - The espace of each person concerned and the wall display say that the stand is closed from such an hour, with your reason, where they already say a consigne; the next publication's e-mail says "modified hours" with that reason. The PDF and the calendar do not say it yet. In the espace, the card of a seat on a closed stand says so and no longer offers any report: the published schedule keeps that seat until your next publication.
-- In *Realised vs planned*, these seats are removed seats, not absences: the stand's cell is greyed "closed" in the grid and its detail carries a "Stand closed" line with your reason, and nobody is counted absent.
 
 ## Show the day on a television
 
@@ -63,14 +62,6 @@ The evening before, on the *Today* screen, "Control sheet (PDF)" downloads a doc
 
 This sheet is the **only** item of the application that prints a number, and only the administrator and the organiser can produce it (not the read-only account nor the stand lead); every download is written to the journal. Each page carries "Personal data — destroy after the event" and the time of printing: keep it under lock and destroy it once the event is over.
 
-## Measure the realised against the planned
+## Compare the solves from one edition to the next
 
-The *Realised vs planned* view of the *Edition measures* screen (a link at the top of *Today*) gives, afterwards or day by day, the gap between the published schedule and what was held, stand by stand and day by day: seats published, held, absences marked on the event day, replacements, seats left empty, hours published, realised and lost, with totals per stand, per day, per game category and for the event. Reading rules:
-
-- each elapsed day (its last timeslot over) is compared with the published schedule in force when its first timeslot opened: a republication during the event does not rewrite the gap of past days, and the publication that served as reference can no longer be deleted;
-- upcoming days do not count; a day started before any publication is shown without entering the totals; before the first publication, there is nothing to compare;
-- a seat removed by a consigne, a closed stand or a deleted timeslot is not an absence;
-- the realised is **declared**: what the tool recorded, not an attendance check;
-- a cell opens its shifts, names included, on screen only; the CSV export contains only stands, days and counters.
-
-Once the event is over, the edition's measure is computed then frozen once and for all, at the first reading of the screen. It outlives the edition: the next edition recalls it, and the Staffing need tab shows, for information, the absence rate and lost hours of each game category the previous year. The *Solve indicators* view (`?vue=indicateurs`) lists the result of every finished solve, all editions together, to compare an edition with the previous one; a line can be deleted there.
+The *Edition measures* screen lists the result of every finished solve, all editions together: the score, the seat coverage, the hours and the gaps per rule, to compare an edition with the previous one. A line outlives the edition it describes, and can be deleted.

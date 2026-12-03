@@ -766,26 +766,22 @@ public class McpPrompts {
 
     @Prompt(
             name = "tirer_le_bilan_de_l_evenement",
-            description = "Une fois l'événement passé : l'écart entre le publié et le tenu, la comparaison avec "
-                    + "les éditions précédentes, et ce que l'équité a réellement donné.")
+            description = "Une fois l'événement passé : la comparaison des calculs avec ceux des éditions "
+                    + "précédentes, et ce que l'équité a réellement donné.")
     PromptMessage reviewTheEvent(@PromptArg(description = EDITION, required = false) String edition) {
         return PromptMessage.withUserRole("""
                 Tire le bilan de %s, sans rien modifier.
 
                 %s
 
-                1. comparer_realise_planifie : par stand et par journée écoulée, les sièges publiés, tenus, \
-                vides, les absences et les remplacements, et les minutes perdues. Une journée \
-                commencée avant toute publication est montrée mais exclue des totaux : dis-le si c'est \
-                le cas.
-                2. lister_mesures_edition : score, couverture des postes, heures et écarts par \
+                1. lister_mesures_edition : score, couverture des postes, heures et écarts par \
                 contrainte, résolution par résolution et toutes éditions confondues — compare la \
                 dernière résolution de cette édition à celle de l'édition précédente.
-                3. consulter_charge, vues equite et heures : les écarts d'heures, de soirées, de \
+                2. consulter_charge, vues equite et heures : les écarts d'heures, de soirées, de \
                 week-ends et de postes pénibles, que l'organisation doit pouvoir expliquer.
-                4. consulter_publication (vue confirmations) et consulter_foire_echanges : combien ont accusé réception, \
+                3. consulter_publication (vue confirmations) et consulter_foire_echanges : combien ont accusé réception, \
                 et ce que la foire aux échanges a donné.
-                5. Conclus par trois listes courtes : ce qui a tenu, ce qui a coûté, et ce qu'il faudra \
+                4. Conclus par trois listes courtes : ce qui a tenu, ce qui a coûté, et ce qu'il faudra \
                 régler autrement pour l'édition suivante — recrutement, formation, horaires, \
                 pondérations.
 

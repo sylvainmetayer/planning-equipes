@@ -7,7 +7,6 @@ import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.PlanningKpiService;
-import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
 import dev.sylvain.planning.service.consigne.ConsigneRepository;
 import dev.sylvain.planning.service.validation.ValidationJourneeService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -71,9 +70,6 @@ public class PlanSnapshotService {
 
     private final ConsigneRepository consigneRepository;
 
-    /** Which publications are the reference of an elapsed day — the ones {@link #delete} keeps. */
-    private final RealisedVsPlannedService realisedService;
-
     /**
      * The CDI-managed mapper, not a bare {@code new ObjectMapper()}: it carries
      * the modules Quarkus registers (JSR-310 in particular), so a field of a
@@ -94,7 +90,6 @@ public class PlanSnapshotService {
             ConstraintAnalysisStore analysisStore,
             PlanningKpiService kpiService,
             ConsigneRepository consigneRepository,
-            RealisedVsPlannedService realisedService,
             ObjectMapper objectMapper,
             ValidationJourneeService validations,
             @ConfigProperty(name = "planning.notifications.zone") String zone) {
@@ -106,7 +101,6 @@ public class PlanSnapshotService {
         this.analysisStore = analysisStore;
         this.kpiService = kpiService;
         this.consigneRepository = consigneRepository;
-        this.realisedService = realisedService;
         this.objectMapper = objectMapper;
     }
 
@@ -118,7 +112,6 @@ public class PlanSnapshotService {
             ConstraintAnalysisStore analysisStore,
             PlanningKpiService kpiService,
             ConsigneRepository consigneRepository,
-            RealisedVsPlannedService realisedService,
             ObjectMapper objectMapper,
             ValidationJourneeService validations) {
         this(
@@ -128,7 +121,6 @@ public class PlanSnapshotService {
                 analysisStore,
                 kpiService,
                 consigneRepository,
-                realisedService,
                 objectMapper,
                 validations,
                 "Europe/Paris");
@@ -556,19 +548,12 @@ public class PlanSnapshotService {
    AND NOT EXISTS (SELECT 1 FROM animateur a
                     WHERE a.edition_id = s.edition_id AND a.plan_notifie_id = s.id)""";
 
-    private static final DateTimeFormatter JOUR_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
     /**
      * @return true when a row was actually deleted.
      * @throws BusinessError.Conflict on the edition's last publication: it is
      *         the plan the animateurs were sent and the one their espace reads
      *         (issue #245), so deleting it would take back what was said
-     *         without telling anyone. And on a publication it replaced that is
-     *         still the reference of an elapsed day — the plan in force when
-     *         that day started, which Réalisé vs planifié measures the day
-     *         against (ADR 0070): deleting it would hand the day to another
-     *         publication and rewrite its gap, which a republication is not
-     *         allowed to do either. And on a publication somebody is still
+     *         without telling anyone. And on a publication somebody is still
      *         waiting to hear the changes of ({@link #handOverNotifiedMarkers}).
      *         The other publications it replaced go
      *         like any other snapshot (issue #34): nothing reads them any
@@ -576,7 +561,6 @@ public class PlanSnapshotService {
      *         unusable
      */
     public boolean delete(long id) {
-        refuseIfReferenceOfAnElapsedDay(id);
         handOverNotifiedMarkers(id);
         try (Connection connection = dataSource.getConnection();
                 BoundStatement ps = scope.prepare(connection, SUPPRIMER_SAUF_PUBLICATION_COURANTE)) {
@@ -702,32 +686,6 @@ public class PlanSnapshotService {
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to read the publication after plan snapshot " + meta.id(), e);
-        }
-    }
-
-    /**
-     * Read before the {@code DELETE}, unlike the last-publication guard: the
-     * answer depends on the clock and on the timeslots, which a statement
-     * cannot read. A race costs nothing here — a publication made meanwhile is
-     * dated now, after every elapsed day's start, and cannot become one's
-     * reference.
-     */
-    private void refuseIfReferenceOfAnElapsedDay(long id) {
-        SnapshotMeta cible = meta(id);
-        if (cible == null || cible.publieLe() == null) {
-            return;
-        }
-        SnapshotMeta derniere = lastPublication();
-        if (derniere != null && derniere.id() == id) {
-            // The statement refuses it, with the sentence that fits it.
-            return;
-        }
-        LocalDate jour = realisedService.referencesInForce().get(id);
-        if (jour != null) {
-            throw new BusinessError.Conflict("Cette publication est le plan en vigueur au début de la journée du "
-                    + JOUR_FORMAT.format(jour)
-                    + " : « Réalisé vs planifié » mesure cette journée écoulée par rapport à elle. "
-                    + "La supprimer changerait cet écart après coup ; elle est donc conservée.");
         }
     }
 

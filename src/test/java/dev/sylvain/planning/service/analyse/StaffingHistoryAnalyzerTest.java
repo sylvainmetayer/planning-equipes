@@ -7,7 +7,6 @@ import dev.sylvain.planning.service.analyse.StaffingAnalyzer.BorneRetenue;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.CompetenceStaffing;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.StaffingSummary;
 import dev.sylvain.planning.service.analyse.StaffingAnalyzer.TypologieStaffing;
-import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastAbsence;
 import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastCategories;
 import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.StaffingHistory;
 import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.TypologieHistory;
@@ -17,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Besoin screen against the past editions: which game category is less
- * well staffed than before, and the absence margin beside the minimum.
+ * well staffed than before.
  */
 class StaffingHistoryAnalyzerTest {
 
@@ -35,8 +34,7 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 8)),
-                        past("E2", "2025", kpi("T1", "Jeux de plateau", 20, 4))),
-                List.of());
+                        past("E2", "2025", kpi("T1", "Jeux de plateau", 20, 4))));
 
         TypologieHistory plateau = row(history, "T1");
         assertThat(plateau.ratioReference()).isCloseTo(0.2, within(1e-9));
@@ -53,8 +51,7 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E1", "2024", kpi("T1", "Jeux", 10, 1), kpi("T2", "Escape", 10, 1)),
-                        past("E2", "2025", kpi("T1", "Jeux", 20, 2), kpi("T2", "Escape", 10, 1))),
-                List.of());
+                        past("E2", "2025", kpi("T1", "Jeux", 20, 2), kpi("T2", "Escape", 10, 1))));
 
         // 0.075 against 0.1: a quarter below. 0.08 against 0.1: a fifth.
         assertThat(row(history, "T1").ecart()).isCloseTo(-0.25, within(1e-9));
@@ -70,8 +67,7 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E1", "2024", kpi("T1", "Plateau", 40, 8)),
-                        past("E2", "2025", kpi("T1", "Plateau", 40, 8))),
-                List.of());
+                        past("E2", "2025", kpi("T1", "Plateau", 40, 8))));
 
         assertThat(row(history, "T1").ratioReference()).isCloseTo(0.2, within(1e-9));
     }
@@ -84,8 +80,7 @@ class StaffingHistoryAnalyzerTest {
                 List.of(
                         // T1 was another category that year: the label wins over the id.
                         past("E1", "2024", kpi("T1", "Ambiance", 10, 9), kpi("T7", "JEUX DE PLATEAU", 40, 8)),
-                        past("E2", "2025", kpi("T9", "jeux de plâteau", 40, 8))),
-                List.of());
+                        past("E2", "2025", kpi("T9", "jeux de plâteau", 40, 8))));
 
         assertThat(row(history, "T1").ratioReference()).isCloseTo(0.2, within(1e-9));
     }
@@ -97,8 +92,7 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 8)),
-                        past("E2", "2025", kpi("T1", "Jeux de plateau", 40, 8))),
-                List.of());
+                        past("E2", "2025", kpi("T1", "Jeux de plateau", 40, 8))));
 
         TypologieHistory escape = row(history, "T2");
         assertThat(escape.ratioReference()).isNull();
@@ -110,7 +104,7 @@ class StaffingHistoryAnalyzerTest {
     @Test
     void onePastEditionIsNoHistory() {
         StaffingHistory history = StaffingHistoryAnalyzer.analyze(
-                COURANT, "E3", List.of(past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 80))), List.of());
+                COURANT, "E3", List.of(past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 80))));
 
         assertThat(row(history, "T1").ratioReference()).isNull();
         assertThat(history.typologiesEnRetrait()).isZero();
@@ -123,16 +117,14 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E3", "2026", kpi("T1", "Jeux de plateau", 40, 80)),
-                        past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 80))),
-                List.of(new PastAbsence("E3", "2026", 0.5), new PastAbsence("E1", "2024", 0.1)));
+                        past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 80))));
 
         assertThat(row(history, "T1").ratioReference()).isNull();
-        assertThat(history.absence().tauxMedian()).isNull();
     }
 
     @Test
     void thePolyvalentRowIsLeftOut() {
-        StaffingHistory history = StaffingHistoryAnalyzer.analyze(COURANT, "E3", List.of(), List.of());
+        StaffingHistory history = StaffingHistoryAnalyzer.analyze(COURANT, "E3", List.of());
 
         assertThat(history.parTypologie())
                 .extracting(TypologieHistory::typologie)
@@ -149,38 +141,10 @@ class StaffingHistoryAnalyzerTest {
                 "E3",
                 List.of(
                         past("E1", "2024", kpi("T1", "Jeux de plateau", 40, 8)),
-                        past("E2", "2025", kpi("T1", "Jeux de plateau", 40, 8))),
-                List.of());
+                        past("E2", "2025", kpi("T1", "Jeux de plateau", 40, 8))));
 
         assertThat(row(history, "T1").ecart()).isCloseTo(-1, within(1e-9));
         assertThat(row(history, "T1").alerte()).isFalse();
-    }
-
-    @Test
-    void theAbsenceMarginIsTheMedianRateBesideTheMinimumItNeverChanges() {
-        StaffingHistory history = StaffingHistoryAnalyzer.analyze(
-                COURANT,
-                "E3",
-                List.of(),
-                List.of(
-                        new PastAbsence("E1", "2023", 0.05),
-                        new PastAbsence("E2", "2024", 0.20),
-                        new PastAbsence("E4", "2025", 0.10)));
-
-        assertThat(history.absence().tauxMedian()).isCloseTo(0.10, within(1e-9));
-        assertThat(history.absence().minimumTotal()).isEqualTo(COURANT.minimumTotal());
-        // 45 ÷ 0.9 = 50.
-        assertThat(history.absence().effectifSuggere()).isEqualTo(50);
-        assertThat(history.absence().editions()).containsExactly("2023", "2024", "2025");
-    }
-
-    @Test
-    void oneMeasuredEditionGivesNoAbsenceMargin() {
-        StaffingHistory history =
-                StaffingHistoryAnalyzer.analyze(COURANT, "E3", List.of(), List.of(new PastAbsence("E1", "2024", 0.1)));
-
-        assertThat(history.absence().tauxMedian()).isNull();
-        assertThat(history.absence().effectifSuggere()).isNull();
     }
 
     private static TypologieHistory row(StaffingHistory history, String typologie) {

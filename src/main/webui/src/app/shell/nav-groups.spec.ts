@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pageRoutes } from '../core/testing/page-routes';
 import { readOngletAnimateurs } from '../pages/animateurs/animateurs-onglet';
-import { readMesuresView } from '../pages/mesures/mesures-page';
 import { ONGLETS_DEBUG, readOngletDebug } from '../pages/debug/debug';
 import { ONGLETS_DIAGNOSTIC, readOnglet } from '../pages/diagnostic/diagnostic';
 import { readHistoriqueTab } from '../pages/historique/historique';
@@ -64,7 +63,6 @@ const TAB_READERS: Record<string, TabReader | readonly TabReader[]> = {
       (v === 'covoiturage' && readOngletAnimateurs(v) === 'disponibilites'),
     values: ['competences', 'disponibilites', 'covoiturage'],
   },
-  '/mesures': { param: 'vue', opens: (v) => readMesuresView(v) === v, values: ['indicateurs'] },
   // The requests are the default tab: only the statistics are named.
   '/echanges': { param: 'onglet', opens: (v) => readEchangesTab(v) === v, values: ['stats'] },
   '/fichiers': [

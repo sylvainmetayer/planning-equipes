@@ -2,11 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   resource,
   signal,
-  untracked,
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,20 +15,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api.service';
 import { AnalysesApi } from '../../core/api/analyses-api';
-import { RealiseApi } from '../../core/api/realise-api';
 import { RequiredFields } from '../../core/required-fields';
 import { libelleJour } from '../../core/horaire-stand';
 import { errorPrefix } from '../../core/error-message';
 import { errorText } from '../../core/resource-state';
 import { formatHeure } from '../../core/time-of-day';
 import { StatusMessage } from '../../shared/status-message';
-import {
-  chancesSur10,
-  phraseBorne,
-  phraseIncertitude,
-  pourcent,
-  tauxPropose,
-} from './desistements';
+import { chancesSur10, phraseBorne, phraseIncertitude, pourcent } from './desistements';
 
 /** What a « Simuler » asks the server. */
 interface Demande {
@@ -43,8 +34,7 @@ interface Demande {
  * « Simuler des désistements », a section of Risques: a share of the team
  * drawn absent many times over the persisted plan, the substitutes found as
  * the bench finds them, and how often each timeslot falls short. The rate is
- * the previous edition's measured absence when there is one, never invented
- * otherwise; the seed is shown and editable, so a result can be found again.
+ * typed by the reader, never invented; the seed is shown and editable, so a result can be found again.
  */
 @Component({
   selector: 'app-desistements-section',
@@ -64,23 +54,11 @@ interface Demande {
 })
 export class DesistementsSection {
   private readonly analysesApi = inject(AnalysesApi);
-  private readonly realiseApi = inject(RealiseApi);
 
   /** Percent, as typed; `null` while empty. */
   protected readonly taux = signal<number | null>(null);
   protected readonly graine = signal(1);
   protected readonly tirages = signal(500);
-
-  private readonly precedente = resource({ loader: () => this.realiseApi.previousEdition() });
-  /** The previous edition's measured rate, and its name; `null` when none was measured. */
-  protected readonly proposition = computed(() => {
-    const precedente = this.precedente.hasValue() ? this.precedente.value() : null;
-    const taux = tauxPropose(precedente);
-    return taux === null ? null : { taux, edition: precedente?.editionNom ?? '' };
-  });
-  protected readonly noProposal = computed(
-    () => !this.precedente.isLoading() && this.proposition() === null,
-  );
 
   private readonly demande = signal<Demande | undefined>(undefined);
   protected readonly simulation = resource({
@@ -112,16 +90,6 @@ export class DesistementsSection {
   protected readonly borne = phraseBorne;
   protected readonly libelleJour = libelleJour;
   protected readonly heure = formatHeure;
-
-  constructor() {
-    // The measured rate fills the field once, and only an empty one.
-    effect(() => {
-      const proposition = this.proposition();
-      if (proposition && untracked(this.taux) === null) {
-        this.taux.set(proposition.taux);
-      }
-    });
-  }
 
   protected simulate(): void {
     if (!this.requiredFields.check()) {

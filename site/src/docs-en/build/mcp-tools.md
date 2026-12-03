@@ -14,7 +14,6 @@ Everywhere, a tool that reads a plan reads the **saved plan**, and a person come
 - The `coherence` block counts input anomalies; `lister_anomalies_referentiel` gives the detail (family, severity, code, record by `objet` and `objetId`), without the screen's sentence or date: the warning about a minor would date their majority.
 - The `aTraiter` block answers "what do I do this morning?": pending declarations and swaps, unread days of the next seven, silent staff members to chase. "Today" is `JourJClock`'s, simulated date included.
 - `consulter_planning` says when the solver last ran, `consulter_publication` when the staff members were told. Only the second describes what people see: a plan computed this morning and published last week is, for them, last week's. `consulter_publication` also says who the next publication would reach, without sending anything.
-- `comparer_realise_planifie` returns the screen of the same name for each stand and each **elapsed** day: seats published, held, absences, replacements, empty, removed (consigne, deleted timeslot: never an absence) or added, minutes published, done and lost. Each day is compared to the publication in force at its first timeslot; a day begun before any publication (`lateReference`) enters no total. `nature` is `DECLARED`: what was recorded, not a check-in.
 
 ## Computing and correcting the plan
 
@@ -180,7 +179,7 @@ The 4.0 renames, groups or removes tools of the 3.x ([ADR 0100](repo:docs/decisi
 | `previsualiser_creneaux_recurrents` | `previsualiser_generateur_creneaux` |
 | `previsualiser_derivation_creneaux` | `previsualiser_generateur_creneaux` |
 | `previsualiser_reconnaissance_journees_types` | `previsualiser_generateur_creneaux` |
-| `realise_vs_planifie` | `comparer_realise_planifie` |
+| `realise_vs_planifie` | removed |
 | `reconnaitre_journees_types` | `appliquer_generateur_creneaux` |
 | `refuser_declaration_disponibilite` | `modifier_declaration_disponibilite` |
 | `refuser_demande_echange` | `modifier_demande_echange` |

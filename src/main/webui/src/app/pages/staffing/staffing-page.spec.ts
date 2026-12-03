@@ -14,11 +14,9 @@ import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toError } from '../../core/api.service';
 import { AnalysesApi } from '../../core/api/analyses-api';
-import { RealiseApi } from '../../core/api/realise-api';
 import {
   CompetenceStaffing,
   JourStaffing,
-  PreviousEdition,
   SemaineStaffing,
   StaffingSummary,
   StaffingVerification,
@@ -26,19 +24,6 @@ import {
   TypologieStaffing,
 } from '../../core/models';
 import { StaffingPage } from './staffing-page';
-
-/** No earlier edition left a measure: the Besoin tab shows no previous column. */
-const NO_PREVIOUS_EDITION: PreviousEdition = {
-  available: false,
-  editionId: null,
-  editionNom: null,
-  firstDay: null,
-  lastDay: null,
-  countedDays: null,
-  frozenAt: null,
-  event: null,
-  byTypologie: [],
-};
 
 /** A promise whose settlement the test drives, to observe the in-flight state. */
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
@@ -87,7 +72,6 @@ function semaine(overrides: Partial<SemaineStaffing> = {}): SemaineStaffing {
 const NO_HISTORY: StaffingHistory = {
   parTypologie: [],
   typologiesEnRetrait: 0,
-  absence: { tauxMedian: null, editions: [], minimumTotal: 0, effectifSuggere: null },
 };
 
 function typologie(overrides: Partial<TypologieStaffing> = {}): TypologieStaffing {
@@ -195,14 +179,7 @@ describe('StaffingPage', () => {
     staffingHistory: vi.fn(),
   };
 
-  // No earlier edition left a measure, unless a test says otherwise.
-  const realiseApi = {
-    previousEdition: vi.fn((): Promise<PreviousEdition> => Promise.resolve(NO_PREVIOUS_EDITION)),
-  };
-
   beforeEach(() => {
-    realiseApi.previousEdition.mockReset();
-    realiseApi.previousEdition.mockResolvedValue(NO_PREVIOUS_EDITION);
     analysesApi.staffing.mockReset();
     analysesApi.staffing.mockResolvedValue(summary());
     analysesApi.margin.mockReset();
@@ -217,7 +194,6 @@ describe('StaffingPage', () => {
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: AnalysesApi, useValue: analysesApi },
-        { provide: RealiseApi, useValue: realiseApi },
       ],
     });
   });
@@ -724,82 +700,6 @@ describe('StaffingPage', () => {
     });
   });
 
-  /**
-   * The previous edition's measure, beside each game category and for
-   * information only: matched by name, never by id alone; absent, no column
-   * at all.
-   */
-  describe("the previous edition's realised", () => {
-    it('adds a column only when an earlier edition left a measure', async () => {
-      analysesApi.staffing.mockResolvedValue(
-        summary({
-          parCompetence: competence({
-            parTypologie: [
-              typologie({ typologie: 'ESCAPE', manque: 0 }),
-              typologie({ typologie: 'T42', label: 'Quiz', manque: 0 }),
-            ],
-          }),
-        }),
-      );
-      const fixture = TestBed.createComponent(StaffingPage);
-      await fixture.whenStable();
-      fixture.detectChanges();
-      const root = fixture.nativeElement as HTMLElement;
-      expect(root.textContent).not.toContain('Édition précédente');
-
-      realiseApi.previousEdition.mockResolvedValue({
-        ...NO_PREVIOUS_EDITION,
-        available: true,
-        editionId: 'E1',
-        editionNom: 'Année 2025',
-        byTypologie: [
-          { key: 'ESCAPE', label: 'Escape game', counts: counts(20, 5, 90) },
-          // Another edition's id for the same name: read by its name.
-          { key: 'T7', label: 'quiz', counts: counts(10, 0, 0) },
-        ],
-      });
-      const withMeasure = TestBed.createComponent(StaffingPage);
-      await withMeasure.whenStable();
-      withMeasure.detectChanges();
-
-      const cellules = Array.from(
-        (withMeasure.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
-          'td.mat-column-precedente',
-        ),
-      ).map((cellule) => cellule.textContent?.trim() ?? '');
-      expect(cellules).toHaveLength(2);
-      expect(cellules[0]).toMatch(/25\s?%/);
-      expect(cellules[0]).toContain('1,5 h');
-      expect(cellules[1]).toMatch(/0\s?%/);
-    });
-
-    it('never reads a category of last year by its id alone', async () => {
-      analysesApi.staffing.mockResolvedValue(
-        summary({
-          parCompetence: competence({
-            parTypologie: [typologie({ typologie: 'T1', label: 'Stratégie', manque: 0 })],
-          }),
-        }),
-      );
-      realiseApi.previousEdition.mockResolvedValue({
-        ...NO_PREVIOUS_EDITION,
-        available: true,
-        editionId: 'E1',
-        editionNom: 'Année 2025',
-        // Last year's T1 was another category: its counter is no name.
-        byTypologie: [{ key: 'T1', label: 'Escape game', counts: counts(20, 5, 90) }],
-      });
-      const fixture = TestBed.createComponent(StaffingPage);
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      const cellule = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-        'td.mat-column-precedente',
-      );
-      expect(cellule?.textContent?.trim()).toBe('—');
-    });
-  });
-
   describe('the need against the past editions', () => {
     async function render() {
       const fixture = TestBed.createComponent(StaffingPage);
@@ -815,10 +715,9 @@ describe('StaffingPage', () => {
         "pas d'historique",
       );
       expect(root.textContent).not.toContain('moins bien dotée');
-      expect(root.textContent).not.toContain("marge d'absence");
     });
 
-    it('shows the gap, the banner and the absence margin beside the minimum, blocking nothing', async () => {
+    it('shows the gap and the banner, blocking nothing', async () => {
       analysesApi.staffingHistory.mockResolvedValue({
         parTypologie: [
           {
@@ -832,12 +731,6 @@ describe('StaffingPage', () => {
           },
         ],
         typologiesEnRetrait: 1,
-        absence: {
-          tauxMedian: 0.1,
-          editions: ['2024', '2025'],
-          minimumTotal: 45,
-          effectifSuggere: 50,
-        },
       });
       const root = await render();
 
@@ -849,10 +742,6 @@ describe('StaffingPage', () => {
       expect(root.textContent).toContain(
         'Pour information : 1 typologie(s) moins bien dotée(s) que lors des éditions passées',
       );
-      expect(root.textContent).toContain("avec la marge d'absence des éditions passées");
-      expect(
-        root.querySelector('.staffing-stat:nth-child(2) .staffing-stat-value')?.textContent,
-      ).toBe('50');
     });
   });
 
@@ -1101,21 +990,3 @@ describe('StaffingPage', () => {
     });
   });
 });
-
-/** The counters of a previous measure: published seats, absences, lost minutes. */
-function counts(publies: number, absences: number, minutesPerdues: number) {
-  return {
-    publishedSeats: publies,
-    keptSeats: publies,
-    absences,
-    replacements: 0,
-    emptySeats: 0,
-    removedSeats: 0,
-    addedSeats: 0,
-    publishedMinutes: publies * 120,
-    realisedMinutes: publies * 120 - minutesPerdues,
-    lostMinutes: minutesPerdues,
-    absenceRate: publies === 0 ? null : absences / publies,
-    replacementRate: publies === 0 ? null : 0,
-  };
-}

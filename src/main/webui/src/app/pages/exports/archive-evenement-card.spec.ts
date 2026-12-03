@@ -43,16 +43,14 @@ describe('ArchiveEvenementCard', () => {
     };
   }
 
-  it('ticks everything but the heavy individual documents and the review, the manifest always', async () => {
+  it('ticks everything but the heavy individual documents, the manifest always', async () => {
     const { page, racine } = await mount({
       planResolu: true,
       publie: true,
-      bilanDisponible: true,
       resolutionEnCours: false,
     });
 
     expect(page['parties']()).toEqual([
-      'bilan',
       'pdfGlobal',
       'equite',
       'heures',
@@ -60,11 +58,11 @@ describe('ArchiveEvenementCard', () => {
       'scenario',
     ]);
     expect(racine.textContent).toContain('LISEZMOI.txt');
-    expect(racine.querySelectorAll('li[data-part]')).toHaveLength(8);
+    expect(racine.querySelectorAll('li[data-part]')).toHaveLength(7);
 
     await page['telecharger']();
     expect(api.telecharger).toHaveBeenCalledWith(
-      ['bilan', 'pdfGlobal', 'equite', 'heures', 'referentiels', 'scenario'],
+      ['pdfGlobal', 'equite', 'heures', 'referentiels', 'scenario'],
       'livret',
     );
     expect(page['message']()).toContain('téléchargé');
@@ -74,7 +72,6 @@ describe('ArchiveEvenementCard', () => {
     const { page, racine } = await mount({
       planResolu: false,
       publie: false,
-      bilanDisponible: false,
       resolutionEnCours: false,
     });
 
@@ -87,25 +84,10 @@ describe('ArchiveEvenementCard', () => {
     expect(page['parties']()).toEqual(['referentiels', 'scenario']);
   });
 
-  it('greys out the summary until the event is over, with the reason', async () => {
-    const { page, racine } = await mount({
-      planResolu: true,
-      publie: true,
-      bilanDisponible: false,
-      resolutionEnCours: false,
-    });
-
-    const bilan = racine.querySelector('li[data-part="bilan"]')!;
-    expect(bilan.textContent).toContain('événement pas terminé');
-    expect(bilan.querySelector('input')!.disabled).toBe(true);
-    expect(page['parties']()).not.toContain('bilan');
-  });
-
   it('offers the sheet layout once the individual documents are taken, and sends it', async () => {
     const { page } = await mount({
       planResolu: true,
       publie: true,
-      bilanDisponible: true,
       resolutionEnCours: false,
     });
 
@@ -114,7 +96,7 @@ describe('ArchiveEvenementCard', () => {
     await page['telecharger']();
 
     expect(api.telecharger).toHaveBeenCalledWith(
-      ['bilan', 'pdfGlobal', 'equite', 'heures', 'referentiels', 'scenario', 'individuels'],
+      ['pdfGlobal', 'equite', 'heures', 'referentiels', 'scenario', 'individuels'],
       'feuille',
     );
   });
@@ -123,17 +105,9 @@ describe('ArchiveEvenementCard', () => {
     const { page } = await mount({
       planResolu: true,
       publie: true,
-      bilanDisponible: true,
       resolutionEnCours: false,
     });
-    for (const part of [
-      'bilan',
-      'pdfGlobal',
-      'equite',
-      'heures',
-      'referentiels',
-      'scenario',
-    ] as const) {
+    for (const part of ['pdfGlobal', 'equite', 'heures', 'referentiels', 'scenario'] as const) {
       page['basculer'](part, false);
     }
     expect(page['peutTelecharger']()).toBe(false);
@@ -150,7 +124,6 @@ describe('ArchiveEvenementCard', () => {
     const { racine } = await mount({
       planResolu: true,
       publie: false,
-      bilanDisponible: false,
       resolutionEnCours: true,
     });
 

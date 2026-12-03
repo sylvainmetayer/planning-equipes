@@ -35,7 +35,6 @@ describe('ExporterPanel', () => {
       Promise.resolve({
         planResolu: true,
         publie: true,
-        bilanDisponible: true,
         resolutionEnCours: false,
       }),
     ),

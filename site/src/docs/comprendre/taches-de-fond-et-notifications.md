@@ -1,6 +1,6 @@
 # Tâches planifiées, mails, webhooks, journal des actions
 
-Ce qui part de l'application sans qu'une personne clique, et ce qui trace ce que chacun fait : les quatre tâches planifiées, les deux politiques d'échec des mails, les gabarits, les webhooks, l'alerte météo, le réalisé figé, la sauvegarde et le journal des actions. Vous saurez pour chacun ce qui garantit qu'il n'écrit pas deux fois, n'écrit pas à la mauvaise édition, ou ne s'oublie pas en ajoutant une route.
+Ce qui part de l'application sans qu'une personne clique, et ce qui trace ce que chacun fait : les quatre tâches planifiées, les deux politiques d'échec des mails, les gabarits, les webhooks, l'alerte météo, la sauvegarde et le journal des actions. Vous saurez pour chacun ce qui garantit qu'il n'écrit pas deux fois, n'écrit pas à la mauvaise édition, ou ne s'oublie pas en ajoutant une route.
 
 ## Les quatre tâches `@Scheduled`
 
@@ -11,7 +11,7 @@ Ce qui part de l'application sans qu'une personne clique, et ce qui trace ce que
 | `WebhookDeliverer` | `WEBHOOKS_CRON`, chaque minute | Reprend les livraisons de webhooks dont le réessai est échu |
 | `WeatherAlertJob` | `METEO_CRON`, 6 h par défaut | Interroge Open-Meteo pour l'édition active |
 
-Les fuseaux suivent `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` par défaut). Le profil `%test` coupe le planificateur : les tests appellent les services directement. Le réalisé figé n'est plus une tâche ([plus bas](#le-réalisé-figé-à-la-demande)).
+Les fuseaux suivent `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` par défaut). Le profil `%test` coupe le planificateur : les tests appellent les services directement.
 
 ## Les envois de nuit
 
@@ -72,14 +72,6 @@ Les corps portent des comptes et des identifiants, jamais une personne (`Webhook
 
 Les réglages (`parametres_meteo`) suivent l'édition : exportés, recopiés par une duplication éteints. L'état (`meteo_etat`) reste celui de la machine. `METEO_URL` est un choix de l'exploitant, la garde SSRF des webhooks ne s'y applique pas.
 
-## Le réalisé figé, à la demande
-
-Aucune tâche ne mesure le réalisé ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md), qui remplace [0070](repo:docs/decisions/0070-un-troisieme-job-planifie-fige-le-realise.md)). `RealisedVsPlannedService` répond à la demande ; à la première lecture faite une fois le dernier créneau de l'édition terminé, et quelque chose de publié, il écrit dans `kpi_realise` la mesure par typologie et pour l'événement : des comptes, aucune personne.
-
-Cette écriture est un cache qui n'écrit qu'une fois : une édition qui a ses lignes est laissée telle quelle (`ON CONFLICT DO NOTHING` derrière la vérification), si bien que `fige_le` est la première lecture après l'événement. Un passé figé désactivé n'est pas mis en cache et le dit dans le journal ; une écriture qui échoue ne fait jamais échouer la lecture ; refiger est un `DELETE` SQL de l'exploitant sur les lignes de l'édition, jamais une route. La table, sans clé étrangère, garde les noms de l'édition et des typologies : la mesure survit à la suppression de l'édition.
-
-La mesure vient de `RealisedVsPlannedAnalyzer`, au-dessus de `ChangementsJourneeService.compareSeats` (jamais une comparaison à part). Chaque journée écoulée, dont le dernier créneau est terminé, est comparée à la publication en vigueur au début de son premier créneau. Une publication qui sert de référence à une journée écoulée refuse la suppression (`PlanSnapshotService.delete`).
-
 ## La sauvegarde, seul endroit qui écrit sur le disque
 
 `BackupService` sauvegarde la base chaque nuit par un vrai `pg_dump` dans `BACKUP_DIR` et ne garde que les `BACKUP_RETENTION` copies les plus récentes (10 par défaut). Trois choix structurent le paquet ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)), et aucun n'est un oubli :
@@ -96,7 +88,7 @@ Tracer chaque action se heurte au fait qu'il n'existe aucun point de passage uni
 
 - `api/JournalActionFilter`, un filtre de réponse non lié (comme `EditionHeaderFilter`). Il voit toutes les routes et écrit le statut sur lequel l'action s'est terminée : un refus est un fait qu'on cherche plus souvent qu'un succès ;
 - `mcp/JournalOutilInterceptor`, lié à `@Journalise`, une annotation à lui. Les classes qui agissent entre éditions (`EditionMcpTools`, `SauvegardeMcpTools`) ne portent légitimement pas `@EditionCiblee` : la réutiliser avait laissé six outils d'écriture sans interception ;
-- `JournalActionService.recordSystemAction`, que les tâches système appellent quand un fait s'est réellement produit : envoi de nuit parti, alerte météo levée, vérification du besoin terminée, réalisé figé.
+- `JournalActionService.recordSystemAction`, que les tâches système appellent quand un fait s'est réellement produit : envoi de nuit parti, alerte météo levée, vérification du besoin terminée.
 
 Ce qui tient la promesse n'est donc pas la discipline au point d'appel, mais `service/journal/CatalogueActions`, l'inventaire métier des actions (comme `ConstraintCatalog` pour les règles), et le test qui le lit. Un stand créé depuis un écran et un stand créé par un assistant écrivent la même ligne. `JournalCoverageStructurelleTest` échoue sur :
 

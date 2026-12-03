@@ -4,7 +4,6 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.IdGenerator;
-import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
 import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.solve.SolverJobService;
@@ -28,8 +27,6 @@ public class EditionService {
 
     private final EditionRepository repository;
 
-    private final RealisedVsPlannedService realised;
-
     private final EditionContext editionContext;
 
     private final IdGenerator ids;
@@ -51,12 +48,10 @@ public class EditionService {
             IdGenerator ids,
             SolverJobService solverJobs,
             StaffingVerificationService staffingChecks,
-            RealisedVsPlannedService realised,
             CompteService comptes,
             ApiKeyService apiKeys) {
         this.apiKeys = apiKeys;
         this.comptes = comptes;
-        this.realised = realised;
         this.solverJobs = solverJobs;
         this.staffingChecks = staffingChecks;
         this.repository = repository;
@@ -167,12 +162,6 @@ public class EditionService {
             throw new BusinessError.Invalid("Impossible de supprimer l'édition courante — basculez ailleurs d'abord");
         }
         refuseIfComputing(id);
-        // Best effort: a finished, published edition leaves its measure behind (ADR 0092).
-        try {
-            editionContext.executeIn(id, (Runnable) realised::report);
-        } catch (RuntimeException e) {
-            LOG.errorf(e, "The realised measure of edition %s could not be cached before its deletion", id);
-        }
         repository.delete(id);
         // The rights scoped to it name an edition that is gone: withdrawn, dated, kept.
         comptes.withdrawForEdition(id);
