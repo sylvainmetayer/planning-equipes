@@ -13,6 +13,10 @@
 # coupure méridienne, matrice de compétences irrégulière — et c'est là que la
 # convergence a historiquement cassé sans qu'aucun scénario fabriqué ne le
 # voie. Il pèse l'essentiel de la durée du job.
+# PlanningServiceScenarioPublishedRunCapTest résout la fixture canicule, la
+# publie, puis la résout de nouveau depuis le plan en place sous la règle dure
+# des jours d'affilée resserrée à six : le plan publié ne pèse jamais plus
+# qu'une règle dure, au moteur direct.
 #
 # Ils sont pourtant le seul filet contre une régression de convergence, et
 # rien ne les déclenchait : un réglage du solveur pouvait partir en production
@@ -152,7 +156,7 @@ jobs:
       - name: Run the large-scenario tests
         run: >-
           ./mvnw -B --no-transfer-progress test -Pscenario-tests
-          -Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,ScenarioLadderLargeTest,ScenarioPlacementDurationTest,ConsigneScenarioFestivalHivernalTest,HandSearchDifferentialTest#scoresEveryRuleLikeTheConstraintProviderOnAFullSizeGrid,SolveEnginesPerimetersTest#theDirectEngineHonoursAPerimeterOnAFullSizeGrid'
+          -Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,PlanningServiceScenarioPublishedRunCapTest,ScenarioLadderLargeTest,ScenarioPlacementDurationTest,ConsigneScenarioFestivalHivernalTest,HandSearchDifferentialTest#scoresEveryRuleLikeTheConstraintProviderOnAFullSizeGrid,SolveEnginesPerimetersTest#theDirectEngineHonoursAPerimeterOnAFullSizeGrid'
 
       - name: Upload test reports
         if: always()
