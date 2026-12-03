@@ -137,12 +137,6 @@ public class SlidingWindowCounter {
         return new RateLimitVerdict(false, Math.max(restant, 1));
     }
 
-    /** Gives back one use of {@code key}, the one a caller consumed and then did not need. */
-    public void giveBack(String key) {
-        byKey.computeIfPresent(
-                key, (ignore, current) -> new Window(Math.max(0, current.uses() - 1), current.debut(), current.seen()));
-    }
-
     /** The run of uses with no follow-up stops there. */
     public void forget(String key) {
         byKey.remove(key);

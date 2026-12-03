@@ -281,12 +281,6 @@ public class ParametresService {
         }
     }
 
-    /** The weight the next solve gives {@code nom} in this edition: its own, else the deployment's. */
-    public int effectiveWeight(String nom) {
-        Integer propre = repository.getConstraintWeights().get(nom);
-        return propre != null ? propre : configuredWeight(nom);
-    }
-
     /** Whether the next solve enforces {@code nom} in this edition: its own choice, else the catalogue's. */
     public boolean effectiveActive(String nom) {
         Boolean propre = repository.getEtatsContraintes().get(nom);
