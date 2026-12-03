@@ -1,7 +1,7 @@
 # Périmètre de l'application
 
-Ce que Planning Équipes fait, ce qu'il ne fait pas, et ce qui en sort à la
-6.0. À lire avant de proposer une fonctionnalité : une idée hors périmètre
+Ce que Planning Équipes fait, ce qu'il ne fait pas, et ce que la 6.0 en a
+retiré. À lire avant de proposer une fonctionnalité : une idée hors périmètre
 se renvoie vers un outil qui existe déjà, elle ne se construit pas ici.
 
 ## Pour qui, et jusqu'où
@@ -31,7 +31,7 @@ Quatre statuts. **Cœur** : dans le fil qui va de la préparation au jour J.
 **Accessoire** : utile, mais hors de ce fil ; on ne le fait pas grandir sans
 raison. **Gelé** : gardé tel quel, corrigé s'il casse, jamais étendu.
 **Socle** : ce qu'il faut pour héberger l'application et l'ouvrir à plusieurs
-personnes. Ce qui part est listé plus bas.
+personnes. Ce qui est parti est listé plus bas.
 
 | Bloc | Ce qu'il couvre | Statut |
 | --- | --- | --- |
@@ -78,15 +78,15 @@ qui est hors périmètre, et ne fait donc pas précédent pour elle.
 - **Canaux** : l'application joint les animateurs par e-mail et par
   notification push, rien d'autre.
 
-## Retraits décidés pour la 6.0
+## Retirés en 6.0
 
-Ces quatre fonctionnalités partent à la 6.0, sans version d'annonce : les notes
-de version et le guide de passage le disent. Tout le reste a été passé en revue
-le 3 décembre 2026 et reste.
+Ces quatre fonctionnalités sont parties à la 6.0, sans version d'annonce ; le
+guide « Passer de la 5.x à la 6.0 » dit ce qu'un exploitant doit faire. Ne pas
+les reproposer. Tout le reste a été passé en revue le 3 décembre 2026 et reste.
 
-| Fonctionnalité | Ce qui part | Ce qui reste |
+| Fonctionnalité | Ce qui est parti | Ce qui reste |
 | --- | --- | --- |
-| Message à l'équipe | L'écran et l'outil de l'assistant IA : un e-mail libre à l'équipe est de la messagerie, hors périmètre | Les e-mails automatiques (planning, rappels, relances) ; l'organisateur écrit à son équipe par sa propre messagerie |
-| Réalisé contre prévu | La comparaison entre le planning publié et ce qui s'est tenu, à l'écran, dans la mesure conservée et dans l'archive | L'écran Mesures d'édition, avec les indicateurs des calculs |
-| Comparer deux éditions | L'écran qui met deux éditions côte à côte | Comparer deux versions du plan d'une même édition |
-| Choix de l'ancien moteur de calcul | La possibilité de calculer avec Timefold à la place du moteur direct | Timefold comme arbitre qui revérifie chaque plan |
+| Message à l'équipe | L'onglet d'envoi, ses routes, les deux outils de l'assistant IA et les messages déjà envoyés : un e-mail libre à l'équipe est de la messagerie, hors périmètre | Les e-mails automatiques (planning, rappels, relances) ; l'organisateur écrit à son équipe par sa propre messagerie |
+| Réalisé contre prévu | La comparaison entre le planning publié et ce qui s'est tenu, les mesures conservées, et ce qui s'en nourrissait : le bilan de l'archive, la marge d'absence proposée dans le besoin, le taux prérempli de la simulation de désistements | L'écran Mesures d'édition, avec les indicateurs des calculs ; le reste de l'archive |
+| Comparer deux éditions | L'écran qui mettait deux éditions côte à côte, ses routes et son outil | Comparer deux versions du plan, y compris d'une édition à l'autre |
+| Choix de l'ancien moteur de calcul | La possibilité de calculer avec Timefold à la place du moteur direct, et avec elle la résolution en deux étapes d'un plan publié | Timefold comme arbitre qui revérifie chaque plan, et les résolutions jusqu'à la faisabilité |

@@ -7,7 +7,7 @@
   "sections": [
     {
       "h2": "Plusieurs événements par an",
-      "texte": "Chaque événement est une **édition**, cloisonnée des autres. La suivante se crée en copiant la précédente, avec ou sans les personnes : les stands, les horaires et les paramètres sont repris, il reste à ajuster les dates et les effectifs. Une seule édition est active à la fois : elle seule publie, écrit aux équipes et ouvre leur espace, ce qui permet de préparer le prochain événement sans risque pour celui en cours. Deux éditions se comparent, l'an dernier et cette année. Le geste est décrit dans [enchaîner les éditions](/docs/regles/enchainer-les-editions/)."
+      "texte": "Chaque événement est une **édition**, cloisonnée des autres. La suivante se crée en copiant la précédente, avec ou sans les personnes : les stands, les horaires et les paramètres sont repris, il reste à ajuster les dates et les effectifs. Une seule édition est active à la fois : elle seule publie, écrit aux équipes et ouvre leur espace, ce qui permet de préparer le prochain événement sans risque pour celui en cours. Les versions du plan se comparent d'une année sur l'autre. Le geste est décrit dans [enchaîner les éditions](/docs/regles/enchainer-les-editions/)."
     },
     {
       "h2": "Des comptes par rôle",
@@ -48,7 +48,7 @@
     "sections": [
       {
         "h2": "Several events a year",
-        "texte": "Each event is an **edition**, walled off from the others. The next one is created by copying the previous one, with or without the people: stands, hours and settings carry over, and you only adjust dates and headcounts. Only one edition is active at a time: it alone publishes, writes to the teams and opens their space, so you can prepare the next event without risk to the current one. Two editions can be compared, last year and this year. The steps are in [chaining editions](/en/docs/rules/chain-editions/)."
+        "texte": "Each event is an **edition**, walled off from the others. The next one is created by copying the previous one, with or without the people: stands, hours and settings carry over, and you only adjust dates and headcounts. Only one edition is active at a time: it alone publishes, writes to the teams and opens their space, so you can prepare the next event without risk to the current one. Versions of the plan can be compared from one year to the next. The steps are in [chaining editions](/en/docs/rules/chain-editions/)."
       },
       {
         "h2": "Accounts by role",
