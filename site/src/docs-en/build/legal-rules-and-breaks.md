@@ -65,6 +65,10 @@ The break report lists the due break, the largest free gap and what is missing, 
 
 It **does not apply**: the organisation confirmed it does not fall under it; everything the code cites is the Labour Code alone. This is a **declared fact, not a legal verification**. If it applied, art. 5.3 would impose a 45-minute break on every day (the 30 minutes kept are under that floor) and cap the span at 12 h, and art. 5.2 would give two consecutive rest days to every employee, which would forbid twelve days in a row. One reservation remains to be lifted: a Légifrance page rendered these articles "not in force" whereas the 2024 consolidated texts carry them "in force, extended".
 
+## Authorisations of under-16s: tracked, never imposed on the solver
+
+Employing a person under 16 during the school holidays requires the labour inspectorate's authorisation ([L4153-3], [D4153-5]), deemed granted without a reasoned refusal within eight clear days ([R4153-6]), and the written agreement of the legal representative ([D4153-5]). The application does not impose them: **no solver rule, and no solve refused**. For each staff member under 16 on the first day of the edition (the first timeslot; someone turning 16 during the event stays tracked) it follows the state of these two authorisations: to request (the default), requested (with its date), received (with its date) or not applicable (a volunteer: the inspectorate's authorisation is only owed for an employee, which the application does not know). An authorisation to request or requested is *missing*; it feeds the line of the "Ready for the event" card (every tracked staff member of the active edition) and the Minors section of the compliance report (screen, CSV and PDF), which only counts those with a seat in the published plan. The document itself is never kept, and the medical visit ([R4624-18]) and a volunteer's parental consent are not tracked. The continuous-rest condition of the school holidays ([D4153-2]) remains to be checked outside the application.
+
 ## Deliberately out of scope
 
 **Average weekly duration of 44 h over 12 weeks ([L3121-22]).** An event covers a few ISO weeks at most: the solver knows neither the previous weeks nor the following ones. This is a structural limit. The check belongs to the HR department, from the weekly total that Planning by person exposes.
@@ -75,11 +79,11 @@ It **does not apply**: the organisation confirmed it does not fall under it; eve
 |---|---|
 | Overtime, annual quota ([L3121-30]) | The schedule produced is the basis of the count, not the count |
 | Nature of unavailabilities | `joursIndisponibles` is an untyped `Set<LocalDate>`: it is impossible to tell a statutory rest, paid leave and a convenience apart |
-| Inspectorate authorisation for under-16s ([L4153-3], [D4153-2]) | Administrative data absent from the model, to be checked manually |
 | Sector derogation for public holidays ([R3164-2]) | Not investigated; the most protective default applies |
 | Sunday rest of minors ([L3132-3], [L3164-3] to [L3164-5], [R3164-1]) | The derogations of L3132-4 and L3132-8 do not apply to under-18s, and only apprentices in twelve listed sectors may work on Sunday. The organiser's sector and each staff member's status are facts the repository does not contain: a minor placed on a Sunday is accepted, to be checked manually |
 
 [D4153-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-2
+[D4153-5]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=D4153-5
 [L3121-16]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-16
 [L3121-22]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-22
 [L3121-30]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L3121-30
@@ -96,3 +100,5 @@ It **does not apply**: the organisation confirmed it does not fall under it; eve
 [L4153-3]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=L4153-3
 [R3164-1]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R3164-1
 [R3164-2]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R3164-2
+[R4153-6]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R4153-6
+[R4624-18]: https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=NUM_ARTICLE&query=R4624-18

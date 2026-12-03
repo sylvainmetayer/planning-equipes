@@ -144,6 +144,17 @@ Cela reste une donnée personnelle : la table de correspondance, gardée dans la
 
 Le rapport de l'inspection du travail (onglet *Conformité* du Diagnostic) liste, par nom, les heures, les plafonds applicables, les écarts aux règles légales et le statut de mineur de chaque personne planifiée, sans date de naissance, adresse ni coordonnées. Il n'est lisible que des administrateurs et des comptes titulaires d'un droit `RH` sur l'édition ; **chaque consultation et chaque export est écrit dans le journal des actions** (`CONFORMITE_CONSULTEE`, `EXPORT_CONFORMITE_PDF`, `EXPORT_CONFORMITE_CSV`), à la purge de ce journal. Le PDF et le CSV téléchargés relèvent de la conservation de l'organisation qui les produit ; le MCP ne les expose jamais.
 
+## Les autorisations des moins de 16 ans : un état, jamais le document
+
+Pour un animateur de moins de 16 ans le premier jour de l'édition, l'application note où en sont deux démarches : l'autorisation de l'inspection du travail et l'accord écrit du représentant légal. Elle ne conserve que l'état (à demander, demandée, reçue, sans objet) et sa date ; **jamais le document**.
+
+| Question | Réponse |
+| --- | --- |
+| Où ça vit | Table `animateur_autorisation`, à part de la fiche (même raison que les contacts : la fiche est lue par le scénario, les exports et le MCP) |
+| Qui lit | L'organisateur et les administrateurs, sur la fiche ; le droit `RH` n'en lit que les lignes manquantes, dans le rapport de conformité ; jamais le compte en lecture seule |
+| Journal | Chaque modification (`AUTORISATION_MINEUR_MODIFIEE`) : l'identifiant de la fiche, jamais une valeur |
+| Conservation | La fiche supprimée emporte ses autorisations (cascade), comme la purge de l'édition. Une duplication d'édition, l'export SQL de l'outillage de test et le scénario YAML ne les emportent pas |
+
 ## Le contact d'urgence et le représentant légal : un tiers, une table à part
 
 Un animateur (ou son représentant légal) peut déposer le nom et le téléphone de la personne à prévenir en cas de malaise et, pour un mineur, de son représentant légal. Ce sont des **données d'un tiers qui n'a rien demandé** : la politique de confidentialité l'annonce, avec sa finalité (la sécurité des personnes pendant l'événement).

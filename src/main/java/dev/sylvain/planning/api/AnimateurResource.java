@@ -16,6 +16,8 @@ import dev.sylvain.planning.service.referentiel.GrilleCompetences;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.ReferenceUsage;
 import dev.sylvain.planning.service.referentiel.WrittenAnimateur;
+import dev.sylvain.planning.service.rh.AutorisationsMineur;
+import dev.sylvain.planning.service.rh.AutorisationsMineurService;
 import dev.sylvain.planning.service.rh.ContactsAnimateur;
 import dev.sylvain.planning.service.rh.RhService;
 import dev.sylvain.planning.service.solve.PlanningService;
@@ -65,6 +67,8 @@ public class AnimateurResource {
 
     private final RhService rh;
 
+    private final AutorisationsMineurService authorisations;
+
     private final SecurityIdentity identity;
 
     @Inject
@@ -78,6 +82,7 @@ public class AnimateurResource {
             DayOffService dayOffService,
             PlanningService planningService,
             RhService rh,
+            AutorisationsMineurService authorisations,
             SecurityIdentity identity) {
         this.referenceDataService = referenceDataService;
         this.confirmationService = confirmationService;
@@ -88,6 +93,7 @@ public class AnimateurResource {
         this.dayOffService = dayOffService;
         this.planningService = planningService;
         this.rh = rh;
+        this.authorisations = authorisations;
         this.identity = identity;
     }
 
@@ -121,6 +127,30 @@ public class AnimateurResource {
     @NotForLecteur
     public ContactsAnimateur contacts(@PathParam("id") String id) {
         return rh.emergencyContacts(id, identity.hasRole("admin"));
+    }
+
+    /**
+     * Where the authorisations of an animateur under 16 on the first day of the event stand (L4153-3, D4153-5):
+     * the state and its date, never the document. Closed to a lecteur, like the birth date it is read from.
+     */
+    @GET
+    @Path("/{id}/autorisations")
+    @NotForLecteur
+    public AutorisationsMineur authorisations(@PathParam("id") String id) {
+        return authorisations.of(id);
+    }
+
+    /**
+     * Writes one authorisation of that follow-up: the state asked for and, for « demandée » and « reçue », its
+     * date. The follow-up asks nothing of the solver and never refuses a solve, so no solve in progress refuses it.
+     */
+    @PUT
+    @Path("/{id}/autorisations/{type}")
+    public AutorisationsMineur.Autorisation saveAuthorisation(
+            @PathParam("id") String id,
+            @PathParam("type") AutorisationsMineur.Type type,
+            AutorisationsMineurService.Demande demande) {
+        return authorisations.save(id, type, demande);
     }
 
     /**

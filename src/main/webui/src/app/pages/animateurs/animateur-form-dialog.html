@@ -60,14 +60,24 @@
 @if (moinsDe16Ans()) {
   <p class="form-warning" i18n="@@animateurs.warning.moinsDe16Ans">
     Cet animateur a moins de 16 ans. Le planning appliquera automatiquement les règles renforcées (7 h par jour,
-    35 h par semaine, nuit dès 20 h, 14 h de repos quotidien), mais deux obligations restent à vérifier hors de
-    l'application : l'autorisation de l'inspection du travail (art. <a class="legal-article-link" [href]="articleAutorisationInspection" target="_blank" rel="noopener">L4153-3</a> et <a class="legal-article-link" [href]="articleReposVacancesScolaires" target="_blank" rel="noopener">D4153-2</a>) et le repos continu au moins
-    égal à la moitié de la durée des vacances scolaires (art. <a class="legal-article-link" [href]="articleReposVacancesScolaires" target="_blank" rel="noopener">D4153-2</a>).
+    35 h par semaine, nuit dès 20 h, 14 h de repos quotidien). Le repos continu au moins égal à la moitié de la
+    durée des vacances scolaires
+    (art. <a class="legal-article-link" [href]="articleReposVacancesScolaires" target="_blank" rel="noopener">D4153-2</a>)
+    reste à vérifier hors de l'application.
   </p>
+  @if (!editingId() && editionDays().length > 0) {
+    <p class="form-warning" i18n="@@animateurs.warning.autorisationsApres">
+      Les autorisations à obtenir (inspection du travail, représentant légal) se suivront ici une fois la fiche enregistrée.
+    </p>
+  }
 }
 <mat-checkbox name="manager" [disabled]="editingLocked()"
               [ngModel]="draft().manager" (ngModelChange)="patch({ manager: $event })"
               i18n="@@animateurs.field.manager">Manager</mat-checkbox>
+
+@if (editingId(); as autorisationsId) {
+  <app-animateur-autorisations [animateurId]="autorisationsId" />
+}
 
 <div class="span-2 subform">
   <div class="subform-header">

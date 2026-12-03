@@ -120,7 +120,8 @@ public class Animateur {
      * <p>Two further requirements for under-16s are <b>outside what the solver
      * can check</b> and stay a manual, documented responsibility: the labour
      * inspectorate authorisation required to employ them during school
-     * holidays (art. L4153-3, D4153-2) and the "continuous rest of at least
+     * holidays (art. L4153-3, D4153-5; followed, never enforced, by
+     * {@code AutorisationsMineurService}) and the "continuous rest of at least
      * half the total holiday period" condition of art. D4153-2.</p>
      *
      * <p>Like {@link #isMineurOn}, always derived from

@@ -15,6 +15,7 @@ AffichageMuralResource#qrCode POST /affichage-mural/qr-code
 AffichageMuralResource#revoke DELETE /affichage-mural/{id}
 AlerteResource#alertes GET /alertes
 AnimateurResource#analyseCsvAnimateurs POST /animateurs/import-csv/analyse
+AnimateurResource#authorisations GET /animateurs/{id}/autorisations
 AnimateurResource#cancelDayOff DELETE /animateurs/{id}/jours-indisponibles/{date}
 AnimateurResource#confirmations GET /animateurs/confirmations
 AnimateurResource#contacts GET /animateurs/{id}/contacts
@@ -30,6 +31,7 @@ AnimateurResource#profile GET /animateurs/{id}/fiche
 AnimateurResource#recordListExport POST /animateurs/export-liste
 AnimateurResource#regenerateAnimateurToken POST /animateurs/{id}/token
 AnimateurResource#relancer POST /animateurs/relances
+AnimateurResource#saveAuthorisation PUT /animateurs/{id}/autorisations/{type}
 AnimateurResource#saveCompetencesGrid PUT /animateurs/competences/grille
 AnimateurResource#syntheseConfirmations GET /animateurs/confirmations/synthese
 AnimateurResource#updateAnimateur PUT /animateurs/{id}

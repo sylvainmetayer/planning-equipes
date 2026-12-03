@@ -13,6 +13,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiError } from '../../core/api.service';
 import { RhApi } from '../../core/api/rh-api';
+import { libelleEtatAutorisation, libelleTypeAutorisation } from '../../core/autorisation-labels';
 import { errorMessage } from '../../core/error-message';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
@@ -57,6 +58,8 @@ export class ConformiteRapport {
       : '',
   );
 
+  protected readonly typeLabel = libelleTypeAutorisation;
+  protected readonly etatLabel = libelleEtatAutorisation;
   protected readonly hoursLabel = hoursLabel;
   protected readonly minorsOf = minorsOf;
   protected readonly hasFindings = hasFindings;

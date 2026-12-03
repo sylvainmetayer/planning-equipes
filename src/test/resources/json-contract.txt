@@ -904,6 +904,11 @@ service.analyse.RapportConformite$Breach.regle
 service.analyse.RapportConformite$Breach.texte
 service.analyse.RapportConformite$MinorWithoutRepresentative.animateurId
 service.analyse.RapportConformite$MinorWithoutRepresentative.nom
+service.analyse.RapportConformite$MissingAuthorisation.animateurId
+service.analyse.RapportConformite$MissingAuthorisation.date
+service.analyse.RapportConformite$MissingAuthorisation.etat
+service.analyse.RapportConformite$MissingAuthorisation.nom
+service.analyse.RapportConformite$MissingAuthorisation.type
 service.analyse.RapportConformite$Personne.animateurId
 service.analyse.RapportConformite$Personne.ecartsDetail
 service.analyse.RapportConformite$Personne.heuresDimanche
@@ -933,6 +938,7 @@ service.analyse.RapportConformite$Synthese.heuresTravail
 service.analyse.RapportConformite$Synthese.mineurs
 service.analyse.RapportConformite$Synthese.personnes
 service.analyse.RapportConformite$Synthese.semainesEnDepassement
+service.analyse.RapportConformite.autorisationsManquantes
 service.analyse.RapportConformite.editionId
 service.analyse.RapportConformite.editionNom
 service.analyse.RapportConformite.genereLe
@@ -2399,6 +2405,15 @@ service.rgpd.PersonRequestService$PreviewLine.suppression
 service.rgpd.PersonRequestService$PreviewLine.table
 service.rgpd.PersonRequestService$PreviewNote.code
 service.rgpd.PersonRequestService$PreviewNote.portee
+service.rh.AutorisationsMineur$Autorisation.date
+service.rh.AutorisationsMineur$Autorisation.etat
+service.rh.AutorisationsMineur$Autorisation.modifieLe
+service.rh.AutorisationsMineur$Autorisation.type
+service.rh.AutorisationsMineur.autorisations
+service.rh.AutorisationsMineur.concerne
+service.rh.AutorisationsMineurService$Demande.date
+service.rh.AutorisationsMineurService$Demande.etat
+service.rh.AutorisationsMineurService$Demande.modifieLe
 service.rh.ContactsAnimateur.modifieLe
 service.rh.ContactsAnimateur.representantNom
 service.rh.ContactsAnimateur.representantTelephone

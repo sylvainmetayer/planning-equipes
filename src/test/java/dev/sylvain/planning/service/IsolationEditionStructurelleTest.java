@@ -93,6 +93,7 @@ class IsolationEditionStructurelleTest {
             "animateur_souhait",
             "animateur_jour_indispo",
             "animateur_contact",
+            "animateur_autorisation",
             "stand_indisponibilite",
             "stand_ouverture",
             "stand_horaire",

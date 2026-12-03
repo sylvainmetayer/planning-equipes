@@ -23,6 +23,7 @@ dev/sylvain/planning/api/AnimateurResourceTest.java
 dev/sylvain/planning/api/ApiKeyResourceTest.java
 dev/sylvain/planning/api/ArchiveEvenementResourceTest.java
 dev/sylvain/planning/api/AuthentificationAdminTest.java
+dev/sylvain/planning/api/AutorisationsMineurResourceTest.java
 dev/sylvain/planning/api/AvertissementsEcritureTest.java
 dev/sylvain/planning/api/BrandingConfigureeResourceTest.java
 dev/sylvain/planning/api/BrandingResourceTest.java

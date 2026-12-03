@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.referentiel.CsvFormulaGuard;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,11 +36,16 @@ public final class RapportConformiteCsv {
         for (String semaine : rapport.semaines()) {
             csv.append(';').append(semaine);
         }
-        csv.append(";total (h);plafond hebdomadaire (h);semaines au-dessus du plafond;dimanche (h);jours feries (h);"
-                + "nuit apres 22h (h);repos quotidien minimal observe (h);detail des ecarts;representant legal\n");
+        csv.append(
+                ";total (h);plafond hebdomadaire (h);semaines au-dessus du plafond;dimanche (h);jours feries (h);"
+                        + "nuit apres 22h (h);repos quotidien minimal observe (h);detail des ecarts;representant legal;autorisations manquantes\n");
         Set<String> manquants = rapport.mineursSansRepresentant().stream()
                 .map(RapportConformite.MinorWithoutRepresentative::animateurId)
                 .collect(Collectors.toSet());
+        Map<String, String> autorisations = rapport.autorisationsManquantes().stream()
+                .collect(Collectors.groupingBy(
+                        RapportConformite.MissingAuthorisation::animateurId,
+                        Collectors.mapping(RapportConformite.MissingAuthorisation::label, Collectors.joining(" | "))));
         for (Personne p : rapport.personnes()) {
             csv.append(CsvFormulaGuard.cell(p.nom())).append(';').append(p.mineur() ? "oui" : "non");
             for (String semaine : rapport.semaines()) {
@@ -65,6 +71,8 @@ public final class RapportConformiteCsv {
                             .collect(Collectors.joining(" | "))))
                     .append(';')
                     .append(!p.mineur() ? "" : manquants.contains(p.animateurId()) ? "non renseigne" : "renseigne")
+                    .append(';')
+                    .append(CsvFormulaGuard.cell(autorisations.getOrDefault(p.animateurId(), "")))
                     .append('\n');
         }
         return csv.toString();
