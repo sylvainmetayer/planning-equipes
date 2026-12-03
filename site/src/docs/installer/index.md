@@ -30,6 +30,7 @@ docs:
   - publier-une-version
   - passer-a-la-4-0
   - passer-a-la-5-0
+  - passer-a-la-6-0
   - conservation-des-donnees
   - rgpd
   - rgpd-limites-a-consigner
@@ -75,6 +76,7 @@ Vous hébergez Planning Équipes pour un organisateur, ou pour vous-même : une 
 - [Publier une version et patcher la précédente](publier-une-version.md), pour qui fabrique l'image.
 - [Passer de la 3.x à la 4.0](passer-a-la-4-0.md) : ce que la 4.0 casse et ce que vous faites en montant.
 - [Passer de la 4.x à la 5.0](passer-a-la-5-0.md) : ce que la 5.0 retire et ce que vous faites avant de monter.
+- [Passer de la 5.x à la 6.0](passer-a-la-6-0.md) : les quatre fonctionnalités que la 6.0 retire et ce que vous faites avant de monter.
 
 ## Je dois tenir mes obligations
 
