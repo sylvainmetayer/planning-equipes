@@ -16,7 +16,6 @@ function view(): EspaceAnimateurView {
     dernierEnvoi: null,
     representantLegalAttendu: false,
     mailAnnonce: null,
-    motOrganisation: null,
     animateurId: 'A1',
     prenom: 'Alice',
     nom: 'Martin',

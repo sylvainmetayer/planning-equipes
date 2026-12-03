@@ -60,8 +60,6 @@ JourJResource#etat GET /jour-j
 JoursFeriesResource#list GET /jours-feries
 MargeResource#analyze GET /marge
 MargeResource#tension GET /marge/tension
-MessageEquipeResource#history GET /messages-equipe
-MessageEquipeResource#preview GET /messages-equipe/destinataires
 MesuresEditionResource#detail GET /mesures-edition/realise/detail
 MesuresEditionResource#listIndicators GET /mesures-edition/indicateurs
 MesuresEditionResource#previousEdition GET /mesures-edition/realise/precedente

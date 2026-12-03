@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.sylvain.planning.service.edition.RequiresActiveEdition;
 import dev.sylvain.planning.service.espace.DeclarationDisponibiliteRepository;
 import dev.sylvain.planning.service.espace.DeclarationDisponibiliteService;
-import dev.sylvain.planning.service.message.MessageEquipeService;
 import dev.sylvain.planning.service.publication.MailService;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.publication.PlanningDeliveryService;
@@ -57,8 +56,6 @@ class ActiveEditionEmissionStructuralTest {
             List.of(method(PlanningDeliveryService.class, "sendToOneAnimateur", String.class)),
             "envoyer_relance_animateurs",
             List.of(method(RelanceManuelleService.class, "relancer", List.class)),
-            "envoyer_message_equipe",
-            List.of(method(MessageEquipeService.class, "send", MessageEquipeService.DemandeMessage.class)),
             "modifier_collecte_disponibilites",
             List.of(method(
                     DeclarationDisponibiliteService.class,

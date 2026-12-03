@@ -64,7 +64,7 @@ The refusal of a frozen write sits on the services: `modifier_stand` changing a 
 
 ## Flagging an outgoing e-mail
 
-Five tools send mail and are the only ones announcing `openWorldHint = true`: `publier_planning` (the whole list), `envoyer_planning_animateur` (one person), `envoyer_relance_animateurs` (the named silent ones), `envoyer_message_equipe` (a free message to a scope, after `previsualiser_message_equipe` whose count it confirms) and `modifier_collecte_disponibilites` when it notifies staff members. Each has its own verb: a send is never a `mode` of another tool, so a forgotten argument cannot write to the whole team. They are refused on an inactive edition (`409 EDITION_INACTIVE`), and `ActiveEditionEmissionStructuralTest` fails on an outgoing tool neither guarded nor argued.
+Four tools send mail and are the only ones announcing `openWorldHint = true`: `publier_planning` (the whole list), `envoyer_planning_animateur` (one person), `envoyer_relance_animateurs` (the named silent ones), and `modifier_collecte_disponibilites` when it notifies staff members. Each has its own verb: a send is never a `mode` of another tool, so a forgotten argument cannot write to the whole team. They are refused on an inactive edition (`409 EDITION_INACTIVE`), and `ActiveEditionEmissionStructuralTest` fails on an outgoing tool neither guarded nor argued.
 
 `publier_planning` first captures the published snapshot, then writes to people: a send failing midway leaves a coherent published plan and the trace of who was missed (`consulter_publication`, `destinataires` view, by id). `envoyer_relance_animateurs` follows the night reminder's rule: **one reminder per person and per publication**.
 

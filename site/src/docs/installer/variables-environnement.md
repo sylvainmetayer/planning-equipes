@@ -102,9 +102,6 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `CONNEXION_DUREE_BLOCAGE` | `PT15M` | Durée du verrouillage, depuis le dernier échec |
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Codes d'accès non utilisés tolérés par animateur avant refus |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Fenêtre sur laquelle ce plafond se compte |
-| `MESSAGE_EQUIPE_MAX_DESTINATAIRES` | `500` | Personnes qu'un seul message de l'organisation à l'équipe peut atteindre |
-| `MESSAGE_EQUIPE_MAX_ENVOIS` | `6` | Messages de l'organisation qu'une édition peut envoyer sur la fenêtre |
-| `MESSAGE_EQUIPE_FENETRE` | `PT1H` | Fenêtre de ce plafond |
 | `ESPACE_DECLARATION_MAX_ENVOIS` | `20` | Déclarations de disponibilités qu'un animateur peut envoyer depuis son espace sur la fenêtre |
 | `ESPACE_DECLARATION_FENETRE` | `PT10M` | Fenêtre de ce plafond |
 | `ESPACE_COLLEGUES_MAX` | `40` | Collègues différents dont un animateur peut consulter les postes (choix d'un échange) sur la fenêtre |

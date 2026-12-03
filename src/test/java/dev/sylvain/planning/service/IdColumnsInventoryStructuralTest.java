@@ -44,9 +44,6 @@ class IdColumnsInventoryStructuralTest {
                     "envoi_planning.animateur_id",
                     "who a delivery of a planning was for; the ledger outlives the fiche"),
             Map.entry(
-                    "message_equipe.cle",
-                    "the key the screen drew for one send, so that a double click sends once: not an id of anything"),
-            Map.entry(
                     "envoi_mail.animateur_id",
                     "who a mail was for; kept until JOURNAL_RETENTION or the edition goes, like the ledger"),
             Map.entry(

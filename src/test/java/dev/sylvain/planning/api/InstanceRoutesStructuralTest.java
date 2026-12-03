@@ -66,7 +66,6 @@ class InstanceRoutesStructuralTest {
             "MesuresEditionResource",
             "OuvertureStandsResource",
             "PublicationResource",
-            "MessageEquipeResource",
             "ReferenceDataResource",
             "TypologieResource",
             "SolverJobResource",

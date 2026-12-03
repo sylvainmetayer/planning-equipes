@@ -106,9 +106,6 @@ compose file, in the following cases, each detailed on its line further down:
 | `CONNEXION_DUREE_BLOCAGE` | `PT15M` | Length of the lockout, from the last failure |
 | `ESPACE_CODE_MAX_DEMANDES` | `3` | Unused access codes tolerated per staff member before refusal |
 | `ESPACE_CODE_FENETRE` | `PT10M` | Window over which this cap is counted |
-| `MESSAGE_EQUIPE_MAX_DESTINATAIRES` | `500` | People a single message from the organisation to the team may reach |
-| `MESSAGE_EQUIPE_MAX_ENVOIS` | `6` | Messages from the organisation an edition may send over the window |
-| `MESSAGE_EQUIPE_FENETRE` | `PT1H` | Window of this cap |
 | `ESPACE_DECLARATION_MAX_ENVOIS` | `20` | Availability declarations that a staff member can send from their espace over the window |
 | `ESPACE_DECLARATION_FENETRE` | `PT10M` | Window of this cap |
 | `ESPACE_COLLEGUES_MAX` | `40` | Different colleagues whose seats a staff member can look up (choosing a swap) over the window |

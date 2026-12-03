@@ -198,12 +198,6 @@ public final class PersonDataCatalogue {
             byColumns("envoi_mail", "Courriels envoyés", RowFate.KEPT, RowFate.REMOVED, "animateur_id"),
             byColumns("envoi_planning", "Envois du planning", RowFate.KEPT, RowFate.REMOVED, "animateur_id"),
             byColumns("envoi_push", "Notifications poussées envoyées", RowFate.KEPT, RowFate.REMOVED, "animateur_id"),
-            byColumns(
-                    "message_equipe_destinataire",
-                    "Messages à l'équipe reçus",
-                    RowFate.KEPT,
-                    RowFate.REMOVED,
-                    "animateur_id"),
             new Carrier(
                     "abonnement_push",
                     "Appareils abonnés aux notifications",

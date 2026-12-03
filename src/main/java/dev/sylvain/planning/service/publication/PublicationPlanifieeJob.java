@@ -3,7 +3,6 @@ package dev.sylvain.planning.service.publication;
 import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionRepository;
-import dev.sylvain.planning.service.message.MessageEquipeService;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -16,9 +15,6 @@ import org.jboss.logging.Logger;
  * publications: sends the active edition's one whose time has come, and closes
  * the due ones of the editions that are not active — « annulé : édition
  * inactive » — since nothing may leave from them (ADR 0072).
- *
- * <p>It also lets the words of the organisation's messages go once their last
- * day has passed: the sweep is the only clock the application keeps for that.</p>
  *
  * <p>Not a {@code @Scheduled} of its own: the sweep that already runs every
  * hour wakes it, and a failure is logged rather than propagated, like the rest
@@ -35,8 +31,6 @@ public class PublicationPlanifieeJob {
 
     private final EditionRepository editions;
 
-    private final MessageEquipeService messages;
-
     private final MailPacer pacer;
 
     @Inject
@@ -44,13 +38,11 @@ public class PublicationPlanifieeJob {
             PublicationPlanifieeService service,
             EditionContext editionContext,
             EditionRepository editions,
-            MessageEquipeService messages,
             MailPacer pacer) {
         this.pacer = pacer;
         this.service = service;
         this.editionContext = editionContext;
         this.editions = editions;
-        this.messages = messages;
     }
 
     /**
@@ -85,8 +77,6 @@ public class PublicationPlanifieeJob {
                 } else {
                     editionContext.executeIn(edition.getId(), () -> service.cancelDueIfInactive(now));
                 }
-                // The words of the organisation past their last day are not kept, in every edition.
-                editionContext.executeIn(edition.getId(), () -> messages.purgeWords());
             } catch (RuntimeException e) {
                 LOG.errorf(e, "The planned publications of edition %s could not be carried out", edition.getId());
             }

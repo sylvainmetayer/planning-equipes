@@ -21,7 +21,6 @@ import dev.sylvain.planning.service.consigne.ConsigneService;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import dev.sylvain.planning.service.edition.EtiquetteEditionService;
 import dev.sylvain.planning.service.export.PlanningExportService;
-import dev.sylvain.planning.service.message.MessageEquipeService;
 import dev.sylvain.planning.service.publication.ConfirmationPlanningRepository;
 import dev.sylvain.planning.service.publication.ConfirmationPlanningService;
 import dev.sylvain.planning.service.publication.EnvoiPlanningRepository;
@@ -107,8 +106,6 @@ public class EspaceAnimateurService {
 
     private final PublicationPlanifieeService publicationsPlanifiees;
 
-    private final MessageEquipeService messagesEquipe;
-
     @Inject
     public EspaceAnimateurService(
             ReferenceDataService referenceDataService,
@@ -128,8 +125,7 @@ public class EspaceAnimateurService {
             SignalementAbsenceService signalementService,
             EnvoiPlanningRepository envois,
             ContactsService contactsService,
-            PublicationPlanifieeService publicationsPlanifiees,
-            MessageEquipeService messagesEquipe) {
+            PublicationPlanifieeService publicationsPlanifiees) {
         this.referenceDataService = referenceDataService;
         this.planPublieService = planPublieService;
         this.consigneService = consigneService;
@@ -148,7 +144,6 @@ public class EspaceAnimateurService {
         this.envois = envois;
         this.contactsService = contactsService;
         this.publicationsPlanifiees = publicationsPlanifiees;
-        this.messagesEquipe = messagesEquipe;
     }
 
     /**
@@ -344,8 +339,7 @@ public class EspaceAnimateurService {
             @Schema(nullable = true) LocalDate collecteFermeLe,
             @Schema(nullable = true) EnvoiEspaceView dernierEnvoi,
             boolean representantLegalAttendu,
-            @Schema(nullable = true) MailAnnonceView mailAnnonce,
-            @Schema(nullable = true) MessageEquipeService.MotView motOrganisation) {}
+            @Schema(nullable = true) MailAnnonceView mailAnnonce) {}
 
     /**
      * The mail that follows a plan already published, when the organisation chose
@@ -538,8 +532,7 @@ public class EspaceAnimateurService {
                 collecteOuverte ? collecte.fin() : null,
                 lastDelivery(animateurId),
                 contactsService.representativeExpected(animateur),
-                mailAnnonce(animateurId),
-                messagesEquipe.word(animateurId).orElse(null));
+                mailAnnonce(animateurId));
     }
 
     /** The hour the message of the plan leaves at for this person, {@code null} when none is pending for them. */
