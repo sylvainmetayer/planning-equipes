@@ -1,12 +1,12 @@
 package dev.sylvain.planning.service.solve;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.solve.StaffingVerificationService.StaffingVerification;
 import dev.sylvain.planning.service.solve.StaffingVerificationService.VerificationState;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Array;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -54,30 +54,30 @@ public class StaffingVerificationRepository {
     /** Records a check that has just started, and returns it with its id. */
     public StaffingVerification insert(StaffingVerification started) {
         long id = scope.writeAndReturn("Failed to record a staffing check", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO verification_besoin (edition_id, lancee_le, etat, majeurs, mineurs,
                     sieges, plafond_secondes, methode, minimum, terminee_le, duree_secondes, realisable)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     RETURNING id""")) {
-                ps.setTimestamp(2, Timestamp.from(started.lanceeLe()));
-                ps.setString(3, started.etat().name());
-                ps.setInt(4, started.majeurs());
-                ps.setInt(5, started.mineurs());
-                ps.setInt(6, started.sieges());
-                ps.setLong(7, started.plafondSecondes());
-                ps.setString(8, started.methode().name());
+                ps.setTimestamp(Timestamp.from(started.lanceeLe()));
+                ps.setString(started.etat().name());
+                ps.setInt(started.majeurs());
+                ps.setInt(started.mineurs());
+                ps.setInt(started.sieges());
+                ps.setLong(started.plafondSecondes());
+                ps.setString(started.methode().name());
                 if (started.minimum() == null) {
-                    ps.setNull(9, Types.INTEGER);
+                    ps.setNull(Types.INTEGER);
                 } else {
-                    ps.setInt(9, started.minimum());
+                    ps.setInt(started.minimum());
                 }
                 // Only a check answered by the bound is born finished.
-                ps.setTimestamp(10, started.termineeLe() == null ? null : Timestamp.from(started.termineeLe()));
-                setLong(ps, 11, started.dureeSecondes());
+                ps.setTimestamp(started.termineeLe() == null ? null : Timestamp.from(started.termineeLe()));
+                setLong(ps, started.dureeSecondes());
                 if (started.realisable() == null) {
-                    ps.setNull(12, Types.BOOLEAN);
+                    ps.setNull(Types.BOOLEAN);
                 } else {
-                    ps.setBoolean(12, started.realisable());
+                    ps.setBoolean(started.realisable());
                 }
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
@@ -93,29 +93,29 @@ public class StaffingVerificationRepository {
         scope.write("Failed to record the outcome of a staffing check", connection -> {
             // Prepared unscoped: the SET clause comes before the predicate, so
             // the edition is not the first placeholder and is bound by hand.
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE verification_besoin
                     SET etat = ?, terminee_le = ?, duree_secondes = ?, realisable = ?,
                     sieges_non_pourvus = ?, score_dur = ?, regles_en_defaut = ?, erreur = ?
                     WHERE edition_id = ? AND id = ?""")) {
-                ps.setString(1, done.etat().name());
-                ps.setTimestamp(2, done.termineeLe() == null ? null : Timestamp.from(done.termineeLe()));
-                setLong(ps, 3, done.dureeSecondes());
+                ps.setString(done.etat().name());
+                ps.setTimestamp(done.termineeLe() == null ? null : Timestamp.from(done.termineeLe()));
+                setLong(ps, done.dureeSecondes());
                 if (done.realisable() == null) {
-                    ps.setNull(4, Types.BOOLEAN);
+                    ps.setNull(Types.BOOLEAN);
                 } else {
-                    ps.setBoolean(4, done.realisable());
+                    ps.setBoolean(done.realisable());
                 }
                 if (done.siegesNonPourvus() == null) {
-                    ps.setNull(5, Types.INTEGER);
+                    ps.setNull(Types.INTEGER);
                 } else {
-                    ps.setInt(5, done.siegesNonPourvus());
+                    ps.setInt(done.siegesNonPourvus());
                 }
-                setLong(ps, 6, done.scoreDur());
-                ps.setString(7, done.reglesEnDefaut().isEmpty() ? null : String.join(",", done.reglesEnDefaut()));
-                ps.setString(8, done.erreur());
-                ps.setString(9, scope.editionId());
-                ps.setLong(10, done.id());
+                setLong(ps, done.scoreDur());
+                ps.setString(done.reglesEnDefaut().isEmpty() ? null : String.join(",", done.reglesEnDefaut()));
+                ps.setString(done.erreur());
+                ps.setString(scope.editionId());
+                ps.setLong(done.id());
                 ps.executeUpdate();
             }
         });
@@ -127,16 +127,17 @@ public class StaffingVerificationRepository {
      * <p>Deliberately not edition-scoped: it runs once at startup, which has
      * no edition of its own, and a check is interrupted by the stop whatever
      * edition started it. Run through a plain statement rather than
-     * {@link JdbcEditionScope#prepareScoped}, and named in
+     * {@link JdbcEditionScope#prepare}, and named in
      * {@code EXCEPTIONS_ASSUMEES} for that reason.</p>
      *
      * @return how many checks were closed
      */
     public int closeInterrupted(String erreur) {
         return scope.writeAndReturn("Failed to close the interrupted staffing checks", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "UPDATE verification_besoin SET etat = 'ECHEC', terminee_le = now(), erreur = ? WHERE etat = 'EN_COURS'")) {
-                ps.setString(1, erreur);
+                ps.setString(erreur);
                 return ps.executeUpdate();
             }
         });
@@ -145,7 +146,7 @@ public class StaffingVerificationRepository {
     /** The most recent check of the current edition, running or finished. */
     public Optional<StaffingVerification> latest() {
         return scope.read("Failed to read the last staffing check", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_LATEST);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_LATEST);
                     ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(read(rs)) : Optional.empty();
             }
@@ -159,8 +160,8 @@ public class StaffingVerificationRepository {
         }
         return scope.read("Failed to read staffing checks", connection -> {
             Array bound = connection.createArrayOf("bigint", ids.toArray());
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_AMONG)) {
-                ps.setArray(2, bound);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_AMONG)) {
+                ps.setArray(bound);
                 try (ResultSet rs = ps.executeQuery()) {
                     Map<Long, StaffingVerification> found = new LinkedHashMap<>();
                     while (rs.next()) {
@@ -173,11 +174,11 @@ public class StaffingVerificationRepository {
         });
     }
 
-    private static void setLong(PreparedStatement ps, int index, Long value) throws SQLException {
+    private static void setLong(BoundStatement ps, Long value) throws SQLException {
         if (value == null) {
-            ps.setNull(index, Types.BIGINT);
+            ps.setNull(Types.BIGINT);
         } else {
-            ps.setLong(index, value);
+            ps.setLong(value);
         }
     }
 

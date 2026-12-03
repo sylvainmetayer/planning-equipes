@@ -1,5 +1,6 @@
 package dev.sylvain.planning.service.analyse;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.GapCounts;
 import dev.sylvain.planning.service.analyse.RealisedVsPlanned.GapTotal;
@@ -8,7 +9,6 @@ import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastAbsence;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -90,7 +90,7 @@ public class RealisedHistoryRepository {
     /** Whether the current edition's measure was ever frozen. */
     public boolean exists() {
         return scope.read("Failed to read the realised measure", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, EXISTS);
+            try (BoundStatement ps = scope.prepare(connection, EXISTS);
                     ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -115,27 +115,28 @@ public class RealisedHistoryRepository {
         rows.add(new GapTotal(EVENT_ROW, null, report.event()));
         rows.addAll(report.byTypologie());
         return scope.writeAndReturn("Failed to freeze the realised measure", connection -> {
-            try (PreparedStatement insert = scope.prepareScoped(connection, INSERT)) {
-                // The same on every row: bound once, kept by each addBatch.
-                insert.setString(3, editionNom);
-                insert.setObject(5, firstDay);
-                insert.setObject(6, lastDay);
-                insert.setInt(7, countedDays);
-                insert.setObject(18, frozenAt.atOffset(ZoneOffset.UTC));
+            try (BoundStatement insert = scope.prepare(connection, INSERT)) {
+                OffsetDateTime frozen = frozenAt.atOffset(ZoneOffset.UTC);
                 for (GapTotal row : rows) {
                     GapCounts counts = row.counts();
-                    insert.setString(2, row.key());
-                    insert.setString(4, row.label());
-                    insert.setInt(8, counts.publishedSeats());
-                    insert.setInt(9, counts.keptSeats());
-                    insert.setInt(10, counts.absences());
-                    insert.setInt(11, counts.replacements());
-                    insert.setInt(12, counts.emptySeats());
-                    insert.setInt(13, counts.removedSeats());
-                    insert.setInt(14, counts.addedSeats());
-                    insert.setInt(15, counts.publishedMinutes());
-                    insert.setInt(16, counts.realisedMinutes());
-                    insert.setInt(17, counts.lostMinutes());
+                    // Every row binds all its placeholders: addBatch rewinds the cursor.
+                    insert.setString(row.key());
+                    insert.setString(editionNom);
+                    insert.setString(row.label());
+                    insert.setObject(firstDay);
+                    insert.setObject(lastDay);
+                    insert.setInt(countedDays);
+                    insert.setInt(counts.publishedSeats());
+                    insert.setInt(counts.keptSeats());
+                    insert.setInt(counts.absences());
+                    insert.setInt(counts.replacements());
+                    insert.setInt(counts.emptySeats());
+                    insert.setInt(counts.removedSeats());
+                    insert.setInt(counts.addedSeats());
+                    insert.setInt(counts.publishedMinutes());
+                    insert.setInt(counts.realisedMinutes());
+                    insert.setInt(counts.lostMinutes());
+                    insert.setObject(frozen);
                     insert.addBatch();
                 }
                 int written = 0;
@@ -158,8 +159,8 @@ public class RealisedHistoryRepository {
     public PreviousEdition previous(LocalDate firstDay) {
         return scope.read("Failed to read the previous realised measure", connection -> {
             PreviousEdition entete;
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_PREVIOUS_EVENT)) {
-                ps.setObject(2, firstDay);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_PREVIOUS_EVENT)) {
+                ps.setObject(firstDay);
                 entete = readHeader(ps);
             }
             if (entete == null) {
@@ -177,7 +178,7 @@ public class RealisedHistoryRepository {
     public List<PastAbsence> pastAbsences() {
         return scope.read("Failed to read the past absence rates", connection -> {
             List<PastAbsence> taux = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, SELECT_OTHER_EVENTS);
+            try (BoundStatement ps = scope.prepare(connection, SELECT_OTHER_EVENTS);
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     int publies = rs.getInt("sieges_publies");
@@ -193,7 +194,7 @@ public class RealisedHistoryRepository {
         });
     }
 
-    private static PreviousEdition readHeader(PreparedStatement ps) throws SQLException {
+    private static PreviousEdition readHeader(BoundStatement ps) throws SQLException {
         try (ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
                 return null;
@@ -219,8 +220,8 @@ public class RealisedHistoryRepository {
     private static PreviousEdition withRows(Connection connection, PreviousEdition entete) throws SQLException {
         GapCounts event = GapCounts.ZERO;
         List<GapTotal> byTypologie = new ArrayList<>();
-        try (PreparedStatement ps = connection.prepareStatement(SELECT_ROWS)) {
-            ps.setString(1, entete.editionId());
+        try (BoundStatement ps = BoundStatement.prepare(connection, SELECT_ROWS)) {
+            ps.setString(entete.editionId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     GapCounts counts = GapCounts.of(

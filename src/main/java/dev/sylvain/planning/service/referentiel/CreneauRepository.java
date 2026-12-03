@@ -2,13 +2,13 @@ package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.HorairesRecurrents;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -73,7 +73,7 @@ public class CreneauRepository {
      */
     public Optional<DateBounds> dateBounds() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection, "SELECT min(date_creneau), max(date_creneau) FROM creneau WHERE edition_id = ?");
                 ResultSet rs = ps.executeQuery()) {
             if (!rs.next() || rs.getObject(1) == null) {
@@ -96,11 +96,11 @@ public class CreneauRepository {
      */
     public Creneau findCreneau(Long id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT c.id, c.date_creneau, c.heure_debut, c.heure_fin, c.modifie_le
                         FROM creneau c
                         WHERE c.edition_id = ? AND c.id = ?""")) {
-            ps.setLong(2, id);
+            ps.setLong(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? readCreneau(rs) : null;
             }
@@ -117,11 +117,10 @@ public class CreneauRepository {
      */
     public void replaceCreneaux(List<Creneau> creneaux) {
         scope.write("Failed to replace timeslots", connection -> {
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, "DELETE FROM creneau WHERE edition_id = ?")) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM creneau WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
             for (Creneau creneau : creneaux) {
@@ -150,7 +149,7 @@ public class CreneauRepository {
     private List<Creneau> listCreneaux(String sql) {
         Map<Long, Creneau> byId = new LinkedHashMap<>();
         try (Connection connection = dataSource.getConnection()) {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql);
+            try (BoundStatement ps = scope.prepare(connection, sql);
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Creneau creneau = readCreneau(rs);
@@ -220,14 +219,13 @@ public class CreneauRepository {
 
     /** Same delete, inside the caller's transaction: a consigne lays its dates down as one write or none. */
     void deleteCreneauTx(Connection connection, Long id) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(
-                connection, "DELETE FROM poste_affectation WHERE edition_id = ? AND creneau_id = ?")) {
-            ps.setLong(2, id);
+        try (BoundStatement ps =
+                scope.prepare(connection, "DELETE FROM poste_affectation WHERE edition_id = ? AND creneau_id = ?")) {
+            ps.setLong(id);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "DELETE FROM creneau WHERE edition_id = ? AND id = ?")) {
-            ps.setLong(2, id);
+        try (BoundStatement ps = scope.prepare(connection, "DELETE FROM creneau WHERE edition_id = ? AND id = ?")) {
+            ps.setLong(id);
             ps.executeUpdate();
         }
     }
@@ -235,13 +233,13 @@ public class CreneauRepository {
     /** Inserts a new timeslot row; the generated id is set back onto {@code creneau} and returned. */
     Long insertCreneauTx(Connection connection, Creneau creneau) throws SQLException {
         Set<LocalDate> newDays = newDays(connection, creneau, -1L);
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO creneau (edition_id, date_creneau, heure_debut, heure_fin)
                 VALUES (?, ?, ?, ?)
                 RETURNING id, modifie_le""")) {
-            ps.setObject(2, creneau.getDate());
-            ps.setObject(3, creneau.getHeureDebut());
-            ps.setObject(4, creneau.getHeureFin());
+            ps.setObject(creneau.getDate());
+            ps.setObject(creneau.getHeureDebut());
+            ps.setObject(creneau.getHeureFin());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 long id = rs.getLong("id");
@@ -267,14 +265,14 @@ public class CreneauRepository {
         Set<LocalDate> days = new TreeSet<>(
                 HorairesRecurrents.datesConcernees(creneau.getDate(), creneau.getHeureDebut(), creneau.getHeureFin()));
         days.removeIf(day -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT 1 FROM creneau
                     WHERE edition_id = ? AND id <> ?
                     AND (date_creneau = ? OR (date_creneau = ?::date - 1 AND heure_fin <= heure_debut))
                     LIMIT 1""")) {
-                ps.setLong(2, ownId);
-                ps.setObject(3, day);
-                ps.setObject(4, day);
+                ps.setLong(ownId);
+                ps.setObject(day);
+                ps.setObject(day);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next();
                 }
@@ -286,10 +284,10 @@ public class CreneauRepository {
     }
 
     private void updateCreneauTx(Connection connection, Creneau creneau) throws SQLException {
-        // Not prepareScoped: an UPDATE's first placeholder belongs to its SET
+        // Not scope.prepare: an UPDATE's first placeholder belongs to its SET
         // clause, so the edition predicate can't be the statement's first one.
         Set<LocalDate> newDays = newDays(connection, creneau, creneau.getId());
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                 UPDATE creneau
                 SET date_creneau = ?, heure_debut = ?, heure_fin = ?,
                 modifie_le = now()
@@ -298,14 +296,14 @@ public class CreneauRepository {
                      OR date_trunc('milliseconds', creneau.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""")) {
-            ps.setObject(1, creneau.getDate());
-            ps.setObject(2, creneau.getHeureDebut());
-            ps.setObject(3, creneau.getHeureFin());
-            ps.setString(4, scope.editionId());
-            ps.setLong(5, creneau.getId());
+            ps.setObject(creneau.getDate());
+            ps.setObject(creneau.getHeureDebut());
+            ps.setObject(creneau.getHeureFin());
+            ps.setString(scope.editionId());
+            ps.setLong(creneau.getId());
             Timestamp attendu = creneau.getModifieLe() == null ? null : Timestamp.from(creneau.getModifieLe());
-            ps.setTimestamp(6, attendu);
-            ps.setTimestamp(7, attendu);
+            ps.setTimestamp(attendu);
+            ps.setTimestamp(attendu);
             Instant ecrit = WriteStamp.writtenOrRefused(ps);
             if (ecrit == null) {
                 staleWrites.refuseStale("creneau", creneau.getId());

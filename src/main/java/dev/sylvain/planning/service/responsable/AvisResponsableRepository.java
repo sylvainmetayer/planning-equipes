@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.responsable;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -35,7 +35,8 @@ public class AvisResponsableRepository {
     public Map<String, Avis> all() {
         return scope.read("Failed to load the mails of the responsables de stand", connection -> {
             Map<String, Avis> avis = new LinkedHashMap<>();
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                            connection,
                             "SELECT habilitation_id, stand_id, resume_actif, alerte_active, modifie_le FROM avis_responsable");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -65,7 +66,7 @@ public class AvisResponsableRepository {
      */
     public Instant save(String habilitationId, String standId, boolean resume, boolean alerte, Instant expected) {
         return scope.writeAndReturn("Failed to save the mails of a responsable de stand", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     INSERT INTO avis_responsable (habilitation_id, stand_id, resume_actif, alerte_active)
                     VALUES (?, ?, ?, ?)
                     ON CONFLICT (habilitation_id, stand_id)
@@ -76,11 +77,11 @@ public class AvisResponsableRepository {
                          OR date_trunc('milliseconds', avis_responsable.modifie_le)
                             = date_trunc('milliseconds', CAST(? AS timestamptz)))
                     RETURNING modifie_le""")) {
-                ps.setString(1, habilitationId);
-                ps.setString(2, standId);
-                ps.setBoolean(3, resume);
-                ps.setBoolean(4, alerte);
-                WriteStamp.bindPrecondition(ps, 5, expected != null, expected);
+                ps.setString(habilitationId);
+                ps.setString(standId);
+                ps.setBoolean(resume);
+                ps.setBoolean(alerte);
+                WriteStamp.bindPrecondition(ps, expected != null, expected);
                 return WriteStamp.writtenOrRefused(ps);
             }
         });

@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.compte;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.Sha256;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -49,8 +49,9 @@ public class CompteTotpRepository {
 
     public boolean active(String compteId) {
         return scope.read("Failed to read the second factor of an account", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM compte_totp WHERE compte_id = ?")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "SELECT 1 FROM compte_totp WHERE compte_id = ?")) {
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next();
                 }
@@ -61,7 +62,8 @@ public class CompteTotpRepository {
     /** One stored secret, for the boot to check the key opens it; empty without a second factor. */
     public java.util.Optional<String> anySecret() {
         return scope.read("Failed to read a second-factor secret", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("SELECT secret_chiffre FROM compte_totp LIMIT 1");
+            try (BoundStatement ps =
+                            BoundStatement.prepare(connection, "SELECT secret_chiffre FROM compte_totp LIMIT 1");
                     ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? java.util.Optional.ofNullable(rs.getString(1)) : java.util.Optional.<String>empty();
             }
@@ -70,9 +72,9 @@ public class CompteTotpRepository {
 
     public int backupCodesLeft(String compteId) {
         return scope.read("Failed to count the backup codes of an account", connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("SELECT count(*) FROM compte_totp_secours WHERE compte_id = ?")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection, "SELECT count(*) FROM compte_totp_secours WHERE compte_id = ?")) {
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getInt(1) : 0;
                 }
@@ -87,12 +89,12 @@ public class CompteTotpRepository {
      */
     public boolean enable(String compteId, String sealedSecret, long step, List<String> backupHashes) {
         return scope.writeAndReturn("Failed to enable the second factor of an account", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     INSERT INTO compte_totp (compte_id, secret_chiffre, dernier_pas) VALUES (?, ?, ?)
                     ON CONFLICT (compte_id) DO NOTHING""")) {
-                ps.setString(1, compteId);
-                ps.setString(2, sealedSecret);
-                ps.setLong(3, step);
+                ps.setString(compteId);
+                ps.setString(sealedSecret);
+                ps.setLong(step);
                 if (ps.executeUpdate() != 1) {
                     return false;
                 }
@@ -105,9 +107,9 @@ public class CompteTotpRepository {
     /** A new series: every code of the previous one stops working. @return false when the second factor is off */
     public boolean replaceBackupCodes(String compteId, List<String> backupHashes) {
         return scope.writeAndReturn("Failed to replace the backup codes of an account", connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("SELECT 1 FROM compte_totp WHERE compte_id = ? FOR UPDATE")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "SELECT 1 FROM compte_totp WHERE compte_id = ? FOR UPDATE")) {
+                ps.setString(compteId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return false;
@@ -122,13 +124,14 @@ public class CompteTotpRepository {
     /** @return whether it was on */
     public boolean disable(String compteId) {
         return scope.writeAndReturn("Failed to disable the second factor of an account", connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("DELETE FROM compte_totp_secours WHERE compte_id = ?")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "DELETE FROM compte_totp_secours WHERE compte_id = ?")) {
+                ps.setString(compteId);
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = connection.prepareStatement("DELETE FROM compte_totp WHERE compte_id = ?")) {
-                ps.setString(1, compteId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "DELETE FROM compte_totp WHERE compte_id = ?")) {
+                ps.setString(compteId);
                 return ps.executeUpdate() == 1;
             }
         });
@@ -140,16 +143,16 @@ public class CompteTotpRepository {
 
     private static void replaceBackupCodes(Connection connection, String compteId, List<String> hashes)
             throws SQLException {
-        try (PreparedStatement ps =
-                connection.prepareStatement("DELETE FROM compte_totp_secours WHERE compte_id = ?")) {
-            ps.setString(1, compteId);
+        try (BoundStatement ps =
+                BoundStatement.prepare(connection, "DELETE FROM compte_totp_secours WHERE compte_id = ?")) {
+            ps.setString(compteId);
             ps.executeUpdate();
         }
-        try (PreparedStatement ps =
-                connection.prepareStatement("INSERT INTO compte_totp_secours (compte_id, code_hash) VALUES (?, ?)")) {
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection, "INSERT INTO compte_totp_secours (compte_id, code_hash) VALUES (?, ?)")) {
             for (String hash : hashes) {
-                ps.setString(1, compteId);
-                ps.setString(2, hash);
+                ps.setString(compteId);
+                ps.setString(hash);
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -168,10 +171,10 @@ public class CompteTotpRepository {
         return scope.writeAndReturn("Failed to redeem a sign-in challenge", connection -> {
             String compteId;
             int restantes;
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     SELECT compte_id, code_hash, tentatives_restantes FROM compte_defi
                     WHERE defi_hash = ? AND expire_le > now() FOR UPDATE""")) {
-                ps.setString(1, challengeHash);
+                ps.setString(challengeHash);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next() || !CHALLENGE_MARKER.equals(rs.getString("code_hash"))) {
                         return new Redeemed(Redeemed.Kind.NOT_TOTP, null);
@@ -186,15 +189,16 @@ public class CompteTotpRepository {
             }
             boolean good = restantes > 0 && judge(connection, compteId, typed, nowEpochSeconds, decrypt);
             if (good || restantes <= 1) {
-                try (PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM compte_defi WHERE defi_hash = ?")) {
-                    ps.setString(1, challengeHash);
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE defi_hash = ?")) {
+                    ps.setString(challengeHash);
                     ps.executeUpdate();
                 }
             } else {
-                try (PreparedStatement ps = connection.prepareStatement(
+                try (BoundStatement ps = BoundStatement.prepare(
+                        connection,
                         "UPDATE compte_defi SET tentatives_restantes = tentatives_restantes - 1 WHERE defi_hash = ?")) {
-                    ps.setString(1, challengeHash);
+                    ps.setString(challengeHash);
                     ps.executeUpdate();
                 }
             }
@@ -207,9 +211,9 @@ public class CompteTotpRepository {
             throws SQLException {
         String sealed;
         long lastStep;
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT secret_chiffre, dernier_pas FROM compte_totp WHERE compte_id = ? FOR UPDATE")) {
-            ps.setString(1, compteId);
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection, "SELECT secret_chiffre, dernier_pas FROM compte_totp WHERE compte_id = ? FOR UPDATE")) {
+            ps.setString(compteId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     return false;
@@ -232,18 +236,18 @@ public class CompteTotpRepository {
             if (step < 0) {
                 return false;
             }
-            try (PreparedStatement ps =
-                    connection.prepareStatement("UPDATE compte_totp SET dernier_pas = ? WHERE compte_id = ?")) {
-                ps.setLong(1, step);
-                ps.setString(2, compteId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "UPDATE compte_totp SET dernier_pas = ? WHERE compte_id = ?")) {
+                ps.setLong(step);
+                ps.setString(compteId);
                 ps.executeUpdate();
             }
             return true;
         }
-        try (PreparedStatement ps =
-                connection.prepareStatement("DELETE FROM compte_totp_secours WHERE compte_id = ? AND code_hash = ?")) {
-            ps.setString(1, compteId);
-            ps.setString(2, backupHash(compteId, typed));
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection, "DELETE FROM compte_totp_secours WHERE compte_id = ? AND code_hash = ?")) {
+            ps.setString(compteId);
+            ps.setString(backupHash(compteId, typed));
             return ps.executeUpdate() == 1;
         }
     }

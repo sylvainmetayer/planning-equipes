@@ -29,7 +29,7 @@ Hors requête, `EditionContext` lève une exception au lieu de deviner. Un trava
 
 ## Le prédicat est posé par un assistant, vérifié par un test
 
-`JdbcEditionScope` prépare chaque requête avec l'édition courante déjà liée à son premier paramètre (`prepareScoped`) : le prédicat `edition_id = ?` s'écrit en premier et les autres paramètres se comptent à partir de 2. Il ouvre aussi les transactions (voir plus bas).
+`JdbcEditionScope` prépare chaque requête avec l'édition courante déjà liée à son premier paramètre (`scope.prepare`) : le prédicat `edition_id = ?` s'écrit avant tout autre `?`, et les autres paramètres se lient dans l'ordre où la requête les écrit (`BoundStatement`), sans index à compter ; un test refuse un `?` placé avant celui de l'édition et tout index écrit à la main. Il ouvre aussi les transactions (voir plus bas).
 
 Ce n'est pas l'assistant qui garantit le prédicat, c'est `IsolationEditionStructurelleTest`. Il lit le SQL de tout le backend et échoue sur toute requête visant une table métier sans `edition_id`. Il suit l'indirection : constante `static final`, variable locale, concaténation, paramètre d'un assistant privé.
 

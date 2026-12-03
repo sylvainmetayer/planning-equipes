@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import org.junit.jupiter.api.Test;
@@ -80,9 +79,9 @@ class EditionContextFailClosedTest {
     void offRequestAWriteIsRefusedRatherThanAppliedToTheDefaultEdition() {
         assertThatThrownBy(() ->
                         onAnotherThread(() -> editionScope.writeAndReturn("suppression de test", connection -> {
-                            try (PreparedStatement ps = editionScope.prepareScoped(
+                            try (BoundStatement ps = editionScope.prepare(
                                     connection, "DELETE FROM stand WHERE edition_id = ? AND id = ?")) {
-                                ps.setString(2, "ce-stand-n-existe-pas");
+                                ps.setString("ce-stand-n-existe-pas");
                                 return ps.executeUpdate();
                             }
                         })))

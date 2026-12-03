@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.apikey;
 
 import dev.sylvain.planning.config.ConfigApiKeys;
 import dev.sylvain.planning.domain.Edition;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.RateLimitVerdict;
 import dev.sylvain.planning.service.SlidingWindowCounter;
@@ -17,7 +18,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -249,15 +249,15 @@ public class ApiKeyService {
         Map<String, List<String>> scopes = new HashMap<>();
         List<ApiKey> keys = new ArrayList<>();
         try (Connection connection = dataSource.getConnection()) {
-            try (PreparedStatement ps =
-                            connection.prepareStatement("SELECT cle_id, edition_id FROM cle_api_edition ORDER BY 2");
+            try (BoundStatement ps = BoundStatement.prepare(
+                            connection, "SELECT cle_id, edition_id FROM cle_api_edition ORDER BY 2");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     scopes.computeIfAbsent(rs.getString(1), k -> new ArrayList<>())
                             .add(rs.getString(2));
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                             SELECT id, nom, role, prefixe, cree_le, expire_le, derniere_utilisation_le,
                                    dernier_refus_le, revoquee_le, precedente_expire_le
                             FROM cle_api ORDER BY cree_le DESC, id""");
@@ -317,23 +317,23 @@ public class ApiKeyService {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                try (PreparedStatement ps = connection.prepareStatement("""
+                try (BoundStatement ps = BoundStatement.prepare(connection, """
                         INSERT INTO cle_api (id, nom, role, prefixe, empreinte, cree_le, expire_le)
                         VALUES (?, ?, ?, ?, ?, ?, ?)""")) {
-                    ps.setString(1, id);
-                    ps.setString(2, name);
-                    ps.setString(3, parsed.name());
-                    ps.setString(4, value.substring(0, PREFIX_LENGTH));
-                    ps.setString(5, fingerprint(value));
-                    ps.setTimestamp(6, Timestamp.from(now));
-                    ps.setTimestamp(7, expireLe == null ? null : Timestamp.from(expireLe));
+                    ps.setString(id);
+                    ps.setString(name);
+                    ps.setString(parsed.name());
+                    ps.setString(value.substring(0, PREFIX_LENGTH));
+                    ps.setString(fingerprint(value));
+                    ps.setTimestamp(Timestamp.from(now));
+                    ps.setTimestamp(expireLe == null ? null : Timestamp.from(expireLe));
                     ps.executeUpdate();
                 }
-                try (PreparedStatement ps =
-                        connection.prepareStatement("INSERT INTO cle_api_edition (cle_id, edition_id) VALUES (?, ?)")) {
+                try (BoundStatement ps = BoundStatement.prepare(
+                        connection, "INSERT INTO cle_api_edition (cle_id, edition_id) VALUES (?, ?)")) {
                     for (String edition : scope) {
-                        ps.setString(1, id);
-                        ps.setString(2, edition);
+                        ps.setString(id);
+                        ps.setString(edition);
                         ps.addBatch();
                     }
                     ps.executeBatch();
@@ -370,21 +370,21 @@ public class ApiKeyService {
         Instant limit = Instant.now().plus(Duration.ofMinutes(overlapMinutes));
         try (Connection connection = dataSource.getConnection()) {
             String current;
-            try (PreparedStatement ps = connection.prepareStatement("SELECT empreinte FROM cle_api WHERE id = ?")) {
-                ps.setString(1, id);
+            try (BoundStatement ps = BoundStatement.prepare(connection, "SELECT empreinte FROM cle_api WHERE id = ?")) {
+                ps.setString(id);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     current = rs.getString(1);
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE cle_api SET prefixe = ?, empreinte = ?, empreinte_precedente = ?, precedente_expire_le = ?
                     WHERE id = ?""")) {
-                ps.setString(1, value.substring(0, PREFIX_LENGTH));
-                ps.setString(2, fingerprint(value));
-                ps.setString(3, overlapMinutes > 0 ? current : null);
-                ps.setTimestamp(4, overlapMinutes > 0 ? Timestamp.from(limit) : null);
-                ps.setString(5, id);
+                ps.setString(value.substring(0, PREFIX_LENGTH));
+                ps.setString(fingerprint(value));
+                ps.setString(overlapMinutes > 0 ? current : null);
+                ps.setTimestamp(overlapMinutes > 0 ? Timestamp.from(limit) : null);
+                ps.setString(id);
                 ps.executeUpdate();
             }
         } catch (SQLException e) {
@@ -399,10 +399,10 @@ public class ApiKeyService {
     public synchronized ApiKey revoke(String id) {
         find(id);
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
-                        "UPDATE cle_api SET revoquee_le = COALESCE(revoquee_le, ?) WHERE id = ?")) {
-            ps.setTimestamp(1, Timestamp.from(Instant.now()));
-            ps.setString(2, id);
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "UPDATE cle_api SET revoquee_le = COALESCE(revoquee_le, ?) WHERE id = ?")) {
+            ps.setTimestamp(Timestamp.from(Instant.now()));
+            ps.setString(id);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to revoke an API key", e);
@@ -415,9 +415,9 @@ public class ApiKeyService {
     /** An edition is gone: the keys no longer list it in their scope. */
     public synchronized void withdrawForEdition(String editionId) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps =
-                        connection.prepareStatement("DELETE FROM cle_api_edition WHERE edition_id = ?")) {
-            ps.setString(1, editionId);
+                BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM cle_api_edition WHERE edition_id = ?")) {
+            ps.setString(editionId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to withdraw an edition from the API keys", e);
@@ -495,9 +495,9 @@ public class ApiKeyService {
         }
         lastWrite.put(slot, now);
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setTimestamp(1, Timestamp.from(now));
-            ps.setString(2, id);
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setTimestamp(Timestamp.from(now));
+            ps.setString(id);
             ps.executeUpdate();
         } catch (SQLException e) {
             LOG.warnf("The use of an API key could not be recorded: %s", e.getMessage());
@@ -536,14 +536,15 @@ public class ApiKeyService {
         Map<String, Set<String>> scopes = new HashMap<>();
         Map<String, Entry> rows = new LinkedHashMap<>();
         try (Connection connection = dataSource.getConnection()) {
-            try (PreparedStatement ps = connection.prepareStatement("SELECT cle_id, edition_id FROM cle_api_edition");
+            try (BoundStatement ps =
+                            BoundStatement.prepare(connection, "SELECT cle_id, edition_id FROM cle_api_edition");
                     ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     scopes.computeIfAbsent(rs.getString(1), k -> new TreeSet<>())
                             .add(rs.getString(2));
                 }
             }
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                             SELECT id, nom, role, empreinte, empreinte_precedente, precedente_expire_le, expire_le,
                                    revoquee_le
                             FROM cle_api""");

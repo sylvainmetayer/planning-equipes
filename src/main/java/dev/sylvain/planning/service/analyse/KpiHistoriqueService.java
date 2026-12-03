@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.analyse;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PlanningKpiService.PlanningKpi;
 import dev.sylvain.planning.service.analyse.StaffingHistoryAnalyzer.PastCategories;
@@ -8,7 +9,6 @@ import dev.sylvain.planning.service.edition.EditionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -123,13 +123,13 @@ public class KpiHistoriqueService {
  INSERT INTO mesure_edition (nature, edition_id, edition_nom, kpi, cree_le)
  VALUES ('INDICATEURS', ?, ?, ?::jsonb, ?)""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, editionId);
-            ps.setString(2, editionNom);
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setString(editionId);
+            ps.setString(editionNom);
             // A history row is a series of figures: the sentences of the
             // reading belong to the snapshot the Comparateur reads, not here.
-            ps.setString(3, objectMapper.writeValueAsString(kpi == null ? null : kpi.withReading(null)));
-            ps.setTimestamp(4, Timestamp.from(Instant.now()));
+            ps.setString(objectMapper.writeValueAsString(kpi == null ? null : kpi.withReading(null)));
+            ps.setTimestamp(Timestamp.from(Instant.now()));
             ps.executeUpdate();
         } catch (SQLException | com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalStateException("Failed to record KPI history", e);
@@ -145,7 +145,7 @@ public class KpiHistoriqueService {
  ORDER BY cree_le DESC, id DESC""";
         List<KpiHistoriqueEntry> entries = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql);
+                BoundStatement ps = BoundStatement.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Timestamp creeLe = rs.getTimestamp("cree_le");
@@ -181,8 +181,8 @@ public class KpiHistoriqueService {
  ORDER BY edition_id, cree_le DESC, id DESC""";
         List<PastCategories> past = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, editionContext.editionIdCourant());
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setString(editionContext.editionIdCourant());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String editionId = rs.getString("edition_id");
@@ -204,9 +204,9 @@ public class KpiHistoriqueService {
             return false;
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(
-                        "DELETE FROM mesure_edition WHERE nature = 'INDICATEURS' AND id = ?")) {
-            ps.setLong(1, id);
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "DELETE FROM mesure_edition WHERE nature = 'INDICATEURS' AND id = ?")) {
+            ps.setLong(id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to delete KPI history row " + id, e);

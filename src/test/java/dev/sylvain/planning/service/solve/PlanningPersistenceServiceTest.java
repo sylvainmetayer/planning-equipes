@@ -199,7 +199,7 @@ class PlanningPersistenceServiceTest {
     /**
      * Regression test: {@code loadAnimateursByStandCreneau()} queried
      * {@code poste_affectation} without an {@code edition_id} filter
-     * ({@code prepareStatement} instead of {@code prepareScoped}), so the
+     * ({@code BoundStatement.prepare} instead of {@code scope.prepare}), so the
      * verrouillages of one edition were re-seeded from every edition's rows at
      * once — spotted while analyzing issue #167, wrong since multi-édition.
      */

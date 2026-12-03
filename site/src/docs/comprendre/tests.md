@@ -64,6 +64,7 @@ Un test structurel ne joue aucun scénario : il relit le code (sources, annotati
 | Seule l'édition active publie et envoie des mails | `ActiveEditionEmissionStructuralTest` |
 | Toute route d'écriture et tout outil d'écriture sont au catalogue des actions journalisées | `JournalCoverageStructurelleTest` |
 | Chaque table de référentiel porte `modifie_le` et sa précondition d'écriture | `WriteStampStructurelleTest` |
+| Aucun paramètre SQL lié par un index écrit à la main, aucun `prepareStatement` hors du lieur ; le premier `?` d'une requête confiée au scope est celui de l'édition | `BoundStatementStructuralTest`, `IsolationEditionStructurelleTest` |
 | Une migration appliquée ne change pas ; une nouvelle a sa ligne d'empreinte | `FlywayMigrationsFrozenTest` (`migrations-empreintes.txt`) |
 | Les routes ouvertes à l'organisateur et au responsable, une à une | `InstanceRoutesStructuralTest`, `RoutesOuvertesStructuralTest` |
 | La politique de langue du code | `LanguagePolicyStructuralTest` |

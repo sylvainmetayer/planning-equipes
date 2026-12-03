@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.espace;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.JdbcEditionScope;
@@ -15,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -156,16 +156,16 @@ public class EspaceAccesService {
         String code = String.format("%06d", random.nextInt(1_000_000));
         Instant expireLe = Instant.now().plus(VALIDITE_CODE);
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO espace_acces (edition_id, animateur_id, code_hash, expire_le, tentatives_restantes)
                         VALUES (?, ?, ?, ?, ?)
                         ON CONFLICT (edition_id, animateur_id)
                         DO UPDATE SET code_hash = EXCLUDED.code_hash, expire_le = EXCLUDED.expire_le,
                         tentatives_restantes = EXCLUDED.tentatives_restantes""")) {
-            ps.setString(2, animateurId);
-            ps.setString(3, Sha256.hex(code + animateur.getAccessToken()));
-            ps.setTimestamp(4, Timestamp.from(expireLe));
-            ps.setInt(5, TENTATIVES_MAX);
+            ps.setString(animateurId);
+            ps.setString(Sha256.hex(code + animateur.getAccessToken()));
+            ps.setTimestamp(Timestamp.from(expireLe));
+            ps.setInt(TENTATIVES_MAX);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to store the espace access code", e);
@@ -196,12 +196,12 @@ public class EspaceAccesService {
         random.nextBytes(brut);
         String session = Base64.getUrlEncoder().withoutPadding().encodeToString(brut);
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         INSERT INTO espace_session (edition_id, session_hash, animateur_id, expire_le)
                         VALUES (?, ?, ?, ?)""")) {
-            ps.setString(2, Sha256.hex(session));
-            ps.setString(3, animateurId);
-            ps.setTimestamp(4, Timestamp.from(Instant.now().plus(VALIDITE_SESSION)));
+            ps.setString(Sha256.hex(session));
+            ps.setString(animateurId);
+            ps.setTimestamp(Timestamp.from(Instant.now().plus(VALIDITE_SESSION)));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to open an espace session", e);
@@ -224,11 +224,11 @@ public class EspaceAccesService {
             return false;
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         SELECT animateur_id, expire_le
                         FROM espace_session
                         WHERE edition_id = ? AND session_hash = ?""")) {
-            ps.setString(2, Sha256.hex(cookieValue));
+            ps.setString(Sha256.hex(cookieValue));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next()
                         && animateurId.equals(rs.getString("animateur_id"))
@@ -244,12 +244,12 @@ public class EspaceAccesService {
             throw BusinessError.Invalid.coded(MISSING_CODE, "Code manquant");
         }
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, """
+                BoundStatement ps = scope.prepare(connection, """
                         UPDATE espace_acces
                         SET tentatives_restantes = tentatives_restantes - 1
                         WHERE edition_id = ? AND animateur_id = ? AND tentatives_restantes > 0 AND expire_le > now()
                         RETURNING code_hash""")) {
-            ps.setString(2, animateurId);
+            ps.setString(animateurId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     throw BusinessError.Invalid.coded(
@@ -268,9 +268,9 @@ public class EspaceAccesService {
 
     private void deleteCode(String animateurId) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection, "DELETE FROM espace_acces WHERE edition_id = ? AND animateur_id = ?")) {
-            ps.setString(2, animateurId);
+            ps.setString(animateurId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to clear the espace access code", e);

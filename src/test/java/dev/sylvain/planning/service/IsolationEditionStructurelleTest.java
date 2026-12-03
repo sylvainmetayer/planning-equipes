@@ -277,7 +277,7 @@ class IsolationEditionStructurelleTest {
      *       nightly job, which has no edition of its own, and scoping it would
      *       leave the editions nobody visits growing forever — the retention
      *       is a property of the table, not of an edition. Writing every other
-     *       statement of that repository through {@code prepareScoped} is what
+     *       statement of that repository through {@code scope.prepare} is what
      *       keeps the exception to this one line.</li>
      *   <li>{@code MailDeliveryRepository.purgeBefore} does the same for the
      *       recorded outcome of the mails sent to animateurs, on the same
@@ -321,7 +321,7 @@ class IsolationEditionStructurelleTest {
      * <p>All three are {@link JdbcEditionScope} itself, and for the same
      * reason: it is <b>the</b> generic helper, so its {@code sql} is a
      * parameter of a public method and its callers live in every repository of
-     * the package. They are not lost for it — {@code prepareScoped(…)} and
+     * the package. They are not lost for it — {@code scope.prepare(…)} and
      * {@code scope.delete(…)} are both anchors of this scan, so each caller's
      * statement is read at the caller's own call site, where it is written.</p>
      *
@@ -333,8 +333,11 @@ class IsolationEditionStructurelleTest {
     private record Indirection(int appels, String motif) {}
 
     private static final Map<String, Indirection> INDIRECTIONS_ASSUMEES = Map.of(
-            "JdbcEditionScope.java#prepareScoped [sql]",
-            new Indirection(1, "the generic helper: every caller's SQL is read at its own prepareScoped(…) call site"),
+            "JdbcEditionScope.java#prepare [sql]",
+            new Indirection(1, "the generic helper: every caller's SQL is read at its own scope.prepare(…) call site"),
+            "BoundStatement.java#prepare [sql]",
+            new Indirection(
+                    2, "the binder itself: every caller's SQL is read at its own BoundStatement.prepare(…) call site"),
             "JdbcEditionScope.java#delete [sql]",
             new Indirection(2, "the generic helper: every caller's SQL is read at its own scope.delete(…) call site"));
 
@@ -345,12 +348,18 @@ class IsolationEditionStructurelleTest {
      * {@link JdbcEditionScope#delete(String, String)} takes the statement from
      * its caller: without it, those four DELETEs would be read nowhere.</p>
      */
-    private record Anchor(Pattern pattern, int argIndex) {}
+    private record Anchor(Pattern pattern, int argIndex, boolean scoped) {}
 
+    /**
+     * {@code scoped} says the helper binds the edition to the statement's
+     * first placeholder by itself — {@code scope.prepare}, called bare inside
+     * {@link JdbcEditionScope}, and {@code scope.delete}.
+     */
     private static final List<Anchor> ANCHORS = List.of(
-            new Anchor(Pattern.compile("prepareScoped\\("), 1),
-            new Anchor(Pattern.compile("prepareStatement\\("), 0),
-            new Anchor(Pattern.compile("scope\\.delete\\("), 0));
+            new Anchor(Pattern.compile("(?:scope\\.|(?<![\\w.]))prepare\\("), 1, true),
+            new Anchor(Pattern.compile("BoundStatement\\.prepare\\("), 1, false),
+            new Anchor(Pattern.compile("prepareStatement\\("), 0, false),
+            new Anchor(Pattern.compile("scope\\.delete\\("), 0, true));
 
     private static final Pattern COLONNES_INSERT = Pattern.compile("insert\\s+into\\s+\\w+\\s*\\(([^)]*)\\)");
     private static final Pattern DECLARATION = Pattern.compile("\\bString\\s+([A-Za-z_$][\\w$]*)\\s*=");
@@ -399,7 +408,7 @@ class IsolationEditionStructurelleTest {
      * One statement the backend prepares: what could be resolved of its SQL,
      * and the expression fragments that could not.
      */
-    private record Enonce(String file, int line, String method, String sql, List<String> irresoluble) {
+    private record Enonce(String file, int line, String method, String sql, List<String> irresoluble, boolean scoped) {
 
         String site() {
             return file + "#" + method;
@@ -750,7 +759,7 @@ class IsolationEditionStructurelleTest {
      * resolving from the callers this file happens to hold would claim a
      * coverage the scan does not have.
      */
-    private static List<Enonce> atCallSites(Source source, Resolution resolution, int position) {
+    private static List<Enonce> atCallSites(Source source, Resolution resolution, int position, boolean scoped) {
         if (!resolution.sql().isBlank() || resolution.irresoluble().size() != 1) {
             return List.of();
         }
@@ -795,7 +804,8 @@ class IsolationEditionStructurelleTest {
                     source.line(appel.start()),
                     appelant == null ? hote.name() : appelant.name(),
                     argument.sql(),
-                    argument.irresoluble()));
+                    argument.irresoluble(),
+                    scoped));
         }
         return enonces;
     }
@@ -827,7 +837,7 @@ class IsolationEditionStructurelleTest {
                 }
                 int[] argument = arguments.get(anchor.argIndex());
                 Resolution resolution = resolve(source, argument[0], argument[1], new HashSet<>());
-                List<Enonce> auxAppelants = atCallSites(source, resolution, appel.start());
+                List<Enonce> auxAppelants = atCallSites(source, resolution, appel.start(), anchor.scoped());
                 if (!auxAppelants.isEmpty()) {
                     enonces.addAll(auxAppelants);
                     continue;
@@ -838,7 +848,8 @@ class IsolationEditionStructurelleTest {
                         source.line(appel.start()),
                         method == null ? "?" : method.name(),
                         resolution.sql(),
-                        resolution.irresoluble()));
+                        resolution.irresoluble(),
+                        anchor.scoped()));
             }
         }
         return enonces;
@@ -890,7 +901,77 @@ class IsolationEditionStructurelleTest {
         return "prédicat edition_id absent — « " + enonce.sql() + " »";
     }
 
+    private static final Pattern VALUES = Pattern.compile("\\)\\s*(?:values\\s*\\(|select\\s)");
+
+    /**
+     * Is the first placeholder of a scoped statement the edition's? The scope
+     * binds the edition there without looking: {@code UPDATE … SET x = ? WHERE
+     * edition_id = ?} would write the edition into {@code x} and filter on
+     * whatever comes next, with no error at all.
+     *
+     * <p>An INSERT is judged by position: the first placeholder of its values
+     * must sit where {@code edition_id} sits in its column list. Anything else
+     * must compare {@code edition_id} with its first {@code ?} — {@code <>}
+     * included, the measure of every other edition being a scoped read too.</p>
+     */
+    private static boolean bindsEditionFirst(String sql) {
+        String bas = sql.toLowerCase(Locale.ROOT);
+        int premier = bas.indexOf('?');
+        if (premier < 0) {
+            return true;
+        }
+        Matcher colonnes = COLONNES_INSERT.matcher(bas);
+        if (colonnes.find() && colonnes.end() <= premier) {
+            Matcher valeurs = VALUES.matcher(bas).region(colonnes.end() - 1, bas.length());
+            if (valeurs.lookingAt()) {
+                List<String> noms = Stream.of(colonnes.group(1).split(","))
+                        .map(String::trim)
+                        .toList();
+                int rang = bas.substring(valeurs.end(), premier).split(",", -1).length - 1;
+                return rang < noms.size() && noms.get(rang).equals("edition_id");
+            }
+        }
+        return bas.substring(0, premier).matches("(?s).*\\bedition_id\\s*(?:=|<>)\\s*");
+    }
+
     /* --------------------------------- Tests -------------------------------- */
+
+    @Test
+    void theEditionIsTheFirstPlaceholderOfEveryScopedStatement() throws IOException {
+        List<String> decales = new ArrayList<>();
+        int lus = 0;
+        for (Enonce enonce : enonces(SOURCES)) {
+            if (!enonce.scoped() || enonce.sql().isBlank()) {
+                continue;
+            }
+            lus++;
+            if (!bindsEditionFirst(enonce.sql())) {
+                decales.add(
+                        enonce.file() + ":" + enonce.line() + " (" + enonce.method() + ") « " + enonce.sql() + " »");
+            }
+        }
+
+        assertThat(lus).as("requêtes confiées au scope lues par le scan").isGreaterThan(200);
+        assertThat(decales)
+                .as("requêtes confiées au scope dont le premier « ? » n'est pas celui de edition_id : "
+                        + "le scope y lierait l'édition à la place d'une autre valeur")
+                .isEmpty();
+    }
+
+    @Test
+    void aPlaceholderBeforeTheEditionIsSeen() {
+        assertThat(bindsEditionFirst("UPDATE stand SET nom = ? WHERE edition_id = ? AND id = ?"))
+                .isFalse();
+        assertThat(bindsEditionFirst("INSERT INTO stand (id, edition_id) VALUES (?, ?)"))
+                .isFalse();
+        assertThat(bindsEditionFirst("INSERT INTO stand (id, edition_id, nom) SELECT id, ?, ? FROM stand"))
+                .isTrue();
+        assertThat(bindsEditionFirst("INSERT INTO stand (edition_id, id) VALUES (?, ?) ON CONFLICT DO NOTHING"))
+                .isTrue();
+        assertThat(bindsEditionFirst("UPDATE stand s SET nom = 'x' WHERE s.edition_id = ? AND id = ?"))
+                .isTrue();
+        assertThat(bindsEditionFirst("SELECT 1 FROM stand")).isTrue();
+    }
 
     @Test
     void touteRequeteSurUneTableMetierPorteSonPredicatDEdition() throws IOException {
@@ -975,10 +1056,10 @@ class IsolationEditionStructurelleTest {
      * other unreadable fragment, must still be reported.
      */
     @Test
-    void uneIndirectionAssumeeNeCouvrePasUnAutreFragment() {
+    void anArguedIndirectionDoesNotCoverAnotherFragment() {
         Enonce autreFragment = new Enonce(
-                "JdbcEditionScope.java", 155, "delete", "DELETE FROM stand WHERE id = ?", List.of("suffixe"));
-        Enonce celuiQuiEstAssume = new Enonce("JdbcEditionScope.java", 155, "delete", "", List.of("sql"));
+                "JdbcEditionScope.java", 155, "delete", "DELETE FROM stand WHERE id = ?", List.of("suffixe"), true);
+        Enonce celuiQuiEstAssume = new Enonce("JdbcEditionScope.java", 155, "delete", "", List.of("sql"), true);
 
         assertThat(grief(autreFragment))
                 .as("un fragment irrésoluble non déclaré, dans une méthode par ailleurs excusée")
@@ -1053,12 +1134,12 @@ class IsolationEditionStructurelleTest {
      * exactly the hole these fixtures prove closed.
      */
     @Test
-    void leScanVoitUneRequeteNonCloisonneePasseeParVariable(@TempDir Path racine) throws IOException {
+    void theScanSeesAnUnscopedStatementPassedThroughAVariable(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Locale", """
                 class Locale {
                     void lire() {
                         String sql = "SELECT id FROM stand WHERE nom = ?";
-                        scope.prepareScoped(connection, sql);
+                        scope.prepare(connection, sql);
                     }
                 }
                 """))
@@ -1069,7 +1150,7 @@ class IsolationEditionStructurelleTest {
                 class Constante {
                     private static final String SELECT_SQL = "SELECT id FROM stand WHERE nom = ?";
                     void lire() {
-                        scope.prepareScoped(connection, SELECT_SQL);
+                        scope.prepare(connection, SELECT_SQL);
                     }
                 }
                 """))
@@ -1080,7 +1161,7 @@ class IsolationEditionStructurelleTest {
                 class Concatenation {
                     private static final String SELECT_SQL = "SELECT id FROM stand";
                     void lire() {
-                        scope.prepareScoped(connection, SELECT_SQL + " ORDER BY nom");
+                        scope.prepare(connection, SELECT_SQL + " ORDER BY nom");
                     }
                 }
                 """))
@@ -1093,14 +1174,14 @@ class IsolationEditionStructurelleTest {
      * everything would be no more useful than one that flagged nothing.
      */
     @Test
-    void leScanLaissePasserUneRequeteCloisonneePasseeParVariable(@TempDir Path racine) throws IOException {
+    void theScanAcceptsAScopedStatementPassedThroughAVariable(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Cloisonne", """
                 class Cloisonne {
                     private static final String SELECT_SQL = "SELECT id FROM stand WHERE edition_id = ?";
                     void lire() {
                         String sql = "DELETE FROM stand WHERE edition_id = ? AND id = ?";
-                        scope.prepareScoped(connection, sql);
-                        scope.prepareScoped(connection, SELECT_SQL + " ORDER BY nom");
+                        scope.prepare(connection, sql);
+                        scope.prepare(connection, SELECT_SQL + " ORDER BY nom");
                     }
                 }
                 """)).isEmpty();
@@ -1113,7 +1194,7 @@ class IsolationEditionStructurelleTest {
      * silence that hid the polyvalent bug for two releases.
      */
     @Test
-    void leScanSignaleUneFormeQuIlNeSaitPasSuivre(@TempDir Path racine) throws IOException {
+    void theScanReportsAFormItCannotFollow(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Builder", """
                 class Builder {
                     void lire() {
@@ -1121,7 +1202,7 @@ class IsolationEditionStructurelleTest {
                         for (String colonne : colonnes) {
                             sql.append(" AND ").append(colonne).append(" = ?");
                         }
-                        scope.prepareScoped(connection, sql.toString());
+                        scope.prepare(connection, sql.toString());
                     }
                 }
                 """))
@@ -1131,7 +1212,7 @@ class IsolationEditionStructurelleTest {
         assertThat(griefs(racine, "Jointure", """
                 class Jointure {
                     void lire() {
-                        scope.prepareScoped(connection, "SELECT id FROM stand WHERE " + String.join(" AND ", filtres));
+                        scope.prepare(connection, "SELECT id FROM stand WHERE " + String.join(" AND ", filtres));
                     }
                 }
                 """))
@@ -1141,7 +1222,7 @@ class IsolationEditionStructurelleTest {
         assertThat(griefs(racine, "Heritee", """
                 class Heritee {
                     void lire() {
-                        scope.prepareScoped(connection, AutreClasse.SELECT_SQL);
+                        scope.prepare(connection, AutreClasse.SELECT_SQL);
                     }
                 }
                 """))
@@ -1158,12 +1239,12 @@ class IsolationEditionStructurelleTest {
      * text block with anything after its closing quotes.
      */
     @Test
-    void leScanRefuseUnLitteralSuiviDUnAppelDeMethode(@TempDir Path racine) throws IOException {
+    void theScanRefusesALiteralFollowedByAMethodCall(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Concat", """
                 class Concat {
                     private static final String TABLE_STAND = "stand";
                     void supprimer() {
-                        scope.prepareScoped(connection, "DELETE FROM ".concat(TABLE_STAND) + " WHERE id = ?");
+                        scope.prepare(connection, "DELETE FROM ".concat(TABLE_STAND) + " WHERE id = ?");
                     }
                 }
                 """))
@@ -1173,7 +1254,7 @@ class IsolationEditionStructurelleTest {
         assertThat(griefs(racine, "Formatte", """
                 class Formatte {
                     void lire() {
-                        scope.prepareScoped(connection, "SELECT id FROM %s WHERE nom = ?".formatted(table));
+                        scope.prepare(connection, "SELECT id FROM %s WHERE nom = ?".formatted(table));
                     }
                 }
                 """))
@@ -1183,7 +1264,7 @@ class IsolationEditionStructurelleTest {
         assertThat(griefs(racine, "BlocSuivi", """
                 class BlocSuivi {
                     void lire() {
-                        scope.prepareScoped(connection, \"""
+                        scope.prepare(connection, \"""
                                 SELECT id FROM stand
                                 WHERE nom = ?\""".stripIndent());
                     }
@@ -1201,7 +1282,7 @@ class IsolationEditionStructurelleTest {
      * it been written in a single method.
      */
     @Test
-    void leScanRefuseUneVariableReaffecteeApresSaDeclaration(@TempDir Path racine) throws IOException {
+    void theScanRefusesAVariableReassignedAfterItsDeclaration(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Reaffecte", """
                 class Reaffecte {
                     void lire(boolean toutesEditions) {
@@ -1209,7 +1290,7 @@ class IsolationEditionStructurelleTest {
                         if (toutesEditions) {
                             sql = "SELECT id FROM stand";
                         }
-                        scope.prepareScoped(connection, sql);
+                        scope.prepare(connection, sql);
                     }
                 }
                 """))
@@ -1221,7 +1302,7 @@ class IsolationEditionStructurelleTest {
                     void lire(boolean trie) {
                         String sql = "SELECT id FROM stand WHERE edition_id = ?";
                         sql += " ORDER BY nom";
-                        scope.prepareScoped(connection, sql);
+                        scope.prepare(connection, sql);
                     }
                 }
                 """))
@@ -1236,11 +1317,11 @@ class IsolationEditionStructurelleTest {
      * that is switching the guard off on that file.
      */
     @Test
-    void leScanLitUneConstanteDeclareeApresSonUsage(@TempDir Path racine) throws IOException {
+    void theScanReadsAConstantDeclaredAfterItsUse(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "ConstanteEnBas", """
                 class ConstanteEnBas {
                     void lire() {
-                        scope.prepareScoped(connection, SELECT_STANDS);
+                        scope.prepare(connection, SELECT_STANDS);
                     }
 
                     private static final String SELECT_STANDS = "SELECT id FROM stand WHERE edition_id = ?";
@@ -1252,7 +1333,7 @@ class IsolationEditionStructurelleTest {
         assertThat(griefs(racine, "ConstanteEnBasNue", """
                 class ConstanteEnBasNue {
                     void lire() {
-                        scope.prepareScoped(connection, SELECT_STANDS);
+                        scope.prepare(connection, SELECT_STANDS);
                     }
 
                     private static final String SELECT_STANDS = "SELECT id FROM stand";
@@ -1270,7 +1351,7 @@ class IsolationEditionStructurelleTest {
      * written in full at its call site is reported as unreadable.
      */
     @Test
-    void unBlocCatchNestPasUneMethode(@TempDir Path racine) throws IOException {
+    void aCatchBlockIsNotAMethod(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Reprise", """
                 class Reprise {
                     void lire() {
@@ -1281,7 +1362,7 @@ class IsolationEditionStructurelleTest {
                         try {
                             premierEssai();
                         } catch (SQLException e) {
-                            scope.prepareScoped(connection, sql);
+                            scope.prepare(connection, sql);
                         }
                     }
                 }
@@ -1299,7 +1380,7 @@ class IsolationEditionStructurelleTest {
                         try {
                             premierEssai();
                         } catch (SQLException e) {
-                            scope.prepareScoped(connection, sql);
+                            scope.prepare(connection, sql);
                         }
                     }
                 }
@@ -1315,11 +1396,11 @@ class IsolationEditionStructurelleTest {
      * into the exception list.
      */
     @Test
-    void uneTableTemporaireNeReclamePasDePredicat(@TempDir Path racine) throws IOException {
+    void aTemporaryTableNeedsNoPredicate(@TempDir Path racine) throws IOException {
         assertThat(griefs(racine, "Remap", """
                 class Remap {
                     void lire() {
-                        scope.prepareScoped(connection, "SELECT nouvel_id FROM creneau_remap WHERE ancien_id = ?");
+                        scope.prepare(connection, "SELECT nouvel_id FROM creneau_remap WHERE ancien_id = ?");
                     }
                 }
                 """))

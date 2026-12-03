@@ -3,7 +3,6 @@ package dev.sylvain.planning.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.regex.Pattern;
@@ -79,13 +78,13 @@ public class IdGenerator {
      * a rollback gives the number back.
      */
     public String next(Connection connection, Kind kind) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO compteur_identifiant (edition_id, entite, dernier)
                 VALUES (?, ?, 1)
                 ON CONFLICT (edition_id, entite)
                 DO UPDATE SET dernier = compteur_identifiant.dernier + 1
                 RETURNING dernier""")) {
-            ps.setString(2, kind.name());
+            ps.setString(kind.name());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return kind.prefix() + rs.getLong(1);
@@ -96,9 +95,9 @@ public class IdGenerator {
     /** The last number {@code kind} handed out in the current edition, 0 when none yet. */
     public long lastNumber(Kind kind) {
         return scope.read("Failed to read the " + kind + " counter", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "SELECT dernier FROM compteur_identifiant WHERE edition_id = ? AND entite = ?")) {
-                ps.setString(2, kind.name());
+                ps.setString(kind.name());
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getLong(1) : 0L;
                 }
@@ -113,13 +112,13 @@ public class IdGenerator {
      */
     public void raise(Kind kind, long number) {
         scope.write("Failed to raise the " + kind + " counter", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO compteur_identifiant (edition_id, entite, dernier)
                     VALUES (?, ?, ?)
                     ON CONFLICT (edition_id, entite)
                     DO UPDATE SET dernier = GREATEST(compteur_identifiant.dernier, EXCLUDED.dernier)""")) {
-                ps.setString(2, kind.name());
-                ps.setLong(3, number);
+                ps.setString(kind.name());
+                ps.setLong(number);
                 ps.executeUpdate();
             }
         });
@@ -136,7 +135,7 @@ public class IdGenerator {
     /** Draws the next edition id, {@code E} followed by a number. */
     public String nextEditionId() {
         return scope.read("Failed to draw a new edition id", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("SELECT nextval('edition_numero_seq')");
+            try (BoundStatement ps = BoundStatement.prepare(connection, "SELECT nextval('edition_numero_seq')");
                     ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return EDITION_PREFIX + rs.getLong(1);

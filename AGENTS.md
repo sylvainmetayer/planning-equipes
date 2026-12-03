@@ -782,6 +782,12 @@ Single Quarkus service, no separate solver microservice. Package root:
   table must follow the same convention, and its SQL must go through
   `JdbcEditionScope` — the single helper that binds the edition to the
   statement's first placeholder and owns the transaction dance.
+  **Nobody counts a placeholder**: a statement is a `BoundStatement`
+  (`scope.prepare(connection, sql)`, or `BoundStatement.prepare` for a table
+  outside any edition), whose `setXxx(value)` binds the next `?` in the order
+  the SQL writes them; `BoundStatementStructuralTest` refuses a
+  `prepareStatement` or a written index anywhere in the backend, and the
+  isolation test a `?` written before the edition's in a scoped statement.
   **The invariant is the helper, not one class.** It used to say "all SQL goes
   through `ReferenceDataRepository`", a 1 600-line class holding eight
   referentials; the referential SQL now lives in one repository per family in

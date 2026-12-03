@@ -2,7 +2,6 @@ package dev.sylvain.planning.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -51,10 +50,10 @@ public class ReferenceDataChangeTracker {
     public void markModified() {
         String editionId = editionId();
         scope.write("Failed to mark the referential of edition " + editionId + " as modified", connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("UPDATE edition SET reference_modifie_le = ? WHERE id = ?")) {
-                ps.setObject(1, OffsetDateTime.now(ZoneOffset.UTC));
-                ps.setString(2, editionId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "UPDATE edition SET reference_modifie_le = ? WHERE id = ?")) {
+                ps.setObject(OffsetDateTime.now(ZoneOffset.UTC));
+                ps.setString(editionId);
                 ps.executeUpdate();
             }
         });
@@ -71,9 +70,9 @@ public class ReferenceDataChangeTracker {
      */
     public Instant lastModifiedAt(String editionId) {
         return scope.read("Failed to read the last referential change of edition " + editionId, connection -> {
-            try (PreparedStatement ps =
-                    connection.prepareStatement("SELECT reference_modifie_le FROM edition WHERE id = ?")) {
-                ps.setString(1, editionId);
+            try (BoundStatement ps =
+                    BoundStatement.prepare(connection, "SELECT reference_modifie_le FROM edition WHERE id = ?")) {
+                ps.setString(editionId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         return null;

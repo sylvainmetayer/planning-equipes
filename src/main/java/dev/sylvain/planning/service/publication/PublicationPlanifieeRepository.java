@@ -3,10 +3,10 @@ package dev.sylvain.planning.service.publication;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -82,7 +82,7 @@ public class PublicationPlanifieeRepository {
      */
     public Optional<Planifiee> latest() {
         return scope.read("Failed to read the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT " + COLUMNS
                                     + " FROM publication_planifiee WHERE edition_id = ? AND NOT fond"
@@ -101,15 +101,15 @@ public class PublicationPlanifieeRepository {
     public void planify(long snapshotId, Instant envoyerLe, List<String> cibles) {
         String json = cibles == null || cibles.isEmpty() ? null : write(cibles);
         scope.write("Failed to plan the publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO publication_planifiee (edition_id, snapshot_id, envoyer_le, cibles, etat)
                     VALUES (?, ?, ?, ?, 'EN_ATTENTE')
                     ON CONFLICT (edition_id) WHERE etat = 'EN_ATTENTE'
                     DO UPDATE SET snapshot_id = EXCLUDED.snapshot_id, envoyer_le = EXCLUDED.envoyer_le,
                                   cibles = EXCLUDED.cibles, etat_le = now()""")) {
-                ps.setLong(2, snapshotId);
-                ps.setTimestamp(3, Timestamp.from(envoyerLe));
-                ps.setString(4, json);
+                ps.setLong(snapshotId);
+                ps.setTimestamp(Timestamp.from(envoyerLe));
+                ps.setString(json);
                 ps.executeUpdate();
             }
         });
@@ -122,13 +122,13 @@ public class PublicationPlanifieeRepository {
     public Planifiee startBackground(long snapshotId, Instant now, List<String> cibles) {
         String json = cibles == null || cibles.isEmpty() ? null : write(cibles);
         return scope.writeAndReturn("Failed to start the background publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "INSERT INTO publication_planifiee (edition_id, snapshot_id, envoyer_le, cibles, etat, fond) "
                             + "VALUES (?, ?, ?, ?, 'EN_COURS', TRUE) RETURNING " + COLUMNS)) {
-                ps.setLong(2, snapshotId);
-                ps.setTimestamp(3, Timestamp.from(now));
-                ps.setString(4, json);
+                ps.setLong(snapshotId);
+                ps.setTimestamp(Timestamp.from(now));
+                ps.setString(json);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     return read(rs);
@@ -158,10 +158,10 @@ public class PublicationPlanifieeRepository {
                 + "WHERE p.edition_id = s.edition_id AND p.id = s.id RETURNING "
                 + COLUMNS_OF_P + ", p.fond, s.reprise";
         return scope.writeAndReturn("Failed to claim the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setBoolean(2, force);
-                ps.setTimestamp(3, Timestamp.from(now));
-                ps.setTimestamp(4, Timestamp.from(staleBefore));
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setBoolean(force);
+                ps.setTimestamp(Timestamp.from(now));
+                ps.setTimestamp(Timestamp.from(staleBefore));
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()
                             ? Optional.of(new Claimed(read(rs), rs.getBoolean("fond"), rs.getBoolean("reprise")))
@@ -182,8 +182,8 @@ public class PublicationPlanifieeRepository {
                 + (echecs == null ? "NULL" : echecs.toString()) + ", etat_le = now() "
                 + "WHERE edition_id = ? AND id = ?";
         scope.write("Failed to close the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setLong(2, id);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });
@@ -192,10 +192,10 @@ public class PublicationPlanifieeRepository {
     /** Renews the lease of a send under way: the stale-claim rule must not see a slow one as dead. */
     public void touch(long id) {
         scope.write("Failed to renew the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "UPDATE publication_planifiee SET etat_le = now() WHERE edition_id = ? AND id = ? AND etat = 'EN_COURS'")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });
@@ -219,10 +219,10 @@ public class PublicationPlanifieeRepository {
                         ? "(SELECT max(c.id) FROM publication_planifiee c WHERE c.edition_id = ? AND c.etat = 'EN_COURS')"
                         : id.toString());
         scope.write("Failed to give back the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setString(2, scope.editionId());
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setString(scope.editionId());
                 if (id == null) {
-                    ps.setString(3, scope.editionId());
+                    ps.setString(scope.editionId());
                 }
                 ps.executeUpdate();
             }
@@ -251,10 +251,10 @@ public class PublicationPlanifieeRepository {
                         ? "etat = 'EN_ATTENTE'"
                         : "((etat = 'EN_ATTENTE' AND envoyer_le <= ?) OR (etat = 'EN_COURS' AND etat_le < ?))");
         return scope.writeAndReturn("Failed to close the planned publication", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
                 if (now != null) {
-                    ps.setTimestamp(2, Timestamp.from(now));
-                    ps.setTimestamp(3, Timestamp.from(staleBefore));
+                    ps.setTimestamp(Timestamp.from(now));
+                    ps.setTimestamp(Timestamp.from(staleBefore));
                 }
                 return ps.executeUpdate();
             }

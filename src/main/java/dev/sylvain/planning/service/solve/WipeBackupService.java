@@ -13,6 +13,7 @@ import dev.sylvain.planning.scenario.dto.PlanDto;
 import dev.sylvain.planning.scenario.dto.ScenarioDto;
 import dev.sylvain.planning.scenario.dto.StandDto;
 import dev.sylvain.planning.scenario.dto.VerrouPlanDto;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.referentiel.Avertissement;
@@ -24,7 +25,6 @@ import dev.sylvain.planning.service.solve.PlanSnapshotService.AffectationSnapsho
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -219,26 +219,26 @@ public class WipeBackupService {
         }
         String yaml =
                 planningService.scenarioYaml(toDto(new PlanBackup(snapshots.loadPersistedAffectations(), locks())));
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
  SELECT s.id FROM sauvegarde_avant_vidage s
  WHERE s.edition_id = ? AND s.contenu = ?
  AND s.id = (SELECT d.id FROM sauvegarde_avant_vidage d WHERE d.edition_id = s.edition_id
  ORDER BY d.cree_le DESC, d.id DESC LIMIT 1)""")) {
-            ps.setString(2, yaml);
+            ps.setString(yaml);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(rs.getLong(1));
                 }
             }
         }
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
  INSERT INTO sauvegarde_avant_vidage (edition_id, origine, contenu, restaure_id, restauration_aboutie)
  VALUES (?, ?, ?, ?, ?)
  RETURNING id""")) {
-            ps.setString(2, trigger.name());
-            ps.setString(3, yaml);
-            ps.setObject(4, restaureId, java.sql.Types.BIGINT);
-            ps.setObject(5, restaureId == null ? null : Boolean.FALSE, java.sql.Types.BOOLEAN);
+            ps.setString(trigger.name());
+            ps.setString(yaml);
+            ps.setObject(restaureId, java.sql.Types.BIGINT);
+            ps.setObject(restaureId == null ? null : Boolean.FALSE, java.sql.Types.BOOLEAN);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return Optional.of(rs.getLong(1));
@@ -251,8 +251,8 @@ public class WipeBackupService {
         for (List<String> tables : List.of(PlanningPersistenceService.TABLES_A_VIDER, TABLES_ECRASEES)) {
             for (String table : tables) {
                 // Table names come from those literal lists, never from user input.
-                try (PreparedStatement ps = scope.prepareScoped(
-                                connection, "SELECT 1 FROM " + table + " WHERE edition_id = ? LIMIT 1");
+                try (BoundStatement ps =
+                                scope.prepare(connection, "SELECT 1 FROM " + table + " WHERE edition_id = ? LIMIT 1");
                         ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         return true;
@@ -283,9 +283,9 @@ public class WipeBackupService {
      */
     public void delete(long id) {
         int supprimees = scope.writeAndReturn("Failed to delete an edition's backup", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
-                    connection, "DELETE FROM sauvegarde_avant_vidage WHERE edition_id = ? AND id = ?")) {
-                ps.setLong(2, id);
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM sauvegarde_avant_vidage WHERE edition_id = ? AND id = ?")) {
+                ps.setLong(id);
                 return ps.executeUpdate();
             }
         });
@@ -298,7 +298,7 @@ public class WipeBackupService {
     public List<WipeBackup> list() {
         return scope.read("Failed to list the edition's backups", connection -> {
             List<WipeBackup> backups = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
  SELECT id, origine, cree_le, restaure_id, restauration_aboutie FROM sauvegarde_avant_vidage
  WHERE edition_id = ? ORDER BY cree_le DESC, id DESC""");
                     ResultSet rs = ps.executeQuery()) {
@@ -318,9 +318,9 @@ public class WipeBackupService {
     /** The file a backup of the current edition holds, ready for the import: the stored text. */
     public String loadContent(long id) {
         return scope.read("Failed to read an edition's backup", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection, "SELECT contenu FROM sauvegarde_avant_vidage WHERE edition_id = ? AND id = ?")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         throw new BusinessError.NotFound("Sauvegarde " + id + " introuvable dans cette édition.");
@@ -394,11 +394,11 @@ public class WipeBackupService {
         if (avant != null) {
             try {
                 scope.write("Failed to mark a restore as gone through", connection -> {
-                    try (PreparedStatement ps = scope.prepareScoped(connection, """
+                    try (BoundStatement ps = scope.prepare(connection, """
  UPDATE sauvegarde_avant_vidage SET restauration_aboutie = TRUE
  WHERE edition_id = ? AND id = ? AND origine = 'RESTORE' AND restaure_id = ?""")) {
-                        ps.setLong(2, avant);
-                        ps.setLong(3, id);
+                        ps.setLong(avant);
+                        ps.setLong(id);
                         ps.executeUpdate();
                     }
                 });

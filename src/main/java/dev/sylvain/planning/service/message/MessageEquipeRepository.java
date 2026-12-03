@@ -1,10 +1,10 @@
 package dev.sylvain.planning.service.message;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Date;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -60,19 +60,19 @@ public class MessageEquipeRepository {
      */
     public Optional<Long> claim(String cle, String perimetre, String valeur, int destinataires, Mot mot) {
         return scope.writeAndReturn("Failed to claim the team message", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO message_equipe (edition_id, cle, perimetre, valeur, destinataires,
                                                 mot_sujet, mot_texte, mot_jusqu_au)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (edition_id, cle) DO NOTHING
                     RETURNING id""")) {
-                ps.setString(2, cle);
-                ps.setString(3, perimetre);
-                ps.setString(4, valeur);
-                ps.setInt(5, destinataires);
-                ps.setString(6, mot == null ? null : mot.objet());
-                ps.setString(7, mot == null ? null : mot.texte());
-                ps.setDate(8, mot == null ? null : Date.valueOf(mot.jusquAu()));
+                ps.setString(cle);
+                ps.setString(perimetre);
+                ps.setString(valeur);
+                ps.setInt(destinataires);
+                ps.setString(mot == null ? null : mot.objet());
+                ps.setString(mot == null ? null : mot.texte());
+                ps.setDate(mot == null ? null : Date.valueOf(mot.jusquAu()));
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? Optional.of(rs.getLong(1)) : Optional.<Long>empty();
                 }
@@ -83,11 +83,11 @@ public class MessageEquipeRepository {
     /** Records how the send went. */
     public void finish(long id, int envoyes, int sansEmail, int echecs) {
         scope.write("Failed to close the team message", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "UPDATE message_equipe SET envoyes = " + envoyes + ", sans_email = " + sansEmail + ", echecs = "
                             + echecs + " WHERE edition_id = ? AND id = ?")) {
-                ps.setLong(2, id);
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });
@@ -96,7 +96,7 @@ public class MessageEquipeRepository {
     /** The journal, newest first. */
     public List<Envoi> journal() {
         return scope.read("Failed to read the team messages", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                             SELECT id, envoye_le, perimetre, valeur, destinataires, envoyes, sans_email, echecs,
                                    mot_jusqu_au
                             FROM message_equipe WHERE edition_id = ? ORDER BY id DESC LIMIT 100""");
@@ -123,12 +123,12 @@ public class MessageEquipeRepository {
     /** Writes down who a message with words was addressed to: the people whose espace shows them. */
     public void recordRecipients(long messageId, List<String> animateurIds) {
         scope.write("Failed to record the recipients of the team message", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO message_equipe_destinataire (edition_id, message_id, animateur_id)
                     VALUES (?, ?, ?) ON CONFLICT DO NOTHING""")) {
                 for (String animateurId : animateurIds) {
-                    ps.setLong(2, messageId);
-                    ps.setString(3, animateurId);
+                    ps.setLong(messageId);
+                    ps.setString(animateurId);
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -142,14 +142,14 @@ public class MessageEquipeRepository {
      */
     public Optional<Mot> wordOn(LocalDate today, String animateurId) {
         return scope.read("Failed to read the word of the organisation", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT m.mot_sujet, m.mot_texte, m.mot_jusqu_au FROM message_equipe m
                     WHERE m.edition_id = ? AND m.mot_texte IS NOT NULL AND m.mot_jusqu_au >= ?
                       AND EXISTS (SELECT 1 FROM message_equipe_destinataire d
                                   WHERE d.edition_id = m.edition_id AND d.message_id = m.id AND d.animateur_id = ?)
                     ORDER BY m.id DESC LIMIT 1""")) {
-                ps.setDate(2, Date.valueOf(today));
-                ps.setString(3, animateurId);
+                ps.setDate(Date.valueOf(today));
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()
                             ? Optional.of(new Mot(
@@ -165,17 +165,17 @@ public class MessageEquipeRepository {
     /** Empties the words whose last day is before {@code today}. @return how many messages were emptied */
     public int purgeWords(LocalDate today) {
         return scope.writeAndReturn("Failed to purge the words of the organisation", connection -> {
-            try (PreparedStatement gone = scope.prepareScoped(connection, """
+            try (BoundStatement gone = scope.prepare(connection, """
                     DELETE FROM message_equipe_destinataire d USING message_equipe m
                     WHERE d.edition_id = ? AND m.edition_id = d.edition_id AND m.id = d.message_id
                       AND m.mot_texte IS NOT NULL AND m.mot_jusqu_au < ?""")) {
-                gone.setDate(2, Date.valueOf(today));
+                gone.setDate(Date.valueOf(today));
                 gone.executeUpdate();
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     UPDATE message_equipe SET mot_sujet = NULL, mot_texte = NULL
                     WHERE edition_id = ? AND mot_texte IS NOT NULL AND mot_jusqu_au < ?""")) {
-                ps.setDate(2, Date.valueOf(today));
+                ps.setDate(Date.valueOf(today));
                 return ps.executeUpdate();
             }
         });

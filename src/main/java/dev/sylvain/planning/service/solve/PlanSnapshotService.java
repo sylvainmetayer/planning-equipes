@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.solve;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.analyse.PlanningKpiService;
@@ -12,7 +13,6 @@ import dev.sylvain.planning.service.validation.ValidationJourneeService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -359,16 +359,16 @@ public class PlanSnapshotService {
  VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?::jsonb)
  RETURNING id, cree_le""";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, libelle);
-            ps.setString(3, origine.name());
-            ps.setString(4, score);
-            ps.setInt(5, affectations.size());
-            ps.setTimestamp(6, Timestamp.from(Instant.now()));
-            ps.setString(7, contenu);
-            ps.setString(8, kpi == null ? null : writeKpi(kpi));
-            ps.setTimestamp(9, publieLe == null ? null : Timestamp.from(publieLe));
-            ps.setString(10, writeConsignes(consignes));
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(libelle);
+            ps.setString(origine.name());
+            ps.setString(score);
+            ps.setInt(affectations.size());
+            ps.setTimestamp(Timestamp.from(Instant.now()));
+            ps.setString(contenu);
+            ps.setString(kpi == null ? null : writeKpi(kpi));
+            ps.setTimestamp(publieLe == null ? null : Timestamp.from(publieLe));
+            ps.setString(writeConsignes(consignes));
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 Instant creeLe = rs.getTimestamp("cree_le").toInstant();
@@ -428,14 +428,14 @@ public class PlanSnapshotService {
      * the one recorded at capture time and stays.</p>
      */
     public void recordScore(long id, String score) {
-        // Not prepareScoped: the SET clause claims placeholder 1, so the
+        // Unscoped statement: the SET clause claims placeholder 1, so the
         // edition_id predicate is bound explicitly.
         String sql = "UPDATE version_plan SET score = ? WHERE edition_id = ? AND id = ? AND score IS NULL";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, score);
-            ps.setString(2, editionId());
-            ps.setLong(3, id);
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setString(score);
+            ps.setString(editionId());
+            ps.setLong(id);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to record snapshot score", e);
@@ -459,7 +459,7 @@ public class PlanSnapshotService {
     public List<SnapshotMeta> list() {
         String sql = SELECT_META + " WHERE s.edition_id = ? ORDER BY s.cree_le DESC, s.id DESC";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             return readMetas(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to list plan snapshots", e);
@@ -477,7 +477,7 @@ public class PlanSnapshotService {
     public List<SnapshotMeta> listAllEditions() {
         String sql = SELECT_META + " ORDER BY s.cree_le DESC, s.id DESC";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
             return readMetas(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to list plan snapshots of every edition", e);
@@ -488,8 +488,8 @@ public class PlanSnapshotService {
     public SnapshotDetail load(long id) {
         String sql = SELECT_DETAIL + " WHERE s.edition_id = ? AND s.id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setLong(2, id);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setLong(id);
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to load plan snapshot " + id, e);
@@ -505,15 +505,15 @@ public class PlanSnapshotService {
     public SnapshotDetail loadAllEditions(long id) {
         String sql = SELECT_DETAIL + " WHERE s.id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setLong(1, id);
+                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
+            ps.setLong(id);
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to load plan snapshot " + id, e);
         }
     }
 
-    private List<SnapshotMeta> readMetas(PreparedStatement ps) throws SQLException {
+    private List<SnapshotMeta> readMetas(BoundStatement ps) throws SQLException {
         List<SnapshotMeta> snapshots = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -523,7 +523,7 @@ public class PlanSnapshotService {
         return snapshots;
     }
 
-    private SnapshotDetail readDetail(PreparedStatement ps) throws SQLException {
+    private SnapshotDetail readDetail(BoundStatement ps) throws SQLException {
         try (ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
                 return null;
@@ -579,8 +579,8 @@ public class PlanSnapshotService {
         refuseIfReferenceOfAnElapsedDay(id);
         handOverNotifiedMarkers(id);
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, SUPPRIMER_SAUF_PUBLICATION_COURANTE)) {
-            ps.setLong(2, id);
+                BoundStatement ps = scope.prepare(connection, SUPPRIMER_SAUF_PUBLICATION_COURANTE)) {
+            ps.setLong(id);
             if (ps.executeUpdate() > 0) {
                 return true;
             }
@@ -647,11 +647,12 @@ public class PlanSnapshotService {
         }
         long successor = suivante.meta().id();
         scope.write("Failed to hand over the notified plan markers of snapshot " + id, connection -> {
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
                     "UPDATE animateur SET plan_notifie_id = ? WHERE edition_id = ? AND plan_notifie_id = ?")) {
-                ps.setLong(1, successor);
-                ps.setString(2, scope.editionId());
-                ps.setLong(3, id);
+                ps.setLong(successor);
+                ps.setString(scope.editionId());
+                ps.setLong(id);
                 ps.executeUpdate();
             }
         });
@@ -674,8 +675,8 @@ public class PlanSnapshotService {
     private List<String> notifiedOf(long id) {
         String sql = "SELECT a.id FROM animateur a WHERE a.edition_id = ? AND a.plan_notifie_id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setLong(2, id);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setLong(id);
             List<String> ids = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -696,8 +697,8 @@ public class PlanSnapshotService {
                 + " WHERE c.edition_id = s.edition_id AND c.id = ?)"
                 + " ORDER BY s.publie_le, s.id LIMIT 1";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setLong(2, meta.id());
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setLong(meta.id());
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to read the publication after plan snapshot " + meta.id(), e);
@@ -741,7 +742,7 @@ public class PlanSnapshotService {
                 + " WHERE s.edition_id = ? AND s.publie_le IS NOT NULL"
                 + " ORDER BY s.publie_le DESC, s.id DESC LIMIT 1";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             List<SnapshotMeta> metas = readMetas(ps);
             return metas.isEmpty() ? null : metas.get(0);
         } catch (SQLException e) {
@@ -770,7 +771,7 @@ public class PlanSnapshotService {
                 + " JOIN planning_resolution r ON r.edition_id = s.edition_id AND r.snapshot_avant_solve_id = s.id"
                 + " WHERE s.edition_id = ? AND s.origine = 'AVANT_CALCUL'";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to load the plan snapshot the last solve replaced", e);
@@ -812,7 +813,7 @@ public class PlanSnapshotService {
                 + " WHERE s.edition_id = ? AND s.publie_le IS NOT NULL"
                 + " ORDER BY s.publie_le DESC, s.id DESC LIMIT 1";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             return readDetail(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to load the last published plan snapshot", e);
@@ -823,8 +824,8 @@ public class PlanSnapshotService {
     private SnapshotMeta meta(long id) {
         String sql = SELECT_META + " WHERE s.edition_id = ? AND s.id = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setLong(2, id);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setLong(id);
             List<SnapshotMeta> metas = readMetas(ps);
             return metas.isEmpty() ? null : metas.get(0);
         } catch (SQLException e) {
@@ -897,25 +898,24 @@ public class PlanSnapshotService {
     @RefusedWhileSolving
     void rewritePlan(String failure, List<AffectationSnapshot> affectations, String dosage) {
         scope.write(failure, connection -> {
-            try (PreparedStatement ps =
-                    scope.prepareScoped(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM poste_affectation WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
             String insert = """
  INSERT INTO poste_affectation (edition_id, id, stand_id, creneau_id, animateur_id,
  heure_debut_effective, heure_fin_effective, suite_de)
  VALUES (?, ?, ?, ?, ?, ?, ?, ?)""";
-            try (PreparedStatement ps = scope.prepareScoped(connection, insert)) {
+            try (BoundStatement ps = scope.prepare(connection, insert)) {
                 for (AffectationSnapshot affectation : affectations) {
                     // A snapshot taken before the ids were padded would put
                     // back a plan the next re-seed reads out of order.
-                    ps.setString(8, ProblemBuilder.paddedSeatId(affectation.suiteDe()));
-                    ps.setString(2, ProblemBuilder.paddedSeatId(affectation.posteId()));
-                    ps.setString(3, affectation.standId());
-                    ps.setLong(4, Long.parseLong(affectation.creneauId()));
-                    ps.setString(5, affectation.animateurId());
-                    ps.setObject(6, heure(affectation.heureDebutEffective()));
-                    ps.setObject(7, heure(affectation.heureFinEffective()));
+                    ps.setString(ProblemBuilder.paddedSeatId(affectation.posteId()));
+                    ps.setString(affectation.standId());
+                    ps.setLong(Long.parseLong(affectation.creneauId()));
+                    ps.setString(affectation.animateurId());
+                    ps.setObject(heure(affectation.heureDebutEffective()));
+                    ps.setObject(heure(affectation.heureFinEffective()));
+                    ps.setString(ProblemBuilder.paddedSeatId(affectation.suiteDe()));
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -928,9 +928,9 @@ public class PlanSnapshotService {
  VALUES (?, ?, ?::jsonb)
  ON CONFLICT (edition_id)
  DO UPDATE SET resolu_le = EXCLUDED.resolu_le, dosage = EXCLUDED.dosage""";
-            try (PreparedStatement ps = scope.prepareScoped(connection, resolution)) {
-                ps.setTimestamp(2, Timestamp.from(Instant.now()));
-                ps.setString(3, dosage);
+            try (BoundStatement ps = scope.prepare(connection, resolution)) {
+                ps.setTimestamp(Timestamp.from(Instant.now()));
+                ps.setString(dosage);
                 ps.executeUpdate();
             }
         });
@@ -990,7 +990,7 @@ public class PlanSnapshotService {
  ORDER BY pa.id""";
         List<AffectationSnapshot> affectations = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql);
+                BoundStatement ps = scope.prepare(connection, sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 affectations.add(new AffectationSnapshot(
@@ -1042,12 +1042,12 @@ public class PlanSnapshotService {
         List<String> manquants = new ArrayList<>();
         String sql = "SELECT 1 FROM " + table + " WHERE edition_id = ? AND " + colonne + " = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             for (String id : ids) {
                 if (numerique) {
-                    ps.setLong(2, Long.parseLong(id));
+                    ps.setLong(Long.parseLong(id));
                 } else {
-                    ps.setString(2, id);
+                    ps.setString(id);
                 }
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 try (ResultSet rs = ps.executeQuery()) {
@@ -1077,10 +1077,10 @@ public class PlanSnapshotService {
  AND origine = 'AVANT_CALCUL' ORDER BY cree_le DESC, id DESC LIMIT ?)
  AND id NOT IN (SELECT snapshot_avant_solve_id FROM planning_resolution
  WHERE edition_id = ? AND snapshot_avant_solve_id IS NOT NULL)""";
-        try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            ps.setString(2, editionId());
-            ps.setInt(3, Math.max(1, automatiquesConservees));
-            ps.setString(4, editionId());
+        try (BoundStatement ps = scope.prepare(connection, sql)) {
+            ps.setString(editionId());
+            ps.setInt(Math.max(1, automatiquesConservees));
+            ps.setString(editionId());
             ps.executeUpdate();
         }
     }
@@ -1143,9 +1143,9 @@ public class PlanSnapshotService {
     private record EditionMeta(String nom, Instant referenceModifieLe) {}
 
     private EditionMeta editionMeta(Connection connection, String editionId) throws SQLException {
-        try (PreparedStatement ps =
-                connection.prepareStatement("SELECT nom, reference_modifie_le FROM edition WHERE id = ?")) {
-            ps.setString(1, editionId);
+        try (BoundStatement ps =
+                BoundStatement.prepare(connection, "SELECT nom, reference_modifie_le FROM edition WHERE id = ?")) {
+            ps.setString(editionId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next()
                         ? new EditionMeta(rs.getString("nom"), instant(rs.getTimestamp("reference_modifie_le")))

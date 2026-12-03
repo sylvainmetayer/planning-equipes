@@ -1,13 +1,13 @@
 package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.Emplacement;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -37,7 +37,7 @@ public class EmplacementRepository {
     public List<Emplacement> listEmplacements() {
         List<Emplacement> emplacements = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(
+                BoundStatement ps = scope.prepare(
                         connection,
                         "SELECT id, code, nom, latitude, longitude, modifie_le FROM emplacement WHERE edition_id = ? ORDER BY id");
                 ResultSet rs = ps.executeQuery()) {
@@ -66,9 +66,9 @@ public class EmplacementRepository {
         if (code == null || code.isBlank()) {
             return null;
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "SELECT id FROM emplacement WHERE edition_id = ? AND code = ?")) {
-            ps.setString(2, code);
+        try (BoundStatement ps =
+                scope.prepare(connection, "SELECT id FROM emplacement WHERE edition_id = ? AND code = ?")) {
+            ps.setString(code);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("id") : null;
             }
@@ -109,7 +109,7 @@ public class EmplacementRepository {
 
     void upsertEmplacementTx(Connection connection, Emplacement emplacement, boolean failIfPresent)
             throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO emplacement (edition_id, id, code, nom, latitude, longitude)
                 VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT (edition_id, id)
@@ -120,12 +120,12 @@ public class EmplacementRepository {
                      OR date_trunc('milliseconds', emplacement.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""")) {
-            ps.setString(2, emplacement.getId());
-            ps.setString(3, emplacement.getCode());
-            ps.setString(4, emplacement.getNom());
-            ps.setObject(5, emplacement.getLatitude());
-            ps.setObject(6, emplacement.getLongitude());
-            WriteStamp.bindPrecondition(ps, 7, !failIfPresent, emplacement.getModifieLe());
+            ps.setString(emplacement.getId());
+            ps.setString(emplacement.getCode());
+            ps.setString(emplacement.getNom());
+            ps.setObject(emplacement.getLatitude());
+            ps.setObject(emplacement.getLongitude());
+            WriteStamp.bindPrecondition(ps, !failIfPresent, emplacement.getModifieLe());
             Instant ecrit = WriteStamp.writtenOrRefused(ps);
             if (ecrit == null) {
                 staleWrites.refuse(failIfPresent, "emplacement", emplacement.getId());

@@ -2,10 +2,10 @@ package dev.sylvain.planning.service.espace;
 
 import dev.sylvain.planning.domain.DeclarationDisponibilite;
 import dev.sylvain.planning.domain.StatutDeclaration;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -67,7 +67,7 @@ public class DeclarationDisponibiliteRepository {
 
     public FenetreCollecte fenetre() {
         return scope.read("Failed to read the collection window", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                             connection,
                             "SELECT collecte_ouverte, date_debut, date_fin, relance_automatique "
                                     + "FROM parametres_collecte WHERE edition_id = ?");
@@ -95,11 +95,11 @@ public class DeclarationDisponibiliteRepository {
                         date_fin = EXCLUDED.date_fin,
                         relance_automatique = EXCLUDED.relance_automatique""";
         scope.write("Failed to store the collection window", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                ps.setBoolean(2, fenetre.ouverte());
-                ps.setObject(3, fenetre.debut());
-                ps.setObject(4, fenetre.fin());
-                ps.setBoolean(5, fenetre.relanceAutomatique());
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                ps.setBoolean(fenetre.ouverte());
+                ps.setObject(fenetre.debut());
+                ps.setObject(fenetre.fin());
+                ps.setBoolean(fenetre.relanceAutomatique());
                 ps.executeUpdate();
             }
         });
@@ -161,21 +161,19 @@ public class DeclarationDisponibiliteRepository {
      */
     public void replacePending(DeclarationDisponibilite declaration) {
         scope.write("Failed to store the declaration of animateur " + declaration.getAnimateurId(), connection -> {
-            try (PreparedStatement upsert = scope.prepareScoped(connection, UPSERT_SQL)) {
-                upsert.setString(2, declaration.getId());
-                upsert.setString(3, declaration.getAnimateurId());
-                upsert.setString(
-                        4,
-                        lines(declaration.getJoursIndisponibles().stream()
-                                .map(LocalDate::toString)
-                                .toList()));
-                upsert.setString(5, lines(declaration.getSouhaits()));
-                upsert.setString(6, declaration.getCommentaire());
-                upsert.setString(7, declaration.getStatut().name());
-                upsert.setString(8, declaration.getCommentaireAdmin());
-                upsert.setTimestamp(9, Timestamp.from(declaration.getCreeLe()));
+            try (BoundStatement upsert = scope.prepare(connection, UPSERT_SQL)) {
+                upsert.setString(declaration.getId());
+                upsert.setString(declaration.getAnimateurId());
+                upsert.setString(lines(declaration.getJoursIndisponibles().stream()
+                        .map(LocalDate::toString)
+                        .toList()));
+                upsert.setString(lines(declaration.getSouhaits()));
+                upsert.setString(declaration.getCommentaire());
+                upsert.setString(declaration.getStatut().name());
+                upsert.setString(declaration.getCommentaireAdmin());
+                upsert.setTimestamp(Timestamp.from(declaration.getCreeLe()));
                 upsert.setTimestamp(
-                        10, declaration.getDecideLe() == null ? null : Timestamp.from(declaration.getDecideLe()));
+                        declaration.getDecideLe() == null ? null : Timestamp.from(declaration.getDecideLe()));
                 upsert.executeUpdate();
             }
         });
@@ -190,17 +188,17 @@ public class DeclarationDisponibiliteRepository {
      */
     public int decide(String id, StatutDeclaration statut, String commentaireAdmin, Timestamp decideLe) {
         return scope.writeAndReturn("Failed to record the decision on declaration " + id, connection -> {
-            // Not prepareScoped: the SET clause claims the first placeholders,
+            // Not scope.prepare: the SET clause claims the first placeholders,
             // so the edition_id predicate is bound explicitly.
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (BoundStatement ps = BoundStatement.prepare(connection, """
                     UPDATE declaration_disponibilite
                     SET statut = ?, commentaire_admin = ?, decide_le = ?
                     WHERE edition_id = ? AND id = ? AND statut = 'EN_ATTENTE'""")) {
-                ps.setString(1, statut.name());
-                ps.setString(2, commentaireAdmin);
-                ps.setTimestamp(3, decideLe);
-                ps.setString(4, scope.editionId());
-                ps.setString(5, id);
+                ps.setString(statut.name());
+                ps.setString(commentaireAdmin);
+                ps.setTimestamp(decideLe);
+                ps.setString(scope.editionId());
+                ps.setString(id);
                 return ps.executeUpdate();
             }
         });
@@ -214,9 +212,9 @@ public class DeclarationDisponibiliteRepository {
                 + predicatSupplementaire + " ORDER BY cree_le DESC, id";
         return scope.read("Failed to list the availability declarations", connection -> {
             List<DeclarationDisponibilite> declarations = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
                 if (parametre != null) {
-                    ps.setString(2, parametre);
+                    ps.setString(parametre);
                 }
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 try (ResultSet rs = ps.executeQuery()) {

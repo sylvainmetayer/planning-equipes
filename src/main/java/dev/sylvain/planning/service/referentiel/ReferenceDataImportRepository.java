@@ -7,11 +7,11 @@ import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -144,11 +144,11 @@ public class ReferenceDataImportRepository {
                 "poste_affectation",
                 "planning_resolution")) {
             // Table names come from the literal list above, never from user input.
-            try (PreparedStatement ps = scope.prepareScoped(connection, "DELETE FROM " + table + WHERE_EDITION)) {
+            try (BoundStatement ps = scope.prepare(connection, "DELETE FROM " + table + WHERE_EDITION)) {
                 ps.executeUpdate();
             }
         }
-        try (PreparedStatement ps = scope.prepareScoped(connection, "DELETE FROM creneau WHERE edition_id = ?")) {
+        try (BoundStatement ps = scope.prepare(connection, "DELETE FROM creneau WHERE edition_id = ?")) {
             ps.executeUpdate();
         }
     }
@@ -218,7 +218,7 @@ public class ReferenceDataImportRepository {
             int verrous = count(connection, "verrouillage_planning");
             int demandes = 0;
             int enAttente = 0;
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE statut = 'PROPOSEE') AS en_attente
                     FROM demande_echange
                     WHERE edition_id = ?""");
@@ -229,8 +229,8 @@ public class ReferenceDataImportRepository {
                 }
             }
             boolean resolu = false;
-            try (PreparedStatement ps =
-                            scope.prepareScoped(connection, "SELECT 1 FROM planning_resolution WHERE edition_id = ?");
+            try (BoundStatement ps =
+                            scope.prepare(connection, "SELECT 1 FROM planning_resolution WHERE edition_id = ?");
                     ResultSet rs = ps.executeQuery()) {
                 resolu = rs.next();
             }
@@ -242,7 +242,7 @@ public class ReferenceDataImportRepository {
 
     /** COUNT(*) of one edition-scoped table from the literal list of {@link #countImportImpact}. */
     private int count(Connection connection, String table) throws SQLException {
-        try (PreparedStatement ps = scope.prepareScoped(connection, "SELECT COUNT(*) FROM " + table + WHERE_EDITION);
+        try (BoundStatement ps = scope.prepare(connection, "SELECT COUNT(*) FROM " + table + WHERE_EDITION);
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
@@ -257,7 +257,7 @@ public class ReferenceDataImportRepository {
      */
     private void deleteMissingTx(Connection connection, String table, Set<String> idsConserves) throws SQLException {
         List<String> missing = new ArrayList<>();
-        try (PreparedStatement ps = scope.prepareScoped(connection, "SELECT id FROM " + table + WHERE_EDITION);
+        try (BoundStatement ps = scope.prepare(connection, "SELECT id FROM " + table + WHERE_EDITION);
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -270,10 +270,10 @@ public class ReferenceDataImportRepository {
         if (missing.isEmpty()) {
             return;
         }
-        try (PreparedStatement ps =
-                scope.prepareScoped(connection, "DELETE FROM " + table + " WHERE edition_id = ? AND id = ?")) {
+        try (BoundStatement ps =
+                scope.prepare(connection, "DELETE FROM " + table + " WHERE edition_id = ? AND id = ?")) {
             for (String id : missing) {
-                ps.setString(2, id);
+                ps.setString(id);
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 ps.addBatch();
             }

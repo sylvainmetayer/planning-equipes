@@ -1,9 +1,9 @@
 package dev.sylvain.planning.service.push;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -51,13 +51,13 @@ public class PushDeliveryRepository {
 
     public void record(String animateurId, PushKind kind, Status status, Failure failure) {
         scope.write("Failed to record a push delivery", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     INSERT INTO envoi_push (edition_id, animateur_id, type, statut, categorie_echec)
                     VALUES (?, ?, ?, ?, ?)""")) {
-                ps.setString(2, animateurId);
-                ps.setString(3, kind.name());
-                ps.setString(4, status.name());
-                ps.setString(5, failure == null ? null : failure.name());
+                ps.setString(animateurId);
+                ps.setString(kind.name());
+                ps.setString(status.name());
+                ps.setString(failure == null ? null : failure.name());
                 ps.executeUpdate();
             }
         });
@@ -67,10 +67,10 @@ public class PushDeliveryRepository {
     public List<Delivery> ofAnimateur(String animateurId) {
         return scope.read("Failed to read the push deliveries", connection -> {
             List<Delivery> found = new ArrayList<>();
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT animateur_id, type, statut, categorie_echec, envoye_le FROM envoi_push
                     WHERE edition_id = ? AND animateur_id = ? ORDER BY envoye_le DESC, id DESC""")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String failure = rs.getString("categorie_echec");
@@ -93,8 +93,8 @@ public class PushDeliveryRepository {
      */
     public int purgeBefore(Instant cutoff) {
         return scope.writeAndReturn("Failed to purge the push deliveries", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("DELETE FROM envoi_push WHERE envoye_le < ?")) {
-                ps.setTimestamp(1, Timestamp.from(cutoff));
+            try (BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM envoi_push WHERE envoye_le < ?")) {
+                ps.setTimestamp(Timestamp.from(cutoff));
                 return ps.executeUpdate();
             }
         });

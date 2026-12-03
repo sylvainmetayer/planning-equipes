@@ -2,7 +2,6 @@ package dev.sylvain.planning.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -62,7 +61,7 @@ public class EditionReadCache {
     /** The database's state now: one query, no table read. */
     public State state() {
         return scope.read("Failed to read the database snapshot", connection -> {
-            try (PreparedStatement ps = connection.prepareStatement("SELECT pg_current_snapshot()::text");
+            try (BoundStatement ps = BoundStatement.prepare(connection, "SELECT pg_current_snapshot()::text");
                     ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return new State(rs.getString(1));

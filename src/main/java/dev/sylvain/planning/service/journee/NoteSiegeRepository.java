@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.journee;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -56,9 +56,9 @@ public class NoteSiegeRepository {
                 + (jour == null ? "" : " AND n.jour = ?")
                 + " ORDER BY n.jour, n.heure_debut, n.stand_id";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
+                BoundStatement ps = scope.prepare(connection, sql)) {
             if (jour != null) {
-                ps.setObject(2, jour);
+                ps.setObject(jour);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 List<Stored> notes = new ArrayList<>();
@@ -77,8 +77,8 @@ public class NoteSiegeRepository {
                 + SEAT_EXISTS + " AS siege_existe FROM note_siege n WHERE n.edition_id = ? "
                 + "AND n.stand_id = ? AND n.jour = ? AND n.heure_debut = ? AND n.heure_fin = ?";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            bindKey(ps, 2, key);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            bindKey(ps, key);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(read(rs)) : Optional.empty();
             }
@@ -95,8 +95,8 @@ public class NoteSiegeRepository {
                 + "AND COALESCE(p.heure_debut_effective, c.heure_debut) = ? "
                 + "AND COALESCE(p.heure_fin_effective, c.heure_fin) = ? LIMIT 1";
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-            bindKey(ps, 2, key);
+                BoundStatement ps = scope.prepare(connection, sql)) {
+            bindKey(ps, key);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -122,10 +122,10 @@ public class NoteSiegeRepository {
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le""";
         return scope.writeAndReturn("Failed to save a seat note", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                bindKey(ps, 2, key);
-                ps.setString(6, texte);
-                WriteStamp.bindPrecondition(ps, 7, expected != null, expected);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                bindKey(ps, key);
+                ps.setString(texte);
+                WriteStamp.bindPrecondition(ps, expected != null, expected);
                 return WriteStamp.writtenOrRefused(ps);
             }
         });
@@ -140,19 +140,19 @@ public class NoteSiegeRepository {
                      OR date_trunc('milliseconds', note_siege.modifie_le)
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))""";
         return scope.writeAndReturn("Failed to delete a seat note", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, sql)) {
-                bindKey(ps, 2, key);
-                WriteStamp.bindPrecondition(ps, 6, true, expected);
+            try (BoundStatement ps = scope.prepare(connection, sql)) {
+                bindKey(ps, key);
+                WriteStamp.bindPrecondition(ps, true, expected);
                 return ps.executeUpdate() > 0;
             }
         });
     }
 
-    private static void bindKey(PreparedStatement ps, int from, Key key) throws SQLException {
-        ps.setString(from, key.standId());
-        ps.setObject(from + 1, key.jour());
-        ps.setObject(from + 2, key.heureDebut());
-        ps.setObject(from + 3, key.heureFin());
+    private static void bindKey(BoundStatement ps, Key key) throws SQLException {
+        ps.setString(key.standId());
+        ps.setObject(key.jour());
+        ps.setObject(key.heureDebut());
+        ps.setObject(key.heureFin());
     }
 
     private static Stored read(ResultSet rs) throws SQLException {

@@ -118,7 +118,7 @@ class StandClosureTest {
     @AfterEach
     void handTheClockBack() {
         scope.write("Failed to clean", connection -> {
-            try (var ps = scope.prepareScoped(connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ?")) {
+            try (var ps = scope.prepare(connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ?")) {
                 ps.executeUpdate();
             }
         });

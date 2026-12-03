@@ -1,11 +1,11 @@
 package dev.sylvain.planning.service.webhook;
 
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Array;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -42,7 +42,7 @@ public class WebhookRepository {
 
     public List<Webhook> list() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id, nom, format, url, secret_chiffre, chat_id, evenements, actif, cree_le, modifie_le
                         FROM webhook ORDER BY cree_le, id""");
                 ResultSet rs = ps.executeQuery()) {
@@ -58,10 +58,10 @@ public class WebhookRepository {
 
     public Optional<Webhook> find(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id, nom, format, url, secret_chiffre, chat_id, evenements, actif, cree_le, modifie_le
                         FROM webhook WHERE id = ?""")) {
-            ps.setString(1, id);
+            ps.setString(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(webhook(rs)) : Optional.empty();
             }
@@ -73,8 +73,8 @@ public class WebhookRepository {
     /** One stored secret, for the boot to check the key opens it; empty without a webhook. */
     public Optional<String> anySecret() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps =
-                        connection.prepareStatement("SELECT secret_chiffre FROM webhook ORDER BY cree_le, id LIMIT 1");
+                BoundStatement ps = BoundStatement.prepare(
+                        connection, "SELECT secret_chiffre FROM webhook ORDER BY cree_le, id LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? Optional.ofNullable(rs.getString(1)) : Optional.empty();
         } catch (SQLException e) {
@@ -85,7 +85,7 @@ public class WebhookRepository {
     /** Whether any webhook exists — what decides that a missing key must stop the boot. */
     public boolean any() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("SELECT EXISTS (SELECT 1 FROM webhook)");
+                BoundStatement ps = BoundStatement.prepare(connection, "SELECT EXISTS (SELECT 1 FROM webhook)");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() && rs.getBoolean(1);
         } catch (SQLException e) {
@@ -95,11 +95,11 @@ public class WebhookRepository {
 
     public void insert(Webhook webhook) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         INSERT INTO webhook (id, nom, format, url, secret_chiffre, chat_id, evenements, actif)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")) {
-            ps.setString(1, webhook.id());
-            bindFields(connection, ps, webhook, 2);
+            ps.setString(webhook.id());
+            bindFields(connection, ps, webhook);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to create a webhook", e);
@@ -113,7 +113,7 @@ public class WebhookRepository {
      */
     public Instant update(Webhook webhook, Instant expected) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE webhook SET nom = ?, format = ?, url = ?, secret_chiffre = ?, chat_id = ?,
                         evenements = ?, actif = ?, modifie_le = now()
                         WHERE id = ? AND CAST(? AS boolean)
@@ -121,9 +121,9 @@ public class WebhookRepository {
                              OR date_trunc('milliseconds', webhook.modifie_le)
                                 = date_trunc('milliseconds', CAST(? AS timestamptz)))
                         RETURNING modifie_le""")) {
-            bindFields(connection, ps, webhook, 1);
-            ps.setString(8, webhook.id());
-            WriteStamp.bindPrecondition(ps, 9, true, expected);
+            bindFields(connection, ps, webhook);
+            ps.setString(webhook.id());
+            WriteStamp.bindPrecondition(ps, true, expected);
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to update a webhook", e);
@@ -133,8 +133,8 @@ public class WebhookRepository {
     /** Its deliveries go with it ({@code ON DELETE CASCADE}): a retry under way finds nothing to send. */
     public boolean delete(String id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("DELETE FROM webhook WHERE id = ?")) {
-            ps.setString(1, id);
+                BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM webhook WHERE id = ?")) {
+            ps.setString(id);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to delete a webhook", e);
@@ -144,10 +144,10 @@ public class WebhookRepository {
     /** The active webhooks subscribed to {@code event}. */
     public List<Webhook> subscribers(WebhookEvent event) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id, nom, format, url, secret_chiffre, chat_id, evenements, actif, cree_le, modifie_le
                         FROM webhook WHERE actif AND ? = ANY (evenements) ORDER BY cree_le, id""")) {
-            ps.setString(1, event.code());
+            ps.setString(event.code());
             try (ResultSet rs = ps.executeQuery()) {
                 List<Webhook> webhooks = new ArrayList<>();
                 while (rs.next()) {
@@ -160,17 +160,16 @@ public class WebhookRepository {
         }
     }
 
-    private static void bindFields(Connection connection, PreparedStatement ps, Webhook webhook, int from)
-            throws SQLException {
-        ps.setString(from, webhook.name());
-        ps.setString(from + 1, webhook.format().name());
-        ps.setString(from + 2, webhook.url());
-        ps.setString(from + 3, webhook.encryptedSecret());
-        ps.setString(from + 4, webhook.chatId());
+    private static void bindFields(Connection connection, BoundStatement ps, Webhook webhook) throws SQLException {
+        ps.setString(webhook.name());
+        ps.setString(webhook.format().name());
+        ps.setString(webhook.url());
+        ps.setString(webhook.encryptedSecret());
+        ps.setString(webhook.chatId());
         Array events = connection.createArrayOf(
                 "text", webhook.events().stream().map(WebhookEvent::code).toArray());
-        ps.setArray(from + 5, events);
-        ps.setBoolean(from + 6, webhook.active());
+        ps.setArray(events);
+        ps.setBoolean(webhook.active());
     }
 
     private static Webhook webhook(ResultSet rs) throws SQLException {
@@ -200,13 +199,13 @@ public class WebhookRepository {
     /** Queues one delivery, due at once. */
     public void enqueue(UUID id, String webhookId, String event, String payload) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         INSERT INTO webhook_livraison (id, webhook_id, evenement, payload, statut, prochain_essai)
                         VALUES (?, ?, ?, CAST(? AS json), 'PENDING', now())""")) {
-            ps.setObject(1, id);
-            ps.setString(2, webhookId);
-            ps.setString(3, event);
-            ps.setString(4, payload);
+            ps.setObject(id);
+            ps.setString(webhookId);
+            ps.setString(event);
+            ps.setString(payload);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to queue a webhook delivery", e);
@@ -222,15 +221,15 @@ public class WebhookRepository {
      */
     public Instant enqueueLeased(UUID id, String webhookId, String event, String payload) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         INSERT INTO webhook_livraison
                         (id, webhook_id, evenement, payload, statut, prochain_essai, en_cours_depuis)
                         VALUES (?, ?, ?, CAST(? AS json), 'PENDING', now(), now())
                         RETURNING en_cours_depuis""")) {
-            ps.setObject(1, id);
-            ps.setString(2, webhookId);
-            ps.setString(3, event);
-            ps.setString(4, payload);
+            ps.setObject(id);
+            ps.setString(webhookId);
+            ps.setString(event);
+            ps.setString(payload);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getTimestamp(1).toInstant();
@@ -251,13 +250,13 @@ public class WebhookRepository {
      */
     public Optional<Instant> claim(UUID id, Duration lease) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE webhook_livraison SET en_cours_depuis = now()
                         WHERE id = ? AND statut = 'PENDING' AND prochain_essai <= now()
                         AND (en_cours_depuis IS NULL OR en_cours_depuis < now() - CAST(? AS interval))
                         RETURNING en_cours_depuis""")) {
-            ps.setObject(1, id);
-            ps.setString(2, interval(lease));
+            ps.setObject(id);
+            ps.setString(interval(lease));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(rs.getTimestamp(1).toInstant()) : Optional.empty();
             }
@@ -274,14 +273,14 @@ public class WebhookRepository {
      */
     public List<UUID> dueIds(int limit, Duration lease) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id FROM webhook_livraison
                         WHERE statut = 'PENDING' AND prochain_essai <= now()
                         AND (en_cours_depuis IS NULL OR en_cours_depuis < now() - CAST(? AS interval))
                         ORDER BY prochain_essai
                         LIMIT ?""")) {
-            ps.setString(1, interval(lease));
-            ps.setInt(2, limit);
+            ps.setString(interval(lease));
+            ps.setInt(limit);
             try (ResultSet rs = ps.executeQuery()) {
                 List<UUID> ids = new ArrayList<>();
                 while (rs.next()) {
@@ -296,11 +295,11 @@ public class WebhookRepository {
 
     public Optional<WebhookDelivery> findDelivery(UUID id) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id, webhook_id, evenement, payload, tentative, statut, code_http, duree_ms, erreur,
                         prochain_essai, derniere_tentative_le, cree_le
                         FROM webhook_livraison WHERE id = ?""")) {
-            ps.setObject(1, id);
+            ps.setObject(id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(delivery(rs)) : Optional.empty();
             }
@@ -333,23 +332,23 @@ public class WebhookRepository {
      */
     public boolean recordAttempt(UUID id, Instant lease, AttemptOutcome outcome) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE webhook_livraison
                         SET tentative = ?, statut = ?, code_http = ?, duree_ms = ?, erreur = ?, prochain_essai = ?,
                         en_cours_depuis = NULL, derniere_tentative_le = now()
                         WHERE id = ? AND en_cours_depuis = ?""")) {
-            ps.setInt(1, outcome.attempts());
-            ps.setString(2, outcome.status().name());
+            ps.setInt(outcome.attempts());
+            ps.setString(outcome.status().name());
             if (outcome.httpStatus() == null) {
-                ps.setNull(3, Types.INTEGER);
+                ps.setNull(Types.INTEGER);
             } else {
-                ps.setInt(3, outcome.httpStatus());
+                ps.setInt(outcome.httpStatus());
             }
-            ps.setLong(4, outcome.durationMs());
-            ps.setString(5, outcome.error());
-            ps.setTimestamp(6, outcome.nextAttemptAt() == null ? null : Timestamp.from(outcome.nextAttemptAt()));
-            ps.setObject(7, id);
-            ps.setTimestamp(8, Timestamp.from(lease));
+            ps.setLong(outcome.durationMs());
+            ps.setString(outcome.error());
+            ps.setTimestamp(outcome.nextAttemptAt() == null ? null : Timestamp.from(outcome.nextAttemptAt()));
+            ps.setObject(id);
+            ps.setTimestamp(Timestamp.from(lease));
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to record a webhook attempt", e);
@@ -365,14 +364,14 @@ public class WebhookRepository {
      */
     public boolean resetForResend(UUID id, Duration lease) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE webhook_livraison
                         SET statut = 'PENDING', tentative = 0, prochain_essai = now(), code_http = NULL,
                         duree_ms = NULL, erreur = NULL, en_cours_depuis = NULL
                         WHERE id = ?
                         AND (en_cours_depuis IS NULL OR en_cours_depuis < now() - CAST(? AS interval))""")) {
-            ps.setObject(1, id);
-            ps.setString(2, interval(lease));
+            ps.setObject(id);
+            ps.setString(interval(lease));
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to reset a webhook delivery", e);
@@ -382,14 +381,14 @@ public class WebhookRepository {
     /** The journal of one webhook, newest first. */
     public List<WebhookDelivery> deliveries(String webhookId, int limit) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT id, webhook_id, evenement, payload, tentative, statut, code_http, duree_ms, erreur,
                         prochain_essai, derniere_tentative_le, cree_le
                         FROM webhook_livraison WHERE webhook_id = ?
                         ORDER BY cree_le DESC, id
                         LIMIT ?""")) {
-            ps.setString(1, webhookId);
-            ps.setInt(2, limit);
+            ps.setString(webhookId);
+            ps.setInt(limit);
             try (ResultSet rs = ps.executeQuery()) {
                 List<WebhookDelivery> deliveries = new ArrayList<>();
                 while (rs.next()) {
@@ -405,7 +404,7 @@ public class WebhookRepository {
     /** The latest delivery of each webhook, for the list. */
     public Map<String, WebhookDelivery> latestDeliveries() {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("""
+                BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT DISTINCT ON (webhook_id) id, webhook_id, evenement, payload, tentative, statut,
                         code_http, duree_ms, erreur, prochain_essai, derniere_tentative_le, cree_le
                         FROM webhook_livraison
@@ -425,8 +424,9 @@ public class WebhookRepository {
     /** Drops the deliveries older than {@code before}, whatever their state. */
     public int purgeBefore(Instant before) {
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement ps = connection.prepareStatement("DELETE FROM webhook_livraison WHERE cree_le < ?")) {
-            ps.setTimestamp(1, Timestamp.from(Objects.requireNonNull(before)));
+                BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM webhook_livraison WHERE cree_le < ?")) {
+            ps.setTimestamp(Timestamp.from(Objects.requireNonNull(before)));
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to purge the webhook deliveries", e);

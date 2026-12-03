@@ -6,6 +6,7 @@ import dev.sylvain.planning.domain.PlageStand;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
@@ -18,7 +19,6 @@ import dev.sylvain.planning.service.solve.SeatSplit;
 import dev.sylvain.planning.service.validation.ValidationJourneeService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -158,10 +158,10 @@ public class StandClosureService {
         Map<String, Set<String>> standsByHolder = new LinkedHashMap<>();
         Map<String, LocalTime[]> lost = new LinkedHashMap<>();
         scope.read("Failed to read the people freed by closures", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "SELECT stand_id, animateur_id, heure_debut, heure_fin FROM fermeture_stand_liberee WHERE edition_id = ? AND jour = ?")) {
-                ps.setObject(2, jour);
+                ps.setObject(jour);
                 try (java.sql.ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String standId = rs.getString("stand_id");
@@ -202,10 +202,10 @@ public class StandClosureService {
     public List<LostSeat> findLostSeats(String animateurId) {
         List<LostSeat> lost = new ArrayList<>();
         scope.read("Failed to read the seats lost to closures", connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(
+            try (BoundStatement ps = scope.prepare(
                     connection,
                     "SELECT jour, stand_id, heure_debut, heure_fin FROM fermeture_stand_liberee WHERE edition_id = ? AND animateur_id = ?")) {
-                ps.setString(2, animateurId);
+                ps.setString(animateurId);
                 try (java.sql.ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         lost.add(new LostSeat(
@@ -366,20 +366,20 @@ public class StandClosureService {
     private void writeClosures(
             java.sql.Connection connection, List<String> standIds, LocalDate jour, LocalTime depuis, String reason)
             throws java.sql.SQLException {
-        try (PreparedStatement insert = scope.prepareScoped(connection, """
+        try (BoundStatement insert = scope.prepare(connection, """
                         INSERT INTO stand_indisponibilite (edition_id, stand_id, date_indisponibilite,
                         heure_debut, heure_fin, motif)
                         VALUES (?, ?, ?, ?, NULL, ?)""");
-                PreparedStatement stamp = scope.prepareScoped(
+                BoundStatement stamp = scope.prepare(
                         connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
-            insert.setObject(3, jour);
-            insert.setObject(4, depuis);
-            insert.setString(5, reason);
             for (String standId : standIds) {
-                insert.setString(2, standId);
+                insert.setString(standId);
+                insert.setObject(jour);
+                insert.setObject(depuis);
+                insert.setString(reason);
                 insert.addBatch();
                 // A stand form opened before would write the day back as it was.
-                stamp.setString(2, standId);
+                stamp.setString(standId);
                 stamp.addBatch();
             }
             insert.executeBatch();
@@ -407,21 +407,21 @@ public class StandClosureService {
                     "Le stand " + stand.getNom() + " n'est pas fermé pour la suite de la journée.");
         }
         scope.write("Failed to lift the closure of a stand", connection -> {
-            try (PreparedStatement delete = scope.prepareScoped(connection, """
+            try (BoundStatement delete = scope.prepare(connection, """
                             DELETE FROM stand_indisponibilite
                             WHERE edition_id = ? AND stand_id = ? AND date_indisponibilite = ?
                             AND heure_fin IS NULL AND NOT consigne AND NOT depliee""");
-                    PreparedStatement stamp = scope.prepareScoped(
+                    BoundStatement stamp = scope.prepare(
                             connection, "UPDATE stand SET modifie_le = now() WHERE edition_id = ? AND id = ?")) {
-                delete.setString(2, standId);
-                delete.setObject(3, jour);
+                delete.setString(standId);
+                delete.setObject(jour);
                 delete.executeUpdate();
-                try (PreparedStatement forget = scope.prepareScoped(
+                try (BoundStatement forget = scope.prepare(
                         connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ? AND stand_id = ?")) {
-                    forget.setString(2, standId);
+                    forget.setString(standId);
                     forget.executeUpdate();
                 }
-                stamp.setString(2, standId);
+                stamp.setString(standId);
                 stamp.executeUpdate();
             }
         });
@@ -525,14 +525,13 @@ public class StandClosureService {
     private void rememberFreed(
             java.sql.Connection connection, LocalDate jour, LocalTime depuis, List<PosteAffectation> touched)
             throws java.sql.SQLException {
-        try (PreparedStatement purge = scope.prepareScoped(
+        try (BoundStatement purge = scope.prepare(
                         connection, "DELETE FROM fermeture_stand_liberee WHERE edition_id = ? AND jour < ?");
-                PreparedStatement insert = scope.prepareScoped(connection, """
+                BoundStatement insert = scope.prepare(connection, """
                         INSERT INTO fermeture_stand_liberee (edition_id, jour, stand_id, animateur_id, heure_debut, heure_fin)
                         VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")) {
-            purge.setObject(2, jour);
+            purge.setObject(jour);
             purge.executeUpdate();
-            insert.setObject(2, jour);
             // The hours each person lost on each closed stand: from the minute (or the seat's start, when
             // it was still ahead) to the seat's end.
             Map<String, LocalTime[]> lost = new LinkedHashMap<>();
@@ -550,10 +549,11 @@ public class StandClosureService {
             }
             for (Map.Entry<String, LocalTime[]> entry : lost.entrySet()) {
                 String[] key = entry.getKey().split("\u0000");
-                insert.setString(3, key[0]);
-                insert.setString(4, key[1]);
-                insert.setObject(5, entry.getValue()[0]);
-                insert.setObject(6, entry.getValue()[1]);
+                insert.setObject(jour);
+                insert.setString(key[0]);
+                insert.setString(key[1]);
+                insert.setObject(entry.getValue()[0]);
+                insert.setObject(entry.getValue()[1]);
                 insert.addBatch();
             }
             insert.executeBatch();

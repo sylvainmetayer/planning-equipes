@@ -5,13 +5,13 @@ import dev.sylvain.planning.domain.ContrainteAdHoc;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.TypeContrainteAdHoc;
+import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.ConcurrentModificationGuard;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.WriteStamp;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -52,7 +52,7 @@ public class ContrainteAdHocRepository {
             // slot finds it again. It comes back null while the grid holds no
             // such vacation, and the rule then matches nothing — never
             // everything, which is what losing the scope used to mean.
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT a.id, a.type, c.id AS creneau_id, a.creneau_date,
                            a.creneau_heure_debut, a.creneau_heure_fin,
                            a.stand_id, a.raison, a.cree_par, a.cree_le, a.modifie_le,
@@ -99,7 +99,7 @@ public class ContrainteAdHocRepository {
                     byId.put(contrainte.getId(), contrainte);
                 }
             }
-            try (PreparedStatement ps = scope.prepareScoped(connection, """
+            try (BoundStatement ps = scope.prepare(connection, """
                     SELECT contrainte_id, animateur_id
                     FROM contrainte_animateur
                     WHERE edition_id = ?
@@ -144,8 +144,8 @@ public class ContrainteAdHocRepository {
      */
     public boolean isCarpoolBacked(String id) {
         return scope.read("Failed to read the covoiturage behind the ajustement " + id, connection -> {
-            try (PreparedStatement ps = scope.prepareScoped(connection, CARPOOL_BACKED_SQL)) {
-                ps.setString(2, id);
+            try (BoundStatement ps = scope.prepare(connection, CARPOOL_BACKED_SQL)) {
+                ps.setString(id);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next();
                 }
@@ -168,7 +168,7 @@ public class ContrainteAdHocRepository {
             throws SQLException {
         // The natural key of the scope travels with it (issue #577), filled by
         // the service from the créneau it validated.
-        try (PreparedStatement ps = scope.prepareScoped(connection, """
+        try (BoundStatement ps = scope.prepare(connection, """
                 INSERT INTO contrainte_ad_hoc (edition_id, id, type, creneau_id, stand_id, raison, cree_par, cree_le,
                 creneau_date, creneau_heure_debut, creneau_heure_fin)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -184,7 +184,7 @@ public class ContrainteAdHocRepository {
                         = date_trunc('milliseconds', CAST(? AS timestamptz)))
                 RETURNING modifie_le, cree_par""")) {
             bindContrainte(ps, contrainte);
-            WriteStamp.bindPrecondition(ps, 12, !failIfPresent, contrainte.getModifieLe());
+            WriteStamp.bindPrecondition(ps, !failIfPresent, contrainte.getModifieLe());
             // cree_par is left out of the update on purpose: the author is
             // whoever created the row, and an edit — whoever makes it, and
             // whatever it carries — reads it back rather than replacing it.
@@ -198,9 +198,9 @@ public class ContrainteAdHocRepository {
                 }
             }
         }
-        try (PreparedStatement del = scope.prepareScoped(
+        try (BoundStatement del = scope.prepare(
                 connection, "DELETE FROM contrainte_animateur WHERE edition_id = ? AND contrainte_id = ?")) {
-            del.setString(2, contrainte.getId());
+            del.setString(contrainte.getId());
             del.executeUpdate();
         }
         List<Animateur> cibles = contrainte.getAnimateursConcernes();
@@ -209,32 +209,33 @@ public class ContrainteAdHocRepository {
         }
     }
 
-    /** Placeholders 2 to 11 of the upsert: the exception and the natural key of its créneau. */
-    private static void bindContrainte(PreparedStatement ps, ContrainteAdHoc contrainte) throws SQLException {
+    /** The placeholders after the edition's, up to the 11th, of the upsert: the exception and the natural key of its créneau. */
+    private static void bindContrainte(BoundStatement ps, ContrainteAdHoc contrainte) throws SQLException {
         Creneau creneau = contrainte.getCreneau();
-        ps.setString(2, contrainte.getId());
-        ps.setString(3, contrainte.getType() != null ? contrainte.getType().name() : null);
-        ps.setObject(4, creneau != null ? creneau.getId() : null);
-        ps.setString(5, contrainte.getStand() != null ? contrainte.getStand().getId() : null);
-        ps.setString(6, contrainte.getRaison());
-        ps.setString(7, contrainte.getCreeParUtilisateurId());
+        ps.setString(contrainte.getId());
+        ps.setString(contrainte.getType() != null ? contrainte.getType().name() : null);
+        ps.setObject(creneau != null ? creneau.getId() : null);
+        ps.setString(contrainte.getStand() != null ? contrainte.getStand().getId() : null);
+        ps.setString(contrainte.getRaison());
+        ps.setString(contrainte.getCreeParUtilisateurId());
         Instant creeLe = contrainte.getCreeLe() != null ? contrainte.getCreeLe() : Instant.now();
-        ps.setTimestamp(8, Timestamp.from(creeLe));
-        ps.setObject(9, creneau != null ? creneau.getDate() : null);
-        ps.setObject(10, creneau != null ? creneau.getHeureDebut() : null);
-        ps.setObject(11, creneau != null ? creneau.getHeureFin() : null);
+        ps.setTimestamp(Timestamp.from(creeLe));
+        ps.setObject(creneau != null ? creneau.getDate() : null);
+        ps.setObject(creneau != null ? creneau.getHeureDebut() : null);
+        ps.setObject(creneau != null ? creneau.getHeureFin() : null);
     }
 
     private void insertTargets(Connection connection, String contrainteId, List<Animateur> cibles) throws SQLException {
-        try (PreparedStatement ins = scope.prepareScoped(connection, """
+        try (BoundStatement ins = scope.prepare(connection, """
                 INSERT INTO contrainte_animateur (edition_id, contrainte_id, animateur_id, position)
                 VALUES (?, ?, ?, ?)""")) {
-            ins.setString(2, contrainteId);
             int position = 0;
             for (Animateur animateur : cibles) {
                 if (animateur != null && animateur.getId() != null) {
-                    ins.setString(3, animateur.getId());
-                    ins.setInt(4, position++);
+                    // addBatch() rewinds the cursor: every row binds all its placeholders.
+                    ins.setString(contrainteId);
+                    ins.setString(animateur.getId());
+                    ins.setInt(position++);
                     ins.addBatch();
                 }
             }

@@ -3,7 +3,6 @@ package dev.sylvain.planning.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -15,7 +14,7 @@ import javax.sql.DataSource;
  * {@link SQLException} into something a caller can act on.
  *
  * <p>Five services carried their own byte-for-byte copy of
- * {@link #prepareScoped}, and nine wrote the
+ * {@code prepareScoped}, and nine wrote the
  * {@code setAutoCommit(false)}/{@code commit}/{@code rollback} dance by hand.
  * That boilerplate is not a cosmetic problem: it is exactly where the
  * cross-edition polyvalent-flag bug got in. The author needed a placeholder in a
@@ -127,20 +126,14 @@ public class JdbcEditionScope {
     /**
      * Prepares {@code sql} with the current edition already bound to its
      * <b>first</b> placeholder — so write the {@code edition_id = ?} predicate
-     * (or the {@code edition_id} column of an INSERT) first, and bind the rest
-     * from index 2. An UPDATE whose SET clause carries a placeholder of its own
-     * must therefore put {@code edition_id = ?} first in its WHERE and count
-     * from there.
+     * (or the {@code edition_id} column of an INSERT) before any other
+     * placeholder; the rest binds in the order it is written. An UPDATE whose
+     * SET clause carries a placeholder of its own cannot be scoped by its
+     * WHERE alone: {@code IsolationEditionStructurelleTest} refuses a
+     * placeholder written before the edition's.
      */
-    public PreparedStatement prepareScoped(Connection connection, String sql) throws SQLException {
-        PreparedStatement ps = connection.prepareStatement(sql);
-        try {
-            ps.setString(1, editionId());
-            return ps;
-        } catch (SQLException | RuntimeException e) {
-            ps.close();
-            throw e;
-        }
+    public BoundStatement prepare(Connection connection, String sql) throws SQLException {
+        return BoundStatement.prepare(connection, sql, editionId());
     }
 
     /** The edition every statement above is scoped to. */
@@ -161,12 +154,12 @@ public class JdbcEditionScope {
      * every {@code nosemgrep} below (see {@code site/src/docs/installer/securite.md}).</p>
      */
     public boolean exists(String table, String id) {
-        return exists(table, ps -> ps.setString(2, id), table + " " + id);
+        return exists(table, ps -> ps.setString(id), table + " " + id);
     }
 
     /** Same probe for a table whose id is database-generated ({@code creneau}). */
     public boolean exists(String table, long id) {
-        return exists(table, ps -> ps.setLong(2, id), table + " " + id);
+        return exists(table, ps -> ps.setLong(id), table + " " + id);
     }
 
     /**
@@ -176,7 +169,7 @@ public class JdbcEditionScope {
      * there yet for anyone else, which is the whole point of the transaction.
      */
     public boolean exists(Connection connection, String table, String id) throws SQLException {
-        return exists(connection, table, ps -> ps.setString(2, id));
+        return exists(connection, table, ps -> ps.setString(id));
     }
 
     /**
@@ -187,34 +180,34 @@ public class JdbcEditionScope {
      * edition predicate must never vary.
      */
     public Instant lastWriteOf(String table, String id) {
-        return lastWriteOf(table, ps -> ps.setString(2, id), table + " " + id);
+        return lastWriteOf(table, ps -> ps.setString(id), table + " " + id);
     }
 
     /** Same probe for a table whose id is database-generated ({@code creneau}). */
     public Instant lastWriteOf(String table, long id) {
-        return lastWriteOf(table, ps -> ps.setLong(2, id), table + " " + id);
+        return lastWriteOf(table, ps -> ps.setLong(id), table + " " + id);
     }
 
     /** Deletes by id, {@code sql} naming the table and putting {@code edition_id = ?} first. */
     public void delete(String sql, String id) {
-        delete(sql, ps -> ps.setString(2, id), id);
+        delete(sql, ps -> ps.setString(id), id);
     }
 
     /** Same, for a database-generated id. */
     public void delete(String sql, long id) {
-        delete(sql, ps -> ps.setLong(2, id), String.valueOf(id));
+        delete(sql, ps -> ps.setLong(id), String.valueOf(id));
     }
 
     /** Binds whatever the probe or the delete needs beyond the edition. */
     @FunctionalInterface
     private interface Binding {
-        void lier(PreparedStatement ps) throws SQLException;
+        void lier(BoundStatement ps) throws SQLException;
     }
 
     private Instant lastWriteOf(String table, Binding binding, String what) {
         return read("Failed to read the last write of " + what, connection -> {
-            try (PreparedStatement ps =
-                    prepareScoped(connection, "SELECT modifie_le FROM " + table + " WHERE edition_id = ? AND id = ?")) {
+            try (BoundStatement ps =
+                    prepare(connection, "SELECT modifie_le FROM " + table + " WHERE edition_id = ? AND id = ?")) {
                 binding.lier(ps);
                 // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
                 try (ResultSet rs = ps.executeQuery()) {
@@ -233,8 +226,7 @@ public class JdbcEditionScope {
     }
 
     private boolean exists(Connection connection, String table, Binding binding) throws SQLException {
-        try (PreparedStatement ps =
-                prepareScoped(connection, "SELECT 1 FROM " + table + " WHERE edition_id = ? AND id = ?")) {
+        try (BoundStatement ps = prepare(connection, "SELECT 1 FROM " + table + " WHERE edition_id = ? AND id = ?")) {
             binding.lier(ps);
             // nosemgrep: java.lang.security.audit.formatted-sql-string.formatted-sql-string
             try (ResultSet rs = ps.executeQuery()) {
@@ -245,7 +237,7 @@ public class JdbcEditionScope {
 
     private void delete(String sql, Binding binding, String what) {
         writeAndReturn("Failed to delete " + what, connection -> {
-            try (PreparedStatement ps = prepareScoped(connection, sql)) {
+            try (BoundStatement ps = prepare(connection, sql)) {
                 binding.lier(ps);
                 return ps.executeUpdate();
             }

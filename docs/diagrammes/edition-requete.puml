@@ -1,7 +1,7 @@
 @startuml
 ' Une écriture du référentiel, de l'en-tête X-Edition-Id jusqu'au commit.
 ' Le cloisonnement ne tient pas à la discipline des appelants : chaque requête
-' lie l'édition au premier paramètre (prepareScoped), et
+' lie l'édition au premier paramètre (prepare), et
 ' IsolationEditionStructurelleTest refuse le SQL qui l'oublie.
 ' Voir site/src/docs/comprendre/vue-d-ensemble.md et docs/decisions/0001, 0023, 0072.
 skinparam backgroundColor #FFFFFF
@@ -37,7 +37,7 @@ end
 service -> depot : saveStand(stand, false)
 depot -> scope : write(échec, connexion -> upsertStand)
 scope -> db : setAutoCommit(false)
-depot -> scope : prepareScoped(connexion, sql)
+depot -> scope : prepare(connexion, sql)
 scope -> contexte : editionIdCourant()
 note right of contexte
   1. édition forcée (executeIn, jobs du solveur)
