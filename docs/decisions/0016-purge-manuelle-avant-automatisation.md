@@ -1,6 +1,6 @@
 # 0016 — Purger à la main d'abord, automatiser quand la charge le justifie
 
-- **Statut** : accepté — prolonge [0015](0015-sauvegarde-par-pg-dump-restauration-hors-application.md)
+- **Statut** : remplacé par [0145](0145-purge-automatique-de-la-conservation.md) — la tâche planifiée, son journal et le test de cascade existent ; prolonge [0015](0015-sauvegarde-par-pg-dump-restauration-hors-application.md)
 - **Date** : août 2026
 - **Portée** : exploitation, base de données, service
 

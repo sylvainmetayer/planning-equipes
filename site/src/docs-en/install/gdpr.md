@@ -67,7 +67,7 @@ The base is **identical for every instance** (same application, same model, same
 | --- | --- |
 | Controller and contact | keys `responsable-traitement` and `contact` of `LEGAL_MENTIONS` |
 | Declared legal basis | key `base-legale` of `LEGAL_MENTIONS` |
-| Announced retention period | key `conservation` of `LEGAL_MENTIONS`; see [the retention limit](rgpd-limites-a-consigner.md#aucune-purge-automatique) |
+| Announced retention period | key `conservation` of `LEGAL_MENTIONS`; see [the retention limit](rgpd-limites-a-consigner.md#la-purge-automatique) |
 | Infrastructure host | key `hebergeur` of `LEGAL_MENTIONS` |
 | SMTP relay | `MAIL_HOST` |
 | Error tracking | `SENTRY_DSN` set ⇒ Bugsink, EU hosting, **no transfer to declare** |
@@ -81,7 +81,7 @@ The base is **identical for every instance** (same application, same model, same
 
 ## Keep the purge and restore log
 
-The purge procedure of [`exploitation.md`](exploitation.md) ends with "note the date and scope in the register": one line per operation, in the same document as the register.
+The automatic purge writes its own journal ([retention journal](conservation-des-donnees.md#le-journal-de-conservation)): carry its lines over to the register. The manual procedure of [`exploitation.md`](exploitation.md) ends with "note the date and scope in the register": one line per operation, in the same document as the register.
 
 | Column | Content |
 | --- | --- |
@@ -91,7 +91,7 @@ The purge procedure of [`exploitation.md`](exploitation.md) ends with "note the 
 | Dump archived | Reference of the encrypted backup taken before the operation |
 | Check | Staff space **and subscription address** of a deleted token answering `404` |
 
-A manual purge with no written trace proves nothing: only this log makes the period announced by the `conservation` key tenable.
+A manual purge with no written trace proves nothing: only a log, the application's or your own, makes the period announced by the `conservation` key tenable.
 
 ## The maintenance rhythm
 

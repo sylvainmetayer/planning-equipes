@@ -63,7 +63,7 @@ Le socle est **identique pour toutes les instances** (même application, même m
 | --- | --- |
 | Responsable de traitement et contact | clés `responsable-traitement` et `contact` de `LEGAL_MENTIONS` |
 | Base légale déclarée | clé `base-legale` de `LEGAL_MENTIONS` |
-| Durée de conservation annoncée | clé `conservation` de `LEGAL_MENTIONS` ; voir [la limite de conservation](rgpd-limites-a-consigner.md#aucune-purge-automatique) |
+| Durée de conservation annoncée | clé `conservation` de `LEGAL_MENTIONS` ; voir [la limite de conservation](rgpd-limites-a-consigner.md#la-purge-automatique) |
 | Hébergeur d'infrastructure | clé `hebergeur` de `LEGAL_MENTIONS` |
 | Relais SMTP | `MAIL_HOST` |
 | Suivi d'erreurs | `SENTRY_DSN` renseigné ⇒ Bugsink, hébergement UE, **pas de transfert à déclarer** |
@@ -77,7 +77,7 @@ Le socle est **identique pour toutes les instances** (même application, même m
 
 ## Tenir le journal des purges et des restaurations
 
-La procédure de purge d'[`exploitation.md`](exploitation.md) se termine par « noter la date et le périmètre dans le registre » : une ligne par opération, dans le même document que le registre.
+La purge automatique écrit elle-même son journal ([journal de conservation](conservation-des-donnees.md#le-journal-de-conservation)) : reportez-en les lignes au registre. La procédure manuelle d'[`exploitation.md`](exploitation.md), elle, se termine par « noter la date et le périmètre dans le registre » : une ligne par opération, dans le même document que le registre.
 
 | Colonne | Contenu |
 | --- | --- |
@@ -87,7 +87,7 @@ La procédure de purge d'[`exploitation.md`](exploitation.md) se termine par « 
 | Dump archivé | Référence de la sauvegarde chiffrée prise avant l'opération |
 | Vérification | Espace animateur **et adresse d'abonnement** d'un jeton supprimé répondant bien `404` |
 
-Une purge manuelle sans écrit ne prouve rien : seul ce journal rend tenable la durée annoncée par la clé `conservation`.
+Une purge manuelle sans écrit ne prouve rien : seul un journal, celui de l'application ou le vôtre, rend tenable la durée annoncée par la clé `conservation`.
 
 ## Le rythme de tenue
 

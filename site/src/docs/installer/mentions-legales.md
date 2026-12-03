@@ -30,7 +30,7 @@ LEGAL_MENTIONS="editeur=Association Exemple, 1 rue des Pions, 79000 Niort;heberg
 
 Les cinq exigées font échouer le démarrage **d'une instance publique** quand elles sont vides, comme `ADMIN_PASSWORD` resté sur son exemple. Sur une instance non déclarée publique (`PUBLIC_INSTANCE` absente ou `false`), la même phrase est un **avertissement** du journal de démarrage et l'application démarre : une instance que seule votre équipe atteint n'a personne à qui publier une page. Dans les deux cas le message les nomme **toutes en une fois**. Les deux autres restent facultatives volontairement : `responsable-traitement` vide retombe sur l'éditeur, et un directeur de publication n'est pas exigé de tout éditeur.
 
-Soyez attentif à `conservation` : cette durée s'affiche dans la politique de confidentialité et **rien dans le code ne l'applique**. N'annoncez que ce que vous tiendrez, par la [purge annuelle](conservation-des-donnees.md#la-purge-annuelle).
+Soyez attentif à `conservation` : cette durée s'affiche dans la politique de confidentialité et **l'application ne l'applique que si vous posez `EDITION_RETENTION` et `ACCOUNT_RETENTION`** (vides, rien n'est purgé). N'annoncez que ce que vous tiendrez, par la [purge](conservation-des-donnees.md#ce-que-la-purge-automatique-supprime) de l'instance.
 
 Les sept anciennes variables (`LEGAL_EDITEUR`, `LEGAL_HEBERGEUR`, `LEGAL_CONTACT`, `LEGAL_BASE_LEGALE`, `LEGAL_CONSERVATION`, `LEGAL_RESPONSABLE_TRAITEMENT`, `LEGAL_DIRECTEUR_PUBLICATION`) ne sont plus lues depuis la 5.0 : le démarrage nomme celles qui sont encore posées, et une instance publique qui ne porte ses mentions que par elles refuse de démarrer ([Passer de la 4.x à la 5.0](passer-a-la-5-0.md)).
 

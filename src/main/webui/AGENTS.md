@@ -216,7 +216,11 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   organisation's contact shown in the espace —, the wall
   display links — created, shown once with their QR code, revoked —, and
   « Instance », what the operator configured and what holds for the whole
-  database — nightly backup, the outgoing webhooks
+  database — nightly backup, « Prêt pour l'événement »
+  (`pages/parametres/instance-sante-card`, which also announces an edition
+  due for purge and its day) and the administrator's read-only « Journal de
+  conservation » (`pages/parametres/journal-conservation-card`: what the
+  instance purged or pseudonymised, never a name), the outgoing webhooks
   (`pages/parametres/webhooks-card`, its form and its delivery log in
   dialogs; a secret shown once, never read back), SQL dump, the single-key
   shortcuts of this browser, and « Date et heure simulées »

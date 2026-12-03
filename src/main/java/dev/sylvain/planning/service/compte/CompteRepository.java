@@ -23,8 +23,10 @@ import java.util.Optional;
  * {@code IsolationEditionStructurelleTest.TABLES_HORS_EDITION}) — hence plain
  * {@code BoundStatement.prepare} rather than {@code scope.prepare}.
  *
- * <p>No statement here deletes a row: accounts are deactivated and rights
- * withdrawn, so the history keeps meaning something.</p>
+ * <p>No statement here deletes an account or a right: accounts are deactivated
+ * and rights withdrawn, so the history keeps meaning something. The one erasure
+ * is {@link #pseudonymiseDeactivatedBefore}, which empties the identity of the
+ * row and keeps the row.</p>
  */
 @ApplicationScoped
 public class CompteRepository {
@@ -211,6 +213,70 @@ public class CompteRepository {
                 }
             }
             return Outcome.DONE;
+        });
+    }
+
+    /** What a pseudonymised address looks like — and what tells the sweep a row is already done. */
+    static final String PSEUDONYM_PREFIX = "efface-";
+
+    static final String PSEUDONYM_SUFFIX = "@invalide";
+
+    /**
+     * Pseudonymises the accounts deactivated before {@code cutoff} that are not
+     * already (ADR 0145): the address becomes {@code efface-<id>@invalide}, the
+     * name, the password hash and its date and the provider subject are
+     * emptied, and the pending links, challenges and second factor (secret and backup codes) deleted. What stays, on purpose: the dated rights (`habilitation`, `habilitation_stand`, `avis_responsable`: a role, an edition and stand ids, no identity) and the author ids other tables keep. The row, its dated
+     * rights and the journal's references to its id stay, designating nobody.
+     * One transaction, so a row is never half erased.
+     *
+     * @return the ids of the accounts pseudonymised, never their addresses
+     */
+    public List<String> pseudonymiseDeactivatedBefore(Instant cutoff) {
+        return scope.writeAndReturn("Failed to pseudonymise the deactivated accounts", connection -> {
+            List<String> ids = new ArrayList<>();
+            try (BoundStatement ps = BoundStatement.prepare(
+                    connection,
+                    "SELECT id FROM compte WHERE desactive_le IS NOT NULL AND desactive_le < ?"
+                            + " AND email NOT LIKE 'efface-%@invalide' FOR UPDATE")) {
+                ps.setTimestamp(Timestamp.from(cutoff));
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        ids.add(rs.getString("id"));
+                    }
+                }
+            }
+            for (String id : ids) {
+                try (BoundStatement ps = BoundStatement.prepare(
+                        connection,
+                        "UPDATE compte SET email = ?, nom = NULL, mot_de_passe_hash = NULL,"
+                                + " mot_de_passe_le = NULL, oidc_sujet = NULL WHERE id = ?")) {
+                    ps.setString(PSEUDONYM_PREFIX + id + PSEUDONYM_SUFFIX);
+                    ps.setString(id);
+                    ps.executeUpdate();
+                }
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_jeton WHERE compte_id = ?")) {
+                    ps.setString(id);
+                    ps.executeUpdate();
+                }
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_defi WHERE compte_id = ?")) {
+                    ps.setString(id);
+                    ps.executeUpdate();
+                }
+                // The second factor designates the person as surely as the address does.
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_totp WHERE compte_id = ?")) {
+                    ps.setString(id);
+                    ps.executeUpdate();
+                }
+                try (BoundStatement ps =
+                        BoundStatement.prepare(connection, "DELETE FROM compte_totp_secours WHERE compte_id = ?")) {
+                    ps.setString(id);
+                    ps.executeUpdate();
+                }
+            }
+            return ids;
         });
     }
 

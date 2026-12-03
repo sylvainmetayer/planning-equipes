@@ -230,6 +230,8 @@ public class WebhookEmitter {
                     Notification.ResumeStandDemain _,
                     Notification.PublicationStandChangee _,
                     Notification.BackupRecovered _,
+                    // A notice to the administrators by mail and on the readiness card; no webhook event.
+                    Notification.PurgeAnnoncee _,
                     // No webhook event of its own: a late arrival is read on the day's screen and by mail.
                     Notification.RetardAnnonce _,
                     Notification.WeatherUnreachable _ -> Optional.empty();

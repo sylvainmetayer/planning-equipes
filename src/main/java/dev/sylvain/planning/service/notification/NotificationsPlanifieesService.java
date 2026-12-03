@@ -2,6 +2,8 @@ package dev.sylvain.planning.service.notification;
 
 import dev.sylvain.planning.domain.ParametresNotifications;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.compte.CompteConservationService;
+import dev.sylvain.planning.service.edition.EditionConservationService;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.LoginJournalService;
 import dev.sylvain.planning.service.mail.MailDeliveryRepository;
@@ -84,6 +86,12 @@ public class NotificationsPlanifieesService {
     /** The planned publications, woken by this sweep rather than by a scheduler of their own. */
     private final PublicationPlanifieeJob publicationsPlanifiees;
 
+    /** The editions past their retention, announced then deleted (ADR 0145), on the same sweep. */
+    private final EditionConservationService editionRetention;
+
+    /** The deactivated accounts past their retention, pseudonymised on the same sweep. */
+    private final CompteConservationService accountRetention;
+
     private final String zone;
 
     @Inject
@@ -102,6 +110,8 @@ public class NotificationsPlanifieesService {
             WebhookService webhooks,
             LoginJournalService loginJournal,
             PublicationPlanifieeJob publicationsPlanifiees,
+            EditionConservationService editionRetention,
+            CompteConservationService accountRetention,
             @ConfigProperty(name = "planning.notifications.zone") String zone) {
         this.editionContext = editionContext;
         this.parametresService = parametresService;
@@ -117,6 +127,8 @@ public class NotificationsPlanifieesService {
         this.webhooks = webhooks;
         this.loginJournal = loginJournal;
         this.publicationsPlanifiees = publicationsPlanifiees;
+        this.editionRetention = editionRetention;
+        this.accountRetention = accountRetention;
         this.zone = zone;
     }
 
@@ -151,6 +163,7 @@ public class NotificationsPlanifieesService {
     /** {@link #run()} at a given time — for the tests that place themselves in a day. */
     int run(ZonedDateTime maintenant) {
         purgeHistory();
+        applyRetention(maintenant);
         publicationsPlanifiees.run(maintenant.toInstant());
         String active = editionContext.activeEditionId().orElse(null);
         if (active == null) {
@@ -225,6 +238,30 @@ public class NotificationsPlanifieesService {
             }
         } catch (RuntimeException e) {
             LOG.error("The webhook deliveries could not be purged; the nightly sends carry on", e);
+        }
+    }
+
+    /**
+     * The retention of the editions and of the accounts (ADR 0145), on the same
+     * sweep as the history's purge and for the same reason: an hourly wake-up
+     * that is idempotent by construction (the notice is claimed, an expired
+     * edition is gone after its deletion) needs no scheduler of its own. Each
+     * half is best-effort and stands alone: a failure is logged, the next run
+     * tries again, and neither stops the night's sends. Unset, both do nothing.
+     */
+    private void applyRetention(ZonedDateTime maintenant) {
+        try {
+            var outcome = editionRetention.run(maintenant.toLocalDate(), maintenant.getZone());
+            if (outcome.announced() > 0 || outcome.purged() > 0) {
+                LOG.infof("Edition retention: %d announced, %d purged", outcome.announced(), outcome.purged());
+            }
+        } catch (RuntimeException e) {
+            LOG.error("The edition retention could not be applied; the nightly sends carry on", e);
+        }
+        try {
+            accountRetention.run(maintenant.toInstant());
+        } catch (RuntimeException e) {
+            LOG.error("The account retention could not be applied; the nightly sends carry on", e);
         }
     }
 

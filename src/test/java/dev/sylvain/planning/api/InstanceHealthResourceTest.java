@@ -37,7 +37,7 @@ class InstanceHealthResourceTest {
         List<Map<String, Object>> lines = JsonPath.from(body).getList("$");
         assertThat(lines).isNotEmpty();
         assertThat(lines).allSatisfy(line -> {
-            assertThat(line.keySet()).isEqualTo(Set.of("code", "libelle", "etat", "guide", "compte"));
+            assertThat(line.keySet()).isEqualTo(Set.of("code", "libelle", "etat", "guide", "compte", "detail"));
             assertThat(line.get("etat")).isIn("OK", "ATTENTION", "NOT_APPLICABLE");
         });
         // Not a public instance under test: the legal notice is not asked.

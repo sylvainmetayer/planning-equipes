@@ -1,6 +1,6 @@
 # Purger et conserver les données
 
-Vous savez ce que l'application efface seule, ce qu'elle garde jusqu'à ce que vous le supprimiez, et vous tenez la purge annuelle qui fait respecter la durée annoncée aux animateurs.
+Vous savez ce que l'application efface seule, ce qu'elle garde jusqu'à ce que vous le supprimiez, et vous réglez la purge qui fait respecter la durée annoncée aux animateurs.
 
 ## Ce qui s'efface tout seul
 
@@ -8,13 +8,41 @@ L'historique des actions, le journal des connexions administrateur et le résult
 
 La page *Historique* la lit ; personne ne l'écrit à la main et rien ne l'efface au bouton. Le bouton *Exporter en CSV* de la page *Historique* (administrateur seulement, par période) **sort ces lignes de la purge** : le fichier ne s'efface pas avec elles, et sa durée de conservation est la vôtre, à consigner comme celle des tables. Les adresses de connexion y sont tronquées. Allonger cette durée est un choix à assumer : la table entre dans chaque sauvegarde, et c'est un traitement consigné au registre ([ce qu'un hébergeur doit tenir](rgpd.md)).
 
+## Ce que la purge automatique supprime
+
+La durée de la clé `conservation` de `LEGAL_MENTIONS` s'affiche dans la politique de confidentialité : deux variables la font tenir, **vides par défaut**, et vide veut dire que rien n'est supprimé (une montée de version n'efface jamais une édition par surprise ; la carte *Prêt pour l'événement* de Paramètres, onglet Instance, signale les durées non renseignées). Elles se posent en jours ISO 8601 (`P1095D`, trois ans), de `P30D` à `P3650D` : hors de ces bornes, **l'application refuse de démarrer**. La tâche de nuit des envois automatiques les applique, sur une instance de démonstration jamais.
+
+| Variable | Ce qu'elle supprime | Conseillé |
+| --- | --- | --- |
+| `EDITION_RETENTION` | une édition entière, une fois cette durée écoulée depuis son **dernier créneau** | trois ans, `P1095D` |
+| `ACCOUNT_RETENTION` | l'identité d'un compte **désactivé** (pseudonymisé), une fois cette durée écoulée depuis sa désactivation | deux ans, `P730D` |
+
+### Les éditions échues
+
+L'édition est supprimée **par le chemin du bouton *Supprimer* de l'écran *Éditions*** : animateurs, plannings, publications, copies avant vidage, liens d'accès et portée des clés d'API partent avec elle, et un test vérifie que la suppression n'oublie aucune table qui porte ses données. Ce qui survit est dit : la mesure du réalisé (`mesure_edition`, sans aucune personne, décrite plus bas) et les droits des comptes qui visaient l'édition, retirés et datés. Quatre garde-fous :
+
+- **l'édition active n'est jamais purgée**, quelles que soient ses dates, ni une édition encore en **préparation** (la copie de l'an dernier, jamais activée : ses créneaux datés ne sont pas ceux d'un événement) : seulement signalée dans le journal applicatif ;
+- **une édition sans créneau n'a pas de date** : elle n'est jamais purgée, seulement signalée dans le journal applicatif ;
+- **jamais sans préavis** : trente jours avant, la carte *Prêt pour l'événement* annonce l'édition et le jour de sa purge, et un courriel part aux administrateurs (`MAIL_ADMIN`), avec le nom de l'édition et aucune personne. Le délai de trente jours ne court qu'une fois l'avis parti : un envoi en échec est retenté au passage suivant. **Sans adresse `MAIL_ADMIN`**, aucun courriel ne peut partir et la carte est le seul avis : renseignez-la avant de poser la durée. Une durée posée sur d'anciennes éditions les annonce d'abord : la première purge tombe trente jours après le premier avis, jamais le soir même ;
+- **un refus est respecté** : une édition qu'un calcul occupe encore, ou la dernière qui reste, est laissée au passage suivant.
+
+**La purge ne prend pas de dump avant de supprimer.** Le préavis est fait pour cela : pendant ces trente jours, téléchargez l'archive de fin d'événement et sortez un dump de la rotation ([sauvegarder à la main](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main)), chiffré, hors machine. Allonger `EDITION_RETENTION` avant l'échéance annule l'avis : un nouveau message annonce la nouvelle date.
+
+### Les comptes désactivés
+
+La ligne du compte est **pseudonymisée**, jamais supprimée, comme le décrivent [les limites à consigner](rgpd-limites-a-consigner.md#les-comptes-des-organisateurs). Un compte actif n'est jamais touché.
+
+### Le journal de conservation
+
+Chaque opération de la tâche écrit une ligne dans `journal_conservation` : la **nature** (`EDITION_PURGEE`, `COMPTE_PSEUDONYMISE`), la date, le **nombre d'objets** supprimés (au total et par table) et l'identifiant de l'édition. **Jamais un nom ni une adresse.** La table est de l'instance, sans `edition_id` : la ligne survit à l'édition qu'elle décrit, n'est pas purgée (elle ne contient aucune donnée personnelle) et n'entre pas dans l'export SQL. L'administrateur la lit dans Paramètres, onglet Instance, carte *Journal de conservation* : c'est elle que vous reportez au [registre](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations).
+
 ## Ce qui reste jusqu'à ce que vous le supprimiez
 
-Pour tout le reste, la durée de la clé `conservation` de `LEGAL_MENTIONS` s'affiche dans la politique de confidentialité et **rien dans le code ne l'applique**. Un engagement écrit non tenu expose plus qu'une absence d'engagement : la purge se fait donc à la main, à date fixe. C'est voulu ; ce que l'automatisation devra porter est écrit dans la [décision 0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md).
+Tant que les variables ne sont pas posées, **rien dans le code n'applique la durée annoncée**, et un engagement écrit non tenu expose plus qu'une absence d'engagement : la purge se fait alors à la main, à date fixe. Ce qu'aucune des deux ne couvre : l'effacement demandé par une personne (plus bas), les archives de la 3.x, les copies avant vidage qu'on supprime à part. Le raisonnement est dans la [décision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), qui remplace la [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md).
 
-### La purge annuelle
+### La purge manuelle
 
-Une fois par an, après l'événement :
+Variables absentes, une fois par an, après l'événement :
 
 1. exportez un dump ([sauvegarder à la main](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main)) et archivez-le **chiffré** : c'est la trace ;
 2. supprimez, depuis l'écran *Éditions*, les **éditions** dont la durée est échue : la cascade sur `edition_id` emporte animateurs, plannings, instantanés et jetons ;
@@ -25,7 +53,7 @@ Une fois par an, après l'événement :
 
 Pour un animateur d'une édition **encore active**, supprimez sa fiche à la main, **puis les copies avant vidage de son édition qui la portent encore**, soit toutes celles prises avant la suppression de la fiche : listez-les par `GET /api/planning/sauvegardes-avant-vidage`, supprimez-les une à une par `DELETE /api/planning/sauvegardes-avant-vidage/{id}` (journalisé). Le cadre RGPD est dans [les limites à consigner](rgpd-limites-a-consigner.md#les-copies-avant-vidage).
 
-Ces copies ne sont **jamais purgées automatiquement** ([décision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) : une par vidage, hors état identique au précédent, gardée jusqu'à la suppression de l'édition, que la purge annuelle couvre donc. Chacune pèse de quelques centaines de kilooctets à un mégaoctet ; supprimer celles qui ne servent plus est un geste d'administrateur, par la même route.
+Ces copies ne sont **jamais purgées automatiquement** ([décision 0084](repo:docs/decisions/0084-sauvegarder-l-edition-avant-de-la-vider.md)) : une par vidage, hors état identique au précédent, gardée jusqu'à la suppression de l'édition, que la purge couvre donc. Chacune pèse de quelques centaines de kilooctets à un mégaoctet ; supprimer celles qui ne servent plus est un geste d'administrateur, par la même route.
 
 ### L'archive du covoiturage 3.x
 

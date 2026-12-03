@@ -26,6 +26,8 @@ The *Ready for the event* card, in *Settings*, *Instance* tab (administrator onl
 | Error tracking is connected | `SENTRY_DSN` filled in | [Connect error tracking](observabilite.md) |
 | The legal notice is complete | the card, on a public instance; `scripts/verifier-deploiement.sh` | [Fill in the legal notice](mentions-legales.md) |
 | Every minor has an emergency contact | the card counts the minors of the active edition with nobody to warn; fill it in on the fiche, before the event | [Keep your instance GDPR record](rgpd.md) |
+| The retention periods (EDITION_RETENTION, ACCOUNT_RETENTION) are filled in | the card; empty, nothing is purged and the period announced to staff members is not kept | [Purge and keep data](conservation-des-donnees.md) |
+| No edition purge is announced | the card names the edition and the day of its purge, thirty days ahead (with no `MAIL_ADMIN`, it is the only notice): archive before that day | [Purge and keep data](conservation-des-donnees.md) |
 | No webhook is failing | the card; the delivery journal of each webhook | [Allow webhooks and the weather alert](appels-sortants.md) |
 | The instance encryption key is present | the card; `INSTANCE_SECRET_KEY`, required as soon as a webhook exists | [Allow webhooks and the weather alert](appels-sortants.md) |
 | The deployed version is named | application footer, `APP_VERSION` | [Update](mettre-a-jour.md) |
@@ -43,4 +45,4 @@ The *Ready for the event* card, in *Settings*, *Instance* tab (administrator onl
 
 ## After: close cleanly
 
-Once the event is over, the measure of the realised freezes at the first read, and you carry out the annual purge: [Purge and keep data](conservation-des-donnees.md).
+Once the event is over, the measure of the realised freezes at the first read, and the purge of expired editions is announced, checked and recorded: [Purge and keep data](conservation-des-donnees.md).

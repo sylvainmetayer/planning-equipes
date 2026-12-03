@@ -183,6 +183,7 @@ dev/sylvain/planning/observability/HealthProbesTest.java
 dev/sylvain/planning/observability/MetricsEndpointTest.java
 dev/sylvain/planning/service/ConcurrentModificationGuardTest.java
 dev/sylvain/planning/service/EditionContextFailClosedTest.java
+dev/sylvain/planning/service/EditionDataInventoryTest.java
 dev/sylvain/planning/service/EditionReadCacheTest.java
 dev/sylvain/planning/service/ForeignKeyIndexStructuralTest.java
 dev/sylvain/planning/service/IdColumnsInventoryStructuralTest.java
@@ -206,6 +207,7 @@ dev/sylvain/planning/service/consigne/ConsignePlagesMigrationTest.java
 dev/sylvain/planning/service/demo/DemoInstanceGuardTest.java
 dev/sylvain/planning/service/edition/EditionDuplicationStructurelleTest.java
 dev/sylvain/planning/service/edition/PhaseMigrationTest.java
+dev/sylvain/planning/service/edition/RetentionSweepTest.java
 dev/sylvain/planning/service/espace/CarpoolArchiveMigrationTest.java
 dev/sylvain/planning/service/espace/StandClosureTest.java
 dev/sylvain/planning/service/export/DatabaseDumpCoverageTest.java

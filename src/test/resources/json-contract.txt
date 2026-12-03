@@ -54,6 +54,13 @@ api.ConfigResource$ConfigView.mailMock
 api.ConfigResource$ConfigView.sentryDsn
 api.ConfigResource$ConfigView.sentryEnvironment
 api.ConfigResource$ConfigView.version
+api.ConservationJournalResource$ConservationLineView.compteId
+api.ConservationJournalResource$ConservationLineView.detail
+api.ConservationJournalResource$ConservationLineView.id
+api.ConservationJournalResource$ConservationLineView.nature
+api.ConservationJournalResource$ConservationLineView.nombreObjets
+api.ConservationJournalResource$ConservationLineView.objetId
+api.ConservationJournalResource$ConservationLineView.survenuLe
 api.ConsigneResource$DemandePreselection.date
 api.ConsigneResource$DemandePreselection.fermetureDebut
 api.ConsigneResource$DemandePreselection.fermetureFin
@@ -1872,6 +1879,7 @@ service.export.ArchiveEvenementService$ArchiveAvailability.publie
 service.export.ArchiveEvenementService$ArchiveAvailability.resolutionEnCours
 service.health.InstanceReadiness$ReadinessLine.code
 service.health.InstanceReadiness$ReadinessLine.compte
+service.health.InstanceReadiness$ReadinessLine.detail
 service.health.InstanceReadiness$ReadinessLine.etat
 service.health.InstanceReadiness$ReadinessLine.guide
 service.health.InstanceReadiness$ReadinessLine.libelle

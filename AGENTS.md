@@ -683,6 +683,28 @@ Single Quarkus service, no separate solver microservice. Package root:
   `INSERT … ON CONFLICT DO NOTHING` and the message goes out only for the call
   that won the insert, so an hourly cron writes to nobody twice. Reading then
   acting would let two runs both read "not yet".
+  **The same sweep carries the retention of the instance, with no fifth
+  `@Scheduled`** (ADR 0145, replacing 0016): `EDITION_RETENTION` and
+  `ACCOUNT_RETENTION` (`ConfigRetention`, empty by default — **unset means
+  nothing is deleted**, forced empty on a demo instance) decide it. It is the
+  one job here that serves the **whole instance**, not the active edition.
+  `service/edition/EditionConservationService` announces an edition thirty days
+  before (claim `PURGE_ANNONCEE` first, then the `Notification.PurgeAnnoncee`
+  mail, instance-scoped) and deletes it, whole, **through `EditionService.delete`**
+  — the Delete button's path, its refusals respected — once the retention has
+  run from its **last timeslot** and thirty days have passed since the notice;
+  **never the active edition, never an edition without a timeslot, never
+  without a notice**. `CompteConservationService` pseudonymises a deactivated
+  account (never a `DELETE`). Both write `journal_conservation` through
+  `ConservationJournalRepository`: an **instance table** (no `edition_id`, so it
+  outlives the edition, out of the dump), a nature, a date, counts and an id —
+  **never a name or an address**; `ConservationNature` is the list of natures,
+  which the person-level requests will extend, and the administrator reads the
+  table on Paramètres › Instance. What an edition's deletion takes is the
+  catalogue's business, not a list: `EditionDataInventoryTest` fails on any
+  table with an `edition_id` that is neither an `ON DELETE CASCADE` chain from
+  `edition` nor argued (`SURVIVORS`, `DELETED_BY_THE_SERVICE`) — a new
+  edition-partitioned table needs no line when its key cascades.
 - **Réalisé vs planifié is computed on demand, never by a job** (ADR 0092,
   which replaces the nightly `RealisedFreezeJob` of ADR 0070 — the
   application has four `@Scheduled`, not five): `RealisedVsPlannedService.report`

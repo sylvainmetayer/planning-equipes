@@ -78,7 +78,7 @@ You host Planning Équipes for an organiser, or for yourself: an application and
 
 ## I must meet my obligations
 
-- [Purge and keep data](conservation-des-donnees.md): the annual purge.
+- [Purge and keep data](conservation-des-donnees.md): the purge of editions and accounts.
 - [Keep your instance's GDPR register](rgpd.md), with the [processing agreement](rgpd.md#signer-la-convention-de-sous-traitance).
 - [Publish your accessibility statement](accessibilite.md).
 

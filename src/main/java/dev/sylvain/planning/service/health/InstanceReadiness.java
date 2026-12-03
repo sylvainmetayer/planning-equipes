@@ -46,7 +46,12 @@ public final class InstanceReadiness {
         EDITION_ACTIVE("L'édition de l'événement est active", "envois-automatiques.md", false),
         PLAN_PUBLISHED("Le plan est publié", "envois-automatiques.md", false),
         SECRET_KEY("La clé de chiffrement de l'instance est présente", "appels-sortants.md", false),
-        MINORS_EMERGENCY_CONTACT("Chaque mineur a un contact d'urgence", "rgpd.md", false);
+        MINORS_EMERGENCY_CONTACT("Chaque mineur a un contact d'urgence", "rgpd.md", false),
+        RETENTION_CONFIGURED(
+                "Les durées de conservation (EDITION_RETENTION, ACCOUNT_RETENTION) sont renseignées",
+                "conservation-des-donnees.md",
+                false),
+        PURGE_ANNOUNCED("Aucune purge d'édition n'est annoncée", "conservation-des-donnees.md", false);
 
         private final String label;
         private final String guide;
@@ -110,15 +115,24 @@ public final class InstanceReadiness {
             String libelle,
             State etat,
             String guide,
-            @Schema(nullable = true) Integer compte) {
+            @Schema(nullable = true) Integer compte,
+            @Schema(nullable = true) String detail) {
 
         public static ReadinessLine of(Check check, State state) {
-            return of(check, state, null);
+            return of(check, state, null, null);
         }
 
         /** {@code compte}: how many were found wanting, for the checks that count (a number, never a value). */
         public static ReadinessLine of(Check check, State state, Integer compte) {
-            return new ReadinessLine(check.name(), check.label(), state, check.guide(), compte);
+            return of(check, state, compte, null);
+        }
+
+        /**
+         * {@code detail}: what the check found, when it must say more than a number — an edition's name
+         * and the day it is purged. Never a configuration value, never a person.
+         */
+        public static ReadinessLine of(Check check, State state, Integer compte, String detail) {
+            return new ReadinessLine(check.name(), check.label(), state, check.guide(), compte, detail);
         }
     }
 

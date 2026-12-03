@@ -1,0 +1,7 @@
+L'édition « {edition} » arrive au terme de sa durée de conservation : elle sera supprimée en entier le {purgeLe}, avec tout ce qu'elle contient (animateurs, plannings, publications, liens d'accès).
+
+Ce qu'il faut faire d'ici là :
+- si vous devez en garder une trace, téléchargez l'archive de fin d'événement et la sauvegarde de la base avant cette date ;
+- si l'édition doit vivre plus longtemps, allongez la durée de conservation de l'instance (EDITION_RETENTION) ; un nouveau message annoncera alors la nouvelle date.
+
+La suppression est inscrite au journal de conservation, sans nom ni adresse, pour le registre{#if lien} : {lien}{/if}.

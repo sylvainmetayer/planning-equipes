@@ -56,6 +56,7 @@ import {
 import { SingleKeyShortcutsToggle } from '../../shared/single-key-shortcuts-toggle';
 import { HorlogeSimuleeCard } from './horloge-simulee-card';
 import { InstanceSanteCard } from './instance-sante-card';
+import { JournalConservationCard } from './journal-conservation-card';
 import { WebhooksCard } from './webhooks-card';
 import { TODAY_ANCHOR } from '../../core/date-mock.service';
 
@@ -114,6 +115,7 @@ import { TODAY_ANCHOR } from '../../core/date-mock.service';
     ParametresMeteoPanel,
     HorlogeSimuleeCard,
     InstanceSanteCard,
+    JournalConservationCard,
     WebhooksCard,
   ],
   templateUrl: './parametres-page.html',

@@ -4635,8 +4635,26 @@ export interface ReadinessLine {
   /** How many were found wanting, for the checks that count; `null` for the others. */
   compte: number | null;
   libelle: string;
+  /** What the check found when a number is not enough (an edition and its purge day); never a person. */
+  detail: string | null;
   etat: 'OK' | 'ATTENTION' | 'NOT_APPLICABLE';
   guide: string;
+}
+
+/**
+ * One line of the journal of conservation (`GET /api/instance/journal-conservation`): what the
+ * application purged or pseudonymised — a nature, a moment, counts, never a name or an address.
+ */
+export interface ConservationLineView {
+  id: number;
+  survenuLe: string;
+  /** `EDITION_PURGEE` or `COMPTE_PSEUDONYMISE` today. */
+  nature: string;
+  objetId: string | null;
+  nombreObjets: number;
+  /** The counts table by table, a JSON object. */
+  detail: string | null;
+  compteId: string | null;
 }
 
 /** One dump present in the automatic-backup directory (`GET /api/backups`). */

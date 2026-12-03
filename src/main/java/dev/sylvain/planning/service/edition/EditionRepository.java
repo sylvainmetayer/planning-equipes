@@ -362,6 +362,33 @@ public class EditionRepository {
     }
 
     /**
+     * How many animateurs, stands, timeslots and seats the <b>current</b>
+     * edition holds, for the line the journal of conservation writes before the
+     * edition is deleted — counts, never a name. Read inside
+     * {@code EditionContext.executeIn}.
+     */
+    public java.util.Map<String, Integer> countObjects() {
+        return scope.read("Failed to count the objects of an edition", connection -> {
+            java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+            counts.put("animateur", count(connection, "SELECT COUNT(*) FROM animateur WHERE edition_id = ?"));
+            counts.put("stand", count(connection, "SELECT COUNT(*) FROM stand WHERE edition_id = ?"));
+            counts.put("creneau", count(connection, "SELECT COUNT(*) FROM creneau WHERE edition_id = ?"));
+            counts.put(
+                    "poste_affectation",
+                    count(connection, "SELECT COUNT(*) FROM poste_affectation WHERE edition_id = ?"));
+            return counts;
+        });
+    }
+
+    private int count(Connection connection, String sql) throws SQLException {
+        try (BoundStatement ps = scope.prepare(connection, sql);
+                ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    /**
      * Copies the whole reference model of {@code sourceId} into the
      * already-created {@code cibleId}, in one transaction — the "2026 = 2025
      * minus the assignments" action. Solver results are never copied.

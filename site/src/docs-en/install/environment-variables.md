@@ -190,6 +190,8 @@ compose file, in the following cases, each detailed on its line further down:
 | `BACKUP_FREE_SPACE_FACTOR` | `3` | Free space required on the backup volume, in multiples of the last dump's size (`3`: room for three more dumps); below it, the backup counts as a failure. `0` turns the check off; negative, startup is refused |
 | `BACKUP_TIMEOUT` | `PT30M` | Time allowed for a dump |
 | `JOURNAL_RETENTION` | `P90D` | Retention period of the action history, the login journal and the result of the mails sent to staff members |
+| `EDITION_RETENTION` | *(empty)* | Period (ISO 8601 in days, `P1095D` for three years, from `P30D` to `P3650D`, startup refused outside the bounds) after which an edition is deleted whole, counted from its last timeslot. Empty: nothing is purged. The active edition never is; announced thirty days ahead. See [purge and keep data](conservation-des-donnees.md) |
+| `ACCOUNT_RETENTION` | *(empty)* | Period (same formats and bounds, `P730D` recommended) after which a deactivated account is pseudonymised, counted from its deactivation. Empty: nothing is pseudonymised |
 | `NOTIFICATIONS_CRON` | `0 5 * * * ?` | Wake-up rhythm of the night sends (day-before reminders, reminders of the unconfirmed) |
 | `NOTIFICATIONS_TIMEZONE` | `Europe/Paris` | Time zone of the instance: the time of these sends and of the weather alert, and every time printed outside the browser (PDFs, calendar feed, archive, e-mails, "Publication under way since …") |
 | `EDITIONS_RAPPEL_JOURS` | `7` | Number of days before the first timeslot at which a reminder to activate the edition is sent |

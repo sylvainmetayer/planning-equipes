@@ -27,6 +27,8 @@ Like `backup`, it has a configurable cron and time zone, skips its turn on overl
 
 The same pass purges, with the duration of `JOURNAL_RETENTION` (90 days by default), the action history, the mail send results and the login journal, and, with its own thirty-day deadline, the webhook deliveries. A purge that fails lets a table grow, it does not fail the night.
 
+It also carries the retention of editions and accounts ([decision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md)), with no extra `@Scheduled`: the hourly wake-up is idempotent by construction (the notice is claimed in the database before it is written, a purged edition is no longer there at the next pass) and serves the whole instance, not the active edition. Each half is best-effort and isolated: a failure is logged, the next pass tries again, and the night sends carry on.
+
 ## Two failure policies for mails
 
 A mail that accompanies an operation already done (request submitted, decision taken, solve finished) must never make it fail: an SMTP outage does not cancel what took place. A mail that is the operation (the access code without which the staff member cannot get in, the schedule believed to be broadcast) must fail loudly so that the caller says who was not reached. The separation is structural:

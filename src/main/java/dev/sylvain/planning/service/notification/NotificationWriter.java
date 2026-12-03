@@ -47,6 +47,9 @@ public class NotificationWriter {
     private static final String KEY_PRENOM = "prenom";
     private static final String KEY_LIEN_ESPACE = "lienEspace";
 
+    /** A date with its year, for what is read months ahead: « 12 janvier 2027 ». */
+    private static final DateTimeFormatter DATE_COMPLETE = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH);
+
     /**
      * « samedi 11 juillet » — the same way a planning is read aloud.
      *
@@ -103,6 +106,7 @@ public class NotificationWriter {
             case Notification.PendingEchanges n -> pendingEchanges(n, editionId);
             case Notification.BackupFailed n -> backupFailed(n);
             case Notification.BackupRecovered n -> backupRecovered(n);
+            case Notification.PurgeAnnoncee n -> purgeAnnoncee(n);
             case Notification.WeatherAlert n -> weatherAlert(n, editionId);
             case Notification.WeatherUnreachable n -> weatherUnreachable(n, editionId);
             case Notification.ResumeStandDemain n -> resumeStandDemain(n);
@@ -454,6 +458,26 @@ public class NotificationWriter {
                         "dernierSucces", n.lastSuccessAt() == null ? null : HORODATAGE.format(n.lastSuccessAt()),
                         "echecs", n.consecutiveFailures(),
                         "lien", liens.parametresGlobauxScreen().orElse(null))));
+    }
+
+    /** The thirty days' notice before an edition is purged: the edition's name and the day, nothing else. */
+    private Optional<MailDraft> purgeAnnoncee(Notification.PurgeAnnoncee n) {
+        Optional<String> admin = adminAddress.resolue();
+        if (admin.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(draft(
+                admin.get(),
+                "mail/purge-annoncee",
+                productName.subject(
+                        "l'édition « " + n.editionNom() + " » sera purgée le " + DATE_COMPLETE.format(n.purgeLe())),
+                MailTemplates.values(
+                        KEY_EDITION,
+                        n.editionNom(),
+                        "purgeLe",
+                        DATE_COMPLETE.format(n.purgeLe()),
+                        "lien",
+                        liens.parametresGlobauxScreen().orElse(null))));
     }
 
     private Optional<MailDraft> backupRecovered(Notification.BackupRecovered n) {

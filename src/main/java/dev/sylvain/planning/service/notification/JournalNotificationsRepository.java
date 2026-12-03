@@ -106,7 +106,14 @@ public class JournalNotificationsRepository {
         AVIS_RESPONSABLE_PUBLICATION,
 
         /** A summary or an alert whose mail did not leave: the alert the organisation reads. */
-        AVIS_RESPONSABLE_INJOIGNABLE
+        AVIS_RESPONSABLE_INJOIGNABLE,
+
+        /**
+         * The administrators were told that the edition will be purged (ADR
+         * 0145). Key: the day it falls due, so a retention that moved announces
+         * again. The row's own date is the start of the thirty days' notice.
+         */
+        PURGE_ANNONCEE
     }
 
     /**
@@ -170,6 +177,24 @@ public class JournalNotificationsRepository {
                 ps.setString(severite == null ? null : severite.name());
                 ps.setString(animateurId);
                 return ps.executeUpdate() == 1;
+            }
+        });
+    }
+
+    /** When {@code cle} was claimed for {@code type}, or empty when nobody has. */
+    public java.util.Optional<Instant> claimedAt(Type type, String cle) {
+        return scope.read("Failed to read a scheduled notification", connection -> {
+            try (BoundStatement ps = scope.prepare(
+                    connection,
+                    "SELECT declenche_le FROM notification_planifiee WHERE edition_id = ? AND type = ? AND cle = ?")) {
+                ps.setString(type.name());
+                ps.setString(cle);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next()
+                            ? java.util.Optional.of(
+                                    rs.getTimestamp("declenche_le").toInstant())
+                            : java.util.Optional.<Instant>empty();
+                }
             }
         });
     }
