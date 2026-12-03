@@ -39,12 +39,14 @@ interface Saisie {
  */
 @Component({
   selector: 'app-animateur-autorisations',
+  // The host is the form grid's child: it spans the grid, not the block inside it
+  host: { class: 'span-2' },
   imports: [MatButtonModule, MatFormFieldModule, MatInputModule, NewWindowLink, StatusMessage],
   template: `
     <app-status-message [text]="erreurLecture()" tone="error" />
     @if (suivi(); as s) {
       @if (s.concerne) {
-        <div class="span-2 subform">
+        <div class="subform">
           <div class="subform-header">
             <h3 i18n="@@animateurs.autorisations.titre">Autorisations (moins de 16 ans)</h3>
           </div>
@@ -60,7 +62,7 @@ interface Saisie {
           <app-status-message [text]="erreur()" tone="error" />
           @for (a of s.autorisations; track a.type) {
             <div class="competence-row">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-form-field appearance="outline">
                 <mat-label>{{ typeLabel(a.type) }}</mat-label>
                 <select matNativeControl (change)="setEtat(a.type, $any($event.target).value)">
                   @for (etat of etats; track etat) {
@@ -69,7 +71,7 @@ interface Saisie {
                 </select>
               </mat-form-field>
               @if (saisie()[a.type].etat === 'DEMANDEE' || saisie()[a.type].etat === 'RECUE') {
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-form-field appearance="outline">
                   <mat-label>{{ dateLabel(saisie()[a.type].etat) }}</mat-label>
                   <input
                     matInput

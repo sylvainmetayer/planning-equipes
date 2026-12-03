@@ -103,6 +103,24 @@ form.form-grid {
   width: 100%;
 }
 
+/* A plain HTML table of a few rows (a preview, a journal): lines and room, no Material table. */
+.simple-table {
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+/* A form opening a card's content: clear of the subtitle above, whose last line an outlined label would overlap. */
+.form-after-subtitle {
+  margin-top: 0.75rem;
+}
+
 /*
  * Material tronque en « … » le contenu d'une cellule trop étroite. Sur une
  * colonne d'actions chargée (cinq boutons sur /animateurs) les derniers

@@ -32,7 +32,8 @@ import { StatusMessage } from '../../shared/status-message';
           <p class="empty-hint" i18n="@@parametres.conservation.vide">Aucune purge ni pseudonymisation enregistrée.</p>
         }
         @if (lignes().length > 0) {
-          <table>
+          <div class="table-wrapper">
+          <table class="simple-table">
             <thead>
               <tr>
                 <th scope="col" i18n="@@parametres.conservation.quand">Quand</th>
@@ -52,6 +53,7 @@ import { StatusMessage } from '../../shared/status-message';
               }
             </tbody>
           </table>
+          </div>
         }
       </mat-card-content>
       <mat-card-actions class="card-actions">

@@ -95,7 +95,7 @@ export function ficheKey(fiche: FicheRef): string {
         </mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        <form class="form-grid" (ngSubmit)="search()">
+        <form class="form-grid form-after-subtitle" (ngSubmit)="search()">
           <mat-form-field appearance="outline">
             <mat-label i18n="@@demandePersonne.recherche.label">Adresse ou nom</mat-label>
             <input matInput name="requete" autocomplete="off" [ngModel]="query()" (ngModelChange)="query.set($event)" />
@@ -110,7 +110,8 @@ export function ficheKey(fiche: FicheRef): string {
           <p class="empty-hint" i18n="@@demandePersonne.recherche.vide">Aucune fiche ne correspond.</p>
         }
         @if (candidats().length > 0) {
-          <table>
+          <div class="table-wrapper">
+          <table class="simple-table">
             <thead>
               <tr>
                 <th scope="col"><span class="visually-hidden" i18n="@@demandePersonne.col.confirmer">Confirmer</span></th>
@@ -135,6 +136,7 @@ export function ficheKey(fiche: FicheRef): string {
               }
             </tbody>
           </table>
+          </div>
         }
       </mat-card-content>
     </mat-card>
@@ -182,7 +184,8 @@ export function ficheKey(fiche: FicheRef): string {
         <mat-card-content>
           @for (fiche of view.fiches; track keyOf(fiche)) {
             <h3>{{ fiche.editionNom }} — {{ fiche.prenom }} {{ fiche.nom }} ({{ fiche.animateurId }})</h3>
-            <table>
+            <div class="table-wrapper">
+            <table class="simple-table">
               <thead>
                 <tr>
                   <th scope="col" i18n="@@demandePersonne.col.donnees">Données</th>
@@ -202,6 +205,7 @@ export function ficheKey(fiche: FicheRef): string {
                 }
               </tbody>
             </table>
+            </div>
           }
           @if (view.copies.length > 0) {
             <h3 i18n="@@demandePersonne.copies.title">Copies avant vidage qui contiennent la personne</h3>
@@ -244,7 +248,7 @@ export function ficheKey(fiche: FicheRef): string {
           </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <div class="form-grid">
+          <form class="form-grid form-after-subtitle">
             <mat-form-field appearance="outline">
               <mat-label i18n="@@demandePersonne.demandeur.qui">Qui fait la demande</mat-label>
               <select matNativeControl name="demandeur" [ngModel]="demandeur()" (ngModelChange)="demandeur.set($event)">
@@ -262,7 +266,7 @@ export function ficheKey(fiche: FicheRef): string {
                 }
               </select>
             </mat-form-field>
-          </div>
+          </form>
         </mat-card-content>
         <mat-card-actions class="card-actions">
           <button matButton="outlined" type="button" [disabled]="!peutAgir()" (click)="exporter()">
@@ -480,8 +484,6 @@ export class DemandePersonnePage {
         return $localize`:@@demandePersonne.note.naissance:La date de naissance est conservée telle quelle : elle décide du régime mineur ou majeur du planning.`;
       case 'SEATS_EMPTIED_LOCKS_LIFTED':
         return $localize`:@@demandePersonne.note.places:Les places tenues par la personne sont vidées et ses verrous levés ; elle est aussi retirée des versions du planning et des destinataires des publications.`;
-      case 'PRE_WIPE_COPIES_DELETED':
-        return $localize`:@@demandePersonne.note.copies:Les copies avant vidage qui contiennent la personne sont supprimées (liste ci-dessus).`;
       case 'NIGHTLY_DUMPS': {
         const count = apercu.dumpsConserves;
         return $localize`:@@demandePersonne.note.dumps:Les sauvegardes de nuit gardent la personne jusqu'à leur rotation (${count}:nombre: sauvegardes conservées) : on ne les modifie pas.`;
