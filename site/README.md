@@ -140,9 +140,14 @@ Ce que Pages CMS ne permet pas de modifier, et c'est voulu : les articles
 - **Données structurées** : un bloc JSON-LD par page, généré depuis les mêmes
   données que le HTML (`Person`, `WebSite`, `WebPage` ou `FAQPage`,
   `BreadcrumbList` ; sur l'accueil `SoftwareApplication` avec ses
-  captures, `FAQPage` et un `VideoObject` par film). Les questions et réponses de
-  `FAQPage` sont celles des `<details>` au mot près, puisque les deux viennent du
-  même fichier. Pas d'`offers` : le tarif se donne après échange.
+  captures, `FAQPage` et un `VideoObject` par film). Chaque page nomme
+  l'application (`about`, vers un nœud `SoftwareApplication` court) ; l'accueil
+  la décrit en entier : version du dernier tag `vX.Y.Z` lu au build (absente si
+  le clone n'a pas de tag), image à télécharger, prérequis, aide, notes de
+  version. Chaque capture est un `ImageObject` avec sa licence (celle du dépôt)
+  et son auteur. Les questions et réponses de `FAQPage` sont celles des
+  `<details>` au mot près, puisque les deux viennent du même fichier. Pas
+  d'`offers` : le tarif se donne après échange.
 - **Pour les assistants** : `/llms.txt` liste les pages, et chaque page a un
   jumeau Markdown (`<adresse>index.md`, annoncé par `<link rel="alternate"
   type="text/markdown">`). `robots.txt` autorise explicitement les robots d'IA
