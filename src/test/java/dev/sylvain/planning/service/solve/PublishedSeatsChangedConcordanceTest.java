@@ -16,19 +16,21 @@ import dev.sylvain.planning.solver.constraints.QualiteConstraints;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The recap's « N places rendues » and the stability rule count the same
- * thing: {@link FeasibilityFirstSolve#publishedSeatsChanged} repeats the
+ * The seat count the perimeter tests read and the stability rule count the same
+ * thing: {@link #publishedSeatsChanged} repeats the
  * filter of {@code stabiliteDuPlanPublie} (ADR 0067) rather than reading its
  * match count, so each case below scores the plan with the rule itself and
  * asks the count for the same number. A change to the rule that the count does
- * not follow fails here, instead of showing a number on the Solveur recap that
- * the rules screen contradicts.
+ * not follow fails here, instead of a count the rules screen contradicts.
  */
 class PublishedSeatsChangedConcordanceTest {
 
@@ -47,6 +49,44 @@ class PublishedSeatsChangedConcordanceTest {
     private final Animateur y = new Animateur("Y", "Yann", "Deux", LocalDate.of(1990, 1, 1), false);
     private final Animateur z = new Animateur("Z", "Zoé", "Trois", LocalDate.of(1990, 1, 1), false);
 
+    /**
+     * Published seats a plan no longer gives to the person who was told:
+     * what {@code stabiliteDuPlanPublie} counts, one per seat of a published
+     * line whose holder is not among the people the publication named there,
+     * an empty seat included. Past seats are not counted, as the rule does not
+     * charge them (ADR 0044).
+     */
+    static int publishedSeatsChanged(PlanningEvenement planning) {
+        List<AffectationPubliee> published = planning.getAffectationsPubliees();
+        if (published == null || published.isEmpty()) {
+            return 0;
+        }
+        Map<String, Set<String>> holdersByLine = new HashMap<>();
+        for (AffectationPubliee fact : published) {
+            holdersByLine.computeIfAbsent(fact.key(), key -> new HashSet<>()).add(fact.animateurId());
+        }
+        int changed = 0;
+        for (PosteAffectation poste : planning.getPostes()) {
+            if (poste.isPasse()
+                    || poste.getStand() == null
+                    || poste.getCreneau() == null
+                    || poste.getCreneau().getDate() == null) {
+                continue;
+            }
+            Set<String> holders = holdersByLine.get(AffectationPubliee.key(
+                    poste.getStand().getId(),
+                    poste.getCreneau().getDate(),
+                    poste.getCreneau().getHeureDebut(),
+                    poste.getCreneau().getHeureFin()));
+            if (holders != null
+                    && (poste.getAnimateur() == null
+                            || !holders.contains(poste.getAnimateur().getId()))) {
+                changed++;
+            }
+        }
+        return changed;
+    }
+
     private int seatSequence;
 
     private PosteAffectation seat(Stand stand, Creneau creneau, Animateur holder) {
@@ -61,7 +101,7 @@ class PublishedSeatsChangedConcordanceTest {
     }
 
     /**
-     * The recap's count is {@code expected}, and the rule scores the same plan
+     * The count is {@code expected}, and the rule scores the same plan
      * at the same number — pinned, so a rule gone silent cannot agree with a
      * count gone silent.
      */
@@ -69,7 +109,7 @@ class PublishedSeatsChangedConcordanceTest {
             int expected, List<PosteAffectation> seats, List<AffectationPubliee> publication) {
         PlanningEvenement plan = new PlanningEvenement(MONDAY, List.of(), seats);
         plan.setAffectationsPubliees(publication);
-        int counted = FeasibilityFirstSolve.publishedSeatsChanged(plan);
+        int counted = publishedSeatsChanged(plan);
         assertThat(counted).isEqualTo(expected);
 
         List<Object> facts = new ArrayList<>(seats);

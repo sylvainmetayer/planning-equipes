@@ -183,7 +183,7 @@ class SolveEnginesPerimetersTest {
         // The plan in place is the published one: leaving it must have paid for itself.
         // The direct engine moves no seat here today; without the published plan it moves most of
         // them (the reseeded line of the full-size comparison). One in twenty leaves room for a move that pays.
-        assertThat(FeasibilityFirstSolve.publishedSeatsChanged(solved))
+        assertThat(PublishedSeatsChangedConcordanceTest.publishedSeatsChanged(solved))
                 .isLessThanOrEqualTo(solved.getPostes().size() / 20);
         assertSolvedAndRefereed(loaded, solved);
     }
@@ -274,8 +274,7 @@ class SolveEnginesPerimetersTest {
                             feasibleAt.set(event.getTimeMillisSpent());
                         }
                     });
-                })
-                .planning();
+                });
     }
 
     private static void assertSolvedAndRefereed(HandSearchFixtures.Loaded loaded, PlanningEvenement solved) {

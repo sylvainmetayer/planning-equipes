@@ -17,9 +17,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * When a solve runs in two stages (ADR 0067), and what it reports: only with
- * a published plan <b>and</b> the stability rule active — every other edition
- * keeps the single stage it had, whichever rules it holds hard.
+ * When the search until feasibility suspends the stability rule (ADR 0067): only
+ * with a published plan <b>and</b> the stability rule active.
  */
 class FeasibilityFirstSolveTest {
 
@@ -66,40 +65,5 @@ class FeasibilityFirstSolveTest {
                 .as("the stability rule switched off by the edition")
                 .isFalse();
         assertThat(FeasibilityFirstSolve.applies(null)).isFalse();
-    }
-
-    @Test
-    void theFirstStageTakesAtMostTwoThirdsOfTheBudget() {
-        assertThat(FeasibilityFirstSolve.feasibilityMillis(300_000)).isEqualTo(200_000);
-        assertThat(FeasibilityFirstSolve.feasibilityMillis(900_000)).isEqualTo(600_000);
-        assertThat(FeasibilityFirstSolve.feasibilityMillis(1)).isEqualTo(1);
-    }
-
-    /** A stage that ran at all is never announced as « 0 s ». */
-    @Test
-    void aStageDurationIsRoundedUpToTheSecond() {
-        assertThat(FeasibilityFirstSolve.roundUpToSeconds(0)).isZero();
-        assertThat(FeasibilityFirstSolve.roundUpToSeconds(80)).isEqualTo(1);
-        assertThat(FeasibilityFirstSolve.roundUpToSeconds(1000)).isEqualTo(1);
-        assertThat(FeasibilityFirstSolve.roundUpToSeconds(119_400)).isEqualTo(120);
-    }
-
-    /** One per seat of a published line whose holder was not named there — an empty seat included. */
-    @Test
-    void countsThePublishedSeatsAPlanChanged() {
-        PlanningEvenement plan = prepared(List.of(), List.of(published(x), published(y)));
-        assertThat(FeasibilityFirstSolve.publishedSeatsChanged(plan)).isZero();
-
-        // The two holders swap seats: same line, same people — nothing to tell anyone.
-        plan.getPostes().get(0).setAnimateur(y);
-        plan.getPostes().get(1).setAnimateur(x);
-        assertThat(FeasibilityFirstSolve.publishedSeatsChanged(plan)).isZero();
-
-        plan.getPostes().get(1).setAnimateur(null);
-        assertThat(FeasibilityFirstSolve.publishedSeatsChanged(plan)).isEqualTo(1);
-
-        // A past seat is what was worked, and the rule does not charge it.
-        plan.getPostes().get(1).setPasse(true);
-        assertThat(FeasibilityFirstSolve.publishedSeatsChanged(plan)).isZero();
     }
 }

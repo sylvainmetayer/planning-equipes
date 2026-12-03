@@ -348,12 +348,12 @@ final class SolverConfiguration {
 
     /**
      * {@code prepared} with one rule weighed at zero for this solve only — the
-     * first stage of {@link FeasibilityFirstSolve}. Built from the weights the
-     * problem was prepared with rather than read again: the two stages and the
-     * dosage recorded afterwards must describe the same run. Zero is what no
+     * search until feasibility of {@link FeasibilityFirstSolve}. Built from the
+     * weights the problem was prepared with rather than read again: the dosage
+     * recorded afterwards must describe the same run. Zero is what no
      * screen, file or tool may store (a rule nobody wants is switched off, not
-     * dosed to nothing); here it lives for one stage of one job, and the
-     * rule's toggle is left as the edition set it.
+     * dosed to nothing); here it lives for one search, and the rule's toggle is
+     * left as the edition set it.
      */
     static ConstraintWeightOverrides<HardMediumSoftScore> suspending(
             ConstraintWeightOverrides<HardMediumSoftScore> prepared, String suspended) {

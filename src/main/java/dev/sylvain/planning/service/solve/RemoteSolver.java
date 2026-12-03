@@ -12,7 +12,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.jboss.logging.Logger;
 
@@ -100,7 +99,6 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
     private final List<SolverEventListener<PlanningEvenement>> listeners = new CopyOnWriteArrayList<>();
     private volatile boolean stopRequested;
     private volatile boolean solving;
-    private final AtomicReference<FeasibilityFirstReport> feasibilityFirst = new AtomicReference<>();
 
     @SuppressWarnings("java:S107") // one collaborator per thing a remote solve needs; a holder would only rename them
     RemoteSolver(
@@ -122,11 +120,6 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
         this.journal = journal;
         this.shuttingDown = shuttingDown;
         this.pollEvery = pollEvery;
-    }
-
-    /** The two stages of the solve the worker ran, when it had two; {@code null} otherwise. */
-    FeasibilityFirstReport feasibilityFirst() {
-        return feasibilityFirst.get();
     }
 
     /**
@@ -173,7 +166,6 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
         } catch (SolveExchange.Refused e) {
             throw new Failed("Plan refusé à son retour de la machine de calcul : " + e.getMessage(), e);
         }
-        feasibilityFirst.set(answer.feasibilityFirst());
         return prepared;
     }
 

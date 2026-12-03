@@ -50,8 +50,8 @@ public final class SolveWorker {
      */
     public record Status(State state, List<Point> points, int next, String error) {}
 
-    /** The plan of a finished run: who holds each seat, the score claimed, and the two stages when it had two. */
-    public record Answer(Map<String, String> holders, String score, FeasibilityFirstReport feasibilityFirst) {}
+    /** The plan of a finished run: who holds each seat, the score claimed. */
+    public record Answer(Map<String, String> holders, String score) {}
 
     /** A solve is already running: one at a time. */
     public static final class Busy extends RuntimeException {
@@ -143,11 +143,11 @@ public final class SolveWorker {
         void execute(PlanningEvenement problem, SolverConfiguration.SearchSettings settings) {
             try {
                 SolverConfiguration configuration = SolverConfiguration.ofSettings(settings);
-                SolveRunner.Solved solved = new SolveRunner(configuration, null, null)
+                PlanningEvenement solved = new SolveRunner(configuration, null, null)
                         .solvePrepared(
                                 problem, new SolveBudget(settings.seconds(), settings.plateauSeconds()), this::follow);
-                SolveExchange.Result result = exchange.resultOf(solved.planning(), configuration.solutionManager());
-                answer.set(new Answer(result.holders(), result.score(), solved.feasibilityFirst()));
+                SolveExchange.Result result = exchange.resultOf(solved, configuration.solutionManager());
+                answer.set(new Answer(result.holders(), result.score()));
                 state = State.DONE;
                 LOG.infof("Solve %s ended: %s", id, result.score());
             } catch (RuntimeException | Error e) {
@@ -157,14 +157,9 @@ public final class SolveWorker {
             }
         }
 
-        /** One solver per stage of a two-stage solve: the latest is the one to stop, the curve goes on. */
+        /** The solver to stop on request, whose best plans go on the curve. */
         private void follow(Solver<PlanningEvenement> stage) {
             long offsetMs = (System.nanoTime() - startNanos) / 1_000_000L;
-            synchronized (this) {
-                // The first stage's last best was scored with stability
-                // suspended: it is not where the second starts on the curve.
-                pending = null;
-            }
             stage.addEventListener(event -> {
                 // Timefold clears a stop asked before solve() started: asked
                 // again at each new best, the run's own flag has the last word.
