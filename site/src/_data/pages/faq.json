@@ -113,7 +113,8 @@
     "equipe",
     "hebergement",
     "tableur",
-    "mineurs"
+    "mineurs",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "questions",
@@ -230,7 +231,8 @@
       "equipe",
       "hebergement",
       "tableur",
-      "mineurs"
+      "mineurs",
+      "fonctionnalites"
     ]
   }
 }

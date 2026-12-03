@@ -35,7 +35,7 @@
     },
     {
       "h2": "Avant et après",
-      "texte": "L'organisateur obtient un PDF global du planning, chacun son PDF avec un QR code et son agenda. Après l'événement, l'écran *Réalisé vs planifié* compare ce qui a été publié et ce qui a été tenu. Le guide [importer et exporter des fichiers](/docs/regles/importer-exporter/) montre les exports."
+      "texte": "L'organisateur obtient un PDF global du planning, chacun son PDF avec un QR code et son agenda. Après l'événement, une archive rassemble les plannings et les exports. Le guide [importer et exporter des fichiers](/docs/regles/importer-exporter/) montre les exports."
     }
   ],
   "cta": "Un salon ou une foire à planifier ?",
@@ -45,7 +45,8 @@
     "legal",
     "calcul",
     "festival",
-    "sport"
+    "sport",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "trade-show-staff-rota",
@@ -84,7 +85,7 @@
       },
       {
         "h2": "Before and after",
-        "texte": "The organiser gets a global PDF of the rota, everyone gets their own PDF with a QR code and their calendar. After the event, the *Realised vs planned* screen compares what was published with what was held. The guide to [importing and exporting files](/en/docs/rules/import-and-export/) shows the exports."
+        "texte": "The organiser gets a global PDF of the rota, everyone gets their own PDF with a QR code and their calendar. After the event, an archive gathers the rotas and the exports. The guide to [importing and exporting files](/en/docs/rules/import-and-export/) shows the exports."
       }
     ],
     "cta": "A trade show or fair to schedule?",
@@ -94,7 +95,8 @@
       "legal",
       "calcul",
       "festival",
-      "sport"
+      "sport",
+      "fonctionnalites"
     ]
   }
 }

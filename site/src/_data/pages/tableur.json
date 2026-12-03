@@ -70,7 +70,8 @@
     "calcul",
     "equipe",
     "legal",
-    "faq"
+    "faq",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "spreadsheet-or-scheduling-software",
@@ -144,7 +145,8 @@
       "calcul",
       "equipe",
       "legal",
-      "faq"
+      "faq",
+      "fonctionnalites"
     ]
   }
 }
