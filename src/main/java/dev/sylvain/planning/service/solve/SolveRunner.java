@@ -129,29 +129,16 @@ final class SolveRunner {
      */
     Solved solvePrepared(
             PlanningEvenement prepared, SolveBudget budget, Consumer<Solver<PlanningEvenement>> onSolverReady) {
-        // The one line that says, after the fact, which search a solve ran under.
-        LOG.infof("Solve with the %s engine", configuration.engine());
-        if (configuration.engine() == SolverEngine.HAND) {
-            // One stage, whatever is published: the two stages of
-            // FeasibilityFirstSolve answer a slowness of the other search.
-            Solver<PlanningEvenement> direct = new HandSearchSolver(
-                    configuration.searchSettings(budget),
-                    configuration.plateauGainMedium(prepared),
-                    configuration.solutionManager());
-            if (onSolverReady != null) {
-                onSolverReady.accept(direct);
-            }
-            return new Solved(direct.solve(prepared), null);
-        }
-        if (FeasibilityFirstSolve.applies(prepared)) {
-            return solveFeasibilityFirst(prepared, budget, onSolverReady);
-        }
-        Solver<PlanningEvenement> solver =
-                configuration.resolveSolverFactory(budget, prepared).buildSolver();
+        // One stage, whatever is published: the direct engine is the only search
+        // a full solve runs (ADR 0087, ADR 0147), Timefold referees its plan.
+        Solver<PlanningEvenement> direct = new HandSearchSolver(
+                configuration.searchSettings(budget),
+                configuration.plateauGainMedium(prepared),
+                configuration.solutionManager());
         if (onSolverReady != null) {
-            onSolverReady.accept(solver);
+            onSolverReady.accept(direct);
         }
-        return new Solved(solver.solve(prepared), null);
+        return new Solved(direct.solve(prepared), null);
     }
 
     /**
@@ -174,111 +161,6 @@ final class SolveRunner {
 
     /** A solved plan, and the report of its two stages when it had two; {@code null} otherwise. */
     record Solved(PlanningEvenement planning, FeasibilityFirstReport feasibilityFirst) {}
-
-    /**
-     * The two stages of {@link FeasibilityFirstSolve}, on a prepared problem:
-     * the stability rule weighed at zero until feasibility (or two thirds of the
-     * budget), then its own weight again, from the plan the first stage reached,
-     * on what is left. The second stage runs even when the first fell short —
-     * it starts from the best plan found, and Timefold keeps the best one — but
-     * never after a stop: a cancel or a shutdown that ended the first stage
-     * ends the job there.
-     */
-    private Solved solveFeasibilityFirst(
-            PlanningEvenement problem, SolveBudget budget, Consumer<Solver<PlanningEvenement>> onSolverReady) {
-        long totalMillis = configuration.secondsOf(budget) * 1000L;
-        long feasibilityShare = FeasibilityFirstSolve.feasibilityMillis(totalMillis);
-        ConstraintWeightOverrides<HardMediumSoftScore> weights = problem.getPonderationsContraintes();
-        LOG.infof(
-                "Two-stage solve: a plan is published; stage 1, feasibility with the published plan's"
-                        + " stability suspended, at most %d ms",
-                feasibilityShare);
-
-        long start = System.nanoTime();
-        PlanningEvenement feasible;
-        boolean stopped;
-        problem.setPonderationsContraintes(
-                SolverConfiguration.suspending(weights, FeasibilityFirstSolve.STABILITY_RULE));
-        try {
-            Solver<PlanningEvenement> feasibility = configuration
-                    .feasibilityStageFactory(problem, budget, feasibilityShare)
-                    .buildSolver();
-            if (onSolverReady != null) {
-                onSolverReady.accept(feasibility);
-            }
-            feasible = feasibility.solve(problem);
-            // Read after solve(): Timefold clears a stop requested before it
-            // started, never one requested while it ran.
-            stopped = feasibility.isTerminateEarly() || Thread.currentThread().isInterrupted();
-        } finally {
-            // The caller's problem goes back as it came, whatever happened.
-            problem.setPonderationsContraintes(weights);
-        }
-        long feasibilityMillis = millisSince(start);
-        boolean reached = feasible.getScore() != null && feasible.getScore().isFeasible();
-        int changedAfterFeasibility = FeasibilityFirstSolve.publishedSeatsChanged(feasible);
-        // The solved clone carries the first stage's weights: the second stage
-        // judges with the edition's own again, and so does the dosage the
-        // pipeline reads from the plan it returns.
-        feasible.setPonderationsContraintes(weights);
-        if (stopped) {
-            LOG.infof(
-                    "Two-stage solve: stopped during stage 1 after %d ms, %s; no stage 2",
-                    feasibilityMillis, reached ? "feasible" : "not feasible");
-            return firstStageOnly(feasible, reached, feasibilityMillis, changedAfterFeasibility);
-        }
-        LOG.infof(
-                "Two-stage solve: stage 1 ended in %d ms, %s, %d published seats changed;"
-                        + " stage 2, polishing with stability restored",
-                feasibilityMillis, reached ? "feasible" : "not feasible", changedAfterFeasibility);
-
-        long polishingStart = System.nanoTime();
-        Solver<PlanningEvenement> polishing = configuration
-                .polishingStageFactory(feasible, budget, Math.max(1, totalMillis - millisSince(start)))
-                .buildSolver();
-        if (onSolverReady != null) {
-            onSolverReady.accept(polishing);
-        }
-        // A cancel that landed between the two stages is held by the solver
-        // just handed over, and solve() would clear it: honoured here instead.
-        if (polishing.isTerminateEarly()) {
-            LOG.info("Two-stage solve: stopped between the stages; no stage 2");
-            return firstStageOnly(feasible, reached, feasibilityMillis, changedAfterFeasibility);
-        }
-        PlanningEvenement polished = polishing.solve(feasible);
-        long polishingMillis = millisSince(polishingStart);
-        int changed = FeasibilityFirstSolve.publishedSeatsChanged(polished);
-        LOG.infof(
-                "Two-stage solve: stage 2 ended in %d ms, %s, %d published seats changed",
-                polishingMillis, polished.getScore(), changed);
-        return new Solved(
-                polished,
-                new FeasibilityFirstReport(
-                        reached,
-                        FeasibilityFirstSolve.roundUpToSeconds(feasibilityMillis),
-                        FeasibilityFirstSolve.roundUpToSeconds(polishingMillis),
-                        changedAfterFeasibility,
-                        changed,
-                        false));
-    }
-
-    /** A two-stage solve a stop ended after its first stage: the plan it reached, and no polishing. */
-    private static Solved firstStageOnly(
-            PlanningEvenement feasible, boolean reached, long feasibilityMillis, int changedAfterFeasibility) {
-        return new Solved(
-                feasible,
-                new FeasibilityFirstReport(
-                        reached,
-                        FeasibilityFirstSolve.roundUpToSeconds(feasibilityMillis),
-                        0,
-                        changedAfterFeasibility,
-                        changedAfterFeasibility,
-                        true));
-    }
-
-    private static long millisSince(long nanoStart) {
-        return (System.nanoTime() - nanoStart) / 1_000_000L;
-    }
 
     /**
      * Solves until the plan becomes hard-feasible (or {@code secondsLimitSecurite}
@@ -322,22 +204,16 @@ final class SolveRunner {
 
     /**
      * The search a staffing check by a solve runs, on a problem prepared by
-     * {@link #prepareHypothetical}: the instance's engine, stopped at the first
-     * feasible plan. The direct engine stops a second after it reaches one (a
-     * plateau of one second), and its plan is scored again by Timefold before
-     * it is believed, as everywhere (ADR 0087); under the Timefold engine this
-     * is {@link #solvePreparedUntilFeasible}.
+     * {@link #prepareHypothetical}: the direct engine, stopped at the first
+     * feasible plan. It stops a second after it reaches one (a plateau of one
+     * second), and its plan is scored again by Timefold before it is believed,
+     * as everywhere (ADR 0087).
      */
     PlanningEvenement solveCheck(
             PlanningEvenement problem, long seconds, Consumer<Solver<PlanningEvenement>> onSolverReady) {
-        if (configuration.engine() != SolverEngine.HAND) {
-            return solvePreparedUntilFeasible(problem, seconds, onSolverReady);
-        }
         FrozenPast.pin(problem.getPostes());
         Solver<PlanningEvenement> direct = new HandSearchSolver(
-                new SolverConfiguration.SearchSettings(seconds, 1, 0, SolverEngine.HAND),
-                Long.MAX_VALUE,
-                configuration.solutionManager());
+                new SolverConfiguration.SearchSettings(seconds, 1, 0), Long.MAX_VALUE, configuration.solutionManager());
         onSolverReady.accept(direct);
         return direct.solve(problem);
     }

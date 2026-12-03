@@ -145,7 +145,7 @@ class SolverBenchTest {
         // same curve: the options that rewrite Timefold's termination do not apply.
         Solver<PlanningEvenement> solver = "hand".equals(System.getProperty("bench.engine"))
                 ? new HandSearchSolver(
-                        new SolverConfiguration.SearchSettings(seconds, plateau, 0, SolverEngine.HAND),
+                        new SolverConfiguration.SearchSettings(seconds, plateau, 0),
                         configuration.plateauGainMedium(problem),
                         configuration.solutionManager(),
                         seed == null ? 0L : seed)

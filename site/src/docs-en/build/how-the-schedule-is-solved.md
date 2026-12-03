@@ -42,22 +42,17 @@ A problem sent in the body of the request also has its past seats pinned, but th
 
 When the container stops under a solve, Timefold returns its best solution as if the budget were exhausted. This is not a completed solve. The job ends `INTERROMPU`, no KPI row or e-mail is produced, and the partial plan replaces the saved plan only if it strictly beats it (hard, then medium, then soft), or if there was no plan (`keepsPartialPlan`). Any read that fails, of the count or of the score, answers no: the plan the operator already has is worth more than the one a restart cut short.
 
-## Two engines behind the same solver
+## One engine behind the same solver
 
-`planning.solver.engine` (`SOLVER_ENGINE`) chooses who searches for the plan of a prepared problem, and `SolveRunner.solvePrepared` is the only place that reads it.
+`SolveRunner.solvePrepared` has the plan of a prepared problem searched by `HandSearchSolver`: a hand-written local search, `solver/handsearch`, with a score kept up to date move by move. A single phase, even on a published plan; the final plan is scored again by Timefold.
 
-| Engine | Who searches | Particularities |
-| --- | --- | --- |
-| `hand` (default since 3.0.0) | `HandSearchSolver`: a hand-written local search, `solver/handsearch`, with a score kept up to date move by move | A single phase, even on a published plan. The final plan is scored again by Timefold |
-| `timefold` | Timefold's local search on the constraint streams | On a published plan, two phases: stability is weighted at zero until feasibility (at most two thirds of the budget), then regains its weight on what remains (`FeasibilityFirstSolve`) |
-
-Both are `Solver`s: the queue, the stop, the score curve and the worker of the remote solve do not know which one is running. The setting is the instance's and travels with the problem to the worker, whose own variable does not count. `SOLVER_ENGINE=timefold` and a restart give back the original search, with no migration: a plan saved under one is readable, re-scorable and re-seedable under the other ([ADR 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)).
+It is a `Solver`: the queue, the stop, the score curve and the worker of the remote solve do not know what is running, and no setting travels with the problem to the worker. The choice of the former engine, `SOLVER_ENGINE`, is removed in 6.0 ([ADR 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)); a saved plan stays readable, re-scorable and re-seedable.
 
 ### Timefold is the referee, never the direct engine
 
 The direct engine keeps its own score, where the {{ regles.total }} rules are written a second time: a move changes the score only of the person leaving the seat and of the one taking it, and rereading these two people costs a few microseconds, where each move through the stream engine crosses the whole rule network. This score is never believed. Once the best plan is laid on the problem, `HandSearchSolver` has it scored again by the constraint streams (the `SolutionManager`, the licence-free path of the diagnosis). What the application saves and explains comes from this second computation.
 
-**Two different scores make the solve fail.** The job is in error with both scores in its message, and the saved plan stays intact. There is never a fallback on the other engine: an engine that has drifted from the rules is a failure to be seen, and a plan computed otherwise without saying so would hide it. The engine also refuses by itself, in plain words, what it cannot score (a seat without complete hours, a seat held by someone the problem does not know, a fact carried twice, a problem of more than 15 million seat × staff member pairs, beyond the sampled construction).
+**Two different scores make the solve fail.** The job is in error with both scores in its message, and the saved plan stays intact. There is never a fallback on another search: an engine that has drifted from the rules is a failure to be seen, and a plan computed otherwise without saying so would hide it. The engine also refuses by itself, in plain words, what it cannot score (a seat without complete hours, a seat held by someone the problem does not know, a fact carried twice, a problem of more than 15 million seat × staff member pairs, beyond the sampled construction).
 
 What stays on Timefold: the staffing check and the "until feasibility" solves, the diagnosis, and the definitions of the rules, which the constraint streams continue to carry.
 

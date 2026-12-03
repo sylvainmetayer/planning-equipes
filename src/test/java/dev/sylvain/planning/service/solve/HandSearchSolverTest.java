@@ -11,7 +11,6 @@ import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.solver.handsearch.HandSearch;
-import io.smallrye.config.SmallRyeConfigBuilder;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +34,7 @@ class HandSearchSolverTest {
     private static final String SCENARIO = "gamme-12-7j-10stands-24animateurs-semaine-complete-ferie.yaml";
 
     private static SolverConfiguration.SearchSettings hand(long seconds) {
-        return new SolverConfiguration.SearchSettings(seconds, 0, 0, SolverEngine.HAND);
+        return new SolverConfiguration.SearchSettings(seconds, 0, 0);
     }
 
     @Test
@@ -358,20 +357,9 @@ class HandSearchSolverTest {
         assertThat(loaded.disagreements()).isEmpty();
     }
 
-    /** Since ADR 0088 an instance that says nothing searches with the direct engine. */
+    /** The path a worker takes: settings alone, no reference data. */
     @Test
-    void theDirectEngineIsTheDefaultAndTheVariableGivesTimefoldBack() {
-        assertThat(SolverConfiguration.readEngine(new SmallRyeConfigBuilder().build()))
-                .isEqualTo(SolverEngine.HAND);
-        assertThat(SolverConfiguration.readEngine(new SmallRyeConfigBuilder()
-                        .withDefaultValue(SolverConfiguration.ENGINE_PROPERTY, "timefold")
-                        .build()))
-                .isEqualTo(SolverEngine.TIMEFOLD);
-    }
-
-    /** The path a worker takes: settings alone, no reference data, the engine named by the settings. */
-    @Test
-    void theEngineNamedByTheSettingsIsTheOneAPreparedProblemIsSolvedWith() {
+    void aPreparedProblemIsSolvedByTheDirectEngineOnTheSettingsAlone() {
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
         SolverConfiguration ofWorker = SolverConfiguration.ofSettings(hand(2));
         AtomicReference<Solver<PlanningEvenement>> handed = new AtomicReference<>();
@@ -382,16 +370,5 @@ class HandSearchSolverTest {
         assertThat(handed.get()).isInstanceOf(HandSearchSolver.class);
         assertThat(solved.feasibilityFirst()).isNull();
         assertThat(solved.planning().getScore().isFeasible()).isTrue();
-        assertThat(ofWorker.searchSettings(null).engine()).isEqualTo(SolverEngine.HAND);
-    }
-
-    @Test
-    void theEngineIsReadFromItsNameAndAnUnknownOneIsRefused() {
-        assertThat(SolverEngine.of("timefold")).isEqualTo(SolverEngine.TIMEFOLD);
-        assertThat(SolverEngine.of(" Hand ")).isEqualTo(SolverEngine.HAND);
-        assertThat(SolverEngine.HAND.configValue()).isEqualTo("hand");
-        assertThatThrownBy(() -> SolverEngine.of("cp-sat"))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("planning.solver.engine");
     }
 }

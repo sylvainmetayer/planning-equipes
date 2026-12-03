@@ -146,9 +146,10 @@ Single Quarkus service, no separate solver microservice. Package root:
 - `solver/handsearch/` — the **direct engine** (ADR 0087): a local search
   written by hand (`HandSearch`) over a score kept up to date move by move
   (`IncrementalScore`, on the problem laid flat by `FlatProblem`), where every
-  rule of the catalogue is written **a second time**. The default engine since 3.0.0
-  (ADR 0088; `planning.solver.engine=hand`, `SOLVER_ENGINE=timefold` gives the
-  former search back). It is never believed:
+  rule of the catalogue is written **a second time**. The only engine of
+  a full solve since 6.0 (ADR 0088 made it the default, ADR 0147 removed the
+  choice: `SOLVER_ENGINE` is no longer read, `config/RetiredVariables` only
+  warns). It is never believed:
   `service/solve/HandSearchSolver` has Timefold score the plan again and
   **fails the job on a different score — never a fallback**. Nothing in that
   package may import `ai.timefold.solver.core.impl`, inject a bean or read a
@@ -188,10 +189,10 @@ Single Quarkus service, no separate solver microservice. Package root:
     **a remote failure fails the job, never falls back here**), `RemoteSolver` (a worker behind Timefold's `Solver`
     interface, so the queue, the stop and the score curve do not know where
     the search runs), `HandSearchSolver` (the direct engine of ADR 0087 behind
-    the same interface, refereed by Timefold; `SolveRunner.solvePrepared` is
-    the one place that reads `SolverEngine`, which travels to a worker in
-    `SearchSettings`; under it a published plan is not solved in two stages,
-    and the solves until feasibility stay on Timefold; the staffing check
+    the same interface, refereed by Timefold; `SolveRunner.solvePrepared`
+    always runs it, whatever travels to a worker in `SearchSettings` (budget
+    and plateau, no engine); a published plan is solved in one stage, and the
+    solves until feasibility stay on Timefold; the staffing check
     solves a made-up team by default on this engine (`SolveRunner.solveCheck`)
     and can answer by the exact bound alone — ADR 0098),
     `WorkerClient` (every call to a worker, its certificate

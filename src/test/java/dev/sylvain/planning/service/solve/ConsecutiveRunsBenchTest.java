@@ -161,7 +161,7 @@ class ConsecutiveRunsBenchTest {
             solver = SolverFactory.<PlanningEvenement>create(solverConfig).buildSolver();
         } else {
             solver = new HandSearchSolver(
-                    new SolverConfiguration.SearchSettings(seconds, 0L, 0, SolverEngine.HAND),
+                    new SolverConfiguration.SearchSettings(seconds, 0L, 0),
                     configuration.plateauGainMedium(problem),
                     configuration.solutionManager(),
                     seed);

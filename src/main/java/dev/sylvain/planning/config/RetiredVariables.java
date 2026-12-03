@@ -39,6 +39,24 @@ public class RetiredVariables {
                 .toList();
     }
 
+    /** The variables 6.0 stopped reading, with what replaces them. */
+    static final java.util.Map<String, String> RETIRED_IN_6_0 = java.util.Map.of(
+            "SOLVER_ENGINE",
+            "le calcul tourne toujours sur le moteur direct, que Timefold arbitre ; retirez la variable "
+                    + "(site/src/docs/installer/passer-a-la-6-0.md)");
+
+    /** The 6.0 retired variables {@code env} sets to a non-blank value, as warning lines. Never a value. */
+    static List<String> sixZeroWarnings(UnaryOperator<String> env) {
+        return RETIRED_IN_6_0.entrySet().stream()
+                .filter(e -> {
+                    String value = env.apply(e.getKey());
+                    return value != null && !value.isBlank();
+                })
+                .map(e -> "La variable " + e.getKey() + " n'a plus aucun effet : elle est retirée en 6.0, "
+                        + e.getValue() + ".")
+                .toList();
+    }
+
     static final String SECRET_KEY = "INSTANCE_SECRET_KEY";
     static final String FORMER_SECRET_KEY = "WEBHOOKS_SECRET_KEY";
 
@@ -72,6 +90,7 @@ public class RetiredVariables {
     void warn(@Observes StartupEvent startup) {
         renamedWarnings(System::getenv).forEach(Log::warn);
         warnings(System::getenv).forEach(Log::warn);
+        sixZeroWarnings(System::getenv).forEach(Log::warn);
         GroupedVariables.warnings(System::getenv).forEach(Log::warn);
     }
 }

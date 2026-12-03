@@ -5,7 +5,7 @@ package dev.sylvain.planning.service.solve;
  * already feasible planning may go without improving before it stops.
  *
  * <p>Both halves may be {@code null}, and then the deployment decides — see
- * {@link SolverConfiguration#resolveSolverFactory(SolveBudget, dev.sylvain.planning.domain.PlanningEvenement)}.
+ * {@link SolverConfiguration#solverConfigFor(SolveBudget, dev.sylvain.planning.domain.PlanningEvenement)}.
  * A budget built by {@link SolveBudgetPolicy} for a job always carries both;
  * the nulls remain for the callers that only ever passed a duration (the
  * scenario harnesses, the synchronous tests), and for a job persisted before

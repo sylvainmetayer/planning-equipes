@@ -39,22 +39,17 @@ Un problème envoyé dans le corps de la requête voit ses places passées épin
 
 Quand le conteneur s'arrête sous un calcul, Timefold rend sa meilleure solution comme si le budget était épuisé. Ce n'est pas un calcul abouti. Le job finit `INTERROMPU`, aucune ligne de KPI ni courriel n'est produit, et le plan partiel ne remplace le plan enregistré que s'il le bat strictement (dur, puis medium, puis soft), ou s'il n'y avait aucun plan (`keepsPartialPlan`). Toute lecture impossible, du compte ou du score, répond non : le plan que l'exploitant a déjà vaut plus que celui qu'un redémarrage a coupé.
 
-## Deux moteurs derrière le même solveur
+## Un moteur derrière le même solveur
 
-`planning.solver.engine` (`SOLVER_ENGINE`) choisit qui cherche le plan d'un problème préparé, et `SolveRunner.solvePrepared` est le seul endroit qui le lit.
+`SolveRunner.solvePrepared` fait chercher le plan d'un problème préparé par `HandSearchSolver` : une recherche locale écrite à la main, `solver/handsearch`, avec un score tenu à jour mouvement par mouvement. Un seul temps, même sur un plan publié ; le plan final est re-scoré par Timefold.
 
-| Moteur | Qui cherche | Particularités |
-| --- | --- | --- |
-| `hand` (défaut depuis la 3.0.0) | `HandSearchSolver` : une recherche locale écrite à la main, `solver/handsearch`, avec un score tenu à jour mouvement par mouvement | Un seul temps, même sur un plan publié. Le plan final est re-scoré par Timefold |
-| `timefold` | La recherche locale de Timefold sur les contraintes en flux | Sur un plan publié, deux temps : la stabilité est pesée à zéro jusqu'à la faisabilité (au plus les deux tiers du budget), puis reprend son poids sur ce qui reste (`FeasibilityFirstSolve`) |
-
-Les deux sont des `Solver` : la file, l'arrêt, la courbe de score et le worker du calcul déporté ne savent pas lequel tourne. Le réglage est celui de l'instance et voyage avec le problème jusqu'au worker, dont la variable propre ne compte pas. `SOLVER_ENGINE=timefold` et un redémarrage rendent la recherche d'origine, sans migration : un plan enregistré sous l'un est lisible, re-scorable et réamorçable sous l'autre ([ADR 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)).
+C'est un `Solver` : la file, l'arrêt, la courbe de score et le worker du calcul déporté ne savent pas ce qui tourne, et aucun réglage ne voyage avec le problème jusqu'au worker. Le choix de l'ancien moteur, `SOLVER_ENGINE`, est retiré en 6.0 ([ADR 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)) ; un plan enregistré reste lisible, re-scorable et réamorçable.
 
 ### Timefold est l'arbitre, jamais le moteur direct
 
 Le moteur direct garde son propre score, où les {{ regles.total }} règles sont écrites une seconde fois : un déplacement ne change le score que de la personne qui quitte le siège et de celle qui le prend, et relire ces deux personnes coûte quelques microsecondes, là où chaque mouvement traverse tout le réseau de règles en flux. Ce score n'est jamais cru. Une fois le meilleur plan posé sur le problème, `HandSearchSolver` le fait re-scorer par les contraintes en flux (le `SolutionManager`, la voie sans licence du diagnostic). Ce que l'application enregistre et explique vient de ce second calcul.
 
-**Deux scores différents font échouer le calcul.** Le job est en erreur avec les deux scores dans son message, le plan enregistré reste intact. Il n'y a jamais de repli sur l'autre moteur : un moteur qui a dérivé des règles est une panne à voir, et un plan calculé autrement sans le dire la cacherait. Le moteur refuse aussi de lui-même, en clair, ce qu'il ne sait pas scorer (un siège sans horaire complet, un siège tenu par quelqu'un que le problème ne connaît pas, un fait porté en double, un problème de plus de 15 millions de couples siège × animateur, au-delà de la construction échantillonnée).
+**Deux scores différents font échouer le calcul.** Le job est en erreur avec les deux scores dans son message, le plan enregistré reste intact. Il n'y a jamais de repli sur une autre recherche : un moteur qui a dérivé des règles est une panne à voir, et un plan calculé autrement sans le dire la cacherait. Le moteur refuse aussi de lui-même, en clair, ce qu'il ne sait pas scorer (un siège sans horaire complet, un siège tenu par quelqu'un que le problème ne connaît pas, un fait porté en double, un problème de plus de 15 millions de couples siège × animateur, au-delà de la construction échantillonnée).
 
 Ce qui reste sur Timefold : la vérification du besoin et les calculs « jusqu'à la faisabilité », le diagnostic, et les définitions des règles, que les contraintes en flux continuent de porter.
 

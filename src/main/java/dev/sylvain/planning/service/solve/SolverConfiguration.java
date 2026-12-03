@@ -65,9 +65,6 @@ final class SolverConfiguration {
      */
     private final double plateauGainMediumPerSeat;
 
-    /** The search of this deployment; see {@link #ENGINE_PROPERTY}. */
-    private final SolverEngine engine;
-
     /**
      * The deployment-wide weight of every constraint, read once from
      * {@code application.properties}. An edition may override any of them
@@ -94,7 +91,6 @@ final class SolverConfiguration {
             ReferenceData referenceDataService,
             Config config) {
         this.plateauGainMediumPerSeat = readPlateauGainMediumPerSeat(config);
-        this.engine = readEngine(config);
         SolverConfig solverConfig = SolverConfig.createFromXmlResource(SOLVER_CONFIG_XML);
         solverConfig.setScoreDirectorFactoryConfig(
                 new ScoreDirectorFactoryConfig().withConstraintProviderClass(PlanningConstraintProvider.class));
@@ -407,18 +403,6 @@ final class SolverConfiguration {
      */
     static final String PLATEAU_GAIN_PROPERTY = "planning.solver.plateau-gain-medium-per-seat";
 
-    /**
-     * Which search solves a prepared problem: {@code planning.solver.engine},
-     * {@code hand} unless the deployment says {@code timefold} (ADR 0087, default moved by 0088).
-     */
-    static final String ENGINE_PROPERTY = "planning.solver.engine";
-
-    static SolverEngine readEngine(Config config) {
-        return config.getOptionalValue(ENGINE_PROPERTY, String.class)
-                .map(SolverEngine::of)
-                .orElse(SolverEngine.HAND);
-    }
-
     static double readPlateauGainMediumPerSeat(Config config) {
         return Math.max(
                 0, config.getOptionalValue(PLATEAU_GAIN_PROPERTY, Double.class).orElse(0.0));
@@ -495,19 +479,6 @@ final class SolverConfiguration {
     }
 
     /**
-     * The factory one problem is solved with: the XML of
-     * {@link #solverConfigFor(SolveBudget, PlanningEvenement)}, adapted to the
-     * problem by {@link #adaptToProblem}. Built per solve since ADR 0081: the
-     * plateau's gain depends on the problem's seats, so no factory serves two
-     * problems — a factory costs a configuration read, not a solve.
-     */
-    SolverFactory<PlanningEvenement> resolveSolverFactory(SolveBudget budget, PlanningEvenement problem) {
-        SolverConfig solverConfig = solverConfigFor(budget, problem);
-        adaptToProblem(solverConfig, problem);
-        return SolverFactory.create(solverConfig);
-    }
-
-    /**
      * The XML with the termination {@code budget} resolves to for
      * {@code problem} — the one place a budget becomes a
      * {@link TerminationConfig}, read by the tests as well.
@@ -526,50 +497,14 @@ final class SolverConfiguration {
     }
 
     /**
-     * The first stage of {@link FeasibilityFirstSolve}: the problem's own
-     * search, stopped on feasibility or after {@code millis}, whichever comes
-     * first. Built per solve: the two-stage path only runs once a plan is
-     * published, and a cache keyed on its share of the budget would keep
-     * factories alive for nothing.
-     */
-    SolverFactory<PlanningEvenement> feasibilityStageFactory(
-            PlanningEvenement problem, SolveBudget budget, long millis) {
-        // The termination is replaced below: no plateau to size.
-        SolverConfig solverConfig = solverConfigFor(budget);
-        solverConfig.setTerminationConfig(
-                new TerminationConfig().withMillisecondsSpentLimit(millis).withBestScoreFeasible(true));
-        adaptToProblem(solverConfig, problem);
-        return SolverFactory.create(solverConfig);
-    }
-
-    /**
-     * The second stage: the problem's own search on what is left of the
-     * budget, in milliseconds, with the plateau {@code budget} carries — the one a single-stage
-     * solve would have had.
-     */
-    SolverFactory<PlanningEvenement> polishingStageFactory(PlanningEvenement problem, SolveBudget budget, long millis) {
-        SolverConfig solverConfig = solverConfigFor(budget, problem);
-        TerminationConfig termination = solverConfig.getTerminationConfig();
-        termination.setSecondsSpentLimit(null);
-        termination.setMillisecondsSpentLimit(millis);
-        adaptToProblem(solverConfig, problem);
-        return SolverFactory.create(solverConfig);
-    }
-
-    /**
      * Everything the search reads from this deployment, resolved for one
      * solve: what a worker is handed in place of its own settings (ADR 0086),
      * so that a variable forgotten on that machine cannot change a plan.
      */
-    public record SearchSettings(
-            long seconds, long plateauSeconds, double plateauGainMediumPerSeat, SolverEngine engine) {}
+    public record SearchSettings(long seconds, long plateauSeconds, double plateauGainMediumPerSeat) {}
 
     SearchSettings searchSettings(SolveBudget budget) {
-        return new SearchSettings(secondsOf(budget), plateauOf(budget), plateauGainMediumPerSeat, engine);
-    }
-
-    SolverEngine engine() {
-        return engine;
+        return new SearchSettings(secondsOf(budget), plateauOf(budget), plateauGainMediumPerSeat);
     }
 
     /**
@@ -580,7 +515,6 @@ final class SolverConfiguration {
     static SolverConfiguration ofSettings(SearchSettings settings) {
         Config config = new SmallRyeConfigBuilder()
                 .withDefaultValue(PLATEAU_GAIN_PROPERTY, String.valueOf(settings.plateauGainMediumPerSeat()))
-                .withDefaultValue(ENGINE_PROPERTY, settings.engine().configValue())
                 .build();
         return new SolverConfiguration(settings.seconds(), settings.plateauSeconds(), null, null, config);
     }
