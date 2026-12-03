@@ -60,10 +60,7 @@ JourJResource#etat GET /jour-j
 JoursFeriesResource#list GET /jours-feries
 MargeResource#analyze GET /marge
 MargeResource#tension GET /marge/tension
-MesuresEditionResource#detail GET /mesures-edition/realise/detail
 MesuresEditionResource#listIndicators GET /mesures-edition/indicateurs
-MesuresEditionResource#previousEdition GET /mesures-edition/realise/precedente
-MesuresEditionResource#report GET /mesures-edition/realise
 NoteSiegeResource#list GET /notes-sieges
 OuvertureStandsResource#analyze GET /ouvertures-stands
 ParametresResource#getCalcul GET /parametres/calcul

@@ -524,9 +524,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   `?regle=` and read along `?axe=`. Besoin: every bound and every day links to
   the screen that changes it, the « avant » margin is a column and a grid
   (`pages/marge/margin-before-grid.ts`), the game category table a column
-  « Édition précédente » — the previous edition's absence rate and lost hours,
-  for information, matched by id then by name in `pages/realise/mesure.ts` —
-  while one exists. Risques (`pages/diagnostic/risques-tab.ts`) stacks three
+  « vs historique » for information. Risques (`pages/diagnostic/risques-tab.ts`) stacks three
   screens, each kept as it was and landed on by `?section=fragilite|former|tension`
   (obeyed once the sections above are loaded, then dropped): Fragilité, « À former »
   (`pages/formation`) and Tension (`pages/marge/tension-tab.ts`): the « après » margin
@@ -568,28 +566,17 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   « now » server-side (ADR 0066) —, « Chercher plus loin » when the first
   twenty candidates hold nobody viable, the new holes told from the published ones, « Prévenir les N
   personnes » through the targeted publication, « Fermer des stands demain »,
-  the TV link), `/mesures` (« Mesures d'édition », issue #272, ADR 0113 —
-  two views chosen by `?vue=`, hosted by `pages/mesures/`: `realise`, the
-  default, and `indicateurs`, the history of every finished solve across
-  editions with its delete; the API is
-  `/api/mesures-edition`).
-  « Réalisé vs planifié » — the gap between the
-  published plan and the plan held over the elapsed days, read from
-  `GET /api/mesures-edition/realise`: the declared-realised notice, the event's
-  figures, the shared `pages/planning-grille` with one line per stand and one
-  column per counted day, each cell coloured by its worst gap and opening its
-  shifts under the grid — holders named, on this admin screen only — kept as
-  `?jour=&stand=`, the totals per game category, and the CSV without any
-  person), `/journee?onglet=versions` (the
+  the TV link), `/mesures` (« Mesures d'édition », issue #272, ADR 0113 and 0149 —
+  one view, `pages/mesures/indicateurs-view.ts`: the history of every finished
+  solve across editions with its delete, an old `?vue=` in the address ignored;
+  the API is `/api/mesures-edition/indicateurs`), `/journee?onglet=versions` (the
   Planning's tab: « Versions du
   plan » — the finished solves and the versions of the edition (each saying
   its `origine`: manual, before a solve, published; ADR 0108, read from
   `/api/planning/versions`) in one
   chronology over the pure `versions.ts`, `?editions=toutes` for every
   edition's; two ticked rows, or one and « Plan en place », open
-  `/comparer?vue=versions&comparer=a,b`;
-  under the table, `pages/versions/edition-precedente.ts` says the Réalisé vs
-  planifié measure the previous edition froze, and nothing when there is none),
+  `/comparer?vue=versions&comparer=a,b`),
   `/editions`, `/comparer` (« Comparer deux versions »,
   `pages/comparer/comparer-page.ts`, a thin host of
   `comparer-versions-view.ts`: two lists over `GET /api/planning/versions/comparables`

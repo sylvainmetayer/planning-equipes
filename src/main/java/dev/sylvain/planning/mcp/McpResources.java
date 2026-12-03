@@ -121,7 +121,7 @@ public class McpResources {
                 | **Règles** | `regler_les_regles`, `preparer_un_plan_de_repli` | `modifier_contrainte`, `appliquer_consigne` |
                 | **Diffuser** (Échanges) | `publier_le_planning`, `suivre_les_confirmations`, `traiter_les_demandes_dechange` | `publier_planning`, `consulter_publication` |
                 | **Aujourd'hui** | `tenir_le_jour_j` | `comparer_journee`, `modifier_affectation` |
-                | **Administrer** (Éditions) | `demarrer_une_nouvelle_edition`, `figer_le_referentiel`, `tirer_le_bilan_de_l_evenement` | `creer_edition`, `modifier_phase_edition`, `comparer_realise_planifie` |
+                | **Administrer** (Éditions) | `demarrer_une_nouvelle_edition`, `figer_le_referentiel`, `tirer_le_bilan_de_l_evenement` | `creer_edition`, `modifier_phase_edition`, `lister_mesures_edition` |
                 """);
     }
 

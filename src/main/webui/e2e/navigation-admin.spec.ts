@@ -112,7 +112,7 @@ const ROUTES: { path: string; marker?: string; sheet?: string }[] = [
     sheet: 'marge-synthese',
   },
   { path: '/aujourdhui', marker: "Aujourd'hui", sheet: 'jour-j-entete' },
-  { path: '/mesures', marker: "Mesures d'édition", sheet: 'realise-toolbar' },
+  { path: '/mesures', marker: "Mesures d'édition", sheet: 'mesures-toolbar' },
   // The planning section of a fiche, where the timeline went.
   { path: '/animateurs/E2E-A?section=timeline', marker: 'Planning', sheet: 'timeline-day' },
   { path: '/journee?vue=jour&mode=rail', marker: 'Mobilisables', sheet: 'rail-toolbar' },

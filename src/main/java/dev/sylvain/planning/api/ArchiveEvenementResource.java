@@ -49,7 +49,6 @@ public class ArchiveEvenementResource {
     @NotForLecteur
     @Produces("application/zip")
     public Response export(
-            @QueryParam("bilan") boolean bilan,
             @QueryParam("pdfGlobal") boolean pdfGlobal,
             @QueryParam("equite") boolean equite,
             @QueryParam("heures") boolean heures,
@@ -60,7 +59,6 @@ public class ArchiveEvenementResource {
             @QueryParam("format") String format,
             @QueryParam("feuille") boolean feuille) {
         Set<ArchivePart> parts = EnumSet.noneOf(ArchivePart.class);
-        add(parts, bilan, ArchivePart.BILAN);
         add(parts, pdfGlobal, ArchivePart.PDF_GLOBAL);
         add(parts, equite, ArchivePart.EQUITE);
         add(parts, heures, ArchivePart.HEURES);

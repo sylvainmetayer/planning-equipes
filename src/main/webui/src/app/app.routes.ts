@@ -89,9 +89,8 @@ const adminRoutes: Routes = [
     loadComponent: () => import('./pages/jour-j/jour-j-page').then((m) => m.JourJPage),
   },
   {
-    // What an edition leaves behind (issue #272): the realised against the
-    // published plan, and the indicators of its solves, as two views
-    // (`?vue=realise`, the default, or `?vue=indicateurs`).
+    // What an edition leaves behind (issue #272): the indicators of its solves.
+    // An old `?vue=` in the address is ignored: there is one view.
     path: 'mesures',
     title: () => $localize`:@@route.mesures:Mesures d'édition`,
     data: { aide: 'ecran-mesures' },

@@ -28,7 +28,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AnalysesApi } from '../../core/api/analyses-api';
-import { RealiseApi } from '../../core/api/realise-api';
 import {
   CelluleMarge,
   CompetenceStaffing,
@@ -51,7 +50,6 @@ import { StaffingWhatIf } from './what-if';
 import { libelleTranche, NiveauMarge, niveauMarge, signe } from '../marge/marge';
 import { MarginBeforeGrid } from '../marge/margin-before-grid';
 import { teamLabel } from './verification';
-import { mesurePrecedente, pourcentage, resumePrecedent } from '../realise/mesure';
 
 /** The tightest timeslot of one day before a solve, as the per-day table prints it. */
 export interface MargeJour {
@@ -166,24 +164,10 @@ export class StaffingPage implements OnInit {
       : ['typologie', 'sieges', 'minimumTotal'],
   );
   private readonly analysesApi = inject(AnalysesApi);
-  private readonly realiseApi = inject(RealiseApi);
 
   /**
-   * The previous edition's realised measure, shown beside each game category
-   * for information only: nothing on this tab reads it, and a failed read
-   * shows nothing rather than an error.
-   */
-  private readonly precedenteResource = resource({
-    loader: () => this.realiseApi.previousEdition(),
-  });
-  protected readonly precedente = computed(() => {
-    const mesure =
-      this.precedenteResource.status() === 'error' ? null : this.precedenteResource.value();
-    return mesure?.available ? mesure : null;
-  });
-  /**
    * The need against the past editions, for information: the game categories
-   * less well staffed than before and the absence margin. A failed read shows
+   * less well staffed than before. A failed read shows
    * nothing rather than an error — it decides nothing on this tab.
    */
   private readonly historiqueResource = resource({
@@ -199,25 +183,10 @@ export class StaffingPage implements OnInit {
       ? $localize`:@@staffing.historique.bandeau:Pour information : ${count}:count: typologie(s) moins bien dotée(s) que lors des éditions passées (colonne « vs historique »). Rien n'empêche de calculer.`
       : '';
   });
-  /** The absence margin of the past editions, beside the minimum it never changes; `null` without history. */
-  protected readonly margeAbsence = computed(() => {
-    const absence = this.historique()?.absence;
-    return absence?.tauxMedian != null && absence.effectifSuggere != null
-      ? {
-          effectif: absence.effectifSuggere,
-          libelle: $localize`:@@staffing.historique.marge:avec la marge d'absence des éditions passées (${pourcentage(absence.tauxMedian)}:taux:)`,
-          titre: $localize`:@@staffing.historique.marge.titre:Médiane des taux d'absence de ${absence.editions.join(', ')}:editions: ; le minimum retenu n'en est pas modifié.`,
-        }
-      : null;
-  });
-
-  /** The game category table's columns: the history's always, the previous edition's last when there is one. */
-  protected readonly colonnesTypologie = computed(() => {
-    const colonnes = this.historique()
-      ? [...this.competenceColumns(), 'historique']
-      : this.competenceColumns();
-    return this.precedente() ? [...colonnes, 'precedente'] : colonnes;
-  });
+  /** The game category table's columns: the history's when there is one. */
+  protected readonly colonnesTypologie = computed(() =>
+    this.historique() ? [...this.competenceColumns(), 'historique'] : this.competenceColumns(),
+  );
 
   /** Read when the screen opens: nothing here changes without a new solve or a referential edit. */
   private readonly staffing = resource({ loader: () => this.analysesApi.staffing() });
@@ -452,12 +421,6 @@ export class StaffingPage implements OnInit {
       titre: $localize`:@@staffing.historique.titre:${perTenHours(histoire.ratio)}:courant: compétent(s) pour 10 h à pourvoir, contre ${perTenHours(histoire.ratioReference)}:reference: en médiane sur ${histoire.editionsReference.join(', ')}:editions:`,
       alerte: histoire.alerte,
     };
-  }
-
-  /** The previous edition's absence rate and lost hours on this game category, « — » without one. */
-  protected previousFor(ligne: TypologieStaffing): string {
-    const mesure = mesurePrecedente(this.precedente(), ligne.typologie, ligne.label);
-    return mesure ? resumePrecedent(mesure.counts) : '—';
   }
 
   /**

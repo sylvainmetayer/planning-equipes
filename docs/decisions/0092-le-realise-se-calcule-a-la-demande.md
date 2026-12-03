@@ -1,6 +1,6 @@
 # 0092 — Le réalisé se calcule à la demande, sans job de nuit
 
-- **Statut** : accepté, implémenté
+- **Statut** : accepté, implémenté · **le réalisé contre le prévu est retiré par [0149](0149-le-realise-contre-prevu-est-retire.md)** en 6.0
 - **Date** : novembre 2026
 - **Portée** : analyse (Réalisé vs planifié), planification (`@Scheduled`)
 - **Remplace** : [0070](0070-un-troisieme-job-planifie-fige-le-realise.md)

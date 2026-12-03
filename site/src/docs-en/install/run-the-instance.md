@@ -46,4 +46,4 @@ The *Ready for the event* card, in *Settings*, *Instance* tab (administrator onl
 
 ## After: close cleanly
 
-Once the event is over, the measure of the realised freezes at the first read, and the purge of expired editions is announced, checked and recorded: [Purge and keep data](conservation-des-donnees.md).
+Once the event is over, the purge of expired editions is announced, checked and recorded: [Purge and keep data](conservation-des-donnees.md).

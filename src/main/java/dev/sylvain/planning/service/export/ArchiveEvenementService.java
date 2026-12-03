@@ -7,13 +7,9 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.EquiteService;
 import dev.sylvain.planning.service.analyse.PlanningHoursReader;
-import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
-import dev.sylvain.planning.service.analyse.TypologieAnalyzer;
 import dev.sylvain.planning.service.edition.EditionService;
-import dev.sylvain.planning.service.espace.EchangeStatisticsService;
 import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
-import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.referentiel.ReferentielCsvExportService;
 import dev.sylvain.planning.service.solve.ConstraintAnalysisStore;
 import dev.sylvain.planning.service.solve.PlanSnapshotService;
@@ -80,11 +76,6 @@ public class ArchiveEvenementService {
 
     /** One part of the archive: its entry, how the history names it, and what the manifest says of it. */
     public enum ArchivePart {
-        BILAN(
-                "bilan-evenement.pdf",
-                "bilan",
-                "le bilan de l'événement en deux pages : le planning publié face à ce qui a eu lieu, sans nom de personne",
-                true),
         PDF_GLOBAL("planning-global.pdf", "pdfGlobal", "le planning global de l'organisation, stand par stand", true),
         EQUITE("equite.csv", "equite", "le tableau d'équité, une ligne par animateur affecté", true),
         HEURES(
@@ -163,13 +154,10 @@ public class ArchiveEvenementService {
      *
      * @param planResolu         a plan is persisted for this edition
      * @param publie             this edition published at least once
-     * @param bilanDisponible    the event is over and a plan was published: the
-     *                           summary has a publication to measure against
      * @param resolutionEnCours  a solve holds this edition: the archive will
      *                           carry the last persisted plan, not the one on its way
      */
-    public record ArchiveAvailability(
-            boolean planResolu, boolean publie, boolean bilanDisponible, boolean resolutionEnCours) {}
+    public record ArchiveAvailability(boolean planResolu, boolean publie, boolean resolutionEnCours) {}
 
     private final EditionContext editionContext;
     private final EditionService editionService;
@@ -181,17 +169,11 @@ public class ArchiveEvenementService {
     private final ReferentielCsvExportService referentials;
     private final PlanningService planningService;
     private final PlanPublicationService publication;
-    private final PlanPublieService published;
-    private final TypologieAnalyzer typologieAnalyzer;
-    private final EchangeStatisticsService echanges;
     private final PlanSnapshotService snapshots;
     private final ValidationPrerequisService validations;
     private final ConstraintAnalysisStore analysisStore;
     private final SolverJobService solverJobs;
     private final ConfigMentionsLegales legal;
-    private final RealisedVsPlannedService realised;
-    private final BilanEvenementPdf bilanPdf;
-    private final ExportProvenance provenance;
     private final String applicationVersion;
 
     @Inject
@@ -206,17 +188,11 @@ public class ArchiveEvenementService {
             ReferentielCsvExportService referentials,
             PlanningService planningService,
             PlanPublicationService publication,
-            PlanPublieService published,
-            TypologieAnalyzer typologieAnalyzer,
-            EchangeStatisticsService echanges,
             PlanSnapshotService snapshots,
             ValidationPrerequisService validations,
             ConstraintAnalysisStore analysisStore,
             SolverJobService solverJobs,
             ConfigMentionsLegales legal,
-            RealisedVsPlannedService realised,
-            BilanEvenementPdf bilanPdf,
-            ExportProvenance provenance,
             @ConfigProperty(name = "quarkus.application.version") String applicationVersion) {
         this.editionContext = editionContext;
         this.editionService = editionService;
@@ -228,17 +204,11 @@ public class ArchiveEvenementService {
         this.referentials = referentials;
         this.planningService = planningService;
         this.publication = publication;
-        this.published = published;
-        this.typologieAnalyzer = typologieAnalyzer;
-        this.echanges = echanges;
         this.snapshots = snapshots;
         this.validations = validations;
         this.analysisStore = analysisStore;
         this.solverJobs = solverJobs;
         this.legal = legal;
-        this.realised = realised;
-        this.bilanPdf = bilanPdf;
-        this.provenance = provenance;
         this.applicationVersion = applicationVersion;
     }
 
@@ -247,12 +217,7 @@ public class ArchiveEvenementService {
         return new ArchiveAvailability(
                 persistence.countPersistedAssignments() > 0,
                 snapshots.lastPublication() != null,
-                bilanAvailable(),
                 solveRunning(editionContext.editionIdCourant()));
-    }
-
-    private boolean bilanAvailable() {
-        return snapshots.lastPublication() != null && realised.isOver();
     }
 
     /**
@@ -269,10 +234,6 @@ public class ArchiveEvenementService {
                 : EnumSet.copyOf(request.parts());
         if (parts.isEmpty()) {
             throw new BusinessError.Invalid("Cochez au moins une partie à mettre dans l'archive.");
-        }
-        if (parts.contains(ArchivePart.BILAN) && !bilanAvailable()) {
-            throw new BusinessError.Invalid(
-                    "Le bilan n'est possible qu'une fois le dernier jour passé et un plan publié.");
         }
         FormatPlanning format = request.format() == null ? FormatPlanning.DEFAUT : request.format();
         // Names only, in the archive's own order: the history says what left,
@@ -310,9 +271,6 @@ public class ArchiveEvenementService {
             entry(zip, MANIFEST, manifest.getBytes(StandardCharsets.UTF_8));
             // Read once, and only when a part needs it.
             PlanningEvenement planning = null;
-            if (parts.contains(ArchivePart.BILAN)) {
-                entry(zip, ArchivePart.BILAN.entry(), bilanPdf.render(bilan()));
-            }
             if (parts.contains(ArchivePart.PDF_GLOBAL)) {
                 planning = loadedPlan(planning);
                 entry(zip, ArchivePart.PDF_GLOBAL.entry(), exports.exportGlobalPdf(planning));
@@ -345,27 +303,6 @@ public class ArchiveEvenementService {
                 exports.writeAllBundle(withoutEspaceTokens(loadedPlan(planning)), format, zip, INDIVIDUAL_FOLDER);
             }
         }
-    }
-
-    /**
-     * Gathered from the services that already compute it: nothing is calculated
-     * here. Every figure reads the publication in force, so a plan edited after
-     * it moves none of them; the persisted plan stands in only when nothing was
-     * ever published.
-     */
-    public BilanEvenement bilan() {
-        Optional<PlanPublieService.PublishedPlan> inForce = published.publicationInForce();
-        EquiteService.RapportEquite rapport =
-                inForce.map(plan -> equite.rapport(plan.plan())).orElseGet(equite::rapport);
-        TypologieAnalyzer.RapportTypologies typologies =
-                inForce.map(plan -> typologieAnalyzer.rapport(plan.plan())).orElseGet(typologieAnalyzer::rapport);
-        return BilanEvenement.of(
-                provenance.publiee(),
-                realised.report(),
-                rapport,
-                echanges.statistics(null, null, true),
-                typologies,
-                Instant.now());
     }
 
     private PlanningEvenement loadedPlan(PlanningEvenement alreadyRead) {

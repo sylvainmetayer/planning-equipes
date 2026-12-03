@@ -23,7 +23,7 @@ The period of the `conservation` key of `LEGAL_MENTIONS` is shown in the privacy
 
 ### Expired editions
 
-The edition is deleted **through the path of the *Delete* button of the *Editions* screen**: staff, schedules, publications, copies before a wipe, access links and the scope of API keys go with it, and a test checks that the deletion forgets no table carrying its data. What survives is stated: the realised measure (`mesure_edition`, with no person in it, described below) and the rights of accounts that targeted the edition, withdrawn and dated. Four safeguards:
+The edition is deleted **through the path of the *Delete* button of the *Editions* screen**: staff, schedules, publications, copies before a wipe, access links and the scope of API keys go with it, and a test checks that the deletion forgets no table carrying its data. What survives is stated: the solve indicators (`mesure_edition`, with no person in it, described below) and the rights of accounts that targeted the edition, withdrawn and dated. Four safeguards:
 
 - **the active edition is never purged**, whatever its dates, nor one still in **preparation** (last year's copy, never activated: its dated timeslots are not an event's): only reported in the application log;
 - **an edition with no timeslot has no date**: it is never purged, only reported in the application log;
@@ -67,16 +67,6 @@ The 4.0 migration had put the carpool requests rejected or cancelled in 3.x, fre
 
 The 4.0 migration had put into `exclusion_publication_avant_4_0` the people whose last publication send was a deferral: the identifier of the person, of the edition and of the published version, and the date, with no name or free text. Same regime: **5.0 drops this table** (migration `V171`), with the other 4.0 archives ([what 5.0 drops](passer-a-la-5-0.md)).
 
-## The realised measure
+## The solve indicators
 
-No scheduled task computes it: the "Edition measures" screen does so on demand ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md)). The first read made once the last timeslot has ended, when something has been published, writes the measure into `mesure_edition` (kind `REALISE`): absences, replacements, empty seats and lost hours, by game category, with no person. The next edition reads it on its Versions screen and Needs tab, first computing that of every finished, published edition that has none; deleting an edition writes its own before erasing it.
-
-The measure is **written once**: a correction made afterwards (an absence entered the next day) does not change it. It is not written, and the application log says so, while the frozen past is disabled (`PASSE_FIGE=false`). It **survives the deletion of the edition**, which is its purpose.
-
-To **re-freeze** it after a correction that must count, there is no button: delete its rows, the next read rewrites them from the schedule as it stands.
-
-```sql
-DELETE FROM mesure_edition WHERE nature = 'REALISE' AND edition_id = '<id de l''édition>';
-```
-
-The id is read on the Editions screen. The deleted measure also disappears from the next edition's Versions screen until the read that rewrites it; an edition deleted in the meantime will never be re-frozen.
+Every finished solve leaves a row in `mesure_edition`: score, seat coverage, hours and gaps per rule, with no person at all. No duration purges them: they **survive the deletion of the edition**, which is their purpose, and are compared from one edition to the next on the "Edition measures" screen, where each row can be deleted. 6.0 removed the realised measure that was kept there beside them: its rows were deleted by the upgrade.

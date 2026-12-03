@@ -13,7 +13,6 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
-import dev.sylvain.planning.service.analyse.RealisedVsPlannedService;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureOutcome;
 import dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
@@ -76,9 +75,6 @@ class StandClosureTest {
 
     @Inject
     dev.sylvain.planning.service.JdbcEditionScope scope;
-
-    @Inject
-    RealisedVsPlannedService realised;
 
     @Inject
     SolverJobService solverJobs;
@@ -202,17 +198,6 @@ class StandClosureTest {
 
         assertThat(outcome.since()).isEqualTo(LocalTime.of(10, 41));
         assertThat(seats().get("CLO-P1").heureFinEffectif()).isEqualTo(LocalTime.of(10, 41));
-    }
-
-    /** Réalisé vs planifié names the closure's reason on the stand's day, and counts nobody absent for it. */
-    @Test
-    void theRealisedDetailSaysWhyTheStandWasClosed() {
-        clock.setMocked(JOUR, LocalTime.of(15, 0));
-        service.close(new ClosureRequest(List.of("CLO-S1"), REASON));
-
-        assertThat(realised.detail(JOUR, "CLO-S1").closureReason()).isEqualTo(REASON);
-        assertThat(realised.detail(JOUR, "CLO-S2").closureReason()).isNull();
-        assertThat(realised.detail(JOUR, "CLO-S1").counts().absences()).isZero();
     }
 
     /** The list of the freed outlives the screen: the server reads it back, by ids, and lifting forgets it. */

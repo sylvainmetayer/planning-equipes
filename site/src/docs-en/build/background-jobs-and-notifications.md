@@ -3,7 +3,7 @@ twin: comprendre/taches-de-fond-et-notifications
 ---
 # Scheduled jobs, mails, webhooks, action journal
 
-What leaves the application without anyone clicking, and what records what everyone does: the four scheduled jobs, the two failure policies of mails, the templates, the webhooks, the weather alert, the frozen realised figures, the backup and the action journal. For each one you will know what guarantees that it does not write twice, does not write to the wrong edition, or is not forgotten when a route is added.
+What leaves the application without anyone clicking, and what records what everyone does: the four scheduled jobs, the two failure policies of mails, the templates, the webhooks, the weather alert, the backup and the action journal. For each one you will know what guarantees that it does not write twice, does not write to the wrong edition, or is not forgotten when a route is added.
 
 ## The four `@Scheduled` jobs
 
@@ -14,7 +14,7 @@ What leaves the application without anyone clicking, and what records what every
 | `WebhookDeliverer` | `WEBHOOKS_CRON`, every minute | Picks up the webhook deliveries whose retry is due |
 | `WeatherAlertJob` | `METEO_CRON`, 6:00 by default | Queries Open-Meteo for the active edition |
 
-Time zones follow `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` by default). The `%test` profile switches the scheduler off: tests call the services directly. The frozen realised figure is no longer a job ([further down](#le-réalisé-figé-à-la-demande)).
+Time zones follow `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` by default). The `%test` profile switches the scheduler off: tests call the services directly.
 
 ## The night sends
 
@@ -75,14 +75,6 @@ Bodies carry counts and identifiers, never a person (`WebhookFormatsTest`). The 
 
 The settings (`parametres_meteo`) follow the edition: exported, copied by a duplication with the alert switched off. The state (`meteo_etat`) remains the machine's. `METEO_URL` is the operator's choice, the SSRF guard of webhooks does not apply to it.
 
-## The frozen realised figure, on demand
-
-No job measures the realised figure ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md), which replaces [0070](repo:docs/decisions/0070-un-troisieme-job-planifie-fige-le-realise.md)). `RealisedVsPlannedService` answers on request; at the first read made once the last timeslot of the edition has ended, and something is published, it writes into `kpi_realise` the measure per game category and for the event: counts, no person.
-
-This write is a cache that writes only once: an edition that has its rows is left as is (`ON CONFLICT DO NOTHING` behind the check), so that `fige_le` is the first read after the event. A frozen past that is disabled is not cached and says so in the log; a write that fails never fails the read; re-freezing is an operator's SQL `DELETE` of the edition's rows, never a route. The table, with no foreign key, keeps the names of the edition and of the game categories: the measure survives the deletion of the edition.
-
-The measure comes from `RealisedVsPlannedAnalyzer`, on top of `ChangementsJourneeService.compareSeats` (never a comparison of its own). Each elapsed day, whose last timeslot has ended, is compared with the publication in force at the start of its first timeslot. A publication that serves as the reference of an elapsed day refuses deletion (`PlanSnapshotService.delete`).
-
 ## The backup, the only place that writes to disk
 
 `BackupService` backs up the database each night with a real `pg_dump` into `BACKUP_DIR` and keeps only the `BACKUP_RETENTION` most recent copies (10 by default). Three choices structure the package ([ADR 0015](repo:docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md)), and none is an oversight:
@@ -99,7 +91,7 @@ Recording every action runs into the fact that there is no single point of passa
 
 - `api/JournalActionFilter`, an unbound response filter (like `EditionHeaderFilter`). It sees all routes and writes the status on which the action ended: a refusal is a fact that is looked for more often than a success;
 - `mcp/JournalOutilInterceptor`, bound to `@Journalise`, an annotation of its own. The classes that act across editions (`EditionMcpTools`, `SauvegardeMcpTools`) legitimately do not carry `@EditionCiblee`: reusing it had left six write tools without interception;
-- `JournalActionService.recordSystemAction`, which the system jobs call when a fact has really occurred: night send gone out, weather alert raised, staffing check finished, realised figure frozen.
+- `JournalActionService.recordSystemAction`, which the system jobs call when a fact has really occurred: night send gone out, weather alert raised, staffing check finished.
 
 What keeps the promise is therefore not discipline at the call site, but `service/journal/CatalogueActions`, the business inventory of actions (like `ConstraintCatalog` for rules), and the test that reads it. A stand created from a screen and a stand created by an assistant write the same row. `JournalCoverageStructurelleTest` fails on:
 

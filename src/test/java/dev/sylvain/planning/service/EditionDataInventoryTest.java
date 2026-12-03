@@ -49,8 +49,8 @@ class EditionDataInventoryTest {
      */
     static final Map<String, String> SURVIVORS = Map.of(
             "mesure_edition",
-                    "The indicators and the realised measure of an edition (ADR 0092), figures only, kept so the next"
-                            + " edition reads them and two editions can be compared. No person in them; the column"
+                    "The indicators of an edition's solves, figures only, kept so two editions can be compared."
+                            + " No person in them; the column"
                             + " carries no key, which is what lets the row outlive its edition.",
             "habilitation",
                     "A right is withdrawn (dated, attributed to the system), never deleted: the history answers « who"

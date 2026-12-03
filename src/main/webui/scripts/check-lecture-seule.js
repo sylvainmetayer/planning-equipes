@@ -146,8 +146,8 @@ const BRUTS = [
   'telecharger',
 ];
 const APPEL_BRUT = new RegExp(`\\.(?:${BRUTS.join('|')})\\(`);
-/** `realiseApi.exportCsv()` names nothing raw by itself: the receiver says it. */
-const APPEL_BRUT_QUALIFIE = /\b(?:api|realise\w*)\.exportCsv\(/;
+/** `api.exportCsv()` names nothing raw by itself: the receiver says it. */
+const APPEL_BRUT_QUALIFIE = /\bapi\.exportCsv\(/;
 
 /** A command: a button or a link drawn as a Material button or menu item, with its content. */
 const COMMANDE = /<(button|a)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/\1>/g;

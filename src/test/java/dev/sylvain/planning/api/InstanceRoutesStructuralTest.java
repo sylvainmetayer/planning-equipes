@@ -118,8 +118,6 @@ class InstanceRoutesStructuralTest {
             "EditionResource#create",
             "EditionResource#rename",
             "EditionResource#duplicate",
-            "EditionResource#delta",
-            "EditionResource#exportDeltaCsv",
             "EditionResource#activationPreview",
             "EditionResource#activate",
             "EditionResource#deactivate",

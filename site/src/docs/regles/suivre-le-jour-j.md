@@ -1,6 +1,6 @@
 # Suivre le jour J
 
-Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, siège vide à combler), vous affichez la journée sur un téléviseur, puis vous mesurez après coup l'écart entre le prévu et le réalisé.
+Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, siège vide à combler), vous affichez la journée sur un téléviseur, puis vous comparez les calculs d'une édition à l'autre.
 
 Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d'un festival](/planning-festival/) et dans [la salle de contrôle d'un salon ou d'une foire](/planning-salon-foire/).
 
@@ -38,7 +38,6 @@ Un orage, une panne : « Fermer des stands maintenant », sur *Aujourd'hui*, fer
 - « Rouvrir » remet le stand en service pour la suite de la journée, sans rendre les sièges : le prochain calcul, ou une affectation à la main, les pourvoit.
 - Le geste est refusé tant qu'un calcul est en cours, et quand un siège à fermer est verrouillé — journée figée comprise : déverrouillez d'abord. Il demande une confirmation, puisque les sièges retirés ne reviennent pas.
 - L'espace de chaque personne concernée et l'affichage mural disent que le stand est fermé depuis telle heure, avec votre raison, là où ils disent déjà une consigne ; le courriel de la publication suivante dit « horaires modifiés » avec cette raison. Le PDF et l'agenda ne le disent pas encore. Dans l'espace, la carte d'un poste sur un stand fermé le dit et ne propose plus de signalement : le planning publié garde ce siège jusqu'à votre prochaine publication.
-- Dans *Réalisé vs planifié*, ces sièges sont des sièges retirés, pas des absences : la case du stand est grisée « fermé » dans la grille et son détail porte une ligne « Stand fermé » avec votre raison, et personne n'est compté absent.
 
 ## Afficher la journée sur un téléviseur
 
@@ -60,14 +59,6 @@ La veille au soir, sur l'écran *Aujourd'hui*, « Feuille de régie (PDF) » té
 
 Cette feuille est la **seule** pièce de l'application qui imprime un numéro, et seuls l'administrateur et l'organisateur peuvent l'éditer (pas le compte en lecture seule ni le responsable de stand) ; chaque téléchargement est inscrit au journal. Chaque page porte « Données personnelles — à détruire après l'événement » et l'heure d'édition : rangez-la sous clé et détruisez-la une fois l'événement terminé.
 
-## Mesurer le réalisé contre le prévu
+## Comparer les calculs d'une édition à l'autre
 
-La vue *Réalisé vs planifié* de l'écran *Mesures d'édition* (un lien en tête d'*Aujourd'hui*) donne, après coup ou jour par jour, l'écart entre le planning publié et ce qui a été tenu, stand par stand et journée par journée : sièges publiés, tenus, absences marquées le jour J, remplacements, sièges restés vides, heures publiées, réalisées et perdues, avec les totaux par stand, par jour, par typologie et pour l'événement. Règles de lecture :
-
-- chaque journée écoulée (son dernier créneau terminé) est comparée au planning publié en vigueur à l'ouverture de son premier créneau : une republication en cours d'événement ne réécrit pas l'écart des journées passées, et la publication qui a servi de référence ne peut plus être supprimée ;
-- les journées à venir ne comptent pas ; une journée commencée avant toute publication est montrée sans entrer dans les totaux ; avant la première publication, il n'y a rien à comparer ;
-- un siège retiré par une consigne, un stand fermé ou un créneau supprimé n'est pas une absence ;
-- le réalisé est **déclaré** : ce que l'outil a enregistré, pas un pointage de présence ;
-- une case ouvre ses vacations, noms compris, à l'écran seulement ; l'export CSV ne contient que stands, jours et compteurs.
-
-Une fois l'événement terminé, la mesure de l'édition est calculée puis figée une fois pour toutes, à la première lecture de l'écran. Elle survit à l'édition : l'édition suivante la rappelle, et l'onglet Besoin affiche, pour information, le taux d'absence et les heures perdues de chaque typologie l'année précédente. La vue *Indicateurs des calculs* (`?vue=indicateurs`) liste le résultat de chaque calcul terminé, toutes éditions confondues, de quoi comparer une édition à la précédente ; une ligne peut y être supprimée.
+L'écran *Mesures d'édition* liste le résultat de chaque calcul terminé, toutes éditions confondues : le score, la couverture des postes, les heures et les écarts par règle, de quoi comparer une édition à la précédente. Une ligne survit à l'édition qu'elle décrit, et peut être supprimée.

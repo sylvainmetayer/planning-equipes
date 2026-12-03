@@ -154,20 +154,16 @@ class IsolationEditionStructurelleTest {
      *   <li>{@code horloge_jour_j} — the simulated clock of the instance. A
      *       demo that moves the date moves it for everybody, on purpose.</li>
      *   <li>{@code mesure_edition} — deliberately cross-edition, reads
-     *       <b>and</b> deletion. It folds, since 4.0 (V148), the indicators history
-     *       (one row per finished solve, read to confront two editions) and the
-     *       frozen realised measure of a finished edition (ADR 0070, replaced by
-     *       0092), which the <em>next</em> edition reads. It stores the edition name
-     *       alongside the id so a row survives the deletion of its edition, and its
-     *       realised reads are another edition's rows by definition, possibly of an
-     *       edition deleted since. The indicators' deletion follows: the screen that
+     *       <b>and</b> deletion. It holds the indicators history (one row per
+     *       finished solve, read to confront two editions; since 4.0 (V148) its
+     *       one table, the 6.0 retirement of the realised measure having left only
+     *       those rows). It stores the edition name alongside the id so a row
+     *       survives the deletion of its edition. The indicators' deletion follows: the screen that
      *       shows the rows shows every edition's, edition column included, so the row
      *       the operator deletes is the row they picked; and a row orphaned by the
      *       deletion of its edition could not be cleaned up at all by an
      *       edition-scoped {@code DELETE}. The id is a server-wide
-     *       {@code BIGSERIAL}, so it names one row on its own. The realised writes
-     *       go through the edition's own scope all the same: the service enters each
-     *       edition before caching its measure.</li>
+     *       {@code BIGSERIAL}, so it names one row on its own.</li>
      *   <li>{@code solver_job} — the solve queue is global by design (one
      *       solve at a time for the whole JVM, see the ADR §5); the job stores
      *       the edition it targets, it is not partitioned by it.</li>

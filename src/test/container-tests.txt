@@ -164,7 +164,6 @@ dev/sylvain/planning/mcp/McpWarnsWhileSolvingTest.java
 dev/sylvain/planning/mcp/OidcMcpTest.java
 dev/sylvain/planning/mcp/ParametresSolveurMcpToolsTest.java
 dev/sylvain/planning/mcp/PlanificationMcpToolsTest.java
-dev/sylvain/planning/mcp/RealiseMcpToolsTest.java
 dev/sylvain/planning/mcp/ReferentielMcpToolsTest.java
 dev/sylvain/planning/mcp/RefusMetierMcpToolsTest.java
 dev/sylvain/planning/mcp/RefusedWhileSolvingDoorsTest.java
@@ -189,8 +188,6 @@ dev/sylvain/planning/service/IdColumnsInventoryStructuralTest.java
 dev/sylvain/planning/service/IdentifiantsCollationStructuralTest.java
 dev/sylvain/planning/service/SchemaIntegrityTest.java
 dev/sylvain/planning/service/analyse/MesureEditionMigrationTest.java
-dev/sylvain/planning/service/analyse/RealisedOnDemandTest.java
-dev/sylvain/planning/service/analyse/RealisedVsPlannedServiceTest.java
 dev/sylvain/planning/service/apikey/ApiKeyAuthenticationTest.java
 dev/sylvain/planning/service/apikey/ApiKeyEditionDeletionTest.java
 dev/sylvain/planning/service/apikey/ApiKeyLockoutTest.java

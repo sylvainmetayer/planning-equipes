@@ -19,7 +19,7 @@ La durée de la clé `conservation` de `LEGAL_MENTIONS` s'affiche dans la politi
 
 ### Les éditions échues
 
-L'édition est supprimée **par le chemin du bouton *Supprimer* de l'écran *Éditions*** : animateurs, plannings, publications, copies avant vidage, liens d'accès et portée des clés d'API partent avec elle, et un test vérifie que la suppression n'oublie aucune table qui porte ses données. Ce qui survit est dit : la mesure du réalisé (`mesure_edition`, sans aucune personne, décrite plus bas) et les droits des comptes qui visaient l'édition, retirés et datés. Quatre garde-fous :
+L'édition est supprimée **par le chemin du bouton *Supprimer* de l'écran *Éditions*** : animateurs, plannings, publications, copies avant vidage, liens d'accès et portée des clés d'API partent avec elle, et un test vérifie que la suppression n'oublie aucune table qui porte ses données. Ce qui survit est dit : les indicateurs des calculs (`mesure_edition`, sans aucune personne, décrits plus bas) et les droits des comptes qui visaient l'édition, retirés et datés. Quatre garde-fous :
 
 - **l'édition active n'est jamais purgée**, quelles que soient ses dates, ni une édition encore en **préparation** (la copie de l'an dernier, jamais activée : ses créneaux datés ne sont pas ceux d'un événement) : seulement signalée dans le journal applicatif ;
 - **une édition sans créneau n'a pas de date** : elle n'est jamais purgée, seulement signalée dans le journal applicatif ;
@@ -63,16 +63,6 @@ La migration de la 4.0 avait rangé les demandes de covoiturage écartées ou an
 
 La migration de la 4.0 avait rangé dans `exclusion_publication_avant_4_0` les personnes dont le dernier envoi de publication était un report : l'identifiant de la personne, de l'édition et de la version publiée, et la date, sans nom ni texte libre. Même régime : **la 5.0 supprime cette table** (migration `V171`), avec les autres archives de la 4.0 ([ce que la 5.0 supprime](passer-a-la-5-0.md)).
 
-## La mesure du réalisé
+## Les indicateurs des calculs
 
-Aucune tâche planifiée ne la calcule : l'écran « Mesures d'édition » le fait à la demande ([ADR 0092](repo:docs/decisions/0092-le-realise-se-calcule-a-la-demande.md)). La première lecture faite une fois le dernier créneau terminé, quand quelque chose a été publié, écrit la mesure dans `mesure_edition` (nature `REALISE`) : absences, remplacements, sièges vides et heures perdues, par typologie, sans aucune personne. L'édition suivante la lit sur son écran Versions et l'onglet Besoin, en calculant d'abord celle de chaque édition terminée et publiée qui n'en a pas ; la suppression d'une édition écrit la sienne avant de l'effacer.
-
-La mesure **n'est écrite qu'une fois** : une correction faite après coup (une absence saisie le lendemain) ne la modifie pas. Elle n'est pas écrite, et le journal applicatif le dit, tant que le passé figé est désactivé (`PASSE_FIGE=false`). Elle **survit à la suppression de l'édition**, c'est son objet.
-
-Pour la **refiger** après une correction qui doit compter, il n'y a pas de bouton : supprimez ses lignes, la prochaine lecture les réécrit à partir du plan du moment.
-
-```sql
-DELETE FROM mesure_edition WHERE nature = 'REALISE' AND edition_id = '<id de l''édition>';
-```
-
-L'identifiant se lit sur l'écran Éditions. La mesure supprimée disparaît aussi de l'écran Versions de l'édition suivante jusqu'à la lecture qui la réécrit ; une édition supprimée entre-temps ne sera plus jamais refigée.
+Chaque calcul terminé laisse une ligne dans `mesure_edition` : score, couverture des postes, heures et écarts par règle, sans aucune personne. Aucune durée ne les purge : elles **survivent à la suppression de l'édition**, c'est leur objet, et se comparent d'une édition à l'autre sur l'écran « Mesures d'édition », où chaque ligne se supprime. La 6.0 a retiré la mesure du réalisé qui y était gardée à côté : ses lignes ont été supprimées à la montée.

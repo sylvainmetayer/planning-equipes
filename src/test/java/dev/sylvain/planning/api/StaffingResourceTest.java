@@ -138,14 +138,6 @@ class StaffingResourceTest {
                     + "('INDICATEURS', 'HIST-A', 'Hist A', '" + figures + "'::jsonb), "
                     + "('INDICATEURS', 'HIST-B', 'Hist B', '" + figures + "'::jsonb), "
                     + "('INDICATEURS', 'HIST-C', 'Hist C', '{\"postesTotal\":3}'::jsonb)");
-            statement.executeUpdate("INSERT INTO mesure_edition (nature, edition_id, edition_nom, typologie_id, "
-                    + "premier_jour, dernier_jour, jours_comptes, sieges_publies, sieges_tenus, absences, "
-                    + "remplacements, sieges_vides, sieges_retires, sieges_ajoutes, minutes_publiees, "
-                    + "minutes_realisees, minutes_perdues) VALUES "
-                    + "('REALISE', 'HIST-A', 'Hist A', '', DATE '2020-07-01', DATE '2020-07-02', 2, 100, 90, 10, 0, "
-                    + "0, 0, 0, 0, 0, 0), "
-                    + "('REALISE', 'HIST-B', 'Hist B', '', DATE '2021-07-01', DATE '2021-07-02', 2, 100, 80, 20, 0, "
-                    + "0, 0, 0, 0, 0, 0)");
         }
         try {
             given().header("X-Edition-Id", "E1")
@@ -157,9 +149,7 @@ class StaffingResourceTest {
                     .body(
                             "parTypologie.find { it.typologie == '" + typologie + "' }.editionsReference",
                             containsInAnyOrder("Hist A", "Hist B"))
-                    .body("typologiesEnRetrait", greaterThanOrEqualTo(1))
-                    .body("absence.tauxMedian", equalTo(0.15f))
-                    .body("absence.minimumTotal", equalTo(minimum));
+                    .body("typologiesEnRetrait", greaterThanOrEqualTo(1));
             // For information on the home screen too, never a step to do.
             given().header("X-Edition-Id", "E1")
                     .when()

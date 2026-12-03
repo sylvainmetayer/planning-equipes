@@ -1,8 +1,8 @@
 // The pure side of « Simuler des désistements »: a probability said as a
-// sentence, the bound a run met, the rate the previous edition proposes.
+// sentence, the bound a run met.
 
 import { intlLocale } from '../../core/locale';
-import { PreviousEdition, WithdrawalSimulation } from '../../core/models';
+import { WithdrawalSimulation } from '../../core/models';
 
 /** « environ 3 chances sur 10 »: a probability rounded to tenths, said in words. */
 export function chancesSur10(probabilite: number): string {
@@ -43,12 +43,6 @@ export function phraseBorne(simulation: WithdrawalSimulation): string | null {
     default:
       return null;
   }
-}
-
-/** The rate the previous edition measured, in percent to one decimal; `null` when none was measured. */
-export function tauxPropose(precedente: PreviousEdition | null | undefined): number | null {
-  const taux = precedente?.available ? precedente.event?.absenceRate : null;
-  return taux === null || taux === undefined ? null : Math.round(taux * 1000) / 10;
 }
 
 /** A percentage the way the screen writes it: « 8 % », « 12,5 % ». */
