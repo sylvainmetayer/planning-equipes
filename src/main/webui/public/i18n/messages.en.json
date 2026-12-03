@@ -2232,7 +2232,6 @@
   "demandePersonne.demandeur.title": "4. Who asks, and how the identity was checked",
   "demandePersonne.echec": "{$count} edition(s) failed — {$detail}. What was done stays: run the request again to finish.",
   "demandePersonne.exporter": "Export as PDF",
-  "demandePersonne.note.copies": "The pre-wipe copies that hold the person are deleted (list above).",
   "demandePersonne.note.dumps": "The nightly dumps keep the person until they rotate ({$nombre} dumps kept): they are not modified.",
   "demandePersonne.note.naissance": "The birth date is kept as it is: it decides the minor or adult regime of the plan.",
   "demandePersonne.note.papiers": "Papers, archives and e-mails already downloaded or sent are out of reach.",

@@ -271,7 +271,6 @@ public class PersonRequestService {
                 List.of(
                         new PreviewNote("BIRTH_DATE_KEPT", "ANONYMISATION"),
                         new PreviewNote("SEATS_EMPTIED_LOCKS_LIFTED", "SUPPRESSION"),
-                        new PreviewNote("PRE_WIPE_COPIES_DELETED", "TOUTES"),
                         new PreviewNote("NIGHTLY_DUMPS", "TOUTES"),
                         new PreviewNote("DOWNLOADED_PAPERS", "TOUTES"),
                         new PreviewNote("FREE_TEXT_NOT_ATTRIBUTABLE", "TOUTES")));

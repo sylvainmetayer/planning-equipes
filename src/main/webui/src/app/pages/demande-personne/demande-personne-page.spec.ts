@@ -284,14 +284,13 @@ describe('DemandePersonnePage', () => {
     const texts = [
       'BIRTH_DATE_KEPT',
       'SEATS_EMPTIED_LOCKS_LIFTED',
-      'PRE_WIPE_COPIES_DELETED',
       'NIGHTLY_DUMPS',
       'DOWNLOADED_PAPERS',
       'FREE_TEXT_NOT_ATTRIBUTABLE',
     ].map((code) => page['noteText']({ code, portee: 'TOUTES' }, APERCU));
 
-    expect(new Set(texts).size).toBe(6);
-    expect(texts[3]).toContain('7');
+    expect(new Set(texts).size).toBe(5);
+    expect(texts[2]).toContain('7');
     expect(page['noteText']({ code: 'INCONNU', portee: 'TOUTES' }, APERCU)).toBe('INCONNU');
     expect(page['notesFor'](APERCU, 'SUPPRESSION')).toHaveLength(1);
     expect(
