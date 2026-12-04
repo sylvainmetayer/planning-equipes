@@ -339,6 +339,20 @@ class PlanningExportServiceTest {
     }
 
     @Test
+    void aNameLongerThanAZipEntryAllowsStillExports() throws IOException {
+        PlanningEvenement planning = fakePlanning();
+        planning.getAnimateurs().get(0).setNom("x".repeat(70_000));
+
+        byte[] zip = service.exportAllIcsZip(planning);
+
+        try (var entries = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            for (var entry = entries.getNextEntry(); entry != null; entry = entries.getNextEntry()) {
+                assertThat(entry.getName().length()).isLessThanOrEqualTo(130);
+            }
+        }
+    }
+
+    @Test
     void exportAllBundleZipContainsBothPdfAndIcsPerAnimateur() throws IOException {
         PlanningEvenement planning = fakePlanning();
 

@@ -572,6 +572,8 @@ public class PlanningExportService {
         Set<String> usedFilenames = new LinkedHashSet<>();
         for (Animateur animateur : planning.getAnimateurs()) {
             String baseName = resolveAnimateurName(planning, animateur.getId()).replaceAll("[\\\\/\\r\\n\\\"]", "_");
+            // A ZIP entry name holds 65 535 bytes at most, and nobody reads past a few dozen characters
+            baseName = baseName.substring(0, Math.min(baseName.length(), MAX_ENTRY_BASE_NAME));
             for (NamedFileBuilder fileBuilder : fileBuilders) {
                 String filename = baseName + fileBuilder.extension();
                 int suffix = 2;
@@ -585,6 +587,8 @@ public class PlanningExportService {
             }
         }
     }
+
+    private static final int MAX_ENTRY_BASE_NAME = 120;
 
     private record NamedFileBuilder(String extension, AnimateurFileBuilder builder) {}
 
