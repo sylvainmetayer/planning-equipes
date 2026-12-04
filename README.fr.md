@@ -45,7 +45,8 @@ les codes d'accès de l'espace animateur, arrivent dans Mailpit sur
 Premiers pas, sur une édition remplie :
 
 1. **Fichiers**, onglet *Importer*, carte *Exemples* : choisir un exemple puis
-   **Charger cet exemple**.
+   **Charger cet exemple**. L'exemple arrive dans une édition à son nom :
+   confirmer, puis accepter d'y basculer.
 2. **Planning › Calculer › Calculer le planning** : le calcul tourne en fond, la courbe se
    trace en direct et une notification annonce la fin.
 3. Lire le résultat dans **Planning**, ce qui bloque dans **Diagnostic**, le
