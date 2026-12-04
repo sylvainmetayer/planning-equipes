@@ -53,7 +53,7 @@ Deleting a timeslot or a stand takes away the seats that were on it and only tho
 
 ## Writing during a solve
 
-While a solve holds the edition's solver, writing is refused (`409`, the body carrying the job and a `message` readable as is) for: deleting and modifying a stand, an animateur or a timeslot, resetting the edition, importing a scenario, reassigning a seat (repair, day-of, `modifier_affectation`) and accepting a swap. The solve's landing deletes and reinserts all seats, rewrites timeslot dates and hours, and re-saves stands and staff members from the objects captured at start; creations go through, an entity absent at start being named by no seat of the result.
+While a solve holds the edition's solver, writing is refused (`409`, the body carrying the job and a `message` readable as is) for: deleting and modifying a stand, an animateur or a timeslot, resetting the edition, importing a scenario, reassigning a seat (repair, day-of, `modifier_affectation`) and accepting a swap.
 
 The landing of the solve deletes and reinserts all the seats from the starting plan, rewrites the date and hours of the timeslots, and saves the stands and staff again from the objects captured at the start. Creations go through: an entity absent at the start is named by no seat of the result.
 

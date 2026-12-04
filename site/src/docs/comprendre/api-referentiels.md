@@ -50,7 +50,7 @@ Supprimer un créneau ou un stand emporte les postes qui s'y trouvaient et eux s
 
 ## Écrire pendant un calcul
 
-Tant qu'une résolution tient le solveur de l'édition, écrire est refusé (`409`, le corps portant le job et un `message` lisible tel quel) pour : supprimer et modifier un stand, un animateur ou un créneau, réinitialiser l'édition, importer un scénario, réaffecter un poste (réparation, jour J, `modifier_affectation`) et accepter un échange. L'atterrissage du calcul supprime et réinsère tous les sièges, réécrit date et heures des créneaux, et réenregistre stands et animateurs depuis les objets capturés au démarrage ; les créations passent, une entité absente au démarrage n'étant nommée par aucun poste du résultat.
+Tant qu'une résolution tient le solveur de l'édition, écrire est refusé (`409`, le corps portant le job et un `message` lisible tel quel) pour : supprimer et modifier un stand, un animateur ou un créneau, réinitialiser l'édition, importer un scénario, réaffecter un poste (réparation, jour J, `modifier_affectation`) et accepter un échange.
 
 L'atterrissage du calcul supprime et réinsère tous les sièges depuis le plan de départ, réécrit date et heures des créneaux, et réenregistre stands et animateurs depuis les objets capturés au démarrage. Les créations passent : une entité absente au démarrage n'est nommée par aucun poste du résultat.
 

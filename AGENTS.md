@@ -558,9 +558,9 @@ Single Quarkus service, no separate solver microservice. Package root:
   **skipped** instead of failing, and a green build then proves nothing about
   the diagnostic. A licence restores the comparison with no configuration
   change. See `docs/decisions/0013-diagnostic-par-le-score-director.md`.
-  The three move filters
+  The four move filters
   (`EligibleAnimateurMoveFilter`, `HoleNeighbourPosteFilter`,
-  `UnassignedPosteFilter`) and the two move factories
+  `UnassignedPosteFilter`, `DoubleBookedPosteFilter`) and the two move factories
   (`WeekRelocationMoveIteratorFactory`, `DaySwapMoveIteratorFactory`) depend
   on `core.impl` too — the filter and factory SPIs only exist there, the
   moves themselves are the public preview API, and what the factories share
@@ -699,9 +699,9 @@ Single Quarkus service, no separate solver microservice. Package root:
   and must move with the `postgres:` image of the production stack. See
   `docs/decisions/0015-sauvegarde-par-pg-dump-restauration-hors-application.md`.
 - **`service/notification/NotificationsPlanifieesService` is the application's
-  second `@Scheduled`**, and the single entry point of the three
+  second `@Scheduled`**, and the single entry point of the
   nightly sends — day-before reminder, reminder of the unconfirmed, alert on
-  stale swap requests. It follows the `backup` conventions (configurable cron
+  stale swap requests, availability-collection reminder, stand leads' summary. It follows the `backup` conventions (configurable cron
   and zone, `SKIP` on overlap, failure logged rather than propagated) and adds
   two rules of its own. It **serves the active edition only** (ADR 0072),
   entered through `EditionContext.executeIn` — there is no `X-Edition-Id` on a

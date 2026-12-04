@@ -13,7 +13,7 @@ Ce qui part de l'application sans qu'une personne clique, et ce qui trace ce que
 | Tâche | Quand | Ce qu'elle fait |
 | --- | --- | --- |
 | `BackupService` | `BACKUP_CRON`, 4 h par défaut | `pg_dump` de la base ([la sauvegarde](#la-sauvegarde-seul-endroit-qui-écrit-sur-le-disque)) |
-| `NotificationsPlanifieesService` | `NOTIFICATIONS_CRON`, toutes les heures à la minute 5 | Les quatre envois de nuit, les purges d'historique |
+| `NotificationsPlanifieesService` | `NOTIFICATIONS_CRON`, toutes les heures à la minute 5 | Les envois de nuit, les purges d'historique |
 | `WebhookDeliverer` | `WEBHOOKS_CRON`, chaque minute | Reprend les livraisons de webhooks dont le réessai est échu |
 | `WeatherAlertJob` | `METEO_CRON`, 6 h par défaut | Interroge Open-Meteo pour l'édition active |
 
@@ -21,7 +21,7 @@ Les fuseaux suivent `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` par défaut). Le pr
 
 ## Les envois de nuit
 
-`NotificationsPlanifieesService` est le seul point d'entrée de quatre envois : le rappel de la veille (`RappelVeilleJob`), la relance des non-confirmés (`RelanceConfirmationJob`), l'alerte sur les demandes d'échange qui dorment (`AlerteEchangeJob`) et la relance de la collecte des disponibilités aux invités qui n'ont rien déclaré (`RelanceCollecteJob`). Son cron est horaire parce que l'heure d'envoi se règle par édition et qu'une tâche unique ne peut pas partir à quatre heures différentes. Se réveiller souvent n'est sans danger que grâce à l'idempotence ci-dessous.
+`NotificationsPlanifieesService` est le seul point d'entrée de cinq envois : le rappel de la veille (`RappelVeilleJob`), la relance des non-confirmés (`RelanceConfirmationJob`), l'alerte sur les demandes d'échange qui dorment (`AlerteEchangeJob`), la relance de la collecte des disponibilités aux invités qui n'ont rien déclaré (`RelanceCollecteJob`) et le résumé « Mon stand demain » des responsables de stand (`AvisResponsableService`). Son cron est horaire parce que l'heure d'envoi se règle par édition et qu'une tâche unique ne peut pas partir à quatre heures différentes. Se réveiller souvent n'est sans danger que grâce à l'idempotence ci-dessous.
 
 Comme `backup`, il a un cron et un fuseau configurables, saute son tour en cas de recouvrement (`SKIP`) et journalise un échec sans le propager. Il a deux règles à lui :
 

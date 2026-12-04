@@ -35,7 +35,7 @@ The thirty `gamme-…` files are sorted by size: one day, two stands and three s
 
 A file's name is its index: `gamme-18-14j-35stands-132animateurs-effectifs-par-fenetre`. `ScenarioLadderCatalogTest` fails if a name no longer states the file's days, stands and staff members, if a file is played by no test or if the numbering has a gap.
 
-The problem is built as in production, without a database: `ScenarioLadder` resolves the opening hours, splits the opening spans, numbers the split shifts the way the database would and applies `contraintes.desactivees`. After the hard score, `assertCoreRules` rereads the plan itself (unavailability days, overlaps, minors, six days per week, ad hoc exceptions) so that a constraint that stopped penalising does not turn green with it.
+The problem is built as in production, without a database: `ScenarioLadder` resolves the opening hours and applies `contraintes.desactivees` and `contraintes.activees`. After the hard score, `assertCoreRules` rereads the plan itself (unavailability days, overlaps, minors, six days per week, ad hoc exceptions) so that a constraint that stopped penalising does not turn green with it.
 
 | Class | Rungs | Where |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ No pair therefore merges while meeting both criteria: merging the comfort rules 
 
 ## The direct engine: two tests that keep the rules in duplicate
 
-`solver/handsearch` writes every rule of the catalogue a second time, to search without going through the constraint streams ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), default engine since [ADR 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)). Two tests of the default suite, with no container, keep the two copies from diverging.
+`solver/handsearch` writes every rule of the catalogue a second time, to search without going through the constraint streams ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), the only engine of a full solve since [ADR 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)). Two tests of the default suite, with no container, keep the two copies from diverging.
 
 `HandSearchCoverageStructuralTest` requires that every constraint of `ConstraintCatalog` have its constant in `Rule` and that every constant be counted in the engine's score. It fails first, by name, when a constraint is added on one side only.
 

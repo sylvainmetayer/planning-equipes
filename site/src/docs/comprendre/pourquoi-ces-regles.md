@@ -12,8 +12,6 @@ Un planning est valide quand aucune règle dure n'est violée, et bon quand les 
 
 > **Ne reclassez jamais une règle dure en medium ou soft sans validation explicite**, en particulier tout ce qui touche au cadre légal des mineurs.
 
-Chaque règle est écrite deux fois : dans les flux de contraintes de Timefold, qui la définissent, et dans le moteur direct (`solver/handsearch`), qui doit la noter à l'identique. [Comment le planning est calculé](comment-le-planning-est-calcule.md) décrit les deux moteurs et [Ajouter une règle](ajouter-une-regle.md) la marche à suivre.
-
 ## Où se trouve la liste
 
 Le niveau, la catégorie, la description métier et l'article de loi de chaque règle vivent dans [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java), servi par `GET /api/constraints` et affiché par l'écran Règles du planning (`/regles`). Les pages suivantes portent les mécanismes et arbitrages qu'une description d'une ligne ne peut pas contenir : [règles légales et pauses](regles-legales-et-pauses.md), [couverture et confort](regles-de-couverture-et-de-confort.md), [doser et désactiver](doser-et-desactiver-les-regles.md), [exceptions ad hoc](exceptions-ad-hoc.md).

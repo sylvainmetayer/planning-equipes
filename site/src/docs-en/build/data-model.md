@@ -26,6 +26,7 @@ The "all-rounder" flag is derived when the problem is loaded: a staff member is 
 Game categories are rows of a CRUD reference set (table `typologie`), not a Java enum. `Stand.typologiesProposees` and `Animateur.competences` point to it through a foreign key, so you create or rename them without touching the code. A game category carries two more fields:
 
 - an optional **quota**, `maxCreneauxParAnimateur`, the maximum number of timeslots a staff member holds in it over the whole edition; empty, there is no ceiling. The hard constraint `plafondCreneauxParTypologie` reads it. A seat counts for each game category that **its stand offers**, not for those its staff member masters. The quota is carried by the game category rather than by a fifth type of ad hoc exception ([decision 0042](repo:docs/decisions/0042-quota-par-typologie-sur-la-typologie.md));
+- a free **description**, the organiser's note to themself, shown in the administration screens; it appears on no PDF and not in the staff space.
 
 ## A seat is a place
 

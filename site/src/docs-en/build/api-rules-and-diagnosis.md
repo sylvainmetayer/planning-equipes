@@ -76,8 +76,6 @@ The analysis lives in memory and the plan in the database. A restart is therefor
 
 `POST /api/contraintes-ad-hoc` answers **400**, with a message naming the two exceptions, when the submitted constraint cannot be satisfied at the same time as an exception already saved. The scenario import applies the same check to the whole set. What is refused, what passes deliberately and why no numeric cap exists: [ad hoc exceptions](exceptions-ad-hoc.md).
 
-`POST /api/contraintes-ad-hoc` answers **400**, with a message that names the two exceptions, when the submitted constraint contradicts an exception already saved; the scenario import applies the same check to the whole set ([ad hoc exceptions](exceptions-ad-hoc.md)).
-
 ## Explaining an assignment
 
 `GET /api/postes/{posteId}/explication` targets a single seat of the saved plan, **already solved and never solved again**. The plan is prepared on the server side as a solve prepares it (disabled constraints, the edition's weights and quotas); the MCP tool `analyser_affectation` reads the same thing. A plan sent by the screen would not carry these rules: explained bare, it would blame the holder for a constraint the organiser has switched off.

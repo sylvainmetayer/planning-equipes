@@ -32,7 +32,7 @@ Les trente fichiers `gamme-…` sont rangés par taille : un jour, deux stands e
 
 Le nom d'un fichier est son index : `gamme-18-14j-35stands-132animateurs-effectifs-par-fenetre`. `ScenarioLadderCatalogTest` échoue si un nom ne dit plus les jours, stands et animateurs du fichier, si un fichier n'est joué par aucun test ou si la numérotation a un trou.
 
-Le problème est construit comme en production, sans base : `ScenarioLadder` résout les horaires, découpe les amplitudes, numérote les vacations découpées comme le ferait la base et applique `contraintes.desactivees`. Après le score dur, `assertCoreRules` relit le plan lui-même (jours d'indisponibilité, chevauchements, mineurs, six jours par semaine, exceptions ad hoc) pour qu'une contrainte qui cesserait de pénaliser ne passe pas au vert avec lui.
+Le problème est construit comme en production, sans base : `ScenarioLadder` résout les horaires et applique `contraintes.desactivees` et `contraintes.activees`. Après le score dur, `assertCoreRules` relit le plan lui-même (jours d'indisponibilité, chevauchements, mineurs, six jours par semaine, exceptions ad hoc) pour qu'une contrainte qui cesserait de pénaliser ne passe pas au vert avec lui.
 
 | Classe | Barreaux | Où |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ Aucune paire ne se fond donc en respectant les deux critères : la fusion des r�
 
 ## Le moteur direct : deux tests qui tiennent les règles en double
 
-`solver/handsearch` écrit chaque règle du catalogue une seconde fois, pour chercher sans traverser les contraintes en flux ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), moteur par défaut depuis l'[ADR 0088](repo:docs/decisions/0088-le-moteur-direct-devient-le-moteur-par-defaut.md)). Deux tests de la suite par défaut, sans conteneur, empêchent les deux exemplaires de diverger.
+`solver/handsearch` écrit chaque règle du catalogue une seconde fois, pour chercher sans traverser les contraintes en flux ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md), seul moteur d'une résolution complète depuis l'[ADR 0147](repo:docs/decisions/0147-le-choix-de-l-ancien-moteur-de-calcul-est-retire.md)). Deux tests de la suite par défaut, sans conteneur, empêchent les deux exemplaires de diverger.
 
 `HandSearchCoverageStructuralTest` exige que toute contrainte de `ConstraintCatalog` ait sa constante dans `Rule` et que toute constante soit comptée dans le score du moteur. Il échoue le premier, par son nom, quand une contrainte n'est ajoutée que d'un côté.
 

@@ -23,6 +23,7 @@ Le drapeau « polyvalent » se dérive au chargement du problème : un animateur
 Les typologies de jeu sont des lignes d'un référentiel CRUD (table `typologie`), pas un enum Java. `Stand.typologiesProposees` et `Animateur.competences` y renvoient par clé étrangère, donc on en crée ou renomme sans toucher au code. Une typologie porte deux champs de plus :
 
 - un **quota** facultatif, `maxCreneauxParAnimateur`, le nombre maximal de créneaux qu'un animateur y tient sur l'édition entière ; vide, il n'y a pas de plafond. La contrainte dure `plafondCreneauxParTypologie` le lit. Un poste compte pour chaque typologie que **son stand propose**, pas pour celles que son animateur maîtrise. Le quota est porté par la typologie plutôt que par un cinquième type d'exception ad hoc ([décision 0042](repo:docs/decisions/0042-quota-par-typologie-sur-la-typologie.md)) ;
+- une **description** libre, la note de l'organisateur pour lui-même, montrée dans les écrans d'administration ; elle ne figure ni sur un PDF, ni dans l'espace animateur.
 
 ## Un poste est une place
 
