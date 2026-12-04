@@ -472,7 +472,7 @@ public final class ConstraintCatalog {
             if (own != null) {
                 return own;
             }
-            // A rule of a batch (ADR 0145) names no lever of its own: its line is where it is set.
+            // A rule of a batch (ADR 0150) names no lever of its own: its line is where it is set.
             return BATCH_RULES.stream().anyMatch(rule -> rule.name().equals(name)) ? List.of(Lever.RULE) : List.of();
         }
     }
@@ -840,7 +840,7 @@ public final class ConstraintCatalog {
                     "Réserve de polyvalents"));
 
     /**
-     * The rules of the batches found on the classpath (ADR 0145), none in the
+     * The rules of the batches found on the classpath (ADR 0150), none in the
      * default build. Loaded here, once, so that a rule with incomplete
      * metadata or a name already taken refuses the first use of the catalogue
      * — the application's startup reads it — with a message naming the rule
