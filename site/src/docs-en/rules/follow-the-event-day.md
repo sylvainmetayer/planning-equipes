@@ -24,7 +24,7 @@ No solve is re-run on this screen. From top to bottom, it shows:
 - "Emergency contact": the person to warn (and a minor's representative), with a call link; the read is written to the history;
 - the day in one line: day, open stands, remaining shifts;
 - counters, which lead to where each is dealt with; those at zero are gathered in "Nothing to report";
-- at the bottom: the TV display, closing stands and the measures.
+- at the bottom: "Tomorrow", the TV display, the control sheet and closing stands for tomorrow.
 
 The day before, "Tomorrow" opens the same screen on the next day, read whole: its empty seats, its reported absences and the absences to mark in advance. "Back to today" returns to the day itself.
 
@@ -33,9 +33,9 @@ The day before, "Tomorrow" opens the same screen on the next day, read whole: it
 ### Replace an absentee
 
 1. Look the person up by name or number, among the whole staff.
-2. Mark them absent for the rest of the day: the screen goes by itself to the first seat freed.
+2. Mark them absent for the rest of the day and confirm: the screen goes by itself to the first seat freed.
 3. Read the list of those who can take over their seats, with their phone number.
-4. Apply the replacement.
+4. Click "Assign": the replacement is written at once.
 
 Good to know:
 
@@ -67,9 +67,9 @@ Three reports reach the screen by themselves, each with its own counter:
 
 A storm, a breakdown: "Close stands now" closes the stands you tick, at the current time and until the end of the day. It is a gesture of the day itself, apart from the consigne, which targets every stand and a coming date.
 
-1. On *Today*, open "Close stands now".
+1. On *Today*, find the "Close stands now" card.
 2. Tick the stands to close and write the reason.
-3. Confirm: the removed seats do not come back.
+3. Click "Close now" and confirm: the removed seats do not come back.
 4. Place by hand the people freed, listed under "Freed by the closure" with their phone number.
 
 What goes:
