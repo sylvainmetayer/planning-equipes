@@ -16,7 +16,7 @@ Vous donnez accès à l'application à d'autres personnes (un responsable de sta
 | Connexion par votre fournisseur d'identité | Les équipes qui ont un annuaire d'identités | La personne se connecte chez son fournisseur, qui assure le second facteur |
 | Mot de passe de l'administrateur de l'instance | Le premier administrateur, et le dépannage | Un mot de passe partagé, sans second facteur ; derrière un fournisseur d'identité, il est fermé tant que l'hébergeur ne le rouvre pas |
 
-Les comptes se gèrent dans Paramètres, onglet *Comptes*. Les animateurs, eux, n'ont pas de compte : leur espace s'ouvre par leur lien ([L'espace des animateurs](espace-animateur.md)).
+Les comptes se gèrent dans Paramètres, onglet *Comptes*. Les animateurs, eux, n'ont pas de compte : leur espace s'ouvre par leur lien ([L'espace des animateurs](espace-animateur.md)). Un mot de passe oublié, une invitation expirée, un second facteur perdu : [Retrouver l'accès à son compte](mot-de-passe-oublie.md).
 
 ![Paramètres, onglet Comptes : la liste des comptes et de leurs droits](/images/fr/docs/comptes.webp "Les comptes de l'administration et leurs droits")
 

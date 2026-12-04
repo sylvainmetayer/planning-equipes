@@ -19,7 +19,7 @@ You give other people access to the application (a stand manager, a human resour
 | Sign-in through your identity provider | Teams that have an identity directory | The person signs in with their provider, which handles the second factor |
 | The instance administrator's password | The first administrator, and troubleshooting | A shared password, with no second factor; behind an identity provider, it stays closed until the host reopens it |
 
-Accounts are managed in Settings, *Accounts* tab. Staff members, for their part, have no account: their espace opens through their link ([The staff espace](espace-animateur.md)).
+Accounts are managed in Settings, *Accounts* tab. Staff members, for their part, have no account: their espace opens through their link ([The staff espace](espace-animateur.md)). A forgotten password, an expired invitation, a lost second factor: [Regain access to your account](mot-de-passe-oublie.md).
 
 ![Settings, Accounts tab: the list of accounts and their rights](/images/fr/docs/comptes.webp "The administration accounts and their rights")
 

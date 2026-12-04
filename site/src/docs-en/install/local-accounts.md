@@ -19,7 +19,7 @@ A **six-digit code received by mail** follows the password (ten minutes, five tr
 
 ## The second factor by app
 
-An administrator or organiser account can **choose** an authenticator app (TOTP, RFC 6238: six digits, a new code every 30 seconds) in place of the code received by e-mail. Nothing imposes it, administrators included, and no instance setting does. HR, stand-lead and reader accounts are not offered this choice yet: they keep signing in with the password followed by the code received by e-mail.
+Any named account, whatever its rights, can **choose** an authenticator app (TOTP, RFC 6238: six digits, a new code every 30 seconds) in place of the code received by e-mail. Nothing imposes it, administrators included, and no instance setting does.
 
 - **Turn on**: *My account* (the Account menu of the top bar; for an account holding only the RH right or a stand lead's, the *My account* link on its page) shows a QR code and the key as text. The secret is only stored once **a first valid code has been typed**. Eight backup codes are then shown **once**: write them down away from the phone. A new series cancels all the previous ones.
 - **At sign-in** the app replaces the code by e-mail: no mail is sent. It is still asked for when `AUTH_LOCAL_SECONDE_ETAPE=false`, which only turns off the code by e-mail: an instance with no mail can therefore use it as the only second factor. A code works once (a code already used is refused), with a tolerance of one 30-second clock step ([the server's time](securite.md#lheure-du-serveur-pour-le-second-facteur)). A backup code is typed in the same place.
