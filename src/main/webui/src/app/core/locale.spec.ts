@@ -10,7 +10,7 @@ describe('locale', () => {
 
   // The stored locale outlives the file: a test that leaves English behind
   // turns every date of the next spec file sharing the environment into
-  // month/day.
+  // its English form.
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
@@ -41,9 +41,9 @@ describe('locale', () => {
       expect(intlLocale()).toBe('fr-FR');
     });
 
-    it('mappe en vers en-US', () => {
+    it('maps en to en-GB', () => {
       localStorage.setItem(STORAGE_KEY, 'en');
-      expect(intlLocale()).toBe('en-US');
+      expect(intlLocale()).toBe('en-GB');
     });
   });
 

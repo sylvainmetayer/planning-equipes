@@ -145,9 +145,9 @@ describe('libelleJour', () => {
     expect(libelleJour('2026-07-08')).toBe('08/07');
   });
 
-  it('follows the UI locale: month/day in English', () => {
+  it('keeps day before month in English too: the British order, never the ambiguous one', () => {
     localStorage.setItem('planning-equipes.locale', 'en');
-    expect(libelleJour('2026-07-08')).toBe('07/08');
+    expect(libelleJour('2026-07-08')).toBe('08/07');
   });
 });
 
