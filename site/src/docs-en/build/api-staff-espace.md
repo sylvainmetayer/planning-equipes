@@ -40,6 +40,26 @@ The `/api/abonnements/` prefix exists only for this route: it is the pattern tha
 
 The response carries `Cache-Control: private, no-cache` (a personal document). `POST /api/espace-animateur/{jeton}/abonnement` (session required) revokes the current address and creates a new one (`{"abonnementToken": "…"}`); the link already printed on a PDF keeps working, and the space view carries the current token in `abonnementToken`.
 
+## On the staff member's phone
+
+The espace is read standing up, on a phone: a strip of days to scroll, one card per timeslot with its place, its route and its teammates. At the top: the current or next seat, with its end time, its stand and its location, which opens its day with one touch; the confirmation while it is due; what changed; a single "Take away" button, each output told in half a sentence. The navigation holds on one row: "Availability" and "Carpool" only appear there during the collection, which a banner announces. "Schedule sent on" is only shown if the e-mail really went out, and otherwise the espace says so. Requesting a swap stays within thumb's reach while the swap fair is open and the staff member holds a seat; a request received is announced as soon as the espace opens.
+
+During the event, the espace opens on the present moment: the day of the current or next seat (a rest day opens on the next one), that seat with the break still to be taken, past seats faded. A night seat stays "in progress" after midnight. Before the first day and after the last, the espace opens on the first day and says nothing about "now". Each seat and each break names its stand's location when it has one and opens it on a map when it is geolocated; the calendar file and the PDF say it too. In the overview, a day when almost the whole headcount is present gives teammates only a number.
+
+### Keeping it on the home screen
+
+From the phone browser's menu ("Add to home screen" or "Install app"), the staff member pins their espace under the instance's name and icon; it then opens with no address bar. It is only a shortcut: the espace does not work offline, and the shortcut installs nothing (only turning on notifications, below, registers a small service worker, with no cache). The shortcut remembers an address carrying the personal link, like the link in the mail: keep it away from a lent phone, and know that if the link is renewed, the shortcut stops working (the espace then says to use the link received again). The name comes from `BRANDING_PRODUCT_NAME`; an icon is set by the host ([environment variables](../installer/variables-environnement.md)).
+
+### Notifications on the phone (experimental)
+
+If the host configured them ([the variables](../installer/variables-environnement.md)), the space offers, at the bottom of the "My schedule" page, a card **"Notifications on this phone"** marked **experimental**. The staff member **turns them on themselves**, device by device (five at most), and off in one gesture: nothing is asked of the browser before that gesture. They then receive an alert when a publication touches their schedule, the day before a shift and when the organiser answers an absence they reported: the three facts that already earn them an e-mail, to them alone. It names nobody and says nothing about a minor: it brings them to their space. Several facts within the same minute make a single alert, and nothing leaves for an edition that is not the active one. E-mails keep going out, with or without a notification.
+
+Without the host's configuration, the card does not exist. **On iPhone and iPad**, a browser only receives notifications for a space added to the home screen and opened from its icon ([keeping it on the home screen](#lavoir-sur-lécran-daccueil)): the card says so, and the feature is not guaranteed there. A browser without notifications, or one that blocked them for this site, says so too. An alert that never reaches the phone (device off for more than an hour, expired subscription) is not replayed: the e-mail and the space stay the reference.
+
+### The calendar alarm
+
+Each shift carries a calendar alarm ("Stand X à 09:00", at most the place, never a name), set per edition in *Settings › Notifications*: 5 to 120 minutes before the start, 30 by default, or 0 to write none. Rest days have none. The alarm is the same in the downloaded file and in the subscription. What happens depends on the calendar: some apply the calendar's alarm, others ignore the alarms of a subscribed calendar and apply their own reminders. A changed delay reaches a subscriber only at the next refresh of the feed, at the calendar's own pace; a file already downloaded keeps the old one.
+
 ## Swaps
 
 `GET` and `PUT /api/echanges/configuration` set the window of the schedule swap fair.
