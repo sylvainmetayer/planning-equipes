@@ -1,5 +1,11 @@
 # Repartir d'une édition, revenir en arrière
 
+> **En bref**
+>
+> - Choisir entre scénario, duplication et modèle d'année pour repartir d'une édition, retrouver et restaurer l'état qu'une édition avait avant un import ou un vidage, et ce que fait le dump SQL réservé aux tests.
+> - À lire avant un import, un vidage ou une restauration : chacun range d'abord un export YAML de l'édition dans `sauvegarde_avant_vidage`, et rien ne les purge.
+> - Piège : la restauration n'est pas atomique, une panne après la sauvegarde de l'état actuel laisse l'édition à moitié restaurée, et l'erreur nomme la sauvegarde qui permet de reprendre.
+
 Vous savez choisir entre scénario, duplication et modèle d'année pour démarrer une édition, retrouver et restaurer l'état d'une édition avant un import ou un vidage, et ce que fait (et ne fait pas) le dump SQL réservé aux tests.
 
 ## Trois façons de repartir d'une édition

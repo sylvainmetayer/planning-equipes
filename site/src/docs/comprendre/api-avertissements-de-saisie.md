@@ -1,5 +1,11 @@
 # Avertissements de saisie
 
+> **En bref**
+>
+> - Une incohérence qui ne justifie pas un refus est écrite, et un avertissement voyage dans la réponse de succès : on ne refuse que ce qui est certainement insatisfiable.
+> - À lire pour savoir quelles routes renvoient des avertissements, ce que signifie chaque `type` et où mène chaque `targets`.
+> - Invariant : un avertissement ne désigne un animateur que par son identifiant, et ne signale que ce que l'écriture a changé.
+
 Certaines incohérences ne justifient pas un refus : la ligne est écrite et un avertissement voyage dans la réponse de succès. Vous saurez quelles routes les renvoient, ce que signifie chaque `type` et pourquoi aucun ne nomme une personne. Le principe : ne refuser que ce qui est certainement insatisfiable ([ADR 0020](repo:docs/decisions/0020-avertir-dans-la-reponse-d-ecriture.md)). Les écritures qui échouent sont dans [écrire les référentiels](api-referentiels.md).
 
 ## Où ils apparaissent

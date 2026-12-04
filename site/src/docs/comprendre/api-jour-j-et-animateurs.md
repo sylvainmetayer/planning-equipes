@@ -1,5 +1,11 @@
 # Jour J, banc de touche et affichage mural côté API
 
+> **En bref**
+>
+> - Ce que répondent les routes du jour même de l'événement : l'écran Aujourd'hui et ses absences, le banc de touche, l'horloge simulée et l'affichage mural.
+> - À lire pour comprendre ce qu'est une journée en cours (la borne est le premier créneau programmé, pas minuit) et ce qu'une absence libère : les sièges des créneaux restants, jamais le passé figé.
+> - Piège : annuler une absence ne rend pas les sièges, et le jeton de l'affichage mural, rendu une seule fois, n'ouvre que sa lecture sous `/api/mural/`, préfixe qui ne doit nommer qu'une route.
+
 Vous saurez ce que répondent les routes qui servent le jour même de l'événement : l'écran Aujourd'hui et ses absences, le banc de touche, l'horloge simulée et l'affichage mural. Les lectures de capacité sont dans [faisabilité, fragilité et pauses côté API](api-faisabilite-et-pauses.md), l'espace des animateurs dans [l'espace animateur côté API](api-espace-animateur.md).
 
 ## Qu'est-ce qu'une journée en cours

@@ -3,6 +3,12 @@ twin: comprendre/api-integrations
 ---
 # Integrating the application: journal, alerts, webhooks, exports and backup
 
+> **In short**
+>
+> - How to read the action journal and what it refuses to contain, tune the nightly sends and the weather alert, plug an external tool into webhooks while verifying their signature, and know the outlines of branding, exports, backup and scenario import on the API side.
+> - Read it before plugging in an external tool: webhook event codes are never renamed, the signature is verified on the raw body and `X-Planning-Livraison` is the receiver's idempotency key.
+> - Invariant: the journal holds neither a value nor an identity (an id only, the name is joined at read time), and no webhook event carries a person.
+
 You will know how to read the action journal and what it refuses to contain, how to set the overnight sends and the weather alert, how to plug an outside tool into the webhooks while checking their signature, and the API-side boundaries of branding, exports, backup and scenario import.
 
 ## Action journal

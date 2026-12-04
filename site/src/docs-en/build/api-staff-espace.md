@@ -4,6 +4,12 @@ twin: comprendre/api-espace-animateur
 
 # The staff espace on the API side
 
+> **In short**
+>
+> - How a staff member enters their space, what the API shows them (the published plan) and what it lets them write: swaps, ICS subscription, availability declaration, carpooling, reported unavailability.
+> - Read it before adding a route open without an admin session: each has its bounds (window, rate caps, one pending request) and an unknown token, or one from an inactive edition, answers `404`, never `401`.
+> - Invariant: the space token and the ICS subscription token are two distinct keys, `/api/abonnements/` names a single route, and no write from the space touches the plan without an organiser's decision.
+
 You will know how an animateur enters their space, what the API shows them and what it lets them write: slot swaps, ICS subscription, availability declaration, carpooling, reported unavailability. Each limit protecting a route open without an admin session is given with its reason.
 
 ## Entering the espace

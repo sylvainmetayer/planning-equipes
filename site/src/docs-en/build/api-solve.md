@@ -4,6 +4,12 @@ twin: comprendre/api-calcul
 
 # Starting, following and stopping a solve through the API
 
+> **In short**
+>
+> - Launching a solve (full, queued or incremental), predicting what it will receive, following it live, reading what it leaves behind (previous plan, versions, A/B comparison) and avoiding its traps: budget, restart, starting point.
+> - Read it before writing a solve client: the four launches go through `SolvePipeline`, a single job runs at a time for the whole instance, and the budget is the instance's, resolved at submission.
+> - Trap: a launch `409` carries a job only for the solve already running (tell them apart by the body's shape), and a server shutdown replaces the saved plan only if the partial plan strictly beats it.
+
 You will learn how to start a solve (full, queued or incremental), predict what it will receive, follow its progress live, read what it leaves behind (previous plan, snapshots, A/B comparison) and avoid its traps: budget, server restart, starting point. The internal mechanics of the solver are in [how the schedule is computed](comment-le-planning-est-calcule.md).
 
 ## Four ways to start, one path

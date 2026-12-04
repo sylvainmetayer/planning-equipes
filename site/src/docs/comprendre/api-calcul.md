@@ -1,5 +1,11 @@
 # Lancer, suivre et arrêter un calcul par l'API
 
+> **En bref**
+>
+> - Lancer un calcul (complet, en file ou incrémental), prévoir ce qu'il va recevoir, le suivre en direct, lire ce qu'il laisse derrière lui (plan précédent, versions, comparaison A/B) et éviter ses pièges : budget, redémarrage, point de départ.
+> - À lire avant d'écrire un client de calcul : les quatre lancements passent par `SolvePipeline`, un seul job tourne à la fois pour toute l'instance, et le budget est celui de l'instance, résolu à la soumission.
+> - Piège : un `409` de lancement ne porte un job que pour le calcul déjà en cours (distinguez par la forme du corps), et un arrêt du serveur ne remplace le plan enregistré que si le plan partiel le bat strictement.
+
 Vous saurez lancer un calcul (complet, en file ou incrémental), prévoir ce qu'il va recevoir, suivre sa progression en direct, lire ce qu'il laisse derrière lui (plan précédent, versions, comparaison A/B) et éviter ses pièges : budget, redémarrage du serveur, point de départ. La mécanique interne du solveur est dans [le calcul du planning](comment-le-planning-est-calcule.md).
 
 ## Quatre lancements, un seul parcours

@@ -4,6 +4,12 @@ twin: comprendre/api-conventions
 
 # API conventions: edition, authentication, errors
 
+> **In short**
+>
+> - What holds for every API call: how a client names its edition (`X-Edition-Id`), how it authenticates, how to read a refusal (the status, then the `code`) and what the contract says about a present, null or absent field.
+> - Read it before writing a client or a route: the generated specification is authoritative for shape, the API pages carry only invariants and traps.
+> - Trap: the status is not enough for a `409`, read `code` (`MODIFICATION_CONCURRENTE`, `REFERENTIEL_FIGE`, `EDITION_INACTIVE`…); an unauthenticated call answers `401`, never a redirect.
+
 You will learn how a client designates the edition it works in, how it authenticates (session, public tokens), and how to read the server's refusals: the HTTP status, then the `code` that tells apart two `409`s of the same status. What holds for every call is here; the list of routes and schemas is in the generated specification.
 
 Everything is under `/api`, in JSON. The specification is authoritative for the shape: [`openapi.json`](repo:docs/schema/openapi.json) in the repository, `/q/openapi` on a running instance, `/q/swagger-ui` to explore it. The API pages of this part carry only what a schema cannot say: invariants, business trade-offs, traps. The MCP server has its own door, presented in [the MCP connection](mcp-connexion.md).

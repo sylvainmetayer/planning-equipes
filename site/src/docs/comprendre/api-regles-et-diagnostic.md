@@ -1,5 +1,11 @@
 # Lire les règles et diagnostiquer un plan par l'API
 
+> **En bref**
+>
+> - Lire le catalogue des règles avec poids, écarts et planchers, régler une règle, rafraîchir l'analyse sans solveur, expliquer une affectation, déplacer ou placer quelqu'un à la main et utiliser l'assistant de réparation.
+> - À lire avant d'écrire un client de ces routes : chaque écriture sur un siège porte ses préconditions (calcul en cours, créneau commencé, siège verrouillé, règle dure) et la simulation est refaite côté serveur au moment d'écrire.
+> - Piège : `occupant` est une précondition portée par l'écriture même, sans lui aucune vérification n'a lieu, et une liste de suggestions calculée avant une autre écriture est périmée.
+
 Vous saurez lire le catalogue des règles avec leur poids, leurs écarts et leurs planchers, régler une règle, rafraîchir l'analyse sans lancer de solveur, expliquer une affectation, déplacer ou placer quelqu'un à la main et utiliser l'assistant de réparation, avec les refus et les préconditions de chaque écriture.
 
 ## Le catalogue d'analyse

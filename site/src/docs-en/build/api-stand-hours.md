@@ -3,6 +3,12 @@ twin: comprendre/api-horaires-des-stands
 ---
 # Stand opening hours through the API
 
+> **In short**
+>
+> - A stand's hours are read and written at three levels: the record (its plages), the openings report and the entry grid.
+> - Read it to write a client for these routes: since 5.0 the record returns only `plages`, and a body carrying `ouvertures` or `indisponibilites` is refused.
+> - Trap: the grid replaces every plage of a submitted stand, and a day without a cell becomes an explicit closure.
+
 A stand's hours are read and written at three levels: the record (its plages), the openings report (what the solver would receive) and the entry grid. The computation of the effective window is in [stand hours and windows](horaires-et-fenetres-des-stands.md); the timeslot grid and concurrent writes in [writing the referentials](api-referentiels.md).
 
 ## Plages

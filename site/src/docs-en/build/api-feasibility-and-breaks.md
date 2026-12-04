@@ -4,6 +4,12 @@ twin: comprendre/api-faisabilite-et-pauses
 
 # Feasibility, fragility and breaks on the API side
 
+> **In short**
+>
+> - What the plan's capacity readings say without running the solver: feasibility and minimum staffing, fragility, absence simulation, legal breaks and meal logistics.
+> - Read it before interpreting or changing these reports: they are deliberately optimistic and read as a floor, a reported bottleneck is one, its absence proves nothing.
+> - Invariant: the staffing bounds derive from rules that `LegalConstraints` really applies, and the breaks report never modifies the plan, it lays out the rotation.
+
 You will learn what the plan's capacity reads say, without running the solver: feasibility and the minimum staffing need, fragility (who is irreplaceable), legal breaks and meal logistics. They also serve on the day itself, described in [event day on the API side](api-jour-j-et-animateurs.md).
 
 ## Feasibility and staffing need

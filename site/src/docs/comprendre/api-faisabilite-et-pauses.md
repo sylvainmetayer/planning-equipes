@@ -1,5 +1,11 @@
 # Faisabilité, fragilité et pauses côté API
 
+> **En bref**
+>
+> - Ce que disent, sans lancer le solveur, les lectures de capacité du plan : faisabilité et besoin minimum en animateurs, fragilité, simulation de désistements, pauses légales et intendance des repas.
+> - À lire avant d'interpréter ou de modifier ces rapports : ils sont délibérément optimistes et se lisent comme un plancher, un goulot signalé en est un, son absence ne prouve rien.
+> - Invariant : les bornes du besoin découlent de règles que `LegalConstraints` applique vraiment, et le rapport des pauses ne modifie jamais le plan, il pose la rotation.
+
 Vous saurez ce que disent, sans lancer le solveur, les lectures de capacité du plan : la faisabilité et le besoin minimum en animateurs, la fragilité (qui est irremplaçable), les pauses légales et l'intendance des repas. Elles servent aussi au jour même, décrit dans [jour J côté API](api-jour-j-et-animateurs.md).
 
 ## Faisabilité et besoin en animateurs

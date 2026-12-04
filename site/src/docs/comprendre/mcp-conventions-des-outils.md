@@ -1,5 +1,11 @@
 # Les règles que suit tout outil MCP
 
+> **En bref**
+>
+> - Ce que doit respecter tout outil MCP, existant ou à ajouter : désigner l'édition, faire revenir un refus métier lisible, déclarer ses hints et son nom, dire ce qu'il advient d'une écriture pendant un calcul, respecter la phase de l'édition, signaler un courriel sortant.
+> - À lire avant d'ajouter ou de renommer un outil : chaque règle est tenue par un test structurel, un outil ajouté plus tard ne peut pas y échapper par omission.
+> - Invariants : `X-Edition-Id` n'a aucun effet sur `/mcp` (l'argument `edition` est obligatoire), aucun refus ne nomme un animateur, et on ne transforme jamais un refus pendant un calcul en simple avertissement.
+
 Vous savez ce que doit respecter un outil MCP, existant ou à ajouter : désigner l'édition, faire revenir un refus métier lisible, déclarer ses hints et son nom, dire ce qu'il advient d'une écriture pendant un calcul, respecter la phase de l'édition, signaler un courriel sortant. Chaque règle est tenue par un test structurel : un outil ajouté plus tard ne peut pas y échapper par omission.
 
 ## Désigner l'édition par argument

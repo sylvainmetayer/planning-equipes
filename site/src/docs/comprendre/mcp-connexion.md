@@ -1,5 +1,11 @@
 # Brancher un assistant IA sur le serveur MCP
 
+> **En bref**
+>
+> - Comment un client MCP s'authentifie auprès de l'instance (clé, clé nommée ou OAuth), comment renouveler la clé, ce qui borne le rythme et les essais, comment passer un proxy d'accès et ce qui ne sort jamais vers l'assistant.
+> - À lire avant de brancher un assistant ou d'exposer `/mcp` : tant qu'aucune clé n'est configurée ou générée, `/mcp` répond `401` à tout le monde, et derrière un proxy `CONNEXION_PROXYS_FIABLES` doit être renseigné.
+> - Invariant : nom, prénom et date de naissance d'un animateur ne sortent jamais par MCP, seulement des vues dédiées, des messages anonymisés et des textes libres réduits à « renseigné ou non ».
+
 Vous savez comment un client MCP (Claude, Le Chat, un outil maison) s'authentifie auprès de l'instance, comment renouveler la clé, ce qui borne le rythme et les essais, comment passer un proxy d'accès, et ce qui ne sort jamais vers l'assistant. Ce que l'assistant peut faire une fois connecté est dans [les outils du serveur MCP](mcp-outils.md) ; l'organisateur trouvera l'essentiel dans [les outils de l'organisateur](../regles/outils-de-l-organisateur.md).
 
 Le serveur répond sur `POST /mcp` (streamable HTTP) et `GET /mcp/sse` (`quarkus-mcp-server-http`). Presque tout ce que fait l'administration est exposé ; la seule restriction de fond est la confidentialité des données animateur.

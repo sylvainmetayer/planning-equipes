@@ -3,6 +3,12 @@ twin: comprendre/mcp-conventions-des-outils
 ---
 # The rules every MCP tool follows
 
+> **In short**
+>
+> - What every MCP tool must respect, existing or new: name the edition, return a readable business refusal, declare its hints and name, say what happens to a write during a solve, respect the edition phase, flag an outgoing e-mail.
+> - Read it before adding or renaming a tool: each rule is held by a structural test, so a tool added later cannot escape it by omission.
+> - Invariants: `X-Edition-Id` has no effect on `/mcp` (the `edition` argument is mandatory), no refusal names a staff member, and a refusal during a solve is never turned into a mere warning.
+
 You know what an MCP tool, existing or new, must respect: designate the edition, bring a business refusal back readable, declare its hints and name, say what happens to a write during a solve, respect the edition's phase, flag an outgoing mail. Each rule is held by a structural test: a tool added later cannot escape by omission.
 
 ## Designating the edition by argument

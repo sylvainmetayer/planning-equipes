@@ -1,5 +1,11 @@
 # Écrire les référentiels par l'API
 
+> **En bref**
+>
+> - Comment les identifiants sont attribués, ce que renvoie une écriture refusée (modification concurrente, calcul en cours), comment contrôler et dériver la grille de créneaux par le générateur, et comment importer un fichier.
+> - À lire avant d'écrire un client des référentiels : un identifiant n'est jamais choisi par l'appelant, et `modifieLe` renvoyé tel quel protège deux onglets de s'écraser en silence.
+> - Piège : pendant un calcul, supprimer ou modifier un stand, un animateur ou un créneau est refusé en `409`, car l'atterrissage réécrit les sièges ; les autres écritures passent mais le calcul en cours ne les verra pas.
+
 Les référentiels (stands, animateurs, créneaux, typologies, emplacements, ajustements) suivent le même schéma CRUD, cloisonné par édition. Vous saurez comment les identifiants sont attribués, ce que renvoie une écriture refusée (modification concurrente, calcul en cours), comment contrôler et dériver la grille de créneaux, et comment importer un fichier. Les [horaires des stands](api-horaires-des-stands.md) et les [avertissements de saisie](api-avertissements-de-saisie.md) ont leur page.
 
 ## Identifiants et codes

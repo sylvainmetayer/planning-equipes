@@ -3,6 +3,12 @@ twin: comprendre/api-referentiels
 ---
 # Writing the reference data through the API
 
+> **In short**
+>
+> - How identifiers are assigned, what a refused write returns (concurrent modification, solve in progress), how to check and derive the timeslot grid through the generator, and how to import a file.
+> - Read it before writing a reference-data client: an identifier is never chosen by the caller, and a `modifieLe` sent back unchanged keeps two tabs from silently overwriting each other.
+> - Trap: during a solve, deleting or editing a stand, a staff member or a timeslot is refused with `409`, because the landing rewrites the seats; other writes go through but the running solve will not see them.
+
 The referentials (stands, staff members, timeslots, game categories, locations, adjustments) follow the same CRUD scheme, partitioned by edition. You will know how identifiers are assigned, what a refused write returns (concurrent edit, solve under way), how to check and derive the timeslot grid, and how to import a file. [Stand hours](api-horaires-des-stands.md) and [input warnings](api-avertissements-de-saisie.md) have their own pages.
 
 ## Identifiers and codes

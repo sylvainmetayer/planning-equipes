@@ -1,5 +1,11 @@
 # Consignes, publication et gel : ce que l'API garantit
 
+> **En bref**
+>
+> - Ce que l'API garantit pour poser, simuler et lever une consigne, prévisualiser puis publier un plan sans prévenir tout le monde, lire qui a reçu quelle version et qui a confirmé, et ce que la phase de l'édition fige.
+> - À lire avant d'écrire un client de publication ou de consigne : l'aperçu vaut validation complète sans écriture, et publier n'écrit qu'aux personnes dont l'emploi du temps a changé, comptées par personne.
+> - Piège : lever une consigne supprime les créneaux qu'elle avait ajoutés, sièges compris, et une écriture refusée par une famille figée (`REFERENTIEL_FIGE`) se distingue d'une écriture périmée par son seul `code`, tous deux en `409`.
+
 Vous saurez poser, simuler et lever une consigne, prévisualiser puis publier un plan sans prévenir tout le monde, lire qui a reçu quelle version et qui a confirmé, figer une famille du référentiel et lire ce qui a bougé sur une journée. Le schéma donne la forme des appels ; voici ce qu'il ne dit pas.
 
 ## Consignes

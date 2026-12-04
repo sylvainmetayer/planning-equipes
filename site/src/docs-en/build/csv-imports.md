@@ -3,6 +3,12 @@ twin: comprendre/imports-csv
 ---
 # CSV imports
 
+> **In short**
+>
+> - What the one remaining CSV import, the staff members' one, does: how a row recognises an existing record, which checks run before writing and why 4.0 removed the other five.
+> - Read it before touching the import or debugging a rejected row: matching uses the e-mail then first and last name, never the birth date, which is why probable duplicates are flagged without being refused.
+> - Invariant: the import adds and updates without deleting by default, a full replacement is refused while any row is rejected, and the write is a single transaction.
+
 You know what each CSV import writes, how a row recognises an existing record, which checks run before anything is written, and why some choices (absent columns, two-digit years, a full replacement that is refused) protect an edition's data.
 
 The YAML scenario describes a whole event and replaces the edition's reference data ([The YAML scenario file](scenario-yaml.md)). The only CSV import left does the opposite: it touches only the staff, row by row, and deletes nothing by default. It is what you use when an organiser turns up with a spreadsheet of volunteers. Everything is read and written in the edition named by `X-Edition-Id`.

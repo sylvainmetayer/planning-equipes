@@ -4,6 +4,12 @@ twin: comprendre/api-avertissements-de-saisie
 
 # Input warnings
 
+> **In short**
+>
+> - An inconsistency that does not justify a refusal is written, and a warning travels in the success response: only what is certainly unsatisfiable is refused.
+> - Read it to know which routes return warnings, what each `type` means and where each `targets` leads.
+> - Invariant: a warning names a staff member by id only, and flags only what the write changed.
+
 Some inconsistencies do not justify a refusal: the row is written and a warning travels in the success response. You will know which routes return them, what each `type` means and why none names a person. The principle: refuse only what is certainly unsatisfiable ([ADR 0020](repo:docs/decisions/0020-avertir-dans-la-reponse-d-ecriture.md)). Writes that fail are in [writing the referentials](api-referentiels.md).
 
 ## Where they appear

@@ -1,5 +1,11 @@
 # Tester la charge d'une démo publique
 
+> **En bref**
+>
+> - Quatre scénarios k6 (`visiteur`, `calculs`, `espace`, `pic`) mesurent si une démo publique tient les visiteurs qui arrivent ensemble ; un seuil dépassé fait sortir `lancer.sh` en erreur.
+> - À lire avant d'ouvrir une instance de démonstration à tous : montez N par paliers et lancez k6 depuis une autre machine que celle qui sert la démo.
+> - Piège : le scénario `calculs` consomme le quota horaire de l'instance et occupe le processeur plusieurs minutes, ne le jouez pas sur une démo ouverte.
+
 Avant d'ouvrir une [instance de démonstration](../installer/instance-de-demo.md) à tous, vous vérifiez qu'elle tient les visiteurs qui arriveront ensemble. Quatre scénarios [k6](https://grafana.com/docs/k6/) le mesurent. Ils sont dans le dépôt, sous [`src/test/charge/`](repo:src/test/charge/README.md), et tournent par l'image Docker officielle de k6 : il n'y a rien à installer d'autre que Docker, et aucune dépendance npm ni Maven.
 
 ## Les quatre scénarios

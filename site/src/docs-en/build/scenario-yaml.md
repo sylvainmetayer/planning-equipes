@@ -3,6 +3,12 @@ twin: comprendre/scenario-yaml
 ---
 # The YAML scenario file
 
+> **In short**
+>
+> - What a scenario file describes (a whole event), what its import replaces in the edition, what the export guarantees on reimport and what to touch when the format evolves.
+> - Read it before changing a scenario DTO or importing a file: every field that is read must also be written, and the file's identifiers are only local references, the application assigns its own.
+> - Trap: an absent `postes` is generated from the stands and timeslots, a present one (even empty) is taken as is, and a constraint name or a retired key is refused by name rather than ignored.
+
 You will know what a scenario file describes, what its import replaces in the edition, what the export guarantees on re-import, and what to touch when the format evolves.
 
 A scenario describes a whole event: reference data, grid, team, settings. It is the file you exchange, version and replay in tests. Its structure is the [JSON schema](repo:docs/schema/scenario-schema.json), generated from the DTOs of the `dev.sylvain.planning.scenario.dto` package. What follows covers the rules the schema does not express. Everything is read and written in the edition designated by `X-Edition-Id` (see [One edition, one partition of the data](cloisonnement-par-edition.md)).

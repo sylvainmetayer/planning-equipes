@@ -1,5 +1,11 @@
 # Les conventions de l'API : édition, authentification, erreurs
 
+> **En bref**
+>
+> - Ce qui vaut pour tous les appels de l'API : comment un client désigne son édition (`X-Edition-Id`), comment il s'authentifie, comment lire un refus (le statut, puis le `code`) et ce que le contrat dit d'un champ présent, nul ou absent.
+> - À lire avant d'écrire un client ou une route : la spécification générée fait foi pour la forme, les pages d'API ne portent que les invariants et les pièges.
+> - Piège : le statut ne suffit pas pour un `409`, il faut lire `code` (`MODIFICATION_CONCURRENTE`, `REFERENTIEL_FIGE`, `EDITION_INACTIVE`…) ; un appel non authentifié répond `401`, jamais une redirection.
+
 Vous saurez comment un client désigne l'édition sur laquelle il travaille, comment il s'authentifie (session, jetons publics), et comment lire les refus du serveur : le statut HTTP, puis le `code` qui distingue deux `409` de même statut. Ce qui vaut pour tous les appels est ici ; la liste des routes et des schémas est dans la spécification générée.
 
 Tout est sous `/api`, en JSON. La spécification fait foi pour la forme : [`openapi.json`](repo:docs/schema/openapi.json) dans le dépôt, `/q/openapi` sur une instance qui tourne, `/q/swagger-ui` pour l'explorer. Les pages d'API de cette partie ne portent que ce qu'un schéma ne sait pas dire : les invariants, les arbitrages métier, les pièges. Le serveur MCP a sa propre porte, présentée dans [la connexion MCP](mcp-connexion.md).
