@@ -20,13 +20,13 @@ Any breach of the **confidentiality**, **integrity** or **availability** of the 
 
 | Case | What to know before calling |
 | --- | --- |
-| Lost dump: backup in clear, sent over an uncontrolled channel, forgotten on a machine handed over | What it contained; a dump is **complete**: names, minors' dates of birth, addresses, space tokens ([`exploitation.md`](exploitation.md)) |
+| Lost dump: backup in clear, sent over an uncontrolled channel, forgotten on a machine handed over | What it contained; a dump is **complete**: names, minors' dates of birth, addresses, space tokens ([backup](sauvegarde-et-restauration.md)) |
 | Unauthorised access to administration | Since when, what was read or changed, and whether the password was used elsewhere |
 | Leak of space, calendar-subscription or wall-display tokens | Tokens travel **in the URL path**: shared, indexed or forwarded reverse-proxy logs are a breach ([what remains the reverse proxy's responsibility](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). A leaked subscription token is **usable without a second factor** and appears in those logs at each calendar sync, far more often than the other |
 | Database or backup lost with no copy | A breach of **availability**, to notify even with no third-party access |
 | Individual schedule sent to the wrong address | A breach of its own scale, and the most frequent case |
 
-These are **not** breaches: an outage with no data loss (an operations incident, "Knowing it runs" in [`exploitation.md`](exploitation.md)) and a staff member seeing a colleague's schedule through a feature built for it ([viewing a colleague's seats](securite-limites-de-debit.md#consultation-des-postes-dun-collègue)).
+These are **not** breaches: an outage with no data loss (an operations incident, [Monitoring the instance](surveillance.md)) and a staff member seeing a colleague's schedule through a feature built for it ([viewing a colleague's seats](securite-limites-de-debit.md#consultation-des-postes-dun-collègue)).
 
 ## The delay you commit to
 
@@ -66,4 +66,4 @@ Art. 33.5 requires **documenting every breach, including one you do not notify**
 
 ## What is missing to keep this commitment
 
-A 24-hour delay assumes you **know** something happened. With no `SENTRY_DSN` set and no external probe, an instance can be down, or worse, with nobody learning of it before Monday ("Knowing it runs", [`exploitation.md`](exploitation.md)).
+A 24-hour delay assumes you **know** something happened. With no `SENTRY_DSN` set and no external probe, an instance can be down, or worse, with nobody learning of it before Monday ([Monitoring the instance](surveillance.md)).

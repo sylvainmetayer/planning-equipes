@@ -4,9 +4,9 @@
 >
 > - Vous savez ce qui part de l'instance, vers qui, ce que la garde anti-SSRF refuse et comment couper chaque sortie.
 > - Il vous faut `WEBHOOKS_RESEAUX_AUTORISES` seulement si un récepteur est sur votre réseau, un n8n sur le même réseau Docker par exemple.
-> - À retenir : tant que vous ne configurez rien, l'application ne joint que le relais SMTP et le suivi d'erreurs.
+> - À retenir : tant que vous ne configurez rien, l'application ne joint que le relais SMTP ; le suivi d'erreurs ne sort que si vous posez `SENTRY_DSN`.
 
-Tant que vous ne configurez rien, l'application ne joint que le relais SMTP et le suivi d'erreurs. Les webhooks, l'alerte météo et la machine de calcul déportée ajoutent des sorties : cette page dit ce qui part vers qui, ce que la garde anti-SSRF refuse et comment couper chaque sortie.
+Tant que vous ne configurez rien, l'application ne joint que le relais SMTP ; le suivi d'erreurs ne sort que si vous posez `SENTRY_DSN`. Les webhooks, l'alerte météo et la machine de calcul déportée ajoutent des sorties : cette page dit ce qui part vers qui, ce que la garde anti-SSRF refuse et comment couper chaque sortie.
 
 ## Appels sortants
 
@@ -39,7 +39,7 @@ Une notification push part vers l'adresse qu'**un navigateur** a fournie à l'ab
 
 ### Les secrets au repos
 
-Le secret HMAC d'un webhook générique, l'adresse d'un webhook Slack, Discord ou Matrix (qui **est** le secret : la détenir suffit à écrire dans le salon) et le jeton d'un bot Telegram sont **chiffrés** en base (AES-256-GCM, clé `INSTANCE_SECRET_KEY`). L'export SQL ne les contient pas ; la sauvegarde nocturne, qui prend tout le cluster, n'en contient que le chiffré. L'écran ne les réaffiche jamais : le secret HMAC est montré une fois, une adresse de salon réduite à son hôte. Le journal des actions note les **noms** des champs modifiés, jamais leur valeur. Gestion de la clé : [`exploitation.md`](exploitation.md), rubrique des variables d'environnement.
+Le secret HMAC d'un webhook générique, l'adresse d'un webhook Slack, Discord ou Matrix (qui **est** le secret : la détenir suffit à écrire dans le salon) et le jeton d'un bot Telegram sont **chiffrés** en base (AES-256-GCM, clé `INSTANCE_SECRET_KEY`). L'export SQL ne les contient pas ; la sauvegarde nocturne, qui prend tout le cluster, n'en contient que le chiffré. L'écran ne les réaffiche jamais : le secret HMAC est montré une fois, une adresse de salon réduite à son hôte. Le journal des actions note les **noms** des champs modifiés, jamais leur valeur. Gestion de la clé : [Retrouver une variable d'environnement](variables-environnement.md).
 
 ### Couper les webhooks
 
@@ -53,7 +53,7 @@ Chaque matin, l'édition active interroge Open-Meteo (`METEO_URL`) sur les lieux
 
 ## Calcul déporté : ce qui sort, et vers qui
 
-Une instance peut confier ses résolutions à un *worker* sur une autre machine ([ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), mise en place dans [`exploitation.md`](exploitation.md), « Résoudre sur une autre machine »). Sans configuration, rien ne sort.
+Une instance peut confier ses résolutions à un *worker* sur une autre machine ([ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), mise en place dans [Résoudre sur une autre machine](calcul-sur-une-autre-machine.md)). Sans configuration, rien ne sort.
 
 | Sujet | Ce qui est fait |
 | --- | --- |

@@ -16,13 +16,13 @@ Toute atteinte à la **confidentialité**, à l'**intégrité** ou à la **dispo
 
 | Cas | Ce qu'il faut savoir avant d'appeler |
 | --- | --- |
-| Dump égaré : sauvegarde en clair, envoyée par un canal non maîtrisé, oubliée sur une machine cédée | Ce qu'il contenait ; un dump est **complet** : noms, dates de naissance de mineurs, adresses, jetons d'espace ([`exploitation.md`](exploitation.md)) |
+| Dump égaré : sauvegarde en clair, envoyée par un canal non maîtrisé, oubliée sur une machine cédée | Ce qu'il contenait ; un dump est **complet** : noms, dates de naissance de mineurs, adresses, jetons d'espace ([sauvegarde](sauvegarde-et-restauration.md)) |
 | Accès non autorisé à l'administration | Depuis quand, ce qui a été consulté ou modifié, et si le mot de passe a servi ailleurs |
 | Fuite de jetons d'espace, d'abonnement au calendrier ou d'affichage mural | Les jetons voyagent **dans le chemin de l'URL** : des journaux de reverse proxy partagés, indexés ou transmis sont une atteinte ([ce qui reste à la charge du reverse proxy](securite.md#ce-qui-reste-à-la-charge-du-reverse-proxy)). Un jeton d'abonnement fuité est **exploitable sans second facteur** et apparaît dans ces journaux à chaque synchronisation d'un agenda, bien plus souvent que l'autre |
 | Base ou sauvegarde perdue sans copie | Atteinte à la **disponibilité**, à notifier même sans accès d'un tiers |
 | Planning individuel envoyé à la mauvaise adresse | Atteinte à sa mesure, et le cas le plus fréquent |
 
-N'en sont **pas** : une panne sans perte de données (incident d'exploitation, « Savoir que ça tourne » d'[`exploitation.md`](exploitation.md)) et un animateur qui voit le planning d'un collègue par une fonction prévue pour cela ([consultation des postes d'un collègue](securite-limites-de-debit.md#consultation-des-postes-dun-collègue)).
+N'en sont **pas** : une panne sans perte de données (incident d'exploitation, [Surveiller l'instance](surveillance.md)) et un animateur qui voit le planning d'un collègue par une fonction prévue pour cela ([consultation des postes d'un collègue](securite-limites-de-debit.md#consultation-des-postes-dun-collègue)).
 
 ## Le délai qu'on s'engage à tenir
 
@@ -62,4 +62,4 @@ L'art. 33.5 impose de **documenter toute atteinte, y compris celle qu'on ne noti
 
 ## Ce qui manque pour tenir cet engagement
 
-Un délai de 24 heures suppose de **savoir** qu'il s'est passé quelque chose. Sans `SENTRY_DSN` renseigné ni sonde externe, une instance peut être tombée, ou pire, sans que personne ne l'apprenne avant le lundi (« Savoir que ça tourne », [`exploitation.md`](exploitation.md)).
+Un délai de 24 heures suppose de **savoir** qu'il s'est passé quelque chose. Sans `SENTRY_DSN` renseigné ni sonde externe, une instance peut être tombée, ou pire, sans que personne ne l'apprenne avant le lundi ([Surveiller l'instance](surveillance.md)).

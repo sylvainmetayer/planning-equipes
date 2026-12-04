@@ -15,7 +15,7 @@ For your organisers to sign in with their company account and the second factor 
 ## What the provider does, what the application does
 
 - The provider says who signs in (a stable subject, an address) and carries the second factor.
-- The application decides what the person can do: the `compte` table (the person) and the `habilitation` table (their rights: `ADMIN`, `ORGANISATEUR` or `RESPONSABLE_STAND`). With no active account carrying a right in force, the session opens nothing, whatever roles the provider's token holds. Signing in creates no account.
+- The application decides what the person can do: the `compte` table (the person) and the `habilitation` table (their rights: `ADMIN`, `ORGANISATEUR`, `LECTEUR`, `RESPONSABLE_STAND` or `RH`). With no active account carrying a right in force, the session opens nothing, whatever roles the provider's token holds. Signing in creates no account.
 - Staff members have no account: their space opens through the personal link and the code received by e-mail, with or without a provider.
 
 ## Declare the application with the provider

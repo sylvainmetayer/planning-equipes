@@ -8,9 +8,9 @@ twin: installer/securite-appels-sortants
 >
 > - You know what leaves the instance, towards whom, what the anti-SSRF guard refuses and how to cut each outgoing path.
 > - You need `WEBHOOKS_RESEAUX_AUTORISES` only if a receiver sits on your network, an n8n on the same Docker network for instance.
-> - To remember: as long as you configure nothing, the application only reaches the SMTP relay and the error tracking.
+> - To remember: as long as you configure nothing, the application only reaches the SMTP relay; error tracking leaves only if you set `SENTRY_DSN`.
 
-As long as you configure nothing, the application reaches only the SMTP relay and error tracking. Webhooks, the weather alert and the remote solve machine add outputs: this page says what goes to whom, what the anti-SSRF guard refuses and how to cut each output.
+As long as you configure nothing, the application reaches only the SMTP relay; error tracking leaves only if you set `SENTRY_DSN`. Webhooks, the weather alert and the remote solve machine add outputs: this page says what goes to whom, what the anti-SSRF guard refuses and how to cut each output.
 
 ## Outgoing calls
 
@@ -43,7 +43,7 @@ A push notification goes to the address **a browser** supplied when subscribing:
 
 ### Secrets at rest
 
-The HMAC secret of a generic webhook, the address of a Slack, Discord or Matrix webhook (which **is** the secret: holding it is enough to write in the room) and a Telegram bot's token are **encrypted** in the database (AES-256-GCM, key `INSTANCE_SECRET_KEY`). The SQL export does not contain them; the nightly backup, which takes the whole cluster, holds only the encrypted form. The screen never shows them again: the HMAC secret is shown once, a room address reduced to its host. The action log notes the **names** of the fields changed, never their value. Key management: [`exploitation.md`](exploitation.md), environment variables section.
+The HMAC secret of a generic webhook, the address of a Slack, Discord or Matrix webhook (which **is** the secret: holding it is enough to write in the room) and a Telegram bot's token are **encrypted** in the database (AES-256-GCM, key `INSTANCE_SECRET_KEY`). The SQL export does not contain them; the nightly backup, which takes the whole cluster, holds only the encrypted form. The screen never shows them again: the HMAC secret is shown once, a room address reduced to its host. The action log notes the **names** of the fields changed, never their value. Key management: [Finding an environment variable](variables-environnement.md).
 
 ### Cutting webhooks
 
@@ -57,7 +57,7 @@ Each morning, the active edition queries Open-Meteo (`METEO_URL`) about the plac
 
 ## Remote solve: what leaves, and to whom
 
-An instance can entrust its solves to a *worker* on another machine ([ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), set up in [`exploitation.md`](exploitation.md), "Solving on another machine"). With no configuration, nothing leaves.
+An instance can entrust its solves to a *worker* on another machine ([ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), set up in [Solve on another machine](calcul-sur-une-autre-machine.md)). With no configuration, nothing leaves.
 
 | Subject | What is done |
 | --- | --- |

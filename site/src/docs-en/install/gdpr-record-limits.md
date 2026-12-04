@@ -8,7 +8,7 @@ twin: installer/rgpd-limites-a-consigner
 >
 > - You record in the register what the instance keeps, as it is, without claiming more.
 > - You need your instance's GDPR register, to complete with the known limits.
-> - To remember: the purge has three limits; the active edition is never purged, nor is an edition without a timeslot, and the purge takes no dump before deleting.
+> - To remember: the purge has four limits; the active edition is never purged, nor is an edition in preparation or without a timeslot, and the purge takes no dump before deleting.
 
 Your register must describe the measures as they are, without claiming they are complete. The known limits are recorded first, then the broader processings (remote solve, compliance report, emergency contacts).
 
@@ -16,7 +16,7 @@ Your register must describe the measures as they are, without claiming they are 
 
 The announced retention period is enforced by the application as soon as you set `EDITION_RETENTION`: every night it deletes whole the editions whose last timeslot is older than that period, through the path of the *Delete* button of the *Editions* screen ([decision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), which replaces [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)). **Variable absent, nothing is purged**: an upgrade never deletes an edition by surprise, and the *Ready for the event* card says so. Record the measure as it is: "automatic purge at `EDITION_RETENTION`, thirty days' notice, recorded in the [retention journal](conservation-des-donnees.md#le-journal-de-conservation)", or, variable absent, "manual purge, on a fixed date, recorded in the [purge log](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations)".
 
-Three limits remain to record: the active edition is never purged, whatever its dates; an edition with no timeslot has no date and is not either; the purge **takes no dump** before deleting (the thirty days' notice is there to archive, see [Purge and keep data](conservation-des-donnees.md)). A person who asks to be erased does not go through the purge: the *A person's request* screen handles it, whatever the edition's phase.
+Four limits remain to record: the active edition is never purged, whatever its dates; an edition still in preparation is not either (last year's copy, never activated); an edition with no timeslot has no date and is not either; the purge **takes no dump** before deleting (the thirty days' notice is there to archive, see [Purge and keep data](conservation-des-donnees.md)). A person who asks to be erased does not go through the purge: the *A person's request* screen handles it, whatever the edition's phase.
 
 ## Access tokens in the proxy logs
 
@@ -56,7 +56,7 @@ A request lives in `declaration_coequipier`: the ids of the teammates named and 
 
 A processed declaration, applied or refused, outlives its decision, so that the organisation can say *why* a record claims what it claims and the staff member rereads the answer in their space. It has **no purge of its own**: it disappears with its edition (cascade on `edition_id`), at the [edition purge](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). Record **the edition's lifetime, no longer**.
 
-The table carries no new data (dates, game-category ids, a free word: the categories of the record) and allows one pending proposal per person. The free word remains the sensitive point: it is the only field where somebody can write a health or family reason nobody asked for. It goes as is into the nightly dump **and into the file an administrator downloads from Settings**: same data, same purpose, but a second route that leaves the machine by hand. Record it **as a free-text datum**, handled with the instruction of the backup section of [`exploitation.md`](exploitation.md): nothing there is requested, required or used beyond the decision it informs.
+The table carries no new data (dates, game-category ids, a free word: the categories of the record) and allows one pending proposal per person. The free word remains the sensitive point: it is the only field where somebody can write a health or family reason nobody asked for. It goes as is into the nightly dump **and into the file an administrator downloads from Settings**: same data, same purpose, but a second route that leaves the machine by hand. Record it **as a free-text datum**, handled with the instruction of the page [Back up and restore](sauvegarde-et-restauration.md): nothing there is requested, required or used beyond the decision it informs.
 
 ## Nightly automatic sends
 
@@ -146,7 +146,7 @@ Duplicating copies the people, which is intended for the "heat plan" edition cre
 
 ## The remote solve sends a pseudonymised problem
 
-When the instance solves on a rented machine ([`exploitation.md`](exploitation.md), "Solving on another machine"), the problem leaves the application for the duration of the solve. **Never sent**: name, first name, e-mail address, phone, tokens, free text. **Sent**: each staff member's skills, wishes and unavailable days, under an **id drawn at random at each solve**, and a **substitute** date of birth in the same age band (under 16, 16-17, adult), the real date only for someone who turns 16 or 18 during the event, the rule then changing its answer.
+When the instance solves on a rented machine ([Solve on another machine](calcul-sur-une-autre-machine.md)), the problem leaves the application for the duration of the solve. **Never sent**: name, first name, e-mail address, phone, tokens, free text. **Sent**: each staff member's skills, wishes and unavailable days, under an **id drawn at random at each solve**, and a **substitute** date of birth in the same age band (under 16, 16-17, adult), the real date only for someone who turns 16 or 18 during the event, the rule then changing its answer.
 
 It remains personal data: the correspondence table, kept in the database for the duration of the solve, lets the availabilities be tied to a person. Record the machine's host as a **sub-processor**, the region chosen, and the fact that the machine keeps nothing on disk and is destroyed after use. A worker installed on the site itself changes nothing in the register.
 

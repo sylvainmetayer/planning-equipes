@@ -175,7 +175,7 @@ compose file, in the following cases, each detailed on its line further down:
 | `MAIL_FROM` | `planning-equipes@localhost` | Sender address |
 | `MAIL_FROM_NAME` | *(empty)* | Display name of the sender; empty: "<event> – organisation", the name of the current edition. Ignored (with a warning at startup) when `MAIL_FROM` already carries a name, "Name <address>" |
 | `MAIL_REPLY_TO` | *(empty)* | Address « Reply » goes to on a planning mail; empty: that of `MAIL_FROM` |
-| `MAIL_MAX_PER_MINUTE` | `0` | Rate of the mails of a publication, in mails per minute; `0`: no limit, the publication is synchronous; a negative value refuses to start. Set, the publication goes out in the background and resumes after a restart; the chaser, the team message, the individual send and the invitation to declare are not slowed. See [Get your e-mails delivered](courriels.md) |
+| `MAIL_MAX_PER_MINUTE` | `0` | Rate of the mails of a publication, in mails per minute; `0`: no limit, the publication is synchronous; a negative value refuses to start. Set, the publication goes out in the background and resumes after a restart; the chaser, the individual send and the invitation to declare are not slowed. See [Get your e-mails delivered](courriels.md) |
 | `MAIL_ADMIN` | *(empty)* | Administrator's address: swap requests, end of solve if the edition asks for it, weather alert, nightly backup failed then restored; empty: turned off, and a backup failure shows only on the settings screen |
 
 ## Backup, night tasks and retention
