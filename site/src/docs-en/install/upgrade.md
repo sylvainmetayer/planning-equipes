@@ -4,6 +4,12 @@ twin: installer/mettre-a-jour
 
 # Upgrade to a new version
 
+> **In short**
+>
+> - You move to a newer version without breaking open browsers or the database, and you know how to unblock an interrupted migration.
+> - You need a backup made beforehand, and the named version to deploy in `APP_VERSION` (never `:main` or `:latest`).
+> - To remember: the schema only moves forward; going back to the previous image is not enough to go back.
+
 You move the instance to a newer version without breaking open browsers or the database, and you know how to go back or unblock an interrupted migration. Before you start, make a [backup](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main): the schema only moves forward, and going back to the previous image is not enough to go back.
 
 ## Know that a newer version exists

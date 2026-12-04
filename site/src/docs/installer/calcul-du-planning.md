@@ -1,5 +1,11 @@
 # Régler le calcul du planning
 
+> **En bref**
+>
+> - Vous fixez le budget de calcul de l'instance, vous la protégez contre l'enchaînement de calculs et vous dimensionnez la mémoire.
+> - Il vous faut un hôte qui donne 2 Go à l'application et 512 Mo à PostgreSQL.
+> - À retenir : le solveur est unique pour toute l'instance (une résolution à la fois, un seul cœur) ; une durée demandée au-dessus de `SOLVER_SECONDS_LIMIT_MAX` est refusée, jamais rognée.
+
 Vous fixez le budget de calcul de l'instance, vous la protégez contre l'enchaînement de calculs, vous dimensionnez la mémoire et vous savez ce que fait le moteur de recherche. Le solveur est **un seul pour toute l'instance** : une résolution à la fois, toutes éditions confondues. Il n'utilise qu'un cœur : une machine plus rapide fait gagner du temps ([Résoudre sur une autre machine](calcul-sur-une-autre-machine.md)).
 
 ## Fixer le budget de calcul de l'instance

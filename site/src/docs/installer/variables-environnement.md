@@ -1,5 +1,11 @@
 # Retrouver une variable d'environnement
 
+> **En bref**
+>
+> - Vous retrouvez le nom, le défaut et l'effet de chaque variable que lit l'application, par famille.
+> - Il vous faut votre `.env.prod` ; le fichier `.env.prod.example` en donne la version à copier, commentée.
+> - À retenir : l'application se règle par l'environnement, jamais par un écran, sauf ce qui change d'une édition à l'autre ; une valeur vide n'est pas une valeur absente.
+
 Vous cherchez le nom, le défaut et l'effet d'un réglage de l'instance : chaque variable que lit l'application, le compose de production ou le script d'entrée de l'image est listée ici, par famille. L'application se règle **par l'environnement**, jamais par un écran, à une exception près : ce qui change d'une édition à l'autre (durées, rappels, poids des règles) se règle dans *Paramètres*, et les variables ci-dessous ne donnent que le défaut ou le plafond de l'instance. Le fichier [`.env.prod.example`](repo:.env.prod.example) en donne la version à copier, commentée, pour le compose de production.
 
 Trois conventions :

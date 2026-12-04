@@ -1,5 +1,11 @@
 # Régler les en-têtes de sécurité du navigateur et la CSP
 
+> **En bref**
+>
+> - Vous savez quels en-têtes de sécurité et quelle CSP l'application envoie d'elle-même sur toute réponse.
+> - Rien à poser de votre côté ; ne renseignez surtout pas `QUARKUS_HTTP_CORS_ORIGINS`, qui ouvrirait toute l'API d'administration à une origine tierce.
+> - À retenir : la CSP refuse tout attribut `on*=""`, et le filtre CORS ne nomme aucune origine tierce.
+
 L'application envoie d'elle-même des en-têtes de sécurité sur toute réponse, sans rien à poser de votre côté.
 
 ## En-têtes de sécurité navigateur

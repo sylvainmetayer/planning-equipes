@@ -1,5 +1,11 @@
 # Brancher Keycloak
 
+> **En bref**
+>
+> - Vous déclarez l'application chez Keycloak : un realm dédié, un client confidentiel `planning-app`, l'audience qui laisse un assistant IA se connecter en OAuth, les utilisateurs.
+> - Il vous faut un Keycloak joignable à la même adresse depuis le navigateur et depuis le conteneur, et un secret client d'au moins 32 caractères.
+> - Le piège : adresses de redirection exactes, sans joker, et un ordre de bascule à suivre pour ne pas vous enfermer dehors.
+
 Vous déclarez l'application chez Keycloak, le fournisseur que nous recommandons pour commencer : un realm dédié, un client confidentiel, l'audience qui laisse un assistant IA se connecter en OAuth, les utilisateurs, puis les variables et l'ordre de bascule qui évitent de s'enfermer dehors. Les principes sont dans [la connexion par fournisseur d'identité](oidc.md) ; ce guide en est la mise en œuvre pour Keycloak.
 
 ## Créer le realm

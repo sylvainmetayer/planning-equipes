@@ -4,6 +4,12 @@ twin: installer/mentions-legales
 
 # Fill in the legal notices
 
+> **In short**
+>
+> - You fill in the organiser's legal information in the `LEGAL_MENTIONS` variable.
+> - You need the five required keys: publisher, host, contact, legal basis and retention.
+> - The trap: left empty, they make a public instance (`PUBLIC_INSTANCE=true`) refuse to start; only announce in `conservation` what the purge will keep.
+
 Before opening the instance to its staff, you set the organiser's legal information in the environment: without five of them (the five required keys of `LEGAL_MENTIONS`), the application refuses to start on a **public** instance (`PUBLIC_INSTANCE=true`) and says so with a warning everywhere else.
 
 ## Why they do not stay empty

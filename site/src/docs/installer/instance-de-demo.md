@@ -1,5 +1,11 @@
 # Héberger une instance de démonstration
 
+> **En bref**
+>
+> - Vous ouvrez à tous une instance d'essai, avec des données fictives, remise à zéro toutes les trente minutes, par une seule variable.
+> - Il vous faut un dump de référence, fabriqué une fois par un script du dépôt (`docker`, `curl` et `jq`), que votre hôte restaure à heure fixe.
+> - Le piège : n'utilisez jamais ce mode pour une instance en service ; il accepte les mots de passe d'exemple et ne garde rien plus d'une demi-heure.
+
 Vous ouvrez à tous une instance d'essai, avec des données fictives et des identifiants affichés, remise à zéro toutes les trente minutes. Une seule variable la met dans ce mode ; les données viennent d'un dump de référence que vous fabriquez une fois, et votre hôte le restaure à heure fixe. La décision est dans l'[ADR 0130](repo:docs/decisions/0130-un-drapeau-pour-l-instance-de-demonstration.md).
 
 N'utilisez jamais ce mode pour une instance en service : il accepte les mots de passe d'exemple et ne garde rien plus d'une demi-heure.

@@ -4,6 +4,12 @@ twin: installer/securite-appels-sortants
 
 # Control what leaves the instance
 
+> **In short**
+>
+> - You know what leaves the instance, towards whom, what the anti-SSRF guard refuses and how to cut each outgoing path.
+> - You need `WEBHOOKS_RESEAUX_AUTORISES` only if a receiver sits on your network, an n8n on the same Docker network for instance.
+> - To remember: as long as you configure nothing, the application only reaches the SMTP relay and the error tracking.
+
 As long as you configure nothing, the application reaches only the SMTP relay and error tracking. Webhooks, the weather alert and the remote solve machine add outputs: this page says what goes to whom, what the anti-SSRF guard refuses and how to cut each output.
 
 ## Outgoing calls

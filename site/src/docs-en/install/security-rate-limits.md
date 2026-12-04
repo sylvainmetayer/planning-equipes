@@ -4,6 +4,12 @@ twin: installer/securite-limites-de-debit
 
 # Limiting abuse: rate, lockouts and solve quota
 
+> **In short**
+>
+> - You know which ceilings the application sets on every route open to the Internet: access codes, declarations, colleague lookups, MCP server, plus a solve quota.
+> - You need `CONNEXION_PROXYS_FIABLES` set behind a reverse proxy, for the counters that count by address.
+> - To remember: the counters live in memory, hence a single instance; beyond the ceiling, `429` with `Retry-After`.
+
 Every route open to the Internet carries a cap set by the application: access codes, declarations, colleague lookups, the MCP server, plus a solve quota to set if the machine is shared. Counters live in memory (a single instance); behind a reverse proxy, those that count per address assume `CONNEXION_PROXYS_FIABLES` is set ([the sign-in lockout](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), which also holds the form lockout). The wall display's is in [public tokens](securite-jetons-publics.md#débit-cache-et-journaux).
 
 ## Staff-space code requests

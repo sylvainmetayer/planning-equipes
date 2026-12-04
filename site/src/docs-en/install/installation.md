@@ -4,6 +4,12 @@ twin: installer/installation
 
 # Install the application on your server
 
+> **In short**
+>
+> - You put the application and its PostgreSQL database online behind your reverse proxy, in about an hour.
+> - You need a Linux server with Docker Compose, a domain name, an SMTP relay and 2.5 GB of memory for the stack.
+> - To remember: a single instance of the application, never several behind a load balancer.
+
 In about an hour, you put Planning Équipes online on your own server: the application and its PostgreSQL database, behind your reverse proxy, with a check that confirms everything answers. You need a Linux server with Docker Compose, a domain name and an SMTP relay. Still undecided? [Host it yourself or have it hosted](/heberger/) sums up what it takes, and what can be taken care of for you.
 
 ## Before you start

@@ -1,5 +1,11 @@
 # Sauvegarder et restaurer
 
+> **En bref**
+>
+> - Vous vous assurez qu'une copie de la base existe chaque nuit, vous en faites une à la main et vous restaurez sans aggraver les choses.
+> - Il vous faut `BACKUP_DIR` désignant un répertoire de l'uid 1000, créé avant le premier démarrage, et `BACKUP_ENCRYPTION_KEY` pour chiffrer.
+> - À retenir : tout l'état vit dans PostgreSQL, il n'y a rien d'autre à sauvegarder ; un dump porte des noms, des adresses et des dates de naissance de mineurs, chiffrez-le.
+
 Vous vous assurez qu'une copie récente de la base existe chaque nuit, vous savez en faire une à la main et restaurer sans aggraver les choses. Tout l'état de l'application vit dans PostgreSQL : référentiel, planning résolu, versions du plan, jetons d'espace animateur, sessions. Il n'y a **rien d'autre à sauvegarder**, et rien qui se reconstruise sans la base.
 
 > **Si vous chiffrez les sauvegardes, la clé fait partie de la sauvegarde.** `BACKUP_ENCRYPTION_KEY` perdue, **toutes les sauvegardes chiffrées sont perdues avec elle**, sans recours : conservez-la dans un coffre, à part des sauvegardes et hors de la machine ([chiffrer les sauvegardes](#chiffrer-les-sauvegardes)).

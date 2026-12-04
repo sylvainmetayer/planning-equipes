@@ -1,5 +1,11 @@
 # Faire arriver vos e-mails
 
+> **En bref**
+>
+> - Vous réglez le relais SMTP et le domaine d'envoi pour que codes d'accès, plannings et relances arrivent en boîte de réception.
+> - Il vous faut un relais SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`…) et la main sur le domaine (SPF, DKIM, DMARC).
+> - À retenir : testez vers trois boîtes différentes, dont Gmail et Outlook, et vérifiez l'arrivée en boîte de réception, pas seulement le départ.
+
 Vous réglez le relais SMTP et le domaine d'envoi de façon que les codes d'accès, les plannings et les relances arrivent en boîte de réception, puis vous apprenez à lire ce que l'application garde de chaque envoi.
 
 ## 1. Brancher le relais SMTP

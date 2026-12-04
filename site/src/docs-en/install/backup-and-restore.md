@@ -4,6 +4,12 @@ twin: installer/sauvegarde-et-restauration
 
 # Back up and restore
 
+> **In short**
+>
+> - You make sure a copy of the database exists every night, you make one by hand and you restore without making things worse.
+> - You need `BACKUP_DIR` pointing to a directory owned by uid 1000, created before the first start, and `BACKUP_ENCRYPTION_KEY` to encrypt.
+> - To remember: the whole state lives in PostgreSQL, there is nothing else to back up; a dump holds names, addresses and minors' birth dates, encrypt it.
+
 You make sure a recent copy of the database exists every night, you know how to make one by hand and to restore without making things worse. All the application's state lives in PostgreSQL: reference data, solved schedule, plan versions, staff espace tokens, sessions. There is **nothing else to back up**, and nothing that can be rebuilt without the database.
 
 > **If you encrypt the backups, the key is part of the backup.** Lose `BACKUP_ENCRYPTION_KEY` and **every encrypted backup is lost with it**, with no recourse: keep it in a vault, apart from the backups and off the machine ([encrypt the backups](#chiffrer-les-sauvegardes)).

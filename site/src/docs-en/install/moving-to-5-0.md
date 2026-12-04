@@ -4,6 +4,12 @@ twin: installer/passer-a-la-5-0
 
 # Moving from 4.x to 5.0
 
+> **In short**
+>
+> - You move from 4.x to 5.0, which removes the old names 4.x kept for you and tightens the API contract.
+> - You need to go through the last 4.x first, whose start-up log lists what 5.0 will no longer read, and make a backup.
+> - The trap: a database migrated to 5.0 does not go back under a 4.x image; an instance still on 3.x moves to 4.x first.
+
 You run a 4.x instance and want to move to 5.0. 5.0 adds no new break: it removes what 4.x kept to give you time to move to the new names, and tightens the API contract. This page says, removal by removal, what you have to do.
 
 ## Before upgrading

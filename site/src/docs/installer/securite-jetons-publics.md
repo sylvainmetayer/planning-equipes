@@ -1,5 +1,11 @@
 # Ouvrir un agenda ou un écran sans ouvrir l'administration
 
+> **En bref**
+>
+> - Vous maîtrisez les deux liens qui s'ouvrent par une URL seule : le flux d'agenda d'un animateur et l'écran mural de la salle de contrôle.
+> - Il vous faut purger les journaux d'accès du reverse proxy, ou les écrire sans ces chemins, car le jeton y atterrit tel quel.
+> - À retenir : chaque jeton n'ouvre qu'une seule route, ne l'élargissez pas ; l'animateur révoque lui-même son abonnement, et pour une personne partie vous supprimez sa fiche.
+
 Deux liens s'ouvrent par une URL seule, sans session : le flux d'agenda d'un animateur et l'écran mural de la salle de contrôle. Tous deux portent leur jeton dans le chemin, et leur périmètre est volontairement d'une seule route chacun : il ne doit pas s'élargir.
 
 ## L'abonnement à l'agenda (ICS) : un second jeton, au périmètre d'un seul document

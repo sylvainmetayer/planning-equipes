@@ -1,5 +1,11 @@
 # Mettre à jour vers une nouvelle version
 
+> **En bref**
+>
+> - Vous passez à une version plus récente sans casser les navigateurs ouverts ni la base, et vous savez débloquer une migration interrompue.
+> - Il vous faut une sauvegarde faite avant, et la version nommée à déployer dans `APP_VERSION` (jamais `:main` ni `:latest`).
+> - À retenir : le schéma ne va que vers l'avant ; revenir à l'image précédente ne suffit pas pour revenir en arrière.
+
 Vous passez l'instance à une version plus récente sans casser les navigateurs ouverts ni la base, et vous savez revenir en arrière ou débloquer une migration interrompue. Avant de commencer, faites une [sauvegarde](sauvegarde-et-restauration.md#2-sauvegarder-à-la-main) : le schéma ne va que vers l'avant, et revenir à l'image précédente ne suffit pas à revenir en arrière.
 
 ## Savoir qu'une version plus récente existe

@@ -4,6 +4,12 @@ twin: installer/rgpd-atteinte-aux-donnees
 
 # Prepare the response to a data breach
 
+> **In short**
+>
+> - You decide now whom you call, and within what time, in case of a data breach.
+> - You need a named person and a deputy, never a generic address, with a phone number.
+> - To remember: the processor never notifies the CNIL, it alerts the controller without undue delay; the controller's 72 hours run from the moment you warned them.
+
 Decide now whom you call and within what time: it costs ten minutes, and improvising it on a festival Sunday costs the relationship.
 
 The processor **never notifies the CNIL**: it alerts the controller **without undue delay**, and the controller decides whether to notify. Its 72 hours run **from the moment the host alerted it**: any delay taken here is taken from its own, hence a committed figure.

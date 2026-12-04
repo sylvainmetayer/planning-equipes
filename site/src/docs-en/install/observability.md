@@ -4,6 +4,12 @@ twin: installer/observabilite
 
 # Connect error tracking and metrics
 
+> **In short**
+>
+> - You connect the instance to error tracking (Bugsink), to an optional audience measure (Cloudflare Web Analytics) and to a Prometheus.
+> - Nothing to set to start: error tracking and audience are off until you configure them; the metrics always run.
+> - Never to let out: the staff space's token; and `/q/metrics`, with no authentication, must only be reachable from the internal network.
+
 You connect the instance to error tracking ([Bugsink](https://www.bugsink.com/), Sentry protocol and SDK), to an optional audience measurement ([Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/)) and to a Prometheus, knowing what each one sees and what it must never see. The first two components are **disabled** until you give them a key, and in development and test.
 
 ## What always runs

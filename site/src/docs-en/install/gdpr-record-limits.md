@@ -4,6 +4,12 @@ twin: installer/rgpd-limites-a-consigner
 
 # Record in the register what the instance keeps
 
+> **In short**
+>
+> - You record in the register what the instance keeps, as it is, without claiming more.
+> - You need your instance's GDPR register, to complete with the known limits.
+> - To remember: the purge has three limits; the active edition is never purged, nor is an edition without a timeslot, and the purge takes no dump before deleting.
+
 Your register must describe the measures as they are, without claiming they are complete. The known limits are recorded first, then the broader processings (remote solve, compliance report, emergency contacts).
 
 ## The automatic purge

@@ -1,5 +1,11 @@
 # Choisir et protéger la connexion à l'administration
 
+> **En bref**
+>
+> - Vous choisissez par quelle porte entrent vos administrateurs, gardez le compte de secours fermé et réglez le verrou de connexion.
+> - Il vous faut l'application derrière https, et `CONNEXION_MAX_ECHECS` et `CONNEXION_DUREE_BLOCAGE` si vous réglez le verrou.
+> - Le piège : fermer le secours vous expose à vous enfermer dehors le jour où le fournisseur tombe ; `ADMIN_LOCAL_SECOURS=true` le rouvre, puis retirez la variable et redémarrez.
+
 Avant d'ouvrir l'instance à d'autres personnes que vous, choisissez par quelle porte entrent vos administrateurs, gardez le compte de secours fermé sans vous enfermer dehors, et réglez le verrou de connexion derrière votre reverse proxy ou votre tunnel.
 
 ## Les quatre portes de l'administration

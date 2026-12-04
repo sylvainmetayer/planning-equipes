@@ -1,5 +1,11 @@
 # Installer l'application sur votre serveur
 
+> **En bref**
+>
+> - Vous mettez en ligne l'application et sa base PostgreSQL derrière votre reverse proxy, en une heure environ.
+> - Il vous faut un serveur Linux avec Docker Compose, un nom de domaine, un relais SMTP et 2,5 Go de mémoire pour la pile.
+> - À retenir : un seul exemplaire de l'application, jamais plusieurs derrière un répartiteur de charge.
+
 En une heure environ, vous mettez en ligne Planning Équipes sur votre propre serveur : l'application et sa base PostgreSQL, derrière votre reverse proxy, avec un contrôle qui confirme que tout répond. Il vous faut un serveur Linux avec Docker Compose, un nom de domaine et un relais SMTP. Vous hésitez encore ? [Héberger soi-même ou le faire héberger](/heberger/) résume ce qu'il faut, et ce qu'on peut prendre en charge à votre place.
 
 ## Avant de commencer

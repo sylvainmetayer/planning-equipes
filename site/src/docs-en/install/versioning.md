@@ -4,6 +4,12 @@ twin: installer/versioning
 
 # Understanding what a version number promises
 
+> **In short**
+>
+> - You learn what each version number promises before upgrading, and what calls for an action on your part.
+> - You need the release notes: the "⚠️ Attention" entry flags what calls for an action.
+> - To remember: only the current line is fixed; no earlier version gets a fix, even for security: the answer is "upgrade".
+
 A version number answers two questions: "which version am I on?" and "is the fix in it?". Here you learn what each number promises before you upgrade, and what needs an action from you. The upgrade procedure is in [Upgrade to a new version](mettre-a-jour.md); making a release and patching an old line, for whoever publishes, is in [Publish a release and patch the previous one](publier-une-version.md). We started at `1.0.0`, at the public opening: no `0.x`, which would say "I commit to nothing" while the product runs on a real event.
 
 ## What counts as "the API"

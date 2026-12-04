@@ -4,6 +4,12 @@ twin: installer/accessibilite
 
 # Publish your accessibility statement
 
+> **In short**
+>
+> - You publish your instance's accessibility statement at `/declaration-accessibilite`, from the four keys of `LEGAL_ACCESSIBILITE`.
+> - You need to know whether your organisation is subject to the obligation (article 47 of law no. 2005-102), how far the instance was audited and when.
+> - To remember: the obligation rests on the organisation that deploys the application, not on the project; whatever is not filled in reads "not provided".
+
 If your organisation is subject to the digital-accessibility obligation, set the four keys of `LEGAL_ACCESSIBILITE`: the application then publishes its statement at `/declaration-accessibilite`, linked from the footer, the drawer and the legal menu of the staff space.
 
 ## Fill in the statement

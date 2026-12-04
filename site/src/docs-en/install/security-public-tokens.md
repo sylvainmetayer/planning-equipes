@@ -4,6 +4,12 @@ twin: installer/securite-jetons-publics
 
 # Opening a calendar or a screen without opening the administration
 
+> **In short**
+>
+> - You master the two links that open by a URL alone: a staff member's calendar feed and the control room's wall display.
+> - You need to purge the reverse proxy's access logs, or write them without these paths, because the token lands there as is.
+> - To remember: each token opens a single route, do not widen it; the staff member revokes their own subscription, and for somebody who has left you delete their record.
+
 Two links open through a URL alone, with no session: a staff member's calendar feed and the control room's wall screen. Both carry their token in the path, and their scope is deliberately one route each: it must not widen.
 
 ## The calendar subscription (ICS): a second token, scoped to a single document

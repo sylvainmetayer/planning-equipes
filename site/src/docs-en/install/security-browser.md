@@ -4,6 +4,12 @@ twin: installer/securite-navigateur
 
 # Setting the browser security headers and the CSP
 
+> **In short**
+>
+> - You know which security headers and which CSP the application sends by itself on every response.
+> - Nothing to set on your side; above all do not fill in `QUARKUS_HTTP_CORS_ORIGINS`, which would open the whole administration API to a third-party origin.
+> - To remember: the CSP refuses any `on*=""` attribute, and the CORS filter names no third-party origin.
+
 The application sends security headers by itself on every response, with nothing to set on your side.
 
 ## Browser security headers

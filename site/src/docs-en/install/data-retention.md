@@ -4,6 +4,12 @@ twin: installer/conservation-des-donnees
 
 # Purge and retain data
 
+> **In short**
+>
+> - You know what the application erases by itself, what it keeps until you delete it, and you set the purge.
+> - You need to set `EDITION_RETENTION` and `ACCOUNT_RETENTION`: empty by default, nothing is deleted.
+> - To remember: the purge takes no dump before deleting; the thirty days' notice is there to archive.
+
 You know what the application erases by itself, what it keeps until you delete it, and you set the purge that makes the period announced to staff members hold.
 
 ## What erases itself

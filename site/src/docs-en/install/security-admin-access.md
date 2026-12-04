@@ -4,6 +4,12 @@ twin: installer/securite-acces-administration
 
 # Choose and protect the admin login
 
+> **In short**
+>
+> - You choose which door your administrators come in by, keep the emergency account closed and set the login lock.
+> - You need the application behind https, and `CONNEXION_MAX_ECHECS` and `CONNEXION_DUREE_BLOCAGE` if you set the lock.
+> - The trap: closing the emergency account exposes you to being locked out the day the provider goes down; `ADMIN_LOCAL_SECOURS=true` reopens it, then remove the variable and restart.
+
 Before opening the instance to people other than you, choose through which door your administrators come in, keep the emergency account closed without locking yourself out, and set the sign-in lockout behind your reverse proxy or tunnel.
 
 ## The four doors of the administration

@@ -1,5 +1,11 @@
 # Autoriser les webhooks et l'alerte météo
 
+> **En bref**
+>
+> - Vous ouvrez au conteneur les sorties HTTPS dont les webhooks et l'alerte météo ont besoin, et vous réglez leurs variables.
+> - Il vous faut un accès HTTPS sortant, et `INSTANCE_SECRET_KEY` pour les webhooks.
+> - Le piège : dès qu'un webhook existe, l'application refuse de démarrer sans cette clé ou avec une autre ; rangez-la hors de la sauvegarde de la base.
+
 Vous ouvrez au conteneur de l'application les sorties HTTPS dont deux fonctions ont besoin, les webhooks (n8n, Slack, Discord, Matrix, Telegram) et l'alerte météo, et vous réglez leurs variables. Le conteneur a besoin d'un accès **HTTPS sortant** vers ces services ; `docker-compose.prod.yml` n'impose rien, et un pare-feu d'egress peut se limiter aux hôtes des webhooks configurés (`hooks.slack.com`, `discord.com`, `api.telegram.org`, votre n8n…). Ce que la garde anti-SSRF refuse, et pourquoi, est dans [la maîtrise des sorties](securite-appels-sortants.md).
 
 ## Les webhooks

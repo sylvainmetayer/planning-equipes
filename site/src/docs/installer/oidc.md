@@ -1,5 +1,11 @@
 # Brancher votre annuaire d'entreprise (OIDC)
 
+> **En bref**
+>
+> - Vous branchez votre annuaire d'entreprise (Keycloak, Zitadel, ADFS 2016 ou plus récent, tout fournisseur OpenID Connect) pour que vos organisateurs s'y connectent.
+> - Il vous faut déclarer un client confidentiel (code d'autorisation avec PKCE) et ses deux adresses exactes, puis renseigner les variables ; c'est facultatif.
+> - Le piège : le compte est lié au couple émetteur + sujet ; si l'URL de l'émetteur change, plus personne ne peut se connecter, administrateurs compris.
+
 Pour que vos organisateurs se connectent avec leur compte d'entreprise et le second facteur de votre fournisseur d'identité (Keycloak, Zitadel, ADFS 2016 ou plus récent, tout fournisseur OpenID Connect), déclarez l'application chez lui, renseignez quelques variables, puis créez les comptes. C'est facultatif : sans configuration, le compte `admin` de la configuration ouvre l'administration.
 
 ## Ce que fait le fournisseur, ce que fait l'application

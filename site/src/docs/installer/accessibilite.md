@@ -1,5 +1,11 @@
 # Publier votre déclaration d'accessibilité
 
+> **En bref**
+>
+> - Vous publiez la déclaration d'accessibilité de votre instance à `/declaration-accessibilite`, depuis les quatre clés de `LEGAL_ACCESSIBILITE`.
+> - Il vous faut savoir si votre organisation est soumise à l'obligation (article 47 de la loi n° 2005-102), jusqu'où l'instance a été auditée et quand.
+> - À retenir : l'obligation pèse sur l'organisation qui déploie l'application, pas sur le projet ; ce qui n'est pas renseigné s'affiche « non renseigné ».
+
 Si votre organisation est soumise à l'obligation d'accessibilité numérique, renseignez les quatre clés de `LEGAL_ACCESSIBILITE` : l'application publie alors sa déclaration à `/declaration-accessibilite`, liée depuis le pied de page, le tiroir et le menu légal de l'espace animateur.
 
 ## Renseigner la déclaration

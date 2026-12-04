@@ -1,5 +1,11 @@
 # Passer de la 4.x à la 5.0
 
+> **En bref**
+>
+> - Vous passez de la 4.x à la 5.0, qui retire les anciens noms que la 4.x gardait pour vous et resserre le contrat de l'API.
+> - Il vous faut passer d'abord par la dernière 4.x, dont le journal de démarrage liste ce que la 5.0 ne lira plus, et faire une sauvegarde.
+> - Le piège : une base migrée en 5.0 ne redescend pas sous une image 4.x ; une instance encore en 3.x passe d'abord en 4.x.
+
 Vous exploitez une instance en 4.x et vous voulez passer à la 5.0. La 5.0 n'ajoute pas de rupture nouvelle : elle retire ce que la 4.x gardait pour vous laisser le temps de passer aux nouveaux noms, et resserre le contrat de l'API. Cette page dit, retrait par retrait, ce que vous avez à faire.
 
 ## Avant de monter
