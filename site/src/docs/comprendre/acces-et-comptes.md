@@ -1,5 +1,11 @@
 # Comptes, rôles et accès
 
+> **En bref**
+>
+> - Comment un compte, ses droits et son rôle se déduisent, ce que chacun des quatre rôles (`admin`, `organisateur`, `responsable_stand`, `rh`) ouvre, et ce qui empêche qu'une route s'ouvre à un rôle par oubli.
+> - À lire avant d'ajouter une route ou un droit : le rôle ne vient jamais du jeton, `CompteIdentityAugmentor` relit le compte en base à chaque requête.
+> - Invariant : rien ne se supprime (un compte se désactive, un droit se retire) et il reste toujours un administrateur actif.
+
 Plusieurs personnes administrent une même instance, et l'historique doit dire laquelle a fait quoi. Vous saurez comment un compte, ses droits et son rôle se déduisent, ce que chacun des quatre rôles ouvre, et par quels tests le dépôt interdit qu'une nouvelle route s'ouvre à un rôle sans que quelqu'un l'ait décidé.
 
 Le côté exploitant (brancher un annuaire, créer des comptes locaux) est dans [Brancher votre annuaire](../installer/oidc.md) et [Choisir et protéger la connexion](../installer/securite-acces-administration.md#les-quatre-portes-de-ladministration). Le côté organisateur est dans [Gérer les comptes et les droits](../regles/comptes-et-droits.md). Les en-têtes, les codes de statut et les routes d'authentification sont décrits dans [les conventions de l'API](api-conventions.md).

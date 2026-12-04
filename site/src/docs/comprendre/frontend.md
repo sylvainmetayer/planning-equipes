@@ -1,5 +1,11 @@
 # Le frontend Angular
 
+> **En bref**
+>
+> - Comment l'interface Angular est construite, servie par le même Quarkus et amorcée par `main.ts`, quelles règles de structure ses écrans suivent et quels pièges coûtent cher : le poll qui double le flux d'événements, le clavier, le thème, Leaflet.
+> - À lire avant d'ajouter un écran, un raccourci ou une couleur : une question un écran, un seul écouteur clavier global, toutes les couleurs dans `styles/tokens.css`.
+> - Piège : après un redéploiement, un chunk disparu répond `200` avec l'`index.html` courant et non `404`, cherchez *failed to fetch dynamically imported module* dans la console.
+
 L'interface est une application Angular servie par le même Quarkus que l'API. Vous saurez comment elle est construite et amorcée, quelles règles de structure les écrans suivent, et quelques pièges qui coûtent cher quand on les redécouvre : le poll qui double le flux d'événements, le clavier, le thème, Leaflet.
 
 ## Un seul déploiement

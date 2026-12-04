@@ -3,6 +3,12 @@ twin: comprendre/tests-de-scenarios
 ---
 # Testing the solver: scenarios, bench, direct engine and mutation
 
+> **In short**
+>
+> - Where the test scenarios live and which ones run by default, how to measure a solve or a rule variant before committing it, how the two engines are kept in agreement and how mutation exercises the constraint tests.
+> - Read it before touching the solver, a scenario or a rule: every scenario lives flat in `src/main/resources/scenarios/`, and a `scenario-lent` test must be named in a `-Dtest` list of `scenario-tests.yml`.
+> - Invariant: `HandSearchCoverageStructuralTest` and `HandSearchDifferentialTest` fail by name on a rule the two engines score differently, and a surviving mutant is killed by a test case, never by lowering the mutation threshold.
+
 You will know where the test scenarios live and which ones run in the default suite, how to measure a solve or a rule variant before committing it, how the two engines are kept in agreement, and how mutation puts the constraint tests to the test.
 
 ## Where the scenarios live

@@ -3,6 +3,12 @@ twin: comprendre/frontend
 ---
 # The Angular frontend
 
+> **In short**
+>
+> - How the Angular interface is built, served by the same Quarkus and bootstrapped by `main.ts`, which structure rules its screens follow and which traps are costly: the poll that doubles the event stream, the keyboard, the theme, Leaflet.
+> - Read it before adding a screen, a shortcut or a colour: one question one screen, a single global keyboard listener, every colour in `styles/tokens.css`.
+> - Trap: after a redeploy a vanished chunk answers `200` with the current `index.html` rather than `404`, so look for *failed to fetch dynamically imported module* in the console.
+
 The interface is an Angular application served by the same Quarkus as the API. You will know how it is built and bootstrapped, which structural rules the screens follow, and a few pitfalls that cost a lot when rediscovered: the poll that doubles the event stream, the keyboard, the theme, Leaflet.
 
 ## A single deployment

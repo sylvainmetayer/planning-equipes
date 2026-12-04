@@ -1,5 +1,11 @@
 # Conventions du dépôt
 
+> **En bref**
+>
+> - Qui décide du formatage (un outil, pas la relecture), comment un diagramme PlantUML entre dans une page et reste fidèle au code, comment se tiennent les feuilles de style et où vivent la vitrine et les sources de cette documentation.
+> - À lire avant votre première branche : plusieurs branches modifient les mêmes fichiers (empreintes de migration, contrat JSON, catalogue anglais), découpés ou fusionnés en union de lignes pour ne pas entrer en conflit.
+> - Piège : personne ne réserve de numéro de migration, la branche prend le suivant de `main` et le coordinateur la renumérote juste avant la fusion.
+
 Vous saurez qui décide du formatage, quelle langue s'écrit où, comment un diagramme PlantUML entre dans une page et reste fidèle au code, comment se tiennent les feuilles de style, comment plusieurs branches modifient les mêmes fichiers sans conflit, et où vivent la vitrine et les sources de cette documentation.
 
 ## Le formatage est décidé par un outil

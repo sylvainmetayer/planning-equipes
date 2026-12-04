@@ -1,5 +1,11 @@
 # La pile et le découpage du code
 
+> **En bref**
+>
+> - Un seul service Quarkus embarque Timefold, sert l'interface Angular compilée et parle à PostgreSQL ; chaque sous-paquet de `dev.sylvain.planning` répond à une question.
+> - À lire en premier pour savoir où vit chaque capacité et comment l'image et la base se comportent au démarrage.
+> - Règle de couche : un outil MCP délègue aux services, jamais à une ressource ; une migration déjà appliquée ne se modifie jamais.
+
 Planning Équipes tient dans un seul service : un Quarkus (Java 25) qui embarque le solveur Timefold dans la même JVM, sert l'interface Angular déjà compilée et parle à une base PostgreSQL. Vous saurez ici de quoi la pile est faite, comment le code est découpé, où se cache chaque capacité, et comment l'image et la base se comportent au démarrage.
 
 Aucun micro-service, aucun serveur Node en production. Le modèle (postes, créneaux, animateurs) est supposé connu ; sinon, commencez par [le modèle des données](modele-des-donnees.md).

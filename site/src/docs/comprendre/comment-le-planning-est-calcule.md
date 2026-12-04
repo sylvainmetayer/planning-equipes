@@ -1,5 +1,11 @@
 # Du problème au plan : le solveur et ses deux moteurs
 
+> **En bref**
+>
+> - Le parcours de tout calcul de planning de bout en bout, qui cherche le plan et qui le contrôle, où il peut tourner (ici ou sur un worker) et pourquoi le diagnostic ne passe plus par `analyze()`.
+> - À lire avant de toucher au solveur, à la file ou à une règle : le moteur direct cherche le plan, Timefold le re-note, et un score différent fait échouer le calcul.
+> - Invariant : jamais de repli, ni vers une autre recherche ni vers un calcul local après un échec distant, et un arrêt du serveur n'écrase le plan que si le plan partiel le bat strictement.
+
 Chaque calcul de planning suit le même parcours, quelle que soit la façon de le lancer, et deux moteurs peuvent y chercher le plan, l'un arbitrant l'autre. Vous saurez ce que fait un calcul de bout en bout, qui cherche le plan et qui le contrôle, où il peut tourner, et pourquoi le diagnostic d'un plan ne passe plus par l'API réservée de Timefold.
 
 Le déroulé côté utilisateur est dans [Calculer le planning](../regles/calculer-planning.md), le réglage de l'exploitant dans [le calcul du planning](../installer/calcul-du-planning.md), les routes dans [lancer, suivre et arrêter un calcul](api-calcul.md).

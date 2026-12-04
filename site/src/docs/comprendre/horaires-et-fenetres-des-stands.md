@@ -1,5 +1,11 @@
 # Horaires, consignes et fenêtres effectives
 
+> **En bref**
+>
+> - Comment les horaires d'un stand deviennent des fenêtres d'ouverture, comment une consigne d'édition les referme sans rien détruire, pourquoi le passé ne se réécrit plus et ce que porte une place quand son créneau n'est ouvert que par morceaux.
+> - À lire avant de toucher à `PlageStand`, `HoraireStandResolver` ou à une consigne : un stand ne porte qu'une liste de plages datées, un seul mode par jour, et toute lecture passe par `StandService.resolve`.
+> - Invariant : lever une consigne retire exactement les plages qu'elle a écrites, et une résolution reprend les places des créneaux commencés du plan enregistré et les épingle, sans jamais les reprocher.
+
 Vous savez comment les horaires d'un stand deviennent des fenêtres d'ouverture, comment une consigne d'édition les referme sans rien détruire, pourquoi le passé ne se réécrit plus, et ce que porte une place quand son créneau n'est ouvert que par morceaux.
 
 ## Trois états par jour pour un stand

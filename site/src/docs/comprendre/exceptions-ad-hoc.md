@@ -1,5 +1,11 @@
 # Les exceptions ad hoc et leurs contradictions
 
+> **En bref**
+>
+> - Les trois types d'exception ad hoc (`INCOMPATIBILITE` dure, `AFFINITE` et `ARRIVEE_GROUPEE` souples), l'origine covoiturage d'une arrivée groupée et les combinaisons refusées à la saisie.
+> - À lire avant de toucher à `ContrainteAdHoc` : l'affectation forcée et l'indisponibilité forcée de la 3.x n'existent plus depuis la 4.0, un verrou et un jour indisponible les remplacent.
+> - Invariant : l'incompatibilité reste dure, ne la rétrogradez jamais ; une contradiction certaine est refusée à l'écriture, y compris par l'import d'un scénario.
+
 Vous savez ce que sont les trois types d'exceptions ad hoc, ce que sont devenues l'affectation forcée et l'indisponibilité forcée de la 3.x, comment une demande de covoiturage devient une exception, et quelles combinaisons l'application refuse à la saisie.
 
 ## Ce qu'est une exception ad hoc

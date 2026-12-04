@@ -3,6 +3,12 @@ twin: comprendre/doser-et-desactiver-les-regles
 ---
 # Weight and disable rules
 
+> **In short**
+>
+> - How a rule is switched off or weighted (switch, weight, mandatory or preference level), what the confirmation guarantees, which action the screen proposes when a rule is in breach, and how to read a floor.
+> - Read it before exposing a setting or disabling a rule: the screen says what each rule is set to, and the catalogue carries levers (`Lever`), not sentences.
+> - Trap: a rule whose stream is not wrapped by `ConstraintToggleSupport.actif` shows a switch with no effect, and disabling a legal rule can yield an illegal plan with a hard score of zero.
+
 You will know how a rule is switched off or weighted, what the confirmation dialog guarantees and what it does not, how the screen says what a rule is set to and which action to offer when it is in breach, and how to read a floor, the kind of rule that penalises everything for lack of data.
 
 ## The screen says what the rule is set to

@@ -3,6 +3,12 @@ twin: comprendre/tests
 ---
 # Running the tests and reading a failing structural test
 
+> **In short**
+>
+> - Which test family to run depending on what you change, how to loop quickly without a container with `./mvnw test -Punit`, what each failing structural test guarantees and how to replay the end-to-end tests locally.
+> - Read it before pushing: the container-free profile is the working loop, never the proof, CI plays the whole suite and that is the run you must have seen green.
+> - Trap: a structural test usually prints the line to write, but the decision to add an exception belongs to the reviewer, and Playwright specs are never pointed anywhere but a disposable stack.
+
 You will know which test family to run depending on what you change, how to loop quickly without a container, what each structural test guarantees when it fails, and how to replay the end-to-end tests locally. Large scenarios, the bench, the direct engine and solver mutation are in [solver and scenario tests](tests-de-scenarios.md).
 
 ## The test families

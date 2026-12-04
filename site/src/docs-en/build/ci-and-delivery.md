@@ -3,6 +3,12 @@ twin: comprendre/ci-et-livraison
 ---
 # Continuous integration and delivery
 
+> **In short**
+>
+> - What each workflow in `.github/workflows/` checks, why a push triggers only some of them, how actions are locked and how the image is built, signed and published.
+> - Read it before adding a workflow, a `uses:` or a test that reads a documentation file: the `paths` filter of `tests.yml` must list whatever a test rereads.
+> - Trap: `:latest` is set only when the pushed tag is the most recent of the repository, and the `actions.lock` file is never edited by hand.
+
 You will know what each workflow in `.github/workflows/` checks and why a push triggers only some of them, how actions are locked, and how the image is built, signed and published. Dependency updates and the licence inventory have [their own page](renovate-et-dependances.md).
 
 All workflows run on GitHub runners (`ubuntu-latest`). The guard that stops a fork's PR from triggering these workflows stays in place: it was there because of the Docker socket of the former self-hosted runner, and lifting it is part of opening the repository to external contributions.

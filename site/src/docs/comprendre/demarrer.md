@@ -1,5 +1,11 @@
 # Lancer l'application en local et respecter les conventions des écrans
 
+> **En bref**
+>
+> - Installer la chaîne d'outils, lancer le backend et le frontend avec rechargement à chaud, puis ajouter ou modifier un texte d'écran sans casser la traduction ni l'accessibilité.
+> - À lire avant votre première modification : en dev, un F5 ou un lien profond sur `:8080` renvoie 404 (ouvrez `:4200`), et les mails partent réellement vers `localhost:1025`.
+> - Règle : toute nouvelle chaîne a son id et sa traduction anglaise dans `messages.en.json`, vérifiées par `npm run i18n-check`, et `$localize` ne s'appelle jamais au niveau d'un module.
+
 Vous saurez installer la chaîne d'outils, lancer le backend et le frontend avec rechargement à chaud, éviter les pièges de l'environnement de développement, puis ajouter ou modifier un texte d'écran sans casser la traduction ni l'accessibilité.
 
 ## Installer l'environnement

@@ -3,6 +3,12 @@ twin: comprendre/parametres-legaux-et-qualite
 ---
 # Shifts, legal settings, meals and quality
 
+> **In short**
+>
+> - What a shift is and what the grid check covers, which parameters set the law (`ParametresLegaux`) and which set comfort (`ParametresQualite`), how a due break is computed and deducted from effective work.
+> - Read it before changing a threshold or reading a scenario: everything is stored per edition, the server overwrites the value a caller sends, and a scenario file pins its own values.
+> - Trap: the feasibility analysis does not see the demand peak when every stand hands over at the same moment, the reliable signal is the actual hard score, not `feasible` alone.
+
 You will know what a shift is and what the grid checks about it, which settings are set by law and which by comfort, how a due break is calculated and deducted from effective work, and how a scenario file pins its own values.
 
 ## A grid is made of shifts

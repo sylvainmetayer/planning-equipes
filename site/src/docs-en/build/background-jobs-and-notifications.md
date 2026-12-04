@@ -3,6 +3,12 @@ twin: comprendre/taches-de-fond-et-notifications
 ---
 # Scheduled jobs, mails, webhooks, action journal
 
+> **In short**
+>
+> - What leaves the application without anyone clicking and what traces what each person does: the four scheduled jobs, the two mail failure policies, the templates, the webhooks, the weather alert, the backup and the action journal.
+> - Read it before adding a send, a route or a job: each must guarantee it does not write twice, not to the wrong edition, and that it appears in the action catalogue.
+> - Invariant: the idempotence of the nightly sends is claimed by `INSERT … ON CONFLICT DO NOTHING`, never checked by a read, and `MailService` propagates its failures while the notification dispatcher swallows them.
+
 What leaves the application without anyone clicking, and what records what everyone does: the four scheduled jobs, the two failure policies of mails, the templates, the webhooks, the weather alert, the backup and the action journal. For each one you will know what guarantees that it does not write twice, does not write to the wrong edition, or is not forgotten when a route is added.
 
 ## The four `@Scheduled` jobs

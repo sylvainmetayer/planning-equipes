@@ -3,6 +3,12 @@ twin: comprendre/exceptions-ad-hoc
 ---
 # Ad hoc exceptions and their contradictions
 
+> **In short**
+>
+> - The three ad hoc exception types (hard `INCOMPATIBILITE`, soft `AFFINITE` and `ARRIVEE_GROUPEE`), how a carpool request becomes a grouped arrival, and the combinations refused on entry.
+> - Read it before touching `ContrainteAdHoc`: the forced assignment and forced unavailability of 3.x are gone since 4.0, replaced by a lock and a day off.
+> - Invariant: the incompatibility stays hard, never demote it; a certain contradiction is refused on write, including by a scenario import.
+
 You will know what the three types of ad hoc exception are, what the 3.x forced assignment and forced unavailability became, how a carpool request becomes an exception, and which combinations the application refuses on entry.
 
 ## What an ad hoc exception is

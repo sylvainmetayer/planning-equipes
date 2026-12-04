@@ -1,5 +1,11 @@
 # Doser et désactiver les règles
 
+> **En bref**
+>
+> - Comment une règle s'éteint ou se pondère (interrupteur, poids, niveau obligatoire ou préférence), ce que la confirmation garantit, quel geste l'écran propose quand elle est en défaut, et comment lire un plancher.
+> - À lire avant d'exposer un réglage ou de désactiver une règle : l'écran dit à quoi chaque règle est réglée, et le catalogue porte les leviers (`Lever`), pas des phrases.
+> - Piège : une règle dont le flux n'est pas enrobé par `ConstraintToggleSupport.actif` affiche un interrupteur sans effet, et désactiver une règle légale peut donner un plan illégal avec un score dur à zéro.
+
 Vous savez comment une règle s'éteint ou se pondère, ce que la modale de confirmation garantit et ne garantit pas, comment l'écran dit à quoi une règle est réglée et quel geste proposer quand elle est en défaut, et comment lire un plancher, cette règle qui pénalise tout faute de donnée.
 
 ## L'écran dit à quoi la règle est réglée

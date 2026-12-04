@@ -1,5 +1,11 @@
 # Ajouter une règle
 
+> **En bref**
+>
+> - Écrire une règle du solveur de bout en bout : sa méthode de contrainte, son entrée au catalogue, sa seconde écriture dans le moteur direct, ses tests et les listes que d'autres tests tiennent à jour.
+> - À lire avant d'ajouter ou de modifier une règle : elle existe deux fois, dans les flux de contraintes et dans `solver/handsearch`, et doit être notée à l'identique.
+> - Piège : sans `ConstraintToggleSupport.actif(...)` autour du flux final, l'interrupteur de la règle n'a aucun effet ; la règle n'est terminée que quand tous les tests passent.
+
 Vous savez écrire une nouvelle règle du solveur de bout en bout : sa méthode de contrainte, son entrée au catalogue, sa seconde écriture dans le moteur direct, ses tests, et les listes que d'autres tests tiennent à jour. Une règle n'est terminée que lorsque tous ces tests passent.
 
 Une règle existe **deux fois** : dans les flux de contraintes de Timefold, qui la définissent, et dans le moteur direct de `solver/handsearch`, qui doit la noter à l'identique ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md)). Changer ce qu'une règle compte, son niveau ou les faits qu'elle lit revient à changer les deux. Le pourquoi des niveaux est dans [Les règles du solveur et leur catalogue](pourquoi-ces-regles.md).

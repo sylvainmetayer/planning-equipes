@@ -1,5 +1,11 @@
 # Vacations, paramètres légaux, repas et qualité
 
+> **En bref**
+>
+> - Ce qu'est une vacation et ce que contrôle la grille, quels paramètres règlent la loi (`ParametresLegaux`) et lesquels règlent le confort (`ParametresQualite`), comment une pause due est calculée et déduite du travail effectif.
+> - À lire avant de modifier un seuil ou de lire un scénario : tout est stocké par édition, le serveur écrase la valeur envoyée par un appelant, et un fichier de scénario épingle ses propres valeurs.
+> - Piège : l'analyse de faisabilité ne voit pas le pic de demande quand tous les stands relèvent au même instant, le signal fiable est le score dur réel, pas `feasible` seul.
+
 Vous savez ce qu'est une vacation et ce que la grille contrôle à son sujet, quels paramètres règlent la loi et lesquels règlent le confort, comment une pause due est calculée et déduite du travail effectif, et comment un fichier de scénario épingle ses propres valeurs.
 
 ## Une grille est faite de vacations

@@ -3,6 +3,12 @@ twin: comprendre/conventions-du-depot
 ---
 # Repository conventions
 
+> **In short**
+>
+> - Who decides formatting (a tool, not review), how a PlantUML diagram enters a page and stays faithful to the code, how the stylesheets are organised and where the showcase and the sources of this documentation live.
+> - Read it before your first branch: several branches edit the same files (migration fingerprints, JSON contract, English catalogue), which are split or merged as a union of lines so they do not conflict.
+> - Trap: nobody reserves a migration number, a branch takes the next one above `main` and the coordinator renumbers it right before merging.
+
 You will know who decides formatting, which language is written where, how a PlantUML diagram enters a page and stays faithful to the code, how the stylesheets are kept, how several branches change the same files without a conflict, and where the showcase site and the sources of this documentation live.
 
 ## Formatting is decided by a tool
