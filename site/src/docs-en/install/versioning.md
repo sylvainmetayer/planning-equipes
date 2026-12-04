@@ -30,11 +30,11 @@ Other non-major operational breaks (a setting whose scale changes, a value to co
 
 ## How long a line is fixed
 
-Only the current line is fixed: today `5.x`, on `main`. **No earlier version receives a fix, not even a security one**: the answer is "move up". The project is run by one person, with no maintenance commitment for now; [the mechanism of a maintenance branch](publier-une-version.md#3-patcher-une-version-antérieure) exists, it is promised to nobody.
+Only the current line is fixed: today `6.x`, on `main`. **No earlier version receives a fix, not even a security one**: the answer is "move up". The project is run by one person, with no maintenance commitment for now; [the mechanism of a maintenance branch](publier-une-version.md#3-patcher-une-version-antérieure) exists, it is promised to nobody.
 
 ## What the release expects for a major
 
-Between two tags, `release.yml` reads the commit subjects: a `!` after the type (`feat(scenario)!: …`) asks for a MAJOR bump, a `feat` at least a MINOR. The check fails if the number placed is **lower** than what the subjects ask for (a `4.0.1` on commits with `!`, a `3.5.1` that would contain a `feat`). It does not refuse the opposite, but it is the `!` that files the change under "⚠️ Attention" in the notes and in the *What's new* screen, and lets 4.0.0 be proposed: every break PR therefore carries a `!` in its subject, and its paragraph in the migration guide of its major ([4.0](passer-a-la-4-0.md), [5.0](passer-a-la-5-0.md)).
+Between two tags, `release.yml` reads the commit subjects: a `!` after the type (`feat(scenario)!: …`) asks for a MAJOR bump, a `feat` at least a MINOR. The check fails if the number placed is **lower** than what the subjects ask for (a `4.0.1` on commits with `!`, a `3.5.1` that would contain a `feat`). It does not refuse the opposite, but it is the `!` that files the change under "⚠️ Attention" in the notes and in the *What's new* screen, and lets 4.0.0 be proposed: every break PR therefore carries a `!` in its subject, and its paragraph in the migration guide of its major ([4.0](passer-a-la-4-0.md), [5.0](passer-a-la-5-0.md), [6.0](passer-a-la-6-0.md)).
 
 ## Pre-releases (release candidates)
 
