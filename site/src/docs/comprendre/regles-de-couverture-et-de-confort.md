@@ -1,5 +1,11 @@
 # Règles de couverture et de confort
 
+> **En bref**
+>
+> - Ce que lisent et ce que coûtent les règles qui ne viennent pas du Code du travail : polyvalents, quotas par typologie, temps de trajet, covoiturage, seuils de qualité et stabilité d'un plan publié.
+> - À lire avant de modifier l'une de ces règles ou de comprendre un score medium qui ne descend pas à zéro pendant l'événement.
+> - Invariant : une place passée compte dans chaque règle mais n'est jamais reprochée, car le solveur ne peut pas réparer l'histoire.
+
 Vous savez ce que lisent et ce que coûtent les règles qui ne viennent pas du Code du travail : polyvalents, quotas par typologie, temps de trajet, covoiturage, seuils de qualité, stabilité d'un plan déjà publié, et la manière dont toutes traitent un passé déjà vécu.
 
 ## Typologie polyvalente et réserve de polyvalents

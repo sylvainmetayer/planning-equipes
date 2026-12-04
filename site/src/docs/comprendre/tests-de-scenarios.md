@@ -1,5 +1,11 @@
 # Tester le solveur : scénarios, banc, moteur direct et mutation
 
+> **En bref**
+>
+> - Où vivent les scénarios de test et lesquels tournent par défaut, comment mesurer une résolution ou une variante de règles avant de la committer, comment les deux moteurs sont tenus d'accord et comment la mutation éprouve les tests de contraintes.
+> - À lire avant de toucher au solveur, à un scénario ou à une règle : tout scénario vit à plat dans `src/main/resources/scenarios/`, et un test `scenario-lent` doit être nommé dans une liste `-Dtest` de `scenario-tests.yml`.
+> - Invariant : `HandSearchCoverageStructuralTest` et `HandSearchDifferentialTest` échouent par son nom sur une règle que les deux moteurs ne scorent pas pareil, et un mutant survivant se tue par un cas de test, jamais en baissant le seuil de mutation.
+
 Vous saurez où vivent les scénarios de test et lesquels tournent dans la suite par défaut, comment mesurer une résolution ou une variante de règles avant de la committer, comment les deux moteurs sont tenus d'accord et comment la mutation éprouve les tests de contraintes.
 
 ## Où vivent les scénarios

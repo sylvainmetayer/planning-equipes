@@ -1,5 +1,11 @@
 # Une édition, une partition des données
 
+> **En bref**
+>
+> - Aucune requête ne lit ni n'écrit l'édition d'une autre : le prédicat `edition_id` est posé par `JdbcEditionScope` et vérifié par un test qui lit tout le SQL du backend.
+> - À lire avant d'ajouter une table, une requête ou un travail de fond : hors requête, `EditionContext` lève une exception, il faut nommer l'édition par `executeIn`.
+> - Au plus une édition est active, et elle seule publie, envoie des courriels et ouvre l'espace animateur.
+
 Aucune requête ne peut lire ou écrire l'édition d'une autre, et ce n'est pas une affaire de discipline : le prédicat d'édition est posé par un assistant unique et vérifié par un test qui lit tout le SQL du backend. Vous saurez comment l'édition d'une requête est résolue, comment une écriture traverse le code jusqu'au commit, comment on compare des versions de deux éditions sans jamais les mélanger, et ce que change le fait qu'une seule soit active.
 
 Les choix de départ, et ce qui les a fait évoluer, sont dans [l'ADR 0001](repo:docs/decisions/0001-cloisonnement-par-edition.md).

@@ -4,6 +4,12 @@ twin: comprendre/regles-legales-et-pauses
 
 # Legal rules, breaks and meals
 
+> **In short**
+>
+> - Why the break, the meal cut and their deductions are written the way they are, what they cost, what the solver deliberately does not do and which legal framework applies.
+> - Read it before changing a break or meal rule or reading a hard score tied to a single-seat stand: a due break is taken as a gap or as a relief by a colleague on the same stand, otherwise it is a hard breach with no weight to lower.
+> - Invariant: the break is deducted from effective work everywhere (`EffectiveWork` is the one place for the computation), but the opening span stays the quantity behind pay premiums; the meal cut is an organisation rule, not labour law.
+
 You know why the break, the meal break and their deductions are written as they are, what they cost, what the solver deliberately does not do, and which legal framework applies. Weekly rest, consecutive days and rest after a late closing are in [Rest and consecutive days](repos-et-jours-d-affilee.md); the organiser-side framework in [the Labour Code and schedules](/code-du-travail/) and [minor staff members](/animateurs-mineurs/).
 
 ## Break length

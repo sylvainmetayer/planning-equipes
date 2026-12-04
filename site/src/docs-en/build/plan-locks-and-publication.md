@@ -3,6 +3,12 @@ twin: comprendre/plan-verrous-et-publication
 ---
 # Locks, freeze, replanning, swaps and the published plan
 
+> **In short**
+>
+> - What the solver keeps or reopens when a solve is rerun on an existing plan, what sets a lock apart from the edition phase and from an ad hoc exception, how a swap is applied and why the staff space reads the published plan.
+> - Read it before touching locks, replanning or publication: the working plan (`poste_affectation`) and the published plan (`version_plan`) are two different things, and the space shows only the second.
+> - Invariants: an unassigned seat is never frozen, nothing is applied without explicit administrator validation, and a publication writes only to the people whose schedule changed.
+
 You will know what the solver keeps or reopens when you rerun a solve on an existing plan, what distinguishes a lock from the phase of the edition and from an ad hoc exception, how a swap of staff members is applied, and why the staff espace reads a different plan from the one the administration works on.
 
 ## A lock freezes seats

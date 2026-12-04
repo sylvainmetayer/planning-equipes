@@ -1,5 +1,11 @@
 # Règles légales, pauses et repas
 
+> **En bref**
+>
+> - Pourquoi la pause, la coupure repas et leurs déductions sont écrites comme elles le sont, ce qu'elles coûtent, ce que le solveur ne fait volontairement pas et quel cadre juridique s'applique.
+> - À lire avant de modifier une règle de pause ou de repas ou de lire un score dur lié à un stand mono-place : une pause due se prend par un trou ou par un relais du même stand, sinon c'est un écart dur sans poids à baisser.
+> - Invariant : la pause est déduite du travail effectif partout (`EffectiveWork` est l'unique endroit du calcul), mais l'amplitude reste la grandeur des primes de paie ; la coupure repas est une règle d'organisation, pas du Code du travail.
+
 Vous savez pourquoi la pause, la coupure repas et leurs déductions sont écrites comme elles le sont, ce qu'elles coûtent, ce que le solveur ne fait volontairement pas, et quel cadre juridique s'applique. Les repos hebdomadaires, les jours d'affilée et le repos après une fermeture tardive sont dans [Repos et jours d'affilée](repos-et-jours-d-affilee.md) ; le cadre côté organisateur dans [le Code du travail et les plannings](/code-du-travail/) et [les animateurs mineurs](/animateurs-mineurs/).
 
 ## La durée des pauses

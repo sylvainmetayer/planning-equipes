@@ -3,6 +3,12 @@ twin: comprendre/modele-des-donnees
 ---
 # The data model and its invariants
 
+> **In short**
+>
+> - The objects that carry the planning problem, what the application derives instead of storing, and how a seat to fill is represented: one `PosteAffectation` per seat, never one per stand × timeslot.
+> - Read it before adding a feature: minor or adult status is derived from `dateNaissance` at the timeslot's date, and an edition's bounds run from its first to its last timeslot.
+> - Trap: `forEach(...)` excludes unassigned seats, only `forEachIncludingUnassigned(...)` sees them.
+
 You know which objects carry the scheduling problem, what the application derives instead of storing, how a seat to fill is represented, and which rules of the model must not be bypassed when you add a feature.
 
 The schedule is a *shift rostering* problem in Timefold's sense: staff to place on seats, under constraints, with a three-level score (`HardMediumSoftScore`). The classes and their fields can be read in [`domain/`](repo:src/main/java/dev/sylvain/planning/domain). This page carries what the code does not say. On the organiser side, [the thread of an edition](../regles/fil-d-une-edition.md) presents the same objects.

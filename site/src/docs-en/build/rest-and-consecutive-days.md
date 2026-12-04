@@ -4,6 +4,12 @@ twin: comprendre/repos-et-jours-d-affilee
 
 # Rest and consecutive days
 
+> **In short**
+>
+> - How the solver reads a rest spanning two weeks, why two full weeks back to back are forbidden and what a late closing followed by an early opening costs.
+> - Read it before touching the rest or consecutive-day rules: `maxJoursConsecutifsTravailles` is an organiser's preference that an edition can make mandatory, and its default threshold is eight days.
+> - Trap: a weight does not make attainable what arithmetic forbids, a threshold that is too tight (six days on the winter grid) is closed by the grid or the headcount, not by the solver.
+
 You know how the solver reads a rest straddling two weeks, why two full weeks in a row are forbidden, why the consecutive-days ceiling is a preference an edition can make mandatory and is set to eight days, and what a late closing followed by an early opening costs. The articles cited are the Labour Code's; breaks and the meal break are in [Legal rules, breaks and meals](regles-legales-et-pauses.md), minors' rests also in [the questions on minor staff members](/animateurs-mineurs/).
 
 ## The week boundary

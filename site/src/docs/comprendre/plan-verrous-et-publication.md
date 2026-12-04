@@ -1,5 +1,11 @@
 # Verrous, gel, replanification, échanges et plan publié
 
+> **En bref**
+>
+> - Ce que le solveur garde ou rouvre quand on relance un calcul sur un plan existant, ce qui distingue un verrou de la phase de l'édition et d'une exception ad hoc, comment un échange s'applique et pourquoi l'espace animateur lit le plan publié.
+> - À lire avant de toucher aux verrous, à la replanification ou à la publication : le planning de travail (`poste_affectation`) et le planning publié (`version_plan`) sont deux choses, et l'espace n'affiche que le second.
+> - Invariants : une place non pourvue n'est jamais figée, rien n'est appliqué sans validation explicite de l'administration, et une publication n'écrit qu'aux personnes dont l'emploi du temps a changé.
+
 Vous savez ce que le solveur garde ou rouvre quand on relance un calcul sur un plan existant, ce qui distingue un verrou de la phase de l'édition et d'une exception ad hoc, comment un échange d'animateurs s'applique, et pourquoi l'espace animateur lit un autre plan que celui que l'administration manipule.
 
 ## Le verrou fige des sièges

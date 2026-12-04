@@ -1,5 +1,11 @@
 # Tâches planifiées, mails, webhooks, journal des actions
 
+> **En bref**
+>
+> - Ce qui part de l'application sans qu'une personne clique et ce qui trace ce que chacun fait : les quatre tâches planifiées, les deux politiques d'échec des mails, les gabarits, les webhooks, l'alerte météo, la sauvegarde et le journal des actions.
+> - À lire avant d'ajouter un envoi, une route ou une tâche : chacun doit garantir qu'il n'écrit pas deux fois, pas dans la mauvaise édition, et qu'il figure au catalogue des actions.
+> - Invariant : l'idempotence des envois de nuit est réservée par `INSERT … ON CONFLICT DO NOTHING`, jamais vérifiée par une lecture, et `MailService` propage ses échecs quand le répartiteur d'avis les avale.
+
 Ce qui part de l'application sans qu'une personne clique, et ce qui trace ce que chacun fait : les quatre tâches planifiées, les deux politiques d'échec des mails, les gabarits, les webhooks, l'alerte météo, la sauvegarde et le journal des actions. Vous saurez pour chacun ce qui garantit qu'il n'écrit pas deux fois, n'écrit pas à la mauvaise édition, ou ne s'oublie pas en ajoutant une route.
 
 ## Les quatre tâches `@Scheduled`

@@ -3,6 +3,12 @@ twin: comprendre/cloisonnement-par-edition
 ---
 # One edition, one partition of the data
 
+> **In short**
+>
+> - No request reads or writes another edition: the `edition_id` predicate is set by `JdbcEditionScope` and checked by a test that reads all of the backend's SQL.
+> - Read it before adding a table, a query or a background job: outside a request `EditionContext` throws, so the edition must be named through `executeIn`.
+> - At most one edition is active, and it alone publishes, mails staff members and opens the staff space.
+
 No request can read or write another edition, and this is not a matter of discipline: the edition predicate is set by a single helper and checked by a test that reads all the backend's SQL. You will know how a request's edition is resolved, how a write travels through the code up to the commit, how versions of two editions are compared without ever being mixed, and what changes when only one is active.
 
 The initial choices, and what made them evolve, are in [ADR 0001](repo:docs/decisions/0001-cloisonnement-par-edition.md).

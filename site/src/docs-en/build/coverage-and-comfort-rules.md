@@ -3,6 +3,12 @@ twin: comprendre/regles-de-couverture-et-de-confort
 ---
 # Coverage and comfort rules
 
+> **In short**
+>
+> - What the rules that do not come from labour law read and what they cost: polyvalent staff, quotas per game category, travel time, carpooling, quality thresholds and the stability of a published plan.
+> - Read it before changing one of these rules or when trying to understand a medium score that does not return to zero during the event.
+> - Invariant: a past seat counts in every rule but is never blamed, because the solver cannot repair history.
+
 You will know what the rules that do not come from the Labour Code read and what they cost: all-rounders, quotas per game category, travel time, carpooling, quality thresholds, stability of an already published plan, and how all of them treat a past that has already been lived.
 
 ## All-rounder game category and all-rounder reserve

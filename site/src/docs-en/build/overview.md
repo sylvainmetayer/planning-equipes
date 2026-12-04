@@ -3,6 +3,12 @@ twin: comprendre/vue-d-ensemble
 ---
 # The stack and how the code is split
 
+> **In short**
+>
+> - A single Quarkus service embeds Timefold, serves the compiled Angular interface and talks to PostgreSQL; each subpackage of `dev.sylvain.planning` answers one question.
+> - Read it first to know where each capability lives and how the image and the database behave at startup.
+> - Layer rule: an MCP tool delegates to services, never to a resource; a migration that has been applied is never edited.
+
 Planning Équipes is a single service: one Quarkus application (Java 25) that embeds the Timefold solver in the same JVM, serves the already-compiled Angular interface and talks to a PostgreSQL database. This page covers what the stack is made of, how the code is split, where each capability lives, and how the image and the database behave at startup.
 
 No microservice, no Node server in production. The model (seats, timeslots, staff members) is assumed to be known; if not, start with [the data model](modele-des-donnees.md).

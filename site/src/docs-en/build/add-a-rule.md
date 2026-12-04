@@ -4,6 +4,12 @@ twin: comprendre/ajouter-une-regle
 
 # Adding a rule
 
+> **In short**
+>
+> - Writing a solver rule end to end: its constraint method, its catalogue entry, its second writing in the direct engine, its tests and the lists that other tests keep up to date.
+> - Read it before adding or changing a rule: it exists twice, in the constraint streams and in `solver/handsearch`, and must be scored identically.
+> - Trap: without `ConstraintToggleSupport.actif(...)` around the final stream the rule's switch has no effect; a rule is done only when all the tests pass.
+
 You will know how to write a new solver rule from end to end: its constraint method, its catalogue entry, its second writing in the direct engine, its tests, and the lists that other tests keep up to date. A rule is finished only when all these tests pass.
 
 A rule exists **twice**: in Timefold's constraint streams, which define it, and in the direct engine of `solver/handsearch`, which must score it identically ([ADR 0087](repo:docs/decisions/0087-un-second-moteur-de-recherche-arbitre-par-timefold.md)). Changing what a rule counts, its level or the facts it reads means changing both. The reason for the levels is in [The solver's rules and their catalogue](pourquoi-ces-regles.md).

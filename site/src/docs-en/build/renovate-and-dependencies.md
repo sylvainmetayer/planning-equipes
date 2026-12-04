@@ -3,6 +3,12 @@ twin: comprendre/renovate-et-dependances
 ---
 # Dependencies: Renovate and licences
 
+> **In short**
+>
+> - How dependency updates arrive as PRs through Renovate, which derived files three catch-up workflows recompute in its place, and how the licence inventory is kept.
+> - Read it to review or unblock a Renovate PR, or when `docs/licences-tierces.md` is stale: that file is generated, never hand-written.
+> - Trap: a push made with `GITHUB_TOKEN` triggers no workflow, so each catch-up job re-runs Tests and Security itself.
+
 You will know how dependency updates arrive as PRs, which derived files the catch-up workflows recompute in place of Renovate, and how the inventory of licences that the image redistributes is kept.
 
 ## Renovate

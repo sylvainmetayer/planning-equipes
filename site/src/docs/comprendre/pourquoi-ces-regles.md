@@ -1,5 +1,11 @@
 # Les règles du solveur et leur catalogue
 
+> **En bref**
+>
+> - Où lire la liste des règles du solveur (`ConstraintCatalog`, servi par `GET /api/constraints`), comment elles se rangent sur les trois niveaux dur, medium et soft, et pourquoi l'écran dit « écart » quand le code dit `violation`.
+> - À lire avant de reclasser ou d'ajouter une règle : le nom d'une règle est son adresse (`/regles?regle=…`), et les exclusions d'éligibilité pèsent un forfait de 10 000 points durs par écart.
+> - Invariant : ne reclassez jamais une règle dure en medium ou soft sans validation explicite, surtout dans le cadre légal des mineurs, et ne « corrigez » pas `violation` en `écart` dans le code.
+
 Vous savez où lire la liste des {{ regles.total }} règles, comment elles se rangent par niveau, pourquoi l'écran et le code n'emploient pas le même mot pour un écart, et ce que deux champs de la fiche ne pilotent pas. Le tableau en fin de page est la liste complète, tenue à jour par un test.
 
 Un planning est valide quand aucune règle dure n'est violée, et bon quand les règles de qualité sont peu pénalisées. Les règles se rangent sur les trois niveaux du `HardMediumSoftScore` de Timefold : **dur** (bloquant), **medium** (fortement pénalisé, signalé à l'organisateur) et **soft** (préférence qui départage deux plannings valides). Chaque règle est écrite deux fois : dans les flux de contraintes de Timefold, qui la définissent, et dans le moteur direct (`solver/handsearch`), qui doit la noter à l'identique ([comment le planning est calculé](comment-le-planning-est-calcule.md), [ajouter une règle](ajouter-une-regle.md)).

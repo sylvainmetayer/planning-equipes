@@ -3,6 +3,12 @@ twin: comprendre/horaires-et-fenetres-des-stands
 ---
 # Hours, consignes and effective windows
 
+> **In short**
+>
+> - How a stand's hours become opening windows, how an edition consigne closes them again without destroying anything, why the past is no longer rewritten and what a seat carries when its timeslot is open only in pieces.
+> - Read it before touching `PlageStand`, `HoraireStandResolver` or a consigne: a stand carries only a list of dated plages, one mode per day, and every read goes through `StandService.resolve`.
+> - Invariant: lifting a consigne removes exactly the plages it wrote, and a solve takes the seats of timeslots already started from the saved plan and pins them, without ever blaming them.
+
 You will know how a stand's hours become opening windows, how an edition's consigne (an official order, such as an arrêté, relayed to the whole event) closes them again without destroying anything, why the past is no longer rewritten, and what a seat carries when its timeslot is open only in pieces.
 
 ## Three states per day for a stand

@@ -1,5 +1,11 @@
 # Le modèle des données et ses invariants
 
+> **En bref**
+>
+> - Les objets qui portent le problème de planning, ce que l'application dérive au lieu de stocker, et comment une place à pourvoir est représentée : un `PosteAffectation` par place, jamais un par couple stand × créneau.
+> - À lire avant d'ajouter une fonction : le statut mineur ou majeur se dérive de `dateNaissance` à la date du créneau, et les bornes d'une édition du premier au dernier créneau.
+> - Piège : `forEach(...)` exclut les postes non pourvus, seul `forEachIncludingUnassigned(...)` les voit.
+
 Vous savez quels objets portent le problème de planning, ce que l'application dérive au lieu de le stocker, comment une place à pourvoir est représentée, et quelles règles du modèle ne se contournent pas quand vous ajoutez une fonction.
 
 Le planning est un problème de *shift rostering* au sens de Timefold : des animateurs à placer sur des postes, sous contraintes, avec un score à trois niveaux (`HardMediumSoftScore`). Les classes et leurs champs se lisent dans [`domain/`](repo:src/main/java/dev/sylvain/planning/domain). Cette page porte ce que le code ne dit pas. Côté organisateur, [le fil d'une édition](../regles/fil-d-une-edition.md) présente les mêmes objets.

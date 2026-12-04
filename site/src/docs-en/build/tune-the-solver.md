@@ -3,6 +3,12 @@ twin: comprendre/regler-le-solveur
 ---
 # Tune the solver
 
+> **In short**
+>
+> - Which properties bound a solve, what each `solverConfig.xml` setting buys and what it costs, and how to write a rule without slowing the search.
+> - Read it before touching `solverConfig.xml`, the budget or a constraint stream: it applies to the Timefold engine, which defines the rules and scores again every plan of the direct engine.
+> - Trap: early stopping on a plateau only triggers when the plan is feasible, so with too short a budget the solver returns a plan with unfilled seats and raises no error.
+
 You will know which properties bound a solve, what each `solverConfig.xml` setting buys and what it costs, and how to write a rule without slowing down the search. What follows holds for the Timefold engine, the one of `solverConfig.xml` and the *constraint streams*, which defines the rules and re-scores any plan returned by the direct engine (see [how the schedule is calculated](comment-le-planning-est-calcule.md)). The measurements that settled each setting, and the leads set aside, are gathered in [the project's memory](repo:docs/memoire-du-projet.md).
 
 ## The properties that bound a solve

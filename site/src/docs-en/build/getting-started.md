@@ -3,6 +3,12 @@ twin: comprendre/demarrer
 ---
 # Running the application locally and following the screen conventions
 
+> **In short**
+>
+> - Installing the toolchain, running the backend and frontend with hot reload, then adding or changing a screen text without breaking translation or accessibility.
+> - Read it before your first change: in dev, an F5 or a deep link on `:8080` returns 404 (open `:4200`), and mails really go out to `localhost:1025`.
+> - Rule: every new string has its id and its English translation in `messages.en.json`, checked by `npm run i18n-check`, and `$localize` is never called at module level.
+
 You will know how to install the toolchain, start the backend and the frontend with hot reload, avoid the traps of the development environment, then add or change a screen text without breaking the translation or accessibility.
 
 ## Setting up the environment

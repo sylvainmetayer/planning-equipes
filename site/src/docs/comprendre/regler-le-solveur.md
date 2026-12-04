@@ -1,5 +1,11 @@
 # Régler le solveur
 
+> **En bref**
+>
+> - Quelles propriétés bornent un calcul, ce que chaque réglage de `solverConfig.xml` achète et ce qu'il coûte, et comment écrire une règle sans ralentir la recherche.
+> - À lire avant de toucher à `solverConfig.xml`, au budget ou à un flux de contraintes : cela vaut pour le moteur Timefold, qui définit les règles et re-note tout plan du moteur direct.
+> - Piège : l'arrêt sur plateau ne se déclenche que si le plan est faisable, donc à budget trop court le solveur rend un plan avec des places non tenues sans lever d'erreur.
+
 Vous saurez quelles propriétés bornent un calcul, ce que chaque réglage de `solverConfig.xml` achète et ce qu'il coûte, et comment écrire une règle sans ralentir la recherche. Ce qui suit vaut pour le moteur Timefold, celui de `solverConfig.xml` et des *constraint streams*, qui définit les règles et re-score tout plan rendu par le moteur direct (voir [comment le planning est calculé](comment-le-planning-est-calcule.md)). Les mesures qui ont tranché chaque réglage, et les pistes écartées, sont rassemblées dans [la mémoire du projet](repo:docs/memoire-du-projet.md).
 
 ## Les propriétés qui bornent un calcul

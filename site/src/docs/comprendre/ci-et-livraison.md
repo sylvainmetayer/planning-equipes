@@ -1,5 +1,11 @@
 # Intégration continue et livraison
 
+> **En bref**
+>
+> - Ce que chaque workflow de `.github/workflows/` vérifie, pourquoi une poussée n'en déclenche qu'une partie, comment les actions sont verrouillées et comment l'image est construite, signée et publiée.
+> - À lire avant d'ajouter un workflow, un `uses:` ou un test qui lit un fichier de documentation : le filtre `paths` de `tests.yml` doit lister ce qu'un test relit.
+> - Piège : `:latest` n'est posé que si le tag poussé est le plus récent du dépôt, et le verrou `actions.lock` ne s'édite jamais à la main.
+
 Vous saurez ce que chaque workflow de `.github/workflows/` vérifie et pourquoi une poussée n'en déclenche qu'une partie, comment les actions sont verrouillées, comment l'image est construite, signée et publiée. Les mises à jour de dépendances et l'inventaire des licences ont [leur page](renovate-et-dependances.md).
 
 Tous les workflows tournent sur des runners GitHub (`ubuntu-latest`). La garde qui empêche une PR de fork de déclencher ces workflows reste en place : elle tenait au socket Docker de l'ancien runner auto-hébergé, et la lever relève de l'ouverture du dépôt aux contributions externes.

@@ -3,6 +3,12 @@ twin: comprendre/comment-le-planning-est-calcule
 ---
 # From problem to plan: the solver and its two engines
 
+> **In short**
+>
+> - The path of every planning solve from end to end, who searches for the plan and who checks it, where it can run (here or on a worker) and why diagnostics no longer go through `analyze()`.
+> - Read it before touching the solver, the queue or a rule: the direct engine searches for the plan, Timefold scores it again, and a different score fails the solve.
+> - Invariant: never a fallback, neither to another search nor to a local solve after a remote failure, and a server shutdown overwrites the plan only if the partial plan strictly beats it.
+
 Every schedule solve follows the same path, however it is launched, and two engines can search for the plan there, one refereeing the other. You will know what a solve does from end to end, who searches for the plan and who checks it, where it can run, and why the diagnosis of a plan no longer goes through Timefold's reserved API.
 
 The user's walkthrough is in [Solve the schedule](../regles/calculer-planning.md), the operator's settings in [the schedule solve](../installer/calcul-du-planning.md), the routes in [starting, following and stopping a solve](api-calcul.md).

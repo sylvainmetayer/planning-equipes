@@ -1,5 +1,11 @@
 # Repos et jours d'affilée
 
+> **En bref**
+>
+> - Comment le solveur lit un repos à cheval sur deux semaines, pourquoi deux semaines pleines d'affilée sont interdites et ce que coûte une fermeture tardive suivie d'une ouverture matinale.
+> - À lire avant de toucher aux règles de repos ou de jours consécutifs : `maxJoursConsecutifsTravailles` est une préférence de l'organisateur qu'une édition peut rendre obligatoire, et son seuil par défaut est de huit jours.
+> - Piège : le poids ne rend pas atteignable ce que l'arithmétique interdit, un seuil trop serré (six jours sur la grille hivernale) se comble par la grille ou l'effectif, pas par le solveur.
+
 Vous savez comment le solveur lit un repos à cheval sur deux semaines, pourquoi deux semaines pleines d'affilée sont interdites, pourquoi le plafond de jours consécutifs est une préférence qu'une édition peut rendre obligatoire et se règle à huit jours, et ce que coûte une fermeture tardive suivie d'une ouverture matinale. Les articles cités sont ceux du Code du travail ; les pauses et la coupure repas sont dans [Règles légales, pauses et repas](regles-legales-et-pauses.md), les repos des mineurs aussi dans [les questions sur les animateurs mineurs](/animateurs-mineurs/).
 
 ## La frontière de semaine

@@ -3,6 +3,12 @@ twin: comprendre/acces-et-comptes
 ---
 # Accounts, roles and access
 
+> **In short**
+>
+> - How an account, its rights and its role are derived, what each of the four roles (`admin`, `organisateur`, `responsable_stand`, `rh`) opens, and what stops a route from opening to a role by omission.
+> - Read it before adding a route or a right: the role never comes from the token, `CompteIdentityAugmentor` rereads the account from the database on every request.
+> - Invariant: nothing is deleted (an account is deactivated, a right is withdrawn) and one active administrator always remains.
+
 Several people administer the same instance, and the history has to say who did what. You will learn how an account, its rights and its role are derived, what each of the four roles opens, and which tests keep the repository from opening a new route to a role without someone having decided it.
 
 The operator side (plugging in a directory, creating local accounts) is in [Connecting your directory](../installer/oidc.md) and [Choosing and protecting the sign-in](../installer/securite-acces-administration.md#les-quatre-portes-de-ladministration). The organiser side is in [Manage accounts and rights](../regles/comptes-et-droits.md). Headers, status codes and authentication routes are described in [the API conventions](api-conventions.md).

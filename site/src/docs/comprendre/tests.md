@@ -1,5 +1,11 @@
 # Lancer les tests et lire un test structurel qui échoue
 
+> **En bref**
+>
+> - Quelle famille de tests lancer selon ce que vous modifiez, comment boucler vite sans conteneur avec `./mvnw test -Punit`, ce que garantit chaque test structurel qui échoue et comment rejouer les tests de bout en bout en local.
+> - À lire avant de pousser : le profil sans conteneur est la boucle de travail, jamais la preuve, la CI joue la suite entière et c'est elle qu'il faut avoir vue verte.
+> - Piège : un test structurel dit le plus souvent la ligne à écrire, mais la décision d'ajouter une exception revient au relecteur, et les specs Playwright ne se pointent jamais ailleurs que sur une pile jetable.
+
 Vous saurez quelle famille de tests lancer selon ce que vous modifiez, comment boucler vite sans conteneur, ce que chaque test structurel garantit quand il échoue et comment rejouer les tests de bout en bout en local. Les scénarios de grande taille, le banc, le moteur direct et la mutation du solveur sont dans [les tests du solveur et des scénarios](tests-de-scenarios.md).
 
 ## Les familles de tests

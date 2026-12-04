@@ -1,5 +1,11 @@
 # Dépendances : Renovate et licences
 
+> **En bref**
+>
+> - Comment les mises à jour de dépendances arrivent en PR par Renovate, quels fichiers dérivés trois workflows de rattrapage recalculent à sa place, et comment se tient l'inventaire des licences.
+> - À lire pour relire ou débloquer une PR Renovate, ou quand `docs/licences-tierces.md` est périmé : ce fichier est généré, jamais écrit à la main.
+> - Piège : une poussée faite avec `GITHUB_TOKEN` ne déclenche aucun workflow, chaque job de rattrapage relance donc lui-même Tests et Sécurité.
+
 Vous saurez comment les mises à jour de dépendances arrivent en PR, quels fichiers dérivés les workflows de rattrapage recalculent à la place de Renovate, et comment se tient l'inventaire des licences que l'image redistribue.
 
 ## Renovate
