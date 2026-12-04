@@ -4,7 +4,7 @@
 >
 > - Vous savez quel périmètre de routes ouvre chaque rôle : administrateur, organisateur, lecteur, responsable de stand, droit RH.
 > - Il vous faut accorder les droits dans *Paramètres › Comptes*, à des comptes venus de l'annuaire OIDC ou de comptes locaux.
-> - À retenir : le responsable de stand n'a qu'un droit de lecture sur `/api/responsable/*` ; le droit RH porte sur une édition et n'ouvre que `/api/rh/*`.
+> - À retenir : le responsable de stand lit `/api/responsable/*` et n'y écrit qu'un signalement (« il manque quelqu'un ») ; le droit RH porte sur une édition et n'ouvre que `/api/rh/*`.
 
 Chaque rôle (administrateur, organisateur, lecteur, responsable de stand, droit RH) ouvre un périmètre précis de routes. Les droits s'accordent dans Paramètres › Comptes ; les comptes viennent de [l'annuaire OIDC](oidc.md) ou de [comptes locaux](securite-acces-administration.md#les-quatre-portes-de-ladministration).
 

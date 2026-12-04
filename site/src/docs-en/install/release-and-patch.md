@@ -7,8 +7,8 @@ twin: installer/publier-une-version
 > **In short**
 >
 > - You make a release through a GitHub form, with no command, and you fix an earlier line the day a real operator cannot upgrade.
-> - This guide is for whoever publishes the image; to deploy a version, see the upgrade page.
-> - To remember: the version is the git tag `vX.Y.Z` set on `main`, and everything else derives from it; `pom.xml` carries no hard-coded number.
+> - You need conventional commit messages (`feat:`, `fix:`…), from which the release notes are generated, and a `vX.Y.Z` number to choose.
+> - To remember: the version is the git tag `vX.Y.Z`, and everything else derives from it; `pom.xml` carries no hard-coded number.
 
 You build a release (a GitHub form, no command) and, the day a real operator cannot move up a version, you fix an earlier line without losing anything. `main` stays the only development branch, one PR per topic, no `develop`. This guide is for whoever publishes the image; to deploy a version, see [Upgrade to a new version](mettre-a-jour.md), and for what a number promises, [version numbers](versioning.md).
 

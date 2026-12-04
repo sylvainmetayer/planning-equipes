@@ -2,7 +2,7 @@
 
 > **En bref**
 >
-> - Vous passez de la 3.x à la 4.0 : la page dit, changement par changement, ce que la 4.0.0 casse et ce que vous avez à faire.
+> - Vous passez de la 3.x à la 4.0 et vous traitez, changement par changement, ce que la 4.0.0 casse et ce que vous avez à faire.
 > - Il vous faut rester sur la dernière 3.x, lire ses notes de version et faire une sauvegarde.
 > - Le piège : le schéma ne va que vers l'avant ; une base migrée en 4.0 ne redescend pas sous une image 3.x.
 

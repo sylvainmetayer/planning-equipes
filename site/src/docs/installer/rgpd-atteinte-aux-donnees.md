@@ -4,7 +4,7 @@
 >
 > - Vous décidez dès maintenant qui vous appelez et sous quel délai en cas d'atteinte aux données.
 > - Il vous faut une personne nommée et un suppléant, jamais une adresse générique, avec un numéro de téléphone.
-> - À retenir : le sous-traitant ne notifie jamais la CNIL, il alerte le responsable de traitement sans délai injustifié ; ses 72 heures courent à partir du moment où vous l'avez prévenu.
+> - À retenir : le sous-traitant ne notifie jamais la CNIL, il alerte le responsable de traitement sans délai injustifié ; les 72 heures du responsable de traitement courent à partir du moment où vous l'avez prévenu.
 
 Décidez maintenant qui vous appelez et sous quel délai : cela coûte dix minutes, et l'improviser un dimanche de festival coûte la relation.
 

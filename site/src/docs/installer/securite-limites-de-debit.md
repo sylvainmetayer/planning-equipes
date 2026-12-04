@@ -4,7 +4,7 @@
 >
 > - Vous savez quels plafonds l'application pose sur chaque route ouverte à Internet : codes d'accès, déclarations, consultation des collègues, serveur MCP, plus un quota de calcul.
 > - Il vous faut `CONNEXION_PROXYS_FIABLES` renseignée derrière un reverse proxy, pour les compteurs qui comptent par adresse.
-> - À retenir : les compteurs vivent en mémoire, donc une seule instance ; au-delà du plafond, `429` avec `Retry-After`.
+> - À retenir : les compteurs vivent en mémoire, donc une seule instance ; au-delà du plafond, `429` avec `Retry-After` (le quota de calcul répond `409`).
 
 Chaque route ouverte à Internet porte un plafond posé par l'application : codes d'accès, déclarations, consultation des collègues, serveur MCP, plus un quota de calcul à régler si la machine est partagée. Les compteurs vivent en mémoire (une seule instance) ; derrière un reverse proxy, ceux qui comptent par adresse supposent `CONNEXION_PROXYS_FIABLES` renseignée ([le verrou de connexion](securite-acces-administration.md#verrouiller-le-formulaire-de-connexion-de-ladmin), où figure aussi le verrou du formulaire). Celui de l'affichage mural est dans [les jetons publics](securite-jetons-publics.md#débit-cache-et-journaux).
 

@@ -6,7 +6,7 @@ twin: installer/passer-a-la-4-0
 
 > **In short**
 >
-> - You move from 3.x to 4.0: the page says, change by change, what 4.0.0 breaks and what you have to do.
+> - You move from 3.x to 4.0 and handle, change by change, what 4.0.0 breaks and what you have to do.
 > - You need to stay on the last 3.x, read its release notes and make a backup.
 > - The trap: the schema only moves forward; a database migrated to 4.0 does not go back under a 3.x image.
 
