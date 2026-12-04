@@ -133,7 +133,10 @@ function renderer(published, state) {
   md.renderer.rules.paragraph_close = paragraph('/p');
   md.renderer.rules.image = (tokens, i) => {
     const t = tokens[i];
-    const src = t.attrGet('src');
+    // The Markdown of an English page names the French capture, like its twin: it shows the English one when it was shot
+    const named = t.attrGet('src');
+    const english = named.replace(/^\/images\/fr\//, '/images/en/');
+    const src = lang === 'en' && existsSync(`${ROOT}site/src${english}`) ? english : named;
     const alt = escapeHtml(plain(t));
     const size = imageSize(src);
     const dims = size ? ` width="${size[0]}" height="${size[1]}"` : '';
