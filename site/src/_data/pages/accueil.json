@@ -233,8 +233,8 @@
       },
       {
         "titre": "On installe",
-        "vous": "n'avez rien à héberger ni à administrer.",
-        "nous": "installons votre instance, réglons vos règles et importons vos équipes."
+        "vous": "installez l'application chez vous ou chez votre hébergeur.",
+        "nous": "vous guidons, réglons vos règles et importons vos équipes ; un hébergement par nous se discute."
       },
       {
         "titre": "On reste joignable",
@@ -487,8 +487,8 @@
         },
         {
           "titre": "We install",
-          "vous": "have nothing to host or administer.",
-          "nous": "set up your instance, configure your rules and import your teams."
+          "vous": "install the application on your own premises or with your host.",
+          "nous": "guide you, configure your rules and import your teams; hosting by us can be discussed."
         },
         {
           "titre": "We stay within reach",
