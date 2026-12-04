@@ -31,7 +31,7 @@ Second rendu, la **répartition des heures** : un rectangle par stand, d'autant 
 
 ![Le planning par personne](/images/fr/personne.webp "La semaine de chaque animateur, heures et soirées comprises")
 
-Une ligne par animateur, une colonne par journée (comme dans la vue Stand). Chaque case montre les stands tenus sous leurs heures, colorée selon que la personne travaille, se repose ou était indisponible ; une soirée et une affectation posée sur une journée indisponible y sont marquées. Une case ouvre le panneau du siège ; le nom mène à la fiche et à son radar. Une **frise** dessine une barre par personne, ce qui tient un événement d'un mois sur un écran. Ce que chacun a reçu sur tout l'événement (heures, équité, paie) se lit dans *Diagnostic*, onglet *Charge* ([Comprendre un planning qui coince](comprendre-un-planning.md)).
+Une ligne par animateur, une colonne par journée (comme dans la vue Stand). Chaque case montre les stands tenus sous leurs heures, colorée selon que la personne travaille, se repose ou était indisponible ; une soirée et une affectation posée sur une journée indisponible y sont marquées. Une case ouvre le panneau du siège ; le nom mène à la fiche et à son radar. Une **frise** dessine une barre par personne, ce qui tient un événement d'un mois sur un écran. Ce que chacun a reçu sur tout l'événement (heures, équité, paie) se lit dans *Diagnostic*, onglet *Charge* ([Lire la charge et les pauses](lire-la-charge-et-les-pauses.md)).
 
 ## Carte
 

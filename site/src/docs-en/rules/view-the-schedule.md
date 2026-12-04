@@ -34,7 +34,7 @@ A second rendering, the **hours breakdown**: one rectangle per stand, the larger
 
 ![The schedule by person](/images/fr/personne.webp "Each staff member's week, hours and evenings included")
 
-One row per staff member, one column per day (as in the Stand view). Each cell shows the stands held under their hours, coloured according to whether the person works, rests or was unavailable; an evening and an assignment placed on an unavailable day are marked there. A cell opens the seat panel; the name leads to the fiche and its radar. A **timeline** draws one bar per person, which fits a month-long event on one screen. What each person received over the whole event (hours, fairness, payroll) is read in *Diagnostic*, *Workload* tab ([Understand a stuck schedule](comprendre-un-planning.md)).
+One row per staff member, one column per day (as in the Stand view). Each cell shows the stands held under their hours, coloured according to whether the person works, rests or was unavailable; an evening and an assignment placed on an unavailable day are marked there. A cell opens the seat panel; the name leads to the fiche and its radar. A **timeline** draws one bar per person, which fits a month-long event on one screen. What each person received over the whole event (hours, fairness, payroll) is read in *Diagnostic*, *Workload* tab ([Read the workload and the breaks](lire-la-charge-et-les-pauses.md)).
 
 ## Map
 

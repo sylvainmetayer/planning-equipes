@@ -46,6 +46,10 @@ const guides = {
     guide(
       $localize`:@@aide.ecran.guide.animateurs:https://planning.sylvain.dev/docs/regles/animateurs-et-competences/`,
     ),
+  charge: () =>
+    guide(
+      $localize`:@@aide.ecran.guide.charge:https://planning.sylvain.dev/docs/regles/lire-la-charge-et-les-pauses/`,
+    ),
   collecter: () =>
     guide(
       $localize`:@@aide.ecran.guide.collecter:https://planning.sylvain.dev/docs/regles/collecter-disponibilites/`,
@@ -351,7 +355,7 @@ export function buildScreenSections(): HelpSection[] {
       '/diagnostic',
       { onglet: 'charge' },
       [],
-      'comprendre',
+      'charge',
       $localize`:@@aide.ecran.charge.title:Charge`,
       $localize`:@@aide.ecran.charge.repond:Ce que chacun travaille : heures, soirées, week-ends et jours fériés, et l'équilibre entre les personnes.`,
       $localize`:@@aide.ecran.charge.geste:Triez par heures ou par équité pour repérer les écarts, et exportez en CSV pour la paie.`,
@@ -361,7 +365,7 @@ export function buildScreenSections(): HelpSection[] {
       '/diagnostic',
       { onglet: 'repas-pauses' },
       [],
-      'comprendre',
+      'charge',
       $localize`:@@aide.ecran.repas-pauses.title:Repas et pauses`,
       $localize`:@@aide.ecran.repas-pauses.repond:Si chacun a ses pauses et ses repas : coupures, relais et enchaînements.`,
       $localize`:@@aide.ecran.repas-pauses.geste:Repérez les personnes sans pause ou sans repas, puis retouchez leur journée depuis le Planning.`,
