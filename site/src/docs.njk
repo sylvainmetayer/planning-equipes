@@ -12,10 +12,10 @@ eleventyComputed:
   altLang: "{{ p.altLang }}"
   altUrl: "{{ p.altUrl }}"
   canonical: "{{ p.url }}"
-  title: "{{ p.title }}"
-  description: "{{ p.description }}"
-  ogTitle: "{{ p.h1 }}"
-  ogAlt: "{{ copy[p.lang].accueil.ogTitre }}"
+  title: "{{ p.title | safe }}"
+  description: "{{ p.description | safe }}"
+  ogTitle: "{{ p.h1 | safe }}"
+  ogAlt: "{{ copy[p.lang].accueil.ogTitre | safe }}"
 ---
 {% set c = copy[lang].docs %}
 {% set docsBase = '/en/docs/' if lang == 'en' else '/docs/' %}

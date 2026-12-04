@@ -7,12 +7,12 @@ key: introuvable
 noindex: true
 eleventyComputed:
   altLang: "en"
-  title: "{{ copy.fr.commun.introuvable.titre }}, Planning Équipes"
-  description: "{{ copy.fr.commun.introuvable.description }}"
+  title: "{{ copy.fr.commun.introuvable.titre | safe }}, Planning Équipes"
+  description: "{{ copy.fr.commun.introuvable.description | safe }}"
 ---
 {% for l in ['fr', 'en'] %}{% set n = copy[l].commun.introuvable %}
 <section class="container lost" lang="{{ l }}">
-  <h1>{{ n.h1 }}</h1>
+  {% if loop.first %}<h1>{{ n.h1 }}</h1>{% else %}<p class="lost__title">{{ n.h1 }}</p>{% endif %}
   <p class="lead">{{ n.texte }}</p>
   <p class="acts"><a class="btn btn--primary" href="{{ urls[l].accueil }}">{{ n.retour }}</a></p>
 </section>
