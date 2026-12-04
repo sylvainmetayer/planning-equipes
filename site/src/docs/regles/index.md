@@ -23,6 +23,7 @@ docs:
   - suivre-le-jour-j
   - enchainer-les-editions
   - comptes-et-droits
+  - rapport-de-conformite
   - outils-de-l-organisateur
 ---
 # Les règles du jeu
@@ -61,6 +62,7 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 - Un absent à remplacer, une TV pour la salle de contrôle : [Suivre le jour J](suivre-le-jour-j.md).
 - Je prépare l'année suivante : [Enchaîner les éditions](enchainer-les-editions.md).
 - Je donne accès à un responsable de stand ou aux ressources humaines, je relis l'historique : [Gérer les comptes et les droits](comptes-et-droits.md).
+- Je vérifie le respect des règles légales avant l'inspection du travail : [Lire le rapport de conformité](rapport-de-conformite.md).
 - Webhooks, assistant IA, sauvegarde, aide, raccourcis, pages légales : [Les outils de l'organisateur](outils-de-l-organisateur.md).
 
 Vous installez ou administrez l'application ? Voir [Installer chez vous](../installer/index.md). Vous voulez savoir comment elle est faite ? Voir [Comprendre comment c'est fait](../comprendre/index.md).
