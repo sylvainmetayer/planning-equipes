@@ -31,7 +31,7 @@ Le reste, replié par défaut (« Réglages avancés ») : l'affectation, les aj
 
 ## Les seuils, dans Paramètres
 
-*Paramètres* range les réglages de l'édition en quatre onglets : *Notifications* (rappels et relances automatiques), *Légal*, *Organisation* et *Calcul*, les trois derniers derrière « Réglages avancés ». *Légal* et *Organisation* listent, sur un seul formulaire, tous les seuils que les règles lisent (plafonds hebdomadaires, pause, coupure repas, jours d'affilée, trajets, services tardifs) ; chaque ligne de *Règles du planning* y renvoie, et rien ne s'écrit avant « Enregistrer ». *Calcul* affiche la durée du calcul et l'arrêt faute de progrès, réglés pour toute l'instance ([Calculer le planning](calculer-planning.md#régler-la-durée-du-calcul)), et porte l'e-mail de fin de calcul, le début de la soirée (la seule soirée de l'application) et la typologie polyvalente.
+Les réglages que lisent les règles sont dans trois onglets de *Paramètres*, derrière « Réglages avancés » : *Légal*, *Organisation* et *Calcul*. *Légal* et *Organisation* listent, sur un seul formulaire, tous les seuils que les règles lisent (plafonds hebdomadaires, pause, coupure repas, jours d'affilée, trajets, services tardifs) ; chaque ligne de *Règles du planning* y renvoie, et rien ne s'écrit avant « Enregistrer ». *Calcul* affiche la durée du calcul et l'arrêt faute de progrès, réglés pour toute l'instance ([Calculer le planning](calculer-planning.md#régler-la-durée-du-calcul)), et porte l'e-mail de fin de calcul, le début de la soirée (la seule soirée de l'application) et la typologie polyvalente.
 
 ## Quand une règle ne peut pas s'améliorer : le plancher
 

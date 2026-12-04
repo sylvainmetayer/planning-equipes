@@ -39,3 +39,9 @@ Activation is refused while a solve runs on either edition. A counter, in the to
 ## Delete an edition
 
 On the edition's row, "Delete" asks you to type the edition's name to confirm. An incorrect name erases nothing.
+
+## Find the indicators of each solve
+
+The *Edition measures* screen (*Administer* menu) keeps one row per finished solve, every edition together, newest first. Each row gives the date (*When*), the *Edition*, and the *Result* in sentences: the verdict of the solve, whether the mandatory rules hold, and how many seats are filled out of the total. Every finished solve adds one.
+
+A row outlives the edition it describes: deleting the edition does not erase it, and you can find there what its solves had given. To remove a row, use its "Delete this measure" button: the screen asks for confirmation, and the measurement is then lost for good.
