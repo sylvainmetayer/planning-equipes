@@ -13,7 +13,7 @@ You open the swap fair: staff propose their own swaps in self-service, the colle
 
 ## Open the fair
 
-The fair opens on a dated period, like the availability collection; both open and close from Settings, *Edition* tab, and the *Swaps* and *Availability* screens keep a status line.
+The fair opens on a dated period, like the availability collection; both open and close from Settings, *Edition* tab, and the *Swaps* and *Availability* screens keep a status line. All the settings of this tab are gathered in [Set up the edition](regler-l-edition.md).
 
 ![The timeslot swap screen](/images/fr/docs/echanges.webp "The swap fair seen from the administration")
 

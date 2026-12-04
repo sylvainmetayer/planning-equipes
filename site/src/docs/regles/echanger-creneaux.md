@@ -10,7 +10,7 @@ Vous ouvrez la foire au planning : les animateurs proposent eux-mêmes leurs éc
 
 ## Ouvrir la foire
 
-La foire s'ouvre sur une période datée, comme la collecte des disponibilités ; les deux s'ouvrent et se ferment depuis Paramètres, onglet *Édition*, et les écrans *Échanges* et *Disponibilités* en gardent une ligne d'état.
+La foire s'ouvre sur une période datée, comme la collecte des disponibilités ; les deux s'ouvrent et se ferment depuis Paramètres, onglet *Édition*, et les écrans *Échanges* et *Disponibilités* en gardent une ligne d'état. Tous les réglages de cet onglet sont réunis dans [Régler l'édition](regler-l-edition.md).
 
 ![L'écran des échanges de créneaux](/images/fr/docs/echanges.webp "La foire au planning vue de l'administration")
 

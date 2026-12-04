@@ -65,7 +65,7 @@ There is only one chaser per person and per publication, whether the night or yo
 
 ### The automatic night reminders
 
-The evening before, everyone receives the list of their seats for the next day; the silent ones are chased once, unless you already did it by hand; swap requests that sleep are brought up to the organisation. Nothing goes out from an edition that did not explicitly ask for it, and nobody receives the same message twice.
+The evening before, everyone receives the list of their seats for the next day; the silent ones are chased once, unless you already did it by hand; swap requests that sleep are brought up to the organisation. Nothing goes out from an edition that did not explicitly ask for it, and nobody receives the same message twice. Their times and delays are set in [Set up the edition](regler-l-edition.md).
 
 ## Send the documents
 

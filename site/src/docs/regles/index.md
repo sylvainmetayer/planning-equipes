@@ -24,6 +24,7 @@ docs:
   - echanger-creneaux
   - suivre-le-jour-j
   - enchainer-les-editions
+  - regler-l-edition
   - comptes-et-droits
   - rapport-de-conformite
   - outils-de-l-organisateur
@@ -65,6 +66,7 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 
 - Un absent à remplacer, une TV pour la salle de contrôle : [Suivre le jour J](suivre-le-jour-j.md).
 - Je prépare l'année suivante : [Enchaîner les éditions](enchainer-les-editions.md).
+- Je règle les périodes ouvertes aux animateurs, l'alerte météo et les rappels : [Régler l'édition](regler-l-edition.md).
 - Je donne accès à un responsable de stand ou aux ressources humaines, je relis l'historique : [Gérer les comptes et les droits](comptes-et-droits.md).
 - Je vérifie le respect des règles légales avant l'inspection du travail : [Lire le rapport de conformité](rapport-de-conformite.md).
 - Webhooks, assistant IA, sauvegarde, aide, raccourcis, pages légales : [Les outils de l'organisateur](outils-de-l-organisateur.md).

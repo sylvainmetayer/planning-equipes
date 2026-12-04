@@ -13,7 +13,7 @@ You open a period during which each staff member declares their own unavailable 
 
 ## Open the collection
 
-1. Open Settings, *Edition* tab, and set the collection period (it opens and closes from this tab; the Availability page keeps a status line).
+1. Open Settings, *Edition* tab, and set the collection period (it opens and closes from this tab; the Availability page keeps a status line). The settings of this tab are gathered in [Set up the edition](regler-l-edition.md).
 2. Tick, if you wish, the **invitation** box: it sends everyone the link to their espace when it opens. Tick it on the first round, leave it out when you reopen the period after a correction.
 3. If you want an automatic reminder, switch on the **chaser** (off by default): three days before the end, each invited staff member who has declared nothing receives an e-mail recalling the deadline with the link to their espace, once per person and per end date. Nothing goes out from a closed collection or one with no end date, nor from an edition that is not active.
 

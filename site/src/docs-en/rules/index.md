@@ -25,6 +25,7 @@ docs:
   - swap-timeslots
   - follow-the-event-day
   - chain-editions
+  - configure-the-edition
   - accounts-and-rights
   - compliance-report
   - organiser-toolkit
@@ -66,6 +67,7 @@ If you are new to Planning Équipes, tour the example of the guides in [ten minu
 
 - An absentee to replace, a TV for the control room: [Follow the event day](suivre-le-jour-j.md).
 - I prepare next year: [Chain editions](enchainer-les-editions.md).
+- I set the periods open to staff, the weather alert and the reminders: [Set up the edition](regler-l-edition.md).
 - I give access to a stand manager or to human resources, I read the history: [Manage accounts and rights](comptes-et-droits.md).
 - I check that the legal rules are respected before the labour inspectorate: [Read the compliance report](rapport-de-conformite.md).
 - Webhooks, AI assistant, backup, help, shortcuts, legal pages: [The organiser's toolkit](outils-de-l-organisateur.md).
