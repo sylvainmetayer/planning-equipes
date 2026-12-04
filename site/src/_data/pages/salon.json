@@ -22,6 +22,14 @@
       "texte": "Salariés, bénévoles, étudiants, mineurs : le calcul ne distingue pas les statuts, il applique à chacun le droit de son âge réel et ses compétences. Chacun déclare ses jours d'indisponibilité depuis son téléphone. La page [organiser son équipe](/organiser-son-equipe/) détaille l'import du tableur. Les règles propres aux jeunes sont dans [les questions sur les animateurs mineurs](/animateurs-mineurs/)."
     },
     {
+      "h2": "Combien de personnes prévoir ?",
+      "texte": "Le besoin se calcule avant de recruter. Saisissez les stands, leurs horaires et leurs effectifs : l'écran *Diagnostic* donne le minimum de personnes qui tiennent tous les postes, et les compétences à chercher en priorité. Rien n'est à saisir côté animateurs pour cela, et vous pouvez essayer un « et si » (un stand fermé un jour, un poste de moins) sans rien enregistrer. Voir [savoir combien de personnes recruter](/docs/regles/dimensionner-l-equipe/)."
+    },
+    {
+      "h2": "Quand une autorité ferme des stands",
+      "texte": "Une canicule, une alerte ou un arrêté ferme une tranche horaire ? La **consigne** la pose sur les dates concernées pour tous les stands, propose ceux qui perdent des heures et les fenêtres de compensation, avec un aperçu chiffré avant d'appliquer. Vous relancez ensuite le calcul ; à la publication, les animateurs lisent « horaires modifiés » avec le motif. Pas à pas : [appliquer une consigne de l'autorité](/docs/regles/appliquer-une-consigne/)."
+    },
+    {
       "h2": "La salle de contrôle",
       "texte": "L'écran *Aujourd'hui* gère les absents et propose des remplaçants. L'**affichage mural** tourne sur une télé : stands ouverts regroupés par lieu, créneau en cours et suivant, places vides depuis ce matin, pause sans relais dans l'heure. Le mode d'emploi est dans [suivre le jour J](/docs/regles/suivre-le-jour-j/)."
     },
@@ -70,6 +78,14 @@
       {
         "h2": "A mixed team",
         "texte": "Paid staff, volunteers, students, under-18s: the calculation does not tell statuses apart, it applies to each person the law of their real age and their skills. Everyone declares their days off from their phone. The page [organising your team](/en/organising-your-team/) details the spreadsheet import. The rules specific to young people are in [the questions on under-18 staff](/en/under-18-staff/)."
+      },
+      {
+        "h2": "How many people to plan for?",
+        "texte": "The need is worked out before you recruit. Enter the stands, their hours and their headcounts: the *Diagnostic* screen gives the minimum number of people who hold every post, and the skills to look for first. Nothing has to be entered on the staff side for this, and you can try a \"what if\" (a stand closed for a day, one post fewer) without saving anything. See [knowing how many people to recruit](/en/docs/rules/size-the-team/)."
+      },
+      {
+        "h2": "When an authority shuts stands",
+        "texte": "A heatwave, an alert or an order shuts a time band? The **consigne**, the application's word for such an order, lays it on the dates concerned for every stand, proposes the stands that lose hours and the compensation windows, with a preview with figures before applying. You then run the calculation again; once published, the staff read \"changed hours\" with the reason. Step by step: [applying an authority's order](/en/docs/rules/apply-a-consigne/)."
       },
       {
         "h2": "The control room",
