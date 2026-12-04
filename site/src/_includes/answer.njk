@@ -131,7 +131,7 @@
   <section class="sec sec--close" aria-labelledby="cta-t">
     <div class="container close">
       <h2 id="cta-t">{{ c.cta | typo(lang) }}</h2>
-      <p class="acts"><a class="btn btn--primary" href="{{ mail }}">{{ c.bouton }}</a></p>
+      <p class="acts"><a class="btn btn--primary" href="{{ mail }}">{{ c.bouton }}</a>{% if key in ['festival', 'salon', 'sport', 'services', 'tableur', 'faq'] %} <a class="btn" href="{{ urls[lang].demo }}">{{ copy[lang].commun.nav.demo }}</a>{% endif %}</p>
     </div>
   </section>
   {% endif %}
