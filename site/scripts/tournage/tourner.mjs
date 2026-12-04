@@ -251,7 +251,7 @@ async function ecransDocs(browser, etat, lang) {
   // Les comptes d'abord : l'écran Comptes les liste. Le responsable tient les deux premiers stands du scénario
   const stands = await (await etat.api.get('/api/stands', { headers: etat.h })).json();
   // Un compte ne se supprime pas : la seconde langue crée les siens
-  const suffixe = lang === 'fr' ? '' : `.${lang}`;
+  const suffixe = lang === LANGS[0] ? '' : `.${lang}`;
   const responsable = await compteAvecDroit(etat, `responsable${suffixe}@example.org`, 'Camille Responsable', {
     role: 'RESPONSABLE_STAND', editionId: etat.edition, standIds: stands.slice(0, 2).map((s) => s.id),
   });
@@ -260,8 +260,9 @@ async function ecransDocs(browser, etat, lang) {
   const ctx = await contexte(browser, etat, lang, BUREAU);
   const page = await ctx.newPage();
   for (const [nom, chemin, avant] of ECRANS_DOCS) {
-    // shortcut: un compte ne se supprime pas, la seconde langue listerait ceux de la première ; la page anglaise garde la capture française des comptes, à reprendre le jour où chaque langue a sa pile
-    if (nom === 'comptes' && lang !== 'fr') continue;
+    // Un compte ne se supprime pas : la seconde langue d'un même tournage listerait ceux de la première.
+    // L'écran Comptes d'une langue se tourne donc seul, sur une pile neuve : LANGS=en ONLY=docs
+    if (nom === 'comptes' && lang !== LANGS[0]) continue;
     // Un écran qui échoue est dit et sauté : le tournage coûte plus cher que la reprise d'un seul plan
     try {
       await ouvrir(page, typeof chemin === 'function' ? await chemin(etat) : chemin);
