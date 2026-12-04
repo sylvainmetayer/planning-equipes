@@ -3,6 +3,7 @@
 #
 #   site/scripts/tournage/tourner.sh [dossier]      # par défaut site/src : images/, videos/ et exemples/ (les PDF) y sont réécrits
 #   ONLY=docs site/scripts/tournage/tourner.sh      # seulement les écrans de la documentation : images/fr/docs/<nom>.webp
+#   ONLY=espace site/scripts/tournage/tourner.sh    # un seul morceau (ecrans, calcul, jourj, espace, pdf), encodé seul
 #   APP_IMAGE=ghcr.io/sylvainmetayer/planning-equipes:v2.1.0 site/scripts/tournage/tourner.sh
 #
 # Demande docker (et `docker compose`), ffmpeg et ImageMagick avec WebP. Playwright tourne dans son image
@@ -51,19 +52,26 @@ if [[ "${ONLY:-}" == docs ]]; then
   exit 0
 fi
 
-echo "== PDF d'exemple"
-mkdir -p "$sortie/exemples"
-cp "$brut/exemples/planning-global.pdf" "$brut/exemples/planning-animateur.pdf" "$brut/exemples/planning-animateur-feuille.pdf" "$sortie/exemples/"
+# ONLY=<morceau> ne rejoue que lui : seul ce qu'il a produit est encodé
+veut() { [[ -z "${ONLY:-}" || "$ONLY" == "$1" ]]; }
+
+if veut pdf; then
+  echo "== PDF d'exemple"
+  mkdir -p "$sortie/exemples"
+  cp "$brut/exemples/planning-global.pdf" "$brut/exemples/planning-animateur.pdf" "$brut/exemples/planning-animateur-feuille.pdf" "$sortie/exemples/"
+fi
 
 echo "== Encodage"
 webp=(-quality 80 -define webp:method=6)
 for lang in fr en; do
   mkdir -p "$sortie/images/$lang/vignettes" "$sortie/videos/$lang"
   for ecran in accueil planning rail personne stand regles diagnostic diffuser mural; do
+    veut ecrans || break
     magick "$brut/$lang/$ecran.png" "${webp[@]}" "$sortie/images/$lang/$ecran.webp"
     magick "$brut/$lang/$ecran.png" -resize 800x -quality 72 -define webp:method=6 "$sortie/images/$lang/vignettes/$ecran.webp"
   done
   for film in calcul jourj espace; do
+    veut "$film" || continue
     source_video="$brut/$lang/film-$film.webm"
     marques="$brut/$lang/film-$film.marks"
     # Le début montre le chargement de l'application, puis le menu qui se referme : il est coupé
