@@ -69,7 +69,7 @@
       {
         "id": "apres-22h",
         "q": "Can a 16-year-old work after 10 pm?",
-        "a": "No. No shift between 22:00 and 06:00 from 16 to 18 and from 20:00 before 16 (article L3163-2; night is defined in article L3163-1). The solver refuses such a shift and cites the article."
+        "a": "No. No shift between 22:00 and 06:00 from 16 to 18 and from 20:00 before 16 (article L3163-2; night is defined in article L3163-1). The calculation refuses such a shift and cites the article."
       },
       {
         "id": "heures",

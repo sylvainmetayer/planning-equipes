@@ -1,7 +1,7 @@
 {
   "slug": "mentions-legales",
   "titre": "Mentions légales et confidentialité de Planning Équipes",
-  "description": "Éditeur, hébergement, licence, données personnelles et droits des visiteurs du site Planning Équipes.",
+  "description": "Éditeur, hébergement, licence, données personnelles et droits des visiteurs du site Planning Équipes, et comment les exercer.",
   "h1": "Mentions légales et confidentialité",
   "reponse": "**Ce que dit le site de lui-même :** qui l'édite, qui l'héberge, et ce qu'il fait de vos données, c'est-à-dire presque rien.",
   "sections": [
@@ -37,7 +37,7 @@
   "en": {
     "slug": "legal-notice",
     "titre": "Legal notice and privacy of Planning Équipes",
-    "description": "Publisher, hosting, licence, personal data and visitors' rights on the Planning Équipes website.",
+    "description": "Publisher, hosting, licence, personal data and visitors' rights on the Planning Équipes website, and how to exercise them.",
     "h1": "Legal notice and privacy",
     "reponse": "**What the site says about itself:** who publishes it, who hosts it, and what it does with your data, which is almost nothing.",
     "sections": [

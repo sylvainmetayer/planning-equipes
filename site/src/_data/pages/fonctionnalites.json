@@ -31,7 +31,7 @@
     },
     {
       "h2": "Pour celui qui héberge",
-      "texte": "L'application s'installe chez vous, avec vos comptes : administrateur, organisateur, lecteur seul, connexion par votre fournisseur d'identité et second facteur. Chaque année est une édition à part, qu'on copie pour préparer la suivante. Une sauvegarde part chaque nuit, et chaque action est tracée. Des webhooks, une API et un accès pour assistant IA la relient à vos autres outils.\n\nGuides : [installer chez vous](/docs/installer/), [les outils de l'organisateur](/docs/regles/outils-de-l-organisateur/)."
+      "texte": "L'application s'installe chez vous, avec vos comptes : administrateur, organisateur, lecteur seul, connexion par votre fournisseur d'identité et second facteur. Chaque année est une édition à part, qu'on copie pour préparer la suivante. Une sauvegarde part chaque nuit, et chaque action est tracée. Des branchements vers vos autres outils (annonces dans Slack ou Discord, API, assistant IA) sont possibles.\n\nGuides : [installer chez vous](/docs/installer/), [les outils de l'organisateur](/docs/regles/outils-de-l-organisateur/)."
     },
     {
       "h2": "Ce qu'il ne fait pas, et quoi prendre à côté",
@@ -59,7 +59,7 @@
       },
       {
         "h2": "For the organiser: solving and reviewing",
-        "texte": "The solver proposes a rota in a few minutes. It never crosses the mandatory rules ({articles} articles of the French Labour Code, {mineurs} of them for under-18s, and your incompatibilities), then it looks for fairness and comfort. When a seat stays empty, the application says why and what to fix first. You adjust by hand, lock what must not move, and mark each day as reviewed. Separate screens show everyone's workload, meals and breaks, fragile stands, and a compliance report for human resources.\n\nGuides: [solve the schedule](/en/docs/rules/solve-the-schedule/), [understand a stuck schedule](/en/docs/rules/understand-a-stuck-schedule/), [review and adjust](/en/docs/rules/review-and-adjust/)."
+        "texte": "The calculation proposes a rota in a few minutes. It never crosses the mandatory rules ({articles} articles of the French Labour Code, {mineurs} of them for under-18s, and your incompatibilities), then it looks for fairness and comfort. When a seat stays empty, the application says why and what to fix first. You adjust by hand, lock what must not move, and mark each day as reviewed. Separate screens show everyone's workload, meals and breaks, fragile stands, and a compliance report for human resources.\n\nGuides: [solve the schedule](/en/docs/rules/solve-the-schedule/), [understand a stuck schedule](/en/docs/rules/understand-a-stuck-schedule/), [review and adjust](/en/docs/rules/review-and-adjust/)."
       },
       {
         "h2": "For the organiser: publishing",
@@ -67,7 +67,7 @@
       },
       {
         "h2": "For the organiser: running the day",
-        "texte": "The Today screen shows the day under way, who is absent and who can replace them without breaking a rule. A wall display shows it in the control room. If an authority shuts the stands for a period (an order, a heatwave), a consigne applies it to the whole event, and the morning weather alert suggests it.\n\nGuides: [follow the event day](/en/docs/rules/follow-the-event-day/), [apply a consigne](/en/docs/rules/apply-a-consigne/)."
+        "texte": "The Today screen shows the day under way, who is absent and who can replace them without breaking a rule. A wall display shows it in the control room. If an authority shuts the stands for a period (an order, a heatwave), a consigne (the application's word for such an order) applies it to the whole event, and the morning weather alert suggests it.\n\nGuides: [follow the event day](/en/docs/rules/follow-the-event-day/), [apply a consigne](/en/docs/rules/apply-a-consigne/)."
       },
       {
         "h2": "For the team member",
@@ -79,7 +79,7 @@
       },
       {
         "h2": "For whoever hosts it",
-        "texte": "The application is installed on your own server, with your accounts: administrator, organiser, read-only, sign-in through your identity provider and a second factor. Each year is an edition of its own, copied to prepare the next. A backup runs every night, and every action is logged. Webhooks, an API and an access for an AI assistant connect it to your other tools.\n\nGuides: [install it yourself](/en/docs/install/), [the organiser's toolkit](/en/docs/rules/organiser-toolkit/)."
+        "texte": "The application is installed on your own server, with your accounts: administrator, organiser, read-only, sign-in through your identity provider and a second factor. Each year is an edition of its own, copied to prepare the next. A backup runs every night, and every action is logged. Connections to your other tools (announcements in Slack or Discord, API, AI assistant) are available.\n\nGuides: [install it yourself](/en/docs/install/), [the organiser's toolkit](/en/docs/rules/organiser-toolkit/)."
       },
       {
         "h2": "What it does not do, and what to use alongside",

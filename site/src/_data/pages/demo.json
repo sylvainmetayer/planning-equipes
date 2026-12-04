@@ -57,8 +57,8 @@
     "L'instance est partagée : d'autres visiteurs voient ce que vous saisissez. N'y mettez rien de réel, et aucune adresse e-mail.",
     "Les e-mails ne partent pas.",
     "Le calcul est limité : un seul à la fois, 40 secondes au plus.",
-    "La démo ne fait pas plus d'appels sortants qu'une installation ordinaire.",
-    "En démo, personne ne peut créer de compte, changer un mot de passe, générer une clé MCP ni configurer un webhook."
+    "Aucune annonce vers un autre outil ni alerte météo ne part de la démo non plus.",
+    "En démo, personne ne peut créer de compte, changer un mot de passe, générer une clé d'accès pour assistant IA ni brancher un outil externe."
   ],
   "liens": [
     "faq",
@@ -68,7 +68,7 @@
   "en": {
     "slug": "demo",
     "titre": "Try the online demo | Planning Équipes",
-    "description": "Try Planning Équipes with nothing to install: an online demo with made-up data, four accounts, reset every 30 minutes.",
+    "description": "Try Planning Équipes with nothing to install: an online demo with made-up data, four accounts, reset every 30 minutes. Compute a rota yourself.",
     "h1": "Try the demo",
     "reponse": "An online instance filled with made-up data, where you can try everything: compute a schedule, open an animateur's space, follow a day.",
     "bouton": "Open the demo",
@@ -106,7 +106,7 @@
     "sections": [
       {
         "h2": "1. Compute a schedule",
-        "texte": "Sign in as administrator, open **Planning**, then the **Calculate** tab. The solver places everyone on their shifts in a few seconds. Then open **Planning rules**: every rule applied is explained there."
+        "texte": "Sign in as administrator, open **Planning**, then the **Calculate** tab. The calculation places everyone on their shifts in a few seconds. Then open **Planning rules**: every rule applied is explained there."
       },
       {
         "h2": "2. Open the animateur space",
@@ -124,8 +124,8 @@
       "The instance is shared: other visitors see what you enter. Put nothing real in it, and no e-mail address.",
       "E-mails are not sent.",
       "Computing is limited: one at a time, 40 seconds at most.",
-      "The demo makes no more outgoing calls than an ordinary installation.",
-      "In the demo, nobody can create an account, change a password, generate an MCP key or configure a webhook."
+      "No announcement to another tool and no weather alert leaves the demo either.",
+      "In the demo, nobody can create an account, change a password, generate an access key for an AI assistant or plug in an external tool."
     ],
     "liens": [
       "faq",

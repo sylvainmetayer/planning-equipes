@@ -254,7 +254,7 @@
   "ticketTitre": "Poste refusé",
   "en": {
     "titre": "Staff and volunteer scheduling software | Planning Équipes",
-    "description": "Your staff and volunteer rota in minutes: rules on hours, rest and age applied, the rota on everyone's phone.",
+    "description": "Your staff and volunteer rota in minutes: rules on hours, rest and age applied, the rota on everyone's phone. For any event with stands.",
     "ogTitre": "Planning Équipes: schedule in minutes, not weekends",
     "h1": "Schedule in minutes, not weekends.",
     "lede": "Staff, volunteers and under-18s on your stands, under your own rules.",
@@ -264,7 +264,7 @@
     "heroLegende": "One day of the Fête du jeu de Pierrefeuille, a fictional festival.",
     "loi": {
       "h2": "The golden rule",
-      "reponse": "The solver applies, with the thresholds you have set, {articles} articles of the French Labour Code on hours, rest and age, {mineurs} of them for under-18s. When it refuses a shift, **it cites the article**.",
+      "reponse": "The calculation applies, with the thresholds you have set, {articles} articles of the French Labour Code on hours, rest and age, {mineurs} of them for under-18s. When it refuses a shift, **it cites the article**.",
       "refusTitre": "One Saturday, four shifts refused",
       "refusColonnes": [
         "Who",
@@ -306,7 +306,7 @@
       "h2": "How a day plays out",
       "intro": "Saturday, 15:00, someone is missing. The Today screen shows the empty seat and proposes who can hold it without breaking a rule.",
       "points": [
-        "A heatwave consigne closes every stand in the afternoon, without rebuilding the grid.",
+        "A heatwave order from an authority (a “consigne”) closes every stand in the afternoon, without rebuilding the grid.",
         "The control-room TV refreshes every minute.",
         "The morning weather alert and the evening-before reminder go out on their own."
       ],
@@ -317,7 +317,7 @@
       "texte": "A link and a code by e-mail open each person's page. **Nothing to install.**",
       "tuiles": [
         {
-          "titre": "Read it, will be there",
+          "titre": "I have read my schedule and I will be there",
           "texte": "One button confirms attendance, and you see who confirmed."
         },
         {
@@ -359,7 +359,7 @@
     },
     "cas": {
       "h2": "Setting up",
-      "intro": "You enter the stands, the shifts and the availability. The solver then places everyone, in this order.",
+      "intro": "You enter the stands, the shifts and the availability. The calculation then places everyone, in this order.",
       "niveaux": [
         {
           "titre": "The law first",
@@ -374,7 +374,7 @@
           "texte": "Fairness, wishes, unbroken days: it keeps improving for as long as you let it."
         }
       ],
-      "lien": "How the solver works",
+      "lien": "How the calculation works",
       "film": "calcul"
     },
     "images": {
@@ -389,7 +389,7 @@
           "transcription": [
             "The Calculate tab of the Planning page sums up what the run will take into account: locks, manual adjustments, consignes, unprocessed availability declarations and disabled rules.",
             "We choose “Start over from scratch” and confirm: the saved plan will not be used as a starting point.",
-            "The progress bar moves. A message says a feasible plan exists and the solver is now improving its quality. A button stops the run and keeps this plan.",
+            "The progress bar moves. A message says a feasible plan exists and the calculation is now improving its quality. A button stops the run and keeps this plan.",
             "The result says the schedule meets every mandatory rule.",
             "The schedule by day opens: each stand, each time slot and the names assigned."
           ]
@@ -411,7 +411,7 @@
           "id": "espace",
           "titre": "The staff side",
           "secondes": 20,
-          "legende": "A code received by email opens their space on the phone. They confirm their schedule, browse it, and find their teammates and swaps.",
+          "legende": "A code received by e-mail opens their space on the phone. They confirm their schedule, browse it, and find their teammates and swaps.",
           "transcription": [
             "On the phone, the “Access to your space” screen: a code is sent by e-mail, valid for 10 minutes. We enter it, then choose “Open my space”.",
             "“My schedule” shows the next shift. We tap “I have read it and I will be there”, and the confirmed attendance appears with its date.",

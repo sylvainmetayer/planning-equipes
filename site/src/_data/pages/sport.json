@@ -49,12 +49,13 @@
     "legal",
     "calcul",
     "festival",
-    "salon"
+    "salon",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "sports-event-volunteer-rota",
     "titre": "Sports event volunteer rota | Planning Équipes",
-    "description": "Race, tournament, trail: schedule marshals, aid stations and one-day volunteers. Posts, skills, availability, under-18s, consignes, weather.",
+    "description": "Race, tournament, trail: schedule marshals, aid stations and one-day volunteers. Posts, skills, availability, under-18s, closure orders, weather.",
     "h1": "How do you schedule the volunteers of a race or tournament?",
     "reponse": "**Each post (marshal, aid station, reception) is a stand with its headcount and its hours.** You enter the posts, everyone declares their availability on their phone, and the software places volunteers according to skills and rules.",
     "sections": [
@@ -68,11 +69,11 @@
       },
       {
         "h2": "Young people on the team",
-        "texte": "Under-18s are common on volunteer teams. The solver applies to each person the law of their real age on the date of the shift, and refuses a forbidden shift while citing the article. A volunteer has no employment contract: your organisation may disable a rule, and the tool asks it to confirm that choice. Volunteer status remains your call. See the [questions about under-18s](/en/under-18-staff/). The exact rules are on [the Labour Code and rotas](/en/labour-code/)."
+        "texte": "Under-18s are common on volunteer teams. The calculation applies to each person the law of their real age on the date of the shift, and refuses a forbidden shift while citing the article. A volunteer has no employment contract: your organisation may disable a rule, and the tool asks it to confirm that choice. Volunteer status remains your call. See the [questions about under-18s](/en/under-18-staff/). The exact rules are on [the Labour Code and rotas](/en/labour-code/)."
       },
       {
         "h2": "When the authorities or the weather step in",
-        "texte": "An order shuts a time band? The **consigne** lays it on the coming dates and proposes the stands to close or to reopen as compensation, with a preview with figures. Each morning, the application can also read the forecast for the event's locations and warn the organisation when heat, gusts or storms cross the thresholds you chose: it suggests a consigne preset, and never lays one down without you. Step by step: [applying an authority's order](/en/docs/rules/apply-a-consigne/). A festival knows the same case: [when the programme changes](/en/festival-staff-rota/)."
+        "texte": "An order shuts a time band? The **consigne**, the application's word for such an order, lays it on the coming dates and proposes the stands to close or to reopen as compensation, with a preview with figures. Each morning, the application can also read the forecast for the event's locations and warn the organisation when heat, gusts or storms cross the thresholds you chose: it suggests a consigne preset, and never lays one down without you. Step by step: [applying an authority's order](/en/docs/rules/apply-a-consigne/). A festival knows the same case: [when the programme changes](/en/festival-staff-rota/)."
       },
       {
         "h2": "On the day of the event",
@@ -80,7 +81,7 @@
       },
       {
         "h2": "An example: a trail run and its finish village",
-        "texte": "A made-up case, unrelated to any customer. A trail on Sunday: marshals at crossroads, two aid stations, a runner reception, a cloakroom, a timing post. Each post is a stand with its hours, often only a few hours, and a headcount of one or two. Timing needs a skill few volunteers have: the solver looks for them for that post, and the *Fragility* tab shows if a single person holds it. The first starts are early and the last finishers late: each post's hours say so."
+        "texte": "A made-up case, unrelated to any customer. A trail on Sunday: marshals at crossroads, two aid stations, a runner reception, a cloakroom, a timing post. Each post is a stand with its hours, often only a few hours, and a headcount of one or two. Timing needs a skill few volunteers have: the calculation looks for them for that post, and the *Fragility* tab shows if a single person holds it. The first starts are early and the last finishers late: each post's hours say so."
       },
       {
         "h2": "Size the team before recruiting",
@@ -102,7 +103,8 @@
       "legal",
       "calcul",
       "festival",
-      "salon"
+      "salon",
+      "fonctionnalites"
     ]
   }
 }

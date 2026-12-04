@@ -37,7 +37,8 @@
     "equipe",
     "hebergement",
     "festival",
-    "faq"
+    "faq",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "municipal-events-team-rota",
@@ -56,7 +57,7 @@
       },
       {
         "h2": "When the authorities decide",
-        "texte": "An order shuts a time band for all stands, a heatwave calls for an afternoon closure: the **consigne** lays it on the dates concerned, proposes compensations and shows the effect before applying it. It is lifted the same way, without redoing the grid. See [applying an authority's order](/en/docs/rules/apply-a-consigne/)."
+        "texte": "An order shuts a time band for all stands, a heatwave calls for an afternoon closure: the **consigne**, the application's word for an order from an authority, lays it on the dates concerned, proposes compensations and shows the effect before applying it. It is lifted the same way, without redoing the grid. See [applying an authority's order](/en/docs/rules/apply-a-consigne/)."
       },
       {
         "h2": "A complement, not a replacement",
@@ -78,7 +79,8 @@
       "equipe",
       "hebergement",
       "festival",
-      "faq"
+      "faq",
+      "fonctionnalites"
     ]
   }
 }
