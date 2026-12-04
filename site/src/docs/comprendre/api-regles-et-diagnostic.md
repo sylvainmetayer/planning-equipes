@@ -73,8 +73,6 @@ L'analyse vit en mémoire et le plan en base. Un redémarrage ne vaut donc pas �
 
 `POST /api/contraintes-ad-hoc` répond **400**, avec un message qui nomme les deux exceptions, quand la contrainte envoyée ne peut pas être satisfaite en même temps qu'une exception déjà enregistrée. L'import de scénario applique le même contrôle au jeu entier. Ce qui est refusé, ce qui passe délibérément et pourquoi aucun plafond numérique n'existe : [les exceptions ad hoc](exceptions-ad-hoc.md).
 
-`POST /api/contraintes-ad-hoc` répond **400**, avec un message qui nomme les deux exceptions, quand la contrainte envoyée contredit une exception déjà enregistrée ; l'import de scénario applique le même contrôle au jeu entier ([les exceptions ad hoc](exceptions-ad-hoc.md)).
-
 ## Expliquer une affectation
 
 `GET /api/postes/{posteId}/explication` cible un seul poste du plan enregistré, **déjà résolu et jamais re-résolu**. Le plan est préparé côté serveur comme une résolution le prépare (contraintes désactivées, poids et quotas de l'édition) ; l'outil MCP `analyser_affectation` lit la même chose. Un plan envoyé par l'écran ne porterait pas ces règles : expliqué nu, il reprocherait au titulaire une contrainte que l'organisateur a éteinte.

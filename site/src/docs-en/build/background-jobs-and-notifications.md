@@ -16,7 +16,7 @@ What leaves the application without anyone clicking, and what records what every
 | Job | When | What it does |
 | --- | --- | --- |
 | `BackupService` | `BACKUP_CRON`, 4:00 by default | `pg_dump` of the database ([the backup](#la-sauvegarde-seul-endroit-qui-écrit-sur-le-disque)) |
-| `NotificationsPlanifieesService` | `NOTIFICATIONS_CRON`, every hour at minute 5 | The four night sends, the history purges |
+| `NotificationsPlanifieesService` | `NOTIFICATIONS_CRON`, every hour at minute 5 | The night sends, the history purges |
 | `WebhookDeliverer` | `WEBHOOKS_CRON`, every minute | Picks up the webhook deliveries whose retry is due |
 | `WeatherAlertJob` | `METEO_CRON`, 6:00 by default | Queries Open-Meteo for the active edition |
 
@@ -24,7 +24,7 @@ Time zones follow `NOTIFICATIONS_TIMEZONE` (`Europe/Paris` by default). The `%te
 
 ## The night sends
 
-`NotificationsPlanifieesService` is the single entry point of four sends: the day-before reminder (`RappelVeilleJob`), the reminder of the unconfirmed (`RelanceConfirmationJob`), the alert on swap requests that are sleeping (`AlerteEchangeJob`) and the reminder of the availability collection to invitees who have declared nothing (`RelanceCollecteJob`). Its cron is hourly because the send time is set per edition and a single job cannot leave at four different hours. Waking up often is safe only thanks to the idempotence below.
+`NotificationsPlanifieesService` is the single entry point of five sends: the day-before reminder (`RappelVeilleJob`), the reminder of the unconfirmed (`RelanceConfirmationJob`), the alert on swap requests that are sleeping (`AlerteEchangeJob`), the reminder of the availability collection to invitees who have declared nothing (`RelanceCollecteJob`) and the "My stand tomorrow" summary of the stand leads (`AvisResponsableService`). Its cron is hourly because the send time is set per edition and a single job cannot leave at four different hours. Waking up often is safe only thanks to the idempotence below.
 
 Like `backup`, it has a configurable cron and time zone, skips its turn on overlap (`SKIP`) and logs a failure without propagating it. It has two rules of its own:
 

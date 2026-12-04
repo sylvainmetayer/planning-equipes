@@ -15,8 +15,6 @@ A planning is valid when no hard rule is violated, and good when quality rules a
 
 > **Never reclassify a hard rule as medium or soft without explicit sign-off**, in particular anything touching the legal framework for minors.
 
-Each rule is written twice: in Timefold's constraint streams, which define it, and in the direct engine (`solver/handsearch`), which must score it identically. [How the schedule is calculated](comment-le-planning-est-calcule.md) describes the two engines and [Adding a rule](ajouter-une-regle.md) the procedure to follow.
-
 ## Where the list is
 
 Each rule's level, category, business description and article of law live in [`ConstraintCatalog`](repo:src/main/java/dev/sylvain/planning/solver/ConstraintCatalog.java), served by `GET /api/constraints` and shown by the Planning rules screen (`/regles`). The following pages carry the mechanisms and trade-offs a one-line description cannot hold: [legal rules and breaks](regles-legales-et-pauses.md), [coverage and comfort](regles-de-couverture-et-de-confort.md), [weighting and disabling](doser-et-desactiver-les-regles.md), [ad hoc exceptions](exceptions-ad-hoc.md).
