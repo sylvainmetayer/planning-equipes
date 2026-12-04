@@ -2,6 +2,7 @@ import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import localeFr from '@angular/common/locales/fr';
+import localeEnGb from '@angular/common/locales/en-GB';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 import { getStoredLocale } from './app/core/locale';
@@ -11,8 +12,10 @@ import { initObservability, loadAppConfig } from './app/core/observability';
 import { defaultNavStorage } from './app/core/nav-collapse';
 import { applyThemePreference, readThemePreference } from './app/core/theme-preference';
 
-// English needs no registration: Angular core ships its data as the fallback.
+// English is British (day before month, 24-hour clock), like `intlLocale()`: the data Angular core
+// ships as a fallback is the American one.
 registerLocaleData(localeFr, 'fr');
+registerLocaleData(localeEnGb, 'en-GB');
 
 // Synchronously, before anything is awaited: the stylesheet has already been
 // applied when this module runs, so a theme restored one round trip later
@@ -35,11 +38,11 @@ async function bootstrap(): Promise<void> {
   // Awaited: when a DSN is configured, this is where the Sentry SDK is
   // fetched. Errors thrown during bootstrap are worth catching too.
   const observability = await initObservability(appConfig_);
-  const locale = isEnglish ? 'en' : 'fr';
+  const locale = isEnglish ? 'en-GB' : 'fr';
   // `index.html` can only declare one language; the UI picks its own at
   // runtime. Without this, a screen reader reads the English catalog with
   // French pronunciation rules (WCAG 3.1.1).
-  document.documentElement.lang = locale;
+  document.documentElement.lang = isEnglish ? 'en' : 'fr';
   await bootstrapApplication(App, {
     ...appConfig,
     providers: [
