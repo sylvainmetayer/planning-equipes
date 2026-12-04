@@ -67,6 +67,16 @@ The reasoning and the two options discarded are in [decision 0017](repo:docs/dec
 
 Three clarifications of the contract. A pair is really a triplet stand x timeslot x window: a stand closed in the middle of a timeslot produces several rows that differ only by `heureDebut`, and `groupesSansSpecialiste` as well as `groupesAnalyses` are counted in that unit. `effectifMin` is the headcount configured for the window, not the floor: `siegesRequis` carries the applicable floor, which follows the window's headcount. The lists are bounded (20 detailed seats per staff member, 100 pairs); `postesNonDetailles` and `totalCompetencesRares` say what is not shown, and staff members with no assignment are not listed.
 
+## Withdrawal simulation
+
+The *Simulate withdrawals* section of the *Risks* tab answers "does my plan hold if x % of the team is missing?" before the day itself. The user gives an absence rate, the same for the whole team. The application then runs **draws**: in each one, it decides at random who does not come each day, looks for substitutes with the same criteria as "Who can hold this seat?" (competence, availability, the mandatory rules for minors, nobody already busy elsewhere), and counts how often each timeslot falls below the minimum headcount. The result gives the chance that at least one timeslot falls below the minimum headcount, the most exposed timeslots and, for each one, what one more person able to hold it would change; one sentence gives the precision, which depends on the number of draws.
+
+- **What is read**: the saved plan, with nothing recomputed or changed.
+- **What is set aside**: days already past; a timeslot already below the minimum headcount is not counted; people with a locked seat are taken as present that day.
+- **The seed** of the random draw is shown and editable: the same seed, rate and plan give the same result.
+- **The bounds**: the number of draws (2,000 at most) and the duration are bounded; when a bound is reached, the screen says so.
+- **An optimistic simulation**: it checks availability, overlaps and the rules for minors, not rest periods, weekly caps or exceptions entered by hand.
+
 ## Legal breaks
 
 `GET /api/pauses` says where breaks fall, for whom, from what time to what time, on which stand and who relays. The solver requires that a due break be takeable (a gap in the grid or a colleague on the same stand: art. L3121-16, six hours; art. L3162-3, 4h30 and thirty minutes at least for a minor) without saying at what minute it is taken. Laying down the rotation is what this report does. A break that nobody can relay is a hard breach; a persisted plan may carry one, reported with `relaisDisponible` false.

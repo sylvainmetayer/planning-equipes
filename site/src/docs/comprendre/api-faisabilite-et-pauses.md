@@ -63,6 +63,16 @@ Le raisonnement et les deux options écartées sont dans [la décision 0017](rep
 
 Trois précisions de contrat. Un couple est en réalité un triplet stand x créneau x fenêtre : un stand fermé en milieu de créneau produit plusieurs lignes qui ne diffèrent que par `heureDebut`, et `groupesSansSpecialiste` comme `groupesAnalyses` se comptent dans cette unité. `effectifMin` est l'effectif configuré pour la fenêtre, pas le plancher : `siegesRequis` porte le plancher applicable, qui suit l'effectif de la fenêtre. Les listes sont bornées (20 postes détaillés par animateur, 100 couples) ; `postesNonDetailles` et `totalCompetencesRares` disent ce qui n'est pas montré, et les animateurs sans affectation ne sont pas listés.
 
+## Simulation de désistements
+
+La section *Simuler des désistements* de l'onglet *Risques* répond à « mon plan tient-il si x % de l'équipe manque ? » avant le jour J. L'utilisateur donne un taux d'absence, le même pour toute l'équipe. L'application effectue alors des **tirages** : à chacun, elle décide au hasard qui ne vient pas chaque jour, cherche des remplaçants avec les mêmes critères que « Qui peut tenir ce siège ? » (compétence, disponibilité, règles obligatoires des mineurs, personne déjà prise ailleurs), et compte combien de fois chaque créneau passe sous l'effectif minimum. Le résultat dit la chance qu'au moins un créneau tombe sous l'effectif minimum, les créneaux les plus exposés et, pour chacun, ce que changerait une personne de plus capable de le tenir ; une phrase donne la précision, qui dépend du nombre de tirages.
+
+- **Ce qui est lu** : le plan enregistré, sans rien recalculer ni modifier.
+- **Ce qui est écarté** : les journées déjà passées ; un créneau déjà sous l'effectif minimum n'est pas compté ; les personnes dont un siège est verrouillé sont tenues pour présentes ce jour-là.
+- **La graine** du tirage au hasard est affichée et modifiable : la même graine, le même taux et le même plan donnent le même résultat.
+- **Les bornes** : le nombre de tirages (2 000 au plus) et la durée sont bornés ; quand une borne est atteinte, l'écran le dit.
+- **Une simulation optimiste** : elle vérifie la disponibilité, les chevauchements et les règles des mineurs, pas les repos, les plafonds hebdomadaires ni les exceptions saisies à la main.
+
 ## Pauses légales
 
 `GET /api/pauses` dit où tombent les pauses, pour qui, de quelle heure à quelle heure, sur quel stand et qui relaie. Le solveur exige qu'une pause due soit prenable (un trou dans la grille ou un collègue du même stand : art. L3121-16, six heures ; art. L3162-3, 4h30 et trente minutes au minimum pour un mineur) sans dire à quelle minute elle se prend. Poser la rotation est ce que fait ce rapport. Une pause que personne ne peut relayer est un écart dur ; un plan persisté peut en porter une, rapportée avec `relaisDisponible` à faux.
