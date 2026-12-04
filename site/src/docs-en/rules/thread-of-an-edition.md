@@ -5,6 +5,12 @@ twin: regles/fil-d-une-edition
 
 An edition goes through six moments, from preparation to the event day. The application shows them in that order, so you always know where to start and what comes next. Planning Équipes organises the work of a team of volunteers or employees during an event: who runs which stand, which day, at what time, while respecting the legal rules (those for minors in particular), skills, availability and a fair workload. An **edition** is one occurrence of the event: a year, a festival, a trade show.
 
+**In short**
+
+- You discover the six moments of an edition, from preparation to the event day, and what the application does not do.
+- On which screen: *Home*, which tells you where the edition stands; the menu follows the same thread.
+- To have done before: nothing, this guide is read first.
+
 If you are new to the tool, [can you trust it with a team of volunteers?](/organiser-son-equipe/) answers without jargon, and [the frequently asked questions](/questions/) cover the rest.
 
 ## The six moments

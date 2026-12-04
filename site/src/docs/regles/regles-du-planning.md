@@ -2,6 +2,12 @@
 
 Vous ajustez ce qui décide du plan : les seuils, le niveau de chaque règle d'organisation, et vous savez quand une règle est bloquée par une donnée absente.
 
+**En bref**
+
+- Vous ajustez les seuils et le niveau de chaque règle, et vous repérez une règle bloquée par une donnée absente.
+- Sur quel écran : *Règles du planning* (entrée *Règles* du menu), onglet *Liste des règles* ; les seuils s'écrivent dans *Paramètres*.
+- À avoir fait avant : avoir lancé un calcul, pour lire les écarts de la dernière analyse.
+
 ![La page Règles du planning](/images/fr/regles.webp "Règles du planning")
 
 Tout se règle dans *Règles du planning* (entrée *Règles* du menu), onglet *Liste des règles*, en trois blocs. Rien ne s'écrit avant « Enregistrer », et « Relancer le calcul » est à un clic. Ces règles viennent du droit du travail : [ce que le Code du travail impose à un planning](/code-du-travail/) dit ce que le logiciel applique de lui-même et ce qu'il laisse à votre jugement.

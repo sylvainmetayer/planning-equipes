@@ -5,6 +5,12 @@ twin: regles/regles-du-planning
 
 You adjust what decides the plan: the thresholds, the level of each organisation rule, and you know when a rule is blocked by missing data.
 
+**In short**
+
+- You adjust the thresholds and the level of each rule, and you spot a rule blocked by missing data.
+- On which screen: *Planning rules* (*Rules* menu entry), *Rule list* tab; the thresholds are written in *Settings*.
+- To have done before: have run a solve, to read the breaches of the last analysis.
+
 ![The Planning rules page](/images/fr/regles.webp "Planning rules")
 
 Everything is set in *Planning rules* (*Rules* menu entry), *Rule list* tab, in three blocks. Nothing is written before "Save", and "Run the solve again" is one click away. These rules come from labour law: [what the Labour Code requires of a schedule](/code-du-travail/) says what the software applies by itself and what it leaves to your judgement.

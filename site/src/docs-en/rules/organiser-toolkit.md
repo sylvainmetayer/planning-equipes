@@ -5,6 +5,12 @@ twin: regles/outils-de-l-organisateur
 
 You connect the application to your other tools, find the help and the legal pages, and work faster with the keyboard.
 
+**In short**
+
+- You connect the application to your other tools, find the help and the legal pages, and work faster with the keyboard.
+- On which screen: *Settings*, *MCP* and *Instance* tabs (behind "Advanced settings"), and the "?" icon of the top bar.
+- To have done before: for a webhook, have the receiver's address and its format at hand.
+
 ## Connect an AI assistant
 
 An AI assistant can consult and drive the application in natural language, without ever seeing the staff's personal data. The connection (keys, exposed tools, confidentiality) is described in [The MCP server](../comprendre/mcp-connexion.md); keys are managed in Settings, *MCP* tab (behind "Advanced settings").

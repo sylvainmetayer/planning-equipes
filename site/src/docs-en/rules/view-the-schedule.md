@@ -5,6 +5,12 @@ twin: regles/consulter-planning
 
 You read the solved schedule by day, by stand, by person or on the map, and find the information you need: who is where, what is missing, what each person received. Everything goes through a single page, *Planning* (menu entry), and everything is carried by the address: a view or a filter is shared by the link (`?vue=jour|stand|personne|carte`).
 
+**In short**
+
+- You read the calculated schedule by day, by stand, by person or on the map.
+- On which screen: *Planning* (menu entry), with its *Day*, *Stand*, *Person* and *Map* views.
+- To have done before: have calculated or imported a schedule.
+
 ## Find your way around the page
 
 - The day is chosen on a collapsible mini-month where each cell shows its empty seats, its review, its lock and its consigne. "Today" is the server's date: during the event, the Planning opens on that day, otherwise on the first one, and the date stays written in the address. The links to the Diagnostic's problems and to Share carry the day on screen; in Problems, a "Day: …" chip says so and is removed in one click.

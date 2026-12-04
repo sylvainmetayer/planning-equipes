@@ -5,6 +5,12 @@ twin: regles/echanger-creneaux
 
 You open the swap fair: staff propose their own swaps in self-service, the colleague concerned agrees, you rule, and nothing applies without your validation.
 
+**In short**
+
+- You open the schedule fair, then arbitrate the swaps the staff propose.
+- On which screen: *Settings*, *Edition* tab, to open the fair; *Swaps* (*Share* menu entry) to arbitrate.
+- To have done before: decide the period during which the fair is open.
+
 ## Open the fair
 
 The fair opens on a dated period, like the availability collection; both open and close from Settings, *Edition* tab, and the *Swaps* and *Availability* screens keep a status line.

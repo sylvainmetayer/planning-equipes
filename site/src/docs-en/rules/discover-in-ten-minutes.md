@@ -5,6 +5,12 @@ twin: regles/decouvrir-en-dix-minutes
 
 You want to see what Planning Équipes does without entering anything. The example of the guides, the **Fête du jeu de Pierrefeuille**, is a made-up fourteen-day event: twenty-five stands, seventy-two staff members, a third of them minors, a public holiday and late evenings. On the demonstration instance it is already calculated and published. On your own instance, load it from *Files*, *Import* tab, "Examples" card: it arrives in an edition of its own name, without touching yours.
 
+**In short**
+
+- You walk through the example of the guides in six steps, without entering anything.
+- On which screen: *Home* first, then the planning, the diagnostic, the rules and the sharing.
+- To have done before: nothing on the demonstration instance; on your own, load the example from *Files*, *Import* tab.
+
 Follow the six steps in order; each takes a minute or two.
 
 ## 1. Read the edition status

@@ -5,6 +5,12 @@ twin: regles/dimensionner-l-equipe
 
 You know the minimum headcount your stands require, even before entering a staff member, and you know which skills to train first. Everything is read in *Diagnostic*, *Staffing need* tab, computed from the stands, timeslots and hours alone.
 
+**In short**
+
+- You read the minimum staff your stands require and the skills to train first.
+- On which screen: *Diagnostic*, *Staffing need* tab.
+- To have done before: enter the stands, timeslots and hours, which alone feed the figure; no staff member is needed.
+
 ## Read the recruitment sheet
 
 The minimum headcount is **proven**: no smaller team holds the seats, even when days in a row is a mandatory rule. The sheet gives the minimum of each game category (the per-person timeslot ceiling included, and what it would take if nobody held two), how many adults are needed at least (the whole headcount on a public holiday, the evenings) and how many minors at most, and the unavailabilities the team absorbs each day and each week. Each day carries its **margin before solving**: people available minus seats, on its tightest band, which unfolds band by band, with no solve at all. Each figure leads to the screen that changes it: the stand list, the rule's row in Planning rules, the skills grid for a bottleneck.
