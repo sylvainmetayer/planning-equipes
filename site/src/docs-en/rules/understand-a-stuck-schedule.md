@@ -61,7 +61,7 @@ The *Fragility* section says who is a single point of failure: for each person, 
 
 ## See the tension hour by hour: the Tension section
 
-The *Tension* section crosses the day with the time band, on the saved schedule. One column per start hour of the grid.
+The *Tension* section crosses the day with the time band, on the saved schedule. One column per time band of the grid.
 
 - Each cell gives the people actually free minus the seats left empty: red below zero, green above.
 - Each cell carries a severity (calm, watched, high, critical), based on named rules: empty seats nobody can hold, an irreplaceable seat, a stand without a specialist, fragile seats beyond the margin.
