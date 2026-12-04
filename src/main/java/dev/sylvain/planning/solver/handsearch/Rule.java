@@ -57,7 +57,7 @@ public enum Rule {
 
     /**
      * The constants above: the rules of {@code ConstraintCatalog} written by
-     * hand in the engine. The rules of the batches (ADR 0145) take the indexes
+     * hand in the engine. The rules of the batches (ADR 0150) take the indexes
      * {@code COUNT} and up, in the order {@code ConstraintCatalog.batchRules()}
      * lists them — they are written once, outside the engine, and charged by
      * {@code FlatProblem.staticTerms} through one generic term.

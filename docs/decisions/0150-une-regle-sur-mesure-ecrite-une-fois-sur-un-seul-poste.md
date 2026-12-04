@@ -1,4 +1,4 @@
-# 0145 — Une règle sur mesure s'écrit une fois, sur un seul poste
+# 0150 — Une règle sur mesure s'écrit une fois, sur un seul poste
 
 - **Statut** : proposé (preuve de mécanique, rien n'est livré dans le build par défaut)
 - **Date** : décembre 2026

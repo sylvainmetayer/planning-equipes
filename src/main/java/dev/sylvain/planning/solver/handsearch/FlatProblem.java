@@ -801,7 +801,7 @@ final class FlatProblem {
     }
 
     /**
-     * The rules of the batches (ADR 0145): each is written once, as a function
+     * The rules of the batches (ADR 0150): each is written once, as a function
      * of the seat and its holder, and the constraint streams call the same
      * one. A rule switched off is not evaluated.
      */

@@ -7,7 +7,7 @@ import dev.sylvain.planning.solver.batch.RuleBatches;
 import dev.sylvain.planning.solver.batch.SingleSeatRule;
 
 /**
- * The constraint of each rule of the batches found on the classpath (ADR 0145):
+ * The constraint of each rule of the batches found on the classpath (ADR 0150):
  * every held seat not yet past is charged what the rule's own function says of
  * it and its holder. Nothing in the default build: no batch, no constraint.
  *
