@@ -1,5 +1,11 @@
 # Tenir le registre RGPD de votre instance
 
+> **En bref**
+>
+> - Vous tenez les obligations de l'hébergeur de l'instance d'une autre organisation : convention de sous-traitance (art. 28), registre des traitements (art. 30), procédure de notification d'atteinte (art. 33).
+> - Il vous faut un écrit signé avec votre client avant la première mise en production, même pour un hébergement gratuit.
+> - À retenir : l'exemption des organismes de moins de 250 salariés ne joue pas ; ne recopiez pas un modèle de DPA générique, partez de celui de la CNIL pour les petites structures.
+
 Si vous hébergez l'instance d'une autre organisation que la vôtre, trois obligations naissent au premier hébergement, même gratuit : une convention de sous-traitance (art. 28), un registre des traitements (art. 30) et une procédure de notification d'atteinte (art. 33, [son guide](rgpd-atteinte-aux-donnees.md)). La convention se signe avant la mise en production, le registre se tient, la procédure se décide **avant** d'en avoir besoin. [Ce que l'instance conserve et n'efface pas](rgpd-limites-a-consigner.md) se consigne au registre tel quel.
 
 > **Ce n'est pas un avis juridique.** La qualification exacte du responsable de traitement dans une association et la portée de l'engagement d'assistance méritent un regard de juriste.

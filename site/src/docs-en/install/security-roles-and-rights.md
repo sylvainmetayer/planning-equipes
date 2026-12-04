@@ -4,6 +4,12 @@ twin: installer/securite-roles-et-droits
 
 # Knowing what each role can call
 
+> **In short**
+>
+> - You know which set of routes each role opens: administrator, organiser, reader, stand lead, HR right.
+> - You need to grant the rights in *Settings › Accounts*, to accounts coming from the OIDC directory or local accounts.
+> - To remember: the stand lead only has a read right on `/api/responsable/*`; the HR right covers one edition and only opens `/api/rh/*`.
+
 Each role (administrator, organiser, reader, stand lead, HR right) opens a precise scope of routes. Rights are granted in Settings › Accounts; the accounts come from [the OIDC directory](oidc.md) or [local accounts](securite-acces-administration.md#les-quatre-portes-de-ladministration).
 
 ## What the organiser role does not open

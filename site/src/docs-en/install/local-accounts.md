@@ -4,6 +4,12 @@ twin: installer/comptes-locaux
 
 # Create the administration accounts
 
+> **In short**
+>
+> - You give each administrator a personal account, protected by a password and a second factor (a code received by e-mail or an authenticator app).
+> - You need the application to be able to send mail (`MAIL_*`, and `PUBLIC_URL` to write the link).
+> - The trap: behind an OIDC provider, the configuration's `admin` account is closed by default; create and try your own account first, so as not to lock yourself out.
+
 You give each administrator a named account, protected by a password and a second factor (a code received by e-mail, or an authenticator app chosen by the account), and you keep an emergency door. Local accounts work with or without an identity provider ([sign-in through a provider](oidc.md)); the reasoning is in [ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
 
 ## Add an account

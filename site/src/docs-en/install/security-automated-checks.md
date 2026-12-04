@@ -4,6 +4,12 @@ twin: installer/securite-analyses-automatiques
 
 # The security checks that run on every version
 
+> **In short**
+>
+> - You know which automatic scans protect the code and the image you deploy, on every push.
+> - You need the repository's *Security* tab, where an alert is triaged, and two repository settings to check: *secret scanning* with *push protection*, and the dependency graph.
+> - To remember: the image scan blocks the publication of an image carrying a fixable HIGH or CRITICAL CVE.
+
 Automated analyses protect the code and the image you deploy, on every push.
 
 ## Automated analyses

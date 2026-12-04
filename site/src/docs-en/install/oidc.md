@@ -4,6 +4,12 @@ twin: installer/oidc
 
 # Connect your corporate directory (OIDC)
 
+> **In short**
+>
+> - You connect your corporate directory (Keycloak, Zitadel, ADFS 2016 or later, any OpenID Connect provider) so your organisers log in with it.
+> - You need to declare a confidential client (authorisation code with PKCE) and its two exact addresses, then fill in the variables; it is optional.
+> - The trap: the account is bound to the issuer + subject pair; if the issuer's URL changes, nobody can log in any more, administrators included.
+
 For your organisers to sign in with their company account and the second factor of your identity provider (Keycloak, Zitadel, ADFS 2016 or later, any OpenID Connect provider), declare the application with it, set a few variables, then create the accounts. It is optional: with no configuration, the configuration's `admin` account opens the administration.
 
 ## What the provider does, what the application does

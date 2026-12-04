@@ -1,5 +1,11 @@
 # Purger et conserver les données
 
+> **En bref**
+>
+> - Vous savez ce que l'application efface seule, ce qu'elle garde jusqu'à ce que vous le supprimiez, et vous réglez la purge.
+> - Il vous faut poser `EDITION_RETENTION` et `ACCOUNT_RETENTION` : vides par défaut, rien n'est supprimé.
+> - À retenir : la purge ne prend pas de dump avant de supprimer ; le préavis de trente jours sert à archiver.
+
 Vous savez ce que l'application efface seule, ce qu'elle garde jusqu'à ce que vous le supprimiez, et vous réglez la purge qui fait respecter la durée annoncée aux animateurs.
 
 ## Ce qui s'efface tout seul

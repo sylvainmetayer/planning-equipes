@@ -4,6 +4,12 @@ twin: installer/variables-environnement
 
 # Finding an environment variable
 
+> **In short**
+>
+> - You find the name, the default and the effect of every variable the application reads, by family.
+> - You need your `.env.prod`; the `.env.prod.example` file gives the commented version to copy.
+> - To remember: the application is set by the environment, never by a screen, except what changes from one edition to the next; an empty value is not an absent value.
+
 You are looking for the name, default and effect of an instance setting: every variable that the application, the production compose file or the image's entry script reads is listed here, by family. The application is configured **through the environment**, never through a screen, with one exception: what changes from one edition to the next (durations, reminders, rule weights) is set in *Settings*, and the variables below give only the instance's default or cap. The [`.env.prod.example`](repo:.env.prod.example) file gives the version to copy, commented, for the production compose file.
 
 Three conventions:

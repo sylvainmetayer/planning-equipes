@@ -1,5 +1,11 @@
 # Passer de la 3.x à la 4.0
 
+> **En bref**
+>
+> - Vous passez de la 3.x à la 4.0 : la page dit, changement par changement, ce que la 4.0.0 casse et ce que vous avez à faire.
+> - Il vous faut rester sur la dernière 3.x, lire ses notes de version et faire une sauvegarde.
+> - Le piège : le schéma ne va que vers l'avant ; une base migrée en 4.0 ne redescend pas sous une image 3.x.
+
 Vous exploitez une instance en 3.x et vous voulez passer à la 4.0. Cette page dit, changement par changement, ce que la 4.0.0 casse par rapport à la 3.5 et ce que vous avez à faire.
 
 ## Où en est-on

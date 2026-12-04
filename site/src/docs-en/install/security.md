@@ -4,6 +4,12 @@ twin: installer/securite
 
 # Exposing the instance to the Internet without surprises
 
+> **In short**
+>
+> - You go through the short list, start the production stack and set up your reverse proxy before opening the instance to the public.
+> - You need `ADMIN_PASSWORD`, `DB_PASSWORD` and `SESSION_ENCRYPTION_KEY` specific to this deployment, and `PUBLIC_URL` in `https://`.
+> - To remember: the application refuses to start in production if the passwords were left on the example; what it cannot do alone is left to the reverse proxy.
+
 Before opening the instance to the public, go through the short list, start the production stack and set up your reverse proxy: these three steps cover what the application cannot do for you. For an overview of what is expected of a host, see [host Planning Équipes yourself](/heberger/).
 
 ## Before opening: the short list

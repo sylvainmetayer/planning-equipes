@@ -1,5 +1,11 @@
 # Les contrôles de sécurité qui tournent à chaque version
 
+> **En bref**
+>
+> - Vous savez quelles analyses automatiques protègent le code et l'image que vous déployez, à chaque poussée.
+> - Il vous faut l'onglet *Security* du dépôt, où une alerte se trie, et deux réglages du dépôt à vérifier : le *secret scanning* avec la *push protection*, et le graphe de dépendances.
+> - À retenir : le scan de l'image barre la publication d'une image portant une CVE corrigeable HIGH ou CRITICAL.
+
 Des analyses automatiques protègent le code et l'image que vous déployez, à chaque poussée.
 
 ## Analyses automatiques

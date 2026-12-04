@@ -4,6 +4,12 @@ twin: installer/keycloak
 
 # Connect Keycloak
 
+> **In short**
+>
+> - You declare the application in Keycloak: a dedicated realm, a confidential client `planning-app`, the audience that lets an AI assistant connect through OAuth, the users.
+> - You need a Keycloak reachable at the same address from the browser and from the container, and a client secret of at least 32 characters.
+> - The trap: exact redirect addresses, with no wildcard, and a switch-over order to follow so as not to lock yourself out.
+
 You declare the application with Keycloak, the provider we recommend to start with: a dedicated realm, a confidential client, the audience that lets an AI assistant sign in over OAuth, the users, then the variables and the switch-over order that keep you from locking yourself out. The principles are in [sign-in through an identity provider](oidc.md); this guide is the implementation for Keycloak.
 
 ## Create the realm

@@ -4,6 +4,12 @@ twin: installer/envois-automatiques
 
 # Set the automatic sends
 
+> **In short**
+>
+> - You set the scheduled task that sends the day-before reminder, the chasers and the alerts.
+> - You need an activated edition, and `NOTIFICATIONS_CRON` and `NOTIFICATIONS_TIMEZONE` set.
+> - The trap: nothing leaves except from the active edition; it is the first thing to check when nobody received anything.
+
 You set the scheduled job that sends the day-before reminder, the chasers and the alerts, you activate the right edition, and you know in what order to check when "nobody received anything". Four sends share a single job: the day-before reminder, the chaser for staff who have not acknowledged their schedule, the alert on swap requests waiting for a decision, and the chaser of the availability collection.
 
 ## 1. Set the rhythm and the time zone

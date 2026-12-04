@@ -1,5 +1,11 @@
 # Brancher le suivi d'erreurs et les métriques
 
+> **En bref**
+>
+> - Vous reliez l'instance à un suivi d'erreurs (Bugsink), à une mesure d'audience facultative (Cloudflare Web Analytics) et à un Prometheus.
+> - Rien à poser pour démarrer : le suivi d'erreurs et l'audience sont désactivés tant que vous ne les configurez pas ; les métriques tournent toujours.
+> - À ne jamais laisser sortir : le jeton de l'espace animateur ; et `/q/metrics`, sans authentification, ne doit être joignable que du réseau interne.
+
 Vous reliez l'instance à un suivi d'erreurs ([Bugsink](https://www.bugsink.com/), protocole et SDK Sentry), à une mesure d'audience facultative ([Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/)) et à un Prometheus, en sachant ce que chacun voit et ce qu'il ne doit jamais voir. Les deux premières briques sont **désactivées** tant que vous ne leur donnez pas de clé, et en développement comme en test.
 
 ## Ce qui tourne toujours

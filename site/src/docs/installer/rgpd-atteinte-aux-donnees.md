@@ -1,5 +1,11 @@
 # Préparer la réponse à une atteinte aux données
 
+> **En bref**
+>
+> - Vous décidez dès maintenant qui vous appelez et sous quel délai en cas d'atteinte aux données.
+> - Il vous faut une personne nommée et un suppléant, jamais une adresse générique, avec un numéro de téléphone.
+> - À retenir : le sous-traitant ne notifie jamais la CNIL, il alerte le responsable de traitement sans délai injustifié ; ses 72 heures courent à partir du moment où vous l'avez prévenu.
+
 Décidez maintenant qui vous appelez et sous quel délai : cela coûte dix minutes, et l'improviser un dimanche de festival coûte la relation.
 
 Le sous-traitant ne notifie **jamais la CNIL** : il alerte le responsable de traitement **sans délai injustifié**, et c'est celui-ci qui décide de notifier. Ses 72 heures courent **à partir du moment où l'hébergeur l'a prévenu** : tout retard pris ici est pris sur son délai, d'où un engagement chiffré.

@@ -3,6 +3,12 @@ twin: installer/instance-de-demo
 ---
 # Host a demo instance
 
+> **In short**
+>
+> - You open a trial instance to everyone, with fictitious data, reset every thirty minutes, through a single variable.
+> - You need a reference dump, made once by a script of the repository (`docker`, `curl` and `jq`), which your host restores at a fixed time.
+> - The trap: never use this mode for an instance in service; it accepts the sample passwords and keeps nothing for more than half an hour.
+
 You open a trial instance to everyone, with fictitious data and published credentials, reset every thirty minutes. A single variable puts it in this mode; the data come from a reference dump you build once, and your host restores it at fixed times. The decision is in [ADR 0130](repo:docs/decisions/0130-un-drapeau-pour-l-instance-de-demonstration.md).
 
 Never use this mode for an instance in service: it accepts the example passwords and keeps nothing for more than half an hour.

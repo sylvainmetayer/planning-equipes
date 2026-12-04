@@ -1,5 +1,11 @@
 # Comprendre ce que promet un numéro de version
 
+> **En bref**
+>
+> - Vous apprenez ce que promet chaque numéro de version avant de monter, et ce qui demande un geste de votre part.
+> - Il vous faut les notes de release : l'entrée « ⚠️ Attention » signale ce qui demande un geste.
+> - À retenir : seule la ligne courante est corrigée ; aucune version antérieure ne reçoit de correctif, même de sécurité : la réponse est « montez de version ».
+
 Un numéro de version répond à deux questions : « je suis sur quelle version ? » et « le correctif y est-il ? ». Vous apprenez ici ce que chaque numéro promet avant de monter, et ce qui demande un geste de votre part. La procédure de montée est dans [Mettre à jour vers une nouvelle version](mettre-a-jour.md) ; la fabrication d'une release et le patch d'une ancienne ligne, pour qui publie, dans [Publier une version et patcher la précédente](publier-une-version.md). On a démarré à `1.0.0`, à l'ouverture publique : pas de `0.x`, qui dirait « je ne m'engage sur rien » alors que le produit tourne sur un vrai événement.
 
 ## Ce qui compte comme « l'API »

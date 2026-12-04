@@ -4,6 +4,12 @@ twin: installer/calcul-sur-une-autre-machine
 
 # Solve on another machine
 
+> **In short**
+>
+> - You hand full solves over to a machine faster than your server, without moving the application.
+> - You need the same image, started with `SOLVER_WORKER_MODE=true`, at the same version as the application, with a certificate and its fingerprint.
+> - To remember: nothing is mandatory, without these variables everything is solved on the spot; only the full solve leaves.
+
 You hand full solves to a machine faster than your server, a workstation on the network or a rented machine, without moving the application. Nothing below is mandatory: **without these variables, everything solves on site, as always**. The decision is in [ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), from which [ADR 0103](repo:docs/decisions/0103-retrait-du-lanceur-de-machine-a-la-demande.md) removes the on-demand machine.
 
 ## 1. Choose the formula

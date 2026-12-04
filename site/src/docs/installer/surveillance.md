@@ -1,5 +1,11 @@
 # Surveiller l'instance
 
+> **En bref**
+>
+> - Vous mettez en place de quoi apprendre qu'une instance est tombée, qu'une sauvegarde n'a pas tourné ou qu'une erreur est survenue avant qu'un animateur vous le dise.
+> - Il vous faut au moins une sonde externe sur `/q/health/ready`, et `MAIL_ADMIN` pour recevoir l'e-mail d'échec de la sauvegarde.
+> - À retenir : l'application ne peut pas surveiller sa propre absence ; avec `MAIL_ADMIN` vide, vous n'apprenez un échec de sauvegarde qu'en ouvrant *Paramètres*.
+
 Vous mettez en place de quoi apprendre qu'une instance est tombée, qu'une sauvegarde n'a pas tourné ou qu'une erreur est survenue avant que ce soit un animateur qui vous le dise. L'application ne peut pas surveiller sa propre absence : il faut au moins une sonde externe.
 
 ## Brancher le suivi d'erreurs

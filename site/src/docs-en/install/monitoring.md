@@ -4,6 +4,12 @@ twin: installer/surveillance
 
 # Monitoring the instance
 
+> **In short**
+>
+> - You set up what tells you that an instance is down, that a backup did not run or that an error occurred before a staff member tells you.
+> - You need at least one external probe on `/q/health/ready`, and `MAIL_ADMIN` to receive the backup failure e-mail.
+> - To remember: the application cannot monitor its own absence; with `MAIL_ADMIN` empty, you only learn of a backup failure by opening *Settings*.
+
 You set up what it takes to learn that an instance is down, that a backup did not run or that an error occurred before a staff member tells you. The application cannot monitor its own absence: you need at least one external probe.
 
 ## Connecting error tracking

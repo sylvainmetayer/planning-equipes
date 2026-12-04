@@ -3,6 +3,12 @@ twin: installer/appels-sortants
 ---
 # Allow webhooks and the weather alert
 
+> **In short**
+>
+> - You open to the container the outgoing HTTPS the webhooks and the weather alert need, and you set their variables.
+> - You need outgoing HTTPS access, and `INSTANCE_SECRET_KEY` for the webhooks.
+> - The trap: as soon as a webhook exists, the application refuses to start without that key or with another one; keep it outside the database backup.
+
 You open to the application container the outbound HTTPS connections that two features need, webhooks (n8n, Slack, Discord, Matrix, Telegram) and the weather alert, and you set their variables. The container needs **outbound HTTPS** access to these services; `docker-compose.prod.yml` imposes nothing, and an egress firewall can be limited to the hosts of the configured webhooks (`hooks.slack.com`, `discord.com`, `api.telegram.org`, your n8n…). What the anti-SSRF guard refuses, and why, is in [controlling outbound calls](securite-appels-sortants.md).
 
 ## Webhooks

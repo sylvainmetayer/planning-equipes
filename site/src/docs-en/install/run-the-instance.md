@@ -3,6 +3,12 @@ twin: installer/exploitation
 ---
 # Run the instance during the event
 
+> **In short**
+>
+> - You prepare the week before the event and know where to look on a Saturday when something is stuck.
+> - You need administrator access to *Settings*, *Instance* tab, where the *Ready for the event* card lists the checks.
+> - To remember: this guide lets somebody other than the person who installed the instance take over.
+
 You prepare the week before the event, and you know where to look on a Saturday when something goes wrong. An event lasts a few days during which all staff members consult their schedule: what follows lets someone other than the person who installed the instance take over.
 
 If you would rather not run the instance yourself, [write to us](/contact/): we can host it for you.

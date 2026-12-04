@@ -1,5 +1,11 @@
 # Régler les envois automatiques
 
+> **En bref**
+>
+> - Vous réglez la tâche planifiée qui envoie le rappel de la veille, les relances et les alertes.
+> - Il vous faut une édition activée, et `NOTIFICATIONS_CRON` et `NOTIFICATIONS_TIMEZONE` réglés.
+> - Le piège : rien ne part que de l'édition active ; c'est la première chose à vérifier quand personne n'a rien reçu.
+
 Vous réglez la tâche planifiée qui envoie le rappel de la veille, les relances et les alertes, vous activez la bonne édition, et vous savez dans quel ordre vérifier quand « personne n'a rien reçu ». Quatre envois partagent une tâche unique : le rappel de la veille, la relance des animateurs qui n'ont pas accusé réception de leur planning, l'alerte sur les demandes d'échange qui attendent une décision, et la relance de la collecte des disponibilités.
 
 ## 1. Régler le rythme et le fuseau

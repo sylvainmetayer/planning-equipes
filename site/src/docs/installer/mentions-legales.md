@@ -1,5 +1,11 @@
 # Renseigner les mentions légales
 
+> **En bref**
+>
+> - Vous renseignez les informations légales de l'organisateur dans la variable `LEGAL_MENTIONS`.
+> - Il vous faut les cinq clés exigées : éditeur, hébergeur, contact, base légale et conservation.
+> - Le piège : vides, elles font refuser le démarrage d'une instance publique (`PUBLIC_INSTANCE=true`) ; n'annoncez en `conservation` que ce que la purge tiendra.
+
 Avant d'ouvrir l'instance à ses animateurs, vous renseignez dans l'environnement les informations légales de l'organisateur : sans cinq d'entre elles (les cinq clés exigées de `LEGAL_MENTIONS`), l'application refuse de démarrer sur une instance **publique** (`PUBLIC_INSTANCE=true`) et le dit par un avertissement partout ailleurs.
 
 ## Pourquoi elles ne restent pas vides

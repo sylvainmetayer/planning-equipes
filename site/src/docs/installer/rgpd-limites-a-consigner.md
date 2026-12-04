@@ -1,5 +1,11 @@
 # Consigner au registre ce que l'instance conserve
 
+> **En bref**
+>
+> - Vous consignez au registre ce que l'instance conserve, tel que c'est, sans prétendre à plus.
+> - Il vous faut le registre RGPD de votre instance, à compléter des limites connues.
+> - À retenir : la purge a trois limites ; l'édition active n'est jamais purgée, une édition sans créneau non plus, et la purge ne prend pas de dump avant de supprimer.
+
 Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre qu'elles sont complètes. Les limites connues se consignent d'abord, les traitements plus larges (calcul déporté, rapport de conformité, contacts d'urgence) suivent.
 
 ## La purge automatique

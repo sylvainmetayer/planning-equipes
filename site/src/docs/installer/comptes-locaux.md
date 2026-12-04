@@ -1,5 +1,11 @@
 # Créer les comptes de l'administration
 
+> **En bref**
+>
+> - Vous donnez à chaque administrateur un compte nominatif, protégé par un mot de passe et un second facteur (code reçu par e-mail ou application d'authentification).
+> - Il vous faut que l'application puisse envoyer du mail (`MAIL_*`, et `PUBLIC_URL` pour écrire le lien).
+> - Le piège : derrière un fournisseur OIDC, le compte `admin` de la configuration est fermé par défaut ; créez et essayez votre propre compte avant, pour ne pas vous enfermer dehors.
+
 Vous donnez à chaque administrateur son compte nominatif, protégé par un mot de passe et un second facteur (un code reçu par e-mail, ou une application d'authentification au choix du compte), et vous gardez une porte de secours. Les comptes locaux fonctionnent avec ou sans fournisseur d'identité ([la connexion par fournisseur](oidc.md)) ; leur raison d'être est dans l'[ADR 0094](repo:docs/decisions/0094-comptes-locaux-par-mot-de-passe.md).
 
 ## Ajouter un compte

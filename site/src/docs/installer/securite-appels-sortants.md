@@ -1,5 +1,11 @@
 # Maîtriser ce qui sort de l'instance
 
+> **En bref**
+>
+> - Vous savez ce qui part de l'instance, vers qui, ce que la garde anti-SSRF refuse et comment couper chaque sortie.
+> - Il vous faut `WEBHOOKS_RESEAUX_AUTORISES` seulement si un récepteur est sur votre réseau, un n8n sur le même réseau Docker par exemple.
+> - À retenir : tant que vous ne configurez rien, l'application ne joint que le relais SMTP et le suivi d'erreurs.
+
 Tant que vous ne configurez rien, l'application ne joint que le relais SMTP et le suivi d'erreurs. Les webhooks, l'alerte météo et la machine de calcul déportée ajoutent des sorties : cette page dit ce qui part vers qui, ce que la garde anti-SSRF refuse et comment couper chaque sortie.
 
 ## Appels sortants

@@ -1,5 +1,11 @@
 # Exposer l'instance sur Internet sans mauvaise surprise
 
+> **En bref**
+>
+> - Vous parcourez la liste courte, démarrez la pile de production et réglez votre reverse proxy avant d'ouvrir l'instance au public.
+> - Il vous faut `ADMIN_PASSWORD`, `DB_PASSWORD` et `SESSION_ENCRYPTION_KEY` propres à ce déploiement, et `PUBLIC_URL` en `https://`.
+> - À retenir : l'application refuse de démarrer en production si les mots de passe sont restés sur l'exemple ; ce qu'elle ne peut pas faire seule reste à la charge du reverse proxy.
+
 Avant d'ouvrir l'instance au public, parcourez la liste courte, démarrez la pile de production et réglez votre reverse proxy : ces trois gestes couvrent ce que l'application ne peut pas faire à votre place. Pour un aperçu de ce qu'on attend d'un hébergeur, voir [héberger Planning Équipes soi-même](/heberger/).
 
 ## Avant d'ouvrir : la liste courte

@@ -3,6 +3,12 @@ twin: installer/calcul-du-planning
 ---
 # Tune the schedule solve
 
+> **In short**
+>
+> - You set the instance's solve budget, protect it against chained solves and size the memory.
+> - You need a host that can give 2 GB to the application and 512 MB to PostgreSQL.
+> - To remember: the solver is single for the whole instance (one solve at a time, one core); a duration asked above `SOLVER_SECONDS_LIMIT_MAX` is refused, never silently trimmed.
+
 You set the instance's solve budget, protect it against back-to-back solves, size the memory and know what the search engine does. The solver is **one for the whole instance**: one solve at a time, all editions together. It uses a single core: a faster machine saves time ([Solve on another machine](calcul-sur-une-autre-machine.md)).
 
 ## Set the instance's solve budget

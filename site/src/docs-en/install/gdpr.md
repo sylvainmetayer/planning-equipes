@@ -4,6 +4,12 @@ twin: installer/rgpd
 
 # Keep your instance's GDPR register
 
+> **In short**
+>
+> - You keep the obligations of whoever hosts another organisation's instance: processing agreement (art. 28), record of processing (art. 30), breach notification procedure (art. 33).
+> - You need a written agreement signed with your client before the first go-live, even for free hosting.
+> - To remember: the exemption for bodies under 250 employees does not apply; do not copy a generic DPA template, start from the CNIL's one for small organisations.
+
 If you host an instance for an organisation other than your own, three obligations arise at the first hosting, even a free one: a processing agreement (art. 28), a record of processing activities (art. 30) and a breach notification procedure (art. 33, [its guide](rgpd-atteinte-aux-donnees.md)). The agreement is signed before going into production, the register is kept up, the procedure is decided **before** you need it. [What the instance keeps and does not erase](rgpd-limites-a-consigner.md) goes in the register as it is.
 
 > **This is not legal advice.** The exact qualification of the controller in an association and the scope of the assistance undertaking deserve a lawyer's eye.
