@@ -18,6 +18,8 @@ Si le code n'arrive pas, l'écran du code lui dit de regarder ses indésirables,
 
 ## Ce que voit l'animateur
 
+![L'espace d'un animateur sur son téléphone](/images/fr/docs/espace.webp "L'espace de l'animateur : sa journée, sur son téléphone")
+
 - **Sa journée** : le poste en cours ou le prochain, avec son stand, son lieu, son heure de fin et ses coéquipiers. Un jour de repos ouvre sur le jour suivant.
 - **L'aperçu** : quatre chiffres et une frise de toutes ses journées, colorée par typologie de stand.
 - **Ses coéquipiers** : « suis-je avec quelqu'un ? », par nom ; les accents et la casse sont ignorés.

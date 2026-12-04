@@ -173,7 +173,7 @@ async function ecrans(browser, etat, lang) {
 
 /* ------------------------- écrans de la documentation ------------------------- */
 
-/** Les écrans que les guides de /docs montrent et que la vitrine n'a pas : [nom, chemin, comportement]. */
+/** Les écrans que les guides de /docs montrent et que la vitrine n'a pas : [nom, chemin (ou de quoi le calculer), comportement]. */
 const ECRANS_DOCS = [
   ['comptes', '/parametres?onglet=comptes'],
   ['historique-auteur', '/parametres?onglet=historique', async (page) => {
@@ -190,6 +190,29 @@ const ECRANS_DOCS = [
   ['fichiers', '/fichiers'],
   ['aujourdhui', '/aujourdhui'],
   ['editions', '/editions'],
+  ['vue-stand', '/journee?vue=stand'],
+  ['versions', '/journee?onglet=versions'],
+  // Le panneau Siège s'ouvre par l'adresse, sur un poste tenu de l'après-midi du jour figé
+  ['siege', async (etat) => {
+    const plan = await planEnregistre(etat);
+    const poste = plan.postes.find((p) => p.animateur && p.creneau.date === JOUR && p.creneau.heureDebut.startsWith('14:00'));
+    return `/journee?vue=jour&mode=tableau&siege=${poste.id}`;
+  }],
+  ['problemes', '/diagnostic'],
+  ['besoin', '/diagnostic?onglet=besoin'],
+  ['desistements', '/diagnostic?onglet=risques', async (page) => {
+    const taux = page.locator('input[name="taux"]');
+    await taux.fill('5');
+    await taux.press('Enter');
+    await pause(6000);
+    await page.getByRole('heading', { name: 'Simuler des désistements' }).evaluate((titre) => titre.scrollIntoView({ block: 'start' }));
+    await pause(500);
+  }],
+  ['parametres-edition', '/parametres?onglet=edition'],
+  ['parametres-legal', '/parametres?onglet=legal'],
+  ['calendrier', '/calendrier'],
+  ['competences', '/animateurs?onglet=competences'],
+  ['documents', '/publication?onglet=documents'],
 ];
 
 /** Un compte local avec un droit : créé et invité par l'API, mot de passe choisi par le lien lu dans Mailpit, session ouverte. */
@@ -237,7 +260,7 @@ async function ecransDocs(browser, etat, lang) {
   for (const [nom, chemin, avant] of ECRANS_DOCS) {
     // Un écran qui échoue est dit et sauté : le tournage coûte plus cher que la reprise d'un seul plan
     try {
-      await ouvrir(page, chemin);
+      await ouvrir(page, typeof chemin === 'function' ? await chemin(etat) : chemin);
       if (avant) await avant(page);
       await page.screenshot({ path: join(dossier, `docs-${nom}.png`) });
     } catch (e) {
@@ -245,6 +268,17 @@ async function ecransDocs(browser, etat, lang) {
     }
   }
   await ctx.close();
+
+  // L'espace d'une animateur, sur son téléphone : sa journée, une fois le code saisi
+  try {
+    const tel = await browser.newContext({ viewport: TELEPHONE, locale: 'fr-FR', colorScheme: 'light', isMobile: true, hasTouch: true });
+    const espace = await tel.newPage();
+    await entrerDansLEspace(espace, etat);
+    await espace.screenshot({ path: join(dossier, 'docs-espace.png') });
+    await tel.close();
+  } catch (e) {
+    console.error(`ECHEC espace : ${String(e.message).split('\n')[0]}`);
+  }
 
   // Ces deux écrans sont hors du menu : ils s'ouvrent avec la session de leur propre compte
   for (const [nom, chemin, api] of [['responsable', '/responsable', responsable], ['rh', '/rh', rh]]) {
@@ -414,8 +448,8 @@ async function filmJourJ(page, { lang, etat }) {
   await pause(4500);
 }
 
-/** Le téléphone d'une animateur : le code reçu par e-mail, son planning, ses coéquipiers, ses échanges. */
-async function filmEspace(page, { etat }) {
+/** L'espace d'une animateur, ouvert comme elle le fait : son lien, puis le code reçu par e-mail. */
+async function entrerDansLEspace(page, etat) {
   const animateur = await animateurDeLEspace(etat);
   await page.goto(`${BASE}/animateur/${animateur.accessToken}`);
   await pause(2000);
@@ -429,6 +463,11 @@ async function filmEspace(page, { etat }) {
   await pause(900);
   await page.getByRole('button', { name: L.ouvrirEspace }).click();
   await pause(3000);
+}
+
+/** Le téléphone d'une animateur : le code reçu par e-mail, son planning, ses coéquipiers, ses échanges. */
+async function filmEspace(page, { etat }) {
+  await entrerDansLEspace(page, etat);
   await page.getByRole('button', { name: L.jaiLu }).click();
   await pause(2500);
   await page.locator('mat-button-toggle').filter({ hasText: L.apercu }).locator('button').click();
@@ -474,7 +513,13 @@ async function pdf(etat) {
 async function main() {
   // Les PDF n'ont pas besoin de navigateur
   const browser =
-    ONLY === 'pdf' ? null : await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+    ONLY === 'pdf'
+      ? null
+      : await chromium.launch({
+          ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+          // Les champs de date et d'heure suivent la langue du navigateur, pas celle du contexte : les écrans de la documentation sont en français
+          ...(ONLY === 'docs' ? { args: ['--lang=fr-FR'], env: { ...process.env, LANGUAGE: 'fr_FR', LANG: 'fr_FR.UTF-8' } } : {}),
+        });
   try {
     if (!ONLY || ONLY === 'pdf') {
       const etat = await preparer();

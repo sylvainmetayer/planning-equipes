@@ -10,6 +10,8 @@ Vous retrouvez au même endroit ce qui se règle pour l'édition : les périodes
 
 ## Régler pas à pas
 
+![Paramètres, onglet Édition](/images/fr/docs/parametres-edition.webp "Paramètres › Édition : les guichets ouverts aux animateurs")
+
 1. Ouvrez *Paramètres*, onglet *Édition*. Chaque carte s'enregistre séparément, avec son propre bouton « Enregistrer ».
 2. Dans la carte *Guichets*, ouvrez ou fermez ce que les animateurs peuvent faire depuis leur espace, avec ses dates si vous en voulez.
 3. Dans le même onglet, réglez l'*Alerte météo* et le *Contact de l'organisation*, puis, stand par stand, les *Mails aux responsables de stand*.

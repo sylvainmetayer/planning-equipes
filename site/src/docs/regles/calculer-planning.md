@@ -46,6 +46,8 @@ La durée maximale d'un calcul et l'arrêt faute de progrès sont **ceux de l'in
 
 ## Garder des versions du plan
 
+![L'onglet Versions du plan](/images/fr/docs/versions.webp "Versions du plan : les calculs terminés et les versions enregistrées")
+
 *Planning*, onglet *Versions du plan*, réunit dans un seul tableau les calculs terminés et les versions de l'édition, du plus récent au plus ancien, avec le résultat de chacune en phrases (rien de nominatif).
 
 - Une **version** met un planning de côté et le remet en place plus tard. Elle a une origine, écrite sur sa ligne : *manuelle* (« Enregistrer cet état »), *avant calcul* (prise automatiquement avant chaque calcul) ou *publiée* (le plan que les animateurs ont reçu). En remettre une périmée demande une confirmation qui nomme la cause.

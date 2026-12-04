@@ -49,6 +49,8 @@ The maximum duration of a solve and the stop for lack of progress are **the inst
 
 ## Keep versions of the plan
 
+![The Plan versions tab](/images/fr/docs/versions.webp "Plan versions: the finished solves and the saved versions")
+
 *Planning*, *Plan versions* tab, gathers in one table the finished solves and the edition's versions, newest first, with each one's result in sentences (nothing nominative).
 
 - A **version** sets a schedule aside and puts it back later. It has an origin, written on its row: *manual* ("Save this state"), *before a solve* (taken automatically before each solve) or *published* (the plan the staff received). Putting back an outdated one asks for a confirmation that names the cause.

@@ -10,6 +10,8 @@ Vous posez les créneaux de l'édition (les vacations que le calcul remplira) et
 
 ## Poser les créneaux : le générateur et les créneaux à la main
 
+![L'écran Calendrier](/images/fr/docs/calendrier.webp "Le Calendrier : les journées types et les dates où elles s'appliquent")
+
 La grille se produit par un **générateur** unique, le menu *Générer des créneaux*, à partir de l'une de trois sources :
 
 | Source | Ce qu'elle écrit |

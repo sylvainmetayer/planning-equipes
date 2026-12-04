@@ -69,6 +69,8 @@ The evening before, everyone receives the list of their seats for the next day; 
 
 ## Send the documents
 
+![Share, Documents tab](/images/fr/docs/documents.webp "The Documents tab: the PDFs and calendars to download")
+
 | Document | Content |
 | --- | --- |
 | Overall PDF | All the assignments in a single document: clickable table of contents, the "who runs which stand each day" grid, then the detail day by day, stand by stand and staff member by staff member, empty seats flagged |

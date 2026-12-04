@@ -13,6 +13,8 @@ You correct a seat by hand without breaking a rule, from the *Planning* page. Th
 
 ## Correct a seat with the Seat panel
 
+![The Seat panel open on a seat of the schedule](/images/fr/docs/siege.webp "The Seat panel: replace, explain, free, lock")
+
 1. Click a cell of the Planning page: a name or a free seat of the table, a shift of the rail, a stand of the map. The **panel of that seat** opens beside it: the stand, the timeslot, the person, the locks, and its gestures.
 2. Choose "Replace" ("Fill" on an empty seat). The panel proposes the best replacements (on an empty seat, the best people to place), with their effect on the score, that is, on the quality of the plan.
 3. Click "Preview" to see **the before and the after**: what the change fixes on this seat and what it damages there. "Apply" then writes exactly this change. To go faster, "Assign" writes the change at once, in one click.

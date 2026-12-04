@@ -24,6 +24,8 @@ La liste montre l'âge et le régime, les compétences en pastilles, les indispo
 
 ## Saisir toutes les appréciations d'un coup : la grille des compétences
 
+![La grille des compétences](/images/fr/docs/competences.webp "La grille des compétences : une appréciation par animateur et par typologie")
+
 *Animateurs*, onglet *Compétences* : le seul endroit où les appréciations se saisissent en masse (la fiche d'une personne ne modifie que les siennes), sans échange par fichier. Animateurs en lignes, typologies en colonnes ; une case se change au clic ou aux touches 0 à 3, les flèches se déplacent comme dans un tableur, une ligne reprend celle du dessus et une case s'applique à toute sa colonne. Le souhait se pose ou se retire dans la même case, d'un clic sur le cœur ou de la touche S.
 
 ## La fiche d'un animateur

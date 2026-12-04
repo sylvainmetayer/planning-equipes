@@ -27,6 +27,8 @@ Chaque règle et chaque jour cités mènent à leur ligne ; aucune personne n'es
 
 ## Trouver ce qui bloque : l'onglet Problèmes
 
+![L'onglet Problèmes du Diagnostic](/images/fr/docs/problemes.webp "L'onglet Problèmes : chaque constat, et quoi faire")
+
 Le premier onglet trie les blocages par gravité : les causes d'infaisabilité détectées sans calcul, et les règles encore en défaut après la dernière analyse. Chaque carte dit :
 
 - **où** : les trois stands ou jours les plus touchés, chacun ouvrant la page Planning sur ce créneau, panneau du siège ouvert ;
@@ -64,6 +66,8 @@ La section *Tension* croise le jour avec la tranche horaire, sur le planning enr
 - La pire tranche de chaque journée donne ses raisons ; une tranche déjà commencée est grisée.
 
 ## Tester le plan face aux absences : Simuler des désistements
+
+![La simulation de désistements et son résultat](/images/fr/docs/desistements.webp "Simuler des désistements : les créneaux qui passeraient sous l'effectif minimum")
 
 « Mon plan tient-il si 8 % de l'équipe manque, comme l'an dernier ? » La section *Simuler des désistements* répond avant le jour J.
 
