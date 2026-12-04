@@ -39,12 +39,14 @@ Then open <http://localhost:8080> and sign in with the `admin` account and the
 password `docker-compose.yml` gives to `ADMIN_PASSWORD` (pick your own by
 setting that variable before `up`). The e-mails the application sends, access
 codes of the staff espace included, arrive in Mailpit at
-<http://localhost:8025>.
+<http://localhost:8025>. The interface opens in French: the **EN** button, at the
+top right once signed in, switches it to English.
 
 First steps, on a filled edition:
 
 1. **Files**, *Import* tab, *Examples* card: pick an example, then
-   **Load this example**.
+   **Load this example**. The example arrives in an edition of its own:
+   confirm, then accept to switch to it.
 2. **Planning › Calculate › Calculate the schedule**: the solve runs in the background, the curve is drawn
    live and a notification announces the end.
 3. Read the result in **Planning**, what blocks in **Diagnostic**, how the rules
