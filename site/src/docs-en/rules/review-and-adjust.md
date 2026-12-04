@@ -3,13 +3,13 @@ twin: regles/relire-et-retoucher
 ---
 # Fix a seat by hand
 
+> **In short**
+>
+> - You click a seat on the *Planning* page: a panel opens beside it, with its gestures (replace, move, free, lock).
+> - Every change is simulated before it is written, and refused if it breaks a mandatory rule.
+> - To do first: a solved or imported plan. To say where each day stands, see [Review and freeze a day](relire-et-figer-une-journee.md).
+
 You correct a seat by hand without breaking a rule, from the *Planning* page. The solve is a proposal: you review, adjust and decide.
-
-**In short**
-
-- You click a seat on the *Planning* page: a panel opens beside it, with its gestures (replace, move, free, lock).
-- Every change is simulated before it is written, and refused if it breaks a mandatory rule.
-- To do first: a solved or imported plan. To say where each day stands, see [Review and freeze a day](relire-et-figer-une-journee.md).
 
 ## Correct a seat with the Seat panel
 

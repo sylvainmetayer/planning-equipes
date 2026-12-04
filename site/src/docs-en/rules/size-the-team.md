@@ -3,13 +3,13 @@ twin: regles/dimensionner-l-equipe
 ---
 # Know how many people to recruit
 
+> **In short**
+>
+> - You read the minimum staff your stands require and the skills to train first.
+> - On which screen: *Diagnostic*, *Staffing need* tab.
+> - To have done before: enter the stands, timeslots and hours, which alone feed the figure; no staff member is needed.
+
 You know the minimum headcount your stands require, even before entering a staff member, and you know which skills to train first. Everything is read in *Diagnostic*, *Staffing need* tab, computed from the stands, timeslots and hours alone.
-
-**In short**
-
-- You read the minimum staff your stands require and the skills to train first.
-- On which screen: *Diagnostic*, *Staffing need* tab.
-- To have done before: enter the stands, timeslots and hours, which alone feed the figure; no staff member is needed.
 
 ## Read the recruitment sheet
 

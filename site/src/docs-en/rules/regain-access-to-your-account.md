@@ -3,13 +3,13 @@ twin: regles/mot-de-passe-oublie
 ---
 # Regain access to your account
 
+> **In short**
+>
+> - You regain access to a named administration account: password, invitation or second factor.
+> - On which screen: the sign-in page ("Forgot my password"); on the administrator's side, *Settings*, *Accounts* tab.
+> - To have done before: have access to the account's mailbox, since the link and the code arrive there.
+
 Forgotten password, invitation never opened, lost phone: each case has its gesture, and one of them falls to an administrator.
-
-**In short**
-
-- You regain access to a named administration account: password, invitation or second factor.
-- On which screen: the sign-in page ("Forgot my password"); on the administrator's side, *Settings*, *Accounts* tab.
-- To have done before: have access to the account's mailbox, since the link and the code arrive there.
 
 ## You forgot your password
 

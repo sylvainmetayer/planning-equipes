@@ -3,7 +3,7 @@
 // lists every page and each page has a Markdown twin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { files, root } from './helpers.mjs';
 
@@ -118,6 +118,16 @@ test('the docs are published in place, without the decisions and the project mem
   }
   assert.ok(read(join(dist, 'llms.txt')).includes('/docs/comprendre/vue-d-ensemble/index.md'), 'llms.txt sans la documentation');
   assert.ok(read(join(dist, 'llms.txt')).includes('/en/docs/build/overview/index.md'), 'llms.txt sans la documentation anglaise');
+});
+
+test('every guide of the rules and install parts opens with its summary box right under the title', () => {
+  for (const [dir, label] of [['docs/regles', 'En bref'], ['docs-en/rules', 'In short']]) {
+    for (const f of readdirSync(join(root, 'src', dir)).filter((n) => n.endsWith('.md') && n !== 'index.md')) {
+      const lines = read(join(root, 'src', dir, f)).split('\n');
+      const h = lines.findIndex((l) => l.startsWith('# '));
+      assert.ok(h >= 0 && lines[h + 1] === '' && lines[h + 2] === `> **${label}**` && lines[h + 3] === '>' && /^> - /.test(lines[h + 4]), `${dir}/${f} : encart « ${label} » sous le titre`);
+    }
+  }
 });
 
 test('an address of the former docs, published once, leads to a page that exists', () => {

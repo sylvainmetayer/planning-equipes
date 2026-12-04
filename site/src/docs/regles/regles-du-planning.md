@@ -1,12 +1,12 @@
 # Régler les règles du planning
 
+> **En bref**
+>
+> - Vous ajustez les seuils et le niveau de chaque règle, et vous repérez une règle bloquée par une donnée absente.
+> - Sur quel écran : *Règles du planning* (entrée *Règles* du menu), onglet *Liste des règles* ; les seuils s'écrivent dans *Paramètres*.
+> - À avoir fait avant : avoir lancé un calcul, pour lire les écarts de la dernière analyse.
+
 Vous ajustez ce qui décide du plan : les seuils, le niveau de chaque règle d'organisation, et vous savez quand une règle est bloquée par une donnée absente.
-
-**En bref**
-
-- Vous ajustez les seuils et le niveau de chaque règle, et vous repérez une règle bloquée par une donnée absente.
-- Sur quel écran : *Règles du planning* (entrée *Règles* du menu), onglet *Liste des règles* ; les seuils s'écrivent dans *Paramètres*.
-- À avoir fait avant : avoir lancé un calcul, pour lire les écarts de la dernière analyse.
 
 ![La page Règles du planning](/images/fr/regles.webp "Règles du planning")
 

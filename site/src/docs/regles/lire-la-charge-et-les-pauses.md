@@ -1,12 +1,12 @@
 # Lire la charge et les pauses
 
+> **En bref**
+>
+> - Dans *Diagnostic*, l'onglet *Charge* donne une ligne par animateur ; l'onglet *Repas et pauses* donne la journée stand par stand.
+> - Les deux lisent le planning enregistré, sans rien recalculer, et s'exportent en CSV.
+> - À faire avant : avoir un plan calculé ou importé.
+
 Vous lisez ce que chacun travaille (heures, soirées, week-ends) et où tombent les pauses et les repas, pour alléger quelqu'un, payer les heures et préparer l'intendance.
-
-**En bref**
-
-- Dans *Diagnostic*, l'onglet *Charge* donne une ligne par animateur ; l'onglet *Repas et pauses* donne la journée stand par stand.
-- Les deux lisent le planning enregistré, sans rien recalculer, et s'exportent en CSV.
-- À faire avant : avoir un plan calculé ou importé.
 
 ## Lire la charge de chacun : l'onglet Charge
 

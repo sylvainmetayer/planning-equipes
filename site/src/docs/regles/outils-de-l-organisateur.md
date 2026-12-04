@@ -1,12 +1,12 @@
 # Les outils de l'organisateur
 
+> **En bref**
+>
+> - Trois choses à portée : brancher d'autres outils (assistant IA, webhook), retrouver l'aide et les pages légales, gagner du temps au clavier.
+> - Sur quel écran : *Paramètres*, onglets *MCP* et *Instance* (derrière « Réglages avancés »), et l'icône « ? » de la barre du haut.
+> - À avoir fait avant : pour un webhook, avoir sous la main l'adresse du récepteur et son format.
+
 Vous branchez l'application à vos autres outils, vous retrouvez l'aide et les pages légales, et vous travaillez plus vite au clavier.
-
-**En bref**
-
-- Vous branchez l'application à vos autres outils, vous retrouvez l'aide et les pages légales, et vous travaillez plus vite au clavier.
-- Sur quel écran : *Paramètres*, onglets *MCP* et *Instance* (derrière « Réglages avancés »), et l'icône « ? » de la barre du haut.
-- À avoir fait avant : pour un webhook, avoir sous la main l'adresse du récepteur et son format.
 
 ## Brancher un assistant IA
 

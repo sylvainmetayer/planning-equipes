@@ -3,13 +3,13 @@ twin: regles/demande-d-une-personne
 ---
 # Answer a person's request about their data
 
+> **In short**
+>
+> - You find a person, export their data as a PDF, or anonymise or delete them.
+> - On which screen: *A person's request* (*Administer* menu), reserved for administrators.
+> - To have done before: know who is asking and how their identity was checked; the screen lets nothing be decided without those two answers.
+
 A person asks you what the application holds about them, or wants it to forget them: you find their records, read what each outcome would touch, then export, anonymise or delete. The screen gives no legal advice: it shows you what will be done.
-
-**In short**
-
-- You find a person, export their data as a PDF, or anonymise or delete them.
-- On which screen: *A person's request* (*Administer* menu), reserved for administrators.
-- To have done before: know who is asking and how their identity was checked; the screen lets nothing be decided without those two answers.
 
 ## Handle a request
 

@@ -3,13 +3,13 @@ twin: regles/lire-la-charge-et-les-pauses
 ---
 # Read the workload and the breaks
 
+> **In short**
+>
+> - In *Diagnostic*, the *Workload* tab gives one line per staff member; the *Meals and breaks* tab gives the day stand by stand.
+> - Both read the saved schedule, recompute nothing, and export as CSV.
+> - To do first: have a solved or imported plan.
+
 You read what each person works (hours, evenings, weekends) and where the breaks and meals fall, to relieve someone, pay the hours and prepare the catering.
-
-**In short**
-
-- In *Diagnostic*, the *Workload* tab gives one line per staff member; the *Meals and breaks* tab gives the day stand by stand.
-- Both read the saved schedule, recompute nothing, and export as CSV.
-- To do first: have a solved or imported plan.
 
 ## Read everyone's workload: the Workload tab
 

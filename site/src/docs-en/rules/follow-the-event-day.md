@@ -3,13 +3,13 @@ twin: regles/suivre-le-jour-j
 ---
 # Follow the event day
 
+> **In short**
+>
+> - You follow the day on the *Today* screen (menu entry), designed for a phone: an absentee is replaced in a few gestures.
+> - You put the day on the control-room television from Settings, *Wall display* tab.
+> - To do first: a published schedule and the active edition.
+
 You handle the day's unforeseen events from a phone (an absentee to replace, an empty seat to fill) and put the day on a television.
-
-**In short**
-
-- You follow the day on the *Today* screen (menu entry), designed for a phone: an absentee is replaced in a few gestures.
-- You put the day on the control-room television from Settings, *Wall display* tab.
-- To do first: a published schedule and the active edition.
 
 What these screens change during the event is told in [the event day of a festival](/planning-festival/) and in [the control room of a trade show or fair](/planning-salon-foire/).
 

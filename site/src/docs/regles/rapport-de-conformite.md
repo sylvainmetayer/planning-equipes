@@ -1,12 +1,12 @@
 # Lire le rapport de conformité
 
+> **En bref**
+>
+> - Le rapport se lit dans *Diagnostic*, onglet *Conformité* (administrateurs), ou sur la page *Conformité RH* (compte ressources humaines).
+> - Il s'exporte en PDF ou en CSV, et ne change aucune règle du planning.
+> - À faire avant : publier le planning, car le rapport est établi sur le plan publié.
+
 Vous lisez, pour une édition, si le planning publié respecte les règles légales sur la durée du travail, le repos et les mineurs, et vous l'exportez pour l'inspection du travail.
-
-**En bref**
-
-- Le rapport se lit dans *Diagnostic*, onglet *Conformité* (administrateurs), ou sur la page *Conformité RH* (compte ressources humaines).
-- Il s'exporte en PDF ou en CSV, et ne change aucune règle du planning.
-- À faire avant : publier le planning, car le rapport est établi sur le plan publié.
 
 ## Ouvrir le rapport
 

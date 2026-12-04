@@ -3,13 +3,13 @@ twin: regles/calendrier-et-horaires
 ---
 # Build the calendar and the hours
 
+> **In short**
+>
+> - You lay down the timeslots of the edition and set when each stand is open.
+> - On which screen: *Calendar* (*Prepare* menu entry); a stand's hours on its page.
+> - To have done before: create the stands, whose hours the generator can read.
+
 You lay down the timeslots of the edition (the shifts the solve will fill) and set when each stand is open. The calendar is kept on the *Calendar* page (*Prepare* menu entry), a stand's hours on its fiche. A **shift** is a real slice of work: there is no other kind of timeslot.
-
-**In short**
-
-- You lay down the timeslots of the edition and set when each stand is open.
-- On which screen: *Calendar* (*Prepare* menu entry); a stand's hours on its page.
-- To have done before: create the stands, whose hours the generator can read.
 
 ## Lay down timeslots: the generator and timeslots by hand
 

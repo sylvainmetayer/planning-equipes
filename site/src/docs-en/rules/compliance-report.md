@@ -3,13 +3,13 @@ twin: regles/rapport-de-conformite
 ---
 # Read the compliance report
 
+> **In short**
+>
+> - The report is read in *Diagnostic*, *Compliance* tab (administrators), or on the *HR compliance* page (a human resources account).
+> - It can be exported as PDF or CSV, and changes no schedule rule.
+> - To do first: publish the schedule, because the report is drawn from the published plan.
+
 You read, for an edition, whether the published schedule respects the legal rules on working time, rest and minors, and you export it for the labour inspectorate.
-
-**In short**
-
-- The report is read in *Diagnostic*, *Compliance* tab (administrators), or on the *HR compliance* page (a human resources account).
-- It can be exported as PDF or CSV, and changes no schedule rule.
-- To do first: publish the schedule, because the report is drawn from the published plan.
 
 ## Open the report
 

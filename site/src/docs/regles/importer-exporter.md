@@ -1,12 +1,12 @@
 # Importer et exporter des fichiers
 
+> **En bref**
+>
+> - Vous remplissez une édition depuis vos tableurs, vous exportez ce que vous voulez corriger ou partager, et vous archivez l'édition terminée.
+> - Sur quel écran : *Fichiers*, onglets *Importer*, *Exporter* et *Archive*.
+> - À avoir fait avant : avoir sous la main votre tableur d'animateurs ou votre fichier de scénario.
+
 Vous remplissez une édition depuis vos tableurs, vous exportez ce que vous voulez corriger ou partager, et vous archivez l'édition à la fin de l'événement. Tout se passe dans *Fichiers* (entrée du menu), à trois onglets : *Importer*, *Exporter*, *Archive* ; l'écran des animateurs a aussi son bouton « Importer », qui ouvre le même CSV. Le cycle complet tient en trois gestes : exporter, corriger, réimporter.
-
-**En bref**
-
-- Vous remplissez une édition depuis vos tableurs, vous exportez ce que vous voulez corriger ou partager, et vous archivez l'édition terminée.
-- Sur quel écran : *Fichiers*, onglets *Importer*, *Exporter* et *Archive*.
-- À avoir fait avant : avoir sous la main votre tableur d'animateurs ou votre fichier de scénario.
 
 ## Importer
 

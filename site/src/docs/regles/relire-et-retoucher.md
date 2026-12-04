@@ -1,12 +1,12 @@
 # Corriger un siège à la main
 
+> **En bref**
+>
+> - Vous cliquez sur un siège de la page *Planning* : un panneau s'ouvre à côté, avec ses gestes (remplacer, déplacer, libérer, verrouiller).
+> - Chaque changement est simulé avant d'être écrit, et refusé s'il casse une règle obligatoire.
+> - À faire avant : un plan calculé ou importé. Pour dire où en est chaque journée, voir [Relire et figer une journée](relire-et-figer-une-journee.md).
+
 Vous corrigez un siège à la main sans casser une règle, depuis la page *Planning*. Le calcul est une proposition : vous relisez, retouchez et décidez.
-
-**En bref**
-
-- Vous cliquez sur un siège de la page *Planning* : un panneau s'ouvre à côté, avec ses gestes (remplacer, déplacer, libérer, verrouiller).
-- Chaque changement est simulé avant d'être écrit, et refusé s'il casse une règle obligatoire.
-- À faire avant : un plan calculé ou importé. Pour dire où en est chaque journée, voir [Relire et figer une journée](relire-et-figer-une-journee.md).
 
 ## Corriger un siège avec le panneau Siège
 

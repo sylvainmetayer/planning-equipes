@@ -1,12 +1,12 @@
 # Publier le planning
 
+> **En bref**
+>
+> - L'envoi, le suivi des confirmations et les relances se pilotent depuis un seul écran.
+> - Sur quel écran : *Diffuser le planning* (entrée *Diffuser* du menu), onglets *Envoyer* et *Documents*.
+> - À avoir fait avant : activer l'édition, et faire configurer la messagerie par l'hébergeur.
+
 Vous envoyez à chaque animateur son planning, vous voyez qui l'a reçu et confirmé, et vous relancez ceux qui ne répondent pas.
-
-**En bref**
-
-- Vous envoyez à chaque animateur son planning, vous voyez qui l'a reçu et confirmé, et vous relancez ceux qui ne répondent pas.
-- Sur quel écran : *Diffuser le planning* (entrée *Diffuser* du menu), onglets *Envoyer* et *Documents*.
-- À avoir fait avant : activer l'édition, et faire configurer la messagerie par l'hébergeur.
 
 ![L'écran Diffuser](/images/fr/diffuser.webp "L'écran Diffuser : qui a reçu quelle version")
 

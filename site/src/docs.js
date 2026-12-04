@@ -188,7 +188,7 @@ function renderer(published, state) {
     for (let i = 0; i < s.tokens.length; i++) {
       const t = s.tokens[i];
       if (t.type === 'heading_open') heading(i);
-      if (t.type === 'paragraph_open' && !state.lead) state.lead = plain(s.tokens[i + 1]);
+      if (t.type === 'paragraph_open' && t.level === 0 && !state.lead) state.lead = plain(s.tokens[i + 1]);
       // A cell's alignment is a class, not an inline style (the CSP forbids it)
       if (t.type === 'th_open' || t.type === 'td_open') {
         const align = t.attrGet('style')?.match(/text-align:(\w+)/)?.[1];

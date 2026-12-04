@@ -3,13 +3,13 @@ twin: regles/regles-du-planning
 ---
 # Tune the schedule rules
 
+> **In short**
+>
+> - You adjust the thresholds and the level of each rule, and you spot a rule blocked by missing data.
+> - On which screen: *Planning rules* (*Rules* menu entry), *Rule list* tab; the thresholds are written in *Settings*.
+> - To have done before: have run a solve, to read the breaches of the last analysis.
+
 You adjust what decides the plan: the thresholds, the level of each organisation rule, and you know when a rule is blocked by missing data.
-
-**In short**
-
-- You adjust the thresholds and the level of each rule, and you spot a rule blocked by missing data.
-- On which screen: *Planning rules* (*Rules* menu entry), *Rule list* tab; the thresholds are written in *Settings*.
-- To have done before: have run a solve, to read the breaches of the last analysis.
 
 ![The Planning rules page](/images/fr/regles.webp "Planning rules")
 

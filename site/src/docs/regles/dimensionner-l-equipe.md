@@ -1,12 +1,12 @@
 # Savoir combien de personnes recruter
 
+> **En bref**
+>
+> - Vous lisez l'effectif minimum que vos stands exigent et les compétences à former en priorité.
+> - Sur quel écran : *Diagnostic*, onglet *Besoin en animateurs*.
+> - À avoir fait avant : saisir les stands, les créneaux et les horaires, seuls à servir au calcul ; aucun animateur n'est nécessaire.
+
 Vous connaissez l'effectif minimum que vos stands exigent, avant même d'avoir saisi un animateur, et vous savez quelles compétences former en priorité. Tout se lit dans *Diagnostic*, onglet *Besoin en animateurs*, calculé à partir des seuls stands, créneaux et horaires.
-
-**En bref**
-
-- Vous lisez l'effectif minimum que vos stands exigent et les compétences à former en priorité.
-- Sur quel écran : *Diagnostic*, onglet *Besoin en animateurs*.
-- À avoir fait avant : saisir les stands, les créneaux et les horaires, seuls à servir au calcul ; aucun animateur n'est nécessaire.
 
 ## Lire la fiche de recrutement
 

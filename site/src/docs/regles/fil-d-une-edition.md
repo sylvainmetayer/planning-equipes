@@ -1,12 +1,12 @@
 # Le fil d'une édition
 
+> **En bref**
+>
+> - Vous découvrez les six moments d'une édition, de la préparation au jour J, et ce que l'application ne fait pas.
+> - Sur quel écran : l'*Accueil*, qui dit où en est l'édition ; le menu suit le même fil.
+> - À avoir fait avant : rien, ce guide se lit en premier.
+
 Une édition suit six moments, de la préparation au jour J. L'application vous les présente dans cet ordre : vous savez toujours par où commencer et ce qui vient ensuite. Planning Équipes sert à organiser le travail d'une équipe de bénévoles ou de salariés pendant un événement : qui tient quel stand, quel jour, à quelle heure, dans le respect des règles légales (celles des mineurs en particulier), des compétences, des disponibilités et d'une charge équitable. Une **édition** est une occurrence de l'événement : une année, un festival, un salon.
-
-**En bref**
-
-- Vous découvrez les six moments d'une édition, de la préparation au jour J, et ce que l'application ne fait pas.
-- Sur quel écran : l'*Accueil*, qui dit où en est l'édition ; le menu suit le même fil.
-- À avoir fait avant : rien, ce guide se lit en premier.
 
 Si vous découvrez l'outil, [peut-on le confier à une équipe de bénévoles ?](/organiser-son-equipe/) répond sans jargon, et [les questions fréquentes](/questions/) couvrent le reste.
 

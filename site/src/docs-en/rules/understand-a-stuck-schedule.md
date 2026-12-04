@@ -3,13 +3,13 @@ twin: regles/comprendre-un-planning
 ---
 # Understand a stuck schedule
 
+> **In short**
+>
+> - You open *Diagnostic* (menu entry): the *Problems* tab says what blocks, and "What to do?" proposes the action that fixes it.
+> - The *Risks* tab says where the plan is fragile: who is irreplaceable, which hours are tense, what absences would do.
+> - To do first: have run a solve or imported a plan. For everyone's workload and the breaks, see [Read the workload and the breaks](lire-la-charge-et-les-pauses.md).
+
 A schedule leaves seats empty or a rule gives way: you know why, where, who is concerned, and which action fixes the problem first.
-
-**In short**
-
-- You open *Diagnostic* (menu entry): the *Problems* tab says what blocks, and "What to do?" proposes the action that fixes it.
-- The *Risks* tab says where the plan is fragile: who is irreplaceable, which hours are tense, what absences would do.
-- To do first: have run a solve or imported a plan. For everyone's workload and the breaks, see [Read the workload and the breaks](lire-la-charge-et-les-pauses.md).
 
 ![The diagnostic of a schedule](/images/fr/diagnostic.webp "The Diagnostic: what blocks, what is missing, what is fragile")
 

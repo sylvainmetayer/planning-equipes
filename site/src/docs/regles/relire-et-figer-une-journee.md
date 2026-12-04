@@ -1,12 +1,12 @@
 # Relire et figer une journée
 
+> **En bref**
+>
+> - Sur la page *Planning*, chaque journée a un état que vous changez d'un bouton ; la veille de la publication, vous pouvez en changer plusieurs d'un coup.
+> - Une journée figée ne sera plus touchée par un nouveau calcul.
+> - À faire avant : un plan calculé ou importé, et pas de calcul en cours.
+
 Vous relisez le planning journée par journée et vous dites où en est chacune : à relire, relue ou figée.
-
-**En bref**
-
-- Sur la page *Planning*, chaque journée a un état que vous changez d'un bouton ; la veille de la publication, vous pouvez en changer plusieurs d'un coup.
-- Une journée figée ne sera plus touchée par un nouveau calcul.
-- À faire avant : un plan calculé ou importé, et pas de calcul en cours.
 
 ## Les trois états d'une journée
 

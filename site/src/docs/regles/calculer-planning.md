@@ -1,12 +1,12 @@
 # Calculer le planning
 
+> **En bref**
+>
+> - Vous lancez le calcul automatique, vous le suivez en direct et vous décidez quand l'arrêter.
+> - Sur quel écran : *Planning* (entrée du menu), onglet *Calculer*.
+> - À avoir fait avant : appliquer les déclarations de disponibilité en attente, que le calcul ne voit pas tant qu'elles ne sont pas appliquées.
+
 Vous lancez le calcul automatique, vous le suivez en direct, vous décidez quand l'arrêter, et vous savez quel bouton choisir selon la situation.
-
-**En bref**
-
-- Vous lancez le calcul automatique, vous le suivez en direct et vous décidez quand l'arrêter.
-- Sur quel écran : *Planning* (entrée du menu), onglet *Calculer*.
-- À avoir fait avant : appliquer les déclarations de disponibilité en attente, que le calcul ne voit pas tant qu'elles ne sont pas appliquées.
 
 ![Le planning calculé](/images/fr/planning.webp "Le planning d'une journée, calculé")
 

@@ -3,13 +3,13 @@ twin: regles/outils-de-l-organisateur
 ---
 # The organiser's toolkit
 
+> **In short**
+>
+> - Three things within reach: connect other tools (AI assistant, webhook), find the help and the legal pages, save time with the keyboard.
+> - On which screen: *Settings*, *MCP* and *Instance* tabs (behind "Advanced settings"), and the "?" icon of the top bar.
+> - To have done before: for a webhook, have the receiver's address and its format at hand.
+
 You connect the application to your other tools, find the help and the legal pages, and work faster with the keyboard.
-
-**In short**
-
-- You connect the application to your other tools, find the help and the legal pages, and work faster with the keyboard.
-- On which screen: *Settings*, *MCP* and *Instance* tabs (behind "Advanced settings"), and the "?" icon of the top bar.
-- To have done before: for a webhook, have the receiver's address and its format at hand.
 
 ## Connect an AI assistant
 

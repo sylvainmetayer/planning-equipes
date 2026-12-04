@@ -3,13 +3,13 @@ twin: regles/regler-l-edition
 ---
 # Set up the edition
 
+> **In short**
+>
+> - You set the availability collection, the swap fair, the weather alert, the contact and the automatic reminders.
+> - On which screen: *Settings*, *Edition* and *Notifications* tabs.
+> - To have done before: choose the working edition in the top bar; nothing leaves an edition that is not the active one.
+
 You find in one place what is set for the edition: the periods open to staff, the weather alert, the organisation's contact and the automatic reminders. Each setting has its guide; this page says where it is and where to read on.
-
-**In short**
-
-- You set the availability collection, the swap fair, the weather alert, the contact and the automatic reminders.
-- On which screen: *Settings*, *Edition* and *Notifications* tabs.
-- To have done before: choose the working edition in the top bar; nothing leaves an edition that is not the active one.
 
 ## Set up step by step
 

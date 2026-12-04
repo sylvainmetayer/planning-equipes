@@ -1,12 +1,12 @@
 # L'espace des animateurs
 
+> **En bref**
+>
+> - Chaque animateur reçoit un lien personnel vers son **espace** : il y lit son planning et signale un empêchement, sans compte ni mot de passe.
+> - Vous copiez ce lien depuis sa fiche (écran *Animateurs*), ou vous l'envoyez avec son planning depuis *Publication*.
+> - À faire avant : activer l'édition, et publier le planning pour que l'animateur y voie ses postes.
+
 Vous savez ce que chaque animateur voit et peut faire dans son espace personnel, sans compte à créer, et ce que vous contrôlez de votre côté.
-
-**En bref**
-
-- Chaque animateur reçoit un lien personnel vers son **espace** : il y lit son planning et signale un empêchement, sans compte ni mot de passe.
-- Vous copiez ce lien depuis sa fiche (écran *Animateurs*), ou vous l'envoyez avec son planning depuis *Publication*.
-- À faire avant : activer l'édition, et publier le planning pour que l'animateur y voie ses postes.
 
 ## Donner son espace à un animateur
 

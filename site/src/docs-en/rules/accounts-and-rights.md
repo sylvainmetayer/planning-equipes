@@ -3,13 +3,13 @@ twin: regles/comptes-et-droits
 ---
 # Manage accounts and rights
 
+> **In short**
+>
+> - You grant a right to an account in Settings, *Accounts* tab: organiser, reader, stand manager or human resources.
+> - Each right opens a precise part of the application, for one edition or for all.
+> - To do first: be an administrator, and know which edition the right must cover.
+
 You give other people access to the application (a stand manager, a human resources person), control what they see, and find who did what.
-
-**In short**
-
-- You grant a right to an account in Settings, *Accounts* tab: organiser, reader, stand manager or human resources.
-- Each right opens a precise part of the application, for one edition or for all.
-- To do first: be an administrator, and know which edition the right must cover.
 
 ## Who signs in and how
 

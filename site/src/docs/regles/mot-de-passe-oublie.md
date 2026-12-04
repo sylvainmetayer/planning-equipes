@@ -1,12 +1,12 @@
 # Retrouver l'accès à son compte
 
+> **En bref**
+>
+> - Vous retrouvez l'accès à un compte nominatif de l'administration : mot de passe, invitation ou second facteur.
+> - Sur quel écran : la page de connexion (« Mot de passe oublié ») ; côté administrateur, *Paramètres*, onglet *Comptes*.
+> - À avoir fait avant : avoir accès à la boîte aux lettres du compte, car le lien et le code y arrivent.
+
 Mot de passe oublié, invitation jamais ouverte, téléphone perdu : chaque cas a son geste, et l'un d'eux revient à un administrateur.
-
-**En bref**
-
-- Vous retrouvez l'accès à un compte nominatif de l'administration : mot de passe, invitation ou second facteur.
-- Sur quel écran : la page de connexion (« Mot de passe oublié ») ; côté administrateur, *Paramètres*, onglet *Comptes*.
-- À avoir fait avant : avoir accès à la boîte aux lettres du compte, car le lien et le code y arrivent.
 
 ## Vous avez oublié votre mot de passe
 
