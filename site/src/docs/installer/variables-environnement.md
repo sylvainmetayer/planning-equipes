@@ -171,7 +171,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `MAIL_FROM` | `planning-equipes@localhost` | Adresse expéditrice |
 | `MAIL_FROM_NAME` | *(vide)* | Nom affiché de l'expéditeur ; vide : « <événement> – organisation », le nom de l'édition en cours. Ignoré (avec un avertissement au démarrage) quand `MAIL_FROM` porte déjà un nom, « Nom <adresse> » |
 | `MAIL_REPLY_TO` | *(vide)* | Adresse où part « Répondre » à un mail de planning ; vide : celle de `MAIL_FROM` |
-| `MAIL_MAX_PER_MINUTE` | `0` | Cadence des mails d'une publication, en mails par minute ; `0` : pas de limite, la publication est synchrone ; une valeur négative refuse le démarrage. Posée, la publication part en tâche de fond et reprend après un redémarrage ; relance, message à l'équipe, envoi individuel et invitation à déclarer ne sont pas freinés. Voir [Faire arriver vos e-mails](courriels.md) |
+| `MAIL_MAX_PER_MINUTE` | `0` | Cadence des mails d'une publication, en mails par minute ; `0` : pas de limite, la publication est synchrone ; une valeur négative refuse le démarrage. Posée, la publication part en tâche de fond et reprend après un redémarrage ; relance, envoi individuel et invitation à déclarer ne sont pas freinés. Voir [Faire arriver vos e-mails](courriels.md) |
 | `MAIL_ADMIN` | *(vide)* | Adresse de l'administrateur : demandes d'échange, fin de résolution si l'édition le demande, alerte météo, sauvegarde de nuit en échec puis rétablie ; vide : désactivé, et un échec de sauvegarde ne se voit que sur l'écran des paramètres |
 
 ## Sauvegarde, tâches de nuit et conservation

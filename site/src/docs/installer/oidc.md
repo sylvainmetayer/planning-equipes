@@ -11,7 +11,7 @@ Pour que vos organisateurs se connectent avec leur compte d'entreprise et le sec
 ## Ce que fait le fournisseur, ce que fait l'application
 
 - Le fournisseur dit qui se connecte (un sujet stable, une adresse) et porte le second facteur.
-- L'application décide ce que la personne peut faire : la table `compte` (la personne) et la table `habilitation` (ses droits : `ADMIN`, `ORGANISATEUR` ou `RESPONSABLE_STAND`). Sans compte actif portant un droit en vigueur, la session n'ouvre rien, quels que soient les rôles du jeton du fournisseur. Se connecter ne crée aucun compte.
+- L'application décide ce que la personne peut faire : la table `compte` (la personne) et la table `habilitation` (ses droits : `ADMIN`, `ORGANISATEUR`, `LECTEUR`, `RESPONSABLE_STAND` ou `RH`). Sans compte actif portant un droit en vigueur, la session n'ouvre rien, quels que soient les rôles du jeton du fournisseur. Se connecter ne crée aucun compte.
 - Les animateurs n'ont pas de compte : leur espace s'ouvre par le lien personnel et le code reçu par e-mail, avec ou sans fournisseur.
 
 ## Déclarer l'application chez le fournisseur

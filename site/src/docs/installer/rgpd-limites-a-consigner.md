@@ -4,7 +4,7 @@
 >
 > - Vous consignez au registre ce que l'instance conserve, tel que c'est, sans prétendre à plus.
 > - Il vous faut le registre RGPD de votre instance, à compléter des limites connues.
-> - À retenir : la purge a trois limites ; l'édition active n'est jamais purgée, une édition sans créneau non plus, et la purge ne prend pas de dump avant de supprimer.
+> - À retenir : la purge a quatre limites ; l'édition active n'est jamais purgée, une édition en préparation ou sans créneau non plus, et la purge ne prend pas de dump avant de supprimer.
 
 Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre qu'elles sont complètes. Les limites connues se consignent d'abord, les traitements plus larges (calcul déporté, rapport de conformité, contacts d'urgence) suivent.
 
@@ -12,7 +12,7 @@ Votre registre doit décrire les mesures telles qu'elles sont, sans prétendre q
 
 La durée annoncée est tenue par l'application dès que vous posez `EDITION_RETENTION` : chaque nuit, elle supprime en entier les éditions dont le dernier créneau est plus ancien que cette durée, par le chemin du bouton *Supprimer* de l'écran *Éditions* ([décision 0145](repo:docs/decisions/0145-purge-automatique-de-la-conservation.md), qui remplace la [0016](repo:docs/decisions/0016-purge-manuelle-avant-automatisation.md)). **Variable absente, rien n'est purgé** : une montée de version n'efface jamais une édition par surprise, et la carte *Prêt pour l'événement* le dit. Consignez la mesure telle qu'elle est : « purge automatique à `EDITION_RETENTION`, préavis de trente jours, tracée au [journal de conservation](conservation-des-donnees.md#le-journal-de-conservation) », ou, variable absente, « purge manuelle, à date fixe, tracée au [journal des purges](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations) ».
 
-Trois limites restent à consigner : l'édition active n'est jamais purgée, quelles que soient ses dates ; une édition sans créneau n'a pas de date et ne l'est pas non plus ; la purge **ne prend pas de dump** avant de supprimer (le préavis de trente jours est fait pour archiver, voir [Purger et conserver les données](conservation-des-donnees.md)). Une personne qui demande à être effacée ne passe pas par la purge : l'écran *Demande d'une personne* la traite, quelle que soit la phase de l'édition.
+Quatre limites restent à consigner : l'édition active n'est jamais purgée, quelles que soient ses dates ; une édition encore en préparation non plus (la copie de l'an dernier, jamais activée) ; une édition sans créneau n'a pas de date et ne l'est pas non plus ; la purge **ne prend pas de dump** avant de supprimer (le préavis de trente jours est fait pour archiver, voir [Purger et conserver les données](conservation-des-donnees.md)). Une personne qui demande à être effacée ne passe pas par la purge : l'écran *Demande d'une personne* la traite, quelle que soit la phase de l'édition.
 
 ## Les jetons d'accès dans les journaux du proxy
 
@@ -52,7 +52,7 @@ Une demande vit dans `declaration_coequipier` : les identifiants des coéquipier
 
 Une déclaration traitée, appliquée ou refusée, survit à sa décision, pour que l'organisation puisse dire *pourquoi* une fiche affirme ce qu'elle affirme et que l'animateur relise la réponse dans son espace. Elle n'a **aucune purge propre** : elle disparaît avec son édition (cascade sur `edition_id`), à la [purge des éditions](rgpd.md#tenir-le-journal-des-purges-et-des-restaurations). Consignez donc **la durée de l'édition, pas davantage**.
 
-La table ne porte aucune donnée nouvelle (dates, identifiants de typologie, un mot libre : les catégories de la fiche) et n'admet qu'une proposition en attente par personne. Le mot libre reste le point sensible : c'est le seul champ où quelqu'un peut écrire une raison de santé ou de famille que personne ne lui a demandée. Il part tel quel dans le dump nocturne **et dans le fichier que l'administrateur télécharge depuis les Paramètres** : même donnée, même finalité, mais une seconde voie qui quitte la machine à la main. Consignez-le **comme donnée en champ libre**, traitée avec la consigne de la rubrique sauvegarde de [`exploitation.md`](exploitation.md) : rien n'y est demandé, exigé ni exploité au-delà de la décision qu'il éclaire.
+La table ne porte aucune donnée nouvelle (dates, identifiants de typologie, un mot libre : les catégories de la fiche) et n'admet qu'une proposition en attente par personne. Le mot libre reste le point sensible : c'est le seul champ où quelqu'un peut écrire une raison de santé ou de famille que personne ne lui a demandée. Il part tel quel dans le dump nocturne **et dans le fichier que l'administrateur télécharge depuis les Paramètres** : même donnée, même finalité, mais une seconde voie qui quitte la machine à la main. Consignez-le **comme donnée en champ libre**, traitée avec la consigne de la page [Sauvegarder et restaurer](sauvegarde-et-restauration.md) : rien n'y est demandé, exigé ni exploité au-delà de la décision qu'il éclaire.
 
 ## Les envois automatiques de nuit
 
@@ -142,7 +142,7 @@ Dupliquer recopie les personnes, ce qui est voulu pour l'édition « plan canicu
 
 ## Le calcul déporté envoie un problème pseudonymisé
 
-Quand l'instance résout sur une machine louée ([`exploitation.md`](exploitation.md), « Résoudre sur une autre machine »), le problème quitte l'application le temps du calcul. **Ne partent jamais** : nom, prénom, adresse électronique, téléphone, jetons, textes libres. **Partent** : compétences, souhaits et jours d'indisponibilité de chaque animateur, sous un **identifiant tiré au hasard à chaque résolution**, et une date de naissance **de substitution** de la même tranche d'âge (moins de 16 ans, 16-17 ans, majeur), la date réelle seulement pour qui franchit 16 ou 18 ans pendant l'événement, la règle changeant alors de réponse.
+Quand l'instance résout sur une machine louée ([Résoudre sur une autre machine](calcul-sur-une-autre-machine.md)), le problème quitte l'application le temps du calcul. **Ne partent jamais** : nom, prénom, adresse électronique, téléphone, jetons, textes libres. **Partent** : compétences, souhaits et jours d'indisponibilité de chaque animateur, sous un **identifiant tiré au hasard à chaque résolution**, et une date de naissance **de substitution** de la même tranche d'âge (moins de 16 ans, 16-17 ans, majeur), la date réelle seulement pour qui franchit 16 ou 18 ans pendant l'événement, la règle changeant alors de réponse.
 
 Cela reste une donnée personnelle : la table de correspondance, gardée dans la base le temps du calcul, permet de rattacher les disponibilités à une personne. Consignez l'hébergeur de la machine comme **sous-traitant ultérieur**, la région choisie, et le fait que la machine ne garde rien sur disque et est détruite après usage. Un worker installé sur le site même ne change rien au registre.
 
