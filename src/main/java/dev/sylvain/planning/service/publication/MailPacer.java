@@ -13,7 +13,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * {@link #await()} returns at once and a publication is synchronous.
  *
  * <p>Only the publication asks for it. The access code of the espace, the test
- * mail and the account mails never wait, and the reminder, the team message,
+ * mail and the account mails never wait, and the reminder,
  * the individual send and the invitation to declare are not paced in this
  * version: a code that waits a quarter of an hour is unusable.</p>
  *
