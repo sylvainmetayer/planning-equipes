@@ -120,12 +120,12 @@
         {
           "q": "Fairness between staff",
           "tableur": "By eye.",
-          "logiciel": "The solver improves it once the mandatory rules hold."
+          "logiciel": "The calculation improves it once the mandatory rules hold."
         },
         {
           "q": "Swaps between colleagues",
           "tableur": "Messages in every direction.",
-          "logiciel": "Self-service swaps, arbitrated by the organisation."
+          "logiciel": "Self-service swaps, approved by the organisation."
         },
         {
           "q": "Sending everyone their rota",

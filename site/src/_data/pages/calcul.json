@@ -40,12 +40,13 @@
     "legal",
     "equipe",
     "hebergement",
-    "tableur"
+    "tableur",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "how-the-calculation-works",
     "titre": "Automatic staff rota: how the calculation works",
-    "description": "The solver builds your staff rota: legal rules first, then fairness and wishes. What it does, what it refuses, what it tells you.",
+    "description": "The calculation builds your staff rota: legal rules first, then fairness and wishes. What it does, what it refuses, what it tells you.",
     "h1": "How does the rota calculation work?",
     "reponse": "You enter the stands, the shifts and the availability. The software builds a rota that meets the mandatory rules first, then improves fairness and wishes. It says as soon as a feasible plan exists, and why when it finds none.",
     "sections": [
@@ -59,11 +60,11 @@
       },
       {
         "h2": "How long it takes",
-        "texte": "For a team of about 150 people, a plan that holds every mandatory rule usually arrives in under a minute.\n\nThe solver then keeps going for a few minutes to satisfy as many people as it can: fairness, wishes, continuous days. It stops by itself once it finds nothing better, and after a quarter of an hour at most. You can stop it sooner: the best plan found is kept. The time budget is set in [the guide to tuning the solver](/en/docs/install/tune-the-solve/)."
+        "texte": "For a team of about 150 people, a plan that holds every mandatory rule usually arrives in under a minute.\n\nThe calculation then keeps going for a few minutes to satisfy as many people as it can: fairness, wishes, continuous days. It stops by itself once it finds nothing better, and after a quarter of an hour at most. You can stop it sooner: the best plan found is kept. The time budget is set in [the guide to tuning the calculation](/en/docs/install/tune-the-solve/)."
       },
       {
         "h2": "Three ways to start it",
-        "texte": "- **Calculate the rota** starts from the saved plan.\n- **Fix after a change** freezes what holds and recalculates only the reopened seats.\n- **Start over from scratch** drops what was there, and says so first.\n\nBefore it starts, the page says what the solver will receive: locks, adjustments, consignes, disabled rules. The step by step is in [the guide to running the solver](/en/docs/rules/solve-the-schedule/)."
+        "texte": "- **Calculate the rota** starts from the saved plan.\n- **Fix after a change** freezes what holds and recalculates only the reopened seats.\n- **Start over from scratch** drops what was there, and says so first.\n\nBefore it starts, the page says what the calculation will receive: locks, adjustments, consignes (closures ordered by an authority), disabled rules. The step by step is in [the guide to running the calculation](/en/docs/rules/solve-the-schedule/)."
       },
       {
         "h2": "When it finds nothing",
@@ -71,7 +72,7 @@
       },
       {
         "h2": "After publication",
-        "texte": "Once the rota is sent, every person moved costs the solver: a late recalculation moves as few people as it can. On the day, an absence restarts nothing: the empty seat appears with replacements that already meet the rules."
+        "texte": "Once the rota is sent, every person moved is a cost: a late recalculation moves as few people as it can. On the day, an absence restarts nothing: the empty seat appears with replacements that already meet the rules."
       },
       {
         "h2": "What runs underneath",
@@ -84,7 +85,8 @@
       "legal",
       "equipe",
       "hebergement",
-      "tableur"
+      "tableur",
+      "fonctionnalites"
     ]
   }
 }

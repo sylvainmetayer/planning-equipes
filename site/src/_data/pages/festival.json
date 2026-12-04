@@ -11,7 +11,7 @@
     },
     {
       "h2": "Des stands, des créneaux, des postes",
-      "texte": "Chaque stand a ses horaires d'ouverture (des règles qui se répètent, des exceptions datées), un effectif minimum et maximum, et la ou les catégories de jeu qu'il demande. Les créneaux se posent par **gabarits** : un gabarit regroupe les vacations d'une sorte de journée, et se pose sur le calendrier en un geste, après un aperçu chiffré.\n\nLe calcul crée une place à pourvoir par poste, puis place chaque animateur selon ses compétences, sans jamais enfreindre une règle impérative. Pour poser les stands et le calendrier, suivez [préparer votre première édition](/docs/regles/preparer-edition/)."
+      "texte": "Chaque stand a ses horaires d'ouverture (des règles qui se répètent, des exceptions datées), un effectif minimum et maximum, et la ou les catégories de jeu qu'il demande. Les créneaux se posent par **journées types** : une journée type regroupe les créneaux d'une sorte de journée, et se pose sur le calendrier en un geste, après un aperçu chiffré.\n\nLe calcul crée une place à pourvoir par poste, puis place chaque animateur selon ses compétences, sans jamais enfreindre une règle impérative. Pour poser les stands et le calendrier, suivez [préparer votre première édition](/docs/regles/preparer-edition/)."
     },
     {
       "h2": "Les disponibilités, sur les téléphones",
@@ -23,7 +23,7 @@
     },
     {
       "h2": "Quand le programme change",
-      "texte": "Une autorité ferme une tranche horaire pour tous les stands ? La **consigne** la pose sur les dates concernées, propose les stands qui perdent des heures et les fenêtres de compensation, avec un aperçu chiffré avant d'appliquer. Après un changement tardif, un calcul incrémental fige ce qui tient et ne recalcule que les places rouvertes. Le geste est détaillé dans [appliquer une consigne de l'autorité](/docs/regles/appliquer-une-consigne/). Les épreuves en plein air vivent la même chose, voir [l'événement sportif](/planning-evenement-sportif/)."
+      "texte": "Une autorité ferme une tranche horaire pour tous les stands ? La **consigne** la pose sur les dates concernées, propose les stands qui perdent des heures et les fenêtres de compensation, avec un aperçu chiffré avant d'appliquer. Après un changement tardif, un recalcul partiel fige ce qui tient et ne recalcule que les places rouvertes. Le geste est détaillé dans [appliquer une consigne de l'autorité](/docs/regles/appliquer-une-consigne/). Les épreuves en plein air vivent la même chose, voir [l'événement sportif](/planning-evenement-sportif/)."
     },
     {
       "h2": "Le jour J",
@@ -31,7 +31,7 @@
     },
     {
       "h2": "Un exemple : le samedi d'une convention de jeux",
-      "texte": "Un cas imaginé, sans lien avec un client. Une convention de trois jours, et un samedi où le stand des jeux de rôle ouvre de 10 h à 22 h, la zone des jeux de plateau de 9 h à 20 h, la billetterie de 8 h 30 à 19 h. Chaque stand reçoit son effectif minimum et maximum et la catégorie de jeu qu'il demande. Le calcul cherche, pour le stand des jeux de rôle, des animateurs qui ont cette compétence, et le planning par typologie compte ceux qui y sont placés sans l'avoir ; une personne qui a déclaré ne pas venir le samedi n'est pas placée ; un mineur n'a pas de créneau que la loi lui interdit à cette heure-là. Si une règle impérative ne peut pas être tenue, le calcul le dit plutôt que de la contourner."
+      "texte": "Un cas imaginé, sans lien avec un client. Une convention de trois jours, et un samedi où le stand des jeux de rôle ouvre de 10 h à 22 h, la zone des jeux de plateau de 9 h à 20 h, la billetterie de 8 h 30 à 19 h. Chaque stand reçoit son effectif minimum et maximum et la catégorie de jeu qu'il demande. Le calcul cherche, pour le stand des jeux de rôle, des animateurs qui ont cette compétence, et le planning par catégorie de jeu compte ceux qui y sont placés sans l'avoir ; une personne qui a déclaré ne pas venir le samedi n'est pas placée ; un mineur n'a pas de créneau que la loi lui interdit à cette heure-là. Si une règle impérative ne peut pas être tenue, le calcul le dit plutôt que de la contourner."
     },
     {
       "h2": "Un festival long : des tailles pour vous situer",
@@ -73,7 +73,7 @@
       },
       {
         "h2": "Stands, shifts, seats",
-        "texte": "Each stand has its opening hours (recurring rules, dated exceptions), a minimum and maximum headcount, and the game categories it needs. Shifts are laid down as **typical days**: a typical day groups the shifts of one kind of day, and goes onto the calendar in one step, after a preview with figures.\n\nThe solver creates one seat to fill per post, then places each person according to their skills, never breaking a mandatory rule. To lay out the stands and the calendar, follow [preparing your first edition](/en/docs/rules/prepare-your-first-edition/)."
+        "texte": "Each stand has its opening hours (recurring rules, dated exceptions), a minimum and maximum headcount, and the game categories it needs. Shifts are laid down as **typical days**: a typical day groups the shifts of one kind of day, and goes onto the calendar in one step, after a preview with figures.\n\nThe calculation creates one seat to fill per post, then places each person according to their skills, never breaking a mandatory rule. To lay out the stands and the calendar, follow [preparing your first edition](/en/docs/rules/prepare-your-first-edition/)."
       },
       {
         "h2": "Availability, from phones",
@@ -85,7 +85,7 @@
       },
       {
         "h2": "When the programme changes",
-        "texte": "An authority shuts a time band for every stand? The **consigne** lays it on the dates concerned, proposes the stands that lose hours and the compensation windows, with a preview with figures before applying. After a late change, an incremental run freezes what holds and recalculates only the reopened seats. The steps are in [applying an authority's order](/en/docs/rules/apply-a-consigne/). Outdoor races live through the same thing, see [the sports event](/en/sports-event-volunteer-rota/)."
+        "texte": "An authority shuts a time band for every stand? The **consigne**, the application's word for such an order, lays it on the dates concerned, proposes the stands that lose hours and the compensation windows, with a preview with figures before applying. After a late change, a partial recalculation freezes what holds and recalculates only the reopened seats. The steps are in [applying an authority's order](/en/docs/rules/apply-a-consigne/). Outdoor races live through the same thing, see [the sports event](/en/sports-event-volunteer-rota/)."
       },
       {
         "h2": "On the day",
@@ -93,7 +93,7 @@
       },
       {
         "h2": "An example: the Saturday of a games convention",
-        "texte": "A made-up case, unrelated to any customer. A three-day convention, and a Saturday where the role-playing stand opens from 10 am to 10 pm, the board-games area from 9 am to 8 pm and the ticket desk from 8:30 am to 7 pm. Each stand gets its minimum and maximum headcount and the game category it needs. The solver looks for staff with that skill for the role-playing stand, and the by-category planning view counts those placed there without it; someone who declared they cannot come on Saturday is not placed; an under-18 gets no shift the law forbids at that hour. If a mandatory rule cannot be kept, the solver says so instead of working around it."
+        "texte": "A made-up case, unrelated to any customer. A three-day convention, and a Saturday where the role-playing stand opens from 10 am to 10 pm, the board-games area from 9 am to 8 pm and the ticket desk from 8:30 am to 7 pm. Each stand gets its minimum and maximum headcount and the game category it needs. The calculation looks for staff with that skill for the role-playing stand, and the by-category planning view counts those placed there without it; someone who declared they cannot come on Saturday is not placed; an under-18 gets no shift the law forbids at that hour. If a mandatory rule cannot be kept, the calculation says so instead of working around it."
       },
       {
         "h2": "A long festival: sizes to place yourself",
@@ -101,7 +101,7 @@
       },
       {
         "h2": "Skills: who can run which stand",
-        "texte": "The game categories (role-playing, miniatures, introductions...) are **the ones you create**, from the categories screen, without touching any code. Each person gets theirs with a level, each stand declares the ones it needs. The solver uses them to avoid leaving a beginner alone on a technical stand, and you can cap the timeslots of a category so that one specialist does not carry everything. The guide to [staff and skills](/en/docs/rules/staff-and-skills/) shows the grid."
+        "texte": "The game categories (role-playing, miniatures, introductions...) are **the ones you create**, from the categories screen, without touching any code. Each person gets theirs with a level, each stand declares the ones it needs. The calculation uses them to avoid leaving a beginner alone on a technical stand, and you can cap the timeslots of a category so that one specialist does not carry everything. The guide to [staff and skills](/en/docs/rules/staff-and-skills/) shows the grid."
       },
       {
         "h2": "Before day one: what to gather",

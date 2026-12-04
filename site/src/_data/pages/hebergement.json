@@ -40,12 +40,13 @@
   "liens": [
     "calcul",
     "legal",
-    "faq"
+    "faq",
+    "fonctionnalites"
   ],
   "en": {
     "slug": "self-hosting",
     "titre": "Self-hosting Planning Équipes: Docker, PostgreSQL, AGPL",
-    "description": "Run Planning Équipes yourself: a Docker image and PostgreSQL, 2.5 GB of memory, nightly backup, the solver on another machine.",
+    "description": "Run Planning Équipes yourself: a Docker image and PostgreSQL, 2.5 GB of memory, nightly backup, the calculation on another machine.",
     "h1": "Can we host it ourselves?",
     "reponse": "**Yes.** It is free software under the AGPL-3.0 licence: one application and one PostgreSQL database, in containers. You install it yourself; hosting by us is open for discussion.",
     "sections": [
@@ -67,7 +68,7 @@
       },
       {
         "h2": "Solve on another machine",
-        "texte": "The solver uses one core only. A small server can hand full runs to a faster machine, always on, or switched on by you when you need it. Every connection leaves from the application, which can keep every port closed. The setup is described in [solving on another machine](/en/docs/install/solve-on-another-machine/)."
+        "texte": "The calculation uses one core only. A small server can hand full runs to a faster machine, always on, or switched on by you when you need it. Every connection leaves from the application, which can keep every port closed. The setup is described in [solving on another machine](/en/docs/install/solve-on-another-machine/)."
       },
       {
         "h2": "An AI assistant on top",
@@ -84,7 +85,8 @@
     "liens": [
       "calcul",
       "legal",
-      "faq"
+      "faq",
+      "fonctionnalites"
     ]
   }
 }
