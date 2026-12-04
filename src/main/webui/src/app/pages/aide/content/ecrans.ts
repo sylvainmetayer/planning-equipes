@@ -98,6 +98,10 @@ const guides = {
     guide(
       $localize`:@@aide.ecran.guide.comptes:https://planning.sylvain.dev/docs/regles/comptes-et-droits/`,
     ),
+  conformite: () =>
+    guide(
+      $localize`:@@aide.ecran.guide.conformite:https://planning.sylvain.dev/docs/regles/rapport-de-conformite/`,
+    ),
   editions: () =>
     guide(
       $localize`:@@aide.ecran.guide.editions:https://planning.sylvain.dev/docs/regles/enchainer-les-editions/`,
@@ -362,7 +366,7 @@ export function buildScreenSections(): HelpSection[] {
       '/diagnostic',
       { onglet: 'conformite' },
       [],
-      'comprendre',
+      'conformite',
       $localize`:@@aide.ecran.conformite.title:Conformité`,
       $localize`:@@aide.ecran.conformite.repond:Le rapport de conformité du plan aux plafonds légaux et à la protection des mineurs.`,
       $localize`:@@aide.ecran.conformite.geste:Lisez le rapport avant de publier, et remettez-le à l'inspection du travail ou aux ressources humaines si on vous le demande.`,
