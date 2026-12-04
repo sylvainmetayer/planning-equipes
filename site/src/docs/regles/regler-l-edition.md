@@ -2,7 +2,7 @@
 
 > **En bref**
 >
-> - Vous réglez la collecte des disponibilités, la foire aux échanges, l'alerte météo, le contact et les rappels automatiques.
+> - Vous réglez la collecte des disponibilités, la foire au planning, l'alerte météo, le contact et les rappels automatiques.
 > - Sur quel écran : *Paramètres*, onglets *Édition* et *Notifications*.
 > - À avoir fait avant : choisir l'édition de travail dans la barre du haut ; rien ne part d'une édition qui n'est pas l'édition active.
 

@@ -5,7 +5,7 @@ twin: regles/regler-l-edition
 
 > **In short**
 >
-> - You set the availability collection, the swap fair, the weather alert, the contact and the automatic reminders.
+> - You set the availability collection, the schedule fair, the weather alert, the contact and the automatic reminders.
 > - On which screen: *Settings*, *Edition* and *Notifications* tabs.
 > - To have done before: choose the working edition in the top bar; nothing leaves an edition that is not the active one.
 
