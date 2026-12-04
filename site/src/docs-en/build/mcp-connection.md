@@ -3,6 +3,12 @@ twin: comprendre/mcp-connexion
 ---
 # Connecting an AI assistant to the MCP server
 
+> **In short**
+>
+> - How an MCP client authenticates to the instance (key, named key or OAuth), how to rotate the key, what bounds the rate and the attempts, how to get through an access proxy and what never leaves for the assistant.
+> - Read it before connecting an assistant or exposing `/mcp`: while no key is configured or generated, `/mcp` answers `401` to everyone, and behind a proxy `CONNEXION_PROXYS_FIABLES` must be set.
+> - Invariant: a staff member's last name, first name and birth date never leave over MCP, only dedicated views, anonymised messages and free text reduced to "filled in or not".
+
 You know how an MCP client (Claude, Le Chat, a home-made tool) authenticates with the instance, how to renew the key, what bounds the rate and the attempts, how to get through an access proxy, and what never leaves toward the assistant. What the assistant can do once connected is in [the MCP server tools](mcp-outils.md); the organiser will find the essentials in [the organiser's tools](../regles/outils-de-l-organisateur.md).
 
 The server answers on `POST /mcp` (streamable HTTP) and `GET /mcp/sse` (`quarkus-mcp-server-http`). Almost everything the administration does is exposed; the only substantive restriction is the confidentiality of animateur data.

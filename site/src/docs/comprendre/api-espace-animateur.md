@@ -1,5 +1,11 @@
 # L'espace animateur côté API
 
+> **En bref**
+>
+> - Comment un animateur entre dans son espace, ce que l'API lui montre (le plan publié) et ce qu'elle lui laisse écrire : échanges, abonnement ICS, déclaration de disponibilités, covoiturage, empêchement signalé.
+> - À lire avant d'ajouter une route ouverte sans session admin : chacune a ses bornes (fenêtre, plafonds de débit, une demande en attente) et un jeton inconnu ou d'une édition inactive répond `404`, jamais `401`.
+> - Invariant : le jeton d'espace et le jeton d'abonnement ICS sont deux clés distinctes, `/api/abonnements/` ne désigne qu'une seule route, et aucune écriture de l'espace ne touche le planning sans décision de l'organisation.
+
 Vous saurez comment un animateur entre dans son espace, ce que l'API lui montre et ce qu'elle lui laisse écrire : échanges de créneaux, abonnement ICS, déclaration de disponibilités, covoiturage, empêchement signalé. Chaque borne qui protège une route ouverte sans session admin est donnée avec sa raison.
 
 ## Entrer dans l'espace

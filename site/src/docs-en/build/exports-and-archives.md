@@ -3,6 +3,12 @@ twin: comprendre/exports-et-archives
 ---
 # Exports and the end-of-event archive
 
+> **In short**
+>
+> - What each export contains (hours and equity CSVs, individual and global PDF, ICS), why they open well in a spreadsheet and how the end-of-event archive gathers them without copying anything.
+> - Read it before adding an export or a CSV: everything goes through `CsvDownload.attachment` (UTF-8 BOM, decimal comma, `;`, formula guard) and the server reads the plan itself, the browser never sends it.
+> - Invariant: a file in the archive is, byte for byte, the one its screen would have downloaded, and no part contains `accessToken` or `abonnementToken`.
+
 You will know what each export contains (CSV of hours and fairness, individual and overall PDF, ICS), why they open correctly in a spreadsheet, and how the end-of-event archive brings them together without copying anything.
 
 Everything is generated server-side, in the edition designated by `X-Edition-Id`. The exports are on the Files screen (Export tab, `/fichiers?onglet=exporter`) and on the screens that produce them (Planning, Publication, the staff espace).

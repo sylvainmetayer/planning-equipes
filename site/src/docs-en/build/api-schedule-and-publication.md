@@ -3,6 +3,12 @@ twin: comprendre/api-planning-et-publication
 ---
 # Consignes, publication and freeze: what the API guarantees
 
+> **In short**
+>
+> - What the API guarantees for laying down, simulating and lifting a consigne, previewing then publishing a plan without notifying everyone, reading who received which version and who confirmed, and what the edition phase freezes.
+> - Read it before writing a publication or consigne client: the preview is a full validation with no write, and publishing writes only to people whose schedule changed, counted per person.
+> - Trap: lifting a consigne deletes the timeslots it added, seats included, and a write refused by a frozen family (`REFERENTIEL_FIGE`) is told apart from a stale write only by its `code`, both being `409`.
+
 You will know how to set, simulate and lift a consigne, preview then publish a plan without notifying everyone, read who received which version and who confirmed, freeze a referential family and read what moved on a day. The schema gives the shape of the calls; here is what it does not say.
 
 ## Consignes

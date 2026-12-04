@@ -1,5 +1,11 @@
 # Les imports CSV
 
+> **En bref**
+>
+> - Ce que fait l'unique import CSV restant, celui des animateurs : comment une ligne reconnaît une fiche, quels contrôles tournent avant l'écriture et pourquoi la 4.0 a retiré les cinq autres.
+> - À lire avant de toucher à l'import ou de diagnostiquer une ligne rejetée : la reconnaissance se fait par l'adresse puis par prénom et nom, jamais par la date de naissance, d'où les doublons signalés sans être refusés.
+> - Invariant : l'import ajoute et met à jour sans rien supprimer par défaut, le remplacement complet est refusé tant qu'une ligne est rejetée, et l'écriture est une seule transaction.
+
 Vous savez ce que chaque import CSV écrit, comment une ligne reconnaît une fiche existante, quels contrôles tournent avant l'écriture et pourquoi certains choix (colonnes absentes, dates sur deux chiffres, remplacement complet refusé) protègent les données d'une édition.
 
 Le scénario YAML décrit un événement entier et remplace le référentiel de l'édition ([Le fichier de scénario YAML](scenario-yaml.md)). Le seul import CSV qui reste fait l'inverse : il ne touche que les animateurs, ligne par ligne, et n'efface rien par défaut. C'est ce qu'on utilise quand un organisateur arrive avec son tableur de bénévoles. Tout est lu et écrit dans l'édition désignée par `X-Edition-Id`.

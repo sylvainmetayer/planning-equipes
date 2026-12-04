@@ -1,5 +1,11 @@
 # Horaires et ouvertures des stands par l'API
 
+> **En bref**
+>
+> - Les horaires d'un stand se lisent et s'écrivent à trois niveaux : la fiche (ses plages), le rapport des ouvertures et la grille de saisie.
+> - À lire pour écrire un client de ces routes : depuis la 5.0 la fiche ne rend que `plages`, et un corps qui porte `ouvertures` ou `indisponibilites` est refusé.
+> - Piège : la grille remplace en totalité les plages d'un stand envoyé, et un jour sans case devient une fermeture explicite.
+
 Les horaires d'un stand se lisent et s'écrivent à trois niveaux : la fiche (ses plages), le rapport des ouvertures (ce que le solveur recevrait) et la grille de saisie. Le calcul de la fenêtre effective est dans [horaires et fenêtres des stands](horaires-et-fenetres-des-stands.md) ; la grille de créneaux et les écritures concurrentes dans [écrire les référentiels](api-referentiels.md).
 
 ## Les plages

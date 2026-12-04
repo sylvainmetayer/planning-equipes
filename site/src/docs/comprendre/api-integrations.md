@@ -1,5 +1,11 @@
 # Intégrer l'application : journal, alertes, webhooks, exports et sauvegarde
 
+> **En bref**
+>
+> - Comment lire le journal des actions et ce qu'il refuse de contenir, régler les envois de nuit et l'alerte météo, brancher un outil extérieur sur les webhooks en vérifiant leur signature, et connaître les contours de la marque, des exports, de la sauvegarde et de l'import de scénario côté API.
+> - À lire avant de brancher un outil extérieur : les codes d'événement des webhooks ne se renomment pas, la signature se vérifie sur le corps brut et `X-Planning-Livraison` est la clé d'idempotence du récepteur.
+> - Invariant : le journal ne contient ni valeur ni identité (un identifiant seul, le nom est joint à la lecture), et aucun événement de webhook ne porte une personne.
+
 Vous saurez lire le journal des actions et ce qu'il refuse de contenir, régler les envois de nuit et l'alerte météo, brancher un outil extérieur sur les webhooks en vérifiant leur signature, et connaître les contours de la marque, des exports, de la sauvegarde et de l'import de scénario côté API.
 
 ## Journal des actions

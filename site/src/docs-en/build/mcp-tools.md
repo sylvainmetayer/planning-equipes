@@ -3,6 +3,12 @@ twin: comprendre/mcp-outils
 ---
 # What the MCP server tools do
 
+> **In short**
+>
+> - Which tool families the MCP server exposes, what they read or write, which prompts and resources it serves, and what stays out of the assistant's reach.
+> - Read it to know which tool to call and in what order (preview, simulation, application) or to find the current name of a 3.x tool: a tool that reads a plan reads the saved plan, and a person comes out by id, never by name.
+> - Invariant: simulating and applying are two distinct tools so a human can say no between them, and an e-mail send always has its own verb, never a `mode` of another tool.
+
 You know which families of tools the MCP server exposes, what they read or write, which prompts and resources it serves, and what stays out of the assistant's reach. The server itself announces the exact list of tools (the [`mcp`](repo:src/main/java/dev/sylvain/planning/mcp/) package is its source). The common rules are in [the tool rules](mcp-conventions-des-outils.md), the connection in [connecting an assistant](mcp-connexion.md).
 
 Everywhere, a tool that reads a plan reads the **saved plan**, and a person comes out by **id**, never by name, in a list sorted by id (an alphabetical order would still say something about the names).

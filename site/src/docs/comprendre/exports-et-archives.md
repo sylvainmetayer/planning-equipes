@@ -1,5 +1,11 @@
 # Exports et archive de fin d'événement
 
+> **En bref**
+>
+> - Ce que contient chaque export (CSV des heures et de l'équité, PDF individuel et global, ICS), pourquoi ils s'ouvrent bien dans un tableur et comment l'archive de fin d'événement les réunit sans rien recopier.
+> - À lire avant d'ajouter un export ou un CSV : tout passe par `CsvDownload.attachment` (BOM UTF-8, virgule décimale, `;`, garde contre les formules) et le serveur lit le plan lui-même, le navigateur ne l'envoie pas.
+> - Invariant : un fichier de l'archive est, à l'octet près, celui que son écran aurait téléchargé, et aucune partie ne contient `accessToken` ni `abonnementToken`.
+
 Vous savez ce que contient chaque export (CSV des heures et de l'équité, PDF individuel et global, ICS), pourquoi ils s'ouvrent correctement dans un tableur, et comment l'archive de fin d'événement les réunit sans rien recopier.
 
 Tout est généré côté serveur, dans l'édition désignée par `X-Edition-Id`. Les exports se trouvent sur l'écran Fichiers (onglet Exporter, `/fichiers?onglet=exporter`) et sur les écrans qui les produisent (Planning, Diffusion du planning, espace animateur).

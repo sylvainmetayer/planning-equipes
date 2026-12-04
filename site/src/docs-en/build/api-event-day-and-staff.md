@@ -3,6 +3,12 @@ twin: comprendre/api-jour-j-et-animateurs
 ---
 # Event day, bench and wall display through the API
 
+> **In short**
+>
+> - What the routes serving the day of the event itself answer: the Today screen and its absences, the bench, the simulated clock and the wall display.
+> - Read it to understand what a current day is (its bound is the first scheduled timeslot, not midnight) and what an absence frees: the seats of the remaining timeslots, never the frozen past.
+> - Trap: cancelling an absence does not give the seats back, and the wall display token, returned only once, opens only its own read under `/api/mural/`, a prefix that must name a single route.
+
 You will know what the routes that serve the day of the event itself answer: the Today screen and its absences, the bench, the simulated clock and the wall display. The capacity reads are in [feasibility, fragility and breaks on the API side](api-faisabilite-et-pauses.md), the staff espace in [the staff espace on the API side](api-espace-animateur.md).
 
 ## What is a day in progress

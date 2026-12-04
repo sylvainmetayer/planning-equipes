@@ -1,5 +1,11 @@
 # Le fichier de scénario YAML
 
+> **En bref**
+>
+> - Ce qu'un fichier de scénario décrit (un événement entier), ce que son import remplace dans l'édition, ce que l'export garantit au réimport et ce qu'il faut toucher quand on fait évoluer le format.
+> - À lire avant de modifier un DTO du scénario ou d'importer un fichier : chaque champ lu doit aussi être écrit, et les identifiants du fichier ne sont que des références locales, l'application attribue les siens.
+> - Piège : `postes` absente est générée depuis les stands et les créneaux, présente (même vide) elle est reprise telle quelle, et un nom de contrainte ou une clé retirée est refusé par son nom plutôt qu'ignoré.
+
 Vous savez ce qu'un fichier de scénario décrit, ce que son import remplace dans l'édition, ce que l'export garantit au réimport, et ce qu'il faut toucher quand on fait évoluer le format.
 
 Un scénario décrit un événement entier : référentiel, grille, équipe, réglages. C'est le fichier qu'on échange, qu'on versionne et qu'on rejoue en test. Sa structure est le [schéma JSON](repo:docs/schema/scenario-schema.json), généré depuis les DTO du paquet `dev.sylvain.planning.scenario.dto`. Ce qui suit porte les règles que le schéma n'exprime pas. Tout est lu et écrit dans l'édition désignée par `X-Edition-Id` (voir [Une édition, une partition des données](cloisonnement-par-edition.md)).

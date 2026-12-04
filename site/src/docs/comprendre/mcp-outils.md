@@ -1,5 +1,11 @@
 # Ce que font les outils du serveur MCP
 
+> **En bref**
+>
+> - Quelles familles d'outils le serveur MCP expose, ce qu'elles lisent ou écrivent, quels prompts et quelles ressources il sert, et ce qui reste hors de portée de l'assistant.
+> - À lire pour savoir quel outil appeler et dans quel ordre (aperçu, simulation, application) ou retrouver le nom courant d'un outil de la 3.x : un outil qui lit un plan lit le plan enregistré, et une personne sort par id, jamais par nom.
+> - Invariant : simuler et appliquer sont deux outils distincts pour qu'un humain puisse dire non entre les deux, et un envoi de courriel a toujours son propre verbe, jamais un `mode` d'un autre outil.
+
 Vous savez quelles familles d'outils le serveur MCP expose, ce qu'elles lisent ou écrivent, quels prompts et quelles ressources il sert, et ce qui reste hors de portée de l'assistant. Le serveur annonce lui-même la liste exacte des outils (le paquet [`mcp`](repo:src/main/java/dev/sylvain/planning/mcp/) en est la source). Les règles communes sont dans [les règles des outils](mcp-conventions-des-outils.md), la connexion dans [le branchement d'un assistant](mcp-connexion.md).
 
 Partout, un outil qui lit un plan lit le **plan enregistré**, et une personne sort par **id**, jamais par nom, dans une liste triée par id (un ordre alphabétique des noms en dirait encore quelque chose).

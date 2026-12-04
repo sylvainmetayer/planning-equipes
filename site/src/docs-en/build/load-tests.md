@@ -3,6 +3,12 @@ twin: comprendre/tests-de-charge
 ---
 # Load testing a public demo
 
+> **In short**
+>
+> - Four k6 scenarios (`visiteur`, `calculs`, `espace`, `pic`) measure whether a public demo holds the visitors who arrive together; a breached threshold makes `lancer.sh` exit with an error.
+> - Read it before opening a demonstration instance to everyone: raise N in steps and run k6 from a machine other than the one serving the demo.
+> - Trap: the `calculs` scenario spends the instance's hourly quota and keeps the processor busy for several minutes, so do not play it on an open demo.
+
 Before you open a [demo instance](../installer/instance-de-demo.md) to everyone, you check that it holds the visitors who will arrive together. Four [k6](https://grafana.com/docs/k6/) scenarios measure it. They live in the repository, under [`src/test/charge/`](repo:src/test/charge/README.md), and run through the official k6 Docker image: there is nothing to install besides Docker, and no npm or Maven dependency.
 
 ## The four scenarios

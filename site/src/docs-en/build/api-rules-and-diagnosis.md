@@ -3,6 +3,12 @@ twin: comprendre/api-regles-et-diagnostic
 ---
 # Reading the rules and diagnosing a plan through the API
 
+> **In short**
+>
+> - Reading the rule catalogue with weights, breaches and floors, tuning a rule, refreshing the analysis without a solver, explaining an assignment, moving or placing someone by hand and using the repair assistant.
+> - Read it before writing a client for these routes: every write on a seat carries its preconditions (solve in progress, timeslot started, locked seat, hard rule) and the simulation is redone server-side at write time.
+> - Trap: `occupant` is a precondition carried by the write itself, without it no check happens, and a suggestion list computed before another write is stale.
+
 You will be able to read the rule catalogue with its weights, breaches and floors, tune a rule, refresh the analysis without running the solver, explain an assignment, move or place someone by hand and use the repair assistant, with the refusals and preconditions of each write.
 
 ## The analysis catalogue

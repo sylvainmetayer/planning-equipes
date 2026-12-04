@@ -3,6 +3,12 @@ twin: comprendre/restaurer-une-edition
 ---
 # Starting again from an edition, going back
 
+> **In short**
+>
+> - Choosing between scenario, duplication and year template to start again from an edition, finding and restoring an edition's state from before an import or a wipe, and what the test-only SQL dump does.
+> - Read it before an import, a wipe or a restore: each first stores a YAML export of the edition in `sauvegarde_avant_vidage`, and nothing purges them.
+> - Trap: a restore is not atomic, a failure after the current state is saved leaves the edition half restored, and the error names the backup that lets you resume.
+
 You will know how to choose between scenario, duplication and year template to start an edition, how to find and restore the state of an edition from before an import or a wipe, and what the SQL dump reserved for tests does (and does not do).
 
 ## Three ways to start again from an edition
