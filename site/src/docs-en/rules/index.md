@@ -16,6 +16,7 @@ docs:
   - exceptions-and-locks
   - understand-a-stuck-schedule
   - review-and-adjust
+  - review-and-freeze-a-day
   - view-the-schedule
   - apply-a-consigne
   - publish-the-schedule
@@ -48,7 +49,8 @@ If you are new to Planning Équipes, tour the example of the guides in [ten minu
 - I set the legal thresholds and the importance of preferences: [Tune the schedule rules](regles-du-planning.md).
 - I impose or forbid an assignment, I lock part of the plan: [Set exceptions and locks](ajustements-et-verrous.md).
 - Seats remain empty or a rule gives way: [Understand a stuck schedule](comprendre-un-planning.md).
-- I correct a seat by hand and mark a day as reviewed: [Review and adjust the schedule](relire-et-retoucher.md).
+- I correct a seat by hand: [Fix a seat by hand](relire-et-retoucher.md).
+- I mark a day as reviewed or freeze it: [Review and freeze a day](relire-et-figer-une-journee.md).
 - I read the schedule by day, by stand or by person: [View the schedule](consulter-planning.md).
 - A prefecture closes stands, or a heatwave is announced: [Apply a consigne from the authority](appliquer-une-consigne.md).
 

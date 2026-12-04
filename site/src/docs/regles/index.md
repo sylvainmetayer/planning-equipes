@@ -15,6 +15,7 @@ docs:
   - ajustements-et-verrous
   - comprendre-un-planning
   - relire-et-retoucher
+  - relire-et-figer-une-journee
   - consulter-planning
   - appliquer-une-consigne
   - publier-planning
@@ -47,7 +48,8 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 - Je règle les seuils légaux et l'importance des préférences : [Régler les règles du planning](regles-du-planning.md).
 - J'impose ou j'interdis une affectation, je fige une partie du plan : [Poser des exceptions et des verrous](ajustements-et-verrous.md).
 - Il reste des sièges vides ou une règle cède : [Comprendre un planning qui coince](comprendre-un-planning.md).
-- Je corrige un siège à la main et je marque une journée relue : [Relire et retoucher le planning](relire-et-retoucher.md).
+- Je corrige un siège à la main : [Corriger un siège à la main](relire-et-retoucher.md).
+- Je marque une journée relue ou je la fige : [Relire et figer une journée](relire-et-figer-une-journee.md).
 - Je lis le planning par jour, par stand ou par personne : [Consulter le planning](consulter-planning.md).
 - Une préfecture ferme des stands, ou une canicule s'annonce : [Appliquer une consigne de l'autorité](appliquer-une-consigne.md).
 

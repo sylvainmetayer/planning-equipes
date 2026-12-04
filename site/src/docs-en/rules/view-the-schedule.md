@@ -17,7 +17,7 @@ You read the solved schedule by day, by stand, by person or on the map, and find
 
 ## Day
 
-The **Day** view has two modes: the **rail**, open by default, and the **table** (`vue=jour&mode=tableau` in the address), open by default on a phone, where the filters fold behind "Filter". The review bar and the state of the day stay there in both modes ([Review and adjust the schedule](relire-et-retoucher.md)).
+The **Day** view has two modes: the **rail**, open by default, and the **table** (`vue=jour&mode=tableau` in the address), open by default on a phone, where the filters fold behind "Filter". The review bar and the state of the day stay there in both modes ([Review and freeze a day](relire-et-figer-une-journee.md)).
 
 - **Table**: one stand per row with its location, one timeslot per column, one name per label; empty seats in red, a closed stand in grey. Each name and each empty seat opens the seat panel to correct by hand; from the keyboard, the table is a single tab stop, the arrows walk it and Enter opens.
 - **Rail**: the same day seen by person, one row per staff member, their shifts placed in time, the legal breaks laid on top (in red without relay) and empty rows for those who remain available. Each shift opens the seat panel, from which "To another seat…" entrusts it to another person or swaps it with theirs.
