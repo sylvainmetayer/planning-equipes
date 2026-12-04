@@ -77,6 +77,10 @@ qui est hors périmètre, et ne fait donc pas précédent pour elle.
   organisateur la demande.
 - **Canaux** : l'application joint les animateurs par e-mail et par
   notification push, rien d'autre.
+- **Taille** : au-delà de 15 millions de couples siège × animateur, une édition
+  ne se calcule pas : le calcul échoue, sans repli, depuis que la 6.0 a retiré
+  le choix de l'ancien moteur. C'est très au-dessus d'un événement à stands de
+  quelques jours.
 
 ## Retirés en 6.0
 
