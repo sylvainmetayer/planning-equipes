@@ -29,6 +29,8 @@ La vue **Jour** se lit en deux modes : le **rail**, ouvert par défaut, et le **
 
 ## Stand
 
+![Le planning vu par stand](/images/fr/docs/vue-stand.webp "La vue Stand : qui tient chaque stand, jour par jour")
+
 Une ligne par stand, une colonne par journée (la semaine du jour choisi, ce jour seul, ou tout l'événement en couleur seule). Chaque case montre les personnes qui tiennent les sièges, ou leurs compteurs (2/2), colorée selon sa couverture (pourvue, partielle, vide) ; un stand fermé ce jour-là se distingue d'un stand vide. À droite, les sièges à pourvoir et pourvus, la part des heures-sièges tenue et les heures ; en pied, les totaux de chaque journée.
 
 Second rendu, la **répartition des heures** : un rectangle par stand, d'autant plus grand que le stand demande d'heures-sièges, coloré selon la part tenue (rayé sous 80 %), que l'on regroupe par lieu ou par typologie et que l'on restreint à une semaine ou à un jour. Un clic agrandit un groupe, un second ouvre la journée du stand.

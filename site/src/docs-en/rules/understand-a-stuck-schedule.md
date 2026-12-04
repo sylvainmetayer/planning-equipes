@@ -30,6 +30,8 @@ Each rule and each day cited leads to its row; no person is named.
 
 ## Find what blocks: the Problems tab
 
+![The Problems tab of the Diagnostic](/images/fr/docs/problemes.webp "The Problems tab: each finding, and what to do")
+
 The first tab sorts the blockers by severity: the causes of infeasibility detected without a solve, and the rules still breached after the last analysis. Each card says:
 
 - **where**: the three stands or days most affected, each opening the Planning page on that timeslot, seat panel open;
@@ -67,6 +69,8 @@ The *Tension* section crosses the day with the time band, on the saved schedule.
 - The worst band of each day gives its reasons; a band already started is greyed out.
 
 ## Test the plan against absences: Simulate withdrawals
+
+![The withdrawals simulation and its result](/images/fr/docs/desistements.webp "Simulating withdrawals: the timeslots that would fall under the minimum headcount")
 
 "Does my plan hold if 8 % of the team is missing, like last year?" The *Simulate withdrawals* section answers before the day itself.
 

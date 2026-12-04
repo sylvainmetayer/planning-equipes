@@ -21,6 +21,8 @@ If the code does not arrive, the code screen tells them to check their spam fold
 
 ## What the staff member sees
 
+![A staff member's espace on their phone](/images/fr/docs/espace.webp "The staff espace: their day, on their phone")
+
 - **Their day**: the current or next seat, with its stand, its location, its end time and their teammates. A rest day opens on the next day.
 - **The overview**: four figures and a timeline of all their days, coloured by stand game category.
 - **Their teammates**: "am I with anyone?", by name; accents and case are ignored.

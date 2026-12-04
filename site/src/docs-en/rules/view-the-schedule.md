@@ -32,6 +32,8 @@ The **Day** view has two modes: the **rail**, open by default, and the **table**
 
 ## Stand
 
+![The schedule seen by stand](/images/fr/docs/vue-stand.webp "The Stand view: who holds each stand, day by day")
+
 One row per stand, one column per day (the week of the chosen day, that day alone, or the whole event in colour only). Each cell shows the people holding the seats, or their counters (2/2), coloured by coverage (filled, partial, empty); a stand closed that day is told apart from an empty one. On the right, the seats to fill and filled, the share of seat-hours held and the hours; at the foot, each day's totals.
 
 A second rendering, the **hours breakdown**: one rectangle per stand, the larger the more seat-hours the stand asks for, coloured by the share held (striped under 80%), which can be grouped by location or game category, restrictable to a week or a day. A click enlarges a group, a second opens the stand's day.

@@ -13,6 +13,8 @@ You find in one place what is set for the edition: the periods open to staff, th
 
 ## Set up step by step
 
+![Settings, Edition tab](/images/fr/docs/parametres-edition.webp "Settings › Edition: the counters open to staff")
+
 1. Open *Settings*, *Edition* tab. Each card is saved separately, with its own "Save" button.
 2. In the *Counters* card, open or close what staff can do from their espace, with its dates if you want any.
 3. In the same tab, set the *Weather alert* and the *Organisation's contact*, then, stand by stand, the *Mails to stand leads*.

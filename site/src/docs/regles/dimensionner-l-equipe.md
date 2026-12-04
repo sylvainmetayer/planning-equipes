@@ -10,6 +10,8 @@ Vous connaissez l'effectif minimum que vos stands exigent, avant même d'avoir s
 
 ## Lire la fiche de recrutement
 
+![L'onglet Besoin en animateurs du Diagnostic](/images/fr/docs/besoin.webp "Besoin en animateurs : le minimum, et d'où il vient")
+
 L'effectif minimum est **prouvé** : aucune équipe plus petite ne tient les sièges, y compris quand les jours d'affilée sont une règle obligatoire. La fiche donne le minimum de chaque typologie de jeu (plafond de créneaux par personne compris, et ce qu'il faudrait si personne n'en cumulait deux), combien de majeurs il faut au moins (tout l'effectif un jour férié, les soirées) et combien de mineurs au plus, et les indisponibilités que l'équipe absorbe chaque jour et chaque semaine. Chaque journée porte sa **marge avant calcul** : les personnes disponibles moins les sièges, sur sa tranche la plus serrée, dépliable tranche par tranche, sans aucun calcul. Chaque chiffre mène à l'écran qui le change : la liste des stands, la ligne de sa règle dans Règles du planning, la grille des compétences pour un goulot.
 
 ## Vérifier le minimum par un vrai calcul

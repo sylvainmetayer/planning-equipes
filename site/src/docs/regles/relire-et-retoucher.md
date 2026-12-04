@@ -10,6 +10,8 @@ Vous corrigez un siège à la main sans casser une règle, depuis la page *Plann
 
 ## Corriger un siège avec le panneau Siège
 
+![Le panneau Siège ouvert sur un poste du planning](/images/fr/docs/siege.webp "Le panneau Siège : remplacer, expliquer, libérer, verrouiller")
+
 1. Cliquez sur une case de la page *Planning* : un nom ou un siège libre du tableau, une vacation du rail, un stand de la carte. Le **panneau de ce siège** s'ouvre à côté : le stand, le créneau, la personne, les verrous, et ses gestes.
 2. Choisissez « Remplacer » (« Pourvoir » sur un siège vide). Le panneau propose les meilleurs remplaçants (sur un siège vide, les meilleures personnes à placer), avec leur effet sur le score, c'est-à-dire sur la qualité du plan.
 3. Cliquez sur « Aperçu » pour voir **l'avant et l'après** : ce que le changement règle sur ce siège et ce qu'il y abîme. « Appliquer » écrit alors exactement ce changement. Pour aller plus vite, « Affecter » écrit le changement aussitôt, en un clic.

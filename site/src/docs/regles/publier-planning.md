@@ -66,6 +66,8 @@ La veille au soir, chacun reçoit la liste de ses sièges du lendemain ; les sil
 
 ## Envoyer les documents
 
+![Diffuser, onglet Documents](/images/fr/docs/documents.webp "L'onglet Documents : les PDF et les calendriers à télécharger")
+
 | Document | Contenu |
 | --- | --- |
 | PDF global | Toutes les affectations dans un seul document : sommaire cliquable, grille « qui tient quel stand chaque jour », puis le détail journée par journée, stand par stand et animateur par animateur, sièges vides signalés |

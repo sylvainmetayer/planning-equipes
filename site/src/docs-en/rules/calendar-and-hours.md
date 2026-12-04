@@ -13,6 +13,8 @@ You lay down the timeslots of the edition (the shifts the solve will fill) and s
 
 ## Lay down timeslots: the generator and timeslots by hand
 
+![The Calendar screen](/images/fr/docs/calendrier.webp "The Calendar: the day templates and the dates they apply to")
+
 The grid is produced by one **generator**, the *Generate timeslots* menu, from one of three sources:
 
 | Source | What it writes |

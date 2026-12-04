@@ -27,6 +27,8 @@ The list shows age and regime, skills as chips, unavailabilities and, once a sch
 
 ## Enter all ratings at once: the skills grid
 
+![The skills grid](/images/fr/docs/competences.webp "The skills grid: one rating per staff member and per game category")
+
 *Staff*, *Skills* tab: the only place where ratings are entered in bulk (a person's fiche only edits their own), with no file exchange. Staff in rows, game categories in columns; a cell changes by click or with keys 0 to 3, arrows move as in a spreadsheet, a row copies the one above and a cell applies to its whole column. The wish is set or removed in the same cell, with a click on the heart or the S key.
 
 ## A staff member's fiche
