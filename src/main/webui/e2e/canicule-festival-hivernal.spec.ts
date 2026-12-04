@@ -43,9 +43,12 @@ const MOTIF = 'Arrêté préfectoral canicule';
  * Every solve of the journey is a full one restarted from the plan (see
  * `lockDaysExcept`): the nominal reaches zero hard in about 70 s locally on
  * this fixture, roughly twice that on the CI runner, and the two others start
- * from a plan already staffed. The budget leaves room.
+ * from a plan already staffed. The budget leaves room: at 240 s a slow runner
+ * once stopped one hard breach short of the plan under the consigne. A solve
+ * that reaches its plateau earlier ends earlier, so the margin costs nothing
+ * on a run that converges.
  */
-const FULL_SOLVE_SECONDS = 240;
+const FULL_SOLVE_SECONDS = 360;
 
 /** Where the e2e stack's Mailpit serves its REST API (docker, port 8025). */
 const MAILPIT_URL = process.env['E2E_MAILPIT_URL'] ?? 'http://localhost:8025';
@@ -306,7 +309,7 @@ test('la semaine de l’organisateur : canicule posée, résolue, publiée, puis
   // Three real solves on a 3 000-seat problem, and three mailings with a PDF
   // per person: minutes, not seconds.
   test.slow();
-  test.setTimeout(20 * 60_000);
+  test.setTimeout(30 * 60_000);
 
   // 1. The real-world edition, shifted into the future and imported as a file
   //    — the same route the Imports screen's « Importer un fichier » uses.
