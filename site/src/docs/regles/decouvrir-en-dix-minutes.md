@@ -2,6 +2,12 @@
 
 Vous voulez voir ce que fait Planning Équipes sans rien saisir. L'exemple des guides, la **Fête du jeu de Pierrefeuille**, est un événement inventé de quatorze jours : vingt-cinq stands, soixante-douze animateurs dont un tiers de mineurs, un jour férié et des nocturnes. Sur l'instance de démonstration, il est déjà calculé et publié. Chez vous, chargez-le depuis *Fichiers*, onglet *Importer*, carte « Exemples » : il arrive dans une édition à son nom, sans toucher la vôtre.
 
+**En bref**
+
+- Vous parcourez en six étapes l'exemple des guides, sans rien saisir.
+- Sur quel écran : l'*Accueil* d'abord, puis le planning, le diagnostic, les règles et la diffusion.
+- À avoir fait avant : rien sur l'instance de démonstration ; chez vous, charger l'exemple depuis *Fichiers*, onglet *Importer*.
+
 Suivez les six étapes dans l'ordre ; chacune prend une à deux minutes.
 
 ## 1. Lire l'état de l'édition

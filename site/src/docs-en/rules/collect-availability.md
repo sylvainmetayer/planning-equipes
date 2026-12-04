@@ -5,6 +5,12 @@ twin: regles/collecter-disponibilites
 
 You open a period during which each staff member declares their own unavailable days and wishes, then you apply the declarations in bulk before the solve. Prerequisites: the staff have an e-mail address and the edition is **the active edition**. Each one declares from their espace ([The staff espace](espace-animateur.md)), with a finger on a phone, by ticking days.
 
+**In short**
+
+- You open a period during which each staff member declares their days off and wishes, then you apply the declarations in bulk.
+- On which screen: *Settings*, *Edition* tab, to open the period; *Staff*, *Availability* tab, to follow the declarations.
+- To have done before: fill in the staff's e-mail addresses and activate the edition.
+
 ## Open the collection
 
 1. Open Settings, *Edition* tab, and set the collection period (it opens and closes from this tab; the Availability page keeps a status line).

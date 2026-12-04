@@ -5,6 +5,12 @@ twin: regles/calculer-planning
 
 You start the automatic solve, follow it live, decide when to stop it, and know which button to choose depending on the situation.
 
+**In short**
+
+- You start the automatic solve, follow it live and decide when to stop it.
+- On which screen: *Planning* (menu entry), *Calculate* tab.
+- To have done before: apply the pending availability declarations, which the solve does not see until they are applied.
+
 ![The solved schedule](/images/fr/planning.webp "The schedule of a day, solved")
 
 The solve assigns staff to the seats to fill under three levels of requirement, in this order: the legal framework and incompatibilities, which are never crossed; seat coverage; fairness, wishes and comfort. It is started from the *Calculate* tab of the *Planning* page (menu entry), and [how the schedule solve works](/comment-marche-le-calcul/) says what it guarantees, written for an organiser.

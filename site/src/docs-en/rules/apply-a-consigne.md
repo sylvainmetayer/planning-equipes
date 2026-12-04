@@ -5,6 +5,12 @@ twin: regles/appliquer-une-consigne
 
 An order closes stands at certain hours for a few days: you lay it once on the whole event, destroying nothing in the grid, and lift it the same way. A **consigne** is a closure imposed from outside (a prefectoral order, a heatwave) applied to all stands for a few dates; it is managed in *Planning rules*, *Consignes* tab. Outdoor events are the first concerned: [when the authority or the weather steps in](/planning-evenement-sportif/).
 
+**In short**
+
+- You close stands on a few dates for the whole event, without destroying anything in the grid, and lift the consigne the same way.
+- On which screen: *Planning rules*, *Consignes* tab.
+- To have done before: know the time band and the upcoming dates the order or the alert targets.
+
 ## Lay a consigne
 
 1. Open *Planning rules*, *Consignes* tab, and choose the time band and the upcoming dates.

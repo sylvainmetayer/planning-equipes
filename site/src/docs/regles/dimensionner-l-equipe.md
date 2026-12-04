@@ -2,6 +2,12 @@
 
 Vous connaissez l'effectif minimum que vos stands exigent, avant même d'avoir saisi un animateur, et vous savez quelles compétences former en priorité. Tout se lit dans *Diagnostic*, onglet *Besoin en animateurs*, calculé à partir des seuls stands, créneaux et horaires.
 
+**En bref**
+
+- Vous lisez l'effectif minimum que vos stands exigent et les compétences à former en priorité.
+- Sur quel écran : *Diagnostic*, onglet *Besoin en animateurs*.
+- À avoir fait avant : saisir les stands, les créneaux et les horaires, seuls à servir au calcul ; aucun animateur n'est nécessaire.
+
 ## Lire la fiche de recrutement
 
 L'effectif minimum est **prouvé** : aucune équipe plus petite ne tient les sièges, y compris quand les jours d'affilée sont une règle obligatoire. La fiche donne le minimum de chaque typologie de jeu (plafond de créneaux par personne compris, et ce qu'il faudrait si personne n'en cumulait deux), combien de majeurs il faut au moins (tout l'effectif un jour férié, les soirées) et combien de mineurs au plus, et les indisponibilités que l'équipe absorbe chaque jour et chaque semaine. Chaque journée porte sa **marge avant calcul** : les personnes disponibles moins les sièges, sur sa tranche la plus serrée, dépliable tranche par tranche, sans aucun calcul. Chaque chiffre mène à l'écran qui le change : la liste des stands, la ligne de sa règle dans Règles du planning, la grille des compétences pour un goulot.

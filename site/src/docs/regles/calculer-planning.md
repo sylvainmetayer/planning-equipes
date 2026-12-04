@@ -2,6 +2,12 @@
 
 Vous lancez le calcul automatique, vous le suivez en direct, vous décidez quand l'arrêter, et vous savez quel bouton choisir selon la situation.
 
+**En bref**
+
+- Vous lancez le calcul automatique, vous le suivez en direct et vous décidez quand l'arrêter.
+- Sur quel écran : *Planning* (entrée du menu), onglet *Calculer*.
+- À avoir fait avant : appliquer les déclarations de disponibilité en attente, que le calcul ne voit pas tant qu'elles ne sont pas appliquées.
+
 ![Le planning calculé](/images/fr/planning.webp "Le planning d'une journée, calculé")
 
 Le calcul affecte les animateurs aux sièges à pourvoir sous trois niveaux d'exigence, dans l'ordre : le cadre légal et les incompatibilités, qui ne sont jamais franchis ; la couverture des sièges ; l'équité, les souhaits et le confort. Il se lance depuis l'onglet *Calculer* de la page *Planning* (entrée du menu), et [comment fonctionne le calcul du planning](/comment-marche-le-calcul/) dit ce qu'il garantit, pour un organisateur.

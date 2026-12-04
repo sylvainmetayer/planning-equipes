@@ -2,6 +2,12 @@
 
 Un arrêté ferme des stands à certaines heures sur quelques jours : vous le posez en une fois sur tout l'événement, sans rien détruire dans la grille, et vous le levez de la même façon. Une **consigne** est une fermeture imposée de l'extérieur (arrêté préfectoral, canicule) appliquée à tous les stands pour quelques dates ; elle se gère dans *Règles du planning*, onglet *Consignes*. Les épreuves en plein air sont les premières concernées : [quand l'autorité ou la météo s'en mêlent](/planning-evenement-sportif/).
 
+**En bref**
+
+- Vous fermez des stands sur quelques dates pour tout l'événement, sans rien détruire dans la grille, et vous levez la consigne de la même façon.
+- Sur quel écran : *Règles du planning*, onglet *Consignes*.
+- À avoir fait avant : connaître la bande horaire et les dates à venir que l'arrêté ou l'alerte vise.
+
 ## Poser une consigne
 
 1. Ouvrez *Règles du planning*, onglet *Consignes*, et choisissez la bande horaire et les dates à venir.

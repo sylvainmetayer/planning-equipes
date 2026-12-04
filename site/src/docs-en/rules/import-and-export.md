@@ -5,6 +5,12 @@ twin: regles/importer-exporter
 
 You fill an edition from your spreadsheets, export what you want to correct or share, and archive the edition at the end of the event. It all happens in *Files* (menu entry), with three tabs: *Import*, *Export*, *Archive*; the staff screen also has its own "Import" button, which opens the same CSV. The whole cycle takes three gestures: export, correct, import again.
 
+**In short**
+
+- You fill an edition from your spreadsheets, export what you want to correct or share, and archive the finished edition.
+- On which screen: *Files*, *Import*, *Export* and *Archive* tabs.
+- To have done before: have your staff spreadsheet or your scenario file at hand.
+
 ## Import
 
 The *Import* tab offers four cards:
