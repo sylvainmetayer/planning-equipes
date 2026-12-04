@@ -2,8 +2,17 @@ export type AppLocale = 'fr' | 'en';
 
 const STORAGE_KEY = 'planning-equipes.locale';
 
+/**
+ * The language of the interface: the one chosen with the FR/EN button, which is stored; before any
+ * choice, the browser's — English for an English browser, French for every other one, French being
+ * the source language. A visitor who reads English no longer lands on a French sign-in page.
+ */
 export function getStoredLocale(): AppLocale {
-  return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'fr';
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored === 'en' || stored === 'fr') {
+    return stored;
+  }
+  return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'fr';
 }
 
 export function setStoredLocaleAndReload(locale: AppLocale): void {
