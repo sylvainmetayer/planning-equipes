@@ -362,6 +362,7 @@ final class ScenarioDomainMapper {
         animateur.setEmail(dto.email());
         AnimateurService.requirePhoneFits(dto.telephone(), "animateurs.telephone");
         animateur.setTelephone(dto.telephone());
+        AnimateurService.requireCompetenceLevels(dto.competences(), "animateurs.competences");
         Map<String, NiveauCompetence> competences = new HashMap<>();
         if (dto.competences() != null) {
             competences.putAll(dto.competences());

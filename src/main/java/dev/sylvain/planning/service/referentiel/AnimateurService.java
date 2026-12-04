@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.referentiel;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.IdGenerator;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
@@ -158,6 +159,7 @@ public class AnimateurService {
     private void validate(Animateur animateur, Supplier<Animateur> avant) {
         requireIdentity(animateur);
         requirePhoneFits(animateur.getTelephone(), null);
+        requireCompetenceLevels(animateur.getCompetences(), null);
         // Refused only when the date is created or changes: a fiche stored before the check existed stays
         // editable for every other field. The stored fiche is read only when the date is implausible.
         LocalDate birth = animateur.getDateNaissance();
@@ -235,6 +237,26 @@ public class AnimateurService {
         if (telephone != null && telephone.trim().length() > Animateur.TELEPHONE_MAX) {
             throw new BusinessError.Invalid("Numéro de téléphone trop long : " + Animateur.TELEPHONE_MAX
                     + " caractères au plus" + (champ == null ? "" : " (" + champ + ")") + ".");
+        }
+    }
+
+    /**
+     * A competence without a level (an empty value in a file, a {@code null}
+     * in a body) names nothing the solver can read, and used to fail as a 500
+     * on its way to the database.
+     *
+     * @param champ the field named in a file being read, {@code null} for a
+     *              fiche
+     */
+    public static void requireCompetenceLevels(Map<String, NiveauCompetence> competences, String champ) {
+        if (competences == null) {
+            return;
+        }
+        for (Map.Entry<String, NiveauCompetence> competence : competences.entrySet()) {
+            if (competence.getValue() == null) {
+                throw new BusinessError.Invalid("Niveau manquant pour la typologie " + competence.getKey()
+                        + " : DEBUTANT, AUTONOME ou REFERENT" + (champ == null ? "" : " (" + champ + ")") + ".");
+            }
         }
     }
 
