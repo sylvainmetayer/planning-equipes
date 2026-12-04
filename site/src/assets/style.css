@@ -56,11 +56,11 @@ a[href^="http"]:not([href*="planning.sylvain.dev"])::after { content: ""; displa
 
 /* Masthead */
 .top { border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); position: sticky; top: 0; z-index: var(--z-sticky-nav); }
-/* An anchor lands below the header: one row wide, two rows (under 110px) below 64rem */
+/* An anchor lands below the header: one row wide, two rows (under 110px) below 72rem */
 html { scroll-padding-top: calc(var(--nav-h) + var(--space-lg)); }
-@media (max-width: 64rem) { html { scroll-padding-top: calc(7rem + var(--space-lg)); } }
+@media (max-width: 72rem) { html { scroll-padding-top: calc(7rem + var(--space-lg)); } }
 .top__in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-lg); min-height: calc(var(--nav-h) - var(--rule-hair)); }
-.top__nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); margin: 0; padding: 0; list-style: none; }
+.top__nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin: 0; padding: 0; list-style: none; }
 .top__nav a, .top__lang { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
 .top__nav a:hover, .top__lang:hover, .top__nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; }
 .mark { font: 700 var(--text-xl)/1 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; white-space: nowrap; }
@@ -257,7 +257,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 .sitemap { padding-block: 0 var(--section-gap-s); }
 .sitemap h2 { margin-bottom: var(--space-lg); font-size: var(--text-2xl); }
 .sitemap ul { display: grid; gap: var(--space-xs); padding-left: 1.2em; }
-@media (max-width: 64rem) {
+@media (max-width: 72rem) {
   .top__in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark acts" "nav nav"; row-gap: 0; min-height: 0; padding-block: var(--space-2xs); }
   .mark { grid-area: mark; } .top__acts { grid-area: acts; } .top__nav { grid-area: nav; }
 }
@@ -275,9 +275,10 @@ abbr[title] { text-decoration: none; cursor: help; }
 @media (max-width: 40rem) {
   .cards, .tiles, .turns { grid-template-columns: minmax(0, 1fr); }
   .rows tbody th, .rows--law td:nth-child(2) { white-space: normal; }
-  /* Two rows: the wordmark with its actions, then the five links (they wrap rather than overflow on the narrowest phones) */
+  /* Two rows: the wordmark with its actions, then the six links (they wrap rather than overflow on the narrowest phones) */
   .top__acts { gap: var(--space-2xs); }
-  .top__nav ul { justify-content: space-between; gap: 0 var(--space-xs); }
+  .top__nav ul { justify-content: space-between; gap: 0 var(--space-2xs); }
+  .top__nav a { font-size: 0.8125rem; }
   /* No room for it beside the wordmark: the footer carries the language link */
   .top__lang { display: none; }
   .top__search { padding: 0; width: 44px; justify-content: center; border-color: transparent; }

@@ -40,6 +40,7 @@ content:
           - { name: tableur, label: Fini le tableur, type: string, required: true }
           - { name: equipe, label: Équipe, type: string, required: true }
           - { name: calcul, label: Le calcul, type: string, required: true }
+          - { name: fonctionnalites, label: Fonctionnalités, type: string, required: true }
           - { name: faq, label: Questions, type: string, required: true }
           - { name: docs, label: Documentation (« Doc »), type: string, required: true }
           - { name: contact, label: Bouton de contact (pied de page), type: string, required: true }
@@ -128,6 +129,7 @@ content:
               - { name: tableur, label: Fini le tableur, type: string, required: true }
               - { name: equipe, label: Équipe, type: string, required: true }
               - { name: calcul, label: Le calcul, type: string, required: true }
+              - { name: fonctionnalites, label: Fonctionnalités, type: string, required: true }
               - { name: faq, label: Questions, type: string, required: true }
               - { name: docs, label: Documentation (« Doc »), type: string, required: true }
               - { name: contact, label: Bouton de contact (pied de page), type: string, required: true }
