@@ -31,7 +31,7 @@ They also find there:
 
 - their swap requests ([Let staff swap timeslots](echanger-creneaux.md));
 - their availability to declare, during the collection ([Collect availability](collecter-disponibilites.md));
-- the organisation's phone and e-mail address, at the foot of every page, set per edition in Settings, *Edition* tab;
+- the organisation's phone and e-mail address, at the foot of every page, set per edition in Settings, *Edition* tab ([Set up the edition](regler-l-edition.md));
 - a "Help" tab written for the staff member: reading their schedule, taking it with them, requesting a swap and following what becomes of it.
 
 An empty page says why: nothing published, or no seat for them in what is. The home-screen shortcut and the notifications on the phone depend on your host: [the detail](../comprendre/api-espace-animateur.md#sur-le-téléphone-de-lanimateur).

@@ -28,7 +28,7 @@ Il y trouve aussi :
 
 - ses demandes d'échange ([Laisser les animateurs échanger leurs créneaux](echanger-creneaux.md)) ;
 - ses disponibilités à déclarer, pendant la collecte ([Collecter les disponibilités](collecter-disponibilites.md)) ;
-- le téléphone et l'adresse e-mail de l'organisation, au pied de chaque page, réglés par édition dans Paramètres, onglet *Édition* ;
+- le téléphone et l'adresse e-mail de l'organisation, au pied de chaque page, réglés par édition dans Paramètres, onglet *Édition* ([Régler l'édition](regler-l-edition.md)) ;
 - un onglet « Aide » écrit pour l'animateur : lire son planning, l'emporter, demander un échange et suivre ce qu'il devient.
 
 Une page vide dit pourquoi : rien de publié, ou aucun poste pour lui dans ce qui l'est. Le raccourci sur l'écran d'accueil du téléphone et les notifications dépendent de votre hébergeur : [le détail](../comprendre/api-espace-animateur.md#sur-le-téléphone-de-lanimateur).
