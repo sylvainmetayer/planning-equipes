@@ -58,7 +58,7 @@ La section *Fragilité* dit qui est un point de défaillance unique : pour chaqu
 
 ## Voir la tension heure par heure : la section Tension
 
-La section *Tension* croise le jour avec la tranche horaire, sur le planning enregistré. Une colonne par heure de début de la grille.
+La section *Tension* croise le jour avec la tranche horaire, sur le planning enregistré. Une colonne par tranche horaire de la grille.
 
 - Chaque case donne les personnes réellement libres moins les sièges restés vides : rouge sous zéro, vert au-dessus.
 - Chaque case porte une gravité (calme, surveillée, élevée, critique), fondée sur des règles nommées : sièges vides que personne ne peut tenir, siège irremplaçable, stand sans spécialiste, sièges fragiles au-delà de la marge.
