@@ -3,7 +3,6 @@ import { EtatAutorisation, TypeAutorisation } from './models';
 // The words of the two tracked authorisations of a minor under 16 (L4153-3, D4153-5), said once for the
 // animateur's form and the compliance report. `$localize` runs from a function, never at import time.
 
-export const TYPES_AUTORISATION: TypeAutorisation[] = ['INSPECTION_TRAVAIL', 'REPRESENTANT_LEGAL'];
 export const ETATS_AUTORISATION: EtatAutorisation[] = [
   'A_DEMANDER',
   'DEMANDEE',

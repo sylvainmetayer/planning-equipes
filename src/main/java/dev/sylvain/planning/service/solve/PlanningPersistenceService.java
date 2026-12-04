@@ -1192,7 +1192,7 @@ public class PlanningPersistenceService {
      * id, numbered over one grid — the referential's and every one rebuilt so
      * far.
      */
-    public PlanAssembler getAssembler() {
+    private PlanAssembler getAssembler() {
         List<Animateur> animateurs = referenceDataService.listAnimateurs();
         List<Creneau> creneaux = referenceDataService.listCreneaux();
         List<Stand> stands = referenceDataService.listStands();
