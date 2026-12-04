@@ -404,7 +404,7 @@ export function buildNavGroups(): NavGroup[] {
           path: '/mesures',
           label: $localize`:@@nav.link.mesures:Mesures d'édition`,
           icon: 'monitoring',
-          keywords: $localize`:@@nav.keywords.mesures:indicateurs historique kpi résolutions score couverture comparer éditions`,
+          keywords: $localize`:@@nav.keywords.mesures:indicateurs historique kpi résolutions score couverture`,
         },
         // What a person asks about their data (GDPR articles 15 and 17): the server refuses it to anyone but an admin.
         {
