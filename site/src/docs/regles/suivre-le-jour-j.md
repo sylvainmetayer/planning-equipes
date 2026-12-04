@@ -1,12 +1,12 @@
 # Suivre le jour J
 
+> **En bref**
+>
+> - Vous suivez la journée sur l'écran *Aujourd'hui* (entrée du menu), pensé pour un téléphone : un absent se remplace en quelques gestes.
+> - Vous affichez la journée sur le téléviseur de la salle de contrôle depuis Paramètres, onglet *Affichage mural*.
+> - À faire avant : un planning publié et l'édition active.
+
 Vous gérez les imprévus de la journée depuis un téléphone (absent à remplacer, siège vide à combler) et vous affichez la journée sur un téléviseur.
-
-**En bref**
-
-- Vous suivez la journée sur l'écran *Aujourd'hui* (entrée du menu), pensé pour un téléphone : un absent se remplace en quelques gestes.
-- Vous affichez la journée sur le téléviseur de la salle de contrôle depuis Paramètres, onglet *Affichage mural*.
-- À faire avant : un planning publié et l'édition active.
 
 Ce que ces écrans changent pendant l'événement est raconté dans [le jour J d'un festival](/planning-festival/) et dans [la salle de contrôle d'un salon ou d'une foire](/planning-salon-foire/).
 

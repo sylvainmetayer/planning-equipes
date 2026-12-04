@@ -1,12 +1,12 @@
 # Laisser les animateurs échanger leurs créneaux
 
+> **En bref**
+>
+> - Vous ouvrez la foire au planning, puis vous arbitrez les échanges que les animateurs proposent.
+> - Sur quel écran : *Paramètres*, onglet *Édition*, pour ouvrir la foire ; *Échanges* (entrée *Diffuser* du menu) pour arbitrer.
+> - À avoir fait avant : décider de la période pendant laquelle la foire est ouverte.
+
 Vous ouvrez la foire au planning : les animateurs proposent eux-mêmes leurs échanges en libre-service, le collègue visé donne son accord, vous arbitrez, et rien ne s'applique sans votre validation.
-
-**En bref**
-
-- Vous ouvrez la foire au planning, puis vous arbitrez les échanges que les animateurs proposent.
-- Sur quel écran : *Paramètres*, onglet *Édition*, pour ouvrir la foire ; *Échanges* (entrée *Diffuser* du menu) pour arbitrer.
-- À avoir fait avant : décider de la période pendant laquelle la foire est ouverte.
 
 ## Ouvrir la foire
 

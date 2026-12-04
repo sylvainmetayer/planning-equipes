@@ -3,13 +3,13 @@ twin: regles/animateurs-et-competences
 ---
 # Enter staff and their skills
 
+> **In short**
+>
+> - You describe your team: identity, skills by game category, wishes and unavailabilities.
+> - On which screen: *Staff* (*Prepare* menu entry), then each person's page.
+> - To have done before: create the game categories, since skills are entered by category.
+
 You describe your team: identity, skills per game category, wishes, unavailabilities, and you find everything known about a person on a single fiche. Under-18s fall under a separate regime: [what the presence of minor staff changes](/animateurs-mineurs/) is explained in short questions, with the articles.
-
-**In short**
-
-- You describe your team: identity, skills by game category, wishes and unavailabilities.
-- On which screen: *Staff* (*Prepare* menu entry), then each person's page.
-- To have done before: create the game categories, since skills are entered by category.
 
 > A **staff member** (*Animateur* in the French interface and the code) is anyone you place on a post, employee or volunteer. For volunteers, the rules on hours, rest and age are the ones your organisation chooses to impose on itself: they apply by default, and you can disable some, after confirming.
 

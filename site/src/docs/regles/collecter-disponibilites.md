@@ -1,12 +1,12 @@
 # Collecter les disponibilités des animateurs
 
+> **En bref**
+>
+> - Vous ouvrez une période où chaque animateur déclare ses jours d'indisponibilité et ses souhaits, puis vous appliquez les déclarations en bloc.
+> - Sur quel écran : *Paramètres*, onglet *Édition*, pour ouvrir la période ; *Animateurs*, onglet *Disponibilités*, pour suivre les déclarations.
+> - À avoir fait avant : renseigner l'e-mail des animateurs et activer l'édition.
+
 Vous ouvrez une période pendant laquelle chaque animateur déclare lui-même ses jours d'indisponibilité et ses souhaits, puis vous appliquez les déclarations en bloc avant le calcul. Prérequis : les animateurs ont une adresse e-mail et l'édition est **l'édition active**. Chacun déclare depuis son espace ([L'espace des animateurs](espace-animateur.md)), au doigt sur un téléphone, en cochant des jours.
-
-**En bref**
-
-- Vous ouvrez une période où chaque animateur déclare ses jours d'indisponibilité et ses souhaits, puis vous appliquez les déclarations en bloc.
-- Sur quel écran : *Paramètres*, onglet *Édition*, pour ouvrir la période ; *Animateurs*, onglet *Disponibilités*, pour suivre les déclarations.
-- À avoir fait avant : renseigner l'e-mail des animateurs et activer l'édition.
 
 ## Ouvrir la collecte
 

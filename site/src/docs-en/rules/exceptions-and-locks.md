@@ -3,13 +3,13 @@ twin: regles/ajustements-et-verrous
 ---
 # Set exceptions and locks
 
+> **In short**
+>
+> - You forbid or bring people together, keep or set someone aside, and lock part of the plan.
+> - On which screen: *Planning rules*, *Adjustments*, *Locks* and *Consignes* tabs.
+> - To have done before: have a saved plan to lay a lock, which keeps only what that plan holds.
+
 You forbid two people from working together, keep someone on a timeslot or rule them out for a day, and lock part of the plan so the next solve no longer touches it. **Manual adjustments**, **locks** and **consignes** are the first three tabs of *Planning rules*: what the next solve must respect. After each entry, re-running the solve is offered on the spot: a *fix* after a consigne (it only reopens the seats removed or added), a *full solve* starting from the plan after an adjustment or a lock.
-
-**In short**
-
-- You forbid or bring people together, keep or set someone aside, and lock part of the plan.
-- On which screen: *Planning rules*, *Adjustments*, *Locks* and *Consignes* tabs.
-- To have done before: have a saved plan to lay a lock, which keeps only what that plan holds.
 
 ## Manual adjustments: forbid or bring together before the solve
 

@@ -3,13 +3,13 @@ twin: regles/relire-et-figer-une-journee
 ---
 # Review and freeze a day
 
+> **In short**
+>
+> - On the *Planning* page, each day has a state that you change with one button; the day before publication, you can change several at once.
+> - A frozen day will no longer be touched by a new solve.
+> - To do first: a solved or imported plan, and no solve running.
+
 You review the schedule day by day and say where each one stands: to review, reviewed or frozen.
-
-**In short**
-
-- On the *Planning* page, each day has a state that you change with one button; the day before publication, you can change several at once.
-- A frozen day will no longer be touched by a new solve.
-- To do first: a solved or imported plan, and no solve running.
 
 ## The three states of a day
 

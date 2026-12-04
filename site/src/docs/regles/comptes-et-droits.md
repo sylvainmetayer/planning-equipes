@@ -1,12 +1,12 @@
 # Gérer les comptes et les droits
 
+> **En bref**
+>
+> - Vous accordez un droit à un compte dans Paramètres, onglet *Comptes* : organisateur, lecteur, responsable de stand ou ressources humaines.
+> - Chaque droit ouvre une partie précise de l'application, pour une édition ou pour toutes.
+> - À faire avant : être administrateur, et savoir quelle édition le droit doit couvrir.
+
 Vous donnez accès à l'application à d'autres personnes (un responsable de stand, une personne des ressources humaines), vous contrôlez ce qu'elles voient, et vous retrouvez qui a fait quoi.
-
-**En bref**
-
-- Vous accordez un droit à un compte dans Paramètres, onglet *Comptes* : organisateur, lecteur, responsable de stand ou ressources humaines.
-- Chaque droit ouvre une partie précise de l'application, pour une édition ou pour toutes.
-- À faire avant : être administrateur, et savoir quelle édition le droit doit couvrir.
 
 ## Qui se connecte et comment
 

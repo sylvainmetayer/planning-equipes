@@ -1,12 +1,12 @@
 # Répondre à la demande d'une personne sur ses données
 
+> **En bref**
+>
+> - Vous retrouvez une personne, vous exportez ses données en PDF, ou vous l'anonymisez ou la supprimez.
+> - Sur quel écran : *Demande d'une personne* (menu *Administrer*), réservé aux administrateurs.
+> - À avoir fait avant : savoir qui demande et comment son identité a été vérifiée ; l'écran ne laisse rien décider sans ces deux réponses.
+
 Une personne vous demande ce que l'application détient d'elle, ou veut qu'elle l'oublie : vous retrouvez ses fiches, vous lisez ce que chaque issue toucherait, puis vous exportez, anonymisez ou supprimez. L'écran ne donne pas de conseil juridique : il vous montre ce qui sera fait.
-
-**En bref**
-
-- Vous retrouvez une personne, vous exportez ses données en PDF, ou vous l'anonymisez ou la supprimez.
-- Sur quel écran : *Demande d'une personne* (menu *Administrer*), réservé aux administrateurs.
-- À avoir fait avant : savoir qui demande et comment son identité a été vérifiée ; l'écran ne laisse rien décider sans ces deux réponses.
 
 ## Traiter une demande
 

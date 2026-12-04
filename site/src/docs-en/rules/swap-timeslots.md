@@ -3,13 +3,13 @@ twin: regles/echanger-creneaux
 ---
 # Let staff swap timeslots
 
+> **In short**
+>
+> - You open the schedule fair, then arbitrate the swaps the staff propose.
+> - On which screen: *Settings*, *Edition* tab, to open the fair; *Swaps* (*Share* menu entry) to arbitrate.
+> - To have done before: decide the period during which the fair is open.
+
 You open the swap fair: staff propose their own swaps in self-service, the colleague concerned agrees, you rule, and nothing applies without your validation.
-
-**In short**
-
-- You open the schedule fair, then arbitrate the swaps the staff propose.
-- On which screen: *Settings*, *Edition* tab, to open the fair; *Swaps* (*Share* menu entry) to arbitrate.
-- To have done before: decide the period during which the fair is open.
 
 ## Open the fair
 

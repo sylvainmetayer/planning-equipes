@@ -1,12 +1,12 @@
 # Enchaîner les éditions
 
+> **En bref**
+>
+> - Vous créez une édition, vous activez celle qui commence et vous repartez de l'année précédente.
+> - Sur quel écran : *Éditions*, depuis le nom de l'édition dans la barre du haut puis « Gérer les éditions ».
+> - À avoir fait avant : rien pour une édition vide ; pour repartir de l'année précédente, savoir quelle édition copier.
+
 Vous créez une édition, vous activez celle qui commence, vous repartez de l'année précédente. Tout le référentiel (stands, animateurs, créneaux…) et les résultats sont cloisonnés par édition (« Année 2025 », « Année 2026 »), et deux onglets du navigateur peuvent travailler sur deux éditions à la fois.
-
-**En bref**
-
-- Vous créez une édition, vous activez celle qui commence et vous repartez de l'année précédente.
-- Sur quel écran : *Éditions*, depuis le nom de l'édition dans la barre du haut puis « Gérer les éditions ».
-- À avoir fait avant : rien pour une édition vide ; pour repartir de l'année précédente, savoir quelle édition copier.
 
 ## Créer une édition
 

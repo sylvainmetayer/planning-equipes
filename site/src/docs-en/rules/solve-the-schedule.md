@@ -3,13 +3,13 @@ twin: regles/calculer-planning
 ---
 # Solve the schedule
 
+> **In short**
+>
+> - You start the automatic solve, follow it live and decide when to stop it.
+> - On which screen: *Planning* (menu entry), *Calculate* tab.
+> - To have done before: apply the pending availability declarations, which the solve does not see until they are applied.
+
 You start the automatic solve, follow it live, decide when to stop it, and know which button to choose depending on the situation.
-
-**In short**
-
-- You start the automatic solve, follow it live and decide when to stop it.
-- On which screen: *Planning* (menu entry), *Calculate* tab.
-- To have done before: apply the pending availability declarations, which the solve does not see until they are applied.
 
 ![The solved schedule](/images/fr/planning.webp "The schedule of a day, solved")
 

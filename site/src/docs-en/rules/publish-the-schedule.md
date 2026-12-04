@@ -3,13 +3,13 @@ twin: regles/publier-planning
 ---
 # Publish the schedule
 
+> **In short**
+>
+> - Sending, tracking confirmations and chasing are all driven from a single screen.
+> - On which screen: *Share the schedule* (*Share* menu entry), *Send* and *Documents* tabs.
+> - To have done before: activate the edition, and have the mail server configured by the host.
+
 You send each staff member their schedule, see who has received and confirmed it, and chase those who do not answer.
-
-**In short**
-
-- You send each staff member their schedule, see who received and confirmed it, and chase those who do not answer.
-- On which screen: *Share the schedule* (*Share* menu entry), *Send* and *Documents* tabs.
-- To have done before: activate the edition, and have the mail server configured by the host.
 
 ![The Share screen](/images/fr/diffuser.webp "The Share screen: who has received which version")
 

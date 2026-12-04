@@ -1,12 +1,12 @@
 # Comprendre un planning qui coince
 
+> **En bref**
+>
+> - Vous ouvrez *Diagnostic* (entrée du menu) : l'onglet *Problèmes* dit ce qui bloque, et « Que faire ? » propose le geste qui le règle.
+> - L'onglet *Risques* dit où le plan est fragile : qui est irremplaçable, quelles heures sont tendues, ce que donneraient des absences.
+> - À faire avant : avoir lancé un calcul ou importé un plan. Pour la charge de chacun et les pauses, voir [Lire la charge et les pauses](lire-la-charge-et-les-pauses.md).
+
 Un planning laisse des sièges vides ou une règle cède : vous savez pourquoi, où, qui est concerné, et quel geste corrige le problème en premier.
-
-**En bref**
-
-- Vous ouvrez *Diagnostic* (entrée du menu) : l'onglet *Problèmes* dit ce qui bloque, et « Que faire ? » propose le geste qui le règle.
-- L'onglet *Risques* dit où le plan est fragile : qui est irremplaçable, quelles heures sont tendues, ce que donneraient des absences.
-- À faire avant : avoir lancé un calcul ou importé un plan. Pour la charge de chacun et les pauses, voir [Lire la charge et les pauses](lire-la-charge-et-les-pauses.md).
 
 ![Le diagnostic d'un planning](/images/fr/diagnostic.webp "Le Diagnostic : ce qui bloque, ce qui manque, ce qui est fragile")
 

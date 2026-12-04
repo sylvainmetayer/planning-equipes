@@ -3,13 +3,13 @@ twin: regles/preparer-edition
 ---
 # Prepare your first edition
 
+> **In short**
+>
+> - You describe an empty edition: its game categories, its locations and its stands.
+> - On which screen: *Stands* (*Prepare* menu entry), *Game categories* and *Locations* tabs.
+> - To have done before: choose the working edition by its name, in the top bar.
+
 You start from an empty edition and describe it: its stands, their game categories, their locations. Staff and the calendar each have their own guide. The *Prepare* menu entry follows the order in which an edition is built (Stands, Calendar, Staff), and *Files* comes right after.
-
-**In short**
-
-- You describe an empty edition: its game categories, its locations and its stands.
-- On which screen: *Stands* (*Prepare* menu entry), *Game categories* and *Locations* tabs.
-- To have done before: choose the working edition by its name, in the top bar.
 
 The type of event changes the priorities: see [a festival schedule](/planning-festival/), [a trade show or fair schedule](/planning-salon-foire/) or [a sports event schedule](/planning-evenement-sportif/).
 

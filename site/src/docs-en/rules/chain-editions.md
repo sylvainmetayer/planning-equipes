@@ -3,13 +3,13 @@ twin: regles/enchainer-les-editions
 ---
 # Chain editions
 
+> **In short**
+>
+> - You create an edition, activate the one that starts and start again from the previous year.
+> - On which screen: *Editions*, from the edition's name in the top bar then "Manage editions".
+> - To have done before: nothing for an empty edition; to start again from the previous year, know which edition to copy.
+
 You create an edition, activate the one that starts, start again from the previous year. All the reference data (stands, staff, timeslots...) and the results are partitioned by edition ("Year 2025", "Year 2026"), and two browser tabs can work on two editions at once.
-
-**In short**
-
-- You create an edition, activate the one that starts and start again from the previous year.
-- On which screen: *Editions*, from the edition's name in the top bar then "Manage editions".
-- To have done before: nothing for an empty edition; to start again from the previous year, know which edition to copy.
 
 ## Create an edition
 

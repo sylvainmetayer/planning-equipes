@@ -1,12 +1,12 @@
 # Construire le calendrier et les horaires
 
+> **En bref**
+>
+> - Vous posez les créneaux de l'édition et vous réglez quand chaque stand est ouvert.
+> - Sur quel écran : *Calendrier* (entrée *Préparer* du menu) ; les horaires d'un stand sur sa fiche.
+> - À avoir fait avant : créer les stands, dont le générateur peut lire les horaires.
+
 Vous posez les créneaux de l'édition (les vacations que le calcul remplira) et vous réglez quand chaque stand est ouvert. Le calendrier se tient sur la page *Calendrier* (entrée *Préparer* du menu), les horaires d'un stand sur sa fiche. Une **vacation** est une tranche de travail réelle : il n'y a pas d'autre sorte de créneau.
-
-**En bref**
-
-- Vous posez les créneaux de l'édition et vous réglez quand chaque stand est ouvert.
-- Sur quel écran : *Calendrier* (entrée *Préparer* du menu) ; les horaires d'un stand sur sa fiche.
-- À avoir fait avant : créer les stands, dont le générateur peut lire les horaires.
 
 ## Poser les créneaux : le générateur et les créneaux à la main
 

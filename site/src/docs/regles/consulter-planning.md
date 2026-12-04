@@ -1,12 +1,12 @@
 # Consulter le planning
 
+> **En bref**
+>
+> - Vous lisez le planning calculé par jour, par stand, par personne ou sur la carte.
+> - Sur quel écran : *Planning* (entrée du menu), avec ses vues *Jour*, *Stand*, *Personne* et *Carte*.
+> - À avoir fait avant : avoir calculé ou importé un planning.
+
 Vous lisez le planning calculé par jour, par stand, par personne ou sur la carte, et vous trouvez l'information dont vous avez besoin : qui est où, ce qui manque, ce que chacun a reçu. Tout passe par une seule page, *Planning* (entrée du menu), et tout est porté par l'adresse : une vue, un filtre se partagent par le lien (`?vue=jour|stand|personne|carte`).
-
-**En bref**
-
-- Vous lisez le planning calculé par jour, par stand, par personne ou sur la carte.
-- Sur quel écran : *Planning* (entrée du menu), avec ses vues *Jour*, *Stand*, *Personne* et *Carte*.
-- À avoir fait avant : avoir calculé ou importé un planning.
 
 ## Se repérer dans la page
 

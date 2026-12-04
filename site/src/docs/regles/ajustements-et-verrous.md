@@ -1,12 +1,12 @@
 # Poser des exceptions et des verrous
 
+> **En bref**
+>
+> - Vous interdisez ou rapprochez des personnes, vous gardez ou écartez quelqu'un, et vous verrouillez une partie du plan.
+> - Sur quel écran : *Règles du planning*, onglets *Ajustements*, *Verrouillages* et *Consignes*.
+> - À avoir fait avant : avoir un plan enregistré pour poser un verrou, qui ne retient que ce que porte ce plan.
+
 Vous interdisez à deux personnes de travailler ensemble, vous gardez quelqu'un sur un créneau ou vous l'écartez d'un jour, et vous verrouillez une partie du plan pour que le prochain calcul n'y touche plus. Les **ajustements manuels**, les **verrouillages** et les **consignes** sont les trois premiers onglets de *Règles du planning* : ce que le prochain calcul doit respecter. Après chaque saisie, relancer le calcul est proposé sur place : une *correction* après une consigne (elle ne rouvre que les places ôtées ou ajoutées), un *calcul complet* repartant du plan après un ajustement ou un verrou.
-
-**En bref**
-
-- Vous interdisez ou rapprochez des personnes, vous gardez ou écartez quelqu'un, et vous verrouillez une partie du plan.
-- Sur quel écran : *Règles du planning*, onglets *Ajustements*, *Verrouillages* et *Consignes*.
-- À avoir fait avant : avoir un plan enregistré pour poser un verrou, qui ne retient que ce que porte ce plan.
 
 ## Ajustements manuels : interdire ou rapprocher avant le calcul
 

@@ -3,13 +3,13 @@ twin: regles/espace-animateur
 ---
 # The staff espace
 
+> **In short**
+>
+> - Each staff member receives a personal link to their **espace**: they read their schedule there and report an impediment, with no account or password.
+> - You copy that link from their fiche (*Staff* screen), or send it with their schedule from *Publication*.
+> - To do first: activate the edition, and publish the schedule so the staff member sees their seats there.
+
 You know what each staff member sees and can do in their personal espace, with no account to create, and what you control on your side.
-
-**In short**
-
-- Each staff member receives a personal link to their **espace**: they read their schedule there and report an impediment, with no account or password.
-- You copy that link from their fiche (*Staff* screen), or send it with their schedule from *Publication*.
-- To do first: activate the edition, and publish the schedule so the staff member sees their seats there.
 
 ## Give a staff member their espace
 
