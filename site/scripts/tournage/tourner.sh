@@ -47,6 +47,7 @@ if [[ "${ONLY:-}" == docs ]]; then
   for lang in fr en; do
     mkdir -p "$sortie/images/$lang/docs"
     for png in "$brut/$lang"/docs-*.png; do
+      [[ -e "$png" ]] || continue # LANGS n'a tourné qu'une langue
       nom=$(basename "$png" .png); nom=${nom#docs-}
       magick "$png" -quality 80 -define webp:method=6 "$sortie/images/$lang/docs/$nom.webp"
     done

@@ -130,10 +130,10 @@ test('every guide of the documentation opens with its summary box right under th
   }
 });
 
-test('an English guide shows the English capture when one was shot, the French one otherwise', () => {
+test('an English guide shows the English captures', () => {
   const html = read(join(dist, 'en/docs/rules/accounts-and-rights/index.html'));
   assert.ok(html.includes('src="/images/en/docs/responsable.webp"'), 'capture anglaise attendue');
-  assert.ok(html.includes('src="/images/fr/docs/comptes.webp"'), 'repli sur la capture française attendu');
+  assert.ok(!html.includes('src="/images/fr/'), 'une capture française reste sur la page anglaise');
 });
 
 test('an address of the former docs, published once, leads to a page that exists', () => {
