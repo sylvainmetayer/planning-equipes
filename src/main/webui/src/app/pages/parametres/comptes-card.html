@@ -17,7 +17,7 @@
             <div>
               <strong>{{ compte.nom || compte.email }}</strong>
               @if (compte.nom) {
-                <span class="calendar-meta">{{ compte.email }}</span>
+                &ngsp;<span class="calendar-meta">{{ compte.email }}</span>
               }
               @if (compte.desactiveLe) {
                 <span class="calendar-meta" i18n="@@comptes.desactive">(désactivé)</span>
