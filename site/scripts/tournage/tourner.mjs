@@ -333,7 +333,7 @@ const L = {
   chercher: /Chercher une personne|Search for a person/,
   absent: /Marquer absent|Mark absent/,
   confirmer: /Confirmer l.absence|Confirm the absence/,
-  remplacer: /Remplacer sur le reste du créneau|Replace for the rest of the time slot/,
+  remplacer: /Remplacer sur le reste du créneau|Replace for the rest of the time ?slot/,
   affecter: /Affecter|Assign/,
   malade: { fr: 'Malade', en: 'Sick' },
   recevoirCode: /Recevoir mon code|Send me my code/,
