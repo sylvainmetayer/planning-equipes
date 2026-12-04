@@ -109,7 +109,12 @@ const guides = {
   relire: () =>
     guide(
       $localize`:@@aide.ecran.guide.relire:https://planning.sylvain.dev/docs/regles/relire-et-retoucher/`,
-      $localize`:@@aide.ecran.guide.relire.titre:Relire et retoucher le planning`,
+      $localize`:@@aide.ecran.guide.relire.titre:Corriger un siège à la main`,
+    ),
+  figer: () =>
+    guide(
+      $localize`:@@aide.ecran.guide.figer:https://planning.sylvain.dev/docs/regles/relire-et-figer-une-journee/`,
+      $localize`:@@aide.ecran.guide.figer.titre:Relire et figer une journée`,
     ),
   espace: () =>
     guide(
@@ -286,7 +291,7 @@ export function buildScreenSections(): HelpSection[] {
       '/journee',
       undefined,
       ['consulter'],
-      ['consulter', 'relire'],
+      ['consulter', 'relire', 'figer'],
       $localize`:@@aide.ecran.planning.title:Planning`,
       $localize`:@@aide.ecran.planning.repond:Qui est où : le plan calculé, jour par jour, par stand, par personne ou sur la carte.`,
       $localize`:@@aide.ecran.planning.geste:Choisissez le jour et la vue ; cliquez sur un siège pour le relire ou le retoucher sans casser une règle.`,
