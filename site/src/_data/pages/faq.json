@@ -104,6 +104,26 @@
       "id": "ia",
       "q": "Peut-on piloter l'application depuis un assistant IA ?",
       "a": "Oui, sans qu'il voie jamais un nom ni une date de naissance. L'organisation peut aussi recevoir les annonces dans Slack ou Discord, avec des chiffres et pas de noms ; l'application n'écrit aux animateurs que par e-mail et notification sur téléphone."
+    },
+    {
+      "id": "message-libre",
+      "q": "Peut-on envoyer un SMS ou un message libre à l'équipe ?",
+      "a": "Non. L'application n'envoie que ses e-mails automatiques (planning, rappels, relances) et des notifications sur téléphone. Pour un SMS ou un message libre, passez par votre messagerie habituelle."
+    },
+    {
+      "id": "application-mobile",
+      "q": "Faut-il une application sur téléphone ?",
+      "a": "Non, rien à installer : l'espace de chaque animateur est une page web, qui s'ouvre sur le téléphone avec un lien et un code reçus par e-mail."
+    },
+    {
+      "id": "paie",
+      "q": "L'application calcule-t-elle la paie ?",
+      "a": "Non. Elle exporte les heures de chacun, à donner à votre logiciel de paie ; elle ne calcule aucun salaire. Les exports sont décrits dans [importer et exporter](/docs/regles/importer-exporter/)."
+    },
+    {
+      "id": "plusieurs-organisations",
+      "q": "Peut-on s'en servir pour plusieurs organisations ?",
+      "a": "Une instance par organisation : chacune a ses comptes et ses données. Les éditions d'une même organisation (2026, 2027…) se rangent, elles, dans la même instance."
     }
   ],
   "cta": "Une question manque ?",
@@ -126,7 +146,7 @@
       {
         "id": "aucune-solution",
         "accueil": true,
-        "q": "What if the solver finds no solution?",
+        "q": "What if the calculation finds no solution?",
         "a": "It shows which rule is blocking, on which shifts and for whom. Usually someone is just missing on a Saturday evening. The staffing check flags it before the first run. To read a blockage, see [understanding a rota that gets stuck](/en/docs/rules/understand-a-stuck-schedule/)."
       },
       {
@@ -222,6 +242,26 @@
         "id": "ia",
         "q": "Can an AI assistant run the application?",
         "a": "Yes, without it ever seeing a name or a date of birth. The organisation can also get the updates in Slack or Discord, with numbers and no names; the application writes to staff only by e-mail and phone notification."
+      },
+      {
+        "id": "message-libre",
+        "q": "Can we send a text message or a free-form message to the team?",
+        "a": "No. The application sends only its own automatic e-mails (rota, reminders, chasers) and phone notifications. For a text message or a free-form one, use your usual messaging."
+      },
+      {
+        "id": "application-mobile",
+        "q": "Is there a phone app?",
+        "a": "No, nothing to install: each staff member's space is a web page, which opens on the phone with a link and a code received by e-mail."
+      },
+      {
+        "id": "paie",
+        "q": "Does the application work out payroll?",
+        "a": "No. It exports everyone's hours, to hand to your payroll software; it computes no salary. The exports are described in [importing and exporting files](/en/docs/rules/import-and-export/)."
+      },
+      {
+        "id": "plusieurs-organisations",
+        "q": "Can several organisations use it?",
+        "a": "One instance per organisation: each has its own accounts and data. The editions of one organisation (2026, 2027…) live in the same instance."
       }
     ],
     "cta": "A question missing?",
