@@ -2,7 +2,7 @@
 
 > **En bref**
 >
-> - Vous ouvrez à tous une instance d'essai, avec des données fictives, remise à zéro toutes les trente minutes, par une seule variable.
+> - Vous ouvrez à tous une instance d'essai, avec des données fictives, qu'une seule variable met dans ce mode et que votre hôte remet à zéro toutes les trente minutes.
 > - Il vous faut un dump de référence, fabriqué une fois par un script du dépôt (`docker`, `curl` et `jq`), que votre hôte restaure à heure fixe.
 > - Le piège : n'utilisez jamais ce mode pour une instance en service ; il accepte les mots de passe d'exemple et ne garde rien plus d'une demi-heure.
 

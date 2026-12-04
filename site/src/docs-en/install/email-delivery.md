@@ -7,7 +7,7 @@ twin: installer/courriels
 > **In short**
 >
 > - You set the SMTP relay and the sending domain so that access codes, schedules and reminders reach the inbox.
-> - You need an SMTP relay (`MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`…) and control of the domain (SPF, DKIM, DMARC).
+> - You need an SMTP relay (`MAIL_HOST` and `MAIL_FROM` are mandatory) and control of the domain (SPF, DKIM, DMARC).
 > - To remember: test towards three different mailboxes, Gmail and Outlook included, and check that the mail reaches the inbox, not only that it leaves.
 
 You set the SMTP relay and the sending domain so that access codes, schedules and chasers reach the inbox, then you learn to read what the application keeps of each send.

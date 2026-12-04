@@ -5,7 +5,7 @@ twin: installer/instance-de-demo
 
 > **In short**
 >
-> - You open a trial instance to everyone, with fictitious data, reset every thirty minutes, through a single variable.
+> - You open a trial instance to everyone, with fictitious data, which a single variable puts in this mode and which your host resets every thirty minutes.
 > - You need a reference dump, made once by a script of the repository (`docker`, `curl` and `jq`), which your host restores at a fixed time.
 > - The trap: never use this mode for an instance in service; it accepts the sample passwords and keeps nothing for more than half an hour.
 

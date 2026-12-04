@@ -3,8 +3,8 @@
 > **En bref**
 >
 > - Vous fabriquez une release par un formulaire GitHub, sans commande, et vous corrigez une ligne antérieure le jour où un exploitant ne peut pas monter de version.
-> - Ce guide s'adresse à qui publie l'image ; pour déployer une version, voir la page de mise à jour.
-> - À retenir : la version est le tag git `vX.Y.Z` posé sur `main`, et tout le reste en dérive ; le `pom.xml` ne porte aucun numéro en dur.
+> - Il vous faut des messages de commit conventionnels (`feat:`, `fix:`…), dont sont générées les notes de la release, et un numéro `vX.Y.Z` à choisir.
+> - À retenir : la version est le tag git `vX.Y.Z`, et tout le reste en dérive ; le `pom.xml` ne porte aucun numéro en dur.
 
 Vous fabriquez une release (un formulaire GitHub, aucune commande) et, le jour où un exploitant réel ne peut pas monter de version, vous corrigez une ligne antérieure sans rien perdre. `main` reste la seule branche de développement, une PR par sujet, pas de `develop`. Ce guide s'adresse à qui publie l'image ; pour déployer une version, voir [Mettre à jour vers une nouvelle version](mettre-a-jour.md), et pour ce que promet un numéro, [les numéros de version](versioning.md).
 

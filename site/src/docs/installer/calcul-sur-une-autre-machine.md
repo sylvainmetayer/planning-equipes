@@ -3,7 +3,7 @@
 > **En bref**
 >
 > - Vous confiez les résolutions complètes à une machine plus rapide que votre serveur, sans déménager l'application.
-> - Il vous faut la même image, lancée avec `SOLVER_WORKER_MODE=true`, à la même version que l'application, avec un certificat et son empreinte.
+> - Il vous faut la même image, lancée avec `SOLVER_WORKER_MODE=true`, à la même version que l'application, avec un certificat et un secret partagé.
 > - À retenir : rien n'est obligatoire, sans ces variables tout se résout sur place ; seule la résolution complète part.
 
 Vous confiez les résolutions complètes à une machine plus rapide que votre serveur, un poste du réseau ou une machine louée, sans déménager l'application. Rien de ce qui suit n'est obligatoire : **sans ces variables, tout se résout sur place, comme toujours**. La décision est dans l'[ADR 0086](repo:docs/decisions/0086-le-calcul-deporte-un-worker-sans-conteneur-et-un-crochet.md), dont l'[ADR 0103](repo:docs/decisions/0103-retrait-du-lanceur-de-machine-a-la-demande.md) retire la machine démarrée à la demande.
