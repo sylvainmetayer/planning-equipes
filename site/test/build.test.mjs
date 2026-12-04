@@ -120,8 +120,8 @@ test('the docs are published in place, without the decisions and the project mem
   assert.ok(read(join(dist, 'llms.txt')).includes('/en/docs/build/overview/index.md'), 'llms.txt sans la documentation anglaise');
 });
 
-test('every guide of the rules and install parts opens with its summary box right under the title', () => {
-  for (const [dir, label] of [['docs/regles', 'En bref'], ['docs/installer', 'En bref'], ['docs-en/rules', 'In short'], ['docs-en/install', 'In short']]) {
+test('every guide of the documentation opens with its summary box right under the title', () => {
+  for (const [dir, label] of [['docs/regles', 'En bref'], ['docs/installer', 'En bref'], ['docs-en/rules', 'In short'], ['docs-en/install', 'In short'], ['docs/comprendre', 'En bref'], ['docs-en/build', 'In short']]) {
     for (const f of readdirSync(join(root, 'src', dir)).filter((n) => n.endsWith('.md') && n !== 'index.md')) {
       const lines = read(join(root, 'src', dir, f)).split('\n');
       const h = lines.findIndex((l) => l.startsWith('# '));
