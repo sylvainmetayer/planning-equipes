@@ -292,17 +292,15 @@ async function filmer(browser, etat, lang, nom, viewport, scenario) {
 const L = {
   chercher: /Chercher une personne|Search for a person/,
   absent: /Marquer absent|Mark absent/,
-  raison: /Raison|Reason/,
   confirmer: /Confirmer l.absence|Confirm the absence/,
   remplacer: /Remplacer sur le reste du créneau|Replace for the rest of the time slot/,
   affecter: /Affecter|Assign/,
   malade: { fr: 'Malade', en: 'Sick' },
   recevoirCode: /Recevoir mon code|Send me my code/,
   ouvrirEspace: /Ouvrir mon espace|Open my space/,
-  jaiLu: /J'ai lu et je serai là|I have read it and I will be there/,
+  jaiLu: /J'ai lu mon planning et je serai là|I have read my schedule and I will be there/,
   apercu: /Aperçu|Overview/,
   coequipiers: /Coéquipiers|Teammates/,
-  echanges: /Mes échanges|My swaps/,
   recommencer: /Recommencer de zéro|Start over from scratch/,
   calculerLePlanning: /Calculer le planning|Calculate the schedule/,
   calculerQuestion: /Calculer le planning \?|Calculate the schedule\?/,
@@ -314,16 +312,33 @@ const L = {
 /** Saisie à vitesse humaine, pour que le film se lise. */
 const taper = (champ, texte) => champ.pressSequentially(texte, { delay: 90 });
 
+/**
+ * Le plan enregistré, déplié comme le fait l'interface : la route le sert compact, chaque poste
+ * y nomme son stand, son créneau et son animateur par leur identifiant.
+ */
+async function planEnregistre(etat) {
+  const compact = await (await etat.api.get('/api/planning/persisted', { headers: etat.h })).json();
+  const parId = (liste) => new Map(liste.map((x) => [x.id, x]));
+  const [stands, creneaux, animateurs] = [parId(compact.stands), parId(compact.creneaux), parId(compact.animateurs)];
+  const postes = compact.postes.map(({ standId, creneauId, animateurId, ...poste }) => ({
+    ...poste,
+    stand: stands.get(standId) ?? null,
+    creneau: creneaux.get(creneauId) ?? null,
+    animateur: animateurs.get(animateurId) ?? null,
+  }));
+  return { ...compact, postes };
+}
+
 /** Qui est de service le 10 août de 14 h à 18 h, d'après le plan enregistré : l'absent du parcours. */
 async function absentDuParcours(etat) {
-  const plan = await (await etat.api.get('/api/planning/persisted', { headers: etat.h })).json();
+  const plan = await planEnregistre(etat);
   const poste = plan.postes.find((p) => p.creneau.date === JOUR && p.creneau.heureDebut.startsWith('14:00') && p.animateur);
   return `${poste.animateur.prenom} ${poste.animateur.nom}`;
 }
 
 /** Une animateur avec une adresse et assez de postes à venir pour que son espace soit plein. */
 async function animateurDeLEspace(etat) {
-  const plan = await (await etat.api.get('/api/planning/persisted', { headers: etat.h })).json();
+  const plan = await planEnregistre(etat);
   const postes = {};
   for (const p of plan.postes) if (p.animateur && p.creneau.date > JOUR) postes[p.animateur.id] = (postes[p.animateur.id] ?? 0) + 1;
   return etat.animateurs.find((a) => a.email && postes[a.id] >= 6);
@@ -389,7 +404,7 @@ async function filmJourJ(page, { lang, etat }) {
   await pause(1800);
   await page.getByRole('button', { name: L.absent }).first().click();
   await pause(1200);
-  await taper(page.getByLabel(L.raison), L.malade[lang]);
+  await taper(page.locator('input[name="raison"]'), L.malade[lang]);
   await pause(1200);
   await page.getByRole('button', { name: L.confirmer }).click();
   await pause(3200);
@@ -420,7 +435,7 @@ async function filmEspace(page, { etat }) {
   await pause(3000);
   await page.locator('mat-button-toggle').filter({ hasText: L.coequipiers }).locator('button').click();
   await pause(3000);
-  await page.locator('a, button').filter({ hasText: L.echanges }).first().click();
+  await page.locator('a[href$="/echanges"]:visible').first().click();
   await pause(4000);
 }
 
@@ -444,7 +459,7 @@ async function pdf(etat) {
   };
   await telecharger(await etat.api.get('/api/planning/export/pdf/global', { headers: etat.h }), 'planning-global.pdf');
   // Le plan enregistré est le corps de la requête, comme le fait l'interface
-  const plan = await (await etat.api.get('/api/planning/persisted', { headers: etat.h })).json();
+  const plan = await planEnregistre(etat);
   const animatrice = await animatriceDesPdf(etat, plan);
   const individuel = (format) => {
     const query = format ? `?format=${format}` : '';
