@@ -31,9 +31,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * <p>The values are the ones the organiser enters with the legal parameters
  * ({@link ParametresLegaux}), where the meal break lives since it became a
  * rule of the event rather than a slicing hint. {@link #from(ParametresLegaux)}
- * turns them into facts the solver reads, whatever the
- * {@link ModeGrilleCreneaux} — a grid entered as vacations is never sliced,
- * and used to escape the rule entirely (issue #438).</p>
+ * turns them into facts the solver reads: the grid is made of shifts, never
+ * sliced, and used to escape the rule entirely (issue #438).</p>
  *
  * @param libelle       « midi » / « soir », for the violation lines and the
  *                      Pauses screen; never a key, only a label
