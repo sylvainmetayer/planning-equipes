@@ -38,10 +38,10 @@ Seul votre geste rend une journée « Figée » : la relire ne la verrouille jam
 
 La veille de la publication, plutôt que journée après journée :
 
-1. Dans le sélecteur de journée de la page Journée, choisissez « Relire ou figer plusieurs journées », puis la première et la dernière journée de la plage.
+1. Dans le sélecteur de journée de la page Planning, choisissez « Relire ou figer plusieurs journées », puis la première et la dernière journée de la plage.
 2. Une fenêtre liste chaque journée, son état et ce qu'il reste à vérifier. Choisissez l'état (à relire, relue ou figée) et un commentaire facultatif.
 3. Les journées qui ont un prérequis manifestement manqué (un siège vide, un écart obligatoire) sont **passées** par défaut, cases cochées ; décochez pour les inclure. Une journée sans créneau est ignorée, sans faire échouer le reste.
-4. Confirmez. « Figée » demande d'abord confirmation et nomme le nombre de journées, car elle pose un verrou par journée.
+4. Cliquez sur « Appliquer aux journées ». « Figée » demande d'abord confirmation et nomme le nombre de journées, car elle pose un verrou par journée.
 
 Comment l'opération se comporte :
 

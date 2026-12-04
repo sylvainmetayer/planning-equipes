@@ -41,10 +41,10 @@ Good to know:
 
 The day before publishing, rather than day after day:
 
-1. In the day selector of the Journée page, choose "Read or freeze several days", then the first and the last day of a range.
+1. In the day selector of the Planning page, choose "Review or freeze several days", then the first and the last day of a range.
 2. A window lists each day, its state and what is still to check. Choose the state (to be read, read or frozen) and an optional comment.
 3. Days with a prerequisite plainly missed (an empty seat, a mandatory breach) are **passed** by default, boxes ticked; untick to include them. A day with no timeslot is ignored, without failing the rest.
-4. Confirm. "Frozen" asks for confirmation first and names the number of days, because it lays one lock per day.
+4. Click "Apply to the days". "Frozen" asks for confirmation first and names the number of days, because it lays one lock per day.
 
 How the operation behaves:
 
