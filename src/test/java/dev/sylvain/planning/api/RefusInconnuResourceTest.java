@@ -81,4 +81,17 @@ class RefusInconnuResourceTest {
                 .statusCode(404)
                 .body("message", equalTo("Édition inconnue : INCONNU-EDITION"));
     }
+
+    @Test
+    void anAdjustmentNamingAnUnknownAnimateurIsRefusedByItsId() {
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"type":"INCOMPATIBILITE","animateursConcernes":[{"id":"INCONNU-A"},{"id":"INCONNU-B"}],"raison":"X"}""")
+                .when()
+                .post("/api/contraintes-ad-hoc")
+                .then()
+                .statusCode(400)
+                .body("message", equalTo("Animateur inconnu : INCONNU-A"));
+    }
 }

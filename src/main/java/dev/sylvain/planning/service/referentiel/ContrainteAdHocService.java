@@ -35,6 +35,8 @@ public class ContrainteAdHocService {
 
     private final StandRepository stands;
 
+    private final AnimateurRepository animateurs;
+
     private final ReferenceDataChangeTracker changeTracker;
 
     private final IdGenerator ids;
@@ -47,12 +49,14 @@ public class ContrainteAdHocService {
             ContrainteAdHocRepository repository,
             CreneauService creneauService,
             StandRepository stands,
+            AnimateurRepository animateurs,
             ReferenceDataChangeTracker changeTracker,
             IdGenerator ids,
             JournalActionService journal) {
         this.repository = repository;
         this.creneauService = creneauService;
         this.stands = stands;
+        this.animateurs = animateurs;
         this.changeTracker = changeTracker;
         this.ids = ids;
         this.journal = journal;
@@ -82,6 +86,7 @@ public class ContrainteAdHocService {
         }
         checkShape(contrainte);
         requireKnownStand(contrainte);
+        requireKnownAnimateurs(contrainte);
         refuseContradiction(contrainte);
         nameVacation(contrainte);
         stampAuthor(contrainte);
@@ -143,6 +148,16 @@ public class ContrainteAdHocService {
                 && !stands.standExists(contrainte.getStand().getId())) {
             throw new BusinessError.Invalid(
                     "Stand inconnu : " + contrainte.getStand().getId());
+        }
+    }
+
+    /** An id the edition does not hold would only fail at the foreign key: refused here, by its id. */
+    private void requireKnownAnimateurs(ContrainteAdHoc contrainte) {
+        for (Animateur animateur : contrainte.getAnimateursConcernes()) {
+            if (animateur == null || animateur.getId() == null || !animateurs.animateurExists(animateur.getId())) {
+                throw new BusinessError.Invalid(
+                        "Animateur inconnu : " + (animateur == null ? null : animateur.getId()));
+            }
         }
     }
 
