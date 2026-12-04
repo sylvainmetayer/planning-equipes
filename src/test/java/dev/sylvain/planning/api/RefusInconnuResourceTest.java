@@ -94,4 +94,19 @@ class RefusInconnuResourceTest {
                 .statusCode(400)
                 .body("message", equalTo("Animateur inconnu : INCONNU-A"));
     }
+
+    @Test
+    void aCompetenceWithoutALevelIsRefusedNotCrashed() {
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"prenom":"A","nom":"B","dateNaissance":"2000-01-01","competences":{"STRATEGIE":null}}""")
+                .when()
+                .post("/api/animateurs")
+                .then()
+                .statusCode(400)
+                .body(
+                        "message",
+                        equalTo("Niveau manquant pour la typologie STRATEGIE : DEBUTANT, AUTONOME ou REFERENT."));
+    }
 }
