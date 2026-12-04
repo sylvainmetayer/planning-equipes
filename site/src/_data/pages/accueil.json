@@ -54,7 +54,7 @@
     "points": [
       "Une consigne canicule ferme tous les stands l'après-midi, sans refaire la grille.",
       "La télé de la salle de contrôle se met à jour chaque minute.",
-      "L'alerte météo du matin et les rappels de 22 h partent tout seuls."
+      "L'alerte météo du matin et le rappel de la veille au soir partent tout seuls."
     ],
     "film": "jourj"
   },
@@ -100,7 +100,7 @@
         }
       ]
     },
-    "outils": "Planning publié, échanges à valider : les annonces arrivent aussi dans Slack, Discord, Matrix ou Telegram, avec des chiffres et jamais de noms.",
+    "outils": "Planning publié, échanges à valider : l'organisation reçoit aussi les annonces dans Slack ou Discord, avec des chiffres et jamais de noms.",
     "film": "espace"
   },
   "cas": {
@@ -308,7 +308,7 @@
       "points": [
         "A heatwave consigne closes every stand in the afternoon, without rebuilding the grid.",
         "The control-room TV refreshes every minute.",
-        "The morning weather alert and the 22:00 reminders go out on their own."
+        "The morning weather alert and the evening-before reminder go out on their own."
       ],
       "film": "jourj"
     },
@@ -354,7 +354,7 @@
           }
         ]
       },
-      "outils": "Rota published, swaps to approve: updates also reach Slack, Discord, Matrix or Telegram, with numbers and never names.",
+      "outils": "Rota published, swaps to approve: the organisation also gets the updates in Slack or Discord, with numbers and never names.",
       "film": "espace"
     },
     "cas": {

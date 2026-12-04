@@ -63,7 +63,7 @@
     {
       "id": "regles-propres",
       "q": "Et si mon événement a des règles particulières ?",
-      "a": "Aujourd'hui, l'outil applique les règles de durée, de repos et d'âge du Code du travail, avec les seuils que vous avez réglés. Des contraintes propres à votre événement ne sont pas encore disponibles, mais elles sont prévues. Si vous avez un besoin précis, [écrivez-nous](/contact/) et on en parle."
+      "a": "Aujourd'hui, l'outil applique les règles de durée, de repos et d'âge du Code du travail, avec les seuils que vous avez réglés. Trois exceptions propres à votre événement se saisissent déjà : deux personnes qui ne doivent pas travailler ensemble, une paire à placer de préférence ensemble, une arrivée groupée. Pour une règle d'un autre genre, [écrivez-nous](/contact/) et on en parle."
     },
     {
       "id": "convention",
@@ -103,7 +103,7 @@
     {
       "id": "ia",
       "q": "Peut-on piloter l'application depuis un assistant IA ?",
-      "a": "Oui, sans qu'il voie jamais un nom ni une date de naissance. Les annonces peuvent aussi partir dans Slack, Discord, Matrix ou Telegram, avec des chiffres et pas de noms."
+      "a": "Oui, sans qu'il voie jamais un nom ni une date de naissance. L'organisation peut aussi recevoir les annonces dans Slack ou Discord, avec des chiffres et pas de noms ; l'application n'écrit aux animateurs que par e-mail et notification sur téléphone."
     }
   ],
   "cta": "Une question manque ?",
@@ -181,7 +181,7 @@
       {
         "id": "regles-propres",
         "q": "What if my event has its own rules?",
-        "a": "Today the tool applies the French Labour Code's rules on hours, rest and age, with the thresholds you have set. Constraints specific to your event are not available yet, but they are planned. If you have a particular need, [write to us](/en/contact/) and we will talk it through."
+        "a": "Today the tool applies the French Labour Code's rules on hours, rest and age, with the thresholds you have set. Three exceptions specific to your event can already be entered: two people who must not work together, a pair to place together when possible, a grouped arrival. For a rule of another kind, [write to us](/en/contact/) and we will talk it through."
       },
       {
         "id": "convention",
@@ -221,7 +221,7 @@
       {
         "id": "ia",
         "q": "Can an AI assistant run the application?",
-        "a": "Yes, without it ever seeing a name or a date of birth. Updates can also go to Slack, Discord, Matrix or Telegram, with numbers and no names."
+        "a": "Yes, without it ever seeing a name or a date of birth. The organisation can also get the updates in Slack or Discord, with numbers and no names; the application writes to staff only by e-mail and phone notification."
       }
     ],
     "cta": "A question missing?",

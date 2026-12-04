@@ -19,11 +19,11 @@
     },
     {
       "h2": "La sécurité",
-      "texte": "En-têtes de sécurité, plafonds de débit, verrouillage de la connexion admin après des échecs, jetons distincts pour l'agenda et la télé. Un mode facultatif délègue la connexion à votre proxy d'accès, avec un secret partagé. Le détail est dans [le guide de durcissement](/docs/installer/securite/)."
+      "texte": "En-têtes de sécurité, plafonds de débit, verrouillage de la connexion admin après des échecs, jetons distincts pour l'agenda et la télé. Les comptes sont locaux, avec un second facteur, ou la connexion passe par votre fournisseur d'identité (OIDC). Le détail est dans [le guide de durcissement](/docs/installer/securite/)."
     },
     {
       "h2": "Calculer sur une autre machine",
-      "texte": "Le calcul ne se sert que d'un cœur. Un petit serveur peut confier les calculs complets à un poste plus rapide, allumé en permanence ou loué le temps du calcul. Toutes les connexions partent de l'application, qui peut rester sans port ouvert. Le montage se décrit dans [résoudre sur une autre machine](/docs/installer/calcul-sur-une-autre-machine/)."
+      "texte": "Le calcul ne se sert que d'un cœur. Un petit serveur peut confier les calculs complets à un poste plus rapide, allumé en permanence, ou que vous allumez vous-même quand vous en avez besoin. Toutes les connexions partent de l'application, qui peut rester sans port ouvert. Le montage se décrit dans [résoudre sur une autre machine](/docs/installer/calcul-sur-une-autre-machine/)."
     },
     {
       "h2": "Un assistant IA branché dessus",
@@ -63,11 +63,11 @@
       },
       {
         "h2": "Security",
-        "texte": "Security headers, rate limits, an admin login lockout after failures, separate tokens for the calendar and the TV. An optional mode hands the login to your access proxy, with a shared secret. The details are in [the hardening guide](/en/docs/install/security/)."
+        "texte": "Security headers, rate limits, an admin login lockout after failures, separate tokens for the calendar and the TV. Accounts are local, with a second factor, or sign-in goes through your identity provider (OIDC). The details are in [the hardening guide](/en/docs/install/security/)."
       },
       {
         "h2": "Solve on another machine",
-        "texte": "The solver uses one core only. A small server can hand full runs to a faster machine, always on or rented for the duration. Every connection leaves from the application, which can keep every port closed. The setup is described in [solving on another machine](/en/docs/install/solve-on-another-machine/)."
+        "texte": "The solver uses one core only. A small server can hand full runs to a faster machine, always on, or switched on by you when you need it. Every connection leaves from the application, which can keep every port closed. The setup is described in [solving on another machine](/en/docs/install/solve-on-another-machine/)."
       },
       {
         "h2": "An AI assistant on top",

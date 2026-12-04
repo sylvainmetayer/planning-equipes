@@ -35,7 +35,7 @@
     },
     {
       "h2": "Un festival long : des tailles pour vous situer",
-      "texte": "Quelques tailles de scénarios livrés avec l'application, sans lien avec un client, que vous pouvez charger et rejouer vous-même :\n\n- **Un festival de deux semaines** : 14 jours, 25 stands, 72 animateurs dont un tiers de mineurs, un jour férié et des nocturnes (la Fête du jeu de Pierrefeuille, fictive, celle de l'accueil et de la démo).\n- **Un festival de trois semaines** : 21 jours, 50 stands, 172 animateurs (le scénario « festival type » de la gamme d'essai).\n- **Une édition d'un mois** : 30 jours, 150 stands, 320 animateurs, le plus grand scénario éprouvé en routine.\n\nSur le festival de trois semaines, un premier planning qui respecte toutes les règles obligatoires sort en 6 s environ sur un poste de travail courant ; il est ensuite amélioré. Le temps dépend de la taille et de la machine. La vidéo [Le calcul](/#ecrans) de l'accueil montre un calcul de Pierrefeuille, et l'écran de calcul annonce à l'instant même où un plan respecte toutes les règles impératives. Les fichiers se chargent depuis *Fichiers*, onglet *Importer*, carte « Exemples » : [découvrir en dix minutes](/docs/regles/decouvrir-en-dix-minutes/)."
+      "texte": "Quelques tailles de scénarios livrés avec l'application, sans lien avec un client, que vous pouvez charger et rejouer vous-même :\n\n- **Un festival de deux semaines** : 14 jours, 25 stands, 72 animateurs dont un tiers de mineurs, un jour férié et des nocturnes (la Fête du jeu de Pierrefeuille, fictive, celle de l'accueil et de la démo).\n- **Un festival de trois semaines** : 21 jours, 50 stands, 172 animateurs (le scénario « festival type » de la gamme d'essai).\n- **Une édition d'un mois** : 30 jours, 150 stands, 320 animateurs, le plus grand scénario éprouvé en routine.\n\nSur le festival de trois semaines, le calcul sort d'abord un planning qui respecte toutes les règles obligatoires, puis l'améliore. Le temps dépend de la taille et de la machine. La vidéo [Le calcul](/#ecrans) de l'accueil montre un calcul de Pierrefeuille, et l'écran de calcul annonce à l'instant même où un plan respecte toutes les règles impératives. Les fichiers se chargent depuis *Fichiers*, onglet *Importer*, carte « Exemples » : [découvrir en dix minutes](/docs/regles/decouvrir-en-dix-minutes/)."
     },
     {
       "h2": "Les compétences : qui peut tenir quel stand",
@@ -43,7 +43,7 @@
     },
     {
       "h2": "Avant le premier jour : ce qu'il faut réunir",
-      "texte": "Trois listes suffisent : les stands avec leurs horaires et leurs effectifs, les animateurs avec leur date de naissance et leurs compétences, et les jours où chacun ne peut pas venir. Les deux premières s'importent depuis un tableur, la troisième se collecte sur les téléphones. Avant le premier calcul, l'écran *Diagnostic* dit combien de personnes il faut au minimum et quelles compétences manquent : [savoir combien de personnes recruter](/docs/regles/dimensionner-l-equipe/)."
+      "texte": "Trois listes suffisent : les stands avec leurs horaires et leurs effectifs, les animateurs avec leur date de naissance et leurs compétences, et les jours où chacun ne peut pas venir. Les animateurs s'importent depuis un tableur, les stands et leurs horaires se saisissent à l'écran (ou se reprennent d'un fichier exporté d'une autre édition), les jours d'absence se collectent sur les téléphones. Avant le premier calcul, l'écran *Diagnostic* dit combien de personnes il faut au minimum et quelles compétences manquent : [savoir combien de personnes recruter](/docs/regles/dimensionner-l-equipe/)."
     },
     {
       "h2": "Ce que reçoit chacun",
@@ -97,7 +97,7 @@
       },
       {
         "h2": "A long festival: sizes to place yourself",
-        "texte": "A few sizes of the scenarios shipped with the application, with no tie to any client, which you can load and replay yourself:\n\n- **A two-week festival**: 14 days, 25 stands, 72 staff members, a third of them under 18, a public holiday and late evenings (the fictional Fête du jeu de Pierrefeuille, the one on the home page and in the demo).\n- **A three-week festival**: 21 days, 50 stands, 172 staff members (the “typical festival” scenario of the test ladder).\n- **A one-month edition**: 30 days, 150 stands, 320 staff members, the largest scenario proven in routine.\n\nOn the three-week festival, a first plan that respects every mandatory rule comes out in about 6 s on an ordinary workstation; it is then improved. The time depends on the size and on the machine. The [Calculation](/en/#ecrans) video on the home page shows a Pierrefeuille calculation, and the calculation screen announces the moment a plan respects all the mandatory rules. The files load from *Files*, *Import* tab, “Examples” card: [discover it in ten minutes](/en/docs/rules/discover-in-ten-minutes/)."
+        "texte": "A few sizes of the scenarios shipped with the application, with no tie to any client, which you can load and replay yourself:\n\n- **A two-week festival**: 14 days, 25 stands, 72 staff members, a third of them under 18, a public holiday and late evenings (the fictional Fête du jeu de Pierrefeuille, the one on the home page and in the demo).\n- **A three-week festival**: 21 days, 50 stands, 172 staff members (the “typical festival” scenario of the test ladder).\n- **A one-month edition**: 30 days, 150 stands, 320 staff members, the largest scenario proven in routine.\n\nOn the three-week festival, the calculation first produces a plan that respects every mandatory rule, then improves it. The time depends on the size and on the machine. The [Calculation](/en/#ecrans) video on the home page shows a Pierrefeuille calculation, and the calculation screen announces the moment a plan respects all the mandatory rules. The files load from *Files*, *Import* tab, “Examples” card: [discover it in ten minutes](/en/docs/rules/discover-in-ten-minutes/)."
       },
       {
         "h2": "Skills: who can run which stand",
@@ -105,7 +105,7 @@
       },
       {
         "h2": "Before day one: what to gather",
-        "texte": "Three lists are enough: the stands with their hours and headcounts, the staff with their date of birth and skills, and the days each person cannot come. The first two are imported from a spreadsheet, the third is collected on phones. Before the first calculation, the *Diagnostic* screen says how many people you need at the very least and which skills are missing: [know how many people to recruit](/en/docs/rules/size-the-team/)."
+        "texte": "Three lists are enough: the stands with their hours and headcounts, the staff with their date of birth and skills, and the days each person cannot come. Staff are imported from a spreadsheet, the stands and their hours are entered on screen (or taken from a file exported from another edition), and the days off are collected on phones. Before the first calculation, the *Diagnostic* screen says how many people you need at the very least and which skills are missing: [know how many people to recruit](/en/docs/rules/size-the-team/)."
       },
       {
         "h2": "What everyone receives",
