@@ -35,7 +35,7 @@ Each player colour has a `-wash` companion for a light tint. Both faces are self
 The contact form sits on a paper card (`--color-sheet`, `--color-sheet-rule`) that stays light in dark mode: the two tokens are defined once and never overridden. The Tally form is styled to match it.
 
 ## Masthead navigation
-Five text links left of the wordmark (the four answer pages, then « Doc », which leads to the docs of the page's language, `/docs/` or `/en/docs/`): 44px targets, underlined on hover and on the current page (`aria-current`, `page` on the docs home, `true` on one of its pages). Under 40rem they take their own row under the wordmark and wrap rather than overflow. The docs exist in both languages, page for page: each page links its twin with `hreflang` and the language link of the masthead leads to it.
+Six text links left of the wordmark (the five answer pages, features included, then « Doc », which leads to the docs of the page's language, `/docs/` or `/en/docs/`): 44px targets, underlined on hover and on the current page (`aria-current`, `page` on the docs home, `true` on one of its pages). Under 72rem they take their own row under the wordmark (one row each up to the six links, at 13px with a 4px gap under 40rem) and wrap rather than overflow on the narrowest phones (under about 375px in English). The docs exist in both languages, page for page: each page links its twin with `hreflang` and the language link of the masthead leads to it.
 
 ## Quick search
 Ctrl+K (⌘K on a Mac) and `/` open it from any page, as does the « Rechercher » button of the masthead, left of the language link: a 44px bordered link with a magnifier, its label and, on a wide screen once `palette.js` runs, the shortcut as a `<kbd>`; under 40rem only the magnifier stays. Without script it is a link to the search of the docs home. The palette is a native `<dialog>` with a card panel (top bar in the accent colour): a `role="combobox"` input over a `role="listbox"` (`aria-activedescendant`, arrows move, Enter opens, Escape closes, focus returns where it was) and a polite status line giving the result count. It searches one index (`/search.json`, fetched at the first opening): the guides, then their sections, then the pages, all in the language of the page; each result says what it is (guide, section, page). The docs home's own form is answered by the same search.
@@ -45,7 +45,7 @@ One 44px icon button in the masthead cycles auto, light, dark (`data-theme` on `
 
 ## Controls
 - Primary: ink fill, paper text · 10px radius · 48px
-- Secondary: transparent, hairline ink border · same radius and height
+- Secondary: transparent, hairline ink border · same radius and height. The closing band of the event-type pages and of the questions page pairs the primary « Parlons-en » with a secondary « Essayer la démo » leading to the demo page.
 
 ## Motion
 - Character: calm. Hover changes a colour; a press moves a button 1px; the dialog fades in. Under reduced motion everything ends at once.

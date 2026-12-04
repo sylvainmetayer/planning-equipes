@@ -46,7 +46,7 @@
   <div class="container top__in">
     <nav class="top__nav" aria-label="{{ common.nav.label }}">
       <ul>
-        {% for k in ['tableur', 'equipe', 'calcul', 'faq'] %}
+        {% for k in ['tableur', 'equipe', 'calcul', 'fonctionnalites', 'faq'] %}
         <li><a href="{{ urls[lang][k] }}"{% if k == key %} aria-current="page"{% endif %}>{{ common.nav[k] }}</a></li>
         {% endfor %}
         <li><a href="{{ docsHome }}"{% if key == 'docs' %} aria-current="{{ 'page' if p.name == 'README' else 'true' }}"{% endif %}>{{ common.nav.docs }}</a></li>
