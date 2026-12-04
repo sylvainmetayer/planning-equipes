@@ -21,7 +21,7 @@ Aucun calcul n'est relancé sur cet écran. De haut en bas, il montre :
 - « Contact d'urgence » : la personne à prévenir (et le représentant d'un mineur), avec un lien d'appel ; la lecture est inscrite à l'historique ;
 - la journée en une ligne : jour, stands ouverts, vacations restantes ;
 - des compteurs, qui mènent là où l'on s'en occupe ; ceux qui sont à zéro sont réunis en « Rien à signaler » ;
-- en bas : l'affichage TV, la fermeture de stands et les mesures.
+- en bas : « Demain », l'affichage TV, la feuille de régie et la fermeture de stands pour demain.
 
 La veille, « Demain » ouvre le même écran sur la journée suivante, lue en entier : ses sièges vides, ses empêchements signalés et les absences à marquer d'avance. « Revenir à aujourd'hui » ramène au jour même.
 
@@ -30,9 +30,9 @@ La veille, « Demain » ouvre le même écran sur la journée suivante, lue en e
 ### Remplacer un absent
 
 1. Cherchez la personne par son nom ou son numéro, parmi tout l'effectif.
-2. Marquez-la absente pour la suite de la journée : l'écran va de lui-même à la première place libérée.
+2. Marquez-la absente pour la suite de la journée et confirmez : l'écran va de lui-même à la première place libérée.
 3. Lisez la liste de ceux qui peuvent reprendre ses sièges, avec leur numéro de téléphone.
-4. Appliquez le remplacement.
+4. Cliquez sur « Affecter » : le remplacement s'écrit aussitôt.
 
 Bon à savoir :
 
@@ -64,9 +64,9 @@ Trois signalements arrivent d'eux-mêmes sur l'écran, chacun avec son compteur 
 
 Un orage, une panne : « Fermer des stands maintenant » ferme, à l'heure qu'il est et jusqu'à la fin de la journée, les stands que vous cochez. C'est un geste du jour même, à part de la consigne, qui vise tous les stands et une date à venir.
 
-1. Sur *Aujourd'hui*, ouvrez « Fermer des stands maintenant ».
+1. Sur *Aujourd'hui*, repérez la carte « Fermer des stands maintenant ».
 2. Cochez les stands à fermer et écrivez la raison.
-3. Confirmez : les sièges retirés ne reviennent pas.
+3. Cliquez sur « Fermer maintenant » et confirmez : les sièges retirés ne reviennent pas.
 4. Replacez à la main les personnes libérées, listées sous « Libérés par la fermeture » avec leur numéro de téléphone.
 
 Ce qui part :
