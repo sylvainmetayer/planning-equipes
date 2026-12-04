@@ -36,3 +36,9 @@ L'activation est refusée tant qu'un calcul tourne sur l'une des deux éditions.
 ## Supprimer une édition
 
 Sur la ligne de l'édition, « Supprimer » demande de saisir le nom de l'édition pour confirmer. Un nom incorrect n'efface rien.
+
+## Retrouver les indicateurs de chaque calcul
+
+L'écran *Mesures d'édition* (menu *Administrer*) garde une ligne par calcul terminé, toutes éditions confondues, de la plus récente à la plus ancienne. Chaque ligne donne la date (*Quand*), l'*Édition*, et le *Résultat* en phrases : le verdict du calcul, si les règles obligatoires sont tenues, et combien de sièges sont pourvus sur le total. Chaque calcul terminé en ajoute une.
+
+Une ligne survit à l'édition qu'elle décrit : supprimer l'édition ne l'efface pas, et vous pouvez retrouver là ce que ses calculs avaient donné. Pour retirer une ligne, utilisez son bouton « Supprimer cette mesure » : l'écran demande confirmation, et la mesure est alors perdue pour de bon.

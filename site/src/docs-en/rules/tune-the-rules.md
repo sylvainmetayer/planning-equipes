@@ -34,7 +34,7 @@ The rest, folded by default ("Advanced settings"): assignment, adjustments, lock
 
 ## The thresholds, in Settings
 
-*Settings* groups the edition's settings into four tabs: *Notifications* (automatic reminders and follow-ups), *Legal*, *Organisation* and *Solve*, the last three behind "Advanced settings". *Legal* and *Organisation* list, on a single form, every threshold the rules read (weekly ceilings, break, meal break, consecutive days, travel, late services); each line of *Planning rules* points there, and nothing is written before "Save". *Solve* shows the solve duration and the stop for lack of progress, set for the whole instance ([Solve the schedule](calculer-planning.md#régler-la-durée-du-calcul)), and carries the end-of-solve e-mail, the start of the evening (the only evening in the application) and the all-rounder game category.
+The settings the rules read are in three tabs of *Settings*, behind "Advanced settings": *Legal*, *Organisation* and *Solve*. *Legal* and *Organisation* list, on a single form, every threshold the rules read (weekly ceilings, break, meal break, consecutive days, travel, late services); each line of *Planning rules* points there, and nothing is written before "Save". *Solve* shows the solve duration and the stop for lack of progress, set for the whole instance ([Solve the schedule](calculer-planning.md#régler-la-durée-du-calcul)), and carries the end-of-solve e-mail, the start of the evening (the only evening in the application) and the all-rounder game category.
 
 ## When a rule cannot improve: the floor
 
