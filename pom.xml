@@ -422,6 +422,12 @@
                     <argLine>@{argLine} ${jvm.args}</argLine>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                     <groups>${test.groups}</groups>
+                    <!-- The tests of the rule batches (ADR 0150) need a JVM whose
+                         classpath carries the example batch: they run in the
+                         `batch-rules` execution below, and nowhere else. -->
+                    <excludes>
+                        <exclude>**/BatchRule*Test.java</exclude>
+                    </excludes>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
@@ -556,6 +562,50 @@
                         <configuration>
                             <excludesFile>src/test/container-tests.txt</excludesFile>
                         </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!-- The tests of the rule batches (ADR 0150), in a surefire execution of
+             their own: a batch is found by ServiceLoader and the catalogue
+             reads it once per JVM, so the example batch
+             (src/test/batch-example/META-INF/services) is put on the classpath
+             of this execution only and the rest of the suite never sees it.
+             Off when a run names its classes (-Dsurefire.includesFile, the
+             container shards of CI): those would otherwise be played again here. -->
+        <profile>
+            <id>batch-rules</id>
+            <activation>
+                <property>
+                    <name>!surefire.includesFile</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>batch-rules</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <excludes combine.self="override">
+                                        <exclude>**/NoSuchClass.java</exclude>
+                                    </excludes>
+                                    <!-- Set here, so it wins over a -Dtest naming another class:
+                                         a targeted run would otherwise play that class a second
+                                         time, with the example batch on its classpath. -->
+                                    <test>BatchRule*Test</test>
+                                    <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                                    <additionalClasspathElements>
+                                        <additionalClasspathElement>${project.basedir}/src/test/batch-example</additionalClasspathElement>
+                                    </additionalClasspathElements>
+                                </configuration>
+                            </execution>
+                        </executions>
                     </plugin>
                 </plugins>
             </build>

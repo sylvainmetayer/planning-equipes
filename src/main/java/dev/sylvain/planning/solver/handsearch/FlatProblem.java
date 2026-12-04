@@ -22,6 +22,8 @@ import dev.sylvain.planning.domain.TypeVerrouillage;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
+import dev.sylvain.planning.solver.batch.RuleBatches;
+import dev.sylvain.planning.solver.batch.SingleSeatRule;
 import dev.sylvain.planning.solver.constraints.ExclusionEligibilite;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -78,17 +80,17 @@ final class FlatProblem {
      * What one unit of each rule costs: hard points for a hard rule, the
      * shared number for a medium or soft one — both 0 for a rule switched off.
      */
-    final long[] hardUnit = new long[Rule.values().length];
+    final long[] hardUnit = new long[Rule.TOTAL];
 
-    final long[] unit = new long[Rule.values().length];
+    final long[] unit = new long[Rule.TOTAL];
 
     /** Hard points charged by {@link #cost} since a caller last reset it: the second half of every cost. */
     long hardOut;
 
-    final long[] weightAbs = new long[Rule.values().length];
+    final long[] weightAbs = new long[Rule.TOTAL];
 
     /** The level each rule scores on: 0 hard, 1 medium, 2 soft — the edition's own when it moved the weight. */
-    final int[] level = new int[Rule.values().length];
+    final int[] level = new int[Rule.TOTAL];
 
     PlanningEvenement problem;
     List<PosteAffectation> postes;
@@ -222,11 +224,16 @@ final class FlatProblem {
      * filled.
      */
     long cost(Rule rule, long n, long[] breakdown) {
+        return cost(rule.ordinal(), n, breakdown);
+    }
+
+    /** The same, for a rule by its index: {@link Rule#COUNT} and up are the batch rules. */
+    long cost(int rule, long n, long[] breakdown) {
         if (breakdown != null) {
-            breakdown[rule.ordinal()] += n;
+            breakdown[rule] += n;
         }
-        hardOut += n * hardUnit[rule.ordinal()];
-        return n * unit[rule.ordinal()];
+        hardOut += n * hardUnit[rule];
+        return n * unit[rule];
     }
 
     private void weights() {
@@ -238,8 +245,8 @@ final class FlatProblem {
                 throw HandSearchException.refused("la contrainte " + toggle.getNom() + " porte deux états");
             }
         }
-        for (Rule rule : Rule.values()) {
-            String name = rule.constraintName();
+        for (int r = 0; r < Rule.TOTAL; r++) {
+            String name = ruleName(r);
             ConstraintCatalog.ConstraintDefinition definition = ConstraintCatalog.PAR_NOM.get(name);
             Objects.requireNonNull(definition, name);
             int scoredOn = definition.niveau().ordinal();
@@ -249,13 +256,20 @@ final class FlatProblem {
                 w = override.hardScore() + override.mediumScore() + override.softScore();
                 scoredOn = levelOf(override);
             }
-            weightAbs[rule.ordinal()] = w;
-            level[rule.ordinal()] = scoredOn;
+            weightAbs[r] = w;
+            level[r] = scoredOn;
             if (ConstraintCatalog.isActive(problem.getConstraintsDesactivees(), name)) {
-                hardUnit[rule.ordinal()] = scoredOn == 0 ? w : 0;
-                unit[rule.ordinal()] = restUnit(scoredOn, w);
+                hardUnit[r] = scoredOn == 0 ? w : 0;
+                unit[r] = restUnit(scoredOn, w);
             }
         }
+    }
+
+    /** The constraint's name of the rule at an index: a constant of {@link Rule}, then a batch rule. */
+    static String ruleName(int r) {
+        return r < Rule.COUNT
+                ? Rule.values()[r].constraintName()
+                : ConstraintCatalog.batchRules().get(r - Rule.COUNT).name();
     }
 
     /** The level a weight sits on: 0 hard, 1 medium, 2 soft — the first it is not zero on. */
@@ -782,6 +796,26 @@ final class FlatProblem {
         }
         if (!sLocked[s]) {
             c += lockTerms(a, creneau, breakdown);
+        }
+        return c + batchTerms(poste, animateur, breakdown);
+    }
+
+    /**
+     * The rules of the batches (ADR 0150): each is written once, as a function
+     * of the seat and its holder, and the constraint streams call the same
+     * one. A rule switched off is not evaluated.
+     */
+    private long batchTerms(PosteAffectation poste, Animateur animateur, long[] breakdown) {
+        List<SingleSeatRule> rules = ConstraintCatalog.batchRules();
+        long c = 0;
+        for (int i = 0; i < rules.size(); i++) {
+            if (hardUnit[Rule.COUNT + i] == 0 && unit[Rule.COUNT + i] == 0) {
+                continue;
+            }
+            int n = RuleBatches.penalty(rules.get(i), poste, animateur);
+            if (n > 0) {
+                c += cost(Rule.COUNT + i, n, breakdown);
+            }
         }
         return c;
     }
