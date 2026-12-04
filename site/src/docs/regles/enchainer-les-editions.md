@@ -35,7 +35,7 @@ L'activation est refusée tant qu'un calcul tourne sur l'une des deux éditions.
 
 ## Supprimer une édition
 
-Sur la ligne de l'édition, « Supprimer » demande de saisir le nom de l'édition pour confirmer. Un nom incorrect n'efface rien.
+Sur la ligne de l'édition, « Supprimer » demande de saisir le nom de l'édition pour confirmer. Un nom incorrect n'efface rien. Pour effacer une seule personne et non toute l'édition : [Répondre à la demande d'une personne sur ses données](demande-d-une-personne.md).
 
 ## Retrouver les indicateurs de chaque calcul
 
