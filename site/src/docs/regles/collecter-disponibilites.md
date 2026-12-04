@@ -10,7 +10,7 @@ Vous ouvrez une période pendant laquelle chaque animateur déclare lui-même se
 
 ## Ouvrir la collecte
 
-1. Ouvrez Paramètres, onglet *Édition*, et réglez la période de collecte (elle s'ouvre et se ferme depuis cet onglet ; la page Disponibilités en garde une ligne d'état).
+1. Ouvrez Paramètres, onglet *Édition*, et réglez la période de collecte (elle s'ouvre et se ferme depuis cet onglet ; la page Disponibilités en garde une ligne d'état). Les réglages de cet onglet sont réunis dans [Régler l'édition](regler-l-edition.md).
 2. Cochez, si vous le voulez, la case d'**invitation** : elle envoie à chacun le lien de son espace à l'ouverture. Cochez-la au premier tour, laissez-la de côté quand vous rouvrez la période après une correction.
 3. Si vous voulez un rappel automatique, allumez la **relance** (éteinte par défaut) : trois jours avant la fin, chaque animateur invité qui n'a rien déclaré reçoit un e-mail qui rappelle l'échéance avec le lien de son espace, une fois par personne et par date de fin. Rien ne part d'une collecte fermée ou sans date de fin, ni d'une édition qui n'est pas active.
 

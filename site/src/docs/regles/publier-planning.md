@@ -62,7 +62,7 @@ Il n'y a qu'une relance par personne et par publication, que la nuit ou vous l'a
 
 ### Les rappels automatiques de la nuit
 
-La veille au soir, chacun reçoit la liste de ses sièges du lendemain ; les silencieux sont relancés une fois, sauf si vous l'avez déjà fait à la main ; les demandes d'échange qui dorment remontent à l'organisation. Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne ne reçoit deux fois le même message.
+La veille au soir, chacun reçoit la liste de ses sièges du lendemain ; les silencieux sont relancés une fois, sauf si vous l'avez déjà fait à la main ; les demandes d'échange qui dorment remontent à l'organisation. Rien ne part d'une édition qui ne l'a pas explicitement demandé, et personne ne reçoit deux fois le même message. Leurs heures et leurs délais se règlent dans [Régler l'édition](regler-l-edition.md).
 
 ## Envoyer les documents
 
