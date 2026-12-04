@@ -1,6 +1,5 @@
 package dev.sylvain.planning.service.analyse;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -49,12 +48,6 @@ public record Dosage(
         instanceWeights = instanceWeights == null ? Map.of() : new TreeMap<>(instanceWeights);
         disabled = disabled == null ? List.of() : disabled.stream().sorted().toList();
         enabled = enabled == null ? List.of() : enabled.stream().sorted().toList();
-    }
-
-    /** Nothing retuned, nothing switched away from the catalogue. */
-    @JsonIgnore
-    public boolean isDefault() {
-        return weights.isEmpty() && disabled.isEmpty() && enabled.isEmpty() && levels.isEmpty();
     }
 
     /** Whether two solves ran under the same effective weighting, the deployment's layer included. */
