@@ -7,7 +7,7 @@
   "sections": [
     {
       "h2": "Pour l'organisateur : préparer",
-      "texte": "Vous décrivez l'événement une fois : les stands avec le nombre de personnes qu'il leur faut, leurs horaires jour par jour, les créneaux, puis l'équipe avec ce que chacun sait animer. Les animateurs déclarent eux-mêmes leurs jours d'absence, et vous validez. Tout se saisit à l'écran ou s'importe d'un tableur. Avant d'avoir recruté, l'application vous dit combien de personnes il vous faut.\n\nGuides : [préparer votre première édition](/docs/regles/preparer-edition/), [collecter les disponibilités](/docs/regles/collecter-disponibilites/), [savoir combien de personnes recruter](/docs/regles/dimensionner-l-equipe/)."
+      "texte": "Vous décrivez l'événement une fois : les stands avec le nombre de personnes qu'il leur faut, leurs horaires jour par jour, les créneaux, puis l'équipe avec ce que chacun sait animer. Les animateurs déclarent eux-mêmes leurs jours d'absence, et vous validez. Tout se saisit à l'écran ; les animateurs s'importent d'un tableur, et une édition entière se recharge depuis un fichier exporté. Avant d'avoir recruté, l'application vous dit combien de personnes il vous faut.\n\nGuides : [préparer votre première édition](/docs/regles/preparer-edition/), [collecter les disponibilités](/docs/regles/collecter-disponibilites/), [savoir combien de personnes recruter](/docs/regles/dimensionner-l-equipe/)."
     },
     {
       "h2": "Pour l'organisateur : calculer et relire",
@@ -55,7 +55,7 @@
     "sections": [
       {
         "h2": "For the organiser: preparing",
-        "texte": "You describe the event once: the stands with the number of people each needs, their hours day by day, the shifts, then the team and what each person can run. Team members declare their own days off, and you approve. Everything is typed on screen or imported from a spreadsheet. Before you have recruited, the application tells you how many people you need.\n\nGuides: [prepare your first edition](/en/docs/rules/prepare-your-first-edition/), [collect availability](/en/docs/rules/collect-availability/), [size the team](/en/docs/rules/size-the-team/)."
+        "texte": "You describe the event once: the stands with the number of people each needs, their hours day by day, the shifts, then the team and what each person can run. Team members declare their own days off, and you approve. Everything is typed on screen; staff are imported from a spreadsheet, and a whole edition can be reloaded from an exported file. Before you have recruited, the application tells you how many people you need.\n\nGuides: [prepare your first edition](/en/docs/rules/prepare-your-first-edition/), [collect availability](/en/docs/rules/collect-availability/), [size the team](/en/docs/rules/size-the-team/)."
       },
       {
         "h2": "For the organiser: solving and reviewing",
