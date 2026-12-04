@@ -219,6 +219,11 @@ enregistré). `tourner.sh` les régénère ; `ONLY=pdf` n'en fait que cela, sans
 navigateur. Le nombre de pages affiché sur l'accueil (`equipes.exemples` dans
 `accueil.json`) se relit alors, le poids, lui, se lit au build.
 
+Les écrans de la documentation se tournent à part : `ONLY=docs` les dépose dans
+`src/images/fr/docs/` et `src/images/en/docs/`. Le Markdown d'une page anglaise nomme
+la capture française, comme sa jumelle ; au rendu, la page anglaise montre la capture
+anglaise de même nom quand elle existe (`src/docs.js`).
+
 Le scénario est versionné avec l'application : il est dans la liste des scénarios
 livrés, relu par les mêmes tests, et **ne change pas sans qu'on refasse les
 captures**. Une vidéo qui change met à jour sa durée, sa transcription et sa

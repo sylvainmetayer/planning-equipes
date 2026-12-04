@@ -205,7 +205,7 @@ const ECRANS_DOCS = [
     await taux.fill('5');
     await taux.press('Enter');
     await pause(6000);
-    await page.getByRole('heading', { name: 'Simuler des désistements' }).evaluate((titre) => titre.scrollIntoView({ block: 'start' }));
+    await page.getByRole('heading', { name: /Simuler des désistements|Simulate withdrawals/ }).evaluate((titre) => titre.scrollIntoView({ block: 'start' }));
     await pause(500);
   }],
   ['parametres-edition', '/parametres?onglet=edition'],
@@ -250,14 +250,18 @@ async function ecransDocs(browser, etat, lang) {
   mkdirSync(dossier, { recursive: true });
   // Les comptes d'abord : l'écran Comptes les liste. Le responsable tient les deux premiers stands du scénario
   const stands = await (await etat.api.get('/api/stands', { headers: etat.h })).json();
-  const responsable = await compteAvecDroit(etat, 'responsable@example.org', 'Camille Responsable', {
+  // Un compte ne se supprime pas : la seconde langue crée les siens
+  const suffixe = lang === 'fr' ? '' : `.${lang}`;
+  const responsable = await compteAvecDroit(etat, `responsable${suffixe}@example.org`, 'Camille Responsable', {
     role: 'RESPONSABLE_STAND', editionId: etat.edition, standIds: stands.slice(0, 2).map((s) => s.id),
   });
-  const rh = await compteAvecDroit(etat, 'rh@example.org', 'Dominique RH', { role: 'RH', editionId: etat.edition });
+  const rh = await compteAvecDroit(etat, `rh${suffixe}@example.org`, 'Dominique RH', { role: 'RH', editionId: etat.edition });
 
   const ctx = await contexte(browser, etat, lang, BUREAU);
   const page = await ctx.newPage();
   for (const [nom, chemin, avant] of ECRANS_DOCS) {
+    // shortcut: un compte ne se supprime pas, la seconde langue listerait ceux de la première ; la page anglaise garde la capture française des comptes, à reprendre le jour où chaque langue a sa pile
+    if (nom === 'comptes' && lang !== 'fr') continue;
     // Un écran qui échoue est dit et sauté : le tournage coûte plus cher que la reprise d'un seul plan
     try {
       await ouvrir(page, typeof chemin === 'function' ? await chemin(etat) : chemin);
@@ -271,7 +275,8 @@ async function ecransDocs(browser, etat, lang) {
 
   // L'espace d'une animateur, sur son téléphone : sa journée, une fois le code saisi
   try {
-    const tel = await browser.newContext({ viewport: TELEPHONE, locale: 'fr-FR', colorScheme: 'light', isMobile: true, hasTouch: true });
+    const tel = await browser.newContext({ viewport: TELEPHONE, locale: lang === 'en' ? 'en-GB' : 'fr-FR', colorScheme: 'light', isMobile: true, hasTouch: true });
+    await tel.addInitScript((langue) => localStorage.setItem('planning-equipes.locale', langue), lang);
     const espace = await tel.newPage();
     await entrerDansLEspace(espace, etat);
     await espace.screenshot({ path: join(dossier, 'docs-espace.png') });
@@ -513,12 +518,10 @@ async function pdf(etat) {
 async function main() {
   // Les PDF n'ont pas besoin de navigateur
   const browser =
-    ONLY === 'pdf'
+    ONLY === 'pdf' || ONLY === 'docs'
       ? null
       : await chromium.launch({
           ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
-          // Les champs de date et d'heure suivent la langue du navigateur, pas celle du contexte : les écrans de la documentation sont en français
-          ...(ONLY === 'docs' ? { args: ['--lang=fr-FR'], env: { ...process.env, LANGUAGE: 'fr_FR', LANG: 'fr_FR.UTF-8' } } : {}),
         });
   try {
     if (!ONLY || ONLY === 'pdf') {
@@ -526,10 +529,18 @@ async function main() {
       await pdf(etat);
       await etat.api.dispose();
     }
-    if (ONLY === 'docs') {
+    for (const lang of ONLY === 'docs' ? LANGS : []) {
+      // Les champs de date et d'heure suivent la langue du navigateur, pas celle du contexte : un navigateur par langue
+      const [langue, region] = lang === 'en' ? ['en-GB', 'en_GB'] : ['fr-FR', 'fr_FR'];
+      const navigateur = await chromium.launch({
+        ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+        args: [`--lang=${langue}`],
+        env: { ...process.env, LANGUAGE: region, LANG: `${region}.UTF-8` },
+      });
       const etat = await preparer();
-      await ecransDocs(browser, etat, 'fr');
+      await ecransDocs(navigateur, etat, lang);
       await etat.api.dispose();
+      await navigateur.close();
     }
     for (const lang of LANGS) {
       if (ONLY === 'pdf' || ONLY === 'docs') break;

@@ -130,6 +130,12 @@ test('every guide of the documentation opens with its summary box right under th
   }
 });
 
+test('an English guide shows the English capture when one was shot, the French one otherwise', () => {
+  const html = read(join(dist, 'en/docs/rules/accounts-and-rights/index.html'));
+  assert.ok(html.includes('src="/images/en/docs/responsable.webp"'), 'capture anglaise attendue');
+  assert.ok(html.includes('src="/images/fr/docs/comptes.webp"'), 'repli sur la capture française attendu');
+});
+
 test('an address of the former docs, published once, leads to a page that exists', () => {
   const rules = read(join(dist, '_redirects')).split('\n').filter((l) => /^\/docs\//.test(l)).map((l) => l.split(/\s+/));
   assert.ok(rules.length >= 20, 'redirections des anciennes pages de /docs');

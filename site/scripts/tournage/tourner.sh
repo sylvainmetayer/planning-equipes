@@ -2,7 +2,7 @@
 # Tourne les captures et les vidéos de la vitrine, de bout en bout (site/README.md, « Les captures et les vidéos : le tournage »).
 #
 #   site/scripts/tournage/tourner.sh [dossier]      # par défaut site/src : images/, videos/ et exemples/ (les PDF) y sont réécrits
-#   ONLY=docs site/scripts/tournage/tourner.sh      # seulement les écrans de la documentation : images/fr/docs/<nom>.webp
+#   ONLY=docs site/scripts/tournage/tourner.sh      # seulement les écrans de la documentation : images/<langue>/docs/<nom>.webp
 #   ONLY=espace site/scripts/tournage/tourner.sh    # un seul morceau (ecrans, calcul, jourj, espace, pdf), encodé seul
 #   APP_IMAGE=ghcr.io/sylvainmetayer/planning-equipes:v2.1.0 site/scripts/tournage/tourner.sh
 #
@@ -44,10 +44,12 @@ docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
 
 if [[ "${ONLY:-}" == docs ]]; then
   echo "== Encodage des écrans de la documentation"
-  mkdir -p "$sortie/images/fr/docs"
-  for png in "$brut"/fr/docs-*.png; do
-    nom=$(basename "$png" .png); nom=${nom#docs-}
-    magick "$png" -quality 80 -define webp:method=6 "$sortie/images/fr/docs/$nom.webp"
+  for lang in fr en; do
+    mkdir -p "$sortie/images/$lang/docs"
+    for png in "$brut/$lang"/docs-*.png; do
+      nom=$(basename "$png" .png); nom=${nom#docs-}
+      magick "$png" -quality 80 -define webp:method=6 "$sortie/images/$lang/docs/$nom.webp"
+    done
   done
   exit 0
 fi
