@@ -132,6 +132,18 @@ jobs:
           java-version: '25'
           cache: maven
 
+      # The Maven cache above is shared by every job of the repository under one key, and
+      # the first job to finish writes it: usually one that never ran `-Pcoverage`. The
+      # JaCoCo plugin and what it pulls were then downloaded from Maven Central on every
+      # run, which answers 429 often enough to fail a shard. This second cache belongs to
+      # the coverage jobs and holds what they resolve.
+      - name: Cache the Maven repository of the coverage profile
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-coverage-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-coverage-${{ runner.os }}-
+
       # `mvn verify`'s package phase runs quarkus:build, which activates
       # Quinoa (only disabled on the %test profile, not on package/verify) —
       # it downloads its own pinned Node binary and runs `npm ci` for the
@@ -302,6 +314,18 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+
+      # The Maven cache above is shared by every job of the repository under one key, and
+      # the first job to finish writes it: usually one that never ran `-Pcoverage`. The
+      # JaCoCo plugin and what it pulls were then downloaded from Maven Central on every
+      # run, which answers 429 often enough to fail a shard. This second cache belongs to
+      # the coverage jobs and holds what they resolve.
+      - name: Cache the Maven repository of the coverage profile
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-coverage-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-coverage-${{ runner.os }}-
 
       - name: Pick this half of the container test classes
         env:
