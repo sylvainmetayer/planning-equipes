@@ -27,6 +27,7 @@ docs:
   - regler-l-edition
   - comptes-et-droits
   - rapport-de-conformite
+  - demande-d-une-personne
   - outils-de-l-organisateur
 ---
 # Les règles du jeu
@@ -69,6 +70,7 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 - Je règle les périodes ouvertes aux animateurs, l'alerte météo et les rappels : [Régler l'édition](regler-l-edition.md).
 - Je donne accès à un responsable de stand ou aux ressources humaines, je relis l'historique : [Gérer les comptes et les droits](comptes-et-droits.md).
 - Je vérifie le respect des règles légales avant l'inspection du travail : [Lire le rapport de conformité](rapport-de-conformite.md).
+- Une personne demande ce que l'application détient d'elle ou veut être oubliée : [Répondre à la demande d'une personne sur ses données](demande-d-une-personne.md).
 - Webhooks, assistant IA, sauvegarde, aide, raccourcis, pages légales : [Les outils de l'organisateur](outils-de-l-organisateur.md).
 
 Vous installez ou administrez l'application ? Voir [Installer chez vous](../installer/index.md). Vous voulez savoir comment elle est faite ? Voir [Comprendre comment c'est fait](../comprendre/index.md).

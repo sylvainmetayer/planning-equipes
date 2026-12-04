@@ -38,7 +38,7 @@ Activation is refused while a solve runs on either edition. A counter, in the to
 
 ## Delete an edition
 
-On the edition's row, "Delete" asks you to type the edition's name to confirm. An incorrect name erases nothing.
+On the edition's row, "Delete" asks you to type the edition's name to confirm. An incorrect name erases nothing. To erase a single person rather than a whole edition: [Answer a person's request about their data](demande-d-une-personne.md).
 
 ## Find the indicators of each solve
 
