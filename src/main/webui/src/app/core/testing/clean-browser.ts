@@ -11,6 +11,11 @@
 import { beforeEach, vi } from 'vitest';
 import { clearStoredEditionId } from '../edition-courante';
 
+// The interface follows the browser's language until somebody chooses one, and jsdom says
+// en-US: every spec reads the French source strings, so the browser of the suite is French.
+// A spec about the English browser redefines it.
+Object.defineProperty(navigator, 'language', { get: () => 'fr-FR', configurable: true });
+
 beforeEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

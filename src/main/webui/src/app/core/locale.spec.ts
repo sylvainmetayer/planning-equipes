@@ -21,6 +21,13 @@ describe('locale', () => {
       expect(getStoredLocale()).toBe('fr');
     });
 
+    it('follows an English browser when nothing is stored, and the stored choice over the browser', () => {
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-GB');
+      expect(getStoredLocale()).toBe('en');
+      localStorage.setItem(STORAGE_KEY, 'fr');
+      expect(getStoredLocale()).toBe('fr');
+    });
+
     it("retourne l'anglais quand il a été stocké", () => {
       localStorage.setItem(STORAGE_KEY, 'en');
       expect(getStoredLocale()).toBe('en');

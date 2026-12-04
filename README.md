@@ -39,8 +39,8 @@ Then open <http://localhost:8080> and sign in with the `admin` account and the
 password `docker-compose.yml` gives to `ADMIN_PASSWORD` (pick your own by
 setting that variable before `up`). The e-mails the application sends, access
 codes of the staff espace included, arrive in Mailpit at
-<http://localhost:8025>. The interface opens in French: the **EN** button, at the
-top right once signed in, switches it to English.
+<http://localhost:8025>. The interface follows the language of your browser, English or French; the
+**FR**/**EN** button, at the top right once signed in, switches it.
 
 First steps, on a filled edition:
 
