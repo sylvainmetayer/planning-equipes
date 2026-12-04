@@ -28,6 +28,7 @@ docs:
   - comptes-et-droits
   - rapport-de-conformite
   - demande-d-une-personne
+  - mot-de-passe-oublie
   - outils-de-l-organisateur
 ---
 # Les règles du jeu
@@ -70,6 +71,7 @@ Si vous découvrez Planning Équipes, faites le tour de l'exemple des guides en 
 - Je règle les périodes ouvertes aux animateurs, l'alerte météo et les rappels : [Régler l'édition](regler-l-edition.md).
 - Je donne accès à un responsable de stand ou aux ressources humaines, je relis l'historique : [Gérer les comptes et les droits](comptes-et-droits.md).
 - Je vérifie le respect des règles légales avant l'inspection du travail : [Lire le rapport de conformité](rapport-de-conformite.md).
+- Un mot de passe oublié, une invitation perdue, un second facteur perdu : [Retrouver l'accès à son compte](mot-de-passe-oublie.md).
 - Une personne demande ce que l'application détient d'elle ou veut être oubliée : [Répondre à la demande d'une personne sur ses données](demande-d-une-personne.md).
 - Webhooks, assistant IA, sauvegarde, aide, raccourcis, pages légales : [Les outils de l'organisateur](outils-de-l-organisateur.md).
 

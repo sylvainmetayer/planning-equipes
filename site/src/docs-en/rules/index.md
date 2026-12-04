@@ -29,6 +29,7 @@ docs:
   - accounts-and-rights
   - compliance-report
   - answer-a-persons-request
+  - regain-access-to-your-account
   - organiser-toolkit
 ---
 # The rules of the game
@@ -71,6 +72,7 @@ If you are new to Planning Équipes, tour the example of the guides in [ten minu
 - I set the periods open to staff, the weather alert and the reminders: [Set up the edition](regler-l-edition.md).
 - I give access to a stand manager or to human resources, I read the history: [Manage accounts and rights](comptes-et-droits.md).
 - I check that the legal rules are respected before the labour inspectorate: [Read the compliance report](rapport-de-conformite.md).
+- A forgotten password, a lost invitation, a lost second factor: [Regain access to your account](mot-de-passe-oublie.md).
 - A person asks what the application holds about them or wants to be forgotten: [Answer a person's request about their data](demande-d-une-personne.md).
 - Webhooks, AI assistant, backup, help, shortcuts, legal pages: [The organiser's toolkit](outils-de-l-organisateur.md).
 
