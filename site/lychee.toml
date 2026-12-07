@@ -7,6 +7,8 @@ exclude = [
   '^https://planning\.sylvain\.dev',
   # Le jeton de la page est une URL de beacon, pas une page
   '^https://static\.cloudflareinsights\.com/',
+  # Légifrance répond 403 à tout client automatique : le lien n'est pas vérifiable d'ici
+  '^https://www\.legifrance\.gouv\.fr/',
 ]
 
 # 429 : limite de requêtes atteinte, le lien n'est pas cassé pour autant
