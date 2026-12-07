@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -34,6 +35,7 @@ export interface ReplanificationData {
     ChangementsDonneesPanel,
     FormsModule,
     MatButtonModule,
+    MatCheckboxModule,
     MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
@@ -52,6 +54,11 @@ export class ReplanificationDialog {
   protected readonly animateurIds = signal<string[]>([]);
   protected readonly jours = signal<string[]>([]);
   protected readonly standIds = signal<string[]>([]);
+  /** Only a day or a stand re-opens other people's seats: the box has no effect without one. */
+  protected readonly keepConfirmed = signal(false);
+  protected readonly canKeepConfirmed = computed(
+    () => this.jours().length > 0 || this.standIds().length > 0,
+  );
 
   /** The event days, deduplicated from the créneaux and in chronological order. */
   protected readonly joursDisponibles = computed(() =>
@@ -86,6 +93,7 @@ export class ReplanificationDialog {
       animateurIds: this.animateurIds(),
       jours: this.jours(),
       standIds: this.standIds(),
+      keepConfirmed: this.canKeepConfirmed() && this.keepConfirmed(),
     });
   }
 }

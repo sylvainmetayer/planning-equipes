@@ -2418,6 +2418,7 @@ service.solve.RemoteSolves$ComputeMachine.configured
 service.solve.RemoteSolves$ComputeMachine.remoteByDefault
 service.solve.ReplanificationScope.animateurIds
 service.solve.ReplanificationScope.jours
+service.solve.ReplanificationScope.keepConfirmed
 service.solve.ReplanificationScope.standIds
 service.solve.SnapshotComparisonService$ComparaisonSnapshots.base
 service.solve.SnapshotComparisonService$ComparaisonSnapshots.consignesDifferentes

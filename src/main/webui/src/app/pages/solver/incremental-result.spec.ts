@@ -57,6 +57,16 @@ describe('IncrementalResult', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('names the people who had confirmed and were moved, and stays silent without any', () => {
+    expect(render([]).textContent).not.toContain('confirmé');
+
+    fixture.componentRef.setInput('confirmedMoved', ['Alice Martin']);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ')).toContain(
+      '1 personne qui avait confirmé son planning a été déplacée : Alice Martin.',
+    );
+  });
+
   it('frames the diff with four counts, the past seats only once the event is under way', () => {
     const values = (root: HTMLElement) =>
       Array.from(root.querySelectorAll('.staffing-stat-value')).map((value) =>

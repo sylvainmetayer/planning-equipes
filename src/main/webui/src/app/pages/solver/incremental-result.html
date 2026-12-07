@@ -35,6 +35,11 @@
         {{ stats().postesPassesVides }} sièges passés sont restés vides.
       </output>
     }
+    @if (confirmedMoved().length > 0) {
+      <output class="calendar-meta status-paragraph" i18n="@@solver.incremental.confirmedMoved">
+        {confirmedMoved().length, plural, =1 {1 personne qui avait confirmé son planning a été déplacée} other {{{ confirmedMoved().length }} personnes qui avaient confirmé leur planning ont été déplacées}} : {{ confirmedMoved().join(', ') }}.
+      </output>
+    }
     @if (changements().length === 0) {
       <p class="calendar-meta" i18n="@@solver.incremental.aucunChangement">
         Aucune équipe n'a changé : la replanification a retrouvé exactement les mêmes affectations.

@@ -144,6 +144,53 @@ class PlanningServiceIncrementalTest {
     }
 
     @Test
+    void aReopenedDayKeepsWhoConfirmedUnlessNamedOrNoLongerValid() {
+        Map<String, List<String>> persisted = Map.of(key("STAND-A", 1L), List.of("A1", "A2"));
+        ReplanificationScope day = new ReplanificationScope(Set.of(), Set.of(J1), Set.of(), true);
+
+        List<PosteAffectation> kept = List.of(poste("p0", standA, matinJ1), poste("p1", standA, matinJ1));
+        StatistiquesIncremental stats =
+                ProblemBuilder.figerPostesIncremental(kept, animateurs, persisted, day, null, Set.of("A1"));
+        // Alice confirmed: her seat stays pinned while Bob's is re-opened with the day.
+        assertThat(kept.get(0).getAnimateur()).isEqualTo(alice);
+        assertThat(kept.get(0).isVerrouille()).isTrue();
+        assertThat(kept.get(1).getAnimateur()).isNull();
+        assertThat(stats).isEqualTo(new StatistiquesIncremental(2, 1, 0, 1, 0, 0, 0));
+
+        // Naming her is the operator's word: it wins over her confirmation.
+        List<PosteAffectation> named = List.of(poste("p0", standA, matinJ1), poste("p1", standA, matinJ1));
+        ProblemBuilder.figerPostesIncremental(
+                named,
+                animateurs,
+                persisted,
+                new ReplanificationScope(Set.of("A1"), Set.of(), Set.of(), true),
+                null,
+                Set.of("A1"));
+        assertThat(named.get(0).getAnimateur()).isNull();
+
+        // A confirmed seat she can no longer hold is freed, never pinned on a violation.
+        alice.setJoursIndisponibles(Set.of(J1));
+        List<PosteAffectation> invalid = List.of(poste("p0", standA, matinJ1), poste("p1", standA, matinJ1));
+        ProblemBuilder.figerPostesIncremental(invalid, animateurs, persisted, day, null, Set.of("A1"));
+        assertThat(invalid.get(0).getAnimateur()).isNull();
+        assertThat(invalid.get(0).isVerrouille()).isFalse();
+    }
+
+    @Test
+    void theConfirmedWhoseCellsChangedAreReportedAndOnlyThey() {
+        PlanningEvenement solved =
+                planningWith(affecte(poste("p0", standA, matinJ1), bob), affecte(poste("p1", standA, matinJ2), alice));
+
+        List<String> moved = ReplanificationDiff.moved(
+                Set.of("A1", "A2"),
+                Map.of(key("STAND-A", 1L), List.of("A1", "A2"), key("STAND-A", 2L), List.of("A1")),
+                solved);
+
+        // Bob still holds his one cell; Alice lost the first of her two.
+        assertThat(moved).containsExactly("A1");
+    }
+
+    @Test
     void unePermutationDeSiegesInterchangeablesNEstPasUnChangement() {
         // Same crew on the same stand × créneau, seats swapped: nobody's
         // planning changed, so nobody must be told it did.

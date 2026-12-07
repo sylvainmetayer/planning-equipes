@@ -18,6 +18,8 @@ import { ChangementAffectation, StatistiquesIncremental } from '../../core/model
 export class IncrementalResult {
   readonly stats = input.required<StatistiquesIncremental>();
   readonly changements = input.required<ChangementAffectation[]>();
+  /** Display names of the people who had confirmed their planning and were moved all the same. */
+  readonly confirmedMoved = input<string[]>([]);
 
   protected readonly columns = ['quand', 'stand', 'avant', 'apres'];
 

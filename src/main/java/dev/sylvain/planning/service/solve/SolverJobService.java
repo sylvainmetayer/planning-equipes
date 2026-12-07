@@ -313,11 +313,15 @@ public class SolverJobService {
      * how much of the problem was frozen and exactly which stand × créneau
      * crews changed — replanning partially is only worth it if one can say who
      * is impacted.
+     *
+     * @param confirmedMoved ids of the animateurs who had confirmed their
+     *                       planning and whose seats changed all the same
      */
     public record ResultatSolveIncremental(
             PlanningDiagnosticService.PlanningDiagnostic diagnostic,
             ProblemBuilder.StatistiquesIncremental statistiques,
             List<ReplanificationDiff.ChangementAffectation> changements,
+            List<String> confirmedMoved,
             PreviousPlan previousPlan,
             SolvePipeline.ImpactPublication impactPublication,
             SolvePipeline.ImpactValidations impactValidations,

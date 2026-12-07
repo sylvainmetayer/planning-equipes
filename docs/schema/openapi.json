@@ -11075,6 +11075,9 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "keepConfirmed" : {
+            "type" : "boolean"
           }
         }
       },
@@ -13861,14 +13864,14 @@
               "text/calendar" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Planning Ics",
@@ -13899,14 +13902,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -13937,11 +13940,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -13968,14 +13971,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Preview",
@@ -14008,11 +14011,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Qr Code",
@@ -14034,14 +14037,14 @@
           "204" : {
             "description" : "No Content"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Revoke",
@@ -14072,14 +14075,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Alertes",
@@ -14102,14 +14105,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Animateurs",
@@ -14140,11 +14143,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Animateur",
@@ -14177,11 +14180,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save Competences Grid",
@@ -14204,14 +14207,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Confirmations",
@@ -14231,14 +14234,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Synthese Confirmations",
@@ -14256,14 +14259,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Record List Export",
@@ -14296,11 +14299,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Import Csv Animateurs",
@@ -14333,11 +14336,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Analyse Csv Animateurs",
@@ -14353,14 +14356,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Exemple Csv Animateurs",
@@ -14393,11 +14396,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Relancer",
@@ -14427,14 +14430,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Count Animateur Usages",
@@ -14475,11 +14478,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Animateur",
@@ -14503,14 +14506,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Animateur",
@@ -14538,14 +14541,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Authorisations",
@@ -14593,11 +14596,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save Authorisation",
@@ -14625,14 +14628,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Contacts",
@@ -14660,14 +14663,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Profile",
@@ -14702,14 +14705,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Mark Day Off",
@@ -14742,14 +14745,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel Day Off",
@@ -14784,14 +14787,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Possible Placements",
@@ -14817,14 +14820,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Regenerate Animateur Token",
@@ -14857,11 +14860,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Password Step",
@@ -14881,14 +14884,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Logout",
@@ -14908,14 +14911,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Me",
@@ -14946,11 +14949,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Choose Password",
@@ -14981,11 +14984,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Forgot Password",
@@ -15016,14 +15019,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Oidc Login",
@@ -15046,14 +15049,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Expiration",
@@ -15073,14 +15076,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -15113,11 +15116,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Active",
@@ -15137,14 +15140,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Start Manual",
@@ -15177,14 +15180,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Premier Creneau",
@@ -15225,14 +15228,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Creneau Availability",
@@ -15252,14 +15255,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -15284,14 +15287,14 @@
               "image/png" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Icon",
@@ -15314,14 +15317,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -15358,11 +15361,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -15390,14 +15393,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Revoke",
@@ -15444,11 +15447,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Rotate",
@@ -15477,14 +15480,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -15524,11 +15527,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -15570,11 +15573,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Invite Responsables",
@@ -15616,11 +15619,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Preview Responsables",
@@ -15657,14 +15660,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Deactivate",
@@ -15714,11 +15717,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Grant",
@@ -15762,14 +15765,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Withdraw",
@@ -15799,14 +15802,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Invite",
@@ -15843,14 +15846,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reactivate",
@@ -15880,14 +15883,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reset",
@@ -15923,14 +15926,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reset Totp",
@@ -15953,14 +15956,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -15996,11 +15999,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Poser",
@@ -16018,14 +16021,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Etat",
@@ -16061,11 +16064,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Apercu",
@@ -16096,11 +16099,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Lever",
@@ -16136,11 +16139,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Apercu Levee",
@@ -16176,11 +16179,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Change Batch",
@@ -16216,11 +16219,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Preview Batch",
@@ -16243,14 +16246,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Prereglages",
@@ -16281,11 +16284,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Prereglage",
@@ -16326,11 +16329,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Prereglage",
@@ -16354,14 +16357,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Prereglage",
@@ -16394,11 +16397,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Preselection",
@@ -16418,14 +16421,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -16445,14 +16448,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Diagnose",
@@ -16493,11 +16496,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Actif",
@@ -16538,11 +16541,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Niveau",
@@ -16583,11 +16586,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Poids",
@@ -16610,14 +16613,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Contraintes Ad Hoc",
@@ -16648,11 +16651,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Contrainte Ad Hoc",
@@ -16678,14 +16681,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Contrainte Ad Hoc",
@@ -16708,14 +16711,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Creneaux",
@@ -16746,11 +16749,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Creneau",
@@ -16770,14 +16773,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Validate Grid",
@@ -16797,14 +16800,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Diagnose Grid",
@@ -16834,14 +16837,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Count Creneau Usages",
@@ -16883,11 +16886,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Creneau",
@@ -16912,14 +16915,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Creneau",
@@ -16935,14 +16938,14 @@
               "application/sql" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export",
@@ -16970,14 +16973,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Import Dump",
@@ -16997,14 +17000,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Mail Config",
@@ -17017,14 +17020,14 @@
           "201" : {
             "description" : "Created"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Throw Test Exception",
@@ -17042,14 +17045,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Send Test Mail",
@@ -17072,14 +17075,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Application Versions",
@@ -17112,11 +17115,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Anonymise",
@@ -17149,11 +17152,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Preview",
@@ -17189,11 +17192,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Candidates",
@@ -17222,11 +17225,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export",
@@ -17259,11 +17262,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Erase",
@@ -17286,14 +17289,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -17316,14 +17319,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Carpools",
@@ -17349,14 +17352,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel Carpool",
@@ -17382,14 +17385,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Set Carpool Aside",
@@ -17417,14 +17420,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Validate Carpool",
@@ -17457,11 +17460,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Configure",
@@ -17479,14 +17482,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Configuration",
@@ -17519,11 +17522,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Send Links",
@@ -17549,14 +17552,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Apply",
@@ -17595,11 +17598,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Refuse",
@@ -17641,14 +17644,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -17681,11 +17684,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Configure",
@@ -17703,14 +17706,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Configuration",
@@ -17749,14 +17752,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Statistics",
@@ -17795,11 +17798,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Accept",
@@ -17825,14 +17828,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Impact",
@@ -17871,11 +17874,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Refuse",
@@ -17898,14 +17901,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -17934,11 +17937,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -17958,14 +17961,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Courant",
@@ -17985,14 +17988,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Coherence",
@@ -18012,14 +18015,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Unblock Structure",
@@ -18037,14 +18040,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Refreeze Structure",
@@ -18064,14 +18067,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Etat",
@@ -18094,14 +18097,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Gel",
@@ -18129,14 +18132,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Gel",
@@ -18169,11 +18172,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Phase",
@@ -18196,14 +18199,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Situations",
@@ -18242,11 +18245,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Rename",
@@ -18270,14 +18273,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete",
@@ -18305,14 +18308,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Activation Preview",
@@ -18338,14 +18341,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Deactivate",
@@ -18371,14 +18374,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Activate",
@@ -18424,11 +18427,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Duplicate",
@@ -18451,14 +18454,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Emplacements",
@@ -18489,11 +18492,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Emplacement",
@@ -18534,11 +18537,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Emplacement",
@@ -18562,14 +18565,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Emplacement",
@@ -18589,14 +18592,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Espace",
@@ -18624,14 +18627,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Regenerate Abonnement Token",
@@ -18657,14 +18660,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Request Code",
@@ -18710,14 +18713,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Colleague Postes",
@@ -18737,14 +18740,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Confirmer Planning",
@@ -18785,11 +18788,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save Contacts",
@@ -18815,14 +18818,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Contacts",
@@ -18861,11 +18864,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Request Carpool",
@@ -18891,14 +18894,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Carpool",
@@ -18940,11 +18943,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Submit",
@@ -18973,14 +18976,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Demandes",
@@ -19011,14 +19014,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Received Demandes",
@@ -19059,14 +19062,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Grant Received Demande",
@@ -19099,14 +19102,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Decline Received Demande",
@@ -19139,14 +19142,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel",
@@ -19177,11 +19180,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Declarer",
@@ -19207,14 +19210,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Declaration",
@@ -19250,14 +19253,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Manifest",
@@ -19290,11 +19293,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Subscribe",
@@ -19320,14 +19323,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "State",
@@ -19368,11 +19371,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Unsubscribe",
@@ -19396,14 +19399,14 @@
               "text/calendar" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Planning Ics",
@@ -19447,14 +19450,14 @@
               "application/pdf" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Planning Pdf",
@@ -19485,11 +19488,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Open Session",
@@ -19528,11 +19531,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Report Absence",
@@ -19579,14 +19582,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Withdraw Absence Report",
@@ -19634,14 +19637,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Suggestions Echange",
@@ -19661,14 +19664,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Telephone",
@@ -19707,11 +19710,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save Telephone",
@@ -19742,14 +19745,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -19790,11 +19793,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set",
@@ -19831,14 +19834,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Preview Batch",
@@ -19879,11 +19882,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Batch",
@@ -19954,14 +19957,14 @@
               "application/zip" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export",
@@ -19981,14 +19984,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Availability",
@@ -20008,14 +20011,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -20035,14 +20038,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Plan",
@@ -20058,14 +20061,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -20085,14 +20088,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -20136,14 +20139,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Simulate Withdrawals",
@@ -20163,14 +20166,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Etat",
@@ -20203,11 +20206,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Preview",
@@ -20240,11 +20243,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Apply",
@@ -20280,11 +20283,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Calendrier",
@@ -20317,11 +20320,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Gabarit",
@@ -20363,11 +20366,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Gabarit",
@@ -20392,14 +20395,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Gabarit",
@@ -20419,14 +20422,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reconnaitre",
@@ -20446,14 +20449,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Preview Reconnaissance",
@@ -20486,11 +20489,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Withdraw",
@@ -20565,14 +20568,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -20595,14 +20598,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Actions",
@@ -20622,14 +20625,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Auteurs",
@@ -20656,14 +20659,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Changements",
@@ -20701,14 +20704,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Connexions",
@@ -20737,14 +20740,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Connexions",
@@ -20773,14 +20776,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Actions",
@@ -20813,11 +20816,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Set Date Jour J",
@@ -20835,14 +20838,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Date Jour J",
@@ -20873,14 +20876,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Recent",
@@ -20903,14 +20906,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Readiness",
@@ -20933,14 +20936,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Jobs",
@@ -20958,14 +20961,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Active Job",
@@ -20988,14 +20991,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "File Attente",
@@ -21013,14 +21016,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Score Curve",
@@ -21040,14 +21043,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Stream Jobs",
@@ -21073,14 +21076,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Job",
@@ -21104,14 +21107,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Job",
@@ -21137,14 +21140,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel Job",
@@ -21177,14 +21180,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Etat",
@@ -21230,11 +21233,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Record Absence",
@@ -21275,14 +21278,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel Absence",
@@ -21302,14 +21305,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Closures",
@@ -21340,11 +21343,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Close",
@@ -21370,14 +21373,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Lift",
@@ -21400,14 +21403,14 @@
               "application/pdf" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Control Sheet",
@@ -21434,14 +21437,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "File Missing Report",
@@ -21483,14 +21486,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Suggestions",
@@ -21523,11 +21526,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Configure Absence Reports",
@@ -21545,14 +21548,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Absence Reports Configuration",
@@ -21579,14 +21582,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "File Absence Report",
@@ -21615,14 +21618,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Treat Absence Report",
@@ -21656,14 +21659,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Changements",
@@ -21699,14 +21702,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -21726,14 +21729,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -21761,14 +21764,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -21788,14 +21791,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Tension",
@@ -21820,14 +21823,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reveal",
@@ -21865,11 +21868,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Rotate",
@@ -21892,14 +21895,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Prompts",
@@ -21919,14 +21922,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Statut",
@@ -21946,14 +21949,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -21976,14 +21979,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Indicators",
@@ -22010,14 +22013,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Indicator",
@@ -22037,14 +22040,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Status",
@@ -22062,14 +22065,14 @@
           "204" : {
             "description" : "The second factor is off"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Disable",
@@ -22109,11 +22112,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Confirm",
@@ -22140,14 +22143,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Regenerate Backup Codes",
@@ -22167,14 +22170,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Begin",
@@ -22202,14 +22205,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "View",
@@ -22239,14 +22242,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -22308,11 +22311,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save",
@@ -22363,14 +22366,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete",
@@ -22390,14 +22393,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -22430,11 +22433,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Saisir",
@@ -22454,14 +22457,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Parametres",
@@ -22494,11 +22497,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Contact Organisation",
@@ -22516,14 +22519,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Contact Organisation",
@@ -22556,11 +22559,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Calcul",
@@ -22578,14 +22581,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Calcul",
@@ -22616,11 +22619,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Legal",
@@ -22638,14 +22641,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Legal",
@@ -22678,11 +22681,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update",
@@ -22700,14 +22703,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -22727,14 +22730,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Test",
@@ -22765,11 +22768,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Notifications",
@@ -22787,14 +22790,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Notifications",
@@ -22825,11 +22828,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Organisation",
@@ -22847,14 +22850,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get Organisation",
@@ -22874,14 +22877,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -22901,14 +22904,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Intendance",
@@ -22924,14 +22927,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Intendance",
@@ -22951,14 +22954,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Grouped Arrivals",
@@ -22978,14 +22981,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Walks",
@@ -23011,14 +23014,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Send To One Animateur",
@@ -23038,14 +23041,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Rapport",
@@ -23061,14 +23064,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -23084,14 +23087,14 @@
               "application/x-yaml" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Scenario",
@@ -23120,14 +23123,14 @@
               "application/zip" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export All Bundle Zip Persisted",
@@ -23167,11 +23170,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export All Bundle Zip",
@@ -23200,11 +23203,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export All Ics Zip",
@@ -23241,11 +23244,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export Animateur Ics",
@@ -23274,14 +23277,14 @@
               "application/zip" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export All Pdf Zip Persisted",
@@ -23321,11 +23324,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export All Pdf Zip",
@@ -23374,11 +23377,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Export Animateur Pdf",
@@ -23394,14 +23397,14 @@
               "application/pdf" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Global Pdf",
@@ -23429,14 +23432,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Report",
@@ -23460,14 +23463,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -23487,14 +23490,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Persisted Planning",
@@ -23514,14 +23517,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Persisted Count",
@@ -23541,14 +23544,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Persisted Resolution",
@@ -23581,11 +23584,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Publier",
@@ -23612,14 +23615,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Apercu",
@@ -23650,14 +23653,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Destinataires",
@@ -23677,14 +23680,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Etat",
@@ -23700,14 +23703,14 @@
               "text/csv" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -23740,11 +23743,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Planifier",
@@ -23762,14 +23765,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Planifiee Etat",
@@ -23787,14 +23790,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Cancel Planned",
@@ -23814,14 +23817,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Send Planned Now",
@@ -23841,14 +23844,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Progression",
@@ -23868,14 +23871,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Reset",
@@ -23902,14 +23905,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Sample",
@@ -23932,14 +23935,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Wipe Backups",
@@ -23964,14 +23967,14 @@
               "application/x-yaml" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Download Wipe Backup",
@@ -23996,14 +23999,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Wipe Backup",
@@ -24032,14 +24035,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Restore Wipe Backup",
@@ -24062,14 +24065,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Scenarios",
@@ -24089,14 +24092,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Rapport",
@@ -24119,14 +24122,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -24155,11 +24158,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Capture",
@@ -24182,14 +24185,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Comparables",
@@ -24222,14 +24225,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Compare",
@@ -24258,14 +24261,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -24290,14 +24293,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete",
@@ -24330,14 +24333,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Restore",
@@ -24357,14 +24360,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Volumes",
@@ -24402,14 +24405,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Apply Reparation",
@@ -24453,14 +24456,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Apply Deplacement",
@@ -24488,14 +24491,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Explain Persisted",
@@ -24529,14 +24532,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Apply Placement",
@@ -24576,14 +24579,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Simulate",
@@ -24625,14 +24628,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Suggestions",
@@ -24659,14 +24662,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Scenario Target",
@@ -24694,14 +24697,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "File Scenario Target",
@@ -24754,14 +24757,14 @@
               "application/zip" : { }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -24785,14 +24788,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Volumes Export Csv",
@@ -24812,14 +24815,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Impact Import",
@@ -24844,14 +24847,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Import Scenario",
@@ -24879,14 +24882,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Import Scenario File",
@@ -24916,14 +24919,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Validate Scenario File",
@@ -24956,11 +24959,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Put",
@@ -24978,14 +24981,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Get",
@@ -25018,11 +25021,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Put Avis",
@@ -25043,14 +25046,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Avis",
@@ -25076,14 +25079,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Contact",
@@ -25112,14 +25115,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Stands",
@@ -25158,14 +25161,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Affichette",
@@ -25213,11 +25216,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Report Missing",
@@ -25249,14 +25252,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Editions",
@@ -25293,14 +25296,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Rapport",
@@ -25333,14 +25336,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Csv",
@@ -25373,14 +25376,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Export Pdf",
@@ -25420,14 +25423,14 @@
           "403" : {
             "description" : "Not Allowed"
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Contacts",
@@ -25484,11 +25487,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Save Contacts",
@@ -25532,11 +25535,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Solve",
@@ -25575,11 +25578,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Solve Async",
@@ -25624,14 +25627,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Solve From Reference Data",
@@ -25651,14 +25654,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Current",
@@ -25704,11 +25707,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Solve Incremental",
@@ -25728,14 +25731,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Analyze",
@@ -25755,14 +25758,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "History",
@@ -25798,11 +25801,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Simulate",
@@ -25833,11 +25836,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Verify",
@@ -25853,14 +25856,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Verification",
@@ -25883,14 +25886,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Stands",
@@ -25921,11 +25924,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Stand",
@@ -25945,14 +25948,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Suggest Emplacements",
@@ -25982,14 +25985,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Count Stand Usages",
@@ -26030,11 +26033,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Stand",
@@ -26058,14 +26061,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Stand",
@@ -26099,14 +26102,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Remove Plages Of Day",
@@ -26145,11 +26148,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Add Plage",
@@ -26185,14 +26188,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Remove Plage",
@@ -26215,14 +26218,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List Typologies",
@@ -26253,11 +26256,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create Typologie",
@@ -26298,11 +26301,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update Typologie",
@@ -26326,14 +26329,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete Typologie",
@@ -26356,14 +26359,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Kept By Cold Start",
@@ -26390,14 +26393,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Prerequis",
@@ -26417,14 +26420,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Progression",
@@ -26447,14 +26450,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -26485,11 +26488,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -26515,14 +26518,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete",
@@ -26545,14 +26548,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "List",
@@ -26583,11 +26586,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Create",
@@ -26615,14 +26618,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Resend",
@@ -26663,11 +26666,11 @@
           "400" : {
             "description" : "Bad Request"
           },
-          "409" : {
-            "description" : "Conflict"
-          },
           "404" : {
             "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
           }
         },
         "summary" : "Update",
@@ -26691,14 +26694,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Delete",
@@ -26729,14 +26732,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Deliveries",
@@ -26764,14 +26767,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Regenerate Secret",
@@ -26799,14 +26802,14 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found"
+          },
           "409" : {
             "description" : "Conflict"
           },
           "400" : {
             "description" : "Bad Request"
-          },
-          "404" : {
-            "description" : "Not Found"
           }
         },
         "summary" : "Test",

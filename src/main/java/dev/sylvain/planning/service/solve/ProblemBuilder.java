@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -356,6 +357,11 @@ public final class ProblemBuilder {
      * @throws BusinessError.Invalid when no seat is left ahead of now
      */
     public ProblemeIncremental buildIncrementalFromReferenceData(ReplanificationScope scope) {
+        return buildIncrementalFromReferenceData(scope, Set.of());
+    }
+
+    /** The same, the seats of {@code confirmed} left in place by a day or a stand re-opened. */
+    public ProblemeIncremental buildIncrementalFromReferenceData(ReplanificationScope scope, Set<String> confirmed) {
         List<Animateur> animateurs = referenceDataService.listAnimateurs();
         List<Stand> stands = referenceDataService.listSolvedStands();
         List<Creneau> creneaux = referenceDataService.listCreneaux();
@@ -376,7 +382,8 @@ public final class ProblemBuilder {
                 animateurs,
                 affectationsPrecedentes,
                 scope == null ? ReplanificationScope.automatic() : scope,
-                moment);
+                moment,
+                confirmed);
         // The splits of the day (ADR 0066), replayed over the generated seats:
         // the incremental re-solve re-opens the future only, never the rest of
         // a timeslot somebody else took over at 09:20.
@@ -437,6 +444,17 @@ public final class ProblemBuilder {
             Map<String, List<String>> animateursPersistes,
             ReplanificationScope scope,
             PastHorizon horizon) {
+        return figerPostesIncremental(postes, animateurs, animateursPersistes, scope, horizon, Set.of());
+    }
+
+    /** Same, a day or a stand of the perimeter leaving the seats of {@code confirmed} where they are. */
+    static StatistiquesIncremental figerPostesIncremental(
+            List<PosteAffectation> postes,
+            List<Animateur> animateurs,
+            Map<String, List<String>> animateursPersistes,
+            ReplanificationScope scope,
+            PastHorizon horizon,
+            Set<String> confirmed) {
         Map<String, Animateur> animateursById = SeatHolders.byId(animateurs);
         int figes = 0;
         int liberes = 0;
@@ -447,7 +465,7 @@ public final class ProblemBuilder {
             PosteAffectation poste = seat.poste();
             String tenantId = seat.holderId();
             Animateur tenant = tenantId == null ? null : animateursById.get(tenantId);
-            switch (freezeOrRelease(poste, tenantId, tenant, scope, horizon)) {
+            switch (freezeOrRelease(poste, tenantId, tenant, scope, horizon, confirmed)) {
                 case PAST -> passes++;
                 case NEW -> nouveaux++;
                 case RELEASED_BY_SCOPE -> liberesManuellement++;
@@ -484,7 +502,8 @@ public final class ProblemBuilder {
             String tenantId,
             Animateur tenant,
             ReplanificationScope scope,
-            PastHorizon horizon) {
+            PastHorizon horizon,
+            Set<String> confirmed) {
         if (FrozenPast.isPast(poste, horizon)) {
             // History: whoever sat there sat there, and nobody can be
             // seated there now — pinned even when empty.
@@ -496,7 +515,7 @@ public final class ProblemBuilder {
         if (tenantId == null) {
             return SeatOutcome.NEW;
         }
-        if (scope.release(poste, tenantId)) {
+        if (scope.release(poste, tenantId, confirmed)) {
             return SeatOutcome.RELEASED_BY_SCOPE;
         }
         poste.setAnimateur(tenant);

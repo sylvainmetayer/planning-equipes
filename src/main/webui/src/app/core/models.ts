@@ -2764,6 +2764,8 @@ export interface PerimetreReplanification {
   /** ISO days (`2026-07-08`). */
   jours: string[];
   standIds: string[];
+  /** A day or a stand re-opened leaves in place whoever confirmed their planning. */
+  keepConfirmed?: boolean;
 }
 
 /** How much of an incremental problem was frozen versus re-opened. */
@@ -2878,6 +2880,8 @@ export interface ResultatSolveIncremental {
   diagnostic: PlanningDiagnostic;
   statistiques: StatistiquesIncremental;
   changements: ChangementAffectation[];
+  /** Ids of the animateurs who had confirmed and were moved all the same; absent on an older result. */
+  confirmedMoved?: string[];
   previousPlan: PreviousPlan | null;
   impactPublication?: ImpactPublication | null;
   /** Readings this solve invalidated; absent when the edition carries none. */
