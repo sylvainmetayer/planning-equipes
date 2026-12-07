@@ -758,37 +758,6 @@ describe('JourJPage', () => {
     expect(text()).toContain('Ajustement partagé');
   });
 
-  it('cancels one timeslot of an absence without touching the others', async () => {
-    await rendre(
-      etat({
-        absences: [
-          {
-            animateurId: 'A1',
-            nomAffiche: 'Alice Referente',
-            entrees: [
-              {
-                contrainteId: 'absence-jour-j-A1-2',
-                creneauId: 2,
-                heureDebut: '14:00:00',
-                heureFin: '18:00:00',
-                raison: 'Absent (mode jour J)',
-                creeParUtilisateurId: 'admin',
-                creeParNom: null,
-                creeLe: '2026-07-08T11:30:00Z',
-                annulable: true,
-              },
-            ],
-          },
-        ],
-      }),
-    );
-
-    bouton('Annuler ce créneau').click();
-    await fixture.whenStable();
-
-    expect(jourJ.annulerAbsence).toHaveBeenCalledWith('A1', undefined, 2);
-  });
-
   /**
    * With nothing published the server lists the day off all the same, with the
    * bare entries it writes (no author, no reason): the card must show it and

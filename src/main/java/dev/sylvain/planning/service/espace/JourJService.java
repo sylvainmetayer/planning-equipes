@@ -160,8 +160,9 @@ public class JourJService {
         Set<String> nouveaux = AffichageMuralViewBuilder.newHoles(postesRestants, lecture.published());
 
         Map<String, Identite> identites = identites();
-        List<AbsenceJourJ> absences =
-                absencesOf(jour, creneauxDuJour, identites, referenceDataService.listAnimateurs());
+        // The day off is a whole day on the fiche, but what the screen lists is
+        // what it covers from here: a timeslot already over was held.
+        List<AbsenceJourJ> absences = absencesOf(jour, restants, identites, referenceDataService.listAnimateurs());
         // Only an absence covering a timeslot that is still ahead counts as
         // "already marked". Somebody declared unavailable this morning and
         // nowhere else is on duty this afternoon like anyone else, and the
@@ -433,7 +434,7 @@ public class JourJService {
         return new AbsenceMarquee(
                 animateurId,
                 nomAffiche(identites().get(animateurId), animateurId),
-                duJour.stream().map(creneau -> entree(animateurId, creneau)).toList(),
+                restants.stream().map(creneau -> entree(animateurId, creneau)).toList(),
                 liberes.stream().map(JourJService::vacantSeat).toList());
     }
 

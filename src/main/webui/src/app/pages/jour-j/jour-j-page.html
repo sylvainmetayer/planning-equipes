@@ -344,7 +344,7 @@
       <h2 mat-card-title i18n="@@jourJ.journal.titre">Absences du jour</h2>
       <mat-card-subtitle i18n="@@jourJ.journal.description">
         Chaque absence est un ajustement manuel enregistré, avec son auteur et son horodatage.
-        Annulable créneau par créneau : les sièges déjà réaffectés ne reviennent pas d'eux-mêmes.
+        Elle couvre les créneaux restants et s'annule en entier : les sièges déjà réaffectés ne reviennent pas seuls.
       </mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
@@ -366,18 +366,7 @@
                       >par {{ entree.creeParNom ?? entree.creeParUtilisateurId }}</span
                     >
                   }
-                  @if (entree.annulable) {
-                    <button
-                      matButton
-                      type="button"
-                      (click)="cancelAbsence(absence.animateurId, entree.creneauId)"
-                    >
-                      <mat-icon>undo</mat-icon>
-                      <ng-container i18n="@@jourJ.journal.annulerCreneau"
-                        >Annuler ce créneau</ng-container
-                      >
-                    </button>
-                  } @else {
+                  @if (!entree.annulable) {
                     <span class="jour-j-detail" i18n="@@jourJ.journal.partagee"
                       >Ajustement partagé avec d'autres animateurs : à modifier depuis Ajustements
                       manuels.</span

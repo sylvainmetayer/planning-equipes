@@ -191,7 +191,7 @@ export function buildOperationsSections(): HelpSection[] {
         },
         {
           kind: 'paragraph',
-          text: $localize`:@@aide.jourJ.trace:Chaque absence marquée est un ajustement manuel enregistré, avec sa raison, son auteur et son horodatage : elle se retrouve le lendemain sur l'onglet Ajustements des Règles du planning. Elle s'annule créneau par créneau ou d'un bloc, mais les sièges déjà réaffectés ne reviennent pas d'eux-mêmes.`,
+          text: $localize`:@@aide.jourJ.trace:Chaque absence marquée est un ajustement manuel enregistré, avec sa raison, son auteur et son horodatage : elle se retrouve le lendemain sur l'onglet Ajustements des Règles du planning. Elle s'annule d'un bloc, mais les sièges déjà réaffectés ne reviennent pas d'eux-mêmes.`,
         },
         {
           kind: 'paragraph',
