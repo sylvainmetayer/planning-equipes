@@ -137,13 +137,16 @@ export class StandCreationDialog {
     }),
   }));
 
+  /** The draft as « add another » left it: what it kept is not an entry of the next stand. */
+  private readonly carriedOver = signal<CreationDraft | null>(null);
+
   /** The interrupted entry, in localStorage: a stand carries no personal data. */
   protected readonly formDraft = new FormDraft<CreationDraft>({
     type: 'creationStand',
     recordId: null,
     modifieLe: null,
     state: () => this.draftState(),
-    modified: () => isCreationModified(this.draftState()),
+    modified: () => isCreationModified(this.draftState(), this.carriedOver()),
     read: readCreationDraft,
     apply: (draft) => this.applyDraft(draft),
     dialogRef: this.dialogRef,
@@ -330,6 +333,7 @@ export class StandCreationDialog {
     if (stepper) {
       stepper.selectedIndex = 0;
     }
+    this.carriedOver.set(this.draftState());
   }
 
   /** The stand of the first three steps, its bounds widened to what the windows ask. */

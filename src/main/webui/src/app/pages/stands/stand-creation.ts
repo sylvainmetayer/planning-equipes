@@ -148,8 +148,18 @@ export const EMPTY_CREATION_DRAFT: CreationDraft = {
   laidEffectif: 1,
 };
 
-/** True when something was typed: the hours step merely laid out is not an entry. */
-export function isCreationModified(draft: CreationDraft): boolean {
+/**
+ * True when something was typed: the hours step merely laid out is not an
+ * entry, and neither is what « add another » carried over from the stand just
+ * created — `carriedOver`, the draft as that gesture left it.
+ */
+export function isCreationModified(
+  draft: CreationDraft,
+  carriedOver: CreationDraft | null = null,
+): boolean {
+  if (carriedOver) {
+    return JSON.stringify(draft) !== JSON.stringify(carriedOver);
+  }
   const { windows, weekdays, laidEffectif, ...identity } = draft;
   const { windows: _w, weekdays: _d, laidEffectif: _l, ...empty } = EMPTY_CREATION_DRAFT;
   return (
