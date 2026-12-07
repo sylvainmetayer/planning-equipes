@@ -3,6 +3,8 @@ package dev.sylvain.planning.service.solve;
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import ai.timefold.solver.core.api.solver.Solver;
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.StatutConfirmation;
+import dev.sylvain.planning.service.publication.ConfirmationPlanningRepository;
 import dev.sylvain.planning.service.solve.SolverJobService.JobType;
 import dev.sylvain.planning.service.solve.SolverJobService.ReamorcageEffectue;
 import dev.sylvain.planning.service.solve.SolverJobService.ResultatSolve;
@@ -12,7 +14,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 /**
  * What a solver job <em>does</em> once the queue hands it the solver: the
@@ -42,12 +47,16 @@ public class SolverJobTasks {
 
     private final JobStreamBroadcaster jobStream;
 
+    private final ConfirmationPlanningRepository confirmations;
+
     @Inject
     public SolverJobTasks(
             SolvePipeline pipeline,
             PlanningService planningService,
             SolverScoreTrace scoreTrace,
-            JobStreamBroadcaster jobStream) {
+            JobStreamBroadcaster jobStream,
+            ConfirmationPlanningRepository confirmations) {
+        this.confirmations = confirmations;
         this.pipeline = pipeline;
         this.planningService = planningService;
         this.scoreTrace = scoreTrace;
@@ -102,9 +111,18 @@ public class SolverJobTasks {
 
     private JobTask incremental(SolveBudget budget, ReplanificationScope scope, BooleanSupplier shutdownRequested) {
         return job -> {
+            // Read with the problem, in the edition the pipeline entered.
+            AtomicReference<Set<String>> confirmed = new AtomicReference<>(Set.of());
             SolvePipeline.Resolution<ProblemBuilder.ProblemeIncremental> resolution = pipeline.execute(
                     job.getEditionNom(),
-                    () -> planningService.buildIncrementalFromReferenceData(scope),
+                    () -> {
+                        confirmed.set(confirmations.byAnimateur().values().stream()
+                                .filter(each -> each.statut() == StatutConfirmation.CONFIRME)
+                                .map(ConfirmationPlanningRepository.Confirmation::animateurId)
+                                .collect(Collectors.toSet()));
+                        return planningService.buildIncrementalFromReferenceData(
+                                scope, scope != null && scope.keepConfirmed() ? confirmed.get() : Set.of());
+                    },
                     ProblemBuilder.ProblemeIncremental::planning,
                     budget,
                     // Always here: its minute of budget is what a machine takes to start.
@@ -115,6 +133,8 @@ public class SolverJobTasks {
                     resolution.diagnostic(),
                     probleme.statistiques(),
                     ReplanificationDiff.compute(probleme.affectationsPrecedentes(), resolution.planning()),
+                    ReplanificationDiff.moved(
+                            confirmed.get(), probleme.affectationsPrecedentes(), resolution.planning()),
                     resolution.previousPlan(),
                     resolution.impactPublication(),
                     resolution.impactValidations(),

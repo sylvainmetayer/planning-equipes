@@ -28,6 +28,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.eclipse.microprofile.config.Config;
@@ -255,6 +256,12 @@ public class PlanningService {
     /** @see ProblemBuilder#buildIncrementalFromReferenceData(ReplanificationScope) */
     public ProblemBuilder.ProblemeIncremental buildIncrementalFromReferenceData(ReplanificationScope scope) {
         return problemBuilder.buildIncrementalFromReferenceData(scope);
+    }
+
+    /** @see ProblemBuilder#buildIncrementalFromReferenceData(ReplanificationScope, Set) */
+    public ProblemBuilder.ProblemeIncremental buildIncrementalFromReferenceData(
+            ReplanificationScope scope, Set<String> confirmed) {
+        return problemBuilder.buildIncrementalFromReferenceData(scope, confirmed);
     }
 
     /**

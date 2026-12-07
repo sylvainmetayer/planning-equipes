@@ -25,8 +25,15 @@ import java.util.Set;
  * @param animateurIds animateurs whose seats are all re-opened
  * @param jours        days whose seats are all re-opened
  * @param standIds     stands whose seats are all re-opened
+ * @param keepConfirmed a day or a stand re-opened leaves in place the seats of whoever confirmed
+ *                     their planning; naming the person re-opens them all the same
  */
-public record ReplanificationScope(Set<String> animateurIds, Set<LocalDate> jours, Set<String> standIds) {
+public record ReplanificationScope(
+        Set<String> animateurIds, Set<LocalDate> jours, Set<String> standIds, boolean keepConfirmed) {
+
+    public ReplanificationScope(Set<String> animateurIds, Set<LocalDate> jours, Set<String> standIds) {
+        this(animateurIds, jours, standIds, false);
+    }
 
     public ReplanificationScope {
         animateurIds = animateurIds == null ? Set.of() : Set.copyOf(animateurIds);
@@ -56,11 +63,23 @@ public record ReplanificationScope(Set<String> animateurIds, Set<LocalDate> jour
      * here is what keeps that true for any other caller.</p>
      */
     public boolean release(PosteAffectation poste, String tenantId) {
+        return release(poste, tenantId, Set.of());
+    }
+
+    /**
+     * The same, {@code confirmed} being the people whose seats a day or a
+     * stand does not re-open ({@link #keepConfirmed}): only their own name
+     * does. A seat kept this way is still freed when it is no longer valid.
+     */
+    public boolean release(PosteAffectation poste, String tenantId, Set<String> confirmed) {
         if (hasNoTarget() || poste.isPasse()) {
             return false;
         }
         if (tenantId != null && animateurIds.contains(tenantId)) {
             return true;
+        }
+        if (confirmed.contains(tenantId)) {
+            return false;
         }
         if (poste.getCreneau() != null && jours.contains(poste.getCreneau().getDate())) {
             return true;

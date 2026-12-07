@@ -155,7 +155,21 @@ describe('ReplanificationDialog', () => {
       animateurIds: ['a1'],
       jours: ['2026-07-14'],
       standIds: ['s2'],
+      keepConfirmed: false,
     } satisfies PerimetreReplanification);
+  });
+
+  it('offers to keep who confirmed once a day is re-opened, and sends the choice', async () => {
+    const { fixture, close } = monter();
+    await fixture.whenStable();
+    expect(racine(fixture).querySelector('mat-checkbox')).toBeNull();
+
+    await choisir(fixture, 'jours', 'mardi 14 juillet');
+    (racine(fixture).querySelector('mat-checkbox input') as HTMLInputElement).click();
+    await fixture.whenStable();
+    (racine(fixture).querySelectorAll('mat-dialog-actions button')[1] as HTMLButtonElement).click();
+
+    expect(close).toHaveBeenCalledWith(expect.objectContaining({ keepConfirmed: true }));
   });
 
   it('hands back an empty perimeter — not a cancel — when nothing was picked', async () => {
@@ -166,7 +180,12 @@ describe('ReplanificationDialog', () => {
 
     // The solver page treats a falsy result as "the user gave up": an empty
     // perimeter is a valid answer and must not be confused with one.
-    expect(close).toHaveBeenCalledWith({ animateurIds: [], jours: [], standIds: [] });
+    expect(close).toHaveBeenCalledWith({
+      animateurIds: [],
+      jours: [],
+      standIds: [],
+      keepConfirmed: false,
+    });
   });
 
   it('closes with nothing at all on cancel', async () => {

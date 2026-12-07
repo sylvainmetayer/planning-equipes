@@ -220,6 +220,15 @@ export class SolverPage implements OnInit {
    */
   protected readonly incrementalStats = signal<StatistiquesIncremental | null>(null);
   protected readonly incrementalChangements = signal<ChangementAffectation[]>([]);
+  private readonly confirmedMovedIds = signal<string[]>([]);
+  /** Named from the referential on screen; an id it lost stays an id. */
+  protected readonly incrementalConfirmedMoved = computed(() => {
+    const byId = new Map(this.store.animateurs().map((each) => [each.id, each]));
+    return this.confirmedMovedIds().map((id) => {
+      const animateur = byId.get(id);
+      return animateur ? `${animateur.prenom ?? ''} ${animateur.nom ?? ''}`.trim() : id;
+    });
+  });
 
   /**
    * What the last solve replaced (issue #274). A solve announcing only its own
@@ -617,10 +626,12 @@ export class SolverPage implements OnInit {
     if (incremental?.statistiques && Array.isArray(incremental.changements)) {
       this.incrementalStats.set(incremental.statistiques);
       this.incrementalChangements.set(incremental.changements);
+      this.confirmedMovedIds.set(incremental.confirmedMoved ?? []);
       return;
     }
     this.incrementalStats.set(null);
     this.incrementalChangements.set([]);
+    this.confirmedMovedIds.set([]);
   }
 
   /** The recap put the previous plan back: the comparison described a plan that is no longer the persisted one. */

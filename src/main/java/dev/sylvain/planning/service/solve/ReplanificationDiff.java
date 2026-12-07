@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * What an incremental re-solve actually changed (issue #86). Replanning
@@ -132,6 +133,30 @@ public final class ReplanificationDiff {
     }
 
     /** The seats of one plan, grouped by the stand × timeslot cell they fill. */
+    /**
+     * Those of {@code ids} who no longer hold exactly the stand × timeslot
+     * cells the persisted plan gave them, sorted: the people who confirmed and
+     * were moved all the same.
+     */
+    public static List<String> moved(Set<String> ids, Map<String, List<String>> avant, PlanningEvenement solved) {
+        Map<String, List<String>> apres = new LinkedHashMap<>();
+        seatsByStandAndCreneau(solved).forEach((key, postes) -> apres.put(key, holders(postes)));
+        return ids.stream()
+                .filter(id -> !cellsOf(id, avant).equals(cellsOf(id, apres)))
+                .sorted()
+                .toList();
+    }
+
+    private static Set<String> cellsOf(String id, Map<String, List<String>> holdersByCell) {
+        Set<String> cells = new TreeSet<>();
+        holdersByCell.forEach((key, holders) -> {
+            if (holders.contains(id)) {
+                cells.add(key);
+            }
+        });
+        return cells;
+    }
+
     private static Map<String, List<PosteAffectation>> seatsByStandAndCreneau(PlanningEvenement solved) {
         Map<String, List<PosteAffectation>> parCle = new LinkedHashMap<>();
         if (solved == null || solved.getPostes() == null) {

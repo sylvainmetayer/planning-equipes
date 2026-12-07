@@ -37,6 +37,14 @@
       </mat-select>
     </mat-form-field>
   </div>
+  @if (canKeepConfirmed()) {
+    <mat-checkbox [ngModel]="keepConfirmed()" (ngModelChange)="keepConfirmed.set($event)" name="keepConfirmed">
+      <ng-container i18n="@@solver.incremental.dialog.keepConfirmed">Ne pas déplacer les personnes qui ont confirmé leur planning</ng-container>
+    </mat-checkbox>
+    <p class="empty-hint" i18n="@@solver.incremental.dialog.keepConfirmed.hint">
+      Leurs sièges restent figés, sauf ceux qu'elles ne peuvent plus tenir. Si le calcul ne trouve plus de plan valide, relancez sans cette case.
+    </p>
+  }
   @if (perimetreVide()) {
     <p class="calendar-meta" i18n="@@solver.incremental.dialog.automatique">
       Périmètre automatique : seuls les sièges invalidés par un changement et les sièges vides seront recalculés.

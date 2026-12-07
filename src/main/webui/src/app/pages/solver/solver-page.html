@@ -155,7 +155,7 @@
 }
 
 @if (incrementalStats(); as stats) {
-  <app-incremental-result [stats]="stats" [changements]="incrementalChangements()" />
+  <app-incremental-result [stats]="stats" [changements]="incrementalChangements()" [confirmedMoved]="incrementalConfirmedMoved()" />
 }
 
 <app-reglages-avances [etat]="avance" [utile]="avanceUtile()">
