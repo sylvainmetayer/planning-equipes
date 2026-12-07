@@ -449,6 +449,62 @@ class ConsigneResourceTest {
     }
 
     @Test
+    void aBatchChangeLaysOnlyTheFieldsGivenAndRefusesAStaleOrUnknownDate() {
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(demande(List.of(ouverture(standStrat))))
+                .when()
+                .post("/api/consignes")
+                .then()
+                .statusCode(200);
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of(JOUR), "motif", "Vigilance orange"))
+                .when()
+                .post("/api/consignes/lot/apercu")
+                .then()
+                .statusCode(200)
+                .body("[0].dejaSousConsigne", is(true));
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of(JOUR), "motif", "Vigilance orange"))
+                .when()
+                .post("/api/consignes/lot")
+                .then()
+                .statusCode(200);
+
+        // The motif alone moved: the band, the openings and the evening timeslot stay.
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/consignes")
+                .then()
+                .statusCode(200)
+                .body("consignes[0].motif", equalTo("Vigilance orange"))
+                .body("consignes[0].fermetureDebut", equalTo("12:00:00"))
+                .body("consignes[0].ouvertures", hasSize(1))
+                .body("consignes[0].creneauxAjoutes", hasSize(1));
+
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of(
+                        "dates", List.of(JOUR),
+                        "motif", "Trop tard",
+                        "modifieLe", Map.of(JOUR, "2020-01-01T00:00:00Z")))
+                .when()
+                .post("/api/consignes/lot")
+                .then()
+                .statusCode(409);
+        given().header("X-Edition-Id", "E1")
+                .contentType("application/json")
+                .body(Map.of("dates", List.of("2026-07-09"), "motif", "Sans consigne"))
+                .when()
+                .post("/api/consignes/lot")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
     void changingADateKeepsTheCreneauItsWindowsStillNeedAndDropsTheOthers() {
         given().header("X-Edition-Id", "E1")
                 .contentType("application/json")

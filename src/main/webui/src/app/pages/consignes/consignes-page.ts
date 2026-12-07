@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -40,6 +41,9 @@ import { consumeQueryParam, currentViewParams } from '../../core/view-query-para
 import { LOCAL_DRAFT_STORAGE } from '../../core/brouillon-formulaire';
 import { reportOrphanDrafts } from '../../shared/brouillon-dialog';
 import { ConfirmService } from '../../shared/confirm-dialog';
+import { BulkActionsBar } from '../../shared/bulk-actions-bar';
+import { TableSelection } from '../../core/table-selection';
+import { ConsigneLotData, ConsigneLotDialog } from './consigne-lot-dialog';
 import { consigneDateOf } from './consigne-brouillon';
 import { ConsigneFormData, ConsigneFormDialog, ModeConsigne } from './consigne-form-dialog';
 import { ConsigneLeveeData, ConsigneLeveeDialog } from './consigne-levee-dialog';
@@ -77,10 +81,12 @@ interface LigneConsigne {
   imports: [
     MatButtonModule,
     MatCardModule,
+    MatCheckboxModule,
     MatIconModule,
     MatProgressBarModule,
     MatTableModule,
     MatTooltipModule,
+    BulkActionsBar,
   ],
   templateUrl: './consignes-page.html',
   styleUrl: './consignes-page.css',
@@ -105,6 +111,7 @@ export class ConsignesPage implements OnInit {
   protected readonly editingLocked = inject(SolverJobService).editingLocked;
 
   protected readonly columns = [
+    'select',
     'date',
     'bande',
     'motif',
@@ -169,6 +176,10 @@ export class ConsignesPage implements OnInit {
       .filter((ligne) => !ligne.passee)
       .map((ligne) => ligne.date),
   );
+
+  /** Only the days to come are ticked: a past consigne is neither changed nor lifted. */
+  protected readonly selection = new TableSelection<string>(this.datesLevables);
+  protected readonly liftLabel = $localize`:@@consignes.lot.lever:Lever la sélection`;
 
   constructor() {
     const referentiel = this.crud.reload();
@@ -289,14 +300,14 @@ export class ConsignesPage implements OnInit {
   }
 
   /** « Lever » on one row, or « Lever… » on the dates chosen in the dialog. */
-  protected lever(ligne: LigneConsigne | null): void {
+  protected lever(ligne: LigneConsigne | null, dates: string[] = ligne ? [ligne.date] : []): void {
     if (this.editingLocked()) {
       return;
     }
     const ref = this.dialog.open<ConsigneLeveeDialog, ConsigneLeveeData, boolean>(
       ConsigneLeveeDialog,
       {
-        data: { datesLevables: this.datesLevables(), datesInitiales: ligne ? [ligne.date] : [] },
+        data: { datesLevables: this.datesLevables(), datesInitiales: dates },
         width: '40rem',
         maxWidth: '95vw',
         autoFocus: 'first-tabbable',
@@ -311,6 +322,38 @@ export class ConsignesPage implements OnInit {
             title: $localize`:@@consignes.levee.faite:Consigne levée.`,
             variant: 'success',
             timeout: 6000,
+          });
+          void this.afterWrite();
+        }
+      });
+  }
+
+  /** « Modifier la sélection »: the band, the motif or the preset of the days ticked. */
+  protected editSelection(): void {
+    if (this.editingLocked()) {
+      return;
+    }
+    const dates = new Set(this.selection.selectedIds());
+    this.dialog
+      .open<ConsigneLotDialog, ConsigneLotData, boolean>(ConsigneLotDialog, {
+        data: {
+          consignes: this.lignes()
+            .filter((ligne) => dates.has(ligne.date))
+            .map((ligne) => ligne.consigne),
+          prereglages: this.prereglages(),
+        },
+        width: '40rem',
+        maxWidth: '95vw',
+        autoFocus: 'first-tabbable',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((saved) => {
+        if (saved) {
+          this.selection.clear();
+          this.notifications.notify({
+            title: $localize`:@@consignes.lot.fait:Journées modifiées.`,
+            variant: 'success',
           });
           void this.afterWrite();
         }

@@ -74,6 +74,7 @@
     "DemandePreselectionConsigne": "DemandePreselection",
     "PreselectionConsigne": "Preselection",
     "DemandeConsigne": "Demande",
+    "LotConsignes": "BatchChange",
     "ApercuConsigneJour": "ApercuJour",
     "ApercuLeveeConsigne": "ApercuLevee",
     "DemandeVerification": "VerificationRequest",

@@ -5,6 +5,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.consigne.ConsigneService;
 import dev.sylvain.planning.service.consigne.ConsigneService.ApercuJour;
 import dev.sylvain.planning.service.consigne.ConsigneService.ApercuLevee;
+import dev.sylvain.planning.service.consigne.ConsigneService.BatchChange;
 import dev.sylvain.planning.service.consigne.ConsigneService.Demande;
 import dev.sylvain.planning.service.consigne.ConsigneService.EtatConsignes;
 import dev.sylvain.planning.service.consigne.ConsigneService.Preselection;
@@ -81,6 +82,20 @@ public class ConsigneResource {
     @POST
     public List<ApercuJour> poser(Demande demande) {
         return consignes.poser(requiredDemande(demande));
+    }
+
+    /** What changing the consignes of several dates at once would do. Writes nothing. */
+    @POST
+    @Path("/lot/apercu")
+    public List<ApercuJour> previewBatch(BatchChange change) {
+        return consignes.previewBatch(change);
+    }
+
+    /** Changes the band, the motif or the preset of the consignes of several dates, all or none. */
+    @POST
+    @Path("/lot")
+    public List<ApercuJour> changeBatch(BatchChange change) {
+        return consignes.changeBatch(change);
     }
 
     /** The dates to lift. */

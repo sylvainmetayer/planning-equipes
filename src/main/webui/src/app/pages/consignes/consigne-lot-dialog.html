@@ -1,0 +1,65 @@
+<h2 mat-dialog-title i18n="@@consignes.lot.title">Modifier plusieurs journées</h2>
+<mat-dialog-content class="consigne-lot">
+  @if (editingLocked()) {
+    <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
+  }
+  <p class="empty-hint" i18n="@@consignes.lot.hint">{{ jours }}. Un champ laissé vide garde ce que chaque journée porte ; tout est enregistré, ou rien.</p>
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@consignes.form.prereglage">Préréglage</mat-label>
+    <mat-select name="prereglage" [ngModel]="prereglage()" (ngModelChange)="prereglage.set($event); changed()">
+      <mat-option [value]="null" i18n="@@consignes.lot.inchange">Inchangé</mat-option>
+      @for (each of data.prereglages; track each.id) {
+        <mat-option [value]="each.id">{{ each.nom }}</mat-option>
+      }
+    </mat-select>
+    <mat-hint i18n="@@consignes.lot.prereglage.hint">Remplace la bande, le motif, les fenêtres et les repas</mat-hint>
+  </mat-form-field>
+  <div class="consigne-lot-bande">
+    <mat-form-field appearance="outline">
+      <mat-label i18n="@@consignes.form.fermetureDebut">Fermé à partir de</mat-label>
+      <input matInput name="fermetureDebut" type="time" [ngModel]="fermetureDebut()" (ngModelChange)="fermetureDebut.set($event); changed()" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label i18n="@@consignes.form.fermetureFin">Jusqu'à</mat-label>
+      <input matInput name="fermetureFin" type="time" [ngModel]="fermetureFin()" (ngModelChange)="fermetureFin.set($event); changed()" />
+      <mat-hint i18n="@@consignes.form.fermetureFin.hint">Vide : jusqu'à minuit</mat-hint>
+    </mat-form-field>
+  </div>
+  @if (endAlone()) {
+    <p class="locked-hint" role="alert" i18n="@@consignes.lot.finSeule">Une fin sans début ne change pas la bande : saisissez aussi « Fermé à partir de ».</p>
+  }
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@consignes.form.motif">Motif</mat-label>
+    <input matInput name="motif" maxlength="200" [ngModel]="motif()" (ngModelChange)="motif.set($event); changed()" />
+  </mat-form-field>
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (apercu(); as apercu) {
+    <ul class="consigne-apercu-lignes">
+      @for (jour of apercu; track jour.date) {
+        <li>
+          <strong>{{ libelleDate(jour.date) }}</strong> —
+          <ng-container i18n="@@consignes.apercu.sieges">Sièges : {{ jour.siegesAvant }} → {{ jour.siegesApres }} · minutes : {{ jour.minutesAvant }} → {{ jour.minutesApres }}</ng-container>
+          @if (jour.validationRetiree) {
+            <span class="consigne-apercu-alerte">
+              <mat-icon inline>warning</mat-icon>
+              <ng-container i18n="@@consignes.apercu.validationRetiree">La validation de relecture de cette journée sera retirée.</ng-container>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="dialogRef.close(false)" i18n="@@common.cancel">Annuler</button>
+  <button matButton="tonal" type="button" [disabled]="empty() || endAlone() || busy() || editingLocked()" (click)="preview()">
+    <mat-icon>preview</mat-icon>
+    <ng-container i18n="@@consignes.form.apercu">Aperçu</ng-container>
+  </button>
+  <button matButton="filled" type="button" [disabled]="apercu() === null || busy() || editingLocked()" (click)="save()">
+    <mat-icon>save</mat-icon>
+    <ng-container i18n="@@common.save">Enregistrer</ng-container>
+  </button>
+</mat-dialog-actions>

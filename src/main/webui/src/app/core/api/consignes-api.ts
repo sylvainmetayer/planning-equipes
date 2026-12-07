@@ -9,6 +9,7 @@ import {
   ApercuConsigneJour,
   ApercuLeveeConsigne,
   DemandeConsigne,
+  LotConsignes,
   DemandePreselectionConsigne,
   EtatConsignes,
   PreselectionConsigne,
@@ -46,6 +47,16 @@ export class ConsignesApi {
   /** Lays the consigne down on every date of the request — replacing the one a date already carries. */
   poser(demande: DemandeConsigne): Promise<ApercuConsigneJour[]> {
     return this.api.post<ApercuConsigneJour[]>('/api/consignes', demande);
+  }
+
+  /** What changing several consignes at once would do. Writes nothing. */
+  apercuLot(lot: LotConsignes): Promise<ApercuConsigneJour[]> {
+    return this.api.post<ApercuConsigneJour[]>('/api/consignes/lot/apercu', lot);
+  }
+
+  /** Changes the band, the motif or the preset of several consignes, all or none. */
+  modifierLot(lot: LotConsignes): Promise<ApercuConsigneJour[]> {
+    return this.api.post<ApercuConsigneJour[]>('/api/consignes/lot', lot);
   }
 
   /** What lifting would do. Writes nothing. */

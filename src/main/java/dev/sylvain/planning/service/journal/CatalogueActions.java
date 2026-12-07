@@ -637,6 +637,7 @@ public final class CatalogueActions {
         route("NoteSiegeResource#save", NOTE_SIEGE_ENREGISTREE);
         route("NoteSiegeResource#delete", NOTE_SIEGE_SUPPRIMEE);
         route("ConsigneResource#poser", CONSIGNE_POSEE);
+        route("ConsigneResource#changeBatch", CONSIGNE_POSEE);
         route("ConsigneResource#lever", CONSIGNE_LEVEE);
         route("ConsigneResource#createPrereglage", PREREGLAGE_CONSIGNE_ENREGISTRE);
         route("ConsigneResource#updatePrereglage", PREREGLAGE_CONSIGNE_ENREGISTRE);
@@ -953,6 +954,7 @@ public final class CatalogueActions {
         untracked("ConsigneResource#preselection", "lit les stands contre une bande, n'écrit rien");
         untracked("ConsigneResource#apercu", PREVISUALISATION);
         untracked("ConsigneResource#apercuLevee", PREVISUALISATION);
+        untracked("ConsigneResource#previewBatch", PREVISUALISATION);
         untracked("ConstraintResource#diagnose", "relit l'analyse enregistrée, n'écrit rien");
         untracked("ReferenceDataResource#fileScenarioTarget", "lit un fichier pour en annoncer la cible");
         untracked("ReferenceDataResource#validateScenarioFile", "valide un fichier, n'écrit rien");

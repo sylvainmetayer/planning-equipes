@@ -323,3 +323,9 @@ tr.consigne-ligne-passee td {
     width: 100%;
   }
 }
+
+.consigne-lot-bande {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 0.75rem);
+}

@@ -1267,6 +1267,12 @@ service.consigne.ConsigneService$ApercuLevee.date
 service.consigne.ConsigneService$ApercuLevee.joursADeverrouiller
 service.consigne.ConsigneService$ApercuLevee.sousConsigne
 service.consigne.ConsigneService$ApercuLevee.validationRetiree
+service.consigne.ConsigneService$BatchChange.dates
+service.consigne.ConsigneService$BatchChange.fermetureDebut
+service.consigne.ConsigneService$BatchChange.fermetureFin
+service.consigne.ConsigneService$BatchChange.modifieLe
+service.consigne.ConsigneService$BatchChange.motif
+service.consigne.ConsigneService$BatchChange.prereglage
 service.consigne.ConsigneService$Demande.dates
 service.consigne.ConsigneService$Demande.fenetres
 service.consigne.ConsigneService$Demande.fermetureDebut
