@@ -21,7 +21,7 @@
         name="recherche"
         data-page-filter=""
       />
-      <mat-hint i18n="@@aujourdhui.recherche.aide">Nom, prénom ou identifiant : deux lettres suffisent.</mat-hint>
+      <mat-hint i18n="@@aujourdhui.recherche.aide">Nom, prénom, identifiant ou téléphone : deux lettres ou chiffres suffisent.</mat-hint>
     </mat-form-field>
     <p class="visually-hidden" aria-live="polite">{{ trouvesAnnonce() }}</p>
     @if (recherche().trim().length >= 2 && trouves().length === 0) {

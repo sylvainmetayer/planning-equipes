@@ -108,4 +108,21 @@ describe('DesistementsSection', () => {
     );
     expect(racine.textContent).not.toContain('Erreur :');
   });
+
+  it('agrees the excluded days and short timeslots with their count', async () => {
+    withdrawals.mockImplementationOnce(() =>
+      Promise.resolve({ ...RESULTAT, pastDaysExcluded: 1, alreadyShortSlots: 2 }),
+    );
+    const fixture = await monter();
+    const racine = fixture.nativeElement as HTMLElement;
+    await saisir(fixture, '8');
+
+    racine.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await fixture.whenStable();
+
+    expect(racine.textContent).toContain('1 journée déjà passée est hors du calcul.');
+    expect(racine.textContent).toContain(
+      "2 créneaux déjà sous l'effectif minimum ne sont pas comptés.",
+    );
+  });
 });
