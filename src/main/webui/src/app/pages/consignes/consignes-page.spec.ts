@@ -37,12 +37,12 @@ function consigne(date: string): ConsigneEdition {
 
 describe('ConsignesPage — the selection', () => {
   it('ticks the days to come only, and changes or lifts exactly those', async () => {
-    const etat = {
+    const etat: EtatConsignes = {
       aujourdhui: '2027-02-05',
       consignes: [consigne('2027-02-04'), consigne('2027-02-06'), consigne('2027-02-07')],
       prereglages: [],
       indicateurs: [],
-    } as unknown as EtatConsignes;
+    };
     const open = vi.fn(() => ({ afterClosed: () => of(true) }));
     const reload = vi.fn(async () => undefined);
     TestBed.configureTestingModule({

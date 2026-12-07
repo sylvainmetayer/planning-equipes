@@ -1,6 +1,7 @@
 package dev.sylvain.planning.api;
 
 import io.quarkus.smallrye.openapi.OpenApiFilter;
+import java.util.List;
 import java.util.Map;
 import org.eclipse.microprofile.openapi.OASFactory;
 import org.eclipse.microprofile.openapi.OASFilter;
@@ -25,8 +26,9 @@ import org.eclipse.microprofile.openapi.models.PathItem;
 @OpenApiFilter(OpenApiFilter.RunStage.BUILD)
 public class RefusalsDeclared implements OASFilter {
 
-    private static final Map<String, String> REFUSALS =
-            Map.of("400", "Bad Request", "404", "Not Found", "409", "Conflict");
+    /** In this order on the wire: the committed contract is compared byte for byte. */
+    private static final List<Map.Entry<String, String>> REFUSALS =
+            List.of(Map.entry("400", "Bad Request"), Map.entry("404", "Not Found"), Map.entry("409", "Conflict"));
 
     @Override
     public void filterOpenAPI(OpenAPI openAPI) {
@@ -41,14 +43,15 @@ public class RefusalsDeclared implements OASFilter {
                 if (operation.getResponses() == null) {
                     operation.setResponses(OASFactory.createAPIResponses());
                 }
-                REFUSALS.forEach((status, description) -> {
-                    if (!operation.getResponses().hasAPIResponse(status)) {
+                for (Map.Entry<String, String> refusal : REFUSALS) {
+                    if (!operation.getResponses().hasAPIResponse(refusal.getKey())) {
                         operation
                                 .getResponses()
                                 .addAPIResponse(
-                                        status, OASFactory.createAPIResponse().description(description));
+                                        refusal.getKey(),
+                                        OASFactory.createAPIResponse().description(refusal.getValue()));
                     }
-                });
+                }
             }
         }
     }
