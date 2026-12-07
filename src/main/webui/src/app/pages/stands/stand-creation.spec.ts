@@ -123,6 +123,13 @@ describe('the guided creation draft', () => {
     ).toBe(true);
   });
 
+  it('does not count what « add another » carried over from the previous stand', () => {
+    const carried = { ...EMPTY_CREATION_DRAFT, typologies: ['STRAT'], effectifMax: 4 };
+
+    expect(isCreationModified(carried, carried)).toBe(false);
+    expect(isCreationModified({ ...carried, nom: 'Dixit' }, carried)).toBe(true);
+  });
+
   it('takes back its own shape only', () => {
     expect(readCreationDraft(EMPTY_CREATION_DRAFT)).toEqual(EMPTY_CREATION_DRAFT);
     expect(readCreationDraft({ ...EMPTY_CREATION_DRAFT, windows: [{ key: 1 }] })).toBeNull();
