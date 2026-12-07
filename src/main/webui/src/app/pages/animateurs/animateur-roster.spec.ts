@@ -77,6 +77,19 @@ describe('animateur roster', () => {
     expect(rosterOrder(roster, view, context).map((each) => each.id)).toEqual(['a3', 'a1']);
   });
 
+  it('keeps who is available on a day, on top of the other filters, and carries the day in the URL', () => {
+    const roster = [
+      person('a1', 'Zoé', { competences: { JEU: 'AUTONOME' }, joursIndisponibles: ['2027-08-09'] }),
+      person('a2', 'Alice', { joursIndisponibles: [] }),
+      person('a3', 'Bruno', { competences: { JEU: 'REFERENT' }, joursIndisponibles: [] }),
+    ];
+    const view = readRosterView(convertToParamMap({ dispo: '2027-08-09', typologie: 'JEU' }));
+
+    expect(rosterOrder(roster, view, context).map((each) => each.id)).toEqual(['a3']);
+    expect(rosterLinkParams(view)).toEqual({ dispo: '2027-08-09', typologie: 'JEU' });
+    expect(readRosterView(convertToParamMap({ dispo: 'lundi' })).dispo).toBe('');
+  });
+
   it('reads a read-only session, which has no birth date, by the derived minor: filter and age sort', () => {
     const roster = [
       person('a1', 'Adulte', { dateNaissance: null, mineur: false }),
