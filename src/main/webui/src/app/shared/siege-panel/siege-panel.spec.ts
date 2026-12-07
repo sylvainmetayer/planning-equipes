@@ -172,7 +172,7 @@ describe('SeatPanel', () => {
           categorie: 'Qualité',
           description: null,
           matchCount: 1,
-          details: [],
+          details: ['Tir, jeudi 16 juillet, 09:00-12:00, tenu par Alice Martin (a1)'],
         },
       ],
       contraintesRespectees: [],
@@ -267,6 +267,9 @@ describe('SeatPanel', () => {
     await vi.waitFor(() => expect(root.textContent).toContain('Charge équilibrée'));
 
     expect(root.textContent).not.toContain('equilibrerCharge');
+    // The line names the person, without the id the server writes after the name.
+    expect(root.textContent).toContain('tenu par Alice Martin');
+    expect(root.textContent).not.toContain('(a1)');
     expect(postesApi.explanation).toHaveBeenCalledTimes(1);
     // The persisted plan read under the edition's rules, never the copy on screen.
     expect(postesApi.explanation).toHaveBeenCalledWith('P1');
