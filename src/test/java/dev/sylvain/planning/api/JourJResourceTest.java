@@ -137,10 +137,11 @@ class JourJResourceTest {
 
         JsonPath marquee = markAbsent(absent, "Pas au point de rendez-vous", ENTRE_LES_DEUX, 200);
 
-        // The day off is the whole day (ADR 0117): both timeslots are listed, only the afternoon seats are freed.
+        // The day off is the whole day (ADR 0117), but the answer lists what it covers from here: the afternoon.
         assertThat(marquee.getList("entrees.heureDebut", String.class))
-                .hasSize(2)
-                .anyMatch(heure -> heure.startsWith("14:00"));
+                .singleElement()
+                .asString()
+                .startsWith("14:00");
         // The morning seats keep the person that really held them.
         Map<String, String> apres = persistedOccupants();
         for (String poste : postesDuMatin) {
@@ -478,9 +479,9 @@ class JourJResourceTest {
         assertThat(etat.getList("creneauxRestants")).hasSize(3);
     }
 
-    /** It is still the journée's own timeslot, so an absence marked at 01:00 lists it with the rest of the day. */
+    /** It is still the journée's own timeslot, so an absence marked at 01:00 lists it, and it alone. */
     @Test
-    void anAbsenceAtOneInTheMorningListsTheRunningNightShiftWithTheWholeDay() {
+    void anAbsenceAtOneInTheMorningListsTheRunningNightShift() {
         solveScenarioWithNightShift();
 
         JsonPath marquee = given().header("X-Edition-Id", "E1")
@@ -493,9 +494,7 @@ class JourJResourceTest {
                 .extract()
                 .jsonPath();
 
-        assertThat(marquee.getList("entrees.creneauId", Integer.class))
-                .hasSize(3)
-                .contains(CRENEAU_NUIT);
+        assertThat(marquee.getList("entrees.creneauId", Integer.class)).containsExactly(CRENEAU_NUIT);
     }
 
     /** On the evening it opens, it is the last timeslot still ahead. */

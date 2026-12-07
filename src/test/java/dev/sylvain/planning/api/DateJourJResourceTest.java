@@ -367,10 +367,12 @@ class DateJourJResourceTest {
                 .extract()
                 .jsonPath();
 
-        // The day off is the whole day (ADR 0117): both timeslots of the frozen day are listed,
-        // the one still ahead being the one whose seat is freed.
-        assertThat(marquee.getList("entrees.creneauId", Integer.class)).hasSize(2);
-        assertThat(marquee.getList("entrees.heureDebut", String.class)).anyMatch(heure -> heure.startsWith("14:00"));
+        // The day off is the whole day (ADR 0117), but only the timeslot still ahead is listed:
+        // the one whose seat is freed.
+        assertThat(marquee.getList("entrees.heureDebut", String.class))
+                .singleElement()
+                .asString()
+                .startsWith("14:00");
     }
 
     /**
