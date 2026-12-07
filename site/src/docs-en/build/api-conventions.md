@@ -71,6 +71,7 @@ Three consequences for a client:
 - **the status is not enough for a `409`**. You must read `code` (`MODIFICATION_CONCURRENTE` calls for "reload or overwrite", `REFERENTIEL_FIGE` calls for "change the phase or unblock the structure"), and, for a refusal to start a solve, the shape of the body ([the solve](api-calcul.md#un-seul-calcul-à-la-fois));
 - **the variant is chosen by where the identifier came from**: a path segment that designates nothing is a `404`, a body field that designates nothing is a `400`;
 - **a write that a running solve would undo is refused with `409`** with the job at issue in the body, by the service itself: a REST route and an MCP tool meet the same refusal.
+- **the contract declares `400`, `404` and `409` on every operation**, through a build filter ([`RefusalsDeclared`](repo:src/main/java/dev/sylvain/planning/api/RefusalsDeclared.java)): none of these refusals belongs to one family of routes, and a generated client never meets a status it was not told about. A method a known path does not serve answers `405` with the `Allow` header.
 
 Almost the whole API requires a session; an unauthenticated call answers **`401`, never an HTML redirect**. The scope depends on the session's role:
 
