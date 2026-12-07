@@ -85,6 +85,7 @@ import {
   seatLocks,
   scoreEffect,
   suggestionPreview,
+  withoutAnimateurIds,
 } from './seat';
 
 /** What the panel says once a gesture went through, until another seat is opened. */
@@ -380,6 +381,14 @@ export class SeatPanel {
 
   protected levelText(impact: ContrainteImpact): string {
     return levelLabel(impact.niveau);
+  }
+
+  private readonly animateurIds = computed(
+    () => new Set((this.planning()?.animateurs ?? []).map((animateur) => animateur.id)),
+  );
+
+  protected detailText(detail: string): string {
+    return withoutAnimateurIds(detail, this.animateurIds());
   }
 
   protected name(animateurId: string): string {

@@ -339,3 +339,13 @@ export function movePreview(
     raised: [],
   };
 }
+
+/**
+ * A breach line without the ids the server writes after a name
+ * (« Manon Menard (A1604) »): the panel names people, the id is for the MCP
+ * anonymisation. Only a known animateur's id is dropped, so a stand's or a
+ * reason's own parenthesis stays.
+ */
+export function withoutAnimateurIds(text: string, ids: ReadonlySet<string>): string {
+  return text.replace(/ \(([^()\s]+)\)/g, (match, id: string) => (ids.has(id) ? '' : match));
+}

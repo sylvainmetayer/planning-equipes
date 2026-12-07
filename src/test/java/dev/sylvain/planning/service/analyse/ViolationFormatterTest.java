@@ -48,6 +48,7 @@ class ViolationFormatterTest {
         assertThat(reference.animateurId()).isEqualTo("A1");
         assertThat(reference.standId()).isEqualTo("STAND-1");
         assertThat(reference.creneauId()).isEqualTo(1L);
+        assertThat(reference.texte()).isEqualTo("Tir, jeudi 16 juillet, 09:00-12:00, tenu par Prénom A1 Nom (A1)");
     }
 
     /**

@@ -30,6 +30,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 public final class ViolationFormatter {
 
+    private static final java.time.format.DateTimeFormatter JOUR =
+            java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.FRENCH);
+
     private ViolationFormatter() {}
 
     /**
@@ -163,24 +166,30 @@ public final class ViolationFormatter {
         return animateur.nomWithId();
     }
 
+    /**
+     * A seat as a phrase: its stand, its timeslot, who holds it. The holder
+     * keeps the {@link #animateurLabel} shape, id included: it is what the MCP
+     * anonymisation recognises, a screen that does not want the id hides it.
+     */
     private static String posteLabel(PosteAffectation poste) {
-        StringBuilder label = new StringBuilder();
+        List<String> parts = new java.util.ArrayList<>();
         if (poste.getStand() != null) {
-            label.append(poste.getStand().getNom()).append(" — ");
+            parts.add(poste.getStand().getNom());
         }
         if (poste.getCreneau() != null) {
-            label.append(creneauLabel(poste.getCreneau()));
+            parts.add(creneauLabel(poste.getCreneau()));
         }
         if (poste.getAnimateur() != null) {
-            label.append(" (").append(animateurLabel(poste.getAnimateur())).append(")");
+            parts.add("tenu par " + animateurLabel(poste.getAnimateur()));
         }
-        return label.toString();
+        return String.join(", ", parts);
     }
 
+    /** « jeudi 16 juillet, 12:30-15:30 »: the day as the screens write it, no year — an edition holds in one. */
     private static String creneauLabel(Creneau creneau) {
-        String date = creneau.getDate() == null ? "" : creneau.getDate().toString();
+        String date = creneau.getDate() == null ? "" : creneau.getDate().format(JOUR);
         String heures = (creneau.getHeureDebut() == null ? "" : creneau.getHeureDebut()) + "-"
                 + (creneau.getHeureFin() == null ? "" : creneau.getHeureFin());
-        return (date.isEmpty() ? heures : date + " " + heures).trim();
+        return date.isEmpty() ? heures : date + ", " + heures;
     }
 }

@@ -18,6 +18,7 @@ import {
   scoreEffect,
   seatLocks,
   suggestionPreview,
+  withoutAnimateurIds,
 } from './seat';
 
 const stand = (id: string): Stand => ({ id, nom: id }) as Stand;
@@ -257,5 +258,16 @@ describe('a simulated change', () => {
     );
     expect(broken.title).toContain('restera vide');
     expect(broken.breaks).toEqual(['repos quotidien']);
+  });
+});
+
+describe('withoutAnimateurIds', () => {
+  it('drops the id of a known animateur and keeps any other parenthesis', () => {
+    const line = 'Coin (extérieur), jeudi 16 juillet, 10:00-12:00, tenu par Manon Menard (A1604)';
+
+    expect(withoutAnimateurIds(line, new Set(['A1604']))).toBe(
+      'Coin (extérieur), jeudi 16 juillet, 10:00-12:00, tenu par Manon Menard',
+    );
+    expect(withoutAnimateurIds(line, new Set())).toBe(line);
   });
 });

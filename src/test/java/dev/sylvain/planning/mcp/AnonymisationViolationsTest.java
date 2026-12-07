@@ -40,9 +40,9 @@ class AnonymisationViolationsTest {
     @Test
     void anonymisesTheAnimateurOfASeatLine() {
         String ligne = withAnimateurs(animateur("A7", "Jean-Pierre", "Le Goff"))
-                .anonymiser("Stand tir à l'arc — 2026-07-16 12:30-15:30 (Jean-Pierre Le Goff (A7))");
+                .anonymiser("Stand tir à l'arc, jeudi 16 juillet, 12:30-15:30, tenu par Jean-Pierre Le Goff (A7)");
 
-        assertThat(ligne).isEqualTo("Stand tir à l'arc — 2026-07-16 12:30-15:30 (animateur A7)");
+        assertThat(ligne).isEqualTo("Stand tir à l'arc, jeudi 16 juillet, 12:30-15:30, tenu par animateur A7");
     }
 
     @Test
@@ -73,8 +73,8 @@ class AnonymisationViolationsTest {
     /** A line outlives its subject: the stored analysis may name an animateur deleted since. */
     @Test
     void anonymisesADeletedAnimateurWithASingleName() {
-        assertThat(SANS_REFERENTIEL.anonymiser("Coin jeux — 2026-07-16 10:00-12:00 (Marie (A1))"))
-                .isEqualTo("Coin jeux — 2026-07-16 10:00-12:00 (animateur A1)");
+        assertThat(SANS_REFERENTIEL.anonymiser("Coin jeux, jeudi 16 juillet, 10:00-12:00, tenu par Marie (A1)"))
+                .isEqualTo("Coin jeux, jeudi 16 juillet, 10:00-12:00, animateur A1");
         assertThat(SANS_REFERENTIEL.anonymiser("Jean D. (A2) dépasse 8 h")).isEqualTo("animateur A2 dépasse 8 h");
     }
 
@@ -85,8 +85,8 @@ class AnonymisationViolationsTest {
         stand.setNom("Coin (extérieur)");
         AnonymisationViolations anonymisation = AnonymisationViolations.of(List.of(), List.of(), List.of(stand));
 
-        assertThat(anonymisation.anonymiser("Coin (extérieur) — 2026-07-16 10:00-12:00"))
-                .isEqualTo("Coin (extérieur) — 2026-07-16 10:00-12:00");
+        assertThat(anonymisation.anonymiser("Coin (extérieur), jeudi 16 juillet, 10:00-12:00"))
+                .isEqualTo("Coin (extérieur), jeudi 16 juillet, 10:00-12:00");
     }
 
     /** The reason is free text: « Marie garde ses enfants » is exactly what must not travel. */
@@ -97,8 +97,8 @@ class AnonymisationViolationsTest {
         AnonymisationViolations anonymisation = AnonymisationViolations.of(List.of(), List.of(contrainte), List.of());
 
         assertThat(anonymisation.anonymiser(
-                        "INCOMPATIBILITE AH1 (Marie garde ses enfants (mercredi)) — 2026-07-16 10:00-12:00"))
-                .isEqualTo("INCOMPATIBILITE AH1 — 2026-07-16 10:00-12:00");
+                        "INCOMPATIBILITE AH1 (Marie garde ses enfants (mercredi)) — jeudi 16 juillet, 10:00-12:00"))
+                .isEqualTo("INCOMPATIBILITE AH1 — jeudi 16 juillet, 10:00-12:00");
     }
 
     @Test
@@ -109,8 +109,8 @@ class AnonymisationViolationsTest {
 
     @Test
     void leavesLinesWithoutANameUntouched() {
-        assertThat(SANS_REFERENTIEL.anonymiser("Stand tir à l'arc — 2026-07-16 12:30-15:30"))
-                .isEqualTo("Stand tir à l'arc — 2026-07-16 12:30-15:30");
+        assertThat(SANS_REFERENTIEL.anonymiser("Stand tir à l'arc, jeudi 16 juillet, 12:30-15:30"))
+                .isEqualTo("Stand tir à l'arc, jeudi 16 juillet, 12:30-15:30");
     }
 
     @Test
