@@ -39,19 +39,20 @@ public class RefusalsDeclared implements OASFilter {
             if (item.getOperations() == null) {
                 continue;
             }
-            for (Operation operation : item.getOperations().values()) {
-                if (operation.getResponses() == null) {
-                    operation.setResponses(OASFactory.createAPIResponses());
-                }
-                for (Map.Entry<String, String> refusal : REFUSALS) {
-                    if (!operation.getResponses().hasAPIResponse(refusal.getKey())) {
-                        operation
-                                .getResponses()
-                                .addAPIResponse(
-                                        refusal.getKey(),
-                                        OASFactory.createAPIResponse().description(refusal.getValue()));
-                    }
-                }
+            item.getOperations().values().forEach(RefusalsDeclared::declare);
+        }
+    }
+
+    private static void declare(Operation operation) {
+        if (operation.getResponses() == null) {
+            operation.setResponses(OASFactory.createAPIResponses());
+        }
+        for (Map.Entry<String, String> refusal : REFUSALS) {
+            if (!operation.getResponses().hasAPIResponse(refusal.getKey())) {
+                operation
+                        .getResponses()
+                        .addAPIResponse(
+                                refusal.getKey(), OASFactory.createAPIResponse().description(refusal.getValue()));
             }
         }
     }
