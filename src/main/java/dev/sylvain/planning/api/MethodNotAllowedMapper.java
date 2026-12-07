@@ -17,6 +17,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,23 +32,21 @@ public class MethodNotAllowedMapper implements ExceptionMapper<NotAllowedExcepti
 
     private static final Pattern PARAMETER = Pattern.compile("\\{\\s*\\w+\\s*(?::\\s*((?:[^{}]|\\{[^{}]*})+))?}");
 
-    private record Route(Pattern path, String verb) {}
-
     @Inject
     BeanManager beans;
 
     @Context
     UriInfo uriInfo;
 
-    private volatile List<Route> routes;
+    private volatile List<Map.Entry<Pattern, String>> routes;
 
     @Override
     public Response toResponse(NotAllowedException exception) {
         String path = normalise(uriInfo.getPath());
         TreeSet<String> verbs = new TreeSet<>();
-        for (Route route : routes()) {
-            if (route.path().matcher(path).matches()) {
-                verbs.add(route.verb());
+        for (Map.Entry<Pattern, String> route : routes()) {
+            if (route.getKey().matcher(path).matches()) {
+                verbs.add(route.getValue());
             }
         }
         Response.ResponseBuilder response = Response.status(Response.Status.METHOD_NOT_ALLOWED);
@@ -57,8 +56,8 @@ public class MethodNotAllowedMapper implements ExceptionMapper<NotAllowedExcepti
     }
 
     /** Every route of the application, read once from its resource classes. */
-    private List<Route> routes() {
-        List<Route> known = routes;
+    private List<Map.Entry<Pattern, String>> routes() {
+        List<Map.Entry<Pattern, String>> known = routes;
         if (known == null) {
             known = new ArrayList<>();
             for (Bean<?> bean : beans.getBeans(Object.class, Any.Literal.INSTANCE)) {
@@ -72,7 +71,7 @@ public class MethodNotAllowedMapper implements ExceptionMapper<NotAllowedExcepti
                     for (Annotation annotation : method.getAnnotations()) {
                         HttpMethod verb = annotation.annotationType().getAnnotation(HttpMethod.class);
                         if (verb != null) {
-                            known.add(new Route(pattern, verb.value()));
+                            known.add(Map.entry(pattern, verb.value()));
                         }
                     }
                 }
