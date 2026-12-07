@@ -38,7 +38,7 @@ public class MethodNotAllowedMapper implements ExceptionMapper<NotAllowedExcepti
     @Context
     UriInfo uriInfo;
 
-    private volatile List<Map.Entry<Pattern, String>> routes;
+    private List<Map.Entry<Pattern, String>> routes;
 
     @Override
     public Response toResponse(NotAllowedException exception) {
@@ -56,29 +56,31 @@ public class MethodNotAllowedMapper implements ExceptionMapper<NotAllowedExcepti
     }
 
     /** Every route of the application, read once from its resource classes. */
-    private List<Map.Entry<Pattern, String>> routes() {
-        List<Map.Entry<Pattern, String>> known = routes;
-        if (known == null) {
-            known = new ArrayList<>();
+    private synchronized List<Map.Entry<Pattern, String>> routes() {
+        if (routes == null) {
+            List<Map.Entry<Pattern, String>> known = new ArrayList<>();
             for (Bean<?> bean : beans.getBeans(Object.class, Any.Literal.INSTANCE)) {
                 Path root = bean.getBeanClass().getAnnotation(Path.class);
-                if (root == null) {
-                    continue;
-                }
-                for (Method method : bean.getBeanClass().getMethods()) {
-                    Path sub = method.getAnnotation(Path.class);
-                    Pattern pattern = pattern(root.value() + "/" + (sub == null ? "" : sub.value()));
-                    for (Annotation annotation : method.getAnnotations()) {
-                        HttpMethod verb = annotation.annotationType().getAnnotation(HttpMethod.class);
-                        if (verb != null) {
-                            known.add(Map.entry(pattern, verb.value()));
-                        }
+                if (root != null) {
+                    for (Method method : bean.getBeanClass().getMethods()) {
+                        addRoutes(known, root, method);
                     }
                 }
             }
             routes = known;
         }
-        return known;
+        return routes;
+    }
+
+    private static void addRoutes(List<Map.Entry<Pattern, String>> known, Path root, Method method) {
+        Path sub = method.getAnnotation(Path.class);
+        Pattern pattern = pattern(root.value() + "/" + (sub == null ? "" : sub.value()));
+        for (Annotation annotation : method.getAnnotations()) {
+            HttpMethod verb = annotation.annotationType().getAnnotation(HttpMethod.class);
+            if (verb != null) {
+                known.add(Map.entry(pattern, verb.value()));
+            }
+        }
     }
 
     /** A JAX-RS template as a regex: {@code {id}} is one segment, {@code {id: …}} its own expression. */

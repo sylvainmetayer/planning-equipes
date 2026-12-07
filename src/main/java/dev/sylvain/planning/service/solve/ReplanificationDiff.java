@@ -132,7 +132,6 @@ public final class ReplanificationDiff {
         return jours;
     }
 
-    /** The seats of one plan, grouped by the stand × timeslot cell they fill. */
     /**
      * Those of {@code ids} who no longer hold exactly the stand × timeslot
      * cells the persisted plan gave them, sorted: the people who confirmed and
@@ -157,6 +156,7 @@ public final class ReplanificationDiff {
         return cells;
     }
 
+    /** The seats of one plan, grouped by the stand × timeslot cell they fill. */
     private static Map<String, List<PosteAffectation>> seatsByStandAndCreneau(PlanningEvenement solved) {
         Map<String, List<PosteAffectation>> parCle = new LinkedHashMap<>();
         if (solved == null || solved.getPostes() == null) {
