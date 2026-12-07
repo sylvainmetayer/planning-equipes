@@ -50,10 +50,10 @@
     <p class="empty-hint">
       <ng-container i18n="@@desistements.graine.rappel">Graine {{ r.seed }}.</ng-container>
       @if (r.pastDaysExcluded > 0) {
-        <ng-container i18n="@@desistements.joursPasses"> {{ r.pastDaysExcluded }} journées déjà passées sont hors du calcul.</ng-container>
+        &ngsp;<ng-container i18n="@@desistements.joursPasses">{r.pastDaysExcluded, plural, =1 {1 journée déjà passée est hors du calcul.} other {{{ r.pastDaysExcluded }} journées déjà passées sont hors du calcul.}}</ng-container>
       }
       @if (r.alreadyShortSlots > 0) {
-        <ng-container i18n="@@desistements.dejaSousEffectif"> {{ r.alreadyShortSlots }} créneaux déjà sous l'effectif minimum ne sont pas comptés.</ng-container>
+        &ngsp;<ng-container i18n="@@desistements.dejaSousEffectif">{r.alreadyShortSlots, plural, =1 {1 créneau déjà sous l'effectif minimum n'est pas compté.} other {{{ r.alreadyShortSlots }} créneaux déjà sous l'effectif minimum ne sont pas comptés.}}</ng-container>
       }
     </p>
 
