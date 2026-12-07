@@ -94,11 +94,20 @@
         <mat-icon>supervisor_account</mat-icon>
         <span i18n="@@animateurs.chip.managers">Managers</span>
       </button>
+      <button mat-menu-item type="button" [matMenuTriggerFor]="menuDispo" [disabled]="eventDays().length === 0">
+        <mat-icon>event_available</mat-icon>
+        <span i18n="@@animateurs.filtrer.dispo">Disponible le…</span>
+      </button>
       @if (!lectureSeule()) {
         <button mat-menu-item type="button" (click)="withoutPhone.set(true)">
           <mat-icon>phone_disabled</mat-icon>
           <span i18n="@@animateurs.chip.sansTelephone">Sans téléphone</span>
         </button>
+      }
+    </mat-menu>
+    <mat-menu #menuDispo="matMenu">
+      @for (day of eventDays(); track day.date) {
+        <button mat-menu-item type="button" (click)="dispo.set(day.date)">{{ day.label }}</button>
       }
     </mat-menu>
     <mat-menu #menuTypologies="matMenu">
@@ -124,6 +133,9 @@
   </mat-card-actions>
   <mat-card-content class="table-wrapper grille-defilement">
     <app-filter-chips [chips]="chips()" (remove)="removeChip($event)" (clear)="clearChips()" />
+    @if (chips().length > 1) {
+      <p class="empty-hint" i18n="@@animateurs.filtres.cumul">Les filtres se cumulent : une ligne reste si elle les vérifie tous.</p>
+    }
     @if (selection.hasSelection()) {
       <app-bulk-actions-bar [count]="selection.count()" [disabled]="editingLocked()"
                             [filtre]="!!filtre() || accuses() !== 'tous'" [reminder]="true" [reminderDisabled]="editionInactive()" reminderDescribedBy="animateurs-edition-inactive"

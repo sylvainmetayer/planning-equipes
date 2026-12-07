@@ -36,6 +36,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnimateursApi } from '../../core/api/animateurs-api';
 import { intlLocale } from '../../core/locale';
+import { longDayLabel } from '../../core/date-utils';
 import {
   Animateur,
   ConfirmationView,
@@ -252,6 +253,14 @@ export class AnimateursPage implements OnInit {
   protected readonly managers = signal(false);
   /** `?telephone=aucun`: only the fiches with no phone number. */
   protected readonly withoutPhone = signal(false);
+  /** `?dispo=<date>`: only the people whose fiche does not list that day as a day off. */
+  protected readonly dispo = signal('');
+  /** The days a timeslot falls on: the only ones « available on » can be asked about. */
+  protected readonly eventDays = computed(() =>
+    [...new Set(this.store.creneaux().map((creneau) => creneau.date))]
+      .sort()
+      .map((date) => ({ date, label: longDayLabel(date) })),
+  );
   /** A lecteur reads no phone number (the server masks it), so « Sans téléphone » would name everybody. */
   protected readonly lectureSeule = inject(SessionStore).lectureSeule;
 
@@ -292,6 +301,12 @@ export class AnimateursPage implements OnInit {
       chips.push({
         key: 'telephone',
         label: $localize`:@@animateurs.chip.sansTelephone:Sans téléphone`,
+      });
+    }
+    if (this.dispo()) {
+      chips.push({
+        key: 'dispo',
+        label: $localize`:@@animateurs.chip.dispo:Disponible le ${longDayLabel(this.dispo())}:jour:`,
       });
     }
     if (this.accuses() === 'jamais') {
@@ -341,6 +356,7 @@ export class AnimateursPage implements OnInit {
     mineurs: this.mineurs(),
     managers: this.managers(),
     withoutPhone: this.withoutPhone(),
+    dispo: this.dispo(),
   }));
   /** The query params a link to a fiche carries, so its « précédent / suivant » walks this very list. */
   protected readonly ficheParams = computed(() => rosterLinkParams(this.view()));
@@ -516,6 +532,7 @@ export class AnimateursPage implements OnInit {
     this.mineurs.set(view.mineurs);
     this.managers.set(view.managers);
     this.withoutPhone.set(view.withoutPhone);
+    this.dispo.set(view.dispo);
     this.importedIds.set(
       readImportedIds(this.route.snapshot.queryParamMap.get(IMPORTED_IDS_PARAM)),
     );
@@ -731,6 +748,9 @@ export class AnimateursPage implements OnInit {
       case 'telephone':
         this.withoutPhone.set(false);
         break;
+      case 'dispo':
+        this.dispo.set('');
+        break;
       case 'ids':
         this.importedIds.set(null);
         break;
@@ -752,6 +772,7 @@ export class AnimateursPage implements OnInit {
     this.mineurs.set(false);
     this.managers.set(false);
     this.withoutPhone.set(false);
+    this.dispo.set('');
     this.accuses.set('tous');
     this.silenceJours.set(SILENCE_JOURS_DEFAUT);
     this.neverReminded.set(false);

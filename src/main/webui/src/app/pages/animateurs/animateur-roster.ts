@@ -45,6 +45,8 @@ export interface RosterView {
   managers: boolean;
   /** Only the fiches with no phone number (`?telephone=aucun`). */
   withoutPhone: boolean;
+  /** A date (`?dispo=2027-08-09`): only the animateurs whose fiche does not list it as a day off. */
+  dispo: string;
 }
 
 /** The whole referential, in the order the store holds it. */
@@ -59,6 +61,7 @@ export const WHOLE_ROSTER: RosterView = {
   mineurs: false,
   managers: false,
   withoutPhone: false,
+  dispo: '',
 };
 
 /** Reads the list's view from its query params; anything unreadable is the default. */
@@ -79,6 +82,7 @@ export function readRosterView(params: ParamMap): RosterView {
     mineurs: params.get('mineurs') === '1',
     managers: params.get('manager') === '1',
     withoutPhone: params.get('telephone') === 'aucun',
+    dispo: /^\d{4}-\d{2}-\d{2}$/.test(params.get('dispo') ?? '') ? params.get('dispo')! : '',
   };
 }
 
@@ -96,6 +100,7 @@ export function rosterViewParams(view: RosterView): Params {
     mineurs: view.mineurs ? '1' : null,
     manager: view.managers ? '1' : null,
     telephone: view.withoutPhone ? 'aucun' : null,
+    dispo: optionalParam(view.dispo),
   };
 }
 
@@ -176,6 +181,7 @@ export function filterRoster(
       (!view.mineurs || majorite(animateur, context.firstDay) === 'mineur') &&
       (!view.managers || animateur.manager) &&
       (!view.withoutPhone || !animateur.telephone?.trim()) &&
+      (view.dispo === '' || !(animateur.joursIndisponibles ?? []).includes(view.dispo)) &&
       correspondAuFiltre(view.filtre, [
         animateur.id,
         animateur.prenom,

@@ -23,7 +23,7 @@ For a team already in a spreadsheet, the CSV import saves typing: [Import and ex
 
 ## Read the staff list
 
-The list shows age and regime, skills as chips, unavailabilities and, once a schedule is solved, each person's seats. It can be filtered on minors, managers, a skill or a wish, each filter shown as a chip; two filters serve the chasers (never confirmed, silent for N days: [Publish the schedule](publier-planning.md#relancer-ceux-qui-nont-pas-confirmé)).
+The list shows age and regime, skills as chips, unavailabilities and, once a schedule is solved, each person's seats. It can be filtered on minors, managers, a skill, a wish or availability on a day of the event, each filter shown as a chip and the filters adding up; two filters serve the chasers (never confirmed, silent for N days: [Publish the schedule](publier-planning.md#relancer-ceux-qui-nont-pas-confirmé)).
 
 ## Enter all ratings at once: the skills grid
 

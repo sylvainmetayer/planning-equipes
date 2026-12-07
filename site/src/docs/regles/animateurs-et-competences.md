@@ -20,7 +20,7 @@ Pour une équipe déjà dans un tableur, l'import CSV évite la saisie : [Import
 
 ## Lire la liste des animateurs
 
-La liste montre l'âge et le régime, les compétences en pastilles, les indisponibilités et, une fois un planning calculé, les sièges de chacun. Elle se filtre sur les mineurs, les managers, une compétence ou un souhait, chaque filtre s'affichant en puce ; deux filtres servent à la relance (jamais confirmés, silencieux depuis N jours : [Publier le planning](publier-planning.md#relancer-ceux-qui-nont-pas-confirmé)).
+La liste montre l'âge et le régime, les compétences en pastilles, les indisponibilités et, une fois un planning calculé, les sièges de chacun. Elle se filtre sur les mineurs, les managers, une compétence, un souhait ou la disponibilité un jour de l'événement, chaque filtre s'affichant en puce et les filtres se cumulant ; deux filtres servent à la relance (jamais confirmés, silencieux depuis N jours : [Publier le planning](publier-planning.md#relancer-ceux-qui-nont-pas-confirmé)).
 
 ## Saisir toutes les appréciations d'un coup : la grille des compétences
 

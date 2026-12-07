@@ -328,6 +328,31 @@ describe('AnimateursPage query-param sync', () => {
     });
   });
 
+  describe('the availability filter', () => {
+    it('keeps who is free on the day named, as a chip, and offers the days carrying a timeslot', async () => {
+      const { fixture, page, replaceState } = setUp({ dispo: '2027-08-09' });
+      const store = TestBed.inject(ReferenceDataStore);
+      seedStore(store, 'creneaux', [
+        { id: 1, jour: 1, date: '2027-08-09', heureDebut: '10:00', heureFin: '12:00' },
+      ]);
+      seedStore(store, 'animateurs', [
+        { ...animateur('alice', 'Alice', 'Martin'), joursIndisponibles: ['2027-08-09'] },
+        animateur('bob', 'Bob', 'Durand'),
+      ]);
+      await fixture.whenStable();
+
+      expect(page['animateursFiltres']().map((each) => each.id)).toEqual(['bob']);
+      expect(page['eventDays']().map((day) => day.date)).toEqual(['2027-08-09']);
+      expect(page['chips']().map((chip) => chip.key)).toEqual(['dispo']);
+
+      page['removeChip']('dispo');
+      await fixture.whenStable();
+
+      expect(page['animateursFiltres']().map((each) => each.id)).toEqual(['alice', 'bob']);
+      expect(replaceState).toHaveBeenLastCalledWith('/animateurs');
+    });
+  });
+
   /**
    * `?edit=<id>`: a link from a problem or a warning opens the fiche it names,
    * once the référentiel is in. Obeyed once — the param leaves the URL, so a
