@@ -101,7 +101,7 @@
                   @if (impact.details.length > 0) {
                     <ul>
                       @for (detail of impact.details; track detail) {
-                        <li>{{ detail }}</li>
+                        <li>{{ detailText(detail) }}</li>
                       }
                     </ul>
                   }
