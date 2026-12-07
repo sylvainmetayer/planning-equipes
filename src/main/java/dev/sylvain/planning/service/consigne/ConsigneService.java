@@ -486,7 +486,95 @@ public class ConsigneService {
      * line per date. Also validates the whole request before any write.
      */
     public List<ApercuJour> apercu(Demande demande) {
-        List<ConsigneEdition> consignes = demande.versConsignes();
+        return preview(demande.versConsignes());
+    }
+
+    /**
+     * A change to several consignes at once (the selection of the Consignes
+     * screen): a field left {@code null} keeps what each date carries, which is
+     * what lets one request leave five different consignes five different
+     * consignes. {@code fermetureDebut} decides for the whole band —
+     * {@code fermetureFin} alone is not a change, a {@code null} end being an
+     * open one. A preset brings its band, motif, windows and meals; a band or
+     * a motif given beside it wins.
+     *
+     * @param modifieLe one stamp per date, as in {@link Demande}
+     */
+    @Schema(requiredProperties = {"dates"})
+    public record BatchChange(
+            List<LocalDate> dates,
+            @Schema(nullable = true) LocalTime fermetureDebut,
+            @Schema(nullable = true) LocalTime fermetureFin,
+            @Schema(nullable = true) String motif,
+            @Schema(nullable = true) String prereglage,
+            @Schema(nullable = true) Map<LocalDate, Instant> modifieLe) {}
+
+    /** What {@link #changeBatch} would do, date by date. Writes nothing. */
+    public List<ApercuJour> previewBatch(BatchChange change) {
+        return preview(patched(change));
+    }
+
+    /** Applies {@code change} to every date it names, in the one transaction of {@link #poser}. */
+    @RefusedWhileSolving
+    public List<ApercuJour> changeBatch(BatchChange change) {
+        return write(patched(change));
+    }
+
+    /** Each consigne of the batch as it would stand once the fields given are laid over it. */
+    private List<ConsigneEdition> patched(BatchChange change) {
+        if (change == null
+                || change.dates() == null
+                || change.dates().isEmpty()
+                || change.dates().contains(null)) {
+            throw new BusinessError.Invalid("Aucune date : une modification groupée porte sur au moins un jour");
+        }
+        boolean motif = change.motif() != null && !change.motif().isBlank();
+        boolean prereglage = change.prereglage() != null && !change.prereglage().isBlank();
+        if (change.fermetureDebut() == null && !motif && !prereglage) {
+            throw new BusinessError.Invalid("Rien à modifier : ni bande, ni motif, ni préréglage");
+        }
+        PrereglageConsigne modele = !prereglage
+                ? null
+                : listPrereglages().stream()
+                        .filter(each -> each.id().equals(change.prereglage().strip()))
+                        .findFirst()
+                        .orElseThrow(() -> new BusinessError.Invalid("Préréglage inconnu : " + change.prereglage()));
+        Map<LocalDate, ConsigneEdition> existantes = byDate();
+        return change.dates().stream()
+                .distinct()
+                .map(date -> {
+                    ConsigneEdition existante = existantes.get(date);
+                    if (existante == null) {
+                        throw new BusinessError.Invalid("Le " + date + " n'est pas sous consigne");
+                    }
+                    boolean bande = change.fermetureDebut() != null;
+                    ConsigneEdition.RepasConsigne repas = modele == null ? existante.repas() : modele.repas();
+                    return new ConsigneEdition(
+                                    date,
+                                    bande
+                                            ? change.fermetureDebut()
+                                            : modele != null ? modele.fermetureDebut() : existante.fermetureDebut(),
+                                    bande
+                                            ? change.fermetureFin()
+                                            : modele != null ? modele.fermetureFin() : existante.fermetureFin(),
+                                    motif
+                                            ? change.motif().strip()
+                                            : modele != null ? modele.motif() : existante.motif(),
+                                    modele != null ? modele.id() : existante.prereglage(),
+                                    modele != null ? modele.fenetres() : existante.fenetres(),
+                                    existante.ouvertures(),
+                                    List.of(),
+                                    null,
+                                    change.modifieLe() == null
+                                            ? null
+                                            : change.modifieLe().get(date),
+                                    repas != null && repas.surcharge() ? repas : null)
+                            .normalised();
+                })
+                .toList();
+    }
+
+    private List<ApercuJour> preview(List<ConsigneEdition> consignes) {
         validate(consignes);
         Contexte contexte = contexte();
         return consignes.stream()
@@ -757,13 +845,16 @@ public class ConsigneService {
      */
     @RefusedWhileSolving
     public List<ApercuJour> poser(Demande demande) {
-        List<ConsigneEdition> consignes = demande.versConsignes();
+        return write(demande.versConsignes());
+    }
+
+    private List<ApercuJour> write(List<ConsigneEdition> consignes) {
         validate(consignes);
         LocalDate aujourdhui = clock.today();
         for (ConsigneEdition consigne : consignes) {
             checkAVenir(consigne.date(), aujourdhui);
         }
-        List<ApercuJour> apercu = apercu(demande);
+        List<ApercuJour> apercu = preview(consignes);
         Map<LocalDate, ConsigneEdition> existantes = byDate();
         List<Creneau> grille = referenceDataService.listCreneaux();
         List<Stand> stands = referenceDataService.listStands();

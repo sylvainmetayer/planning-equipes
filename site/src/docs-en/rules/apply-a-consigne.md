@@ -22,6 +22,8 @@ An order closes stands at certain hours for a few days: you lay it once on the w
 
 The consigne destroys nothing in the grid: closed shifts lose their seats, and the only timeslots added are those the reopenings require. Shortcuts exist: "close stands tomorrow" on the *Calculate* tab and on the Today screen, and a **named preset** ("Heatwave plan") that makes each wave identical down to the gesture. The staff's e-mail, espace and PDF say "hours changed" with the reason; a publication does the rest ([Publish the schedule](publier-planning.md)).
 
+To change several days at once, tick them in the table then choose **Edit selection**: the band, the motif or the preset you enter applies to all of them, and a field left empty keeps what each day carries. The preview gives the effect day by day, and everything is saved or nothing.
+
 ## Lift a consigne
 
 Lifting gives their hours back to the holders of the closed seats and is previewed like a laying. A past day keeps for good the consigne that governed it. The consigne is written into each stand's hours, on its date, marked "Edition consigne"; lifting removes exactly those hours, and an hour you edited by hand in the meantime becomes one of the stand's own and stays.

@@ -5756,6 +5756,16 @@ export interface PreselectionConsigne {
   stands: LigneStandConsigne[];
 }
 
+/** Body of `POST /api/consignes/lot`: a field left `null` keeps what each date carries. */
+export interface LotConsignes {
+  dates: string[];
+  fermetureDebut: string | null;
+  fermetureFin: string | null;
+  motif: string | null;
+  prereglage: string | null;
+  modifieLe: Record<string, string> | null;
+}
+
 /**
  * Body of `POST /api/consignes` and its preview: one request covering several
  * dates, the shape an arrêté takes. Hours may be sent as `HH:mm`.

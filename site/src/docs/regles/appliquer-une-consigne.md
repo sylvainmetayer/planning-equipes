@@ -19,6 +19,8 @@ Un arrêté ferme des stands à certaines heures sur quelques jours : vous le po
 
 La consigne ne détruit rien de la grille : les vacations fermées perdent leurs sièges, et les seuls créneaux ajoutés sont ceux que les réouvertures exigent. Des raccourcis existent : « fermer des stands demain » sur l'onglet *Calculer* et sur l'écran Aujourd'hui, et un **préréglage nommé** (« Plan canicule ») qui rend chaque vague identique au geste près. Le courriel, l'espace et le PDF des animateurs disent « horaires modifiés » avec le motif ; une publication fait le reste ([Publier le planning](publier-planning.md)).
 
+Pour changer plusieurs journées à la fois, cochez-les dans le tableau puis choisissez **Modifier la sélection** : la bande, le motif ou le préréglage saisis s'appliquent à toutes, un champ laissé vide garde ce que chaque journée porte. L'aperçu donne l'effet jour par jour, et tout est enregistré ou rien.
+
 ## Lever une consigne
 
 La levée rend leurs heures aux titulaires des sièges fermés et se prévisualise comme une pose. Une journée passée garde pour toujours la consigne qui l'a gouvernée. La consigne s'inscrit dans les horaires de chaque stand, sur sa date, marquée « Consigne d'édition » ; la lever retire exactement ces horaires-là, et un horaire que vous avez modifié à la main entre-temps devient un horaire du stand et reste.

@@ -1495,6 +1495,50 @@
         },
         "required" : [ "configured", "directory", "active", "retention", "cron", "zone", "nextRun", "lastRun", "files", "directoryError", "alertRecipientMissing", "encrypted", "manualRunning", "manualRun", "manualFile" ]
       },
+      "BatchChange" : {
+        "required" : [ "dates" ],
+        "type" : "object",
+        "properties" : {
+          "dates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "date",
+              "examples" : [ "2022-03-10" ]
+            }
+          },
+          "fermetureDebut" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "fermetureFin" : {
+            "type" : [ "string", "null" ],
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          },
+          "prereglage" : {
+            "type" : [ "string", "null" ]
+          },
+          "modifieLe" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : {
+              "type" : "string",
+              "format" : "date-time",
+              "examples" : [ "2022-03-10T16:15:50Z" ]
+            }
+          }
+        }
+      },
       "BatchReport" : {
         "type" : "object",
         "properties" : {
@@ -15602,6 +15646,74 @@
           }
         },
         "summary" : "Apercu Levee",
+        "tags" : [ "Consigne Resource" ]
+      }
+    },
+    "/api/consignes/lot" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BatchChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApercuJour"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Change Batch",
+        "tags" : [ "Consigne Resource" ]
+      }
+    },
+    "/api/consignes/lot/apercu" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BatchChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApercuJour"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Preview Batch",
         "tags" : [ "Consigne Resource" ]
       }
     },

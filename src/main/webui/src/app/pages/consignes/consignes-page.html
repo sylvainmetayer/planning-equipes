@@ -31,8 +31,26 @@
     @if (editingLocked()) {
       <p class="locked-hint" i18n="@@stands.lockedHint">La saisie est suspendue pendant le calcul.</p>
     }
+    @if (selection.hasSelection()) {
+      <app-bulk-actions-bar [count]="selection.count()" [disabled]="editingLocked()" [removeLabel]="liftLabel" removeIcon="undo"
+                            (edit)="editSelection()" (remove)="lever(null, selection.selectedIds())" (clear)="selection.clear()" />
+    }
     <table mat-table class="consignes-table" [dataSource]="lignes()">
       <caption class="visually-hidden" i18n="@@consignes.table.caption">Journées sous consigne : date, bande fermée, motif, préréglage, stands rouverts, indicateurs et actions</caption>
+      <ng-container matColumnDef="select">
+        <th mat-header-cell scope="col" *matHeaderCellDef>
+          <mat-checkbox i18n-aria-label="@@bulk.selectAll" aria-label="Tout sélectionner"
+                        [checked]="selection.allSelected()" [indeterminate]="selection.partiallySelected()"
+                        (change)="selection.toggleAll()"></mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let ligne">
+          @if (!ligne.passee) {
+            <mat-checkbox i18n-aria-label="@@bulk.selectRowNamed" aria-label="Sélectionner {{ ligne.libelleDate }}"
+                          [checked]="selection.isSelected(ligne.date)"
+                          (change)="selection.toggle(ligne.date)"></mat-checkbox>
+          }
+        </td>
+      </ng-container>
       <ng-container matColumnDef="date">
         <th mat-header-cell scope="col" *matHeaderCellDef i18n="@@creneaux.column.date">Date</th>
         <td mat-cell *matCellDef="let ligne">{{ ligne.libelleDate }}</td>

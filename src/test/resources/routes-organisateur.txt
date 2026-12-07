@@ -40,6 +40,7 @@ ArchiveEvenementResource#export GET /exports/archive-evenement
 ChangementsJourneeResource#changements GET /journees/{jour}/changements
 ConsigneResource#apercu POST /consignes/apercu
 ConsigneResource#apercuLevee POST /consignes/levee/apercu
+ConsigneResource#changeBatch POST /consignes/lot
 ConsigneResource#createPrereglage POST /consignes/prereglages
 ConsigneResource#deletePrereglage DELETE /consignes/prereglages/{id}
 ConsigneResource#etat GET /consignes
@@ -47,6 +48,7 @@ ConsigneResource#lever POST /consignes/levee
 ConsigneResource#poser POST /consignes
 ConsigneResource#prereglages GET /consignes/prereglages
 ConsigneResource#preselection POST /consignes/preselection
+ConsigneResource#previewBatch POST /consignes/lot/apercu
 ConsigneResource#updatePrereglage PUT /consignes/prereglages/{id}
 ConstraintResource#diagnose POST /constraints/diagnostic
 ConstraintResource#list GET /constraints
