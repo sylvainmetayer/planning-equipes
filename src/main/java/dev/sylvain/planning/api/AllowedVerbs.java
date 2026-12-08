@@ -21,12 +21,17 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 public class AllowedVerbs {
 
-    private static final Pattern PARAMETER = Pattern.compile("\\{\\s*\\w+\\s*(?::\\s*((?:[^{}]|\\{[^{}]*})+))?}");
+    // shortcut: an expression holding braces ({id: \\d{4}}) is not read, no route has one; widen when one does
+    private static final Pattern PARAMETER = Pattern.compile("\\{\\s*\\w+\\s*(?::\\s*([^{}]+))?}");
 
-    @Inject
-    BeanManager beans;
+    private final BeanManager beans;
 
     private List<Map.Entry<Pattern, String>> routes;
+
+    @Inject
+    AllowedVerbs(BeanManager beans) {
+        this.beans = beans;
+    }
 
     /** The verbs served on this path, sorted; empty for a path no route knows. */
     public SortedSet<String> on(String requestPath) {
