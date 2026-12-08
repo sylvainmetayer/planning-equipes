@@ -431,6 +431,20 @@ class FoireAndEspaceExportsTest {
                 .body("foireOuvreLe", nullValue());
     }
 
+    /** An empty request used to open the foire, and to close the collection and drop its dates. */
+    @Test
+    void aConfigurationWithoutABodyIsRefused() {
+        for (String route : List.of("/api/echanges/configuration", "/api/disponibilites/configuration")) {
+            given().header("X-Edition-Id", "E1")
+                    .contentType(ContentType.JSON)
+                    .when()
+                    .put(route)
+                    .then()
+                    .statusCode(400)
+                    .body("message", containsString("corps de la requête"));
+        }
+    }
+
     /** Refused before anything is written: the previous window stands. */
     @Test
     void anEndBeforeTheStartIsRefused() {
