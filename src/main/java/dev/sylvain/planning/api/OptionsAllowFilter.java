@@ -17,8 +17,12 @@ import java.util.SortedSet;
 @Provider
 public class OptionsAllowFilter implements ContainerResponseFilter {
 
+    private final AllowedVerbs allowed;
+
     @Inject
-    AllowedVerbs allowed;
+    OptionsAllowFilter(AllowedVerbs allowed) {
+        this.allowed = allowed;
+    }
 
     @Override
     public void filter(ContainerRequestContext request, ContainerResponseContext response) {
