@@ -88,15 +88,13 @@ public class DeclarationDisponibiliteResource {
     @PUT
     @Path("/configuration")
     public ConfigurationCollecte configure(ConfigurationCollecte configuration) {
-        ConfigurationCollecte demandee = configuration == null
-                ? new ConfigurationCollecte(false, null, null, null, false, null, false)
-                : configuration;
+        RequiredBody.require(configuration);
         DeclarationDisponibiliteService.ConfigurationAppliquee appliquee = declarationService.configure(
-                demandee.collecteOuverte(),
-                demandee.debut(),
-                demandee.fin(),
-                demandee.relanceAutomatique(),
-                demandee.prevenirAnimateurs());
+                configuration.collecteOuverte(),
+                configuration.debut(),
+                configuration.fin(),
+                configuration.relanceAutomatique(),
+                configuration.prevenirAnimateurs());
         return ConfigurationCollecte.of(
                 appliquee.fenetre(), appliquee.invitation(), declarationService.isCollecteOuverte());
     }

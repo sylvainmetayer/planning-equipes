@@ -117,11 +117,9 @@ public class DemandeEchangeResource {
     @PUT
     @Path("/configuration")
     public ConfigurationFoire configure(ConfigurationFoire configuration) {
-        demandeEchangeService.openFoire(
-                configuration == null
-                        ? DemandeEchangeService.FenetreFoire.unbounded()
-                        : new DemandeEchangeService.FenetreFoire(
-                                configuration.foireOuverte(), configuration.debut(), configuration.fin()));
+        RequiredBody.require(configuration);
+        demandeEchangeService.openFoire(new DemandeEchangeService.FenetreFoire(
+                configuration.foireOuverte(), configuration.debut(), configuration.fin()));
         return configurationView();
     }
 
