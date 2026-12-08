@@ -124,7 +124,7 @@ class SolveurMcpToolsQueueTest {
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("le solve n'a pourvu aucun poste"));
 
-        JobMcpView incremental = solveurTools.startCorrection(List.of(animateurId), null, null, 1L, null, "E1");
+        JobMcpView incremental = solveurTools.startCorrection(List.of(animateurId), null, null, 1L, null, null, "E1");
 
         assertThat(incremental.type()).isEqualTo("SOLVE_INCREMENTAL");
         assertThat(awaitFinished(incremental.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
@@ -144,7 +144,7 @@ class SolveurMcpToolsQueueTest {
                         .status())
                 .isEqualTo(JobStatus.COMPLETED.name());
 
-        JobMcpView incremental = solveurTools.startCorrection(null, null, null, 1L, null, "E1");
+        JobMcpView incremental = solveurTools.startCorrection(null, null, null, 1L, null, null, "E1");
 
         assertThat(awaitFinished(incremental.id()).status()).isEqualTo(JobStatus.COMPLETED.name());
     }
@@ -152,7 +152,7 @@ class SolveurMcpToolsQueueTest {
     @Test
     void aMalformedDayInTheScopeIsRefusedBeforeAnyStart() {
         List<String> dates = List.of("15/08/2026");
-        assertThatThrownBy(() -> solveurTools.startCorrection(null, dates, null, 1L, null, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCorrection(null, dates, null, 1L, null, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Invalid.class)
                 .hasMessageContaining("AAAA-MM-JJ");

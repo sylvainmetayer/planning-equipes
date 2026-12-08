@@ -89,7 +89,8 @@ class RegroupementPlanningMcpToolsTest {
         assertThat(calcul.historique()).extracting(JobMcpView::id).contains(jobId);
         assertThat(solveurTools.consultCalcul(null, null).historique()).isNull();
 
-        JobMcpView correction = solveurTools.startCorrection(null, null, List.of(poste.standId()), 1L, null, "E1");
+        JobMcpView correction =
+                solveurTools.startCorrection(null, null, List.of(poste.standId()), 1L, null, true, "E1");
         assertThat(awaitFinished(correction.id()).status()).isIn(ETATS_TERMINAUX);
         assertThat(solveurTools.deleteCalcul(correction.id()).supprime()).isTrue();
 
@@ -97,7 +98,7 @@ class RegroupementPlanningMcpToolsTest {
         refused(() -> solveurTools.stopCalcul("job-inconnu"), BusinessError.NotFound.class, "job-inconnu");
         refused(() -> solveurTools.deleteCalcul("job-inconnu"), BusinessError.NotFound.class, "job-inconnu");
         refused(
-                () -> solveurTools.startCorrection(null, List.of("14/07"), null, 1L, null, "E1"),
+                () -> solveurTools.startCorrection(null, List.of("14/07"), null, 1L, null, null, "E1"),
                 BusinessError.Invalid.class,
                 "14/07");
     }
