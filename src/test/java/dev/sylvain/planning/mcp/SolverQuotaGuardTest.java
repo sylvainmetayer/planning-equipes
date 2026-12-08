@@ -145,7 +145,7 @@ class SolverQuotaGuardTest {
                 .isInstanceOf(ToolCallException.class)
                 .hasCauseInstanceOf(BusinessError.Conflict.class)
                 .hasMessageMatching(QUOTA_SPENT);
-        assertThatThrownBy(() -> solveurTools.startCorrection(null, null, null, 1L, true, "E1"))
+        assertThatThrownBy(() -> solveurTools.startCorrection(null, null, null, 1L, true, null, "E1"))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageMatching(QUOTA_SPENT);
 

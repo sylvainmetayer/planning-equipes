@@ -133,7 +133,8 @@ public class SolveurMcpTools {
                             + "a invalidés (titulaire supprimé, devenu indisponible ce jour-là…) — et fige tout le reste pour "
                             + "ce calcul, d'où un budget bien plus court qu'un calcul complet (60 s par défaut). animateurIds, "
                             + "jours et standIds rouvrent en plus tous les sièges qu'ils désignent ; ce périmètre ne touche pas "
-                            + "les verrous et ne vaut que pour ce calcul. Renvoie l'id du calcul à suivre par consulter_calcul.",
+                            + "les verrous et ne vaut que pour ce calcul. garderConfirmes laisse en place, sur les jours et "
+                            + "stands rouverts, ceux qui ont confirmé leur planning. Renvoie l'id du calcul à suivre par consulter_calcul.",
             annotations =
                     @Tool.Annotations(
                             readOnlyHint = false,
@@ -154,8 +155,14 @@ public class SolveurMcpTools {
                     Long secondes,
             @ToolArg(description = "Attendre son tour si le solveur est occupé, au lieu d'échouer", required = false)
                     Boolean enFile,
+            @ToolArg(
+                            description =
+                                    "Ne pas déplacer ceux qui ont confirmé leur planning sur les jours et stands "
+                                            + "rouverts, sauf siège qu'ils ne peuvent plus tenir ou animateur nommé (défaut false)",
+                            required = false)
+                    Boolean garderConfirmes,
             @ToolArg(description = EditionArg.DESCRIPTION) @EditionArg String edition) {
-        return incremental(animateurIds, jours, standIds, secondes, enFile);
+        return incremental(animateurIds, jours, standIds, secondes, enFile, Boolean.TRUE.equals(garderConfirmes));
     }
 
     @Tool(
@@ -206,11 +213,17 @@ public class SolveurMcpTools {
 
     // Private on purpose: a tool called on `this` crosses the interceptors again and journals a second line.
     private JobMcpView incremental(
-            List<String> animateurIds, List<String> jours, List<String> standIds, Long secondes, Boolean enFile) {
+            List<String> animateurIds,
+            List<String> jours,
+            List<String> standIds,
+            Long secondes,
+            Boolean enFile,
+            boolean keepConfirmed) {
         ReplanificationScope scope = new ReplanificationScope(
                 animateurIds == null ? Set.of() : new LinkedHashSet<>(animateurIds),
                 McpArgs.dates(jours, "jours"),
-                standIds == null ? Set.of() : new LinkedHashSet<>(standIds));
+                standIds == null ? Set.of() : new LinkedHashSet<>(standIds),
+                keepConfirmed);
         return submit(() -> solverJobService.submitSolveIncremental(secondes, scope, Boolean.TRUE.equals(enFile)));
     }
 
