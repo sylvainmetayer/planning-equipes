@@ -20,7 +20,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.time.Instant;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 /**
  * Plan versions (issue #138, ADR 0108): the only persistence able to hold more
@@ -98,6 +100,7 @@ public class VersionPlanResource {
      */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "201", content = @Content(schema = @Schema(implementation = SnapshotMeta.class)))
     public Response capture(CaptureRequest request) {
         String libelle = request == null
                         || request.libelle() == null
