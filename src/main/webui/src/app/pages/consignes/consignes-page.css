@@ -329,3 +329,13 @@ tr.consigne-ligne-passee td {
   flex-wrap: wrap;
   gap: var(--space-3, 0.75rem);
 }
+
+/* Full-width fields: at its natural width the preset's hint wrapped over the field below it. */
+.consigne-lot > mat-form-field {
+  display: block;
+  margin-bottom: var(--space-3, 0.75rem);
+}
+
+.consigne-lot-bande > mat-form-field {
+  flex: 1 1 12rem;
+}
