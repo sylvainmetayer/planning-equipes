@@ -46,4 +46,18 @@ class OpenApiResourceTest {
                 .statusCode(405)
                 .header("Allow", equalTo("DELETE, PUT"));
     }
+
+    @Test
+    void optionsNamesTheVerbsOfItsPathAndNotThoseOfTheWholeResource() {
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .options("/api/typologies")
+                .then()
+                .header("Allow", equalTo("GET, HEAD, OPTIONS, POST"));
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .options("/api/consignes/prereglages/P1")
+                .then()
+                .header("Allow", equalTo("DELETE, OPTIONS, PUT"));
+    }
 }
