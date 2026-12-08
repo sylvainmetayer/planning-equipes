@@ -9,6 +9,8 @@ exclude = [
   '^https://static\.cloudflareinsights\.com/',
   # Légifrance répond 403 à tout client automatique : le lien n'est pas vérifiable d'ici
   '^https://www\.legifrance\.gouv\.fr/',
+  # HelloAsso répond 403 à tout client automatique, comme Légifrance
+  '^https://www\.helloasso\.com/',
 ]
 
 # 429 : limite de requêtes atteinte, le lien n'est pas cassé pour autant
