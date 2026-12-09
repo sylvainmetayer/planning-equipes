@@ -54,6 +54,31 @@ class WalkingTimeResourceTest {
     }
 
     @Test
+    void theOpeningSpanCeilingIsKeptWhenABodyLeavesItOutAndRefusedWhenOutOfBounds() {
+        Map<String, Object> posee = new java.util.HashMap<>(PAR_DEFAUT);
+        posee.put("amplitudeJourneeMaxMinutes", 600);
+        save(posee).statusCode(200);
+
+        // A body without the key keeps the stored ceiling.
+        save(PAR_DEFAUT).statusCode(200);
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/parametres/organisation")
+                .then()
+                .statusCode(200)
+                .body("amplitudeJourneeMaxMinutes", equalTo(600));
+
+        Map<String, Object> nulle = new java.util.HashMap<>(PAR_DEFAUT);
+        nulle.put("amplitudeJourneeMaxMinutes", 0);
+        save(nulle).statusCode(400);
+
+        // Back to the default for the next class.
+        Map<String, Object> defaut = new java.util.HashMap<>(PAR_DEFAUT);
+        defaut.put("amplitudeJourneeMaxMinutes", 720);
+        save(defaut).statusCode(200);
+    }
+
+    @Test
     void aZeroWalkingSpeedOrADetourUnderOneIsRefused() {
         Map<String, Object> vitesseNulle = new java.util.HashMap<>(PAR_DEFAUT);
         vitesseNulle.put("vitesseMarcheKmH", 0);

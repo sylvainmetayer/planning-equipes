@@ -62,7 +62,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param placementRepas which end of a meal window the break is preferred at
  *        ({@link PlacementRepas}); the default keeps each window's own
  *        direction, so no existing plan changes
- * @param amplitudeJourneeMaxMinutes the opening span of a day — last end minus
+ * @param amplitudeJourneeMaxMinutes (null only in a request body that left the key out, which keeps the
+ *        edition's stored value; never null once read) the opening span of a day — last end minus
  *        first start of an animateur's seats that day, breaks included — above
  *        which {@code amplitudeJournaliereMax} counts the minutes beyond. 12 h by
  *        default; the rule itself ships switched off.
@@ -80,8 +81,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
             "facteurDetour",
             "toleranceTrajetMinutes",
             "toleranceArriveeGroupeeMinutes",
-            "placementRepas",
-            "amplitudeJourneeMaxMinutes"
+            "placementRepas"
         })
 public record ParametresQualite(
         int maxEmplacementsDistinctsParJour,
@@ -95,7 +95,7 @@ public record ParametresQualite(
         int toleranceTrajetMinutes,
         int toleranceArriveeGroupeeMinutes,
         PlacementRepas placementRepas,
-        int amplitudeJourneeMaxMinutes,
+        Integer amplitudeJourneeMaxMinutes,
         @Schema(nullable = true) Instant modifieLe) {
 
     /** The twelve settings that predate the opening-span ceiling, which takes its default. */
@@ -130,9 +130,6 @@ public record ParametresQualite(
 
     public ParametresQualite {
         placementRepas = placementRepas == null ? PlacementRepas.FIN_MIDI_DEBUT_SOIR : placementRepas;
-        // A body written before the ceiling existed carries no key: 0 reads as the default, never as a refusal.
-        amplitudeJourneeMaxMinutes =
-                amplitudeJourneeMaxMinutes == 0 ? AMPLITUDE_JOURNEE_MAX_MINUTES_PAR_DEFAUT : amplitudeJourneeMaxMinutes;
     }
 
     /** The ten thresholds, the meal placement at its default, and a stamp. */
@@ -356,7 +353,7 @@ public record ParametresQualite(
     }
 
     /** The same thresholds, with the opening-span ceiling replaced. */
-    public ParametresQualite withAmplitudeJourneeMax(int minutes) {
+    public ParametresQualite withAmplitudeJourneeMax(Integer minutes) {
         return new ParametresQualite(
                 maxEmplacementsDistinctsParJour,
                 heureServiceTardif,

@@ -8,6 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { AnalysesApi } from '../../core/api/analyses-api';
+import { PlanningApi } from '../../core/api/planning-api';
 import { ConsignesStore } from '../../core/consignes.store';
 import { PlanningStateService } from '../../core/planning-state.service';
 import {
@@ -253,6 +254,14 @@ describe('buildAnimateurTimeline', () => {
 
     expect(long[0].amplitudeElevee).toBe(true);
     expect(exact[0].amplitudeElevee).toBe(false);
+
+    // The rule's own ceiling, when the Heures report carries it, replaces the 12 h.
+    const strict = buildAnimateurTimeline(
+      [day('08:00', '12:00', 5), day('16:00', '20:00', 6)],
+      'A',
+      10 * 60,
+    );
+    expect(strict[0].amplitudeElevee).toBe(true);
   });
 
   it('measures a vacation crossing midnight past 24:00, as the server does', () => {
@@ -495,7 +504,11 @@ describe('AnimateurTimeline', () => {
 
   async function rendre(
     evenement: PlanningEvenement | null,
-    options: { animateurId?: string; consignes?: ConsigneEdition[] } = {},
+    options: {
+      animateurId?: string;
+      consignes?: ConsigneEdition[];
+      seuilAmplitudeMinutes?: number;
+    } = {},
     analyses: { breaks?: () => unknown; walks?: () => unknown } = {},
   ): Promise<void> {
     const consignesStore = {
@@ -509,6 +522,13 @@ describe('AnimateurTimeline', () => {
       breaks: vi.fn(() => Promise.resolve().then(() => analyses.breaks?.() ?? null)),
       // Deferred, so a throwing fixture becomes a rejected read as with an async mock.
       walks: vi.fn(() => Promise.resolve().then(() => analyses.walks?.() ?? null)),
+    };
+    const planningApi = {
+      hoursReport: vi.fn(() =>
+        Promise.resolve({
+          report: { seuilAmplitudeMinutes: options.seuilAmplitudeMinutes ?? 720 },
+        }),
+      ),
     };
     planningState = {
       loadForDisplay: vi.fn(() => {
@@ -524,6 +544,7 @@ describe('AnimateurTimeline', () => {
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: AnalysesApi, useValue: analysesApi },
+        { provide: PlanningApi, useValue: planningApi },
         { provide: PlanningStateService, useValue: planningState },
         { provide: ConsignesStore, useValue: consignesStore },
       ],

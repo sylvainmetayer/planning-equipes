@@ -192,8 +192,8 @@ class ParametresValidatorTest {
         assertThatIllegalArgumentException()
                 .isThrownBy(
                         () -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(24 * 60 + 1)));
-        // A body that never carried the key reads as the default.
-        assertThat(defaut.withAmplitudeJourneeMax(0).amplitudeJourneeMaxMinutes())
-                .isEqualTo(12 * 60);
+        // An explicit zero is refused like any other value out of bounds.
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(0)));
     }
 }

@@ -2492,7 +2492,7 @@ export interface HeuresAnimateur {
   heuresSoiree: number;
   /** The longest opening span of a day (first start to last end, gaps included), in hours. */
   amplitudeMaxHeures: number;
-  /** Days whose opening span passes {@link AMPLITUDE_ELEVEE_HEURES}. */
+  /** Days whose opening span passes the report's `seuilAmplitudeMinutes` (12 h, {@link AMPLITUDE_ELEVEE_HEURES}, by default). */
   joursAmplitudeElevee: number;
 }
 

@@ -386,7 +386,8 @@ public class PlanningHoursService {
      *                            gives the same person
      * @param amplitudeMaxHeures  the longest opening span of a day (first start to
      *                            last end, gaps included), in hours
-     * @param joursAmplitudeElevee days whose span passes {@link #SEUIL_AMPLITUDE_MINUTES}
+     * @param joursAmplitudeElevee days whose span passes the report's {@code seuilAmplitudeMinutes}
+     *                            (12 h by default, {@link #SEUIL_AMPLITUDE_MINUTES})
      */
     public record HeuresAnimateur(
             String animateurId,

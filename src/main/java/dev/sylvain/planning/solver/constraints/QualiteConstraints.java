@@ -655,7 +655,7 @@ public final class QualiteConstraints {
     }
 
     private static long amplitudeMinutes(Journee journee) {
-        return java.time.Duration.between(journee.debut(), journee.fin()).toMinutes();
+        return Duration.between(journee.debut(), journee.fin()).toMinutes();
     }
 
     /**
