@@ -702,6 +702,27 @@ class HistoriqueResourceTest {
                 .statusCode(200)
                 .extract()
                 .path("id");
+        String typologie = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{\"code\":\"HISTO-T\",\"label\":\"Typologie historique\",\"polyvalent\":false}")
+                .when()
+                .post("/api/typologies")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("id");
+        String premier = createAnimateur("AdHocA");
+        String second = createAnimateur("AdHocB");
+        String adHoc = String.valueOf((Object) given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{\"type\":\"INCOMPATIBILITE\",\"raison\":\"Histo AdHocA brouillé\","
+                        + "\"animateursConcernes\":[{\"id\":\"" + premier + "\"},{\"id\":\"" + second + "\"}]}")
+                .when()
+                .post("/api/contraintes-ad-hoc")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("contrainte.id"));
         JsonPath json = given().header("X-Edition-Id", "E1")
                 .queryParam("depuis", depuis)
                 .when()
@@ -714,6 +735,11 @@ class HistoriqueResourceTest {
                 .endsWith("12:30-15:30");
         assertThat(json.getString("fiches.find { it.entiteId == '" + emplacement + "' }.entiteNom"))
                 .isEqualTo("Zone historique");
+        assertThat(json.getString("fiches.find { it.entiteId == '" + typologie + "' }.entiteNom"))
+                .isEqualTo("Typologie historique");
+        // The exception reads as its type and id: its free-text reason never travels.
+        assertThat(json.getString("fiches.find { it.entite == 'AJUSTEMENT' }.entiteNom"))
+                .isEqualTo("INCOMPATIBILITE " + adHoc);
         given().header("X-Edition-Id", "E1")
                 .when()
                 .delete("/api/creneaux/" + creneau)
