@@ -83,6 +83,10 @@ class NullabilityContractStructuralTest {
      */
     private static final Map<String, String> BOXED_NEVER_NULL = Map.ofEntries(
             Map.entry(
+                    "domain.ParametresQualite.amplitudeJourneeMaxMinutes",
+                    "a response reads it from the stored column; boxed so that a request leaving it out keeps the "
+                            + "edition's stored ceiling instead of being read as 0"),
+            Map.entry(
                     "service.referentiel.JourneesTypesMaterialisation$Affectation.gabaritId",
                     "a response reads it from a stored key; boxed so that a request leaving it out is refused "
                             + "with a sentence instead of being read as 0"),
