@@ -97,6 +97,19 @@ public class DefaultSecrets {
     }
 
     /**
+     * The owner account's password ({@code DB_OWNER_PASSWORD}, 7.0): the same
+     * rule as {@code DB_PASSWORD}. Called before Flyway runs by the one class
+     * that reads the owner's credentials.
+     */
+    public static void checkOwnerPassword(String ownerPassword, boolean demoInstance) {
+        refuse(
+                "DB_OWNER_PASSWORD",
+                ownerPassword,
+                demoInstance ? null : SHIPPED_DATABASE_PASSWORD,
+                "le compte propriétaire de la base garderait le mot de passe d'exemple");
+    }
+
+    /**
      * Refuses the shipped value <b>and</b> the empty string.
      *
      * <p>An empty value is not "nothing chosen" by accident: it is an empty
