@@ -79,7 +79,7 @@ L'animateur du plan qui a une adresse et le plus de postes reçoit le jeton `DEM
 
 Le script fige aussi l'horloge sur le jour du milieu de l'événement, à 15 h, juste avant d'écrire le dump : *Aujourd'hui*, l'affichage mural et le marqueur de l'espace ont alors une journée en cours à montrer, et chaque remise à zéro la rétablit puisqu'elle vit dans le dump. Le mode démo accorde pour cela l'horloge simulée, sans `HORLOGE_SIMULEE_AUTORISEE`. Un dump fabriqué avant cette version n'a pas d'horloge figée : refabriquez-le.
 
-Le dump est au format `pg_dump -Fc`, **sans propriétaire ni droits** (`--no-owner --no-acl`) : ses objets appartiennent au rôle qui le restaure. Il n'est pas dans le dépôt ni dans l'image : gardez-le sur l'hôte de la démo.
+Le dump est au format `pg_dump -Fc`, **sans propriétaire** (`--no-owner`) : ses objets appartiennent au rôle qui le restaure, `festival`. Il garde les droits, qui vont au rôle `planning_application` du compte limité de l'application : ce rôle doit exister avant la restauration, ce que le conteneur `db-roles` de la pile assure à son premier démarrage (un rôle survit à la suppression de la base). Il n'est pas dans le dépôt ni dans l'image : gardez-le sur l'hôte de la démo.
 
 Un dump fabriqué par une version plus ancienne que celle que vous déployez reste valable : au démarrage, l'application migre la base restaurée.
 
