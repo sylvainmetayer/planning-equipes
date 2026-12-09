@@ -1,8 +1,10 @@
 package dev.sylvain.planning.api;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.analyse.ViolationFormatter;
 import dev.sylvain.planning.service.apikey.ApiKeyService;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.journal.ActionJournalisee;
@@ -19,6 +21,7 @@ import dev.sylvain.planning.service.journal.LoginJournalService;
 import dev.sylvain.planning.service.journal.ReferenceDataChanges;
 import dev.sylvain.planning.service.journal.ReliableAuthorSince;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.service.referentiel.TypologieItem;
 import dev.sylvain.planning.service.solve.StaffingVerificationService;
 import dev.sylvain.planning.service.solve.StaffingVerificationService.StaffingVerification;
 import jakarta.inject.Inject;
@@ -296,17 +299,17 @@ public class HistoriqueResource {
         FichesModifiees reponse =
                 journal.changedFiches(optionalInstant(depuis, "depuis"), optionalInstant(jusqua, "jusqua"));
         List<FicheModifiee> fiches = reponse.fiches();
-        // Each map is read only when a row needs it, as changements() does.
-        Map<String, String> noms =
-                fiches.stream().anyMatch(f -> ENTITE_ANIMATEUR.equals(f.entite())) ? noms() : Map.of();
-        Map<String, String> stands =
-                fiches.stream().anyMatch(f -> ENTITE_STAND.equals(f.entite())) ? standNoms() : Map.of();
+        // Each family's names are read only when a row needs them, as changements() does.
+        Map<String, Map<String, String>> noms = new java.util.HashMap<>();
+        for (String entite : fiches.stream().map(FicheModifiee::entite).collect(Collectors.toSet())) {
+            noms.put(entite, ficheNoms(entite));
+        }
         return new FichesView(
                 fiches.stream()
                         .map(f -> new FicheView(
                                 f.entite(),
                                 f.entiteId(),
-                                ficheNom(f, noms, stands),
+                                noms.getOrDefault(f.entite(), Map.of()).get(f.entiteId()),
                                 f.nombre(),
                                 f.dernierLe(),
                                 f.champs()))
@@ -320,12 +323,37 @@ public class HistoriqueResource {
 
     private static final String ENTITE_STAND = "STAND";
 
-    /** The name joined for a fiche of a family that has one; {@code null} for the others and for a deleted fiche. */
-    private static String ficheNom(FicheModifiee f, Map<String, String> noms, Map<String, String> stands) {
-        if (ENTITE_ANIMATEUR.equals(f.entite())) {
-            return noms.get(f.entiteId());
+    /**
+     * The readable names of one family, by id, joined now: a deleted fiche has none. An ad hoc exception is its
+     * type and id only — its free-text reason and animateurs never travel here.
+     */
+    private Map<String, String> ficheNoms(String entite) {
+        if (entite == null) {
+            return Map.of();
         }
-        return ENTITE_STAND.equals(f.entite()) ? stands.get(f.entiteId()) : null;
+        return switch (entite) {
+            case ENTITE_ANIMATEUR -> noms();
+            case ENTITE_STAND -> standNoms();
+            case "CRENEAU" ->
+                referenceData.listCreneaux().stream()
+                        .filter(c -> c.getId() != null)
+                        .collect(Collectors.toMap(
+                                c -> String.valueOf(c.getId()), ViolationFormatter::creneauLabel, (x, y) -> x));
+            case "EMPLACEMENT" ->
+                referenceData.listEmplacements().stream()
+                        .filter(e -> e.getNom() != null)
+                        .collect(Collectors.toMap(Emplacement::getId, Emplacement::getNom, (x, y) -> x));
+            case "TYPOLOGIE" ->
+                referenceData.listTypologies().stream()
+                        .filter(t -> t.label() != null)
+                        .collect(Collectors.toMap(TypologieItem::id, TypologieItem::label, (x, y) -> x));
+            case "AJUSTEMENT" ->
+                referenceData.listContraintesAdHoc().stream()
+                        .filter(c -> c.getId() != null)
+                        .collect(Collectors.toMap(
+                                c -> String.valueOf(c.getId()), ViolationFormatter::contrainteReference, (x, y) -> x));
+            default -> Map.of();
+        };
     }
 
     /**
@@ -337,7 +365,7 @@ public class HistoriqueResource {
 
     /**
      * @param entite    the family, {@code null} for a line bearing on nothing nameable
-     * @param entiteNom the name joined now, {@code null} for other families and for a fiche deleted since
+     * @param entiteNom the name joined now (a timeslot: its day and hours), {@code null} for other families and for a fiche deleted since
      * @param nombre    how many changes the period holds on this fiche
      * @param champs    the union of the field names touched, never their values
      */

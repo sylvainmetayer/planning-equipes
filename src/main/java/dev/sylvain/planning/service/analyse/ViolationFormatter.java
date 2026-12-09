@@ -186,7 +186,7 @@ public final class ViolationFormatter {
     }
 
     /** « jeudi 16 juillet, 12:30-15:30 »: the day as the screens write it, no year — an edition holds in one. */
-    private static String creneauLabel(Creneau creneau) {
+    public static String creneauLabel(Creneau creneau) {
         String date = creneau.getDate() == null ? "" : creneau.getDate().format(JOUR);
         String heures = (creneau.getHeureDebut() == null ? "" : creneau.getHeureDebut()) + "-"
                 + (creneau.getHeureFin() == null ? "" : creneau.getHeureFin());
