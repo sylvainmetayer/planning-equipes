@@ -181,4 +181,19 @@ class ParametresValidatorTest {
         assertThatCode(() -> ParametresValidator.checkParametresQualite(defaut.withTrajet(0.005, 1.3, 5)))
                 .doesNotThrowAnyException();
     }
+
+    @Test
+    void theOpeningSpanCeilingStaysBetweenOneAndTwentyFourHours() {
+        ParametresQualite defaut = new ParametresQualite();
+        assertThatCode(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(24 * 60)))
+                .doesNotThrowAnyException();
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(59)));
+        assertThatIllegalArgumentException()
+                .isThrownBy(
+                        () -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(24 * 60 + 1)));
+        // A body that never carried the key reads as the default.
+        assertThat(defaut.withAmplitudeJourneeMax(0).amplitudeJourneeMaxMinutes())
+                .isEqualTo(12 * 60);
+    }
 }

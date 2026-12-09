@@ -130,6 +130,9 @@ public record ParametresQualite(
 
     public ParametresQualite {
         placementRepas = placementRepas == null ? PlacementRepas.FIN_MIDI_DEBUT_SOIR : placementRepas;
+        // A body written before the ceiling existed carries no key: 0 reads as the default, never as a refusal.
+        amplitudeJourneeMaxMinutes =
+                amplitudeJourneeMaxMinutes == 0 ? AMPLITUDE_JOURNEE_MAX_MINUTES_PAR_DEFAUT : amplitudeJourneeMaxMinutes;
     }
 
     /** The ten thresholds, the meal placement at its default, and a stamp. */
