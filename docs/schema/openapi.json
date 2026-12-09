@@ -6700,9 +6700,16 @@
             "items" : {
               "$ref" : "#/components/schemas/HeuresAnimateur"
             }
+          },
+          "seuilAmplitudeMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "regleAmplitudeActive" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "heureDebutSoiree", "semaines", "animateurs" ]
+        "required" : [ "heureDebutSoiree", "semaines", "animateurs", "seuilAmplitudeMinutes", "regleAmplitudeActive" ]
       },
       "Holder" : {
         "type" : "object",
@@ -8754,6 +8761,10 @@
           },
           "placementRepas" : {
             "$ref" : "#/components/schemas/PlacementRepas"
+          },
+          "amplitudeJourneeMaxMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "modifieLe" : {
             "type" : [ "string", "null" ],

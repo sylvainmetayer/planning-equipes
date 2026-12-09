@@ -374,9 +374,9 @@ final class HandSearchFixtures {
                             new Emplacement("fixture-place-" + place, "Place " + place, 48.0 + place * 0.01, 2.0));
         }
 
-        // the supervision of minors, off unless asked for
+        // the rules that ship off, switched on: the supervision of minors, the ceiling on a day's opening span
         List<ConstraintToggle> toggles = new ArrayList<>(problem.getConstraintsDesactivees());
-        for (String rule : List.of(ExclusionEligibilite.ENCADREMENT_DES_MINEURS)) {
+        for (String rule : List.of(ExclusionEligibilite.ENCADREMENT_DES_MINEURS, "amplitudeJournaliereMax")) {
             toggles.removeIf(toggle -> toggle.getNom().equals(rule));
             toggles.add(new ConstraintToggle(rule, true));
         }

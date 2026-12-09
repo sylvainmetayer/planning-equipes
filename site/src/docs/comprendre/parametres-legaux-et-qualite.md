@@ -68,6 +68,7 @@ Une pause due se prend par **un trou** d'au moins `dureePauseMinutes` ou **un re
 | `joursConsecutifsMax` | 8 | `maxJoursConsecutifsTravailles`, à tous ses niveaux |
 | `vitesseMarcheKmH`, `facteurDetour`, `toleranceTrajetMinutes` | 4, 1,3, 5 | `trajetInsuffisantEntrePostes` |
 | `toleranceArriveeGroupeeMinutes` | 30 | `arriveeGroupee` |
+| `amplitudeJourneeMaxMinutes` | 720 | `amplitudeJournaliereMax` |
 | `placementRepas` | `FIN_MIDI_DEBUT_SOIR` (par édition) | `coupureRepasPlacementPrefere` |
 
 Quelques précisions de lecture :

@@ -82,6 +82,7 @@ function fieldsOf(section: SectionReglages): Champ[] {
           facteurDetour: $localize`:@@parametres.section.facteurDetour:Facteur de détour`,
           toleranceTrajetMinutes: $localize`:@@parametres.section.toleranceTrajet:Tolérance de trajet`,
           toleranceArriveeGroupeeMinutes: $localize`:@@parametres.section.toleranceArrivee:Tolérance d'une arrivée groupée`,
+          amplitudeJourneeMaxMinutes: $localize`:@@parametres.section.amplitudeJournee:Amplitude maximale d'une journée`,
           heureServiceTardif: $localize`:@@parametres.section.serviceTardif:Heure d'un service tardif`,
           heureServiceMatinal: $localize`:@@parametres.section.serviceMatinal:Heure d'un service matinal`,
           reposSouhaiteApresServiceTardifMinutes: $localize`:@@parametres.section.reposApresTardif:Repos souhaité après un service tardif`,

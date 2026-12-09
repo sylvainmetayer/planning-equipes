@@ -16,6 +16,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AnalysesApi } from '../../core/api/analyses-api';
+import { PlanningApi } from '../../core/api/planning-api';
 import { ConsignesStore } from '../../core/consignes.store';
 import {
   coupuresOf,
@@ -157,7 +158,9 @@ export class AnimateurTimeline {
    */
   readonly version = input(0);
 
-  protected readonly amplitudeSeuil = AMPLITUDE_ELEVEE_HEURES;
+  /** The opening span, in minutes, past which a day is flagged: the Heures report's own threshold. */
+  private readonly seuilMinutes = signal(AMPLITUDE_ELEVEE_HEURES * 60);
+  protected readonly amplitudeSeuil = computed(() => this.seuilMinutes() / 60);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly planning = signal<PlanningEvenement | null>(null);
@@ -169,11 +172,12 @@ export class AnimateurTimeline {
   protected readonly walks = signal<WalkSequenceReport | null>(null);
 
   private readonly analysesApi = inject(AnalysesApi);
+  private readonly planningApi = inject(PlanningApi);
   private readonly planningState = inject(PlanningStateService);
   private readonly consignes = inject(ConsignesStore);
 
   protected readonly days = computed<TimelineDay[]>(() =>
-    buildAnimateurTimeline(this.planning()?.postes ?? [], this.animateurId()),
+    buildAnimateurTimeline(this.planning()?.postes ?? [], this.animateurId(), this.seuilMinutes()),
   );
 
   private readonly indexPauses = computed(() => indexerPauses(this.pauses()));
@@ -293,7 +297,7 @@ export class AnimateurTimeline {
     // Same tolerance as the referentials below: a failed read leaves the note out.
     void this.consignes.reload();
     try {
-      const [planning, typologies, pauses, walks] = await Promise.all([
+      const [planning, typologies, pauses, walks, heures] = await Promise.all([
         this.planningState.loadForDisplay(),
         // Labels only: a missing referential degrades the chips to raw ids
         // rather than failing the whole timeline.
@@ -301,7 +305,10 @@ export class AnimateurTimeline {
         // Same spirit: without the breaks the tracks still draw.
         this.analysesApi.breaks().catch(() => null),
         this.analysesApi.walks().catch(() => null),
+        // The threshold the Heures report flags against; without it the 12 h default stands.
+        this.planningApi.hoursReport().catch(() => null),
       ]);
+      this.seuilMinutes.set(heures?.report?.seuilAmplitudeMinutes ?? AMPLITUDE_ELEVEE_HEURES * 60);
       this.planning.set(planning);
       this.typologies.set(typologies);
       this.pauses.set(pauses && typeof pauses === 'object' && 'journees' in pauses ? pauses : null);
@@ -390,6 +397,7 @@ export function buildStandsSummary(
 export function buildAnimateurTimeline(
   postes: PosteAffectation[],
   animateurId: string,
+  seuilMinutes = AMPLITUDE_ELEVEE_HEURES * 60,
 ): TimelineDay[] {
   // Built over every poste, not only this animateur's: who else holds a seat
   // on the same line is exactly what the teammate list needs.
@@ -411,7 +419,7 @@ export function buildAnimateurTimeline(
   return Array.from(byDay.entries())
     .sort((left, right) => left[0] - right[0])
     .map(([jour, day]) =>
-      buildTimelineDay(jour, day.date, day.postes, animateurId, equipesParLigne),
+      buildTimelineDay(jour, day.date, day.postes, animateurId, equipesParLigne, seuilMinutes),
     );
 }
 
@@ -460,6 +468,7 @@ function buildTimelineDay(
   postes: PosteAffectation[],
   animateurId: string,
   equipesParLigne: Map<string, { id: string; nom: string }[]>,
+  seuilMinutes: number,
 ): TimelineDay {
   const spans = postes
     .map((poste) => {
@@ -528,7 +537,7 @@ function buildTimelineDay(
     amplitudeMinutes: range,
     amplitudeDebut,
     amplitudeFin,
-    amplitudeElevee: amplitudeFinMinutes - amplitudeDebutMinutes > AMPLITUDE_ELEVEE_HEURES * 60,
+    amplitudeElevee: amplitudeFinMinutes - amplitudeDebutMinutes > seuilMinutes,
     amplitudeLabel: $localize`:@@timeline.amplitude:${formatHeure(amplitudeDebut)}:debut: – ${formatHeure(amplitudeFin)}:fin: (${formatDuration(amplitudeFinMinutes - amplitudeDebutMinutes)}:duree:)`,
     blocks,
     gaps,

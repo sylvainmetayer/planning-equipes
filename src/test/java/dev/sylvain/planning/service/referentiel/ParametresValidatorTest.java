@@ -181,4 +181,19 @@ class ParametresValidatorTest {
         assertThatCode(() -> ParametresValidator.checkParametresQualite(defaut.withTrajet(0.005, 1.3, 5)))
                 .doesNotThrowAnyException();
     }
+
+    @Test
+    void theOpeningSpanCeilingStaysBetweenOneAndTwentyFourHours() {
+        ParametresQualite defaut = new ParametresQualite();
+        assertThatCode(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(24 * 60)))
+                .doesNotThrowAnyException();
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(59)));
+        assertThatIllegalArgumentException()
+                .isThrownBy(
+                        () -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(24 * 60 + 1)));
+        // An explicit zero is refused like any other value out of bounds.
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ParametresValidator.checkParametresQualite(defaut.withAmplitudeJourneeMax(0)));
+    }
 }

@@ -62,6 +62,7 @@ public final class QualiteConstraints {
             souhaitsIncompatibles(seats),
             limiterTypologiesDistinctesParAnimateur(seats),
             maxJoursConsecutifsTravailles(seats),
+            amplitudeJournaliereMax(seats),
             stabiliteDuPlanPublie(constraintFactory)
         };
     }
@@ -628,6 +629,33 @@ public final class QualiteConstraints {
                         "eviterFermeturePuisOuverture")
                 .penalize(HardMediumSoftScore.ONE_MEDIUM, QualiteConstraints::reposManquant)
                 .asConstraint("eviterFermeturePuisOuverture");
+    }
+
+    /**
+     * The opening span of one animateur's day — first start to last end, breaks
+     * and gaps included — stays under {@code ParametresQualite.amplitudeJourneeMaxMinutes};
+     * each minute beyond costs one. Shipped switched off, and a preference by
+     * default: the convention collective an organiser falls under decides the
+     * level and the ceiling, the law only bounding it implicitly through the
+     * daily rest ({@code reposQuotidienMinimal}). The span is the one the
+     * Heures page flags, read on the same instants as
+     * {@link #eviterFermeturePuisOuverture}, a seat crossing midnight ending the next day.
+     * A day wholly in the past is history (ADR 0044).
+     */
+    private Constraint amplitudeJournaliereMax(SeatStreams seats) {
+        return ConstraintToggleSupport.actif(
+                        journees(seats)
+                                .join(ParametresQualite.class)
+                                .filter((journee, parametres) -> journee.reproachable()
+                                        && amplitudeMinutes(journee) > parametres.amplitudeJourneeMaxMinutes()),
+                        "amplitudeJournaliereMax")
+                .penalize(HardMediumSoftScore.ONE_MEDIUM, (journee, parametres) ->
+                        (int) (amplitudeMinutes(journee) - parametres.amplitudeJourneeMaxMinutes()))
+                .asConstraint("amplitudeJournaliereMax");
+    }
+
+    private static long amplitudeMinutes(Journee journee) {
+        return Duration.between(journee.debut(), journee.fin()).toMinutes();
     }
 
     /**

@@ -470,6 +470,7 @@ domain.ParametresNotifications.ancienneteEchangeJours
 domain.ParametresNotifications.delaiRelanceHeures
 domain.ParametresNotifications.heureRappelVeille
 domain.ParametresNotifications.modifieLe
+domain.ParametresQualite.amplitudeJourneeMaxMinutes
 domain.ParametresQualite.facteurDetour
 domain.ParametresQualite.heureServiceMatinal
 domain.ParametresQualite.heureServiceTardif
@@ -879,7 +880,9 @@ service.analyse.PlanningHoursService$HeuresAnimateur.nom
 service.analyse.PlanningHoursService$HeuresAnimateur.total
 service.analyse.PlanningHoursService$HeuresRapport.animateurs
 service.analyse.PlanningHoursService$HeuresRapport.heureDebutSoiree
+service.analyse.PlanningHoursService$HeuresRapport.regleAmplitudeActive
 service.analyse.PlanningHoursService$HeuresRapport.semaines
+service.analyse.PlanningHoursService$HeuresRapport.seuilAmplitudeMinutes
 service.analyse.PlanningKpiService$DayCoverage.postes
 service.analyse.PlanningKpiService$DayCoverage.pourvus
 service.analyse.PlanningKpiService$PlanningKpi.animateursAffectes

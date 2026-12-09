@@ -767,6 +767,9 @@ final class ScenarioDomainMapper {
                         ? dto.toleranceArriveeGroupeeMinutes()
                         : defauts.toleranceArriveeGroupeeMinutes(),
                 dto.placementRepas() != null ? dto.placementRepas() : defauts.placementRepas(),
+                dto.amplitudeJourneeMaxMinutes() != null
+                        ? dto.amplitudeJourneeMaxMinutes()
+                        : defauts.amplitudeJourneeMaxMinutes(),
                 null));
     }
 

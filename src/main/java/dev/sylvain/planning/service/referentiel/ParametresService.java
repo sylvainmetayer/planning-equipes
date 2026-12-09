@@ -153,7 +153,11 @@ public class ParametresService {
      * solve, so a plan computed before the change no longer describes the
      * problem the edition now poses.
      */
-    public ParametresQualite updateQualite(ParametresQualite parametres) {
+    public ParametresQualite updateQualite(ParametresQualite envoyes) {
+        // A body that left the opening-span ceiling out keeps the one stored for the edition.
+        ParametresQualite parametres = envoyes.amplitudeJourneeMaxMinutes() != null
+                ? envoyes
+                : envoyes.withAmplitudeJourneeMax(qualite().amplitudeJourneeMaxMinutes());
         ParametresValidator.checkParametresQualite(parametres);
         Instant written = repository.saveParametresQualite(parametres);
         if (written == null) {

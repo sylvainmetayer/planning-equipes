@@ -49,7 +49,13 @@ describe('ChargeTab', () => {
       source: source ?? 'persiste',
       planDate: null,
       publicationAvailable: false,
-      report: { heureDebutSoiree: '20:00:00', semaines: [], animateurs: [] },
+      report: {
+        heureDebutSoiree: '20:00:00',
+        semaines: [],
+        animateurs: [],
+        seuilAmplitudeMinutes: 720,
+        regleAmplitudeActive: false,
+      },
     }),
   );
   const planningApi = {

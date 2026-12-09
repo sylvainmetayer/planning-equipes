@@ -919,6 +919,9 @@ final class IncrementalScore {
             dStart[k] = dayStart;
             dEnd[k] = dayEnd;
             dLive[k] = live;
+            if (live && dayEnd - dayStart > flat.maxAmplitude) {
+                cost += cost(Rule.AMPLITUDE_JOURNALIERE_MAX, dayEnd - dayStart - flat.maxAmplitude);
+            }
             int effective = dur - breaks;
             int dailyCap = minor
                     ? PlafondsLegauxMineurs.dureeQuotidienneMaxMinutes(flat.under16At[a][d])

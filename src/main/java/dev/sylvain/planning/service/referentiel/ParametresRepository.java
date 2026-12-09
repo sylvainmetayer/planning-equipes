@@ -152,7 +152,8 @@ public class ParametresRepository {
                         heure_service_matinal, repos_souhaite_apres_service_tardif_minutes,
                         typologies_distinctes_max, jours_consecutifs_max,
                         vitesse_marche_km_h, facteur_detour, tolerance_trajet_minutes,
-                        tolerance_arrivee_groupee_minutes, placement_repas, modifie_le
+                        tolerance_arrivee_groupee_minutes, placement_repas,
+                        amplitude_journaliere_max_minutes, modifie_le
                         FROM parametres_qualite
                         WHERE edition_id = ?""");
                 ResultSet rs = ps.executeQuery()) {
@@ -169,6 +170,7 @@ public class ParametresRepository {
                         rs.getInt("tolerance_trajet_minutes"),
                         rs.getInt("tolerance_arrivee_groupee_minutes"),
                         PlacementRepas.valueOf(rs.getString("placement_repas")),
+                        rs.getInt("amplitude_journaliere_max_minutes"),
                         instant(rs));
             }
             return defauts;
@@ -185,8 +187,9 @@ public class ParametresRepository {
                         heure_service_tardif, heure_service_matinal,
                         repos_souhaite_apres_service_tardif_minutes, typologies_distinctes_max,
                         jours_consecutifs_max, vitesse_marche_km_h, facteur_detour,
-                        tolerance_trajet_minutes, tolerance_arrivee_groupee_minutes, placement_repas)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        tolerance_trajet_minutes, tolerance_arrivee_groupee_minutes, placement_repas,
+                        amplitude_journaliere_max_minutes)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT (edition_id)
                         DO UPDATE SET
                         max_emplacements_distincts_par_jour = EXCLUDED.max_emplacements_distincts_par_jour,
@@ -201,6 +204,7 @@ public class ParametresRepository {
                         tolerance_trajet_minutes = EXCLUDED.tolerance_trajet_minutes,
                         tolerance_arrivee_groupee_minutes = EXCLUDED.tolerance_arrivee_groupee_minutes,
                         placement_repas = EXCLUDED.placement_repas,
+                        amplitude_journaliere_max_minutes = EXCLUDED.amplitude_journaliere_max_minutes,
                         modifie_le = now()
                         WHERE CAST(? AS boolean)
                         AND (CAST(? AS timestamptz) IS NULL
@@ -218,6 +222,7 @@ public class ParametresRepository {
             ps.setInt(parametres.toleranceTrajetMinutes());
             ps.setInt(parametres.toleranceArriveeGroupeeMinutes());
             ps.setString(parametres.placementRepas().name());
+            ps.setInt(parametres.amplitudeJourneeMaxMinutes());
             WriteStamp.bindPrecondition(ps, true, parametres.modifieLe());
             return WriteStamp.writtenOrRefused(ps);
         } catch (SQLException e) {

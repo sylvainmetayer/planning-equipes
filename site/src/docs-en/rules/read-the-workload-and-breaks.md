@@ -29,7 +29,7 @@ The columns:
 | Evening | From the time set in *Settings*, *Solve* tab, the only evening in the application |
 | Weekend, public holidays, Sunday | The work done on those days |
 | Night | For payroll, after 22:00 |
-| Maximum opening span | The longest day, from the start of the first shift to the end of the last, breaks included; and the number of days beyond 12 hours (flagged, with no rule behind them) |
+| Maximum opening span | The longest day, from the start of the first shift to the end of the last, breaks included; and the number of days beyond 12 hours (flagged at 12 hours, or at the ceiling of the "Opening span of a day" rule when it is switched on) |
 | Demanding seats, variety of stands, wishes satisfied | The quality of what they were given |
 | Days worked, rest days, longest streak | The rhythm of presence |
 

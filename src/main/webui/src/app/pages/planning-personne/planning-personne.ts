@@ -149,7 +149,11 @@ export function libelleSynthese(cle: string): string {
 }
 
 /** What a header's title adds: the payroll bound, the evening, the rule the solver measures it with. */
-function titreSynthese(cle: string, equite: RapportEquite | null): string {
+function titreSynthese(
+  cle: string,
+  equite: RapportEquite | null,
+  heures: HeuresRapport | null,
+): string {
   switch (cle) {
     case MEDIAN_GAP:
       return $localize`:@@planningPersonne.col.ecart.titre:Heures de la personne moins la médiane des heures`;
@@ -160,8 +164,10 @@ function titreSynthese(cle: string, equite: RapportEquite | null): string {
     case AMPLITUDE_MAX:
       return $localize`:@@planningPersonne.col.amplitudeMax.titre:Plus longue amplitude d'une journée, du premier début à la dernière fin, pauses comprises`;
     case JOURS_AMPLITUDE: {
-      const seuil = AMPLITUDE_ELEVEE_HEURES;
-      return $localize`:@@planningPersonne.col.joursAmplitude.titre:Journées dont l'amplitude dépasse ${seuil}:seuil: h`;
+      const seuil = seuilAmplitudeHeures(heures);
+      return heures?.regleAmplitudeActive
+        ? $localize`:@@planningPersonne.col.joursAmplitudeRegle.titre:Journées dont l'amplitude dépasse ${seuil}:seuil: h, le plafond de la règle Amplitude d'une journée`
+        : $localize`:@@planningPersonne.col.joursAmplitude.titre:Journées dont l'amplitude dépasse ${seuil}:seuil: h`;
     }
     case 'heuresSoiree': {
       const heure = (equite?.heureDebutSoiree ?? '').slice(0, 5);
@@ -540,15 +546,18 @@ function footerTotals(
   return totals;
 }
 
+/** The span, in hours, past which a day is flagged: 12 h, or the ceiling of the rule while it is on. */
+function seuilAmplitudeHeures(heures: HeuresRapport | null): number {
+  return heures ? heures.seuilAmplitudeMinutes / 60 : AMPLITUDE_ELEVEE_HEURES;
+}
+
 /** An opening span past the threshold, or a count of such days, flagged like a week to check. */
-function amplitudeValue(cle: string, amount: number | null): ValeurSynthese {
+function amplitudeValue(cle: string, amount: number | null, seuil: number): ValeurSynthese {
   const text = formatValue(cle, amount);
-  const flagged =
-    cle === AMPLITUDE_MAX ? (amount ?? 0) > AMPLITUDE_ELEVEE_HEURES : (amount ?? 0) > 0;
+  const flagged = cle === AMPLITUDE_MAX ? (amount ?? 0) > seuil : (amount ?? 0) > 0;
   if (!flagged) {
     return { texte: text };
   }
-  const seuil = AMPLITUDE_ELEVEE_HEURES;
   return {
     texte: text,
     classe: 'planning-personne-verifier',
@@ -560,6 +569,7 @@ function amplitudeValue(cle: string, amount: number | null): ValeurSynthese {
 function syntheseOf(
   keys: readonly string[],
   valeurs: Record<string, number | null>,
+  seuilAmplitude: number,
 ): Record<string, ValeurSynthese> {
   const gap = gapClass(valeurs[MEDIAN_GAP] ?? null);
   const synthese: Record<string, ValeurSynthese> = {};
@@ -568,7 +578,7 @@ function syntheseOf(
     if (isWeek(key)) {
       synthese[key] = weekValue(key, amount);
     } else if (key === AMPLITUDE_MAX || key === JOURS_AMPLITUDE) {
-      synthese[key] = amplitudeValue(key, amount);
+      synthese[key] = amplitudeValue(key, amount, seuilAmplitude);
     } else {
       synthese[key] = {
         texte: formatValue(key, amount),
@@ -628,7 +638,7 @@ export function buildTableauPersonnes(
       personCase(jour, ligneRepos.cellules[dayColumn.get(jour.jour) ?? -1], byDay.get(jour.jour)),
     );
     const valeurs = valeursById.get(id) ?? {};
-    const synthese = syntheseOf(keys, valeurs);
+    const synthese = syntheseOf(keys, valeurs, seuilAmplitudeHeures(heures));
     lignes.push({
       id,
       animateurId: id,
@@ -656,7 +666,11 @@ export function buildTableauPersonnes(
   const cachees = filtres.toutesColonnes ? new Set<string>() : new Set(vides);
   const colonnes = keys
     .filter((cle) => !cachees.has(cle))
-    .map((cle) => ({ key: cle, label: libelleSynthese(cle), titre: titreSynthese(cle, equite) }));
+    .map((cle) => ({
+      key: cle,
+      label: libelleSynthese(cle),
+      titre: titreSynthese(cle, equite, heures),
+    }));
 
   const totaux = totauxParJour(
     repos.jours,

@@ -71,6 +71,7 @@ A due break is taken as **a gap** of at least `dureePauseMinutes` or **a relay**
 | `joursConsecutifsMax` | 8 | `maxJoursConsecutifsTravailles`, at all its levels |
 | `vitesseMarcheKmH`, `facteurDetour`, `toleranceTrajetMinutes` | 4, 1.3, 5 | `trajetInsuffisantEntrePostes` |
 | `toleranceArriveeGroupeeMinutes` | 30 | `arriveeGroupee` |
+| `amplitudeJourneeMaxMinutes` | 720 | `amplitudeJournaliereMax` |
 | `placementRepas` | `FIN_MIDI_DEBUT_SOIR` (per edition) | `coupureRepasPlacementPrefere` |
 
 A few notes on reading it:

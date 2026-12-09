@@ -480,6 +480,12 @@
     "ParametresQualiteDto" : {
       "type" : "object",
       "properties" : {
+        "amplitudeJourneeMaxMinutes" : {
+          "type" : "integer",
+          "format" : "int32",
+          "minimum" : 60,
+          "maximum" : 1440
+        },
         "facteurDetour" : {
           "type" : "number",
           "format" : "double",

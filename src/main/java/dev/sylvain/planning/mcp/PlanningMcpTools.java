@@ -430,7 +430,7 @@ public class PlanningMcpTools {
                     + "typologies et emplacements distincts, part des postes sur une typologie souhaitée ou appréciée, "
                     + "jours travaillés, de repos et plus longue série ; par colonne, médiane, min, max, écart-type, et "
                     + "si le solveur la mesure. heures : heures par animateur, par semaine ISO et au total, amplitude "
-                    + "journalière maximale et jours au-delà de 12 h (affichage, aucune règle), sur le plan persisté "
+                    + "journalière maximale et jours au-delà du seuil d'amplitude (12 h, ou le plafond de la règle amplitudeJournaliereMax quand elle est allumée ; la réponse dit le seuil lu), sur le plan persisté "
                     + "(source persiste, défaut) ou sur la publication en vigueur (source publie, refusée tant que rien "
                     + "n'a été publié) ; la réponse dit quel plan elle a lu et sa date. source ne vaut que pour la vue "
                     + "heures.",
@@ -464,6 +464,8 @@ public class PlanningMcpTools {
                 reading.source(),
                 reading.planDate(),
                 reading.report().semaines(),
+                reading.report().seuilAmplitudeMinutes(),
+                reading.report().regleAmplitudeActive(),
                 reading.report().animateurs().stream()
                         .map(PlanningMcpTools::toView)
                         .toList());
@@ -709,9 +711,18 @@ public class PlanningMcpTools {
      * @param source   which plan was read: {@code persiste} or {@code publie}
      * @param planDate when that plan was dated — its publication, or its last
      *                 solve or restore; {@code null} when it never was
+     * @param seuilAmplitudeMinutes the opening span past which a day counts in
+     *                 {@code joursAmplitudeElevee}
+     * @param regleAmplitudeActive whether that threshold is the ceiling of the switched-on
+     *                 rule {@code amplitudeJournaliereMax} (otherwise 12 h)
      */
     public record HeuresView(
-            String source, Instant planDate, List<String> semaines, List<HeuresAnimateurView> animateurs) {}
+            String source,
+            Instant planDate,
+            List<String> semaines,
+            int seuilAmplitudeMinutes,
+            boolean regleAmplitudeActive,
+            List<HeuresAnimateurView> animateurs) {}
 
     public record HeuresAnimateurView(
             String animateurId,

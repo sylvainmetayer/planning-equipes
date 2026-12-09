@@ -170,6 +170,12 @@ public class ParametresMcpTools {
                             required = false)
                     Integer toleranceArriveeGroupeeMinutes,
             @ToolArg(
+                            description = "Amplitude maximale d'une journée, en minutes (60 à 1440) : seuil de "
+                                    + "la règle amplitudeJournaliereMax (éteinte par défaut), écart entre le "
+                                    + "premier début et la dernière fin de la journée d'un animateur",
+                            required = false)
+                    Integer amplitudeJourneeMaxMinutes,
+            @ToolArg(
                             description = "Placement préféré de la coupure repas dans sa fenêtre (soft, poids 1) : "
                                     + "FIN_MIDI_DEBUT_SOIR (défaut : tard le midi, tôt le soir), DEBUT, FIN ou "
                                     + "AUCUN (aucune préférence)",
@@ -222,6 +228,7 @@ public class ParametresMcpTools {
         given.put("facteurDetour", facteurDetour);
         given.put("toleranceTrajetMinutes", toleranceTrajetMinutes);
         given.put("toleranceArriveeGroupeeMinutes", toleranceArriveeGroupeeMinutes);
+        given.put("amplitudeJourneeMaxMinutes", amplitudeJourneeMaxMinutes);
         given.put("placementRepas", placementRepas);
         given.put("mailFinResolution", mailFinResolution);
         given.put("heureRappelVeille", heureRappelVeille);
@@ -273,6 +280,7 @@ public class ParametresMcpTools {
                                 facteurDetour,
                                 toleranceTrajetMinutes,
                                 toleranceArriveeGroupeeMinutes,
+                                amplitudeJourneeMaxMinutes,
                                 placementRepas,
                                 expected);
                     case "notifications" ->
@@ -313,6 +321,7 @@ public class ParametresMcpTools {
                             "facteurDetour",
                             "toleranceTrajetMinutes",
                             "toleranceArriveeGroupeeMinutes",
+                            "amplitudeJourneeMaxMinutes",
                             "placementRepas"),
             "notifications",
                     Set.of(
@@ -421,6 +430,7 @@ public class ParametresMcpTools {
             Double facteurDetour,
             Integer toleranceTrajetMinutes,
             Integer toleranceArriveeGroupeeMinutes,
+            Integer amplitudeJourneeMaxMinutes,
             String placementRepas,
             Instant modifieLe) {
         ParametresQualite actuels = referenceDataService.getParametresQualite();
@@ -448,6 +458,7 @@ public class ParametresMcpTools {
                 placementRepas == null
                         ? actuels.placementRepas()
                         : McpArgs.enumeration(PlacementRepas.class, placementRepas, "placementRepas"),
+                amplitudeJourneeMaxMinutes == null ? actuels.amplitudeJourneeMaxMinutes() : amplitudeJourneeMaxMinutes,
                 modifieLe);
         return ParametresQualiteView.of(referenceDataService.updateParametresQualite(nouveaux));
     }
@@ -465,6 +476,7 @@ public class ParametresMcpTools {
             int toleranceTrajetMinutes,
             int toleranceArriveeGroupeeMinutes,
             PlacementRepas placementRepas,
+            int amplitudeJourneeMaxMinutes,
             Instant modifieLe,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> avertissements)
             implements WarningCarrier<ParametresQualiteView> {
@@ -482,6 +494,7 @@ public class ParametresMcpTools {
                     parametres.toleranceTrajetMinutes(),
                     parametres.toleranceArriveeGroupeeMinutes(),
                     parametres.placementRepas(),
+                    parametres.amplitudeJourneeMaxMinutes(),
                     parametres.modifieLe(),
                     List.of());
         }
@@ -500,6 +513,7 @@ public class ParametresMcpTools {
                     toleranceTrajetMinutes,
                     toleranceArriveeGroupeeMinutes,
                     placementRepas,
+                    amplitudeJourneeMaxMinutes,
                     modifieLe,
                     WarningCodes.with(avertissements, code));
         }

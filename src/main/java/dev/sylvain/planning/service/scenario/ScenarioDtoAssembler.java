@@ -380,7 +380,8 @@ final class ScenarioDtoAssembler {
                         parametres.facteurDetour(),
                         parametres.toleranceTrajetMinutes(),
                         parametres.toleranceArriveeGroupeeMinutes(),
-                        parametres.placementRepas());
+                        parametres.placementRepas(),
+                        parametres.amplitudeJourneeMaxMinutes());
     }
 
     /** Only the fields a scenario file is read back with. */

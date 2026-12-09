@@ -280,6 +280,28 @@ class PlanningHoursServiceTest {
         assertThat(rapport.animateurs().get(0).joursAmplitudeElevee()).isEqualTo(1);
     }
 
+    @Test
+    void reportFlagsAgainstTheCeilingOfTheRuleWhileItIsOn() {
+        Stand stand = new Stand("STAND-1", "Stand", java.util.Set.of(), 1, 2, false);
+        Animateur ada = new Animateur("A-ADA", "Ada", "Lovelace", LocalDate.of(1990, 1, 1), false);
+        PlanningEvenement planning = new PlanningEvenement(
+                LocalDate.of(2026, 8, 14),
+                List.of(ada),
+                List.of(
+                        poste(stand, ada, LocalDate.of(2026, 8, 14), 8, 10, 1L),
+                        poste(stand, ada, LocalDate.of(2026, 8, 14), 18, 20, 2L)));
+
+        HeuresRapport sansRegle = new PlanningHoursService().compute(planning);
+        HeuresRapport avecRegle = new PlanningHoursService(() -> null, () -> 10 * 60).compute(planning);
+
+        assertThat(sansRegle.regleAmplitudeActive()).isFalse();
+        assertThat(sansRegle.seuilAmplitudeMinutes()).isEqualTo(12 * 60);
+        assertThat(sansRegle.animateurs().get(0).joursAmplitudeElevee()).isZero();
+        assertThat(avecRegle.regleAmplitudeActive()).isTrue();
+        assertThat(avecRegle.seuilAmplitudeMinutes()).isEqualTo(10 * 60);
+        assertThat(avecRegle.animateurs().get(0).joursAmplitudeElevee()).isEqualTo(1);
+    }
+
     private static PosteAffectation poste(Stand stand, Animateur animateur, LocalDate day, int from, int to, long id) {
         Creneau creneau = new Creneau(id, 1, day, LocalTime.of(from, 0), LocalTime.of(to, 0));
         PosteAffectation poste = new PosteAffectation("P" + id, stand, creneau);

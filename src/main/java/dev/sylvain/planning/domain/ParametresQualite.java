@@ -62,6 +62,11 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  * @param placementRepas which end of a meal window the break is preferred at
  *        ({@link PlacementRepas}); the default keeps each window's own
  *        direction, so no existing plan changes
+ * @param amplitudeJourneeMaxMinutes (null only in a request body that left the key out, which keeps the
+ *        edition's stored value; never null once read) the opening span of a day — last end minus
+ *        first start of an animateur's seats that day, breaks included — above
+ *        which {@code amplitudeJournaliereMax} counts the minutes beyond. 12 h by
+ *        default; the rule itself ships switched off.
  * @param modifieLe when the stored row was last written: sent back by a write
  *        as its precondition ({@code null} checks nothing, and so does a
  *        value that never came from a row)
@@ -90,7 +95,38 @@ public record ParametresQualite(
         int toleranceTrajetMinutes,
         int toleranceArriveeGroupeeMinutes,
         PlacementRepas placementRepas,
+        Integer amplitudeJourneeMaxMinutes,
         @Schema(nullable = true) Instant modifieLe) {
+
+    /** The twelve settings that predate the opening-span ceiling, which takes its default. */
+    public ParametresQualite(
+            int maxEmplacementsDistinctsParJour,
+            LocalTime heureServiceTardif,
+            LocalTime heureServiceMatinal,
+            int reposSouhaiteApresServiceTardifMinutes,
+            int typologiesDistinctesMax,
+            int joursConsecutifsMax,
+            double vitesseMarcheKmH,
+            double facteurDetour,
+            int toleranceTrajetMinutes,
+            int toleranceArriveeGroupeeMinutes,
+            PlacementRepas placementRepas,
+            Instant modifieLe) {
+        this(
+                maxEmplacementsDistinctsParJour,
+                heureServiceTardif,
+                heureServiceMatinal,
+                reposSouhaiteApresServiceTardifMinutes,
+                typologiesDistinctesMax,
+                joursConsecutifsMax,
+                vitesseMarcheKmH,
+                facteurDetour,
+                toleranceTrajetMinutes,
+                toleranceArriveeGroupeeMinutes,
+                placementRepas,
+                AMPLITUDE_JOURNEE_MAX_MINUTES_PAR_DEFAUT,
+                modifieLe);
+    }
 
     public ParametresQualite {
         placementRepas = placementRepas == null ? PlacementRepas.FIN_MIDI_DEBUT_SOIR : placementRepas;
@@ -163,6 +199,7 @@ public record ParametresQualite(
                 toleranceTrajetMinutes,
                 toleranceArriveeGroupeeMinutes,
                 placementRepas,
+                amplitudeJourneeMaxMinutes,
                 modifieLe);
     }
 
@@ -238,6 +275,9 @@ public record ParametresQualite(
     /** 30 min — people sharing a car wait for each other a little, not an afternoon. */
     public static final int TOLERANCE_ARRIVEE_GROUPEE_MINUTES_PAR_DEFAUT = 30;
 
+    /** 12 h — the opening span past which a day starts to read as a long one. */
+    public static final int AMPLITUDE_JOURNEE_MAX_MINUTES_PAR_DEFAUT = 12 * 60;
+
     public ParametresQualite() {
         this(EMPLACEMENTS_DISTINCTS_PAR_JOUR_MAX_PAR_DEFAUT);
     }
@@ -290,6 +330,7 @@ public record ParametresQualite(
                 toleranceTrajetMinutes,
                 toleranceArriveeGroupeeMinutes,
                 placementRepas,
+                amplitudeJourneeMaxMinutes,
                 modifieLe);
     }
 
@@ -307,6 +348,25 @@ public record ParametresQualite(
                 toleranceTrajetMinutes,
                 minutes,
                 placementRepas,
+                amplitudeJourneeMaxMinutes,
+                modifieLe);
+    }
+
+    /** The same thresholds, with the opening-span ceiling replaced. */
+    public ParametresQualite withAmplitudeJourneeMax(Integer minutes) {
+        return new ParametresQualite(
+                maxEmplacementsDistinctsParJour,
+                heureServiceTardif,
+                heureServiceMatinal,
+                reposSouhaiteApresServiceTardifMinutes,
+                typologiesDistinctesMax,
+                joursConsecutifsMax,
+                vitesseMarcheKmH,
+                facteurDetour,
+                toleranceTrajetMinutes,
+                toleranceArriveeGroupeeMinutes,
+                placementRepas,
+                minutes,
                 modifieLe);
     }
 
@@ -324,6 +384,7 @@ public record ParametresQualite(
                 toleranceTrajetMinutes,
                 toleranceArriveeGroupeeMinutes,
                 placement,
+                amplitudeJourneeMaxMinutes,
                 modifieLe);
     }
 

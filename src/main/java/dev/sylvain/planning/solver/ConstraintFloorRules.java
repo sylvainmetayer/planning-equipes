@@ -213,6 +213,7 @@ public final class ConstraintFloorRules {
             rule("souhaitsIncompatibles", Denominator.FILLED_SEATS, MissingData.SOUHAITS),
             rule("limiterTypologiesDistinctesParAnimateur", Denominator.NONE, null),
             rule("maxJoursConsecutifsTravailles", Denominator.NONE, null),
+            rule("amplitudeJournaliereMax", Denominator.NONE, null),
             rule("coupureRepasPlacementPrefere", Denominator.NONE, null),
             rule("affiniteAdHoc", Denominator.NONE, null),
             rule("arriveeGroupee", Denominator.NONE, null),

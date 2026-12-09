@@ -9,6 +9,7 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.referentiel.CsvFormulaGuard;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.solver.ConstraintCatalog;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.DayOfWeek;
@@ -69,6 +70,12 @@ public class PlanningHoursService {
      */
     private final Supplier<ParametresLegaux> currentParameters;
 
+    /**
+     * The ceiling of {@code amplitudeJournaliereMax} in minutes while the edition has that rule
+     * switched on, {@code null} while it is off: the threshold the screens flag a day against.
+     */
+    private final Supplier<Integer> ruleCeiling;
+
     /** A service reading the plan's own parameters only. */
     public PlanningHoursService() {
         this((Supplier<ParametresLegaux>) () -> null);
@@ -76,13 +83,24 @@ public class PlanningHoursService {
 
     @Inject
     public PlanningHoursService(ReferenceDataService referenceDataService) {
-        this(referenceDataService::getParametresLegaux);
+        this(referenceDataService::getParametresLegaux, () -> {
+            Boolean chosen = referenceDataService.getEtatsContraintes().get(REGLE_AMPLITUDE);
+            boolean active = chosen != null ? chosen : ConstraintCatalog.activeByDefault(REGLE_AMPLITUDE);
+            return active ? referenceDataService.getParametresQualite().amplitudeJourneeMaxMinutes() : null;
+        });
     }
 
     /** A service reading the edition's current parameters from {@code currentParameters}. */
     PlanningHoursService(Supplier<ParametresLegaux> currentParameters) {
-        this.currentParameters = currentParameters;
+        this(currentParameters, () -> null);
     }
+
+    PlanningHoursService(Supplier<ParametresLegaux> currentParameters, Supplier<Integer> ruleCeiling) {
+        this.currentParameters = currentParameters;
+        this.ruleCeiling = ruleCeiling;
+    }
+
+    private static final String REGLE_AMPLITUDE = "amplitudeJournaliereMax";
 
     /**
      * 22:00 — the hour the payroll counts its night hours from (« Nuit (paie) »),
@@ -108,7 +126,8 @@ public class PlanningHoursService {
     /**
      * Above this opening span a day is flagged, on the Heures page, in the CSV and on
      * the animateur's timeline (which holds the same number: keep them equal).
-     * Display only: no constraint reads it and no setting moves it.
+     * The default threshold: while the edition has {@code amplitudeJournaliereMax}
+     * switched on, its own ceiling replaces it (see {@link HeuresRapport}).
      */
     public static final int SEUIL_AMPLITUDE_MINUTES = 12 * 60;
 
@@ -217,6 +236,8 @@ public class PlanningHoursService {
         // Opening span per animateur-day: the longest, and how many days pass the threshold.
         Map<String, Integer> amplitudeMax = new LinkedHashMap<>();
         Map<String, Integer> joursAuDessus = new LinkedHashMap<>();
+        Integer plafondRegle = ruleCeiling.get();
+        int seuil = plafondRegle != null ? plafondRegle : SEUIL_AMPLITUDE_MINUTES;
         for (List<PosteAffectation> duJour : byDate(planning.getPostes()).values()) {
             Map<String, List<PosteAffectation>> parAnimateur = new LinkedHashMap<>();
             duJour.forEach(poste -> parAnimateur
@@ -225,7 +246,7 @@ public class PlanningHoursService {
             parAnimateur.forEach((animateurId, postes) -> {
                 int amplitude = openingSpanMinutes(postes);
                 amplitudeMax.merge(animateurId, amplitude, Math::max);
-                if (amplitude > SEUIL_AMPLITUDE_MINUTES) {
+                if (amplitude > seuil) {
                     joursAuDessus.merge(animateurId, 1, Integer::sum);
                 }
             });
@@ -249,7 +270,7 @@ public class PlanningHoursService {
                     amplitudeMax.getOrDefault(id, 0) / 60.0,
                     joursAuDessus.getOrDefault(id, 0)));
         }
-        return new HeuresRapport(debutSoiree, semainesTriees, lignes);
+        return new HeuresRapport(debutSoiree, semainesTriees, lignes, seuil, plafondRegle != null);
     }
 
     private static LocalTime eveningStart(ParametresLegaux parametres) {
@@ -365,7 +386,8 @@ public class PlanningHoursService {
      *                            gives the same person
      * @param amplitudeMaxHeures  the longest opening span of a day (first start to
      *                            last end, gaps included), in hours
-     * @param joursAmplitudeElevee days whose span passes {@link #SEUIL_AMPLITUDE_MINUTES}
+     * @param joursAmplitudeElevee days whose span passes the report's {@code seuilAmplitudeMinutes}
+     *                            (12 h by default, {@link #SEUIL_AMPLITUDE_MINUTES})
      */
     public record HeuresAnimateur(
             String animateurId,
@@ -383,6 +405,19 @@ public class PlanningHoursService {
     /**
      * @param heureDebutSoiree the evening the {@code heuresSoiree} of every line
      *                         was read under — the edition's one setting
+     * @param seuilAmplitudeMinutes the opening span past which a day is flagged: 12 h, or
+     *                         the ceiling of {@code amplitudeJournaliereMax} while it is on
+     * @param regleAmplitudeActive whether that rule is switched on for the edition
      */
-    public record HeuresRapport(LocalTime heureDebutSoiree, List<String> semaines, List<HeuresAnimateur> animateurs) {}
+    public record HeuresRapport(
+            LocalTime heureDebutSoiree,
+            List<String> semaines,
+            List<HeuresAnimateur> animateurs,
+            int seuilAmplitudeMinutes,
+            boolean regleAmplitudeActive) {
+
+        public HeuresRapport(LocalTime heureDebutSoiree, List<String> semaines, List<HeuresAnimateur> animateurs) {
+            this(heureDebutSoiree, semaines, animateurs, SEUIL_AMPLITUDE_MINUTES, false);
+        }
+    }
 }
