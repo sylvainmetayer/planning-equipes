@@ -414,4 +414,15 @@ describe('the per-fiche view helpers', () => {
     expect(ficheLabel({ ...fiche, entiteNom: null })).toBe('a1');
     expect(ficheLabel({ ...fiche, entiteId: null, entite: 'PARAMETRES' })).toBe('Paramètres');
   });
+
+  it('labels a timeslot fiche by its day and hours', () => {
+    const creneau = {
+      ...fiche,
+      entite: 'CRENEAU',
+      entiteId: '17',
+      entiteNom: 'jeudi 16 juillet, 12:30-15:30',
+    };
+    expect(ficheLabel(creneau)).toBe('jeudi 16 juillet, 12:30-15:30 (17)');
+    expect(ficheLabel({ ...creneau, entiteNom: null })).toBe('17');
+  });
 });
