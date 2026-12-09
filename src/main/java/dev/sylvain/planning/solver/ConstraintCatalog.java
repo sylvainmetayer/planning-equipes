@@ -111,6 +111,7 @@ public final class ConstraintCatalog {
     private static final String ARRIVEE_GROUPEE = "arriveeGroupee";
     private static final String TRAJET_INSUFFISANT_ENTRE_POSTES = "trajetInsuffisantEntrePostes";
     private static final String MAX_JOURS_CONSECUTIFS_TRAVAILLES = "maxJoursConsecutifsTravailles";
+    private static final String AMPLITUDE_JOURNALIERE_MAX = "amplitudeJournaliereMax";
     private static final String MINEUR_ENCADREMENT = "mineurNecessiteEncadrementMajeur";
 
     /** Group of the two rules that judge how scattered an animateur's day is over the locations. */
@@ -181,7 +182,10 @@ public final class ConstraintCatalog {
      * {@code standReserveAuxMajeurs}, the duration caps and the rest stay
      * active.</p>
      */
-    public static final Set<String> DESACTIVEES_PAR_DEFAUT = Set.of(MINEUR_ENCADREMENT);
+    public static final Set<String> DESACTIVEES_PAR_DEFAUT = Set.of(MINEUR_ENCADREMENT, AMPLITUDE_JOURNALIERE_MAX);
+
+    /** The rules that ship as a strong preference rather than a normal one, once an edition switches them on. */
+    private static final Set<String> STRONG_BY_DEFAULT = Set.of(AMPLITUDE_JOURNALIERE_MAX);
 
     /**
      * What to do about a rule in default, rule by rule.
@@ -263,7 +267,12 @@ public final class ConstraintCatalog {
                     "Trop de jours d'affilée : ouvrez des disponibilités sur d'autres personnes pour "
                             + "couvrir ces journées, relevez le plafond dans Paramètres › Organisation, ou, si la "
                             + "série doit rester possible, mettez la règle en préférence et baissez son "
-                            + "importance."));
+                            + "importance."),
+            Map.entry(
+                    AMPLITUDE_JOURNALIERE_MAX,
+                    "Des journées s'étalent trop : coupez-les en deux journées moins longues, répartissez ces "
+                            + "journées entre plusieurs personnes, relevez le plafond dans Paramètres › "
+                            + "Organisation, ou baissez son importance."));
 
     /** Read by the Contraintes screen when a rule has no lever of its own. */
     private static final Map<String, String> REMEDIATIONS_PAR_CATEGORIE = Map.of(
@@ -371,6 +380,7 @@ public final class ConstraintCatalog {
             Map.entry(LIMITER_TYPOLOGIES_DISTINCTES_PAR_ANIMATEUR, List.of(Lever.CAP, Lever.REPAIR)),
             // RULE: its line is where the level is chosen, preference or obligatoire (ADR 0118).
             Map.entry(MAX_JOURS_CONSECUTIFS_TRAVAILLES, List.of(Lever.CAP, Lever.SEAT, Lever.REPAIR, Lever.RULE)),
+            Map.entry(AMPLITUDE_JOURNALIERE_MAX, List.of(Lever.CAP, Lever.REPAIR, Lever.RULE)),
             Map.entry("favoriserMixiteDesNiveaux", List.of(Lever.SKILL, Lever.REPAIR)),
             Map.entry("equilibrerCreneauxPenibles", List.of(Lever.WORKLOAD, Lever.REPAIR)),
             Map.entry("preserverBufferPolyvalents", List.of(Lever.SKILL, Lever.REPAIR)));
@@ -808,6 +818,19 @@ public final class ConstraintCatalog {
                             + "13 nov. 2025, n° 24-10.733).",
                     "Jours travaillés d'affilée"),
             new ConstraintDefinition(
+                    AMPLITUDE_JOURNALIERE_MAX,
+                    Niveau.MEDIUM,
+                    CATEGORIE_QUALITE,
+                    "Éteinte par défaut. L'amplitude d'une journée de travail, du premier début à la dernière "
+                            + "fin de l'animateur ce jour-là, pauses comprises, ne devrait pas dépasser le plafond "
+                            + "réglé dans Paramètres › Organisation (12 h par défaut) : chaque minute au-delà "
+                            + "est comptée. Préférence forte une fois allumée ; une édition qui veut un plafond "
+                            + "bloquant la rend obligatoire. Règle d'organisation, jamais légale : la loi ne borne "
+                            + "l'amplitude qu'indirectement, par le repos quotidien de 11 h déjà tenu par "
+                            + "reposQuotidienMinimal ; le niveau et le plafond qui conviennent dépendent de la "
+                            + "convention collective de l'organisateur.",
+                    "Amplitude d'une journée"),
+            new ConstraintDefinition(
                     "favoriserMixiteDesNiveaux",
                     Niveau.SOFT,
                     CATEGORIE_PREFERENCES,
@@ -920,7 +943,12 @@ public final class ConstraintCatalog {
      */
     public static int defaultWeight(String nom) {
         ConstraintDefinition definition = PAR_NOM.get(nom);
-        return definition == null || definition.niveau() == Niveau.HARD ? POIDS_DUR : POIDS_NORMAL;
+        return definition == null || definition.niveau() == Niveau.HARD ? POIDS_DUR : shippedWeight(nom);
+    }
+
+    /** The position a medium or soft rule ships at: the middle one, except the rules of {@link #STRONG_BY_DEFAULT}. */
+    private static int shippedWeight(String nom) {
+        return STRONG_BY_DEFAULT.contains(nom) ? POIDS_FORT : POIDS_NORMAL;
     }
 
     /**
@@ -959,7 +987,7 @@ public final class ConstraintCatalog {
         if (definition == null) {
             return POIDS_DUR;
         }
-        return definition.niveauEffectif(obligatoire) == Niveau.HARD ? POIDS_DUR : POIDS_NORMAL;
+        return definition.niveauEffectif(obligatoire) == Niveau.HARD ? POIDS_DUR : shippedWeight(nom);
     }
 
     public static List<ConstraintDefinition> definitions() {

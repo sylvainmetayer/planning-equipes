@@ -26,7 +26,7 @@ Les colonnes :
 | Soirée | À partir de l'heure réglée dans *Paramètres*, onglet *Calcul*, la seule soirée de l'application |
 | Week-end, jours fériés, dimanche | Le travail de ces jours-là |
 | Nuit | Pour la paie, après 22 h |
-| Amplitude maximale | La plus longue journée, du début du premier poste à la fin du dernier, pauses comprises ; et le nombre de journées au-delà de 12 h (signalées, sans règle derrière) |
+| Amplitude maximale | La plus longue journée, du début du premier poste à la fin du dernier, pauses comprises ; et le nombre de journées au-delà de 12 h (signalées à 12 h, ou au plafond de la règle « Amplitude d'une journée » quand elle est allumée) |
 | Sièges exigeants, variété des stands, souhaits satisfaits | La qualité de ce qui lui a été donné |
 | Jours travaillés, jours de repos, plus longue série | Le rythme de présence |
 

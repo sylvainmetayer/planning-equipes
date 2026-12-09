@@ -187,6 +187,7 @@ final class FlatProblem {
     int minorWeekly;
     int maxConsec;
     int maxEmpl;
+    int maxAmplitude;
     int maxTypo;
     int lateFrom;
     int earlyUntil;
@@ -617,6 +618,7 @@ final class FlatProblem {
         minorWeekly = legal.getDureeHebdomadaireMaxMineurMinutes();
         maxConsec = qualite.joursConsecutifsMax();
         maxEmpl = qualite.maxEmplacementsDistinctsParJour();
+        maxAmplitude = qualite.amplitudeJourneeMaxMinutes();
         maxTypo = qualite.typologiesDistinctesMax();
         lateFrom = qualite.heureServiceTardif().toSecondOfDay() / 60;
         earlyUntil = qualite.heureServiceMatinal().toSecondOfDay() / 60;

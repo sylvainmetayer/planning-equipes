@@ -1351,4 +1351,55 @@ class QualiteConstraintsTest extends ConstraintTestBase {
                         poste(standWithStrategy("STAND-2"), creneauMatin, majeurAutonome("A2")))
                 .penalizesByMoreThan(0);
     }
+
+    /* ------------------ amplitudeJournaliereMax (#553) ------------------ */
+    //
+    // Shipped switched off, so every case switches it on with a toggle fact.
+
+    private static final ConstraintToggle AMPLITUDE_ALLUMEE = new ConstraintToggle("amplitudeJournaliereMax", true);
+
+    @Test
+    void amplitudeAuDessusDuPlafondEstPenaliseeParLesMinutesAuDela() {
+        // 07:00 -> 21:00 with a break in the middle: 14 h of span against 12 h = 120 min.
+        Animateur a1 = majeurAutonome("A1");
+        verify("amplitudeJournaliereMax")
+                .given(
+                        AMPLITUDE_ALLUMEE,
+                        new ParametresQualite(),
+                        vacation("J1-M", 1, D1, 7, 10, a1),
+                        vacation("J1-S", 1, D1, 18, 21, a1))
+                .penalizesBy(120);
+    }
+
+    @Test
+    void amplitudeAuPlafondOuEnDessousNEstPasPenalisee() {
+        Animateur a1 = majeurAutonome("A1");
+        verify("amplitudeJournaliereMax")
+                .given(
+                        AMPLITUDE_ALLUMEE,
+                        new ParametresQualite(),
+                        vacation("J1-M", 1, D1, 8, 10, a1),
+                        vacation("J1-S", 1, D1, 18, 20, a1))
+                .penalizesBy(0);
+    }
+
+    @Test
+    void amplitudeNEstPasComptabiliseeQuandLaRegleEstEteinte() {
+        Animateur a1 = majeurAutonome("A1");
+        verify("amplitudeJournaliereMax")
+                .given(new ParametresQualite(), vacation("J1-M", 1, D1, 7, 10, a1), vacation("J1-S", 1, D1, 18, 21, a1))
+                .penalizesBy(0);
+    }
+
+    @Test
+    void lePlafondReglableDeLEditionEstLu() {
+        Animateur a1 = majeurAutonome("A1");
+        verify("amplitudeJournaliereMax")
+                .given(
+                        AMPLITUDE_ALLUMEE,
+                        new ParametresQualite().withAmplitudeJourneeMax(10 * 60),
+                        vacation("J1-M", 1, D1, 8, 10, a1),
+                        vacation("J1-S", 1, D1, 18, 20, a1))
+                .penalizesBy(120);
+    }
 }

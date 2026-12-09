@@ -168,6 +168,11 @@ public final class ConstraintParameters {
                             "Tolérance d'une arrivée groupée",
                             contexte -> duree(contexte.qualite().toleranceArriveeGroupeeMinutes()))),
             Map.entry(
+                    "amplitudeJourneeMaxMinutes",
+                    new Reference(
+                            "Amplitude maximale d'une journée",
+                            contexte -> duree(contexte.qualite().amplitudeJourneeMaxMinutes()))),
+            Map.entry(
                     "heureServiceTardif",
                     new Reference(
                             "Heure d'un service tardif",
@@ -216,6 +221,7 @@ public final class ConstraintParameters {
                     List.of("vitesseMarcheKmH", "facteurDetour", "toleranceTrajetMinutes")),
             Map.entry("limiterTypologiesDistinctesParAnimateur", List.of("typologiesDistinctesMax")),
             Map.entry("maxJoursConsecutifsTravailles", List.of(JOURS_CONSECUTIFS_MAX)),
+            Map.entry("amplitudeJournaliereMax", List.of("amplitudeJourneeMaxMinutes")),
             Map.entry(
                     "eviterFermeturePuisOuverture",
                     List.of("heureServiceTardif", "heureServiceMatinal", "reposSouhaiteApresServiceTardifMinutes")));

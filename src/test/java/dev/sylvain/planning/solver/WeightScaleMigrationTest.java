@@ -33,7 +33,7 @@ class WeightScaleMigrationTest {
      * Medium or soft rules added to the catalogue after the migration: they
      * were born on the new scale, and the migration rightly ignores them.
      */
-    private static final Set<String> ADDED_AFTER_MIGRATION = Set.of();
+    private static final Set<String> ADDED_AFTER_MIGRATION = Set.of("amplitudeJournaliereMax");
 
     @Test
     void rescalesEveryDosedRuleAndNoHardOne() throws IOException {

@@ -136,7 +136,14 @@ final class ParametresValidator {
             throw new BusinessError.Invalid("La tolérance d'une arrivée groupée doit valoir entre 0 et "
                     + TOLERANCE_ARRIVEE_GROUPEE_MAX_MINUTES + " minutes.");
         }
+        if (parametres.amplitudeJourneeMaxMinutes() < 60
+                || parametres.amplitudeJourneeMaxMinutes() > AMPLITUDE_JOURNEE_MAX_MINUTES) {
+            throw new BusinessError.Invalid("Le plafond d'amplitude d'une journée doit valoir entre 1 et 24 heures.");
+        }
     }
+
+    /** Longest opening span the ceiling may be set to: a calendar day. */
+    static final int AMPLITUDE_JOURNEE_MAX_MINUTES = 24 * 60;
 
     /** Largest grouped-arrival tolerance accepted: beyond four hours, nobody is waiting for anybody. */
     static final int TOLERANCE_ARRIVEE_GROUPEE_MAX_MINUTES = 240;

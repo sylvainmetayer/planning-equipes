@@ -48,10 +48,11 @@ Each change of a rule's weight or activation is kept with its before and after v
 
 ## Breaks, consecutive days and travel
 
-Three rules have their thresholds in *Settings › Organisation*.
+Four rules have their thresholds in *Settings › Organisation*.
 
 - **The break: a gap or a relay.** A legal break that is due is taken in two ways: a **gap** of at least the duration set in the grid, or a **relay**, a colleague of the same stand holding a seat for the whole break. With neither, the plan is refused, as for an overrun of hours; nothing to declare, open the seat and the solve uses it. Since the break is rest, it is **deducted everywhere** (daily and weekly ceilings, hours and fairness, Staffing need, indicators): one number of hours on every screen.
 - **Consecutive days.** The rule limits consecutive days worked: **eight by default, the number is adjustable**. The solve penalises the excess days without blocking, no text imposing a rolling count; an organisation that wants a blocking ceiling switches it on for its edition from the same page. A threshold beats a dosage: on a grid that asks for almost everyone every day, one day more or less decides whether a schedule with no breach exists, where no weight can.
+- **The opening span of a day.** The rule caps the gap between a person's first start and last end on the same day, breaks included: **12 h by default, the ceiling is adjustable**. It is **off by default**; once switched on for the edition it is a strong preference (every minute beyond is counted) that you can make mandatory. The law bounds the opening span only indirectly, through the 11 h daily rest the solve already holds: the level and ceiling that suit you depend on your organisation's collective agreement, which is yours to check.
 - **Travel time between two seats.** Two seats of the same person on two distant locations must leave time to walk from one to the other: the walking time is computed from the distance, a detour factor and a walking speed, **adjustable**, with a tolerance. Each minute missing from the buffer is penalised. The Rail and the timeline mark with a red chevron a sequence that is too tight ("20 min on foot, 10 min buffer") or a trip taken out of the break, and the Problems page lists them.
 
 The name, the legal article and the reason of each rule are in the application's catalogue (Planning rules screen); what it costs and what was ruled out are in [The solver's rules](../comprendre/pourquoi-ces-regles.md).

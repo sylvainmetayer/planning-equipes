@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.PlacementRepas;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.time.LocalTime;
@@ -37,4 +38,5 @@ public record ParametresQualiteDto(
         @DecimalMin("1") @DecimalMax("5") Double facteurDetour,
         @PositiveOrZero @Max(120) Integer toleranceTrajetMinutes,
         @PositiveOrZero @Max(240) Integer toleranceArriveeGroupeeMinutes,
-        PlacementRepas placementRepas) {}
+        PlacementRepas placementRepas,
+        @Min(60) @Max(1440) Integer amplitudeJourneeMaxMinutes) {}

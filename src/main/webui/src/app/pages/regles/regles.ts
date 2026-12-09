@@ -287,6 +287,14 @@ export const SEUILS: Readonly<Record<string, SeuilDescriptor>> = {
     max: 240,
     step: 5,
   },
+  amplitudeJourneeMaxMinutes: {
+    source: 'qualite',
+    kind: 'heures',
+    fields: ['amplitudeJourneeMaxMinutes'],
+    min: 1,
+    max: 24,
+    step: 0.5,
+  },
   heureServiceTardif: { source: 'qualite', kind: 'heure', fields: ['heureServiceTardif'] },
   heureServiceMatinal: { source: 'qualite', kind: 'heure', fields: ['heureServiceMatinal'] },
   reposSouhaiteApresServiceTardifMinutes: {

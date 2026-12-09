@@ -1047,6 +1047,8 @@ export interface ParametresQualite {
   toleranceArriveeGroupeeMinutes?: number;
   /** Which end of a meal window the break is preferred at: the term `coupureRepasPlacementPrefere` reads it (ADR 0123). */
   placementRepas?: PlacementRepas;
+  /** Minutes of opening span (first start to last end of a day) past which `amplitudeJournaliereMax` counts. */
+  amplitudeJourneeMaxMinutes?: number;
 }
 
 /** The four values of the meal-break placement; the default keeps each window's own direction. */
@@ -1950,7 +1952,8 @@ export const DUREE_HEBDOMADAIRE_MAX_MINEUR_HEURES = 35;
 
 /**
  * A day whose opening span passes this is flagged — display only, no rule reads it.
- * Same value as `PlanningHoursService.SEUIL_AMPLITUDE_MINUTES` on the server (12 h).
+ * Same value as `PlanningHoursService.SEUIL_AMPLITUDE_MINUTES` on the server (12 h);
+ * the rule `amplitudeJournaliereMax`, once on, replaces it by its own ceiling (`HeuresRapport`).
  */
 export const AMPLITUDE_ELEVEE_HEURES = 12;
 
@@ -2498,6 +2501,10 @@ export interface HeuresRapport {
   heureDebutSoiree: string;
   semaines: string[];
   animateurs: HeuresAnimateur[];
+  /** The opening span, in minutes, past which a day is flagged: 12 h, or the ceiling of the rule while it is on. */
+  seuilAmplitudeMinutes: number;
+  /** Whether `amplitudeJournaliereMax` is switched on for the edition. */
+  regleAmplitudeActive: boolean;
 }
 
 /** Which plan the hours are read from: the persisted one, or the publication in force. */

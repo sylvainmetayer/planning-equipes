@@ -145,6 +145,8 @@ const HEURES: HeuresRapport = {
     ligneHeures('b', 'Bruno X', 3),
     ligneHeures('c', 'Chloé X', 0),
   ],
+  seuilAmplitudeMinutes: 720,
+  regleAmplitudeActive: false,
 };
 
 function tableau(filtres: Partial<FiltresPersonne> = {}) {
@@ -233,6 +235,8 @@ describe('Par personne', () => {
     const publie: HeuresRapport = {
       heureDebutSoiree: '20:00:00',
       semaines: ['2026-W37'],
+      seuilAmplitudeMinutes: 720,
+      regleAmplitudeActive: false,
       animateurs: [
         { ...ligneHeures('a', 'Alice X', 4), heuresParSemaine: { '2026-W37': 4 } },
         { ...ligneHeures('b', 'Bruno X', 8), heuresParSemaine: { '2026-W37': 8 } },
