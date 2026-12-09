@@ -113,16 +113,15 @@ public class MailDeliveryRepository implements MailDeliveryLog {
     /**
      * Drops the rows older than {@code cutoff}, across every edition at once.
      *
-     * <p>Not edition-scoped, for the reason {@code JournalActionRepository}
-     * gives for its own sweep: the nightly job that runs it has no edition of
-     * its own, and the retention is a property of the table. Named in
-     * {@code EXCEPTIONS_ASSUMEES} of {@code IsolationEditionStructurelleTest}.</p>
+     * <p>Scoped to the current edition like every other statement: the nightly
+     * job runs it once per edition, inside {@code executeIn}.</p>
      *
      * @return how many rows were dropped
      */
     public int purgeBefore(Instant cutoff) {
         return scope.writeAndReturn("Failed to purge the mail deliveries", connection -> {
-            try (BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM envoi_mail WHERE envoye_le < ?")) {
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM envoi_mail WHERE edition_id = ? AND envoye_le < ?")) {
                 ps.setTimestamp(Timestamp.from(cutoff));
                 return ps.executeUpdate();
             }

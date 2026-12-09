@@ -88,12 +88,13 @@ public class PushDeliveryRepository {
     }
 
     /**
-     * Drops the rows older than {@code cutoff}, across every edition at once —
-     * not edition-scoped, for the reason of {@code MailDeliveryRepository.purgeBefore}.
+     * Drops the rows of the current edition older than {@code cutoff}; the
+     * nightly job runs it once per edition.
      */
     public int purgeBefore(Instant cutoff) {
         return scope.writeAndReturn("Failed to purge the push deliveries", connection -> {
-            try (BoundStatement ps = BoundStatement.prepare(connection, "DELETE FROM envoi_push WHERE envoye_le < ?")) {
+            try (BoundStatement ps =
+                    scope.prepare(connection, "DELETE FROM envoi_push WHERE edition_id = ? AND envoye_le < ?")) {
                 ps.setTimestamp(Timestamp.from(cutoff));
                 return ps.executeUpdate();
             }

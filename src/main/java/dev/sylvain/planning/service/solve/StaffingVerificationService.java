@@ -503,7 +503,7 @@ public class StaffingVerificationService {
      * afterwards is one actually running.
      */
     void closeInterrupted(@Observes StartupEvent startup) {
-        int closed = repository.closeInterrupted("La vérification a été interrompue par un arrêt du serveur.");
+        int closed = editionContext.sumOverEditions(repository::closeInterrupted);
         if (closed > 0) {
             LOG.infof("%d staffing check(s) interrupted by the last stop recorded as such", closed);
         }

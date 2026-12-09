@@ -268,3 +268,5 @@ dev/sylvain/planning/mcp/OidcMcpLecteurTest.java
 dev/sylvain/planning/service/referentiel/AdHocTypesMigrationTest.java
 dev/sylvain/planning/service/referentiel/LockTypesMigrationTest.java
 dev/sylvain/planning/service/referentiel/StandPlagesMigrationTest.java
+dev/sylvain/planning/service/CloisonnementBaseStructuralTest.java
+dev/sylvain/planning/service/CloisonnementBaseTest.java
