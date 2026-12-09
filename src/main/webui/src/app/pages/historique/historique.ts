@@ -7,6 +7,7 @@ import {
   AdminLoginView,
   AuteurHistorique,
   EntreeHistorique,
+  FicheModifiee,
 } from '../../core/models';
 import { correspondAuFiltre } from '../../core/text-filter';
 import { compareCodeUnits } from '../../core/string-order';
@@ -123,6 +124,21 @@ export type HistoriqueTab = 'actions' | 'connexions';
 
 export function readHistoriqueTab(valeur: string | null): HistoriqueTab {
   return valeur === 'connexions' ? 'connexions' : 'actions';
+}
+
+/** The view of the actions tab: line by line, or one row per fiche (`?vue=fiches`). */
+export type HistoriqueVue = 'actions' | 'fiches';
+
+export function readHistoriqueVue(valeur: string | null): HistoriqueVue {
+  return valeur === 'fiches' ? 'fiches' : 'actions';
+}
+
+/** « Histo Alice (id) », or the bare id for a fiche deleted since; empty when the lines bore on nothing nameable. */
+export function ficheLabel(fiche: FicheModifiee): string {
+  if (!fiche.entiteId) {
+    return '';
+  }
+  return fiche.entiteNom ? `${fiche.entiteNom} (${fiche.entiteId})` : fiche.entiteId;
 }
 
 /** What one attempt on the admin login came to, in one word for the list. */

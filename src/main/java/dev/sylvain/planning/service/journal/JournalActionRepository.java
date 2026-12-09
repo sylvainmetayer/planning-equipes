@@ -227,6 +227,60 @@ public class JournalActionRepository {
         });
     }
 
+    /** How many fiches one answer holds at most: past it the answer says so rather than growing without bound. */
+    static final int FICHES_MAX = 2000;
+
+    /**
+     * The lines of {@code codes} that succeeded in {@code ]since ; until]}, one
+     * row per fiche (family and id), grouped by the database so the answer is
+     * complete whatever the volume: how many lines, the latest of them, and
+     * the field names of every line joined by commas (split and deduplicated
+     * by the caller — the column stores them that way). Most recently touched
+     * first; one row more than {@link #FICHES_MAX} is read to tell a cut answer.
+     */
+    public List<FicheModifiee> groupByFiche(Collection<String> codes, Instant since, Instant until) {
+        if (codes.isEmpty()) {
+            return List.of();
+        }
+        return scope.read("Failed to group the changes by fiche", connection -> {
+            Array bound = connection.createArrayOf(SQL_VARCHAR, codes.toArray());
+            try (BoundStatement ps = scope.prepare(connection, """
+                    SELECT entite, entite_id, COUNT(*) AS nombre, MAX(survenu_le) AS dernier,
+                    string_agg(champs, ',') AS champs
+                    FROM journal_action
+                    WHERE edition_id = ? AND resultat = 'SUCCES' AND action = ANY(?)
+                    AND survenu_le > COALESCE(?::timestamptz, '-infinity')
+                    AND survenu_le <= COALESCE(?::timestamptz, 'infinity')
+                    GROUP BY entite, entite_id
+                    ORDER BY dernier DESC, entite, entite_id
+                    LIMIT ?""")) {
+                ps.setArray(bound);
+                setInstant(ps, since);
+                setInstant(ps, until);
+                ps.setInt(FICHES_MAX + 1);
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<FicheModifiee> fiches = new ArrayList<>();
+                    while (rs.next()) {
+                        String champs = rs.getString("champs");
+                        fiches.add(new FicheModifiee(
+                                rs.getString("entite"),
+                                rs.getString("entite_id"),
+                                rs.getInt("nombre"),
+                                rs.getTimestamp("dernier").toInstant(),
+                                champs == null
+                                        ? List.of()
+                                        : Arrays.stream(champs.split(","))
+                                                .filter(c -> !c.isBlank())
+                                                .distinct()
+                                                .sorted()
+                                                .toList()));
+                    }
+                    return fiches;
+                }
+            }
+        });
+    }
+
     /**
      * Who wrote lines in the current edition, in the vocabulary of the
      * {@code author} filter: an actor id, or {@code systeme}. Lines naming

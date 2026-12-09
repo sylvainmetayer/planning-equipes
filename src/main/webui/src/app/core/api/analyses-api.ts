@@ -9,6 +9,7 @@ import {
   AlerteView,
   BancDeTouche,
   ChangementsDonnees,
+  FichesHistorique,
   AdminLoginView,
   Emplacement,
   ActionHistorique,
@@ -246,6 +247,13 @@ export class AnalysesApi {
     return this.api.get<ChangementsDonnees>(
       `/api/historique/changements?depuis=${encodeURIComponent(depuis)}`,
     );
+  }
+
+  /** The data changes of `]depuis ; jusqua]` grouped by fiche, by the database; both bounds optional. */
+  changedFiches(depuis: string, jusqua: string): Promise<FichesHistorique> {
+    const params = new URLSearchParams({ depuis, jusqua });
+    dropEmpty(params);
+    return this.api.get<FichesHistorique>(`/api/historique/fiches?${params}`);
   }
 
   alerts(): Promise<AlerteView[]> {

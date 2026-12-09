@@ -49,11 +49,11 @@ describe('solveInputLines', () => {
     });
   });
 
-  /** The history then shows the very lines the server counted. */
-  it('opens the changes since the solve, as the server counted them', () => {
+  /** The history then groups, by fiche, the very lines the server counted. */
+  it('opens the changes since the solve, grouped by fiche', () => {
     expect(solveInputLines(inputs())[5]).toMatchObject({
       route: '/parametres',
-      queryParams: { onglet: 'historique', depuis: '2026-08-01T10:00:00Z', nature: 'donnees' },
+      queryParams: { onglet: 'historique', depuis: '2026-08-01T10:00:00Z', vue: 'fiches' },
     });
     expect(
       solveInputLines(inputs({ changesSinceSolve: 0, solvedAt: null }))[5].queryParams,

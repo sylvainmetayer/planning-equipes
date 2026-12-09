@@ -280,6 +280,25 @@ public class JournalActionService {
     }
 
     /**
+     * The data changes (successes, as {@link #changesSince} counts them) of
+     * {@code ]since ; until]} grouped by fiche. Incomplete when {@code since}
+     * is absent or older than the retention: the purge may have taken lines.
+     */
+    public FichesModifiees changedFiches(Instant since, Instant until) {
+        if (since != null && until != null && until.isBefore(since)) {
+            throw new BusinessError.Invalid("La fin de la période (" + until + ") précède son début (" + since + ").");
+        }
+        Instant horizon = Instant.now().minus(retention);
+        List<FicheModifiee> fiches = repository.groupByFiche(CatalogueActions.codesChangingData(), since, until);
+        boolean tronque = fiches.size() > JournalActionRepository.FICHES_MAX;
+        return new FichesModifiees(
+                tronque ? fiches.subList(0, JournalActionRepository.FICHES_MAX) : fiches,
+                since == null || since.isBefore(horizon),
+                horizon,
+                tronque);
+    }
+
+    /**
      * Drops what has aged out. Called by the nightly job; returns how many
      * lines went, so the caller can log a figure rather than a fact.
      */

@@ -139,3 +139,8 @@
 .historique-onglets {
   margin-bottom: 1rem;
 }
+
+/* « Ligne à ligne » / « Par fiche »: above the filters it applies to. */
+.historique-vues {
+  margin-bottom: 0.75rem;
+}

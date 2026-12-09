@@ -7,6 +7,7 @@
 
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConstraintsApi } from '../../core/api/constraints-api';
 import { PlanningApi } from '../../core/api/planning-api';
@@ -133,6 +134,7 @@ describe('ComparaisonPanel', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: PlanningApi, useValue: planningApi },
         { provide: ConstraintsApi, useValue: constraintsApi },
       ],
@@ -271,6 +273,7 @@ describe('ComparaisonPanel rendering', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         { provide: PlanningApi, useValue: planningApi },
         { provide: ConstraintsApi, useValue: constraintsApi },
       ],
@@ -416,5 +419,30 @@ describe('ComparaisonPanel rendering', () => {
     (racine().querySelector('button[aria-label="Fermer"]') as HTMLButtonElement).click();
 
     expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it('links the fiches changed between the two captures, from the older to the newer', async () => {
+    await compareWith({
+      base: cote({ creeLe: '2026-08-03T10:00:00Z' }),
+      variante: cote({ snapshotId: 8, creeLe: '2026-08-01T10:00:00Z' }),
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['fichesQuery']()).toEqual({
+      onglet: 'historique',
+      vue: 'fiches',
+      depuis: '2026-08-01T10:00:00Z',
+      jusqua: '2026-08-03T10:00:00Z',
+    });
+    expect(text()).toContain('Voir les fiches modifiées entre ces deux versions');
+  });
+
+  it('offers no link across two editions, or when a side has no date', async () => {
+    await compareWith({ editionsDifferentes: true });
+    expect(fixture.componentInstance['fichesQuery']()).toBeNull();
+    expect(text()).not.toContain('Voir les fiches modifiées');
+
+    await compareWith({ variante: cote({ snapshotId: null, creeLe: null }) });
+    expect(fixture.componentInstance['fichesQuery']()).toBeNull();
   });
 });

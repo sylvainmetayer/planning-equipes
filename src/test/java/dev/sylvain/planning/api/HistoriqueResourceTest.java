@@ -702,6 +702,113 @@ class HistoriqueResourceTest {
         }
     }
 
+    /**
+     * The per-fiche view: a fiche touched three times is one row, the field
+     * names are the union, the name is joined on read, another edition's
+     * changes never show, and a period older than the retention (or open) says
+     * the answer may be incomplete.
+     */
+    @Test
+    void theChangesAreGroupedByFicheInTheDatabaseAndSayWhenTheyMayBeIncomplete() {
+        String depuis = Instant.now().toString();
+        String a = createAnimateur("GroupeA");
+        String b = createAnimateur("GroupeB");
+        for (String email : List.of("a1@example.org", "a2@example.org")) {
+            given().header("X-Edition-Id", "E1")
+                    .contentType(ContentType.JSON)
+                    .body("{\"prenom\":\"Histo\",\"nom\":\"GroupeA\",\"dateNaissance\":\"1990-01-01\"," + "\"email\":\""
+                            + email + "\"}")
+                    .when()
+                    .put("/api/animateurs/" + a)
+                    .then()
+                    .statusCode(200);
+        }
+        String autreEdition = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{\"nom\":\"Autre édition fiches\"}")
+                .when()
+                .post("/api/editions")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("id");
+        String ailleurs = given().header("X-Edition-Id", autreEdition)
+                .contentType(ContentType.JSON)
+                .body("{\"prenom\":\"Histo\",\"nom\":\"Ailleurs\",\"dateNaissance\":\"1990-01-01\"}")
+                .when()
+                .post("/api/animateurs")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("animateur.id");
+
+        JsonPath json = given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", depuis)
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(200)
+                .body("incomplet", equalTo(false))
+                .body("conserveDepuis", notNullValue())
+                .body("tronque", equalTo(false))
+                .extract()
+                .jsonPath();
+        assertThat(json.getList("fiches.entiteId", String.class)).contains(a, b).doesNotContain(ailleurs);
+        assertThat(json.getInt("fiches.find { it.entiteId == '" + a + "' }.nombre"))
+                .as("created once, edited twice")
+                .isEqualTo(3);
+        assertThat(json.getString("fiches.find { it.entiteId == '" + a + "' }.entiteNom"))
+                .isEqualTo("Histo GroupeA");
+        assertThat(json.getList("fiches.find { it.entiteId == '" + a + "' }.champs", String.class))
+                .contains("email")
+                .doesNotHaveDuplicates();
+        assertThat(json.getInt("fiches.find { it.entiteId == '" + b + "' }.nombre"))
+                .isEqualTo(1);
+
+        // A bound past the end leaves nothing; an open or too old start may be incomplete.
+        given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", Instant.now().toString())
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(200)
+                .body("fiches", empty());
+        given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(200)
+                .body("incomplet", equalTo(true));
+        given().header("X-Edition-Id", "E1")
+                .queryParam(
+                        "depuis",
+                        Instant.now().minus(java.time.Duration.ofDays(400)).toString())
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(200)
+                .body("incomplet", equalTo(true));
+        given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", Instant.now().toString())
+                .queryParam("jusqua", depuis)
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(400);
+
+        // A fiche deleted since reads as nobody.
+        deleteAnimateurs(b);
+        given().header("X-Edition-Id", "E1")
+                .queryParam("depuis", depuis)
+                .when()
+                .get("/api/historique/fiches")
+                .then()
+                .statusCode(200)
+                .body("fiches.find { it.entiteId == '" + b + "' }.entiteNom", nullValue());
+        deleteAnimateurs(a);
+        given().header("X-Edition-Id", autreEdition).when().delete("/api/animateurs/" + ailleurs);
+    }
+
     @Test
     void anUnknownNatureIsRefused() {
         given().header("X-Edition-Id", "E1")

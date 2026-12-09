@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
@@ -39,6 +40,7 @@ import { DosageDifference, dosageDifferences } from '../../core/dosage';
     MatProgressBarModule,
     MatTableModule,
     MatTooltipModule,
+    RouterLink,
     StatusMessage,
     ScoreReadingPanel,
   ],
@@ -67,6 +69,21 @@ export class ComparaisonPanel {
   protected readonly lignes = computed<LigneMetrique[]>(() => {
     const resultat = this.comparaison();
     return resultat ? construireLignesMetriques(resultat.base.kpi, resultat.variante.kpi) : [];
+  });
+
+  /**
+   * The Historique's per-fiche view over the period between the two sides: from
+   * the older capture to the newer one. Absent across two editions (another
+   * history) and when a side has no date: the plan in place before any solve.
+   */
+  protected readonly fichesQuery = computed(() => {
+    const resultat = this.comparaison();
+    const dates = [resultat?.base.creeLe, resultat?.variante.creeLe];
+    if (!resultat || resultat.editionsDifferentes || dates.some((date) => !date)) {
+      return null;
+    }
+    const [depuis, jusqua] = (dates as string[]).sort((a, b) => Date.parse(a) - Date.parse(b));
+    return { onglet: 'historique', vue: 'fiches', depuis, jusqua };
   });
 
   /** True when either side had its KPI recomputed from the snapshot content (degraded mode). */
