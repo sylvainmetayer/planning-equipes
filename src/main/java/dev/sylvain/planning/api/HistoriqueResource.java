@@ -297,16 +297,16 @@ public class HistoriqueResource {
                 journal.changedFiches(optionalInstant(depuis, "depuis"), optionalInstant(jusqua, "jusqua"));
         List<FicheModifiee> fiches = reponse.fiches();
         // Each map is read only when a row needs it, as changements() does.
-        Map<String, String> noms = fiches.stream().anyMatch(f -> "ANIMATEUR".equals(f.entite())) ? noms() : Map.of();
-        Map<String, String> stands = fiches.stream().anyMatch(f -> "STAND".equals(f.entite())) ? standNoms() : Map.of();
+        Map<String, String> noms =
+                fiches.stream().anyMatch(f -> ENTITE_ANIMATEUR.equals(f.entite())) ? noms() : Map.of();
+        Map<String, String> stands =
+                fiches.stream().anyMatch(f -> ENTITE_STAND.equals(f.entite())) ? standNoms() : Map.of();
         return new FichesView(
                 fiches.stream()
                         .map(f -> new FicheView(
                                 f.entite(),
                                 f.entiteId(),
-                                "ANIMATEUR".equals(f.entite())
-                                        ? noms.get(f.entiteId())
-                                        : "STAND".equals(f.entite()) ? stands.get(f.entiteId()) : null,
+                                ficheNom(f, noms, stands),
                                 f.nombre(),
                                 f.dernierLe(),
                                 f.champs()))
@@ -314,6 +314,18 @@ public class HistoriqueResource {
                 reponse.incomplet(),
                 reponse.conserveDepuis(),
                 reponse.tronque());
+    }
+
+    private static final String ENTITE_ANIMATEUR = "ANIMATEUR";
+
+    private static final String ENTITE_STAND = "STAND";
+
+    /** The name joined for a fiche of a family that has one; {@code null} for the others and for a deleted fiche. */
+    private static String ficheNom(FicheModifiee f, Map<String, String> noms, Map<String, String> stands) {
+        if (ENTITE_ANIMATEUR.equals(f.entite())) {
+            return noms.get(f.entiteId());
+        }
+        return ENTITE_STAND.equals(f.entite()) ? stands.get(f.entiteId()) : null;
     }
 
     /**

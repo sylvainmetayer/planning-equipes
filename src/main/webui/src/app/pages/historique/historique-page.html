@@ -216,13 +216,13 @@
       @if (view() === 'fiches') {
         @if (fiches(); as reponse) {
           @if (reponse.incomplet) {
-            <p class="locked-hint" role="status" i18n="@@historique.fiches.incomplet">
+            <p class="locked-hint" i18n="@@historique.fiches.incomplet">
               Cette liste peut être incomplète : l'historique ne remonte que jusqu'au {{ conserveDepuisText() }}, et la
               période demandée commence avant ou n'a pas de début. Les modifications plus anciennes n'y figurent pas.
             </p>
           }
           @if (reponse.tronque) {
-            <p class="locked-hint" role="status" i18n="@@historique.fiches.tronque">
+            <p class="locked-hint" i18n="@@historique.fiches.tronque">
               Trop de fiches pour une seule réponse : les moins récemment modifiées sont omises. Réduisez la période.
             </p>
           }

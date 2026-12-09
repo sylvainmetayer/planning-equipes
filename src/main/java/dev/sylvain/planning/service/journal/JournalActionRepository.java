@@ -73,6 +73,18 @@ public class JournalActionRepository {
             ORDER BY survenu_le DESC, id DESC
             LIMIT ?""";
 
+    /** The data changes of a period, one row per fiche; the field names of every line are joined by commas. */
+    private static final String SELECT_BY_FICHE = """
+            SELECT entite, entite_id, COUNT(*) AS nombre, MAX(survenu_le) AS dernier,
+            string_agg(champs, ',') AS champs
+            FROM journal_action
+            WHERE edition_id = ? AND resultat = 'SUCCES' AND action = ANY(?)
+            AND survenu_le > COALESCE(?::timestamptz, '-infinity')
+            AND survenu_le <= COALESCE(?::timestamptz, 'infinity')
+            GROUP BY entite, entite_id
+            ORDER BY dernier DESC, entite, entite_id
+            LIMIT ?""";
+
     private final JdbcEditionScope scope;
 
     @Inject
@@ -244,16 +256,7 @@ public class JournalActionRepository {
         }
         return scope.read("Failed to group the changes by fiche", connection -> {
             Array bound = connection.createArrayOf(SQL_VARCHAR, codes.toArray());
-            try (BoundStatement ps = scope.prepare(connection, """
-                    SELECT entite, entite_id, COUNT(*) AS nombre, MAX(survenu_le) AS dernier,
-                    string_agg(champs, ',') AS champs
-                    FROM journal_action
-                    WHERE edition_id = ? AND resultat = 'SUCCES' AND action = ANY(?)
-                    AND survenu_le > COALESCE(?::timestamptz, '-infinity')
-                    AND survenu_le <= COALESCE(?::timestamptz, 'infinity')
-                    GROUP BY entite, entite_id
-                    ORDER BY dernier DESC, entite, entite_id
-                    LIMIT ?""")) {
+            try (BoundStatement ps = scope.prepare(connection, SELECT_BY_FICHE)) {
                 ps.setArray(bound);
                 setInstant(ps, since);
                 setInstant(ps, until);

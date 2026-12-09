@@ -82,7 +82,7 @@ export class ComparaisonPanel {
     if (!resultat || resultat.editionsDifferentes || dates.some((date) => !date)) {
       return null;
     }
-    const [depuis, jusqua] = (dates as string[]).sort((a, b) => Date.parse(a) - Date.parse(b));
+    const [depuis, jusqua] = [...(dates as string[])].sort((a, b) => Date.parse(a) - Date.parse(b));
     return { onglet: 'historique', vue: 'fiches', depuis, jusqua };
   });
 
