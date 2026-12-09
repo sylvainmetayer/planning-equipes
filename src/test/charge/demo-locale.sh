@@ -24,6 +24,10 @@ DB_PASSWORD=${DB_PASSWORD:-$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-
 export ADMIN_PASSWORD DB_PASSWORD
 
 "${compose[@]}" up --detach --wait postgres
+# The application's limited account (7.0, V194) before the dump, whose privileges name its group.
+"${compose[@]}" exec -T postgres psql -q -U festival -d festival -v ON_ERROR_STOP=1 \
+  -c "CREATE ROLE planning_application NOLOGIN" \
+  -c "CREATE ROLE planning_app LOGIN PASSWORD '$DB_PASSWORD' IN ROLE planning_application"
 "${compose[@]}" exec -T postgres pg_restore -U festival -d festival --no-owner --role=festival < "$dump"
 "${compose[@]}" up --detach --wait --wait-timeout 420 app
 echo "Démo locale prête : http://127.0.0.1:${APP_PORT:-18080}"

@@ -144,11 +144,25 @@ jobs:
       # `npx playwright install` en téléchargerait un autre, à côté des
       # bibliothèques prévues pour celui-là.
 
+      # Le compte limité de l'application (7.0, V194) : `festival`, le
+      # super-utilisateur du service, en reste le propriétaire, et le démarrage
+      # refuserait de s'y connecter. Pas de psql dans l'image Playwright : le
+      # pilote JDBC du jar le crée. Même mot de passe que le propriétaire, déjà
+      # déclaré à GitGuardian : la base est jetable.
+      - name: Create the application's database account
+        run: >-
+          java -cp "$(ls target/quarkus-app/lib/main/org.postgresql.postgresql-*.jar)"
+          .github/scripts/CreateDatabaseRoles.java
+          jdbc:postgresql://postgres:5432/festival festival e2e-db-Xq7mR2vL
+          planning_app e2e-db-Xq7mR2vL
+
       - name: Start the application
         env:
           DB_URL: jdbc:postgresql://postgres:5432/festival
-          DB_USER: festival
+          DB_USER: planning_app
           DB_PASSWORD: e2e-db-Xq7mR2vL
+          DB_OWNER_USER: festival
+          DB_OWNER_PASSWORD: e2e-db-Xq7mR2vL
           HTTP_PORT: 8080
           # Pas la valeur d'exemple : DefaultSecrets refuse le boot dessus, et
           # ce job lance le jar packagé, donc en LaunchMode production.

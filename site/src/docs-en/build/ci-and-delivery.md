@@ -33,6 +33,8 @@ PRs to a maintenance branch `release/X.Y` replay CI like those to `main` (no wor
 | `mutation.yml`, `analyse-dynamique.yml` | Every night on `main`: mutation tests on the constraints (PIT); OWASP ZAP *baseline* on the production jar |
 | `site.yml`, `oidc-keycloak.yml` | Showcase site; OIDC trial against a real Keycloak |
 
+Every job that starts the application against a PostgreSQL of its own (E2E, OIDC, ZAP, the image's smoke test, load) first creates the limited account `planning_app`, a member of the `planning_application` role, and keeps `festival`, the superuser of the `postgres` image, as the owner (`DB_OWNER_USER`): since 7.0 the application refuses to run as the owner. The E2E job does it through the jar's JDBC driver (`.github/scripts/CreateDatabaseRoles.java`), the Playwright image having no `psql`; `restauration.yml` goes through the `db-roles` container of the production stack.
+
 ## Why a push does not run everything
 
 A push consumes tens of minutes of runner time whatever its content: the suite, the E2E in two halves, the scenarios as soon as a PR has touched the solver, security. Four filters limit this cost.

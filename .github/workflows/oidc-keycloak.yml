@@ -86,7 +86,7 @@ jobs:
       # client ni les mots de passe ne vivent dans le dépôt.
       - name: Generate the run's secrets
         run: |
-          for nom in E2E_OIDC_CLIENT_SECRET E2E_OIDC_USER_PASSWORD E2E_ADMIN_PASSWORD E2E_DB_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD; do
+          for nom in E2E_OIDC_CLIENT_SECRET E2E_OIDC_USER_PASSWORD E2E_ADMIN_PASSWORD E2E_DB_PASSWORD E2E_DB_APP_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD; do
             valeur=$(openssl rand -hex 24)
             echo "::add-mask::$valeur"
             echo "$nom=$valeur" >> "$GITHUB_ENV"
@@ -105,10 +105,18 @@ jobs:
             -e POSTGRES_DB=festival -e POSTGRES_USER=festival \
             -e POSTGRES_PASSWORD="$E2E_DB_PASSWORD" "$POSTGRES_IMAGE"
           for _ in $(seq 1 30); do
-            docker exec postgres pg_isready -U festival && exit 0
+            # Par TCP : le serveur provisoire de l'initialisation n'écoute que
+            # sur le socket, et s'arrête juste après.
+            docker exec postgres pg_isready -h 127.0.0.1 -U festival && break
             sleep 2
           done
-          exit 1
+          # Le compte limité de l'application (7.0, V194) ; `festival` reste le
+          # propriétaire, pour les migrations. Le SQL passe par l'entrée
+          # standard : le mot de passe n'est sur aucune ligne de commande.
+          docker exec -i postgres psql -U festival -d festival -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE planning_application NOLOGIN;
+          CREATE ROLE planning_app LOGIN PASSWORD '$E2E_DB_APP_PASSWORD' IN ROLE planning_application;
+          SQL
 
       # Keycloak en dev, le realm importé au démarrage ; les `${…}` du fichier
       # sont remplacés par l'environnement du conteneur. Ce n'est pas un
@@ -155,8 +163,10 @@ jobs:
       - name: Start the application
         env:
           DB_URL: jdbc:postgresql://localhost:5432/festival
-          DB_USER: festival
-          DB_PASSWORD: ${{ env.E2E_DB_PASSWORD }}
+          DB_USER: planning_app
+          DB_PASSWORD: ${{ env.E2E_DB_APP_PASSWORD }}
+          DB_OWNER_USER: festival
+          DB_OWNER_PASSWORD: ${{ env.E2E_DB_PASSWORD }}
           HTTP_PORT: 8080
           ADMIN_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
           LEGAL_DEMO_INSTANCE: 'true'
