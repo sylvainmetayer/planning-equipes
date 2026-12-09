@@ -309,7 +309,10 @@ public class HistoriqueResource {
                         .map(f -> new FicheView(
                                 f.entite(),
                                 f.entiteId(),
-                                noms.getOrDefault(f.entite(), Map.of()).get(f.entiteId()),
+                                f.entiteId() == null
+                                        ? null
+                                        : noms.getOrDefault(f.entite(), Map.of())
+                                                .get(f.entiteId()),
                                 f.nombre(),
                                 f.dernierLe(),
                                 f.champs()))
