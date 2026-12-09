@@ -856,6 +856,45 @@ Single Quarkus service, no separate solver microservice. Package root:
   anchor, and a statement whose table name is itself a variable has no name to
   classify. See
   `docs/decisions/0001-cloisonnement-par-edition.md`.
+- **The database is the second barrier** (ADR 0150, 7.0 — a breaking change).
+  The application runs as a **limited account** (`DB_USER`, member of the group
+  role `planning_application`), which owns nothing, is neither superuser nor
+  `BYPASSRLS`; the schema **owner** (`DB_OWNER_USER`, `quarkus.flyway.username`)
+  migrates and runs `pg_dump`. Every table of `TABLES_METIER` carries
+  `ENABLE ROW LEVEL SECURITY` (never `FORCE`: the owner, the data migrations and
+  the cascade of an edition's deletion must see everything) and a policy
+  `edition_courante` on `edition_id = current_setting('app.edition_id', true)`,
+  so a connection sees **one edition at a time, none by default** — a forgotten
+  predicate returns nothing instead of leaking, and a write into another edition
+  is refused. `EditionConnectionHook` (an `AgroalPoolInterceptor`) binds the
+  edition at **every borrow** from `EditionContext.editionIdIfAny()` (never
+  throws; a thread flag cuts the loop of its active-edition fallback), so:
+  **borrow the connection inside `executeIn`, never before it** — one borrowed
+  earlier keeps the previous edition. Consequences to hold:
+  - **a new business table** carries an `edition_id` and gets its policy **in its
+    own migration** (copy `V194`'s `CREATE POLICY`), and joins `TABLES_METIER`;
+    `CloisonnementBaseStructuralTest` reads `pg_class`/`pg_policy` and fails on a
+    business table without it, on a table with an `edition_id` that is neither
+    business nor argued in `DatabaseBarrierGuard.INSTANCE_TABLES_WITH_EDITION_ID`,
+    and on a `FORCE`. `DatabaseBarrierGuard` refuses to boot on a limited account
+    that is not;
+  - **no code may span editions**: a job over every edition loops with
+    `EditionContext.inEachEdition` / `sumOverEditions` (nightly purges,
+    `StaffingVerificationService.closeInterrupted`, the snapshot comparator);
+    copying an edition (`EditionRepository.duplicate`) reads the source into
+    temporary tables under the source, then writes the target, in one transaction.
+    The **only** passes over the barrier are the three `SECURITY DEFINER` token
+    functions of `V194` (`resoudre_jeton_espace`, `resoudre_jeton_abonnement`,
+    `resoudre_lien_mural`): anything else that needs the owner is the dump tooling,
+    through `OwnerDatabase`, which `OwnerDatabaseStructuralTest` lets only
+    `DatabaseDumpService` inject (and `PgDump` reads the owner's credentials from
+    the configuration, since `pg_dump` refuses to run under the policies);
+  - **tests run as the limited account too** (the dev services container keeps
+    its superuser as owner, `devservices-roles.sql` creates `planning_app`): a
+    test that prepares or cleans rows across editions with raw SQL goes through
+    `testing/OwnerSql`, never through the application's `DataSource`, which sees
+    nothing without an edition. Also reset any session setting a test changes
+    (`RESET row_security`): the pool keeps it.
 - Solver tuning: `planning.solver.seconds-limit` /
   `planning.solver.unimproved-seconds-limit` in `application.properties`
   (`SOLVER_SECONDS_LIMIT`, `SOLVER_UNIMPROVED_SECONDS_LIMIT`). **The solve

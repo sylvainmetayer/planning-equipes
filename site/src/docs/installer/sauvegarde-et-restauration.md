@@ -152,6 +152,8 @@ Faites l'exercice une fois, à froid : **`--essai`** restaure dans un conteneur 
 
 > **Lancez le script dans `tmux`** (ou `screen`, ou `nohup … > restauration.log 2>&1 &`) en SSH : une session qui tombe ne laisse pas la base à moitié restaurée, le script remet le dump de précaution et relance l'application même sans terminal.
 
+Sur un **autre serveur** PostgreSQL, créez d'abord les deux rôles de l'application (`CREATE ROLE planning_application NOLOGIN; CREATE ROLE planning_app LOGIN PASSWORD '…' IN ROLE planning_application;`) : les droits du dump les nomment, et `pg_restore` s'arrête sans eux. Sur le même serveur, ils existent déjà.
+
 La base est **recréée** plutôt que nettoyée (`--clean`), qui ne supprime que les objets présents dans le dump : restaurer un dump plus ancien que le schéma laisserait les tables des migrations suivantes, que Flyway rejouerait pour échouer. `pg_restore` et `pg_dump` viennent du conteneur `postgres`, donc de la même majeure que le serveur ; le volume des sauvegardes est lu par un conteneur jetable de l'image applicative, si bien que le script marche aussi quand l'application ne démarre plus. La copie de travail est effacée en sortie ; rien ne quitte l'hôte.
 
 ### Restaurer un dump plus récent que l'image

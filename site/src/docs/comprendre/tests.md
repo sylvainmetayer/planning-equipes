@@ -92,7 +92,7 @@ Les specs Playwright (`src/main/webui/e2e/`) coûtent plusieurs minutes là où 
 Elles réamorcent la base par `/api/database/import` : ne les pointez jamais ailleurs que sur une pile jetable. Ces routes de dump SQL ne répondent que si `planning.outillage-test.dump-sql` vaut `true`, ce qui est le cas sous `quarkus:dev`, dans les tests et sur la pile de `e2e-suite.yml` (`OUTILLAGE_TEST_DUMP_SQL`). Un jar lancé à la main pour l'E2E doit poser cette variable.
 
 ```bash
-docker compose up -d postgres mailpit
+docker compose up -d postgres db-roles mailpit
 ./mvnw quarkus:dev   # mail sur :1025, mot de passe « admin »
 cd src/main/webui && npm run e2e         # + --headed, --ui, --project=mobile, un chemin de spec
 ```

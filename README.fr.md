@@ -70,8 +70,8 @@ Podman pour la base. Node n'est requis que pour travailler sur le frontend : le
 build Maven télécharge lui-même la version dont il a besoin.
 
 ```bash
-docker compose up -d postgres     # la base seule
-./mvnw quarkus:dev                # l'application sur http://localhost:8080
+docker compose up -d postgres db-roles   # la base seule, et son compte limité
+./mvnw quarkus:dev                        # l'application sur http://localhost:8080
 ```
 
 Le code Java comme le frontend Angular sont rechargés à chaud : Quarkus démarre

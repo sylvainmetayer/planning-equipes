@@ -70,8 +70,8 @@ Podman for the database. Node is only needed to work on the frontend: the Maven
 build downloads the version it needs by itself.
 
 ```bash
-docker compose up -d postgres     # the database alone
-./mvnw quarkus:dev                # the application on http://localhost:8080
+docker compose up -d postgres db-roles   # the database alone, and its limited account
+./mvnw quarkus:dev                        # the application on http://localhost:8080
 ```
 
 Both the Java code and the Angular frontend are hot-reloaded: Quarkus also
