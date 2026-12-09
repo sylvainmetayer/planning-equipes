@@ -121,9 +121,10 @@
   font: var(--mat-sys-body-small);
 }
 
-/* The weight of a rule that has none of the three levels, after the toggle group. */
+/* The weight of a rule that has none of the three levels, under the toggle group: beside it, the table overflowed its card. */
 .regles-importance .regles-personnalise {
-  margin-left: 0.5rem;
+  display: block;
+  margin-top: 0.25rem;
 }
 
 /* A hard rule's weight of its own, under its name (ADR 0057). */
