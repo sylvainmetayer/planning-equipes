@@ -93,12 +93,12 @@ export function solveInputLines(inputs: SolveInputs): SolveInputLine[] {
       count: inputs.changesSinceSolve,
       text: $localize`:@@solver.entrees.modifications:${inputs.changesSinceSolve}:count: modification(s) depuis le dernier calcul`,
       route: '/parametres',
-      // The very selection the server counted: the changes a solve is given,
-      // after the instant the plan was written — the history then shows
-      // exactly these lines.
+      // The very selection the server counted — the changes a solve is given,
+      // after the instant the plan was written — grouped by fiche: what the
+      // counter says is how many lines, the screen says which fiches.
       queryParams: {
         onglet: 'historique',
-        ...(inputs.solvedAt ? { depuis: inputs.solvedAt, nature: 'donnees' } : {}),
+        ...(inputs.solvedAt ? { depuis: inputs.solvedAt, vue: 'fiches' } : {}),
       },
       warning: false,
     },

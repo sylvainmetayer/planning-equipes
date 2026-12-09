@@ -29,6 +29,8 @@
     "PlanningResolution": "PlanningResolutionView",
     "ChangementsDonnees": "ChangementsView",
     "CompteEntite": "CompteEntiteView",
+    "FichesHistorique": "FichesView",
+    "FicheModifiee": "FicheView",
     "AnomalieGrille": "GridAnomaly",
     "RegleRecurrence": "RecurrenceRequest",
     "CoupureDerivation": "Coupure",

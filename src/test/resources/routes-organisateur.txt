@@ -122,6 +122,7 @@ GenerateurCreneauxResource#withdraw POST /generateur-creneaux/retrait
 HistoriqueResource#actions GET /historique/actions
 HistoriqueResource#auteurs GET /historique/auteurs
 HistoriqueResource#changements GET /historique/changements
+HistoriqueResource#fiches GET /historique/fiches
 HistoriqueResource#list GET /historique
 HorlogeResource#dateJourJ GET /horloge
 JourJResource#absenceReportsConfiguration GET /jour-j/signalements/configuration

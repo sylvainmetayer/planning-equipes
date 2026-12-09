@@ -4,7 +4,10 @@ import {
   PAGE_HISTORIQUE,
   cutPage,
   endInstantFromLocalInput,
+  entiteLabel,
   entitesPresentes,
+  ficheLabel,
+  ficheTitle,
   exportCodes,
   filter,
   historiqueFiche,
@@ -13,6 +16,7 @@ import {
   journeeLocale,
   localInputValue,
   readActorFilter,
+  readHistoriqueView,
   readInstant,
   readNatureFilter,
   readOutcomeFilter,
@@ -374,5 +378,40 @@ describe('entitesPresentes', () => {
       entree({ id: 3, entite: null }),
     ];
     expect(entitesPresentes(entrees)).toEqual(['ANIMATEUR', 'STAND']);
+  });
+});
+
+describe('the per-fiche view helpers', () => {
+  const fiche = {
+    entite: 'ANIMATEUR',
+    entiteId: 'a1',
+    entiteNom: 'Alice Martin',
+    nombre: 2,
+    dernierLe: '2026-09-07T14:32:00Z',
+    champs: ['nom'],
+  };
+
+  it('reads the view from the address, the line-by-line one by default', () => {
+    expect(readHistoriqueView('fiches')).toBe('fiches');
+    expect(readHistoriqueView('autre')).toBe('actions');
+    expect(readHistoriqueView(null)).toBe('actions');
+  });
+
+  it('words a family, and leaves an unknown code as it is', () => {
+    expect(entiteLabel('STAND')).toBe('Stand');
+    expect(entiteLabel('PARAMETRES')).toBe('Paramètres');
+    expect(entiteLabel('INCONNU')).toBe('INCONNU');
+    expect(entiteLabel(null)).toBe('');
+  });
+
+  it('titles a row by its family, or « Autres changements » when no fiche is named', () => {
+    expect(ficheTitle(fiche)).toBe('Animateur');
+    expect(ficheTitle({ ...fiche, entiteId: null, entiteNom: null })).toBe('Autres changements');
+  });
+
+  it('labels a fiche by its name, by its id once deleted, or by its family when none is named', () => {
+    expect(ficheLabel(fiche)).toBe('Alice Martin (a1)');
+    expect(ficheLabel({ ...fiche, entiteNom: null })).toBe('a1');
+    expect(ficheLabel({ ...fiche, entiteId: null, entite: 'PARAMETRES' })).toBe('Paramètres');
   });
 });

@@ -629,7 +629,10 @@ function voirAujourdhui(item: TodayItem): string | null {
     case 'relecture':
       return $localize`:@@accueil.lecteur.journees:Voir les journées`;
     case 'donnees':
-      return $localize`:@@accueil.lecteur.calcul:Voir le calcul`;
+      // With the solve's instant the line already says « Voir les fiches modifiées ».
+      return item.lien.route === '/parametres'
+        ? null
+        : $localize`:@@accueil.lecteur.calcul:Voir le calcul`;
     case 'prevenir':
       return $localize`:@@accueil.lecteur.prevenir:Voir qui prévenir`;
     default:
@@ -670,14 +673,17 @@ function formatDate(iso: string | null): string {
  * absence, not as one more green block.
  */
 export function buildToday(etat: EtatEdition, compte: CompteAccueil = ADMINISTRATEUR): TodayItem[] {
-  const items = [...requestItems(etat.aTraiter), ...failureItems(etat.aTraiter)]
+  const items = [
+    ...requestItems(etat.aTraiter, etat.resolution.resoluLe),
+    ...failureItems(etat.aTraiter),
+  ]
     // The nightly backup is the instance's, its tab the administrators'.
     .filter((item) => compte.admin || item.id !== 'sauvegarde');
   return compte.lecteur ? items.map((item) => voir(item, voirAujourdhui(item))) : items;
 }
 
 /** What waits on the organiser: declarations, swaps, days to read, the silent, a stale solve. */
-function requestItems(bloc: EtatEdition['aTraiter']): TodayItem[] {
+function requestItems(bloc: EtatEdition['aTraiter'], resoluLe: string | null): TodayItem[] {
   const items: TodayItem[] = [];
   if (bloc.declarationsEnAttente > 0) {
     const count = bloc.declarationsEnAttente;
@@ -754,11 +760,18 @@ function requestItems(bloc: EtatEdition['aTraiter']): TodayItem[] {
       id: 'donnees',
       sentence: $localize`:@@accueil.aTraiter.donnees:Des données ont changé depuis le dernier calcul`,
       alerte: false,
-      lien: {
-        route: '/journee',
-        queryParams: { onglet: 'calculer' },
-        libelle: $localize`:@@accueil.aTraiter.lien.donnees:Ouvrir Calculer`,
-      },
+      // Which fiches moved since that solve, when its instant is known; Calculer otherwise.
+      lien: resoluLe
+        ? {
+            route: '/parametres',
+            queryParams: { onglet: 'historique', depuis: resoluLe, vue: 'fiches' },
+            libelle: $localize`:@@accueil.aTraiter.lien.donneesFiches:Voir les fiches modifiées`,
+          }
+        : {
+            route: '/journee',
+            queryParams: { onglet: 'calculer' },
+            libelle: $localize`:@@accueil.aTraiter.lien.donnees:Ouvrir Calculer`,
+          },
     });
   }
   return items;

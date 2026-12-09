@@ -7,6 +7,7 @@ import {
   AdminLoginView,
   AuteurHistorique,
   EntreeHistorique,
+  FicheModifiee,
 } from '../../core/models';
 import { correspondAuFiltre } from '../../core/text-filter';
 import { compareCodeUnits } from '../../core/string-order';
@@ -123,6 +124,50 @@ export type HistoriqueTab = 'actions' | 'connexions';
 
 export function readHistoriqueTab(valeur: string | null): HistoriqueTab {
   return valeur === 'connexions' ? 'connexions' : 'actions';
+}
+
+/** The view of the actions tab: line by line, or one row per fiche (`?vue=fiches`). */
+export type HistoriqueView = 'actions' | 'fiches';
+
+export function readHistoriqueView(valeur: string | null): HistoriqueView {
+  return valeur === 'fiches' ? 'fiches' : 'actions';
+}
+
+/** What a family of lines bore upon, in words; an unknown code reads as itself. */
+export function entiteLabel(code: string | null): string {
+  const labels: Record<string, string> = {
+    ANIMATEUR: $localize`:@@historique.entite.ANIMATEUR:Animateur`,
+    STAND: $localize`:@@historique.entite.STAND:Stand`,
+    CRENEAU: $localize`:@@historique.entite.CRENEAU:Créneau`,
+    EMPLACEMENT: $localize`:@@historique.entite.EMPLACEMENT:Emplacement`,
+    TYPOLOGIE: $localize`:@@historique.entite.TYPOLOGIE:Typologie`,
+    AJUSTEMENT: $localize`:@@historique.entite.AJUSTEMENT:Ajustement`,
+    VERROUILLAGE: $localize`:@@historique.entite.VERROUILLAGE:Verrouillage`,
+    EDITION: $localize`:@@historique.entite.EDITION:Édition`,
+    PLANNING: $localize`:@@historique.entite.PLANNING:Planning`,
+    PARAMETRES: $localize`:@@historique.entite.PARAMETRES:Paramètres`,
+    ECHANGE: $localize`:@@historique.entite.ECHANGE:Échange`,
+    DISPONIBILITE: $localize`:@@historique.entite.DISPONIBILITE:Disponibilité`,
+    INSTANTANE: $localize`:@@historique.entite.INSTANTANE:Version du plan`,
+    SAUVEGARDE: $localize`:@@historique.entite.SAUVEGARDE:Sauvegarde`,
+    VERIFICATION_BESOIN: $localize`:@@historique.entite.VERIFICATION_BESOIN:Vérification du besoin`,
+  };
+  return code === null ? '' : (labels[code] ?? code);
+}
+
+/** The row's heading: its family, or « Autres changements » for lines naming no fiche (settings, bulk, imports). */
+export function ficheTitle(fiche: FicheModifiee): string {
+  return fiche.entiteId
+    ? entiteLabel(fiche.entite)
+    : $localize`:@@historique.fiches.autres:Autres changements`;
+}
+
+/** « Histo Alice (id) », the bare id for a fiche deleted since, or the family when the lines named no fiche. */
+export function ficheLabel(fiche: FicheModifiee): string {
+  if (!fiche.entiteId) {
+    return entiteLabel(fiche.entite);
+  }
+  return fiche.entiteNom ? `${fiche.entiteNom} (${fiche.entiteId})` : fiche.entiteId;
 }
 
 /** What one attempt on the admin login came to, in one word for the list. */

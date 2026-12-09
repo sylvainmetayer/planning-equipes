@@ -11,7 +11,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalysesApi, HistoryQuery } from '../../core/api/analyses-api';
-import { ActionHistorique, EntreeHistorique } from '../../core/models';
+import { ActionHistorique, EntreeHistorique, FichesHistorique } from '../../core/models';
 import { SessionStore } from '../../core/session.store';
 import { fakeOf, provideFake } from '../../core/testing/fake';
 import { PAGE_HISTORIQUE } from './historique';
@@ -51,6 +51,22 @@ const INVENTORY: ActionHistorique[] = [
   },
 ];
 
+const FICHES: FichesHistorique = {
+  fiches: [
+    {
+      entite: 'ANIMATEUR',
+      entiteId: 'a1',
+      entiteNom: 'Alice Martin',
+      nombre: 3,
+      dernierLe: '2026-09-07T14:32:00Z',
+      champs: ['email', 'nom'],
+    },
+  ],
+  incomplet: true,
+  conserveDepuis: '2026-06-01T00:00:00Z',
+  tronque: false,
+};
+
 function createPage(): HistoriquePage {
   const fixture = TestBed.createComponent(HistoriquePage);
   fixture.detectChanges();
@@ -78,6 +94,7 @@ describe('HistoriquePage', () => {
       }),
     loginJournal: () => Promise.resolve([]),
     exportActionHistory: () => Promise.resolve(''),
+    changedFiches: () => Promise.resolve(FICHES),
   });
   const location = { path: vi.fn(() => '/historique'), replaceState: vi.fn() };
 
@@ -466,5 +483,100 @@ describe('HistoriquePage', () => {
 
     expect(page['entrees']()).toHaveLength(1);
     expect(page['isExport'](line())).toBe(false);
+  });
+
+  it('groups the changes by fiche over the period of the address, and says when it may be incomplete', async () => {
+    analysesApi.changedFiches.mockResolvedValue(FICHES);
+    setUp({ vue: 'fiches', depuis: '2026-08-01T10:00:00Z' });
+    const fixture = TestBed.createComponent(HistoriquePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+    fixture.detectChanges();
+
+    expect(analysesApi.changedFiches).toHaveBeenCalledExactlyOnceWith('2026-08-01T10:00:00Z', '');
+    // The grouped view never pages the lines.
+    expect(analysesApi.actionHistory).not.toHaveBeenCalled();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Alice Martin (a1)');
+    expect(text).toContain('3 modification(s)');
+    expect(text).toContain('email, nom');
+    expect(text).toContain('peut être incomplète');
+    expect(lastAddress()).toContain('vue=fiches');
+  });
+
+  it('opens one fiche’s lines from the grouped view', async () => {
+    setUp({ vue: 'fiches' });
+    const page = createPage();
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    page['openFiche'](FICHES.fiches[0]);
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    expect(page['view']()).toBe('actions');
+    expect(analysesApi.actionHistory).toHaveBeenLastCalledWith({
+      ...FIRST_PAGE,
+      entite: 'ANIMATEUR',
+      entiteId: 'a1',
+    });
+  });
+
+  it('labels the lines naming no fiche and opens them as the data changes of the period', async () => {
+    analysesApi.changedFiches.mockResolvedValue({
+      ...FICHES,
+      fiches: [
+        {
+          entite: 'PARAMETRES',
+          entiteId: null,
+          entiteNom: null,
+          nombre: 4,
+          dernierLe: '2026-09-07T14:32:00Z',
+          champs: ['seuil'],
+        },
+      ],
+    });
+    setUp({ vue: 'fiches', depuis: '2026-08-01T10:00:00Z', fiche: 'a1', entite: 'ANIMATEUR' });
+    const fixture = TestBed.createComponent(HistoriquePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Autres changements');
+    expect(text).toContain('Paramètres');
+    // The ignored fiche banner and the reset of line filters stay out of the grouped view.
+    expect(text).not.toContain('Une seule fiche');
+
+    page['openFiche'](page['fiches']()!.fiches[0]);
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    expect(page['view']()).toBe('actions');
+    expect(analysesApi.actionHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ nature: 'donnees', depuis: '2026-08-01T10:00:00Z' }),
+    );
+  });
+
+  it('switches to the grouped view and back, asking the server each time', async () => {
+    setUp();
+    const page = createPage();
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    page['changeView']('fiches');
+    await vi.waitFor(() => expect(analysesApi.changedFiches).toHaveBeenCalledTimes(1));
+    page['changeView']('fiches');
+    page['changeView']('actions');
+    await vi.waitFor(() => expect(analysesApi.actionHistory).toHaveBeenCalledTimes(2));
+
+    expect(analysesApi.changedFiches).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why the grouped view is empty when the server refuses it', async () => {
+    analysesApi.changedFiches.mockRejectedValue(new Error('indisponible'));
+    setUp({ vue: 'fiches' });
+    const page = createPage();
+    await vi.waitFor(() => expect(page['erreur']()).not.toBe(''));
+
+    expect(page['fiches']()).toBeNull();
   });
 });

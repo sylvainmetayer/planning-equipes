@@ -3753,6 +3753,32 @@ export interface EntreeHistorique {
   verification?: StaffingVerification | null;
 }
 
+/**
+ * `GET /api/historique/fiches`: the data changes of a period grouped by fiche —
+ * names of fields only, never a value.
+ */
+export interface FichesHistorique {
+  fiches: FicheModifiee[];
+  /** The period starts before what the history keeps (or has no start): older changes may be missing. */
+  incomplet: boolean;
+  /** The oldest instant the history still holds. */
+  conserveDepuis: string;
+  /** More fiches than one answer holds: the oldest were cut. */
+  tronque: boolean;
+}
+
+/** One fiche touched over the period; `entiteNom` is joined at read time, `null` for a fiche deleted since. */
+export interface FicheModifiee {
+  entite: string | null;
+  entiteId: string | null;
+  entiteNom: string | null;
+  /** How many changes the period holds on this fiche. */
+  nombre: number;
+  dernierLe: string;
+  /** The union of the field names touched. */
+  champs: string[];
+}
+
 /** `GET /api/historique/auteurs`: who wrote lines in the edition, and since when the author is reliable. */
 export interface AuteursHistorique {
   /** When the journal started naming the person's own account; `null` if unknown or no line of the edition is older. */

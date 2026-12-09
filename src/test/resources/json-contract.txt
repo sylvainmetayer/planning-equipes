@@ -185,6 +185,16 @@ api.HistoriqueResource$EntreeHistoriqueView.resultat
 api.HistoriqueResource$EntreeHistoriqueView.statut
 api.HistoriqueResource$EntreeHistoriqueView.survenuLe
 api.HistoriqueResource$EntreeHistoriqueView.verification
+api.HistoriqueResource$FicheView.champs
+api.HistoriqueResource$FicheView.dernierLe
+api.HistoriqueResource$FicheView.entite
+api.HistoriqueResource$FicheView.entiteId
+api.HistoriqueResource$FicheView.entiteNom
+api.HistoriqueResource$FicheView.nombre
+api.HistoriqueResource$FichesView.conserveDepuis
+api.HistoriqueResource$FichesView.fiches
+api.HistoriqueResource$FichesView.incomplet
+api.HistoriqueResource$FichesView.tronque
 api.HorlogeResource$DateJourJView.dateDuJour
 api.HorlogeResource$DateJourJView.heureDuJour
 api.HorlogeResource$DateJourJView.modifiable
