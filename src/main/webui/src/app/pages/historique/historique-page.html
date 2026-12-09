@@ -53,8 +53,8 @@
       }
       <mat-button-toggle-group
         class="historique-vues"
-        [value]="vue()"
-        (change)="changeVue($event.value)"
+        [value]="view()"
+        (change)="changeView($event.value)"
         i18n-aria-label="@@historique.vue.label"
         aria-label="Présentation de l'historique"
       >
@@ -68,7 +68,7 @@
         >
       </mat-button-toggle-group>
       <div class="historique-controles">
-        @if (vue() === 'actions') {
+        @if (view() === 'actions') {
           <mat-form-field appearance="outline" class="historique-search">
             <mat-label i18n="@@historique.filter.search">Rechercher</mat-label>
             <input
@@ -213,7 +213,7 @@
       }
       <app-status-message [text]="erreur()" tone="error" />
 
-      @if (vue() === 'fiches') {
+      @if (view() === 'fiches') {
         @if (fiches(); as reponse) {
           @if (reponse.incomplet) {
             <p class="locked-hint" role="status" i18n="@@historique.fiches.incomplet">

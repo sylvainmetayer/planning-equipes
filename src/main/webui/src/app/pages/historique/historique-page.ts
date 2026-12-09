@@ -39,9 +39,9 @@ import {
   FiltreNature,
   FiltreResultat,
   HistoriqueTab,
-  HistoriqueVue,
+  HistoriqueView,
   ficheLabel,
-  readHistoriqueVue,
+  readHistoriqueView,
   authorLabel,
   cutPage,
   entitesPresentes,
@@ -111,7 +111,7 @@ export class HistoriquePage {
   /** « Actions » of the edition, or « Connexions » of the instance (`?onglet=connexions`). */
   protected readonly onglet = signal<HistoriqueTab>('actions');
   /** Line by line, or one row per fiche (`?vue=fiches`) — the same history, grouped by the database. */
-  protected readonly vue = signal<HistoriqueVue>('actions');
+  protected readonly view = signal<HistoriqueView>('actions');
   protected readonly fiches = signal<FichesHistorique | null>(null);
   protected readonly conserveDepuisText = computed(() => {
     const instant = this.fiches()?.conserveDepuis;
@@ -201,7 +201,7 @@ export class HistoriquePage {
     this.entite.set(params.get('entite') ?? '');
     this.fiche.set(params.get('fiche') ?? '');
     this.recherche.set(params.get('q') ?? '');
-    this.vue.set(readHistoriqueVue(params.get('vue')));
+    this.view.set(readHistoriqueView(params.get('vue')));
     // Followed rather than read once: the palette's link to the tab reuses
     // the component when the page is already open.
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
@@ -237,7 +237,7 @@ export class HistoriquePage {
       entite: optionalParam(this.entite()),
       fiche: optionalParam(this.fiche()),
       q: optionalParam(this.recherche()),
-      vue: this.vue() === 'fiches' ? 'fiches' : null,
+      vue: this.view() === 'fiches' ? 'fiches' : null,
     }));
   }
 
@@ -263,9 +263,9 @@ export class HistoriquePage {
     this.onglet.set(onglet);
   }
 
-  protected changeVue(vue: HistoriqueVue): void {
-    if (vue !== this.vue()) {
-      this.vue.set(vue);
+  protected changeView(view: HistoriqueView): void {
+    if (view !== this.view()) {
+      this.view.set(view);
       void this.recharger();
     }
   }
@@ -274,7 +274,7 @@ export class HistoriquePage {
   protected openFiche(fiche: FicheModifiee): void {
     this.entite.set(fiche.entite ?? '');
     this.fiche.set(fiche.entiteId ?? '');
-    this.vue.set('actions');
+    this.view.set('actions');
     void this.recharger();
   }
 
@@ -283,7 +283,7 @@ export class HistoriquePage {
   }
 
   /** The grouped view: one row per fiche over the period, grouped by the server over the whole retention. */
-  private async chargerFiches(): Promise<void> {
+  private async loadFiches(): Promise<void> {
     const ticket = ++this.currentLoad;
     this.chargement.set(true);
     this.erreur.set('');
@@ -306,8 +306,8 @@ export class HistoriquePage {
 
   /** The first page again, under the filters as they stand. */
   protected async recharger(): Promise<void> {
-    if (this.vue() === 'fiches') {
-      return this.chargerFiches();
+    if (this.view() === 'fiches') {
+      return this.loadFiches();
     }
     const ticket = ++this.currentLoad;
     this.chargement.set(true);
@@ -531,7 +531,7 @@ export class HistoriquePage {
     this.entite.set('');
     this.fiche.set('');
     this.recherche.set('');
-    if (serverSide || this.vue() === 'fiches') {
+    if (serverSide || this.view() === 'fiches') {
       void this.recharger();
     }
   }

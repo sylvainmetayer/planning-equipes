@@ -127,9 +127,9 @@ export function readHistoriqueTab(valeur: string | null): HistoriqueTab {
 }
 
 /** The view of the actions tab: line by line, or one row per fiche (`?vue=fiches`). */
-export type HistoriqueVue = 'actions' | 'fiches';
+export type HistoriqueView = 'actions' | 'fiches';
 
-export function readHistoriqueVue(valeur: string | null): HistoriqueVue {
+export function readHistoriqueView(valeur: string | null): HistoriqueView {
   return valeur === 'fiches' ? 'fiches' : 'actions';
 }
 

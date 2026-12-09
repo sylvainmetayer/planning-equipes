@@ -513,7 +513,7 @@ describe('HistoriquePage', () => {
     page['openFiche'](FICHES.fiches[0]);
     await vi.waitFor(() => expect(page['chargement']()).toBe(false));
 
-    expect(page['vue']()).toBe('actions');
+    expect(page['view']()).toBe('actions');
     expect(analysesApi.actionHistory).toHaveBeenLastCalledWith({
       ...FIRST_PAGE,
       entite: 'ANIMATEUR',
