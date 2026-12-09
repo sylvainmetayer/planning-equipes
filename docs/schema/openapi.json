@@ -6262,6 +6262,34 @@
           }
         }
       },
+      "FicheView" : {
+        "type" : "object",
+        "properties" : {
+          "entite" : {
+            "type" : [ "string", "null" ]
+          },
+          "entiteId" : {
+            "type" : [ "string", "null" ]
+          },
+          "entiteNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dernierLe" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "champs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "entite", "entiteId", "entiteNom", "nombre", "dernierLe", "champs" ]
+      },
       "FichesBody" : {
         "required" : [ "fiches" ],
         "type" : "object",
@@ -6273,6 +6301,27 @@
             }
           }
         }
+      },
+      "FichesView" : {
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FicheView"
+            }
+          },
+          "incomplet" : {
+            "type" : "boolean"
+          },
+          "conserveDepuis" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "tronque" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "fiches", "incomplet", "conserveDepuis", "tronque" ]
       },
       "ForgotRequest" : {
         "type" : "object",
@@ -21966,6 +22015,52 @@
           }
         },
         "summary" : "Export Actions",
+        "tags" : [ "Historique Resource" ]
+      }
+    },
+    "/api/historique/fiches" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "depuis",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "jusqua",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichesView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "404" : {
+            "description" : "Not Found"
+          },
+          "409" : {
+            "description" : "Conflict"
+          }
+        },
+        "summary" : "Fiches",
         "tags" : [ "Historique Resource" ]
       }
     },

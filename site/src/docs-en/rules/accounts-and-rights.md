@@ -108,4 +108,6 @@ The **history** (Settings, *History* tab, behind "Advanced settings") keeps what
 
 ![The action history, filtered by author](/images/fr/docs/historique-auteur.webp "The history filtered on an author")
 
+The *By record* view groups these data changes: one row per record touched over the period, with the number of changes, the date of the latest and the fields concerned, never their values (a record deleted since carries no name). It opens from the change counter of the *Calculate* tab ([Calculate the schedule](calculer-planning.md)), from the "To handle" line of the home page, and from the comparison of two versions, which takes you there for the period between their two captures. When the period starts before what the history keeps, or has no start, the list says so: it may be incomplete.
+
 A *Logins* tab, the same whatever the edition, lists every sign-in to the administration, every failure and every address locked after too many failures, with the time and the address, never what was typed.

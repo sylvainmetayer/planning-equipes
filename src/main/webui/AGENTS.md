@@ -590,8 +590,13 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   the link of the fiche animateur, of a timeslot's form, of the Siège panel and
   of the concurrent-write dialog) asked of the server, the other filters
   applied to the lines loaded, « Charger plus » asking the next page by
-  the cursor of the last line shown; « Calculer »'s « N modification(s) depuis
-  la dernière résolution » lands on `?nature=donnees&depuis=<the solve>`;
+  the cursor of the last line shown; `?vue=fiches` groups the data changes of
+  the period by fiche (`GET /api/historique/fiches`, grouped by the database:
+  one row per fiche, the count, the last date, the union of field names, never a
+  value, and a sentence when the period reaches past the retention or has no
+  start); « Calculer »'s « N modification(s) depuis la dernière résolution »,
+  the home's « À traiter » line and the comparison of two versions land on
+  `?vue=fiches&depuis=<the solve or the older version>`;
   `?onglet=connexions`, « Connexions », the admin form login journal of the
   instance — logins, failures, lockouts, with time and address, the same
   whatever edition is selected —, `pages/historique/connexions-admin`, paged

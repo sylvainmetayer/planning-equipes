@@ -105,4 +105,6 @@ L'**historique** (Paramètres, onglet *Historique*, derrière « Réglages avanc
 
 ![L'historique des actions, filtré par auteur](/images/fr/docs/historique-auteur.webp "L'historique filtré sur un auteur")
 
+La présentation *Par fiche* regroupe ces modifications de données : une ligne par fiche touchée sur la période, avec le nombre de modifications, la date de la dernière et les champs concernés, jamais leurs valeurs (une fiche supprimée depuis ne porte plus de nom). Elle s'ouvre depuis le compteur de modifications de l'onglet *Calculer* ([Calculer le planning](calculer-planning.md)), depuis la ligne « À traiter » de l'accueil, et depuis la comparaison de deux versions, qui y emmène sur la période entre leurs deux captures. Quand la période commence avant ce que l'historique conserve, ou n'a pas de début, la liste le signale : elle peut être incomplète.
+
 Un onglet *Connexions*, le même quelle que soit l'édition, liste chaque connexion à l'administration, chaque échec et chaque adresse verrouillée après trop d'échecs, avec l'heure et l'adresse, jamais ce qui a été saisi.

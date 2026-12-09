@@ -9,6 +9,8 @@ import dev.sylvain.planning.service.journal.ActionJournalisee;
 import dev.sylvain.planning.service.journal.CatalogueActions;
 import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.journal.EntreeJournal;
+import dev.sylvain.planning.service.journal.FicheModifiee;
+import dev.sylvain.planning.service.journal.FichesModifiees;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.JournalActionService.HistoryNature;
 import dev.sylvain.planning.service.journal.JournalCsv;
@@ -277,6 +279,75 @@ public class HistoriqueResource {
                         .map(entree -> view(entree, noms::get, stands::get, Map.of()))
                         .toList());
     }
+
+    /**
+     * The data changes of {@code ]depuis ; jusqua]} grouped by fiche, in the
+     * database: one row per fiche, how many times it was touched and the field
+     * names — never a value. The name is joined here, like everywhere in the
+     * history: a fiche deleted since reads as nobody.
+     *
+     * @param depuis exclusive lower bound, ISO-8601; absent or older than the
+     *               retention, the answer says it may be incomplete
+     * @param jusqua inclusive upper bound, ISO-8601
+     */
+    @GET
+    @Path("/fiches")
+    public FichesView fiches(@QueryParam("depuis") String depuis, @QueryParam("jusqua") String jusqua) {
+        FichesModifiees reponse =
+                journal.changedFiches(optionalInstant(depuis, "depuis"), optionalInstant(jusqua, "jusqua"));
+        List<FicheModifiee> fiches = reponse.fiches();
+        // Each map is read only when a row needs it, as changements() does.
+        Map<String, String> noms =
+                fiches.stream().anyMatch(f -> ENTITE_ANIMATEUR.equals(f.entite())) ? noms() : Map.of();
+        Map<String, String> stands =
+                fiches.stream().anyMatch(f -> ENTITE_STAND.equals(f.entite())) ? standNoms() : Map.of();
+        return new FichesView(
+                fiches.stream()
+                        .map(f -> new FicheView(
+                                f.entite(),
+                                f.entiteId(),
+                                ficheNom(f, noms, stands),
+                                f.nombre(),
+                                f.dernierLe(),
+                                f.champs()))
+                        .toList(),
+                reponse.incomplet(),
+                reponse.conserveDepuis(),
+                reponse.tronque());
+    }
+
+    private static final String ENTITE_ANIMATEUR = "ANIMATEUR";
+
+    private static final String ENTITE_STAND = "STAND";
+
+    /** The name joined for a fiche of a family that has one; {@code null} for the others and for a deleted fiche. */
+    private static String ficheNom(FicheModifiee f, Map<String, String> noms, Map<String, String> stands) {
+        if (ENTITE_ANIMATEUR.equals(f.entite())) {
+            return noms.get(f.entiteId());
+        }
+        return ENTITE_STAND.equals(f.entite()) ? stands.get(f.entiteId()) : null;
+    }
+
+    /**
+     * @param incomplet      the period reaches back past the retention, or has no start
+     * @param conserveDepuis the oldest instant the history still holds
+     * @param tronque        more fiches than one answer holds: the oldest were cut
+     */
+    public record FichesView(List<FicheView> fiches, boolean incomplet, Instant conserveDepuis, boolean tronque) {}
+
+    /**
+     * @param entite    the family, {@code null} for a line bearing on nothing nameable
+     * @param entiteNom the name joined now, {@code null} for other families and for a fiche deleted since
+     * @param nombre    how many changes the period holds on this fiche
+     * @param champs    the union of the field names touched, never their values
+     */
+    public record FicheView(
+            @Schema(nullable = true) String entite,
+            @Schema(nullable = true) String entiteId,
+            @Schema(nullable = true) String entiteNom,
+            int nombre,
+            Instant dernierLe,
+            List<String> champs) {}
 
     private static Instant instant(String depuis) {
         if (depuis == null || depuis.isBlank()) {

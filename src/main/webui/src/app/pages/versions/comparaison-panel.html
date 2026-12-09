@@ -78,6 +78,11 @@
         contenu. Couverture et volumétrie exactes, écarts non mesurés (mode dégradé).
       </p>
     }
+    @if (fichesQuery(); as query) {
+      <p>
+        <a routerLink="/parametres" [queryParams]="query" i18n="@@comparateur.fiches.lien">Voir les fiches modifiées entre ces deux versions</a>
+      </p>
+    }
     <div class="table-wrapper">
       <table mat-table [dataSource]="lignes()">
         <caption class="visually-hidden" i18n="@@comparateur.table.caption">

@@ -25,7 +25,12 @@ import { ActivatedRoute } from '@angular/router';
 import { AnalysesApi } from '../../core/api/analyses-api';
 import { errorPrefix } from '../../core/error-message';
 import { intlLocale } from '../../core/locale';
-import { AuteurHistorique, EntreeHistorique } from '../../core/models';
+import {
+  AuteurHistorique,
+  EntreeHistorique,
+  FichesHistorique,
+  FicheModifiee,
+} from '../../core/models';
 import { keepViewInQueryParams, optionalParam } from '../../core/view-query-params';
 import { StatusMessage } from '../../shared/status-message';
 import { ConnexionsAdmin } from './connexions-admin';
@@ -34,6 +39,10 @@ import {
   FiltreNature,
   FiltreResultat,
   HistoriqueTab,
+  HistoriqueView,
+  ficheLabel,
+  ficheTitle,
+  readHistoriqueView,
   authorLabel,
   cutPage,
   entitesPresentes,
@@ -102,6 +111,13 @@ export class HistoriquePage {
 
   /** « Actions » of the edition, or « Connexions » of the instance (`?onglet=connexions`). */
   protected readonly onglet = signal<HistoriqueTab>('actions');
+  /** Line by line, or one row per fiche (`?vue=fiches`) — the same history, grouped by the database. */
+  protected readonly view = signal<HistoriqueView>('actions');
+  protected readonly fiches = signal<FichesHistorique | null>(null);
+  protected readonly conserveDepuisText = computed(() => {
+    const instant = this.fiches()?.conserveDepuis;
+    return instant ? new Date(instant).toLocaleDateString(intlLocale(), { dateStyle: 'long' }) : '';
+  });
   private readonly demande = signal<HistoriqueTab>('actions');
   protected readonly acteur = signal<FiltreActeur>('TOUS');
   protected readonly resultat = signal<FiltreResultat>('TOUS');
@@ -186,6 +202,7 @@ export class HistoriquePage {
     this.entite.set(params.get('entite') ?? '');
     this.fiche.set(params.get('fiche') ?? '');
     this.recherche.set(params.get('q') ?? '');
+    this.view.set(readHistoriqueView(params.get('vue')));
     // Followed rather than read once: the palette's link to the tab reuses
     // the component when the page is already open.
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
@@ -221,6 +238,7 @@ export class HistoriquePage {
       entite: optionalParam(this.entite()),
       fiche: optionalParam(this.fiche()),
       q: optionalParam(this.recherche()),
+      vue: this.view() === 'fiches' ? 'fiches' : null,
     }));
   }
 
@@ -246,8 +264,65 @@ export class HistoriquePage {
     this.onglet.set(onglet);
   }
 
+  protected changeView(view: HistoriqueView): void {
+    if (view !== this.view()) {
+      this.view.set(view);
+      void this.recharger();
+    }
+  }
+
+  /** The whole history of one fiche of the grouped view: back to the lines, narrowed to it. */
+  protected openFiche(fiche: FicheModifiee): void {
+    this.entite.set(fiche.entite ?? '');
+    this.fiche.set(fiche.entiteId ?? '');
+    // Lines naming no fiche: every data change of the family over the period, as the counter counted them.
+    if (!fiche.entiteId) {
+      this.nature.set('DONNEES');
+    }
+    this.view.set('actions');
+    void this.recharger();
+  }
+
+  protected ficheLabel(fiche: FicheModifiee): string {
+    return ficheLabel(fiche);
+  }
+
+  protected ficheTitle(fiche: FicheModifiee): string {
+    return ficheTitle(fiche);
+  }
+
+  /** « Tout afficher » resets what the shown view reads: the grouped one only has its period. */
+  protected readonly resetVisible = computed(() =>
+    this.view() === 'fiches' ? this.depuis() !== '' || this.jusqua() !== '' : this.viewChanged(),
+  );
+
+  /** The grouped view: one row per fiche over the period, grouped by the server over the whole retention. */
+  private async loadFiches(): Promise<void> {
+    const ticket = ++this.currentLoad;
+    this.chargement.set(true);
+    this.erreur.set('');
+    try {
+      const reponse = await this.analysesApi.changedFiches(this.depuis(), this.jusqua());
+      if (ticket === this.currentLoad) {
+        this.fiches.set(reponse);
+      }
+    } catch (error) {
+      if (ticket === this.currentLoad) {
+        this.fiches.set(null);
+        this.erreur.set(errorPrefix(error));
+      }
+    } finally {
+      if (ticket === this.currentLoad) {
+        this.chargement.set(false);
+      }
+    }
+  }
+
   /** The first page again, under the filters as they stand. */
   protected async recharger(): Promise<void> {
+    if (this.view() === 'fiches') {
+      return this.loadFiches();
+    }
     const ticket = ++this.currentLoad;
     this.chargement.set(true);
     this.erreur.set('');
@@ -470,7 +545,7 @@ export class HistoriquePage {
     this.entite.set('');
     this.fiche.set('');
     this.recherche.set('');
-    if (serverSide) {
+    if (serverSide || this.view() === 'fiches') {
       void this.recharger();
     }
   }

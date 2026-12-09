@@ -700,9 +700,10 @@ describe('buildToday', () => {
       route: '/animateurs',
       queryParams: { silence: '3', relance: 'jamais' },
     });
+    // The solve's instant is known: the line opens the fiches changed since.
     expect(byId.get('donnees')!.lien).toMatchObject({
-      route: '/journee',
-      queryParams: { onglet: 'calculer' },
+      route: '/parametres',
+      queryParams: { onglet: 'historique', depuis: '2026-05-01T10:00:00Z', vue: 'fiches' },
     });
     expect(byId.get('prevenir')!.lien.route).toBe('/publication');
     expect(byId.get('declarations')!.lien).toMatchObject({
@@ -823,7 +824,7 @@ describe('what each account is offered (#854)', () => {
       'Voir les déclarations',
       'Voir les échanges',
       'Voir les journées',
-      'Voir le calcul',
+      'Voir les fiches modifiées',
       'Voir qui prévenir',
     ]);
     expect(items.map((item) => item.lien.route)).toEqual(
@@ -832,6 +833,18 @@ describe('what each account is offered (#854)', () => {
     const lignes = buildLignes(etatVide(), null, null, lecteur);
     expect(lignes.map((ligne) => ligne.lien?.libelle).filter(Boolean)).not.toContain('Publier');
     expect(lignes.find((ligne) => ligne.id === 'resolution')!.lien!.libelle).toBe('Voir le calcul');
+  });
+
+  it('keeps the line on Calculer when the instant of the last solve is unknown', () => {
+    const etat = etatComplet({
+      aTraiter: { ...etatComplet().aTraiter, donneesModifiees: true },
+      resolution: { ...etatComplet().resolution, resoluLe: null },
+    });
+    const ligne = buildToday(etat).find((item) => item.id === 'donnees')!;
+    expect(ligne.lien).toMatchObject({ route: '/journee', queryParams: { onglet: 'calculer' } });
+    expect(buildToday(etat, lecteur).find((item) => item.id === 'donnees')!.lien.libelle).toBe(
+      'Voir le calcul',
+    );
   });
 
   it('sends anybody but an administrator to one to activate the edition', () => {
