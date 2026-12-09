@@ -55,7 +55,11 @@ public class DatabaseBarrierGuard {
         try (Connection connection = dataSource.getConnection()) {
             check(connection);
         } catch (SQLException e) {
-            throw new IllegalStateException("Impossible de vérifier le compte de la base de données : " + e, e);
+            // Typically the limited account does not exist yet: the way out is the same.
+            throw new IllegalStateException(
+                    "Impossible de se connecter avec le compte de l'application (DB_USER) pour le vérifier : " + e
+                            + ". " + WAY_OUT,
+                    e);
         }
     }
 
@@ -125,11 +129,18 @@ public class DatabaseBarrierGuard {
         return problems;
     }
 
+    /**
+     * In the order an operator types it, as the owner. Flyway has run by now, so the group V194 creates exists:
+     * creating the login is enough, and an existing login only lacks the membership.
+     */
+    private static final String WAY_OUT = "À faire, en tant que propriétaire des tables : créer le compte limité avec "
+            + "« CREATE ROLE planning_app LOGIN PASSWORD '…' IN ROLE planning_application; » (le rôle "
+            + "planning_application vient de la migration V194), ou, si le compte existe déjà, « GRANT "
+            + "planning_application TO planning_app; » ; le donner à l'application par DB_USER et DB_PASSWORD, et "
+            + "laisser le compte propriétaire des tables dans DB_OWNER_USER et DB_OWNER_PASSWORD (migrations et "
+            + "sauvegarde). Voir le guide « Passer à la 7.0 ».";
+
     private static String describe(List<String> problems) {
-        return "La base de données ne cloisonne pas les éditions : " + String.join(" ; ", problems) + ". "
-                + "À faire : créer un compte limité avec « CREATE ROLE planning_app LOGIN PASSWORD '…' "
-                + "IN ROLE planning_application; », le donner à l'application par DB_USER et DB_PASSWORD, et laisser "
-                + "le compte propriétaire des tables dans DB_OWNER_USER et DB_OWNER_PASSWORD (migrations et sauvegarde). "
-                + "Voir le guide « Passer à la 7.0 ».";
+        return "La base de données ne cloisonne pas les éditions : " + String.join(" ; ", problems) + ". " + WAY_OUT;
     }
 }
