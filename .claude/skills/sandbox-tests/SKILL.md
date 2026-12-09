@@ -32,10 +32,23 @@ PostgreSQL 19; the apt server of a sandbox is older, e.g. 16, and is enough):
 pg_ctlcluster 16 main start
 su postgres -c "psql -c \"CREATE USER festival WITH PASSWORD 'festival' SUPERUSER;\""
 su postgres -c "psql -c \"CREATE DATABASE festival OWNER festival;\""
+# The application runs as a LIMITED account since 7.0 (row policies per edition,
+# ADR 0150): the same two roles the dev services init script
+# (src/test/resources/devservices-roles.sql) creates. `festival` stays the owner.
+su postgres -c "psql -c \"CREATE ROLE planning_application NOLOGIN;\""
+su postgres -c "psql -c \"CREATE ROLE planning_app LOGIN PASSWORD 'planning_app' IN ROLE planning_application;\""
 ./mvnw test '-D%test.quarkus.datasource.devservices.enabled=false' \
   -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5432/festival \
-  -Dquarkus.datasource.username=festival -Dquarkus.datasource.password=festival
+  '-D%test.quarkus.datasource.username=planning_app' '-D%test.quarkus.datasource.password=planning_app' \
+  '-D%test.quarkus.flyway.username=festival' '-D%test.quarkus.flyway.password=festival'
 ```
+
+The two `%test.` overrides of the account matter as much as the first one:
+`application.properties` pins `%test.quarkus.datasource.username` (the limited
+account) and `%test.quarkus.flyway.username` (the owner, which also serves
+`OwnerSql` and `PgDump`), and a profile-specific value outranks a plain system
+property. `DatabaseBarrierGuard` refuses to boot if the application's account is
+the superuser: do not hand it `festival`.
 
 The `%test.` prefix on the first override is what matters: `application.properties`
 pins `%test.quarkus.datasource.devservices.enabled=true`, and a profile-specific
@@ -53,8 +66,9 @@ classes launch the packaged application, so it boots in `%prod` — where
 `DefaultSecrets` refuses `DB_PASSWORD=festival`, the very value the recipe
 above gives PostgreSQL, and the run dies on "Unable to determine the status of
 the running process". CI never meets this: its dev services hand out a random
-password. Give the role one of its own for that run
-(`ALTER USER festival WITH PASSWORD 'autre-que-l-exemple'`, passed as
-`-Dquarkus.datasource.password=…`), and leave `ADMIN_PASSWORD` alone — the pom
+password. Give the limited account one of its own for that run
+(`ALTER ROLE planning_app PASSWORD 'autre-que-l-exemple'`, passed as
+`-Dquarkus.datasource.password=…`, with `DB_OWNER_USER=festival` and its
+password in `DB_OWNER_PASSWORD`, which the packaged application requires), and leave `ADMIN_PASSWORD` alone — the pom
 already hands the launched process a real one (`it.admin.password`), and
 overriding it fails every `*IT` on `j_security_check` instead.

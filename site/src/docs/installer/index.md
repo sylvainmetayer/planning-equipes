@@ -31,6 +31,7 @@ docs:
   - passer-a-la-4-0
   - passer-a-la-5-0
   - passer-a-la-6-0
+  - passer-a-la-7-0
   - conservation-des-donnees
   - rgpd
   - rgpd-limites-a-consigner
@@ -77,6 +78,7 @@ Vous hébergez Planning Équipes pour un organisateur, ou pour vous-même : une 
 - [Passer de la 3.x à la 4.0](passer-a-la-4-0.md) : ce que la 4.0 casse et ce que vous faites en montant.
 - [Passer de la 4.x à la 5.0](passer-a-la-5-0.md) : ce que la 5.0 retire et ce que vous faites avant de monter.
 - [Passer de la 5.x à la 6.0](passer-a-la-6-0.md) : les quatre fonctionnalités que la 6.0 retire et ce que vous faites avant de monter.
+- [Passer de la 6.x à la 7.0](passer-a-la-7-0.md) : le compte limité de l'application et le propriétaire de la base, à créer avant de monter.
 
 ## Je dois tenir mes obligations
 

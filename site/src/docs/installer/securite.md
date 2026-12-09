@@ -11,7 +11,7 @@ Avant d'ouvrir l'instance au public, parcourez la liste courte, démarrez la pil
 ## Avant d'ouvrir : la liste courte
 
 - [ ] `ADMIN_PASSWORD` long, généré, propre à ce déploiement : l'application **refuse de démarrer** en production s'il est resté sur l'exemple, `DB_PASSWORD` compris ;
-- [ ] `DB_PASSWORD` changé ;
+- [ ] `DB_PASSWORD` et `DB_OWNER_PASSWORD` changés, et différents l'un de l'autre ;
 - [ ] `SESSION_ENCRYPTION_KEY` définie (≥ 16 caractères) et gardée ;
 - [ ] `PUBLIC_URL` en `https://` ;
 - [ ] `PLANNING_MCP_API_KEY` vide tant que le serveur MCP ne sert à personne (vide, `/mcp` répond `401` à tout ; renseignée, elle appelle `CONNEXION_PROXYS_FIABLES` avec elle : [débit du serveur MCP](securite-limites-de-debit.md#débit-du-serveur-mcp)) ;
@@ -31,10 +31,27 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 - **une version nommée** : `APP_VERSION` est obligatoire (un `vX.Y.Z`, jamais `:main` ni `:latest`, voir [`versioning.md`](versioning.md)) ;
 - **un seul port publié**, sur la boucle locale (`127.0.0.1:8080`) : le reverse proxy est le seul chemin d'entrée ; PostgreSQL n'est pas publié du tout ; ni pgAdmin ni Mailpit ;
-- **aucune valeur par défaut sur les secrets** : `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` et `MAIL_FROM` font échouer le démarrage s'ils manquent ;
+- **aucune valeur par défaut sur les secrets** : `DB_PASSWORD`, `DB_OWNER_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` et `MAIL_FROM` font échouer le démarrage s'ils manquent ;
 - **un répertoire de sauvegarde** de l'hôte (`./backup`) monté sur `BACKUP_DIR`, où la tâche de nuit écrit ses `pg_dump`, seul endroit où l'application écrit sur le disque. Ces fichiers sont le jeu de données complet en clair, mineurs compris : accès restreint sur l'hôte, recopie hors machine chiffrée, jamais dans un ticket ni sur une instance de démonstration, et jamais servis par le reverse proxy (l'application ne les expose par aucun endpoint) ;
 - **deux sondes publiques**, `/q/health/live` et `/q/health/ready`, sans session (une sonde ne sait pas s'authentifier) : elles ne rendent que `UP`/`DOWN`, le nom de leurs contrôles et deux compteurs de migrations. Le contrôle de source de données de Quarkus est coupé : en échec, il recopiait le message du pilote, donc l'hôte et le port de la base ([`exploitation.md`](exploitation.md)) ;
 - **le port 9000 n'est pas publié** : l'interface de management sert les métriques Prometheus (`/q/metrics`) **sans authentification**, sa seule protection est de n'être joignable que du réseau interne. L'image ne le déclare pas en `EXPOSE`, pour qu'un `docker run -P` ne le publie pas. Le port applicatif ne sert pas les métriques (`404`) et aucune étiquette ne porte jeton, adresse ni identifiant ([`observabilite.md`](observabilite.md)).
+
+## La base refuse aussi de mélanger les éditions
+
+Chaque requête de l'application porte déjà l'édition qu'elle lit ou écrit. Depuis la 7.0, PostgreSQL le vérifie lui aussi : l'application se connecte avec un compte **limité** (`DB_USER`, `planning_app`), et sur chaque table par édition une politique de ligne ne lui montre que l'édition de la requête en cours. Sans édition désignée, une requête ne voit aucune ligne ; une écriture dans une autre édition est refusée par la base.
+
+| Compte | Variables | Sert à | Soumis aux politiques |
+| --- | --- | --- | --- |
+| Application | `DB_USER`, `DB_PASSWORD` | toutes les requêtes | oui |
+| Propriétaire du schéma | `DB_OWNER_USER`, `DB_OWNER_PASSWORD` | migrations, sauvegarde nocturne (`pg_dump`) | non |
+
+- **Ce que cela protège** : l'oubli d'un `WHERE edition_id = …` dans une requête à venir ne fait plus fuiter une autre édition, il ne rend rien. C'est une seconde barrière contre une erreur de code, pas une protection contre une prise de contrôle de l'application.
+- **Ce que cela ne protège pas** : le mot de passe du propriétaire reste dans l'environnement du conteneur de l'application, pour les migrations et la sauvegarde. Qui prendrait la main sur le processus de l'application pourrait le lire.
+- **Le démarrage est refusé** si le compte de l'application est un super-utilisateur, a l'attribut `BYPASSRLS`, possède une table, n'est pas membre du rôle `planning_application`, ou si une table par édition n'a pas sa politique. Le message dit quoi faire.
+- **Les trois lectures par jeton** (espace animateur, abonnement ICS, affichage mural) passent par trois fonctions de la base qui ne rendent que l'édition et l'identifiant : un lien public arrive sans édition à croire, c'est lui qui la désigne.
+- **Une sauvegarde reste complète** : `pg_dump` tourne sous le propriétaire et emporte toutes les éditions. Pour la restaurer dans une base neuve, créez d'abord les deux rôles (le conteneur `db-roles` du compose le fait) : les droits de la sauvegarde les nomment.
+
+Le compose de production crée le compte limité lui-même, à chaque démarrage, par un conteneur qui s'arrête aussitôt. Sans compose, une ligne SQL suffit : voir [Passer de la 6.x à la 7.0](passer-a-la-7-0.md).
 
 ## Ce qui reste à la charge du reverse proxy
 

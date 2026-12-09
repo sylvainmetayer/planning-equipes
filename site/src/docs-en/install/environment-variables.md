@@ -42,6 +42,7 @@ compose file, in the following cases, each detailed on its line further down:
   (`PUBLIC_INSTANCE=true`), unless `LEGAL_DEMO_INSTANCE=true`; on any other
   it is a warning;
 - `ADMIN_PASSWORD` or `DB_PASSWORD` equals the example value or is empty;
+- the application's database account (`DB_USER`) is a superuser, has the `BYPASSRLS` attribute, owns a table, is not a member of the `planning_application` role, or a per-edition table lacks its row policy ([the second barrier](securite.md#la-base-refuse-aussi-de-mélanger-les-éditions));
 - no door opens the administration (`OIDC_ENABLED=false` and
   `ADMIN_LOCAL_SECOURS=false`), or `OIDC_CLIENT_SECRET` is shorter than 32
   characters when OIDC is on;
@@ -55,7 +56,8 @@ compose file, in the following cases, each detailed on its line further down:
 | Variable | Default | Role |
 | --- | --- | --- |
 | `APP_VERSION` | *(none: mandatory)* | Version of the image to deploy, a named version (`1.2.0`), never `main` or `latest`. Read by the compose file only, not by the application |
-| `DB_PASSWORD` | *(none: mandatory)* | PostgreSQL password, shared by the application and the database container. The example password refuses startup. Default outside compose: `festival` (in dev: the one in `docker-compose.yml`) |
+| `DB_PASSWORD` | *(none: mandatory)* | Password of the application's limited account (`DB_USER`). The example password refuses startup. Default outside compose: `festival` (in dev: the one in `docker-compose.yml`) |
+| `DB_OWNER_PASSWORD` | *(none: mandatory)* | Password of the schema owner (`DB_OWNER_USER`), which migrates the database and runs the backup. In the compose file it is also the `POSTGRES_PASSWORD` of the database container |
 | `ADMIN_PASSWORD` | *(none: mandatory)* | Password of the `admin` account. Default outside compose: `admin`, which refuses startup in production, like an empty value |
 | `SESSION_ENCRYPTION_KEY` | *(none: mandatory)* | Key of at least 16 characters that encrypts the session cookie. The compose file passes it to the application under the name `QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY`; without a fixed key, sessions drop at every restart |
 | `SESSION_IDLE_TIMEOUT` | `8H` | Time without a gesture from the person after which the form session closes (`8H`, `90M`…). The automatic polling of an open screen does not extend it |
@@ -68,7 +70,8 @@ compose file, in the following cases, each detailed on its line further down:
 | Variable | Default | Role |
 | --- | --- | --- |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/festival` | PostgreSQL JDBC URL. The production compose file sets it to the `postgres` container |
-| `DB_USER` | `festival` | Database user |
+| `DB_USER` | `planning_app` | Limited account of the application: all its queries go through it, subject to the per-edition row policies. Created by hand on an existing database, created by the compose file itself ([Moving from 6.x to 7.0](passer-a-la-7-0.md)) |
+| `DB_OWNER_USER` | *(none: mandatory)* | Schema owner (`festival` in the compose file): it applies the migrations and runs `pg_dump`. The application never uses it for its queries |
 | `FLYWAY_REPAIR_AT_START` | `false` | `true`: repair the migration history at startup (deletes the row of a half-done migration). For a single startup, knowingly |
 | `ALLOW_SCHEMA_AHEAD` | `false` | `true`: start on a database more recent than the image (rollback), with a warning. For a single startup |
 

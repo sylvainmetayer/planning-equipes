@@ -156,6 +156,8 @@ Do the rehearsal once, cold: **`--essai`** restores into a temporary container o
 
 > **Run the script in `tmux`** (or `screen`, or `nohup … > restauration.log 2>&1 &`) over SSH: a session that drops does not leave the database half-restored, the script puts the safety dump back and restarts the application even without a terminal.
 
+On **another** PostgreSQL server, create the application's two roles first (`CREATE ROLE planning_application NOLOGIN; CREATE ROLE planning_app LOGIN PASSWORD '…' IN ROLE planning_application;`): the dump's privileges name them, and `pg_restore` stops without them. On the same server, they already exist.
+
 The database is **recreated** rather than cleaned (`--clean`), which only drops the objects present in the dump: restoring a dump older than the schema would leave the tables of later migrations, which Flyway would replay and fail. `pg_restore` and `pg_dump` come from the `postgres` container, hence the same major as the server; the backup volume is read by a throwaway container of the application image, so the script also works when the application no longer starts. The working copy is erased on exit; nothing leaves the host.
 
 ### Restore a dump newer than the image

@@ -38,6 +38,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
   publique (`PUBLIC_INSTANCE=true`), sauf `LEGAL_DEMO_INSTANCE=true` ; sur une
   autre, c'est un avertissement ;
 - `ADMIN_PASSWORD` ou `DB_PASSWORD` vaut la valeur d'exemple ou est vide ;
+- le compte de la base de l'application (`DB_USER`) est un super-utilisateur, a l'attribut `BYPASSRLS`, possède une table, n'est pas membre du rôle `planning_application`, ou une table par édition n'a pas sa politique de ligne ([la seconde barrière](securite.md#la-base-refuse-aussi-de-mélanger-les-éditions)) ;
 - aucune porte n'ouvre l'administration (`OIDC_ENABLED=false` et
   `ADMIN_LOCAL_SECOURS=false`), ou `OIDC_CLIENT_SECRET` fait moins de 32
   caractères quand OIDC est actif ;
@@ -51,7 +52,8 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `APP_VERSION` | *(aucun : obligatoire)* | Version de l'image à déployer, une version nommée (`1.2.0`), jamais `main` ni `latest`. Lue par le compose seul, pas par l'application |
-| `DB_PASSWORD` | *(aucun : obligatoire)* | Mot de passe PostgreSQL, partagé par l'application et le conteneur de base. Le mot de passe d'exemple refuse le démarrage. Défaut hors compose : `festival` (en dev : celui du `docker-compose.yml`) |
+| `DB_PASSWORD` | *(aucun : obligatoire)* | Mot de passe du compte limité de l'application (`DB_USER`). Le mot de passe d'exemple refuse le démarrage. Défaut hors compose : `festival` (en dev : celui du `docker-compose.yml`) |
+| `DB_OWNER_PASSWORD` | *(aucun : obligatoire)* | Mot de passe du propriétaire du schéma (`DB_OWNER_USER`), qui migre la base et lance la sauvegarde. Dans le compose, c'est aussi le `POSTGRES_PASSWORD` du conteneur de base |
 | `ADMIN_PASSWORD` | *(aucun : obligatoire)* | Mot de passe du compte `admin`. Défaut hors compose : `admin`, qui refuse le démarrage en production, comme une valeur vide |
 | `SESSION_ENCRYPTION_KEY` | *(aucun : obligatoire)* | Clé d'au moins 16 caractères qui chiffre le cookie de session. Le compose la transmet à l'application sous le nom `QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY` ; sans clé fixe, les sessions tombent à chaque redémarrage |
 | `SESSION_IDLE_TIMEOUT` | `8H` | Délai sans geste de la personne au-delà duquel la session du formulaire se ferme (`8H`, `90M`…). L'interrogation automatique d'un écran ouvert ne la prolonge pas |
@@ -64,7 +66,8 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/festival` | URL JDBC de PostgreSQL. Le compose de production la fixe sur le conteneur `postgres` |
-| `DB_USER` | `festival` | Utilisateur de la base |
+| `DB_USER` | `planning_app` | Compte limité de l'application : toutes ses requêtes passent par lui, soumises aux politiques de ligne par édition. Il se crée à la main sur une base existante, le compose le crée seul ([Passer de la 6.x à la 7.0](passer-a-la-7-0.md)) |
+| `DB_OWNER_USER` | *(aucun : obligatoire)* | Propriétaire du schéma (`festival` dans le compose) : il applique les migrations et lance `pg_dump`. L'application ne s'en sert jamais pour ses requêtes |
 | `FLYWAY_REPAIR_AT_START` | `false` | `true` : réparer l'historique des migrations au démarrage (supprime la ligne d'une migration restée à moitié). Pour un seul démarrage, en connaissance de cause |
 | `ALLOW_SCHEMA_AHEAD` | `false` | `true` : démarrer sur une base plus récente que l'image (retour arrière), avec un avertissement. Pour un seul démarrage |
 

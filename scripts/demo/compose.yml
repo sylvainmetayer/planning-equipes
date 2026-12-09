@@ -15,6 +15,33 @@ services:
       timeout: 5s
       retries: 30
 
+  # Le compte limité de l'application (politiques de ligne par édition), créé
+  # puis laissé : le propriétaire `festival` ne sert qu'aux migrations.
+  db-roles:
+    image: ${POSTGRES_IMAGE:-postgres:19}
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: festival
+      PGUSER: festival
+      PGPASSWORD: ${DB_PASSWORD:?generer-dump.sh le fournit}
+      APP_PASSWORD: ${DB_PASSWORD}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        until pg_isready -q; do sleep 1; done
+        psql -v ON_ERROR_STOP=1 -v app_password="$$APP_PASSWORD" -f - <<'SQL'
+        SELECT 'CREATE ROLE planning_application NOLOGIN'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_application') \gexec
+        SELECT 'CREATE ROLE planning_app LOGIN IN ROLE planning_application'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_app') \gexec
+        SELECT format('ALTER ROLE planning_app PASSWORD %L', :'app_password') \gexec
+        GRANT planning_application TO planning_app;
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   mailpit:
     image: axllent/mailpit:v1.34
     ports:
@@ -26,8 +53,10 @@ services:
       - "127.0.0.1:${APP_PORT:-18080}:8080"
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/festival
-      DB_USER: festival
+      DB_USER: planning_app
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_OWNER_USER: festival
+      DB_OWNER_PASSWORD: ${DB_PASSWORD}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?generer-dump.sh le fournit}
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
@@ -50,5 +79,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
       mailpit:
         condition: service_started

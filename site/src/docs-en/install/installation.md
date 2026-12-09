@@ -38,9 +38,9 @@ Take these files from the [project repository](repo:docker-compose.prod.yml), at
 
 ## Start the stack
 
-1. Write the environment. Copy the template (`cp .env.prod.example .env.prod`), then fill in at least the seven mandatory variables and the legal notices. Never commit this file: it carries secrets.
+1. Write the environment. Copy the template (`cp .env.prod.example .env.prod`), then fill in at least the eight mandatory variables and the legal notices. Never commit this file: it carries secrets.
 
-   The seven mandatory variables are `APP_VERSION`, `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and `MAIL_FROM`. The compose file refuses to start if one is missing, and the application refuses the two example passwords and, on a public instance (`PUBLIC_INSTANCE=true`), five empty legal notices; the full list of its refusals opens [the variable inventory](variables-environnement.md#obligatoires-en-production).
+   The eight mandatory variables are `APP_VERSION`, `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and `MAIL_FROM`. The compose file refuses to start if one is missing, and the application refuses the two example passwords and, on a public instance (`PUBLIC_INSTANCE=true`), five empty legal notices; the full list of its refusals opens [the variable inventory](variables-environnement.md#obligatoires-en-production).
 
 2. Choose a named version: `APP_VERSION=1.2.0`, never `main` or `latest`. An incident report must be able to name the deployment: "1.2.0" does, "Tuesday's image" does not ([what a number promises](versioning.md)).
 
