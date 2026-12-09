@@ -30,7 +30,7 @@ import {
   keepViewInQueryParams,
   optionalParam,
 } from '../../core/view-query-params';
-import { ContrainteAdHoc, TypeContrainteAdHoc } from '../../core/models';
+import { ContrainteAdHoc } from '../../core/models';
 import {
   AdHocConstraintFormData,
   AdHocConstraintFormDialog,
@@ -41,21 +41,9 @@ import { correspondAuFiltre } from '../../core/text-filter';
 import { formatHeure } from '../../core/time-of-day';
 import { TableSelection } from '../../core/table-selection';
 import { TableNavigation, trackRowById } from '../../core/table-navigation';
-import { adjustmentsPluralLabel } from '../../core/entity-labels';
+import { adjustmentsPluralLabel, contrainteTypeLabel } from '../../core/entity-labels';
 import { BulkActionsBar } from '../../shared/bulk-actions-bar';
 import { EmptyState } from '../../shared/empty-state';
-
-/** Called lazily (never at module scope, see `app.ts`'s `buildNavGroups`). */
-function contrainteTypeLabel(value: TypeContrainteAdHoc): string {
-  switch (value) {
-    case 'INCOMPATIBILITE':
-      return $localize`:@@adHoc.type.incompatibilite:Incompatibilité`;
-    case 'AFFINITE':
-      return $localize`:@@adHoc.type.affinite:Affinité (paire à privilégier)`;
-    case 'ARRIVEE_GROUPEE':
-      return $localize`:@@adHoc.type.arriveeGroupee:Arrivée groupée (covoiturage, 2 à 4 animateurs)`;
-  }
-}
 
 /**
  * CRUD of the manual adjustments — {@code ContrainteAdHoc} in the domain and on

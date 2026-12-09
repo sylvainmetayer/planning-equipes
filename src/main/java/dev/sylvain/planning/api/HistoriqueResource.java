@@ -352,9 +352,9 @@ public class HistoriqueResource {
                         .collect(Collectors.toMap(TypologieItem::id, TypologieItem::label, (x, y) -> x));
             case "AJUSTEMENT" ->
                 referenceData.listContraintesAdHoc().stream()
-                        .filter(c -> c.getId() != null)
+                        .filter(c -> c.getId() != null && c.getType() != null)
                         .collect(Collectors.toMap(
-                                c -> String.valueOf(c.getId()), ViolationFormatter::contrainteReference, (x, y) -> x));
+                                c -> String.valueOf(c.getId()), c -> String.valueOf(c.getType()), (x, y) -> x));
             default -> Map.of();
         };
     }

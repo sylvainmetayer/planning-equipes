@@ -8,7 +8,9 @@ import {
   AuteurHistorique,
   EntreeHistorique,
   FicheModifiee,
+  TypeContrainteAdHoc,
 } from '../../core/models';
+import { contrainteTypeLabel } from '../../core/entity-labels';
 import { correspondAuFiltre } from '../../core/text-filter';
 import { compareCodeUnits } from '../../core/string-order';
 import { historyLabel } from '../staffing/verification';
@@ -167,7 +169,15 @@ export function ficheLabel(fiche: FicheModifiee): string {
   if (!fiche.entiteId) {
     return entiteLabel(fiche.entite);
   }
-  return fiche.entiteNom ? `${fiche.entiteNom} (${fiche.entiteId})` : fiche.entiteId;
+  if (!fiche.entiteNom) {
+    return fiche.entiteId;
+  }
+  // The server names an ad hoc exception by its type alone: the label is the screen's, the id comes once.
+  const nom =
+    fiche.entite === 'AJUSTEMENT'
+      ? (contrainteTypeLabel(fiche.entiteNom as TypeContrainteAdHoc) ?? fiche.entiteNom)
+      : fiche.entiteNom;
+  return `${nom} (${fiche.entiteId})`;
 }
 
 /** What one attempt on the admin login came to, in one word for the list. */

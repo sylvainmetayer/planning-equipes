@@ -413,6 +413,12 @@ describe('the per-fiche view helpers', () => {
     expect(ficheLabel(fiche)).toBe('Alice Martin (a1)');
     expect(ficheLabel({ ...fiche, entiteNom: null })).toBe('a1');
     expect(ficheLabel({ ...fiche, entiteId: null, entite: 'PARAMETRES' })).toBe('Paramètres');
+    expect(
+      ficheLabel({ ...fiche, entite: 'AJUSTEMENT', entiteId: 'C1', entiteNom: 'INCOMPATIBILITE' }),
+    ).toBe('Incompatibilité (C1)');
+    expect(
+      ficheLabel({ ...fiche, entite: 'AJUSTEMENT', entiteId: 'C1', entiteNom: 'NOUVEAU' }),
+    ).toBe('NOUVEAU (C1)');
   });
 
   it('labels a timeslot fiche by its day and hours', () => {
