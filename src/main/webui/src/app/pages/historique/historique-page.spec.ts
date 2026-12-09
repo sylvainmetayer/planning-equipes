@@ -520,4 +520,40 @@ describe('HistoriquePage', () => {
       entiteId: 'a1',
     });
   });
+
+  it('labels the lines naming no fiche and opens them as the data changes of the period', async () => {
+    analysesApi.changedFiches.mockResolvedValue({
+      ...FICHES,
+      fiches: [
+        {
+          entite: 'PARAMETRES',
+          entiteId: null,
+          entiteNom: null,
+          nombre: 4,
+          dernierLe: '2026-09-07T14:32:00Z',
+          champs: ['seuil'],
+        },
+      ],
+    });
+    setUp({ vue: 'fiches', depuis: '2026-08-01T10:00:00Z', fiche: 'a1', entite: 'ANIMATEUR' });
+    const fixture = TestBed.createComponent(HistoriquePage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Autres changements');
+    expect(text).toContain('Paramètres');
+    // The ignored fiche banner and the reset of line filters stay out of the grouped view.
+    expect(text).not.toContain('Une seule fiche');
+
+    page['openFiche'](page['fiches']()!.fiches[0]);
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    expect(page['view']()).toBe('actions');
+    expect(analysesApi.actionHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ nature: 'donnees', depuis: '2026-08-01T10:00:00Z' }),
+    );
+  });
 });

@@ -41,6 +41,7 @@ import {
   HistoriqueTab,
   HistoriqueView,
   ficheLabel,
+  ficheTitle,
   readHistoriqueView,
   authorLabel,
   cutPage,
@@ -274,6 +275,10 @@ export class HistoriquePage {
   protected openFiche(fiche: FicheModifiee): void {
     this.entite.set(fiche.entite ?? '');
     this.fiche.set(fiche.entiteId ?? '');
+    // Lines naming no fiche: every data change of the family over the period, as the counter counted them.
+    if (!fiche.entiteId) {
+      this.nature.set('DONNEES');
+    }
     this.view.set('actions');
     void this.recharger();
   }
@@ -281,6 +286,15 @@ export class HistoriquePage {
   protected ficheLabel(fiche: FicheModifiee): string {
     return ficheLabel(fiche);
   }
+
+  protected ficheTitle(fiche: FicheModifiee): string {
+    return ficheTitle(fiche);
+  }
+
+  /** « Tout afficher » resets what the shown view reads: the grouped one only has its period. */
+  protected readonly resetVisible = computed(() =>
+    this.view() === 'fiches' ? this.depuis() !== '' || this.jusqua() !== '' : this.viewChanged(),
+  );
 
   /** The grouped view: one row per fiche over the period, grouped by the server over the whole retention. */
   private async loadFiches(): Promise<void> {

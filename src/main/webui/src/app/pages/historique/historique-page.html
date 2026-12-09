@@ -35,14 +35,14 @@
     @if (onglet() === 'connexions') {
       <app-connexions-admin />
     } @else {
-      @if (reliableSinceText(); as depuisLe) {
+      @if (view() === 'actions' && reliableSinceText(); as depuisLe) {
         <p class="empty-hint" i18n="@@historique.auteurFiable">
           Auteur fiable depuis le {{ depuisLe }} : avant, tous les administrateurs
           partageaient le compte de configuration, et une ligne « Compte de configuration » ne désigne personne en
           particulier.
         </p>
       }
-      @if (fiche()) {
+      @if (fiche() && view() === 'actions') {
         <p class="empty-hint">
           <ng-container i18n="@@historique.fiche">Une seule fiche : {{ entite() }} {{ fiche() }}, tout son historique.</ng-container>
           <button matButton type="button" (click)="clearFiche()">
@@ -179,7 +179,7 @@
           />
         </mat-form-field>
 
-        @if (viewChanged()) {
+        @if (resetVisible()) {
           <button matButton type="button" (click)="reinitialiser()">
             <mat-icon>filter_alt_off</mat-icon>
             <ng-container i18n="@@historique.filter.reset">Tout afficher</ng-container>
@@ -236,7 +236,7 @@
                 <li class="historique-ligne">
                   <span class="historique-heure">{{ heure(f.dernierLe) }}</span>
                   <span class="historique-libelle">
-                    {{ f.entite }}
+                    {{ ficheTitle(f) }}
                     <span class="historique-cible">{{ ficheLabel(f) }}</span>
                   </span>
                   <span class="historique-resultat" i18n="@@historique.fiches.nombre">{{ f.nombre }} modification(s)</span>
@@ -246,11 +246,9 @@
                     matTooltip="Les champs qui ont changé. Leurs valeurs ne sont pas conservées."
                     >{{ f.champs.join(', ') }}</span
                   >
-                  @if (f.entite && f.entiteId) {
-                    <button matButton type="button" (click)="openFiche(f)" i18n="@@historique.fiches.detail">
-                      Voir les lignes
-                    </button>
-                  }
+                  <button matButton type="button" (click)="openFiche(f)" i18n="@@historique.fiches.detail">
+                    Voir les lignes
+                  </button>
                 </li>
               }
             </ul>

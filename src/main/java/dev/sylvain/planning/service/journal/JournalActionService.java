@@ -286,7 +286,7 @@ public class JournalActionService {
      */
     public FichesModifiees changedFiches(Instant since, Instant until) {
         if (since != null && until != null && until.isBefore(since)) {
-            throw new BusinessError.Invalid("La fin de la période (" + until + ") précède son début (" + since + ").");
+            throw new BusinessError.Invalid("La fin de la période (jusqua) précède son début (depuis).");
         }
         Instant horizon = Instant.now().minus(retention);
         List<FicheModifiee> fiches = repository.groupByFiche(CatalogueActions.codesChangingData(), since, until);

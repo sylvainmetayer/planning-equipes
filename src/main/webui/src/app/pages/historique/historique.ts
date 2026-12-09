@@ -133,10 +133,57 @@ export function readHistoriqueView(valeur: string | null): HistoriqueView {
   return valeur === 'fiches' ? 'fiches' : 'actions';
 }
 
-/** « Histo Alice (id) », or the bare id for a fiche deleted since; empty when the lines bore on nothing nameable. */
+/** What a family of lines bore upon, in words; an unknown code reads as itself. */
+export function entiteLabel(code: string | null): string {
+  switch (code) {
+    case null:
+      return '';
+    case 'ANIMATEUR':
+      return $localize`:@@historique.entite.ANIMATEUR:Animateur`;
+    case 'STAND':
+      return $localize`:@@historique.entite.STAND:Stand`;
+    case 'CRENEAU':
+      return $localize`:@@historique.entite.CRENEAU:Créneau`;
+    case 'EMPLACEMENT':
+      return $localize`:@@historique.entite.EMPLACEMENT:Emplacement`;
+    case 'TYPOLOGIE':
+      return $localize`:@@historique.entite.TYPOLOGIE:Typologie`;
+    case 'AJUSTEMENT':
+      return $localize`:@@historique.entite.AJUSTEMENT:Ajustement`;
+    case 'VERROUILLAGE':
+      return $localize`:@@historique.entite.VERROUILLAGE:Verrouillage`;
+    case 'EDITION':
+      return $localize`:@@historique.entite.EDITION:Édition`;
+    case 'PLANNING':
+      return $localize`:@@historique.entite.PLANNING:Planning`;
+    case 'PARAMETRES':
+      return $localize`:@@historique.entite.PARAMETRES:Paramètres`;
+    case 'ECHANGE':
+      return $localize`:@@historique.entite.ECHANGE:Échange`;
+    case 'DISPONIBILITE':
+      return $localize`:@@historique.entite.DISPONIBILITE:Disponibilité`;
+    case 'INSTANTANE':
+      return $localize`:@@historique.entite.INSTANTANE:Version du plan`;
+    case 'SAUVEGARDE':
+      return $localize`:@@historique.entite.SAUVEGARDE:Sauvegarde`;
+    case 'VERIFICATION_BESOIN':
+      return $localize`:@@historique.entite.VERIFICATION_BESOIN:Vérification du besoin`;
+    default:
+      return code;
+  }
+}
+
+/** The row's heading: its family, or « Autres changements » for lines naming no fiche (settings, bulk, imports). */
+export function ficheTitle(fiche: FicheModifiee): string {
+  return fiche.entiteId
+    ? entiteLabel(fiche.entite)
+    : $localize`:@@historique.fiches.autres:Autres changements`;
+}
+
+/** « Histo Alice (id) », the bare id for a fiche deleted since, or the family when the lines named no fiche. */
 export function ficheLabel(fiche: FicheModifiee): string {
   if (!fiche.entiteId) {
-    return '';
+    return entiteLabel(fiche.entite);
   }
   return fiche.entiteNom ? `${fiche.entiteNom} (${fiche.entiteId})` : fiche.entiteId;
 }

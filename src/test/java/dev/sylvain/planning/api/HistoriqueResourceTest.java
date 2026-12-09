@@ -764,6 +764,9 @@ class HistoriqueResourceTest {
                 .doesNotHaveDuplicates();
         assertThat(json.getInt("fiches.find { it.entiteId == '" + b + "' }.nombre"))
                 .isEqualTo(1);
+        // Newest first: a was edited after b was created.
+        assertThat(json.getList("fiches.entiteId", String.class).indexOf(a))
+                .isLessThan(json.getList("fiches.entiteId", String.class).indexOf(b));
 
         // A bound past the end leaves nothing; an open or too old start may be incomplete.
         given().header("X-Edition-Id", "E1")

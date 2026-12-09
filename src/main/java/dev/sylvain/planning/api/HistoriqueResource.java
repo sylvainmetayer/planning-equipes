@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.journal.ActionJournalisee;
 import dev.sylvain.planning.service.journal.CatalogueActions;
 import dev.sylvain.planning.service.journal.CurrentAction;
 import dev.sylvain.planning.service.journal.EntreeJournal;
+import dev.sylvain.planning.service.journal.FicheModifiee;
 import dev.sylvain.planning.service.journal.FichesModifiees;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.journal.JournalActionService.HistoryNature;
@@ -294,10 +295,12 @@ public class HistoriqueResource {
     public FichesView fiches(@QueryParam("depuis") String depuis, @QueryParam("jusqua") String jusqua) {
         FichesModifiees reponse =
                 journal.changedFiches(optionalInstant(depuis, "depuis"), optionalInstant(jusqua, "jusqua"));
-        Map<String, String> noms = noms();
-        Map<String, String> stands = standNoms();
+        List<FicheModifiee> fiches = reponse.fiches();
+        // Each map is read only when a row needs it, as changements() does.
+        Map<String, String> noms = fiches.stream().anyMatch(f -> "ANIMATEUR".equals(f.entite())) ? noms() : Map.of();
+        Map<String, String> stands = fiches.stream().anyMatch(f -> "STAND".equals(f.entite())) ? standNoms() : Map.of();
         return new FichesView(
-                reponse.fiches().stream()
+                fiches.stream()
                         .map(f -> new FicheView(
                                 f.entite(),
                                 f.entiteId(),
