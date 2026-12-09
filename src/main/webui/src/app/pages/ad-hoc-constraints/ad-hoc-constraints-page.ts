@@ -30,7 +30,7 @@ import {
   keepViewInQueryParams,
   optionalParam,
 } from '../../core/view-query-params';
-import { ContrainteAdHoc, TypeContrainteAdHoc } from '../../core/models';
+import { ContrainteAdHoc } from '../../core/models';
 import {
   AdHocConstraintFormData,
   AdHocConstraintFormDialog,

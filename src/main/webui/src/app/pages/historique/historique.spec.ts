@@ -417,8 +417,8 @@ describe('the per-fiche view helpers', () => {
       ficheLabel({ ...fiche, entite: 'AJUSTEMENT', entiteId: 'C1', entiteNom: 'INCOMPATIBILITE' }),
     ).toBe('Incompatibilité (C1)');
     expect(
-      ficheLabel({ ...fiche, entite: 'AJUSTEMENT', entiteId: 'C1', entiteNom: 'INCOMPATIBILITE' }),
-    ).toBe('Incompatibilité (C1)');
+      ficheLabel({ ...fiche, entite: 'AJUSTEMENT', entiteId: 'C1', entiteNom: 'NOUVEAU' }),
+    ).toBe('NOUVEAU (C1)');
   });
 
   it('labels a timeslot fiche by its day and hours', () => {
