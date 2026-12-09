@@ -103,16 +103,16 @@ public class AffichageMuralRepository {
     }
 
     /**
-     * The live link carrying this token hash, in any edition; {@code null}
-     * when none does — unknown and revoked alike.
+     * The live link carrying this token hash, in any edition (through the
+     * {@code resoudre_lien_mural} function of V194, which the row policy does
+     * not narrow); {@code null} when none does — unknown and revoked alike.
      */
     public ResolvedLink resolve(String tokenHash) {
         return scope.read("Failed to resolve a wall display token", connection -> {
             try (BoundStatement ps = BoundStatement.prepare(
                     connection,
-                    "SELECT l.edition_id, e.nom AS edition_nom, l.id, l.libelle, l.noms_complets, l.restreint"
-                            + " FROM lien_affichage_mural l JOIN edition e ON e.id = l.edition_id"
-                            + " WHERE l.token_hash = ? AND l.revoque_le IS NULL")) {
+                    "SELECT edition_id, edition_nom, id, libelle, noms_complets, restreint"
+                            + " FROM resoudre_lien_mural(?)")) {
                 ps.setString(tokenHash);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next()

@@ -173,6 +173,13 @@ class IsolationEditionStructurelleTest {
      *       them {@code edition_id}. It cannot hold the predicate, so asking
      *       one of it would only push the statement into the exception
      *       list.</li>
+     *   <li>{@code dup_contrainte_ad_hoc}, {@code dup_contrainte_animateur},
+     *       {@code dup_creneau}, {@code dup_creneau_stand_ouvert} — the temporary
+     *       tables in which {@code EditionRepository.duplicate} holds the source
+     *       edition's rows between reading them (bound to the source) and
+     *       writing them (bound to the target), each {@code ON COMMIT DROP}. The
+     *       other {@code dup_<table>} stashes are named by a variable the scan
+     *       does not read.</li>
      *   <li>{@code version_applicative} — the application versions that
      *       opened the database, written and read at boot, where no edition
      *       exists. It describes the database every edition lives in.</li>
@@ -229,6 +236,10 @@ class IsolationEditionStructurelleTest {
             "mesure_edition",
             "solver_job",
             "creneau_remap",
+            "dup_contrainte_ad_hoc",
+            "dup_contrainte_animateur",
+            "dup_creneau",
+            "dup_creneau_stand_ouvert",
             "version_applicative",
             "webhook",
             "webhook_livraison",
@@ -248,62 +259,14 @@ class IsolationEditionStructurelleTest {
             "avis_responsable");
 
     /**
-     * The deliberately cross-edition statements, and why.
-     *
-     * <ul>
-     *   <li>The espace animateur token arrives on a public URL, with no
-     *       {@code X-Edition-Id} to believe: it is globally unique precisely so
-     *       it can name the edition on its own, the caller carrying on inside
-     *       {@code EditionContext.executeIn}.</li>
-     *   <li>The ICS subscription token, for the very same reason: it reaches
-     *       the server on a calendar client's bare {@code GET}, which carries
-     *       no header anybody may trust.</li>
-     *   <li>The wall display token, for the same reason again: a television
-     *       opens it on a bare {@code GET}, and only its hash is looked up.</li>
-     *   <li>The e-mail address collision is checked when the "trusted header"
-     *       mode boots, which has no edition to consider and wants to know
-     *       whether the collision exists anywhere at all.</li>
-     *   <li>{@code PlanSnapshotService.listAllEditions} lists every edition's
-     *       snapshots for the A/B comparator: since a variant <b>is</b> another
-     *       edition, scoping this listing would hide exactly the pair the user
-     *       asked to compare.</li>
-     *   <li>{@code PlanSnapshotService.loadAllEditions} reads one of them by
-     *       id for the same comparator — snapshot ids are a single server-wide
-     *       {@code BIGSERIAL}, so an id names one snapshot on its own. Both are
-     *       reads: restoring a snapshot stays edition-scoped
-     *       ({@code restaurer} goes through {@code load}).</li>
-     *   <li>{@code JournalActionRepository.purgeAvant} drops the history lines
-     *       that have aged out, across every edition at once. It is run by the
-     *       nightly job, which has no edition of its own, and scoping it would
-     *       leave the editions nobody visits growing forever — the retention
-     *       is a property of the table, not of an edition. Writing every other
-     *       statement of that repository through {@code scope.prepare} is what
-     *       keeps the exception to this one line.</li>
-     *   <li>{@code MailDeliveryRepository.purgeBefore} does the same for the
-     *       recorded outcome of the mails sent to animateurs, on the same
-     *       night and with the same retention, for the same reason.</li>
-     *   <li>{@code StaffingVerificationRepository.closeInterrupted} closes the
-     *       staffing checks a stop cut short, across every edition, once at
-     *       startup — which has no edition of its own, and a check is
-     *       interrupted by the stop whatever edition started it.</li>
-     * </ul>
+     * The deliberately cross-edition statements, and why. None is left since
+     * 7.0: the database shows one edition to a connection at a time (row
+     * policies of V194), so what used to span editions either loops over them
+     * inside {@code EditionContext.executeIn} or goes through one of the three
+     * {@code SECURITY DEFINER} token functions, which name no table here and
+     * are listed by {@code CloisonnementBaseTest}.
      */
-    private static final List<String> EXCEPTIONS_ASSUMEES = List.of(
-            "SELECT edition_id, id, email FROM animateur WHERE access_token = ?",
-            "SELECT edition_id, id FROM animateur WHERE abonnement_token = ?",
-            "SELECT l.edition_id, e.nom AS edition_nom, l.id, l.libelle, l.noms_complets, l.restreint"
-                    + " FROM lien_affichage_mural l JOIN edition e ON e.id = l.edition_id"
-                    + " WHERE l.token_hash = ? AND l.revoque_le IS NULL",
-            "SELECT s.id, s.libelle, s.origine, s.score, s.nombre_affectations, s.cree_le, s.edition_id,"
-                    + " s.publie_le, e.nom AS edition_nom, e.reference_modifie_le, s.consignes , s.kpi FROM version_plan s"
-                    + " LEFT JOIN edition e ON e.id = s.edition_id ORDER BY s.cree_le DESC, s.id DESC",
-            "SELECT s.id, s.libelle, s.origine, s.score, s.nombre_affectations, s.cree_le, s.edition_id,"
-                    + " s.publie_le, e.nom AS edition_nom, e.reference_modifie_le, s.consignes , s.contenu, s.kpi"
-                    + " FROM version_plan s LEFT JOIN edition e ON e.id = s.edition_id WHERE s.id = ?",
-            "DELETE FROM journal_action WHERE survenu_le < ?",
-            "DELETE FROM envoi_mail WHERE envoye_le < ?",
-            "DELETE FROM envoi_push WHERE envoye_le < ?",
-            "UPDATE verification_besoin SET etat = 'ECHEC', terminee_le = now(), erreur = ? WHERE etat = 'EN_COURS'");
+    private static final List<String> EXCEPTIONS_ASSUMEES = List.of();
 
     /**
      * The call sites whose SQL the scan cannot resolve, keyed by
@@ -339,7 +302,13 @@ class IsolationEditionStructurelleTest {
             new Indirection(
                     2, "the binder itself: every caller's SQL is read at its own BoundStatement.prepare(…) call site"),
             "JdbcEditionScope.java#delete [sql]",
-            new Indirection(2, "the generic helper: every caller's SQL is read at its own scope.delete(…) call site"));
+            new Indirection(2, "the generic helper: every caller's SQL is read at its own scope.delete(…) call site"),
+            "EditionRepository.java#writeTable [table.nom(), table.colonnes(), table.colonnes(), stash(table.nom())]",
+            new Indirection(
+                    1,
+                    "step two of a duplication: INSERT INTO <table> (edition_id, …) SELECT ?, … FROM dup_<table>,"
+                            + " the table and columns taken from TABLES_A_COPIER, the first placeholder the target"
+                            + " edition (written under a connection bound to it)"));
 
     /**
      * Where a statement can be read from, and which argument carries the SQL.
@@ -402,7 +371,19 @@ class IsolationEditionStructurelleTest {
             Pattern.compile("(?:from|join|into|update)\\s+([a-z_][a-z_0-9]*)", Pattern.CASE_INSENSITIVE);
 
     /** Words {@link #TABLE} picks up behind {@code DO UPDATE SET}, not table names. */
-    private static final Set<String> MOTS_CLES_SQL = Set.of("set", "select");
+    private static final Set<String> MOTS_CLES_SQL = Set.of(
+            "set",
+            "select",
+            // The three token functions of V194 (SECURITY DEFINER), named after FROM like a table.
+            "resoudre_jeton_espace",
+            "resoudre_jeton_abonnement",
+            "resoudre_lien_mural",
+            // The catalogs DatabaseBarrierGuard reads at boot.
+            "pg_roles",
+            "pg_tables",
+            "pg_class",
+            "pg_attribute",
+            "pg_policy");
 
     /**
      * One statement the backend prepares: what could be resolved of its SQL,
