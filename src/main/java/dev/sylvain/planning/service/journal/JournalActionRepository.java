@@ -251,9 +251,6 @@ public class JournalActionRepository {
      * first; one row more than {@link #FICHES_MAX} is read to tell a cut answer.
      */
     public List<FicheModifiee> groupByFiche(Collection<String> codes, Instant since, Instant until) {
-        if (codes.isEmpty()) {
-            return List.of();
-        }
         return scope.read("Failed to group the changes by fiche", connection -> {
             Array bound = connection.createArrayOf(SQL_VARCHAR, codes.toArray());
             try (BoundStatement ps = scope.prepare(connection, SELECT_BY_FICHE)) {

@@ -556,4 +556,27 @@ describe('HistoriquePage', () => {
       expect.objectContaining({ nature: 'donnees', depuis: '2026-08-01T10:00:00Z' }),
     );
   });
+
+  it('switches to the grouped view and back, asking the server each time', async () => {
+    setUp();
+    const page = createPage();
+    await vi.waitFor(() => expect(page['chargement']()).toBe(false));
+
+    page['changeView']('fiches');
+    await vi.waitFor(() => expect(analysesApi.changedFiches).toHaveBeenCalledTimes(1));
+    page['changeView']('fiches');
+    page['changeView']('actions');
+    await vi.waitFor(() => expect(analysesApi.actionHistory).toHaveBeenCalledTimes(2));
+
+    expect(analysesApi.changedFiches).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why the grouped view is empty when the server refuses it', async () => {
+    analysesApi.changedFiches.mockRejectedValue(new Error('indisponible'));
+    setUp({ vue: 'fiches' });
+    const page = createPage();
+    await vi.waitFor(() => expect(page['erreur']()).not.toBe(''));
+
+    expect(page['fiches']()).toBeNull();
+  });
 });
