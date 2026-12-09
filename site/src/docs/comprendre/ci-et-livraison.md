@@ -30,6 +30,8 @@ Les PR vers une branche de maintenance `release/X.Y` rejouent la CI comme celles
 | `mutation.yml`, `analyse-dynamique.yml` | Chaque nuit sur `main` : tests de mutation sur les contraintes (PIT) ; OWASP ZAP *baseline* sur le jar de production |
 | `site.yml`, `oidc-keycloak.yml` | Vitrine ; essai OIDC contre un vrai Keycloak |
 
+Chaque job qui démarre l'application contre un PostgreSQL à lui (E2E, OIDC, ZAP, smoke test de l'image, charge) crée d'abord le compte limité `planning_app`, membre du rôle `planning_application`, et garde `festival`, le super-utilisateur de l'image `postgres`, comme propriétaire (`DB_OWNER_USER`) : depuis la 7.0, l'application refuse de tourner sous le propriétaire. Le job E2E le fait par le pilote JDBC du jar (`.github/scripts/CreateDatabaseRoles.java`), l'image Playwright n'ayant pas `psql` ; `restauration.yml` passe par le conteneur `db-roles` de la pile de production.
+
 ## Pourquoi une poussée ne joue pas tout
 
 Une poussée consomme des dizaines de minutes de runner quel que soit son contenu : la suite, l'E2E en deux moitiés, les scénarios dès qu'une PR a touché le solveur, la sécurité. Quatre filtres limitent ce coût.

@@ -86,15 +86,29 @@ jobs:
 
       # Le profil de production, comme un déploiement : c'est lui que ZAP doit
       # voir. Les secrets sont générés ici, aucun n'est écrit dans ce fichier.
+      # Le compte limité de l'application (7.0, V194), sans mot de passe :
+      # `trust` n'en demande aucun. `festival` reste le propriétaire, pour les
+      # migrations ; le démarrage refuserait de faire tourner l'application sous lui.
+      - name: Create the application's database account
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: >-
+          docker exec "$POSTGRES_CONTAINER"
+          psql -U festival -d festival -v ON_ERROR_STOP=1
+          -c "CREATE ROLE planning_application NOLOGIN"
+          -c "CREATE ROLE planning_app LOGIN IN ROLE planning_application"
+
       - name: Start the application
         env:
           DB_URL: jdbc:postgresql://localhost:5432/festival
-          DB_USER: festival
+          DB_USER: planning_app
+          DB_OWNER_USER: festival
           LEGAL_DEMO_INSTANCE: 'true'
           MAIL_MOCK: 'true'
           PUBLIC_URL: http://localhost:8080
         run: |
           DB_PASSWORD="$(openssl rand -hex 16)" \
+          DB_OWNER_PASSWORD="$(openssl rand -hex 16)" \
           ADMIN_PASSWORD="$(openssl rand -hex 16)" \
           QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY="$(openssl rand -hex 16)" \
             java -jar target/quarkus-app/quarkus-run.jar > app.log 2>&1 &
