@@ -11,6 +11,7 @@ import { ReferenceDataStore } from '../../core/reference-data.store';
 import { SolverJobService } from '../../core/solver-job.service';
 import { Animateur, ContrainteAdHoc, TypeContrainteAdHoc } from '../../core/models';
 import { animateurNames, labelsOf } from '../../core/reference-labels';
+import { contrainteTypeLabel } from '../../core/entity-labels';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
 import { DraftBanner, FormDraft } from '../../shared/brouillon-dialog';
 import { StatusMessage } from '../../shared/status-message';
@@ -20,18 +21,6 @@ const CONTRAINTE_TYPE_VALUES: TypeContrainteAdHoc[] = [
   'AFFINITE',
   'ARRIVEE_GROUPEE',
 ];
-
-/** Called lazily (never at module scope, see `app.ts`'s `buildNavGroups`). */
-function contrainteTypeLabel(value: TypeContrainteAdHoc): string {
-  switch (value) {
-    case 'INCOMPATIBILITE':
-      return $localize`:@@adHoc.type.incompatibilite:Incompatibilité`;
-    case 'AFFINITE':
-      return $localize`:@@adHoc.type.affinite:Affinité (paire à privilégier)`;
-    case 'ARRIVEE_GROUPEE':
-      return $localize`:@@adHoc.type.arriveeGroupee:Arrivée groupée (covoiturage, 2 à 4 animateurs)`;
-  }
-}
 
 function contrainteTypes(): { value: TypeContrainteAdHoc; label: string }[] {
   return CONTRAINTE_TYPE_VALUES.map((value) => ({ value, label: contrainteTypeLabel(value) }));

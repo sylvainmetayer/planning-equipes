@@ -354,7 +354,7 @@ public class HistoriqueResource {
                 referenceData.listContraintesAdHoc().stream()
                         .filter(c -> c.getId() != null)
                         .collect(Collectors.toMap(
-                                c -> String.valueOf(c.getId()), ViolationFormatter::contrainteReference, (x, y) -> x));
+                                c -> String.valueOf(c.getId()), c -> String.valueOf(c.getType()), (x, y) -> x));
             default -> Map.of();
         };
     }

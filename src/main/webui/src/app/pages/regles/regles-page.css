@@ -80,6 +80,7 @@
 
 .regles-table th[scope='row'] {
   font-weight: normal;
+  min-width: 9rem;
 }
 
 .regles-table .regles-groupe th {
@@ -120,6 +121,11 @@
   font: var(--mat-sys-body-small);
 }
 
+/* The weight of a rule that has none of the three levels, after the toggle group. */
+.regles-importance .regles-personnalise {
+  margin-left: 0.5rem;
+}
+
 /* A hard rule's weight of its own, under its name (ADR 0057). */
 .regles-nom + .regles-personnalise {
   display: block;
@@ -148,7 +154,6 @@
   align-items: center;
   gap: 0.25rem;
   margin-right: 0.75rem;
-  white-space: nowrap;
 }
 
 .regles-seuil-libelle {

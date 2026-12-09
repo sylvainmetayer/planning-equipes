@@ -737,9 +737,10 @@ class HistoriqueResourceTest {
                 .isEqualTo("Zone historique");
         assertThat(json.getString("fiches.find { it.entiteId == '" + typologie + "' }.entiteNom"))
                 .isEqualTo("Typologie historique");
-        // The exception reads as its type and id: its free-text reason never travels.
+        // The exception is named by its type alone (the screen words it, adds the id): its free-text reason never
+        // travels.
         assertThat(json.getString("fiches.find { it.entite == 'AJUSTEMENT' }.entiteNom"))
-                .isEqualTo("INCOMPATIBILITE " + adHoc);
+                .isEqualTo("INCOMPATIBILITE");
         given().header("X-Edition-Id", "E1")
                 .when()
                 .delete("/api/creneaux/" + creneau)
