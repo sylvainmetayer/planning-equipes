@@ -29,9 +29,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * The canary net of the lecteur right (ADR 0099): a lecteur of {@code E1} calls
@@ -357,10 +358,9 @@ class LecteurCanariTest {
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
             for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
                 if (entry.getName().endsWith(".pdf")) {
-                    PdfReader reader = new PdfReader(in.readAllBytes());
-                    PdfTextExtractor extractor = new PdfTextExtractor(reader);
-                    for (int page = 1; page <= reader.getNumberOfPages(); page++) {
-                        texts.append(extractor.getTextFromPage(page)).append('\n');
+                    // PDFBox reads the text of both makers: OpenPDF's and the tagged HTML ones.
+                    try (PDDocument pdf = Loader.loadPDF(in.readAllBytes())) {
+                        texts.append(new PDFTextStripper().getText(pdf)).append('\n');
                     }
                 }
             }

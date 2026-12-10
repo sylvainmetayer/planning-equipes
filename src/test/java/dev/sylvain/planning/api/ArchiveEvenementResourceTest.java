@@ -20,6 +20,8 @@ import io.restassured.response.Response;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -32,6 +34,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSDictionary;
+import org.apache.pdfbox.cos.COSObject;
+import org.apache.pdfbox.cos.COSStream;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -424,7 +433,35 @@ class ArchiveEvenementResourceTest {
         return new String(content, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Whether the needle is anywhere in a part: in its bytes, or — for a PDF,
+     * whose streams are compressed and whose text is written in glyph ids —
+     * in every stream and string decoded, and in its extracted text.
+     */
     private static boolean contains(byte[] content, String needle) {
-        return new String(content, StandardCharsets.ISO_8859_1).contains(needle);
+        if (new String(content, StandardCharsets.ISO_8859_1).contains(needle)) {
+            return true;
+        }
+        if (!new String(content, 0, Math.min(5, content.length), StandardCharsets.ISO_8859_1).equals("%PDF-")) {
+            return false;
+        }
+        try (PDDocument pdf = Loader.loadPDF(content)) {
+            StringBuilder decoded = new StringBuilder(new PDFTextStripper().getText(pdf));
+            for (COSObject object : pdf.getDocument().getXrefTable().keySet().stream()
+                    .map(key -> pdf.getDocument().getObjectFromPool(key))
+                    .toList()) {
+                COSBase base = object.getObject();
+                if (base instanceof COSStream stream) {
+                    try (InputStream in = stream.createInputStream()) {
+                        decoded.append(new String(in.readAllBytes(), StandardCharsets.ISO_8859_1));
+                    }
+                } else if (base instanceof COSDictionary dictionary) {
+                    decoded.append(dictionary);
+                }
+            }
+            return decoded.toString().contains(needle);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }
