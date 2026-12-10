@@ -103,16 +103,16 @@ class PdfApercuTest {
         assertThat(pages(global)).as("global").isPositive();
 
         // A page of the global planning, taken alone, says which stand it is about
-        // when its table ran over from the page before; and the summary's page
+        // by the corner of its table, repeated on every page the table runs onto; and the summary's page
         // numbers lead to the heading they name.
         PdfTextExtractor extracteur = new PdfTextExtractor(new PdfReader(global));
         StringBuilder tout = new StringBuilder();
         for (int page = 1; page <= pages(global); page++) {
             tout.append(extracteur.getTextFromPage(page)).append('\n');
         }
-        assertThat(tout.toString()).contains("Fou  ·  Parc de la Meilleraye (suite, 2/2)");
+        assertThat(tout.toString()).containsPattern("Jour\\s+·\\s+Fou");
         java.util.regex.Matcher parJournee =
-                java.util.regex.Pattern.compile("Par journée\\s+p\\. (\\d+)").matcher(extracteur.getTextFromPage(1));
+                java.util.regex.Pattern.compile("Par journée\\s+p\\.\\s+(\\d+)").matcher(extracteur.getTextFromPage(1));
         assertThat(parJournee.find()).isTrue();
         assertThat(extracteur.getTextFromPage(Integer.parseInt(parJournee.group(1))))
                 .contains("Jour 1 — ");

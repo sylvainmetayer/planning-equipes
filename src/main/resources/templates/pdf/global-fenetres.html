@@ -1,0 +1,36 @@
+<table class="fen{#if table.grid} en-grille{#else} en-liste{/if}">
+<thead>
+<tr>
+{#for column in table.columns}<th class="c{column_index}" scope="col">{column}</th>{/for}
+</tr>
+</thead>
+{#if table.grid}
+{#for group in table.groups}
+<tbody class="lieu-groupe">
+{#if group.place}<tr><th class="lieu" scope="rowgroup" colspan="{table.columns.size}">{group.place}</th></tr>{/if}
+{#for row in group.rows}
+<tr>
+<th scope="row">{#if row.href}<a href="{row.href}">{row.label}</a>{#else}{row.label}{/if}{#if row.detail}<br/><span class="detail">{row.detail}</span>{/if}</th>
+{#for cell in row.cells}
+<td>{#include pdf/global-case cell=cell /}</td>
+{/for}
+</tr>
+{/for}
+</tbody>
+{/for}
+{#else}
+<tbody>
+{#for group in table.groups}
+{#for row in group.rows}
+<tr>
+<td>{row.hours}</td>
+<th scope="row">{#if row.href}<a href="{row.href}">{row.label}</a>{#else}{row.label}{/if}{#if row.detail}<br/><span class="detail">{row.detail}</span>{/if}</th>
+{#for cell in row.cells}
+<td>{#include pdf/global-case cell=cell /}</td>
+{/for}
+</tr>
+{/for}
+{/for}
+</tbody>
+{/if}
+</table>

@@ -505,6 +505,27 @@ class PlanningPdfContenuTest {
         assertThat(journee).contains("Ada Lovelace").contains("Alan Turing").contains("non pourvu");
     }
 
+    /** Beyond eight distinct windows a day is written one line per window, its columns still announced. */
+    @Test
+    void aDayWithManyWindowsIsWrittenOneLinePerWindow() throws IOException {
+        Stand stand = new Stand("STAND-1", "Stratèges Associés", Set.of("STRATEGIE"), 1, 2, false);
+        Animateur ada = new Animateur("A-ADA", "Ada", "Lovelace", LocalDate.of(1990, 1, 1), false);
+        List<PosteAffectation> postes = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            Creneau creneau =
+                    new Creneau(i + 1L, 1, LocalDate.of(2026, 8, 14), LocalTime.of(8 + i, 0), LocalTime.of(9 + i, 0));
+            postes.add(poste("p" + i, stand, creneau, ada));
+        }
+        PlanningEvenement planning =
+                new PlanningEvenement(LocalDate.of(2026, 8, 14), new ArrayList<>(List.of(ada)), postes);
+
+        String journee = pageContaining(service.exportGlobalPdf(planning), "Jour 1 —");
+
+        assertThat(journee.lines().map(String::strip).toList())
+                .containsSubsequence("Horaires", "Stand · Jour 1", "Animateurs", "08:00–09:00", "Stratèges Associés");
+        assertThat(journee).contains("16:00–17:00");
+    }
+
     /**
      * The organiser's document is a summary and four sections: the overview
      * grid, then the same assignments by day, by stand and by person. The
@@ -517,14 +538,23 @@ class PlanningPdfContenuTest {
         String text = textOf(service.exportGlobalPdf(planning));
         write("contenu-global.txt", text);
 
-        // Each entry of the summary carries the page it opens on.
+        // Each entry of the summary carries the page it opens on, which the
+        // renderer prints once the document is laid out.
         assertThat(text.lines().map(String::strip).toList())
                 .containsSubsequence(
                         "PLANNING GLOBAL · TOUTES LES AFFECTATIONS",
-                        "1  Vue d'ensemble   p. 2",
-                        "2  Par journée   p. 3",
-                        "3  Par stand   p. 5",
-                        "4  Animateurs de A à Z   p. 6");
+                        "Vue d'ensemble",
+                        "p.",
+                        "2",
+                        "Par journée",
+                        "p.",
+                        "3",
+                        "Par stand",
+                        "p.",
+                        "5",
+                        "Animateurs de A à Z",
+                        "p.",
+                        "6");
         assertThat(text)
                 .contains("Qui tient quel stand, chaque jour")
                 .contains("Animateurs présents")
@@ -751,9 +781,9 @@ class PlanningPdfContenuTest {
      * RGAA 13.3: a reader's software announces the document by its title and
      * reads it in its language — on the three documents, the two individual
      * layouts included. And none claims a structure it does not have: the
-     * booklet and the sheet, written in HTML, are tagged (PDF/UA, the booklet's
-     * tree checked by {@link #theBookletIsTaggedForAScreenReader}); the global
-     * planning, laid out by OpenPDF, which tags nothing that {@code Document.add}
+     * three documents, written in HTML, are tagged (PDF/UA, the booklet's
+     * tree checked by {@link #theBookletIsTaggedForAScreenReader}). A document
+     * laid out by OpenPDF, which tags nothing that {@code Document.add}
      * writes, carries no « tagged » flag over an empty tree, which would make it
      * read as blank.
      */
@@ -767,7 +797,7 @@ class PlanningPdfContenuTest {
                         "Planning individuel — Ada Lovelace",
                         service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.FEUILLE),
                         true),
-                new Expected("Planning global — Édition de test", service.exportGlobalPdf(planning), false));
+                new Expected("Planning global — Édition de test", service.exportGlobalPdf(planning), true));
 
         for (Expected document : documents) {
             try (PDDocument pdf = Loader.loadPDF(document.pdf())) {
