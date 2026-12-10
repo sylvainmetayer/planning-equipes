@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+<style>
+@page { size: A4; margin: 40pt 40pt 54pt 40pt;
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 10.5pt; color: {headline}; margin: 0; }
+h1, h2, p { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; font-weight: normal; border-bottom: 0.5pt solid {headline}; }
+tr { page-break-inside: avoid; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.marque { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 3pt; }
+h1 { font-size: 24pt; font-weight: bold; margin-bottom: 2pt; }
+.lieu { font-size: 9pt; color: {muted}; }
+.edition { font-size: 10.5pt; color: {muted}; }
+h2 { font-size: 13pt; font-weight: bold; margin: 14pt 0 4pt; }
+.vide { font-size: 10pt; font-style: italic; color: {muted}; text-align: center; margin-top: 24pt; }
+.petit th, .petit td { font-size: 8pt; padding: 5pt; }
+.petit th { font-size: 11pt; font-weight: bold; width: 22%; }
+.grand h2 { font-size: 20pt; margin: 14pt 0 10pt; }
+.grand th, .grand td { padding: 8pt; font-size: 18pt; }
+.grand th { font-size: 24pt; width: 40%; }
+.grand .vide { font-size: 18pt; font-style: normal; color: {headline}; text-align: left; margin-top: 0; }
+.alerte { font-weight: bold; color: {accent}; }
+</style>
+</head>
+<body class="{#if big}grand{#else}petit{/if}">
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+
+<p class="marque">AFFICHETTE DE STAND</p>
+<h1>{name}</h1>
+{#if location}<p class="lieu">{location}</p>{/if}
+<p class="edition">{edition}</p>
+
+{#if days.empty}
+<p class="vide">{emptyText}</p>
+{#else}
+{#for day in days}
+<h2>{day.title}</h2>
+{#if day.rows.empty}
+<p class="vide">{emptyText}</p>
+{#else}
+<table>
+{#for row in day.rows}
+<tr>
+<th scope="row">{row.hours}</th>
+{#if big}
+<td>{#for person in row.people}<p>{person}</p>{/for}<p{#if row.alert} class="alerte"{/if}>{row.staffing}</p></td>
+{#else}
+<td>{row.staffing}</td>
+{#if named}<td>{row.peopleText}</td>{/if}
+{/if}
+</tr>
+{/for}
+</table>
+{/if}
+{/for}
+{/if}
+</body>
+</html>

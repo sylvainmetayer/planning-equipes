@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 class StandAffichettePdfTest {
 
@@ -41,7 +40,10 @@ class StandAffichettePdfTest {
     }
 
     private static String pageText(byte[] bytes, int page) throws Exception {
-        return new PdfTextExtractor(new PdfReader(bytes)).getTextFromPage(page);
+        return ReadingOrder.of(bytes).stream()
+                .filter(line -> line.page() == page)
+                .map(ReadingOrder.Line::toString)
+                .collect(java.util.stream.Collectors.joining("\n"));
     }
 
     @Test
@@ -61,6 +63,24 @@ class StandAffichettePdfTest {
         Files.write(Path.of("target/affichette-sans-noms.pdf"), bytes);
 
         assertThat(pageText(bytes, 1)).contains("Complet", "1 place à pourvoir").doesNotContain("Alice", "Bruno");
+    }
+
+    @Test
+    void theWholeEventIsOneTablePerDayInTheTree() throws Exception {
+        byte[] bytes =
+                pdf.render(new StandAffichettePdf.Contenu("Buvette", "Hall", true, null, vacations()), PROVENANCE);
+        Files.write(Path.of("target/affichette-evenement.pdf"), bytes);
+
+        assertThat(ReadingOrder.isTagged(bytes)).isTrue();
+        assertThat(ReadingOrder.of(bytes).stream().map(ReadingOrder.Line::toString))
+                .contains("H1 Buvette", "H2 Samedi 11 juillet", "TH 10:00 – 14:00", "TD Alice Martin, Bruno Petit");
+    }
+
+    @Test
+    void anEmptyEventSaysSo() throws Exception {
+        byte[] bytes = pdf.render(new StandAffichettePdf.Contenu("Buvette", null, true, null, List.of()), PROVENANCE);
+
+        assertThat(pageText(bytes, 1)).contains("Aucune affectation pour cet événement.");
     }
 
     @Test
