@@ -3,14 +3,16 @@ package dev.sylvain.planning.service.export;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /** The control sheet prints the number and the notice, on every page, and a day of event size fits. */
 class ControlSheetPdfTest {
@@ -20,22 +22,19 @@ class ControlSheetPdfTest {
     private final ExportProvenance.Provenance provenance =
             new ExportProvenance.Provenance(EtiquetteEdition.INCONNUE, null, ExportProvenance.Nature.RESOLUTION);
 
+    /** What a screen reader reads of a page, then the furniture (notice, foot) a reader skips. */
     private static String page(byte[] bytes, int page) throws Exception {
-        PdfReader reader = new PdfReader(bytes);
-        try {
-            return new PdfTextExtractor(reader).getTextFromPage(page);
-        } finally {
-            reader.close();
-        }
+        return Stream.concat(ReadingOrder.of(bytes).stream(), ReadingOrder.furniture(bytes).stream())
+                .filter(line -> line.page() == page)
+                .map(ReadingOrder.Line::toString)
+                .collect(Collectors.joining("\n"));
     }
 
     private static int pages(byte[] bytes) throws Exception {
-        PdfReader reader = new PdfReader(bytes);
-        try {
-            return reader.getNumberOfPages();
-        } finally {
-            reader.close();
-        }
+        return ReadingOrder.furniture(bytes).stream()
+                .mapToInt(ReadingOrder.Line::page)
+                .max()
+                .orElseThrow();
     }
 
     @Test
@@ -55,6 +54,10 @@ class ControlSheetPdfTest {
                                 "Buvette", "Hall", LocalTime.of(10, 0), LocalTime.of(12, 0), null, null, null)),
                 provenance,
                 Instant.parse("2026-07-10T18:30:00Z"));
+
+        Path apercu = Path.of("target/apercu");
+        Files.createDirectories(apercu);
+        Files.write(apercu.resolve("feuille-de-regie.pdf"), bytes);
 
         String text = page(bytes, 1);
         assertThat(text)
@@ -99,6 +102,9 @@ class ControlSheetPdfTest {
             }
         }
         byte[] bytes = pdf.render(DAY, lines, provenance, Instant.now());
+
+        Files.createDirectories(Path.of("target/apercu"));
+        Files.write(Path.of("target/apercu/feuille-de-regie-longue.pdf"), bytes);
 
         int count = pages(bytes);
         assertThat(count).isBetween(2, 30);

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+<style>
+@page { size: A4; margin: 62pt 30pt 50pt 30pt;
+  @top-left { content: element(avis); vertical-align: top; width: 100%; }
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 10.5pt; color: {headline}; margin: 0; }
+h1, p { margin: 0; }
+table { border-collapse: collapse; width: 100%; margin-top: 10pt; }
+th, td { padding: 4pt; text-align: left; vertical-align: top; font-weight: normal; border-bottom: 0.4pt solid {headline}; }
+thead th { font-size: 9pt; font-weight: bold; border-bottom: 1pt solid {headline}; }
+tr { page-break-inside: avoid; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.avis { position: running(avis); margin-top: 22pt; border: 1pt solid {accent}; padding: 4pt 0; text-align: center; font-size: 9pt; font-weight: bold; color: {accent}; }
+h1 { font-size: 13pt; font-weight: bold; margin-bottom: 2pt; }
+.edition { font-size: 10.5pt; color: {muted}; }
+.stand { width: 27%; font-weight: bold; }
+.suite { width: 27%; }
+.horaire { width: 15%; }
+.personne { width: 33%; }
+.telephone { width: 25%; font-weight: bold; }
+.libre { font-weight: bold; color: {accent}; }
+.vide { font-size: 10pt; font-style: italic; color: {muted}; text-align: center; margin-top: 24pt; }
+</style>
+</head>
+<body>
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+<div class="avis"><p>{notice}</p></div>
+
+<h1>{heading}</h1>
+<p class="edition">{edition}</p>
+
+{#if rows.empty}
+<p class="vide">Aucune affectation pour cet événement.</p>
+{#else}
+<table>
+<thead>
+<tr>
+<th class="suite" scope="col">Stand</th>
+<th class="horaire" scope="col">Horaire</th>
+<th class="personne" scope="col">Personne</th>
+<th class="telephone" scope="col">Téléphone</th>
+</tr>
+</thead>
+<tbody>
+{#for row in rows}
+<tr>
+<th class="{#if row.first}stand{#else}suite{/if}" scope="row">{row.stand}</th>
+<td class="horaire">{row.hours}</td>
+<td class="personne{#if row.gap} libre{/if}">{row.person}</td>
+<td class="telephone">{row.phone}</td>
+</tr>
+{/for}
+</tbody>
+</table>
+{/if}
+</body>
+</html>

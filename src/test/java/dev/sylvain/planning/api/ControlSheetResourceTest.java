@@ -28,8 +28,6 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * The control sheet (ADR 0144): the one document that prints a phone number. An organiser and an
@@ -125,15 +123,19 @@ class ControlSheetResourceTest {
             response.then().statusCode(200).contentType("application/pdf");
             assertThat(response.header("Cache-Control")).contains("no-store");
             assertThat(response.header("Content-Disposition")).contains("feuille-de-regie-" + DAY);
-            PdfReader reader = new PdfReader(response.asByteArray());
-            try {
-                String text = new PdfTextExtractor(reader).getTextFromPage(1);
-                assertThat(text).contains("Alice Martin").contains(PHONE).contains("À DÉTRUIRE APRÈS L'ÉVÉNEMENT");
-            } finally {
-                reader.close();
-            }
+            String text = firstPageText(response.asByteArray());
+            assertThat(text).contains("Alice Martin").contains(PHONE).contains("À DÉTRUIRE APRÈS L'ÉVÉNEMENT");
         }
         assertThat(journalCount()).isEqualTo(before + 2);
+    }
+
+    private static String firstPageText(byte[] pdf) throws Exception {
+        try (var document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+            var stripper = new org.apache.pdfbox.text.PDFTextStripper();
+            stripper.setStartPage(1);
+            stripper.setEndPage(1);
+            return stripper.getText(document);
+        }
     }
 
     @Test
@@ -142,13 +144,8 @@ class ControlSheetResourceTest {
         var response = get(bearer(RoleHabilitation.ORGANISATEUR, edition));
 
         response.then().statusCode(200);
-        PdfReader reader = new PdfReader(response.asByteArray());
-        try {
-            assertThat(new PdfTextExtractor(reader).getTextFromPage(1).replaceAll("\\s+", " "))
-                    .contains("fermé depuis 11 h 00 — Orage");
-        } finally {
-            reader.close();
-        }
+        assertThat(firstPageText(response.asByteArray()).replaceAll("\\s+", " "))
+                .contains("fermé depuis 11 h 00 — Orage");
     }
 
     @Test
