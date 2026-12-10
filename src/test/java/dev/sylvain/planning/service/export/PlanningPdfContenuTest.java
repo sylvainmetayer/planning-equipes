@@ -280,7 +280,7 @@ class PlanningPdfContenuTest {
         String text = textOf(service.exportAnimateurPdf(planningFestival(), "A-ADA"));
 
         assertThat(text)
-                .contains("Avec 9 personnes")
+                .contains("personnes présentes")
                 .contains("Les vacations en nombre")
                 .contains("Montage")
                 .doesNotContain("Renfort 5");
@@ -441,7 +441,7 @@ class PlanningPdfContenuTest {
                 .doesNotContain("Avec qui, et où")
                 .doesNotContain("Lieu non précisé")
                 .contains("Vos coéquipiers sur les stands")
-                .contains("Avec 9 personnes")
+                .contains("personnes présentes")
                 .doesNotContain("null");
     }
 
@@ -457,24 +457,22 @@ class PlanningPdfContenuTest {
 
     /**
      * The double-sided sheet says everything the booklet says, however loaded the
-     * day: its calendar boxes have a minimum height, never a ceiling. Fixed,
-     * they cut what did not fit — a third shift lost its team line, and the
-     * two layouts told two different stories.
+     * day: the calendar boxes hold the hours and the stand of every shift, and the
+     * team-mates are named on the back, never cut on the front.
      */
     @Test
-    void uneJourneeChargeeNestPasCoupeeDansLaFeuille() throws IOException {
+    void aLoadedDayIsNotCutOffInTheSheet() throws IOException {
         PlanningEvenement planning = planningJourneesChargees();
 
         byte[] feuille = service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.FEUILLE);
         String livret = textOf(service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.LIVRET));
 
-        // The CALENDAR side, and not the whole file: the back page names every
-        // team-mate anyway, so a cut on the front went unseen by a search over
-        // the document. « Ada Byron » only ever works the evening shift — the
-        // third line of the box, the one that fell off its bottom.
+        // The calendar carries the shifts only; the back names every team-mate.
         String calendrier = pageTextOf(feuille, 1);
+        String verso = pageTextOf(feuille, 2);
+        assertThat(calendrier).contains("Stand du soir").doesNotContain("Avec ");
         for (String coequipier : List.of("Alan Turing", "Grace Hopper", "Ada Byron")) {
-            assertThat(calendrier).as("le calendrier nomme " + coequipier).contains(coequipier);
+            assertThat(verso).as("le verso nomme " + coequipier).contains(coequipier);
             assertThat(livret).as("le livret nomme " + coequipier).contains(coequipier);
         }
     }

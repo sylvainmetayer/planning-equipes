@@ -32,6 +32,14 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
     /** 21 mm: the least a code scans from on a home printer's output. */
     static final float QR_COTE = 60f;
 
+    /**
+     * How many team-mates the back lists, the most frequent first: what two
+     * columns hold beside the stands, so that the sheet stays two-sided.
+     */
+    // shortcut: a count calibrated on a 15-day, 150-colleague rendering, not a measure; measure it if the back
+    // overflows
+    static final int MAX_TEAMMATES = 20;
+
     private static final List<String> JOURS_SEMAINE =
             List.of("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche");
 
@@ -64,6 +72,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
             Instant generatedAt) {
         Map<String, Object> data = booklet.model(view, lienEspaceAnimateur, provenance, generatedAt);
         data.put("qrSide", QR_COTE + "pt");
+        data.put("nameSize", view.nom().length() > 20 ? "18pt" : "24pt");
         if (view.vide()) {
             return data;
         }
@@ -79,8 +88,16 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
         // The team-mates run down two columns rather than one, so a roster of
         // thirty still leaves the sheet two-sided.
         List<AnimateurPlanningPdf.Teammate> teammates = view.coequipiers().stream()
+                .limit(MAX_TEAMMATES)
                 .map(c -> new AnimateurPlanningPdf.Teammate(c.fois() + "×", c.nom(), String.join(" · ", c.moments())))
                 .toList();
+        int others = view.coequipiers().size() - teammates.size();
+        data.put(
+                "othersLine",
+                others > 0
+                        ? "et " + others + (others > 1 ? " autres" : " autre")
+                                + " : liste complète dans le livret et dans votre espace en ligne"
+                        : null);
         int half = (teammates.size() + 1) / 2;
         data.put("teammatesLeft", teammates.subList(0, half));
         data.put("teammatesRight", teammates.subList(half, teammates.size()));
@@ -171,11 +188,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
                         HtmlPdf.hex(v.couleur())))
                 .toList();
         List<Line> lines = jour.vacations().stream()
-                .map(v -> new Line(
-                        heureCompacte(v.debut()) + "–" + heureCompacte(v.fin()),
-                        v.standNom(),
-                        v.equipeTexte(),
-                        v.notes()))
+                .map(v -> new Line(heureCompacte(v.debut()) + "–" + heureCompacte(v.fin()), v.standNom()))
                 .toList();
         return new Cell(
                 jour.sousConsigne() ? "consigne" : "",
@@ -219,7 +232,7 @@ public class AnimateurFeuillePdf implements DocumentAnimateur {
 
     public record Segment(String left, String width, String color) {}
 
-    public record Line(String hours, String stand, String team, List<String> notes) {}
+    public record Line(String hours, String stand) {}
 
     /** One day of the calendar: outside the event, a rest day, or a worked one (its total and shifts). */
     public record Cell(
