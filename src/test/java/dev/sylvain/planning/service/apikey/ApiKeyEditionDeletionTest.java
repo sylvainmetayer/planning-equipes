@@ -10,7 +10,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.List;
 import java.util.UUID;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +24,7 @@ class ApiKeyEditionDeletionTest {
     EditionService editions;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @AfterEach
     void clean() throws Exception {

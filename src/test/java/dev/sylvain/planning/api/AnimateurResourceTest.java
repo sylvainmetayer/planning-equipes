@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class AnimateurResourceTest {
 
     @jakarta.inject.Inject
-    javax.sql.DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     /** The id the application generated for the fiche a test created, if any. */
     private String createdId;

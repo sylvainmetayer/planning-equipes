@@ -63,8 +63,8 @@ class StandPlagesMigrationTest {
         Flyway.configure()
                 .dataSource(
                         config.getValue("quarkus.datasource.jdbc.url", String.class),
-                        config.getValue("quarkus.datasource.username", String.class),
-                        config.getValue("quarkus.datasource.password", String.class))
+                        config.getValue("quarkus.flyway.username", String.class),
+                        config.getValue("quarkus.flyway.password", String.class))
                 .schemas(SCHEMA)
                 .createSchemas(true)
                 .locations("classpath:db/migration")
@@ -538,8 +538,8 @@ class StandPlagesMigrationTest {
         Config config = ConfigProvider.getConfig();
         return DriverManager.getConnection(
                 config.getValue("quarkus.datasource.jdbc.url", String.class),
-                config.getValue("quarkus.datasource.username", String.class),
-                config.getValue("quarkus.datasource.password", String.class));
+                config.getValue("quarkus.flyway.username", String.class),
+                config.getValue("quarkus.flyway.password", String.class));
     }
 
     private static void drop() throws SQLException {

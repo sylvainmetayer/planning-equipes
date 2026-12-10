@@ -374,6 +374,8 @@ class IsolationEditionStructurelleTest {
     private static final Set<String> MOTS_CLES_SQL = Set.of(
             "set",
             "select",
+            // The CTE that locks the one planned send a claim takes: a name after FROM, not a table.
+            "claimed_row",
             // The three token functions of V194 (SECURITY DEFINER), named after FROM like a table.
             "resoudre_jeton_espace",
             "resoudre_jeton_abonnement",
