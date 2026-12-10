@@ -149,9 +149,10 @@ public class EditionContext {
     /**
      * The edition the database should show the current thread, never throwing: empty where
      * {@link #editionIdCourant()} would refuse (no request and no {@link #executeIn}, a client request naming
-     * no edition). It is what {@link EditionConnectionHook} binds to each connection the pool lends, so it
-     * only <b>reads</b> what was designated: validating the designation (a known edition, one the caller may
-     * see) stays {@code editionIdCourant}'s job, which every statement goes through first.
+     * no edition). It is what {@link EditionConnectionHook} binds to each connection the pool lends. An edition
+     * the signed-in organiser may not see is not bound either, so the barrier holds the account's rights even
+     * for a statement that never asks {@code editionIdCourant}; whether the edition exists stays that method's
+     * check, since an unknown id shows no row anyway.
      *
      * <p>It must not borrow a connection that needs an edition: the active-edition fallback reads the
      * {@code edition} table, which carries no row policy, and the hook cuts the re-entry that borrow causes.</p>
@@ -170,9 +171,11 @@ public class EditionContext {
         }
         String demande = editionIdDemande();
         if (demande != null) {
-            return Optional.of(demande);
+            return Optional.of(demande).filter(this::visibleToCaller);
         }
-        return requestScope.isClientRequest() ? Optional.empty() : activeEditionId();
+        return requestScope.isClientRequest()
+                ? Optional.empty()
+                : activeEditionId().filter(this::visibleToCaller);
     }
 
     /**
@@ -310,11 +313,27 @@ public class EditionContext {
                 .sum();
     }
 
-    /** Runs {@code work} once in each edition and collects what it returns, in the order of the editions. */
+    /**
+     * Runs {@code work} once in each edition and collects what it returns, in the order of the editions. An
+     * edition that fails does not stop the others: every edition is tried, and the first failure is thrown at
+     * the end with the later ones suppressed into it.
+     */
     public <T> java.util.List<T> inEachEdition(Callable<T> work) {
         java.util.List<T> results = new java.util.ArrayList<>();
+        RuntimeException failure = null;
         for (Edition edition : editionRepository.listEditions()) {
-            results.add(executeIn(edition.getId(), work));
+            try {
+                results.add(executeIn(edition.getId(), work));
+            } catch (RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+        if (failure != null) {
+            throw failure;
         }
         return results;
     }

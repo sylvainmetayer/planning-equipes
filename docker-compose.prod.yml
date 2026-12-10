@@ -138,11 +138,12 @@ services:
     command:
       - |
         until pg_isready -q; do sleep 1; done
-        psql -v ON_ERROR_STOP=1 -v app_password="$$APP_PASSWORD" -f - <<'SQL'
+        psql -v ON_ERROR_STOP=1 -f - <<'SQL'
         SELECT 'CREATE ROLE planning_application NOLOGIN'
           WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_application') \gexec
         SELECT 'CREATE ROLE planning_app LOGIN IN ROLE planning_application'
           WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_app') \gexec
+        \getenv app_password APP_PASSWORD
         SELECT format('ALTER ROLE planning_app PASSWORD %L', :'app_password') \gexec
         GRANT planning_application TO planning_app;
         SQL

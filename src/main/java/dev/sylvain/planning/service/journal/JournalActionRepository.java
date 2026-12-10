@@ -345,13 +345,8 @@ public class JournalActionRepository {
      * Drops what is older than {@code cutoff} in the current edition; the
      * nightly job runs it once per edition, inside {@code executeIn}.
      *
-     * <p><b>It scans.</b> {@code idx_journal_action_recent} leads on
-     * {@code edition_id} — it serves the screen's read, not this sweep, and
-     * V70's comment claiming otherwise is wrong (a migration already applied
-     * is not rewritten, so the correction lives here). That is a deliberate
-     * trade rather than an oversight: a second index would be maintained on
-     * every write, and writes are this table's steady state, while the sweep
-     * runs once a night over ninety days at most.
+     * <p>Scoped by {@code edition_id} first, the sweep can use
+     * {@code idx_journal_action_recent}, which leads on that column.</p>
      *
      * @return how many lines were dropped
      */

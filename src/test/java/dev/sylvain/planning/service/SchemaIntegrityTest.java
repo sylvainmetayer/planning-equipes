@@ -91,13 +91,11 @@ class SchemaIntegrityTest {
             Animateur animateur = new Animateur("A1", "P", "N", LocalDate.of(1990, 1, 1), false);
             PlanningEvenement plan = new PlanningEvenement(
                     stolen.getDate(), List.of(animateur), List.of(new PosteAffectation("p1", stand, stolen)));
-            // Refused either by the statement's own edition guard or, since the row policies, by the barrier
-            // itself: the other edition's timeslot is not visible from this one, so the upsert hits its policy.
+            // The barrier refuses first: the other edition's timeslot is invisible from this one, so the upsert
+            // meets its row policy before the statement's own edition guard could return no row.
             assertThatThrownBy(() -> persistenceService.persist(plan))
                     .isInstanceOf(IllegalStateException.class)
-                    .satisfiesAnyOf(
-                            e -> assertThat(e).hasMessageContaining("another edition"),
-                            e -> assertThat(e).hasStackTraceContaining("row-level security"));
+                    .hasStackTraceContaining("row-level security");
         });
         assertThat(scalar("SELECT date_creneau::text FROM creneau WHERE id = ?", creneauA))
                 .isEqualTo("2026-07-14");

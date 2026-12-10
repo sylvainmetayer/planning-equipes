@@ -5,9 +5,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Binds the edition of the current thread to every connection the pool lends
@@ -18,8 +15,9 @@ import java.util.WeakHashMap;
  * <p>The edition is the one {@link EditionContext#editionIdIfAny()} gives, empty
  * when there is none: such a connection sees no row of any business table.
  * Nothing is reset when a connection goes back: the next borrower, whoever it
- * is, goes through this hook first and overwrites the value, and the hook skips
- * the round-trip only when the connection already carries the wanted one.</p>
+ * is, goes through this hook first and overwrites the value — on every borrow,
+ * never skipped on what the hook believes the connection carries, since any
+ * holder of the connection may have changed it in between.</p>
  *
  * <p>The active-edition fallback of {@link EditionContext} may itself borrow a
  * connection (it reads {@code edition}, which has no policy), re-entering this
@@ -38,9 +36,6 @@ public class EditionConnectionHook implements AgroalPoolInterceptor {
 
     private final EditionContext editionContext;
 
-    /** What each pooled connection currently carries; a weak key, so a closed connection leaves no trace. */
-    private final Map<Connection, String> carried = Collections.synchronizedMap(new WeakHashMap<>());
-
     @Inject
     public EditionConnectionHook(EditionContext editionContext) {
         this.editionContext = editionContext;
@@ -57,19 +52,10 @@ public class EditionConnectionHook implements AgroalPoolInterceptor {
                 RESOLVING.remove();
             }
         }
-        if (wanted.equals(carried.get(connection))) {
-            return;
-        }
         try {
             EditionSession.bind(connection, wanted, false);
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to bind the edition to a pooled connection", e);
         }
-        carried.put(connection, wanted);
-    }
-
-    @Override
-    public void onConnectionDestroy(Connection connection) {
-        carried.remove(connection);
     }
 }

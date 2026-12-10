@@ -21,6 +21,9 @@ $$;
 GRANT USAGE ON SCHEMA public TO planning_application;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO planning_application;
 GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO planning_application;
+-- L'historique des migrations reste au propriétaire : l'application le lit (contrôle de compatibilité au
+-- démarrage), jamais ne l'écrit.
+REVOKE INSERT, UPDATE, DELETE ON flyway_schema_history FROM planning_application;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO planning_application;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
