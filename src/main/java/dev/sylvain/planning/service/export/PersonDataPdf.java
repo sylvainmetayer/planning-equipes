@@ -2,18 +2,11 @@ package dev.sylvain.planning.service.export;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.io.ByteArrayOutputStream;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
-import org.openpdf.text.Document;
-import org.openpdf.text.Font;
-import org.openpdf.text.PageSize;
-import org.openpdf.text.Paragraph;
-import org.openpdf.text.Phrase;
-import org.openpdf.text.Rectangle;
-import org.openpdf.text.pdf.PdfPCell;
-import org.openpdf.text.pdf.PdfPTable;
-import org.openpdf.text.pdf.PdfWriter;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
  * The paper a person receives when they ask what the application holds of them (GDPR article 15,
@@ -50,64 +43,70 @@ public class PersonDataPdf {
     }
 
     public byte[] render(List<Part> parts, Instant at) {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 36, 36, 50, 50);
-        PdfWriter writer = PdfWriter.getInstance(document, output);
-        PdfTheme.describe(document, writer, "Données personnelles");
-        document.open();
-        document.add(new Paragraph("Vos données personnelles", theme.jourTitreFont()));
-        document.add(new Paragraph(
+        return HtmlPdf.render("donnees-personnelles", model(parts, at));
+    }
+
+    /**
+     * What the template prints. The title and the subject name nobody: the properties of a file
+     * travel further than its pages.
+     */
+    Map<String, Object> model(List<Part> parts, Instant at) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("headline", HtmlPdf.hex(theme.headline()));
+        data.put("muted", HtmlPdf.hex(theme.muted()));
+        data.put("font", HtmlPdf.FONT_FAMILY);
+        data.put(
+                "notice",
                 "Édité le " + PdfTheme.GENERATED_AT_FORMAT.format(at.atZone(theme.zone()))
-                        + " — DONNÉES PERSONNELLES, À CONSERVER AVEC SOIN",
-                theme.editionFont()));
-        for (Part part : parts) {
-            Paragraph title = new Paragraph(part.edition() + " — fiche " + part.animateurId(), theme.sectionFont());
-            title.setSpacingBefore(16f);
-            document.add(title);
-            for (Block block : part.blocks()) {
-                Paragraph heading = new Paragraph(block.titre(), theme.sousTitreFont());
-                heading.setSpacingBefore(10f);
-                heading.setSpacingAfter(4f);
-                document.add(heading);
-                document.add(table(block));
-            }
-        }
-        document.close();
-        return output.toByteArray();
+                        + " — DONNÉES PERSONNELLES, À CONSERVER AVEC SOIN");
+        data.put(
+                "parts",
+                parts.stream()
+                        .map(part -> new PartView(
+                                part.edition() + " — fiche " + part.animateurId(),
+                                part.blocks().stream().map(PersonDataPdf::view).toList()))
+                        .toList());
+        return data;
     }
 
-    private PdfPTable table(Block block) {
-        Font head = theme.tableHeaderFont();
-        Font body = theme.tableBodyFont();
-        if (block.colonnes().size() > MAX_TABLE_COLUMNS) {
-            PdfPTable list = new PdfPTable(new float[] {35f, 65f});
-            list.setWidthPercentage(100f);
-            for (List<String> ligne : block.lignes()) {
-                for (int i = 0; i < ligne.size(); i++) {
-                    list.addCell(cell(label(block.colonnes().get(i)), head));
-                    list.addCell(cell(ligne.get(i), body));
-                }
-                PdfPCell gap = cell("", body);
-                gap.setColspan(2);
-                list.addCell(gap);
-            }
-            return list;
+    /** One edition of the export, its title already written. */
+    public record PartView(String title, List<BlockView> blocks) {}
+
+    /**
+     * One table of the export: a table of its own, or, when too wide to fit across, one small
+     * table per row ({@code records}) whose labels head their rows.
+     */
+    public record BlockView(
+            String title, boolean wide, List<String> headers, List<List<String>> rows, List<RecordView> records) {}
+
+    /** One row of a wide table, printed as a list of labelled values. */
+    public record RecordView(List<FieldView> fields) {}
+
+    /** A label and its value. */
+    public record FieldView(String label, String value) {}
+
+    private static BlockView view(Block block) {
+        List<String> headers =
+                block.colonnes().stream().map(PersonDataPdf::label).toList();
+        if (headers.size() > MAX_TABLE_COLUMNS) {
+            List<RecordView> records = block.lignes().stream()
+                    .map(ligne -> new RecordView(IntStream.range(0, Math.min(ligne.size(), headers.size()))
+                            .mapToObj(i -> new FieldView(headers.get(i), shown(ligne.get(i))))
+                            .toList()))
+                    .toList();
+            return new BlockView(block.titre(), true, headers, List.of(), records);
         }
-        PdfPTable table = new PdfPTable(block.colonnes().size());
-        table.setWidthPercentage(100f);
-        block.colonnes().forEach(column -> table.addCell(cell(label(column), head)));
-        table.setHeaderRows(1);
-        block.lignes().forEach(ligne -> ligne.forEach(value -> table.addCell(cell(value, body))));
-        return table;
+        // Every row as wide as the header, so that the table stays a rectangle.
+        List<List<String>> rows = block.lignes().stream()
+                .map(ligne -> IntStream.range(0, headers.size())
+                        .mapToObj(i -> i < ligne.size() ? shown(ligne.get(i)) : "")
+                        .toList())
+                .toList();
+        return new BlockView(block.titre(), false, headers, rows, List.of());
     }
 
-    private static PdfPCell cell(String text, Font font) {
-        String shown = text.length() > MAX_CELL ? text.substring(0, MAX_CELL) + "…" : text;
-        PdfPCell cell = new PdfPCell(new Phrase(shown, font));
-        cell.setBorder(Rectangle.BOTTOM);
-        cell.setBorderWidth(0.4f);
-        cell.setPadding(3f);
-        return cell;
+    private static String shown(String text) {
+        return text.length() > MAX_CELL ? text.substring(0, MAX_CELL) + "…" : text;
     }
 
     /** {@code date_naissance} → {@code Date naissance}. */
