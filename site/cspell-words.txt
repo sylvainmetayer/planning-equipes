@@ -217,3 +217,5 @@ Paheko
 pretix
 Skello
 Weezevent
+openhtmltopdf
+veraPDF

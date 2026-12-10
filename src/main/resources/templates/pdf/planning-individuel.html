@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+{#if !empty}
+<bookmarks>
+  <bookmark name="Vos journées" href="#vos-journees">
+  {#for day in days}
+    <bookmark name="{day.date}" href="#{day.anchor}"/>
+  {/for}
+  </bookmark>
+  <bookmark name="{withWhom}" href="#avec-qui"/>
+</bookmarks>
+{/if}
+<style>
+@page { size: A4; margin: 40pt 40pt 54pt 40pt;
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 10.5pt; color: {headline}; margin: 0; }
+h1, h2, h3, p { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0; text-align: left; vertical-align: top; font-weight: normal; }
+tr { page-break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.bande { position: absolute; top: -20pt; right: -18pt; width: 150pt; }
+.logo { float: left; max-width: 46pt; max-height: 46pt; margin-right: 14pt; }
+.marque { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 3pt; }
+h1 { font-size: 24pt; font-weight: bold; }
+.edition { font-size: 10.5pt; color: {muted}; margin-top: 2pt; }
+.entete { margin-bottom: 4pt; overflow: hidden; }
+.periode { font-size: 10pt; color: {muted}; }
+.version { margin-top: 2pt; }
+.chiffres { margin: 14pt 0 10pt; overflow: hidden; border-bottom: 1pt solid {headline}; padding-bottom: 10pt; }
+.chiffres .bloc { float: left; width: 25%; }
+.chiffre { font-size: 22pt; font-weight: bold; margin-bottom: 1pt; }
+.chiffre-libelle { font-size: 7.5pt; color: {muted}; }
+.retenir { background: {voile}; padding: 8pt; margin-bottom: 12pt; }
+.retenir p + p { margin-top: 3pt; }
+.fort { font-weight: bold; }
+h2 { font-size: 14pt; font-weight: bold; }
+.sous-titre { font-size: 8pt; color: {muted}; margin-bottom: 6pt; }
+.frise { margin-top: 4pt; }
+.frise th, .frise td { height: 11.5pt; vertical-align: middle; }
+.frise .jour { width: 76pt; font-size: 6.5pt; color: {muted}; }
+.frise .jour b { font-size: 7pt; color: {headline}; }
+.frise .total { width: 34pt; text-align: right; font-size: 7pt; font-weight: bold; }
+.frise .total.repos, .frise .axe-total { font-size: 6.5pt; color: {muted}; font-weight: normal; }
+.frise .axe { position: relative; height: 9pt; font-size: 6.5pt; color: {muted}; }
+.frise .ligne { position: relative; }
+.frise .consigne { background: {highlight}; }
+.graduation { position: absolute; top: 0; }
+.guide { position: absolute; top: 0; height: 11.5pt; border-left: 0.3pt solid {pill}; }
+.barre { position: absolute; top: 1.5pt; height: 8.5pt; overflow: hidden; white-space: nowrap; font-size: 6pt; font-weight: bold; padding-left: 2pt; }
+.repos-ligne { background: {voile}; font-size: 6.5pt; color: {muted}; padding-left: 4pt; }
+.soleil { display: inline-block; width: 5pt; height: 5pt; border-radius: 2.5pt; background: {accent}; margin-left: 3pt; }
+.pastille { display: inline-block; width: 6pt; height: 6pt; border-radius: 3pt; margin-right: 5pt; }
+.legende { margin: 6pt 0 16pt; font-size: 6.5pt; overflow: hidden; }
+.legende .entree { float: left; width: 25%; padding-bottom: 3pt; }
+.legende .note { clear: both; font-size: 8pt; color: {muted}; padding-top: 4pt; }
+.stands { margin-top: 0; }
+.lieu-groupe { page-break-inside: avoid; }
+.stands .lieu { background: {voile}; padding: 4pt 4pt 4pt 14pt; font-size: 8.5pt; font-weight: bold; color: {accent}; }
+.stands td { padding-top: 4pt; padding-bottom: 4pt; }
+.stands .nom { font-size: 10.5pt; font-weight: bold; width: 250pt; }
+.stands .categorie, .stands .compte { font-size: 9pt; color: {muted}; }
+.stands .compte { text-align: right; width: 100pt; }
+.espace { margin-top: 16pt; background: {voile}; padding: 10pt; overflow: hidden; page-break-inside: avoid; }
+.espace .titre { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 3pt; }
+.espace .url { font-size: 8pt; color: {muted}; margin-top: 2pt; }
+.espace .invitation { font-size: 10pt; color: {muted}; margin-top: 3pt; }
+.espace .qr { float: right; width: 62pt; height: 62pt; margin-left: 16pt; }
+.section { border-bottom: 1pt solid {headline}; padding-bottom: 6pt; margin-bottom: 12pt; }
+.section h2 { font-size: 24pt; }
+.journees { page-break-before: always; }
+.jour-bloc { margin-bottom: 10pt; page-break-inside: avoid; }
+.jour-tete { position: relative; padding-bottom: 4pt; }
+.jour-tete h3 { font-size: 13pt; font-weight: bold; }
+.jour-numero { font-size: 7.5pt; font-weight: bold; color: {muted}; }
+.jour-total { position: absolute; right: 0; bottom: 4pt; font-size: 11pt; font-weight: bold; color: {accent}; }
+.bandeau { background: {highlight}; padding: 4pt 4pt 4pt 14pt; font-size: 7.5pt; font-weight: bold; color: {accent}; }
+.repos-bloc { background: {voile}; padding: 8pt 8pt 8pt 10pt; font-size: 10pt; font-style: italic; color: {muted}; }
+.repos-jour { background: {voile}; padding: 6pt 6pt 6pt 10pt; margin-bottom: 6pt; font-size: 10pt; font-style: italic; color: {muted}; }
+.repos-jour b { font-style: normal; color: {headline}; font-size: 10.5pt; }
+.vacation td, .vacation th { border-top: 0.5pt solid {pill}; border-bottom: 0.5pt solid {pill}; padding: 7pt; }
+.vacation th { border-left: 0.5pt solid {pill}; width: 56pt; padding-left: 10pt; }
+.vacation .duree { border-right: 0.5pt solid {pill}; width: 31pt; text-align: right; vertical-align: middle; font-size: 7pt; font-weight: bold; }
+.heure { font-size: 11pt; font-weight: bold; }
+.heure-fin { font-size: 8.5pt; color: {muted}; margin-top: 1pt; }
+.stand { font-size: 10.5pt; font-weight: bold; margin-bottom: 1pt; }
+.detail { font-size: 9pt; color: {muted}; }
+.equipe { font-size: 9pt; font-style: italic; color: {muted}; margin-top: 2pt; }
+.note-vacation td { padding: 3pt 0 5pt 10pt; font-size: 8.5pt; font-weight: bold; color: {accent}; }
+.avec-qui { margin-bottom: 16pt; }
+.avec-qui td { padding-top: 4pt; padding-bottom: 3pt; }
+.fois { width: 34pt; font-size: 11pt; font-weight: bold; color: {accent}; }
+.effectif { width: 60pt; font-size: 20pt; font-weight: bold; }
+.vide { text-align: center; margin-top: 24pt; font-size: 10pt; font-style: italic; color: {muted}; }
+.repere { display: inline-block; width: 5pt; height: 5pt; border-radius: 2.5pt; border: 0.8pt solid {muted}; margin-right: 5pt; }
+</style>
+</head>
+<body>
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+{#if strip}<img class="bande" src="{strip}" alt=""/>{/if}
+
+<div class="entete">
+{#if logo}<img class="logo" src="{logo}" alt="{logoAlt}"/>{/if}
+<p class="marque">PLANNING INDIVIDUEL</p>
+<h1>{name}</h1>
+<p class="edition">{edition}</p>
+</div>
+<p class="periode">{period}</p>
+{#if version}<p class="periode version">{version}</p>{/if}
+
+{#if empty}
+<p class="vide">Aucune affectation pour cet événement.</p>
+{#if espace}{#include pdf/espace /}{/if}
+{#else}
+
+<div class="chiffres">
+{#for figure in figures}
+<div class="bloc"><p class="chiffre">{figure.value}</p><p class="chiffre-libelle">{figure.label}</p></div>
+{/for}
+</div>
+
+<div class="retenir">
+{#if firstDay}<p class="fort">{firstDay}</p>{/if}
+<p>{whomToWarn}</p>
+{#if protectedBreaks}<p>{protectedBreaks}</p>{/if}
+</div>
+
+<h2>{timelineTitle}</h2>
+<p class="sous-titre">Le détail de chaque journée suit, dans l'ordre</p>
+<table class="frise">
+<thead>
+<tr>
+<th class="jour" scope="col"></th>
+<th class="axe" scope="col">{#for tick in timeline.ticks}<span class="graduation" style="left: {tick.left}%;">{tick.label}</span>{/for}</th>
+<th class="total axe-total" scope="col">Total</th>
+</tr>
+</thead>
+<tbody>
+{#for day in timeline.days}
+<tr{#if day.consigne} class="consigne"{/if}>
+<th class="jour" scope="row">{day.number}&#160;&#160;<b>{day.label}</b>{#if day.consigne}<span class="soleil"></span>{/if}</th>
+{#if day.rest}
+<td class="repos-ligne">Repos</td>
+{#else}
+<td class="ligne">{#for tick in timeline.ticks}<div class="guide" style="left: {tick.left}%;"></div>{/for}{#for bar in day.bars}<div class="barre" style="left: {bar.left}%; width: {bar.width}%; background: {bar.color}; color: {bar.textColor};">{bar.stand}, {bar.hours}</div>{/for}</td>
+{/if}
+<td class="total{#if day.rest} repos{/if}">{day.total}</td>
+</tr>
+{/for}
+</tbody>
+</table>
+
+<div class="legende">
+{#for swatch in legend}
+<p class="entree"><span class="pastille" style="background: {swatch.color};"></span>{swatch.label}</p>
+{/for}
+<p class="note">La couleur d'une barre est la catégorie de jeu du stand. Repas, pauses et jours de repos sont écrits dans le détail de la journée ; un soleil marque une journée dont les horaires ont été modifiés par une consigne ou par la fermeture d'un stand.</p>
+</div>
+
+<h2>{standsTitle}</h2>
+<table class="stands">
+{#for place in places}
+<tbody class="lieu-groupe">
+{#if place.name}<tr><th class="lieu" colspan="3" scope="colgroup"><span class="repere"></span>{place.name}</th></tr>{/if}
+{#for stand in place.stands}
+<tr>
+<td class="nom"><span class="pastille" style="background: {stand.color};"></span>{stand.name}</td>
+<td class="categorie">{stand.category}</td>
+<td class="compte">{stand.count}</td>
+</tr>
+{/for}
+</tbody>
+{/for}
+</table>
+
+{#if espace && espaceInOverview}{#include pdf/espace /}{/if}
+
+<div class="journees">
+<div class="section" id="vos-journees">
+<h2>Vos journées</h2>
+<p class="sous-titre">Le détail de chaque jour, dans l'ordre</p>
+</div>
+{#for day in days}
+{#if day.rest && !day.consigne}
+<p class="repos-jour" id="{day.anchor}"><b>{day.date}</b>&#160;&#160;·&#160;&#160;{day.number}&#160;&#160;·&#160;&#160;Repos</p>
+{#else}
+<div class="jour-bloc" id="{day.anchor}">
+<div class="jour-tete">
+<h3>{day.date}</h3>
+<p class="jour-numero">{day.number}</p>
+<p class="jour-total">{day.total}</p>
+</div>
+{#if day.consigne}<p class="bandeau"><span class="soleil"></span> {day.consigne}</p>{/if}
+{#if day.rest}
+<p class="repos-bloc">Repos</p>
+{#else}
+<table class="vacation">
+{#for shift in day.shifts}
+<tr>
+<th scope="row"><p class="heure">{shift.start}</p><p class="heure-fin">{shift.end}</p></th>
+<td>
+<p class="stand"><span class="pastille" style="background: {shift.color};"></span>{shift.stand}</p>
+<p class="detail">{#if shift.category}{shift.category}{#if shift.place}&#160;&#160;·&#160;&#160;{/if}{/if}{#if shift.place}{#if shift.placeUrl}<a href="{shift.placeUrl}" title="{shift.place} sur la carte">{shift.place}</a>{#else}{shift.place}{/if}{/if}</p>
+<p class="equipe">{shift.team}</p>
+</td>
+<td class="duree">{shift.duration}</td>
+</tr>
+{#for note in shift.notes}
+<tr class="note-vacation"><td colspan="3">{note}</td></tr>
+{/for}
+{/for}
+</table>
+{/if}
+</div>
+{/if}
+{/for}
+
+<div class="section" id="avec-qui">
+<h2>{withWhom}</h2>
+<p class="sous-titre">{withWhomSubtitle}</p>
+</div>
+
+<h2>Vos coéquipiers sur les stands</h2>
+<p class="sous-titre">{teammatesSubtitle}</p>
+<table class="avec-qui">
+{#for teammate in teammates}
+<tr><th class="fois" scope="row">{teammate.times}</th><td><p class="stand">{teammate.name}</p><p class="detail">{teammate.moments}</p></td></tr>
+{/for}
+</table>
+
+{#if crowds}
+<h2>Les vacations en nombre</h2>
+<p class="sous-titre">{crowdsSubtitle}</p>
+<table class="avec-qui">
+{#for crowd in crowds}
+<tr><th class="effectif" scope="row">{crowd.size}</th><td><p class="stand">{crowd.stand}</p><p class="detail">{crowd.when}</p></td></tr>
+{/for}
+</table>
+{/if}
+
+{#if placesByDay}
+<h2>Vos lieux, jour par jour</h2>
+<div class="avec-qui">
+{#for place in placesByDay}
+<p class="stand"><span class="repere"></span>{place.name}</p>
+<p class="detail" style="margin-bottom: 4pt;">{place.dates}</p>
+{/for}
+</div>
+{/if}
+
+{#if espace && !espaceInOverview}{#include pdf/espace /}{/if}
+</div>
+{/if}
+</body>
+</html>

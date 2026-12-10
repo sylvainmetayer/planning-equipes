@@ -18,7 +18,7 @@ Aucun micro-service, aucun serveur Node en production. Le modèle (postes, crén
 | Optimisation | Timefold Solver Community, score `HardMediumSoftScore` ; un second moteur écrit à la main, arbitré par Timefold ([le calcul](comment-le-planning-est-calcule.md)) |
 | Persistance | PostgreSQL et Flyway |
 | Frontend | Angular 22, composants autonomes, signals, sans zone, servi par Quinoa ([le frontend](frontend.md)) |
-| Exports | OpenPDF pour les PDF, `zxing-core` pour le QR code, ICS écrit dans le dépôt, toujours côté serveur |
+| Exports | openhtmltopdf (sur PDFBox) pour le planning individuel, écrit en gabarit HTML et rendu balisé (PDF/UA-1) ; OpenPDF pour les autres PDF ; `zxing-core` pour le QR code ; ICS écrit dans le dépôt ; toujours côté serveur |
 | MCP | `quarkus-mcp-server-http` ([connexion MCP](mcp-connexion.md)) |
 | Outils | `mise.toml` : Temurin 25, Maven 3.10, Node 26 |
 
