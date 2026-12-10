@@ -48,8 +48,6 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * The requests of one person, end to end on a real database (ADR 0146): the search, the preview of
@@ -178,12 +176,11 @@ class PersonRequestServiceTest {
         Document document = service.exportData(request(ref(edition), ref(other)), "admin");
 
         assertThat(document.fileName()).endsWith(".pdf");
-        PdfReader reader = new PdfReader(document.content());
-        StringBuilder text = new StringBuilder();
-        for (int page = 1; page <= reader.getNumberOfPages(); page++) {
-            text.append(new PdfTextExtractor(reader).getTextFromPage(page));
+        String text;
+        try (var pdf = org.apache.pdfbox.Loader.loadPDF(document.content())) {
+            text = new org.apache.pdfbox.text.PDFTextStripper().getText(pdf);
         }
-        assertThat(text.toString()).contains(PRENOM, NOM, EMAIL, TELEPHONE, URGENCE, NOTE);
+        assertThat(text).contains(PRENOM, NOM, EMAIL, TELEPHONE, URGENCE, NOTE);
 
         // Each table seeded for the person has its section, and the credentials are not printed.
         Set<String> sections = editionContext.executeIn(
