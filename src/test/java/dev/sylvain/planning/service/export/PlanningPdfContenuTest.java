@@ -753,10 +753,11 @@ class PlanningPdfContenuTest {
      * RGAA 13.3: a reader's software announces the document by its title and
      * reads it in its language — on the three documents, the two individual
      * layouts included. And none claims a structure it does not have: the
-     * booklet, written in HTML, is tagged (PDF/UA, its tree checked by
-     * {@link #theBookletIsTaggedForAScreenReader}); the two laid out by OpenPDF, which tags nothing
-     * that {@code Document.add} writes, carry no « tagged » flag over an empty
-     * tree, which would make them read as blank.
+     * booklet and the sheet, written in HTML, are tagged (PDF/UA, the booklet's
+     * tree checked by {@link #theBookletIsTaggedForAScreenReader}); the global
+     * planning, laid out by OpenPDF, which tags nothing that {@code Document.add}
+     * writes, carries no « tagged » flag over an empty tree, which would make it
+     * read as blank.
      */
     @Test
     void everyPdfCarriesATitleALanguageAndOnlyTheStructureItHas() throws IOException {
@@ -767,7 +768,7 @@ class PlanningPdfContenuTest {
                 new Expected(
                         "Planning individuel — Ada Lovelace",
                         service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.FEUILLE),
-                        false),
+                        true),
                 new Expected("Planning global — Édition de test", service.exportGlobalPdf(planning), false));
 
         for (Expected document : documents) {
