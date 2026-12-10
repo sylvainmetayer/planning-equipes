@@ -358,7 +358,7 @@ class LecteurCanariTest {
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
             for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
                 if (entry.getName().endsWith(".pdf")) {
-                    // PDFBox reads the text of both makers: OpenPDF's and the tagged HTML ones.
+                    // PDFBox reads the text of the tagged HTML documents.
                     try (PDDocument pdf = Loader.loadPDF(in.readAllBytes())) {
                         texts.append(new PDFTextStripper().getText(pdf)).append('\n');
                     }
