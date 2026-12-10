@@ -205,6 +205,26 @@
             <artifactId>openpdf</artifactId>
             <version>3.0.6</version>
         </dependency>
+        <!-- Tagged PDF (PDF/UA-1) from an HTML template: the structure a screen
+             reader follows is read off the HTML, which OpenPDF cannot build
+             over what Document.add writes. LGPL-2.1, over Apache PDFBox. -->
+        <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.2.4</version>
+            <exclusions>
+                <!-- PDFBox logs through commons-logging: routed to the
+                     application's log by the JBoss adapter below. -->
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>commons-logging-jboss-logging</artifactId>
+        </dependency>
         <!-- QR encoding only: OpenPDF draws no barcode of its own, and the
              espace's link is what an animateur scans off their printed PDF.
              Apache-2.0, no transitive dependency. -->
@@ -505,6 +525,7 @@
                         <licenseMerge>EDL-1.0|EDL 1.0|Eclipse Distribution License - v 1.0</licenseMerge>
                         <licenseMerge>GPL-2.0-with-classpath-exception|GPL2 w/ CPE|GNU General Public License, version 2 with the GNU Classpath Exception|GNU General Public License, version 2, with the Classpath Exception</licenseMerge>
                         <licenseMerge>LGPL-2.1|GNU Lesser General Public License (LGPL), Version 2.1</licenseMerge>
+                        <licenseMerge>LGPL-2.1-or-later|GNU Lesser General Public License (LGPL), version 2.1 or later</licenseMerge>
                         <licenseMerge>MPL-2.0|Mozilla Public License Version 2.0</licenseMerge>
                         <licenseMerge>CC0-1.0|Public Domain, per Creative Commons CC0</licenseMerge>
                     </licenseMerges>

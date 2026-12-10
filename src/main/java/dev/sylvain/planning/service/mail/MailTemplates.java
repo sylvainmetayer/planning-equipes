@@ -271,7 +271,8 @@ public class MailTemplates {
         return instance.render().strip();
     }
 
-    private static Engine standaloneEngine() {
+    /** The engine the mails are rendered with outside a container, shared by the documents written as HTML. */
+    public static Engine standaloneEngine() {
         return Engine.builder()
                 .addDefaults()
                 .addValueResolver(new ReflectionValueResolver())

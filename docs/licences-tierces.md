@@ -32,7 +32,7 @@ Un composant sous double licence compte dans chacune des deux.
 | Licence | Dépendances Java | Paquets npm |
 | --- | ---: | ---: |
 | 0BSD | — | 1 |
-| Apache-2.0 | 209 | 5 |
+| Apache-2.0 | 214 | 5 |
 | BSD-2-Clause | 3 | 2 |
 | CC-BY-4.0 | — | 1 |
 | CC0-1.0 | 2 | — |
@@ -42,11 +42,12 @@ Un composant sous double licence compte dans chacune des deux.
 | GPL-2.0-with-classpath-exception | 13 | — |
 | ISC | — | 7 |
 | LGPL-2.1 | 1 | — |
+| LGPL-2.1-or-later | 2 | — |
 | MIT | 2 | 70 |
 | MIT-0 | 1 | — |
 | MPL-2.0 | 1 | — |
 | Public Domain | 1 | — |
-| **Total** | **238** | **86** |
+| **Total** | **245** | **86** |
 
 ## Dépendances Java
 
@@ -73,9 +74,12 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `com.github.victools:jsonschema-generator` | 4.38.0 | Apache-2.0 |
 | `com.google.zxing:core` | 3.5.4 | Apache-2.0 |
 | `com.sun.istack:istack-commons-runtime` | 4.1.2 | EDL-1.0 |
+| `de.rototor.pdfbox:graphics2d` | 3.0.1 | Apache-2.0 |
 | `io.agroal:agroal-api` | 3.2.1 | Apache-2.0 |
 | `io.agroal:agroal-narayana` | 3.2.1 | Apache-2.0 |
 | `io.agroal:agroal-pool` | 3.2.1 | Apache-2.0 |
+| `io.github.openhtmltopdf:openhtmltopdf-core` | 1.2.4 | LGPL-2.1-or-later |
+| `io.github.openhtmltopdf:openhtmltopdf-pdfbox` | 1.2.4 | LGPL-2.1-or-later |
 | `io.micrometer:micrometer-commons` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-core` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-observation` | 1.17.1 | Apache-2.0 |
@@ -246,6 +250,10 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `jakarta.validation:jakarta.validation-api` | 3.1.1 | Apache-2.0 |
 | `jakarta.ws.rs:jakarta.ws.rs-api` | 3.1.0 | EPL-2.0 ou GPL-2.0-with-classpath-exception |
 | `jakarta.xml.bind:jakarta.xml.bind-api` | 4.0.5 | EDL-1.0 |
+| `org.apache.pdfbox:fontbox` | 3.0.8 | Apache-2.0 |
+| `org.apache.pdfbox:pdfbox` | 3.0.8 | Apache-2.0 |
+| `org.apache.pdfbox:pdfbox-io` | 3.0.8 | Apache-2.0 |
+| `org.apache.pdfbox:xmpbox` | 3.0.8 | Apache-2.0 |
 | `org.bitbucket.b_c:jose4j` | 0.9.6 | Apache-2.0 |
 | `org.crac:crac` | 1.5.0 | BSD-2-Clause |
 | `org.eclipse.angus:angus-activation` | 2.0.3 | EDL-1.0 |

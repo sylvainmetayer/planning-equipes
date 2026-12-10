@@ -414,7 +414,14 @@ Single Quarkus service, no separate solver microservice. Package root:
     individual layouts render one `AnimateurPlanningView`, which is what keeps
     them saying the same thing, colour their bars from `TypologiePalette` and
     carry the espace's link as a QR code (`QrCodeEspace` over `zxing-core`,
-    the one thing OpenPDF cannot draw); `ArchiveEvenementService`, the
+    the one thing OpenPDF cannot draw). **A tagged PDF is written in HTML**
+    (ADR 0151): the booklet is `templates/pdf/planning-individuel.html`,
+    rendered as PDF/UA-1 by `HtmlPdf` over openhtmltopdf, its structure read
+    off the HTML — a data table only for data, no letter spacing, every
+    sentence computed in Java; never tag an OpenPDF document by hand. Its
+    tests read what a screen reader reads (`ReadingOrder`, the structure
+    tree), and veraPDF checks the files left in `target/apercu/`;
+    `ArchiveEvenementService`, the
     end-of-event ZIP, which writes each part through the generator of its own
     export and never a copy of it; `DatabaseDumpService`, test tooling only: its
     two routes answer 404 unless `planning.outillage-test.dump-sql` is true,

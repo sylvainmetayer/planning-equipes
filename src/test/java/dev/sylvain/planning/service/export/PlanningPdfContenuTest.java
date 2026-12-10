@@ -26,11 +26,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TimeZone;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfDictionary;
-import org.openpdf.text.pdf.PdfName;
 import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.SimpleBookmark;
 import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
@@ -211,16 +211,20 @@ class PlanningPdfContenuTest {
      * typologie and how much it weighs — « 1 × · 4 h ».
      */
     @Test
-    void laVueDEnsembleGroupeLesStandsParLieuAvecLeursTypologies() throws IOException {
+    void theOverviewGroupsTheStandsByPlaceWithTheirCategories() throws IOException {
         String text = textOf(service.exportAnimateurPdf(planning(), "A-ADA"));
 
         assertThat(text.lines().map(String::strip).toList())
                 .containsSubsequence(
                         "Vos 2 stands, par lieu",
                         "Kiosque Central",
-                        "Éditeur VedetteJeux d'ambiance1 × · 4 h",
+                        "Éditeur Vedette",
+                        "Jeux d'ambiance",
+                        "1 × · 4 h",
                         "Lieu non précisé",
-                        "Stratèges AssociésJeux de stratégie1 × · 4 h");
+                        "Stratèges Associés",
+                        "Jeux de stratégie",
+                        "1 × · 4 h");
     }
 
     /**
@@ -339,6 +343,82 @@ class PlanningPdfContenuTest {
         assertThat(pageTextOf(pdf, 1))
                 .contains("VOTRE ESPACE EN LIGNE")
                 .contains("https://planning.example.org/animateur/jeton-1");
+    }
+
+    /**
+     * RGAA 13.3 and PDF/UA-1, the tagged booklet: a screen reader hears a
+     * title, headings it can jump between, a table whose rows say their
+     * hour, a link and a code that say where they lead — and every font is
+     * embedded, which the norm requires. The full norm is checked by veraPDF
+     * on the file this test leaves in {@code target/apercu/}, outside the suite.
+     */
+    @Test
+    void theBookletIsTaggedForAScreenReader() throws IOException {
+        PlanningEvenement planning = planning();
+        byte[] pdf = new AnimateurPlanningPdf(new PdfTheme(), TYPOLOGIES)
+                .render(
+                        new DocumentAnimateur.Contenu(
+                                "Ada Lovelace",
+                                planning.getPostes().stream()
+                                        .filter(poste -> poste.getAnimateur() != null
+                                                && "A-ADA"
+                                                        .equals(poste.getAnimateur()
+                                                                .getId()))
+                                        .toList(),
+                                Map.of(),
+                                PlanningExportService.daysOff(planning, "A-ADA"),
+                                List.of(),
+                                List.of(),
+                                Map.of()),
+                        "https://planning.example.org/animateur/jeton-1",
+                        PROVENANCE.publiee());
+        // Left where veraPDF and a screen reader can be pointed at it.
+        Files.createDirectories(Path.of("target", "apercu"));
+        Files.write(Path.of("target", "apercu", "livret-balise.pdf"), pdf);
+
+        assertThat(ReadingOrder.of(pdf).stream().map(ReadingOrder.Line::toString))
+                .containsSubsequence(
+                        "H1 Ada Lovelace",
+                        "H2 Vos 2 jours en un coup d'œil",
+                        "TH J1 ven. 14",
+                        "H2 Vos 2 stands, par lieu",
+                        "Link https://planning.example.org/animateur/jeton-1",
+                        "H2 Vos journées",
+                        "H3 Vendredi 14 août",
+                        "P 09:00",
+                        "H2 Avec qui, et où");
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            var catalog = document.getDocumentCatalog();
+            assertThat(catalog.getMarkInfo().isMarked()).isTrue();
+            assertThat(catalog.getViewerPreferences().displayDocTitle()).isTrue();
+            assertThat(new String(catalog.getMetadata().toByteArray(), StandardCharsets.UTF_8))
+                    .contains("pdfuaid");
+            for (var page : document.getPages()) {
+                for (var name : page.getResources().getFontNames()) {
+                    assertThat(page.getResources().getFont(name).isEmbedded())
+                            .as("font %s", name)
+                            .isTrue();
+                }
+            }
+            List<String> alternatives = new ArrayList<>();
+            collectAlternatives(catalog.getStructureTreeRoot(), alternatives);
+            assertThat(alternatives).contains("QR code vers votre espace en ligne");
+        }
+    }
+
+    private static void collectAlternatives(
+            org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureNode node,
+            List<String> alternatives) {
+        for (Object kid : node.getKids()) {
+            if (kid
+                    instanceof
+                    org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement element) {
+                if (element.getAlternateDescription() != null) {
+                    alternatives.add(element.getAlternateDescription());
+                }
+                collectAlternatives(element, alternatives);
+            }
+        }
     }
 
     /**
@@ -672,28 +752,33 @@ class PlanningPdfContenuTest {
     /**
      * RGAA 13.3: a reader's software announces the document by its title and
      * reads it in its language — on the three documents, the two individual
-     * layouts included. And it never claims a structure it does not have:
-     * OpenPDF tags nothing that {@code Document.add} writes, so a « tagged »
-     * flag over an empty tree would make the document read as blank.
+     * layouts included. And none claims a structure it does not have: the
+     * booklet, written in HTML, is tagged (PDF/UA, its tree checked by
+     * {@link #theBookletIsTaggedForAScreenReader}); the two laid out by OpenPDF, which tags nothing
+     * that {@code Document.add} writes, carry no « tagged » flag over an empty
+     * tree, which would make them read as blank.
      */
     @Test
-    void everyPdfCarriesATitleAndALanguageAndNoEmptyStructure() throws IOException {
+    void everyPdfCarriesATitleALanguageAndOnlyTheStructureItHas() throws IOException {
         PlanningEvenement planning = planning();
-        List<Map.Entry<String, byte[]>> documents = List.of(
-                Map.entry("Planning individuel — Ada Lovelace", service.exportAnimateurPdf(planning, "A-ADA")),
-                Map.entry(
+        record Expected(String title, byte[] pdf, boolean tagged) {}
+        List<Expected> documents = List.of(
+                new Expected("Planning individuel — Ada Lovelace", service.exportAnimateurPdf(planning, "A-ADA"), true),
+                new Expected(
                         "Planning individuel — Ada Lovelace",
-                        service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.FEUILLE)),
-                Map.entry("Planning global — Édition de test", service.exportGlobalPdf(planning)));
+                        service.exportAnimateurPdf(planning, "A-ADA", FormatPlanning.FEUILLE),
+                        false),
+                new Expected("Planning global — Édition de test", service.exportGlobalPdf(planning), false));
 
-        for (Map.Entry<String, byte[]> document : documents) {
-            try (PdfReader reader = new PdfReader(document.getValue())) {
-                assertThat(reader.getInfo()).containsEntry("Title", document.getKey());
-                PdfDictionary catalogue = reader.getCatalog();
-                assertThat(catalogue.getAsString(PdfName.LANG).toUnicodeString())
-                        .isEqualTo("fr-FR");
-                assertThat(catalogue.get(PdfName.STRUCTTREEROOT)).isNull();
-                assertThat(catalogue.get(PdfName.MARKINFO)).isNull();
+        for (Expected document : documents) {
+            try (PDDocument pdf = Loader.loadPDF(document.pdf())) {
+                assertThat(pdf.getDocumentInformation().getTitle()).isEqualTo(document.title());
+                assertThat(pdf.getDocumentCatalog().getLanguage()).isEqualTo("fr-FR");
+                assertThat(pdf.getDocumentCatalog().getStructureTreeRoot() != null)
+                        .isEqualTo(document.tagged());
+                assertThat(pdf.getDocumentCatalog().getMarkInfo() != null
+                                && pdf.getDocumentCatalog().getMarkInfo().isMarked())
+                        .isEqualTo(document.tagged());
             }
         }
     }
@@ -715,22 +800,21 @@ class PlanningPdfContenuTest {
 
     /** Every bookmark title of the document, children after their parent. */
     private static List<String> outlineOf(byte[] pdf) throws IOException {
-        try (PdfReader reader = new PdfReader(pdf)) {
+        try (PDDocument document = Loader.loadPDF(pdf)) {
             List<String> titles = new ArrayList<>();
-            collect(SimpleBookmark.getBookmarkList(reader), titles);
+            collect(document.getDocumentCatalog().getDocumentOutline(), titles);
             return titles;
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private static void collect(List<Map<String, Object>> bookmarks, List<String> titles) {
-        if (bookmarks == null) {
+    private static void collect(PDOutlineNode node, List<String> titles) {
+        if (node == null) {
             return;
         }
-        for (Map<String, Object> bookmark : bookmarks) {
-            titles.add((String) bookmark.get("Title"));
-            collect((List<Map<String, Object>>) bookmark.get("Kids"), titles);
-        }
+        node.children().forEach(item -> {
+            titles.add(item.getTitle());
+            collect(item, titles);
+        });
     }
 
     private static PlanningExportService withContact(ContactOrganisation contact) {
@@ -783,6 +867,9 @@ class PlanningPdfContenuTest {
     }
 
     private static String pageTextOf(byte[] pdf, int page) throws IOException {
+        if (ReadingOrder.isTagged(pdf)) {
+            return readText(pdf, page);
+        }
         PdfReader reader = new PdfReader(pdf);
         try {
             return new PdfTextExtractor(reader).getTextFromPage(page);
@@ -793,27 +880,18 @@ class PlanningPdfContenuTest {
 
     /** The text of the single page carrying that marker — a section is a page here. */
     private static String pageContaining(byte[] pdf, String marker) throws IOException {
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            PdfTextExtractor extracteur = new PdfTextExtractor(reader);
-            for (int page = 1; page <= reader.getNumberOfPages(); page++) {
-                String text = extracteur.getTextFromPage(page);
-                if (text.contains(marker)) {
-                    return text;
-                }
+        for (int page = 1; page <= pagesOf(pdf); page++) {
+            String text = pageTextOf(pdf, page);
+            if (text.contains(marker)) {
+                return text;
             }
-            throw new AssertionError("aucune page ne porte « " + marker + " »");
-        } finally {
-            reader.close();
         }
+        throw new AssertionError("aucune page ne porte « " + marker + " »");
     }
 
     private static int pagesOf(byte[] pdf) throws IOException {
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            return reader.getNumberOfPages();
-        } finally {
-            reader.close();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return document.getNumberOfPages();
         }
     }
 
@@ -822,7 +900,15 @@ class PlanningPdfContenuTest {
         return textOf(pdf).replaceAll("\\s+", " ");
     }
 
+    /**
+     * What the document says: a tagged one as a screen reader reads it, one
+     * line per element of its structure (see {@link ReadingOrder}); the others
+     * as their text is written on the page.
+     */
     private static String textOf(byte[] pdf) throws IOException {
+        if (ReadingOrder.isTagged(pdf)) {
+            return readText(pdf, 0);
+        }
         PdfReader reader = new PdfReader(pdf);
         try {
             PdfTextExtractor extracteur = new PdfTextExtractor(reader);
@@ -834,6 +920,29 @@ class PlanningPdfContenuTest {
         } finally {
             reader.close();
         }
+    }
+
+    /**
+     * The reading order's lines, then the page furniture a reader skips (the
+     * foot of the page), of one page or of all of them ({@code 0}).
+     */
+    private static String readText(byte[] pdf, int page) throws IOException {
+        List<ReadingOrder.Line> read = ReadingOrder.of(pdf);
+        List<ReadingOrder.Line> furniture = ReadingOrder.furniture(pdf);
+        StringBuilder text = new StringBuilder();
+        for (int number = 1; number <= pagesOf(pdf); number++) {
+            if (page != 0 && number != page) {
+                continue;
+            }
+            for (List<ReadingOrder.Line> lines : List.of(read, furniture)) {
+                for (ReadingOrder.Line line : lines) {
+                    if (line.page() == number) {
+                        text.append(line.text()).append('\n');
+                    }
+                }
+            }
+        }
+        return text.toString();
     }
 
     private static void write(String nom, String text) throws IOException {

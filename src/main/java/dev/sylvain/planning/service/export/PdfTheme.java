@@ -504,8 +504,12 @@ public class PdfTheme {
 
     FooterEvent footerEvent(String what, Instant generatedAt, ExportProvenance.Provenance provenance) {
         Objects.requireNonNull(provenance, "provenance");
-        String text = footerOwner() + " · " + what + " le " + GENERATED_AT_FORMAT.format(generatedAt.atZone(zone));
-        return new FooterEvent(text, provenanceText(provenance), footerFont, muted);
+        return new FooterEvent(generatedLine(what, generatedAt), provenanceText(provenance), footerFont, muted);
+    }
+
+    /** The first line of the foot of every page: whose document, what it is, when it was generated. */
+    String generatedLine(String what, Instant generatedAt) {
+        return footerOwner() + " · " + what + " le " + GENERATED_AT_FORMAT.format(generatedAt.atZone(zone));
     }
 
     /**
@@ -538,7 +542,7 @@ public class PdfTheme {
                 + GENERATED_AT_FORMAT.format(provenance.date().atZone(zone));
     }
 
-    private String provenanceText(ExportProvenance.Provenance provenance) {
+    String provenanceText(ExportProvenance.Provenance provenance) {
         String edition =
                 provenance.editionNom() == null || provenance.editionNom().isBlank()
                         ? "à partir des données de l'édition courante"
@@ -607,6 +611,16 @@ public class PdfTheme {
         return loadOptionalImage(stripResource);
     }
 
+    /** The deployment's logo as a {@code data:} URI for a document written in HTML, or {@code null} without one. */
+    String logoDataUri() {
+        return HtmlPdf.dataUri(loadOptionalBytes(logoResource));
+    }
+
+    /** The decorative band as a {@code data:} URI, or {@code null} when the deployment configured none. */
+    String stripDataUri() {
+        return HtmlPdf.dataUri(loadOptionalBytes(stripResource));
+    }
+
     Paragraph emptyState() {
         Paragraph paragraph = new Paragraph("Aucune affectation pour cet événement.", emptyStateFont);
         paragraph.setAlignment(Element.ALIGN_CENTER);
@@ -671,14 +685,25 @@ public class PdfTheme {
      * mounted next to the container reaches the documents.
      */
     private static Image loadOptionalImage(String resource) {
+        byte[] bytes = loadOptionalBytes(resource);
+        if (bytes == null) {
+            return null;
+        }
+        try {
+            return Image.getInstance(bytes);
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to load branding image " + resource, e);
+        }
+    }
+
+    private static byte[] loadOptionalBytes(String resource) {
         if (resource == null || resource.isEmpty()) {
             return null;
         }
         try {
-            byte[] bytes = resource.startsWith(CLASSPATH_PREFIX)
+            return resource.startsWith(CLASSPATH_PREFIX)
                     ? readClasspath(resource.substring(CLASSPATH_PREFIX.length()))
                     : Files.readAllBytes(Path.of(resource));
-            return Image.getInstance(bytes);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to load branding image " + resource, e);
         }
