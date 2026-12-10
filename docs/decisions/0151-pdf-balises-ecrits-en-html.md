@@ -40,9 +40,8 @@ ligne, un `<img alt>` une figure décrite. `HtmlPdf` fait le rendu.
 - Le pied de page est de la pagination, marqué comme décoratif : la date du plan
   que le lecteur doit entendre est écrite sous le nom.
 
-Le planning individuel est le premier document écrit ainsi. Les autres suivent
-un par un, chacun sur le même modèle. OpenPDF reste pour eux tant qu'ils n'ont
-pas basculé.
+Les sept documents sont écrits ainsi, chacun sur le même modèle, et OpenPDF
+quitte l'application : plus aucun PDF ne s'écrit avec.
 
 ## Ce qui a été écarté
 
@@ -53,8 +52,8 @@ pas basculé.
 
 ## Conséquences
 
-- Une dépendance de plus, openhtmltopdf et PDFBox, et trois fichiers de police
-  dans l'image.
+- openhtmltopdf et PDFBox remplacent OpenPDF, et trois fichiers de police
+  entrent dans l'image.
 - Le gabarit est du XHTML : un élément vide se ferme (`<br/>`), une espace
   insécable s'écrit `&#160;`. Le CSS est celui d'openhtmltopdf : CSS 2.1 et
   pages imprimées, sans flex ni grid.
