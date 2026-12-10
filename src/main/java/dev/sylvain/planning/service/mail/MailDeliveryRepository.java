@@ -26,7 +26,7 @@ import java.util.Set;
  * referential by whoever reads.</p>
  *
  * <p>Kept as long as the history ({@code JOURNAL_RETENTION}): the nightly
- * sweep drops older rows across every edition, and an edition's rows go with
+ * sweep drops older rows edition by edition, and an edition's rows go with
  * it.</p>
  */
 @ApplicationScoped
@@ -111,10 +111,8 @@ public class MailDeliveryRepository implements MailDeliveryLog {
     }
 
     /**
-     * Drops the rows older than {@code cutoff}, across every edition at once.
-     *
-     * <p>Scoped to the current edition like every other statement: the nightly
-     * job runs it once per edition, inside {@code executeIn}.</p>
+     * Drops the current edition's rows older than {@code cutoff}: the nightly
+     * job runs it once per edition, inside {@code executeIn}.
      *
      * @return how many rows were dropped
      */
