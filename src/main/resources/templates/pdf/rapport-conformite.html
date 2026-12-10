@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+<style>
+@page { size: A4 landscape; margin: 36pt 36pt 50pt 36pt;
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 8pt; color: {headline}; margin: 0; }
+h1, h2, p, ul { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 4pt; text-align: left; vertical-align: top; font-weight: normal; border-bottom: 0.5pt solid {headline}; }
+thead th { font-weight: bold; background: {pill}; }
+tr { page-break-inside: avoid; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.marque { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 3pt; }
+h1 { font-size: 24pt; font-weight: bold; margin-bottom: 2pt; }
+.edition { font-size: 10.5pt; color: {muted}; }
+h2 { font-size: 14pt; font-weight: bold; margin: 14pt 0 4pt; page-break-after: avoid; }
+.alerte { font-weight: bold; color: {accent}; }
+.regles { margin-top: 6pt; }
+ul { padding-left: 10pt; }
+</style>
+</head>
+<body>
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+
+<p class="marque">RAPPORT DE CONFORMITÉ</p>
+<h1>{name}</h1>
+<p class="edition">{intro}</p>
+
+<h2>{ceilingsTitle}</h2>
+<p class="edition">{ceilingsNote}</p>
+{#include pdf/rapport-table table=ceilings /}
+{#for note in changedValues}<p class="alerte">{note}</p>{/for}
+
+<h2>Synthèse</h2>
+<p>{summary}</p>
+<div class="regles">{#include pdf/rapport-table table=rules /}</div>
+
+<h2>Personnes</h2>
+{#include pdf/rapport-table table=people /}
+
+<h2>Mineurs</h2>
+{#if minors}
+{#include pdf/rapport-table table=minors /}
+{#if noRepresentative}<p class="alerte">{noRepresentative}</p>{/if}
+{#if authorisations}
+<p class="alerte">{authorisationsTitle}</p>
+<ul class="alerte">{#for line in authorisations}<li>{line}</li>{/for}</ul>
+{/if}
+{#else}
+<p>Aucun mineur n'est planifié dans cette édition.</p>
+{/if}
+
+{#if breaches}
+<h2>Détail des écarts</h2>
+{#include pdf/rapport-table table=breaches /}
+{/if}
+</body>
+</html>

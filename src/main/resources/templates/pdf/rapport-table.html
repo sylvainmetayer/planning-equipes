@@ -1,0 +1,16 @@
+<table>
+<thead>
+<tr>
+{#for header in table.headers}<th scope="col">{header}</th>{/for}
+</tr>
+</thead>
+<tbody>
+{#for row in table.rows}
+<tr>
+{#for cell in row.cells}
+{#if table.rowHeader && cell_isFirst}<th scope="row"{#if cell.alert} class="alerte"{/if}>{cell.text}</th>{#else}<td{#if cell.alert} class="alerte"{/if}>{cell.text}</td>{/if}
+{/for}
+</tr>
+{/for}
+</tbody>
+</table>
