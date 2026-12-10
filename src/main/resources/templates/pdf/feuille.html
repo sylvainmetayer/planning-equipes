@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+{#if !empty}
+<bookmarks>
+  <bookmark name="Calendrier" href="#calendrier"/>
+  <bookmark name="{backTitle}" href="#avec-qui"/>
+</bookmarks>
+{/if}
+<style>
+@page { size: A4 landscape; margin: 26pt 30pt 46pt 30pt;
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 8pt; color: {headline}; margin: 0; }
+h1, h2, h3, p { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0; text-align: left; vertical-align: top; font-weight: normal; }
+tr { page-break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.entete { position: relative; min-height: 72pt; margin-bottom: 14pt; }
+.identite { width: 330pt; }
+.marque { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 2pt; }
+h1 { font-size: {nameSize}; font-weight: bold; margin-bottom: 2pt; }
+.edition { font-size: 10.5pt; color: {muted}; }
+.periode { font-size: 10pt; color: {muted}; }
+.droite { position: absolute; top: 4pt; right: 76pt; width: 430pt; text-align: right; }
+.chiffres { font-size: 7.5pt; color: {muted}; }
+.chiffre { font-size: 22pt; font-weight: bold; color: {headline}; }
+.chiffres .lib { margin-right: 10pt; }
+.premier { font-size: 10.5pt; font-weight: bold; margin-top: 4pt; }
+.lien { font-size: 7.5pt; color: {muted}; margin-top: 3pt; }
+.lien a { font-size: 8pt; }
+.qr { position: absolute; top: 4pt; right: 0; width: {qrSide}; height: {qrSide}; }
+.vide { text-align: center; margin-top: 24pt; font-size: 10pt; font-style: italic; color: {muted}; }
+.calendrier th { border-bottom: 1pt solid {headline}; padding: 3pt; font-size: 8pt; font-weight: bold; }
+.calendrier td { border: 0.5pt solid {pill}; padding: 3pt; width: 14.28%; }
+.calendrier td.hors { background: {voile}; font-size: 8pt; color: {muted}; }
+.calendrier td.repos { background: {voile}; }
+.calendrier td.consigne { background: {highlight}; }
+.cell { position: relative; }
+.tete { font-size: 8pt; font-weight: bold; margin-bottom: 1pt; padding-right: 10pt; }
+.tete .j { font-size: 8pt; font-weight: normal; color: {muted}; }
+.tete .h { margin-left: 6pt; }
+.coche { position: absolute; top: 0; right: 0; width: 5pt; height: 5pt; border: 0.7pt solid {muted}; }
+.frise { position: relative; height: 5pt; background: {pill}; margin: 1pt 0 2pt; }
+.seg { position: absolute; top: 0; height: 5pt; }
+.repos-mot { font-size: 10pt; font-style: italic; color: {muted}; margin-top: 2pt; }
+.ligne { margin-top: 2pt; font-size: 8pt; line-height: 1.05; }
+.ligne b { font-weight: bold; }
+.equipe { font-size: 8pt; color: {muted}; margin-left: 4pt; }
+.pause { font-size: 8pt; margin-left: 4pt; }
+.reperes { margin-top: 6pt; overflow: hidden; }
+.reperes .gauche { float: left; width: 250pt; }
+.reperes .droite-reperes { float: left; width: 520pt; }
+h2 { font-size: 14pt; font-weight: bold; }
+.sous-titre { font-size: 8pt; color: {muted}; }
+.legende { overflow: hidden; }
+.legende .entree { float: left; width: 16.6%; font-size: 8pt; color: {muted}; padding-bottom: 2pt; }
+.pastille { display: inline-block; width: 6pt; height: 6pt; border-radius: 3pt; margin-right: 4pt; }
+.consigne-ligne { clear: both; font-size: 7.5pt; font-weight: bold; color: {accent}; padding-top: 2pt; }
+.verso { page-break-before: always; }
+.verso-titre { border-bottom: 1pt solid {headline}; padding-bottom: 5pt; margin-bottom: 10pt; }
+.verso-titre h2 { font-size: 24pt; }
+.verso-titre .corps { font-size: 10.5pt; margin-top: 4pt; }
+.verso-titre .corps + .corps { margin-top: 2pt; }
+.cols { overflow: hidden; }
+.col { float: left; }
+.col1, .col2 { width: 235pt; margin-right: 10pt; }
+.col3 { width: 270pt; }
+.col-titre { height: 34pt; overflow: hidden; margin-top: 8pt; }
+h3 { font-size: 14pt; font-weight: bold; }
+.bloc-titre { margin-top: 8pt; margin-bottom: 3pt; }
+.equipier { margin-top: 2pt; font-size: 8pt; font-weight: bold; }
+.equipier .fois { font-size: 11pt; font-weight: bold; color: {accent}; margin-right: 6pt; }
+.autres { margin-top: 6pt; font-size: 8pt; font-style: italic; color: {muted}; }
+.moments { max-height: 19pt; overflow: hidden; font-size: 8pt; color: {muted}; margin-left: 18pt; }
+.effectif { font-size: 11pt; font-weight: bold; color: {accent}; margin-right: 6pt; }
+.lieu { margin-top: 4pt; font-size: 8pt; font-weight: bold; }
+.stand-ligne { margin-left: 8pt; font-size: 8pt; }
+.stand-ligne .det { color: {muted}; }
+.jours-lieu { margin-top: 6pt; font-size: 8pt; color: {muted}; }
+</style>
+</head>
+<body>
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+
+<div class="entete">
+<div class="identite">
+<p class="marque">PLANNING INDIVIDUEL</p>
+<h1 id="calendrier">{name}</h1>
+<p class="edition">{edition}</p>
+<p class="periode">{period}</p>
+{#if version}<p class="periode">{version}</p>{/if}
+</div>
+{#if !empty || espace}
+<div class="droite">
+{#if !empty}
+<p class="chiffres">{#for figure in figures}<span class="chiffre">{figure.value}</span>&#160;<span class="lib">{figure.label}</span>{/for}</p>
+{#if firstDay}<p class="premier">{firstDay}</p>{/if}
+{/if}
+{#if espace}
+<p class="lien">Votre espace en ligne :&#160;<a href="{espace.url}" title="Ouvrir votre espace en ligne">{espace.url}</a></p>
+{#if espace.invitation}<p class="lien">{espace.invitation}</p>{/if}
+{/if}
+</div>
+{/if}
+{#if espace}{#if espace.qr}<img class="qr" src="{espace.qr}" alt="QR code vers votre espace en ligne"/>{/if}{/if}
+</div>
+
+{#if empty}
+<p class="vide">Aucune affectation pour cet événement.</p>
+{#else}
+
+<table class="calendrier">
+<thead>
+<tr>
+{#for weekday in weekdays}<th scope="col">{weekday}</th>{/for}
+</tr>
+</thead>
+<tbody>
+{#for week in weeks}
+<tr>
+{#for cell in week.cells}
+<td class="{cell.css}" style="height: {week.height};">
+{#if cell.css == 'hors'}
+<p>{cell.dayOfMonth}</p>
+{#else}
+<div class="cell">
+{#if cell.css != 'repos'}<span class="coche"></span>{/if}
+<p class="tete"><span class="j">{cell.number}</span>&#160;{cell.label}{#if cell.total}<span class="h">&#160;{cell.total}</span>{/if}</p>
+{#if cell.css == 'repos'}
+<p class="repos-mot">Repos</p>
+{#else}
+<div class="frise">{#for seg in cell.segments}<div class="seg" style="left: {seg.left}%; width: {seg.width}%; background: {seg.color};"></div>{/for}</div>
+{#for line in cell.lines}
+<p class="ligne"><b>{line.hours}</b>&#160;{line.stand}</p>
+{/for}
+{/if}
+</div>
+{/if}
+</td>
+{/for}
+</tr>
+{/for}
+</tbody>
+</table>
+
+<div class="reperes">
+<div class="gauche">
+<h2>Repères</h2>
+<p class="sous-titre">{scaleNote}</p>
+</div>
+<div class="droite-reperes">
+<div class="legende">
+{#for swatch in legend}<p class="entree"><span class="pastille" style="background: {swatch.color};"></span>{swatch.label}</p>{/for}
+</div>
+{#for consigne in consignes}<p class="consigne-ligne">{consigne}</p>{/for}
+</div>
+</div>
+
+<div class="verso">
+<div class="verso-titre">
+<h2 id="avec-qui">{backTitle}</h2>
+<p class="sous-titre">{backSubtitle}</p>
+<p class="corps">{whomToWarn}</p>
+{#if protectedBreaks}<p class="corps">{protectedBreaks}</p>{/if}
+</div>
+<div class="cols">
+<div class="col col1">
+<div class="col-titre"><h3>Vos coéquipiers sur les stands</h3><p class="sous-titre">{teammatesSubtitle}</p></div>
+{#for teammate in teammatesLeft}
+<p class="equipier"><span class="fois">{teammate.times}</span>{teammate.name}</p>
+<p class="moments">{teammate.moments}</p>
+{/for}
+</div>
+<div class="col col2">
+<div class="col-titre"></div>
+{#for teammate in teammatesRight}
+<p class="equipier"><span class="fois">{teammate.times}</span>{teammate.name}</p>
+<p class="moments">{teammate.moments}</p>
+{/for}
+{#if othersLine}<p class="autres">{othersLine}</p>{/if}
+</div>
+<div class="col col3">
+{#if crowds}
+<div class="bloc-titre"><h3>Montage, démontage et grandes équipes</h3><p class="sous-titre">{crowdsSubtitle}</p></div>
+{#for crowd in crowds}
+<p class="equipier"><span class="effectif">{crowd.size}</span>{crowd.stand}</p>
+<p class="moments">{crowd.when}</p>
+{/for}
+{/if}
+<div class="bloc-titre"><h3>{placesTitle}</h3><p class="sous-titre">{standsCount}</p></div>
+{#for place in standLines}
+{#if place.name}<p class="lieu">{place.name}</p>{/if}
+{#for stand in place.stands}
+<p class="stand-ligne">{stand.name}&#160;&#160;<span class="det">{stand.detail}</span></p>
+{/for}
+{/for}
+{#if daysByPlace}
+<div class="jours-lieu">
+{#for line in daysByPlace}<p>{line}</p>{/for}
+</div>
+{/if}
+</div>
+</div>
+</div>
+{/if}
+</body>
+</html>
