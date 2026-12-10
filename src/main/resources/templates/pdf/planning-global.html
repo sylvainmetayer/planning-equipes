@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr-FR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8"/>
+<title>{title}</title>
+<meta name="subject" content="{description}"/>
+{#if !empty}
+<bookmarks>
+  <bookmark name="{titleSummary}" href="#{anchorSummary}"/>
+  <bookmark name="{titleOverview}" href="#{anchorOverview}"/>
+  <bookmark name="{titleByDay}" href="#{firstDayAnchor}">
+  {#for day in daySections}
+    <bookmark name="{day.title}" href="#{day.anchor}"/>
+  {/for}
+  </bookmark>
+  <bookmark name="{titleByStand}" href="#{firstStandAnchor}">
+  {#for block in standBlocks}
+    <bookmark name="{block.name}" href="#{block.anchor}"/>
+  {/for}
+  </bookmark>
+  <bookmark name="{titleAnimateurs}" href="#{anchorAnimateurs}"/>
+</bookmarks>
+{/if}
+<style>
+@page { size: A4 landscape; margin: 34pt 34pt 54pt 34pt;
+  @bottom-left { content: element(pied); vertical-align: top; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: '{font}'; font-size: 8pt; color: {muted}; vertical-align: top; padding-top: 10pt; }
+}
+body { font-family: '{font}'; font-size: 8pt; color: {headline}; margin: 0; }
+h1, h2, p { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 2.5pt; text-align: left; vertical-align: top; font-weight: normal; border: 0.5pt solid {pill}; }
+thead th { background: {highlight}; font-weight: bold; padding: 3pt; }
+tbody th { font-weight: normal; }
+tr.total th { font-weight: bold; }
+.en-grille th.c0 { width: 150pt; }
+.en-liste th.c0 { width: 70pt; }
+.en-liste th.c1 { width: 180pt; }
+tr { page-break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+a.aller::after { content: "  p. " target-counter(attr(href), page); font-size: 7pt; font-weight: normal; color: {muted}; }
+.pied { position: running(pied); font-size: 8pt; color: {muted}; padding-top: 10pt; }
+.bande { position: absolute; top: -16pt; right: 0; width: 130pt; }
+.entete { overflow: hidden; margin-bottom: 8pt; }
+.logo { float: left; max-width: 46pt; max-height: 46pt; margin-right: 14pt; }
+.marque { font-size: 8.5pt; font-weight: bold; color: {accent}; margin-bottom: 3pt; }
+h1 { font-size: 24pt; font-weight: bold; }
+.chiffres { margin-bottom: 16pt; overflow: hidden; }
+.chiffres .bloc { float: left; width: 20%; border-bottom: 1pt solid {headline}; padding-bottom: 8pt; box-sizing: border-box; }
+.chiffre { font-size: 22pt; font-weight: bold; margin-bottom: 1pt; }
+.chiffre-libelle { font-size: 7.5pt; color: {muted}; }
+.entree { overflow: hidden; padding-bottom: 8pt; }
+.entree .titre { float: left; width: 150pt; font-size: 9pt; font-weight: bold; color: {accent}; padding-top: 6pt; }
+.entree .num { font-size: 22pt; font-weight: bold; color: {headline}; padding-right: 8pt; }
+.entree .corps { margin-left: 160pt; padding-top: 6pt; }
+.sous-titre { font-size: 8pt; color: {muted}; margin-top: 2pt; }
+.chips { overflow: hidden; margin-top: 4pt; }
+.chip { float: left; box-sizing: border-box; width: 12.3%; margin-right: 0.2%; margin-bottom: 2pt; border: 0.5pt solid {pill}; padding: 3pt; white-space: nowrap; font-size: 8pt; }
+.chip b { font-size: 8pt; }
+.chip.lettre { width: 7.5%; text-align: center; }
+.lieu-liste { margin-top: 4pt; }
+.lieu-nom { font-weight: bold; }
+.lieu-nom .n { font-size: 7pt; font-weight: normal; color: {muted}; padding-left: 4pt; }
+.stands-liste a + a::before { content: "\00a0\00a0·\00a0\00a0"; color: {muted}; font-size: 7pt; font-weight: normal; }
+.section-tete { margin-bottom: 8pt; }
+.nav { font-size: 7pt; color: {muted}; padding-bottom: 6pt; }
+.nav a { font-size: 9pt; font-weight: bold; color: {accent}; }
+.nav a.courant { color: {headline}; }
+.nav a + a::before { content: "\00a0\00a0·\00a0\00a0"; font-size: 7pt; font-weight: normal; color: {muted}; }
+.titre-bloc { border-bottom: 1pt solid {headline}; padding-bottom: 5pt; margin-bottom: 8pt; }
+h2 { font-size: 24pt; font-weight: bold; page-break-after: avoid; }
+.jour h2 { font-size: 24pt; }
+.sect { page-break-before: always; }
+.stand-bloc { margin-top: 10pt; }
+.stand-bloc h2 { font-size: 14pt; }
+.stand-bloc .sous-titre { margin-bottom: 4pt; page-break-after: avoid; }
+.legende { overflow: hidden; margin-bottom: 8pt; font-size: 7pt; color: {muted}; }
+.legende .titre-l { float: left; width: 120pt; padding-top: 2pt; }
+.legende .case { float: left; width: 44pt; box-sizing: border-box; border: 0.5pt solid {pill}; text-align: center; padding: 2pt; font-size: 8pt; font-weight: bold; }
+.legende .texte { float: left; padding: 2pt 0 0 8pt; }
+table.grille td { text-align: center; padding: 1.5pt; }
+table.grille th.j { text-align: center; padding: 2pt; }
+table.grille th.j .ini { font-size: 7pt; font-weight: normal; color: {muted}; }
+table.grille td.nom, table.grille th.nom { text-align: left; width: 170pt; padding: 2pt; }
+th.lieu { background: {voile}; font-weight: bold; padding: 2pt; }
+tbody.lieu-groupe { page-break-inside: auto; }
+.detail { font-size: 7pt; color: {muted}; font-weight: normal; }
+.alerte { font-weight: bold; color: {accent}; }
+.ferme { color: {muted}; font-size: 7pt; }
+.vide { text-align: center; margin-top: 24pt; font-size: 10pt; font-style: italic; color: {muted}; }
+</style>
+</head>
+<body>
+<div class="pied"><p>{generated}</p><p>{provenance}</p></div>
+{#if strip}<img class="bande" src="{strip}" alt=""/>{/if}
+
+{#if empty}
+<div class="entete">
+{#if logo}<img class="logo" src="{logo}" alt="{logoAlt}"/>{/if}
+<p class="marque">PLANNING GLOBAL</p>
+<h1>Toutes les affectations</h1>
+</div>
+<p class="vide">Aucune affectation pour cet événement.</p>
+{#else}
+
+<div id="{anchorSummary}">
+<div class="entete">
+{#if logo}<img class="logo" src="{logo}" alt="{logoAlt}"/>{/if}
+<p class="marque">PLANNING GLOBAL · TOUTES LES AFFECTATIONS</p>
+<h1>{period}</h1>
+</div>
+<div class="chiffres">
+{#for figure in figures}
+<div class="bloc"><p class="chiffre">{figure.value}</p><p class="chiffre-libelle">{figure.label}</p></div>
+{/for}
+</div>
+
+<div class="entree">
+<p class="titre"><span class="num">1</span><a class="aller" href="#{anchorOverview}">{titleOverview}</a></p>
+<div class="corps"><p class="sous-titre">{overviewIntro}</p></div>
+</div>
+
+<div class="entree">
+<p class="titre"><span class="num">2</span><a class="aller" href="#{firstDayAnchor}">{titleByDay}</a></p>
+<div class="corps">
+<p class="sous-titre">Chaque jour, stand par stand, créneau par créneau.</p>
+<div class="chips">
+{#for chip in days}<a class="chip aller" href="{chip.href}">{chip.number} {chip.day}</a>{/for}
+</div>
+</div>
+</div>
+
+<div class="entree">
+<p class="titre"><span class="num">3</span><a class="aller" href="#{firstStandAnchor}">{titleByStand}</a></p>
+<div class="corps">
+<p class="sous-titre">Chaque stand, jour par jour. Le nom mène à son bloc.</p>
+{#for group in standGroups}
+<div class="lieu-liste">
+<p class="lieu-nom">{group.place}<span class="n">{group.count}</span></p>
+<p class="stands-liste">{#for stand in group.stands}<a class="aller" href="{stand.href}">{stand.label}</a> {/for}</p>
+</div>
+{/for}
+</div>
+</div>
+
+<div class="entree">
+<p class="titre"><span class="num">4</span><a class="aller" href="#{anchorAnimateurs}">{titleAnimateurs} de A à Z</a></p>
+<div class="corps">
+<p class="sous-titre">{animateursIntro}</p>
+<div class="chips">
+{#for letter in letters}<a class="chip lettre aller" href="{letter.href}">{letter.label}</a>{/for}
+</div>
+</div>
+</div>
+</div>
+
+<div class="sect" id="{anchorOverview}">
+<div class="nav">{#for item in nav}<a class="aller{#if item.label == titleOverview} courant{/if}" href="{item.href}">{item.label}</a>{/for}</div>
+<div class="titre-bloc">
+<h2>Qui tient quel stand, chaque jour</h2>
+<p class="sous-titre">Nombre d'animateurs différents sur le stand dans la journée</p>
+</div>
+<div class="legende">
+<span class="titre-l">Animateurs par jour</span>
+{#for swatch in legend}<span class="case" style="background: {swatch.background}; color: {swatch.text};">{swatch.label}</span>{/for}
+<span class="texte">une case vide : le stand est fermé ce jour-là</span>
+</div>
+{#for grid in grids}
+<table class="grille"{#if grid_index > 0} style="page-break-before: always;"{/if}>
+<thead>
+<tr>
+<th class="nom" scope="col">Jour</th>
+{#for head in grid.heads}<th class="j" scope="col"><a href="{head.href}">{head.number}</a><br/><span class="ini">{head.initial}</span></th>{/for}
+</tr>
+</thead>
+{#for group in grid.groups}
+<tbody class="lieu-groupe">
+<tr><th class="lieu" scope="rowgroup" colspan="{grid.span}">{group.place}</th></tr>
+{#for row in group.rows}
+<tr>
+<th class="nom" scope="row"><a href="{row.href}">{row.name}</a></th>
+{#for cell in row.cells}<td{#if cell.background} style="background: {cell.background}; color: {cell.foreground};"{/if}>{cell.text}</td>{/for}
+</tr>
+{/for}
+</tbody>
+{/for}
+<tbody>
+<tr class="total">
+<th class="nom" scope="row">Animateurs présents</th>
+{#for cell in grid.totals}<td><b>{cell.text}</b></td>{/for}
+</tr>
+</tbody>
+</table>
+{/for}
+</div>
+
+{#for day in daySections}
+<div class="sect jour">
+<div class="nav">{#for item in nav}<a class="aller{#if item.label == titleByDay} courant{/if}" href="{item.href}">{item.label}</a>{/for}</div>
+<div class="titre-bloc">
+<h2 id="{day.anchor}">{day.title}</h2>
+<p class="sous-titre">{day.subtitle}</p>
+</div>
+{#include pdf/global-fenetres table=day.table /}
+</div>
+{/for}
+
+<div class="sect">
+{#for block in standBlocks}
+{#if block_index == 0}
+<div class="nav">{#for item in nav}<a class="aller{#if item.label == titleByStand} courant{/if}" href="{item.href}">{item.label}</a>{/for}</div>
+{/if}
+<div class="stand-bloc">
+<h2 id="{block.anchor}">{block.name}</h2>
+<p class="sous-titre">{block.subtitle}</p>
+{#include pdf/global-fenetres table=block.table /}
+</div>
+{/for}
+</div>
+
+<div class="sect" id="{anchorAnimateurs}">
+<div class="nav">{#for item in nav}<a class="aller{#if item.label == titleAnimateurs} courant{/if}" href="{item.href}">{item.label}</a>{/for}</div>
+<div class="titre-bloc">
+<h2>Animateurs de A à Z</h2>
+<p class="sous-titre">Heures travaillées par jour · « Cr. » = nombre de créneaux</p>
+</div>
+{#for table in animateurTables}
+<table class="grille"{#if table_index > 0} style="page-break-before: always;"{/if}>
+<thead>
+<tr>
+<th class="nom" scope="col">Animateur</th>
+<th class="j" scope="col">Total</th>
+<th class="j" scope="col">Cr.</th>
+{#for head in table.heads}<th class="j" scope="col"><a href="{head.href}">{head.number}</a></th>{/for}
+</tr>
+</thead>
+<tbody>
+{#for row in table.rows}
+<tr>
+<th class="nom" scope="row"{#if row.anchor} id="{row.anchor}"{/if}>{row.name}</th>
+<td>{row.total}</td>
+<td>{row.count}</td>
+{#for cell in row.cells}<td{#if cell.background} style="background: {cell.background}; color: {cell.foreground};"{/if}>{cell.text}</td>{/for}
+</tr>
+{/for}
+</tbody>
+</table>
+{/for}
+</div>
+{/if}
+</body>
+</html>
