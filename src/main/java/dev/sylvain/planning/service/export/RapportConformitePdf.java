@@ -5,18 +5,12 @@ import dev.sylvain.planning.service.analyse.RapportConformite.Personne;
 import dev.sylvain.planning.service.edition.EtiquetteEdition;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import org.openpdf.text.Document;
-import org.openpdf.text.Font;
-import org.openpdf.text.PageSize;
-import org.openpdf.text.Paragraph;
-import org.openpdf.text.Phrase;
-import org.openpdf.text.Rectangle;
-import org.openpdf.text.pdf.PdfPCell;
-import org.openpdf.text.pdf.PdfPTable;
-import org.openpdf.text.pdf.PdfWriter;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * The compliance report as the document handed to a labour inspector: the
@@ -39,180 +33,177 @@ public class RapportConformitePdf {
     }
 
     public byte[] render(RapportConformite rapport) {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4.rotate(), 36, 36, 36, 50);
-        PdfWriter writer = PdfWriter.getInstance(document, output);
-        PdfTheme.describe(document, writer, "Rapport de conformité — " + rapport.editionNom());
+        return HtmlPdf.render("rapport-conformite", model(rapport));
+    }
+
+    /** What the template prints, every sentence and figure already written: the template lays out. */
+    Map<String, Object> model(RapportConformite rapport) {
+        String edition = rapport.editionNom() == null ? "" : rapport.editionNom();
         ExportProvenance.Provenance provenance = new ExportProvenance.Provenance(
                 new EtiquetteEdition(rapport.editionNom(), null, null),
                 rapport.publieLe(),
                 ExportProvenance.Nature.PUBLICATION);
-        writer.setPageEvent(theme.footerEvent("rapport de conformité généré", rapport.genereLe(), provenance));
-        document.open();
-
-        document.add(new Paragraph("RAPPORT DE CONFORMITÉ", theme.brandLabelFont()));
-        Paragraph nom = new Paragraph(rapport.editionNom() == null ? "" : rapport.editionNom(), theme.nameFont());
-        nom.setSpacingAfter(2f);
-        document.add(nom);
-        document.add(new Paragraph(
+        Map<String, Object> data = new HashMap<>();
+        data.put("title", "Rapport de conformité — " + edition);
+        data.put("description", "Rapport de conformité de l'édition " + edition);
+        data.put("headline", HtmlPdf.hex(theme.headline()));
+        data.put("muted", HtmlPdf.hex(theme.muted()));
+        data.put("accent", HtmlPdf.hex(theme.accent()));
+        data.put("pill", HtmlPdf.hex(theme.pill()));
+        data.put("font", HtmlPdf.FONT_FAMILY);
+        data.put("generated", theme.generatedLine("rapport de conformité généré", rapport.genereLe()));
+        data.put("provenance", theme.provenanceText(provenance));
+        data.put("name", edition);
+        data.put(
+                "intro",
                 "Plan publié le "
                         + PdfTheme.GENERATED_AT_FORMAT.format(rapport.publieLe().atZone(theme.zone()))
-                        + " — travail effectif ; dimanche, jours fériés et nuit comptés en amplitude.",
-                theme.editionFont()));
-
-        section(
-                document,
+                        + " — travail effectif ; dimanche, jours fériés et nuit comptés en amplitude.");
+        data.put(
+                "ceilingsTitle",
                 "Plafonds en vigueur au "
                         + PdfTheme.GENERATED_AT_FORMAT.format(rapport.genereLe().atZone(theme.zone())));
-        document.add(new Paragraph(
+        data.put(
+                "ceilingsNote",
                 "Les paramètres légaux de l'édition tels qu'ils sont à cette date, qui peuvent différer de ceux "
-                        + "du jour de la publication.",
-                theme.editionFont()));
-        document.add(plafonds(rapport));
-        for (String ecart : rapport.plafonds().ecartsAuxDefauts()) {
-            document.add(new Paragraph("Valeur modifiée : " + ecart, theme.tableAlertFont()));
-        }
-
-        section(document, "Synthèse");
+                        + "du jour de la publication.");
+        data.put("ceilings", ceilings(rapport));
+        data.put(
+                "changedValues",
+                rapport.plafonds().ecartsAuxDefauts().stream()
+                        .map(ecart -> "Valeur modifiée : " + ecart)
+                        .toList());
         RapportConformite.Synthese s = rapport.synthese();
-        document.add(new Paragraph(
+        data.put(
+                "summary",
                 s.personnes() + " personne(s) planifiée(s), dont " + s.mineurs() + " mineur(s). " + s.ecarts()
                         + " écart(s) aux règles légales, " + s.semainesEnDepassement()
                         + " semaine(s) au-dessus du plafond hebdomadaire. Travail effectif : " + h(s.heuresTravail())
                         + " h ; dimanche : " + h(s.heuresDimanche()) + " h ; jours fériés : " + h(s.heuresFerie())
-                        + " h ; nuit après 22 h : " + h(s.heuresNuit()) + " h.",
-                theme.tableBodyFont()));
-        document.add(regles(rapport));
-
-        section(document, "Personnes");
-        document.add(personnes(rapport.personnes()));
-
-        section(document, "Mineurs");
+                        + " h ; nuit après 22 h : " + h(s.heuresNuit()) + " h.");
+        data.put("rules", rules(rapport));
+        data.put("people", people(rapport.personnes()));
+        // The template is strict about keys: what is absent is declared absent.
+        data.put("minors", null);
+        data.put("noRepresentative", null);
+        data.put("authorisations", null);
+        data.put("authorisationsTitle", null);
+        data.put("breaches", null);
         List<Personne> mineurs =
                 rapport.personnes().stream().filter(Personne::mineur).toList();
-        if (mineurs.isEmpty()) {
-            document.add(new Paragraph("Aucun mineur n'est planifié dans cette édition.", theme.tableBodyFont()));
-        } else {
-            document.add(mineursSection(mineurs));
-            if (!rapport.mineursSansRepresentant().isEmpty()) {
-                document.add(new Paragraph(
-                        "Représentant légal non renseigné : "
-                                + rapport.mineursSansRepresentant().stream()
-                                        .map(RapportConformite.MinorWithoutRepresentative::nom)
-                                        .collect(java.util.stream.Collectors.joining(", "))
-                                + ".",
-                        theme.tableAlertFont()));
-            }
-            if (!rapport.autorisationsManquantes().isEmpty()) {
-                document.add(new Paragraph(
-                        "Autorisations manquantes (Code du travail, art. L4153-3 et D4153-5) :",
-                        theme.tableAlertFont()));
-                for (RapportConformite.MissingAuthorisation a : rapport.autorisationsManquantes()) {
-                    document.add(new Paragraph("- " + a.nom() + " : " + a.label(), theme.tableAlertFont()));
-                }
-            }
+        if (!mineurs.isEmpty()) {
+            data.put("minors", minors(mineurs));
+            data.put(
+                    "noRepresentative",
+                    rapport.mineursSansRepresentant().isEmpty()
+                            ? null
+                            : "Représentant légal non renseigné : "
+                                    + rapport.mineursSansRepresentant().stream()
+                                            .map(RapportConformite.MinorWithoutRepresentative::nom)
+                                            .collect(Collectors.joining(", "))
+                                    + ".");
+            data.put(
+                    "authorisations",
+                    rapport.autorisationsManquantes().stream()
+                            .map(a -> a.nom() + " : " + a.label())
+                            .toList());
+            data.put("authorisationsTitle", "Autorisations manquantes (Code du travail, art. L4153-3 et D4153-5) :");
         }
-
         List<Personne> avecEcarts = rapport.personnes().stream()
                 .filter(p -> !p.ecartsDetail().isEmpty())
                 .toList();
         if (!avecEcarts.isEmpty()) {
-            section(document, "Détail des écarts");
-            PdfPTable table = new PdfPTable(new float[] {22f, 28f, 50f});
-            table.setWidthPercentage(100f);
-            table.setHeaderRows(1);
-            header(table, PERSON, "Règle", "Constat");
+            List<Row> rows = new ArrayList<>();
             for (Personne p : avecEcarts) {
-                p.ecartsDetail().forEach(e -> {
-                    table.addCell(cell(p.nom(), theme.tableBodyFont()));
-                    table.addCell(cell(e.libelle(), theme.tableBodyFont()));
-                    table.addCell(cell(e.texte(), theme.tableAlertFont()));
-                });
+                p.ecartsDetail()
+                        .forEach(e -> rows.add(row(plain(p.nom()), plain(e.libelle()), alert(e.texte(), true))));
             }
-            document.add(table);
+            data.put("breaches", new Table(List.of(PERSON, "Règle", "Constat"), rows, true));
         }
-        document.close();
-        return output.toByteArray();
+        return data;
     }
 
-    private void section(Document document, String titre) {
-        Paragraph p = new Paragraph(titre, theme.sectionFont());
-        p.setSpacingBefore(14f);
-        p.setSpacingAfter(4f);
-        document.add(p);
+    /** A table of the report: its column headers, and whether the first cell of a row names it. */
+    public record Table(List<String> headers, List<Row> rows, boolean rowHeader) {}
+
+    /** One row of a {@link Table}, as many cells as the table has headers. */
+    public record Row(List<Cell> cells) {}
+
+    /** One cell: its text, in the alert style when the figure is a breach. */
+    public record Cell(String text, boolean alert) {}
+
+    private static Cell plain(String text) {
+        return alert(text, false);
     }
 
-    private PdfPTable plafonds(RapportConformite rapport) {
-        PdfPTable table = new PdfPTable(new float[] {25f, 25f, 25f, 25f});
-        table.setWidthPercentage(100f);
-        header(table, "Semaine (majeur)", "Semaine (mineur)", "Vacation", "Repos quotidien minimal");
+    private static Cell alert(String text, boolean alert) {
+        return new Cell(text, alert);
+    }
+
+    private static Row row(Cell... cells) {
+        return new Row(List.of(cells));
+    }
+
+    private Table ceilings(RapportConformite rapport) {
         var p = rapport.plafonds();
-        for (double v : new double[] {
-            p.hebdomadaireMajeurHeures(), p.hebdomadaireMineurHeures(), p.vacationHeures(), p.reposQuotidienHeures()
-        }) {
-            table.addCell(cell(RapportConformite.hoursLabel(v), theme.tableBodyFont()));
-        }
-        return table;
+        return new Table(
+                List.of("Semaine (majeur)", "Semaine (mineur)", "Vacation", "Repos quotidien minimal"),
+                List.of(row(
+                        plain(RapportConformite.hoursLabel(p.hebdomadaireMajeurHeures())),
+                        plain(RapportConformite.hoursLabel(p.hebdomadaireMineurHeures())),
+                        plain(RapportConformite.hoursLabel(p.vacationHeures())),
+                        plain(RapportConformite.hoursLabel(p.reposQuotidienHeures())))),
+                false);
     }
 
-    private PdfPTable regles(RapportConformite rapport) {
-        PdfPTable table = new PdfPTable(new float[] {80f, 20f});
-        table.setWidthPercentage(100f);
-        table.setSpacingBefore(6f);
-        header(table, "Règle légale", "Écarts");
-        rapport.regles().forEach(r -> {
-            table.addCell(cell(r.libelle(), theme.tableBodyFont()));
-            table.addCell(
-                    cell(String.valueOf(r.ecarts()), r.ecarts() > 0 ? theme.tableAlertFont() : theme.tableBodyFont()));
-        });
-        return table;
+    private Table rules(RapportConformite rapport) {
+        return new Table(
+                List.of("Règle légale", "Écarts"),
+                rapport.regles().stream()
+                        .map(r -> row(plain(r.libelle()), alert(String.valueOf(r.ecarts()), r.ecarts() > 0)))
+                        .toList(),
+                false);
     }
 
-    private PdfPTable personnes(List<Personne> personnes) {
-        PdfPTable table = new PdfPTable(new float[] {22f, 7f, 9f, 9f, 14f, 9f, 9f, 9f, 12f});
-        table.setWidthPercentage(100f);
-        table.setHeaderRows(1);
-        header(
-                table,
-                PERSON,
-                "Mineur",
-                "Total (h)",
-                "Plafond (h/sem.)",
-                "Semaines au-dessus",
-                "Dim. (h)",
-                "Fériés (h)",
-                "Nuit (h)",
-                "Repos min. (h)");
+    private Table people(List<Personne> personnes) {
+        List<Row> rows = new ArrayList<>();
         for (Personne p : personnes) {
             boolean depasse = !p.semainesEnDepassement().isEmpty();
-            table.addCell(cell(p.nom(), theme.tableBodyFont()));
-            table.addCell(cell(p.mineur() ? "oui" : "non", theme.tableBodyFont()));
-            table.addCell(cell(h(p.heuresTotal()), theme.tableBodyFont()));
-            table.addCell(cell(h(p.plafondHebdomadaire()), theme.tableBodyFont()));
-            table.addCell(cell(
-                    depasse ? String.join(", ", p.semainesEnDepassement()) : "—",
-                    depasse ? theme.tableAlertFont() : theme.tableBodyFont()));
-            table.addCell(cell(h(p.heuresDimanche()), theme.tableBodyFont()));
-            table.addCell(cell(h(p.heuresFerie()), theme.tableBodyFont()));
-            table.addCell(cell(h(p.heuresNuit()), theme.tableBodyFont()));
-            table.addCell(cell(
-                    p.reposQuotidienMinHeures() == null ? "—" : h(p.reposQuotidienMinHeures()), theme.tableBodyFont()));
+            rows.add(row(
+                    plain(p.nom()),
+                    plain(p.mineur() ? "oui" : "non"),
+                    plain(h(p.heuresTotal())),
+                    plain(h(p.plafondHebdomadaire())),
+                    alert(depasse ? String.join(", ", p.semainesEnDepassement()) : "—", depasse),
+                    plain(h(p.heuresDimanche())),
+                    plain(h(p.heuresFerie())),
+                    plain(h(p.heuresNuit())),
+                    plain(p.reposQuotidienMinHeures() == null ? "—" : h(p.reposQuotidienMinHeures()))));
         }
-        return table;
+        return new Table(
+                List.of(
+                        PERSON,
+                        "Mineur",
+                        "Total (h)",
+                        "Plafond (h/sem.)",
+                        "Semaines au-dessus",
+                        "Dim. (h)",
+                        "Fériés (h)",
+                        "Nuit (h)",
+                        "Repos min. (h)"),
+                rows,
+                true);
     }
 
     /** Each minor: either the explicit confirmation, or the breaches. */
-    private PdfPTable mineursSection(List<Personne> mineurs) {
-        PdfPTable table = new PdfPTable(new float[] {25f, 75f});
-        table.setWidthPercentage(100f);
-        header(table, PERSON, "Constat");
+    private Table minors(List<Personne> mineurs) {
+        List<Row> rows = new ArrayList<>();
         for (Personne p : mineurs) {
-            table.addCell(cell(p.nom(), theme.tableBodyFont()));
             if (p.ecartsDetail().isEmpty() && p.semainesEnDepassement().isEmpty()) {
-                table.addCell(cell(
-                        "Aucun écart relevé : pas de poste de nuit ni de jour férié, durées quotidienne et "
-                                + "hebdomadaire sous les plafonds, repos respectés.",
-                        theme.tableBodyFont()));
+                rows.add(row(
+                        plain(p.nom()),
+                        plain("Aucun écart relevé : pas de poste de nuit ni de jour férié, durées quotidienne et "
+                                + "hebdomadaire sous les plafonds, repos respectés.")));
             } else {
                 StringBuilder constat = new StringBuilder();
                 p.semainesEnDepassement()
@@ -226,25 +217,10 @@ public class RapportConformitePdf {
                                 .append(" : ")
                                 .append(e.texte())
                                 .append(". "));
-                table.addCell(cell(constat.toString().trim(), theme.tableAlertFont()));
+                rows.add(row(plain(p.nom()), alert(constat.toString().trim(), true)));
             }
         }
-        return table;
-    }
-
-    private void header(PdfPTable table, String... titres) {
-        for (String titre : titres) {
-            PdfPCell c = cell(titre, theme.tableHeaderFont());
-            c.setBackgroundColor(theme.pill());
-            table.addCell(c);
-        }
-    }
-
-    private static PdfPCell cell(String texte, Font font) {
-        PdfPCell cell = new PdfPCell(new Phrase(texte, font));
-        cell.setBorder(Rectangle.BOTTOM);
-        cell.setPadding(4f);
-        return cell;
+        return new Table(List.of(PERSON, "Constat"), rows, true);
     }
 
     private static String h(double heures) {
