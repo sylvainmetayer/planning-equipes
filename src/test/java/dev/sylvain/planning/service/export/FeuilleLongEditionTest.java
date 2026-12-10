@@ -11,11 +11,11 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 
 class FeuilleLongEditionTest {
-    /** A 15-day edition over four calendar rows stays on one sheet, recto and verso, whatever the shifts a day. */
+    /** A 16-day edition starting on a Sunday (four calendar rows) stays on one sheet, recto and verso, whatever the shifts a day. */
     @Test
-    void aFifteenDayEditionStaysOnTwoSides() throws Exception {
+    void aSixteenDayEditionStaysOnTwoSides() throws Exception {
         for (int parJour : new int[] {2, 3, 4}) {
-            LocalDate debut = LocalDate.of(2026, 8, 9); // a Sunday: 15 days over four calendar weeks
+            LocalDate debut = LocalDate.of(2026, 8, 9); // a Sunday: 16 days over four calendar rows
             Emplacement[] lieux = {
                 new Emplacement("E1", "Place du 11 Novembre – Village des Enfants", 46.65, -0.25),
                 new Emplacement("E2", "Place du Drapeau – Village des Jeux", 46.651, -0.251),
@@ -46,7 +46,7 @@ class FeuilleLongEditionTest {
             long id = 1;
             int k = 0;
             int[][] heures = {{8, 10}, {10, 13}, {14, 17}, {17, 22}};
-            for (int j = 0; j < 15; j++) {
+            for (int j = 0; j < 16; j++) {
                 for (int v = 0; v < parJour; v++) {
                     int[] h = parJour == 2 ? (v == 0 ? new int[] {9, 13} : new int[] {14, 20}) : heures[v];
                     Creneau c =
@@ -78,7 +78,7 @@ class FeuilleLongEditionTest {
                             "http://localhost:8080/animateur/jeton-de-demo",
                             new ExportProvenance.Provenance(null, Instant.now(), ExportProvenance.Nature.values()[0]));
             Files.createDirectories(Path.of("target/apercu"));
-            Files.write(Path.of("target/apercu/feuille-15j-" + parJour + ".pdf"), pdf);
+            Files.write(Path.of("target/apercu/feuille-16j-" + parJour + ".pdf"), pdf);
             try (PDDocument document = Loader.loadPDF(pdf)) {
                 assertThat(document.getNumberOfPages())
                         .as(parJour + " shifts a day")
