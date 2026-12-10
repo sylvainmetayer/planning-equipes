@@ -24,7 +24,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +51,7 @@ class ControlSheetResourceTest {
     EditionRepository editions;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     private String edition;
 
