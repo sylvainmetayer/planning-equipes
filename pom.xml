@@ -457,9 +457,9 @@
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
+                        <!-- The accounts of the test database for the packaged application (7.0, V194). -->
+                        <quarkus.test.arg-line>-Dquarkus.config.locations=${project.basedir}/src/test/resources/it-database.properties</quarkus.test.arg-line>
                     </systemPropertyVariables>
-                    <!-- The accounts of the test database for the packaged application (7.0, V194). -->
-                    <systemPropertiesFile>${project.basedir}/src/test/resources/it-database.properties</systemPropertiesFile>
                     <!-- Les *IT lancent l'application packagée, donc en profil
                          %prod : DefaultSecrets y refuse les mots de passe
                          d'exemple, et RequiredMentionsLegales une page de

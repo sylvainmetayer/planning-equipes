@@ -13,6 +13,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
+import java.util.Map;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -155,6 +157,8 @@ class CloisonnementBaseTest {
 
     @Test
     void theActiveEditionFallbackDoesNotLoopThroughThePool() throws SQLException {
+        // The suite's active edition is handed back afterwards: the classes after this one rely on it.
+        List<Map<String, Object>> wasActive = owner.rows("SELECT id FROM edition WHERE active");
         owner.update("UPDATE edition SET active = FALSE WHERE active");
         owner.update("UPDATE edition SET active = TRUE WHERE id = ?", A);
         editionContext.invaliderCache(); // the next borrow reads the active edition through a borrow of its own
@@ -165,6 +169,7 @@ class CloisonnementBaseTest {
             assertThat(rs.getString(1)).isEqualTo(A);
         } finally {
             owner.update("UPDATE edition SET active = FALSE WHERE id = ?", A);
+            wasActive.forEach(row -> owner.update("UPDATE edition SET active = TRUE WHERE id = ?", row.get("id")));
             editionContext.invaliderCache();
         }
     }
