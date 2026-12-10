@@ -23,9 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * Writes the three documents of a festival-sized édition to
@@ -105,17 +106,23 @@ class PdfApercuTest {
         // A page of the global planning, taken alone, says which stand it is about
         // by the corner of its table, repeated on every page the table runs onto; and the summary's page
         // numbers lead to the heading they name.
-        PdfTextExtractor extracteur = new PdfTextExtractor(new PdfReader(global));
-        StringBuilder tout = new StringBuilder();
-        for (int page = 1; page <= pages(global); page++) {
-            tout.append(extracteur.getTextFromPage(page)).append('\n');
+        String tout;
+        java.util.regex.Matcher parJournee;
+        String pageDuSommaire;
+        try (PDDocument document = Loader.loadPDF(global)) {
+            tout = new PDFTextStripper().getText(document);
+            PDFTextStripper page1 = new PDFTextStripper();
+            page1.setEndPage(1);
+            parJournee = java.util.regex.Pattern.compile("Par journée\\s+p\\.\\s+(\\d+)")
+                    .matcher(page1.getText(document));
+            assertThat(parJournee.find()).isTrue();
+            PDFTextStripper cible = new PDFTextStripper();
+            cible.setStartPage(Integer.parseInt(parJournee.group(1)));
+            cible.setEndPage(Integer.parseInt(parJournee.group(1)));
+            pageDuSommaire = cible.getText(document);
         }
-        assertThat(tout.toString()).containsPattern("Jour\\s+·\\s+Fou");
-        java.util.regex.Matcher parJournee =
-                java.util.regex.Pattern.compile("Par journée\\s+p\\.\\s+(\\d+)").matcher(extracteur.getTextFromPage(1));
-        assertThat(parJournee.find()).isTrue();
-        assertThat(extracteur.getTextFromPage(Integer.parseInt(parJournee.group(1))))
-                .contains("Jour 1 — ");
+        assertThat(tout).containsPattern("Jour\\s+·\\s+Fou");
+        assertThat(pageDuSommaire).contains("Jour 1 — ");
 
         // The consignes come from CDI in production; handed over directly here
         // so the banner and the sun can be looked at.
@@ -159,11 +166,8 @@ class PdfApercuTest {
     }
 
     private static int pages(byte[] pdf) throws IOException {
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            return reader.getNumberOfPages();
-        } finally {
-            reader.close();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return document.getNumberOfPages();
         }
     }
 

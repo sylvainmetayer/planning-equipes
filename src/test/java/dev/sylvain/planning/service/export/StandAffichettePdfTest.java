@@ -9,8 +9,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
 
 class StandAffichettePdfTest {
 
@@ -51,7 +52,9 @@ class StandAffichettePdfTest {
         byte[] bytes = pdf.render(new StandAffichettePdf.Contenu("Buvette", null, true, JOUR, vacations()), PROVENANCE);
         Files.write(Path.of("target/affichette-jour.pdf"), bytes);
 
-        assertThat(new PdfReader(bytes).getNumberOfPages()).isEqualTo(1);
+        try (PDDocument document = Loader.loadPDF(bytes)) {
+            assertThat(document.getNumberOfPages()).isEqualTo(1);
+        }
         assertThat(pageText(bytes, 1))
                 .contains("Samedi 11 juillet", "10:00", "Complet", "1 place à pourvoir", "Alice Martin");
     }

@@ -8,7 +8,6 @@ import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
-import java.awt.Color;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -34,14 +33,6 @@ class QrCodeEspaceTest {
     void noLinkMeansNoCode() {
         assertThat(QrCodeEspace.matrix(null)).isNull();
         assertThat(QrCodeEspace.matrix("  ")).isNull();
-        assertThat(QrCodeEspace.bloc(null, 60f, Color.BLACK)).isNull();
-    }
-
-    /** With a link, the caller gets a square block it can place in a cell. */
-    @Test
-    void avecUnLienLeBlocEstCarreEtALaTailleDemandee() {
-        assertThat(QrCodeEspace.bloc(LIEN, 62f, Color.BLACK)).isNotNull();
-        assertThat(QrCodeEspace.bloc(LIEN, 62f, Color.BLACK).getTotalWidth()).isEqualTo(62f);
     }
 
     /** Decodes the matrix as a scanner would: black modules on a white ground. */

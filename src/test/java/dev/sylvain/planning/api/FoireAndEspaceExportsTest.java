@@ -25,11 +25,12 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * Opening and closing the foire au planning, and the espace downloads
@@ -255,21 +256,18 @@ class FoireAndEspaceExportsTest {
     }
 
     private static String firstPage(byte[] pdf) {
-        try {
-            return new PdfTextExtractor(new PdfReader(pdf)).getTextFromPage(1);
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setEndPage(1);
+            return stripper.getText(document);
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
     }
 
     private static int pages(byte[] pdf) {
-        try {
-            PdfReader reader = new PdfReader(pdf);
-            try {
-                return reader.getNumberOfPages();
-            } finally {
-                reader.close();
-            }
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return document.getNumberOfPages();
         } catch (IOException e) {
             throw new AssertionError("le PDF servi est illisible", e);
         }

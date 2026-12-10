@@ -29,9 +29,8 @@ import java.util.TimeZone;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 /**
  * What the PDFs <b>say</b>, and not merely that they start with {@code %PDF}.
@@ -783,9 +782,8 @@ class PlanningPdfContenuTest {
      * layouts included. And none claims a structure it does not have: the
      * three documents, written in HTML, are tagged (PDF/UA, the booklet's
      * tree checked by {@link #theBookletIsTaggedForAScreenReader}). A document
-     * laid out by OpenPDF, which tags nothing that {@code Document.add}
-     * writes, carries no « tagged » flag over an empty tree, which would make it
-     * read as blank.
+     * must never carry a « tagged » flag over an empty tree, which would make
+     * it read as blank.
      */
     @Test
     void everyPdfCarriesATitleALanguageAndOnlyTheStructureItHas() throws IOException {
@@ -899,11 +897,11 @@ class PlanningPdfContenuTest {
         if (ReadingOrder.isTagged(pdf)) {
             return readText(pdf, page);
         }
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            return new PdfTextExtractor(reader).getTextFromPage(page);
-        } finally {
-            reader.close();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setStartPage(page);
+            stripper.setEndPage(page);
+            return stripper.getText(document);
         }
     }
 
@@ -938,16 +936,8 @@ class PlanningPdfContenuTest {
         if (ReadingOrder.isTagged(pdf)) {
             return readText(pdf, 0);
         }
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            PdfTextExtractor extracteur = new PdfTextExtractor(reader);
-            StringBuilder text = new StringBuilder();
-            for (int page = 1; page <= reader.getNumberOfPages(); page++) {
-                text.append(extracteur.getTextFromPage(page)).append('\n');
-            }
-            return text.toString();
-        } finally {
-            reader.close();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return new PDFTextStripper().getText(document);
         }
     }
 

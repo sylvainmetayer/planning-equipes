@@ -41,13 +41,11 @@ Un composant sous double licence compte dans chacune des deux.
 | EPL-2.0 | 14 | — |
 | GPL-2.0-with-classpath-exception | 13 | — |
 | ISC | — | 7 |
-| LGPL-2.1 | 1 | — |
 | LGPL-2.1-or-later | 2 | — |
 | MIT | 2 | 70 |
 | MIT-0 | 1 | — |
-| MPL-2.0 | 1 | — |
 | Public Domain | 1 | — |
-| **Total** | **245** | **86** |
+| **Total** | **244** | **86** |
 
 ## Dépendances Java
 
@@ -70,7 +68,6 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `com.fasterxml.jackson.datatype:jackson-datatype-jsr310` | 2.23.0 | Apache-2.0 |
 | `com.fasterxml.jackson.module:jackson-module-parameter-names` | 2.23.0 | Apache-2.0 |
 | `com.fasterxml:classmate` | 1.7.1 | Apache-2.0 |
-| `com.github.librepdf:openpdf` | 3.0.6 | LGPL-2.1 ou MPL-2.0 |
 | `com.github.victools:jsonschema-generator` | 4.38.0 | Apache-2.0 |
 | `com.google.zxing:core` | 3.5.4 | Apache-2.0 |
 | `com.sun.istack:istack-commons-runtime` | 4.1.2 | EDL-1.0 |

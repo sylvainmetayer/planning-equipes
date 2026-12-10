@@ -200,14 +200,8 @@
             <artifactId>timefold-solver-core</artifactId>
             <version>${timefold.solver.version}</version>
         </dependency>
-        <dependency>
-            <groupId>com.github.librepdf</groupId>
-            <artifactId>openpdf</artifactId>
-            <version>3.0.6</version>
-        </dependency>
         <!-- Tagged PDF (PDF/UA-1) from an HTML template: the structure a screen
-             reader follows is read off the HTML, which OpenPDF cannot build
-             over what Document.add writes. LGPL-2.1, over Apache PDFBox. -->
+             reader follows is read off the HTML. LGPL-2.1, over Apache PDFBox. -->
         <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
@@ -225,9 +219,8 @@
             <groupId>org.jboss.logging</groupId>
             <artifactId>commons-logging-jboss-logging</artifactId>
         </dependency>
-        <!-- QR encoding only: OpenPDF draws no barcode of its own, and the
-             espace's link is what an animateur scans off their printed PDF.
-             Apache-2.0, no transitive dependency. -->
+        <!-- QR encoding only: the espace's link is what an animateur scans
+             off their printed PDF. Apache-2.0, no transitive dependency. -->
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>core</artifactId>
