@@ -21,7 +21,7 @@ No microservice, no Node server in production. The model (seats, timeslots, staf
 | Optimisation | Timefold Solver Community, `HardMediumSoftScore` score; a second, hand-written engine refereed by Timefold ([the solve](comment-le-planning-est-calcule.md)) |
 | Persistence | PostgreSQL and Flyway |
 | Frontend | Angular 22, standalone components, signals, zoneless, served by Quinoa ([the frontend](frontend.md)) |
-| Exports | openhtmltopdf (over PDFBox) for the individual schedule, written as an HTML template and rendered tagged (PDF/UA-1); OpenPDF for the other PDFs; `zxing-core` for the QR code; ICS written in the repository; always server-side |
+| Exports | openhtmltopdf (over PDFBox) for every PDF, written as HTML templates and rendered tagged (PDF/UA-1); `zxing-core` for the QR code; ICS written in the repository; always server-side |
 | MCP | `quarkus-mcp-server-http` ([MCP connection](mcp-connexion.md)) |
 | Tooling | `mise.toml`: Temurin 25, Maven 3.10, Node 26 |
 
