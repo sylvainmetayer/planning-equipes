@@ -18,7 +18,7 @@ import java.util.List;
  * routinely quotes the address.
  *
  * <p>Kept as long as the history ({@code JOURNAL_RETENTION}): the nightly sweep
- * drops older rows across every edition, and an edition's rows go with it.</p>
+ * drops older rows edition by edition, and an edition's rows go with it.</p>
  */
 @ApplicationScoped
 public class PushDeliveryRepository {
