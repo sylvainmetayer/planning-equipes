@@ -44,10 +44,11 @@ su postgres -c "psql -c \"CREATE ROLE planning_app LOGIN PASSWORD 'planning_app'
 ```
 
 The two `%test.` overrides of the account matter as much as the first one:
-`application.properties` pins `%test.quarkus.datasource.username` (the limited
-account) and `%test.quarkus.flyway.username` (the owner, which also serves
-`OwnerSql` and `PgDump`), and a profile-specific value outranks a plain system
-property. `DatabaseBarrierGuard` refuses to boot if the application's account is
+`src/test/resources/META-INF/microprofile-config.properties` pins
+`%test.quarkus.datasource.username` (the limited account) and
+`%test.quarkus.flyway.username` (the owner, which also serves `OwnerSql` and
+`PgDump`), and a profile-specific key would otherwise hand them the dev
+services' accounts: the `-D` system properties above outrank that file. `DatabaseBarrierGuard` refuses to boot if the application's account is
 the superuser: do not hand it `festival`.
 
 The `%test.` prefix on the first override is what matters: `application.properties`
