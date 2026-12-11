@@ -16,6 +16,7 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,9 @@ class CloisonnementBaseTest {
 
     @Inject
     OwnerSql owner;
+
+    @ConfigProperty(name = "quarkus.datasource.jdbc.url")
+    String jdbcUrl;
 
     @BeforeEach
     void twoEditionsWithOneCounterEach() {
@@ -254,6 +258,22 @@ class CloisonnementBaseTest {
         }
         try (Connection asApplication = dataSource.getConnection()) {
             assertThat(DatabaseBarrierGuard.problemsOf(asApplication)).isEmpty();
+        }
+    }
+
+    @Test
+    void theBootCheckRefusesAMemberThatDoesNotInheritTheGroupRights() throws SQLException {
+        String login = "planning_noinherit";
+        String secret = java.util.UUID.randomUUID().toString();
+        owner.update("DROP ROLE IF EXISTS " + login);
+        // DDL takes no bind parameter: the name is a constant, the password a throwaway UUID.
+        owner.update(
+                "CREATE ROLE " + login + " LOGIN NOINHERIT PASSWORD '" + secret + "' IN ROLE planning_application");
+        try (Connection connection = java.sql.DriverManager.getConnection(jdbcUrl, login, secret)) {
+            assertThat(DatabaseBarrierGuard.problemsOf(connection))
+                    .anyMatch(problem -> problem.contains("n'est pas membre du rôle") && problem.contains("NOINHERIT"));
+        } finally {
+            owner.update("DROP ROLE IF EXISTS " + login);
         }
     }
 
