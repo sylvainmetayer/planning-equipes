@@ -35,8 +35,8 @@ ne contraignent jamais.
    à chaque emprunt d'une connexion, d'après un accesseur d'`EditionContext` qui ne lève
    jamais (vide hors requête et hors `executeIn`). Une trentaine de classes empruntent des
    connexions : le pool est le seul endroit commun. Rien n'est remis à zéro au retour, le
-   prochain emprunt réécrit la valeur ; l'aller-retour est évité quand la connexion porte
-   déjà la bonne. Son repli sur l'édition active emprunte une connexion à son tour, d'où un
+   prochain emprunt réécrit la valeur, toujours : on ne saute jamais l'écriture sur la foi de ce que
+   le hook croit la connexion porter, puisque tout détenteur a pu la changer entre-temps. Son repli sur l'édition active emprunte une connexion à son tour, d'où un
    drapeau de fil contre la boucle.
 4. **Ce qui traversait les éditions ne le fait plus.** Les parcours multi-éditions (purges
    de nuit, vérifications interrompues au démarrage, liste et lecture des versions pour la
@@ -79,7 +79,7 @@ ne sont pas partitionnées par édition.
 
 - Variables nouvelles `DB_OWNER_USER` et `DB_OWNER_PASSWORD`, obligatoires ; `DB_USER` et
   `DB_PASSWORD` désignent désormais le compte limité. Guide « Passer à la 7.0 ».
-- Un aller-retour de plus à chaque emprunt dont l'édition change.
+- Un `set_config` de plus, donc un aller-retour, à chaque emprunt d'une connexion.
 - Une lecture oubliée hors édition rend vide au lieu d'échouer : c'est le piège, d'où la suite
   complète sous la barrière et l'inventaire des parcours multi-éditions ci-dessus.
 - Une connexion empruntée avant un `executeIn` garde l'édition d'avant : on emprunte à l'intérieur.
