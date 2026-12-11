@@ -91,10 +91,11 @@ public class DatabaseBarrierGuard {
         }
         try (BoundStatement ps = BoundStatement.prepare(connection, """
                         SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'planning_application')
-                               THEN pg_has_role(current_user, 'planning_application', 'MEMBER') ELSE FALSE END""");
+                               THEN pg_has_role(current_user, 'planning_application', 'USAGE') ELSE FALSE END""");
                 ResultSet rs = ps.executeQuery()) {
             if (rs.next() && !rs.getBoolean(1)) {
-                problems.add("le compte n'est pas membre du rôle " + GROUP_ROLE + " (qui porte les droits)");
+                problems.add("le compte n'est pas membre du rôle " + GROUP_ROLE
+                        + " (qui porte les droits), ou n'en hérite pas (NOINHERIT)");
             }
         }
         try (BoundStatement ps = BoundStatement.prepare(
