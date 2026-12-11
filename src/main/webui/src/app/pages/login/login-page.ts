@@ -17,12 +17,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { APP_CONFIG } from '../../core/app-config';
 import { BRANDING } from '../../core/branding';
 import { errorMessage } from '../../core/error-message';
-import { loadAppConfig } from '../../core/observability';
 import { safeReturnPath } from '../../core/auth.interceptor';
 import { SignInChallenge } from '../../core/models';
 import { signedInWithoutAccess } from '../../core/session';
@@ -80,7 +79,6 @@ export class LoginPage implements OnInit {
 
   private readonly http = inject(HttpClient);
   private readonly adminApi = inject(AdminApi);
-  private readonly router = inject(Router);
   /** Where the visitor was when the session ended (`authInterceptor`), checked internal; `/` otherwise. */
   private readonly retour = safeReturnPath(
     inject(ActivatedRoute).snapshot.queryParamMap.get('retour'),
@@ -294,9 +292,10 @@ export class LoginPage implements OnInit {
     }
     const statut = await this.adminApi.session();
     if (statut.authentifie) {
-      // Read before sign-in, the answer left out what only a session sees.
-      Object.assign(this.config, await loadAppConfig());
-      await this.router.navigateByUrl(this.retour);
+      // A full load, not a navigation: whatever was read before sign-in (the
+      // configuration, the session, the frozen clock of the toolbar) was
+      // refused or left out what only a session sees, and is read once.
+      window.location.assign(this.retour);
     } else {
       this.echec.set({ fermee: false, message: null });
     }

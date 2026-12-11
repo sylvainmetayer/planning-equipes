@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '../../core/api/admin-api';
 import { APP_CONFIG, DEFAULT_APP_CONFIG } from '../../core/app-config';
 import { LoginPage } from './login-page';
@@ -24,6 +24,8 @@ describe('LoginPage', () => {
     Object.values(api).forEach((f) => f.mockReset());
     navigate.mockReset();
     api.session.mockResolvedValue({ authentifie: false, nom: null, roles: [] });
+    // A sign-in ends on a full load: the spy stands in for the browser's.
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign: navigate });
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -34,7 +36,6 @@ describe('LoginPage', () => {
           provide: AdminApi,
           useValue: { ...api, localFormPath: '/api/auth/connexion/j_security_check' },
         },
-        { provide: Router, useValue: { navigateByUrl: navigate } },
         {
           provide: ActivatedRoute,
           useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }),
@@ -43,6 +44,8 @@ describe('LoginPage', () => {
       ],
     });
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   async function rendre() {
     const fixture = TestBed.createComponent(LoginPage);
@@ -95,37 +98,6 @@ describe('LoginPage', () => {
     expect(text).not.toContain('Code reçu par e-mail');
   });
 
-  it('reads the configuration again once signed in: a visitor was not given its admin half', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify({ ...DEFAULT_APP_CONFIG, mailMock: true, version: '4.1.0' })),
-      );
-    vi.stubGlobal('fetch', fetchMock);
-    try {
-      api.localSignIn.mockResolvedValue({
-        codeRequired: true,
-        challenge: 'D',
-        maskedEmail: 'a•••@x.fr',
-        secondStep: 'EMAIL',
-      });
-      const page = await rendre();
-      page['utilisateur'].set('a@x.fr');
-      page['password'].set(crypto.randomUUID());
-      await page['connecter'](new Event('submit'));
-      api.session.mockResolvedValue({ authentifie: true, nom: 'a@x.fr', roles: ['admin'] });
-      page['code'].set('123456');
-      const http = TestBed.inject(HttpTestingController);
-      const fin = page['submitCode'](new Event('submit'));
-      (await vi.waitFor(() => http.expectOne('/api/auth/connexion/j_security_check'))).flush('');
-      await fin;
-      expect(fetchMock).toHaveBeenCalledWith('/api/config');
-      expect(TestBed.inject(APP_CONFIG)).toMatchObject({ mailMock: true, version: '4.1.0' });
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
   it('sends the configuration account straight to the form login', async () => {
     const page = await rendre();
     page['utilisateur'].set('admin');
@@ -153,26 +125,16 @@ describe('LoginPage', () => {
     }
 
     it('comes back to the address of origin, with its tab and filters', async () => {
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
       query = { retour: '/animateurs?onglet=disponibilites&q=dupont' };
-      try {
-        await signInAsAdmin();
-      } finally {
-        vi.unstubAllGlobals();
-      }
+      await signInAsAdmin();
       expect(navigate).toHaveBeenCalledWith('/animateurs?onglet=disponibilites&q=dupont');
     });
 
     it.each(['https://evil.example/x', '//evil.example', '/\\evil.example', 'javascript:alert(1)'])(
       'goes home rather than to %s',
       async (retour) => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
         query = { retour };
-        try {
-          await signInAsAdmin();
-        } finally {
-          vi.unstubAllGlobals();
-        }
+        await signInAsAdmin();
         expect(navigate).toHaveBeenCalledWith('/');
       },
     );
