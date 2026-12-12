@@ -60,12 +60,14 @@ public enum Rule {
      * The constants above: the rules of {@code ConstraintCatalog} written by
      * hand in the engine. The rules of the batches (ADR 0152) take the indexes
      * {@code COUNT} and up, in the order {@code ConstraintCatalog.batchRules()}
-     * lists them — they are written once, outside the engine, and charged by
-     * {@code FlatProblem.staticTerms} through one generic term.
+     * lists them — they are written once, outside the engine, and charged
+     * through one generic term per form: {@code FlatProblem.staticTerms} for a
+     * rule on one seat, {@code IncrementalScore.personWeekTerms} for a rule on
+     * the seats of one person.
      */
     static final int COUNT = values().length;
 
-    /** The size of every per-rule table: the constants, then the batch rules. */
+    /** The size of every per-rule table: the constants, then the batch rules of both forms. */
     static final int TOTAL = COUNT + ConstraintCatalog.batchRules().size();
 
     private final String constraintName;
