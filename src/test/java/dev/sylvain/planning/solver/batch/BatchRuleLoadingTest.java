@@ -118,7 +118,15 @@ class BatchRuleLoadingTest {
 
     @Test
     void aRuleFiledUnderALegalOrProtectedCategoryRefusesTheStartup() {
-        for (String category : List.of("Légal (mineurs)", "Légal (temps de travail)", " sécurité (mineurs) ")) {
+        for (String category : List.of(
+                "Légal (mineurs)",
+                "Légal (temps de travail)",
+                " sécurité (mineurs) ",
+                "Légale",
+                "Legal",
+                "LEGAL - mineurs",
+                "securite",
+                "organisation (repas)")) {
             assertThatThrownBy(() -> RuleBatches.validate(
                             List.of(batch("lot-un", ruleOf("uneRegle", category, () -> 0))), NO_NAMES))
                     .isInstanceOf(IllegalStateException.class)

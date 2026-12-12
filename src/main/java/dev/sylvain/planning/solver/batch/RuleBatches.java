@@ -8,16 +8,24 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
@@ -27,6 +35,7 @@ import java.util.function.IntSupplier;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
 
 /**
  * Discovers, validates and evaluates the rules of the {@link RuleBatch}es on
@@ -82,16 +91,58 @@ public final class RuleBatches {
             Stream.concat(batch.rules().stream(), batch.personWeekRules().stream())
                     .forEach(rule -> {
                         owners.put(rule.name(), batch.name());
-                        loaded.add(batch.name() + "/" + rule.name());
+                        loaded.add(batch.name() + "/" + rule.name() + "@" + build(batch));
                     });
         }
         return new Found(rules, Map.copyOf(owners), loaded.stream().sorted().toList());
     }
 
+    private static List<String> providersOf(JarFile file, ZipEntry entry) throws IOException {
+        try (var in = file.getInputStream(entry);
+                var reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))) {
+            return reader.lines()
+                    .map(line -> line.replaceAll("#.*", "").strip())
+                    .filter(line -> !line.isEmpty())
+                    .toList();
+        }
+    }
+
+    private static boolean isVisible(String className, ClassLoader loader) {
+        try {
+            Class.forName(className, false, loader);
+            return true;
+        } catch (ClassNotFoundException | LinkageError _) {
+            return false;
+        }
+    }
+
+    /**
+     * What tells two builds of a batch apart: the first 12 hex digits of the
+     * SHA-256 of the jar it comes from, so that a rule whose function changed
+     * under the same names changes the fingerprint. A batch loaded from a
+     * folder of classes (tests, a build in place) has no file to digest and
+     * reads {@code classes}: two such sides are compared by names alone.
+     */
+    private static String build(RuleBatch batch) {
+        try {
+            CodeSource source = batch.getClass().getProtectionDomain().getCodeSource();
+            Path file = source == null ? null : Path.of(source.getLocation().toURI());
+            if (file == null || !Files.isRegularFile(file)) {
+                return "classes";
+            }
+            return HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)))
+                    .substring(0, 12);
+        } catch (IOException | URISyntaxException | NoSuchAlgorithmException | RuntimeException e) {
+            throw new IllegalStateException("The jar of rule batch '" + batch.name() + "' cannot be read: " + e, e);
+        }
+    }
+
     /**
      * A loader over every jar of {@code directory}, whose parent sees the
      * contract: a batch reads the views and the catalogue's levels through it.
-     * Never closed — it lives as long as the process, like the classpath.
+     * Never closed, on purpose: it lives as long as the process, like the classpath (a dev-mode reload
+     * leaks one, the folder being read once per JVM).
      */
     @SuppressWarnings("java:S2095")
     private static ClassLoader jarsOf(Path directory, ClassLoader parent) {
@@ -108,12 +159,25 @@ public final class RuleBatches {
             throw new IllegalStateException(where + " holds no .jar");
         }
         URL[] urls = new URL[jars.size()];
+        Map<String, Path> providers = new HashMap<>();
         for (int i = 0; i < urls.length; i++) {
             Path jar = jars.get(i);
             try (JarFile file = new JarFile(jar.toFile())) {
-                if (file.getEntry("META-INF/services/" + RuleBatch.class.getName()) == null) {
-                    throw new IllegalStateException(where + ": " + jar.getFileName()
-                            + " carries no rule batch (no META-INF/services/" + RuleBatch.class.getName() + ")");
+                String service = "META-INF/services/" + RuleBatch.class.getName();
+                ZipEntry entry = file.getEntry(service);
+                if (entry == null) {
+                    throw new IllegalStateException(
+                            where + ": " + jar.getFileName() + " carries no rule batch (no " + service + ")");
+                }
+                // The ServiceLoader keeps the first provider of a class name and drops the others
+                // without a word: a batch of the folder shadowed by the classpath, or by an earlier jar.
+                for (String provider : providersOf(file, entry)) {
+                    Path other = providers.put(provider, jar);
+                    if (other != null || isVisible(provider, parent)) {
+                        throw new IllegalStateException(where + ": " + provider + " in " + jar.getFileName()
+                                + " is already provided by "
+                                + (other != null ? other.getFileName() : "the application's classpath"));
+                    }
                 }
                 urls[i] = jar.toUri().toURL();
             } catch (IOException e) {
@@ -124,7 +188,8 @@ public final class RuleBatches {
     }
 
     /**
-     * What the last {@link #load} found, as sorted {@code batch/rule} entries:
+     * What the last {@link #load} found, as sorted {@code batch/rule@build} entries
+     * (see {@link #build}):
      * what the application sends with a problem and the worker compares with
      * its own, so that both score with the same rules.
      */
@@ -169,10 +234,14 @@ public final class RuleBatches {
         }
         String category = requireText(rule.category(), where, "category");
         // A batch may not dress a rule as a rule of law: those categories carry the confirmation
-        // before a rule is switched off, and the legal wording of the screens (no closed list of
-        // categories exists, hence this refusal by the catalogue's own protected ones).
-        if (ConstraintCatalog.CATEGORIES_PROTEGEES.stream()
-                .anyMatch(protectedOne -> protectedOne.equalsIgnoreCase(category.strip()))) {
+        // before a rule is switched off, and the legal wording of the screens. The catalogue has no
+        // closed list of categories, so the refusal reads the name without accents or case: it is
+        // one of the protected ones, or it begins with the word « légal » or « sécurité » (« Légale »,
+        // « Legal - mineurs » dress up the same way).
+        String plain = plain(category);
+        if (plain.startsWith("legal")
+                || plain.startsWith("securite")
+                || ConstraintCatalog.CATEGORIES_PROTEGEES.stream().anyMatch(p -> plain(p).equals(plain))) {
             throw new IllegalStateException("The " + where + " claims the protected category '" + category
                     + "': only the catalogue's own rules are legal or protected");
         }
@@ -189,6 +258,12 @@ public final class RuleBatches {
         return name;
     }
 
+    private static String plain(String text) {
+        return Normalizer.normalize(text.strip(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+    }
+
     private static String requireText(String value, String where, String field) {
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("The " + field + " of " + where + " is missing");
@@ -197,13 +272,14 @@ public final class RuleBatches {
     }
 
     /**
-     * The largest penalty one call may return. A penalty is a count of
-     * breaches, charged at the rule's weight into a score the direct engine
-     * keeps in a bounded number: both engines refuse above it, in the same
-     * words, rather than one accepting what the other overflows on (the order
-     * of the flat cost the engine already charges for a breach of a legal cap).
+     * The largest penalty one call may return: a count of breaches, charged at
+     * the rule's weight (500 at most) into the soft points the direct engine
+     * orders exactly up to 5e8 ({@code IncrementalScore.SOFT_LIMIT}), shared by
+     * every soft rule. 100 x 500 x 5 000 seats is 2.5e8, half of it: a rule at
+     * this bound on a large edition still leaves room to the others, where
+     * 10 000 would be refused from 100 seats on.
      */
-    public static final int MAX_PENALTY = 10_000;
+    public static final int MAX_PENALTY = 100;
 
     /** The batch each loaded rule came from, for the messages; set by {@link #load}. */
     private static final AtomicReference<Map<String, String>> BATCH_OF = new AtomicReference<>(Map.of());
@@ -218,7 +294,10 @@ public final class RuleBatches {
         return checked(
                 rule,
                 () -> rule.penalty(
-                        seat(poste), person(animateur, poste.getCreneau().getDate())));
+                        seat(poste),
+                        person(
+                                animateur,
+                                animateur.isMineurOn(poste.getCreneau().getDate()))));
     }
 
     /**
@@ -233,13 +312,13 @@ public final class RuleBatches {
         List<SeatView> seats =
                 postes.stream().map(RuleBatches::seat).sorted(SEAT_ORDER).toList();
         List<LocalDate> days = eventDays.stream().distinct().sorted().toList();
-        return penalty(rule, person(animateur, seats.get(0).date()), seats, days);
+        return penalty(rule, person(animateur, minorDuringEvent(animateur, days)), seats, days);
     }
 
     /**
      * The same call on views the caller already holds: {@code seats} sorted by
      * {@link #SEAT_ORDER}, {@code days} ascending and distinct, {@code person}
-     * judged on the date of the first seat. The direct engine builds the views
+     * a minor when they are one on a day of the event ({@link #minorDuringEvent}). The direct engine builds the views
      * of every seat once and keeps them; the answer is the one of the
      * overload above on the same seats.
      */
@@ -255,18 +334,21 @@ public final class RuleBatches {
 
     /** A rule's answer, or an error naming the rule and its batch when it throws or answers out of range. */
     private static int checked(BatchRule rule, IntSupplier call) {
-        String where = "Rule '" + rule.name() + "' of batch '" + BATCH_OF.get().getOrDefault(rule.name(), "?") + "'";
         int n;
         try {
             n = call.getAsInt();
         } catch (RuntimeException e) {
-            throw new IllegalStateException(where + " failed: " + e, e);
+            throw new IllegalStateException(where(rule) + " failed: " + e, e);
         }
         if (n < 0 || n > MAX_PENALTY) {
             throw new IllegalStateException(
-                    where + " returned " + n + ", outside 0.." + MAX_PENALTY + " (a count of breaches)");
+                    where(rule) + " returned " + n + ", outside 0.." + MAX_PENALTY + " (a count of breaches)");
         }
         return n;
+    }
+
+    private static String where(BatchRule rule) {
+        return "Rule '" + rule.name() + "' of batch '" + BATCH_OF.get().getOrDefault(rule.name(), "?") + "'";
     }
 
     /** The read-only view of a seat; it does not depend on who holds it. */
@@ -283,8 +365,14 @@ public final class RuleBatches {
                 poste.heureFinEffectif());
     }
 
-    static PersonView person(Animateur animateur, LocalDate date) {
+    /** The view of a person; {@code minor} is decided by the caller, on the date or dates its form calls for. */
+    public static PersonView person(Animateur animateur, boolean minor) {
         Map<String, NiveauCompetence> skills = Map.copyOf(animateur.getCompetences());
-        return new PersonView(skills, animateur.isPolyvalent(), animateur.isMineurOn(date));
+        return new PersonView(skills, animateur.isPolyvalent(), minor);
+    }
+
+    /** A minor on at least one day of the event: what a rule on a person's seats reads, whatever the seats held. */
+    public static boolean minorDuringEvent(Animateur animateur, Collection<LocalDate> eventDays) {
+        return eventDays.stream().anyMatch(animateur::isMineurOn);
     }
 }

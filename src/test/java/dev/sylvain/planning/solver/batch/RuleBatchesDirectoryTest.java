@@ -59,8 +59,22 @@ class RuleBatchesDirectoryTest {
             assertThat(rule.name()).isEqualTo("regleDuDossier");
             assertThat(rule.getClass().getClassLoader()).isNotSameAs(RuleBatch.class.getClassLoader());
         });
-        assertThat(found.fingerprint()).containsExactly("folder-batch/regleDuDossier");
+        // The build is the digest of the jar the batch comes from: a rule rewritten under the same names moves it.
+        assertThat(found.fingerprint())
+                .containsExactly("folder-batch/regleDuDossier@" + digestOf(folder.resolve("batch.jar")));
         assertThat(found.owners()).containsEntry("regleDuDossier", "folder-batch");
+    }
+
+    @Test
+    void theSameClassProvidedByTwoJarsIsRefusedNamingBoth() throws IOException {
+        jar("a.jar", true);
+        jar("b.jar", true);
+
+        assertThatThrownBy(() -> RuleBatches.find(Set.of(), folder.toString()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("sample.FolderBatch")
+                .hasMessageContaining("b.jar")
+                .hasMessageContaining("already provided by a.jar");
     }
 
     @Test
@@ -138,6 +152,17 @@ class RuleBatchesDirectoryTest {
                     put(jar, entry, Files.readAllBytes(inner));
                 }
             }
+        }
+    }
+
+    private static String digestOf(Path file) throws IOException {
+        try {
+            return java.util.HexFormat.of()
+                    .formatHex(
+                            java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)))
+                    .substring(0, 12);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 
