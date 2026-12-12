@@ -77,13 +77,21 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
    commençant par « légal » ou « sécurité ») (il n'existe pas de liste
    fermée de catégories, les autres sont libres) : elle serait présentée, et
    confirmée avant d'être éteinte, comme une règle de droit.
-   **Une règle qui lève, ou rend moins que 0 ou plus de `MAX_PENALTY` (100 : au
-   poids maximal de 500, 100 points sur 5 000 postes font 2,5e8, la moitié de ce que
-   le moteur direct sait ordonner en points souples), est une erreur qui nomme la
-   règle et son lot** : les deux moteurs refusent pareil un appel isolé. Leur somme,
-   elle, est bornée par le moteur direct seul (le refus « le score sort de ce que le
-   moteur sait ordonner » nomme alors les lots chargés), là où Timefold l'accepte. Un lot n'est pas appelé
-   que sur des couples éligibles — le moteur direct remplit sa table sur tous les
+   **Une règle qui lève, ou rend moins que 0 ou plus que sa borne, est une erreur
+   qui nomme la règle et son lot** : les deux moteurs refusent pareil un appel
+   isolé. La borne est `MAX_PENALTY` (100) par appel pour une règle sur un poste,
+   et `MAX_PENALTY` par poste tenu pour une règle sur les postes d'une personne
+   (qui somme sur tous ses postes) : les deux dépensent au plus 100 points par
+   poste de l'édition, soit, au poids maximal de 500, 5e4 points souples par
+   poste. Le moteur direct sait ordonner exactement 5e8 points souples, partagés
+   par toutes les règles souples : `gamme-25` (5 339 postes) en dépense au plus
+   2,7e8, `extreme-02` (6 480 postes) 3,2e8, `extreme-04` (2 400 postes, 171 postes
+   par personne) 1,2e8, soit 53 %, 65 % et 24 % de la limite. Pour une règle seule, elle est atteinte à
+   10 000 postes (46 000 au niveau moyen, limite 2,3e9) : au-delà, une règle qui
+   rend sa borne partout est refusée par le moteur direct (« le score sort de ce
+   que le moteur sait ordonner », qui nomme les lots chargés), lisiblement et
+   sans rien corrompre, là où Timefold l'accepte. Une règle éteinte n'est appelée par
+   aucun des deux moteurs. Un lot n'est pas appelé que sur des couples éligibles — le moteur direct remplit sa table sur tous les
    couples (poste, animateur), là où Timefold ne voit que les postes pourvus — et
    ne lit pas le catalogue à son chargement, qui n'existe pas encore.
 5. **Un dossier de jars, par une variable d'environnement** (expérimental).
@@ -120,8 +128,12 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
   autres du même créneau) demande un autre état incrémental dans le moteur direct
   et n'est pas décidée ici.
 - Le moteur direct recalcule en entier le terme d'une personne que touche un
-  coup. Mesuré (`HandSearchThroughputTest`, `-Dthroughput.scenario=` sur
-  `gamme-18`, 14 jours et 132 animateurs, descente semée d'un million de coups) :
+  coup. Mesuré (`HandSearchThroughputTest`, sur `gamme-18`, 14 jours et 132
+  animateurs, descente semée d'un million de coups ; une passe se rejoue par
+  `./mvnw test -Pscenario-tests -Dtest=HandSearchThroughputTest
+  -Dthroughput.scenario=gamme-18-14j-35stands-132animateurs-effectifs-par-fenetre.yaml
+  -Dthroughput.warmups=0 -Dthroughput.passes=1 -Dthroughput.moves=1000000` ;
+  la ligne « sans lot » est celle de cette commande) :
   341 800 coups/s sans lot ; avec une règle sur les postes d'une personne active,
   113 700 coups/s avant que les vues des postes soient construites une fois (3,0
   fois plus lent), 191 400 après (1,78 fois) : elles ne dépendent pas de
