@@ -128,21 +128,28 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
   autres du même créneau) demande un autre état incrémental dans le moteur direct
   et n'est pas décidée ici.
 - Le moteur direct recalcule en entier le terme d'une personne que touche un
-  coup. Mesuré (`HandSearchThroughputTest`, sur `gamme-18`, 14 jours et 132
-  animateurs, descente semée d'un million de coups ; une passe se rejoue par
-  `./mvnw test -Pscenario-tests -Dtest=HandSearchThroughputTest
-  -Dthroughput.scenario=gamme-18-14j-35stands-132animateurs-effectifs-par-fenetre.yaml
-  -Dthroughput.warmups=0 -Dthroughput.passes=1 -Dthroughput.moves=1000000` ;
-  la ligne « sans lot » est celle de cette commande) :
-  341 800 coups/s sans lot ; avec une règle sur les postes d'une personne active,
-  113 700 coups/s avant que les vues des postes soient construites une fois (3,0
-  fois plus lent), 191 400 après (1,78 fois) : elles ne dépendent pas de
-  l'occupant, et un rang calculé une fois les trie. Reste, à chaque coup, le tri des
-  postes de la personne et la fonction de la règle, rappelée en entier. La règle
-  `eviterJourneeIsolee` du lot d'exemple, active : 192 300 coups/s. Une règle sur
-  un seul poste laisse le débit
-  presque inchangé, mais la construction du problème est 2,5 à 4,6 fois plus longue
-  (la fonction est évaluée pour chaque couple poste-animateur).
+  coup. Ordres de grandeur, sur `gamme-18` (14 jours, 132 animateurs), descente
+  semée d'un million de coups, une JVM neuve par passe, sur une machine en partie
+  occupée : la dispersion entre passes est grande, seuls les rapports comptent.
+  - Sans lot : de l'ordre de 350 000 coups/s (médiane, trop dispersée pour mieux
+    dire). Une passe se rejoue par `./mvnw test -Pscenario-tests
+    -Dtest=HandSearchThroughputTest
+    -Dthroughput.scenario=gamme-18-14j-35stands-132animateurs-effectifs-par-fenetre.yaml
+    -Dthroughput.warmups=0 -Dthroughput.passes=1 -Dthroughput.moves=1000000`,
+    lancée autant de fois qu'on veut de passes.
+  - La règle `eviterJourneeIsolee` du lot d'exemple, allumée : 195 000 à 212 000
+    coups/s sur six passes (dispersion de 8 %), soit environ 1,7 fois plus lent.
+    Les vues des postes sont construites une fois (elles ne dépendent pas de
+    l'occupant, un rang calculé une fois les trie) ; reste, à chaque coup, le tri
+    des postes de la personne et la fonction de la règle, rappelée en entier.
+  - Une règle sur un seul poste, allumée : débit inchangé, mais la construction
+    du problème (`FlatProblem`) passe d'environ 46 ms à 126 ms (2,7 fois), la
+    fonction étant évaluée pour chaque couple poste-animateur.
+  - Un lot chargé dont la règle est éteinte : aucun coût visible.
+
+  Les lignes « avec lot » ont été mesurées avec un banc jetable, non versionné :
+  `HandSearchThroughputTest` ne charge pas de lot et n'allume pas de règle, et
+  aucune commande du dépôt ne les rejoue telles quelles.
 - Le texte anglais est exigé et conservé, mais l'API et la page ne servent encore
   que le français, comme pour les règles livrées.
 - Pas d'option par règle, pas de versionnage du contrat, pas de chargement à
