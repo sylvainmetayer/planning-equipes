@@ -51,16 +51,28 @@ public class RuleBatchesCheck {
                     return null;
                 });
             }
-            orphans.removeAll(ConstraintCatalog.PAR_NOM.keySet());
-            if (!orphans.isEmpty()) {
-                Log.warnf(
-                        "Des éditions gardent un réglage (activation, poids ou niveau) pour des règles que le "
-                                + "catalogue ne connaît pas : %s. Si elles viennent d'un lot de règles, remettez le "
-                                + "jar (RULE_BATCHES_DIR) : sans lui, ces réglages ne font rien.",
-                        orphans);
+            String warning = orphanWarning(orphans, ConstraintCatalog.PAR_NOM.keySet());
+            if (warning != null) {
+                Log.warn(warning);
             }
         } catch (RuntimeException e) {
-            Log.debugf(e, "The settings of the editions could not be read to look for retired rules");
+            Log.warn("The settings of the editions could not be read to look for retired rules", e);
         }
+    }
+
+    /**
+     * The warning for settings kept under names the catalogue does not know, or
+     * {@code null} when there is none. It does not assume a batch: a rule of the
+     * product retired by a release leaves the same trace.
+     */
+    static String orphanWarning(Set<String> settingNames, Set<String> known) {
+        Set<String> orphans = new TreeSet<>(settingNames);
+        orphans.removeAll(known);
+        if (orphans.isEmpty()) {
+            return null;
+        }
+        return "Des éditions gardent un réglage (activation, poids ou niveau) pour des règles que le catalogue ne "
+                + "connaît pas : " + orphans + " ; si elles viennent d'un lot de règles, remettez son jar "
+                + "(RULE_BATCHES_DIR) : sans lui, ces réglages ne font rien.";
     }
 }
