@@ -83,3 +83,15 @@ ne sont pas partitionnées par édition.
 - Une lecture oubliée hors édition rend vide au lieu d'échouer : c'est le piège, d'où la suite
   complète sous la barrière et l'inventaire des parcours multi-éditions ci-dessus.
 - Une connexion empruntée avant un `executeIn` garde l'édition d'avant : on emprunte à l'intérieur.
+- **Si la pose de l'édition échoue, la connexion est détruite.** Quand un intercepteur lève, Agroal 3.2.1
+  (`ConnectionPool.internalGetConnection`, le `catch` qui suit l'appel des intercepteurs) se contente de
+  `handler.release()`, une simple bascule d'état : il ne rend pas la connexion par `returnConnectionHandler` (le
+  compteur de connexions prêtées n'est pas décrémenté, aucun appelant en attente n'est réveillé) et ne la retire pas.
+  Une connexion morte, déjà marquée à vider par l'instruction qui a échoué, restait donc dans le pool, occupant sa
+  place : après une coupure de la base, le pool se remplissait de ces connexions et chaque emprunt finissait en
+  délai d'acquisition dépassé. Le crochet rend lui-même la connexion, marquée à vider : elle est détruite et
+  remplacée, l'appelant reçoit l'erreur, et aucune connexion à l'édition incertaine ne sort jamais du crochet.
+  Il atteint pour cela le gestionnaire interne du pool (`io.agroal.pool`), faute d'autre moyen de vider depuis un
+  intercepteur ; `ConnexionsMortesTest` tue les connexions côté serveur et en tient le filet.
+- **Le pool compte au moins deux connexions** : le crochet tient celle qu'il prête pendant que le repli sur
+  l'édition active en emprunte une seconde. L'application refuse de démarrer avec un pool d'une seule.
