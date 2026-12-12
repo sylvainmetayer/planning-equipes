@@ -79,6 +79,7 @@ jobs:
           cat > .env.prod <<EOF
           APP_VERSION=restauration-ci
           DB_PASSWORD=$(openssl rand -hex 16)
+          DB_OWNER_PASSWORD=$(openssl rand -hex 16)
           ADMIN_PASSWORD=$(openssl rand -hex 16)
           SESSION_ENCRYPTION_KEY=$(openssl rand -hex 16)
           BACKUP_ENCRYPTION_KEY=$(openssl rand -base64 32)

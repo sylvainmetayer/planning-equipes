@@ -50,6 +50,14 @@ A new reference-data table follows the same convention and goes through this hel
 
 `ReferenceData` is the narrow interface that the construction of a problem reads from the reference data, and nothing else. This is what lets tests that have neither container nor database build problems.
 
+## The database checks it too
+
+Since 7.0, the predicate is no longer the only barrier ([ADR 0150](repo:docs/decisions/0150-seconde-barriere-de-cloisonnement-dans-la-base.md)). The application connects with a limited account, a member of the `planning_application` role, and each table of `TABLES_METIER` carries a row policy `edition_courante`: the account only sees the rows of the edition bound to its connection (`app.edition_id`), none if it is empty. The schema owner, which migrates and backs up, is not subject to the policies (no `FORCE`), so data migrations and the cascading deletion of an edition see everything.
+
+The edition is bound at a single point: `EditionConnectionHook`, an interceptor of the connection pool, sets it on each borrow from `EditionContext.editionIdIfAny()` (empty outside a request and outside `executeIn`, never an exception). Its fallback on the active edition borrows a connection itself: a thread flag cuts the loop. One consequence to keep in mind: a connection borrowed before an `executeIn` keeps the previous edition; borrow inside it.
+
+A job that wants several editions walks them one by one inside `executeIn` (`EditionContext.inEachEdition`, `sumOverEditions`); copying an edition reads the source into temporary tables and then writes the target, in the same transaction. The only passes over the barrier are the `SECURITY DEFINER` functions that resolve a public token (staff space, ICS subscription, wall display) into an edition and an identifier. A new table with an `edition_id` gets its policy in its migration, and `CloisonnementBaseStructuralTest` reads the database catalog to refuse it otherwise.
+
 ## A transaction is a `scope.write`
 
 There is no transaction manager. Each `JdbcEditionScope.write` or `writeAndReturn` opens a transaction, commits or rolls it back, and restores the connection's autocommit before returning it to the pool.

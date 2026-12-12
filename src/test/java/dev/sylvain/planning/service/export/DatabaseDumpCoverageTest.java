@@ -10,7 +10,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,7 +34,7 @@ class DatabaseDumpCoverageTest {
     private static final String FLYWAY_HISTORY = "flyway_schema_history";
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Test
     void everyLiveTableIsEitherDumpedOrDeliberatelyNot() throws SQLException {

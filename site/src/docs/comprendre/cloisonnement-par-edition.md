@@ -47,6 +47,14 @@ Une nouvelle table du référentiel suit la même convention et passe par cet as
 
 `ReferenceData` est l'interface étroite que la construction d'un problème lit du référentiel, et rien d'autre. C'est ce qui permet aux tests qui n'ont ni conteneur ni base de construire des problèmes.
 
+## La base le vérifie aussi
+
+Depuis la 7.0, le prédicat n'est plus la seule barrière ([ADR 0150](repo:docs/decisions/0150-seconde-barriere-de-cloisonnement-dans-la-base.md)). L'application se connecte avec un compte limité, membre du rôle `planning_application`, et chaque table de `TABLES_METIER` porte une politique de ligne `edition_courante` : le compte n'y voit que les lignes de l'édition liée à sa connexion (`app.edition_id`), aucune si elle est vide. Le propriétaire du schéma, qui migre et sauvegarde, n'est pas soumis aux politiques (pas de `FORCE`), si bien que les migrations de données et la suppression en cascade d'une édition voient tout.
+
+L'édition est liée en un seul point : `EditionConnectionHook`, un intercepteur du pool de connexions, la pose à chaque emprunt d'après `EditionContext.editionIdIfAny()` (vide hors requête et hors `executeIn`, jamais une exception). Son repli sur l'édition active emprunte lui-même une connexion : un drapeau de fil coupe la boucle. Une conséquence à garder en tête : une connexion empruntée avant un `executeIn` garde l'édition d'avant ; on emprunte à l'intérieur.
+
+Un traitement qui veut plusieurs éditions les parcourt une à une dans `executeIn` (`EditionContext.inEachEdition`, `sumOverEditions`) ; la copie d'une édition lit la source dans des tables temporaires puis écrit la cible, dans la même transaction. Les trois seuls passages par-dessus la barrière sont les fonctions `SECURITY DEFINER` qui résolvent un jeton public (espace animateur, abonnement ICS, affichage mural) en une édition et un identifiant. Une table nouvelle à `edition_id` reçoit sa politique dans sa migration, et `CloisonnementBaseStructuralTest` lit le catalogue de la base pour le refuser autrement.
+
 ## Une transaction est un `scope.write`
 
 Il n'y a pas de gestionnaire de transactions. Chaque `JdbcEditionScope.write` ou `writeAndReturn` ouvre une transaction, la valide ou l'annule, et restaure l'autocommit de la connexion avant de la rendre au pool.

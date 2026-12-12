@@ -147,14 +147,16 @@ public class PublicationPlanifieeRepository {
     public Optional<Claimed> claim(Instant now, boolean force, Instant staleBefore) {
         // One row at a time, the pending one first: claiming a stale row and the pending one together
         // would carry out only one of them and leave the other frozen until it went stale in its turn.
-        // The row is locked by the sub-select, which is not correlated to the updated row: it is evaluated
-        // once, where a correlated one would skip the row this very statement just updated and take the next.
-        // A second claim waits for the lock, then reads the conditions again and finds the row no longer matches.
-        String sql = "UPDATE publication_planifiee p SET etat = 'EN_COURS', etat_le = now() "
-                + "FROM (SELECT c.edition_id, c.id, (c.etat = 'EN_COURS') AS reprise FROM publication_planifiee c "
+        // The row is locked by a MATERIALIZED CTE, which is evaluated once: a plain sub-select is evaluated once too
+        // without the row policy, but under it the planner may rescan it per updated row, and the rescan then takes
+        // the next row this very statement did not mean to claim. A second claim waits for the lock, then reads
+        // the conditions again and finds the row no longer matches.
+        String sql = "WITH claimed_row AS MATERIALIZED (SELECT c.edition_id, c.id, (c.etat = 'EN_COURS') AS reprise "
+                + "FROM publication_planifiee c "
                 + "WHERE c.edition_id = ? AND ((c.etat = 'EN_ATTENTE' AND (? OR c.envoyer_le <= ?)) "
                 + "OR (c.etat = 'EN_COURS' AND c.etat_le < ?)) "
-                + "ORDER BY (c.etat = 'EN_ATTENTE') DESC, c.id LIMIT 1 FOR UPDATE) s "
+                + "ORDER BY (c.etat = 'EN_ATTENTE') DESC, c.id LIMIT 1 FOR UPDATE) "
+                + "UPDATE publication_planifiee p SET etat = 'EN_COURS', etat_le = now() FROM claimed_row s "
                 + "WHERE p.edition_id = s.edition_id AND p.id = s.id RETURNING "
                 + COLUMNS_OF_P + ", p.fond, s.reprise";
         return scope.writeAndReturn("Failed to claim the planned publication", connection -> {

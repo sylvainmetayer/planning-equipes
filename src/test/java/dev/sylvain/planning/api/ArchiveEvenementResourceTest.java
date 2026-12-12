@@ -12,7 +12,6 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import dev.sylvain.planning.testing.PhaseReset;
-import io.agroal.api.AgroalDataSource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
@@ -73,7 +72,7 @@ class ArchiveEvenementResourceTest {
     PlanningPersistenceService persistence;
 
     @Inject
-    AgroalDataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Inject
     EditionContext editionContext;

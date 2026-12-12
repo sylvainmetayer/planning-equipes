@@ -219,15 +219,24 @@ jobs:
       - name: Smoke test the pushed image
         env:
           IMAGE: ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
+          # The limited account the application runs as since 7.0 (V194), with
+          # no password under `trust`; `festival` stays the owner, for Flyway
+          # and pg_dump. DatabaseBarrierGuard refuses to boot as the owner.
+          docker exec "$POSTGRES_CONTAINER" psql -U festival -d festival -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE planning_application NOLOGIN" \
+            -c "CREATE ROLE planning_app LOGIN IN ROLE planning_application"
           # Generated here rather than written down: nothing in this file is a
           # credential, even a throwaway one.
           db_secret="$(openssl rand -hex 16)"
+          db_owner_secret="$(openssl rand -hex 16)"
           admin_password="$(openssl rand -hex 16)"
           session_key="$(openssl rand -hex 16)"
           docker run -d --name smoke --network host \
             -e DB_URL=jdbc:postgresql://localhost:5432/festival \
-            -e DB_USER=festival -e DB_PASSWORD="$db_secret" \
+            -e DB_USER=planning_app -e DB_PASSWORD="$db_secret" \
+            -e DB_OWNER_USER=festival -e DB_OWNER_PASSWORD="$db_owner_secret" \
             -e ADMIN_PASSWORD="$admin_password" \
             -e QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY="$session_key" \
             -e PUBLIC_URL=http://localhost:8080 \

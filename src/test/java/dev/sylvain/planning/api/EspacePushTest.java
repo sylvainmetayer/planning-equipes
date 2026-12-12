@@ -27,7 +27,6 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.HexFormat;
 import java.util.UUID;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +46,7 @@ class EspacePushTest {
     MockMailbox mailbox;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Inject
     EditionService editionService;

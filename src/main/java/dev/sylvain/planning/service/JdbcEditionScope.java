@@ -136,6 +136,11 @@ public class JdbcEditionScope {
         return BoundStatement.prepare(connection, sql, editionId());
     }
 
+    /** Runs {@code work} once in each edition ({@link EditionContext#inEachEdition}), results in edition order. */
+    public <T> java.util.List<T> inEachEdition(java.util.concurrent.Callable<T> work) {
+        return editionContext.inEachEdition(work);
+    }
+
     /** The edition every statement above is scoped to. */
     public String editionId() {
         return editionContext.editionIdCourant();

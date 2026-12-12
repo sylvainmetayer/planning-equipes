@@ -122,22 +122,20 @@ public class StaffingVerificationRepository {
     }
 
     /**
-     * Closes every check left {@code EN_COURS}, across every edition at once.
-     *
-     * <p>Deliberately not edition-scoped: it runs once at startup, which has
-     * no edition of its own, and a check is interrupted by the stop whatever
-     * edition started it. Run through a plain statement rather than
-     * {@link JdbcEditionScope#prepare}, and named in
-     * {@code EXCEPTIONS_ASSUMEES} for that reason.</p>
+     * Closes every check of the current edition left {@code EN_COURS}. The
+     * caller runs it once per edition at startup: a check is interrupted by the
+     * stop whatever edition started it. The reason is a constant of the SQL,
+     * since the edition must be the statement's first placeholder.
      *
      * @return how many checks were closed
      */
-    public int closeInterrupted(String erreur) {
+    public int closeInterrupted() {
         return scope.writeAndReturn("Failed to close the interrupted staffing checks", connection -> {
-            try (BoundStatement ps = BoundStatement.prepare(
+            try (BoundStatement ps = scope.prepare(
                     connection,
-                    "UPDATE verification_besoin SET etat = 'ECHEC', terminee_le = now(), erreur = ? WHERE etat = 'EN_COURS'")) {
-                ps.setString(erreur);
+                    "UPDATE verification_besoin SET etat = 'ECHEC', terminee_le = now(),"
+                            + " erreur = 'La vérification a été interrompue par un arrêt du serveur.'"
+                            + " WHERE edition_id = ? AND etat = 'EN_COURS'")) {
                 return ps.executeUpdate();
             }
         });

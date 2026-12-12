@@ -14,7 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -81,7 +80,7 @@ class EditionDuplicationStructurelleTest {
     private static final Set<String> ECRITES_PAR_LA_COPIE = Set.of("edition_id");
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Test
     void everyColumnOfACopiedTableIsEitherCopiedOrExcusedWithAReason() throws SQLException {

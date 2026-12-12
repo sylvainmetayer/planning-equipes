@@ -2,7 +2,7 @@ package dev.sylvain.planning.service.export;
 
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
-import dev.sylvain.planning.service.JdbcEditionScope;
+import dev.sylvain.planning.service.OwnerDatabase;
 import dev.sylvain.planning.service.ProductName;
 import dev.sylvain.planning.service.schema.SchemaCompatibility;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -22,7 +22,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
 
@@ -378,9 +377,11 @@ public class DatabaseDumpService {
     private static final Pattern STATEMENT_PATTERN =
             Pattern.compile("^(insert\\s+into|delete\\s+from|truncate\\s+table|truncate)\\s+([a-z_][a-z0-9_]*)");
 
-    private final DataSource dataSource;
-
-    private final JdbcEditionScope scope;
+    /**
+     * The owner's connections, not the application's: the dump is instance-wide, and the row policies of
+     * V194 show the application's account one edition at a time. The owner also resyncs the sequences.
+     */
+    private final OwnerDatabase owner;
 
     /**
      * The dump rewrites the {@code edition} table itself, so the ids and the
@@ -396,13 +397,8 @@ public class DatabaseDumpService {
 
     @Inject
     public DatabaseDumpService(
-            DataSource dataSource,
-            JdbcEditionScope scope,
-            EditionContext editionContext,
-            ProductName productName,
-            Flyway flyway) {
-        this.dataSource = dataSource;
-        this.scope = scope;
+            OwnerDatabase owner, EditionContext editionContext, ProductName productName, Flyway flyway) {
+        this.owner = owner;
         this.editionContext = editionContext;
         this.productName = productName;
         this.flyway = flyway;
@@ -423,7 +419,7 @@ public class DatabaseDumpService {
                 .ifPresent(version ->
                         sql.append(SCHEMA_VERSION_HEADER).append(version).append('\n'));
         sql.append("-- Replay with the \"Import SQL\" admin action.\n\n");
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = owner.open()) {
             for (int i = TABLES.size() - 1; i >= 0; i--) {
                 sql.append("DELETE FROM ").append(TABLES.get(i)).append(";\n");
             }
@@ -450,7 +446,7 @@ public class DatabaseDumpService {
         }
         checkSchemaVersion(script, currentSchemaVersion().orElse(null));
         statements.forEach(DatabaseDumpService::checkStatementIsAllowed);
-        int executed = scope.writeAndReturn("Failed to import the database", connection -> {
+        int executed = owner.write("Failed to import the database", connection -> {
             try (Statement statement = connection.createStatement()) {
                 for (String sql : statements) {
                     statement.addBatch(sql);

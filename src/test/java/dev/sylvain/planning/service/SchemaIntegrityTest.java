@@ -22,7 +22,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +36,7 @@ import org.junit.jupiter.api.Test;
 class SchemaIntegrityTest {
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Inject
     EditionService editionService;
@@ -92,9 +91,11 @@ class SchemaIntegrityTest {
             Animateur animateur = new Animateur("A1", "P", "N", LocalDate.of(1990, 1, 1), false);
             PlanningEvenement plan = new PlanningEvenement(
                     stolen.getDate(), List.of(animateur), List.of(new PosteAffectation("p1", stand, stolen)));
+            // The barrier refuses first: the other edition's timeslot is invisible from this one, so the upsert
+            // meets its row policy before the statement's own edition guard could return no row.
             assertThatThrownBy(() -> persistenceService.persist(plan))
                     .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("another edition");
+                    .hasStackTraceContaining("row-level security");
         });
         assertThat(scalar("SELECT date_creneau::text FROM creneau WHERE id = ?", creneauA))
                 .isEqualTo("2026-07-14");

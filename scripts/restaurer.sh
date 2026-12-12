@@ -317,6 +317,12 @@ if [[ "$ESSAI" == true ]]; then
     sleep 1
   done
   docker exec "$ESSAI_CONTENEUR" pg_isready -h 127.0.0.1 -U $DB_USER -d $DB -q || ko "la base jetable ne démarre pas"
+  # The dump's privileges name the two roles of the application's account (7.0,
+  # row policies per edition): a throwaway cluster has none, and the restore
+  # stops at the first error.
+  docker exec "$ESSAI_CONTENEUR" psql -U $DB_USER -d $DB -v ON_ERROR_STOP=1 -qc \
+    "CREATE ROLE planning_application NOLOGIN; CREATE ROLE planning_app NOLOGIN IN ROLE planning_application" \
+    || ko "les rôles de l'application n'ont pas pu être créés dans la base jetable"
   debut=$SECONDS
   docker exec -i "$ESSAI_CONTENEUR" pg_restore --no-owner --single-transaction --exit-on-error \
     -U $DB_USER -d $DB < "$DUMP" \

@@ -196,7 +196,7 @@ public class NotificationsPlanifieesService {
      */
     private void purgeHistory() {
         try {
-            int purgees = journal.purge();
+            int purgees = editionContext.sumOverEditions(journal::purge);
             if (purgees > 0) {
                 LOG.infof("History: %d lines older than %s dropped", purgees, journal.retention());
             }
@@ -204,7 +204,8 @@ public class NotificationsPlanifieesService {
             LOG.error("The history could not be purged; the nightly sends carry on", e);
         }
         try {
-            int purgees = deliveries.purgeBefore(Instant.now().minus(journal.retention()));
+            Instant cutoff = Instant.now().minus(journal.retention());
+            int purgees = editionContext.sumOverEditions(() -> deliveries.purgeBefore(cutoff));
             if (purgees > 0) {
                 LOG.infof("Mail deliveries: %d rows older than %s dropped", purgees, journal.retention());
             }
@@ -212,7 +213,8 @@ public class NotificationsPlanifieesService {
             LOG.error("The mail deliveries could not be purged; the nightly sends carry on", e);
         }
         try {
-            int purgees = pushDeliveries.purgeBefore(Instant.now().minus(journal.retention()));
+            Instant cutoff = Instant.now().minus(journal.retention());
+            int purgees = editionContext.sumOverEditions(() -> pushDeliveries.purgeBefore(cutoff));
             if (purgees > 0) {
                 LOG.infof("Push deliveries: %d rows older than %s dropped", purgees, journal.retention());
             }

@@ -34,9 +34,9 @@ Prenez ces fichiers dans le [dépôt du projet](repo:docker-compose.prod.yml), �
 
 ## Mettre la pile en route
 
-1. Écrivez l'environnement. Copiez le modèle (`cp .env.prod.example .env.prod`), puis remplissez au moins les sept variables obligatoires et les mentions légales. Ne commitez jamais ce fichier : il porte des secrets.
+1. Écrivez l'environnement. Copiez le modèle (`cp .env.prod.example .env.prod`), puis remplissez au moins les huit variables obligatoires et les mentions légales. Ne commitez jamais ce fichier : il porte des secrets.
 
-   Les sept variables obligatoires sont `APP_VERSION`, `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` et `MAIL_FROM`. Le compose refuse de démarrer si l'une manque, et l'application refuse les deux mots de passe d'exemple et, sur une instance publique (`PUBLIC_INSTANCE=true`), cinq mentions légales vides ; la liste complète de ses refus ouvre [l'inventaire des variables](variables-environnement.md#obligatoires-en-production).
+   Les huit variables obligatoires sont `APP_VERSION`, `DB_PASSWORD`, `DB_OWNER_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` et `MAIL_FROM`. Le compose refuse de démarrer si l'une manque, et l'application refuse les deux mots de passe d'exemple et, sur une instance publique (`PUBLIC_INSTANCE=true`), cinq mentions légales vides ; la liste complète de ses refus ouvre [l'inventaire des variables](variables-environnement.md#obligatoires-en-production).
 
 2. Choisissez une version nommée : `APP_VERSION=1.2.0`, jamais `main` ni `latest`. Un rapport d'incident doit pouvoir nommer le déploiement : « la 1.2.0 » le fait, « l'image de mardi » non ([ce que promet un numéro](versioning.md)).
 
