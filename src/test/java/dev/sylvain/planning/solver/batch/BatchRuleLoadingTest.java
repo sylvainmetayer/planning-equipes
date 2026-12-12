@@ -150,9 +150,11 @@ class BatchRuleLoadingTest {
                         }),
                         poste,
                         animateur))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(RuleBatchFailure.class)
                 .hasMessageContaining("laQuiLeve")
-                .hasMessageContaining("boom");
+                .hasMessageContaining("IllegalArgumentException")
+                // the batch's own text stays in the server log: it may name anything
+                .hasMessageNotContaining("boom");
         assertThatThrownBy(() -> RuleBatches.penalty(ruleOf("laNegative", "Préférences", () -> -1), poste, animateur))
                 .hasMessageContaining("laNegative")
                 .hasMessageContaining("-1");
@@ -163,6 +165,45 @@ class BatchRuleLoadingTest {
         assertThat(RuleBatches.penalty(
                         ruleOf("laLimite", "Préférences", () -> RuleBatches.MAX_PENALTY), poste, animateur))
                 .isEqualTo(RuleBatches.MAX_PENALTY);
+    }
+
+    /**
+     * A jar missing a dependency, built against another contract or recursing
+     * without end throws an {@code Error}: a refusal naming the rule too, or it
+     * would escape the job and hold the queue. Running out of memory is not the
+     * rule's to answer for, and goes through as it is.
+     */
+    @Test
+    void aRuleThatThrowsALinkageErrorOrOverflowsItsStackFailsNamingTheRule() {
+        PosteAffectation poste = new PosteAffectation(
+                "P1",
+                new Stand("s1", "s1", new HashSet<>(List.of("jeu")), 1, 3, false),
+                new Creneau(1L, 1, LocalDate.of(2026, 7, 6), LocalTime.of(9, 0), LocalTime.of(13, 0)));
+        Animateur animateur = new Animateur("a1", "a1", "a1", LocalDate.of(2000, 1, 1), false);
+
+        for (Error error : List.of(
+                new NoClassDefFoundError("com/absent/Dependance"),
+                new AbstractMethodError("penalty"),
+                new StackOverflowError())) {
+            assertThatThrownBy(() -> RuleBatches.penalty(
+                            ruleOf("laQuiCasse", "Préférences", () -> {
+                                throw error;
+                            }),
+                            poste,
+                            animateur))
+                    .isInstanceOf(RuleBatchFailure.class)
+                    .hasMessageContaining("laQuiCasse")
+                    .hasMessageContaining(error.getClass().getSimpleName())
+                    .hasCause(error);
+        }
+        OutOfMemoryError memory = new OutOfMemoryError("test");
+        assertThatThrownBy(() -> RuleBatches.penalty(
+                        ruleOf("laGourmande", "Préférences", () -> {
+                            throw memory;
+                        }),
+                        poste,
+                        animateur))
+                .isSameAs(memory);
     }
 
     /** One seat per day, from {@code first} on, for {@code days} days, held by nobody in particular. */

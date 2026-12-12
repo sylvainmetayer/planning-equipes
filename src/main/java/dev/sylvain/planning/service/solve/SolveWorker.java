@@ -4,6 +4,7 @@ import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import ai.timefold.solver.core.api.solver.Solver;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -152,7 +153,8 @@ public final class SolveWorker {
                 LOG.infof("Solve %s ended: %s", id, result.score());
             } catch (RuntimeException | Error e) {
                 LOG.errorf(e, "Solve %s failed", id);
-                error = e.toString();
+                // A rule of a batch that failed says its sentence, not the class that wrapped it.
+                error = RuleBatchFailure.in(e).map(Throwable::getMessage).orElse(e.toString());
                 state = State.FAILED;
             }
         }

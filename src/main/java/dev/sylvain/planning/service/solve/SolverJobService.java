@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.edition.EditionRepository;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.referentiel.RefusedWhileFrozen;
 import dev.sylvain.planning.service.solve.SolverJobRepository.LigneJob;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import io.quarkus.runtime.StartupEvent;
 import io.sentry.Sentry;
 import jakarta.annotation.PreDestroy;
@@ -518,6 +519,18 @@ public class SolverJobService {
             result = editionContext.executeIn(job.getEditionId(), () -> task.execute(job));
         } catch (Exception e) {
             failure = e;
+        } catch (Error e) {
+            // An Error (a stack overflow, a class a jar could not link) ends the job too: escaping
+            // here, into a Future nobody reads, it would leave the job running and the queue held.
+            // Thrown again once the job is closed, so the JVM still hears of it.
+            finishAndChain(
+                    job,
+                    null,
+                    new IllegalStateException(
+                            "Le calcul s'est arrêté sur une erreur de la machine virtuelle ("
+                                    + e.getClass().getSimpleName() + ").",
+                            e));
+            throw e;
         }
         finishAndChain(job, result, failure);
     }
@@ -589,6 +602,15 @@ public class SolverJobService {
                 LOG.warnf(
                         "Solver job %s (%s, edition %s) failed on its worker: %s",
                         job.getId(), job.getType(), job.getEditionId(), failure.getMessage());
+            } else if (RuleBatchFailure.in(failure).orElse(null) instanceof RuleBatchFailure rule) {
+                // A rule of a batch that throws or answers out of range (ADR 0152): the operator's
+                // to fix — the jar, or the rule switched off — and the job says it in the rule's
+                // sentence, whatever wrapped it on the way. Not a bug of the application.
+                job.markFailed(rule);
+                refused = true;
+                LOG.warnf(
+                        "Solver job %s (%s, edition %s) refused by a rule batch: %s",
+                        job.getId(), job.getType(), job.getEditionId(), rule.getMessage());
             } else if (failure instanceof BusinessError) {
                 // A refusal from the domain — nothing left to plan, every
                 // seat already past (ADR 0044) — is the job's answer, not a

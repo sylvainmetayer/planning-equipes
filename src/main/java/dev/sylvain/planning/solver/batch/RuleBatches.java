@@ -43,6 +43,8 @@ import java.util.zip.ZipEntry;
  */
 public final class RuleBatches {
 
+    private static final System.Logger LOG = System.getLogger(RuleBatches.class.getName());
+
     private static final Pattern CAMEL_CASE = Pattern.compile("[a-z][A-Za-z0-9]*");
 
     private RuleBatches() {}
@@ -353,8 +355,15 @@ public final class RuleBatches {
         int n;
         try {
             n = call.getAsInt();
-        } catch (RuntimeException e) {
-            throw new RuleBatchFailure(where(rule) + " a échoué : " + e, e);
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+            // A jar missing a dependency, built against another contract, or recursing without end
+            // throws an Error: caught here too, or it would escape the job and hold the queue.
+            // Only the class of the exception reaches the sentence, which a screen and the job
+            // show: its message is the batch's own text, which may name anything; the server log
+            // keeps it whole.
+            LOG.log(System.Logger.Level.WARNING, where(rule) + " a échoué", e);
+            throw new RuleBatchFailure(
+                    where(rule) + " a échoué (" + e.getClass().getSimpleName() + ")", e);
         }
         if (n < 0 || n > max) {
             throw new RuleBatchFailure(

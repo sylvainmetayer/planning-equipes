@@ -271,6 +271,35 @@ class BatchRuleEnginesTest {
         }
     }
 
+    /**
+     * A solve stopped by a rule of a batch says the rule's sentence and nothing
+     * else: no « erreur inattendue », no class name, no text of the batch's own.
+     */
+    @Test
+    void aSolveStoppedByAFailingRuleSaysTheRulesSentenceAlone() {
+        BatchExecution.requireBatch();
+        ExampleProbeBatch.mode = Mode.THROW;
+        try {
+            for (String probe : List.of(SEAT_PROBE, PERSON_PROBE)) {
+                HandSearchFixtures.Loaded on = HandSearchFixtures.load(SCENARIOS.get(0));
+                switchOn(on, probe);
+                HandSearchSolver solver = new HandSearchSolver(
+                        new SolverConfiguration.SearchSettings(1, 0, 0),
+                        0,
+                        on.configuration().solutionManager());
+
+                assertThatThrownBy(() -> solver.solve(on.problem()))
+                        .as(probe)
+                        .hasMessage("La règle « " + probe
+                                + " » du lot « example-probe » a échoué (IllegalArgumentException)")
+                        .satisfies(e -> assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(e))
+                                .isPresent());
+            }
+        } finally {
+            ExampleProbeBatch.mode = Mode.QUIET;
+        }
+    }
+
     @Test
     void aRuleOnAPersonsSeatsMayChargeUpToTheBoundPerSeatTheyHoldAndNoMore() {
         BatchExecution.requireBatch();

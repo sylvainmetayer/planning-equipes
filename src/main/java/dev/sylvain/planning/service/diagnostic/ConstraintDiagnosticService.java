@@ -4,6 +4,8 @@ import ai.timefold.solver.core.api.solver.SolverFactory;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import java.util.List;
 
 /**
@@ -38,6 +40,17 @@ public interface ConstraintDiagnosticService {
      * effect, which {@code diagnose} reads back.</p>
      */
     PlanningAnalysis analyze(PlanningEvenement solution);
+
+    /**
+     * {@code e} as the screen is told it: the sentence of a rule of a batch that
+     * failed somewhere in its causes, as a refusal (ADR 0152) rather than an
+     * « Internal server error »; {@code e} itself otherwise.
+     */
+    static RuntimeException toldToTheScreen(RuntimeException e) {
+        return RuleBatchFailure.in(e)
+                .<RuntimeException>map(failure -> new BusinessError.Conflict(failure.getMessage()))
+                .orElse(e);
+    }
 
     /**
      * What would happen if {@code cible} were handed to each of

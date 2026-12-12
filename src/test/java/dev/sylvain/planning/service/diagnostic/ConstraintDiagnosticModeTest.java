@@ -62,4 +62,17 @@ class ConstraintDiagnosticModeTest {
                 new ScoreDirectorFactoryConfig().withConstraintProviderClass(PlanningConstraintProvider.class));
         return SolverFactory.create(solverConfig);
     }
+
+    /** Both modes tell a failed rule of a batch as a refusal in its sentence (ADR 0152), anything else as it is. */
+    @Test
+    void aFailedRuleOfABatchIsToldAsARefusalInItsSentence() {
+        String sentence = "La règle « r » du lot « l » a échoué (IllegalArgumentException)";
+        RuntimeException wrapped = new IllegalStateException(
+                "Timefold's wrapping", new dev.sylvain.planning.solver.batch.RuleBatchFailure(sentence, null));
+        assertThat(ConstraintDiagnosticService.toldToTheScreen(wrapped))
+                .isInstanceOf(dev.sylvain.planning.service.BusinessError.Conflict.class)
+                .hasMessage(sentence);
+        RuntimeException bug = new IllegalStateException("bug");
+        assertThat(ConstraintDiagnosticService.toldToTheScreen(bug)).isSameAs(bug);
+    }
 }

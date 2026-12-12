@@ -34,7 +34,12 @@ public final class SolutionManagerConstraintDiagnosticService implements Constra
 
     @Override
     public PlanningAnalysis analyze(PlanningEvenement solution) {
-        ScoreAnalysis<HardMediumSoftScore> analysis = solutionManager.analyze(solution);
+        ScoreAnalysis<HardMediumSoftScore> analysis;
+        try {
+            analysis = solutionManager.analyze(solution);
+        } catch (RuntimeException e) {
+            throw ConstraintDiagnosticService.toldToTheScreen(e);
+        }
         List<ConstraintContribution> contributions = analysis.constraintAnalyses().stream()
                 .map(constraintAnalysis -> new ConstraintContribution(
                         constraintAnalysis.constraintRef().id(),
