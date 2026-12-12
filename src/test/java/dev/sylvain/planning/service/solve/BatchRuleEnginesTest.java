@@ -11,6 +11,8 @@ import dev.sylvain.planning.service.diagnostic.ConstraintContribution;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.batch.BatchExecution;
 import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.ExampleProbeBatch;
+import dev.sylvain.planning.solver.batch.ExampleProbeBatch.Mode;
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.RuleBatches;
 import dev.sylvain.planning.solver.batch.SingleSeatRule;
@@ -197,6 +199,13 @@ class BatchRuleEnginesTest {
                         RuleBatches.penalty((PersonWeekRule) rule(RULES.get(1)), e.getValue(), e.getKey(), days) > 0)
                 .count();
         assertThat(sunday.matchCount()).as(scenario).isEqualTo(charged);
+        // each form needs a tuple that charges and one that does not, in every scenario, or half the check is empty
+        // (the seat rule needs a beginner on a Sunday: whether it charges somewhere is asserted over all scenarios)
+        assertThat(held.size() - charged).as("%s: seats at zero", scenario).isPositive();
+        assertThat(chargedPeople)
+                .as("%s: people the person rule charges", scenario)
+                .isPositive();
+        // (a random plan scatters everyone in a long scenario: somebody at zero is asserted over all scenarios)
         peopleAtZero += byPerson.size() - chargedPeople;
         assertThat(week.matchCount()).as(scenario).isEqualTo(chargedPeople);
         // The facts are the seat, or the person and their seats: no count, no dates of the event.
@@ -215,6 +224,93 @@ class BatchRuleEnginesTest {
                 .filter(r -> r.name().equals(name))
                 .findFirst()
                 .orElseThrow();
+    }
+
+    private static final String SEAT_PROBE = "regleSondeDuPoste";
+
+    private static final String PERSON_PROBE = "regleSondeDeLaPersonne";
+
+    private static void switchOn(HandSearchFixtures.Loaded loaded, String... names) {
+        List<ConstraintToggle> toggles = new ArrayList<>(loaded.problem().getConstraintsDesactivees());
+        for (String name : names) {
+            toggles.add(new ConstraintToggle(name, true));
+        }
+        loaded.problem().setConstraintsDesactivees(toggles);
+    }
+
+    @Test
+    void aRuleSwitchedOffIsNeverCalledByEitherEngineAndSwitchedOnTheyBothRefuseItNamingIt() {
+        BatchExecution.requireBatch();
+        ExampleProbeBatch.mode = Mode.THROW;
+        try {
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(0));
+            HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(3));
+
+            // off: both compute, without error, to the same score
+            assertThat(loaded.disagreements()).isEmpty();
+            assertThat(loaded.refereeBreakdown()).containsEntry(SEAT_PROBE, 0L).containsEntry(PERSON_PROBE, 0L);
+
+            for (String probe : List.of(SEAT_PROBE, PERSON_PROBE)) {
+                HandSearchFixtures.Loaded on = HandSearchFixtures.load(SCENARIOS.get(0));
+                HandSearchFixtures.randomPlan(on.problem(), new SplittableRandom(3));
+                switchOn(on, probe);
+                assertThatThrownBy(on::refereeBreakdown)
+                        .as("Timefold, %s on", probe)
+                        .hasStackTraceContaining("La règle « " + probe + " »");
+                // the diagnostic tells the screen the sentence instead of an internal error
+                assertThatThrownBy(() -> on.configuration().diagnosticService().analyze(on.problem()))
+                        .as("the diagnostic, %s on", probe)
+                        .isInstanceOf(dev.sylvain.planning.service.BusinessError.Conflict.class)
+                        .hasMessageContaining("La règle « " + probe + " » du lot « example-probe »");
+                assertThatThrownBy(() -> HandSearch.breakdown(on.problem()))
+                        .as("the direct engine, %s on", probe)
+                        .hasStackTraceContaining("La règle « " + probe + " »");
+            }
+        } finally {
+            ExampleProbeBatch.mode = Mode.QUIET;
+        }
+    }
+
+    @Test
+    void aRuleOnAPersonsSeatsMayChargeUpToTheBoundPerSeatTheyHoldAndNoMore() {
+        BatchExecution.requireBatch();
+        try {
+            for (Mode mode : List.of(Mode.ONE_PER_SEAT, Mode.AT_BOUND)) {
+                ExampleProbeBatch.mode = mode;
+                HandSearchFixtures.Loaded loaded = holdingOverAHundredSeats(SCENARIOS.get(2));
+                assertThat(loaded.disagreements()).as(mode.name()).isEmpty();
+                assertThat(HandSearch.breakdown(loaded.problem()).get(PERSON_PROBE))
+                        .as(mode.name())
+                        .isGreaterThan(RuleBatches.MAX_PENALTY);
+            }
+            ExampleProbeBatch.mode = Mode.OVER_BOUND;
+            HandSearchFixtures.Loaded loaded = holdingOverAHundredSeats(SCENARIOS.get(2));
+            assertThatThrownBy(loaded::refereeBreakdown)
+                    .as("Timefold")
+                    .hasStackTraceContaining("La règle « " + PERSON_PROBE + " »")
+                    .hasStackTraceContaining("hors de 0..");
+            assertThatThrownBy(() -> HandSearch.breakdown(loaded.problem()))
+                    .as("the direct engine")
+                    .hasStackTraceContaining("La règle « " + PERSON_PROBE + " »")
+                    .hasStackTraceContaining("hors de 0..");
+        } finally {
+            ExampleProbeBatch.mode = Mode.QUIET;
+        }
+    }
+
+    /** One person on 120 seats, the person probe switched on. */
+    private static HandSearchFixtures.Loaded holdingOverAHundredSeats(String scenario) {
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+        HandSearchFixtures.emptyPlan(loaded.problem());
+        Animateur person = loaded.problem().getAnimateurs().get(0);
+        List<PosteAffectation> seats = loaded.problem().getPostes().stream()
+                .filter(HandSearchFixtures::movable)
+                .limit(120)
+                .toList();
+        assertThat(seats).hasSize(120);
+        seats.forEach(poste -> poste.setAnimateur(person));
+        switchOn(loaded, PERSON_PROBE);
+        return loaded;
     }
 
     @Test

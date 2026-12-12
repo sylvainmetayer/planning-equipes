@@ -48,27 +48,27 @@ public final class BatchConstraints {
         return ConstraintToggleSupport.actif(
                         seats.perAnimateur()
                                 .filter((animateur, postes) -> PastSeats.reproachable(postes))
-                                .join(seats.eventDays())
-                                .map(
-                                        (animateur, postes, days) -> animateur,
-                                        (animateur, postes, days) -> postes,
-                                        (animateur, postes, days) -> RuleBatches.penalty(rule, postes, animateur, days))
-                                .filter((animateur, postes, n) -> n > 0),
+                                .join(seats.eventDays()),
                         rule.name())
+                .map(
+                        (animateur, postes, days) -> animateur,
+                        (animateur, postes, days) -> postes,
+                        (animateur, postes, days) -> RuleBatches.penalty(rule, postes, animateur, days))
+                .filter((animateur, postes, n) -> n > 0)
                 .penalize(unit(rule), (animateur, postes, n) -> n)
                 .justifyWith(
                         (animateur, postes, n, score) -> DefaultConstraintJustification.of(score, animateur, postes))
                 .asConstraint(rule.name());
     }
 
-    /** Every held seat not yet past, charged what the rule says of it: evaluated once, matched only when it charges. */
+    /**
+     * Every held seat not yet past, charged what the rule says of it: evaluated once, matched only when it
+     * charges. The switch comes before the function, so a rule switched off is never called.
+     */
     private static Constraint define(SeatStreams seats, SingleSeatRule rule) {
-        return ConstraintToggleSupport.actif(
-                        seats.timed()
-                                .filter(PastSeats::reproachable)
-                                .map(poste -> poste, poste -> RuleBatches.penalty(rule, poste, poste.getAnimateur()))
-                                .filter((poste, n) -> n > 0),
-                        rule.name())
+        return ConstraintToggleSupport.actif(seats.timed().filter(PastSeats::reproachable), rule.name())
+                .map(poste -> poste, poste -> RuleBatches.penalty(rule, poste, poste.getAnimateur()))
+                .filter((poste, n) -> n > 0)
                 .penalize(unit(rule), (poste, n) -> n)
                 .justifyWith((poste, n, score) -> DefaultConstraintJustification.of(score, poste))
                 .asConstraint(rule.name());

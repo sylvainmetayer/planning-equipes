@@ -6,9 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.cert.Certificate;
 import java.util.List;
 import java.util.Set;
 import java.util.jar.JarEntry;
@@ -86,6 +89,35 @@ class RuleBatchesDirectoryTest {
     }
 
     @Test
+    void aBatchTheClasspathAlreadyProvidesIsRefusedNamingIt() throws IOException {
+        // the class is visible to the contract's loader (it is a test class): the ServiceLoader would drop the jar's
+        jar("shadowed.jar", ExampleSundayBatch.class.getName() + "\n");
+
+        assertThatThrownBy(() -> RuleBatches.find(Set.of(), folder.toString()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining(ExampleSundayBatch.class.getName())
+                .hasMessageContaining("shadowed.jar")
+                .hasMessageContaining("already provided by the application's classpath");
+    }
+
+    @Test
+    void aServiceFileNamingTheSameClassTwiceIsToleratedLikeTheServiceLoaderDoes() throws IOException {
+        jar("twice.jar", "sample.FolderBatch\n# again\nsample.FolderBatch\n");
+
+        assertThat(RuleBatches.find(Set.of(), folder.toString()).rules()).hasSize(1);
+    }
+
+    @Test
+    void aCodeSourceThatIsNotAReadableFileFallsBackToTheNamesInsteadOfRefusingToStart() throws Exception {
+        assertThat(RuleBatches.build(
+                        new CodeSource(URI.create("jar:file:/nowhere/x.jar!/").toURL(), (Certificate[]) null)))
+                .isEqualTo("classes");
+        assertThat(RuleBatches.build(new CodeSource(URI.create("jrt:/java.base").toURL(), (Certificate[]) null)))
+                .isEqualTo("classes");
+        assertThat(RuleBatches.build((CodeSource) null)).isEqualTo("classes");
+    }
+
+    @Test
     void aRuleOfTheFolderTakingTheNameOfAnotherIsRefused() throws IOException {
         jar("batch.jar", true);
 
@@ -120,6 +152,11 @@ class RuleBatchesDirectoryTest {
 
     /** Compiles {@link #SOURCE} against this JVM's classpath and packs it, with or without the services file. */
     private void jar(String name, boolean withBatch) throws IOException {
+        jar(name, withBatch ? "sample.FolderBatch\n" : null);
+    }
+
+    /** The same jar, its services file holding {@code services} ({@code null}: no such file). */
+    private void jar(String name, String services) throws IOException {
         Path sources = Files.createDirectories(folder.resolveSibling(folder.getFileName() + "-src"));
         Path java = Files.createDirectories(sources.resolve("sample")).resolve("FolderBatch.java");
         Files.writeString(java, SOURCE, StandardCharsets.UTF_8);
@@ -139,11 +176,8 @@ class RuleBatchesDirectoryTest {
         assertThat(status).as("the sample batch compiles").isZero();
         try (OutputStream out = Files.newOutputStream(folder.resolve(name));
                 JarOutputStream jar = new JarOutputStream(out)) {
-            if (withBatch) {
-                put(
-                        jar,
-                        "META-INF/services/" + RuleBatch.class.getName(),
-                        "sample.FolderBatch\n".getBytes(StandardCharsets.UTF_8));
+            if (services != null) {
+                put(jar, "META-INF/services/" + RuleBatch.class.getName(), services.getBytes(StandardCharsets.UTF_8));
             }
             put(jar, "sample/FolderBatch.class", Files.readAllBytes(classes.resolve("sample/FolderBatch.class")));
             for (Path inner : List.copyOf(Files.list(classes.resolve("sample")).toList())) {

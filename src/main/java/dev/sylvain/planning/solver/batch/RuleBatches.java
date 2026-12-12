@@ -88,10 +88,11 @@ public final class RuleBatches {
         Map<String, String> owners = new HashMap<>();
         List<String> loaded = new ArrayList<>();
         for (RuleBatch batch : batches) {
+            String build = build(batch);
             Stream.concat(batch.rules().stream(), batch.personWeekRules().stream())
                     .forEach(rule -> {
                         owners.put(rule.name(), batch.name());
-                        loaded.add(batch.name() + "/" + rule.name() + "@" + build(batch));
+                        loaded.add(batch.name() + "/" + rule.name() + "@" + build);
                     });
         }
         return new Found(rules, Map.copyOf(owners), loaded.stream().sorted().toList());
@@ -121,11 +122,17 @@ public final class RuleBatches {
      * SHA-256 of the jar it comes from, so that a rule whose function changed
      * under the same names changes the fingerprint. A batch loaded from a
      * folder of classes (tests, a build in place) has no file to digest and
-     * reads {@code classes}: two such sides are compared by names alone.
+     * reads {@code classes}: two such sides are compared by names alone. So does
+     * a batch whose code source is not a readable local file ({@code jar:},
+     * {@code jrt:}, a failed read): the fingerprint then falls back to names
+     * rather than refusing to start the application.
      */
     private static String build(RuleBatch batch) {
+        return build(batch.getClass().getProtectionDomain().getCodeSource());
+    }
+
+    static String build(CodeSource source) {
         try {
-            CodeSource source = batch.getClass().getProtectionDomain().getCodeSource();
             Path file = source == null ? null : Path.of(source.getLocation().toURI());
             if (file == null || !Files.isRegularFile(file)) {
                 return "classes";
@@ -133,8 +140,8 @@ public final class RuleBatches {
             return HexFormat.of()
                     .formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)))
                     .substring(0, 12);
-        } catch (IOException | URISyntaxException | NoSuchAlgorithmException | RuntimeException e) {
-            throw new IllegalStateException("The jar of rule batch '" + batch.name() + "' cannot be read: " + e, e);
+        } catch (IOException | URISyntaxException | NoSuchAlgorithmException | RuntimeException _) {
+            return "classes";
         }
     }
 
@@ -171,7 +178,9 @@ public final class RuleBatches {
                 }
                 // The ServiceLoader keeps the first provider of a class name and drops the others
                 // without a word: a batch of the folder shadowed by the classpath, or by an earlier jar.
-                for (String provider : providersOf(file, entry)) {
+                // (a service file naming one class twice is tolerated by the ServiceLoader)
+                for (String provider :
+                        providersOf(file, entry).stream().distinct().toList()) {
                     Path other = providers.put(provider, jar);
                     if (other != null || isVisible(provider, parent)) {
                         throw new IllegalStateException(where + ": " + provider + " in " + jar.getFileName()
@@ -275,8 +284,13 @@ public final class RuleBatches {
      * The largest penalty one call may return: a count of breaches, charged at
      * the rule's weight (500 at most) into the soft points the direct engine
      * orders exactly up to 5e8 ({@code IncrementalScore.SOFT_LIMIT}), shared by
-     * every soft rule. 100 x 500 x 5 000 seats is 2.5e8, half of it: a rule at
-     * this bound on a large edition still leaves room to the others, where
+     * every soft rule. A rule on one seat is bound by this per call; a rule on a
+     * person's seats by this per seat the person holds, so both spend at most
+     * {@code MAX_PENALTY x 500} points per seat of the edition: 5e4 x 5 339 seats
+     * (gamme-25) is 2.7e8, x 6 480 (extreme-02) 3.2e8, x 2 400 (extreme-04) 1.2e8, all
+     * under the 5e8 soft limit, which 10 000 seats reach (the medium limit, 2.3e9,
+     * 46 000). Past that a rule at its bound is refused by
+     * {@code IncrementalScore.checkRange}, readably, corrupting nothing. A bound of
      * 10 000 would be refused from 100 seats on.
      */
     public static final int MAX_PENALTY = 100;
@@ -293,6 +307,7 @@ public final class RuleBatches {
     public static int penalty(SingleSeatRule rule, PosteAffectation poste, Animateur animateur) {
         return checked(
                 rule,
+                MAX_PENALTY,
                 () -> rule.penalty(
                         seat(poste),
                         person(
@@ -323,7 +338,8 @@ public final class RuleBatches {
      * overload above on the same seats.
      */
     public static int penalty(PersonWeekRule rule, PersonView person, List<SeatView> seats, List<LocalDate> days) {
-        return checked(rule, () -> rule.penalty(person, seats, days));
+        // the budget of the seats it reads: MAX_PENALTY per seat held, as a rule on one seat has per call
+        return checked(rule, MAX_PENALTY * seats.size(), () -> rule.penalty(person, seats, days));
     }
 
     /** The order a rule on a person's seats reads them in: date, start, end, then seat id. */
@@ -333,22 +349,24 @@ public final class RuleBatches {
             .thenComparing(SeatView::seatId);
 
     /** A rule's answer, or an error naming the rule and its batch when it throws or answers out of range. */
-    private static int checked(BatchRule rule, IntSupplier call) {
+    private static int checked(BatchRule rule, int max, IntSupplier call) {
         int n;
         try {
             n = call.getAsInt();
         } catch (RuntimeException e) {
-            throw new IllegalStateException(where(rule) + " failed: " + e, e);
+            throw new RuleBatchFailure(where(rule) + " a échoué : " + e, e);
         }
-        if (n < 0 || n > MAX_PENALTY) {
-            throw new IllegalStateException(
-                    where(rule) + " returned " + n + ", outside 0.." + MAX_PENALTY + " (a count of breaches)");
+        if (n < 0 || n > max) {
+            throw new RuleBatchFailure(
+                    where(rule) + " a rendu " + n + ", hors de 0.." + max + " (un nombre de manquements, au plus "
+                            + MAX_PENALTY + " par poste lu)",
+                    null);
         }
         return n;
     }
 
     private static String where(BatchRule rule) {
-        return "Rule '" + rule.name() + "' of batch '" + BATCH_OF.get().getOrDefault(rule.name(), "?") + "'";
+        return "La règle « " + rule.name() + " » du lot « " + BATCH_OF.get().getOrDefault(rule.name(), "?") + " »";
     }
 
     /** The read-only view of a seat; it does not depend on who holds it. */

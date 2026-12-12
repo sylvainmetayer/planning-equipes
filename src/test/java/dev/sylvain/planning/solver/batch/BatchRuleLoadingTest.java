@@ -159,10 +159,115 @@ class BatchRuleLoadingTest {
         assertThatThrownBy(() -> RuleBatches.penalty(
                         ruleOf("laDemesuree", "Préférences", () -> RuleBatches.MAX_PENALTY + 1), poste, animateur))
                 .hasMessageContaining("laDemesuree")
-                .hasMessageContaining("outside 0.." + RuleBatches.MAX_PENALTY);
+                .hasMessageContaining("hors de 0.." + RuleBatches.MAX_PENALTY);
         assertThat(RuleBatches.penalty(
                         ruleOf("laLimite", "Préférences", () -> RuleBatches.MAX_PENALTY), poste, animateur))
                 .isEqualTo(RuleBatches.MAX_PENALTY);
+    }
+
+    /** One seat per day, from {@code first} on, for {@code days} days, held by nobody in particular. */
+    private static List<PosteAffectation> seatsFrom(LocalDate first, int days) {
+        Stand stand = new Stand("s1", "s1", new HashSet<>(List.of("jeu")), 1, 3, false);
+        return java.util.stream.IntStream.range(0, days)
+                .mapToObj(i -> new PosteAffectation(
+                        "P" + i,
+                        stand,
+                        new Creneau((long) i, i, first.plusDays(i), LocalTime.of(9, 0), LocalTime.of(13, 0))))
+                .toList();
+    }
+
+    /** What a rule on a person's seats sees: 1 when the person is a minor, on the days of the event {@code day1..day5}. */
+    private static int minorSeenByPersonRule(LocalDate birth, int firstSeatDay) {
+        LocalDate day1 = LocalDate.of(2026, 7, 6);
+        List<LocalDate> event =
+                seatsFrom(day1, 5).stream().map(p -> p.getCreneau().getDate()).toList();
+        PersonWeekRule rule = new PersonWeekRule() {
+            public String name() {
+                return "laMineure";
+            }
+
+            public Niveau defaultLevel() {
+                return Niveau.SOFT;
+            }
+
+            public String category() {
+                return "Préférences";
+            }
+
+            public String descriptionFrench() {
+                return "a";
+            }
+
+            public String descriptionEnglish() {
+                return "b";
+            }
+
+            public String shortLabelFrench() {
+                return "c fr";
+            }
+
+            public String shortLabelEnglish() {
+                return "c en";
+            }
+
+            public int penalty(PersonView person, List<SeatView> seats, List<LocalDate> eventDays) {
+                return person.minor() ? 1 : 0;
+            }
+        };
+        List<PosteAffectation> held = seatsFrom(day1.plusDays(firstSeatDay), 5 - firstSeatDay);
+        return RuleBatches.penalty(rule, held, new Animateur("a1", "a1", "a1", birth, false), event);
+    }
+
+    @Test
+    void aPersonIsAMinorForARuleOnTheirSeatsWhenOneDayOfTheEventSaysSo() {
+        LocalDate day1 = LocalDate.of(2026, 7, 6);
+        // 18 on the third day, seats only from the fourth on: minor on day 1 and 2, so a minor for the event
+        LocalDate birthDay3 = day1.plusDays(2).minusYears(18);
+        assertThat(minorSeenByPersonRule(birthDay3, 3)).isEqualTo(1);
+        // ... and not on the day of a seat of the single-seat form, which reads the day of the seat
+        SingleSeatRule single = new SingleSeatRule() {
+            public String name() {
+                return "laMineureDuPoste";
+            }
+
+            public Niveau defaultLevel() {
+                return Niveau.SOFT;
+            }
+
+            public String category() {
+                return "Préférences";
+            }
+
+            public String descriptionFrench() {
+                return "a";
+            }
+
+            public String descriptionEnglish() {
+                return "b";
+            }
+
+            public String shortLabelFrench() {
+                return "c fr";
+            }
+
+            public String shortLabelEnglish() {
+                return "c en";
+            }
+
+            public int penalty(SeatView seat, PersonView person) {
+                return person.minor() ? 1 : 0;
+            }
+        };
+        Animateur animateur = new Animateur("a1", "a1", "a1", birthDay3, false);
+        assertThat(RuleBatches.penalty(single, seatsFrom(day1.plusDays(3), 1).get(0), animateur))
+                .isZero();
+        assertThat(RuleBatches.penalty(single, seatsFrom(day1, 1).get(0), animateur))
+                .isEqualTo(1);
+        // the 18th birthday on the first day: never a minor during the event; on the last day: a minor before it
+        assertThat(minorSeenByPersonRule(day1.minusYears(18), 0)).isZero();
+        assertThat(minorSeenByPersonRule(day1.plusDays(4).minusYears(18), 4)).isEqualTo(1);
+        // the day after the last day: a minor on all of them
+        assertThat(minorSeenByPersonRule(day1.plusDays(5).minusYears(18), 4)).isEqualTo(1);
     }
 
     @Test

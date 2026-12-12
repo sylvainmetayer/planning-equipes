@@ -1,3 +1,4 @@
 dev.sylvain.planning.solver.batch.ExampleSundayBatch
 dev.sylvain.planning.solver.batch.ExampleWeekBatch
 dev.sylvain.planning.solver.batch.ExampleSwitchedOffBatch
+dev.sylvain.planning.solver.batch.ExampleProbeBatch
