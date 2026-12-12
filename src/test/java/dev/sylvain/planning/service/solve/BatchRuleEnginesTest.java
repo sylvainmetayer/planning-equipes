@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentSkipListSet;
 import org.junit.jupiter.api.Test;
 
 /**
- * The two engines score a rule of a batch alike (ADR 0150): the engine's own
+ * The two engines score a rule of a batch alike (ADR 0152): the engine's own
  * breakdown against the constraint provider's, on plans chosen to make the
  * example rule bite, at the level it ships and as an obligatoire rule. Played
  * in the {@code batch-rules} surefire execution, the one JVM that carries the

@@ -7,7 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 
 /**
- * Loads the rule batches of the classpath at boot (ADR 0150), so that a rule
+ * Loads the rule batches of the classpath at boot (ADR 0152), so that a rule
  * with incomplete metadata or a name two batches — or a batch and the
  * catalogue — both claim stops the application here, with the message naming
  * the rule and the batches, rather than at the first screen that reads the

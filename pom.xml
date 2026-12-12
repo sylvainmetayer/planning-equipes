@@ -435,7 +435,7 @@
                     <argLine>@{argLine} ${jvm.args}</argLine>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                     <groups>${test.groups}</groups>
-                    <!-- The tests of the rule batches (ADR 0150) need a JVM whose
+                    <!-- The tests of the rule batches (ADR 0152) need a JVM whose
                          classpath carries the example batch: they run in the
                          `batch-rules` execution below, and nowhere else. -->
                     <excludes>
@@ -580,7 +580,7 @@
                 </plugins>
             </build>
         </profile>
-        <!-- The tests of the rule batches (ADR 0150), in a surefire execution of
+        <!-- The tests of the rule batches (ADR 0152), in a surefire execution of
              their own: a batch is found by ServiceLoader and the catalogue
              reads it once per JVM, so the example batch
              (src/test/batch-example/META-INF/services) is put on the classpath
