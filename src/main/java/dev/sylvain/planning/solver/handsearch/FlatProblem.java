@@ -10,6 +10,7 @@ import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.FenetreRepas;
 import dev.sylvain.planning.domain.JoursFeries;
 import dev.sylvain.planning.domain.MinutesOfDay;
+import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.domain.NiveauEffort;
 import dev.sylvain.planning.domain.ParametresLegaux;
 import dev.sylvain.planning.domain.ParametresQualite;
@@ -23,7 +24,9 @@ import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
 import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.RuleBatches;
+import dev.sylvain.planning.solver.batch.SeatView;
 import dev.sylvain.planning.solver.batch.SingleSeatRule;
 import dev.sylvain.planning.solver.constraints.ExclusionEligibilite;
 import java.time.LocalDate;
@@ -95,6 +98,19 @@ final class FlatProblem {
 
     PlanningEvenement problem;
     List<PosteAffectation> postes;
+
+    /**
+     * What a rule of a batch reads of each seat, built once: it does not depend
+     * on the holder. {@code seatViewAt[r]} is the view of rank {@code r} in
+     * {@link RuleBatches#SEAT_ORDER}, {@code seatRank[s]} the rank of seat
+     * {@code s}; both stay empty while no rule reads a person's seats.
+     */
+    SeatView[] seatViewAt = new SeatView[0];
+
+    int[] seatRank = new int[0];
+
+    /** The skills of each animateur as a rule reads them, copied once. */
+    Map<String, NiveauCompetence>[] skillsOf;
 
     /** The distinct dates the problem's seats fall on, held or not: what a rule of a batch reads of the event. */
     List<LocalDate> eventDays;
@@ -271,6 +287,28 @@ final class FlatProblem {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    private void seatViews() {
+        int n = postes.size();
+        SeatView[] views = new SeatView[n];
+        for (int s = 0; s < n; s++) {
+            views[s] = RuleBatches.seat(postes.get(s));
+        }
+        Integer[] order = new Integer[n];
+        Arrays.setAll(order, i -> i);
+        Arrays.sort(order, (x, y) -> RuleBatches.SEAT_ORDER.compare(views[x], views[y]));
+        seatViewAt = new SeatView[n];
+        seatRank = new int[n];
+        for (int r = 0; r < n; r++) {
+            seatViewAt[r] = views[order[r]];
+            seatRank[order[r]] = r;
+        }
+        skillsOf = new Map[problem.getAnimateurs().size()];
+        for (int a = 0; a < skillsOf.length; a++) {
+            skillsOf[a] = Map.copyOf(problem.getAnimateurs().get(a).getCompetences());
+        }
+    }
+
     /** The constraint's name of the rule at an index: a constant of {@link Rule}, then a batch rule. */
     static String ruleName(int r) {
         return r < Rule.COUNT
@@ -311,6 +349,9 @@ final class FlatProblem {
     FlatProblem(PlanningEvenement problem) {
         this.problem = problem;
         postes = problem.getPostes();
+        if (ConstraintCatalog.batchRules().stream().anyMatch(PersonWeekRule.class::isInstance)) {
+            seatViews();
+        }
         eventDays = postes.stream()
                 .map(PosteAffectation::getCreneau)
                 .filter(c -> c != null && c.getDate() != null)

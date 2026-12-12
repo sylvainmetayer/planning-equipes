@@ -208,7 +208,7 @@ jobs:
       # contract it reads cannot drift unseen.
       - name: Build and test the example rule batch
         run: |
-          jar="$(ls target/planning-equipes-*.jar | grep -v -e sources -e tests | head -1)"
+          jar="$(find target -maxdepth 1 -name 'planning-equipes-*.jar' ! -name '*sources*' ! -name '*tests*' | head -1)"
           # install-file refuses the unresolved ${revision} of the root pom: give it the default version.
           sed 's/\${revision}/999-SNAPSHOT/' pom.xml > "$RUNNER_TEMP/app-pom.xml"
           ./mvnw -B --no-transfer-progress -q install:install-file -Dfile="$jar" -DpomFile="$RUNNER_TEMP/app-pom.xml"

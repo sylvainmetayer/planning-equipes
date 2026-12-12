@@ -229,16 +229,28 @@ public final class RuleBatches {
      */
     public static int penalty(
             PersonWeekRule rule, List<PosteAffectation> postes, Animateur animateur, Collection<LocalDate> eventDays) {
-        List<SeatView> seats = postes.stream()
-                .map(RuleBatches::seat)
-                .sorted(Comparator.comparing(SeatView::date)
-                        .thenComparing(SeatView::start)
-                        .thenComparing(SeatView::end)
-                        .thenComparing(SeatView::seatId))
-                .toList();
+        List<SeatView> seats =
+                postes.stream().map(RuleBatches::seat).sorted(SEAT_ORDER).toList();
         List<LocalDate> days = eventDays.stream().distinct().sorted().toList();
-        return checked(rule, () -> rule.penalty(person(animateur, seats.get(0).date()), seats, days));
+        return penalty(rule, person(animateur, seats.get(0).date()), seats, days);
     }
+
+    /**
+     * The same call on views the caller already holds: {@code seats} sorted by
+     * {@link #SEAT_ORDER}, {@code days} ascending and distinct, {@code person}
+     * judged on the date of the first seat. The direct engine builds the views
+     * of every seat once and keeps them; the answer is the one of the
+     * overload above on the same seats.
+     */
+    public static int penalty(PersonWeekRule rule, PersonView person, List<SeatView> seats, List<LocalDate> days) {
+        return checked(rule, () -> rule.penalty(person, seats, days));
+    }
+
+    /** The order a rule on a person's seats reads them in: date, start, end, then seat id. */
+    public static final Comparator<SeatView> SEAT_ORDER = Comparator.comparing(SeatView::date)
+            .thenComparing(SeatView::start)
+            .thenComparing(SeatView::end)
+            .thenComparing(SeatView::seatId);
 
     /** A rule's answer, or an error naming the rule and its batch when it throws or answers out of range. */
     private static int checked(BatchRule rule, IntSupplier call) {
@@ -256,7 +268,8 @@ public final class RuleBatches {
         return n;
     }
 
-    static SeatView seat(PosteAffectation poste) {
+    /** The read-only view of a seat; it does not depend on who holds it. */
+    public static SeatView seat(PosteAffectation poste) {
         Stand stand = poste.getStand();
         return new SeatView(
                 poste.getId(),

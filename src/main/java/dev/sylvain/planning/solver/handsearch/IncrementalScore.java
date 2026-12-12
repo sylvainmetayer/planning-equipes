@@ -5,17 +5,17 @@ import static dev.sylvain.planning.solver.handsearch.FlatProblem.MEDIUM;
 
 import dev.sylvain.planning.domain.PlafondsLegauxMajeurs;
 import dev.sylvain.planning.domain.PlafondsLegauxMineurs;
-import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
 import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonView;
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.RuleBatches;
+import dev.sylvain.planning.solver.batch.SeatView;
 import dev.sylvain.planning.solver.handsearch.FlatProblem.PairTerm;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -1118,34 +1118,45 @@ final class IncrementalScore {
      * same one, on the same sorted views.
      *
      * <p>shortcut: the term of an animateur is recomputed whole whenever a move
-     * touches them, building a view of each of their seats — the cost of a read
-     * grows with the seats they hold, not with what the move changed, and it is
-     * paid only when such a rule is switched on; keep per-person state the rule
-     * can update, or measure first on a large edition, when a batch is used in
-     * production.</p>
+     * touches them. The views of the seats are built once ({@code FlatProblem}),
+     * and a person's seats are put in order by the rank of each, so what is paid
+     * per move is the sort of the seats they hold and the rule's own function,
+     * called in full — it grows with the seats held, not with what the move
+     * changed, and only when such a rule is switched on; keep per-person state
+     * the rule can update when that shows on a real edition.</p>
      */
     private long personWeekTerms(int a) {
         List<BatchRule> rules = ConstraintCatalog.batchRules();
         long c = 0;
-        List<PosteAffectation> held = null;
+        List<SeatView> views = null;
+        PersonView person = null;
         for (int i = 0; i < rules.size(); i++) {
             if (!(rules.get(i) instanceof PersonWeekRule rule)
                     || (hardUnit[Rule.COUNT + i] == 0 && unit[Rule.COUNT + i] == 0)) {
                 continue;
             }
-            if (held == null) {
-                held = new ArrayList<>();
+            if (views == null) {
+                int n = countOf[a];
+                int[] ranks = new int[n];
                 boolean ahead = false;
-                for (int x = 0; x < countOf[a]; x++) {
+                for (int x = 0; x < n; x++) {
                     int s = seatsOf[a][x];
-                    held.add(flat.postes.get(s));
+                    ranks[x] = flat.seatRank[s];
                     ahead |= !flat.sPast[s];
                 }
                 if (!ahead) {
                     return 0; // a week whose every seat is past is history: counted, never reproached
                 }
+                Arrays.sort(ranks);
+                SeatView[] sorted = new SeatView[n];
+                for (int x = 0; x < n; x++) {
+                    sorted[x] = flat.seatViewAt[ranks[x]];
+                }
+                views = List.of(sorted);
+                var holder = flat.animateurs.get(a);
+                person = new PersonView(flat.skillsOf[a], holder.isPolyvalent(), holder.isMineurOn(sorted[0].date()));
             }
-            int n = RuleBatches.penalty(rule, held, flat.animateurs.get(a), flat.eventDays);
+            int n = RuleBatches.penalty(rule, person, views, flat.eventDays);
             if (n > 0) {
                 c += cost(Rule.COUNT + i, n);
             }
