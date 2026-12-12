@@ -1,4 +1,4 @@
-package dev.sylvain.planning.lot.exemple;
+package dev.sylvain.planning.batch.example;
 
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.RuleBatch;
@@ -6,11 +6,11 @@ import dev.sylvain.planning.solver.batch.SingleSeatRule;
 import java.util.List;
 
 /** The example batch: one rule on the seats of a person, shipped switched off. */
-public final class LotExemple implements RuleBatch {
+public final class ExampleBatch implements RuleBatch {
 
     @Override
     public String name() {
-        return "lot-exemple";
+        return "example-batch";
     }
 
     @Override
@@ -20,6 +20,6 @@ public final class LotExemple implements RuleBatch {
 
     @Override
     public List<PersonWeekRule> personWeekRules() {
-        return List.of(new JourneeIsolee());
+        return List.of(new IsolatedDay());
     }
 }

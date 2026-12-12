@@ -1,6 +1,7 @@
-package dev.sylvain.planning.lot.exemple;
+package dev.sylvain.planning.batch.example;
 
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
+import dev.sylvain.planning.solver.batch.PersonView;
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.SeatView;
 import java.time.LocalDate;
@@ -12,12 +13,15 @@ import java.util.stream.Collectors;
  * An isolated day: a day worked alone between two rest days, or a single rest
  * day between two days worked. Each costs one point.
  *
- * <p>A worked day counts only when the person also works before and after it
- * (a lone first or last day is the edge of a series, not a hole in one); a rest
- * day counts only when the days on both sides are worked. A day with no timeslot
- * in the edition is a rest day.</p>
+ * <p>Days are the days of the event, as the engine hands them over: a date with
+ * no timeslot at all is neither a day worked nor a rest day, it is not there.
+ * Worked on Tuesday and Thursday of an edition closed on Wednesday costs
+ * nothing; worked on all three days of a Monday/Wednesday/Friday edition costs
+ * nothing either. A worked day counts only when the person also works before
+ * and after it (a lone first or last day is the edge of a series, not a hole in
+ * one); a rest day counts only when the days on both sides are worked.</p>
  */
-public final class JourneeIsolee implements PersonWeekRule {
+public final class IsolatedDay implements PersonWeekRule {
 
     @Override
     public String name() {
@@ -62,18 +66,20 @@ public final class JourneeIsolee implements PersonWeekRule {
     }
 
     @Override
-    public int penalty(String animateurId, List<SeatView> seats) {
+    public int penalty(PersonView person, List<SeatView> seats, List<LocalDate> eventDays) {
         Set<LocalDate> worked = seats.stream().map(SeatView::date).collect(Collectors.toSet());
-        LocalDate first = worked.stream().min(LocalDate::compareTo).orElseThrow();
-        LocalDate last = worked.stream().max(LocalDate::compareTo).orElseThrow();
+        LocalDate first = seats.get(0).date(); // sorted by date
+        LocalDate last = seats.get(seats.size() - 1).date();
         int isolated = 0;
-        for (LocalDate day : worked) {
-            boolean before = worked.contains(day.minusDays(1));
-            boolean after = worked.contains(day.plusDays(1));
-            if (!before && !after && day.isAfter(first) && day.isBefore(last)) {
+        for (int i = 1; i < eventDays.size() - 1; i++) {
+            LocalDate day = eventDays.get(i);
+            boolean before = worked.contains(eventDays.get(i - 1));
+            boolean after = worked.contains(eventDays.get(i + 1));
+            boolean here = worked.contains(day);
+            if (here && !before && !after && first.isBefore(day) && last.isAfter(day)) {
                 isolated++;
             }
-            if (!after && worked.contains(day.plusDays(2))) {
+            if (!here && before && after) {
                 isolated++;
             }
         }

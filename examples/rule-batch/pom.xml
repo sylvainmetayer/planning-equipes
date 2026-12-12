@@ -8,12 +8,12 @@
          so it is built on its own:
 
            ./mvnw install -DskipTests          (root: puts the application's jar in ~/.m2)
-           ./mvnw -f exemples/lot-de-regles/pom.xml package
+           ./mvnw -f examples/rule-batch/pom.xml package
 
          Its rules ship switched off. -->
     <modelVersion>4.0.0</modelVersion>
     <groupId>dev.sylvain</groupId>
-    <artifactId>planning-equipes-lot-exemple</artifactId>
+    <artifactId>planning-equipes-rule-batch-example</artifactId>
     <version>1.0.0</version>
 
     <properties>
