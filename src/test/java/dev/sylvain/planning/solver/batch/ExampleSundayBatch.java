@@ -72,7 +72,7 @@ public final class ExampleSundayBatch implements RuleBatch {
             if (!beginner || seat.date().getDayOfWeek() != DayOfWeek.SUNDAY) {
                 return 0;
             }
-            return person.minorOnSeatDay() ? 2 : 1;
+            return person.minor() ? 2 : 1;
         }
     }
 }

@@ -26,7 +26,7 @@ public interface PersonWeekRule extends BatchRule {
      * whichever engine asks.
      *
      * @param person the qualities of the person, never who they are
-     *     ({@link PersonView}); its minor status is judged on the first seat's date
+     *     ({@link PersonView}); {@code minor} means a minor on at least one day of the event
      * @param seats every seat the person holds, past ones included, at least one
      * @param eventDays the dates of the event, ascending and distinct: the dates
      *     the problem's seats fall on, held or not, so a date with no timeslot at

@@ -10,7 +10,6 @@ import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.FenetreRepas;
 import dev.sylvain.planning.domain.JoursFeries;
 import dev.sylvain.planning.domain.MinutesOfDay;
-import dev.sylvain.planning.domain.NiveauCompetence;
 import dev.sylvain.planning.domain.NiveauEffort;
 import dev.sylvain.planning.domain.ParametresLegaux;
 import dev.sylvain.planning.domain.ParametresQualite;
@@ -24,6 +23,7 @@ import dev.sylvain.planning.domain.VerrouillagePlanning;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
 import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonView;
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
 import dev.sylvain.planning.solver.batch.RuleBatches;
 import dev.sylvain.planning.solver.batch.SeatView;
@@ -109,8 +109,8 @@ final class FlatProblem {
 
     int[] seatRank = new int[0];
 
-    /** The skills of each animateur as a rule reads them, copied once. */
-    Map<String, NiveauCompetence>[] skillsOf;
+    /** Each animateur as a rule on a person's seats reads them, built once ({@code minor}: on some day of the event). */
+    PersonView[] personOf;
 
     /** The distinct dates the problem's seats fall on, held or not: what a rule of a batch reads of the event. */
     List<LocalDate> eventDays;
@@ -287,7 +287,6 @@ final class FlatProblem {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void seatViews() {
         int n = postes.size();
         SeatView[] views = new SeatView[n];
@@ -303,9 +302,10 @@ final class FlatProblem {
             seatViewAt[r] = views[order[r]];
             seatRank[order[r]] = r;
         }
-        skillsOf = new Map[problem.getAnimateurs().size()];
-        for (int a = 0; a < skillsOf.length; a++) {
-            skillsOf[a] = Map.copyOf(problem.getAnimateurs().get(a).getCompetences());
+        personOf = new PersonView[problem.getAnimateurs().size()];
+        for (int a = 0; a < personOf.length; a++) {
+            Animateur holder = problem.getAnimateurs().get(a);
+            personOf[a] = RuleBatches.person(holder, RuleBatches.minorDuringEvent(holder, eventDays));
         }
     }
 
@@ -349,9 +349,6 @@ final class FlatProblem {
     FlatProblem(PlanningEvenement problem) {
         this.problem = problem;
         postes = problem.getPostes();
-        if (ConstraintCatalog.batchRules().stream().anyMatch(PersonWeekRule.class::isInstance)) {
-            seatViews();
-        }
         eventDays = postes.stream()
                 .map(PosteAffectation::getCreneau)
                 .filter(c -> c != null && c.getDate() != null)
@@ -370,6 +367,10 @@ final class FlatProblem {
         qualite = problem.getParametresQualite().get(0);
         weights();
         refuseSeatsNoTableHolds();
+        // After the refusal: a view of a seat with no stand or no hours is a NullPointerException.
+        if (ConstraintCatalog.batchRules().stream().anyMatch(PersonWeekRule.class::isInstance)) {
+            seatViews();
+        }
         nS = postes.size();
         nA = animateurs.size();
         if ((long) nS * nA > MAX_SEATS_TIMES_ANIMATEURS) {

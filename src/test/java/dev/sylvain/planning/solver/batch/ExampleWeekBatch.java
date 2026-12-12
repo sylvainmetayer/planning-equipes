@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 /**
  * A neutral example of a rule on the seats of a person, registered for the
  * tests only: a point per distinct day worked beyond three, one per day of the event
- * off inside the person's span, and one more when
+ * off inside the person's span, one more for a minor on some day of the event, and one more when
  * the first seat of the person (the sorted views' first) is on a premium stand.
  * The second term reads the order of the views, which both engines must agree on.
  */
@@ -81,7 +81,10 @@ public final class ExampleWeekBatch implements RuleBatch {
             long off = eventDays.stream()
                     .filter(d -> d.isAfter(first) && d.isBefore(last) && !worked.contains(d))
                     .count();
-            return (int) Math.max(0, worked.size() - 3) + (seats.get(0).premium() ? 1 : 0) + (int) off;
+            return (int) Math.max(0, worked.size() - 3)
+                    + (seats.get(0).premium() ? 1 : 0)
+                    + (int) off
+                    + (person.minor() ? 1 : 0);
         }
     }
 }

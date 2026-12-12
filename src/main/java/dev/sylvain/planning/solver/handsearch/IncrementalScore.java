@@ -284,8 +284,11 @@ final class IncrementalScore {
     static void checkRange(long[] levels) {
         if (Math.abs(levels[1]) >= MEDIUM_LIMIT || Math.abs(levels[2]) >= SOFT_LIMIT) {
             throw HandSearchException.refused("le score " + -levels[0] + "hard/" + -levels[1] + "medium/"
-                    + -levels[2] + "soft sort de ce que le moteur sait ordonner (" + SOFT_LIMIT
-                    + " points soft)");
+                    + -levels[2] + "soft sort de ce que le moteur sait ordonner (" + SOFT_LIMIT + " points soft)"
+                    + (RuleBatches.fingerprint().isEmpty()
+                            ? ""
+                            : " ; une règle de lot est chargée : un poids ou une pénalité trop forts de l'une d'elles"
+                                    + " (lots : " + RuleBatches.fingerprint() + ") peut en être la cause"));
         }
     }
 
@@ -1141,8 +1144,7 @@ final class IncrementalScore {
                     return 0; // a week whose every seat is past is history: counted, never reproached
                 }
                 views = List.of(sorted);
-                var holder = flat.animateurs.get(a);
-                person = new PersonView(flat.skillsOf[a], holder.isPolyvalent(), holder.isMineurOn(sorted[0].date()));
+                person = flat.personOf[a];
             }
             int n = RuleBatches.penalty(rule, person, views, flat.eventDays);
             if (n > 0) {
