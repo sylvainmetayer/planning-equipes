@@ -115,12 +115,16 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
   autres du même créneau) demande un autre état incrémental dans le moteur direct
   et n'est pas décidée ici.
 - Le moteur direct recalcule en entier le terme d'une personne que touche un
-  coup : le coût d'une lecture croît avec les postes qu'elle tient, pas avec ce que
-  le coup a changé. Raccourci assumé pour un essai, payé seulement quand une règle
-  de cette forme est active ; à mesurer sur une grande édition avant tout usage.
-- La fonction est évaluée pour chaque couple (poste, animateur) à la construction
-  du problème, sur des vues construites à chaque appel : un coût à mesurer, qui
-  n'existe que lorsqu'un lot est présent.
+  coup. Mesuré (`HandSearchThroughputTest`, `-Dthroughput.scenario=` sur
+  `gamme-18`, 14 jours et 132 animateurs, descente semée d'un million de coups) :
+  347 900 coups/s sans lot, 111 200 avec une règle sur les postes d'une personne
+  active, soit 3,1 fois plus lent, dont près des trois quarts à reconstruire et
+  trier les vues. Depuis, les vues des postes sont construites une fois (elles ne
+  dépendent pas de l'occupant) et triées par un rang calculé une fois : reste, à
+  chaque coup, le tri des postes de la personne et la fonction de la règle, rappelée
+  en entier. Pas remesuré depuis. Une règle sur un seul poste laisse le débit
+  presque inchangé, mais la construction du problème est 2,5 à 4,6 fois plus longue
+  (la fonction est évaluée pour chaque couple poste-animateur).
 - Le texte anglais est exigé et conservé, mais l'API et la page ne servent encore
   que le français, comme pour les règles livrées.
 - Pas d'option par règle, pas de versionnage du contrat, pas de chargement à
