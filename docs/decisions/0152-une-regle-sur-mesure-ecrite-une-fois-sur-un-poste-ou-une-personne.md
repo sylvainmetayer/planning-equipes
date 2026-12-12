@@ -49,9 +49,10 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
      pas : l'application le remplace par un pseudonyme avant d'envoyer le problème
      au worker, puis recompte le plan avec les vrais ; une règle qui le lit
      rendrait deux scores et ferait échouer le calcul.
-   - **Le statut mineur révèle quelque chose.** `minorOnSeatDay` (la personne est
-     mineure le jour du poste ; pour la forme « une personne », le jour de son
-     premier poste) est gardé parce que le régime mineur/majeur est légal et qu'une
+   - **Le statut mineur révèle quelque chose.** `minor` (pour la forme « un poste », la
+     personne est mineure le jour du poste ; pour la forme « une personne », elle
+     l'est un jour au moins de l'événement, quels que soient les postes qu'elle tient,
+     de sorte que la valeur ne bouge pas avec la recherche) est gardé parce que le régime mineur/majeur est légal et qu'une
      règle peut en dépendre. Croisé avec la date du poste, il dit le jour des 18 ans
      de qui les fête pendant l'événement. Le worker n'apprend rien de plus : la
      date de naissance qu'on lui envoie est une date de substitution de la même
@@ -72,12 +73,16 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
    anglais, activée par défaut, niveau réglable ou non. Deux règles de même nom,
    entre deux lots ou entre un lot et le catalogue, arrêtent le démarrage avec un
    message qui nomme la règle et les lots. **Une règle de lot ne se range pas dans
-   une catégorie légale ou protégée** du catalogue (il n'existe pas de liste
+   une catégorie légale ou protégée** du catalogue (comparée sans accents ni casse, ou
+   commençant par « légal » ou « sécurité ») (il n'existe pas de liste
    fermée de catégories, les autres sont libres) : elle serait présentée, et
    confirmée avant d'être éteinte, comme une règle de droit.
-   **Une règle qui lève, ou rend moins que 0 ou plus de `MAX_PENALTY` (10 000, de
-   l'ordre du forfait que le moteur direct tient déjà), est une erreur qui nomme la
-   règle et son lot** : les deux moteurs refusent pareil. Un lot n'est pas appelé
+   **Une règle qui lève, ou rend moins que 0 ou plus de `MAX_PENALTY` (100 : au
+   poids maximal de 500, 100 points sur 5 000 postes font 2,5e8, la moitié de ce que
+   le moteur direct sait ordonner en points souples), est une erreur qui nomme la
+   règle et son lot** : les deux moteurs refusent pareil un appel isolé. Leur somme,
+   elle, est bornée par le moteur direct seul (le refus « le score sort de ce que le
+   moteur sait ordonner » nomme alors les lots chargés), là où Timefold l'accepte. Un lot n'est pas appelé
    que sur des couples éligibles — le moteur direct remplit sa table sur tous les
    couples (poste, animateur), là où Timefold ne voit que les postes pourvus — et
    ne lit pas le catalogue à son chargement, qui n'existe pas encore.
@@ -117,18 +122,22 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
 - Le moteur direct recalcule en entier le terme d'une personne que touche un
   coup. Mesuré (`HandSearchThroughputTest`, `-Dthroughput.scenario=` sur
   `gamme-18`, 14 jours et 132 animateurs, descente semée d'un million de coups) :
-  347 900 coups/s sans lot, 111 200 avec une règle sur les postes d'une personne
-  active, soit 3,1 fois plus lent, dont près des trois quarts à reconstruire et
-  trier les vues. Depuis, les vues des postes sont construites une fois (elles ne
-  dépendent pas de l'occupant) et triées par un rang calculé une fois : reste, à
-  chaque coup, le tri des postes de la personne et la fonction de la règle, rappelée
-  en entier. Pas remesuré depuis. Une règle sur un seul poste laisse le débit
+  341 800 coups/s sans lot ; avec une règle sur les postes d'une personne active,
+  113 700 coups/s avant que les vues des postes soient construites une fois (3,0
+  fois plus lent), 191 400 après (1,78 fois) : elles ne dépendent pas de
+  l'occupant, et un rang calculé une fois les trie. Reste, à chaque coup, le tri des
+  postes de la personne et la fonction de la règle, rappelée en entier. La règle
+  `eviterJourneeIsolee` du lot d'exemple, active : 192 300 coups/s. Une règle sur
+  un seul poste laisse le débit
   presque inchangé, mais la construction du problème est 2,5 à 4,6 fois plus longue
   (la fonction est évaluée pour chaque couple poste-animateur).
 - Le texte anglais est exigé et conservé, mais l'API et la page ne servent encore
   que le français, comme pour les règles livrées.
 - Pas d'option par règle, pas de versionnage du contrat, pas de chargement à
   chaud : un lot est une dépendance de la classpath, une instance à la fois.
+- Un lot retiré alors que la base garde un réglage de ses règles : l'application
+  démarre, et le dit dans le journal (les noms réglés en base que le catalogue ne
+  connaît pas), sans refuser.
 - Un lot retiré n'est pas toléré à l'import : `ScenarioDomainMapper` refuse un nom
   de règle absent du catalogue, donc une édition qui a réglé une règle de lot
   (activée, pondérée, niveau choisi), exportée puis réimportée sans le jar, est
