@@ -69,7 +69,8 @@ public class OwnerDatabase implements FlywayConfigurationCustomizer {
         if (username == null || username.isBlank()) {
             throw new IllegalStateException("DB_OWNER_USER n'est pas renseigné : depuis la 7.0, les migrations et la"
                     + " sauvegarde passent par le compte propriétaire de la base, distinct du compte de l'application"
-                    + " (DB_USER). Renseignez DB_OWNER_USER et DB_OWNER_PASSWORD avec le compte propriétaire.");
+                    + " (DB_USER). Renseignez DB_OWNER_USER et DB_OWNER_PASSWORD avec le compte propriétaire"
+                    + " (voir « Retrouver une variable d'environnement » dans la documentation d'installation).");
         }
         DefaultSecrets.checkOwnerPassword(password, demoInstance);
     }

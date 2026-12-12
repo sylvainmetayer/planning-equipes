@@ -10,7 +10,8 @@ class OwnerDatabaseTest {
     @Test
     void refusesAProductionBootWithoutTheOwnerAccount() {
         assertThatThrownBy(() -> OwnerDatabase.checkOwner(null, "s3cret-Xy", false))
-                .hasMessageContaining("DB_OWNER_USER");
+                .hasMessageContaining("DB_OWNER_USER")
+                .hasMessageContaining("documentation d'installation");
         assertThatThrownBy(() -> OwnerDatabase.checkOwner(" ", "s3cret-Xy", false))
                 .hasMessageContaining("DB_OWNER_USER");
     }
