@@ -1,4 +1,4 @@
-# 0152 — Une règle sur mesure s'écrit une fois, sur un seul poste
+# 0152 — Une règle sur mesure s'écrit une fois, sur un poste ou sur ceux d'une personne
 
 - **Statut** : proposé (preuve de mécanique, rien n'est livré dans le build par défaut)
 - **Date** : décembre 2026
@@ -24,16 +24,25 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
    : elle fonctionne dans l'application et dans le worker, qui n'a pas de
    conteneur CDI, et ne demande ni bean ni configuration. Le build par défaut
    n'en charge aucun.
-2. **Une forme de règle, la plus simple : sur un seul poste** (`SingleSeatRule`).
+2. **Deux formes de règle.** La plus simple, **sur un seul poste** (`SingleSeatRule`).
    La règle ne regarde qu'un poste et la personne qui le tient, et rend une
    pénalité entière positive ou nulle : une fonction pure de deux vues en
    lecture seule. Ces vues ne portent ni nom, ni prénom, ni date de naissance
-   (identifiants, typologies, compétences, « mineur ce jour-là »).
+   (identifiants, typologies, compétences, « mineur ce jour-là »). La seconde,
+   **sur les postes d'une personne** (`PersonWeekRule`) : tous les postes qu'une
+   même personne tient, en vues `SeatView` triées (date, début, fin, identifiant),
+   et son seul identifiant ; une pénalité entière positive ou nulle. Elle n'est
+   appelée que pour une personne tenant au moins un poste, et comptée seulement
+   si l'un d'eux n'est pas passé (« compté, non reproché »). Les deux formes
+   sont des variantes d'une interface commune `BatchRule` qui porte les
+   métadonnées : on n'en ajoute pas une troisième sans que les deux moteurs la
+   lisent (un test le vérifie).
 3. **Écrite une seule fois, évaluée par les deux moteurs.** Côté Timefold, chaque
    règle de lot devient un constraint stream généré (les postes pourvus et non
-   passés, la pénalité de la fonction). Côté moteur direct, c'est un terme de la
-   table statique, calculé une fois par couple (poste, animateur) ; les règles de
-   lot prennent les indices qui suivent les constantes de l'énumération fermée
+   passés, la pénalité de la fonction). Côté moteur direct, la règle sur un poste est un terme de la
+   table statique, calculé une fois par couple (poste, animateur) ; la règle sur
+   les postes d'une personne est lue avec le coût de cette personne, recalculé en
+   entier chaque fois qu'un coup la touche ; les règles de lot prennent les indices qui suivent les constantes de l'énumération fermée
    `Rule`. Les deux appellent la même fonction, et le test différentiel tient les
    scores égaux, règle par règle.
 4. **Les métadonnées sont complètes ou le démarrage échoue** : nom en camelCase,
@@ -60,14 +69,24 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
 
 ## Conséquences et limites
 
-- Seule la règle sur un seul poste existe. Les règles sur la journée d'une
-  personne ou sur une équipe à un moment demandent un autre état incrémental dans
-  le moteur direct ; elles viendront avec un besoin réel, dans une forme qui n'est
-  pas décidée ici.
+- Deux formes seulement. Une règle sur une équipe à un moment (un poste, les
+  autres du même créneau) demande un autre état incrémental dans le moteur direct
+  et n'est pas décidée ici.
+- Le moteur direct recalcule en entier le terme d'une personne que touche un
+  coup : le coût d'une lecture croît avec les postes qu'elle tient, pas avec ce que
+  le coup a changé. Raccourci assumé pour un essai, payé seulement quand une règle
+  de cette forme est active ; à mesurer sur une grande édition avant tout usage.
 - La fonction est évaluée pour chaque couple (poste, animateur) à la construction
   du problème, sur des vues construites à chaque appel : un coût à mesurer, qui
   n'existe que lorsqu'un lot est présent.
 - Le texte anglais est exigé et conservé, mais l'API et la page ne servent encore
   que le français, comme pour les règles livrées.
-- Ni module Maven, ni artefact publié, ni versionnage du contrat, ni chargement à
+- Pas d'option par règle, pas de versionnage du contrat, pas de chargement à
   chaud : un lot est une dépendance de la classpath, une instance à la fois.
+- Le lot d'exemple (`exemples/lot-de-regles/`, règle « journée isolée », éteinte
+  par défaut) est un projet Maven autonome, hors du module de l'application : son
+  jar n'entre ni dans le build par défaut ni dans l'image publiée. Le
+  `ServiceLoader` voit un jar qui est dans la classpath de l'application ; le
+  lanceur rapide de Quarkus fixe la sienne au build, donc déposer un jar à côté ne
+  suffit pas pour l'application (le worker, qui lit `/app/lib/main/*`, le verrait),
+  et deux moteurs ne doivent pas charger des lots différents.

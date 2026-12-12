@@ -36,8 +36,24 @@ class BatchRuleLoadingTest {
         assertThat(ConstraintCatalog.definitions()).contains(definition);
         assertThat(ConstraintCatalog.NOMS_DURS).doesNotContain(definition.name());
         assertThat(ConstraintCatalog.batchRules())
-                .extracting(SingleSeatRule::name)
-                .contains("eviterDebutantLeDimanche");
+                .extracting(BatchRule::name)
+                .contains("eviterDebutantLeDimanche", "eviterSemaineDispersee");
+    }
+
+    @Test
+    void aRuleOnTheSeatsOfAPersonReachesTheCatalogueAndReadsSortedViews() {
+        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        ConstraintCatalog.ConstraintDefinition definition = ConstraintCatalog.PAR_NOM.get("eviterSemaineDispersee");
+        PersonWeekRule rule = new ExampleWeekBatch().personWeekRules().get(0);
+        LocalDate day = LocalDate.of(2026, 7, 6);
+
+        assertThat(definition).isNotNull();
+        assertThat(definition.levers()).containsExactly(ConstraintCatalog.Lever.RULE);
+        assertThat(rule.penalty("a1", List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2)))))
+                .isZero();
+        assertThat(rule.penalty(
+                        "a1", List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2)), seat(day.plusDays(3)))))
+                .isEqualTo(1);
     }
 
     @Test

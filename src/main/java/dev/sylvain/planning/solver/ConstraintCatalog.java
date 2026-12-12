@@ -2,8 +2,8 @@ package dev.sylvain.planning.solver;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import dev.sylvain.planning.domain.ConstraintToggle;
+import dev.sylvain.planning.solver.batch.BatchRule;
 import dev.sylvain.planning.solver.batch.RuleBatches;
-import dev.sylvain.planning.solver.batch.SingleSeatRule;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -846,7 +846,7 @@ public final class ConstraintCatalog {
      * — the application's startup reads it — with a message naming the rule
      * and the batches.
      */
-    private static final List<SingleSeatRule> BATCH_RULES =
+    private static final List<BatchRule> BATCH_RULES =
             RuleBatches.load(BUILT_IN.stream().map(ConstraintDefinition::name).collect(Collectors.toUnmodifiableSet()));
 
     /**
@@ -868,7 +868,7 @@ public final class ConstraintCatalog {
      */
     public static final Set<String> DESACTIVEES_PAR_DEFAUT = Stream.concat(
                     Stream.of(MINEUR_ENCADREMENT, AMPLITUDE_JOURNALIERE_MAX),
-                    BATCH_RULES.stream().filter(rule -> !rule.activeByDefault()).map(SingleSeatRule::name))
+                    BATCH_RULES.stream().filter(rule -> !rule.activeByDefault()).map(BatchRule::name))
             .collect(Collectors.toUnmodifiableSet());
 
     private static final List<ConstraintDefinition> DEFINITIONS = Stream.concat(
@@ -883,7 +883,7 @@ public final class ConstraintCatalog {
             .toList();
 
     /** The rules of the batches, in the order their constraints and the engine's terms are numbered. */
-    public static List<SingleSeatRule> batchRules() {
+    public static List<BatchRule> batchRules() {
         return BATCH_RULES;
     }
 

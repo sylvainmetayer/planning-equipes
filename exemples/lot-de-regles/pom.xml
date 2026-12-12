@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- A rule batch (ADR 0152) built apart from the application: its own
+         jar, which the published image does not contain. Not a module of the
+         root pom — the root keeps its src/ and builds without this folder —
+         so it is built on its own:
+
+           ./mvnw install -DskipTests          (root: puts the application's jar in ~/.m2)
+           ./mvnw -f exemples/lot-de-regles/pom.xml package
+
+         Its rules ship switched off. -->
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>dev.sylvain</groupId>
+    <artifactId>planning-equipes-lot-exemple</artifactId>
+    <version>1.0.0</version>
+
+    <properties>
+        <app.version>999-SNAPSHOT</app.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- The versions of the root pom, for the test libraries only. -->
+        <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+        <surefire-plugin.version>3.6.1</surefire-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-bom</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- The SPI (solver.batch) and the domain it reads live in the application's jar,
+             which a batch never carries: the application provides them at run time. -->
+        <dependency>
+            <groupId>dev.sylvain</groupId>
+            <artifactId>planning-equipes</artifactId>
+            <version>${app.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -5,12 +5,19 @@ import static dev.sylvain.planning.solver.handsearch.FlatProblem.MEDIUM;
 
 import dev.sylvain.planning.domain.PlafondsLegauxMajeurs;
 import dev.sylvain.planning.domain.PlafondsLegauxMineurs;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
+import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonWeekRule;
+import dev.sylvain.planning.solver.batch.RuleBatches;
 import dev.sylvain.planning.solver.handsearch.FlatProblem.PairTerm;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The score of a plan, kept up to date move by move (ADR 0087): the same rules
@@ -225,11 +232,16 @@ final class IncrementalScore {
     }
 
     private long cost(Rule rule, int n) {
+        return cost(rule.ordinal(), n);
+    }
+
+    /** The same, for a rule by its index: {@link Rule#COUNT} and up are the batch rules. */
+    private long cost(int rule, int n) {
         if (explain) {
-            acc[rule.ordinal()] += n;
+            acc[rule] += n;
         }
-        hardOut += n * hardUnit[rule.ordinal()];
-        return n * unit[rule.ordinal()];
+        hardOut += n * hardUnit[rule];
+        return n * unit[rule];
     }
 
     /**
@@ -1097,7 +1109,48 @@ final class IncrementalScore {
         for (int w = firstWeek; w <= lastWeek; w++) {
             cost += week(w);
         }
-        return cost;
+        return cost + personWeekTerms(a);
+    }
+
+    /**
+     * The rules of the batches that read every seat one animateur holds (ADR
+     * 0152): the function is written once and the constraint streams call the
+     * same one, on the same sorted views.
+     *
+     * <p>shortcut: the term of an animateur is recomputed whole whenever a move
+     * touches them, building a view of each of their seats — the cost of a read
+     * grows with the seats they hold, not with what the move changed, and it is
+     * paid only when such a rule is switched on; keep per-person state the rule
+     * can update, or measure first on a large edition, when a batch is used in
+     * production.</p>
+     */
+    private long personWeekTerms(int a) {
+        List<BatchRule> rules = ConstraintCatalog.batchRules();
+        long c = 0;
+        List<PosteAffectation> held = null;
+        for (int i = 0; i < rules.size(); i++) {
+            if (!(rules.get(i) instanceof PersonWeekRule rule)
+                    || (hardUnit[Rule.COUNT + i] == 0 && unit[Rule.COUNT + i] == 0)) {
+                continue;
+            }
+            if (held == null) {
+                held = new ArrayList<>();
+                boolean ahead = false;
+                for (int x = 0; x < countOf[a]; x++) {
+                    int s = seatsOf[a][x];
+                    held.add(flat.postes.get(s));
+                    ahead |= !flat.sPast[s];
+                }
+                if (!ahead) {
+                    return 0; // a week whose every seat is past is history: counted, never reproached
+                }
+            }
+            int n = RuleBatches.penalty(rule, held, flat.animateurs.get(a));
+            if (n > 0) {
+                c += cost(Rule.COUNT + i, n);
+            }
+        }
+        return c;
     }
 
     /** The rules read over all the seats of animateur a: the run of days, the spread of game categories, their ceilings. */

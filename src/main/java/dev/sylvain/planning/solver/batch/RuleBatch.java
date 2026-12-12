@@ -18,4 +18,9 @@ public interface RuleBatch {
 
     /** The rules of the batch. Each is written once and scored by both engines. */
     List<SingleSeatRule> rules();
+
+    /** The rules reading every seat one person holds; none by default. */
+    default List<PersonWeekRule> personWeekRules() {
+        return List.of();
+    }
 }

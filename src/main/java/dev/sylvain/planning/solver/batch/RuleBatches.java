@@ -8,6 +8,7 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Discovers, validates and evaluates the rules of the {@link RuleBatch}es on
@@ -33,7 +35,7 @@ public final class RuleBatches {
      * @param reserved the names the catalogue already carries
      * @throws IllegalStateException on a rule with incomplete metadata or a name already taken
      */
-    public static List<SingleSeatRule> load(Set<String> reserved) {
+    public static List<BatchRule> load(Set<String> reserved) {
         List<RuleBatch> batches = new ArrayList<>();
         try {
             ServiceLoader.load(RuleBatch.class, RuleBatch.class.getClassLoader())
@@ -45,17 +47,19 @@ public final class RuleBatches {
     }
 
     /** The checks of {@link #load}, on batches already in hand. */
-    public static List<SingleSeatRule> validate(List<RuleBatch> batches, Set<String> reserved) {
+    public static List<BatchRule> validate(List<RuleBatch> batches, Set<String> reserved) {
         Map<String, String> owner = new HashMap<>();
         reserved.forEach(name -> owner.put(name, "the catalogue"));
-        List<SingleSeatRule> rules = new ArrayList<>();
+        List<BatchRule> rules = new ArrayList<>();
         for (RuleBatch batch : batches) {
             String batchName = requireText(batch.name(), "a batch", "name");
-            List<SingleSeatRule> batchRules = batch.rules();
-            if (batchRules == null) {
+            List<SingleSeatRule> singles = batch.rules();
+            List<PersonWeekRule> weeks = batch.personWeekRules();
+            if (singles == null || weeks == null) {
                 throw new IllegalStateException("Rule batch '" + batchName + "' has no rule list");
             }
-            for (SingleSeatRule rule : batchRules) {
+            for (BatchRule rule :
+                    Stream.concat(singles.stream(), weeks.stream()).toList()) {
                 String name = checkMetadata(batchName, rule);
                 String previous = owner.put(name, "batch '" + batchName + "'");
                 if (previous != null) {
@@ -68,7 +72,7 @@ public final class RuleBatches {
         return List.copyOf(rules);
     }
 
-    private static String checkMetadata(String batch, SingleSeatRule rule) {
+    private static String checkMetadata(String batch, BatchRule rule) {
         String name = requireText(rule.name(), "a rule of batch '" + batch + "'", "name");
         String where = "rule '" + name + "' of batch '" + batch + "'";
         if (!CAMEL_CASE.matcher(name).matches()) {
@@ -104,6 +108,26 @@ public final class RuleBatches {
      */
     public static int penalty(SingleSeatRule rule, PosteAffectation poste, Animateur animateur) {
         int n = rule.penalty(seat(poste), person(animateur, poste.getCreneau().getDate()));
+        if (n < 0) {
+            throw new IllegalStateException("Rule '" + rule.name() + "' returned a negative penalty (" + n + ")");
+        }
+        return n;
+    }
+
+    /**
+     * What {@code rule} charges for the seats {@code animateur} holds: the one
+     * call both engines make. The views are sorted, so that the order the
+     * caller found the seats in cannot change the answer.
+     */
+    public static int penalty(PersonWeekRule rule, List<PosteAffectation> postes, Animateur animateur) {
+        List<SeatView> seats = postes.stream()
+                .map(RuleBatches::seat)
+                .sorted(Comparator.comparing(SeatView::date)
+                        .thenComparing(SeatView::start)
+                        .thenComparing(SeatView::end)
+                        .thenComparing(SeatView::seatId))
+                .toList();
+        int n = rule.penalty(animateur.getId(), seats);
         if (n < 0) {
             throw new IllegalStateException("Rule '" + rule.name() + "' returned a negative penalty (" + n + ")");
         }
