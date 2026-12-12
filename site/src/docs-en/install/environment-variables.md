@@ -160,6 +160,7 @@ compose file, in the following cases, each detailed on its line further down:
 | `SOLVER_WORKER_PORT` | `8443` | Worker mode: listening port |
 | `SOLVER_WORKER_TLS_KEYSTORE` | (none) | Worker mode: PKCS#12 file of the TLS certificate. Without it, the worker listens in HTTP on the loopback only; with it, in HTTPS on all interfaces |
 | `SOLVER_WORKER_TLS_KEYSTORE_PASSWORD` | *(empty)* | Worker mode: password of this file |
+| `RULE_BATCHES_DIR` | *(empty)* | *Experimental.* Folder of jars carrying custom rule batches, in addition to those of the classpath; empty: no batch, nothing changes. Read straight from the environment, the same way by the application and by the worker, which must mount the same jars: a worker that loads others refuses the solve and names the difference. Unreadable folder, no jar, or a jar without a batch: startup refused |
 | `JDK_JAVA_OPTIONS` | `-XX:MaxRAMPercentage=75 -XX:+UseParallelGC` (set by the image) | JVM options; redefining them replaces the image's value entirely ([memory](calcul-du-planning.md#la-mémoire-de-lapplication)) |
 
 ## E-mails

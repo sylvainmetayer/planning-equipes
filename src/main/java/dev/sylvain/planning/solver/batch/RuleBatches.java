@@ -7,6 +7,11 @@ import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
+import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,6 +23,7 @@ import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.function.IntSupplier;
+import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -32,17 +38,39 @@ public final class RuleBatches {
     private RuleBatches() {}
 
     /**
+     * The environment variable naming a folder of jars, each carrying batches
+     * (experimental). Read from the environment itself, never from the
+     * configuration: the application and the worker, which has no CDI
+     * container, read it the same way, and must load the same jars.
+     */
+    public static final String DIRECTORY_VARIABLE = "RULE_BATCHES_DIR";
+
+    /**
      * Every rule of every batch found by the {@link ServiceLoader}, in the
-     * order found.
+     * order found: those of the classpath, then those of the jars in the folder
+     * {@value #DIRECTORY_VARIABLE} names, when it is set.
      *
      * @param reserved the names the catalogue already carries
-     * @throws IllegalStateException on a rule with incomplete metadata or a name already taken
+     * @throws IllegalStateException on a rule with incomplete metadata or a name already taken,
+     *     on a folder that cannot be read or holds no jar, and on a jar that carries no batch
      */
     public static List<BatchRule> load(Set<String> reserved) {
+        Found found = find(reserved, System.getenv(DIRECTORY_VARIABLE));
+        batchOf = found.owners();
+        fingerprint = found.fingerprint();
+        return found.rules();
+    }
+
+    /** What a search for batches found: the rules, the batch of each, and the sorted {@code batch/rule} entries. */
+    record Found(List<BatchRule> rules, Map<String, String> owners, List<String> fingerprint) {}
+
+    /** {@link #load(Set)} with the folder given instead of read, and nothing recorded; blank or {@code null}: the classpath alone. */
+    static Found find(Set<String> reserved, String directory) {
+        ClassLoader contract = RuleBatch.class.getClassLoader();
+        ClassLoader loader = directory == null || directory.isBlank() ? contract : jarsOf(Path.of(directory), contract);
         List<RuleBatch> batches = new ArrayList<>();
         try {
-            ServiceLoader.load(RuleBatch.class, RuleBatch.class.getClassLoader())
-                    .forEach(batches::add);
+            ServiceLoader.load(RuleBatch.class, loader).forEach(batches::add);
         } catch (ServiceConfigurationError e) {
             throw new IllegalStateException("A rule batch could not be loaded: " + e.getMessage(), e);
         }
@@ -56,9 +84,42 @@ public final class RuleBatches {
                         loaded.add(batch.name() + "/" + rule.name());
                     });
         }
-        batchOf = Map.copyOf(owners);
-        fingerprint = loaded.stream().sorted().toList();
-        return rules;
+        return new Found(rules, Map.copyOf(owners), loaded.stream().sorted().toList());
+    }
+
+    /**
+     * A loader over every jar of {@code directory}, whose parent sees the
+     * contract: a batch reads the views and the catalogue's levels through it.
+     * Never closed — it lives as long as the process, like the classpath.
+     */
+    @SuppressWarnings("java:S2095")
+    private static ClassLoader jarsOf(Path directory, ClassLoader parent) {
+        String where = DIRECTORY_VARIABLE + "=" + directory;
+        List<Path> jars;
+        try (Stream<Path> files = Files.list(directory)) {
+            jars = files.filter(f -> f.getFileName().toString().endsWith(".jar"))
+                    .sorted()
+                    .toList();
+        } catch (IOException | RuntimeException e) {
+            throw new IllegalStateException(where + " is not a readable folder: " + e, e);
+        }
+        if (jars.isEmpty()) {
+            throw new IllegalStateException(where + " holds no .jar");
+        }
+        URL[] urls = new URL[jars.size()];
+        for (int i = 0; i < urls.length; i++) {
+            Path jar = jars.get(i);
+            try (JarFile file = new JarFile(jar.toFile())) {
+                if (file.getEntry("META-INF/services/" + RuleBatch.class.getName()) == null) {
+                    throw new IllegalStateException(where + ": " + jar.getFileName()
+                            + " carries no rule batch (no META-INF/services/" + RuleBatch.class.getName() + ")");
+                }
+                urls[i] = jar.toUri().toURL();
+            } catch (IOException e) {
+                throw new IllegalStateException(where + ": " + jar.getFileName() + " cannot be read: " + e, e);
+            }
+        }
+        return new URLClassLoader(urls, parent);
     }
 
     /**

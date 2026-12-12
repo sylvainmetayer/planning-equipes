@@ -22,6 +22,8 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.VerrouillagePlanning;
+import dev.sylvain.planning.solver.ConstraintCatalog;
+import dev.sylvain.planning.solver.batch.RuleBatches;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -108,7 +110,7 @@ public final class SolveExchange {
     }
 
     /** What travels: the problem, and its weights beside it — Timefold's own type is not a bean. */
-    record Envelope(int format, PlanningEvenement problem, Map<String, String> weights) {}
+    record Envelope(int format, PlanningEvenement problem, Map<String, String> weights, List<String> batches) {}
 
     /**
      * A problem ready to leave, and the way back from its pseudonyms. A class
@@ -181,6 +183,7 @@ public final class SolveExchange {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        checkBatches(envelope.batches());
         PlanningEvenement problem = envelope.problem();
         reattach(problem);
         Map<String, HardMediumSoftScore> weights = new HashMap<>();
@@ -190,6 +193,30 @@ public final class SolveExchange {
         problem.setPonderationsContraintes(
                 weights.isEmpty() ? ConstraintWeightOverrides.none() : ConstraintWeightOverrides.of(weights));
         return problem;
+    }
+
+    /** The batch rules this side loads, as {@code batch/rule} entries: what a problem says it was prepared with. */
+    private static List<String> loadedBatches() {
+        ConstraintCatalog.batchRules(); // the catalogue loads them once; the fingerprint is only set after
+        return RuleBatches.fingerprint();
+    }
+
+    /**
+     * Both sides score with the same rules or the plan comes back with a score
+     * the application refuses: say so at once, naming what differs. A payload
+     * that names no batch (sent before the field existed) is one with none.
+     */
+    private static void checkBatches(List<String> sent) {
+        List<String> mine = loadedBatches();
+        List<String> theirs = sent == null ? List.of() : sent;
+        if (mine.equals(theirs)) {
+            return;
+        }
+        List<String> onlySent = theirs.stream().filter(e -> !mine.contains(e)).toList();
+        List<String> onlyHere = mine.stream().filter(e -> !theirs.contains(e)).toList();
+        throw new Refused("The problem was prepared with other rule batches than this side loads ("
+                + RuleBatches.DIRECTORY_VARIABLE + "): only on the sending side " + onlySent + ", only here "
+                + onlyHere + ". Both sides must load the same jars.");
     }
 
     /**
@@ -300,7 +327,7 @@ public final class SolveExchange {
             }
         }
         try {
-            return mapper.writeValueAsBytes(new Envelope(FORMAT, problem, weights));
+            return mapper.writeValueAsBytes(new Envelope(FORMAT, problem, weights, loadedBatches()));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -282,6 +282,30 @@ class SolveExchangeTest {
     }
 
     @Test
+    void aPayloadPreparedWithOtherRuleBatchesIsRefusedNamingTheDifference() throws IOException {
+        String json = new String(
+                new GZIPInputStream(new ByteArrayInputStream(exchange.write(prepared))).readAllBytes(),
+                StandardCharsets.UTF_8);
+        assertThat(json).contains("\"batches\":[]");
+
+        assertThatThrownBy(() -> exchange.read(gzip(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle\"]"))))
+                .isInstanceOf(SolveExchange.Refused.class)
+                .hasMessageContaining("RULE_BATCHES_DIR")
+                .hasMessageContaining("only on the sending side [lot/regle]")
+                .hasMessageContaining("only here []");
+        // A payload that names none (written before the field existed) is one with no batch: this side loads none.
+        assertThat(exchange.read(gzip(json.replace(",\"batches\":[]", "")))).isNotNull();
+    }
+
+    private static byte[] gzip(String text) throws IOException {
+        ByteArrayOutputStream zipped = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzip = new GZIPOutputStream(zipped)) {
+            gzip.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+        return zipped.toByteArray();
+    }
+
+    @Test
     void aTimeslotWithoutAnIdCannotTravel() {
         PosteAffectation seat = prepared.getPostes().get(0);
         Long id = seat.getCreneau().getId();

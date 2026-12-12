@@ -156,6 +156,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
 | `SOLVER_WORKER_PORT` | `8443` | Mode worker : port d'écoute |
 | `SOLVER_WORKER_TLS_KEYSTORE` | (aucun) | Mode worker : fichier PKCS#12 du certificat TLS. Sans lui, le worker écoute en HTTP sur la seule boucle locale ; avec lui, en HTTPS sur toutes les interfaces |
 | `SOLVER_WORKER_TLS_KEYSTORE_PASSWORD` | *(vide)* | Mode worker : mot de passe de ce fichier |
+| `RULE_BATCHES_DIR` | *(vide)* | *Expérimental.* Dossier de jars qui portent des lots de règles sur mesure, en plus de ceux de la classpath ; vide : aucun lot, rien ne change. Lue directement de l'environnement, de la même façon par l'application et par le worker, qui doivent monter les mêmes jars : un worker qui en charge d'autres refuse le calcul en nommant la différence. Dossier illisible, sans jar, ou jar sans lot : démarrage refusé |
 | `JDK_JAVA_OPTIONS` | `-XX:MaxRAMPercentage=75 -XX:+UseParallelGC` (posé par l'image) | Options de la JVM ; les redéfinir remplace la valeur de l'image en entier ([la mémoire](calcul-du-planning.md#la-mémoire-de-lapplication)) |
 
 ## Courriels
