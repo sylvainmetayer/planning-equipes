@@ -106,20 +106,17 @@ class PlanningServiceScenarioFromTextTest {
     }
 
     /**
-     * A name absent from the catalogue is refused rather than ignored: it is
-     * either a typo or a file written against another version of the
-     * catalogue, and dropping it silently would leave the operator convinced a
-     * rule was switched off when it never was.
+     * A name absent from the catalogue — the rule of a batch whose jar is not
+     * loaded (ADR 0152) — is left out rather than refused, so the file still
+     * reads; the import and the check say so in a warning.
      */
     @Test
-    void refuseUneContrainteInconnueDansLaSectionContraintes() {
+    void anUnknownRuleInTheConstraintsSectionIsLeftOut() {
         PlanningService service = service();
         String yaml = scenarioYamlText("scenario-contraintes.yaml")
                 .replace("eviterRoulementStandsPremium", "reglePasDansLeCatalogue");
 
-        assertThatThrownBy(() -> service.buildFromScenarioText(yaml))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("reglePasDansLeCatalogue");
+        assertThat(service.buildFromScenarioText(yaml)).isNotNull();
     }
 
     /** A rule retired in 4.0 (ADR 0109) was dropped on reading through the 4.x; since 5.0 it is an unknown rule. */
