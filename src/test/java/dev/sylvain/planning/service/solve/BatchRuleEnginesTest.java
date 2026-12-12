@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.solve;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import dev.sylvain.planning.domain.Animateur;
@@ -9,7 +10,12 @@ import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.diagnostic.ConstraintContribution;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.batch.BatchExecution;
+import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonWeekRule;
+import dev.sylvain.planning.solver.batch.RuleBatches;
+import dev.sylvain.planning.solver.batch.SingleSeatRule;
 import dev.sylvain.planning.solver.handsearch.HandSearch;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.concurrent.ConcurrentSkipListSet;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -142,8 +149,21 @@ class BatchRuleEnginesTest {
     @Test
     void aRuleOfABatchMatchesOnlyWhereItChargesAndKeepsTheFactsOfItsSeatsAndPeople() {
         BatchExecution.requireBatch();
-        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(1));
-        HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(11));
+        long chargedSeats = 0;
+        peopleAtZero = 0;
+        for (String scenario : SCENARIOS) {
+            chargedSeats += matchesAreTheTuplesThatCharge(scenario);
+        }
+        assertThat(chargedSeats).as("the seat rule charged somewhere").isPositive();
+        assertThat(peopleAtZero).as("somebody held seats and was not charged").isPositive();
+    }
+
+    private long peopleAtZero;
+
+    /** Checks one plan; answers how many seats the seat rule charged. */
+    private long matchesAreTheTuplesThatCharge(String scenario) {
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+        HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(scenario.hashCode()));
 
         ConstraintContribution sunday =
                 loaded.configuration().diagnosticService().analyze(loaded.problem()).contributions().stream()
@@ -156,12 +176,55 @@ class BatchRuleEnginesTest {
                         .findFirst()
                         .orElseThrow();
 
-        assertThat(week.matchCount()).isPositive();
-        assertThat(week.matches()).allSatisfy(match -> assertThat(match.facts()).anyMatch(Animateur.class::isInstance));
+        // One match per tuple that charges, never one per person or seat the rule looked at.
+        List<PosteAffectation> held = loaded.problem().getPostes().stream()
+                .filter(poste -> poste.getAnimateur() != null)
+                .toList();
+        long charged = held.stream()
+                .filter(poste ->
+                        RuleBatches.penalty((SingleSeatRule) rule(RULES.get(0)), poste, poste.getAnimateur()) > 0)
+                .count();
+        // The dates of the event: those of every seat, held or not.
+        List<LocalDate> days = loaded.problem().getPostes().stream()
+                .map(poste -> poste.getCreneau().getDate())
+                .distinct()
+                .sorted()
+                .toList();
+        Map<Animateur, List<PosteAffectation>> byPerson =
+                held.stream().collect(Collectors.groupingBy(PosteAffectation::getAnimateur));
+        long chargedPeople = byPerson.entrySet().stream()
+                .filter(e ->
+                        RuleBatches.penalty((PersonWeekRule) rule(RULES.get(1)), e.getValue(), e.getKey(), days) > 0)
+                .count();
+        assertThat(sunday.matchCount()).as(scenario).isEqualTo(charged);
+        peopleAtZero += byPerson.size() - chargedPeople;
+        assertThat(week.matchCount()).as(scenario).isEqualTo(chargedPeople);
+        // The facts are the seat, or the person and their seats: no count, no dates of the event.
+        assertThat(week.matches())
+                .allSatisfy(match -> assertThat(match.facts()).hasSize(2).satisfies(facts -> {
+                    assertThat(facts.get(0)).isInstanceOf(Animateur.class);
+                    assertThat(facts.get(1)).isInstanceOf(List.class);
+                }));
         assertThat(sunday.matches())
-                .allSatisfy(match -> assertThat(match.facts()).anyMatch(PosteAffectation.class::isInstance));
-        // A rule that charges nothing leaves no match: the line of a violation is a real one.
-        assertThat(week.score().softScore() + week.score().mediumScore()).isNegative();
+                .allSatisfy(match -> assertThat(match.facts()).hasSize(1).allMatch(PosteAffectation.class::isInstance));
+        return charged;
+    }
+
+    private static BatchRule rule(String name) {
+        return ConstraintCatalog.batchRules().stream()
+                .filter(r -> r.name().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void aSeatWithoutAStandIsRefusedReadablyWhateverTheRulesOfTheBatches() {
+        BatchExecution.requireBatch();
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(0));
+        loaded.problem().getPostes().get(0).setStand(null);
+
+        assertThatThrownBy(() -> HandSearch.breakdown(loaded.problem()))
+                .hasMessageContaining("n'a pas de stand ou pas d'horaire complet");
     }
 
     @Test
