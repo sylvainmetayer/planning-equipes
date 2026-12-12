@@ -77,7 +77,7 @@ class RuleBatchesDirectoryTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("sample.FolderBatch")
                 .hasMessageContaining("b.jar")
-                .hasMessageContaining("already provided by a.jar");
+                .hasMessageContaining("déjà fourni par a.jar");
     }
 
     @Test
@@ -97,7 +97,7 @@ class RuleBatchesDirectoryTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining(ExampleSundayBatch.class.getName())
                 .hasMessageContaining("shadowed.jar")
-                .hasMessageContaining("already provided by the application's classpath");
+                .hasMessageContaining("déjà fourni par la classpath de l'application");
     }
 
     @Test
@@ -135,7 +135,7 @@ class RuleBatchesDirectoryTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("RULE_BATCHES_DIR")
                 .hasMessageContaining("not-a-batch.jar")
-                .hasMessageContaining("no rule batch");
+                .hasMessageContaining("ne porte aucun lot de règles");
     }
 
     @Test
@@ -143,8 +143,9 @@ class RuleBatchesDirectoryTest {
         assertThatThrownBy(() ->
                         RuleBatches.find(Set.of(), folder.resolve("absent").toString()))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("not a readable folder");
-        assertThatThrownBy(() -> RuleBatches.find(Set.of(), folder.toString())).hasMessageContaining("holds no .jar");
+                .hasMessageContaining("n'est pas un dossier lisible");
+        assertThatThrownBy(() -> RuleBatches.find(Set.of(), folder.toString()))
+                .hasMessageContaining("ne contient aucun .jar");
         Path notAJar = Files.writeString(folder.resolve("broken.jar"), "not a zip");
         assertThatThrownBy(() -> RuleBatches.find(Set.of(), folder.toString()))
                 .hasMessageContaining(notAJar.getFileName().toString());

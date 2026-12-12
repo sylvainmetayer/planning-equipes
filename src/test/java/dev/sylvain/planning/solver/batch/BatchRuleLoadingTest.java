@@ -112,7 +112,7 @@ class BatchRuleLoadingTest {
         assertThatThrownBy(() -> RuleBatches.validate(
                         List.of(batch("lot-un", rule("posteDoitEtrePourvu", "a", "b", "c"))), shipped))
                 .hasMessageContaining("posteDoitEtrePourvu")
-                .hasMessageContaining("the catalogue")
+                .hasMessageContaining("le catalogue")
                 .hasMessageContaining("lot-un");
     }
 
@@ -132,7 +132,7 @@ class BatchRuleLoadingTest {
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("uneRegle")
                     .hasMessageContaining("lot-un")
-                    .hasMessageContaining("protected category");
+                    .hasMessageContaining("catégorie protégée");
         }
     }
 

@@ -87,7 +87,7 @@ public final class RuleBatches {
         try {
             ServiceLoader.load(RuleBatch.class, loader).forEach(batches::add);
         } catch (ServiceConfigurationError e) {
-            throw new IllegalStateException("A rule batch could not be loaded: " + e.getMessage(), e);
+            throw new IllegalStateException("Un lot de règles n'a pas pu être chargé : " + e.getMessage(), e);
         }
         List<BatchRule> rules = validate(batches, reserved);
         Map<String, String> owners = new HashMap<>();
@@ -172,10 +172,10 @@ public final class RuleBatches {
                     .sorted()
                     .toList();
         } catch (IOException | RuntimeException e) {
-            throw new IllegalStateException(where + " is not a readable folder: " + e, e);
+            throw new IllegalStateException(where + " n'est pas un dossier lisible : " + e, e);
         }
         if (jars.isEmpty()) {
-            throw new IllegalStateException(where + " holds no .jar");
+            throw new IllegalStateException(where + " ne contient aucun .jar");
         }
         URL[] urls = new URL[jars.size()];
         Map<String, Path> providers = new HashMap<>();
@@ -185,8 +185,8 @@ public final class RuleBatches {
                 String service = "META-INF/services/" + RuleBatch.class.getName();
                 ZipEntry entry = file.getEntry(service);
                 if (entry == null) {
-                    throw new IllegalStateException(
-                            where + ": " + jar.getFileName() + " carries no rule batch (no " + service + ")");
+                    throw new IllegalStateException(where + " : " + jar.getFileName()
+                            + " ne porte aucun lot de règles (pas de " + service + ")");
                 }
                 // The ServiceLoader keeps the first provider of a class name and drops the others
                 // without a word: a batch of the folder shadowed by the classpath, or by an earlier jar.
@@ -195,14 +195,14 @@ public final class RuleBatches {
                         providersOf(file, entry).stream().distinct().toList()) {
                     Path other = providers.put(provider, jar);
                     if (other != null || isVisible(provider, parent)) {
-                        throw new IllegalStateException(where + ": " + provider + " in " + jar.getFileName()
-                                + " is already provided by "
-                                + (other != null ? other.getFileName() : "the application's classpath"));
+                        throw new IllegalStateException(where + " : " + provider + " de " + jar.getFileName()
+                                + " est déjà fourni par "
+                                + (other != null ? other.getFileName() : "la classpath de l'application"));
                     }
                 }
                 urls[i] = jar.toUri().toURL();
             } catch (IOException e) {
-                throw new IllegalStateException(where + ": " + jar.getFileName() + " cannot be read: " + e, e);
+                throw new IllegalStateException(where + " : " + jar.getFileName() + " est illisible : " + e, e);
             }
         }
         return new URLClassLoader(urls, parent);
@@ -221,22 +221,22 @@ public final class RuleBatches {
     /** The checks of {@link #load}, on batches already in hand. */
     public static List<BatchRule> validate(List<RuleBatch> batches, Set<String> reserved) {
         Map<String, String> owner = new HashMap<>();
-        reserved.forEach(name -> owner.put(name, "the catalogue"));
+        reserved.forEach(name -> owner.put(name, "le catalogue"));
         List<BatchRule> rules = new ArrayList<>();
         for (RuleBatch batch : batches) {
-            String batchName = requireText(batch.name(), "a batch", "name");
+            String batchName = requireText(batch.name(), "d'un lot", "name");
             List<SingleSeatRule> singles = batch.rules();
             List<PersonWeekRule> weeks = batch.personWeekRules();
             if (singles == null || weeks == null) {
-                throw new IllegalStateException("Rule batch '" + batchName + "' has no rule list");
+                throw new IllegalStateException("Le lot de règles « " + batchName + " » n'a pas de liste de règles");
             }
             for (BatchRule rule :
                     Stream.concat(singles.stream(), weeks.stream()).toList()) {
                 String name = checkMetadata(batchName, rule);
-                String previous = owner.put(name, "batch '" + batchName + "'");
+                String previous = owner.put(name, "le lot « " + batchName + " »");
                 if (previous != null) {
-                    throw new IllegalStateException("Rule '" + name + "' is declared twice: by " + previous
-                            + " and by batch '" + batchName + "'");
+                    throw new IllegalStateException("La règle « " + name + " » est déclarée deux fois : par " + previous
+                            + " et par le lot « " + batchName + " »");
                 }
                 rules.add(rule);
             }
@@ -245,13 +245,13 @@ public final class RuleBatches {
     }
 
     private static String checkMetadata(String batch, BatchRule rule) {
-        String name = requireText(rule.name(), "a rule of batch '" + batch + "'", "name");
-        String where = "rule '" + name + "' of batch '" + batch + "'";
+        String name = requireText(rule.name(), "d'une règle du lot « " + batch + " »", "name");
+        String where = "de la règle « " + name + " » du lot « " + batch + " »";
         if (!CAMEL_CASE.matcher(name).matches()) {
-            throw new IllegalStateException("The name of " + where + " must be camelCase");
+            throw new IllegalStateException("Le nom " + where + " doit être en camelCase");
         }
         if (rule.defaultLevel() == null) {
-            throw new IllegalStateException("The " + where + " has no default level");
+            throw new IllegalStateException("Le niveau par défaut " + where + " manque");
         }
         String category = requireText(rule.category(), where, "category");
         // A batch may not dress a rule as a rule of law: those categories carry the confirmation
@@ -263,18 +263,20 @@ public final class RuleBatches {
         if (plain.startsWith("legal")
                 || plain.startsWith("securite")
                 || ConstraintCatalog.CATEGORIES_PROTEGEES.stream().anyMatch(p -> plain(p).equals(plain))) {
-            throw new IllegalStateException("The " + where + " claims the protected category '" + category
-                    + "': only the catalogue's own rules are legal or protected");
+            throw new IllegalStateException("La catégorie " + where + " est la catégorie protégée « " + category
+                    + " » : seules les règles du catalogue sont légales ou protégées");
         }
         requireText(rule.descriptionFrench(), where, "descriptionFrench");
         requireText(rule.descriptionEnglish(), where, "descriptionEnglish");
         String shortFr = requireText(rule.shortLabelFrench(), where, "shortLabelFrench");
         String shortEn = requireText(rule.shortLabelEnglish(), where, "shortLabelEnglish");
         if (CAMEL_CASE.matcher(shortFr).matches() || CAMEL_CASE.matcher(shortEn).matches()) {
-            throw new IllegalStateException("The short labels of " + where + " must be words, not a technical name");
+            throw new IllegalStateException(
+                    "Les libellés courts " + where + " doivent être des mots, pas un nom technique");
         }
         if (rule.levelAdjustable() && rule.defaultLevel() == Niveau.SOFT) {
-            throw new IllegalStateException("The " + where + " is adjustable but soft: a preference is one by nature");
+            throw new IllegalStateException(
+                    "Le niveau " + where + " est réglable alors qu'il est souple : une préférence l'est par nature");
         }
         return name;
     }
@@ -287,7 +289,7 @@ public final class RuleBatches {
 
     private static String requireText(String value, String where, String field) {
         if (value == null || value.isBlank()) {
-            throw new IllegalStateException("The " + field + " of " + where + " is missing");
+            throw new IllegalStateException("Le champ " + field + " " + where + " manque");
         }
         return value;
     }
