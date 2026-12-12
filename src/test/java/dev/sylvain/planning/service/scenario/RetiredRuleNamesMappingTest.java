@@ -37,7 +37,8 @@ class RetiredRuleNamesMappingTest {
             assertThatThrownBy(() -> ScenarioDomainMapper.contraintes(section))
                     .isInstanceOf(BusinessError.Invalid.class)
                     .hasMessageContaining(old)
-                    .hasMessageContaining("n'est pas une contrainte du catalogue");
+                    .hasMessageContaining("n'est pas une contrainte du catalogue")
+                    .hasMessageContaining("RULE_BATCHES_DIR");
         }
     }
 

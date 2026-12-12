@@ -12,6 +12,8 @@ import ai.timefold.solver.core.impl.solver.DefaultSolverFactory;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -88,6 +90,20 @@ public final class ScoreDirectorConstraintDiagnosticService implements Constrain
 
     @Override
     public PlanningAnalysis analyze(PlanningEvenement solution) {
+        try {
+            return analyzeUnchecked(solution);
+        } catch (RuntimeException e) {
+            // A rule of a batch that fails is told to the screen as it is, not as an « Internal server error ».
+            for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+                if (t instanceof RuleBatchFailure failure) {
+                    throw new BusinessError.Conflict(failure.getMessage());
+                }
+            }
+            throw e;
+        }
+    }
+
+    private PlanningAnalysis analyzeUnchecked(PlanningEvenement solution) {
         try (InnerScoreDirector<PlanningEvenement, HardMediumSoftScore> scoreDirector = buildScoreDirector()) {
             // In place, not on a clone: callers match the facts coming back
             // against the very objects they passed in, by identity.

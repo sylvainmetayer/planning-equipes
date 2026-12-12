@@ -855,7 +855,8 @@ final class ScenarioDomainMapper {
             throw new BusinessError.Invalid(
                     "La section contraintes cite « " + nom + " », qui n'est pas une contrainte du catalogue. "
                             + "Un nom fusionné ou retiré en 4.0 n'est plus lu depuis la 5.0 : la liste est celle de "
-                            + "GET /api/constraints.");
+                            + "GET /api/constraints. Si c'est une règle d'un lot, le jar du lot n'est pas chargé : "
+                            + "vérifiez RULE_BATCHES_DIR.");
         }
         return nom;
     }
