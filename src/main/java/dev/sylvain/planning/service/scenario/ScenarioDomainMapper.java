@@ -68,6 +68,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -75,6 +76,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * From the file's shape to the domain: a {@link ScenarioDto}, bound by
@@ -775,10 +777,11 @@ final class ScenarioDomainMapper {
 
     /**
      * {@code contraintes:} — {@code desactivees:} (constraint names) and
-     * {@code poids:} (name → weight). An unknown name is refused rather than
-     * ignored: it means either a typo or a file written against another
-     * version of the catalogue, and silently dropping it would leave the
-     * operator convinced a rule was switched off — or dosed — when it never was.
+     * {@code poids:} (name → weight). A name 4.0 merged or retired stays refused,
+     * as it has been since 5.0 (ADR 0133). Any other name the catalogue does not know is left out —
+     * never written — and {@link #unknownRulesWarning} says so: it is usually the
+     * rule of a batch whose jar is not loaded (ADR 0152), and refusing it would make
+     * the copy taken before a wipe impossible to restore.
      */
     static Optional<ContraintesScenario> contraintes(ContraintesDto dto) {
         if (dto == null) {
@@ -786,11 +789,17 @@ final class ScenarioDomainMapper {
         }
         Set<String> desactivees = new LinkedHashSet<>();
         if (dto.desactivees() != null) {
-            dto.desactivees().forEach(nom -> desactivees.add(requireKnownConstraint(String.valueOf(nom))));
+            dto.desactivees().stream()
+                    .map(String::valueOf)
+                    .filter(ScenarioDomainMapper::isKnownRule)
+                    .forEach(desactivees::add);
         }
         Set<String> activees = new LinkedHashSet<>();
         if (dto.activees() != null) {
-            dto.activees().forEach(nom -> activees.add(requireKnownConstraint(String.valueOf(nom))));
+            dto.activees().stream()
+                    .map(String::valueOf)
+                    .filter(ScenarioDomainMapper::isKnownRule)
+                    .forEach(activees::add);
         }
         Set<String> contradictoires = new LinkedHashSet<>(desactivees);
         contradictoires.retainAll(activees);
@@ -803,15 +812,18 @@ final class ScenarioDomainMapper {
         Map<String, Integer> poids = new LinkedHashMap<>();
         if (dto.poids() != null) {
             for (Map.Entry<String, Integer> entry : dto.poids().entrySet()) {
-                if (entry.getValue() != null) {
-                    poids.put(requireKnownConstraint(entry.getKey()), entry.getValue());
+                if (entry.getValue() != null && isKnownRule(entry.getKey())) {
+                    poids.put(entry.getKey(), entry.getValue());
                 }
             }
         }
         Map<String, Boolean> obligatoires = new LinkedHashMap<>();
         if (dto.niveaux() != null) {
-            dto.niveaux()
-                    .forEach((nom, niveau) -> readNiveau(requireKnownConstraint(nom), niveau, obligatoires, poids));
+            dto.niveaux().forEach((nom, niveau) -> {
+                if (isKnownRule(nom)) {
+                    readNiveau(nom, niveau, obligatoires, poids);
+                }
+            });
         }
         return Optional.of(new ContraintesScenario(desactivees, activees, poids, obligatoires));
     }
@@ -850,15 +862,57 @@ final class ScenarioDomainMapper {
         }
     }
 
-    private static String requireKnownConstraint(String nom) {
-        if (!ConstraintCatalog.PAR_NOM.containsKey(nom)) {
+    /**
+     * The names 4.0 merged or retired, which the 4.x read as aliases: refused by
+     * name since 5.0 rather than left out, since a file naming one meant a
+     * setting the rule that absorbed it does not carry under that name.
+     */
+    static final Set<String> RETIRED_IN_FOUR = Set.of(
+            "animateurVerrouilleFige",
+            "indisponibiliteForcee",
+            "affectationForcee",
+            "maxJoursConsecutifsTravaillesDur",
+            "dureeQuotidienneMaxMajeur",
+            "dureeQuotidienneMaxMineur",
+            "travailContinuMaxMajeur",
+            "travailContinuMaxMineur",
+            "dureeHebdomadaireMaxMineur",
+            "reposHebdomadaireMineur");
+
+    /** Whether {@code nom} is a rule of the catalogue; a name 4.0 retired is refused. */
+    private static boolean isKnownRule(String nom) {
+        if (RETIRED_IN_FOUR.contains(nom)) {
             throw new BusinessError.Invalid(
                     "La section contraintes cite « " + nom + " », qui n'est pas une contrainte du catalogue. "
                             + "Un nom fusionné ou retiré en 4.0 n'est plus lu depuis la 5.0 : la liste est celle de "
-                            + "GET /api/constraints. Si c'est une règle d'un lot, le jar du lot n'est pas chargé : "
-                            + "vérifiez RULE_BATCHES_DIR.");
+                            + "GET /api/constraints.");
         }
-        return nom;
+        return ConstraintCatalog.PAR_NOM.containsKey(nom);
+    }
+
+    /**
+     * The sentence an import or a check says about the rules {@link #contraintes}
+     * left out, or empty when it left none.
+     */
+    static Optional<String> unknownRulesWarning(ContraintesDto dto) {
+        if (dto == null) {
+            return Optional.empty();
+        }
+        Set<String> names = new TreeSet<>();
+        Stream.of(dto.desactivees(), dto.activees())
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .map(String::valueOf)
+                .forEach(names::add);
+        Stream.of(dto.poids(), dto.niveaux()).filter(Objects::nonNull).forEach(map -> names.addAll(map.keySet()));
+        names.removeAll(RETIRED_IN_FOUR);
+        names.removeAll(ConstraintCatalog.PAR_NOM.keySet());
+        if (names.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of("La section contraintes règle des règles que le catalogue ne connaît pas : « "
+                + String.join(" », « ", names) + " ». Leur réglage n'est pas importé : si elles viennent d'un lot de "
+                + "règles, chargez son jar (RULE_BATCHES_DIR) puis réglez-les de nouveau.");
     }
 
     /* ------------------------------- helpers ------------------------------ */

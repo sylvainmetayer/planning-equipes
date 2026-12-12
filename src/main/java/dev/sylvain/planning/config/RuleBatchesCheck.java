@@ -22,7 +22,8 @@ import java.util.TreeSet;
  *
  * <p>It also warns, never refuses, about a batch taken away while an edition
  * still holds a setting (switch, weight or level) for one of its rules: the
- * setting is kept in the database and does nothing without the rule.</p>
+ * setting is kept in the database and does nothing without the rule; an import
+ * leaves it out, with a warning.</p>
  */
 @ApplicationScoped
 public class RuleBatchesCheck {
@@ -73,6 +74,7 @@ public class RuleBatchesCheck {
         }
         return "Des éditions gardent un réglage (activation, poids ou niveau) pour des règles que le catalogue ne "
                 + "connaît pas : " + orphans + " ; si elles viennent d'un lot de règles, remettez son jar "
-                + "(RULE_BATCHES_DIR) : sans lui, ces réglages ne font rien.";
+                + "(RULE_BATCHES_DIR) : sans lui, ces réglages ne font rien, et un export de l'édition les écrit mais "
+                + "son import les laisse de côté.";
     }
 }
