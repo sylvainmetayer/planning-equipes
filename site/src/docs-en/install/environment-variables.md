@@ -43,6 +43,7 @@ compose file, in the following cases, each detailed on its line further down:
   it is a warning;
 - `ADMIN_PASSWORD` or `DB_PASSWORD` equals the example value or is empty;
 - the application's database account (`DB_USER`) is a superuser, has the `BYPASSRLS` attribute, owns a table, is not a member of the `planning_application` role, or a per-edition table lacks its row policy ([the second barrier](securite.md#la-base-refuse-aussi-de-mélanger-les-éditions));
+- `QUARKUS_DATASOURCE_JDBC_MAX_SIZE` (size of the connection pool, 20 by default) is below 2: binding the edition to a connection borrows a second one, so a pool of one cannot start;
 - no door opens the administration (`OIDC_ENABLED=false` and
   `ADMIN_LOCAL_SECOURS=false`), or `OIDC_CLIENT_SECRET` is shorter than 32
   characters when OIDC is on;

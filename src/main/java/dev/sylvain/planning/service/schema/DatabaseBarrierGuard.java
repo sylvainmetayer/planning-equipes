@@ -12,8 +12,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.sql.DataSource;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Refuses to boot when the database is not the second barrier of the edition
@@ -46,12 +48,18 @@ public class DatabaseBarrierGuard {
 
     private final DataSource dataSource;
 
+    private final Optional<Integer> maxPoolSize;
+
     @Inject
-    public DatabaseBarrierGuard(DataSource dataSource) {
+    public DatabaseBarrierGuard(
+            DataSource dataSource,
+            @ConfigProperty(name = "quarkus.datasource.jdbc.max-size") Optional<Integer> maxPoolSize) {
         this.dataSource = dataSource;
+        this.maxPoolSize = maxPoolSize;
     }
 
     void checkAtStartup(@Observes @Priority(Interceptor.Priority.LIBRARY_BEFORE) StartupEvent startup) {
+        checkPoolSize(maxPoolSize.orElse(Integer.MAX_VALUE));
         try (Connection connection = dataSource.getConnection()) {
             check(connection);
         } catch (SQLException e) {
@@ -60,6 +68,21 @@ public class DatabaseBarrierGuard {
                     "Impossible de se connecter avec le compte de l'application (DB_USER) pour le vérifier : " + e
                             + ". " + WAY_OUT,
                     e);
+        }
+    }
+
+    /**
+     * The hook that binds the edition holds the connection it is lending while the active-edition fallback
+     * borrows a second one: a pool of one connection cannot even load the active edition.
+     *
+     * @throws IllegalStateException when the pool holds fewer than two connections
+     */
+    public static void checkPoolSize(int maxSize) {
+        if (maxSize < 2) {
+            throw new IllegalStateException(
+                    "QUARKUS_DATASOURCE_JDBC_MAX_SIZE vaut " + maxSize
+                            + " : le pool de connexions doit en compter au moins 2, car lier l'édition à une connexion en "
+                            + "emprunte une seconde. Retirez la variable (20 par défaut) ou donnez-lui une valeur d'au moins 2.");
         }
     }
 
