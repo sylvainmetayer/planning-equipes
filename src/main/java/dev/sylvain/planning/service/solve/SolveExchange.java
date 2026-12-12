@@ -279,7 +279,12 @@ public final class SolveExchange {
         try {
             score = solutionManager.update(prepared);
         } catch (RuntimeException e) {
-            restore(prepared, before, solutionManager);
+            // The same rule may throw again on the plan put back: the first failure is the one to tell.
+            try {
+                restore(prepared, before, solutionManager);
+            } catch (RuntimeException again) {
+                e.addSuppressed(again);
+            }
             throw e;
         }
         if (!score.toString().equals(result.score())) {

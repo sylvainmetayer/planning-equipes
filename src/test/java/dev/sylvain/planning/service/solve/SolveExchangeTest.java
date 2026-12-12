@@ -379,6 +379,29 @@ class SolveExchangeTest {
         assertThat(prepared.getScore()).isEqualTo(start);
     }
 
+    /** A scoring that fails, and fails again on the plan put back: the first failure is the one told. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aScoringThatFailsTwiceTellsTheFirstFailureAndPutsThePlanBack() {
+        Map<String, String> before = holders(prepared);
+        SolveExchange.Outbound outbound = exchange.outbound(prepared);
+        SolveExchange.Result honest = exchange.resultOf(solve(exchange.read(outbound.payload())), solutionManager);
+        int[] calls = {0};
+        SolutionManager<PlanningEvenement, HardMediumSoftScore> failing =
+                (SolutionManager<PlanningEvenement, HardMediumSoftScore>) java.lang.reflect.Proxy.newProxyInstance(
+                        SolutionManager.class.getClassLoader(), new Class<?>[] {SolutionManager.class}, (p, m, a) -> {
+                            throw new IllegalStateException("call " + ++calls[0]);
+                        });
+
+        assertThatThrownBy(() -> exchange.land(prepared, honest, outbound.realIds(), failing))
+                .hasMessage("call 1")
+                .satisfies(e -> assertThat(e.getSuppressed())
+                        .singleElement()
+                        .extracting(Throwable::getMessage)
+                        .isEqualTo("call 2"));
+        assertThat(holders(prepared)).isEqualTo(before);
+    }
+
     @Test
     void aPlanThatMovedAPinnedSeatOrNamesAStrangerIsRefused() {
         SolveExchange.Outbound outbound = exchange.outbound(prepared);

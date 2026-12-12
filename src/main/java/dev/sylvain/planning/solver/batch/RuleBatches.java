@@ -8,6 +8,8 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -15,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
+import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
@@ -127,7 +130,7 @@ public final class RuleBatches {
      * reads {@code classes}: two such sides are compared by names alone. So does
      * a batch whose code source is not a readable local file ({@code jar:},
      * {@code jrt:}, a failed read): the fingerprint then falls back to names
-     * rather than refusing to start the application.
+     * rather than refusing to start the application, with a warning in the log.
      */
     private static String build(RuleBatch batch) {
         return build(batch.getClass().getProtectionDomain().getCodeSource());
@@ -139,10 +142,17 @@ public final class RuleBatches {
             if (file == null || !Files.isRegularFile(file)) {
                 return "classes";
             }
-            return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)))
-                    .substring(0, 12);
-        } catch (IOException | URISyntaxException | NoSuchAlgorithmException | RuntimeException _) {
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = new DigestInputStream(Files.newInputStream(file), sha)) {
+                in.transferTo(OutputStream.nullOutputStream());
+            }
+            return HexFormat.of().formatHex(sha.digest()).substring(0, 12);
+        } catch (IOException | URISyntaxException | NoSuchAlgorithmException | RuntimeException e) {
+            LOG.log(
+                    System.Logger.Level.WARNING,
+                    "The jar of a rule batch could not be digested; its fingerprint falls back to its names: "
+                            + source.getLocation(),
+                    e);
             return "classes";
         }
     }

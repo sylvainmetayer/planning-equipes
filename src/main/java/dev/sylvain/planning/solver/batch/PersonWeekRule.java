@@ -21,7 +21,8 @@ public interface PersonWeekRule extends BatchRule {
 
     /**
      * What this person's seats cost together, in units of the rule's level,
-     * between 0 and {@link RuleBatches#MAX_PENALTY}; 0 when they cost nothing.
+     * between 0 and {@link RuleBatches#MAX_PENALTY} times the number of seats
+     * held; 0 when they cost nothing.
      * The seats are read-only and sorted by date, start, end then seat id,
      * whichever engine asks.
      *
