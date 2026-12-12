@@ -1,11 +1,15 @@
 package dev.sylvain.planning.solver.batch;
 
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * A neutral example of a rule on the seats of a person, registered for the
- * tests only: a point per distinct day worked beyond three, and one more when
+ * tests only: a point per distinct day worked beyond three, one per day of the event
+ * off inside the person's span, and one more when
  * the first seat of the person (the sorted views' first) is on a premium stand.
  * The second term reads the order of the views, which both engines must agree on.
  */
@@ -69,9 +73,15 @@ public final class ExampleWeekBatch implements RuleBatch {
         }
 
         @Override
-        public int penalty(String animateurId, List<SeatView> seats) {
-            long days = seats.stream().map(SeatView::date).distinct().count();
-            return (int) Math.max(0, days - 3) + (seats.get(0).premium() ? 1 : 0);
+        public int penalty(PersonView person, List<SeatView> seats, List<LocalDate> eventDays) {
+            Set<LocalDate> worked = seats.stream().map(SeatView::date).collect(Collectors.toSet());
+            LocalDate first = seats.get(0).date();
+            LocalDate last = seats.get(seats.size() - 1).date();
+            // The days off inside the person's span: reads the days of the event, which both engines must agree on.
+            long off = eventDays.stream()
+                    .filter(d -> d.isAfter(first) && d.isBefore(last) && !worked.contains(d))
+                    .count();
+            return (int) Math.max(0, worked.size() - 3) + (seats.get(0).premium() ? 1 : 0) + (int) off;
         }
     }
 }

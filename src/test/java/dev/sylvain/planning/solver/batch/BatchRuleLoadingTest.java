@@ -2,15 +2,21 @@ package dev.sylvain.planning.solver.batch;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.NiveauCompetence;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.ConstraintCatalog.Niveau;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntSupplier;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -23,9 +29,11 @@ class BatchRuleLoadingTest {
 
     private static final Set<String> NO_NAMES = Set.of();
 
+    private static final PersonView ANYONE = new PersonView(Map.of(), false, false);
+
     @Test
     void theExampleBatchOfTheTestClasspathReachesTheCatalogue() {
-        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        BatchExecution.requireBatch();
         ConstraintCatalog.ConstraintDefinition definition = ConstraintCatalog.PAR_NOM.get("eviterDebutantLeDimanche");
 
         assertThat(definition).isNotNull();
@@ -42,17 +50,19 @@ class BatchRuleLoadingTest {
 
     @Test
     void aRuleOnTheSeatsOfAPersonReachesTheCatalogueAndReadsSortedViews() {
-        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        BatchExecution.requireBatch();
         ConstraintCatalog.ConstraintDefinition definition = ConstraintCatalog.PAR_NOM.get("eviterSemaineDispersee");
         PersonWeekRule rule = new ExampleWeekBatch().personWeekRules().get(0);
         LocalDate day = LocalDate.of(2026, 7, 6);
 
         assertThat(definition).isNotNull();
         assertThat(definition.levers()).containsExactly(ConstraintCatalog.Lever.RULE);
-        assertThat(rule.penalty("a1", List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2)))))
+        assertThat(rule.penalty(ANYONE, List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2))), List.of()))
                 .isZero();
         assertThat(rule.penalty(
-                        "a1", List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2)), seat(day.plusDays(3)))))
+                        ANYONE,
+                        List.of(seat(day), seat(day.plusDays(1)), seat(day.plusDays(2)), seat(day.plusDays(3))),
+                        List.of()))
                 .isEqualTo(1);
     }
 
@@ -60,9 +70,9 @@ class BatchRuleLoadingTest {
     void theExampleRuleChargesABeginnerOnASundayOnly() {
         SingleSeatRule rule = new ExampleSundayBatch().rules().get(0);
         LocalDate sunday = LocalDate.of(2026, 7, 5);
-        PersonView beginner = new PersonView("a1", Map.of("jeu", NiveauCompetence.DEBUTANT), false, false);
-        PersonView minorBeginner = new PersonView("a2", Map.of("jeu", NiveauCompetence.DEBUTANT), false, true);
-        PersonView expert = new PersonView("a3", Map.of("jeu", NiveauCompetence.REFERENT), false, false);
+        PersonView beginner = new PersonView(Map.of("jeu", NiveauCompetence.DEBUTANT), false, false);
+        PersonView minorBeginner = new PersonView(Map.of("jeu", NiveauCompetence.DEBUTANT), false, true);
+        PersonView expert = new PersonView(Map.of("jeu", NiveauCompetence.REFERENT), false, false);
 
         assertThat(rule.penalty(seat(sunday), beginner)).isEqualTo(1);
         assertThat(rule.penalty(seat(sunday), minorBeginner)).isEqualTo(2);
@@ -107,6 +117,47 @@ class BatchRuleLoadingTest {
     }
 
     @Test
+    void aRuleFiledUnderALegalOrProtectedCategoryRefusesTheStartup() {
+        for (String category : List.of("Légal (mineurs)", "Légal (temps de travail)", " sécurité (mineurs) ")) {
+            assertThatThrownBy(() -> RuleBatches.validate(
+                            List.of(batch("lot-un", ruleOf("uneRegle", category, () -> 0))), NO_NAMES))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("uneRegle")
+                    .hasMessageContaining("lot-un")
+                    .hasMessageContaining("protected category");
+        }
+    }
+
+    @Test
+    void aRuleThatThrowsOrAnswersOutOfRangeFailsNamingTheRule() {
+        PosteAffectation poste = new PosteAffectation(
+                "P1",
+                new Stand("s1", "s1", new HashSet<>(List.of("jeu")), 1, 3, false),
+                new Creneau(1L, 1, LocalDate.of(2026, 7, 6), LocalTime.of(9, 0), LocalTime.of(13, 0)));
+        Animateur animateur = new Animateur("a1", "a1", "a1", LocalDate.of(2000, 1, 1), false);
+
+        assertThatThrownBy(() -> RuleBatches.penalty(
+                        ruleOf("laQuiLeve", "Préférences", () -> {
+                            throw new IllegalArgumentException("boom");
+                        }),
+                        poste,
+                        animateur))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("laQuiLeve")
+                .hasMessageContaining("boom");
+        assertThatThrownBy(() -> RuleBatches.penalty(ruleOf("laNegative", "Préférences", () -> -1), poste, animateur))
+                .hasMessageContaining("laNegative")
+                .hasMessageContaining("-1");
+        assertThatThrownBy(() -> RuleBatches.penalty(
+                        ruleOf("laDemesuree", "Préférences", () -> RuleBatches.MAX_PENALTY + 1), poste, animateur))
+                .hasMessageContaining("laDemesuree")
+                .hasMessageContaining("outside 0.." + RuleBatches.MAX_PENALTY);
+        assertThat(RuleBatches.penalty(
+                        ruleOf("laLimite", "Préférences", () -> RuleBatches.MAX_PENALTY), poste, animateur))
+                .isEqualTo(RuleBatches.MAX_PENALTY);
+    }
+
+    @Test
     void aBatchWithNoRuleCostsNothing() {
         assertThat(RuleBatches.validate(List.of(batch("vide")), NO_NAMES)).isEmpty();
     }
@@ -131,6 +182,20 @@ class BatchRuleLoadingTest {
 
     /** A rule of a stub batch: {@code descriptionFrench} is what the cases blank out. */
     private static SingleSeatRule rule(String name, String descriptionFrench, String descriptionEnglish, String label) {
+        return ruleOf(name, "Préférences", descriptionFrench, descriptionEnglish, label, () -> 0);
+    }
+
+    private static SingleSeatRule ruleOf(String name, String category, IntSupplier penalty) {
+        return ruleOf(name, category, "a", "b", "c", penalty);
+    }
+
+    private static SingleSeatRule ruleOf(
+            String name,
+            String category,
+            String descriptionFrench,
+            String descriptionEnglish,
+            String label,
+            IntSupplier penalty) {
         return new SingleSeatRule() {
             @Override
             public String name() {
@@ -144,7 +209,7 @@ class BatchRuleLoadingTest {
 
             @Override
             public String category() {
-                return "Préférences";
+                return category;
             }
 
             @Override
@@ -169,7 +234,7 @@ class BatchRuleLoadingTest {
 
             @Override
             public int penalty(SeatView seat, PersonView person) {
-                return 0;
+                return penalty.getAsInt();
             }
         };
     }

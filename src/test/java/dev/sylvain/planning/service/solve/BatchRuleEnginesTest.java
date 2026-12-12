@@ -1,11 +1,16 @@
 package dev.sylvain.planning.service.solve;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
+import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.ConstraintToggle;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.service.diagnostic.ConstraintContribution;
 import dev.sylvain.planning.solver.ConstraintCatalog;
+import dev.sylvain.planning.solver.batch.BatchExecution;
 import dev.sylvain.planning.solver.handsearch.HandSearch;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +30,10 @@ class BatchRuleEnginesTest {
 
     private static final List<String> RULES = List.of("eviterDebutantLeDimanche", "eviterSemaineDispersee");
 
+    private static final String SWITCHED_OFF = "eviterTypologiesDuStand";
+
+    private static final List<String> ALL_RULES = List.of(RULES.get(0), RULES.get(1), SWITCHED_OFF);
+
     private static final List<String> SCENARIOS = List.of(
             "gamme-09-4j-6stands-14animateurs-typologies-polyvalente-emplacements.yaml",
             "gamme-12-7j-10stands-24animateurs-semaine-complete-ferie.yaml",
@@ -32,7 +41,7 @@ class BatchRuleEnginesTest {
 
     @Test
     void theEnginesAgreeOnTheExampleRuleAtEachLevelAndItBites() {
-        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        BatchExecution.requireBatch();
         Set<String> bit = new ConcurrentSkipListSet<>();
         for (String rule : RULES) {
             for (boolean obligatoire : List.of(false, true)) {
@@ -67,8 +76,97 @@ class BatchRuleEnginesTest {
     }
 
     @Test
+    void theEnginesAgreeOnPastSeatsLockedSeatsAndPublishedPlans() {
+        BatchExecution.requireBatch();
+        Set<String> bit = new ConcurrentSkipListSet<>();
+        for (String scenario : SCENARIOS) {
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+            SplittableRandom random = new SplittableRandom(scenario.hashCode());
+            HandSearchFixtures.randomPlan(loaded.problem(), random);
+            HandSearchFixtures.fabricateBranches(loaded.problem(), random);
+            for (int i = 0; i < 3; i++) {
+                HandSearchFixtures.randomPlan(loaded.problem(), random); // the past and pinned seats stay
+                assertThat(loaded.disagreements())
+                        .as("%s, plan %d with past and pinned seats", scenario, i)
+                        .isEmpty();
+                loaded.refereeBreakdown().forEach((rule, points) -> {
+                    if (points != 0 && RULES.contains(rule)) {
+                        bit.add(rule);
+                    }
+                });
+            }
+        }
+        assertThat(bit).containsAll(RULES);
+    }
+
+    @Test
+    void aRuleShippedOffIsSilentUntilSwitchedOnThenBothEnginesCountItAlike() {
+        BatchExecution.requireBatch();
+        String scenario = SCENARIOS.get(1);
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+        HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(7));
+
+        assertThat(loaded.disagreements()).isEmpty();
+        assertThat(loaded.refereeBreakdown().get(SWITCHED_OFF)).isZero();
+        assertThat(HandSearch.breakdown(loaded.problem()).get(SWITCHED_OFF)).isZero();
+
+        List<ConstraintToggle> toggles = new ArrayList<>(loaded.problem().getConstraintsDesactivees());
+        toggles.add(new ConstraintToggle(SWITCHED_OFF, true));
+        loaded.problem().setConstraintsDesactivees(toggles);
+
+        assertThat(loaded.disagreements()).isEmpty();
+        assertThat(loaded.refereeBreakdown().get(SWITCHED_OFF)).isPositive();
+        assertThat(HandSearch.breakdown(loaded.problem()).get(SWITCHED_OFF)).isPositive();
+    }
+
+    @Test
+    void aWeightOtherThanTheDefaultMultipliesBothEnginesAlike() {
+        BatchExecution.requireBatch();
+        for (String scenario : SCENARIOS) {
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
+            Map<String, Integer> weights = new HashMap<>();
+            ALL_RULES.forEach(rule -> weights.put(rule, 7));
+            loaded.problem()
+                    .setPonderationsContraintes(loaded.configuration().constraintWeightOverrides(weights, null));
+            List<ConstraintToggle> toggles = new ArrayList<>(loaded.problem().getConstraintsDesactivees());
+            toggles.add(new ConstraintToggle(SWITCHED_OFF, true));
+            loaded.problem().setConstraintsDesactivees(toggles);
+            HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(scenario.hashCode()));
+
+            assertThat(loaded.disagreements()).as(scenario).isEmpty();
+            Map<String, Long> referee = loaded.refereeBreakdown();
+            assertThat(referee.get(SWITCHED_OFF)).as("%s, weighed 7", scenario).isPositive();
+        }
+    }
+
+    @Test
+    void aRuleOfABatchMatchesOnlyWhereItChargesAndKeepsTheFactsOfItsSeatsAndPeople() {
+        BatchExecution.requireBatch();
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(1));
+        HandSearchFixtures.randomPlan(loaded.problem(), new SplittableRandom(11));
+
+        ConstraintContribution sunday =
+                loaded.configuration().diagnosticService().analyze(loaded.problem()).contributions().stream()
+                        .filter(c -> c.constraintName().equals(RULES.get(0)))
+                        .findFirst()
+                        .orElseThrow();
+        ConstraintContribution week =
+                loaded.configuration().diagnosticService().analyze(loaded.problem()).contributions().stream()
+                        .filter(c -> c.constraintName().equals(RULES.get(1)))
+                        .findFirst()
+                        .orElseThrow();
+
+        assertThat(week.matchCount()).isPositive();
+        assertThat(week.matches()).allSatisfy(match -> assertThat(match.facts()).anyMatch(Animateur.class::isInstance));
+        assertThat(sunday.matches())
+                .allSatisfy(match -> assertThat(match.facts()).anyMatch(PosteAffectation.class::isInstance));
+        // A rule that charges nothing leaves no match: the line of a violation is a real one.
+        assertThat(week.score().softScore() + week.score().mediumScore()).isNegative();
+    }
+
+    @Test
     void theScoreTheSearchKeptMoveByMoveIsTheConstraintProvidersWithTheRulesOfTheBatches() {
-        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        BatchExecution.requireBatch();
         for (String scenario : SCENARIOS) {
             HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(scenario);
             SplittableRandom random = new SplittableRandom(scenario.hashCode());
@@ -88,7 +186,7 @@ class BatchRuleEnginesTest {
 
     @Test
     void theEnginesBreakdownNamesEveryRuleOfTheBatches() {
-        assumeTrue(!ConstraintCatalog.batchRules().isEmpty(), "played in the batch-rules execution");
+        BatchExecution.requireBatch();
         HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(0));
 
         Map<String, Long> own = HandSearch.breakdown(loaded.problem());

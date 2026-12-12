@@ -1,5 +1,6 @@
 package dev.sylvain.planning.solver.batch;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -13,15 +14,23 @@ import java.util.List;
  * animateurs a move touched, both calling {@link #penalty} through
  * {@link RuleBatches}. The function is called only for a person holding at
  * least one seat, and charged only when one of them is not past; it must be
- * deterministic and read nothing but its arguments.</p>
+ * deterministic and read nothing but its arguments, and an exception it throws
+ * fails the solve, naming the rule and its batch.</p>
  */
 public interface PersonWeekRule extends BatchRule {
 
     /**
-     * What this person's seats cost together, in units of the rule's level; 0
-     * when they cost nothing, never negative. The seats are read-only and
-     * sorted by date, start, end then seat id, whichever engine asks. The
-     * person is their id alone: no name, no birth date.
+     * What this person's seats cost together, in units of the rule's level,
+     * between 0 and {@link RuleBatches#MAX_PENALTY}; 0 when they cost nothing.
+     * The seats are read-only and sorted by date, start, end then seat id,
+     * whichever engine asks.
+     *
+     * @param person the qualities of the person, never who they are
+     *     ({@link PersonView}); its minor status is judged on the first seat's date
+     * @param seats every seat the person holds, past ones included, at least one
+     * @param eventDays the dates of the event, ascending and distinct: the dates
+     *     the problem's seats fall on, held or not, so a date with no timeslot at
+     *     all (a closed Wednesday) is neither a day worked nor a rest day
      */
-    int penalty(String animateurId, List<SeatView> seats);
+    int penalty(PersonView person, List<SeatView> seats, List<LocalDate> eventDays);
 }

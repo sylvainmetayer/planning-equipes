@@ -2,8 +2,6 @@ package dev.sylvain.planning.solver.constraints;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import ai.timefold.solver.core.api.score.stream.Constraint;
-import ai.timefold.solver.core.api.score.stream.ConstraintCollectors;
-import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.batch.BatchRule;
 import dev.sylvain.planning.solver.batch.PersonWeekRule;
@@ -36,26 +34,28 @@ public final class BatchConstraints {
         };
     }
 
-    /** One tuple per animateur: every timed seat they hold, past ones included, charged unless all are past. */
+    /**
+     * One tuple per animateur: every timed seat they hold, past ones included
+     * ({@link SeatStreams#perAnimateur()}), with the dates of the event beside
+     * it. The function is evaluated once per tuple, as the weigher of
+     * {@code penalize}: a match that weighs nothing is no match, so the tuple
+     * keeps its facts (the animateur and their seats) for the diagnostics
+     * without a filter calling the function a first time.
+     */
     private static Constraint define(SeatStreams seats, PersonWeekRule rule) {
         return ConstraintToggleSupport.actif(
-                        seats.timed()
-                                .groupBy(PosteAffectation::getAnimateur, ConstraintCollectors.toList())
-                                .filter((animateur, postes) -> PastSeats.reproachable(postes)
-                                        && RuleBatches.penalty(rule, postes, animateur) > 0),
+                        seats.perAnimateur()
+                                .filter((animateur, postes) -> PastSeats.reproachable(postes))
+                                .join(seats.eventDays()),
                         rule.name())
-                .penalize(unit(rule), (animateur, postes) -> RuleBatches.penalty(rule, postes, animateur))
+                .penalize(unit(rule), (animateur, postes, days) -> RuleBatches.penalty(rule, postes, animateur, days))
                 .asConstraint(rule.name());
     }
 
+    /** Every held seat not yet past, charged what the rule says of it: one evaluation, as the weigher. */
     private static Constraint define(SeatStreams seats, SingleSeatRule rule) {
-        HardMediumSoftScore unit = unit(rule);
-        return ConstraintToggleSupport.actif(
-                        seats.timed()
-                                .filter(poste -> PastSeats.reproachable(poste)
-                                        && RuleBatches.penalty(rule, poste, poste.getAnimateur()) > 0),
-                        rule.name())
-                .penalize(unit, poste -> RuleBatches.penalty(rule, poste, poste.getAnimateur()))
+        return ConstraintToggleSupport.actif(seats.timed().filter(PastSeats::reproachable), rule.name())
+                .penalize(unit(rule), poste -> RuleBatches.penalty(rule, poste, poste.getAnimateur()))
                 .asConstraint(rule.name());
     }
 }

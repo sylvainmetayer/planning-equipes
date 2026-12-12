@@ -95,6 +95,10 @@ final class FlatProblem {
 
     PlanningEvenement problem;
     List<PosteAffectation> postes;
+
+    /** The distinct dates the problem's seats fall on, held or not: what a rule of a batch reads of the event. */
+    List<LocalDate> eventDays;
+
     List<Animateur> animateurs;
     ParametresLegaux legal;
     ParametresQualite qualite;
@@ -307,6 +311,13 @@ final class FlatProblem {
     FlatProblem(PlanningEvenement problem) {
         this.problem = problem;
         postes = problem.getPostes();
+        eventDays = postes.stream()
+                .map(PosteAffectation::getCreneau)
+                .filter(c -> c != null && c.getDate() != null)
+                .map(Creneau::getDate)
+                .distinct()
+                .sorted()
+                .toList();
         animateurs = problem.getAnimateurs();
         legal = problem.parametresLegaux();
         // A join on a fact carried twice charges twice: one of each, or nothing is scored.

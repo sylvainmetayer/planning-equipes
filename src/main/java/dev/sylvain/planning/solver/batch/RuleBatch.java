@@ -8,6 +8,10 @@ import java.util.List;
  * implementation) — no bean, no configuration, so it works as is in the
  * application and in the worker, which has no CDI container (ADR 0152).
  *
+ * <p>A batch is built while {@code ConstraintCatalog} initialises: its
+ * constructor and rule constructors must not read the catalogue, which is not
+ * there yet (they would see {@code null}).</p>
+ *
  * <p>Nothing is loaded in the default build: a batch exists only when a jar
  * carrying one is on the classpath.</p>
  */

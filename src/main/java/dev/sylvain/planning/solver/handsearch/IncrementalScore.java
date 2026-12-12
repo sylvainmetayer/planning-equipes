@@ -1145,7 +1145,7 @@ final class IncrementalScore {
                     return 0; // a week whose every seat is past is history: counted, never reproached
                 }
             }
-            int n = RuleBatches.penalty(rule, held, flat.animateurs.get(a));
+            int n = RuleBatches.penalty(rule, held, flat.animateurs.get(a), flat.eventDays);
             if (n > 0) {
                 c += cost(Rule.COUNT + i, n);
             }
