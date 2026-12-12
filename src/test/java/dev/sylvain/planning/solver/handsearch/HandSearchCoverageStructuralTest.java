@@ -8,9 +8,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,33 @@ class HandSearchCoverageStructuralTest {
                 .as("rules declared in Rule that no line of the engine's score charges"
                         + " (a charge reads « cost(Rule.X, n) » or « balance(Rule.X, … ) »)")
                 .isEmpty();
+    }
+
+    @Test
+    void everyFormOfBatchRuleIsChargedByBothEngines() throws IOException {
+        // The batch rules (ADR 0152) are not Rule constants: the forms of the SPI are counted here (every interface
+        // extending BatchRule), so that a form added without the engine and the streams reading it fails.
+        String engine = Files.readString(ENGINE.resolve("IncrementalScore.java"), StandardCharsets.UTF_8)
+                + Files.readString(ENGINE.resolve("FlatProblem.java"), StandardCharsets.UTF_8);
+        String streams = Files.readString(
+                Path.of("src/main/java/dev/sylvain/planning/solver/constraints/BatchConstraints.java"),
+                StandardCharsets.UTF_8);
+
+        List<String> names = new ArrayList<>();
+        try (var files = Files.list(Path.of("src/main/java/dev/sylvain/planning/solver/batch"))) {
+            for (Path file : files.toList()) {
+                Matcher form = Pattern.compile("interface (\\w+) extends BatchRule")
+                        .matcher(Files.readString(file, StandardCharsets.UTF_8));
+                if (form.find()) {
+                    names.add(form.group(1));
+                }
+            }
+        }
+        assertThat(names).containsExactlyInAnyOrder("SingleSeatRule", "PersonWeekRule");
+        for (String form : names) {
+            assertThat(engine).as("the direct engine reads %s", form).contains(form);
+            assertThat(streams).as("the constraint streams read %s", form).contains(form);
+        }
     }
 
     @Test

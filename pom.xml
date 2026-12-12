@@ -70,6 +70,7 @@
              `-Pscenario-extreme`. -->
         <test.excludedGroups>scenario-lent,scenario-extreme</test.excludedGroups>
         <test.groups></test.groups>
+        <batch.rules.skip>false</batch.rules.skip>
         <!-- Silences a JDK 25 native-access warning from JNA (loaded by
              Quarkus's interactive dev-mode console) in the JVM forked by
              quarkus:dev, quarkus:test and quarkus:run. Quarkus 3.28+ already
@@ -404,6 +405,7 @@
                         <includes>
                             <include>src/main/java/**/*.java</include>
                             <include>src/test/java/**/*.java</include>
+                            <include>examples/**/src/**/*.java</include>
                         </includes>
                         <palantirJavaFormat>
                             <version>${palantir-java-format.version}</version>
@@ -435,11 +437,53 @@
                     <argLine>@{argLine} ${jvm.args}</argLine>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                     <groups>${test.groups}</groups>
+                    <!-- The tests of the rule batches (ADR 0152) need a JVM whose
+                         classpath carries the example batch: they run in the
+                         `batch-rules` execution below, and nowhere else. -->
+                    <excludes>
+                        <!-- Surefire's own default exclusion, which a list of excludes replaces:
+                             a nested class is played by its enclosing one. -->
+                        <exclude>**/*$*</exclude>
+                        <exclude>**/BatchRule*Test.java</exclude>
+                    </excludes>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
                     </systemPropertyVariables>
                 </configuration>
+                <executions>
+                    <!-- The tests of the rule batches (ADR 0152), in an execution of their
+                         own: a batch is found by ServiceLoader and the catalogue reads it
+                         once per JVM, so the example batch
+                         (src/test/batch-example/META-INF/services) is on the classpath of
+                         this execution only and the rest of the suite never sees it.
+                         Skipped when a run names its classes (-Dtest, -Dsurefire.includesFile,
+                         the container shards of CI), which would otherwise be played again
+                         here: to run the batch tests then, add -Dbatch.rules.skip=false. -->
+                    <execution>
+                        <id>batch-rules</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${batch.rules.skip}</skip>
+                            <excludes combine.self="override">
+                                <exclude>**/*$*</exclude>
+                            </excludes>
+                            <!-- Set here, so it wins over a -Dtest naming another class. -->
+                            <test>BatchRule*Test</test>
+                            <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                            <!-- Read by BatchExecution: a missing batch fails here instead of skipping. -->
+                            <systemPropertyVariables>
+                                <planning.batchRulesRequired>true</planning.batchRulesRequired>
+                            </systemPropertyVariables>
+                            <additionalClasspathElements>
+                                <additionalClasspathElement>${project.basedir}/src/test/batch-example</additionalClasspathElement>
+                            </additionalClasspathElements>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -573,6 +617,29 @@
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+        <!-- Targeted runs leave the batch-rules execution out (see surefire above). -->
+        <profile>
+            <id>targeted-run</id>
+            <activation>
+                <property>
+                    <name>test</name>
+                </property>
+            </activation>
+            <properties>
+                <batch.rules.skip>true</batch.rules.skip>
+            </properties>
+        </profile>
+        <profile>
+            <id>container-shard</id>
+            <activation>
+                <property>
+                    <name>surefire.includesFile</name>
+                </property>
+            </activation>
+            <properties>
+                <batch.rules.skip>true</batch.rules.skip>
+            </properties>
         </profile>
         <!-- Opt-in: regenerates docs/schema/scenario-schema.json from the
              dev.sylvain.planning.scenario.dto classes (see

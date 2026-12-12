@@ -372,8 +372,8 @@ public final class HandSearch {
     public static Map<String, Long> breakdown(PlanningEvenement plan) {
         long[] points = new IncrementalScore(new FlatProblem(plan)).breakdown();
         Map<String, Long> byName = new LinkedHashMap<>();
-        for (Rule rule : Rule.values()) {
-            byName.put(rule.constraintName(), points[rule.ordinal()]);
+        for (int r = 0; r < Rule.TOTAL; r++) {
+            byName.put(FlatProblem.ruleName(r), points[r]);
         }
         return byName;
     }

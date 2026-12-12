@@ -177,7 +177,14 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
                         + ", l'application en version " + version + ".");
             }
             return worker.submit(outbound.payload(), settings, version);
-        } catch (WorkerClient.Refused | UncheckedIOException e) {
+        } catch (WorkerClient.Refused e) {
+            // The machine answers and says the two sides do not load the same rule batches: a
+            // deployment to fix, not a machine that is down; the worker's sentence is the operator's.
+            if (SolveExchange.BATCHES_CODE.equals(e.code())) {
+                throw new Failed(e.getMessage(), e);
+            }
+            throw new Failed("Machine de calcul indisponible : " + e.getMessage(), e);
+        } catch (UncheckedIOException e) {
             throw new Failed("Machine de calcul indisponible : " + e.getMessage(), e);
         }
     }

@@ -136,6 +136,27 @@ class RemoteSolverTest {
     }
 
     @Test
+    void aProblemPreparedWithOtherRuleBatchesIsRefusedUnderItsOwnCode() throws IOException {
+        byte[] sent = new SolveExchange(new ObjectMapper()).outbound(prepared).payload();
+        String json = new String(
+                new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(sent)).readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        java.io.ByteArrayOutputStream zipped = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream gzip = new java.util.zip.GZIPOutputStream(zipped)) {
+            gzip.write(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle@abc\"]")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        assertThatThrownBy(() -> client(SECRET)
+                        .submit(zipped.toByteArray(), new SolverConfiguration.SearchSettings(2, 0, 0), VERSION))
+                .isInstanceOfSatisfying(WorkerClient.Refused.class, refused -> {
+                    assertThat(refused.code()).isEqualTo(SolveExchange.BATCHES_CODE);
+                    assertThat(refused.getMessage()).startsWith("L'application et la machine de calcul");
+                });
+        assertThat(worker.isSolving()).isFalse();
+    }
+
+    @Test
     void aStopEndsTheWorkersSolveAndItsBestPlanLands() {
         RemoteSolver solver = solver(120, SECRET, VERSION, null);
         solver.addEventListener(event -> solver.terminateEarly());

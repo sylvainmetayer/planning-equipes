@@ -202,6 +202,18 @@ jobs:
       - name: Run tests
         run: ./mvnw -B --no-transfer-progress verify -DskipITs=false -Pcoverage,unit
 
+      # The example rule batch (ADR 0152) is a Maven project of its own, which
+      # no module of the root builds: compile and test it against the jar
+      # `verify` just produced (installed as is, no second build), so the
+      # contract it reads cannot drift unseen.
+      - name: Build and test the example rule batch
+        run: |
+          jar="$(find target -maxdepth 1 -name 'planning-equipes-*.jar' ! -name '*sources*' ! -name '*tests*' | head -1)"
+          # install-file refuses the unresolved ${revision} of the root pom: give it the default version.
+          sed 's/\${revision}/999-SNAPSHOT/' pom.xml > "$RUNNER_TEMP/app-pom.xml"
+          ./mvnw -B --no-transfer-progress -q install:install-file -Dfile="$jar" -DpomFile="$RUNNER_TEMP/app-pom.xml"
+          ./mvnw -B --no-transfer-progress -f examples/rule-batch/pom.xml verify
+
       # L'application que `verify` vient de packager — Quinoa compris, profil
       # de production : `-Pcoverage` n'attache l'agent JaCoCo qu'aux JVM de
       # test, il ne touche pas aux classes du jar — est celle que la pile E2E
