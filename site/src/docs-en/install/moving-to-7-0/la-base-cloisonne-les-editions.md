@@ -17,6 +17,6 @@ ordre: 10
 
      The migration then grants the rights to the `planning_application` role, and to it alone. Fill `DB_USER` / `DB_PASSWORD` with the new account and `DB_OWNER_USER` / `DB_OWNER_PASSWORD` with the old one.
   3. Start. If startup is refused, the message says what is missing.
-  4. To go back: start the 6.3 image with `ALLOW_SCHEMA_AHEAD=true`, `DB_USER=festival` (the owner) and, in `DB_PASSWORD`, the value you had put in `DB_OWNER_PASSWORD` (the 7.0 `DB_PASSWORD` is the one of `planning_app`, which 6.3 does not use); 6.3 does not read `DB_OWNER_USER` or `DB_OWNER_PASSWORD`, and the policies do not get in a superuser's way.
+  4. To go back: start the 6.x image you ran before (the return was played with 6.4.1) with `ALLOW_SCHEMA_AHEAD=true`, `DB_USER=festival` (the owner) and, in `DB_PASSWORD`, the value you had put in `DB_OWNER_PASSWORD` (the 7.0 `DB_PASSWORD` is the one of `planning_app`, which 6.x does not use). `DB_URL` does not change. 6.x does not read `DB_OWNER_USER` or `DB_OWNER_PASSWORD`, and the policies do not get in a superuser's way. The `planning_app` account and the policies stay in the database: going through 7.0 again has nothing to recreate.
 
   A `pg_dump` backup taken in 7.0 names these two roles: to restore it into a fresh database, create them first (the `db-roles` container does it). See [the second barrier](securite.md#la-base-refuse-aussi-de-mélanger-les-éditions).
