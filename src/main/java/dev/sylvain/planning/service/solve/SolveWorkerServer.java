@@ -124,6 +124,8 @@ public final class SolveWorkerServer implements AutoCloseable {
                 route(exchange);
             } catch (SolveWorker.Busy | VersionMismatch e) {
                 answer(exchange, 409, Map.of(ERROR, e.getMessage()));
+            } catch (SolveExchange.BatchesDiffer e) {
+                answer(exchange, 409, Map.of(ERROR, e.getMessage(), "code", SolveExchange.BATCHES_CODE));
             } catch (SolveWorker.Unknown e) {
                 answer(exchange, 404, Map.of(ERROR, e.getMessage()));
             } catch (SolveExchange.Refused | IllegalArgumentException | UncheckedIOException e) {

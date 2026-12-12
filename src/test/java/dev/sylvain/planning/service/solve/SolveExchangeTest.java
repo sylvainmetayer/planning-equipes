@@ -288,11 +288,11 @@ class SolveExchangeTest {
                 StandardCharsets.UTF_8);
         assertThat(json).contains("\"batches\":[]");
 
-        assertThatThrownBy(() -> exchange.read(gzip(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle\"]"))))
-                .isInstanceOf(SolveExchange.Refused.class)
+        assertThatThrownBy(() -> exchange.read(gzip(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle@abc\"]"))))
+                .isInstanceOf(SolveExchange.BatchesDiffer.class)
                 .hasMessageContaining("RULE_BATCHES_DIR")
-                .hasMessageContaining("only on the sending side [lot/regle]")
-                .hasMessageContaining("only here []");
+                .hasMessageContaining("seulement côté application [lot/regle@abc]")
+                .hasMessageContaining("seulement côté machine de calcul []");
         // A payload that names none (written before the field existed) is one with no batch: this side loads none.
         assertThat(exchange.read(gzip(json.replace(",\"batches\":[]", "")))).isNotNull();
     }

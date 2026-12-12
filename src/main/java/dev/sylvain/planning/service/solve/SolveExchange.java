@@ -154,6 +154,23 @@ public final class SolveExchange {
     }
 
     /**
+     * The problem was prepared with other rule batches than this side loads:
+     * not a fault of the payload but of the deployment, which the worker
+     * answers under {@link #BATCHES_CODE} so that the application can tell the
+     * operator, in French, instead of reporting a machine that is down.
+     */
+    public static final class BatchesDiffer extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        BatchesDiffer(String message) {
+            super(message);
+        }
+    }
+
+    /** The {@code code} of the worker's answer to a problem prepared with other batches. */
+    public static final String BATCHES_CODE = "LOTS_DIFFERENTS";
+
+    /**
      * {@code prepared} as it is sent: pseudonyms for ids, stand-ins for birth
      * dates, no identity, no free text. {@code prepared} itself is not touched.
      */
@@ -203,7 +220,8 @@ public final class SolveExchange {
 
     /**
      * Both sides score with the same rules or the plan comes back with a score
-     * the application refuses: say so at once, naming what differs. A payload
+     * the application refuses: say so at once, naming what differs (a rule, or
+     * the build of the jar it comes from). A payload
      * that names no batch (sent before the field existed) is one with none.
      */
     private static void checkBatches(List<String> sent) {
@@ -214,9 +232,12 @@ public final class SolveExchange {
         }
         List<String> onlySent = theirs.stream().filter(e -> !mine.contains(e)).toList();
         List<String> onlyHere = mine.stream().filter(e -> !theirs.contains(e)).toList();
-        throw new Refused("The problem was prepared with other rule batches than this side loads ("
-                + RuleBatches.DIRECTORY_VARIABLE + "): only on the sending side " + onlySent + ", only here "
-                + onlyHere + ". Both sides must load the same jars.");
+        // Entries are batch/rule@build, the build being the digest of the jar: the same rule in two
+        // builds shows on both lists with two digests.
+        throw new BatchesDiffer("L'application et la machine de calcul ne chargent pas les mêmes lots de règles ("
+                + RuleBatches.DIRECTORY_VARIABLE + ") : seulement côté application " + onlySent
+                + ", seulement côté machine de calcul " + onlyHere
+                + ". Les deux côtés doivent charger les mêmes jars, dans la même version.");
     }
 
     /**
