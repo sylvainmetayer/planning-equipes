@@ -864,15 +864,14 @@ final class FlatProblem {
         List<BatchRule> rules = ConstraintCatalog.batchRules();
         long c = 0;
         for (int i = 0; i < rules.size(); i++) {
-            if (!(rules.get(i) instanceof SingleSeatRule single)) {
-                continue; // a rule on a person's seats: IncrementalScore reads it with the person
-            }
-            if (hardUnit[Rule.COUNT + i] == 0 && unit[Rule.COUNT + i] == 0) {
-                continue;
-            }
-            int n = RuleBatches.penalty(single, poste, animateur);
-            if (n > 0) {
-                c += cost(Rule.COUNT + i, n, breakdown);
+            // a rule on a person's seats is read by IncrementalScore with the person; a rule switched off is not
+            // evaluated
+            if (rules.get(i) instanceof SingleSeatRule single
+                    && (hardUnit[Rule.COUNT + i] != 0 || unit[Rule.COUNT + i] != 0)) {
+                int n = RuleBatches.penalty(single, poste, animateur);
+                if (n > 0) {
+                    c += cost(Rule.COUNT + i, n, breakdown);
+                }
             }
         }
         return c;

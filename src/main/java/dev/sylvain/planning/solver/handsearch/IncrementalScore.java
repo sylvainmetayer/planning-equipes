@@ -1136,21 +1136,9 @@ final class IncrementalScore {
                 continue;
             }
             if (views == null) {
-                int n = countOf[a];
-                int[] ranks = new int[n];
-                boolean ahead = false;
-                for (int x = 0; x < n; x++) {
-                    int s = seatsOf[a][x];
-                    ranks[x] = flat.seatRank[s];
-                    ahead |= !flat.sPast[s];
-                }
-                if (!ahead) {
+                SeatView[] sorted = sortedViews(a);
+                if (sorted == null) {
                     return 0; // a week whose every seat is past is history: counted, never reproached
-                }
-                Arrays.sort(ranks);
-                SeatView[] sorted = new SeatView[n];
-                for (int x = 0; x < n; x++) {
-                    sorted[x] = flat.seatViewAt[ranks[x]];
                 }
                 views = List.of(sorted);
                 var holder = flat.animateurs.get(a);
@@ -1162,6 +1150,27 @@ final class IncrementalScore {
             }
         }
         return c;
+    }
+
+    /** The views of the seats animateur a holds, in the order a rule reads them; {@code null} when every one is past. */
+    private SeatView[] sortedViews(int a) {
+        int n = countOf[a];
+        int[] ranks = new int[n];
+        boolean ahead = false;
+        for (int x = 0; x < n; x++) {
+            int s = seatsOf[a][x];
+            ranks[x] = flat.seatRank[s];
+            ahead |= !flat.sPast[s];
+        }
+        if (!ahead) {
+            return null;
+        }
+        Arrays.sort(ranks);
+        SeatView[] sorted = new SeatView[n];
+        for (int x = 0; x < n; x++) {
+            sorted[x] = flat.seatViewAt[ranks[x]];
+        }
+        return sorted;
     }
 
     /** The rules read over all the seats of animateur a: the run of days, the spread of game categories, their ceilings. */

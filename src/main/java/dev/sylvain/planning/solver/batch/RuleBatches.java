@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.IntSupplier;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
@@ -56,8 +57,8 @@ public final class RuleBatches {
      */
     public static List<BatchRule> load(Set<String> reserved) {
         Found found = find(reserved, System.getenv(DIRECTORY_VARIABLE));
-        batchOf = found.owners();
-        fingerprint = found.fingerprint();
+        BATCH_OF.set(found.owners());
+        FINGERPRINT.set(found.fingerprint());
         return found.rules();
     }
 
@@ -128,7 +129,7 @@ public final class RuleBatches {
      * its own, so that both score with the same rules.
      */
     public static List<String> fingerprint() {
-        return fingerprint;
+        return FINGERPRINT.get();
     }
 
     /** The checks of {@link #load}, on batches already in hand. */
@@ -205,9 +206,9 @@ public final class RuleBatches {
     public static final int MAX_PENALTY = 10_000;
 
     /** The batch each loaded rule came from, for the messages; set by {@link #load}. */
-    private static volatile Map<String, String> batchOf = Map.of();
+    private static final AtomicReference<Map<String, String>> BATCH_OF = new AtomicReference<>(Map.of());
 
-    private static volatile List<String> fingerprint = List.of();
+    private static final AtomicReference<List<String>> FINGERPRINT = new AtomicReference<>(List.of());
 
     /**
      * What {@code rule} charges for {@code animateur} holding {@code poste}: the
@@ -254,7 +255,7 @@ public final class RuleBatches {
 
     /** A rule's answer, or an error naming the rule and its batch when it throws or answers out of range. */
     private static int checked(BatchRule rule, IntSupplier call) {
-        String where = "Rule '" + rule.name() + "' of batch '" + batchOf.getOrDefault(rule.name(), "?") + "'";
+        String where = "Rule '" + rule.name() + "' of batch '" + BATCH_OF.get().getOrDefault(rule.name(), "?") + "'";
         int n;
         try {
             n = call.getAsInt();
