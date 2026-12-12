@@ -405,6 +405,7 @@
                         <includes>
                             <include>src/main/java/**/*.java</include>
                             <include>src/test/java/**/*.java</include>
+                            <include>examples/**/src/**/*.java</include>
                         </includes>
                         <palantirJavaFormat>
                             <version>${palantir-java-format.version}</version>
