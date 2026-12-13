@@ -319,14 +319,12 @@ public final class RuleBatches {
      * one call both engines make, so that the rule is written once.
      */
     public static int penalty(SingleSeatRule rule, PosteAffectation poste, Animateur animateur) {
-        return checked(
-                rule,
-                MAX_PENALTY,
-                () -> rule.penalty(
-                        seat(poste),
-                        person(
-                                animateur,
-                                animateur.isMineurOn(poste.getCreneau().getDate()))));
+        // The views are built outside the rule's call: a fault of the application there is a bug
+        // to report, not a refusal of the batch.
+        SeatView seat = seat(poste);
+        PersonView person =
+                person(animateur, animateur.isMineurOn(poste.getCreneau().getDate()));
+        return checked(rule, MAX_PENALTY, () -> rule.penalty(seat, person));
     }
 
     /**

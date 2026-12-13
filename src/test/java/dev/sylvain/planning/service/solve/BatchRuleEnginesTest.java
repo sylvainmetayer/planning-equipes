@@ -398,6 +398,12 @@ class BatchRuleEnginesTest {
 
         assertThatThrownBy(() -> HandSearch.breakdown(loaded.problem()))
                 .hasMessageContaining("n'a pas de stand ou pas d'horaire complet");
+        // The one call both engines make: a view the application cannot build is its own bug,
+        // never told as the batch's refusal.
+        PosteAffectation withoutStand = loaded.problem().getPostes().get(0);
+        Animateur anybody = loaded.problem().getAnimateurs().get(0);
+        assertThatThrownBy(() -> RuleBatches.penalty((SingleSeatRule) rule(SEAT_PROBE), withoutStand, anybody))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
