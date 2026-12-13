@@ -539,6 +539,9 @@ public class StaffingVerificationService {
         }
     }
 
+    // An Error too (a stack overflow, a class a rule batch could not link): escaping here, it would
+    // leave the check « en cours » and the next one refused until a restart.
+    @SuppressWarnings("java:S1181")
     private void run(String edition, PlanningEvenement problem, StaffingVerification started) {
         StaffingVerification outcome;
         try {
@@ -562,7 +565,7 @@ public class StaffingVerificationService {
         } catch (YieldedBeforeStart _) {
             outcome = started.failed(
                     "La vérification a été interrompue : un calcul a démarré, il passe avant.", Instant.now());
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             LOG.warnf(e, "Staffing check of edition %s failed", edition);
             String cause =
                     e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();

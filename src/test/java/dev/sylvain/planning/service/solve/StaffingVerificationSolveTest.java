@@ -174,6 +174,59 @@ class StaffingVerificationSolveTest {
         assertThat(enDessous2.getScore().hardScore()).isNegative();
     }
 
+    /**
+     * A check that dies on an {@code Error} (a stack overflow, a class a rule batch could not
+     * link) still lets go of the cores: without it, « en cours » and the refusal of the next
+     * check would last until a restart.
+     */
+    @Test
+    void aCheckDyingOnAnErrorLetsTheNextOneStart() throws ReflectiveOperationException {
+        PlanningService overflowing =
+                new PlanningService(
+                        420L,
+                        0L,
+                        ParametresQualite.EMPLACEMENTS_DISTINCTS_PAR_JOUR_MAX_PAR_DEFAUT,
+                        new EmptyReferenceData(),
+                        new FeasibilityAnalyzer(),
+                        null,
+                        null,
+                        ConfigProvider.getConfig()) {
+                    @Override
+                    public PlanningEvenement solveCheck(
+                            PlanningEvenement problem,
+                            long seconds,
+                            java.util.function.Consumer<ai.timefold.solver.core.api.solver.Solver<PlanningEvenement>>
+                                    onSolverReady) {
+                        throw new StackOverflowError();
+                    }
+                };
+        // No edition context: recording the outcome fails, which the check already survives.
+        StaffingVerificationService service = new StaffingVerificationService(
+                overflowing, null, null, null, null, null, null, null, new JobStreamBroadcaster(), null, "calcul");
+        StaffingVerificationService.StaffingVerification started =
+                StaffingVerificationService.StaffingVerification.started(4, 0, 21, 60);
+        field(service, "enCours", java.util.concurrent.atomic.AtomicBoolean.class)
+                .set(true);
+        field(service, "running", java.util.concurrent.atomic.AtomicReference.class)
+                .set(new StaffingVerificationService.RunningCheck("E1", 1, 4, java.time.Instant.now(), 60));
+        java.lang.reflect.Method run = StaffingVerificationService.class.getDeclaredMethod(
+                "run", String.class, PlanningEvenement.class, StaffingVerificationService.StaffingVerification.class);
+        run.setAccessible(true);
+
+        run.invoke(service, "E1", null, started);
+
+        assertThat(service.running()).isEmpty();
+        assertThat(field(service, "enCours", java.util.concurrent.atomic.AtomicBoolean.class)
+                        .get())
+                .isFalse();
+    }
+
+    private static <T> T field(Object owner, String name, Class<T> type) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return type.cast(field.get(owner));
+    }
+
     private PlanningEvenement check(Seats seats, int effectif, long seconds) {
         PlanningEvenement problem = StaffingVerificationService.problem(
                 seats, StaffingVerificationService.team(effectif, 0, TYPOLOGIES, LUNDI));
