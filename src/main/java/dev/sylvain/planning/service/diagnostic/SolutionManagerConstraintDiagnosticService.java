@@ -29,7 +29,13 @@ public final class SolutionManagerConstraintDiagnosticService implements Constra
     private final SolutionManager<PlanningEvenement, HardMediumSoftScore> solutionManager;
 
     public SolutionManagerConstraintDiagnosticService(SolverFactory<PlanningEvenement> solverFactory) {
-        this.solutionManager = SolutionManager.create(solverFactory);
+        this(SolutionManager.create(solverFactory));
+    }
+
+    /** Over a given manager: what lets a Community build test what this class does with its failures. */
+    SolutionManagerConstraintDiagnosticService(
+            SolutionManager<PlanningEvenement, HardMediumSoftScore> solutionManager) {
+        this.solutionManager = solutionManager;
     }
 
     @Override

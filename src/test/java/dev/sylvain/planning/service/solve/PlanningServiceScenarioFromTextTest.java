@@ -116,7 +116,14 @@ class PlanningServiceScenarioFromTextTest {
         String yaml = scenarioYamlText("scenario-contraintes.yaml")
                 .replace("eviterRoulementStandsPremium", "reglePasDansLeCatalogue");
 
-        assertThat(service.buildFromScenarioText(yaml)).isNotNull();
+        ScenarioYamlReader.ContraintesScenario contraintes =
+                service.buildFromScenarioText(yaml).sections().contraintes().orElseThrow();
+        // the name is gone, and the rest of the section still reads
+        assertThat(contraintes.desactivees()).isEmpty();
+        assertThat(contraintes.poids())
+                .doesNotContainKey("reglePasDansLeCatalogue")
+                .containsEntry("equilibrerCharge", 35)
+                .containsEntry("maxJoursConsecutifsTravailles", 15);
     }
 
     /** A rule retired in 4.0 (ADR 0109) was dropped on reading through the 4.x; since 5.0 it is an unknown rule. */
