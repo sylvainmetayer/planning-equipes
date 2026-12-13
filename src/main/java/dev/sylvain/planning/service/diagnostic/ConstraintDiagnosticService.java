@@ -48,7 +48,7 @@ public interface ConstraintDiagnosticService {
      */
     static RuntimeException toldToTheScreen(RuntimeException e) {
         return RuleBatchFailure.in(e)
-                .<RuntimeException>map(failure -> new BusinessError.Conflict(failure.getMessage()))
+                .<RuntimeException>map(failure -> new BusinessError.Conflict(failure.getMessage(), failure))
                 .orElse(e);
     }
 

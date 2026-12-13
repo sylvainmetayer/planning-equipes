@@ -92,6 +92,10 @@ public abstract sealed class BusinessError extends IllegalArgumentException {
         public Conflict(String message) {
             super(message);
         }
+
+        public Conflict(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 
     /**
