@@ -156,6 +156,25 @@ class RemoteSolverTest {
         assertThat(worker.isSolving()).isFalse();
     }
 
+    /** A rule of a batch failing on the worker is told by its code and reaches the job as the rule's failure. */
+    @Test
+    void aRuleOfABatchFailingOnTheWorkerReachesTheJobAsTheRulesFailure() {
+        String sentence = "La règle « r » du lot « l » a échoué (IllegalArgumentException)";
+
+        RemoteSolver.Failed rule = RemoteSolver.failure(
+                new SolveWorker.Status(
+                        SolveWorker.State.FAILED, List.of(), 0, sentence, SolveExchange.RULE_FAILED_CODE),
+                "");
+        RemoteSolver.Failed other = RemoteSolver.failure(
+                new SolveWorker.Status(SolveWorker.State.FAILED, List.of(), 0, sentence, null), "");
+
+        assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(rule))
+                .get()
+                .extracting(Throwable::getMessage)
+                .isEqualTo(sentence);
+        assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(other)).isEmpty();
+    }
+
     @Test
     void aStopEndsTheWorkersSolveAndItsBestPlanLands() {
         RemoteSolver solver = solver(120, SECRET, VERSION, null);

@@ -7,6 +7,7 @@ import ai.timefold.solver.core.api.solver.change.ProblemChange;
 import ai.timefold.solver.core.api.solver.event.BestSolutionChangedEvent;
 import ai.timefold.solver.core.api.solver.event.SolverEventListener;
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.List;
@@ -229,8 +230,21 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
 
     private static void failIfFailed(WorkerClient worker, SolveWorker.Status status) {
         if (status.state() == SolveWorker.State.FAILED) {
-            throw new Failed("Le calcul a échoué sur la machine de calcul : " + status.error() + logsOf(worker));
+            throw failure(status, logsOf(worker));
         }
+    }
+
+    /**
+     * A failed run as the job reads it. A rule of a batch that failed on the worker
+     * carries its sentence as a {@link RuleBatchFailure}, so that the job classes it
+     * as it classes the same failure here (ADR 0152) — told by the worker's code,
+     * never by reading its text.
+     */
+    static Failed failure(SolveWorker.Status status, String logs) {
+        String message = "Le calcul a échoué sur la machine de calcul : " + status.error() + logs;
+        return SolveExchange.RULE_FAILED_CODE.equals(status.code())
+                ? new Failed(message, new RuleBatchFailure(status.error(), null))
+                : new Failed(message);
     }
 
     private static void onRefused(WorkerClient worker, WorkerClient.Refused e, long lastContact) {

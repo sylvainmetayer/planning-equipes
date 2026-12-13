@@ -48,8 +48,9 @@ public final class SolveWorker {
      * @param points the curve from the cursor asked for
      * @param next   the cursor to ask from next time
      * @param error  why a failed run failed
+     * @param code   {@link SolveExchange#RULE_FAILED_CODE} when a rule of a batch failed it, else {@code null}
      */
-    public record Status(State state, List<Point> points, int next, String error) {}
+    public record Status(State state, List<Point> points, int next, String error, String code) {}
 
     /** The plan of a finished run: who holds each seat, the score claimed. */
     public record Answer(Map<String, String> holders, String score) {}
@@ -135,6 +136,7 @@ public final class SolveWorker {
 
         private volatile State state = State.RUNNING;
         private volatile String error;
+        private volatile String code;
         private final AtomicReference<Answer> answer = new AtomicReference<>();
         private volatile boolean stopRequested;
         private final AtomicReference<Solver<PlanningEvenement>> solver = new AtomicReference<>();
@@ -155,6 +157,7 @@ public final class SolveWorker {
                 LOG.errorf(e, "Solve %s failed", id);
                 // A rule of a batch that failed says its sentence, not the class that wrapped it.
                 error = RuleBatchFailure.in(e).map(Throwable::getMessage).orElse(e.toString());
+                code = RuleBatchFailure.in(e).isPresent() ? SolveExchange.RULE_FAILED_CODE : null;
                 state = State.FAILED;
             }
         }
@@ -199,7 +202,7 @@ public final class SolveWorker {
                 pending = null;
             }
             int from = Math.clamp(cursor, 0, points.size());
-            return new Status(state, List.copyOf(points.subList(from, points.size())), points.size(), error);
+            return new Status(state, List.copyOf(points.subList(from, points.size())), points.size(), error, code);
         }
 
         void stop() {

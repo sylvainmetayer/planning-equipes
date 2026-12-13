@@ -593,6 +593,16 @@ public class SolverJobService {
                 // is lost, the persisted plan stands.
                 LOG.warnf(failure, "Solver job %s was stopped by the server shutdown and its run is lost", job.getId());
                 job.markInterrompu(SHUTDOWN_RUN_LOST, null);
+            } else if (RuleBatchFailure.in(failure).orElse(null) instanceof RuleBatchFailure rule) {
+                // A rule of a batch that throws or answers out of range (ADR 0152): the operator's
+                // to fix — the jar, or the rule switched off — and the job says it in the rule's
+                // sentence, whatever wrapped it on the way. Not a bug of the application. Before the
+                // worker's failures: a rule failing on the worker is the same refusal (RemoteSolver.failure).
+                job.markFailed(rule);
+                refused = true;
+                LOG.warnf(
+                        "Solver job %s (%s, edition %s) refused by a rule batch: %s",
+                        job.getId(), job.getType(), job.getEditionId(), rule.getMessage());
             } else if (failure instanceof RemoteSolver.Failed) {
                 // A machine that did not come up, a worker lost, a plan
                 // refused on its way back (ADR 0086): an operating failure the
@@ -602,15 +612,6 @@ public class SolverJobService {
                 LOG.warnf(
                         "Solver job %s (%s, edition %s) failed on its worker: %s",
                         job.getId(), job.getType(), job.getEditionId(), failure.getMessage());
-            } else if (RuleBatchFailure.in(failure).orElse(null) instanceof RuleBatchFailure rule) {
-                // A rule of a batch that throws or answers out of range (ADR 0152): the operator's
-                // to fix — the jar, or the rule switched off — and the job says it in the rule's
-                // sentence, whatever wrapped it on the way. Not a bug of the application.
-                job.markFailed(rule);
-                refused = true;
-                LOG.warnf(
-                        "Solver job %s (%s, edition %s) refused by a rule batch: %s",
-                        job.getId(), job.getType(), job.getEditionId(), rule.getMessage());
             } else if (failure instanceof BusinessError) {
                 // A refusal from the domain — nothing left to plan, every
                 // seat already past (ADR 0044) — is the job's answer, not a

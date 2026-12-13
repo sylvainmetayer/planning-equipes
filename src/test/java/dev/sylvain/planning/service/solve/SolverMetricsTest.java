@@ -156,6 +156,28 @@ class SolverMetricsTest {
         assertThat(failures()).isEqualTo(before);
     }
 
+    /** The same failure on a worker is classed alike: the rule's sentence, a refusal, no failure counted. */
+    @Test
+    void aRuleOfABatchFailingOnTheWorkerIsClassedAsItIsHere() {
+        String sentence = "La règle « regleDeTest » du lot « lot-test » a échoué (IllegalArgumentException)";
+        QuarkusMock.installMockForType(
+                new FailingTasks(() -> {
+                    throw RemoteSolver.failure(
+                            new SolveWorker.Status(
+                                    SolveWorker.State.FAILED, List.of(), 0, sentence, SolveExchange.RULE_FAILED_CODE),
+                            "");
+                }),
+                SolverJobTasks.class);
+        double before = failures();
+
+        JsonPath finished = pollUntilFinished(submitSample());
+
+        assertThat(finished.getString("status")).isEqualTo("FAILED");
+        assertThat(finished.getString("error")).isEqualTo(sentence);
+        awaitIdleSolver();
+        assertThat(failures()).isEqualTo(before);
+    }
+
     /**
      * An {@code Error} out of the run — a stack overflow, a class a jar could
      * not link — ends the job as failed and frees the solver for the next one,

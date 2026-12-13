@@ -171,6 +171,13 @@ public final class SolveExchange {
     public static final String BATCHES_CODE = "LOTS_DIFFERENTS";
 
     /**
+     * The {@code code} of a run that failed on a rule of a batch (ADR 0152): its
+     * error is then the rule's sentence, which the application classes as the
+     * same refusal a local run gives, without reading the text.
+     */
+    public static final String RULE_FAILED_CODE = "REGLE_DE_LOT_EN_ECHEC";
+
+    /**
      * {@code prepared} as it is sent: pseudonyms for ids, stand-ins for birth
      * dates, no identity, no free text. {@code prepared} itself is not touched.
      */
