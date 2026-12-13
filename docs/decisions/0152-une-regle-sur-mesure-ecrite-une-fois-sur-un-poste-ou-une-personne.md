@@ -94,6 +94,14 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
    aucun des deux moteurs. Un lot n'est pas appelé que sur des couples éligibles — le moteur direct remplit sa table sur tous les
    couples (poste, animateur), là où Timefold ne voit que les postes pourvus — et
    ne lit pas le catalogue à son chargement, qui n'existe pas encore.
+   **Une règle en échec arrête le calcul sur un refus lisible** : une règle qui
+   lève ou rend hors bornes donne un `409` à l'écran et un job en échec qui porte
+   la phrase de la règle (la règle, son lot, la classe de l'exception), jamais le
+   texte propre au lot, qui peut nommer n'importe quoi. Le classement est le même
+   quand le calcul tourne sur la machine de calcul : le worker le signale par le
+   code `REGLE_DE_LOT_EN_ECHEC` de son statut, jamais par son texte. Ce n'est pas
+   compté comme une panne de l'application ; le détail complet n'est que dans le
+   journal de la machine où la règle a tourné.
 5. **Un dossier de jars, par une variable d'environnement** (expérimental).
    `RULE_BATCHES_DIR`, lue directement de l'environnement (le worker n'a ni
    configuration ni CDI), nomme un dossier dont `RuleBatches.load` ajoute les jars à
@@ -101,7 +109,10 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
    contrat. Vide ou absente, rien ne change. Un dossier illisible ou sans jar, un
    jar sans lot : démarrage refusé, avec une phrase qui le nomme. L'application et le
    worker doivent charger les mêmes lots : l'empreinte des lots chargés (les
-   `lot/règle`, triés) voyage dans l'enveloppe de l'échange, et le worker refuse
+   `lot/règle`, chacun suivi des 12 premiers chiffres hexadécimaux du SHA-256 du
+   jar qui le porte, triés ; `classes` pour un lot lu depuis un dossier de classes
+   ou dont le jar n'a pas pu être condensé, qui ne se distingue alors que par ses
+   noms) voyage dans l'enveloppe de l'échange, et le worker refuse
    d'emblée un problème préparé avec d'autres lots en nommant la différence, plutôt
    que de rendre un plan dont le score serait refusé à l'arrivée. Une instance de
    démonstration ne force rien : c'est là qu'on l'essaie.
