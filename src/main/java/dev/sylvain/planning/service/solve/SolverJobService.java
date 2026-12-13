@@ -522,7 +522,12 @@ public class SolverJobService {
         } catch (Error e) {
             // An Error (a stack overflow, a class a jar could not link) ends the job too: escaping
             // here, into a Future nobody reads, it would leave the job running and the queue held.
-            // Thrown again once the job is closed, so the JVM still hears of it.
+            // Thrown again for form only: run() is submitted to the executor, so the Error ends in
+            // that same unread Future, and the log is the one place it is heard. finishAndChain logs
+            // it with the job, except for a job stopped by hand, which it closes in silence.
+            if (job.isCancelRequested()) {
+                LOG.errorf(e, "Solver job %s, stopped by hand, died on an error", job.getId());
+            }
             finishAndChain(
                     job,
                     null,
