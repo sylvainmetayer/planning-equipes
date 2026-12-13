@@ -55,7 +55,7 @@ class OrganisateurCanariTest {
     dev.sylvain.planning.service.solve.SolverJobService jobs;
 
     @Inject
-    javax.sql.DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     private String bearerOf(RoleHabilitation role, String editionId) {
         String email = "canari-" + UUID.randomUUID() + "@example.org";

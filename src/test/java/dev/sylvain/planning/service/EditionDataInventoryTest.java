@@ -73,6 +73,9 @@ class EditionDataInventoryTest {
     DataSource dataSource;
 
     @Inject
+    dev.sylvain.planning.testing.OwnerDataSource owner;
+
+    @Inject
     EditionService editionService;
 
     @Test
@@ -166,7 +169,7 @@ class EditionDataInventoryTest {
      */
     private Set<String> cascadedFromEdition() throws SQLException {
         Map<String, Set<String>> childrenOf = new HashMap<>();
-        try (Connection connection = dataSource.getConnection();
+        try (Connection connection = owner.getConnection();
                 Statement st = connection.createStatement();
                 ResultSet rs = st.executeQuery("SELECT parent.relname, child.relname FROM pg_constraint co"
                         + " JOIN pg_class child ON child.oid = co.conrelid"
@@ -195,7 +198,7 @@ class EditionDataInventoryTest {
         Map<String, Integer> found = new HashMap<>();
         for (String table : carriers()) {
             // The names come from the catalogue just read, never from a caller.
-            try (Connection connection = dataSource.getConnection();
+            try (Connection connection = owner.getConnection();
                     BoundStatement ps = BoundStatement.prepare(
                             connection, "SELECT COUNT(*) FROM " + table + " WHERE edition_id = ?")) {
                 ps.setString(editionId);

@@ -147,6 +147,38 @@ public class EditionContext {
     }
 
     /**
+     * The edition the database should show the current thread, never throwing: empty where
+     * {@link #editionIdCourant()} would refuse (no request and no {@link #executeIn}, a client request naming
+     * no edition). It is what {@link EditionConnectionHook} binds to each connection the pool lends. An edition
+     * the signed-in organiser may not see is not bound either, so the barrier holds the account's rights even
+     * for a statement that never asks {@code editionIdCourant}; whether the edition exists stays that method's
+     * check, since an unknown id shows no row anyway.
+     *
+     * <p>It must not borrow a connection that needs an edition: the active-edition fallback reads the
+     * {@code edition} table, which carries no row policy, and the hook cuts the re-entry that borrow causes.</p>
+     */
+    public Optional<String> editionIdIfAny() {
+        String override = OVERRIDE.get();
+        if (override != null) {
+            return Optional.of(override);
+        }
+        if (!servingRequest()) {
+            return Optional.empty();
+        }
+        String imposee = editionForcedByToken();
+        if (imposee != null) {
+            return Optional.of(imposee);
+        }
+        String demande = editionIdDemande();
+        if (demande != null) {
+            return Optional.of(demande).filter(this::visibleToCaller);
+        }
+        return requestScope.isClientRequest()
+                ? Optional.empty()
+                : activeEditionId().filter(this::visibleToCaller);
+    }
+
+    /**
      * Whether the signed-in caller may see {@code editionId}. An organiser
      * account sees the editions its rights in force name and no other — one
      * outside them is refused exactly as one that does not exist. The
@@ -268,6 +300,42 @@ public class EditionContext {
                 OVERRIDE.remove();
             }
         }
+    }
+
+    /**
+     * Runs {@code work} once in each edition, through {@link #executeIn}, and adds up what it returns. The
+     * database lets a connection see one edition at a time, so a sweep over every edition is this loop and
+     * nothing else; the list of editions is read from {@code edition}, which carries no row policy.
+     */
+    public int sumOverEditions(java.util.function.IntSupplier work) {
+        return inEachEdition(work::getAsInt).stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
+    /**
+     * Runs {@code work} once in each edition and collects what it returns, in the order of the editions. An
+     * edition that fails does not stop the others: every edition is tried, and the first failure is thrown at
+     * the end with the later ones suppressed into it.
+     */
+    public <T> java.util.List<T> inEachEdition(Callable<T> work) {
+        java.util.List<T> results = new java.util.ArrayList<>();
+        RuntimeException failure = null;
+        for (Edition edition : editionRepository.listEditions()) {
+            try {
+                results.add(executeIn(edition.getId(), work));
+            } catch (RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+        if (failure != null) {
+            throw failure;
+        }
+        return results;
     }
 
     /** Same as {@link #executeIn(String, Callable)} for work returning nothing. */

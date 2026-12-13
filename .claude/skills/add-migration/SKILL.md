@@ -34,6 +34,11 @@ Plain SQL, PostgreSQL dialect (this project targets Postgres, dev services or
 don't drop columns/tables without confirming with the user first since that's
 a destructive, hard-to-reverse action on shared state once deployed.
 
+A new business table (one carrying `edition_id`) gets its row policy in the same
+migration — `ENABLE ROW LEVEL SECURITY` and the `edition_courante` policy, copied
+from `V194` — and joins `TABLES_METIER`; `CloisonnementBaseStructuralTest` fails
+without it and the application refuses to boot.
+
 ## 4. Update the domain model if needed
 
 If the migration backs a new field on an existing Timefold entity, update the

@@ -36,7 +36,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -66,7 +65,7 @@ class OidcMcpTest {
     SolverJobService solverJobs;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     private String bearer(RoleHabilitation role, String editionId) {
         String email = "mcp-" + UUID.randomUUID() + "@example.org";

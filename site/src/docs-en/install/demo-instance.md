@@ -82,7 +82,7 @@ The animateur of the plan who has an address and the most seats receives the tok
 
 The script also freezes the clock on the middle day of the event, at 3 pm, just before writing the dump: *Today*, the wall display and the espace's marker then have a day under way to show, and every reset restores it since it lives in the dump. Demo mode grants the simulated clock for this, without `HORLOGE_SIMULEE_AUTORISEE`. A dump built before this version has no frozen clock: build it again.
 
-The dump is in `pg_dump -Fc` format, **without owner or privileges** (`--no-owner --no-acl`): its objects belong to the role that restores it. It is neither in the repository nor in the image: keep it on the demo's host.
+The dump is in `pg_dump -Fc` format, **without owner** (`--no-owner`): its objects belong to the role that restores it, `festival`. It keeps the privileges, which go to the `planning_application` role of the application's limited account: that role must exist before the restore, which the stack's `db-roles` container ensures on its first start (a role outlives the dropped database). It is neither in the repository nor in the image: keep it on the demo's host.
 
 A dump built by a version older than the one you deploy stays valid: at startup, the application migrates the restored database.
 

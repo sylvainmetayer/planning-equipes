@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.domain.EditionPhase;
 import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.EditionSession;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -394,29 +395,46 @@ public class EditionRepository {
      * already-created {@code cibleId}, in one transaction — the "2026 = 2025
      * minus the assignments" action. Solver results are never copied.
      *
-     * <p>Every table is copied by a plain {@code INSERT … SELECT} rewriting
-     * {@code edition_id}, which works because business ids are preserved
-     * verbatim: that is exactly what the composite {@code (edition_id, id)}
-     * primary keys of V32 are for. {@code creneau} is the one exception — its
-     * id is a DB-generated identity, so new ids are drawn up-front into a
-     * temporary mapping table and the rows referencing them are rewritten
-     * through it.</p>
+     * <p>A connection sees one edition at a time (the row policies of V194), so
+     * the copy is made in two steps inside the transaction: every table of the
+     * source is first read into a temporary table (the edition bound to the
+     * source), then every temporary table is written into the target (the edition
+     * bound to the target). Neither edition is ever visible together with the
+     * other, and the whole stays atomic.</p>
+     *
+     * <p>Business ids are preserved verbatim, which is what the composite
+     * {@code (edition_id, id)} primary keys of V32 are for. {@code creneau} is the
+     * one exception — its id is a DB-generated identity, so new ids are drawn
+     * up-front into a temporary mapping table and the rows referencing them are
+     * rewritten through it.</p>
      */
     public void duplicate(String sourceId, String cibleId, boolean avecAnimateurs) {
         scope.write("Failed to duplicate edition " + sourceId + " into " + cibleId, connection -> {
-            for (TableToCopy table : TABLES_A_COPIER) {
-                if (avecAnimateurs || !TABLES_DE_PERSONNES.contains(table.nom())) {
-                    copyTable(connection, table, sourceId, cibleId);
-                }
+            List<TableToCopy> tables = TABLES_A_COPIER.stream()
+                    .filter(table -> avecAnimateurs || !TABLES_DE_PERSONNES.contains(table.nom()))
+                    .toList();
+            // Step 1, as the source: read everything.
+            EditionSession.bind(connection, sourceId, true);
+            for (TableToCopy table : tables) {
+                readTable(connection, table, sourceId);
             }
-            copyCreneaux(connection, sourceId, cibleId);
+            readCreneaux(connection, sourceId);
             // Every ad hoc constraint names at least one animateur
             // (TypeContrainteAdHoc has no scope-only variant), so leaving the
             // people behind leaves none of them standing: copying them would
             // produce rows pointing at absent persons, and contrainte_animateur
             // would not even insert.
             if (avecAnimateurs) {
-                copyContraintesAdHoc(connection, sourceId, cibleId);
+                readContraintesAdHoc(connection, sourceId);
+            }
+            // Step 2, as the target: write everything, in the order the foreign keys want.
+            EditionSession.bind(connection, cibleId, true);
+            for (TableToCopy table : tables) {
+                writeTable(connection, table, cibleId);
+            }
+            writeCreneaux(connection, cibleId);
+            if (avecAnimateurs) {
+                writeContraintesAdHoc(connection, cibleId);
             }
         });
     }
@@ -433,31 +451,51 @@ public class EditionRepository {
     private static final Set<String> TABLES_DE_PERSONNES =
             Set.of("animateur", "animateur_competence", "animateur_jour_indispo", "animateur_souhait");
 
-    private void copyTable(Connection connection, TableToCopy table, String sourceId, String cibleId)
-            throws SQLException {
+    /** The temporary table holding one table's rows between the two steps of {@link #duplicate}. */
+    private static String stash(String table) {
+        return "dup_" + table;
+    }
+
+    private void readTable(Connection connection, TableToCopy table, String sourceId) throws SQLException {
         // Column lists come from the constant above, never from user input.
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TEMPORARY TABLE " + stash(table.nom()) + " ON COMMIT DROP AS SELECT "
+                    + table.colonnes() + " FROM " + table.nom() + " WITH NO DATA");
+        }
         try (BoundStatement ps = BoundStatement.prepare(
                 connection,
-                "INSERT INTO " + table.nom() + " (edition_id, " + table.colonnes() + ") "
-                        + "SELECT ?, " + table.colonnes() + " FROM " + table.nom() + " WHERE edition_id = ?"
-                        + table.condition())) {
-            ps.setString(cibleId);
+                "INSERT INTO " + stash(table.nom()) + " SELECT " + table.colonnes() + " FROM " + table.nom()
+                        + " WHERE edition_id = ?" + table.condition())) {
             ps.setString(sourceId);
+            ps.executeUpdate();
+        }
+    }
+
+    private void writeTable(Connection connection, TableToCopy table, String cibleId) throws SQLException {
+        try (BoundStatement ps = BoundStatement.prepare(
+                connection,
+                "INSERT INTO " + table.nom() + " (edition_id, " + table.colonnes() + ") SELECT ?, " + table.colonnes()
+                        + " FROM " + stash(table.nom()))) {
+            ps.setString(cibleId);
             ps.executeUpdate();
         }
     }
 
     /**
      * Draws one new identity value per source créneau into a temporary mapping
-     * table, then inserts the copies with those ids. Pairing old and new ids
-     * this way is what lets {@code creneau_stand_ouvert} and
+     * table, and stashes the rows that will be inserted with those ids. Pairing
+     * old and new ids this way is what lets {@code creneau_stand_ouvert} and
      * {@code contrainte_ad_hoc.creneau_id} be rewritten set-wise; relying on
      * the order of an {@code INSERT … RETURNING} would not be guaranteed.
      */
-    private void copyCreneaux(Connection connection, String sourceId, String cibleId) throws SQLException {
+    private void readCreneaux(Connection connection, String sourceId) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             statement.execute("CREATE TEMPORARY TABLE creneau_remap ("
                     + "ancien_id BIGINT PRIMARY KEY, nouvel_id BIGINT NOT NULL) ON COMMIT DROP");
+            statement.execute("CREATE TEMPORARY TABLE dup_creneau ON COMMIT DROP AS SELECT id, date_creneau,"
+                    + " heure_debut, heure_fin FROM creneau WITH NO DATA");
+            statement.execute("CREATE TEMPORARY TABLE dup_creneau_stand_ouvert ON COMMIT DROP AS SELECT"
+                    + " creneau_id, stand_id FROM creneau_stand_ouvert WITH NO DATA");
         }
         try (BoundStatement ps = BoundStatement.prepare(connection, """
                 INSERT INTO creneau_remap (ancien_id, nouvel_id)
@@ -468,48 +506,84 @@ public class EditionRepository {
             ps.executeUpdate();
         }
         try (BoundStatement ps = BoundStatement.prepare(connection, """
-                INSERT INTO creneau (id, edition_id, date_creneau, heure_debut, heure_fin)
-                SELECT r.nouvel_id, ?, c.date_creneau, c.heure_debut, c.heure_fin
+                INSERT INTO dup_creneau (id, date_creneau, heure_debut, heure_fin)
+                SELECT r.nouvel_id, c.date_creneau, c.heure_debut, c.heure_fin
                 FROM creneau c
                 JOIN creneau_remap r ON r.ancien_id = c.id
                 WHERE c.edition_id = ?""")) {
-            ps.setString(cibleId);
             ps.setString(sourceId);
             ps.executeUpdate();
         }
         try (BoundStatement ps = BoundStatement.prepare(connection, """
-                INSERT INTO creneau_stand_ouvert (edition_id, creneau_id, stand_id)
-                SELECT ?, r.nouvel_id, cso.stand_id
+                INSERT INTO dup_creneau_stand_ouvert (creneau_id, stand_id)
+                SELECT r.nouvel_id, cso.stand_id
                 FROM creneau_stand_ouvert cso
                 JOIN creneau_remap r ON r.ancien_id = cso.creneau_id
                 WHERE cso.edition_id = ?""")) {
-            ps.setString(cibleId);
             ps.setString(sourceId);
             ps.executeUpdate();
         }
     }
 
-    /** Ad hoc constraints last: they reference both a stand and a (remapped) créneau. */
-    private void copyContraintesAdHoc(Connection connection, String sourceId, String cibleId) throws SQLException {
+    private void writeCreneaux(Connection connection, String cibleId) throws SQLException {
         try (BoundStatement ps = BoundStatement.prepare(connection, """
-                INSERT INTO contrainte_ad_hoc (edition_id, id, type, creneau_id, stand_id, raison, cree_par, cree_le,
+                INSERT INTO creneau (id, edition_id, date_creneau, heure_debut, heure_fin)
+                SELECT id, ?, date_creneau, heure_debut, heure_fin FROM dup_creneau""")) {
+            ps.setString(cibleId);
+            ps.executeUpdate();
+        }
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
+                INSERT INTO creneau_stand_ouvert (edition_id, creneau_id, stand_id)
+                SELECT ?, creneau_id, stand_id FROM dup_creneau_stand_ouvert""")) {
+            ps.setString(cibleId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Ad hoc constraints last: they reference both a stand and a (remapped) créneau. */
+    private void readContraintesAdHoc(Connection connection, String sourceId) throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TEMPORARY TABLE dup_contrainte_ad_hoc ON COMMIT DROP AS SELECT id, type,"
+                    + " creneau_id, stand_id, raison, cree_par, cree_le, creneau_date, creneau_heure_debut,"
+                    + " creneau_heure_fin FROM contrainte_ad_hoc WITH NO DATA");
+            statement.execute("CREATE TEMPORARY TABLE dup_contrainte_animateur ON COMMIT DROP AS SELECT"
+                    + " contrainte_id, animateur_id, position FROM contrainte_animateur WITH NO DATA");
+        }
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
+                INSERT INTO dup_contrainte_ad_hoc (id, type, creneau_id, stand_id, raison, cree_par, cree_le,
                 creneau_date, creneau_heure_debut, creneau_heure_fin)
-                SELECT ?, c.id, c.type, r.nouvel_id, c.stand_id, c.raison, c.cree_par, c.cree_le,
+                SELECT c.id, c.type, r.nouvel_id, c.stand_id, c.raison, c.cree_par, c.cree_le,
                        c.creneau_date, c.creneau_heure_debut, c.creneau_heure_fin
                 FROM contrainte_ad_hoc c
                 LEFT JOIN creneau_remap r ON r.ancien_id = c.creneau_id
                 WHERE c.edition_id = ?""")) {
-            ps.setString(cibleId);
             ps.setString(sourceId);
             ps.executeUpdate();
         }
         try (BoundStatement ps = BoundStatement.prepare(connection, """
-                INSERT INTO contrainte_animateur (edition_id, contrainte_id, animateur_id, position)
-                SELECT ?, contrainte_id, animateur_id, position
+                INSERT INTO dup_contrainte_animateur (contrainte_id, animateur_id, position)
+                SELECT contrainte_id, animateur_id, position
                 FROM contrainte_animateur
                 WHERE edition_id = ?""")) {
-            ps.setString(cibleId);
             ps.setString(sourceId);
+            ps.executeUpdate();
+        }
+    }
+
+    private void writeContraintesAdHoc(Connection connection, String cibleId) throws SQLException {
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
+                INSERT INTO contrainte_ad_hoc (edition_id, id, type, creneau_id, stand_id, raison, cree_par, cree_le,
+                creneau_date, creneau_heure_debut, creneau_heure_fin)
+                SELECT ?, id, type, creneau_id, stand_id, raison, cree_par, cree_le,
+                       creneau_date, creneau_heure_debut, creneau_heure_fin
+                FROM dup_contrainte_ad_hoc""")) {
+            ps.setString(cibleId);
+            ps.executeUpdate();
+        }
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
+                INSERT INTO contrainte_animateur (edition_id, contrainte_id, animateur_id, position)
+                SELECT ?, contrainte_id, animateur_id, position FROM dup_contrainte_animateur""")) {
+            ps.setString(cibleId);
             ps.executeUpdate();
         }
     }

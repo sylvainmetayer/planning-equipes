@@ -14,8 +14,12 @@ services:
       - "8080:8080"
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/festival
-      DB_USER: festival
+      # Le compte limité de l'application (créé par db-roles) et le propriétaire
+      # du schéma, qui ne sert qu'aux migrations et à la sauvegarde.
+      DB_USER: planning_app
       DB_PASSWORD: ${DB_PASSWORD:-dev-db-Pw4hN8sJ}
+      DB_OWNER_USER: festival
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-dev-db-Pw4hN8sJ}
       HTTP_PORT: 8080
       # Observability, both opt-in: blank (the default) disables error
       # reporting / analytics entirely. See site/src/docs/installer/observabilite.md.
@@ -97,6 +101,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
       mailpit:
         condition: service_started
 
@@ -109,7 +115,7 @@ services:
       # clés sont en COLLATE "C" (V186), les libellés triés par ICU dans les
       # requêtes. Lu à la création du volume seulement, sans effet ensuite.
       POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev-db-Pw4hN8sJ}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-dev-db-Pw4hN8sJ}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U festival -d festival"]
       interval: 5s
@@ -120,6 +126,36 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+
+  # Crée (ou remet d'aplomb) le compte LIMITÉ de l'application, celui des
+  # politiques de ligne par édition, puis s'arrête. Idempotent : à chaque
+  # `up`, sur une base neuve comme sur une base déjà en service. Le propriétaire
+  # (POSTGRES_USER) garde les migrations et la sauvegarde, jamais l'application.
+  db-roles:
+    image: postgres:19
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: festival
+      PGUSER: festival
+      PGPASSWORD: ${DB_OWNER_PASSWORD:-dev-db-Pw4hN8sJ}
+      APP_PASSWORD: ${DB_PASSWORD:-dev-db-Pw4hN8sJ}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        until pg_isready -q; do sleep 1; done
+        psql -v ON_ERROR_STOP=1 -f - <<'SQL'
+        SELECT 'CREATE ROLE planning_application NOLOGIN'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_application') \gexec
+        SELECT 'CREATE ROLE planning_app LOGIN IN ROLE planning_application'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_app') \gexec
+        \getenv app_password APP_PASSWORD
+        SELECT format('ALTER ROLE planning_app PASSWORD %L', :'app_password') \gexec
+        GRANT planning_application TO planning_app;
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   # Local SMTP sink for the échange notification mails (issue #165): catches
   # everything, delivers nothing. Web UI on http://localhost:8025.

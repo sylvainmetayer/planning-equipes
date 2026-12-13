@@ -24,6 +24,11 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * suite never shells out to a binary whose presence and version depend on the
  * machine.</p>
  *
+ * <p>It runs as the database <b>owner</b> ({@code DB_OWNER_USER}, read from
+ * {@code quarkus.flyway.username}), never as the application's limited account:
+ * the row policies of V194 would show {@code pg_dump} one edition at a time, and
+ * it refuses to run under them rather than write an incomplete backup.</p>
+ *
  * <p>The custom format is what the restore procedure expects: it is compressed,
  * it carries the schema, and {@code pg_restore --clean --if-exists} replays it
  * without the application being up. Restoring is out of the application's
@@ -50,8 +55,8 @@ public class PgDump {
     public PgDump(
             BackupConfiguration configuration,
             @ConfigProperty(name = "quarkus.datasource.jdbc.url") Optional<String> jdbcUrl,
-            @ConfigProperty(name = "quarkus.datasource.username") Optional<String> username,
-            @ConfigProperty(name = "quarkus.datasource.password") Optional<String> password) {
+            @ConfigProperty(name = "quarkus.flyway.username") Optional<String> username,
+            @ConfigProperty(name = "quarkus.flyway.password") Optional<String> password) {
         this.configuration = configuration;
         this.jdbcUrl = jdbcUrl;
         this.username = username;

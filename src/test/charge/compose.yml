@@ -25,8 +25,12 @@ services:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-18080}:8080"
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/festival
-      DB_USER: festival
+      # Le compte limité (7.0, V194), que demo-locale.sh crée avant de
+      # restaurer ; le propriétaire `festival` ne sert qu'aux migrations.
+      DB_USER: planning_app
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_OWNER_USER: festival
+      DB_OWNER_PASSWORD: ${DB_PASSWORD}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?demo-locale.sh le fournit}
       PUBLIC_URL: https://demo.example.org
       DEMO_INSTANCE: "true"

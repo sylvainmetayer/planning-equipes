@@ -13,8 +13,10 @@
 # DEMO_ESPACE_TOKEN (un UUID, une valeur fixe par défaut) devient le jeton de
 # l'espace de l'animateur du plan qui a une adresse et le plus de
 # postes : son lien, /animateur/<jeton>, reste le même d'un dump à l'autre.
-# Le dump est sans propriétaire ni droits (--no-owner --no-acl) : il se restaure
-# sous le rôle de la base qui le reçoit. Demande docker (et `docker compose`),
+# Le dump est sans propriétaire (--no-owner) : il se restaure sous le rôle de la
+# base qui le reçoit. Il garde les droits (7.0, V194) : sans eux, le compte limité
+# de l'application ne lirait rien de la base restaurée, la migration qui les
+# donne étant déjà passée. Le rôle planning_application doit donc exister avant. Demande docker (et `docker compose`),
 # curl et jq ; quelques minutes.
 set -euo pipefail
 
@@ -158,5 +160,5 @@ echo "   $jour 15:00"
 echo "== Dump"
 # L'application arrêtée d'abord : rien ne s'écrit pendant la copie.
 "${compose[@]}" stop app >/dev/null
-"${compose[@]}" exec -T postgres pg_dump -U festival -d festival -Fc --no-owner --no-acl > "$sortie"
+"${compose[@]}" exec -T postgres pg_dump -U festival -d festival -Fc --no-owner > "$sortie"
 echo "== Fini : $sortie ($(du -h "$sortie" | cut -f1)), édition $edition"
