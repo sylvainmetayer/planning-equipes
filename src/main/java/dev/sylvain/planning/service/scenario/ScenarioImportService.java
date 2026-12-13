@@ -100,7 +100,12 @@ public class ScenarioImportService {
      * {@code src/main/resources/scenarios}, by name.
      */
     public ScenarioImportOutcome importBundled(String name) {
-        return importScenario(ScenarioYamlReader.readBundledScenario(name), new Landing(false, null, null));
+        ScenarioDto scenario = ScenarioYamlReader.readBundledScenario(name);
+        ScenarioImportOutcome outcome = importScenario(scenario, new Landing(false, null, null));
+        List<String> avertissements = new ArrayList<>(outcome.avertissements());
+        ScenarioDomainMapper.unknownRulesWarning(scenario.contraintes()).ifPresent(avertissements::add);
+        return new ScenarioImportOutcome(
+                outcome.editionId(), outcome.editionNom(), outcome.editionCreee(), avertissements);
     }
 
     /**

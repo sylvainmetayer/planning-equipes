@@ -910,10 +910,14 @@ final class ScenarioDomainMapper {
         if (names.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of("La section contraintes règle des règles que le catalogue ne connaît pas : « "
-                + String.join(" », « ", names) + " ». Leur réglage n'est pas importé : si elles viennent d'un lot de "
-                + "règles, chargez son jar (RULE_BATCHES_DIR) puis réglez-les de nouveau.");
+        return Optional.of(UNKNOWN_RULES + " : « " + String.join(" », « ", names)
+                + " ». Leur réglage n'est pas importé, et celui que l'édition gardait pour elles, s'il y en a un, "
+                + "reste tel quel : si elles viennent d'un lot de règles, chargez son jar (RULE_BATCHES_DIR) puis "
+                + "réglez-les de nouveau.");
     }
+
+    /** How {@link #unknownRulesWarning} begins: what a test looks for. */
+    static final String UNKNOWN_RULES = "La section contraintes règle des règles que le catalogue ne connaît pas";
 
     /* ------------------------------- helpers ------------------------------ */
 

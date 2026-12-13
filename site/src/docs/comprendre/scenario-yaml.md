@@ -4,7 +4,7 @@
 >
 > - Ce qu'un fichier de scénario décrit (un événement entier), ce que son import remplace dans l'édition, ce que l'export garantit au réimport et ce qu'il faut toucher quand on fait évoluer le format.
 > - À lire avant de modifier un DTO du scénario ou d'importer un fichier : chaque champ lu doit aussi être écrit, et les identifiants du fichier ne sont que des références locales, l'application attribue les siens.
-> - Piège : `postes` absente est générée depuis les stands et les créneaux, présente (même vide) elle est reprise telle quelle, et un nom de contrainte ou une clé retirée est refusé par son nom plutôt qu'ignoré.
+> - Piège : `postes` absente est générée depuis les stands et les créneaux, présente (même vide) elle est reprise telle quelle, une clé retirée ou un nom de contrainte fusionné ou retiré en 4.0 est refusé par son nom, et un autre nom de contrainte inconnu du catalogue est laissé de côté avec un avertissement.
 
 Vous savez ce qu'un fichier de scénario décrit, ce que son import remplace dans l'édition, ce que l'export garantit au réimport, et ce qu'il faut toucher quand on fait évoluer le format.
 
@@ -88,7 +88,7 @@ Dernière section, facultative : les sièges pourvus (`affectations`) et les ver
 
 Une règle que la section ne cite pas redevient active, à son poids par défaut. Un scénario qui épingle son réglage décrit le problème contre lequel il a été vérifié. Une fusion laisserait en place les restes de l'édition qui importe, et le même fichier résoudrait un problème différent selon l'endroit où il atterrit. Absente, la section ne touche à rien.
 
-Un nom de contrainte absent du catalogue n'est pas importé, et le rapport d'import le nomme dans un avertissement, comme la validation du fichier : c'est le plus souvent la règle d'un lot dont le jar n'est pas chargé (`RULE_BATCHES_DIR`, [ADR 0152](repo:docs/decisions/0152-une-regle-sur-mesure-ecrite-une-fois-sur-un-poste-ou-une-personne.md)), et le refuser empêcherait de restaurer la copie prise avant un vidage. Son réglage n'est pas écrit : remettez le jar, puis réglez la règle de nouveau. Un nom fusionné ou retiré en 4.0 reste refusé en 400, par son nom.
+Un nom de contrainte absent du catalogue n'est pas importé, et le rapport d'import le nomme dans un avertissement, comme la validation du fichier : c'est le plus souvent la règle d'un lot dont le jar n'est pas chargé (`RULE_BATCHES_DIR`, [ADR 0152](repo:docs/decisions/0152-une-regle-sur-mesure-ecrite-une-fois-sur-un-poste-ou-une-personne.md)), et le refuser empêcherait de restaurer la copie prise avant un vidage. Son réglage n'est pas écrit, et celui que l'édition gardait pour elle reste tel quel, que le fichier la cite ou non : l'application de la section ne parcourt que les règles du catalogue. Remettez le jar, puis réglez la règle de nouveau. Un nom fusionné ou retiré en 4.0 reste refusé en 400, par son nom.
 
 Les scénarios livrés portent tous cette section, avec les deux seuls poids qui s'écartent du défaut, `appreciationIncompatible: 15` et `maxJoursConsecutifsTravailles: 25`. Le défaut du déploiement est 1 pour une règle dure et 5 pour une règle moyenne ou souple : le dosage voyage avec le scénario.
 

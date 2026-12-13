@@ -73,14 +73,35 @@ class ScenarioCheckTest {
         assertThat(ScenarioCheck.check("  ").erreurs()).containsExactly("Le fichier est vide.");
     }
 
-    /** What the screen calls valid, the import accepts: every shipped scenario passes the whole report. */
+    /**
+     * What the screen calls valid, the import accepts: every shipped scenario passes the whole report,
+     * and names no rule the catalogue does not know — the import leaves such a name out with a
+     * warning only, so a typo in a shipped file would otherwise go unnoticed.
+     */
     @Test
     void everyBundledScenarioPassesTheWholeCheck() throws IOException {
         for (Path scenario : ScenariosLivres.all()) {
-            assertThat(ScenarioCheck.check(Files.readString(scenario)).erreurs())
+            ScenarioCheck.Report report = ScenarioCheck.check(Files.readString(scenario));
+            assertThat(report.erreurs()).as(scenario.getFileName().toString()).isEmpty();
+            assertThat(report.avertissements())
                     .as(scenario.getFileName().toString())
-                    .isEmpty();
+                    .noneMatch(warning -> warning.startsWith(ScenarioDomainMapper.UNKNOWN_RULES));
         }
+    }
+
+    @Test
+    void aRuleTheCatalogueDoesNotKnowIsWarnedAbout() {
+        ScenarioCheck.Report report = ScenarioCheck.check(MINIMAL + """
+                contraintes:
+                  desactivees: [regleInconnue]
+                """);
+
+        assertThat(report.erreurs()).isEmpty();
+        assertThat(report.avertissements())
+                .singleElement()
+                .asString()
+                .startsWith(ScenarioDomainMapper.UNKNOWN_RULES)
+                .contains("regleInconnue");
     }
 
     /** A code given to two rows of a coded referential used to fail on the unique index: refused by name now. */

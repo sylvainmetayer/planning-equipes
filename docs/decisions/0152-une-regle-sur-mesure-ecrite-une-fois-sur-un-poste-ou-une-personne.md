@@ -160,8 +160,9 @@ une règle livrée avec le produit, pas pour une règle apportée par un tiers.
 - Un lot retiré est toléré à l'import : `ScenarioDomainMapper` laisse de côté un nom
   de règle absent du catalogue, et l'import, la validation du fichier et la
   restauration de la copie d'avant vidage le nomment dans un avertissement qui cite
-  `RULE_BATCHES_DIR`. Le réglage ignoré n'est pas écrit : on remet le jar, puis on
-  règle la règle de nouveau. Les noms fusionnés ou retirés en 4.0 restent refusés
+  `RULE_BATCHES_DIR`. Le réglage ignoré n'est pas écrit, et celui que l'édition gardait
+  pour la règle reste tel quel, que le fichier la cite ou non : on remet le jar, puis
+  on règle la règle de nouveau. Les noms fusionnés ou retirés en 4.0 restent refusés
   par leur nom (0133).
 - Le lot d'exemple (`examples/rule-batch/`, règle « journée isolée », éteinte
   par défaut) est un projet Maven autonome, hors du module de l'application : son
