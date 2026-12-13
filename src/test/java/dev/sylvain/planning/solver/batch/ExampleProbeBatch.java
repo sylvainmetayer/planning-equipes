@@ -18,7 +18,9 @@ public final class ExampleProbeBatch implements RuleBatch {
         THROW,
         ONE_PER_SEAT,
         AT_BOUND,
-        OVER_BOUND
+        OVER_BOUND,
+        /** The seat probe throws for a minor and answers 0 for anyone else; the person probe answers 0. */
+        THROW_FOR_A_MINOR
     }
 
     public static volatile Mode mode = Mode.QUIET;
@@ -78,7 +80,7 @@ public final class ExampleProbeBatch implements RuleBatch {
         /** What the probe answers for {@code seats} seats read. */
         int answer(int seats) {
             return switch (mode) {
-                case QUIET -> 0;
+                case QUIET, THROW_FOR_A_MINOR -> 0;
                 case THROW -> throw new IllegalArgumentException("the probe was called");
                 case ONE_PER_SEAT -> seats;
                 case AT_BOUND -> RuleBatches.MAX_PENALTY * seats;
@@ -96,6 +98,9 @@ public final class ExampleProbeBatch implements RuleBatch {
 
         @Override
         public int penalty(SeatView seat, PersonView person) {
+            if (mode == Mode.THROW_FOR_A_MINOR && person.minor()) {
+                throw new IllegalArgumentException("the probe was called for a minor");
+            }
             return answer(1);
         }
     }

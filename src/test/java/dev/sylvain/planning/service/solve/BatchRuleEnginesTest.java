@@ -8,6 +8,7 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.ConstraintToggle;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.diagnostic.ConstraintContribution;
+import dev.sylvain.planning.service.diagnostic.ConstraintDiagnosticService;
 import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.batch.BatchExecution;
 import dev.sylvain.planning.solver.batch.BatchRule;
@@ -294,6 +295,53 @@ class BatchRuleEnginesTest {
                                 + " » du lot « example-probe » a échoué (IllegalArgumentException)")
                         .satisfies(e -> assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(e))
                                 .isPresent());
+            }
+        } finally {
+            ExampleProbeBatch.mode = Mode.QUIET;
+        }
+    }
+
+    /**
+     * « Qui est disponible sur ce créneau » with a rule of a batch that throws for one
+     * candidate only: the screen is told the rule's sentence as a refusal, and the plan
+     * comes back with its occupant and the score it carried — none computed by a
+     * network a failed rule left halfway through a propagation. Both implementations.
+     */
+    @Test
+    void theBenchOfASeatToldARuleFailingForOneCandidateRefusesAndHandsThePlanBackAsItWas() {
+        BatchExecution.requireBatch();
+        ExampleProbeBatch.mode = Mode.THROW_FOR_A_MINOR;
+        try {
+            HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIOS.get(2));
+            loaded.problem().getPostes().forEach(poste -> poste.setAnimateur(null));
+            switchOn(loaded, SEAT_PROBE);
+            PosteAffectation seat = loaded.problem().getPostes().getFirst();
+            LocalDate date = seat.getCreneau().getDate();
+            List<Animateur> adults = loaded.problem().getAnimateurs().stream()
+                    .filter(animateur -> !animateur.isMineurOn(date))
+                    .limit(2)
+                    .toList();
+            Animateur minor = loaded.problem().getAnimateurs().stream()
+                    .filter(animateur -> animateur.isMineurOn(date))
+                    .findFirst()
+                    .orElseThrow();
+            seat.setAnimateur(adults.get(0));
+            HardMediumSoftScore before =
+                    loaded.configuration().solutionManager().update(loaded.problem());
+            ConstraintDiagnosticService fast = loaded.configuration().diagnosticService();
+            ConstraintDiagnosticService naive = fast::analyze;
+
+            for (ConstraintDiagnosticService diagnostic : List.of(fast, naive)) {
+                assertThat(diagnostic.hypotheses(loaded.problem(), seat, adults))
+                        .as("adults alone are probed")
+                        .hasSize(2);
+                assertThatThrownBy(() -> diagnostic.hypotheses(
+                                loaded.problem(), seat, List.of(adults.get(1), minor, adults.get(1))))
+                        .isInstanceOf(dev.sylvain.planning.service.BusinessError.Conflict.class)
+                        .hasMessage("La règle « " + SEAT_PROBE
+                                + " » du lot « example-probe » a échoué (IllegalArgumentException)");
+                assertThat(seat.getAnimateur()).isSameAs(adults.get(0));
+                assertThat(loaded.problem().getScore()).isEqualTo(before);
             }
         } finally {
             ExampleProbeBatch.mode = Mode.QUIET;
