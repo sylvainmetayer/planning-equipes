@@ -214,6 +214,11 @@ jobs:
           ./mvnw -B --no-transfer-progress -q install:install-file -Dfile="$jar" -DpomFile="$RUNNER_TEMP/app-pom.xml"
           ./mvnw -B --no-transfer-progress -f examples/rule-batch/pom.xml verify
           ./mvnw -B --no-transfer-progress -f examples/rule-batch-candidates/pom.xml verify
+          # The two engines on the candidate rules: the application's own test, played
+          # again with the classes just built (a skipped test would prove nothing).
+          ./mvnw -B --no-transfer-progress surefire:test@batch-rules -Dbatch.rules.skip=false \
+            -Dbatch.rules.test=BatchRuleCandidatesTest -Dplanning.candidateRulesRequired=true \
+            -Dbatch.rules.extraClasspath="$PWD/examples/rule-batch-candidates/target/classes"
 
       # L'application que `verify` vient de packager — Quinoa compris, profil
       # de production : `-Pcoverage` n'attache l'agent JaCoCo qu'aux JVM de
