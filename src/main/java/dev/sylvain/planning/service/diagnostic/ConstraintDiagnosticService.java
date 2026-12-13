@@ -86,7 +86,10 @@ public interface ConstraintDiagnosticService {
      * substitution, and for the same reason (the planning is a per-request
      * payload, never shared). Restoring the variable without the score would
      * leave the last candidate's score on the solution, which the next reader
-     * has no way to tell from a real one.</p>
+     * has no way to tell from a real one. When a calculation throws (a rule of
+     * a batch, ADR 0152), nothing is recomputed: the occupant is put back and
+     * the score the solution carried before is copied back, by hand, and the
+     * exception goes on to the caller.</p>
      *
      * <p>The default implementation is the naive one, one full
      * {@link #analyze} per candidate. {@link ScoreDirectorConstraintDiagnosticService}
