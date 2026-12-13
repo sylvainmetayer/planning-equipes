@@ -302,6 +302,50 @@ class BatchRuleEnginesTest {
     }
 
     /**
+     * The same failure on a worker, over real HTTP: the status the application reads back
+     * carries the worker's code and the rule's sentence, which is all {@code RemoteSolver}
+     * classes it by. Without the code the job would take it for a failure of the machine.
+     */
+    @Test
+    void aRuleFailingOnTheWorkerComesBackUnderItsCodeWithTheRulesSentence() throws Exception {
+        BatchExecution.requireBatch();
+        ExampleProbeBatch.mode = Mode.THROW;
+        try (SolveWorkerServer server = new SolveWorkerServer(
+                new SolveWorker(),
+                "secret",
+                "1.0.0",
+                new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0),
+                null)) {
+            HandSearchFixtures.Loaded on = HandSearchFixtures.load(SCENARIOS.get(0));
+            switchOn(on, SEAT_PROBE);
+            WorkerClient client = new WorkerClient(
+                    new WorkerClient.Endpoint("http://127.0.0.1:" + server.port(), "secret", null),
+                    new com.fasterxml.jackson.databind.ObjectMapper());
+            String id = client.submit(
+                    new SolveExchange(new com.fasterxml.jackson.databind.ObjectMapper())
+                            .outbound(on.problem())
+                            .payload(),
+                    new SolverConfiguration.SearchSettings(5, 0, 0),
+                    "1.0.0");
+
+            long deadline = System.nanoTime() + java.time.Duration.ofSeconds(60).toNanos();
+            SolveWorker.Status status = client.status(id, 0);
+            while (status.state() == SolveWorker.State.RUNNING && System.nanoTime() < deadline) {
+                Thread.sleep(50);
+                status = client.status(id, 0);
+            }
+
+            assertThat(status.state()).isEqualTo(SolveWorker.State.FAILED);
+            assertThat(status.code()).isEqualTo(SolveExchange.RULE_FAILED_CODE);
+            assertThat(status.error())
+                    .isEqualTo("La règle « " + SEAT_PROBE
+                            + " » du lot « example-probe » a échoué (IllegalArgumentException)");
+        } finally {
+            ExampleProbeBatch.mode = Mode.QUIET;
+        }
+    }
+
+    /**
      * « Qui est disponible sur ce créneau » with a rule of a batch that throws for one
      * candidate only: the screen is told the rule's sentence as a refusal, and the plan
      * comes back with its occupant and the score it carried — none computed by a
