@@ -7,7 +7,7 @@ twin: comprendre/scenario-yaml
 >
 > - What a scenario file describes (a whole event), what its import replaces in the edition, what the export guarantees on reimport and what to touch when the format evolves.
 > - Read it before changing a scenario DTO or importing a file: every field that is read must also be written, and the file's identifiers are only local references, the application assigns its own.
-> - Trap: an absent `postes` is generated from the stands and timeslots, a present one (even empty) is taken as is, and a constraint name or a retired key is refused by name rather than ignored.
+> - Trap: an absent `postes` is generated from the stands and timeslots, a present one (even empty) is taken as is, a retired key or a constraint name merged or retired in 4.0 is refused by name, and any other constraint name the catalogue does not know is left out with a warning.
 
 You will know what a scenario file describes, what its import replaces in the edition, what the export guarantees on re-import, and what to touch when the format evolves.
 
@@ -91,7 +91,7 @@ Last section, optional: the seats filled (`affectations`) and the locks (`verrou
 
 A rule the section does not cite becomes active again, at its default weight. A scenario that pins its setting describes the problem against which it was verified. A merge would leave in place the remains of the importing edition, and the same file would solve a different problem depending on where it lands. When absent, the section touches nothing.
 
-A constraint name absent from the catalogue is refused with a 400 instead of being ignored: it is a typo or a file written against another version of the catalogue, and ignoring it would suggest that a rule is off when it is not.
+A constraint name absent from the catalogue is not imported, and the import report names it in a warning, as the file check does: it is most often the rule of a batch whose jar is not loaded (`RULE_BATCHES_DIR`, [ADR 0152](repo:docs/decisions/0152-une-regle-sur-mesure-ecrite-une-fois-sur-un-poste-ou-une-personne.md)), and refusing it would make the copy taken before a wipe impossible to restore. Its setting is not written, and the one the edition kept for it stays as it was, whether the file names it or not: applying the section only goes through the rules of the catalogue. Put the jar back, then set the rule again. A name merged or retired in 4.0 is still refused with a 400, by name.
 
 The shipped scenarios all carry this section, with the only two weights that differ from the default, `appreciationIncompatible: 15` and `maxJoursConsecutifsTravailles: 25`. The deployment's default is 1 for a hard rule and 5 for a medium or soft rule: the weighting travels with the scenario.
 

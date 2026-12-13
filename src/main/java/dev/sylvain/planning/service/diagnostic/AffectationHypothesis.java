@@ -71,6 +71,7 @@ public record AffectationHypothesis(
             PosteAffectation cible,
             List<Animateur> candidats) {
         Animateur initial = cible.getAnimateur();
+        HardMediumSoftScore initialScore = solution.getScore();
         List<AffectationHypothesis> hypotheses = new ArrayList<>(candidats.size());
         try {
             cible.setAnimateur(null);
@@ -85,12 +86,17 @@ public record AffectationHypothesis(
                         apres.score().subtract(avant.score()),
                         worsened(totalsBefore, totals(apres))));
             }
-        } finally {
+        } catch (RuntimeException e) {
+            // Not analysed again: a rule that failed for a candidate may fail for the occupant too,
+            // and that second failure would hide the first. The score the solution carried goes back.
             cible.setAnimateur(initial);
-            // The score the caller's solution carries is a side effect of
-            // analyze(), so the last candidate's would otherwise stay on it.
-            diagnostic.analyze(solution);
+            solution.setScore(initialScore);
+            throw e;
         }
+        cible.setAnimateur(initial);
+        // The score the caller's solution carries is a side effect of
+        // analyze(), so the last candidate's would otherwise stay on it.
+        diagnostic.analyze(solution);
         return List.copyOf(hypotheses);
     }
 

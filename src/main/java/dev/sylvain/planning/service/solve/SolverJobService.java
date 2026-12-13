@@ -9,6 +9,7 @@ import dev.sylvain.planning.service.edition.EditionRepository;
 import dev.sylvain.planning.service.journal.JournalActionService;
 import dev.sylvain.planning.service.referentiel.RefusedWhileFrozen;
 import dev.sylvain.planning.service.solve.SolverJobRepository.LigneJob;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import io.quarkus.runtime.StartupEvent;
 import io.sentry.Sentry;
 import jakarta.annotation.PreDestroy;
@@ -518,6 +519,23 @@ public class SolverJobService {
             result = editionContext.executeIn(job.getEditionId(), () -> task.execute(job));
         } catch (Exception e) {
             failure = e;
+        } catch (Error e) {
+            // An Error (a stack overflow, a class a jar could not link) ends the job too: escaping
+            // here, into a Future nobody reads, it would leave the job running and the queue held.
+            // Thrown again for form only: run() is submitted to the executor, so the Error ends in
+            // that same unread Future, and the log is the one place it is heard. finishAndChain logs
+            // it with the job, except for a job stopped by hand, which it closes in silence.
+            if (job.isCancelRequested()) {
+                LOG.errorf(e, "Solver job %s, stopped by hand, died on an error", job.getId());
+            }
+            finishAndChain(
+                    job,
+                    null,
+                    new IllegalStateException(
+                            "Le calcul s'est arrêté sur une erreur de la machine virtuelle ("
+                                    + e.getClass().getSimpleName() + ").",
+                            e));
+            throw e;
         }
         finishAndChain(job, result, failure);
     }
@@ -580,6 +598,16 @@ public class SolverJobService {
                 // is lost, the persisted plan stands.
                 LOG.warnf(failure, "Solver job %s was stopped by the server shutdown and its run is lost", job.getId());
                 job.markInterrompu(SHUTDOWN_RUN_LOST, null);
+            } else if (RuleBatchFailure.in(failure).orElse(null) instanceof RuleBatchFailure rule) {
+                // A rule of a batch that throws or answers out of range (ADR 0152): the operator's
+                // to fix — the jar, or the rule switched off — and the job says it in the rule's
+                // sentence, whatever wrapped it on the way. Not a bug of the application. Before the
+                // worker's failures: a rule failing on the worker is the same refusal (RemoteSolver.failure).
+                job.markFailed(rule);
+                refused = true;
+                LOG.warnf(
+                        "Solver job %s (%s, edition %s) refused by a rule batch: %s",
+                        job.getId(), job.getType(), job.getEditionId(), rule.getMessage());
             } else if (failure instanceof RemoteSolver.Failed) {
                 // A machine that did not come up, a worker lost, a plan
                 // refused on its way back (ADR 0086): an operating failure the

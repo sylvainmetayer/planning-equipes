@@ -74,6 +74,10 @@ Ces plafonds ne remplacent pas ceux du reverse proxy, première ligne (débit pa
 
 Le code d'une application d'authentification se calcule à partir de l'heure : **le serveur doit avoir une horloge juste**, synchronisée par NTP (`timedatectl status` doit afficher `System clock synchronized: yes`, avec `systemd-timesyncd` ou `chrony` actif sur l'hôte ; un conteneur lit l'horloge de son hôte). L'application accepte un décalage d'un pas de 30 secondes dans un sens ou dans l'autre ; au-delà, tous les codes sont refusés, et la panne ressemble à un mauvais code. Un compte qui ne passe plus : vérifiez d'abord l'heure du serveur, puis celle du téléphone. Le secret est chiffré avec `INSTANCE_SECRET_KEY` (la clé des secrets de webhooks) : sans elle, personne ne peut activer le second facteur, et la changer rend illisibles les secrets déjà enregistrés. Les comptes concernés se font alors réinitialiser le second facteur par un autre administrateur ([les comptes locaux](comptes-locaux.md#le-second-facteur-par-application)). Au démarrage, **l'application refuse de démarrer** dès qu'un second facteur existe et que `INSTANCE_SECRET_KEY` est absente ou n'ouvre pas son secret : remettez la clé d'origine ou, si elle est perdue, supprimez les lignes des tables `compte_totp` et `compte_totp_secours` (chaque compte devra réactiver son second facteur).
 
+## Charger des règles sur mesure
+
+`RULE_BATCHES_DIR` (expérimental) charge les jars d'un dossier dans la JVM de l'application et du worker : leur code s'exécute avec **tous les droits du processus**, base de données, `INSTANCE_SECRET_KEY` et réseau compris, sans aucun bac à sable. Ne posez dans ce dossier que des jars que vous avez construits ou relus, et montez-le en lecture seule pour le compte qui fait tourner l'application : qui peut y écrire peut exécuter du code chez vous.
+
 ## Aller plus loin
 
 | Pour… | Lisez |

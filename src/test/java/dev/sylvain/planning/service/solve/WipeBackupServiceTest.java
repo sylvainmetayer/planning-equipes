@@ -21,6 +21,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.edition.EditionPhaseService;
 import dev.sylvain.planning.service.edition.EditionService;
+import dev.sylvain.planning.service.referentiel.ParametresRepository;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieItem;
 import dev.sylvain.planning.service.scenario.ScenarioImportService;
@@ -81,6 +82,9 @@ class WipeBackupServiceTest {
 
     @Inject
     PlanningService planningService;
+
+    @Inject
+    ParametresRepository parametres;
 
     @Test
     void resettingAnEditionSavesAScenarioWhoseImportBringsItBack() {
@@ -203,6 +207,34 @@ class WipeBackupServiceTest {
             assertThat(persistenceService.loadPersistedPlanning().getPostes())
                     .allMatch(poste -> poste.getAnimateur() == null);
             assertThat(locks()).isEmpty();
+        });
+    }
+
+    /**
+     * A setting kept for a rule the catalogue no longer knows — the rule of a
+     * batch whose jar was taken away (ADR 0152) — is exported, and the copy
+     * still restores: the setting is left out with a warning naming it, never
+     * a refused file.
+     */
+    @Test
+    void aSettingForARuleTheCatalogueDoesNotKnowNeitherBlocksTheImportNorTheRestore() {
+        inANewEdition(() -> {
+            scenarioImportService.importBundled(SCENARIO);
+            parametres.setConstraintWeight("regleDUnLotRetire", 7);
+            parametres.setEtatContrainte("regleDUnLotRetire", true);
+            persistenceService.clearDatabase();
+            long backup = wipeBackup.list().getFirst().id();
+            String file = wipeBackup.loadContent(backup);
+            assertThat(file).contains("regleDUnLotRetire");
+
+            assertThat(scenarioImportService.importYaml(file).avertissements())
+                    .anyMatch(a -> a.contains("« regleDUnLotRetire »") && a.contains("RULE_BATCHES_DIR"));
+            persistenceService.clearDatabase();
+            Restoration restoration = wipeBackup.restore(backup);
+
+            assertThat(restoration.avertissements())
+                    .anyMatch(a -> a.contains("« regleDUnLotRetire »") && a.contains("n'est pas importé"));
+            assertThat(standNames()).isNotEmpty();
         });
     }
 

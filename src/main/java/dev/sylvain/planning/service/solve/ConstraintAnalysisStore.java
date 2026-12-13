@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.solve;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService.PlanningDiagnostic;
 import dev.sylvain.planning.service.edition.EditionRepository;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -173,7 +174,14 @@ public class ConstraintAnalysisStore {
                 }
                 store(planningService.diagnosePersistedPlan());
             } catch (RuntimeException e) {
-                LOG.warn("The persisted plan could not be analysed; the screens show no analysis yet", e);
+                if (RuleBatchFailure.in(e).orElse(null) instanceof RuleBatchFailure rule) {
+                    // RuleBatches already logged the rule's trace: one line here, not a second trace per read.
+                    LOG.warnf(
+                            "The persisted plan could not be analysed; the screens show no analysis yet: %s",
+                            rule.getMessage());
+                } else {
+                    LOG.warn("The persisted plan could not be analysed; the screens show no analysis yet", e);
+                }
                 return null;
             }
             return latestByEdition.get(edition);
