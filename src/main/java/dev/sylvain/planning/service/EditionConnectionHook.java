@@ -14,17 +14,17 @@ import java.sql.SQLException;
  * point where the database learns which edition a statement is about, since
  * some thirty classes borrow connections of their own.
  *
- * <p>The edition is the one {@link EditionContext#editionIdIfAny()} gives, empty
+ * <p>The edition is the one {@link EditionContext#editionIdIfAny} gives, empty
  * when there is none: such a connection sees no row of any business table.
  * Nothing is reset when a connection goes back: the next borrower, whoever it
  * is, goes through this hook first and overwrites the value — on every borrow,
  * never skipped on what the hook believes the connection carries, since any
  * holder of the connection may have changed it in between.</p>
  *
- * <p>The active-edition fallback of {@link EditionContext} may itself borrow a
- * connection (it reads {@code edition}, which has no policy), re-entering this
- * hook: a thread-local flag cuts that loop, the inner connection being bound to
- * nothing.</p>
+ * <p>The active-edition fallback of {@link EditionContext} reads {@code edition}
+ * (no policy) on the connection being bound, never on a second one: with the
+ * cache cold and as many borrows at once as the pool has connections, each would
+ * hold one and wait for another (see {@code PoolSatureCacheFroidTest}).</p>
  *
  * <p><b>A failure here discards the connection.</b> When an interceptor throws,
  * Agroal 3.2.1 ({@code ConnectionPool.internalGetConnection}, the {@code catch}
@@ -49,9 +49,6 @@ import java.sql.SQLException;
 @ApplicationScoped
 public class EditionConnectionHook implements AgroalPoolInterceptor {
 
-    /** Set while the edition is being resolved on this thread. */
-    private static final ThreadLocal<Boolean> RESOLVING = new ThreadLocal<>();
-
     private final EditionContext editionContext;
 
     @Inject
@@ -73,15 +70,7 @@ public class EditionConnectionHook implements AgroalPoolInterceptor {
     }
 
     private void bindEdition(Connection connection) throws SQLException {
-        String wanted = "";
-        if (RESOLVING.get() == null) {
-            RESOLVING.set(Boolean.TRUE);
-            try {
-                wanted = editionContext.editionIdIfAny().orElse("");
-            } finally {
-                RESOLVING.remove();
-            }
-        }
+        String wanted = editionContext.editionIdIfAny(connection).orElse("");
         EditionSession.bind(connection, wanted, false);
     }
 

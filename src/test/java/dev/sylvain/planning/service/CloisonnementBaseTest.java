@@ -145,10 +145,10 @@ class CloisonnementBaseTest {
     @Test
     void aThreadOutsideAnyRequestAndAnyExecuteInIsBoundToNothingAndNeverThrows() throws Exception {
         // The request context does not follow to another thread: editionIdCourant() throws there,
-        // editionIdIfAny() answers empty, and the connection the pool lends it sees no row.
+        // editionIdIfAny answers empty, and the connection the pool lends it sees no row.
         var other = java.util.concurrent.Executors.newSingleThreadExecutor();
         try {
-            assertThat(other.submit(() -> editionContext.editionIdIfAny()).get())
+            assertThat(other.submit(() -> editionContext.editionIdIfAny(null)).get())
                     .isEmpty();
             assertThat(other.submit(() -> hookedCount()).get()).isEqualTo(-1L);
             assertThat(other.submit(() -> editionContext.executeIn(B, () -> hookedCount()))
@@ -274,6 +274,29 @@ class CloisonnementBaseTest {
                     .anyMatch(problem -> problem.contains("n'est pas membre du rôle") && problem.contains("NOINHERIT"));
         } finally {
             owner.update("DROP ROLE IF EXISTS " + login);
+        }
+    }
+
+    @Test
+    void theBootCheckRefusesAnExtraPermissivePolicyAndAWeakenedOne() throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            owner.update("CREATE POLICY ouverte ON typologie USING (true)");
+            try {
+                assertThat(DatabaseBarrierGuard.problemsOf(connection))
+                        .anyMatch(problem -> problem.contains("typologie") && problem.contains("edition_courante"));
+            } finally {
+                owner.update("DROP POLICY ouverte ON typologie");
+            }
+            owner.update("ALTER POLICY edition_courante ON typologie USING (true) WITH CHECK (true)");
+            try {
+                assertThat(DatabaseBarrierGuard.problemsOf(connection))
+                        .anyMatch(problem -> problem.contains("typologie") && problem.contains("edition_courante"));
+            } finally {
+                owner.update("ALTER POLICY edition_courante ON typologie"
+                        + " USING (edition_id = current_setting('app.edition_id', true))"
+                        + " WITH CHECK (edition_id = current_setting('app.edition_id', true))");
+            }
+            assertThat(DatabaseBarrierGuard.problemsOf(connection)).isEmpty();
         }
     }
 

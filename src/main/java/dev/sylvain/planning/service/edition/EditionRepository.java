@@ -233,8 +233,20 @@ public class EditionRepository {
      * an edition that is not active never reaches outside.
      */
     public Optional<String> activeEditionId() {
-        try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = BoundStatement.prepare(connection, "SELECT id FROM edition WHERE active");
+        try (Connection connection = dataSource.getConnection()) {
+            return activeEditionId(connection);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load the active edition", e);
+        }
+    }
+
+    /**
+     * Same, read on a connection the caller already holds: {@code edition} carries no row policy, so any
+     * connection reads it. The pool's hook has no other way, borrowing a second one while holding the first
+     * would starve a pool whose connections are all in that position.
+     */
+    public Optional<String> activeEditionId(Connection connection) {
+        try (BoundStatement ps = BoundStatement.prepare(connection, "SELECT id FROM edition WHERE active");
                 ResultSet rs = ps.executeQuery()) {
             return rs.next() ? Optional.of(rs.getString("id")) : Optional.empty();
         } catch (SQLException e) {

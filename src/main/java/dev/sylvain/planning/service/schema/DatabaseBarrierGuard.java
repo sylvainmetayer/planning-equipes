@@ -72,8 +72,8 @@ public class DatabaseBarrierGuard {
     }
 
     /**
-     * The hook that binds the edition holds the connection it is lending while the active-edition fallback
-     * borrows a second one: a pool of one connection cannot even load the active edition.
+     * A code path that holds a connection and reads the cached edition ids or the active edition while that cache
+     * is cold borrows a second one: a pool of one connection cannot even load them.
      *
      * @throws IllegalStateException when the pool holds fewer than two connections
      */
@@ -81,8 +81,8 @@ public class DatabaseBarrierGuard {
         if (maxSize < 2) {
             throw new IllegalStateException(
                     "QUARKUS_DATASOURCE_JDBC_MAX_SIZE vaut " + maxSize
-                            + " : le pool de connexions doit en compter au moins 2, car lier l'édition à une connexion en "
-                            + "emprunte une seconde. Retirez la variable (20 par défaut) ou donnez-lui une valeur d'au moins 2.");
+                            + " : le pool de connexions doit en compter au moins 2, car lire la liste des éditions à froid, "
+                            + "connexion en main, en emprunte une seconde. Retirez la variable (20 par défaut) ou donnez-lui une valeur d'au moins 2.");
         }
     }
 
@@ -138,15 +138,23 @@ public class DatabaseBarrierGuard {
                           AND EXISTS (SELECT 1 FROM pg_attribute a
                                       WHERE a.attrelid = c.oid AND a.attname = 'edition_id' AND NOT a.attisdropped)
                           AND (NOT c.relrowsecurity
-                               OR NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid))""");
+                               OR NOT EXISTS (SELECT 1 FROM pg_policy p
+                                              WHERE p.polrelid = c.oid AND p.polname = 'edition_courante'
+                                                AND p.polpermissive AND p.polcmd = '*'
+                                                AND pg_get_expr(p.polqual, p.polrelid) LIKE '%app.edition_id%'
+                                                AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%app.edition_id%')
+                               OR EXISTS (SELECT 1 FROM pg_policy p
+                                          WHERE p.polrelid = c.oid AND p.polpermissive
+                                            AND p.polname <> 'edition_courante'))""");
                 ResultSet rs = ps.executeQuery()) {
             if (rs.next() && rs.getString(1) != null) {
                 List<String> unprotected =
                         new ArrayList<>(List.of(rs.getString(1).split(", ")));
                 unprotected.removeAll(INSTANCE_TABLES_WITH_EDITION_ID);
                 if (!unprotected.isEmpty()) {
-                    problems.add("des tables par édition n'ont pas leur politique de ligne ("
-                            + String.join(", ", unprotected) + ") : la migration V194 ne s'est pas appliquée");
+                    problems.add(
+                            "des tables par édition n'ont pas la seule politique de ligne edition_courante, sur app.edition_id ("
+                                    + String.join(", ", unprotected) + ") : la migration V194 ne s'est pas appliquée");
                 }
             }
         }

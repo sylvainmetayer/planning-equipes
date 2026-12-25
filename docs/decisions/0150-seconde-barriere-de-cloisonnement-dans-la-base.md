@@ -93,5 +93,6 @@ ne sont pas partitionnées par édition.
   remplacée, l'appelant reçoit l'erreur, et aucune connexion à l'édition incertaine ne sort jamais du crochet.
   Il atteint pour cela le gestionnaire interne du pool (`io.agroal.pool`), faute d'autre moyen de vider depuis un
   intercepteur ; `ConnexionsMortesTest` tue les connexions côté serveur et en tient le filet.
-- **Le pool compte au moins deux connexions** : le crochet tient celle qu'il prête pendant que le repli sur
-  l'édition active en emprunte une seconde. L'application refuse de démarrer avec un pool d'une seule.
+- **Le pool compte au moins deux connexions** : le code qui tient une connexion et lit à froid la liste
+  des éditions en emprunte une seconde (le crochet, lui, lit l'édition active sur la connexion qu'il prête, sans en
+  emprunter : `PoolSatureCacheFroidTest`). L'application refuse de démarrer avec un pool d'une seule.

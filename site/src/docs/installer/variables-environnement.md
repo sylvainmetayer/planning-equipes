@@ -39,7 +39,7 @@ compose, dans les cas suivants, chacun détaillé à sa ligne plus bas :
   autre, c'est un avertissement ;
 - `ADMIN_PASSWORD` ou `DB_PASSWORD` vaut la valeur d'exemple ou est vide ;
 - le compte de la base de l'application (`DB_USER`) est un super-utilisateur, a l'attribut `BYPASSRLS`, possède une table, n'est pas membre du rôle `planning_application`, ou une table par édition n'a pas sa politique de ligne ([la seconde barrière](securite.md#la-base-refuse-aussi-de-mélanger-les-éditions)) ;
-- `QUARKUS_DATASOURCE_JDBC_MAX_SIZE` (taille du pool de connexions, 20 par défaut) vaut moins de 2 : lier l'édition à une connexion en emprunte une seconde, un pool d'une seule ne peut pas démarrer, et avec 2 des requêtes simultanées peuvent s'attendre l'une l'autre (laissez le défaut) ;
+- `QUARKUS_DATASOURCE_JDBC_MAX_SIZE` (taille du pool de connexions, 20 par défaut) vaut moins de 2 : lire la liste des éditions, à froid et connexion en main, en emprunte une seconde : un pool d'une seule ne peut pas démarrer, et avec 2 des requêtes simultanées peuvent s'attendre l'une l'autre (laissez le défaut) ;
 - aucune porte n'ouvre l'administration (`OIDC_ENABLED=false` et
   `ADMIN_LOCAL_SECOURS=false`), ou `OIDC_CLIENT_SECRET` fait moins de 32
   caractères quand OIDC est actif ;

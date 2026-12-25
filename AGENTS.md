@@ -867,8 +867,8 @@ Single Quarkus service, no separate solver microservice. Package root:
   so a connection sees **one edition at a time, none by default** — a forgotten
   predicate returns nothing instead of leaking, and a write into another edition
   is refused. `EditionConnectionHook` (an `AgroalPoolInterceptor`) binds the
-  edition at **every borrow** from `EditionContext.editionIdIfAny()` (never
-  throws; a thread flag cuts the loop of its active-edition fallback), so:
+  edition at **every borrow** from `EditionContext.editionIdIfAny(connection)` (never
+  throws; its active-edition fallback reads on the connection being lent, never a second one: `PoolSatureCacheFroidTest`), so:
   **borrow the connection inside `executeIn`, never before it** — one borrowed
   earlier keeps the previous edition. Consequences to hold:
   - **a new business table** carries an `edition_id` and gets its policy **in its

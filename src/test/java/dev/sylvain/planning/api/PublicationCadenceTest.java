@@ -13,6 +13,8 @@ import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.publication.OngoingPublication;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeJob;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository;
+import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Claimed;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Etat;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeRepository.Planifiee;
 import dev.sylvain.planning.service.publication.PublicationPlanifieeService;
@@ -34,9 +36,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -86,6 +93,9 @@ class PublicationCadenceTest {
 
     @Inject
     PublicationPlanifieeService planification;
+
+    @Inject
+    PublicationPlanifieeRepository planifiees;
 
     @BeforeEach
     void seed() {
@@ -156,6 +166,52 @@ class PublicationCadenceTest {
                         .isEqualTo("ENVOYEE"));
         assertThat(mailbox.getMailsSentTo(EMAIL_BRUNO)).hasSize(1);
         assertThat(mailbox.getMailsSentTo(EMAIL_ALICE)).isEmpty();
+    }
+
+    @Test
+    void twoSimultaneousClaimsNeverTakeTheSameSend() throws Exception {
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body(Map.of("quand", inAnHour()))
+                .post("/api/planning/publication/planifiee")
+                .then()
+                .statusCode(200);
+        // A second send of the edition, left under way by a server that died: both rows can be claimed.
+        update("INSERT INTO publication_planifiee (edition_id, snapshot_id, envoyer_le, etat, etat_le)"
+                + " SELECT edition_id, snapshot_id, now() - interval '5 hours', 'EN_COURS', now() - interval '5 hours'"
+                + " FROM publication_planifiee");
+        Instant now = Instant.now().plus(Duration.ofHours(2));
+        Instant staleBefore = Instant.now().minus(Duration.ofHours(1));
+        ExecutorService threads = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 10; round++) {
+                update("UPDATE publication_planifiee SET etat = 'EN_COURS', etat_le = now() - interval '5 hours'"
+                        + " WHERE envoyer_le < now()");
+                update("UPDATE publication_planifiee SET etat = 'EN_ATTENTE', etat_le = now()"
+                        + " WHERE envoyer_le >= now()");
+                CyclicBarrier together = new CyclicBarrier(2);
+                List<Future<java.util.Optional<Claimed>>> claims = new ArrayList<>();
+                for (int i = 0; i < 2; i++) {
+                    claims.add(threads.submit(() -> {
+                        together.await();
+                        return editionContext.executeIn("E1", () -> planifiees.claim(now, false, staleBefore));
+                    }));
+                }
+                List<Long> taken = new ArrayList<>();
+                for (Future<java.util.Optional<Claimed>> claim : claims) {
+                    claim.get().ifPresent(claimed -> taken.add(claimed.row().id()));
+                }
+                // What the race may leave behind is taken afterwards, one at a time: each send is claimed once.
+                for (java.util.Optional<Claimed> next;
+                        (next = editionContext.executeIn("E1", () -> planifiees.claim(now, false, staleBefore)))
+                                .isPresent(); ) {
+                    taken.add(next.get().row().id());
+                }
+                assertThat(taken).as("round %d", round).hasSize(2).doesNotHaveDuplicates();
+            }
+        } finally {
+            threads.shutdownNow();
+        }
     }
 
     @Test

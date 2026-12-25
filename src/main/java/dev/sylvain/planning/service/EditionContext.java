@@ -8,6 +8,7 @@ import io.quarkus.arc.Arc;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.sql.Connection;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -154,10 +155,13 @@ public class EditionContext {
      * for a statement that never asks {@code editionIdCourant}; whether the edition exists stays that method's
      * check, since an unknown id shows no row anyway.
      *
-     * <p>It must not borrow a connection that needs an edition: the active-edition fallback reads the
-     * {@code edition} table, which carries no row policy, and the hook cuts the re-entry that borrow causes.</p>
+     * <p>It must not borrow a connection: the hook calls it while it holds one, so the active-edition fallback
+     * reads the {@code edition} table (no row policy) on {@code held}, that connection. A second borrow would
+     * leave a pool whose connections are all in the hook waiting for one another.</p>
+     *
+     * @param held the connection the caller holds, {@code null} for a caller that holds none
      */
-    public Optional<String> editionIdIfAny() {
+    public Optional<String> editionIdIfAny(Connection held) {
         String override = OVERRIDE.get();
         if (override != null) {
             return Optional.of(override);
@@ -175,7 +179,7 @@ public class EditionContext {
         }
         return requestScope.isClientRequest()
                 ? Optional.empty()
-                : activeEditionId().filter(this::visibleToCaller);
+                : activeEditionId(held).filter(this::visibleToCaller);
     }
 
     /**
@@ -250,10 +254,15 @@ public class EditionContext {
      * events.
      */
     public Optional<String> activeEditionId() {
+        return activeEditionId(null);
+    }
+
+    private Optional<String> activeEditionId(Connection held) {
         ActiveCache cache = activeId.get();
         if (cache == null) {
             long seen = generation.get();
-            cache = new ActiveCache(editionRepository.activeEditionId());
+            cache = new ActiveCache(
+                    held == null ? editionRepository.activeEditionId() : editionRepository.activeEditionId(held));
             if (generation.get() == seen) {
                 activeId.set(cache);
             }
