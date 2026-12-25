@@ -5,12 +5,19 @@ import static dev.sylvain.planning.solver.handsearch.FlatProblem.MEDIUM;
 
 import dev.sylvain.planning.domain.PlafondsLegauxMajeurs;
 import dev.sylvain.planning.domain.PlafondsLegauxMineurs;
+import dev.sylvain.planning.solver.ConstraintCatalog;
 import dev.sylvain.planning.solver.WalkingTime;
+import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.PersonView;
+import dev.sylvain.planning.solver.batch.PersonWeekRule;
+import dev.sylvain.planning.solver.batch.RuleBatches;
+import dev.sylvain.planning.solver.batch.SeatView;
 import dev.sylvain.planning.solver.handsearch.FlatProblem.PairTerm;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The score of a plan, kept up to date move by move (ADR 0087): the same rules
@@ -157,7 +164,7 @@ final class IncrementalScore {
     private final boolean[] otherHas;
 
     /** Filled by a pass under {@link #explain}: units of each rule, before its weight. */
-    private final long[] acc = new long[Rule.values().length];
+    private final long[] acc = new long[Rule.TOTAL];
 
     private boolean explain;
 
@@ -225,11 +232,16 @@ final class IncrementalScore {
     }
 
     private long cost(Rule rule, int n) {
+        return cost(rule.ordinal(), n);
+    }
+
+    /** The same, for a rule by its index: {@link Rule#COUNT} and up are the batch rules. */
+    private long cost(int rule, int n) {
         if (explain) {
-            acc[rule.ordinal()] += n;
+            acc[rule] += n;
         }
-        hardOut += n * hardUnit[rule.ordinal()];
-        return n * unit[rule.ordinal()];
+        hardOut += n * hardUnit[rule];
+        return n * unit[rule];
     }
 
     /**
@@ -272,8 +284,11 @@ final class IncrementalScore {
     static void checkRange(long[] levels) {
         if (Math.abs(levels[1]) >= MEDIUM_LIMIT || Math.abs(levels[2]) >= SOFT_LIMIT) {
             throw HandSearchException.refused("le score " + -levels[0] + "hard/" + -levels[1] + "medium/"
-                    + -levels[2] + "soft sort de ce que le moteur sait ordonner (" + SOFT_LIMIT
-                    + " points soft)");
+                    + -levels[2] + "soft sort de ce que le moteur sait ordonner (" + SOFT_LIMIT + " points soft)"
+                    + (RuleBatches.fingerprint().isEmpty()
+                            ? ""
+                            : " ; une règle de lot est chargée : un poids ou une pénalité trop forts de l'une d'elles"
+                                    + " (lots : " + RuleBatches.fingerprint() + ") peut en être la cause"));
         }
     }
 
@@ -1097,7 +1112,67 @@ final class IncrementalScore {
         for (int w = firstWeek; w <= lastWeek; w++) {
             cost += week(w);
         }
-        return cost;
+        return cost + personWeekTerms(a);
+    }
+
+    /**
+     * The rules of the batches that read every seat one animateur holds (ADR
+     * 0152): the function is written once and the constraint streams call the
+     * same one, on the same sorted views.
+     *
+     * <p>shortcut: the term of an animateur is recomputed whole whenever a move
+     * touches them. The views of the seats are built once ({@code FlatProblem}),
+     * and a person's seats are put in order by the rank of each, so what is paid
+     * per move is the sort of the seats they hold and the rule's own function,
+     * called in full — it grows with the seats held, not with what the move
+     * changed, and only when such a rule is switched on; keep per-person state
+     * the rule can update when that shows on a real edition.</p>
+     */
+    private long personWeekTerms(int a) {
+        List<BatchRule> rules = ConstraintCatalog.batchRules();
+        long c = 0;
+        List<SeatView> views = null;
+        PersonView person = null;
+        for (int i = 0; i < rules.size(); i++) {
+            if (!(rules.get(i) instanceof PersonWeekRule rule)
+                    || (hardUnit[Rule.COUNT + i] == 0 && unit[Rule.COUNT + i] == 0)) {
+                continue;
+            }
+            if (views == null) {
+                SeatView[] sorted = sortedViews(a);
+                if (sorted == null) {
+                    return 0; // a week whose every seat is past is history: counted, never reproached
+                }
+                views = List.of(sorted);
+                person = flat.personOf[a];
+            }
+            int n = RuleBatches.penalty(rule, person, views, flat.eventDays);
+            if (n > 0) {
+                c += cost(Rule.COUNT + i, n);
+            }
+        }
+        return c;
+    }
+
+    /** The views of the seats animateur a holds, in the order a rule reads them; {@code null} when every one is past. */
+    private SeatView[] sortedViews(int a) {
+        int n = countOf[a];
+        int[] ranks = new int[n];
+        boolean ahead = false;
+        for (int x = 0; x < n; x++) {
+            int s = seatsOf[a][x];
+            ranks[x] = flat.seatRank[s];
+            ahead |= !flat.sPast[s];
+        }
+        if (!ahead) {
+            return null;
+        }
+        Arrays.sort(ranks);
+        SeatView[] sorted = new SeatView[n];
+        for (int x = 0; x < n; x++) {
+            sorted[x] = flat.seatViewAt[ranks[x]];
+        }
+        return sorted;
     }
 
     /** The rules read over all the seats of animateur a: the run of days, the spread of game categories, their ceilings. */

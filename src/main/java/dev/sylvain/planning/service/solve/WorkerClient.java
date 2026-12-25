@@ -54,10 +54,21 @@ final class WorkerClient {
     static final class Refused extends RuntimeException {
 
         private final int status;
+        private final String code;
 
         Refused(int status, String message) {
+            this(status, message, null);
+        }
+
+        Refused(int status, String message, String code) {
             super(message);
             this.status = status;
+            this.code = code;
+        }
+
+        /** The worker's own name for the refusal when it gave one, else {@code null}. */
+        String code() {
+            return code;
         }
 
         int status() {
@@ -140,7 +151,10 @@ final class WorkerClient {
                     http.send(request.timeout(timeout).build(), HttpResponse.BodyHandlers.ofByteArray());
             JsonNode body = json.readTree(response.body());
             if (response.statusCode() >= 300) {
-                throw new Refused(response.statusCode(), body.path("error").asText("HTTP " + response.statusCode()));
+                throw new Refused(
+                        response.statusCode(),
+                        body.path("error").asText("HTTP " + response.statusCode()),
+                        body.path("code").asText(null));
             }
             return body;
         } catch (IOException e) {

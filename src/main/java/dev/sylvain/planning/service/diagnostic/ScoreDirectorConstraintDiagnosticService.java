@@ -88,6 +88,14 @@ public final class ScoreDirectorConstraintDiagnosticService implements Constrain
 
     @Override
     public PlanningAnalysis analyze(PlanningEvenement solution) {
+        try {
+            return analyzeUnchecked(solution);
+        } catch (RuntimeException e) {
+            throw ConstraintDiagnosticService.toldToTheScreen(e);
+        }
+    }
+
+    private PlanningAnalysis analyzeUnchecked(PlanningEvenement solution) {
         try (InnerScoreDirector<PlanningEvenement, HardMediumSoftScore> scoreDirector = buildScoreDirector()) {
             // In place, not on a clone: callers match the facts coming back
             // against the very objects they passed in, by identity.
@@ -124,11 +132,13 @@ public final class ScoreDirectorConstraintDiagnosticService implements Constrain
      * <p><b>Why the seat comes back untouched.</b> Every substitution is
      * wrapped in the {@code beforeVariableChanged}/{@code afterVariableChanged}
      * pair the score director requires, and the original occupant is restored
-     * through the same pair in a {@code finally}, followed by one last
-     * {@code calculateScore()} so the solution stops carrying the last
-     * candidate's score — skipping either half of the pair is what score
-     * corruption is made of, and skipping the recalculation leaves a stale
-     * score the next reader cannot tell from a real one.
+     * through the same pair, followed by one last {@code calculateScore()} so
+     * the solution stops carrying the last candidate's score — skipping either
+     * half of the pair is what score corruption is made of, and skipping the
+     * recalculation leaves a stale score the next reader cannot tell from a
+     * real one. When a calculation throws (a rule of a batch, ADR 0152), the
+     * network is left mid-propagation and is never asked again: the occupant
+     * and the score the solution carried are put back by hand.
      * {@code AffectationHypothesisTest} asserts the parity with the default
      * implementation, and that the plan and its score both come back
      * unchanged.</p>
@@ -142,31 +152,43 @@ public final class ScoreDirectorConstraintDiagnosticService implements Constrain
     public List<AffectationHypothesis> hypotheses(
             PlanningEvenement solution, PosteAffectation cible, List<Animateur> candidats) {
         Animateur initial = cible.getAnimateur();
+        HardMediumSoftScore initialScore = solution.getScore();
+        try {
+            return probe(solution, cible, candidats, initial);
+        } catch (RuntimeException e) {
+            // A rule that threw left the network halfway through a propagation: nothing it would
+            // answer now is believed, so neither the occupant nor the score goes back through it.
+            // Both are put back by hand, and the exception seen is the one that stopped the probe.
+            cible.setAnimateur(initial);
+            solution.setScore(initialScore);
+            throw ConstraintDiagnosticService.toldToTheScreen(e);
+        }
+    }
+
+    private List<AffectationHypothesis> probe(
+            PlanningEvenement solution, PosteAffectation cible, List<Animateur> candidats, Animateur initial) {
         try (InnerScoreDirector<PlanningEvenement, HardMediumSoftScore> scoreDirector = buildProbeScoreDirector()) {
             scoreDirector.setWorkingSolution(solution);
             List<AffectationHypothesis> hypotheses = new ArrayList<>(candidats.size());
-            try {
-                // The baseline is the seat EMPTY, never its current occupant —
-                // see the interface's javadoc for the answer that gets wrong.
-                assign(scoreDirector, cible, null);
-                HardMediumSoftScore avant = scoreDirector.calculateScore().raw();
-                Map<String, HardMediumSoftScore> totalsBefore = totals(scoreDirector);
-                for (Animateur candidat : candidats) {
-                    assign(scoreDirector, cible, candidat);
-                    HardMediumSoftScore apres = scoreDirector.calculateScore().raw();
-                    hypotheses.add(new AffectationHypothesis(
-                            candidat.getId(),
-                            apres,
-                            apres.subtract(avant),
-                            AffectationHypothesis.worsened(totalsBefore, totals(scoreDirector))));
-                }
-            } finally {
-                assign(scoreDirector, cible, initial);
-                // Restoring the variable is not restoring the plan: the score
-                // director writes the score onto the solution, so the last
-                // candidate's would stay on it, indistinguishable from a real one.
-                scoreDirector.calculateScore();
+            // The baseline is the seat EMPTY, never its current occupant —
+            // see the interface's javadoc for the answer that gets wrong.
+            assign(scoreDirector, cible, null);
+            HardMediumSoftScore avant = scoreDirector.calculateScore().raw();
+            Map<String, HardMediumSoftScore> totalsBefore = totals(scoreDirector);
+            for (Animateur candidat : candidats) {
+                assign(scoreDirector, cible, candidat);
+                HardMediumSoftScore apres = scoreDirector.calculateScore().raw();
+                hypotheses.add(new AffectationHypothesis(
+                        candidat.getId(),
+                        apres,
+                        apres.subtract(avant),
+                        AffectationHypothesis.worsened(totalsBefore, totals(scoreDirector))));
             }
+            assign(scoreDirector, cible, initial);
+            // Restoring the variable is not restoring the plan: the score
+            // director writes the score onto the solution, so the last
+            // candidate's would stay on it, indistinguishable from a real one.
+            scoreDirector.calculateScore();
             return List.copyOf(hypotheses);
         }
     }

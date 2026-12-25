@@ -14,7 +14,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * A {@code contraintes} section names the rules of the catalogue and nothing
  * else: the 3.x hard run form and the names 4.0 merged or retired, read as
  * aliases through the 4.x, are refused since 5.0 like any unknown rule —
- * wherever the section names them.
+ * wherever the section names them. Any other unknown name — the rule of a
+ * batch whose jar is not loaded (ADR 0152) — is left out with a warning.
  */
 class RetiredRuleNamesMappingTest {
 
@@ -39,6 +40,42 @@ class RetiredRuleNamesMappingTest {
                     .hasMessageContaining(old)
                     .hasMessageContaining("n'est pas une contrainte du catalogue");
         }
+    }
+
+    @org.junit.jupiter.api.Test
+    void anUnknownNameIsLeftOutWithAWarningWhereverItIsWritten() {
+        String unknown = "eviterJourneeIsolee";
+        for (ContraintesDto section : List.of(
+                new ContraintesDto(List.of(unknown, RULE), List.of(), Map.of(), null),
+                new ContraintesDto(List.of(), List.of(unknown), Map.of(), null),
+                new ContraintesDto(List.of(), List.of(), Map.of(unknown, 3), null),
+                new ContraintesDto(List.of(), List.of(), Map.of(), Map.of(unknown, "OBLIGATOIRE")))) {
+            ScenarioYamlReader.ContraintesScenario read =
+                    ScenarioDomainMapper.contraintes(section).orElseThrow();
+            assertThat(read.desactivees()).doesNotContain(unknown);
+            assertThat(read.activees()).isEmpty();
+            assertThat(read.poids()).isEmpty();
+            assertThat(read.obligatoires()).isEmpty();
+            assertThat(ScenarioDomainMapper.unknownRulesWarning(section))
+                    .hasValueSatisfying(warning -> assertThat(warning)
+                            .contains("« " + unknown + " »", "n'est pas importé", "RULE_BATCHES_DIR")
+                            .doesNotContain(RULE));
+        }
+        assertThat(ScenarioDomainMapper.unknownRulesWarning(new ContraintesDto(List.of(RULE), null, null, null)))
+                .isEmpty();
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFileNamingAnUnknownRuleChecksWithAWarningInsteadOfAnError() {
+        ScenarioCheck.Report report = ScenarioCheck.check("""
+                schemaVersion: 7
+                contraintes:
+                  poids:
+                    eviterJourneeIsolee: 4
+                """);
+
+        assertThat(report.erreurs()).noneMatch(e -> e.contains("eviterJourneeIsolee"));
+        assertThat(report.avertissements()).anyMatch(a -> a.contains("« eviterJourneeIsolee »"));
     }
 
     @org.junit.jupiter.api.Test

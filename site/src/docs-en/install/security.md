@@ -78,6 +78,10 @@ These caps do not replace the reverse proxy's, the first line (rate per IP, conn
 
 An authenticator app's code is computed from the time: **the server needs a correct clock**, synchronised by NTP (`timedatectl status` must show `System clock synchronized: yes`, with `systemd-timesyncd` or `chrony` running on the host; a container reads its host's clock). The application accepts a drift of one 30-second step either way; beyond that every code is refused, and the failure looks like a wrong code. An account that no longer gets in: check the server's time first, then the phone's. The secret is encrypted with `INSTANCE_SECRET_KEY` (the webhook secrets' key): without it nobody can turn the second factor on, and changing it makes the secrets already stored unreadable. The accounts concerned then have their second factor reset by another administrator ([local accounts](comptes-locaux.md#le-second-facteur-par-application)). At startup **the application refuses to start** as soon as a second factor exists and `INSTANCE_SECRET_KEY` is missing or does not open its secret: put the original key back or, if it is lost, delete the rows of the `compte_totp` and `compte_totp_secours` tables (each account will have to turn its second factor on again).
 
+## Loading custom rules
+
+`RULE_BATCHES_DIR` (experimental) loads the jars of a folder into the JVM of the application and of the worker: their code runs with **all the rights of the process**, database, `INSTANCE_SECRET_KEY` and network included, with no sandbox. Put in this folder only jars you built or reviewed, and mount it read-only for the account that runs the application: whoever can write there can run code on your side.
+
 ## Going further
 
 | To… | Read |
