@@ -30,7 +30,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,7 +61,7 @@ class EtatEnvoisResourceTest {
     MockMailbox mailbox;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @BeforeEach
     void seed() {

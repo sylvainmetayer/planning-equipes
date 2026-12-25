@@ -76,7 +76,7 @@ class RetentionSweepTest {
     EditionPhaseService phases;
 
     @Inject
-    javax.sql.DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     private String editionWithTimeslotOn(LocalDate day) {
         String id = editions.create(new Edition(null, "Purge " + UUID.randomUUID(), false, null))

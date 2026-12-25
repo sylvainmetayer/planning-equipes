@@ -41,7 +41,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -83,7 +82,7 @@ class WebhookResourceTest {
     PlanPublicationService publication;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     @Inject
     EditionContext editionContext;

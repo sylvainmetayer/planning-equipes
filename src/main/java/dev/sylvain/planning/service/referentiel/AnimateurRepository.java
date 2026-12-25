@@ -315,13 +315,13 @@ public class AnimateurRepository {
 
     /**
      * Resolves an espace-animateur token to its owner. Deliberately <b>not</b>
-     * edition-scoped — one of the two statements in the whole backend that are
-     * not, both of them here and both listed in
-     * {@code IsolationEditionStructurelleTest}: the
-     * token arrives on a public URL with no {@code X-Edition-Id} to trust, and
-     * is globally unique precisely so it can designate the edition by itself
-     * (the caller then runs everything else inside
-     * {@code EditionContext.executeIn}).
+     * edition-scoped: the token arrives on a public URL with no
+     * {@code X-Edition-Id} to trust, and is globally unique precisely so it can
+     * designate the edition by itself (the caller then runs everything else
+     * inside {@code EditionContext.executeIn}). The row policy would show no
+     * animateur to this connection, so the lookup goes through the
+     * {@code resoudre_jeton_espace} function (V194, {@code SECURITY DEFINER}),
+     * which answers the edition and the id and nothing else.
      */
     public TokenOwner resolveAnimateurToken(String token) {
         if (token == null || token.isBlank()) {
@@ -329,7 +329,7 @@ public class AnimateurRepository {
         }
         try (Connection connection = dataSource.getConnection();
                 BoundStatement ps = BoundStatement.prepare(
-                        connection, "SELECT edition_id, id, email FROM animateur WHERE access_token = ?")) {
+                        connection, "SELECT edition_id, id, email FROM resoudre_jeton_espace(?)")) {
             ps.setString(token);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next()
@@ -343,9 +343,8 @@ public class AnimateurRepository {
 
     /**
      * Resolves an ICS subscription token to its owner. Not edition-scoped for
-     * the very reason {@link #resolveAnimateurToken} is not: the token arrives
-     * on a public URL with no {@code X-Edition-Id} to trust, and is globally
-     * unique so it can designate the edition by itself.
+     * the very reason {@link #resolveAnimateurToken} is not, and through the
+     * {@code resoudre_jeton_abonnement} function for the same reason.
      *
      * <p>The e-mail is not read here, and that is the point: nothing this
      * token opens ever needs it. A {@link TokenOwner} with a {@code null}
@@ -357,8 +356,8 @@ public class AnimateurRepository {
             return null;
         }
         try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = BoundStatement.prepare(
-                        connection, "SELECT edition_id, id FROM animateur WHERE abonnement_token = ?")) {
+                BoundStatement ps =
+                        BoundStatement.prepare(connection, "SELECT edition_id, id FROM resoudre_jeton_abonnement(?)")) {
             ps.setString(token);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? new TokenOwner(rs.getString("edition_id"), rs.getString("id"), null) : null;

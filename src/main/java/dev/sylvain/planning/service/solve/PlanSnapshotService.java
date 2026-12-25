@@ -22,11 +22,13 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -460,20 +462,21 @@ public class PlanSnapshotService {
 
     /**
      * Every edition's snapshots, newest first — the one read that deliberately
-     * ignores the edition scope. The A/B comparator (issue #70) exists to
+     * spans editions. The A/B comparator (issue #70) exists to
      * confront a baseline with a variant, and since #172 a variant <b>is</b>
      * another edition: scoping this listing would hide exactly the pair the
-     * user wants to compare. Nothing can be restored through it: restoring
-     * stays edition-scoped ({@link #restaurer}).
+     * user wants to compare. The database shows one edition to a connection at
+     * a time, so the listing is {@link #list()} run once in each edition and
+     * merged. Nothing can be restored through it: restoring stays
+     * edition-scoped ({@link #restaurer}).
      */
     public List<SnapshotMeta> listAllEditions() {
-        String sql = SELECT_META + " ORDER BY s.cree_le DESC, s.id DESC";
-        try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
-            return readMetas(ps);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to list plan snapshots of every edition", e);
-        }
+        return scope.inEachEdition(this::list).stream()
+                .flatMap(List::stream)
+                .sorted(Comparator.<SnapshotMeta, Instant>comparing(SnapshotMeta::creeLe)
+                        .thenComparingLong(SnapshotMeta::id)
+                        .reversed())
+                .toList();
     }
 
     /** {@code null} when no snapshot of this edition carries that id. */
@@ -492,17 +495,14 @@ public class PlanSnapshotService {
      * Same as {@link #load(long)} but across editions, for the comparator —
      * see {@link #listAllEditions()} for why. Snapshot ids are unique
      * server-wide (a single {@code BIGSERIAL}), so an id identifies one
-     * snapshot without its edition having to be named.
+     * snapshot without its edition having to be named: it is looked for in each
+     * edition in turn.
      */
     public SnapshotDetail loadAllEditions(long id) {
-        String sql = SELECT_DETAIL + " WHERE s.id = ?";
-        try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = BoundStatement.prepare(connection, sql)) {
-            ps.setLong(id);
-            return readDetail(ps);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to load plan snapshot " + id, e);
-        }
+        return scope.inEachEdition(() -> load(id)).stream()
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     private List<SnapshotMeta> readMetas(BoundStatement ps) throws SQLException {

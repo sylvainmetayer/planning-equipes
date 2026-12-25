@@ -55,6 +55,9 @@ compiles and is no longer asked only shows in the scenarios. The scenario run
 takes minutes: launch it as a background command. See the `heavy-tests` skill
 for the profiles and fixtures.
 
+A Quarkus bump also replays `ConnexionsMortesTest`: `EditionConnectionHook.discard` reaches Agroal's internal
+`io.agroal.pool` classes (written against Agroal 3.2.1), and that test is its only net.
+
 ## Regenerating `docs/licences-tierces.md`
 
 The file is generated, never hand-edited. The `test` job of the Tests workflow

@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -61,7 +60,7 @@ class TotpSignInTest {
     MockMailbox mailbox;
 
     @Inject
-    DataSource dataSource;
+    dev.sylvain.planning.testing.OwnerDataSource dataSource;
 
     /** The server's time, pinned ten seconds into a step so no test straddles a step boundary by chance. */
     private final java.util.concurrent.atomic.AtomicReference<Instant> now =

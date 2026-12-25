@@ -15,7 +15,7 @@ Before opening the instance to the public, go through the short list, start the 
 ## Before opening: the short list
 
 - [ ] `ADMIN_PASSWORD` long, generated, specific to this deployment: the application **refuses to start** in production if it is still the example, `DB_PASSWORD` included;
-- [ ] `DB_PASSWORD` changed;
+- [ ] `DB_PASSWORD` and `DB_OWNER_PASSWORD` changed, and different from each other;
 - [ ] `SESSION_ENCRYPTION_KEY` set (≥ 16 characters) and kept;
 - [ ] `PUBLIC_URL` in `https://`;
 - [ ] `PLANNING_MCP_API_KEY` empty while the MCP server serves nobody (empty, `/mcp` answers `401` to everything; set, it calls for `CONNEXION_PROXYS_FIABLES` with it: [MCP server rate](securite-limites-de-debit.md#débit-du-serveur-mcp));
@@ -35,10 +35,27 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 - **a named version**: `APP_VERSION` is mandatory (a `vX.Y.Z`, never `:main` or `:latest`, see [`versioning.md`](versioning.md));
 - **a single published port**, on the loopback (`127.0.0.1:8080`): the reverse proxy is the only way in; PostgreSQL is not published at all; no pgAdmin or Mailpit;
-- **no default value on secrets**: `DB_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and `MAIL_FROM` make startup fail if missing;
+- **no default value on secrets**: `DB_PASSWORD`, `DB_OWNER_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_ENCRYPTION_KEY`, `PUBLIC_URL`, `MAIL_HOST` and `MAIL_FROM` make startup fail if missing;
 - **a backup directory** on the host (`./backup`) mounted on `BACKUP_DIR`, where the night task writes its `pg_dump`, the only place the application writes to disk. These files are the full dataset in clear, minors included: restricted access on the host, an encrypted off-machine copy, never in a ticket or on a demo instance, and never served by the reverse proxy (the application exposes them through no endpoint);
 - **two public probes**, `/q/health/live` and `/q/health/ready`, with no session (a probe cannot authenticate): they return only `UP`/`DOWN`, the names of their checks and two migration counters. Quarkus's data-source check is off: on failure it copied the driver message, hence the database host and port ([`exploitation.md`](exploitation.md));
 - **port 9000 is not published**: the management interface serves the Prometheus metrics (`/q/metrics`) **without authentication**, its only protection is being reachable from the internal network alone. The image does not declare it in `EXPOSE`, so a `docker run -P` does not publish it. The application port does not serve the metrics (`404`) and no label carries a token, address or id ([`observabilite.md`](observabilite.md)).
+
+## The database also refuses to mix editions
+
+Every query of the application already carries the edition it reads or writes. Since 7.0, PostgreSQL checks it too: the application connects with a **limited** account (`DB_USER`, `planning_app`), and on each per-edition table a row policy shows it only the edition of the request in progress. With no edition designated, a query sees no row; a write into another edition is refused by the database.
+
+| Account | Variables | Used for | Subject to the policies |
+| --- | --- | --- | --- |
+| Application | `DB_USER`, `DB_PASSWORD` | all the queries | yes |
+| Schema owner | `DB_OWNER_USER`, `DB_OWNER_PASSWORD` | migrations, nightly backup (`pg_dump`) | no |
+
+- **What it protects**: forgetting a `WHERE edition_id = …` in a future query no longer leaks another edition, it returns nothing. It is a second barrier against a code mistake, not a protection against someone taking control of the application.
+- **What it does not protect**: the owner's password stays in the environment of the application's container, for the migrations and the backup. Whoever took over the application's process could read it.
+- **Startup is refused** if the application's account is a superuser, has the `BYPASSRLS` attribute, owns a table, is not a member of the `planning_application` role, or if a per-edition table lacks its policy. The message says what to do.
+- **The three token lookups** (staff space, ICS subscription, wall display) go through three database functions that return only the edition and the identifier: a public link arrives with no edition to believe, and it is the link that designates it.
+- **A backup stays complete**: `pg_dump` runs as the owner and carries every edition. To restore it into a fresh database, create the two roles first (the `db-roles` container of the compose file does it): the backup's privileges name them.
+
+The production compose file creates the limited account itself, at every start, through a container that stops right away. Without compose, one line of SQL is enough: see [Moving from 6.x to 7.0](passer-a-la-7-0.md).
 
 ## What is left to the reverse proxy
 
