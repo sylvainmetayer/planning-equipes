@@ -58,14 +58,16 @@ public class EditionConnectionHook implements AgroalPoolInterceptor {
 
     @Override
     public void onConnectionAcquire(Connection connection) {
+        boolean bound = false;
         try {
             bindEdition(connection);
+            bound = true;
         } catch (SQLException e) {
-            discard(connection);
             throw new IllegalStateException("Failed to bind the edition to a pooled connection", e);
-        } catch (RuntimeException | Error e) {
-            discard(connection);
-            throw e;
+        } finally {
+            if (!bound) {
+                discard(connection);
+            }
         }
     }
 
@@ -86,7 +88,7 @@ public class EditionConnectionHook implements AgroalPoolInterceptor {
             if (!handler.isEnlisted()) {
                 handler.transactionEnd();
             }
-        } catch (SQLException ignored) {
+        } catch (SQLException _) {
             // The handler is flagged flush-only: it cannot be lent again whatever happens here.
         }
     }

@@ -150,7 +150,7 @@ class CloisonnementBaseTest {
         try {
             assertThat(other.submit(() -> editionContext.editionIdIfAny(null)).get())
                     .isEmpty();
-            assertThat(other.submit(() -> hookedCount()).get()).isEqualTo(-1L);
+            assertThat(other.submit(this::hookedCount).get()).isEqualTo(-1L);
             assertThat(other.submit(() -> editionContext.executeIn(B, () -> hookedCount()))
                             .get())
                     .isEqualTo(22L);

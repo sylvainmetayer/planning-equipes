@@ -95,17 +95,21 @@ public class OwnerDatabase implements FlywayConfigurationCustomizer {
     /** Work on a connection of the owner, in one transaction: committed on success, rolled back on any failure. */
     public <T> T write(String failure, JdbcEditionScope.Query<T> statement) {
         try (Connection connection = open()) {
-            connection.setAutoCommit(false);
-            try {
-                T result = statement.execute(connection);
-                connection.commit();
-                return result;
-            } catch (SQLException | RuntimeException e) {
-                connection.rollback();
-                throw e;
-            }
+            return inTransaction(connection, statement);
         } catch (SQLException e) {
             throw new IllegalStateException(failure, e);
+        }
+    }
+
+    private static <T> T inTransaction(Connection connection, JdbcEditionScope.Query<T> statement) throws SQLException {
+        connection.setAutoCommit(false);
+        try {
+            T result = statement.execute(connection);
+            connection.commit();
+            return result;
+        } catch (SQLException | RuntimeException e) {
+            connection.rollback();
+            throw e;
         }
     }
 }

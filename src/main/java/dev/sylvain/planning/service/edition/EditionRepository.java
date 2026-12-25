@@ -32,6 +32,8 @@ import javax.sql.DataSource;
 @ApplicationScoped
 public class EditionRepository {
 
+    private static final String FROM = " FROM ";
+
     /**
      * The id the first edition of a fresh database carries — V30 seeded it as
      * {@code DEFAUT}, V100 renumbered it, V118 made it the active one. Nothing
@@ -472,11 +474,11 @@ public class EditionRepository {
         // Column lists come from the constant above, never from user input.
         try (Statement statement = connection.createStatement()) {
             statement.execute("CREATE TEMPORARY TABLE " + stash(table.nom()) + " ON COMMIT DROP AS SELECT "
-                    + table.colonnes() + " FROM " + table.nom() + " WITH NO DATA");
+                    + table.colonnes() + FROM + table.nom() + " WITH NO DATA");
         }
         try (BoundStatement ps = BoundStatement.prepare(
                 connection,
-                "INSERT INTO " + stash(table.nom()) + " SELECT " + table.colonnes() + " FROM " + table.nom()
+                "INSERT INTO " + stash(table.nom()) + " SELECT " + table.colonnes() + FROM + table.nom()
                         + " WHERE edition_id = ?" + table.condition())) {
             ps.setString(sourceId);
             ps.executeUpdate();
@@ -487,7 +489,7 @@ public class EditionRepository {
         try (BoundStatement ps = BoundStatement.prepare(
                 connection,
                 "INSERT INTO " + table.nom() + " (edition_id, " + table.colonnes() + ") SELECT ?, " + table.colonnes()
-                        + " FROM " + stash(table.nom()))) {
+                        + FROM + stash(table.nom()))) {
             ps.setString(cibleId);
             ps.executeUpdate();
         }
