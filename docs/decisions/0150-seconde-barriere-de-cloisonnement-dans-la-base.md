@@ -36,8 +36,8 @@ ne contraignent jamais.
    jamais (vide hors requête et hors `executeIn`). Une trentaine de classes empruntent des
    connexions : le pool est le seul endroit commun. Rien n'est remis à zéro au retour, le
    prochain emprunt réécrit la valeur, toujours : on ne saute jamais l'écriture sur la foi de ce que
-   le hook croit la connexion porter, puisque tout détenteur a pu la changer entre-temps. Son repli sur l'édition active emprunte une connexion à son tour, d'où un
-   drapeau de fil contre la boucle.
+   le hook croit la connexion porter, puisque tout détenteur a pu la changer entre-temps. Son repli sur l'édition active lit sur la connexion qu'il prête, sans en emprunter
+   une seconde.
 4. **Ce qui traversait les éditions ne le fait plus.** Les parcours multi-éditions (purges
    de nuit, vérifications interrompues au démarrage, liste et lecture des versions pour la
    comparaison) bouclent sur les éditions dans `executeIn`. La copie d'une édition lit la

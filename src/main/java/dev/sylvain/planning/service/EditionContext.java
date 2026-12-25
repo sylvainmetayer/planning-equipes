@@ -159,7 +159,8 @@ public class EditionContext {
      * reads the {@code edition} table (no row policy) on {@code held}, that connection. A second borrow would
      * leave a pool whose connections are all in the hook waiting for one another.</p>
      *
-     * @param held the connection the caller holds, {@code null} for a caller that holds none
+     * @param held the connection the caller holds, {@code null} only for a caller that holds none (tests): the
+     *             fallback then borrows one
      */
     public Optional<String> editionIdIfAny(Connection held) {
         String override = OVERRIDE.get();

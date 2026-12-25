@@ -140,7 +140,7 @@ public class DatabaseBarrierGuard {
                           AND (NOT c.relrowsecurity
                                OR NOT EXISTS (SELECT 1 FROM pg_policy p
                                               WHERE p.polrelid = c.oid AND p.polname = 'edition_courante'
-                                                AND p.polpermissive AND p.polcmd = '*'
+                                                AND p.polpermissive AND p.polcmd = '*' AND p.polroles = '{0}'::oid[]
                                                 AND pg_get_expr(p.polqual, p.polrelid) LIKE '%app.edition_id%'
                                                 AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%app.edition_id%')
                                OR EXISTS (SELECT 1 FROM pg_policy p

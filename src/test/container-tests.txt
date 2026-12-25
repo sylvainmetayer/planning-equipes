@@ -271,3 +271,4 @@ dev/sylvain/planning/service/referentiel/StandPlagesMigrationTest.java
 dev/sylvain/planning/service/CloisonnementBaseStructuralTest.java
 dev/sylvain/planning/service/CloisonnementBaseTest.java
 dev/sylvain/planning/service/ConnexionsMortesTest.java
+dev/sylvain/planning/service/PoolSatureCacheFroidTest.java
