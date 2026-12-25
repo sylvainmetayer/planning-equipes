@@ -32,7 +32,7 @@ Les autres ruptures d'exploitation non majeures (un réglage dont l'échelle cha
 
 ## Combien de temps une ligne est corrigée
 
-Seule la ligne courante est corrigée : aujourd'hui la `6.x`, sur `main`. **Aucune version antérieure ne reçoit de correctif, même de sécurité** : la réponse est « montez de version ». Le projet est tenu par une seule personne, sans engagement de maintenance pour l'instant ; [le mécanisme d'une branche de maintenance](publier-une-version.md#3-patcher-une-version-antérieure) existe, il n'est promis à personne.
+Seule la ligne courante est corrigée : aujourd'hui la `7.x`, sur `main`. **Aucune version antérieure ne reçoit de correctif, même de sécurité** : la réponse est « montez de version ». Le projet est tenu par une seule personne, sans engagement de maintenance pour l'instant ; [le mécanisme d'une branche de maintenance](publier-une-version.md#3-patcher-une-version-antérieure) existe, il n'est promis à personne.
 
 ## Ce que la release attend pour une majeure
 

@@ -36,7 +36,7 @@ Other non-major operational breaks (a setting whose scale changes, a value to co
 
 ## How long a line is fixed
 
-Only the current line is fixed: today `6.x`, on `main`. **No earlier version receives a fix, not even a security one**: the answer is "move up". The project is run by one person, with no maintenance commitment for now; [the mechanism of a maintenance branch](publier-une-version.md#3-patcher-une-version-antérieure) exists, it is promised to nobody.
+Only the current line is fixed: today `7.x`, on `main`. **No earlier version receives a fix, not even a security one**: the answer is "move up". The project is run by one person, with no maintenance commitment for now; [the mechanism of a maintenance branch](publier-une-version.md#3-patcher-une-version-antérieure) exists, it is promised to nobody.
 
 ## What the release expects for a major
 
