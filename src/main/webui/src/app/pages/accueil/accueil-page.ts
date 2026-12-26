@@ -14,12 +14,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EditionsApi } from '../../core/api/editions-api';
 import { EditionStore } from '../../core/edition.store';
 import { ConsignesStore } from '../../core/consignes.store';
@@ -49,6 +50,15 @@ import {
   writePanelCollapsed,
 } from '../../core/panel-collapse';
 import { FilAccueil } from './fil-accueil';
+import {
+  ETAPES_FACULTATIVES,
+  ETAPES_PASSEES_STORAGE_KEY,
+  ecrirePassees,
+  etapeAffichee,
+  etapeCourante,
+  lirePassees,
+  voisines,
+} from './pas-a-pas';
 
 /** Folded state of « À traiter aujourd'hui »: a per-edition flag, nothing nominative. */
 export const A_TRAITER_FOLDED_STORAGE_KEY = 'planning-equipes.accueil.aTraiterReplie';
@@ -86,6 +96,7 @@ const ANCHOR = 'a-traiter';
     MatCardModule,
     MatIconModule,
     MatProgressBarModule,
+    NgTemplateOutlet,
     RouterLink,
   ],
   templateUrl: './accueil-page.html',
@@ -173,7 +184,10 @@ export class AccueilPage {
   protected readonly statutLabel = statutLabel;
   protected readonly statutIcon = statutIcon;
 
-  private readonly fragment = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly fragment = toSignal(this.route.fragment, { initialValue: null });
+  private readonly etapeDemandee = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   protected readonly fil = viewChild(FilAccueil);
@@ -222,6 +236,18 @@ export class AccueilPage {
       );
     }
     void this.consignes.reload();
+    // A step is a new page for a reader who cannot see the change: the focus
+    // follows to its heading, which then reads the title of the step.
+    let vue: string | undefined;
+    effect(() => {
+      const id = this.assistantActif() ? this.etape()?.id : undefined;
+      if (id !== undefined && id !== vue) {
+        afterNextRender(() => this.document.getElementById('pas-a-pas-titre')?.focus(), {
+          injector: this.injector,
+        });
+      }
+      vue = id;
+    });
   }
 
   protected recharger(): void {
@@ -258,6 +284,60 @@ export class AccueilPage {
       editionScopedKey(A_TRAITER_FOLDED_STORAGE_KEY),
       folded,
     );
+  }
+
+  /* ------------------------------ Le pas à pas ------------------------------ */
+
+  /** Steps left aside in this browser: a convenience, the state of the edition is read from the data. */
+  protected readonly passees = signal<ReadonlySet<string>>(
+    lirePassees(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY)),
+  );
+  /** Offered while preparing, to whoever can act: later phases have their own first screen. */
+  protected readonly peutGuider = computed(
+    () => this.etatEdition() !== null && this.phase() === 'PREPARATION' && !this.compte().lecteur,
+  );
+  /** `?etape=` in the address: the checklist read one step at a time, in place of the page's blocks. */
+  protected readonly assistantActif = computed(
+    () => this.peutGuider() && this.etapeDemandee().has('etape'),
+  );
+  protected readonly etape = computed(() =>
+    etapeAffichee(this.lignes(), this.etapeDemandee().get('etape'), this.passees()),
+  );
+  protected readonly voisinesEtape = computed(() => {
+    const etape = this.etape();
+    return etape ? voisines(this.lignes(), etape.id) : { precedente: null, suivante: null };
+  });
+  protected readonly etapeFacultative = computed(() => {
+    const etape = this.etape();
+    return etape !== null && ETAPES_FACULTATIVES.includes(etape.id);
+  });
+  /** Where « Reprendre » lands: the first step neither done nor left aside. */
+  protected readonly etapeReprise = computed(
+    () => (etapeCourante(this.lignes(), this.passees()) ?? this.lignes()[0])?.id ?? '',
+  );
+  /** Something was entered, or left aside, already: the button says « Reprendre ». */
+  protected readonly reprise = computed(() => !this.vide() || this.passees().size > 0);
+  private readonly rang = computed(() => {
+    const etape = this.etape();
+    return etape ? this.lignes().findIndex((ligne) => ligne.id === etape.id) + 1 : 0;
+  });
+  /** Where the step stands among all of them: a place in the cycle, not a share of the work done. */
+  protected readonly avancement = computed(() =>
+    Math.round((this.rang() / Math.max(this.lignes().length, 1)) * 100),
+  );
+  protected readonly rangLabel = computed(() => {
+    const numero = this.rang();
+    const total = this.lignes().length;
+    return $localize`:@@accueil.pasAPas.rang:Étape ${numero}:numero: sur ${total}:total:`;
+  });
+
+  /** Leaves an optional step aside, and moves on to the next one. */
+  protected passer(id: string): void {
+    const passees = new Set(this.passees()).add(id);
+    this.passees.set(passees);
+    ecrirePassees(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY), passees);
+    const suivante = this.voisinesEtape().suivante;
+    void this.router.navigate(['/'], { queryParams: suivante ? { etape: suivante.id } : {} });
   }
 
   protected toggleChecklist(): void {

@@ -335,3 +335,60 @@
   display: block;
   margin-top: 0.25rem;
 }
+
+/* « Pas à pas »: the checklist one step at a time, in the same cards and
+   buttons as the lines it reads; nothing here is a colour of its own. */
+.pas-a-pas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.pas-a-pas-rang {
+  margin: 0;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pas-a-pas-barre {
+  width: 100%;
+  accent-color: var(--mat-sys-primary);
+}
+
+.pas-a-pas-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.pas-a-pas-titre:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.pas-a-pas-toutes ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.pas-a-pas-toutes summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .pas-a-pas-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .pas-a-pas-navigation > * {
+    flex: 1 1 40%;
+  }
+}

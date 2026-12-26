@@ -177,7 +177,7 @@ as Quarkus static resources by the **Quinoa** extension (`quarkus.quinoa.*` in
   runs, a lecteur seeing the phase and no button, and the shell showing
   a band while a published edition's structure is unblocked; during the event, the day under way first, opening
   `/aujourdhui`, and the checklist folded; after it, the archive first; on an
-  empty edition, a « Démarrer » block. « À traiter aujourd'hui »
+  empty edition, a « Démarrer » block. While preparing, `?etape=<line id>` reads that same checklist one step at a time (« pas à pas », pure `pages/accueil/pas-a-pas.ts`: previous/next in the cycle's order, resume on the first line neither done nor left aside, an optional step — the phase, the swap fair — skipped; no route, no table, the only thing kept is the skipped ids in `localStorage`, per edition) and hides the other blocks of the page. « À traiter aujourd'hui »
   (`#a-traiter`, where the toolbar's bell lands) is always drawn, and carries
   under it the single feed `pages/accueil/fil-accueil` over the pure `fil.ts`:
   the plan's alerts (`AlerteView` — the night's, a weather alert carrying its
