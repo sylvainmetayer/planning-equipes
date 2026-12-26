@@ -53,10 +53,10 @@ import { FilAccueil } from './fil-accueil';
 import {
   ETAPES_FACULTATIVES,
   ETAPES_PASSEES_STORAGE_KEY,
-  ecrirePassees,
+  writeSkipped,
   etapeAffichee,
   etapeCourante,
-  lirePassees,
+  readSkipped,
   voisines,
 } from './pas-a-pas';
 
@@ -238,15 +238,15 @@ export class AccueilPage {
     void this.consignes.reload();
     // A step is a new page for a reader who cannot see the change: the focus
     // follows to its heading, which then reads the title of the step.
-    let vue: string | undefined;
+    let shown: string | undefined;
     effect(() => {
       const id = this.assistantActif() ? this.etape()?.id : undefined;
-      if (id !== undefined && id !== vue) {
+      if (id !== undefined && id !== shown) {
         afterNextRender(() => this.document.getElementById('pas-a-pas-titre')?.focus(), {
           injector: this.injector,
         });
       }
-      vue = id;
+      shown = id;
     });
   }
 
@@ -286,11 +286,11 @@ export class AccueilPage {
     );
   }
 
-  /* ------------------------------ Le pas à pas ------------------------------ */
+  /* ------------------------------ Step by step ------------------------------ */
 
   /** Steps left aside in this browser: a convenience, the state of the edition is read from the data. */
   protected readonly passees = signal<ReadonlySet<string>>(
-    lirePassees(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY)),
+    readSkipped(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY)),
   );
   /** Offered while preparing, to whoever can act: later phases have their own first screen. */
   protected readonly peutGuider = computed(
@@ -335,7 +335,7 @@ export class AccueilPage {
   protected passer(id: string): void {
     const passees = new Set(this.passees()).add(id);
     this.passees.set(passees);
-    ecrirePassees(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY), passees);
+    writeSkipped(defaultPanelStorage(), editionScopedKey(ETAPES_PASSEES_STORAGE_KEY), passees);
     const suivante = this.voisinesEtape().suivante;
     void this.router.navigate(['/'], { queryParams: suivante ? { etape: suivante.id } : {} });
   }

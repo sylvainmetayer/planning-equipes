@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LigneEtat } from './accueil';
-import { estTerminee, etapeAffichee, etapeCourante, lirePassees, voisines } from './pas-a-pas';
+import { isDone, etapeAffichee, etapeCourante, readSkipped, voisines } from './pas-a-pas';
 
 function ligne(id: string, statut: LigneEtat['statut']): LigneEtat {
   return { id, titre: id, statut, detail: '' };
@@ -15,7 +15,7 @@ const lignes = [
 
 describe('pas à pas', () => {
   it('reads « fait » and « pour information » as behind, the rest as still to do', () => {
-    expect(lignes.map(estTerminee)).toEqual([true, true, false, false]);
+    expect(lignes.map(isDone)).toEqual([true, true, false, false]);
   });
 
   it('resumes on the first step neither done nor left aside', () => {
@@ -38,9 +38,9 @@ describe('pas à pas', () => {
 
   it('reads back what was stored, and nothing from a broken value', () => {
     const storage = (value: string | null) => ({ getItem: () => value });
-    expect([...lirePassees(storage('["foire","phase"]'), 'k')]).toEqual(['foire', 'phase']);
-    expect(lirePassees(storage('pas du json'), 'k').size).toBe(0);
-    expect(lirePassees(storage('{"a":1}'), 'k').size).toBe(0);
-    expect(lirePassees(null, 'k').size).toBe(0);
+    expect([...readSkipped(storage('["foire","phase"]'), 'k')]).toEqual(['foire', 'phase']);
+    expect(readSkipped(storage('pas du json'), 'k').size).toBe(0);
+    expect(readSkipped(storage('{"a":1}'), 'k').size).toBe(0);
+    expect(readSkipped(null, 'k').size).toBe(0);
   });
 });

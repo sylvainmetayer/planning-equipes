@@ -13,7 +13,7 @@ export const ETAPES_FACULTATIVES: readonly string[] = ['phase', 'foire'];
 export const ETAPES_PASSEES_STORAGE_KEY = 'planning-equipes.accueil.etapesPassees';
 
 /** A step the data says is behind: done, or only worth reading. */
-export function estTerminee(ligne: LigneEtat): boolean {
+export function isDone(ligne: LigneEtat): boolean {
   return ligne.statut === 'FAIT' || ligne.statut === 'INFO';
 }
 
@@ -22,7 +22,7 @@ export function etapeCourante(
   lignes: readonly LigneEtat[],
   passees: ReadonlySet<string>,
 ): LigneEtat | null {
-  return lignes.find((ligne) => !estTerminee(ligne) && !passees.has(ligne.id)) ?? null;
+  return lignes.find((ligne) => !isDone(ligne) && !passees.has(ligne.id)) ?? null;
 }
 
 /** The step the address names, else the one to resume on, else the first (all done: read again from the start). */
@@ -52,7 +52,7 @@ export function voisines(
 }
 
 /** What was left aside, read back; anything unreadable reads as nothing left aside. */
-export function lirePassees(storage: Pick<Storage, 'getItem'> | null, key: string): Set<string> {
+export function readSkipped(storage: Pick<Storage, 'getItem'> | null, key: string): Set<string> {
   try {
     const brut: unknown = JSON.parse(storage?.getItem(key) ?? '[]');
     return new Set(Array.isArray(brut) ? brut.filter((id) => typeof id === 'string') : []);
@@ -62,7 +62,7 @@ export function lirePassees(storage: Pick<Storage, 'getItem'> | null, key: strin
 }
 
 /** Writes it, ignoring a storage that refuses (private mode, quota): the step is still left aside until the page reloads. */
-export function ecrirePassees(
+export function writeSkipped(
   storage: Pick<Storage, 'setItem'> | null,
   key: string,
   passees: ReadonlySet<string>,
