@@ -3,7 +3,7 @@
 // published edition is unblocked and frozen again with a banner while it is open.
 
 import { APIRequestContext, expect, test } from '@playwright/test';
-import { contexteAdmin, pageAdmin } from './support';
+import { contexteAdmin, creerUnStand, pageAdmin } from './support';
 import { repartirDeLaReference } from './reference';
 
 let admin: APIRequestContext;
@@ -11,6 +11,7 @@ let admin: APIRequestContext;
 test.beforeAll(async ({ playwright }, testInfo) => {
   admin = await contexteAdmin(playwright, testInfo.project.use.baseURL as string);
   await repartirDeLaReference(admin);
+  await creerUnStand(admin);
 });
 
 test.afterAll(async () => {
