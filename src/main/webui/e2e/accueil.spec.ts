@@ -6,7 +6,7 @@
 // actually lands on the screen it names.
 
 import { APIRequestContext, expect, test } from '@playwright/test';
-import { contexteAdmin, pageAdmin, seedPlanning } from './support';
+import { contexteAdmin, creerUnStand, pageAdmin, seedPlanning } from './support';
 import { repartirDeLaReference } from './reference';
 
 let admin: APIRequestContext;
@@ -14,6 +14,7 @@ let admin: APIRequestContext;
 test.beforeAll(async ({ playwright }, testInfo) => {
   admin = await contexteAdmin(playwright, testInfo.project.use.baseURL as string);
   await repartirDeLaReference(admin);
+  await creerUnStand(admin);
 });
 
 test.afterAll(async () => {
@@ -70,7 +71,7 @@ test('une édition amorcée lit ses référentiels et sa publication, et chaque 
   // among its two animateurs masters, and an orphan category is worth a look.
   await expect(referentiels).toContainText('À vérifier');
   await expect(referentiels).toContainText(/typologie\(s\) orpheline\(s\)/);
-  // The reference database carries stands of its own; the seed adds its two animateurs.
+  // The stand created above and the seed's two; the seed adds its two animateurs.
   await expect(referentiels).toContainText(/\d{1,6} stands · 2 animateurs/);
   // seedPlanning publishes what it seeds: nobody is left to warn.
   const publication = page.locator('li[data-ligne="publication"]');

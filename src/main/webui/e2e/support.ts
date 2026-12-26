@@ -346,6 +346,23 @@ export async function seedPlanning(
 }
 
 /**
+ * One stand, and nothing else: a fresh edition holds none, and the home page
+ * then shows « Démarrer » in place of the twelve steps of the cycle.
+ */
+export async function creerUnStand(admin: APIRequestContext): Promise<void> {
+  const reponse = await admin.post('/api/stands', {
+    data: {
+      nom: 'Stand E2E accueil',
+      typologiesProposees: ['STRATEGIE'],
+      effectifMin: 1,
+      effectifMax: 1,
+      reserveMajeurs: false,
+    },
+  });
+  expect(reponse.ok(), await reponse.text()).toBe(true);
+}
+
+/**
  * Publishes what was just seeded. Since issue #245 the espace animateur shows
  * the **published** plan, so a fixture that only writes `poste_affectation`
  * leaves every espace legitimately empty.

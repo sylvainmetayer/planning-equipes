@@ -77,6 +77,7 @@ class ContactUrgenceResourceTest {
     @AfterEach
     void clean() {
         editionContext.executeIn(edition, () -> referenceData.deleteAnimateur(animateurId));
+        sql("DELETE FROM stand WHERE id = 'URGENCE'");
         sql("DELETE FROM journal_action WHERE action = 'CONTACT_URGENCE_CONSULTE'");
     }
 
@@ -123,13 +124,15 @@ class ContactUrgenceResourceTest {
 
     @Test
     void aLecteurAndAStandLeadReadNothingAndNoListCarriesTheNumber() {
+        sql("INSERT INTO stand (edition_id, id, nom, effectif_min, effectif_max) VALUES ('" + edition
+                + "', 'URGENCE', 'Urgence', 1, 1)");
         given().header("X-Edition-Id", edition)
                 .header("Authorization", bearer(RoleHabilitation.LECTEUR, edition, null))
                 .get(path())
                 .then()
                 .statusCode(403);
         given().header("X-Edition-Id", edition)
-                .header("Authorization", bearer(RoleHabilitation.RESPONSABLE_STAND, edition, List.of("S1")))
+                .header("Authorization", bearer(RoleHabilitation.RESPONSABLE_STAND, edition, List.of("URGENCE")))
                 .get(path())
                 .then()
                 .statusCode(403);
