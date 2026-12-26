@@ -685,4 +685,120 @@ describe('AccueilPage', () => {
     expect(TestBed.inject(Router).url).toBe('/?type=alertes#a-traiter');
     await TestBed.inject(Router).navigateByUrl('/');
   });
+
+  describe('pas à pas', () => {
+    const vide = () =>
+      etat({
+        referentiels: {
+          stands: 0,
+          animateurs: 0,
+          creneaux: 0,
+          typologiesOrphelines: 0,
+          statut: 'A_FAIRE',
+        },
+      });
+
+    async function openAt(url: string, valeur: EtatEdition = etat()): Promise<void> {
+      localStorage.clear();
+      await TestBed.inject(Router).navigateByUrl(url);
+      editionsApi.etat.mockResolvedValue(valeur);
+      const page = createPage();
+      await vi.waitFor(() => expect(page['etatEdition']()).not.toBeNull());
+      await fixture.whenStable();
+    }
+
+    const lien = (nom: RegExp) =>
+      Array.from(element().querySelectorAll<HTMLAnchorElement>('a')).find((a) =>
+        nom.test(a.textContent ?? ''),
+      );
+
+    it('offers to be guided from the home, and the checklist stays the page', async () => {
+      await openAt('/');
+      expect(lien(/Reprendre le pas à pas/)?.getAttribute('href')).toBe('/?etape=collecte');
+      expect(element().querySelector('[data-bloc="pas-a-pas"]')).toBeNull();
+      expect(element().querySelectorAll('li.accueil-ligne')).toHaveLength(12);
+    });
+
+    it('says « Être guidé » before anything is done, and offers nothing after the preparation', async () => {
+      await openAt('/', vide());
+      expect(lien(/Être guidé pas à pas/)?.getAttribute('href')).toBe('/?etape=referentiels');
+
+      await openAt('/', etat({ evenement: { ...etat().evenement, phase: 'EVENEMENT' } }));
+      expect(lien(/pas à pas/)).toBeUndefined();
+    });
+
+    it('shows one step at a time, resumed on the first one the data leaves to do', async () => {
+      await openAt('/?etape=collecte');
+      const bloc = element().querySelector<HTMLElement>('[data-bloc="pas-a-pas"]')!;
+      expect(bloc.textContent).toContain('Étape 4 sur 12');
+      expect(bloc.querySelector('h2')!.textContent).toContain('Collecte des disponibilités');
+      expect(bloc.textContent).toContain('3 déclaration(s) à appliquer ou refuser');
+      // The existing link of the line, not a screen of its own.
+      expect(lien(/Ouvrir les disponibilités/)?.getAttribute('href')).toBe(
+        '/animateurs?onglet=disponibilites',
+      );
+      expect(lien(/Précédent/)?.getAttribute('href')).toBe('/?etape=coherence');
+      expect(lien(/Suivant/)?.getAttribute('href')).toBe('/?etape=ouvertures');
+      expect(lien(/Quitter/)?.getAttribute('href')).toBe('/');
+      // The page's other blocks give way: one thing at a time.
+      expect(element().querySelectorAll('li.accueil-ligne')).toHaveLength(0);
+      expect(element().querySelector('app-fil-accueil')).toBeNull();
+      expect(bloc.querySelectorAll('details li')).toHaveLength(12);
+      expect(bloc.querySelector('details a[aria-current="step"]')!.textContent).toContain(
+        'Collecte',
+      );
+    });
+
+    it('leaves the step the address does not know for the one to resume on', async () => {
+      await openAt('/?etape=nimporte');
+      expect(element().querySelector('[data-bloc="pas-a-pas"] h2')!.textContent).toContain(
+        'Collecte',
+      );
+    });
+
+    it('leaves an optional step aside, remembers it per edition and moves on', async () => {
+      await openAt('/?etape=foire');
+      expect(text()).toContain('Étape facultative');
+      expect(lien(/Précédent/)?.getAttribute('href')).toBe('/?etape=confirmations');
+      const passer = Array.from(element().querySelectorAll('button')).find((b) =>
+        /Passer cette étape/.test(b.textContent ?? ''),
+      )!;
+      passer.click();
+      await fixture.whenStable();
+      expect(
+        JSON.parse(localStorage.getItem('planning-equipes.accueil.etapesPassees') ?? '[]'),
+      ).toEqual(['foire']);
+      // Nothing after the last step: the guide closes on the page.
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(lien(/Reprendre le pas à pas/)?.getAttribute('href')).toBe('/?etape=collecte');
+    });
+
+    it('never offers to skip a step that is not optional', async () => {
+      await openAt('/?etape=collecte');
+      expect(text()).not.toContain('Passer cette étape');
+    });
+
+    it('draws the phase control inside the phase step, and the ways to start inside the first one of an empty edition', async () => {
+      await openAt('/?etape=phase');
+      expect(
+        element().querySelector('[data-bloc="pas-a-pas"] app-phase-edition-control'),
+      ).not.toBeNull();
+
+      await openAt('/?etape=referentiels', vide());
+      const bloc = element().querySelector<HTMLElement>('[data-bloc="pas-a-pas"]')!;
+      expect(bloc.textContent).toContain('Ordre de saisie, celui du menu Préparer');
+      expect(bloc.querySelector('a[href="/fichiers"]')).not.toBeNull();
+      expect(element().querySelector('[data-bloc="demarrer"]')).toBeNull();
+    });
+
+    it('writes nothing to the browser until a step is left aside', async () => {
+      const setItem = vi.spyOn(Storage.prototype, 'setItem');
+      try {
+        await openAt('/?etape=collecte');
+        expect(setItem).not.toHaveBeenCalled();
+      } finally {
+        setItem.mockRestore();
+      }
+    });
+  });
 });

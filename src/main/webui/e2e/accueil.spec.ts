@@ -58,6 +58,32 @@ test('the home page lists the twelve steps of the cycle', async ({ browser }) =>
   await page.context().close();
 });
 
+test("le pas à pas conduit d'une étape à l'autre, au clavier, et se quitte sans rien perdre", async ({
+  browser,
+}) => {
+  const page = await pageAdmin(browser, admin);
+  await page.goto('/');
+
+  await page.getByRole('link', { name: /pas à pas/ }).click();
+  const bloc = page.locator('[data-bloc="pas-a-pas"]');
+  await expect(bloc).toBeVisible();
+  // The focus follows to the step's title, which a screen reader then reads.
+  await expect(bloc.getByRole('heading', { level: 2 })).toBeFocused();
+  // One step at a time: the checklist itself gives way.
+  await expect(page.locator('li.accueil-ligne')).toHaveCount(0);
+
+  const rang = await bloc.locator('.pas-a-pas-rang').innerText();
+  await bloc.getByRole('link', { name: 'Suivant' }).click();
+  await expect(bloc.locator('.pas-a-pas-rang')).not.toHaveText(rang);
+  await expect(bloc.getByRole('heading', { level: 2 })).toBeFocused();
+
+  // Leaving loses nothing: the state is the data's, and the home reads it as before.
+  await bloc.getByRole('link', { name: 'Quitter le pas à pas' }).click();
+  await expect(page.locator('li.accueil-ligne')).toHaveCount(LIGNES.length);
+  await expect(page.getByRole('link', { name: /pas à pas/ })).toBeVisible();
+  await page.context().close();
+});
+
 test('une édition amorcée lit ses référentiels et sa publication, et chaque lien mène au bon écran', async ({
   browser,
 }) => {
