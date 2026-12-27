@@ -1,6 +1,6 @@
 // The opening rush: from 0 to N visitors in MONTEE (1 min by default), then a
 // plateau of DUREE at N, each visitor on the same tour as visiteur.js.
-import { parcoursVisiteur, seuils, N, DUREE } from './commun.js';
+import { detailParAppel, parcoursVisiteur, seuils, N, DUREE } from './commun.js';
 
 export const options = {
   scenarios: {
@@ -14,7 +14,7 @@ export const options = {
       gracefulRampDown: '10s',
     },
   },
-  thresholds: seuils(),
+  thresholds: { ...seuils(), ...detailParAppel() },
 };
 
 export default parcoursVisiteur;
