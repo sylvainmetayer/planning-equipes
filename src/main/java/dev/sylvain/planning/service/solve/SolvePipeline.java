@@ -4,6 +4,7 @@ import ai.timefold.solver.core.api.solver.Solver;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.service.ReferenceDataChangeTracker;
 import dev.sylvain.planning.service.analyse.Dosage;
 import dev.sylvain.planning.service.analyse.KpiHistoriqueService;
 import dev.sylvain.planning.service.analyse.PlanningDiagnosticService;
@@ -90,6 +91,9 @@ public class SolvePipeline {
     /** Where a solve runs when its job asked for a worker. */
     private final RemoteSolves remoteSolves;
 
+    /** Says whether the reference data moved while the solve ran. */
+    private final ReferenceDataChangeTracker changeTracker;
+
     @Inject
     public SolvePipeline(
             PlanSnapshotService snapshotService,
@@ -106,8 +110,10 @@ public class SolvePipeline {
             SolveBudgetPolicy budgetPolicy,
             PlanDosageRepository planDosage,
             SolverQuota quota,
-            RemoteSolves remoteSolves) {
+            RemoteSolves remoteSolves,
+            ReferenceDataChangeTracker changeTracker) {
         this.remoteSolves = remoteSolves;
+        this.changeTracker = changeTracker;
         this.budgetPolicy = budgetPolicy;
         this.quota = quota;
         this.planDosage = planDosage;
@@ -267,6 +273,7 @@ public class SolvePipeline {
         PlanSnapshotService.SnapshotMeta replaced = snapshotService.captureBeforeSolve();
         String scoreBefore = scoreOfReplacedPlan(replaced);
         PlanningDiagnosticService.PlanningDiagnostic diagnosticBefore = diagnosticOfReplacedPlan(replaced, scoreBefore);
+        Instant dataReadAt = Instant.now();
         P probleme = buildProblem.get();
         Instant debutSolve = Instant.now();
         // On a worker when the job asked for it (ADR 0086), here otherwise;
@@ -285,12 +292,13 @@ public class SolvePipeline {
         // Either signal means the run was cut short by the server, not by the
         // problem, and its plan must not overwrite a better one.
         if (shutdownRequested.getAsBoolean() || Thread.currentThread().isInterrupted()) {
-            return interrupted(probleme, resolu, replaced, scoreBefore, dureeSolveSecondes, dosage);
+            return interrupted(probleme, resolu, replaced, scoreBefore, dureeSolveSecondes, dosage, dataReadAt);
         }
         // Read before the persist overwrites it: what the plan in place held is
         // the only thing the days that moved can be compared against.
         Optional<PlanningPersistenceService.HeldCells> avant = assignmentsBeforePersist();
         persistenceService.persistAfterSolve(resolu, replaced == null ? null : replaced.id());
+        keepStaleIfChangedSince(dataReadAt);
         recordDosage(dosage);
         PlanningDiagnosticService.PlanningDiagnostic diagnostic = planningService.diagnose(resolu);
         analysisStore.store(diagnostic);
@@ -314,6 +322,23 @@ public class SolvePipeline {
                 avant.map(image -> impactValidations(image, resolu, startedCold(probleme)))
                         .orElse(null),
                 null);
+    }
+
+    /**
+     * A plan is stale when the reference data moved after it was written, and
+     * it has just been written: a setting changed while the solve ran would
+     * pass for taken into account. Marking the data again, after the plan,
+     * keeps the plan out of date.
+     *
+     * <p>shortcut: the history still counts changes from the end of the solve,
+     * so its summary leaves that one out; store when the data was read next to
+     * {@code resolu_le} the day the summary must name it.</p>
+     */
+    private void keepStaleIfChangedSince(Instant dataReadAt) {
+        Instant changedAt = changeTracker.lastModifiedAt();
+        if (changedAt != null && changedAt.isAfter(dataReadAt)) {
+            changeTracker.markModified();
+        }
     }
 
     /**
@@ -341,7 +366,8 @@ public class SolvePipeline {
             PlanSnapshotService.SnapshotMeta replaced,
             String scoreBefore,
             long dureeSolveSecondes,
-            Dosage dosage) {
+            Dosage dosage,
+            Instant dataReadAt) {
         // Cleared before touching the database: a connection pool refuses an
         // interrupted thread, and a plan worth keeping must be writable.
         Thread.interrupted();
@@ -350,6 +376,7 @@ public class SolvePipeline {
         Optional<PlanningPersistenceService.HeldCells> avant = kept ? assignmentsBeforePersist() : Optional.empty();
         if (kept) {
             persistenceService.persistAfterSolve(resolu, replaced == null ? null : replaced.id());
+            keepStaleIfChangedSince(dataReadAt);
             recordDosage(dosage);
             analysisStore.store(diagnostic);
             kpiHistoriqueService.recordAfterSolve(dureeSolveSecondes);
