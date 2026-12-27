@@ -12,7 +12,9 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.EditionContext;
+import dev.sylvain.planning.service.ReferenceDataChangeTracker;
 import dev.sylvain.planning.service.edition.EditionService;
+import dev.sylvain.planning.service.referentiel.ParametresService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieItem;
 import dev.sylvain.planning.service.solve.ProblemBuilder.ProblemeReamorce;
@@ -85,6 +87,12 @@ class SolverJobHandEngineTest {
 
     @Inject
     EditionContext editionContext;
+
+    @Inject
+    ParametresService parametres;
+
+    @Inject
+    ReferenceDataChangeTracker changeTracker;
 
     @BeforeEach
     void anEditionWithSomethingToSolve() {
@@ -208,6 +216,39 @@ class SolverJobHandEngineTest {
         assertThat(withinEdition(() -> holdersOn(persistedHolders(), FIRST_DAY)))
                 .isNotEmpty()
                 .isEqualTo(firstDayBefore);
+    }
+
+    /** The solve read the setting before it changed: its plan must not pass for up to date. */
+    @Test
+    @Order(5)
+    void aLegalSettingChangedWhileSolvingLeavesThePlanStale() {
+        awaitIdleSolver();
+        solveWhile(() -> {});
+        assertThat(withinEdition(this::planIsStale)).isFalse();
+
+        solveWhile(() -> parametres.updateLegaux(parametres.getLegaux()));
+        assertThat(withinEdition(this::planIsStale)).isTrue();
+
+        solveWhile(() -> {});
+        assertThat(withinEdition(this::planIsStale))
+                .as("the next solve read the new setting")
+                .isFalse();
+    }
+
+    private void solveWhile(Runnable meanwhile) {
+        withinEdition(() -> pipeline.execute(
+                edition,
+                () -> planningService.buildFromReferenceData(Reamorcage.AUCUN),
+                ProblemeReamorce::planning,
+                SolveBudget.ofSeconds(1L),
+                solver -> meanwhile.run(),
+                () -> false));
+    }
+
+    private boolean planIsStale() {
+        return changeTracker
+                .lastModifiedAt()
+                .isAfter(persistence.loadResolution().resoluLe());
     }
 
     /** Seat id → animateur id of the persisted plan. */
