@@ -390,6 +390,7 @@ final class ScenarioDtoAssembler {
                 ? null
                 : new ParametresLegauxDto(
                         parametres.getDureeHebdomadaireMaxMinutes(),
+                        parametres.getDureeHebdomadaireMaxMineurMinutes(),
                         parametres.getDureeVacationMaxMinutes(),
                         parametres.getReposQuotidienMinimalMinutes(),
                         parametres.getDureePauseMinutes(),
