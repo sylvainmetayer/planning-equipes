@@ -89,6 +89,19 @@ async function verifier(page: Page, ecran: string): Promise<void> {
   ).toEqual([]);
 }
 
+/**
+ * WCAG 1.4.10 (reflow): at 320 CSS pixels — a small phone, or a desktop zoomed
+ * to 400 % — the page reads without scrolling sideways. axe has no rule for it.
+ */
+async function tientSur320(page: Page, ecran: string): Promise<void> {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), {
+      message: `${ecran} : la page déborde à 320 px de large`,
+    })
+    .toBeLessThanOrEqual(0);
+}
+
 test.describe('accessibilité — administration', () => {
   test.beforeEach(({}, testInfo) => {
     // The admin interface assumes a desktop screen; the mobile project plays
@@ -109,6 +122,28 @@ test.describe('accessibilité — administration', () => {
     '/parametres',
     '/parametres?onglet=legal',
     '/parametres?onglet=calcul',
+    '/parametres?onglet=notifications',
+    '/parametres?onglet=comptes',
+    '/aujourdhui',
+    '/mesures',
+    '/diagnostic',
+    '/diagnostic?onglet=charge',
+    '/diagnostic?onglet=conformite',
+    '/echanges',
+    '/editions',
+    '/comparer',
+    '/stands',
+    `/stands/${SEED.standDemandeur}`,
+    `/animateurs/${SEED.demandeur}`,
+    '/animateurs?onglet=competences',
+    '/calendrier',
+    '/fichiers',
+    '/fichiers?onglet=exporter',
+    '/publication',
+    '/demande-personne',
+    '/nouveautes',
+    '/compte',
+    '/aide',
   ];
   for (const ecran of ECRANS_ADMIN) {
     test(`${ecran} ne porte aucune violation grave hors ligne de base`, async ({ browser }) => {
@@ -143,6 +178,7 @@ test.describe('accessibilité — pages publiques', () => {
       await page.goto(ecran);
       await expect(page.locator('h1')).toBeVisible();
       await verifier(page, ecran);
+      await tientSur320(page, ecran);
     });
   }
 });
@@ -152,6 +188,8 @@ test.describe('accessibilité — espace animateur', () => {
     { ecran: 'espace/planning', suffixe: '' },
     { ecran: 'espace/echanges', suffixe: '/echanges' },
     { ecran: 'espace/disponibilites', suffixe: '/disponibilites' },
+    { ecran: 'espace/contacts', suffixe: '/contacts' },
+    { ecran: 'espace/covoiturage', suffixe: '/covoiturage' },
     { ecran: 'espace/aide', suffixe: '/aide' },
   ];
   for (const { ecran, suffixe } of ONGLETS) {
@@ -161,6 +199,7 @@ test.describe('accessibilité — espace animateur', () => {
       await expect(page.locator('main#contenu h1')).toBeAttached();
       await expect(page.getByText('Alice E2E')).toBeVisible();
       await verifier(page, ecran);
+      await tientSur320(page, ecran);
     });
   }
 });
