@@ -14,9 +14,14 @@
 }
 <app-status-message [text]="error()" tone="error" />
 
-<div class="table-wrapper">
+<!-- Focusable: an empty table holds no control, so the keyboard could not scroll it. -->
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mesures-indicateurs-titre">
   <table mat-table class="mesures-table" [dataSource]="entries()">
-    <caption class="visually-hidden" i18n="@@mesures.indicateurs.caption">
+    <caption
+      id="mesures-indicateurs-titre"
+      class="visually-hidden"
+      i18n="@@mesures.indicateurs.caption"
+    >
       Indicateurs des calculs : date, édition, résultat en phrases et actions
     </caption>
     <ng-container matColumnDef="quand">
