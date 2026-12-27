@@ -54,11 +54,7 @@ describe('StandModeleEditor', () => {
       each.textContent!.includes(label),
     )!;
 
-  beforeEach(() => mount());
-
-  it('saves nothing until a rule is typed, then writes the stand with that rule', async () => {
-    expect(button('Enregistrer le modèle').disabled).toBe(true);
-
+  async function typeRule(): Promise<void> {
     button("Ajouter une règle d'horaire").click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -67,6 +63,14 @@ describe('StandModeleEditor', () => {
     line.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     fixture.detectChanges();
+  }
+
+  beforeEach(() => mount());
+
+  it('saves nothing until a rule is typed, then writes the stand with that rule', async () => {
+    expect(button('Enregistrer le modèle').disabled).toBe(true);
+
+    await typeRule();
     expect(button('Enregistrer le modèle').disabled).toBe(false);
 
     await fixture.componentInstance['save']();
@@ -85,6 +89,18 @@ describe('StandModeleEditor', () => {
       expect.any(String),
       expect.anything(),
     );
+  });
+
+  it('shows the stored rules again after a reload over a conflict', async () => {
+    await typeRule();
+    expect(fixture.componentInstance['horaires']()).toHaveLength(1);
+
+    // `true` without a write, and the stored rules unchanged: another field had moved.
+    await fixture.componentInstance['save']();
+
+    expect(save).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance['horaires']()).toHaveLength(0);
+    expect(fixture.componentInstance.modified()).toBe(false);
   });
 
   it('does not write while the stands are frozen or a solve runs', async () => {
