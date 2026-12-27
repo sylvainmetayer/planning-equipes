@@ -311,7 +311,7 @@ jobs:
         if: success() || failure()
         env:
           # renovate: datasource=docker depName=hadolint/hadolint
-          HADOLINT_IMAGE: hadolint/hadolint:v2.15.1
+          HADOLINT_IMAGE: hadolint/hadolint:v2.17.0
         run: docker run --rm -i "$HADOLINT_IMAGE" hadolint - < Dockerfile
 
   # Les paquets système de l'image (la couche Ubuntu, le JRE, le
