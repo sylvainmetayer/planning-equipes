@@ -56,6 +56,8 @@ Succès et échec répondent une redirection vers la **même page** : le verrou 
 > ```
 >
 > Vérifiez d'abord que l'en-tête arrive : si votre client de tunnel relaie en TCP sans que rien n'ait posé `X-Forwarded-For` en amont, ce réglage n'apporte rien et il faut d'abord le faire ajouter côté proxy.
+>
+> **Ce bloc fait confiance à tous les conteneurs du réseau, pas au seul tunnel.** Si d'autres applications y sont branchées, l'une d'elles, compromise, joint l'application sans passer par le proxy et écrit l'adresse qu'elle veut dans `X-Forwarded-For` : elle échappe au verrou, ou verrouille quelqu'un d'autre. Donnez au client de tunnel et à l'application un réseau à eux deux, retirez l'application du réseau partagé, et déclarez le sous-réseau du nouveau.
 
 Ce verrou ne remplace pas la limitation de débit par IP du proxy, qui vaut pour tout le reste.
 
