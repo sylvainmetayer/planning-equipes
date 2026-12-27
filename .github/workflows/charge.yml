@@ -62,6 +62,16 @@ jobs:
       - name: Start the demo
         run: src/test/charge/demo-locale.sh reference.dump
 
+      # Not measured: a JVM just started answers forty times slower for its first
+      # minute, and that is all the visitors' threshold would see.
+      - name: Warm up
+        env:
+          N: 20
+          DUREE: 45s
+          P95_MAX_MS: 60000
+          RESULTATS: resultats-chauffe
+        run: src/test/charge/lancer.sh visiteur
+
       - name: Visitors
         run: src/test/charge/lancer.sh visiteur
 
