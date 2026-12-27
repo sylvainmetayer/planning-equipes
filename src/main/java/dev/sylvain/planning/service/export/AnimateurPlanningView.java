@@ -519,7 +519,8 @@ record AnimateurPlanningView(
                 if (!vacation.nomme()) {
                     continue;
                 }
-                for (String coequipier : vacation.coequipiers()) {
+                // Two homonyms on one stand come as the same name twice: still one shift.
+                for (String coequipier : new LinkedHashSet<>(vacation.coequipiers())) {
                     moments.computeIfAbsent(coequipier, ignored -> new ArrayList<>())
                             .add(jourCourt(jour.date()) + " " + vacation.standNom());
                 }
