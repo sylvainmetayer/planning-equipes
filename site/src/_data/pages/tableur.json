@@ -7,7 +7,7 @@
   "sections": [
     {
       "h2": "Quand le tableur suffit",
-      "texte": "Une équipe réduite, un seul jour ou presque, peu de postes, personne de mineur, des horaires qui ne bougent pas : un tableur partagé fait très bien l'affaire, il est gratuit et tout le monde sait s'en servir. Dans ce cas, **n'installez rien**. Nous vous le dirons aussi si vous nous écrivez. Pour une équipe plus grande, voir [organiser son équipe](/organiser-son-equipe/)."
+      "texte": "Une équipe réduite, un seul jour ou presque, peu de postes, personne de mineur, des horaires qui ne bougent pas : un tableur partagé fait très bien l'affaire, il est gratuit et tout le monde sait s'en servir. Dans ce cas, **n'installez rien**. Nous vous le dirons aussi si vous nous écrivez. Pour démarrer, prenez notre [modèle de planning de bénévoles](/modele-planning-benevoles/). Pour une équipe plus grande, voir [organiser son équipe](/organiser-son-equipe/)."
     },
     {
       "h2": "Ce qui casse quand l'événement grandit",
@@ -60,7 +60,7 @@
       {
         "q": "Coût",
         "tableur": "Gratuit, déjà là.",
-        "logiciel": "Logiciel libre (AGPL-3.0) ; vous l'installez chez vous ; un hébergement par nous se discute."
+        "logiciel": "Logiciel libre (AGPL-3.0), gratuit à installer soi-même ; un hébergement par nous se discute."
       }
     ]
   },
@@ -71,7 +71,8 @@
     "equipe",
     "legal",
     "faq",
-    "fonctionnalites"
+    "fonctionnalites",
+    "modele"
   ],
   "en": {
     "slug": "spreadsheet-or-scheduling-software",
@@ -82,7 +83,7 @@
     "sections": [
       {
         "h2": "When a spreadsheet is enough",
-        "texte": "A small team, one day or close to it, few posts, no under-18s, hours that do not move: a shared spreadsheet does the job very well, it is free and everybody can use it. In that case, **install nothing**. We will tell you so too, if you write to us. For a larger team, see [organising your team](/en/organising-your-team/)."
+        "texte": "A small team, one day or close to it, few posts, no under-18s, hours that do not move: a shared spreadsheet does the job very well, it is free and everybody can use it. In that case, **install nothing**. We will tell you so too, if you write to us. To get started, take our [volunteer rota template](/en/volunteer-rota-template/). For a larger team, see [organising your team](/en/organising-your-team/)."
       },
       {
         "h2": "What breaks as the event grows",
@@ -135,7 +136,7 @@
         {
           "q": "Cost",
           "tableur": "Free, already there.",
-          "logiciel": "Free software (AGPL-3.0); you install it yourself; hosting by us is open for discussion."
+          "logiciel": "Free software (AGPL-3.0), free of charge to install yourself; hosting by us is open for discussion."
         }
       ]
     },
@@ -146,7 +147,8 @@
       "equipe",
       "legal",
       "faq",
-      "fonctionnalites"
+      "fonctionnalites",
+      "modele"
     ]
   }
 }

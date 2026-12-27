@@ -224,7 +224,7 @@
   },
   "ensemble": {
     "h2": "Pour commencer une partie",
-    "prix": "Dites-nous combien de personnes et combien de jours. Le tarif dépend de la taille de l'événement : on en parle, puis on vous envoie un chiffre.",
+    "prix": "Le logiciel est libre (AGPL-3.0) et gratuit à installer soi-même. Dites-nous combien de personnes et combien de jours. Le tarif dépend de la taille de l'événement : on en parle, puis on vous envoie un chiffre.",
     "etapes": [
       {
         "titre": "On regarde vos données",
@@ -478,7 +478,7 @@
     },
     "ensemble": {
       "h2": "To start a game",
-      "prix": "Tell us how many people and how many days. The price depends on the size of the event: we talk it through, then send you a figure.",
+      "prix": "The software is free software (AGPL-3.0), free of charge to install yourself. Tell us how many people and how many days. The price depends on the size of the event: we talk it through, then send you a figure.",
       "etapes": [
         {
           "titre": "We look at your data",

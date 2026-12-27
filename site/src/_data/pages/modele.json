@@ -1,0 +1,84 @@
+{
+  "slug": "modele-planning-benevoles",
+  "titre": "Modèle de planning de bénévoles à télécharger | Planning Équipes",
+  "description": "Un modèle de planning de bénévoles, en tableur et à imprimer : créneaux par poste, disponibilités et total d'heures par personne.",
+  "h1": "Modèle de planning de bénévoles",
+  "reponse": "**Voici un tableur à remplir et une feuille à imprimer : un poste et un horaire par ligne, un nom en face, et dans le tableur le total d'heures de chaque personne se calcule seul.**",
+  "fichiersH": "Télécharger le modèle",
+  "fichiers": [
+    {
+      "texte": "Le tableur à remplir",
+      "fichier": "modele-planning-benevoles.xlsx",
+      "detail": "XLSX, trois feuilles"
+    },
+    {
+      "texte": "La feuille à imprimer et à remplir à la main",
+      "fichier": "modele-planning-benevoles.pdf",
+      "detail": "PDF, une page"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Comment le remplir",
+      "texte": "Les lignes déjà remplies sont des exemples inventés : remplacez-les par les vôtres. Le tableur s'ouvre avec Excel ou LibreOffice.\n\n1. **Personnes** : un nom par ligne, avec ses disponibilités du samedi et du dimanche.\n2. **Créneaux** : une ligne par place à tenir, avec le jour, le poste, l'heure de début et l'heure de fin. Deux personnes au même poste font deux lignes. Choisissez le nom dans la liste ; une case vide est une place à pourvoir.\n3. **Heures** : rien à saisir. Le nombre de créneaux et le total d'heures de chacun se calculent par formule, y compris pour un créneau qui finit après minuit.\n\nLe modèle prévoit 200 places et 60 personnes. Deux personnes du même prénom doivent recevoir des noms différents, sinon leurs heures s'additionnent."
+    },
+    {
+      "h2": "Ce que le tableau ne vérifie pas",
+      "texte": "Ce modèle additionne des heures, rien de plus. Il **ne vérifie pas le Code du travail** : ni les durées, ni les repos, ni les pauses, ni l'âge. Il ne signale pas non plus une personne placée sur deux postes à la même heure, ou hors de ses disponibilités."
+    },
+    {
+      "h2": "Quand un tableur ne suffit plus",
+      "texte": "Une petite équipe, peu de postes et des horaires qui ne bougent pas : ce tableau fait l'affaire. Quand les absences de dernière minute, les mineurs ou l'envoi du planning à chacun prennent des soirées, comparez [tableur et logiciel de planning](/tableur-ou-logiciel-de-planning/)."
+    }
+  ],
+  "cta": "Le tableur ne suffit plus ?",
+  "bouton": "Parlons-en",
+  "liens": [
+    "tableur",
+    "equipe",
+    "festival",
+    "faq"
+  ],
+  "en": {
+    "slug": "volunteer-rota-template",
+    "titre": "Volunteer rota template to download | Planning Équipes",
+    "description": "A volunteer rota template, as a spreadsheet and a printable sheet: shifts by post, availability and total hours per person.",
+    "h1": "Volunteer rota template",
+    "reponse": "**Here are a spreadsheet to fill in and a sheet to print: one post and one time slot per line, a name against it, and in the spreadsheet each person's total hours add up on their own.**",
+    "fichiersH": "Download the template",
+    "fichiers": [
+      {
+        "texte": "The spreadsheet to fill in",
+        "fichier": "volunteer-rota-template.xlsx",
+        "detail": "XLSX, three sheets"
+      },
+      {
+        "texte": "The sheet to print and fill in by hand",
+        "fichier": "volunteer-rota-template.pdf",
+        "detail": "PDF, one page"
+      }
+    ],
+    "sections": [
+      {
+        "h2": "How to fill it in",
+        "texte": "The lines already filled are made-up examples: replace them with yours. The spreadsheet opens in Excel or LibreOffice.\n\n1. **People**: one name per line, with their availability on Saturday and Sunday.\n2. **Shifts**: one line per seat to fill, with the day, the post, the start time and the end time. Two people on the same post make two lines. Pick the name from the list; an empty cell is a seat still open.\n3. **Hours**: nothing to type. Each person's number of shifts and total hours come from formulas, including a shift that ends after midnight.\n\nThe template has room for 200 seats and 60 people. Two people with the same first name need different names, or their hours are added together."
+      },
+      {
+        "h2": "What the spreadsheet does not check",
+        "texte": "This template adds up hours, nothing more. It **checks no labour law**: no working hours, rest, breaks or age. Nor does it flag someone placed on two posts at the same time, or outside their availability."
+      },
+      {
+        "h2": "When a spreadsheet is no longer enough",
+        "texte": "A small team, few posts and hours that do not move: this sheet does the job. When last-minute absences, under-18s or sending everyone their rota take up your evenings, compare [spreadsheet and scheduling software](/en/spreadsheet-or-scheduling-software/)."
+      }
+    ],
+    "cta": "Outgrown the spreadsheet?",
+    "bouton": "Let's talk",
+    "liens": [
+      "tableur",
+      "equipe",
+      "festival",
+      "faq"
+    ]
+  }
+}

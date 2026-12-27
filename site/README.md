@@ -20,6 +20,7 @@ Le site de présentation de Planning Équipes, en deux langues, construit avec
 | `src/images/{fr,en}/`, `src/videos/{fr,en}/` | les captures et les vidéos de l'application, une série par langue |
 | `src/_headers`, `wrangler.toml` | les en-têtes HTTP (CSP, HSTS…) et la configuration Cloudflare Pages (`pages_build_output_dir = "_site"`) |
 | `scripts/tournage/` | **le tournage des captures et des vidéos**, en une commande (voir plus bas) |
+| `scripts/modele-benevoles.py` | le modèle de planning de bénévoles (tableur et feuille à imprimer), fr et en ; python et openpyxl par `uv`, LibreOffice pour le PDF |
 | `scripts/og.html` | la source des images de partage `src/og-fr.png` et `src/og-en.png` |
 | `../.pages.yml` | la configuration de Pages CMS, à la racine du dépôt : c'est là, et là seulement, qu'il la cherche |
 | `test/` | les tests : `npm test` construit le site puis les joue |
@@ -66,11 +67,13 @@ lychee (hors ligne à chaque poussée, tous les liens le lundi).
   ressemblent les écrans ? combien ça coûte ? Chaque réponse longue a sa page
   (`/code-du-travail/`, `/organiser-son-equipe/`, `/comment-marche-le-calcul/`,
   `/heberger/`, `/questions/`), en français et en anglais ; `/heberger/` parle
-  à l'équipe technique qui l'installerait elle-même. Cinq pages de plus
+  à l'équipe technique qui l'installerait elle-même. Six pages de plus
   répondent à une recherche précise, liées de l'accueil et des pages voisines
   mais absentes du menu : un type d'événement chacune (`/planning-festival/`,
   `/planning-salon-foire/`, `/planning-evenement-sportif/`), le comparatif
-  `/tableur-ou-logiciel-de-planning/` et les questions sur les mineurs
+  `/tableur-ou-logiciel-de-planning/`, le modèle à télécharger
+  `/modele-planning-benevoles/` (ses fichiers, dans `src/exemples/`, sortent de
+  `scripts/modele-benevoles.py`) et les questions sur les mineurs
   `/animateurs-mineurs/` (la seule, avec `/questions/`, à porter un `FAQPage`).
 - **Une phrase qui répond, puis le détail.** Chaque page commence par sa
   réponse en une ou deux phrases (c'est ce qu'un moteur de recherche ou un
