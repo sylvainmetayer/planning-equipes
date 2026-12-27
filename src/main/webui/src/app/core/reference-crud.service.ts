@@ -106,6 +106,8 @@ export class ReferenceCrudService {
   private readonly confirm = inject(ConfirmService);
   private readonly resolution = inject(PlanningResolutionStore);
   private readonly usages = inject(ReferenceUsageService);
+  /** Resources with a creation on its way: a double click must not send a second one. */
+  private readonly creating = new Set<string>();
 
   /**
    * The warnings the last save of each row raised, keyed `resource:id`: the
@@ -167,6 +169,8 @@ export class ReferenceCrudService {
    * No entity is keyed by an id the user types: on a creation the server
    * draws it, so an empty `id` is dropped from the payload rather than sent.
    * `name` is what the notification calls the entity; the id when absent.
+   * A second creation of the same resource before the first one is answered is
+   * ignored (false): the form stays open until the first one closes it.
    */
   async save<T extends { id?: RecordId | null }>(
     resource: string,
@@ -176,6 +180,12 @@ export class ReferenceCrudService {
     name?: EntityName,
     keepDraft?: () => void,
   ): Promise<boolean> {
+    if (editingId === null) {
+      if (this.creating.has(resource)) {
+        return false;
+      }
+      this.creating.add(resource);
+    }
     try {
       const { id, avertissements } = await this.persist(
         resource,
@@ -237,6 +247,10 @@ export class ReferenceCrudService {
       }
       this.reportError(error);
       return false;
+    } finally {
+      if (editingId === null) {
+        this.creating.delete(resource);
+      }
     }
   }
 
