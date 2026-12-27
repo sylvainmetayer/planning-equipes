@@ -431,6 +431,23 @@ class FeasibilityAnalyzerTest {
         });
     }
 
+    /** A long créneau is past a minor's daily cap; a stand open for five hours of it is not. */
+    @Test
+    void aMinorHoldsTheShortSeatOfALongTimeslot() {
+        LocalDate day = LocalDate.of(2026, 8, 1);
+        Stand stand = stand("stand-1", 1, "STRATEGIE");
+        Creneau creneau = new Creneau(1L, 1, day, LocalTime.of(9, 0), LocalTime.of(19, 0));
+        assertThat(analyzer.analyze(List.of(mineur("m1", 2010)), List.of(stand), List.of(creneau))
+                        .feasible())
+                .isFalse();
+
+        stand.setOuvertures(List.of(PlageStand.ouverture(null, day, LocalTime.of(9, 0), LocalTime.of(14, 0), null)));
+
+        assertThat(analyzer.analyze(List.of(mineur("m1", 2010)), List.of(stand), List.of(creneau))
+                        .feasible())
+                .isTrue();
+    }
+
     /** At night the minors do not count, even beside an adult. */
     @Test
     void minorsDoNotCountAtNight() {

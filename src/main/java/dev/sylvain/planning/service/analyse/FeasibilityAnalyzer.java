@@ -531,6 +531,14 @@ public class FeasibilityAnalyzer {
             boolean encadrementMineursActif) {
         Stand standOrdinaire = new Stand(SIEGE_CAPACITE, SIEGE_CAPACITE, Set.of(), 1, 1, false);
         PosteAffectation siegeOrdinaire = new PosteAffectation(SIEGE_CAPACITE, standOrdinaire, creneau);
+        // The shortest seat a minor could be given: a stand open for part of the créneau fits their daily cap.
+        standsOuverts.stream()
+                .filter(stand -> !stand.isReserveMajeurs())
+                .flatMap(stand -> creneau.segmentsOuverts(stand).stream())
+                .mapToInt(segment -> segment.finMinutes() - segment.debutMinutes())
+                .min()
+                .ifPresent(minutes -> siegeOrdinaire.setHeureFinEffective(
+                        creneau.getHeureDebut().plusMinutes(minutes)));
         long majeurs = 0;
         long mineurs = 0;
         for (Animateur animateur : animateurs) {

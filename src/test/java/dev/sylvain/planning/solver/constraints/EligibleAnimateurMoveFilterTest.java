@@ -102,6 +102,11 @@ class EligibleAnimateurMoveFilterTest extends ConstraintTestBase {
                 for (Creneau creneau : creneaux) {
                     cas.add(poste(stand, creneau, animateur));
                 }
+                // A stand open for part of a long créneau: the seat is short, the créneau is not.
+                PosteAffectation ecourte = poste(stand, longDay("F-ECOURTE", 1, D1), animateur);
+                ecourte.setHeureFinEffective(
+                        ecourte.getCreneau().getHeureDebut().plusHours(5));
+                cas.add(ecourte);
             }
         }
         return cas;
