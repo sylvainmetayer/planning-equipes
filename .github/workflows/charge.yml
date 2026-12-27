@@ -73,6 +73,7 @@ jobs:
         run: src/test/charge/lancer.sh visiteur
 
       - name: Visitors
+        if: ${{ !cancelled() }}
         run: src/test/charge/lancer.sh visiteur
 
       - name: Espace animateur
