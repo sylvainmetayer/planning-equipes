@@ -111,7 +111,8 @@ public final class EligibleAnimateurMoveFilter {
         if (creneau.chevaucheNuit(debutNuit)) {
             mask |= Motif.TRAVAIL_DE_NUIT_MINEUR.bit();
         }
-        int duree = creneau.getDureeMinutes();
+        // The seat, as the rule counts it: a stand open for part of the créneau narrows it.
+        int duree = poste.getDureeEffectiveMinutes();
         // The breaks a stretch owes are rest, not work: the same deduction
         // dureeQuotidienneMax applies, on this single créneau, and with
         // the very duration the edition grants — read through
