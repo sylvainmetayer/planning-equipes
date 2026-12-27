@@ -60,6 +60,8 @@ Success and failure both answer a redirect to the **same page**: the lockout rea
 > ```
 >
 > Check first that the header arrives: if your tunnel client relays over TCP with nothing having set `X-Forwarded-For` upstream, this setting brings nothing and you must first get it added on the proxy side.
+>
+> **This block trusts every container on the network, not only the tunnel.** If other applications are attached to it, one of them, once compromised, reaches the application without going through the proxy and writes any address it likes in `X-Forwarded-For`: it escapes the lockout, or locks out somebody else. Give the tunnel client and the application a network of their own, take the application off the shared one, and declare the new network's subnet.
 
 This lockout does not replace the proxy's per-IP rate limiting, which covers everything else.
 

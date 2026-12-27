@@ -42,6 +42,8 @@ On a demo with a single edition, the queue never fills: an edition has only one 
 
 The memory limits of the local stack are those of `docker-compose.prod.yml` (2 GB for the application, `APP_MEM_LIMIT` to try another one): measured without them, the JVM takes three quarters of the machine and the measurement does not hold for the demo.
 
+Each simulated visitor opens up to six connections. Against the application with no reverse proxy, the cap of 500 connections (`MAX_CONNECTIONS`) therefore breaks at about 80 visitors: k6 shows `EOF` errors, without a single 5xx. The local stack raises it to 5000. Behind a proxy, visitors share the proxy's connections.
+
 The `calculs` scenario uses up the instance's hourly quota (`SOLVER_MAX_SOLVES_PER_HOUR`), and the solves it queues hold the processor for several minutes. Do not play it on an open demo.
 
 ## The on-demand workflow
