@@ -452,6 +452,11 @@
         "coupureRepasSoirFin" : {
           "$ref" : "#/$defs/LocalTime"
         },
+        "dureeHebdomadaireMaxMineurMinutes" : {
+          "type" : "integer",
+          "format" : "int32",
+          "exclusiveMinimum" : 0
+        },
         "dureeHebdomadaireMaxMinutes" : {
           "type" : "integer",
           "format" : "int32",

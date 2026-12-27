@@ -14,6 +14,8 @@ parametres:
     # Absente du DTO, elle n'était pas « non surchargeable » : l'import écrivait
     # des paramètres neufs, donc la remettait à 20:00 sans le dire.
     heureDebutSoiree: "22:00"
+    # Même oubli, même effet : l'import remettait 35 h.
+    dureeHebdomadaireMaxMineurMinutes: 1800
     # Le plafond d'une vacation, arrivé ici avec le retrait du découpage.
     dureeVacationMaxMinutes: 250
     # Deliberately unquoted: SnakeYAML's YAML 1.1 resolver reads an unquoted

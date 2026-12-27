@@ -62,6 +62,8 @@ class PlanningServiceParametresScenarioTest {
         // « not overridable » but silently reset to 20:00 on every import, and
         // every evening hour of the equity table moved with it.
         assertThat(legaux.getHeureDebutSoiree()).isEqualTo(LocalTime.of(22, 0));
+        // The minors' weekly ceiling, lowered by the file: same omission, same reset to 35 h.
+        assertThat(legaux.getDureeHebdomadaireMaxMineurMinutes()).isEqualTo(1800);
         // The vacation ceiling: pinned by the file, and a field it leaves out
         // (the daily rest) still falls back on the class default above.
         assertThat(legaux.getDureeVacationMaxMinutes()).isEqualTo(250);

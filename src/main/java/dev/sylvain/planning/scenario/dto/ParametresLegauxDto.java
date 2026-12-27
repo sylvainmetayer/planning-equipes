@@ -5,17 +5,12 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.time.LocalTime;
 
 /**
- * Mirrors only the fields PlanningService#parseParametresLegaux actually
- * reads from a scenario file. {@code dureeHebdomadaireMaxMineurMinutes}
- * exists on the domain ParametresLegaux but is never read from scenario
- * YAML, so it is intentionally left out here to avoid implying it can be
- * overridden from a scenario file.
+ * The legal parameters a scenario file carries: every one the edition stores.
  *
- * <p>{@code heureDebutSoiree} is here for the opposite reason: leaving it out
- * did not mean « not overridable », it meant <b>silently reset</b> — importing
- * any scenario carrying a {@code parametresLegaux:} section wrote a fresh
- * object, so an edition set to 22:00 came back at 20:00 and every evening hour
- * of the equity table changed without a word.</p>
+ * <p>Leaving one out does not mean « not overridable », it means <b>silently
+ * reset</b>: the import writes a fresh object. {@code heureDebutSoiree} set to
+ * 22:00 came back at 20:00, and {@code dureeHebdomadaireMaxMineurMinutes}
+ * lowered to 30 h came back at 35 h.</p>
  *
  * <p>{@code dureeVacationMaxMinutes} arrived here when the découpage was
  * removed: it used to bound what the slicing produced, and now says from when
@@ -31,6 +26,7 @@ import java.time.LocalTime;
  */
 public record ParametresLegauxDto(
         @Positive Integer dureeHebdomadaireMaxMinutes,
+        @Positive Integer dureeHebdomadaireMaxMineurMinutes,
         @Positive Integer dureeVacationMaxMinutes,
         @PositiveOrZero Integer reposQuotidienMinimalMinutes,
         @Positive Integer dureePauseMinutes,

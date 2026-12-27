@@ -723,6 +723,7 @@ final class ScenarioDomainMapper {
         }
         ParametresLegaux parametres = new ParametresLegaux();
         setInt(dto.dureeHebdomadaireMaxMinutes(), parametres::setDureeHebdomadaireMaxMinutes);
+        setInt(dto.dureeHebdomadaireMaxMineurMinutes(), parametres::setDureeHebdomadaireMaxMineurMinutes);
         setInt(dto.dureeVacationMaxMinutes(), parametres::setDureeVacationMaxMinutes);
         setInt(dto.reposQuotidienMinimalMinutes(), parametres::setReposQuotidienMinimalMinutes);
         setInt(dto.coupureRepasMinutes(), parametres::setCoupureRepasMinutes);

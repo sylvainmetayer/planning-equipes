@@ -196,6 +196,7 @@ class ScenarioYamlWriterTest {
     void exportedYamlCarriesTheCurrentSettings() {
         ParametresLegaux legaux = new ParametresLegaux();
         legaux.setDureeHebdomadaireMaxMinutes(40 * 60);
+        legaux.setDureeHebdomadaireMaxMineurMinutes(30 * 60);
         legaux.setDureePauseMinutes(45);
         legaux.setDureeVacationMaxMinutes(5 * 60);
 
@@ -218,6 +219,7 @@ class ScenarioYamlWriterTest {
         assertThat(parsed).doesNotContainKeys("parametresLegaux", "parametresSolveur", "parametresQualite");
         assertThat((Map<String, Object>) parametres.get("legal"))
                 .containsEntry("dureeHebdomadaireMaxMinutes", 40 * 60)
+                .containsEntry("dureeHebdomadaireMaxMineurMinutes", 30 * 60)
                 .containsEntry("dureePauseMinutes", 45)
                 // The meal break travels with the legal parameters; times stay
                 // strings, like everywhere else in the file.
