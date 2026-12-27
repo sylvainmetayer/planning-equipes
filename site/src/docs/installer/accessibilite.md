@@ -25,7 +25,7 @@ Le référentiel est le **RGAA 4.1**, qui transpose les critères A et AA des WC
 
 | Périmètre | Public | Lu sur |
 | --- | --- | --- |
-| Espace animateur (4 écrans) | ~150 personnes extérieures à l'organisation, dont des **mineurs**, sans équipement connu | un téléphone, depuis un lien reçu par e-mail |
+| Espace animateur (6 écrans) | ~150 personnes extérieures à l'organisation, dont des **mineurs**, sans équipement connu | un téléphone, depuis un lien reçu par e-mail |
 | Pages publiques (`/login`, mentions légales, confidentialité, CGU, déclaration d'accessibilité) | quiconque arrive sans être passé par le reste | tout support |
 | Administration (une cinquantaine d'écrans) | l'équipe d'organisation | un poste de bureau |
 
@@ -59,7 +59,7 @@ Conformes sans correction : les **formulaires** (thématique 11 : un `mat-label`
 | `table-headers-check` | job `frontend` | un `<th>` sans `scope` |
 | `new-window-check` | job `frontend` | un lien `target="_blank"` qui ne l'annonce pas |
 | `colour-tokens-check` | job `frontend` | une couleur écrite ailleurs que dans le fichier de jetons, une couleur sans sa paire clair/sombre, une paire texte/fond des jetons sous 4,5:1 dans l'un des deux schémas (bandeau compris) |
-| `e2e/accessibilite.spec.ts` | job `e2e` de `tests.yml` | toute anomalie *serious* ou *critical* d'axe-core hors ligne de base, sur les écrans représentatifs (les quatre de l'espace animateur rejoués sur téléphone) |
+| `e2e/accessibilite.spec.ts` | job `e2e` de `tests.yml` | toute anomalie *serious* ou *critical* d'axe-core hors ligne de base, sur les écrans représentatifs (les six de l'espace animateur rejoués sur téléphone) ; un défilement horizontal à 320 px de large sur les pages publiques et l'espace animateur |
 
 La spec axe mesure ce qu'aucun linter ne voit : le contraste une fois les thèmes appliqués, les régions, les noms accessibles calculés à l'exécution. Elle part d'une **ligne de base gelée** écran par écran (`LIGNE_DE_BASE`) qui ne peut que décroître : une règle d'axe-core qui ne remonte plus fait échouer la spec tant qu'elle n'est pas retirée de la liste.
 

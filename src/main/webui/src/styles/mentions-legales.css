@@ -45,9 +45,16 @@
 
 .mentions-liste {
   display: grid;
-  grid-template-columns: minmax(10rem, auto) 1fr;
+  grid-template-columns: minmax(10rem, auto) minmax(0, 1fr);
   gap: 0.35rem 1rem;
   margin: 0;
+}
+
+/* A small phone: the value goes under its label, or an e-mail address runs off the screen. */
+@media (max-width: 30rem) {
+  .mentions-liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .mentions-liste dt {
@@ -57,6 +64,7 @@
 
 .mentions-liste dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /*
