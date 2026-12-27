@@ -119,6 +119,18 @@ describe('ReferenceCrudService', () => {
   });
 
   describe('save', () => {
+    it('un double clic sur Enregistrer ne crée qu’une fiche', async () => {
+      const both = [1, 2].map(() => service.save('animateurs', { id: '' }, null, 'Animateur'));
+
+      expect(await Promise.all(both)).toEqual([true, false]);
+      expect(store.save).toHaveBeenCalledOnce();
+
+      // Answered, or refused: the next creation goes through.
+      store.save.mockRejectedValueOnce(new Error('panne'));
+      expect(await service.save('animateurs', { id: '' }, null, 'Animateur')).toBe(false);
+      expect(await service.save('animateurs', { id: '' }, null, 'Animateur')).toBe(true);
+    });
+
     it('persiste et signale une création', async () => {
       const ok = await service.save('stands', { id: 'S1' }, null, 'le stand');
 
