@@ -111,7 +111,7 @@ Un écran répond à une question, il ne l'explique pas. Ces règles empêchent 
 
 ## Accessibilité
 
-Ces conventions valent pour tous les écrans : ceux de l'administration et les quatre de l'espace animateur, le seul périmètre lu hors de l'organisation, sur un téléphone, par des personnes dont une partie est mineure. Les tenir coûte peu à l'écriture et cher à rattraper.
+Ces conventions valent pour tous les écrans : ceux de l'administration et les six de l'espace animateur, le seul périmètre lu hors de l'organisation, sur un téléphone, par des personnes dont une partie est mineure. Les tenir coûte peu à l'écriture et cher à rattraper.
 
 ### Structure et annonces
 
@@ -140,4 +140,4 @@ Ces conventions valent pour tous les écrans : ceux de l'administration et les q
 
 ### Ce qui tient ces conventions
 
-Les contrôles sont recensés dans [la déclaration d'accessibilité](../installer/accessibilite.md) : les douze règles a11y d'`angular-eslint` en `error` (les trois désactivations sont commentées à leur ligne), cinq scripts du job `frontend` (`headings-check`, `icon-labels-check`, `status-messages-check`, `table-headers-check`, `new-window-check`) et `e2e/accessibilite.spec.ts`, qui passe axe-core sur les écrans représentatifs, les quatre de l'espace animateur rejoués dans le projet `mobile`. Cette spec compare à une ligne de base gelée qui ne peut que décroître : un écran qui y entre avec une anomalie *serious* ou *critical* la corrige ou l'inscrit dans `LIGNE_DE_BASE` avec sa raison.
+Les contrôles sont recensés dans [la déclaration d'accessibilité](../installer/accessibilite.md) : les douze règles a11y d'`angular-eslint` en `error` (les trois désactivations sont commentées à leur ligne), cinq scripts du job `frontend` (`headings-check`, `icon-labels-check`, `status-messages-check`, `table-headers-check`, `new-window-check`) et `e2e/accessibilite.spec.ts`, qui passe axe-core sur les écrans représentatifs, les six de l'espace animateur rejoués dans le projet `mobile`. Cette spec compare à une ligne de base gelée qui ne peut que décroître : un écran qui y entre avec une anomalie *serious* ou *critical* la corrige ou l'inscrit dans `LIGNE_DE_BASE` avec sa raison.

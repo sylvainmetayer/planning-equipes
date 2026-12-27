@@ -9,7 +9,7 @@
 // delete, not a silence to keep. A spec born red would have been switched off
 // within the week.
 //
-// The four screens of the espace animateur also run in the `mobile` project:
+// The six screens of the espace animateur also run in the `mobile` project:
 // a phone is how most animateurs open their link.
 
 import AxeBuilder from '@axe-core/playwright';
@@ -96,10 +96,11 @@ async function verifier(page: Page, ecran: string): Promise<void> {
 async function tientSur320(page: Page, ecran: string): Promise<void> {
   await page.setViewportSize({ width: 320, height: 800 });
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), {
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
       message: `${ecran} : la page déborde à 320 px de large`,
     })
-    .toBeLessThanOrEqual(0);
+    // Not `innerWidth`: under phone emulation it grows with what overflows.
+    .toBeLessThanOrEqual(320);
 }
 
 test.describe('accessibilité — administration', () => {

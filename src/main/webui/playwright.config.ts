@@ -73,7 +73,7 @@ export default defineConfig({
       /*
        * L'espace animateur sur un téléphone : c'est ainsi que la majorité des
        * animateurs l'ouvrent, le lien leur arrivant par e-mail. Ce projet ne
-       * rejoue que cette suite-là, et le balayage axe de ses quatre écrans —
+       * rejoue que cette suite-là, et le balayage axe de ses six écrans —
        * l'interface d'administration assume, elle, d'être une interface de
        * bureau.
        */
