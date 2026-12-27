@@ -282,6 +282,28 @@ class PlanningExportServiceTest {
     }
 
     @Test
+    void coequipiersCountsTwoHomonymsAsTwoPeople() {
+        PlanningEvenement planning = new PlanningEvenement();
+        Stand stand = new Stand("STAND-A", "Stand A", Set.of("STRATEGIE"), 3, 3, false);
+        Creneau creneau = new Creneau(1L, 1, LocalDate.of(2026, 8, 14), LocalTime.of(9, 0), LocalTime.of(13, 0));
+        List<Animateur> animateurs = List.of(
+                new Animateur("A1", "Ada", "Lovelace", LocalDate.of(2000, 1, 1), false),
+                new Animateur("A2", "Alan", "Turing", LocalDate.of(2000, 1, 1), false),
+                new Animateur("A3", "Alan", "Turing", LocalDate.of(1998, 1, 1), false));
+        List<PosteAffectation> postes = new ArrayList<>();
+        for (Animateur animateur : animateurs) {
+            PosteAffectation poste = new PosteAffectation("p-" + animateur.getId(), stand, creneau);
+            poste.setAnimateur(animateur);
+            postes.add(poste);
+        }
+        planning.setAnimateurs(animateurs);
+        planning.setPostes(postes);
+
+        assertThat(service.teammatesByPoste(planning, "A1"))
+                .containsExactly(entry("p-A1", List.of("Alan Turing", "Alan Turing")));
+    }
+
+    @Test
     void coequipiersIgnoresTheOtherSegmentOfAStandSplitByAClosure() {
         PlanningEvenement planning = new PlanningEvenement();
         Stand stand = new Stand("STAND-A", "Stand A", Set.of("STRATEGIE"), 1, 1, false);

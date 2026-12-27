@@ -50,6 +50,16 @@ describe('coequipiersView', () => {
     ]);
   });
 
+  it('counts a shift shared with two homonyms once', () => {
+    const { coequipiers } = coequipiersView([
+      jour('2026-02-16', [poste({ coequipiers: ['Alice Martin', 'Alice Martin'] })]),
+    ]);
+
+    expect(coequipiers.map((each) => [each.nom, each.occurrences.length])).toEqual([
+      ['Alice Martin', 1],
+    ]);
+  });
+
   it('says where each shift was shared', () => {
     const [alice] = coequipiersView(jours).coequipiers;
 
