@@ -27,6 +27,13 @@ test('every internal link and resource resolves', () => {
   }
 });
 
+test('the rota template pages offer a spreadsheet and a printable sheet', () => {
+  for (const [page, name] of [['modele-planning-benevoles', 'modele-planning-benevoles'], ['en/volunteer-rota-template', 'volunteer-rota-template']]) {
+    const html = read(join(dist, page, 'index.html'));
+    for (const ext of ['xlsx', 'pdf']) assert.ok(html.includes(`href="/exemples/${name}.${ext}"`), `${page} : ${ext}`);
+  }
+});
+
 test('every page names the application, and the home page says where to get it and whose its screenshots are', () => {
   const graphOf = (f) => JSON.parse(read(f).match(/<script type="application\/ld\+json">\s*([\s\S]*?)<\/script>/)[1])['@graph'];
   for (const page of pages.filter((p) => !p.endsWith('404.html'))) {
