@@ -89,7 +89,8 @@ export class StandModeleEditor {
         { text: stand.nom },
       );
       if (written) {
-        this.modified.set(false);
+        // Also true when the user chose to reload over a conflict: the stored rules come back.
+        this.reset();
         this.saved.emit();
       }
     } finally {
