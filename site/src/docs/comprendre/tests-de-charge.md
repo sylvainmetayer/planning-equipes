@@ -39,6 +39,8 @@ Sur une démo qui n'a qu'une édition, la file ne se remplit jamais : une éditi
 
 Les limites de mémoire de la pile locale sont celles de `docker-compose.prod.yml` (2 Go pour l'application, `APP_MEM_LIMIT` pour en essayer une autre) : mesurée sans elles, la JVM prend les trois quarts de la machine et la mesure ne vaut pas pour la démo.
 
+Chaque visiteur simulé ouvre jusqu'à six connexions. Contre l'application sans proxy inverse, le plafond de 500 connexions (`MAX_CONNECTIONS`) casse donc vers 80 visiteurs : k6 affiche des erreurs `EOF`, sans une seule 5xx. La pile locale le relève à 5000. Derrière un proxy, les visiteurs partagent les connexions du proxy.
+
 Le scénario `calculs` consomme le quota horaire de l'instance (`SOLVER_MAX_SOLVES_PER_HOUR`), et les calculs qu'il met en file occupent le processeur plusieurs minutes. Ne le jouez pas sur une démo ouverte.
 
 ## Le workflow à la demande

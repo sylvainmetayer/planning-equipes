@@ -38,6 +38,11 @@ services:
       SOLVER_SECONDS_LIMIT_MAX: "40"
       SOLVER_MAX_QUEUED_JOBS: "3"
       SOLVER_MAX_SOLVES_PER_HOUR: "30"
+      # k6 opens up to six connections per visitor, straight to the
+      # application: at the default 500 the cap breaks from about 80 visitors,
+      # long before the application does. Behind a reverse proxy the visitors
+      # share the proxy's connections.
+      MAX_CONNECTIONS: ${MAX_CONNECTIONS:-5000}
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /q/health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
       interval: 5s
