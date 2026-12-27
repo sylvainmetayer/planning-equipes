@@ -1,6 +1,5 @@
 package dev.sylvain.planning.service.export;
 
-import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Emplacement;
 import dev.sylvain.planning.domain.MinutesOfDay;
@@ -171,13 +170,23 @@ public class GlobalPlanningPdf {
                     + poste.heureFinEffectif();
             parCle.computeIfAbsent(key, ignored -> new ArrayList<>()).add(poste);
         }
+        // The document counts people by the name it prints: two homonyms carry their id, or they are one person.
+        Map<String, Set<String>> idsByName = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        tous.stream()
+                .map(PosteAffectation::getAnimateur)
+                .filter(Objects::nonNull)
+                .forEach(animateur -> idsByName
+                        .computeIfAbsent(animateur.nomAffiche(), ignored -> new TreeSet<>())
+                        .add(animateur.getId()));
         List<LigneAffectation> lignes = new ArrayList<>(parCle.size());
         for (List<PosteAffectation> postes : parCle.values()) {
             PosteAffectation premier = postes.get(0);
             List<String> animateurs = postes.stream()
                     .map(PosteAffectation::getAnimateur)
                     .filter(Objects::nonNull)
-                    .map(Animateur::nomAffiche)
+                    .map(animateur -> idsByName.get(animateur.nomAffiche()).size() > 1
+                            ? animateur.nomWithId()
+                            : animateur.nomAffiche())
                     .sorted(String::compareToIgnoreCase)
                     .toList();
             lignes.add(new LigneAffectation(

@@ -71,7 +71,8 @@ export function coequipiersView(jours: readonly JourPlanning[]): CoequipiersView
         affluences.push({ ...occurrence, effectif: poste.coequipiers.length + 1 });
         continue;
       }
-      for (const nom of poste.coequipiers) {
+      // Two homonyms on one stand come as the same name twice: still one shift.
+      for (const nom of new Set(poste.coequipiers)) {
         const occurrences = byNom.get(nom);
         if (occurrences) {
           occurrences.push(occurrence);

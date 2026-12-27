@@ -420,8 +420,9 @@ public class PlanningExportService {
             }
             List<String> equipe = tenusParCellule.getOrDefault(celluleKey(poste), List.of()).stream()
                     .filter(autre -> !animateurId.equals(autre.getAnimateur().getId()) && poste.overlaps(autre))
-                    .map(autre -> autre.getAnimateur().nomAffiche())
-                    .distinct()
+                    .map(PosteAffectation::getAnimateur)
+                    .distinct() // on the person, not the name: two homonyms are two teammates
+                    .map(Animateur::nomAffiche)
                     .sorted(String.CASE_INSENSITIVE_ORDER)
                     .toList();
             parPoste.put(poste.getId(), new ArrayList<>(equipe));

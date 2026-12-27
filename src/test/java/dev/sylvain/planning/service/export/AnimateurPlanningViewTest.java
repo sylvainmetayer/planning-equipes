@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.export;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
@@ -94,6 +95,23 @@ class AnimateurPlanningViewTest {
         assertThat(view.jours().get(0).vacations().get(0).nomme()).isTrue();
         assertThat(view.equipesNombreuses()).isEmpty();
         assertThat(view.coequipiers()).hasSize(AnimateurPlanningView.SEUIL_NOMS - 1);
+    }
+
+    /** Two homonyms on one stand are two people in the headcount, and one shift in the « Avec qui » list. */
+    @Test
+    void aShiftSharedWithTwoHomonymsIsListedOnce() {
+        PlanningEvenement planning = planning();
+        PosteAffectation accueil = planning.getPostes().get(0);
+        Animateur homonym = new Animateur("A-ALAN2", "Alan", "Turing", LocalDate.of(1995, 5, 5), false);
+        planning.getAnimateurs().add(homonym);
+        planning.getPostes().add(poste("p8", accueil.getStand(), accueil.getCreneau(), homonym));
+
+        AnimateurPlanningView view = view(planning, "A-ADA");
+
+        assertThat(view.jours().get(0).vacations().get(0).effectif()).isEqualTo(3);
+        assertThat(view.coequipiers())
+                .extracting(AnimateurPlanningView.Coequipier::nom, AnimateurPlanningView.Coequipier::fois)
+                .contains(tuple("Alan Turing", 2));
     }
 
     /** The stands are grouped by place, « lieu non précisé » last. */
