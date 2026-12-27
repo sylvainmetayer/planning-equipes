@@ -581,6 +581,21 @@ class PlanningPdfContenuTest {
         assertThat(textOf(service.exportGlobalPdf(planning))).contains("A-VIDE");
     }
 
+    /** Two people of the same name keep one row each, told apart by their id; the others print their name alone. */
+    @Test
+    void twoHomonymsAreNotAddedTogetherInTheGlobalPdf() throws IOException {
+        PlanningEvenement planning = planning();
+        Animateur homonym = new Animateur("A-ADA2", "Ada", "Lovelace", LocalDate.of(1995, 5, 5), false);
+        planning.getAnimateurs().add(homonym);
+        planning.getPostes().get(4).setAnimateur(homonym);
+
+        assertThat(flat(service.exportGlobalPdf(planning)))
+                .contains("Ada Lovelace (A-ADA)")
+                .contains("Ada Lovelace (A-ADA2)")
+                .contains("Alan Turing")
+                .doesNotContain("Alan Turing (");
+    }
+
     /**
      * The footer is what tells two downloads of the same planning apart. The
      * generation date only dates the click; a printed copy is stale or current
