@@ -19,6 +19,44 @@ const PAUSE = Number(__ENV.PAUSE || 2);
 /** Every answer above 499, whatever the scenario: never acceptable. */
 export const erreursServeur = new Counter('erreurs_serveur');
 
+/** What each screen of the visitor's tour reads, by the screen's name. */
+const ECRANS = {
+  Accueil: [
+    '/api/config',
+    '/api/auth/me',
+    '/api/editions/courant',
+    '/api/editions/courant/etat',
+    '/api/editions/courant/coherence',
+    '/api/alertes',
+    '/api/constraints',
+    '/api/jobs/file',
+  ],
+  Planning: [
+    '/api/planning/persisted',
+    '/api/stands',
+    '/api/animateurs',
+    '/api/creneaux',
+    '/api/verrouillages',
+  ],
+  Diagnostic: [
+    '/api/feasibility',
+    '/api/constraints',
+    '/api/pauses',
+    '/api/planning/enchainements',
+    '/api/planning/arrivees-groupees',
+  ],
+  Règles: ['/api/constraints', 'POST /api/constraints/diagnostic'],
+};
+
+/** The tag a call carries, `GET /api/config`: k6 reports a tag only where a threshold names it. */
+const nomDe = (chemin) => (chemin.includes(' ') ? chemin : `GET ${chemin}`);
+
+/** One line per call in the summary, to say which one is slow; `max>=0` never fails. */
+export function detailParAppel() {
+  const noms = new Set(['connexion', 'GET /api/editions', ...Object.values(ECRANS).flat().map(nomDe)]);
+  return Object.fromEntries([...noms].map((nom) => [`http_req_duration{name:${nom}}`, ['max>=0']]));
+}
+
 /** The thresholds every scenario carries; a scenario adds its own. */
 export function seuils() {
   return {
@@ -74,18 +112,18 @@ export function connexion() {
 }
 
 /** Reads one screen: its calls, in parallel as the browser makes them. */
-function ecran(nom, entete, chemins) {
+function ecran(nom, entete) {
   group(nom, () => {
     const reponses = http.batch(
-      chemins.map((chemin) => {
-        const [methode, url] = chemin.includes(' ') ? chemin.split(' ') : ['GET', chemin];
+      ECRANS[nom].map((chemin) => {
+        const [methode, url] = nomDe(chemin).split(' ');
         return {
           method: methode,
           url: `${BASE_URL}${url}`,
           body: methode === 'POST' ? '{}' : null,
           params: {
             headers: { ...entete, 'Content-Type': 'application/json' },
-            tags: { name: `${methode} ${url}` },
+            tags: { name: nomDe(chemin) },
           },
         };
       }),
@@ -104,29 +142,5 @@ function ecran(nom, entete, chemins) {
  */
 export function parcoursVisiteur() {
   const entete = connexion();
-  ecran('Accueil', entete, [
-    '/api/config',
-    '/api/auth/me',
-    '/api/editions/courant',
-    '/api/editions/courant/etat',
-    '/api/editions/courant/coherence',
-    '/api/alertes',
-    '/api/constraints',
-    '/api/jobs/file',
-  ]);
-  ecran('Planning', entete, [
-    '/api/planning/persisted',
-    '/api/stands',
-    '/api/animateurs',
-    '/api/creneaux',
-    '/api/verrouillages',
-  ]);
-  ecran('Diagnostic', entete, [
-    '/api/feasibility',
-    '/api/constraints',
-    '/api/pauses',
-    '/api/planning/enchainements',
-    '/api/planning/arrivees-groupees',
-  ]);
-  ecran('Règles', entete, ['/api/constraints', 'POST /api/constraints/diagnostic']);
+  Object.keys(ECRANS).forEach((nom) => ecran(nom, entete));
 }
