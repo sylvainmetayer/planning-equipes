@@ -196,18 +196,13 @@ class MalformedRequestsTest {
         }
     }
 
-    /** A refused request naming a U+0000 in its address still leaves its line in the history. */
+    /** Quarkus refuses the address before any route: nothing was asked of the stand, nothing is journalled. */
     @Test
-    void aRefusedRequestNamingANulIsStillJournalled() {
+    void aNulInTheAddressIsABadRequest() {
         given().urlEncodingEnabled(false)
                 .header("X-Edition-Id", EDITION)
                 .delete("/api/stands/nul%00nul")
                 .then()
-                .statusCode(org.hamcrest.Matchers.lessThan(500));
-        given().header("X-Edition-Id", EDITION)
-                .get("/api/historique?limite=5")
-                .then()
-                .statusCode(200)
-                .body("find { it.action == 'STAND_SUPPRIME' }.entiteId", equalTo("nulnul"));
+                .statusCode(400);
     }
 }

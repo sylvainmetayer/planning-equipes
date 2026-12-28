@@ -11,7 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The grouping by fiche, without a container: the cut, the incomplete flag and the refused period. */
+/** The journal without a container: the grouping by fiche, its refused period, and the id a line keeps. */
 class JournalActionServiceFichesTest {
 
     private static JournalActionService service(List<FicheModifiee> rows) {
@@ -22,6 +22,29 @@ class JournalActionServiceFichesTest {
             }
         };
         return new JournalActionService(repository, null, Duration.ofDays(90));
+    }
+
+    /** PostgreSQL refuses U+0000 in any text, and a tool argument can carry one: the line is written without it. */
+    @Test
+    void aNulInTheIdIsDroppedFromTheLine() {
+        List<EntreeJournal> written = new ArrayList<>();
+        JournalActionRepository repository = new JournalActionRepository(null) {
+            @Override
+            public void append(EntreeJournal entree) {
+                written.add(entree);
+            }
+        };
+
+        new JournalActionService(repository, null, Duration.ofDays(90))
+                .recordAction(
+                        CatalogueActions.systeme("STAND_SUPPRIME"),
+                        Acteur.ASSISTANT,
+                        null,
+                        "nul\u0000nul",
+                        List.of(),
+                        404);
+
+        assertThat(written).extracting(EntreeJournal::entiteId).containsExactly("nulnul");
     }
 
     private static FicheModifiee fiche(String id, Instant at) {
