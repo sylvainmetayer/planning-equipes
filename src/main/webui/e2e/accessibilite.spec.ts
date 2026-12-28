@@ -66,7 +66,25 @@ async function verifier(page: Page, ecran: string): Promise<void> {
   // a contrast is not measured mid-transition.
   await page.waitForLoadState('networkidle');
   const resultat = await new AxeBuilder({ page }).withTags(NORMES).analyze();
-  const graves = resultat.violations.filter(
+  // The dark theme repaints every colour: its contrasts are measured apart.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  // Field labels fade from one colour to the other: wait for the end of it.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== 'running' ||
+          animation.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
+  const sombre = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  await page.emulateMedia({ colorScheme: 'light' });
+  const enSombre = sombre.violations.map((violation) => ({
+    ...violation,
+    help: `thème sombre : ${violation.help}`,
+  }));
+  const graves = [...resultat.violations, ...enSombre].filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical',
   );
   const connues = new Set(LIGNE_DE_BASE[ecran] ?? []);
