@@ -1,103 +1,56 @@
 name: Tests
 
-# Une poussée qui ne touche que la documentation ne joue pas la suite — sauf
-# les fichiers qu'un test relit (DocumentationStructuralTest — docs/decisions/
-# compris, dont il refuse les références d'issue et les numéros doublés, que le
-# job `frontend` compare aussi à la base —, McpToolNamesTest,
-# DiagramsStructuralTest : docs/diagrammes/ et chaque document qui en montre
-# un — un document ajouté à cette liste de diagrammes s'ajoute aussi ici)
-# ou que ce job compare à ce qu'il produit (le contrat OpenAPI, l'inventaire
-# des licences). Sur une PR, GitHub évalue ce filtre sur l'ensemble des
-# fichiers de la PR, pas sur la dernière poussée : une PR mixte code + docs
-# rejoue tout à chaque poussée, et c'est voulu. Aucun check n'est requis sur
-# main aujourd'hui ; le jour où l'un le devient, il faudra un job toujours
-# présent qui conclut succès quand ce filtre a sauté le vrai.
-#
-# Le job `e2e` a son propre filtre, plus étroit : il saute aussi les documents
-# réinclus ci-dessous, que seul un test backend relit (voir `e2e-scope`).
-#
-# La vitrine (site/) a son propre workflow, site.yml : elle ne rejoue pas non plus
-# la suite de l'application.
+# Une poussée qui ne touche que la vitrine (site/ hors de ses pages, qui a son
+# propre workflow, site.yml) ne joue pas la suite : le job `scope` le
+# décide, et les autres sont sautés. Pas de filtre `paths` ici : `test` et
+# `frontend` sont requis sur main, et un workflow filtré ne rapporte jamais
+# leur résultat — la PR attendrait pour toujours —, alors qu'un job sauté
+# compte comme réussi.
 on:
   push:
     branches:
       - main
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!**/*.md'
-      - '!site/**'
-      - 'docs/schema/**'
-      - 'docs/diagrammes/**'
-      - 'docs/decisions/**'
-      - 'site/src/docs/comprendre/vue-d-ensemble.md'
-      - 'site/src/docs/comprendre/cloisonnement-par-edition.md'
-      - 'site/src/docs/comprendre/comment-le-planning-est-calcule.md'
-      - 'site/src/docs/comprendre/modele-des-donnees.md'
-      - 'site/src/docs/comprendre/pourquoi-ces-regles.md'
-      - 'site/src/docs/comprendre/scenario-yaml.md'
-      - 'site/src/docs/comprendre/imports-csv.md'
-      - 'site/src/docs/comprendre/api-calcul.md'
-      - 'site/src/docs/comprendre/api-conventions.md'
-      - 'site/src/docs/comprendre/api-espace-animateur.md'
-      - 'site/src/docs/comprendre/api-planning-et-publication.md'
-      - 'site/src/docs/comprendre/mcp-connexion.md'
-      - 'site/src/docs/comprendre/api-*.md'
-      - 'site/src/docs/comprendre/mcp-*.md'
-      - 'site/src/docs/installer/exploitation.md'
-      - 'site/src/docs/installer/securite.md'
-      - 'site/src/docs/installer/versioning.md'
-      - 'site/src/docs/installer/securite-jetons-publics.md'
-      - 'site/src/docs/installer/sauvegarde-et-restauration.md'
-      - 'site/src/docs/installer/publier-une-version.md'
-      - 'site/src/docs/installer/envois-automatiques.md'
-      - 'site/src/docs/installer/variables-environnement.md'
-      - 'docs/licences-tierces.md'
-      - 'AGENTS.md'
   pull_request:
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!**/*.md'
-      - '!site/**'
-      - 'docs/schema/**'
-      - 'docs/diagrammes/**'
-      - 'docs/decisions/**'
-      - 'site/src/docs/comprendre/vue-d-ensemble.md'
-      - 'site/src/docs/comprendre/cloisonnement-par-edition.md'
-      - 'site/src/docs/comprendre/comment-le-planning-est-calcule.md'
-      - 'site/src/docs/comprendre/modele-des-donnees.md'
-      - 'site/src/docs/comprendre/pourquoi-ces-regles.md'
-      - 'site/src/docs/comprendre/scenario-yaml.md'
-      - 'site/src/docs/comprendre/imports-csv.md'
-      - 'site/src/docs/comprendre/api-calcul.md'
-      - 'site/src/docs/comprendre/api-conventions.md'
-      - 'site/src/docs/comprendre/api-espace-animateur.md'
-      - 'site/src/docs/comprendre/api-planning-et-publication.md'
-      - 'site/src/docs/comprendre/mcp-connexion.md'
-      - 'site/src/docs/comprendre/api-*.md'
-      - 'site/src/docs/comprendre/mcp-*.md'
-      - 'site/src/docs/installer/exploitation.md'
-      - 'site/src/docs/installer/securite.md'
-      - 'site/src/docs/installer/versioning.md'
-      - 'site/src/docs/installer/securite-jetons-publics.md'
-      - 'site/src/docs/installer/sauvegarde-et-restauration.md'
-      - 'site/src/docs/installer/publier-une-version.md'
-      - 'site/src/docs/installer/envois-automatiques.md'
-      - 'site/src/docs/installer/variables-environnement.md'
-      - 'docs/licences-tierces.md'
-      - 'AGENTS.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Sur main, un groupe par commit : GitHub ne garde qu'une exécution en attente
+# par groupe, et une poussée de documentation y remplacerait celle du code.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Ce que la PR (tous ses fichiers) ou la poussée change décide de ce qui
+  # joue. Dans le doute — base introuvable, job en échec —, tout joue : les
+  # jobs qui en dépendent ne sautent que sur un « false » écrit.
+  scope:
+    # Même garde de fork que le job `test` ci-dessous.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      suite: ${{ steps.scope.outputs.suite }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Decide what the changed files call for
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/tests-scope.sh >> "$GITHUB_OUTPUT"
+
   test:
+    needs: scope
     outputs:
       # Le jar que le job `e2e` reprend existe, et toute la suite backend est
       # verte : l'étape qui l'écrit suit `verify -DskipITs=false`, passé en
@@ -113,7 +66,10 @@ jobs:
     # arbitraire en root. Elle est conservée telle quelle : la lever est une
     # décision d'ouverture publique (#286), pas un effet de bord d'un
     # changement de runner.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      !cancelled()
+      && needs.scope.outputs.suite != 'false'
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     # La suite backend tourne ~20 min sur la machine de développement ; un
     # runner GitHub est plus lent, d'où la marge. Au-delà, c'est pendu.
@@ -291,8 +247,12 @@ jobs:
   # ne demande aucun entretien — une ligne ajoutée tombe d'un côté ou de
   # l'autre —, et la réunion des deux moitiés est le fichier entier.
   test-conteneur:
+    needs: scope
     # Même garde de fork que le job `test` ci-dessus.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      !cancelled()
+      && needs.scope.outputs.suite != 'false'
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -377,48 +337,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Le filtre `paths` du workflow réinclut des documents que relit un test
-  # backend (le contrat OpenAPI, les diagrammes, AGENTS.md…) ; aucun ne change
-  # ce qu'un navigateur voit. L'E2E garde donc le filtre de l'ancien
-  # `e2e.yml` — rien que `docs/` et du Markdown, pas de pile —, évalué comme
-  # GitHub évalue `paths` : sur toute la PR, ou sur la poussée.
-  # Une base introuvable (première poussée d'une référence) joue la suite.
-  e2e-scope:
-    # Même garde de fork que le job `test` ci-dessus.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.scope.outputs.run }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Decide whether anything a browser sees has changed
-        id: scope
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          case "$EVENT" in
-            pull_request) range="origin/$BASE_REF...HEAD" ;;
-            push) range="$BEFORE..HEAD" ;;
-            *) echo "run=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
-          esac
-          if ! changed="$(git diff --name-only "$range" 2>/dev/null)" || [ -z "$changed" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if printf '%s\n' "$changed" | grep -qvE '^docs/|\.md$'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Documentation seule : pas de pile E2E."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-
   # Playwright, à chaque poussée et sur chaque pull request.
   #
   # Ces tests demandent la pile complète (application + PostgreSQL + serveur
@@ -445,7 +363,7 @@ jobs:
   # laisse l'E2E de côté. Les checks s'appellent « e2e (1) / e2e » et
   # « e2e (2) / e2e », un par moitié.
   e2e:
-    needs: [e2e-scope, test]
+    needs: [scope, test]
     # `!cancelled()` et non le succès de `test` : une étape après le packaging
     # (le contrat OpenAPI) peut échouer sans que l'application manque. La
     # garde de fork suit d'elle-même — les jobs dont celui-ci dépend la
@@ -456,7 +374,7 @@ jobs:
     # celle-ci.
     if: >-
       !cancelled()
-      && needs.e2e-scope.outputs.run == 'true'
+      && needs.scope.outputs.e2e != 'false'
       && needs.test.outputs.packaged == 'true'
     # Deux moitiés de la suite, chacune sur sa pile (`--shard`, par fichier :
     # `fullyParallel` est faux). Chaque spec repart de la base de référence
@@ -479,8 +397,12 @@ jobs:
       app-artifact: quarkus-app
 
   frontend:
+    needs: scope
     # Même garde de fork que le job `test` ci-dessus.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      !cancelled()
+      && needs.scope.outputs.suite != 'false'
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     # Sans plafond, un job pendu garde un runner jusqu'à la limite de six
     # heures de GitHub.
@@ -757,9 +679,9 @@ jobs:
   # a suite failed: the findings stay worth reading, and the coverage of the
   # run is partial rather than absent.
   sonar:
-    needs: [test, test-conteneur, frontend]
+    needs: [scope, test, test-conteneur, frontend]
     # Même garde de fork que le job `test` : une PR externe n'a pas le jeton.
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && needs.scope.outputs.suite != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
