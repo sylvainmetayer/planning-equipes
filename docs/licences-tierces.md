@@ -81,21 +81,21 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `io.micrometer:micrometer-core` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-observation` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-registry-prometheus-simpleclient` | 1.17.1 | Apache-2.0 |
-| `io.netty:netty-buffer` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec-dns` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec-haproxy` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec-http` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec-http2` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-codec-socks` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-common` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-handler` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-handler-proxy` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-resolver` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-resolver-dns` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-tcnative-classes` | 2.0.84.Final | Apache-2.0 |
-| `io.netty:netty-transport` | 4.1.139.Final | Apache-2.0 |
-| `io.netty:netty-transport-native-unix-common` | 4.1.139.Final | Apache-2.0 |
+| `io.netty:netty-buffer` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec-dns` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec-haproxy` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec-http` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec-http2` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-codec-socks` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-common` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-handler` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-handler-proxy` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-resolver` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-resolver-dns` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-tcnative-classes` | 2.0.85.Final | Apache-2.0 |
+| `io.netty:netty-transport` | 4.1.140.Final | Apache-2.0 |
+| `io.netty:netty-transport-native-unix-common` | 4.1.140.Final | Apache-2.0 |
 | `io.opentelemetry.instrumentation:opentelemetry-instrumentation-api` | 2.28.1 | Apache-2.0 |
 | `io.opentelemetry.semconv:opentelemetry-semconv` | 1.41.1 | Apache-2.0 |
 | `io.opentelemetry:opentelemetry-api` | 1.62.0 | Apache-2.0 |
@@ -111,70 +111,70 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `io.quarkiverse.mcp:quarkus-mcp-server-http` | 2.1.0 | Apache-2.0 |
 | `io.quarkiverse.mcp:quarkus-mcp-server-sse-client` | 2.1.0 | Apache-2.0 |
 | `io.quarkiverse.quinoa:quarkus-quinoa` | 2.9.3 | Apache-2.0 |
-| `io.quarkus.arc:arc` | 3.40.1.2 | Apache-2.0 |
+| `io.quarkus.arc:arc` | 3.40.2.1 | Apache-2.0 |
 | `io.quarkus.gizmo:gizmo2` | 2.1.1 | Apache-2.0 |
-| `io.quarkus.qute:qute-core` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus.resteasy.reactive:resteasy-reactive` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus.resteasy.reactive:resteasy-reactive-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus.resteasy.reactive:resteasy-reactive-common-types` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus.resteasy.reactive:resteasy-reactive-jackson` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus.resteasy.reactive:resteasy-reactive-vertx` | 3.40.1.2 | Apache-2.0 |
+| `io.quarkus.qute:qute-core` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus.resteasy.reactive:resteasy-reactive` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus.resteasy.reactive:resteasy-reactive-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus.resteasy.reactive:resteasy-reactive-common-types` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus.resteasy.reactive:resteasy-reactive-jackson` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus.resteasy.reactive:resteasy-reactive-vertx` | 3.40.2.1 | Apache-2.0 |
 | `io.quarkus.security:quarkus-security` | 2.3.2 | Apache-2.0 |
-| `io.quarkus.vertx.utils:quarkus-vertx-utils` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-agroal` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-arc` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-bootstrap-runner` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-classloader-commons` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-core` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-credentials` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-datasource` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-datasource-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-development-mode-spi` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-devservices` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-elytron-security` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-elytron-security-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-elytron-security-properties-file` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-flyway` | 3.40.1.2 | Apache-2.0 |
+| `io.quarkus.vertx.utils:quarkus-vertx-utils` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-agroal` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-arc` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-bootstrap-runner` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-classloader-commons` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-core` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-credentials` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-datasource` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-datasource-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-development-mode-spi` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-devservices` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-elytron-security` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-elytron-security-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-elytron-security-properties-file` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-flyway` | 3.40.2.1 | Apache-2.0 |
 | `io.quarkus:quarkus-fs-util` | 1.4.2 | Apache-2.0 |
-| `io.quarkus:quarkus-ide-launcher` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-jackson` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-jdbc-postgresql` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-jsonp` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-mailer` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-micrometer` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-micrometer-registry-prometheus` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-mutiny` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-narayana-jta` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-netty` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-oidc` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-oidc-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-proxy-registry` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-qute` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-rest` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-rest-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-rest-jackson` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-rest-jackson-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-scheduler` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-scheduler-api` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-scheduler-common` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-scheduler-kotlin` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-scheduler-spi` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-security` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-security-runtime-spi` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-smallrye-context-propagation` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-smallrye-health` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-smallrye-jwt-build` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-smallrye-openapi` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-swagger-ui` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-tls-registry` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-tls-registry-spi` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-transaction-annotations` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-value-registry` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-vertx` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-vertx-http` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-vertx-latebound-mdc-provider` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-virtual-threads` | 3.40.1.2 | Apache-2.0 |
-| `io.quarkus:quarkus-websockets-next-spi` | 3.40.1.2 | Apache-2.0 |
+| `io.quarkus:quarkus-ide-launcher` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-jackson` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-jdbc-postgresql` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-jsonp` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-mailer` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-micrometer` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-micrometer-registry-prometheus` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-mutiny` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-narayana-jta` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-netty` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-oidc` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-oidc-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-proxy-registry` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-qute` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-rest` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-rest-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-rest-jackson` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-rest-jackson-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-scheduler` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-scheduler-api` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-scheduler-common` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-scheduler-kotlin` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-scheduler-spi` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-security` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-security-runtime-spi` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-smallrye-context-propagation` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-smallrye-health` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-smallrye-jwt-build` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-smallrye-openapi` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-swagger-ui` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-tls-registry` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-tls-registry-spi` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-transaction-annotations` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-value-registry` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-vertx` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-vertx-http` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-vertx-latebound-mdc-provider` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-virtual-threads` | 3.40.2.1 | Apache-2.0 |
+| `io.quarkus:quarkus-websockets-next-spi` | 3.40.2.1 | Apache-2.0 |
 | `io.sentry:sentry` | 8.64.0 | MIT |
 | `io.smallrye.certs:smallrye-private-key-pem-parser` | 0.9.4 | Apache-2.0 |
 | `io.smallrye.classfile:jdk-classfile-backport` | 26 | GPL-2.0-with-classpath-exception |
@@ -213,7 +213,7 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `io.smallrye:smallrye-context-propagation-api` | 2.3.0 | Apache-2.0 |
 | `io.smallrye:smallrye-context-propagation-jta` | 2.3.0 | Apache-2.0 |
 | `io.smallrye:smallrye-context-propagation-storage` | 2.3.0 | Apache-2.0 |
-| `io.smallrye:smallrye-fault-tolerance-vertx` | 6.11.4 | Apache-2.0 |
+| `io.smallrye:smallrye-fault-tolerance-vertx` | 6.11.5 | Apache-2.0 |
 | `io.smallrye:smallrye-health` | 4.3.0 | Apache-2.0 |
 | `io.smallrye:smallrye-health-api` | 4.3.0 | Apache-2.0 |
 | `io.smallrye:smallrye-health-provided-checks` | 4.3.0 | Apache-2.0 |
@@ -222,15 +222,15 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `io.smallrye:smallrye-jwt-common` | 4.6.4 | Apache-2.0 |
 | `io.smallrye:smallrye-open-api-core` | 4.3.5 | Apache-2.0 |
 | `io.smallrye:smallrye-open-api-model` | 4.3.5 | Apache-2.0 |
-| `io.vertx:vertx-auth-common` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-bridge-common` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-codegen` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-core` | 4.5.35 | Apache-2.0 ou EPL-2.0 |
-| `io.vertx:vertx-mail-client` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-uri-template` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-web` | 4.5.35 | Apache-2.0 ou EPL-2.0 |
-| `io.vertx:vertx-web-client` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
-| `io.vertx:vertx-web-common` | 4.5.35 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-auth-common` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-bridge-common` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-codegen` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-core` | 4.5.36 | Apache-2.0 ou EPL-2.0 |
+| `io.vertx:vertx-mail-client` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-uri-template` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-web` | 4.5.36 | Apache-2.0 ou EPL-2.0 |
+| `io.vertx:vertx-web-client` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
+| `io.vertx:vertx-web-common` | 4.5.36 | Apache-2.0 ou EPL-1.0 |
 | `jakarta.activation:jakarta.activation-api` | 2.1.4 | EDL-1.0 |
 | `jakarta.annotation:jakarta.annotation-api` | 3.0.0 | EPL-2.0 ou GPL-2.0-with-classpath-exception |
 | `jakarta.authentication:jakarta.authentication-api` | 3.1.0 | EPL-2.0 ou GPL-2.0-with-classpath-exception |
@@ -251,7 +251,7 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `org.apache.pdfbox:pdfbox` | 3.0.8 | Apache-2.0 |
 | `org.apache.pdfbox:pdfbox-io` | 3.0.8 | Apache-2.0 |
 | `org.apache.pdfbox:xmpbox` | 3.0.8 | Apache-2.0 |
-| `org.bitbucket.b_c:jose4j` | 0.9.6 | Apache-2.0 |
+| `org.bitbucket.b_c:jose4j` | 0.9.7 | Apache-2.0 |
 | `org.crac:crac` | 1.5.0 | BSD-2-Clause |
 | `org.eclipse.angus:angus-activation` | 2.0.3 | EDL-1.0 |
 | `org.eclipse.microprofile.config:microprofile-config-api` | 3.1.1 | Apache-2.0 |
@@ -279,25 +279,25 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `org.jspecify:jspecify` | 1.0.0 | Apache-2.0 |
 | `org.latencyutils:LatencyUtils` | 2.0.3 | CC0-1.0 |
 | `org.mcpjava:mcp-server-api` | 1.0.0 | Apache-2.0 |
-| `org.postgresql:postgresql` | 42.7.13 | BSD-2-Clause |
+| `org.postgresql:postgresql` | 42.7.14 | BSD-2-Clause |
 | `org.reactivestreams:reactive-streams` | 1.0.4 | MIT-0 |
 | `org.slf4j:slf4j-api` | 2.0.18 | MIT |
 | `org.wildfly.common:wildfly-common` | 2.0.1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-asn1` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-auth` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-auth-server` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-base` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-credential` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-encryption` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-keystore` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-password-impl` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-permission` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-provider-util` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-realm` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-util` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-x500` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-x500-cert` | 2.9.2.SP1 | Apache-2.0 |
-| `org.wildfly.security:wildfly-elytron-x500-cert-util` | 2.9.2.SP1 | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-asn1` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-auth` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-auth-server` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-base` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-credential` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-encryption` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-keystore` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-password-impl` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-permission` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-provider-util` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-realm` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-util` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-x500` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-x500-cert` | 2.9.4.Final | Apache-2.0 |
+| `org.wildfly.security:wildfly-elytron-x500-cert-util` | 2.9.4.Final | Apache-2.0 |
 | `org.yaml:snakeyaml` | 2.7 | Apache-2.0 |
 
 ## Paquets npm
