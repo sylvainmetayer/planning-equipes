@@ -686,15 +686,15 @@ export class EspacePlanningPage {
    * phone, and today was off its right edge. `scrollLeft`, not
    * `scrollIntoView`, which would also scroll the page.
    */
-  private readonly montrerJour = afterRenderEffect(() => {
+  private readonly revealDay = afterRenderEffect(() => {
     const bande = this.bande()?.nativeElement;
     if (!bande || !this.jourAffiche()) {
       return;
     }
-    const puce = bande.querySelector<HTMLElement>('.espace-bande-jour-actif');
-    if (puce) {
-      const ecart = puce.getBoundingClientRect().left - bande.getBoundingClientRect().left;
-      bande.scrollLeft += ecart - (bande.clientWidth - puce.offsetWidth) / 2;
+    const chip = bande.querySelector<HTMLElement>('.espace-bande-jour-actif');
+    if (chip) {
+      const offset = chip.getBoundingClientRect().left - bande.getBoundingClientRect().left;
+      bande.scrollLeft += offset - (bande.clientWidth - chip.offsetWidth) / 2;
     }
   });
 
