@@ -64,7 +64,7 @@ jobs:
     # `ToolchainPinsStructuralTest` le vérifie, et Renovate lit cette balise
     # comme le paquet npm lui-même, pour les monter dans la même PR.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       # Chromium plante sur le /dev/shm par défaut d'un conteneur (64 Mo).
       options: --ipc=host
 
