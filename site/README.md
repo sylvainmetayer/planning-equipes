@@ -282,3 +282,4 @@ il faudrait une Function, le sélecteur et `hreflang` suffisent) ; l'en-tête
 sous-titres, elles sont muettes et transcrites (règle 122) ;
 `www.planning.sylvain.dev` n'existe pas, personne ne préfixe un sous-domaine
 (règle 218).
+
