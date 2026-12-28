@@ -1,11 +1,14 @@
 import { DatePipe } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   signal,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -674,6 +677,25 @@ export class EspacePlanningPage {
       jours.find((jour) => jour.date === this.defaultDay()) ??
       null
     );
+  });
+
+  private readonly bande = viewChild<ElementRef<HTMLElement>>('bande');
+
+  /**
+   * Keeps the day on screen in sight in the strip: two weeks do not fit a
+   * phone, and today was off its right edge. `scrollLeft`, not
+   * `scrollIntoView`, which would also scroll the page.
+   */
+  private readonly revealDay = afterRenderEffect(() => {
+    const bande = this.bande()?.nativeElement;
+    if (!bande || !this.jourAffiche()) {
+      return;
+    }
+    const chip = bande.querySelector<HTMLElement>('.espace-bande-jour-actif');
+    if (chip) {
+      const offset = chip.getBoundingClientRect().left - bande.getBoundingClientRect().left;
+      bande.scrollLeft += offset - (bande.clientWidth - chip.offsetWidth) / 2;
+    }
   });
 
   protected choisirJour(date: string): void {
