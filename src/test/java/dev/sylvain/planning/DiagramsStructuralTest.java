@@ -149,31 +149,27 @@ class DiagramsStructuralTest {
     }
 
     /**
-     * The Tests workflow skips a push that only touches {@code docs/}, except
-     * the paths it lists. A document that shows a diagram and is not listed
-     * could drop its image, or misspell it, and merge green: the check above
+     * The Tests workflow skips a change that only touches the documentation,
+     * except the paths {@code tests-scope.sh} lists. A document that shows a
+     * diagram and is not listed could drop its image, or misspell it, and merge green: the check above
      * would never have run.
      */
     @Test
     void everyDocumentShowingADiagramTriggersTheTests() throws IOException {
-        String workflow = read(Path.of(".github/workflows/tests.yml"));
-        // One path list per trigger (push, pull_request): a document must be in each.
-        int triggers = occurrences(workflow, "- 'docs/diagrammes/**'");
-        assertThat(triggers)
-                .as("path lists of tests.yml naming docs/diagrammes/**")
-                .isPositive();
+        String scope = read(Path.of(".github/scripts/tests-scope.sh"));
+        assertThat(scope).as("the diagrams themselves").contains("  'docs/diagrammes/*'\n");
         Set<String> unlisted = new TreeSet<>();
         try (Stream<Path> files = Files.walk(DOCS)) {
             for (Path md : files.filter(f -> f.toString().endsWith(".md")).toList()) {
                 String path = md.toString().replace('\\', '/');
                 if (SHOWN_DIAGRAM.matcher(withoutFencedCode(read(md))).find()
-                        && occurrences(workflow, "- '" + path + "'") != triggers) {
+                        && !scope.contains("  '" + path + "'\n")) {
                     unlisted.add(path);
                 }
             }
         }
         assertThat(unlisted)
-                .as("documents showing a diagram that the paths of .github/workflows/tests.yml leave out")
+                .as("documents showing a diagram that .github/scripts/tests-scope.sh leaves out")
                 .isEmpty();
     }
 
@@ -770,14 +766,6 @@ class DiagramsStructuralTest {
             }
         }
         return types;
-    }
-
-    private static int occurrences(String text, String fragment) {
-        int count = 0;
-        for (int i = text.indexOf(fragment); i >= 0; i = text.indexOf(fragment, i + 1)) {
-            count++;
-        }
-        return count;
     }
 
     private static String name(Path file) {
