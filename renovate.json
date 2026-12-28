@@ -106,6 +106,11 @@
       "minimumReleaseAge": "7 days"
     },
     {
+      "description": "Maven Central rate-limits the hosted Renovate (HTTP 429), and one failed lookup leaves every update errored, npm and actions included: Google's public mirror of Central serves the same artifacts",
+      "matchDatasources": ["maven"],
+      "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
+    },
+    {
       "description": "Maven depName is groupId:artifactId, and the default topic « dependency {{depName}} » pushed the subject past the 71 characters check-commits.sh allows (« io.quarkiverse.mcp:quarkus-mcp-server-http » made 77, « ai.timefold.solver:timefold-solver-core » 78): the artifactId alone names the dependency, and the noun is dropped for the same reason",
       "matchManagers": ["maven"],
       "commitMessageTopic": "{{{replace '^.*:' '' depName}}}"
