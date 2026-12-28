@@ -1,7 +1,7 @@
 name: Tests
 
-# Une poussée qui ne touche que la documentation ou la vitrine (site/, qui a
-# son propre workflow, site.yml) ne joue pas la suite : le job `scope` le
+# Une poussée qui ne touche que la vitrine (site/ hors de ses pages, qui a son
+# propre workflow, site.yml) ne joue pas la suite : le job `scope` le
 # décide, et les autres sont sautés. Pas de filtre `paths` ici : `test` et
 # `frontend` sont requis sur main, et un workflow filtré ne rapporte jamais
 # leur résultat — la PR attendrait pour toujours —, alors qu'un job sauté
@@ -16,8 +16,10 @@ on:
 permissions:
   contents: read
 
+# Sur main, un groupe par commit : GitHub ne garde qu'une exécution en attente
+# par groupe, et une poussée de documentation y remplacerait celle du code.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

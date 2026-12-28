@@ -40,6 +40,10 @@ reread=(
   'site/src/docs/installer/publier-une-version.md'
   'site/src/docs/installer/envois-automatiques.md'
   'site/src/docs/installer/variables-environnement.md'
+  # DocumentationStructuralTest walks these trees whole (links, English twins).
+  'docs/*'
+  'site/src/docs/*'
+  'site/src/docs-en/*'
 )
 
 case "${EVENT:-}" in
