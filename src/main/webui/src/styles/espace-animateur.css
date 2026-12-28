@@ -191,8 +191,20 @@ app-espace-animateur-shell {
 /* Under 30 rem the label alone: four labels and four icons do not fit side by
    side, and the label is what a screen reader announces. */
 @media (max-width: 30rem) {
-  .espace-nav .mat-icon {
+  /* The `a` outranks Material's own `display` on a button icon. */
+  .espace-nav a .mat-icon {
     display: none;
+  }
+
+  /* Tight enough for the four labels to hold on a 320 px phone. */
+  .espace-nav {
+    gap: 0;
+  }
+
+  .espace-nav a {
+    min-width: 0;
+    --mat-button-text-horizontal-padding: 0.5rem;
+    --mat-button-text-with-icon-horizontal-padding: 0.5rem;
   }
 }
 

@@ -95,7 +95,7 @@
   background: none;
   color: var(--mat-sys-primary);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -103,7 +103,7 @@
 /* What each way of taking the planning gives, under its name in the menu. */
 .espace-emporter-detail {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--mat-sys-on-surface-variant);
 }
 
@@ -117,7 +117,8 @@
 }
 
 .espace-onglets .mat-button-toggle {
-  flex: 1 1 0;
+  /* Shares by content: equal thirds cut « Coéquipiers » on a 360 px phone. */
+  flex: 1 1 auto;
   /* Without this, `min-width: auto` floors each toggle at its content width,
      and three unbreakable labels hold the group at 340 px: it then stuck out
      of any phone 360 px or narrower, and the whole page scrolled sideways —
@@ -179,13 +180,13 @@
 }
 
 .espace-bande-date {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-transform: capitalize;
 }
 
 .espace-bande-heures {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   color: var(--mat-sys-on-surface-variant);
 }
 
@@ -273,7 +274,7 @@
 .espace-poste-badge {
   padding: 0.1rem 0.5rem;
   border-radius: 1rem;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface-variant);
@@ -330,7 +331,7 @@
 }
 
 .espace-stats dt {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   text-transform: uppercase;
   color: var(--mat-sys-on-surface-variant);
 }

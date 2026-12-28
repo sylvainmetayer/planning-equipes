@@ -181,6 +181,21 @@ describe('EspacePlanningPage — les trois onglets', () => {
     expect(bande()[3].querySelector('.visually-hidden')?.textContent?.trim()).toMatch(/repos$/);
   });
 
+  /** jsdom has no layout: the two rectangles stand for a chip off the right edge. */
+  it('fait défiler la bande jusqu’au jour affiché', async () => {
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { left: this.classList.contains('espace-bande-jour-actif') ? 500 : 0 } as DOMRect;
+      });
+    try {
+      await rendre(troisJours);
+      expect(racine().querySelector('.espace-bande')!.scrollLeft).toBe(500);
+    } finally {
+      rect.mockRestore();
+    }
+  });
+
   it('marque les jours sous consigne, dans la bande comme dans la frise', async () => {
     await rendre(
       view({
