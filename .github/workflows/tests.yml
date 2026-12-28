@@ -242,10 +242,10 @@ jobs:
           retention-days: 7
 
   # Les classes qui démarrent l'application (src/test/container-tests.txt),
-  # écartées du job `test` par -Punit, en deux moitiés jouées en parallèle :
-  # une ligne sur deux du fichier chacune, dans l'ordre du fichier. Le partage
-  # ne demande aucun entretien — une ligne ajoutée tombe d'un côté ou de
-  # l'autre —, et la réunion des deux moitiés est le fichier entier.
+  # écartées du job `test` par -Punit, en trois parts jouées en parallèle :
+  # une ligne sur trois du fichier chacune, dans l'ordre du fichier. Le partage
+  # ne demande aucun entretien — une ligne ajoutée tombe dans l'une des
+  # trois —, et la réunion des trois parts est le fichier entier.
   test-conteneur:
     needs: scope
     # Même garde de fork que le job `test` ci-dessus.
@@ -256,11 +256,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
-      # Une moitié rouge n'interrompt pas l'autre : on veut toute la liste des
+      # Une part rouge n'interrompt pas les autres : on veut toute la liste des
       # tests cassés, pas la première.
       fail-fast: false
       matrix:
-        shard: [0, 1]
+        shard: [0, 1, 2]
 
     steps:
       - name: Checkout repository
@@ -287,17 +287,17 @@ jobs:
           key: maven-coverage-${{ runner.os }}-${{ hashFiles('pom.xml') }}
           restore-keys: maven-coverage-${{ runner.os }}-
 
-      - name: Pick this half of the container test classes
+      - name: Pick this third of the container test classes
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           grep -v '^#' src/test/container-tests.txt | grep . \
-            | awk -v k="$SHARD" 'NR % 2 == k' > "$RUNNER_TEMP/shard.txt"
-          echo "$(wc -l < "$RUNNER_TEMP/shard.txt") classes dans cette moitié."
+            | awk -v k="$SHARD" 'NR % 3 == k' > "$RUNNER_TEMP/shard.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/shard.txt") classes dans cette part."
           test -s "$RUNNER_TEMP/shard.txt"
 
       # Same JaCoCo setup as the `test` job; the report lands in
-      # target/site/jacoco and the `sonar` job reads all three.
+      # target/site/jacoco and the `sonar` job reads all four.
       - name: Run tests
         run: ./mvnw -B --no-transfer-progress test -Pcoverage -Dsurefire.includesFile="$RUNNER_TEMP/shard.txt"
 
@@ -717,8 +717,8 @@ jobs:
           name: sonar-backend
           path: target
 
-      - name: Download the coverage of the two container test halves
-        # A half that failed early may have left nothing: analyse without.
+      - name: Download the coverage of the three container test parts
+        # A part that failed early may have left nothing: analyse without.
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

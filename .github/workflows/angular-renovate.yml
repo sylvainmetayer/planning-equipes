@@ -270,7 +270,7 @@ jobs:
 
           # Tests porte l'E2E ordinaire (son job `e2e`) : relancer aussi
           # e2e.yml la jouerait deux fois.
-          for wf in tests.yml securite.yml image-pr.yml; do
+          for wf in tests.yml securite.yml image-pr.yml verify-lockfile.yml; do
             gh workflow run "$wf" --ref "$BRANCH"
           done
           # Les workflows lourds ne tournent que sous le label qui les gouverne
