@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +55,9 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Tagged {@code scenario-lent}: run with {@code ./mvnw test -Pscenario-tests
  * -Dtest=StaffingBoundEquivalenceTest}, in the background, on a machine that
- * can spare its cores for an hour. {@code -Dequivalence.rungs=1,2,3} narrows it.</p>
+ * can spare its cores for an hour. {@code -Dequivalence.rungs=1,2,3} narrows it;
+ * {@code -Dequivalence.part=0/4} plays every fourth rung from the first, which is how
+ * the CI spreads the ladder over several machines without naming a rung.</p>
  */
 @Tag("scenario-lent")
 class StaffingBoundEquivalenceTest {
@@ -101,10 +104,18 @@ class StaffingBoundEquivalenceTest {
     @Test
     void theBoundIsWhatAMadeUpTeamNeedsOnTheWholeLadder() throws IOException {
         String only = System.getProperty("equivalence.rungs");
-        List<String> rungs = ScenariosLivres.noms("gamme-").stream()
+        List<String> ladder = ScenariosLivres.noms("gamme-").stream()
                 .filter(nom -> !nom.contains("infaisable"))
                 .filter(nom -> only == null
                         || List.of(only.split(",")).contains(String.valueOf(Integer.parseInt(nom.substring(6, 8)))))
+                .toList();
+        String[] part = System.getProperty("equivalence.part", "0/1").split("/");
+        int index = Integer.parseInt(part[0]);
+        int parts = Integer.parseInt(part[1]);
+        assertThat(index).isBetween(0, parts - 1);
+        List<String> rungs = IntStream.range(0, ladder.size())
+                .filter(rank -> rank % parts == index)
+                .mapToObj(ladder::get)
                 .toList();
         assertThat(rungs).isNotEmpty();
 
