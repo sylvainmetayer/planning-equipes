@@ -23,25 +23,25 @@ class SolvePipelineDatabaseWaitTest {
     }
 
     @Test
-    void goes_on_as_soon_as_the_database_answers() {
+    void goesOnAsSoonAsTheDatabaseAnswers() {
         SolvePipeline.awaitDatabase(downFor(3), () -> false, Duration.ofMinutes(1), PAUSE);
         assertEquals(4, probes.get());
     }
 
     @Test
-    void stops_waiting_at_the_limit() {
+    void stopsWaitingAtTheLimit() {
         SolvePipeline.awaitDatabase(downFor(Integer.MAX_VALUE), () -> false, Duration.ofMillis(50), PAUSE);
         assertTrue(probes.get() >= 1);
     }
 
     @Test
-    void stops_waiting_when_the_server_goes_down() {
+    void stopsWaitingWhenTheServerGoesDown() {
         SolvePipeline.awaitDatabase(downFor(Integer.MAX_VALUE), () -> probes.get() >= 2, Duration.ofMinutes(1), PAUSE);
         assertEquals(2, probes.get());
     }
 
     @Test
-    void an_interrupted_wait_leaves_the_thread_interrupted() {
+    void anInterruptedWaitLeavesTheThreadInterrupted() {
         SolvePipeline.awaitDatabase(
                 () -> {
                     probes.incrementAndGet();

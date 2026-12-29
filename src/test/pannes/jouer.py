@@ -189,7 +189,8 @@ def mail_server_down(client: Client) -> None:
     failed = [p["animateurId"] for p in state["personnes"] if (p["envoi"] or {}).get("statut") == "ECHEC"]
     check("chaque personne manquée est dite en échec", len(failed) == len(expected), f"{len(failed)}/{len(expected)}")
     for person in failed:
-        client.ok("POST", f"/api/planning/envoi/animateur/{person}", b"")
+        # A server just back may take a few seconds to be found again: one presses the button once more.
+        wait("renvoi", lambda: client.call("POST", f"/api/planning/envoi/animateur/{person}", b"")[0] == 200, 90)
     total = mails() - before
     check("une fois le mail revenu, le renvoi atteint chacun", set(total) >= expected,
           f"{len(expected - set(total))} personnes sur {len(expected)} sans leur planning")
