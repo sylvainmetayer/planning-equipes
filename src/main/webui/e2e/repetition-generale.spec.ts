@@ -172,6 +172,9 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
         `${a.creneau?.date} ${start(a)}`.localeCompare(`${b.creneau?.date} ${start(b)}`),
       );
       theirs.forEach((seat, index) => {
+        if (someone.joursIndisponibles.includes(seat.creneau?.date as string)) {
+          wrong.push(`${someone.id} assis un jour d'absence, le ${seat.creneau?.date}`);
+        }
         const next = theirs[index + 1];
         if (next && next.creneau?.date === seat.creneau?.date && start(next) < end(seat)) {
           wrong.push(`${someone.id} à deux endroits le ${seat.creneau?.date} à ${start(next)}`);
@@ -291,7 +294,7 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
       who.post(`/api/disponibilites/${id}/application`, { data: {} });
     const both = await Promise.all([apply(admin, first.id), apply(second, first.id)]);
     await noCrash(...both);
-    expect(both.some((answer) => answer.ok())).toBe(true);
+    expect(both.filter((answer) => answer.ok())).toHaveLength(1);
     for (const declaration of others) {
       const applied = await apply(admin, declaration.id);
       expect(applied.ok(), await applied.text()).toBe(true);
@@ -487,7 +490,7 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
       ).toBe(candidate);
     }
 
-    // Every seat the absence freed finds somebody, one at a time.
+    // The seats the absence freed find somebody, one at a time, where anybody is free.
     const freed = held(today, absent).map((s) => s.id);
     for (const id of freed) {
       if ((await plan()).find((s) => s.id === id)?.animateur) {
@@ -499,7 +502,12 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
         expect(placed.ok(), await placed.text()).toBe(true);
       }
     }
-    await planStandsUp(await plan());
+    const repaired = await plan();
+    expect(
+      repaired.some((s) => freed.includes(s.id) && s.animateur),
+      'au moins un siège libéré repris',
+    ).toBe(true);
+    await planStandsUp(repaired);
     await publish();
   });
 

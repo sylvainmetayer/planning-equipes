@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - 'src/main/webui/e2e/repetition-generale.spec.ts'
+      - 'src/main/resources/scenarios/vitrine-fete-du-jeu-de-pierrefeuille.yaml'
       - '.github/workflows/repetition.yml'
   schedule:
     # Le lundi à 4 h UTC, après la nuit des specs @lourd.
