@@ -73,9 +73,3 @@ export function dayNavigation<J, K extends string | number>(
   };
   return { selected, current, isFirst, isLast, queryParam, select, step };
 }
-
-/** A `jour` query param naming a day by its number; anything else is no request at all. */
-export function dayNumberParam(value: string | null): number | null {
-  const jour = Number(value);
-  return Number.isFinite(jour) && jour > 0 ? jour : null;
-}

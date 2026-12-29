@@ -3,7 +3,6 @@
 // sort and filter. No Angular beyond `$localize`, so every rule here is tested
 // without rendering.
 
-import { correspondAuFiltre } from '../../core/text-filter';
 import { ColonneSolveur, LigneEquite, RapportEquite, SyntheseColonne } from '../../core/models';
 import { SortState } from '../../core/view-query-params';
 
@@ -115,14 +114,6 @@ export function sortRows(lignes: LigneEquite[], sort: SortState): LigneEquite[] 
   }
   const factor = direction === 'asc' ? 1 : -1;
   return [...lignes].sort((a, b) => factor * compareByColumn(a, b, active));
-}
-
-/** Rows matching the quick filter on the name or the id, accent- and case-insensitive. */
-export function filterRows(lignes: LigneEquite[], recherche: string): LigneEquite[] {
-  if (!recherche.trim()) {
-    return lignes;
-  }
-  return lignes.filter((ligne) => correspondAuFiltre(recherche, [ligne.nom, ligne.animateurId]));
 }
 
 function compareByColumn(a: LigneEquite, b: LigneEquite, colonne: string): number {

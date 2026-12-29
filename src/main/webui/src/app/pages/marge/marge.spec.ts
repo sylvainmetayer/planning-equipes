@@ -6,14 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CelluleMarge, JourMarge, RapportMarge } from '../../core/models';
-import {
-  buildSynthese,
-  buildTable,
-  lienCellule,
-  libelleTranche,
-  niveauMarge,
-  signe,
-} from './marge';
+import { buildTable, lienCellule, libelleTranche, niveauMarge, signe } from './marge';
 
 function cellule(overrides: Partial<CelluleMarge> = {}): CelluleMarge {
   return {
@@ -221,30 +214,6 @@ describe('buildTable', () => {
 
     expect(table.lignes[0].cellules).toHaveLength(1);
     expect(table.lignes[0].cellules[0]).toMatchObject({ label: '-2', creneauId: 9 });
-  });
-});
-
-describe('buildSynthese', () => {
-  it('gives one line per day, naming the timeslot the server picked as the worst', () => {
-    const pire = cellule({ debut: '20:00:00', fin: '23:00:00', creneauId: 2, marge: -2 });
-    const lignes = buildSynthese(
-      rapport({
-        jours: [{ date: '2026-07-10', jour: 1, cellules: [cellule(), pire], pireCellule: pire }],
-      }),
-    );
-
-    expect(lignes).toHaveLength(1);
-    expect(lignes[0]).toMatchObject({
-      jourLabel: 'J1 · 2026-07-10',
-      trancheLabel: '20:00-23:00',
-      marge: -2,
-      niveau: 'deficit',
-      creneauId: 2,
-    });
-  });
-
-  it('skips a day the server left without a worst cell rather than inventing one', () => {
-    expect(buildSynthese(rapport({ jours: [jour('2026-07-10', 1, [])] }))).toEqual([]);
   });
 });
 

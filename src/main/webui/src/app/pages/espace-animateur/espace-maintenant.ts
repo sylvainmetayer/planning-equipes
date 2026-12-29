@@ -46,12 +46,6 @@ export interface RepereMaintenant {
   remainingPauses: PauseAnimateurView[];
   /** Today, as an ISO date — what the page anchors the reading on. */
   aujourdhui: string;
-  /**
-   * The earliest day the page must leave unfolded: today, except while a shift
-   * started yesterday is still running past midnight — folding away the day of
-   * the shift somebody is working is the defect this exists to avoid.
-   */
-  jourPlancher: string;
 }
 
 /**
@@ -185,11 +179,6 @@ export function duringTheEvent(jours: JourPlanning[], aujourdhui: string): boole
   return aujourdhui >= dates[0] && aujourdhui <= (dates.at(-1) ?? dates[0]);
 }
 
-/** True for a day already over — strictly before today, never « ends in an hour ». */
-export function isPasse(jour: JourPlanning, aujourdhui: string): boolean {
-  return !!jour.date && jour.date < aujourdhui;
-}
-
 /**
  * Where one seat stands against now: being held, still ahead, or neither
  * (over, or undated).
@@ -229,9 +218,7 @@ function situerPoste(
  *
  * <p>A night shift is read on the day that opens it, and that day is not
  * always the day it is being worked: at 00:30, « 22h–02h » is dated yesterday
- * and still held. Both halves of the answer follow from that — it is the seat
- * in progress, and its day must stay unfolded while it lasts ({@code
- * jourPlancher}). Reading it as a shift that ended twenty hours ago is how a
+ * and still held. Reading it as a shift that ended twenty hours ago is how a
  * night shift disappears from the screen of the person doing it.</p>
  */
 export function repereMaintenant(jours: JourPlanning[], maintenant: Date): RepereMaintenant | null {
@@ -260,13 +247,11 @@ export function repereMaintenant(jours: JourPlanning[], maintenant: Date): Reper
   const remainingPauses = jours
     .filter((jour) => jour.date === hier || jour.date === aujourdhui)
     .flatMap((jour) => jour.pauses.filter((pause) => breakRealEnd(pause, jour) > instant));
-  const dateTenue = held ? (held.date ?? aujourdhui) : aujourdhui;
   return {
     enCours: held,
     prochain,
     reposAujourdhui: !!jourAujourdhui?.repos,
     remainingPauses,
     aujourdhui,
-    jourPlancher: dateTenue < aujourdhui ? dateTenue : aujourdhui,
   };
 }

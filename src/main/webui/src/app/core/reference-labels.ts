@@ -8,7 +8,7 @@
 // blank. Typologies already have theirs in `typologie-colors.ts`
 // (`typologieLabels` / `typologieLabel`), which this file does not duplicate.
 
-import { Animateur, Creneau, Emplacement, Stand } from './models';
+import { Animateur, Creneau, Stand } from './models';
 import { formatHeure } from './time-of-day';
 
 /** Display name by id; built once per list, read many times. */
@@ -44,10 +44,6 @@ function indexBy<T extends { id: string }>(
 
 export function standNames(stands: readonly Stand[]): LabelIndex {
   return indexBy(stands, (stand) => stand.nom);
-}
-
-export function emplacementNames(emplacements: readonly Emplacement[]): LabelIndex {
-  return indexBy(emplacements, (emplacement) => emplacement.nom);
 }
 
 export function animateurNames(animateurs: readonly Animateur[]): LabelIndex {

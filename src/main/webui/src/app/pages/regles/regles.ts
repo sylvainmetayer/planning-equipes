@@ -3,12 +3,7 @@
 // rule reads is edited on the rule's own row. Kept out of the page so it is
 // unit tested without rendering.
 
-import {
-  ConstraintView,
-  NiveauContrainte,
-  ParametresLegaux,
-  ParametresQualite,
-} from '../../core/models';
+import { ConstraintView, NiveauContrainte } from '../../core/models';
 import { segmenterArticles } from '../../core/legifrance';
 
 /**
@@ -375,16 +370,4 @@ function sameValue(a: SettingValue, b: SettingValue): boolean {
     return /^\d{2}:\d{2}:\d{2}$/.test(text) ? text.slice(0, 5) : text;
   };
   return normalise(a) === normalise(b);
-}
-
-/**
- * The record to send: what is stored, with the typed changes over it. The
- * server replaces the whole record on a write, so a save built from the
- * changes alone would reset every field this tab did not touch.
- */
-export function mergeSettings<T extends ParametresLegaux | ParametresQualite>(
-  stored: T,
-  draft: SettingsRecord,
-): T {
-  return { ...stored, ...draft } as T;
 }

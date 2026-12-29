@@ -65,11 +65,6 @@ export function withColonne(
   return suivant;
 }
 
-/** True when no column at all feeds an animateur. */
-export function mappingVideOuNul(mapping: AnimateurCsvMapping | null): boolean {
-  return mapping === null || CHAMPS_IMPORT.every((champ) => mapping[champ] === null);
-}
-
 /**
  * A row can only name somebody through one of these three — an id is never
  * read, the same number naming somebody else in another edition. Without any

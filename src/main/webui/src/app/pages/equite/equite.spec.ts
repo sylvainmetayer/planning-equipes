@@ -10,7 +10,6 @@ import {
   columnConstraint,
   medianGap,
   isWeek,
-  filterRows,
   formatColonne,
   indicateursFiche,
   libelleColonne,
@@ -167,15 +166,6 @@ describe('sortRows', () => {
     const lignes = [ALICE, BRUNO];
     sortRows(lignes, { active: 'heuresTotal', direction: 'asc' });
     expect(lignes).toEqual([ALICE, BRUNO]);
-  });
-});
-
-describe('filterRows', () => {
-  it('matches the name or the id, accent- and case-insensitive, and everything on a blank filter', () => {
-    expect(filterRows([ALICE, BRUNO], '')).toEqual([ALICE, BRUNO]);
-    expect(filterRows([ALICE, BRUNO], 'emile')).toEqual([ALICE]);
-    expect(filterRows([ALICE, BRUNO], 'e2e-b')).toEqual([BRUNO]);
-    expect(filterRows([ALICE, BRUNO], 'personne')).toEqual([]);
   });
 });
 
