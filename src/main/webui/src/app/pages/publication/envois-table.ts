@@ -217,15 +217,15 @@ export class EnvoisTable {
     this.relanceBilan.set('');
     await this.act('*', async () => {
       let envoyes = 0;
-      let deSuite = 0;
+      let inARow = 0;
       for (const ligne of cibles) {
         try {
           await this.planningApi.sendToAnimateur(ligne.animateurId);
           envoyes++;
-          deSuite = 0;
+          inARow = 0;
         } catch (error) {
           // Two in a row: the server is still down, and each try waits for its timeout.
-          if (isEditionInactive(error) || ++deSuite === 2) {
+          if (isEditionInactive(error) || ++inARow === 2) {
             break;
           }
         }
