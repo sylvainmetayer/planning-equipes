@@ -1,0 +1,93 @@
+# Casser exprès : la pile de production telle qu'elle est livrée, un festival
+# inventé, et quatre pannes (mails arrêtés, serveur tué pendant une publication,
+# base arrêtée en plein calcul, serveur tué en plein calcul). Le scénario et ce
+# qui compte comme perdu sont dans src/test/pannes/jouer.py.
+#
+# Chaque semaine sur main, à la demande, et sur une PR qui change l'exercice.
+# Jamais requis.
+name: Pannes
+
+on:
+  pull_request:
+    paths:
+      - 'src/test/pannes/**'
+      - '.github/workflows/pannes.yml'
+  schedule:
+    # Le lundi à 5 h UTC, après la répétition générale.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pannes-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pannes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose -f docker-compose.prod.yml -f src/test/pannes/compose.yml --env-file .env.prod
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Le Dockerfile lit l'historique pour la version et les Nouveautés.
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Construite ici plutôt que tirée : c'est l'image de CE commit que la pile
+      # doit faire tourner. Le cache est celui du workflow de publication.
+      - name: Build the application image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          load: true
+          # Le nom même que docker-compose.prod.yml écrit en dur : c'est lui que
+          # la pile cherchera, fork ou pas.
+          tags: ghcr.io/sylvainmetayer/planning-equipes:pannes-ci
+          cache-from: type=gha
+
+      - name: Start the production stack
+        run: |
+          # Generated per run: GitGuardian scans the workflows, and a throwaway
+          # stack needs no credential anybody could reuse.
+          ADMIN_PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$ADMIN_PASSWORD"
+          echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> "$GITHUB_ENV"
+          cat > .env.prod <<EOF
+          APP_VERSION=pannes-ci
+          DB_PASSWORD=$(openssl rand -hex 16)
+          DB_OWNER_PASSWORD=$(openssl rand -hex 16)
+          ADMIN_PASSWORD=$ADMIN_PASSWORD
+          SESSION_ENCRYPTION_KEY=$(openssl rand -hex 16)
+          BACKUP_ENCRYPTION_KEY=$(openssl rand -base64 32)
+          PUBLIC_URL=http://localhost:8080
+          MAIL_HOST=mailpit
+          MAIL_PORT=1025
+          MAIL_START_TLS=DISABLED
+          MAIL_FROM=ci@localhost
+          LEGAL_DEMO_INSTANCE=true
+          EOF
+          # ./backup is a host directory, as on the reference deployment: it
+          # must belong to the container's uid before the first start.
+          mkdir -p backup && sudo chown 1000:1000 backup
+          $COMPOSE up -d --wait --wait-timeout 300 || { $COMPOSE logs app; exit 1; }
+
+      - name: Break it
+        run: python3 src/test/pannes/jouer.py
+
+      - name: Logs on failure
+        if: failure()
+        run: $COMPOSE logs --tail 300 app
+
+      - name: Tear down
+        if: always()
+        run: $COMPOSE down -v --remove-orphans || true
