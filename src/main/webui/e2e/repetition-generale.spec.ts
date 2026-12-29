@@ -449,12 +449,11 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
     await setClock(JOUR_ABSENCE, '09:00');
     const before = await plan();
     const today = before.filter((seat) => seat.creneau?.date === JOUR_ABSENCE && seat.animateur);
-    const locks = await json<{ creneauId: number | null }[]>(admin.get('/api/verrouillages'));
-    const locked = new Set(locks.map((lock) => lock.creneauId));
+    // An accepted swap locks the two people on their slot: somebody it left alone.
+    const locks = await json<{ animateurId: string | null }[]>(admin.get('/api/verrouillages'));
+    const locked = new Set(locks.map((lock) => lock.animateurId));
     const absent = [...new Set(today.map((seat) => seat.animateur?.id as string))].find(
-      (id) =>
-        held(today, id).length >= 1 &&
-        held(today, id).every((seat) => !locked.has(seat.creneau?.id as number)),
+      (id) => !locked.has(id),
     ) as string;
     expect(absent, 'quelqu’un de service ce jour-là, sans verrou').toBeTruthy();
     const seat = held(today, absent)[0];
