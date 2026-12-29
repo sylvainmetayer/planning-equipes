@@ -487,9 +487,13 @@ public class DemandeEchangeService {
      * written: the landing would erase the swap from the plan and leave the
      * demande ACCEPTEE with its locks pinning a seat nobody holds. See
      * {@link SolverJobService#refuseIfSolving}.</p>
+     *
+     * <p>One acceptance at a time: what is written depends on the plan just read, and two swaps read together
+     * could each find the same colleague free and give them two seats at once.</p>
      */
+    // shortcut: held in memory, so on the one instance the application is; a second instance needs a database lock.
     @RefusedWhileSolving
-    public DemandeEchange accept(String demandeId, String commentaire) {
+    public synchronized DemandeEchange accept(String demandeId, String commentaire) {
         DemandeEchange demande = requiredDemande(demandeId);
         requirePending(demande);
         PlanningEvenement planning = persistenceService.loadPersistedPlanning();
