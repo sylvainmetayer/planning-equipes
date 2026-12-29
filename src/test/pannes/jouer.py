@@ -244,6 +244,7 @@ def killed_while_solving(client: Client) -> None:
 
 def main() -> None:
     client = Client()
+    client.edition = next(edition["id"] for edition in client.ok("GET", "/api/editions") if edition["active"])
     with open(SCENARIO, "rb") as scenario:
         imported = client.ok("POST", "/api/reference-data/import-scenario-fichier", scenario.read(), kind="application/x-yaml")
     client.edition = imported["editionId"]
