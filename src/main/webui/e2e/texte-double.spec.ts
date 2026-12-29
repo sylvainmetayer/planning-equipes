@@ -52,6 +52,9 @@ const ESPACE = ['', '/echanges', '/contacts', '/disponibilites', '/covoiturage',
 async function defauts(page: Page, chemin: string): Promise<string[]> {
   await page.goto(chemin);
   await expect(page.locator('#contenu')).not.toBeEmpty();
+  // The data, not only the title; and the espace itself, not its sign-in card.
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.espace-code')).toHaveCount(0);
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
   });
@@ -68,10 +71,19 @@ async function defauts(page: Page, chemin: string): Promise<string[]> {
       !!e &&
       e !== document.body &&
       (/auto|scroll/.test(getComputedStyle(e).overflowX) || defile(e.parentElement));
-    const abrege = (e: Element | null): boolean =>
-      !!e &&
-      e !== document.body &&
-      (getComputedStyle(e).textOverflow === 'ellipsis' || abrege(e.parentElement));
+    // Cut with an ellipsis that is really drawn, by a box that is itself on screen.
+    const abrege = (e: Element | null): boolean => {
+      if (!e || e === document.body) return false;
+      const style = getComputedStyle(e);
+      const cadre = e.getBoundingClientRect();
+      return (
+        (style.textOverflow === 'ellipsis' &&
+          /hidden|clip/.test(style.overflowX) &&
+          cadre.left >= -1 &&
+          cadre.right <= largeur + 1) ||
+        abrege(e.parentElement)
+      );
+    };
     const lignes: string[] = [];
     const trop = document.documentElement.scrollWidth - largeur;
     if (trop > 0) lignes.push(`la page déborde de ${trop} px`);
@@ -83,15 +95,16 @@ async function defauts(page: Page, chemin: string): Promise<string[]> {
       const style = getComputedStyle(e);
       const cadre = e.getBoundingClientRect();
       // Text kept for screen readers alone, and what is parked off screen (closed drawer).
-      if (cadre.width < 2 || cadre.height < 2 || cadre.right <= 0 || cadre.left >= largeur) {
+      if (cadre.width < 2 || cadre.height < 2 || cadre.right <= 0) {
         continue;
       }
       if (!defile(e) && !abrege(e) && (cadre.right > largeur + 1 || cadre.left < -1)) {
         lignes.push(`hors de l'écran : ${nom(e)}`);
       } else if (
-        style.textOverflow !== 'ellipsis' &&
-        ((/hidden|clip/.test(style.overflowX) && e.scrollWidth > e.clientWidth + 1) ||
-          (/hidden|clip/.test(style.overflowY) && e.scrollHeight > e.clientHeight + 2))
+        (style.textOverflow !== 'ellipsis' &&
+          /hidden|clip/.test(style.overflowX) &&
+          e.scrollWidth > e.clientWidth + 1) ||
+        (/hidden|clip/.test(style.overflowY) && e.scrollHeight > e.clientHeight + 2)
       ) {
         lignes.push(`coupé : ${nom(e)}`);
       }
