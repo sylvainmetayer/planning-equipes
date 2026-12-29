@@ -77,6 +77,9 @@
              sun.misc.Unsafe usage no longer warns on this version, so only
              the JNA-related flag is still needed here. -->
         <jvm.args>--enable-native-access=ALL-UNNAMED</jvm.args>
+        <!-- JVMs of the unit tests only: the packaged-application tests (failsafe)
+             share one HTTP port, and must stay in a single one. -->
+        <surefire.forks>1</surefire.forks>
         <!-- Read by quarkus:dev, which otherwise stops the JIT at C1 for a
              faster startup: the solver then runs two to four times slower than
              the packaged application, and a solve timed in dev mode measures
@@ -432,6 +435,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire-plugin.version}</version>
                 <configuration>
+                    <forkCount>${surefire.forks}</forkCount>
                     <argLine>@{argLine} ${jvm.args}</argLine>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                     <groups>${test.groups}</groups>
