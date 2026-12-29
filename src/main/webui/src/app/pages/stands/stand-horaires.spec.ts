@@ -292,9 +292,7 @@ describe('notesRegles', () => {
       ],
       semaine,
     );
-    expect(notes[1].priorites).toEqual([
-      'Prime sur « du 2026-07-06 au 2026-07-10 » : 08/07.',
-    ]);
+    expect(notes[1].priorites).toEqual(['Prime sur « du 2026-07-06 au 2026-07-10 » : 08/07.']);
   });
 
   it('keeps the capitals of the days in English', () => {
