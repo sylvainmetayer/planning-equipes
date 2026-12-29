@@ -9,6 +9,9 @@ on:
   push:
     branches:
       - main
+  # Relancé par les workflows *-renovate.yml : `verify` est requis, et un commit
+  # poussé avec GITHUB_TOKEN ne le déclenche pas.
+  workflow_dispatch:
 
 permissions:
   contents: read
