@@ -569,6 +569,12 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
     const mails = await nombreDeMails(admin, someone.email as string);
     const dump = await (await reference.get('/api/database/export')).text();
 
+    // A published edition does not empty by accident: the structure is unlocked first.
+    const refused = await admin.post('/api/planning/reset');
+    expect(refused.status(), await refused.text()).toBe(409);
+    expect(signature(await plan())).toEqual(before);
+    const unlocked = await admin.put('/api/editions/courant/deblocage-structure');
+    expect(unlocked.ok(), await unlocked.text()).toBe(true);
     const reset = await admin.post('/api/planning/reset');
     expect(reset.ok(), await reset.text()).toBe(true);
     expect((await plan()).filter((seat) => seat.animateur)).toEqual([]);
