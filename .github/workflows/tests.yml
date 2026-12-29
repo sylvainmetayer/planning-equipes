@@ -242,10 +242,10 @@ jobs:
           retention-days: 7
 
   # Les classes qui démarrent l'application (src/test/container-tests.txt),
-  # écartées du job `test` par -Punit, en trois parts jouées en parallèle :
-  # une ligne sur trois du fichier chacune, dans l'ordre du fichier. Le partage
+  # écartées du job `test` par -Punit, en quatre parts jouées en parallèle :
+  # une ligne sur quatre du fichier chacune, dans l'ordre du fichier. Le partage
   # ne demande aucun entretien — une ligne ajoutée tombe dans l'une des
-  # trois —, et la réunion des trois parts est le fichier entier.
+  # quatre —, et la réunion des quatre parts est le fichier entier.
   test-conteneur:
     needs: scope
     # Même garde de fork que le job `test` ci-dessus.
@@ -260,7 +260,7 @@ jobs:
       # tests cassés, pas la première.
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
 
     steps:
       - name: Checkout repository
@@ -287,17 +287,17 @@ jobs:
           key: maven-coverage-${{ runner.os }}-${{ hashFiles('pom.xml') }}
           restore-keys: maven-coverage-${{ runner.os }}-
 
-      - name: Pick this third of the container test classes
+      - name: Pick this quarter of the container test classes
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           grep -v '^#' src/test/container-tests.txt | grep . \
-            | awk -v k="$SHARD" 'NR % 3 == k' > "$RUNNER_TEMP/shard.txt"
+            | awk -v k="$SHARD" 'NR % 4 == k' > "$RUNNER_TEMP/shard.txt"
           echo "$(wc -l < "$RUNNER_TEMP/shard.txt") classes dans cette part."
           test -s "$RUNNER_TEMP/shard.txt"
 
       # Same JaCoCo setup as the `test` job; the report lands in
-      # target/site/jacoco and the `sonar` job reads all four.
+      # target/site/jacoco and the `sonar` job reads all five.
       - name: Run tests
         run: ./mvnw -B --no-transfer-progress test -Pcoverage -Dsurefire.includesFile="$RUNNER_TEMP/shard.txt"
 
@@ -360,14 +360,14 @@ jobs:
   # `workflow_dispatch`) : l'application est celle que le job `test` a
   # packagée. Le prix est l'attente — la pile ne monte qu'une fois le job
   # `test` passé, tests d'intégration compris, et un test rouge de ce job
-  # laisse l'E2E de côté. Les checks s'appellent « e2e (1) / e2e » et
-  # « e2e (2) / e2e », un par moitié.
+  # laisse l'E2E de côté. Les checks s'appellent « e2e (1) / e2e » à
+  # « e2e (3) / e2e », un par part.
   e2e:
     needs: [scope, test]
     # `!cancelled()` et non le succès de `test` : une étape après le packaging
     # (le contrat OpenAPI) peut échouer sans que l'application manque. La
     # garde de fork suit d'elle-même — les jobs dont celui-ci dépend la
-    # portent, et un job sauté ne publie aucune sortie. Les deux moitiés de
+    # portent, et un job sauté ne publie aucune sortie. Les parts de
     # `test-conteneur` ne sont pas attendues : l'E2E part dès que le jar
     # existe et que les tests sans conteneur et d'intégration sont verts, et
     # tourne même si une classe conteneur casse — la PR reste rouge par
@@ -376,20 +376,25 @@ jobs:
       !cancelled()
       && needs.scope.outputs.e2e != 'false'
       && needs.test.outputs.packaged == 'true'
-    # Deux moitiés de la suite, chacune sur sa pile (`--shard`, par fichier :
-    # `fullyParallel` est faux). Chaque spec repart de la base de référence
+    # Trois parts de la suite, chacune sur sa pile (`--shard`, par fichier :
+    # `fullyParallel` est faux). Playwright coupe au nombre de tests, or les
+    # quatre specs qui résolvent pour de vrai prennent un tiers du temps à
+    # elles seules : `shard-weights` pèse les parts (en tests) pour qu'elles
+    # durent autant, ~200 s chacune le 29/12/2026. Un poids périmé
+    # déséquilibre les parts, il n'écarte aucun test. Chaque spec repart de la base de référence
     # dans son `beforeAll` (`repartirDeLaReference`, qui vide aussi Mailpit),
     # et `globalSetup` capture cette référence sur chaque pile : aucune spec
     # n'hérite de l'état d'une autre.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     uses: ./.github/workflows/e2e-suite.yml
     with:
       # Tout sauf les specs @lourd — la semaine canicule sur festival-hivernal
       # pesait 13 des 20 minutes de la suite ; elle tourne dans e2e-lourd.yml.
-      playwright-args: --grep-invert @lourd --shard=${{ matrix.shard }}/2
+      playwright-args: --grep-invert @lourd --shard=${{ matrix.shard }}/3
+      shard-weights: '97:155:54'
       artifact-suffix: -${{ matrix.shard }}
       # Le dernier passage complet sans @lourd tient en ~10 min, montage de la
       # pile compris ; un runner lent a de la marge, un blocage n'en a pas.
@@ -717,7 +722,7 @@ jobs:
           name: sonar-backend
           path: target
 
-      - name: Download the coverage of the three container test parts
+      - name: Download the coverage of the four container test parts
         # A part that failed early may have left nothing: analyse without.
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

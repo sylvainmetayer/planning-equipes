@@ -1,7 +1,7 @@
 # La pile E2E — application packagée, PostgreSQL, Mailpit, Chromium — montée
 # pour une exécution et jetée. Appelée par trois workflows qui ne diffèrent que
 # par la sélection Playwright, le plafond et l'origine de l'application :
-# `tests.yml` (chaque poussée, tout sauf les specs @lourd, en deux moitiés
+# `tests.yml` (chaque poussée, tout sauf les specs @lourd, en trois parts
 # `--shard`, sur l'application que son job `test` vient de packager), `e2e.yml`
 # (la même sélection, à la demande) et `e2e-lourd.yml` (les specs @lourd, sous
 # label sur une PR, sur main et chaque nuit). Une seule description de la pile, ou
@@ -34,9 +34,15 @@ on:
         default: ''
       artifact-suffix:
         description: >-
-          Ajouté au nom des artefacts d'échec (traces, journal) : deux moitiés
+          Ajouté au nom des artefacts d'échec (traces, journal) : deux parts
           de la suite dans un même run ne peuvent pas téléverser sous le même
           nom.
+        type: string
+        default: ''
+      shard-weights:
+        description: >-
+          Taille de chaque part de `--shard`, en nombre de tests, séparées par
+          `:`. Vide : des parts égales.
         type: string
         default: ''
 
@@ -225,6 +231,8 @@ jobs:
           E2E_ADMIN_PASSWORD: e2e-admin-Kd9nT4wB
           # Through the environment, never interpolated into the script.
           PLAYWRIGHT_ARGS: ${{ inputs.playwright-args }}
+          # Lu par Playwright, qui échoue s'il n'y a pas un poids par part.
+          PWTEST_SHARD_WEIGHTS: ${{ inputs.shard-weights }}
         # Unquoted on purpose: the selection is several words (`--grep @lourd`).
         # shellcheck disable=SC2086
         run: npm run e2e -- $PLAYWRIGHT_ARGS

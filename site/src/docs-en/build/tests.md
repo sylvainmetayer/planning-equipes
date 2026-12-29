@@ -52,7 +52,7 @@ A fresh container runs the whole suite with JDK 25 and PostgreSQL taken from `ap
 
 What the profile leaves out is written in `src/test/container-tests.txt`, one path per line, which the profile passes to surefire as `excludesFile`. It is an exclusion at selection time and not a JUnit tag: a `@Tag` is filtered after discovery, yet loading a `@QuarkusTest` class builds the application, dev services included, before any filter is consulted.
 
-The file decides nothing, it makes things visible. A line is added when a new test starts the application, it disappears when the test is converted, and `ContainerTestsInventoryTest` refuses any gap between the file and the annotations, saying which line to write. Its length is the debt. In CI, the `test` job runs `-Punit` and two `test-conteneur` jobs each run half of the listed classes: every class is in exactly one of the three.
+The file decides nothing, it makes things visible. A line is added when a new test starts the application, it disappears when the test is converted, and `ContainerTestsInventoryTest` refuses any gap between the file and the annotations, saying which line to write. Its length is the debt. In CI, the `test` job runs `-Punit` and four `test-conteneur` jobs each run a quarter of the listed classes: every class is in exactly one of the five.
 
 ## Frontend specs
 
