@@ -184,20 +184,19 @@ def mail_server_down(client: Client) -> None:
     wait("serveur de mails", lambda: mails() is not None)
     # Mailpit keeps its messages in memory here: what counts is what arrives from now on.
     before = mails()
+    # The next publication does not count them (ADR 0011): « Renvoyer les envois en échec » does.
     state = client.ok("GET", "/api/planning/publication/etat")
-    print("  état lu :", json.dumps(state, ensure_ascii=False)[:600])
-    left = addressees(client)
-    print(f"  la publication suivante reprendrait {len(left)} personnes sur {len(expected)}")
-    status, report = client.call("POST", "/api/planning/publication", {}, timeout=300)
-    print("  deuxième publication :", status, str(report)[:300])
+    failed = [p["animateurId"] for p in state["personnes"] if (p["envoi"] or {}).get("statut") == "ECHEC"]
+    check("chaque personne manquée est dite en échec", len(failed) == len(expected), f"{len(failed)}/{len(expected)}")
+    for person in failed:
+        client.ok("POST", f"/api/planning/envoi/animateur/{person}", b"")
     total = mails() - before
-    check("une fois le mail revenu, publier de nouveau atteint chacun", set(total) >= expected,
+    check("une fois le mail revenu, le renvoi atteint chacun", set(total) >= expected,
           f"{len(expected - set(total))} personnes sur {len(expected)} sans leur planning")
 
 
 def database_gone(client: Client) -> None:
     print("\n3. La base s'arrête pendant un calcul")
-    before = seats(client)
     short = solve(client, 40)
     time.sleep(10)
     compose("stop", "postgres")

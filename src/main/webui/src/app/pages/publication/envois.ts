@@ -44,6 +44,16 @@ export function hasFailed(ligne: LigneEnvoi): boolean {
   return ligne.envoi?.statut === 'ECHEC';
 }
 
+/** Failed, and worth sending again as it is: a refused address first needs its fiche corrected. */
+export function canRetry(ligne: LigneEnvoi): boolean {
+  return (
+    hasFailed(ligne) &&
+    ligne.email &&
+    ligne.version !== null &&
+    ligne.envoi?.cause !== 'ADRESSE_REFUSEE'
+  );
+}
+
 /** Whether a person belongs to a filter. */
 export function matchesFilter(ligne: LigneEnvoi, filtre: FiltreEnvois): boolean {
   switch (filtre) {
