@@ -14,6 +14,12 @@
         </span>
       }
     }
+    @if (retryable().length > 0) {
+      <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="resendFailed()">
+        <mat-icon>forward_to_inbox</mat-icon>
+        <ng-container i18n="@@diffuser.renvoiTous">Renvoyer les envois en échec ({{ retryable().length }})</ng-container>
+      </button>
+    }
     @if (silentReachable().length > 0) {
       <button class="write-action" matButton [disabled]="busy() !== null || editingLocked() || editionInactive()" aria-describedby="envois-edition-inactive" (click)="remindAll()">
         <mat-icon>notifications_active</mat-icon>

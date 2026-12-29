@@ -1,6 +1,7 @@
 package dev.sylvain.planning.service.mail;
 
 import io.quarkus.logging.Log;
+import io.smallrye.mutiny.TimeoutException;
 import io.vertx.ext.mail.SMTPException;
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
@@ -187,13 +188,15 @@ public enum MailFailureCategory {
 
     /**
      * A failure on the way to the relay. Netty's {@code ConnectTimeoutException}
-     * needs no line of its own: it is a {@link ConnectException}.
+     * needs no line of its own: it is a {@link ConnectException}. The blocking
+     * mailer gives up on a silent relay with Mutiny's {@link TimeoutException}.
      */
     private static boolean isNetwork(Throwable failure) {
         return failure instanceof ConnectException
                 || failure instanceof UnknownHostException
                 || failure instanceof NoRouteToHostException
                 || failure instanceof SocketTimeoutException
+                || failure instanceof TimeoutException
                 || failure instanceof SSLException;
     }
 

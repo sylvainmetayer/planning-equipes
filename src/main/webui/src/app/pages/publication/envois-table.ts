@@ -30,6 +30,7 @@ import { StatusMessage } from '../../shared/status-message';
 import {
   FiltreEnvois,
   acknowledgementLabel,
+  canRetry,
   countByFilter,
   daysToAnnounce,
   deliveryState,
@@ -108,7 +109,7 @@ export class EnvoisTable {
   protected readonly filtre = signal<FiltreEnvois>(readFiltreEnvois(this.params.get('filtre')));
   protected readonly jour = signal<string | null>(readJourEnvois(this.params.get('jour')));
   protected readonly busy = signal<string | null>(null);
-  /** The outcome of the last « Relancer les N silencieux », kept beside the button. */
+  /** The outcome of the last « Relancer les N silencieux » or « Renvoyer les envois en échec », kept beside the buttons. */
   protected readonly relanceBilan = signal('');
 
   private readonly lignes = computed(() => this.state()?.personnes ?? []);
@@ -119,6 +120,8 @@ export class EnvoisTable {
   protected readonly silentReachable = computed(() =>
     this.lignes().filter((ligne) => isSilent(ligne) && ligne.email && ligne.version !== null),
   );
+  /** Everybody a mail outage missed: the next publication does not count them (ADR 0011). */
+  protected readonly retryable = computed(() => this.lignes().filter(canRetry));
   protected readonly lastVersion = computed(() => {
     const latest = this.state()?.derniereVersion;
     if (!latest?.publieLe) {
@@ -205,6 +208,35 @@ export class EnvoisTable {
       return compteRendu.echecs.length > 0
         ? compteRendu.echecs.join(' — ')
         : $localize`:@@diffuser.renvoi.ok:Planning renvoyé à ${ligne.nomAffiche}:nom:`;
+    });
+  }
+
+  /** « Renvoyer les envois en échec »: the same resend, one person after the other. */
+  protected async resendFailed(): Promise<void> {
+    const cibles = this.retryable();
+    this.relanceBilan.set('');
+    await this.act('*', async () => {
+      let envoyes = 0;
+      let inARow = 0;
+      for (const ligne of cibles) {
+        try {
+          await this.planningApi.sendToAnimateur(ligne.animateurId);
+          envoyes++;
+          inARow = 0;
+        } catch (error) {
+          // Two in a row: the server is still down, and each try waits for its timeout.
+          if (isEditionInactive(error) || ++inARow === 2) {
+            break;
+          }
+        }
+      }
+      const restants = cibles.length - envoyes;
+      const bilan =
+        restants === 0
+          ? $localize`:@@diffuser.renvoiTous.rapport:${envoyes}:count: planning(s) renvoyé(s)`
+          : $localize`:@@diffuser.renvoiTous.rapportPartiel:${envoyes}:count: planning(s) renvoyé(s), ${restants}:autres: toujours en échec`;
+      this.relanceBilan.set(bilan);
+      return bilan;
     });
   }
 

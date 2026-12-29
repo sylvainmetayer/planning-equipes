@@ -37,4 +37,10 @@ class CauseEchecTest {
                 .isEqualTo(CauseEchec.AUTRE);
         assertThat(CauseEchec.of(new IllegalStateException((String) null))).isEqualTo(CauseEchec.AUTRE);
     }
+
+    @Test
+    void aSilentServerIsAnUnreachableOne() {
+        assertThat(CauseEchec.of(new RuntimeException(new io.smallrye.mutiny.TimeoutException())))
+                .isEqualTo(CauseEchec.SERVEUR_INJOIGNABLE);
+    }
 }

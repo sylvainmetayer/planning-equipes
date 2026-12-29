@@ -49,7 +49,7 @@ Only one publication runs at a time per edition: if somebody else publishes at t
 
 ### When a send fails
 
-An e-mail that the mail server refused is not mistaken for a silence: the acknowledgement column says "failed to send", with the date and the reason (server unreachable, credentials refused, address refused, temporary refusal). The summary counts it apart, a filter of the Staff page gathers them and the fiche flags it until you edit it. A refused address is no longer chased, neither at night nor by hand, until the fiche is corrected; a night reminder or chaser that fails leaves an alert on the home screen and does not count as a chaser. It is a send state, not read tracking; a server that really sends nothing says "simulated".
+An e-mail that the mail server refused is not mistaken for a silence: the acknowledgement column says "failed to send", with the date and the reason (server unreachable, credentials refused, address refused, temporary refusal). The summary counts it apart, a filter of the Staff page gathers them and the fiche flags it until you edit it. A refused address is no longer chased, neither at night nor by hand, until the fiche is corrected; a night reminder or chaser that fails leaves an alert on the home screen and does not count as a chaser. After a mail server outage, the next publication does not pick these people up: "Resend the failed e-mails", above the table, sends them the published schedule again, one after the other, refused addresses left out, and stops after two failures in a row. It is a send state, not read tracking; a server that really sends nothing says "simulated".
 
 ## The acknowledgements
 

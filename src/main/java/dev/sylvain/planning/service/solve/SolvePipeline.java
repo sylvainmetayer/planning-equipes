@@ -57,6 +57,11 @@ public class SolvePipeline {
 
     private static final Logger LOG = Logger.getLogger(SolvePipeline.class);
 
+    /** Long enough for a database restarted or upgraded by hand; the solver stays taken meanwhile. */
+    private static final Duration DATABASE_WAIT = Duration.ofMinutes(15);
+
+    private static final Duration DATABASE_PAUSE = Duration.ofSeconds(3);
+
     private final PlanSnapshotService snapshotService;
 
     private final PlanningService planningService;
@@ -287,6 +292,7 @@ public class SolvePipeline {
         // KPI history nor in its plan's snapshots.
         Dosage dosage = planningService.dosageOf(resolu);
         long dureeSolveSecondes = Duration.between(debutSolve, Instant.now()).getSeconds();
+        awaitDatabase(persistenceService::countPersistedAssignments, shutdownRequested, DATABASE_WAIT, DATABASE_PAUSE);
         // Timefold also stops when its thread is interrupted — a pool being
         // shut down does that — and returns as if the budget were spent.
         // Either signal means the run was cut short by the server, not by the
@@ -322,6 +328,36 @@ public class SolvePipeline {
                 avant.map(image -> impactValidations(image, resolu, startedCold(probleme)))
                         .orElse(null),
                 null);
+    }
+
+    /**
+     * Holds a finished solve until the database answers. The search needs none,
+     * so it outlives an outage — a restart, an upgrade of PostgreSQL — and its
+     * plan was then lost at the very write that lands it. Past the limit the
+     * write is tried all the same, and fails the job as it always did.
+     */
+    static void awaitDatabase(Runnable probe, BooleanSupplier giveUp, Duration limit, Duration pause) {
+        Instant deadline = Instant.now().plus(limit);
+        boolean told = false;
+        while (!giveUp.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
+            try {
+                probe.run();
+                return;
+            } catch (RuntimeException e) {
+                if (!told) {
+                    LOG.warnf(e, "The solve is over and the database does not answer; its plan waits for it");
+                    told = true;
+                }
+                if (Instant.now().plus(pause).isAfter(deadline)) {
+                    return;
+                }
+            }
+            try {
+                Thread.sleep(pause);
+            } catch (InterruptedException _) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     /**

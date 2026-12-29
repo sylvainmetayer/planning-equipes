@@ -55,7 +55,8 @@ public class EnvoiPlanningRepository {
             for (Throwable courant = echec; courant != null; courant = courant.getCause()) {
                 if (courant instanceof java.net.ConnectException
                         || courant instanceof java.net.UnknownHostException
-                        || courant instanceof java.net.SocketTimeoutException) {
+                        || courant instanceof java.net.SocketTimeoutException
+                        || courant instanceof io.smallrye.mutiny.TimeoutException) {
                     return SERVEUR_INJOIGNABLE;
                 }
                 String message = courant.getMessage() == null ? "" : courant.getMessage();

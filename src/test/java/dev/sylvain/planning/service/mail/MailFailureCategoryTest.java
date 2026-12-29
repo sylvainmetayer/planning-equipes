@@ -2,6 +2,7 @@ package dev.sylvain.planning.service.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.smallrye.mutiny.TimeoutException;
 import io.vertx.ext.mail.SMTPException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -31,6 +32,7 @@ class MailFailureCategoryTest {
                 .isEqualTo(MailFailureCategory.RELAIS_INJOIGNABLE);
         assertThat(MailFailureCategory.of(new SocketTimeoutException("connect timed out")))
                 .isEqualTo(MailFailureCategory.RELAIS_INJOIGNABLE);
+        assertThat(MailFailureCategory.of(new TimeoutException())).isEqualTo(MailFailureCategory.RELAIS_INJOIGNABLE);
         assertThat(MailFailureCategory.of(new SSLHandshakeException("PKIX path building failed")))
                 .isEqualTo(MailFailureCategory.RELAIS_INJOIGNABLE);
     }
