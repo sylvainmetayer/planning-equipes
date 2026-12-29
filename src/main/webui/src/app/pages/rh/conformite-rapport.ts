@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ApiError } from '../../core/api.service';
 import { RhApi } from '../../core/api/rh-api';
 import { libelleEtatAutorisation, libelleTypeAutorisation } from '../../core/autorisation-labels';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
 import { StatusMessage } from '../../shared/status-message';
@@ -70,11 +70,7 @@ export class ConformiteRapport {
     try {
       await (format === 'pdf' ? this.api.pdf(this.editionId()) : this.api.csv(this.editionId()));
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 }

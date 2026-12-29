@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AffichageMuralApi } from '../../core/api/affichage-mural-api';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { QrCodeView } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { qrPath } from '../../core/qr-path';
@@ -52,7 +52,7 @@ export class AujourdhuiTv {
         await this.create();
       }
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
   }
 
@@ -74,17 +74,9 @@ export class AujourdhuiTv {
       this.lien.set({ url, qr, chemin: qr ? qrPath(qr) : '' });
       this.existingCount.update((nombre) => (nombre ?? 0) + 1);
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     } finally {
       this.busy.set(false);
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

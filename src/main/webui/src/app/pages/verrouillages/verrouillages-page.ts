@@ -50,7 +50,7 @@ import {
 } from '../../core/models';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { SessionExpireeError } from '../../core/api.service';
 import { compareCodeUnits } from '../../core/string-order';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
@@ -531,10 +531,6 @@ export class VerrouillagesPage implements OnInit {
   }
 
   private report(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
+    notifyError(this.notifications, error);
   }
 }

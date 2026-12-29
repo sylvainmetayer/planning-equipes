@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { Animateur, Emplacement, Stand } from './models';
+import { Animateur, Emplacement, PosteAffectation, Stand } from './models';
 import {
   animateurName,
   animateurNames,
   creneauName,
+  distinctNames,
   emplacementNames,
+  everyAnimateur,
   labelOf,
   labelsOf,
   standNames,
@@ -41,5 +43,21 @@ describe('reference labels', () => {
       { id: 'A2', prenom: '', nom: '' } as Animateur,
     ]);
     expect(labelsOf(noms, ['A1', 'A2', 'A3'])).toEqual(['Alice Martin', 'A2', 'A3']);
+  });
+
+  it('gives every line of a grid a name that tells two people apart', () => {
+    const alice = { id: 'A1', prenom: 'Alice', nom: 'Martin' } as Animateur;
+    const homonym = { id: 'A2', prenom: 'Alice', nom: 'Martin' } as Animateur;
+    const unnamed = { id: 'A3', prenom: '', nom: '' } as Animateur;
+    const seats = [{ animateur: homonym }, { animateur: alice }, {}] as PosteAffectation[];
+
+    const lines = everyAnimateur(seats, [alice, unnamed]);
+
+    expect(lines.map((line) => line.id)).toEqual(['A1', 'A3', 'A2']);
+    expect(Array.from(distinctNames(lines).values())).toEqual([
+      'Alice Martin (A1)',
+      'A3',
+      'Alice Martin (A2)',
+    ]);
   });
 });

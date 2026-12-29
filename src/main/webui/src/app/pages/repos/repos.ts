@@ -16,6 +16,7 @@
 import { parseDateKey, longDayLabel } from '../../core/date-utils';
 import { intlLocale } from '../../core/locale';
 import { Animateur, PosteAffectation } from '../../core/models';
+import { distinctNames, everyAnimateur } from '../../core/reference-labels';
 import { endMinutesOfDay, formatDuration, minutesOfDay } from '../../core/time-of-day';
 
 /**
@@ -129,40 +130,6 @@ export interface TableauRepos {
   lignes: LigneRepos[];
 }
 
-/** Display label of an animateur, disambiguated by id when two share a name. */
-function libelles(animateurs: Animateur[]): Map<string, string> {
-  const bruts = new Map<string, string>();
-  animateurs.forEach((animateur) =>
-    bruts.set(
-      animateur.id,
-      `${animateur.prenom ?? ''} ${animateur.nom ?? ''}`.trim() || animateur.id,
-    ),
-  );
-  const compte = new Map<string, number>();
-  bruts.forEach((label) => compte.set(label, (compte.get(label) ?? 0) + 1));
-  const libelle = new Map<string, string>();
-  bruts.forEach((label, id) =>
-    libelle.set(id, (compte.get(label) ?? 0) > 1 ? `${label} (${id})` : label),
-  );
-  return libelle;
-}
-
-/**
- * Every animateur the grid has a line for: the edition's referential first —
- * somebody who holds no seat at all rests every day, which is precisely what
- * this screen is for — plus, defensively, anyone holding a seat who is missing
- * from it.
- */
-function tousLesAnimateurs(postes: PosteAffectation[], animateurs: Animateur[]): Animateur[] {
-  const connus = new Map(animateurs.map((animateur) => [animateur.id, animateur]));
-  postes.forEach((poste) => {
-    if (poste.animateur && !connus.has(poste.animateur.id)) {
-      connus.set(poste.animateur.id, poste.animateur);
-    }
-  });
-  return Array.from(connus.values());
-}
-
 /** Minutes one poste occupies: its own narrowed window when it has one, its créneau's otherwise. */
 function minutesDuPoste(poste: PosteAffectation): number {
   const creneau = poste.creneau!;
@@ -247,8 +214,8 @@ export function buildTableauRepos(
 
   const jours: ColonneJour[] = colonnes(dates);
 
-  const effectif = tousLesAnimateurs(postes, animateurs);
-  const noms = libelles(effectif);
+  const effectif = everyAnimateur(postes, animateurs);
+  const noms = distinctNames(effectif);
 
   const lignes = effectif
     .map((animateur) =>

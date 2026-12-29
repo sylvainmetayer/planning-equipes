@@ -19,7 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { DisponibilitesApi } from '../../core/api/disponibilites-api';
 import { SessionExpireeError } from '../../core/api.service';
-import { errorMessage } from '../../core/error-message';
+import { errorMessage, notifyError } from '../../core/error-message';
 import {
   DeclarationAdminView,
   DestinatairesInvitation,
@@ -492,10 +492,6 @@ export class DisponibilitesPage implements OnInit {
     if (isEditionInactive(error)) {
       return;
     }
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
+    notifyError(this.notifications, error);
   }
 }

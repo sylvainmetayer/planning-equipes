@@ -16,6 +16,7 @@ import {
   WalkSequenceReport,
   RapportPauses,
 } from '../../core/models';
+import { distinctNames, everyAnimateur, LabelIndex } from '../../core/reference-labels';
 import {
   IndexPauses,
   indexerPauses,
@@ -152,39 +153,6 @@ export interface RailTotal {
   label: string;
 }
 
-/** Display label of an animateur, disambiguated by id when two share a name. */
-function libelles(animateurs: Animateur[]): Map<string, string> {
-  const bruts = new Map<string, string>();
-  animateurs.forEach((animateur) =>
-    bruts.set(
-      animateur.id,
-      `${animateur.prenom ?? ''} ${animateur.nom ?? ''}`.trim() || animateur.id,
-    ),
-  );
-  const compte = new Map<string, number>();
-  bruts.forEach((label) => compte.set(label, (compte.get(label) ?? 0) + 1));
-  const libelle = new Map<string, string>();
-  bruts.forEach((label, id) =>
-    libelle.set(id, (compte.get(label) ?? 0) > 1 ? `${label} (${id})` : label),
-  );
-  return libelle;
-}
-
-/**
- * Every animateur the rail has a line for: the edition's referential first —
- * an animateur with no seat at all still has to appear — plus, defensively,
- * anyone holding a seat who is missing from it.
- */
-function tousLesAnimateurs(postes: PosteAffectation[], animateurs: Animateur[]): Animateur[] {
-  const connus = new Map(animateurs.map((animateur) => [animateur.id, animateur]));
-  postes.forEach((poste) => {
-    if (poste.animateur && !connus.has(poste.animateur.id)) {
-      connus.set(poste.animateur.id, poste.animateur);
-    }
-  });
-  return Array.from(connus.values());
-}
-
 interface Span {
   posteId: string;
   standId: string;
@@ -293,8 +261,8 @@ export function buildRailJours(
     }
   });
 
-  const effectif = tousLesAnimateurs(postes, animateurs);
-  const noms = libelles(effectif);
+  const effectif = everyAnimateur(postes, animateurs);
+  const noms = distinctNames(effectif);
 
   return Array.from(jours.entries())
     .sort((left, right) => left[0] - right[0])
@@ -315,7 +283,7 @@ interface RailSources {
   walksIndex: WalksIndex;
   groupsByMember: Map<string, GroupView[]>;
   animateurs: Animateur[];
-  noms: Map<string, string>;
+  noms: LabelIndex;
 }
 
 function buildRailJour(jour: number, contenu: ContenuJour, sources: RailSources): RailJour {
@@ -585,7 +553,7 @@ function carpoolOn(
   groupes: GroupView[],
   animateurId: string,
   date: string | null,
-  noms: Map<string, string>,
+  noms: LabelIndex,
 ): RailCovoiturage | null {
   if (groupes.length === 0) {
     return null;

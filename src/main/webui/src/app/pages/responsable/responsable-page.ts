@@ -18,7 +18,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/api/admin-api';
 import { ResponsableApi } from '../../core/api/responsable-api';
-import { errorMessage } from '../../core/error-message';
+import { errorMessage, notifyError } from '../../core/error-message';
 import { StandResponsable, VacationResponsable } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
@@ -168,11 +168,7 @@ export class ResponsablePage {
     try {
       await this.api.affichette(stand.standId, jour);
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 

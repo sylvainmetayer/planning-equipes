@@ -19,7 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ReferenceDataStore } from '../../core/reference-data.store';
 import { ComptesApi } from '../../core/api/comptes-api';
 import { EditionStore } from '../../core/edition.store';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { Compte, Habilitation, RoleHabilitation } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { SessionStore } from '../../core/session.store';
@@ -266,7 +266,7 @@ export class ComptesCard implements OnInit {
       await write();
       await this.load();
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
       // A write may have half succeeded (the account created, its invitation
       // not sent): the list shows what is there, not what was expected.
       await this.load();
@@ -280,15 +280,7 @@ export class ComptesCard implements OnInit {
       this.liste.set(await this.api.list());
     } catch (error) {
       this.liste.set([]);
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { WebhooksApi } from '../../core/api/webhooks-api';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import {
   WebhookDeliveryStatus,
   WebhookFormat,
@@ -123,7 +123,7 @@ export class WebhooksCard implements OnInit {
     error: unknown,
   ): Promise<boolean> {
     if (!isStaleWrite(error)) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
       return false;
     }
     const choice = await askStaleChoice(this.confirm, error);
@@ -132,7 +132,7 @@ export class WebhooksCard implements OnInit {
         await this.write(webhook, { ...request, modifiedAt: null });
         return true;
       } catch (again) {
-        this.notifyError(again);
+        notifyError(this.notifications, again);
         return false;
       }
     }
@@ -141,7 +141,7 @@ export class WebhooksCard implements OnInit {
       notifyStaleReloaded(this.notifications);
       return true;
     }
-    this.notifyError(error);
+    notifyError(this.notifications, error);
     return false;
   }
 
@@ -165,7 +165,7 @@ export class WebhooksCard implements OnInit {
       }
       await this.load();
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     } finally {
       this.busy.set(false);
     }
@@ -196,7 +196,7 @@ export class WebhooksCard implements OnInit {
       const { secret } = await this.api.regenerateSecret(webhook.id);
       this.secret.set({ name: webhook.name, secret });
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
   }
 
@@ -214,7 +214,7 @@ export class WebhooksCard implements OnInit {
       await this.api.delete(webhook.id);
       await this.load();
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
   }
 
@@ -238,15 +238,7 @@ export class WebhooksCard implements OnInit {
     try {
       this.webhooks.set(await this.api.list());
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

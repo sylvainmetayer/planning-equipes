@@ -39,7 +39,7 @@ import { SolverJobService } from '../../core/solver-job.service';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { GuichetEtat } from '../../shared/guichet-etat';
 import { PromptDialog } from '../../shared/prompt-dialog';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { keepViewInQueryParams } from '../../core/view-query-params';
 import { FilterChip, FilterChips } from '../../shared/filter-chips';
 import { EchangeStatisticsTab } from './echanges-statistiques';
@@ -547,11 +547,7 @@ export class EchangesPage implements OnInit {
     if (isEditionInactive(error)) {
       return;
     }
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
+    notifyError(this.notifications, error);
   }
 }
 

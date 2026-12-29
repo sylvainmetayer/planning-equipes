@@ -37,7 +37,7 @@ import {
   retirerBrouillon,
   versNouvellesDemandes,
 } from './echange-brouillon';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { ApiError } from '../../core/api.service';
 import { EspaceContact } from './espace-contact';
 import { HhmmPipe } from '../../shared/hhmm-pipe';
@@ -195,11 +195,7 @@ export class EspaceEchangesPage {
         timeout: 5000,
       });
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 
@@ -212,11 +208,7 @@ export class EspaceEchangesPage {
         timeout: 5000,
       });
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 
@@ -241,11 +233,7 @@ export class EspaceEchangesPage {
     try {
       this.suggestions.set(await this.espace.suggestionsEchange(poste.creneauId, poste.standId));
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     } finally {
       this.rechercheEnCours.set(false);
     }
@@ -365,11 +353,7 @@ export class EspaceEchangesPage {
         });
       }
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     } finally {
       this.envoiEnCours.set(false);
     }
@@ -384,11 +368,7 @@ export class EspaceEchangesPage {
         timeout: 4000,
       });
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 }
