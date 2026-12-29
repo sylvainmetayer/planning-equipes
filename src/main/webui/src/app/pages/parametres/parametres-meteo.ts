@@ -10,7 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ConsignesApi } from '../../core/api/consignes-api';
 import { WeatherApi } from '../../core/api/weather-api';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import {
   ParametresMeteo,
   PrereglageConsigne,
@@ -117,7 +117,7 @@ export class ParametresMeteoPanel implements OnInit {
         timeout: 4000,
       });
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     } finally {
       this.enregistrement.set(false);
     }
@@ -128,17 +128,9 @@ export class ParametresMeteoPanel implements OnInit {
     try {
       this.test.set(await this.api.test());
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     } finally {
       this.testRunning.set(false);
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

@@ -5,6 +5,8 @@
 // The narrowing was written by hand ~38 times, and the helper doing it was
 // copy-pasted verbatim into 7 pages.
 
+import type { NotificationService } from './notification.service';
+
 /**
  * The human-readable part of a caught value. `Error` is the normal case (the
  * API layer normalises server failures into one — see `toError`); anything
@@ -40,6 +42,18 @@ function isSavingImpossible(error: unknown): boolean {
 export function errorPrefix(error: unknown): string {
   const message = errorMessage(error);
   return $localize`:@@common.errorPrefix:Erreur : ${message}:message:`;
+}
+
+/** The error toast of a refused or failed action: « Erreur », and what went wrong. */
+export function notifyError(
+  notifications: Pick<NotificationService, 'notify'>,
+  error: unknown,
+): void {
+  notifications.notify({
+    title: $localize`:@@crud.error:Erreur`,
+    message: errorMessage(error),
+    variant: 'error',
+  });
 }
 
 /** The `code` a 409 carries when the write touches a frozen family of the referential (ADR 0052). */

@@ -9,7 +9,6 @@
 import type {
   AnimateurAffecte,
   PersonSeat,
-  CreneauJourJ,
   EtatJourJ,
   MuralAlert,
   PosteAPourvoir,
@@ -437,14 +436,6 @@ export function blocageDuPoste(poste: PosteAPourvoir): string {
   return poste.verrouille
     ? $localize`:@@jourJ.poste.verrouille:Ce siège est verrouillé : levez le verrou avant d'y affecter quelqu'un.`
     : '';
-}
-
-/** `HH:MM` of a timeslot, with the one under way marked as such. */
-export function libelleCreneau(creneau: CreneauJourJ): string {
-  const bornes = plage(creneau.heureDebut, creneau.heureFin);
-  return creneau.enCours
-    ? $localize`:@@jourJ.creneau.enCours:${bornes}:bornes: (en cours)`
-    : bornes;
 }
 
 /**

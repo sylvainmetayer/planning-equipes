@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { RhApi } from '../../core/api/rh-api';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { ContactAnimateurView } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { errorText, retainedValue } from '../../core/resource-state';
@@ -103,11 +103,7 @@ export class ContactsRh {
       if (stamp) {
         this.brouillon.update((b) => ({ ...b, modifieLe: stamp }));
       }
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     } finally {
       this.saving.set(false);
     }

@@ -211,30 +211,6 @@ export function decrireFenetre(fenetre: FenetreHoraire, libelleFermeture: string
   return `${formatHeure(fenetre.heureDebut)} → ${fin}${effectif}`;
 }
 
-/**
- * Compact summary of a stand's horaires for the stands table — "2 fenêtres ·
- * tous les jours" reads at a glance where the raw "24" of the dated form did
- * not. Labels come from the caller so this file stays free of `$localize`.
- */
-export function resumerHoraires(
-  stand: Stand,
-  libelles: { aucun: string; regles: (n: number) => string; exceptions: (n: number) => string },
-): string {
-  const regles = (stand.horaires ?? []).length;
-  const exceptions = (stand.plages ?? []).length;
-  if (regles === 0 && exceptions === 0) {
-    return libelles.aucun;
-  }
-  const morceaux: string[] = [];
-  if (regles > 0) {
-    morceaux.push(libelles.regles(regles));
-  }
-  if (exceptions > 0) {
-    morceaux.push(libelles.exceptions(exceptions));
-  }
-  return morceaux.join(' · ');
-}
-
 /** One day of the edition: a date carrying a créneau, and the end of its opening span (`HH:MM`, `24:00` at most). */
 export interface JourEdition {
   date: string;

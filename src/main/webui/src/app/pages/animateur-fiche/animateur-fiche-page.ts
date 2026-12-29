@@ -34,7 +34,7 @@ import { PlanningApi } from '../../core/api/planning-api';
 import { PostesApi } from '../../core/api/postes-api';
 import { ApiError } from '../../core/api.service';
 import { statutDemandeLabel } from '../../core/demande-echange-labels';
-import { errorMessage, errorPrefix } from '../../core/error-message';
+import { errorPrefix, notifyError } from '../../core/error-message';
 import {
   AnimateurProfile,
   ConfirmationView,
@@ -726,11 +726,7 @@ export class AnimateurFichePage implements OnInit {
       if (isEditionInactive(error)) {
         return;
       }
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     } finally {
       this.busy.set(null);
     }

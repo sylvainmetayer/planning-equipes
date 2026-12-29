@@ -50,17 +50,6 @@ export interface TableMarge {
   lignes: LigneMarge[];
 }
 
-/** One line of the synthesis: the worst cell of one day. */
-export interface SyntheseMarge {
-  cle: string;
-  jourLabel: string;
-  trancheLabel: string;
-  marge: number;
-  niveau: NiveauMarge;
-  creneauId: number | null;
-  date: string;
-}
-
 export function libelleTranche(debut: string, fin: string): string {
   return `${formatHeure(debut)}-${formatHeure(fin)}`;
 }
@@ -205,24 +194,6 @@ function tooltip(cellule: CelluleMarge, jourLabel: string, mode: ModeMarge): str
   const marge = signe(cellule.marge);
   const tranche = libelleTranche(cellule.debut, cellule.fin);
   return $localize`:@@marge.cell.tooltip:${jourLabel}:jour: — ${tranche}:tranche: : marge ${marge}:marge: (${chiffres}:detail:)`;
-}
-
-/** One line per day, worst cell first in the day's own reading — the server picked it. */
-export function buildSynthese(rapport: RapportMarge | null): SyntheseMarge[] {
-  if (!rapport) {
-    return [];
-  }
-  return rapport.jours
-    .filter((jour): jour is JourMarge & { pireCellule: CelluleMarge } => jour.pireCellule !== null)
-    .map((jour) => ({
-      cle: jour.date,
-      jourLabel: libelleJour(jour),
-      trancheLabel: libelleTranche(jour.pireCellule.debut, jour.pireCellule.fin),
-      marge: jour.pireCellule.marge,
-      niveau: niveauMarge(jour.pireCellule.marge),
-      creneauId: jour.pireCellule.creneauId,
-      date: jour.pireCellule.date,
-    }));
 }
 
 /** Where a cell leads: the Siège panel of the timeslot on a plan already solved, the openings before. */

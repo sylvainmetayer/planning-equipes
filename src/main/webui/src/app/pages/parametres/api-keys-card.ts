@@ -20,7 +20,7 @@ import { McpApi } from '../../core/api/mcp-api';
 import { ApiError } from '../../core/api.service';
 import { copyToClipboard } from '../../core/clipboard';
 import { EditionStore } from '../../core/edition.store';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { ApiKey, NewApiKey, ApiKeyRole } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmService } from '../../shared/confirm-dialog';
@@ -247,7 +247,7 @@ export class ApiKeysCard implements OnInit, OnDestroy {
         this.reconnexion.set(error.code.substring(CODE_RECONNEXION.length));
         this.formulaireOuvert.set(false);
       } else {
-        this.notifyError(error);
+        notifyError(this.notifications, error);
       }
     } finally {
       this.busy.set(false);
@@ -258,15 +258,7 @@ export class ApiKeysCard implements OnInit, OnDestroy {
     try {
       this.liste.set(await this.api.list());
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

@@ -8,7 +8,7 @@
 // blank. Typologies already have theirs in `typologie-colors.ts`
 // (`typologieLabels` / `typologieLabel`), which this file does not duplicate.
 
-import { Animateur, Creneau, Emplacement, Stand } from './models';
+import { Animateur, Creneau, PosteAffectation, Stand } from './models';
 import { formatHeure } from './time-of-day';
 
 /** Display name by id; built once per list, read many times. */
@@ -46,12 +46,36 @@ export function standNames(stands: readonly Stand[]): LabelIndex {
   return indexBy(stands, (stand) => stand.nom);
 }
 
-export function emplacementNames(emplacements: readonly Emplacement[]): LabelIndex {
-  return indexBy(emplacements, (emplacement) => emplacement.nom);
-}
-
 export function animateurNames(animateurs: readonly Animateur[]): LabelIndex {
   return indexBy(animateurs, animateurName);
+}
+
+/** Names of a grid's lines: the id when the fiche has none, and beside the name when two people share it. */
+export function distinctNames(animateurs: readonly Animateur[]): LabelIndex {
+  const names = new Map(animateurs.map((a) => [a.id, animateurName(a) || a.id]));
+  const count = new Map<string, number>();
+  names.forEach((name) => count.set(name, (count.get(name) ?? 0) + 1));
+  return new Map(
+    Array.from(names, ([id, name]) => [id, count.get(name)! > 1 ? `${name} (${id})` : name]),
+  );
+}
+
+/**
+ * Every animateur a grid has a line for: the edition's referential first —
+ * somebody who holds no seat still has to appear — plus, defensively, anyone
+ * holding a seat who is missing from it.
+ */
+export function everyAnimateur(
+  postes: readonly PosteAffectation[],
+  animateurs: readonly Animateur[],
+): Animateur[] {
+  const known = new Map(animateurs.map((animateur) => [animateur.id, animateur]));
+  postes.forEach((poste) => {
+    if (poste.animateur && !known.has(poste.animateur.id)) {
+      known.set(poste.animateur.id, poste.animateur);
+    }
+  });
+  return Array.from(known.values());
 }
 
 /** The label of an id, or the id itself when the index does not know it. */

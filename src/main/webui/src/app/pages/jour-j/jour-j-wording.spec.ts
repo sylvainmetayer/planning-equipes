@@ -19,7 +19,6 @@ import {
   dateLongue,
   mergeSuggestions,
   heureDe,
-  libelleCreneau,
   nextBatch,
   nomDuCandidat,
   nonPublieLibelle,
@@ -331,13 +330,6 @@ describe('blocageDuPoste', () => {
   it('explains a lock instead of offering a button that would be refused', () => {
     expect(blocageDuPoste(poste())).toBe('');
     expect(blocageDuPoste(poste({ verrouille: true }))).toContain('verrou');
-  });
-});
-
-describe('libelleCreneau', () => {
-  it('marks the timeslot under way', () => {
-    expect(libelleCreneau(creneau())).toBe('14:00 – 18:00');
-    expect(libelleCreneau(creneau({ enCours: true }))).toContain('en cours');
   });
 });
 

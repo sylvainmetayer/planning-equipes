@@ -19,7 +19,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AffichageMuralApi } from '../../core/api/affichage-mural-api';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { AffichageMuralLink, QrCodeView } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { qrPath } from '../../core/qr-path';
@@ -151,7 +151,7 @@ export class AffichageMuralLinks implements OnInit {
       this.emplacements = [];
       await this.load();
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     } finally {
       this.busy.set(false);
     }
@@ -187,7 +187,7 @@ export class AffichageMuralLinks implements OnInit {
       await this.api.revoke(lien.id);
       await this.load();
     } catch (error) {
-      this.notifyError(error);
+      notifyError(this.notifications, error);
     }
   }
 
@@ -220,16 +220,8 @@ export class AffichageMuralLinks implements OnInit {
       }
     } catch (error) {
       if (!background) {
-        this.notifyError(error);
+        notifyError(this.notifications, error);
       }
     }
-  }
-
-  private notifyError(error: unknown): void {
-    this.notifications.notify({
-      title: $localize`:@@crud.error:Erreur`,
-      message: errorMessage(error),
-      variant: 'error',
-    });
   }
 }

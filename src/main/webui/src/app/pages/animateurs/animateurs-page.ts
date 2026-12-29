@@ -75,7 +75,7 @@ import { SortHeaderName } from '../../shared/sort-header-name';
 import { TableFilter } from '../../shared/table-filter';
 import { AnimateurBulkEditData, AnimateurBulkEditDialog } from './animateur-bulk-edit-dialog';
 import { AnimateurFormData, AnimateurFormDialog } from './animateur-form-dialog';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { ModeAccuses, SILENCE_JOURS_DEFAUT, failedSend } from './confirmation-filter';
 import { failureDetail, lastDeliveryLabel } from './mail-delivery';
 import { injectAppConfig } from '../../core/app-config';
@@ -489,11 +489,7 @@ export class AnimateursPage implements OnInit {
         timeout: 4000,
       });
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 
@@ -675,11 +671,7 @@ export class AnimateursPage implements OnInit {
       if (isEditionInactive(error)) {
         return;
       }
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     }
   }
 

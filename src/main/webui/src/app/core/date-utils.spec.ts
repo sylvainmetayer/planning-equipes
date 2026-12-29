@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMonthCells, parseDateKey, toDateKey, toMonthKey, uniqueById } from './date-utils';
+import { buildMonthCells, parseDateKey, toDateKey, toMonthKey } from './date-utils';
 
 describe('toDateKey / parseDateKey', () => {
   it('formats a date as a zero-padded yyyy-MM-dd key', () => {
@@ -49,22 +49,5 @@ describe('buildMonthCells', () => {
       const diffDays = (cells[i].getTime() - cells[i - 1].getTime()) / 86_400_000;
       expect(Math.round(diffDays)).toBe(1);
     }
-  });
-});
-
-describe('uniqueById', () => {
-  it('keeps a single entry per id and preserves the last occurrence', () => {
-    const items = [
-      { id: 'a', v: 1 },
-      { id: 'b', v: 2 },
-      { id: 'a', v: 3 },
-    ];
-    const result = uniqueById(items);
-    expect(result).toHaveLength(2);
-    expect(result.find((i) => i.id === 'a')?.v).toBe(3);
-  });
-
-  it('returns an empty array unchanged', () => {
-    expect(uniqueById([])).toEqual([]);
   });
 });

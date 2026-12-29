@@ -7,10 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { AdminApi } from '../../core/api/admin-api';
 import { ParametresNotifications } from '../../core/models';
-import { errorMessage } from '../../core/error-message';
+import { notifyError } from '../../core/error-message';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmService } from '../../shared/confirm-dialog';
 import { writeOrAskStale } from '../../shared/stale-write';
+import { borne } from './parametres-meteo-rules';
 
 /**
  * Latest sending time the hourly job can honour — mirrors
@@ -85,14 +86,14 @@ export class ParametresNotificationsPanel implements OnInit {
   }
 
   protected majDelaiRelance(valeur: string): void {
-    const heures = this.borne(valeur, 1, 720);
+    const heures = borne(valeur, 1, 720);
     if (heures !== null) {
       this.patch({ delaiRelanceHeures: heures });
     }
   }
 
   protected majAnciennete(valeur: string): void {
-    const jours = this.borne(valeur, 1, 60);
+    const jours = borne(valeur, 1, 60);
     if (jours !== null) {
       this.patch({ ancienneteEchangeJours: jours });
     }
@@ -100,26 +101,10 @@ export class ParametresNotificationsPanel implements OnInit {
 
   /** 0 switches the alarm off; the server refuses 1 to 4, so a typed 1 to 4 is raised to 5. */
   protected majAlarme(valeur: string): void {
-    const minutes = this.borne(valeur, 0, 120);
+    const minutes = borne(valeur, 0, 120);
     if (minutes !== null) {
       this.patch({ alarmeVacationMinutes: minutes > 0 && minutes < 5 ? 5 : minutes });
     }
-  }
-
-  /**
-   * The `min`/`max` of an input are a hint the browser gives, not a rule it
-   * enforces on a typed value — clamping here is what keeps the request within
-   * what the server accepts.
-   */
-  private borne(valeur: string, min: number, max: number): number | null {
-    if (!valeur.trim()) {
-      return null;
-    }
-    const saisi = Number(valeur);
-    if (!Number.isFinite(saisi)) {
-      return null;
-    }
-    return Math.min(Math.max(Math.round(saisi), min), max);
   }
 
   private patch(champs: Partial<ParametresNotifications>): void {
@@ -155,11 +140,7 @@ export class ParametresNotificationsPanel implements OnInit {
         timeout: 4000,
       });
     } catch (error) {
-      this.notifications.notify({
-        title: $localize`:@@crud.error:Erreur`,
-        message: errorMessage(error),
-        variant: 'error',
-      });
+      notifyError(this.notifications, error);
     } finally {
       this.enregistrement.set(false);
     }

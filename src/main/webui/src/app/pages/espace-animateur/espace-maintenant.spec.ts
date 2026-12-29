@@ -8,7 +8,6 @@ import {
   aujourdhuiLocal,
   duringTheEvent,
   espaceToday,
-  isPasse,
   JourPlanning,
   maintenantEffectif,
   repereMaintenant,
@@ -141,20 +140,14 @@ describe('repereMaintenant', () => {
 
       expect(repere.enCours?.standNom).toBe('Polyvalent');
       expect(repere.aujourdhui).toBe('2026-07-12');
-      // And its day stays unfolded: folding away the day of the shift
-      // somebody is working reads as a planning that lost a day.
-      expect(repere.jourPlancher).toBe('2026-07-11');
-      expect(isPasse(nuit[0], repere.jourPlancher)).toBe(false);
       // The next seat is the one of today, not the one being held.
       expect(repere.prochain?.standNom).toBe('Kubb');
     });
 
-    it('lets it go once it is over, and folds its day back', () => {
+    it('lets it go once it is over', () => {
       const repere = repereMaintenant(nuit, at(2026, 7, 12, 2, 0))!;
 
       expect(repere.enCours).toBeNull();
-      expect(repere.jourPlancher).toBe('2026-07-12');
-      expect(isPasse(nuit[0], repere.jourPlancher)).toBe(true);
     });
 
     it('keeps a break that crosses midnight until its own end', () => {
@@ -273,7 +266,7 @@ describe('aujourdhuiLocal', () => {
   );
 });
 
-describe('duringTheEvent / isPasse', () => {
+describe('duringTheEvent', () => {
   const jours = [
     jour('2026-07-10', [poste({ date: '2026-07-10' })]),
     jour('2026-07-12', [poste()]),
@@ -285,13 +278,6 @@ describe('duringTheEvent / isPasse', () => {
     expect(duringTheEvent(jours, '2026-07-12')).toBe(true);
     expect(duringTheEvent(jours, '2026-07-09')).toBe(false);
     expect(duringTheEvent(jours, '2026-07-13')).toBe(false);
-  });
-
-  it('folds away only what is strictly before today', () => {
-    expect(isPasse(jours[0], '2026-07-12')).toBe(true);
-    expect(isPasse(jours[1], '2026-07-12')).toBe(false);
-    // A day with no date (a seat on no dated timeslot) is never folded away.
-    expect(isPasse(jour('', [poste({ date: null })]), '2026-07-12')).toBe(false);
   });
 });
 
