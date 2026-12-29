@@ -796,6 +796,70 @@ class DemandeEchangeFlowTest {
                 .doesNotContain("ECH-A", "ECH-B");
     }
 
+    /**
+     * Two colleagues both hand their seat to Denis, free that day, and the organiser accepts both at once. Each
+     * acceptance reads the plan before it writes: read together, both found him free and gave him two seats at
+     * the same hour. The second one must read what the first one wrote.
+     */
+    @Test
+    void deuxAcceptationsSimultaneesNeDonnentPasDeuxSiegesALaMemePersonne() throws Exception {
+        persistTwoSeatPlanningWithSpareColleague();
+        String fromAlice = submitTo("ECH-D", "ECH-A", sessionAlice, "ECH-S1");
+        String fromBruno = submitTo("ECH-D", "ECH-B", sessionBruno, "ECH-S2");
+
+        CompletableFuture<Integer> first;
+        CompletableFuture<Integer> second;
+        try (Connection hold = dataSource.getConnection()) {
+            hold.setAutoCommit(false);
+            // Denis agrees to both, then the same rows are held so the acceptances wait where they write.
+            try (PreparedStatement ps =
+                    hold.prepareStatement("UPDATE demande_echange SET statut = 'PROPOSEE' WHERE id IN (?, ?)")) {
+                ps.setString(1, fromAlice);
+                ps.setString(2, fromBruno);
+                ps.executeUpdate();
+                hold.commit();
+                ps.executeUpdate();
+            }
+            first = accept(fromAlice);
+            await().atMost(Duration.ofSeconds(20)).until(() -> aStatementWaitsForALock(hold));
+            second = accept(fromBruno);
+            // Long enough for the second to read the plan, had nothing kept it waiting.
+            await().pollDelay(Duration.ofSeconds(2)).until(() -> true);
+            hold.commit();
+            hold.setAutoCommit(true);
+        }
+
+        assertThat(first.get(20, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(second.get(20, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(persistence.loadPersistedPlanning().getPostes().stream()
+                        .filter(poste -> poste.getCreneau().getId() == CRENEAU_ID)
+                        .map(poste -> poste.getAnimateur().getId()))
+                .doesNotHaveDuplicates()
+                .contains("ECH-D");
+    }
+
+    private String submitTo(String cibleId, String demandeurId, String session, String standId) {
+        return given().header("X-Edition-Id", "E1")
+                .cookie("planning-espace", session)
+                .contentType(ContentType.JSON)
+                .body("[{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"" + standId + "\",\"cibleId\":\"" + cibleId
+                        + "\"}]")
+                .when()
+                .post("/api/espace-animateur/" + tokenOf(demandeurId) + "/demandes")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].id");
+    }
+
+    private static CompletableFuture<Integer> accept(String demandeId) {
+        return CompletableFuture.supplyAsync(() -> given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{}")
+                .post("/api/echanges/" + demandeId + "/acceptation")
+                .statusCode());
+    }
+
     private static boolean aStatementWaitsForALock(Connection connection) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement("SELECT count(*) FROM pg_locks WHERE NOT granted");
                 ResultSet waiting = ps.executeQuery()) {
