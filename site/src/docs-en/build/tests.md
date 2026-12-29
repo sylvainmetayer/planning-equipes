@@ -112,13 +112,19 @@ The e2e stack leaves "the past is frozen" ([ADR 0044](repo:docs/decisions/0044-l
 
 ### Heavy specs
 
-A `@lourd` spec does not run on every push. The heatwave week on `festival-hivernal` (`canicule-festival-hivernal.spec.ts`) imports the real fixture, solves it and publishes it three times with one PDF per person: on its own it weighs more than all the other specs together. The `e2e` job of `tests.yml` leaves it out (`--grep-invert @lourd`) and `e2e-lourd.yml` runs it (`--grep @lourd`) on the same stack, `e2e-suite.yml`:
+A `@lourd` spec does not run on every push. The heatwave week on `festival-hivernal` (`canicule-festival-hivernal.spec.ts`) imports the real fixture, solves it and publishes it three times with one PDF per person: on its own it weighs more than all the other specs together. The `e2e` job of `tests.yml` leaves it out (`--grep-invert`) and `e2e-lourd.yml` runs it (`--grep @lourd`) on the same stack, `e2e-suite.yml`:
 
 - on a pull request, only under a label: `e2e-lourd` (to put on a PR that touches the solver, consignes, publication or the clock; putting it on an open PR starts the run), or `timefold`, `quarkus`, `playwright`, which Renovate puts on upgrades that change what these specs go through;
 - on `main`, at every merge that touches the solver, consignes, publication, the `pom.xml` or its own files (its `paths` list, to be kept up to date like the scenarios one);
 - every night, so that what an unlabelled PR broke shows up the next day at the latest.
 
 `passe-fige.spec.ts` is heavy for a different reason: it replays `FrozenPastAcceptanceTest` from the screen and requires a stack that accepts the simulated clock. `e2e-lourd.yml` passes `horloge-simulee: true` to `e2e-suite.yml`, which starts the application with `HORLOGE_SIMULEE_AUTORISEE=true`; the ordinary `e2e` job does not, and `jour-j.spec.ts` checks there that freezing the date is refused. Locally, therefore, run `passe-fige.spec.ts` alone on an application started with this variable: on that stack, the refusal that `jour-j.spec.ts` checks no longer happens and the whole suite would fail. The spec gives the real clock back when it leaves, because the table that carries it survives the restoration of the reference.
+
+### The full rehearsal
+
+`repetition-generale.spec.ts` plays an invented festival (the "Fête du jeu de Pierrefeuille", 72 animators) from the import to next year's edition: collecting availabilities, solving, publishing, swaps, an absence on the day, a rain instruction, a rush of visitors, a database lost then restored. Its ten acts follow one another on a single database that nothing resets in between: an act that fails stops the rest. When two people act at the same moment, both calls really leave together, and the spec checks what must stay true whoever wins.
+
+`repetition.yml` plays it every week, on demand, and on a pull request that changes it; the ordinary suite leaves it out. It needs a stack that accepts the simulated clock.
 
 ### The local account and the OIDC test
 
