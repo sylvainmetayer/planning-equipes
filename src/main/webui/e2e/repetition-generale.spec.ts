@@ -591,9 +591,13 @@ test.describe('la fête du jeu, de l’import à l’année suivante @repetition
     expect((await readPeople()).find((p) => p.id === someone.id)?.accessToken).toBe(
       someone.accessToken,
     );
+    expect(await nombreDeMails(admin, someone.email as string)).toBe(mails);
+    // A dump carries no live session, on purpose: a new code is asked for, on the same link.
+    const stale = await (await espace(someone.id)).get(route(someone.id));
+    expect(stale.status()).toBe(401);
+    espaces.clear();
     const view = await (await espace(someone.id)).get(route(someone.id));
     expect(view.status()).toBe(200);
-    expect(await nombreDeMails(admin, someone.email as string)).toBe(mails);
     const preview = await json<{ nombreConcernes: number }>(admin.get('/api/planning/publication'));
     expect(preview.nombreConcernes, 'rien à annoncer de nouveau').toBe(0);
   });
