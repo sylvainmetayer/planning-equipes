@@ -48,7 +48,7 @@ class SolverBudgetResourceTest {
                 .body("dureeResolutionSecondes", nullValue())
                 .body("plateauSecondes", nullValue())
                 .body("instance.defaultSecondsLimit", equalTo(3))
-                .body("instance.defaultPlateauSeconds", equalTo(2))
+                .body("instance.defaultPlateauSeconds", equalTo(1))
                 .body("instance.maxSecondsLimit", equalTo(3600))
                 .body("instance.maxPlateauSeconds", nullValue());
     }
@@ -75,7 +75,7 @@ class SolverBudgetResourceTest {
                 .then()
                 .statusCode(200);
 
-        assertThat(policy.forSolve(null)).isEqualTo(new SolveBudget(3L, 2L));
+        assertThat(policy.forSolve(null)).isEqualTo(new SolveBudget(3L, 1L));
     }
 
     /** The section refuses a field that is not its own, as every section does. */
@@ -101,7 +101,7 @@ class SolverBudgetResourceTest {
 
         importScenario(first, 7200).body("avertissements", hasItem(containsString("parametresSolveur")));
 
-        assertThat(policy.forSolve(null)).isEqualTo(new SolveBudget(3L, 2L));
+        assertThat(policy.forSolve(null)).isEqualTo(new SolveBudget(3L, 1L));
     }
 
     @Test

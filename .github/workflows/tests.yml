@@ -155,8 +155,11 @@ jobs:
       # them in parallel. Every test class is in exactly one of the three
       # jobs: ContainerTestsInventoryTest, played here, keeps that file equal
       # to the annotations.
+      # surefire.forks=2: two JVMs share these plain classes, on the runner's four
+      # cores. Not for `test-conteneur`: Quarkus groups the classes of one
+      # profile inside one JVM, and two would restart the application more.
       - name: Run tests
-        run: ./mvnw -B --no-transfer-progress verify -DskipITs=false -Pcoverage,unit
+        run: ./mvnw -B --no-transfer-progress verify -DskipITs=false -Pcoverage,unit -Dsurefire.forks=2
 
       # L'application que `verify` vient de packager — Quinoa compris, profil
       # de production : `-Pcoverage` n'attache l'agent JaCoCo qu'aux JVM de

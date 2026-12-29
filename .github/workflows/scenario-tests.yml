@@ -95,6 +95,7 @@ concurrency:
 
 jobs:
   scenario:
+    name: scenario (${{ matrix.part }})
     # Même garde de fork que tests.yml, conservée pour la même raison. Et,
     # parce que `pom.xml` est dans la liste des chemins, une PR Renovate n'y
     # passe que si elle porte le label `timefold` ou `quarkus` (renovate.json
@@ -113,6 +114,17 @@ jobs:
     # développement : la marge est là pour ça, et un solve parti en boucle
     # s'arrête ici plutôt que de consommer six heures facturées.
     timeout-minutes: 60
+    # Deux parts d'environ sept minutes, ScenarioLadderLargeTest (~5 min) d'un
+    # côté : les résolutions sont bornées en temps, deux sur une même machine
+    # se gêneraient. ScenarioTestsWorkflowStructuralTest lit les deux listes.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: gamme
+            tests: "-Dtest='ScenarioLadderLargeTest,PlanningServiceScenarioPublishedRunCapTest'"
+          - part: festivals
+            tests: "-Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,ScenarioPlacementDurationTest,ConsigneScenarioFestivalHivernalTest,HandSearchDifferentialTest#scoresEveryRuleLikeTheConstraintProviderOnAFullSizeGrid,SolveEnginesPerimetersTest#theDirectEngineHonoursAPerimeterOnAFullSizeGrid'"
 
     steps:
       - name: Checkout repository
@@ -151,26 +163,25 @@ jobs:
       # Sur taille réelle, mesurés seuls sur 8 cœurs : le différentiel des deux
       # moteurs (~40 s), leurs périmètres (~155 s, trente secondes par
       # résolution), la consigne sur l'hivernal (~35 s), « Où placer cette
-      # personne ? » sur le barreau 25 (~80 s). Le job reste sous la durée du
-      # job staffing-bound, qui tourne à côté.
+      # personne ? » sur le barreau 25 (~80 s).
       - name: Run the large-scenario tests
         run: >-
           ./mvnw -B --no-transfer-progress test -Pscenario-tests
-          -Dtest='PlanningServiceScenarioCompletTest,PlanningServiceScenarioContinuTest,PlanningServiceScenarioFestivalRealisteTest,PlanningServiceScenarioFestivalHivernalTest,PlanningServiceScenarioPublishedRunCapTest,ScenarioLadderLargeTest,ScenarioPlacementDurationTest,ConsigneScenarioFestivalHivernalTest,HandSearchDifferentialTest#scoresEveryRuleLikeTheConstraintProviderOnAFullSizeGrid,SolveEnginesPerimetersTest#theDirectEngineHonoursAPerimeterOnAFullSizeGrid'
+          ${{ matrix.tests }}
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: scenario-test-reports
+          name: scenario-test-reports-${{ matrix.part }}
           path: target/surefire-reports/
           if-no-files-found: ignore
 
   # La borne exacte du besoin (écran Besoin) contre le besoin d'une équipe
   # fictive, sur toute la gamme (ADR 0098). Un job à part, en parallèle du
-  # précédent : il dure à lui seul une demi-heure (33 min mesurées sur 12
-  # cœurs ; les résolutions sont bornées en temps, un runner plus lent en
-  # rate donc davantage), et rien ne le jouait — il a cassé sans bruit quand
+  # précédent, en quatre parts : la gamme entière prend une demi-heure sur une
+  # seule machine (les résolutions sont bornées en temps, un runner plus lent
+  # en rate donc davantage). Et rien ne le jouait — il a cassé sans bruit quand
   # le relais repas a quitté le modèle (ADR 0129).
   staffing-bound:
     if: >-
@@ -182,6 +193,12 @@ jobs:
         || contains(github.event.pull_request.labels.*.name, 'quarkus'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # Un barreau sur quatre par part : le test lit son rang et le nombre de
+    # parts, un barreau ajouté à la gamme est donc toujours joué.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
 
     steps:
       - name: Checkout repository
@@ -197,14 +214,17 @@ jobs:
           cache: maven
 
       - name: Run the staffing bound equivalence test
+        env:
+          PART: ${{ strategy.job-index }}/${{ strategy.job-total }}
         run: >-
           ./mvnw -B --no-transfer-progress test -Pscenario-tests
           -Dtest='StaffingBoundEquivalenceTest'
+          -Dequivalence.part="$PART"
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: staffing-bound-test-reports
+          name: staffing-bound-test-reports-${{ matrix.shard }}
           path: target/surefire-reports/
           if-no-files-found: ignore

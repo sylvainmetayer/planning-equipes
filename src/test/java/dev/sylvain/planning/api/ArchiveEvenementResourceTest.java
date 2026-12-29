@@ -34,10 +34,13 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSDictionary;
-import org.apache.pdfbox.cos.COSObject;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.cos.COSObjectKey;
 import org.apache.pdfbox.cos.COSStream;
+import org.apache.pdfbox.cos.COSString;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterEach;
@@ -267,7 +270,8 @@ class ArchiveEvenementResourceTest {
                 .statusCode(200)
                 .extract()
                 .asByteArray();
-        assertThat(unzip(bundle).values().stream().anyMatch(content -> contains(content, ACCESS_TOKEN)))
+        assertThat(unzip(bundle).values().stream()
+                        .anyMatch(content -> readable(content).contains(ACCESS_TOKEN)))
                 .as("témoin : le PDF individuel du bundle porte le lien de l'espace")
                 .isTrue();
 
@@ -281,10 +285,11 @@ class ArchiveEvenementResourceTest {
 
         assertThat(archive).containsKeys("publication.csv", "planning-global.pdf", "scenario.yaml");
         archive.forEach((name, content) -> {
-            assertThat(contains(content, ACCESS_TOKEN)).as(name).isFalse();
-            assertThat(contains(content, SUBSCRIPTION_TOKEN)).as(name).isFalse();
-            assertThat(contains(content, "accessToken")).as(name).isFalse();
-            assertThat(contains(content, "abonnementToken")).as(name).isFalse();
+            String readable = readable(content);
+            assertThat(readable.contains(ACCESS_TOKEN)).as(name).isFalse();
+            assertThat(readable.contains(SUBSCRIPTION_TOKEN)).as(name).isFalse();
+            assertThat(readable.contains("accessToken")).as(name).isFalse();
+            assertThat(readable.contains("abonnementToken")).as(name).isFalse();
         });
     }
 
@@ -433,34 +438,49 @@ class ArchiveEvenementResourceTest {
     }
 
     /**
-     * Whether the needle is anywhere in a part: in its bytes, or — for a PDF,
-     * whose streams are compressed and whose text is written in glyph ids —
-     * in every stream and string decoded, and in its extracted text.
+     * Everything a part can be read as: its bytes, then — for a PDF, whose
+     * streams are compressed and whose text is written in glyph ids — its
+     * extracted text and every stream, string and name decoded.
      */
-    private static boolean contains(byte[] content, String needle) {
-        if (new String(content, StandardCharsets.ISO_8859_1).contains(needle)) {
-            return true;
-        }
-        if (!new String(content, 0, Math.min(5, content.length), StandardCharsets.ISO_8859_1).equals("%PDF-")) {
-            return false;
+    private static String readable(byte[] content) {
+        String raw = new String(content, StandardCharsets.ISO_8859_1);
+        if (!raw.startsWith("%PDF-")) {
+            return raw;
         }
         try (PDDocument pdf = Loader.loadPDF(content)) {
-            StringBuilder decoded = new StringBuilder(new PDFTextStripper().getText(pdf));
-            for (COSObject object : pdf.getDocument().getXrefTable().keySet().stream()
-                    .map(key -> pdf.getDocument().getObjectFromPool(key))
-                    .toList()) {
-                COSBase base = object.getObject();
-                if (base instanceof COSStream stream) {
-                    try (InputStream in = stream.createInputStream()) {
-                        decoded.append(new String(in.readAllBytes(), StandardCharsets.ISO_8859_1));
-                    }
-                } else if (base instanceof COSDictionary dictionary) {
-                    decoded.append(dictionary);
-                }
+            StringBuilder decoded = new StringBuilder(raw).append(new PDFTextStripper().getText(pdf));
+            for (COSObjectKey key : List.copyOf(pdf.getDocument().getXrefTable().keySet())) {
+                decode(pdf.getDocument().getObjectFromPool(key).getObject(), decoded);
             }
-            return decoded.toString().contains(needle);
+            return decoded.toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * One object of the file, without following its references: the table lists
+     * every object, and following them read the whole document once per object.
+     */
+    private static void decode(COSBase base, StringBuilder decoded) throws IOException {
+        if (base instanceof COSStream stream) {
+            try (InputStream in = stream.createInputStream()) {
+                decoded.append(new String(in.readAllBytes(), StandardCharsets.ISO_8859_1));
+            }
+        }
+        if (base instanceof COSDictionary dictionary) {
+            for (Map.Entry<COSName, COSBase> entry : dictionary.entrySet()) {
+                decode(entry.getKey(), decoded);
+                decode(entry.getValue(), decoded);
+            }
+        } else if (base instanceof COSArray array) {
+            for (COSBase item : array) {
+                decode(item, decoded);
+            }
+        } else if (base instanceof COSString string) {
+            decoded.append(string.getString()).append('\n');
+        } else if (base instanceof COSName name) {
+            decoded.append(name.getName()).append('\n');
         }
     }
 }
