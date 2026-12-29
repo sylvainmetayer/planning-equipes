@@ -3,7 +3,7 @@
 
 import { signal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { dayNavigation, dayNumberParam } from './day-navigation';
+import { dayNavigation } from './day-navigation';
 
 interface Day {
   jour: number;
@@ -86,13 +86,5 @@ describe('dayNavigation', () => {
 
     expect(navigation.current()?.date).toBe('2026-07-09');
     expect(navigation.queryParam()).toBe('2026-07-09');
-  });
-
-  it('reads a day number from the URL, and nothing from anything else', () => {
-    expect(dayNumberParam('3')).toBe(3);
-    expect(dayNumberParam(null)).toBeNull();
-    expect(dayNumberParam('')).toBeNull();
-    expect(dayNumberParam('0')).toBeNull();
-    expect(dayNumberParam('mardi')).toBeNull();
   });
 });

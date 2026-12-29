@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CoupureRepasView, JourneeAnimateurPauses, PauseDueView, RapportPauses } from './models';
 import {
-  compterSansRelais,
   coupuresOf,
   indexerCoupures,
   indexerPauses,
@@ -170,38 +169,7 @@ describe('segmentsPause', () => {
   });
 });
 
-describe('compterSansRelais / libellePause', () => {
-  it('counts the relay-less breaks of the report, or of one day', () => {
-    const r = rapport([
-      journee({
-        sequences: [
-          {
-            debut: '13:00:00',
-            fin: '20:00:00',
-            minutes: 420,
-            pausesDues: [pause({ relais: [], relaisDisponible: false })],
-          },
-        ],
-      }),
-      journee({
-        animateurId: 'bob',
-        date: '2026-07-11',
-        sequences: [
-          {
-            debut: '13:00:00',
-            fin: '20:00:00',
-            minutes: 420,
-            pausesDues: [pause({ relais: [], relaisDisponible: false }), pause()],
-          },
-        ],
-      }),
-    ]);
-
-    expect(compterSansRelais(r)).toBe(2);
-    expect(compterSansRelais(r, '2026-07-11')).toBe(1);
-    expect(compterSansRelais(null)).toBe(0);
-  });
-
+describe('libellePause', () => {
   it('names the stand and the times, and says what is wrong', () => {
     expect(libellePause(pause())).toBe('Pause 18:40 – 19:00 sur Village des jeux');
     expect(libellePause(pause({ relaisDisponible: false, relais: [] }))).toBe(

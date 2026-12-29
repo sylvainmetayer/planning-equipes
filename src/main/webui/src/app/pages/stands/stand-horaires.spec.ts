@@ -284,6 +284,19 @@ describe('notesRegles', () => {
     expect(notes[1].priorites).toEqual(['Prime sur « tous les jours » : samedi, dimanche.']);
   });
 
+  it('names the range a single date takes over', () => {
+    const notes = notesRegles(
+      [
+        horaire({ jours: 'PLAGE', dateDebut: '2026-07-06', dateFin: '2026-07-10' }),
+        horaire({ mode: 'FERMETURE', jours: 'DATES', dates: ['2026-07-08'] }),
+      ],
+      semaine,
+    );
+    expect(notes[1].priorites).toEqual([
+      'Prime sur « du 2026-07-06 au 2026-07-10 » : 08/07.',
+    ]);
+  });
+
   it('keeps the capitals of the days in English', () => {
     localStorage.setItem('planning-equipes.locale', 'en');
     try {

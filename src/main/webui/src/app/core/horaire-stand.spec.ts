@@ -16,7 +16,6 @@ import {
   priorites,
   resoudreHoraires,
   resoudreJour,
-  resumerHoraires,
 } from './horaire-stand';
 import { HoraireStand, Stand } from './models';
 
@@ -371,7 +370,7 @@ describe('conflitDeMode', () => {
   });
 });
 
-describe('decrireFenetre / resumerHoraires', () => {
+describe('decrireFenetre', () => {
   it('nomme la fermeture plutôt qu’une heure inventée', () => {
     expect(decrireFenetre({ heureDebut: '14:00', heureFin: null }, 'fermeture')).toBe(
       '14:00 → fermeture',
@@ -412,27 +411,6 @@ describe('decrireFenetre / resumerHoraires', () => {
     );
 
     expect(jour.fenetres.map((fenetre) => fenetre.effectif)).toEqual([undefined, 4]);
-  });
-
-  it('résume règles et exceptions au lieu du compte brut de fenêtres', () => {
-    const libelles = {
-      aucun: '—',
-      regles: (n: number) => `${n} règle(s)`,
-      exceptions: (n: number) => `${n} exception(s)`,
-    };
-    expect(resumerHoraires(stand({}), libelles)).toBe('—');
-    expect(
-      resumerHoraires(
-        stand({
-          horaires: [regle({}), regle({})],
-          plages: plagesOf(
-            [],
-            [{ id: null, date: '2026-07-10', heureDebut: '10:00', heureFin: null, motif: null }],
-          ),
-        }),
-        libelles,
-      ),
-    ).toBe('2 règle(s) · 1 exception(s)');
   });
 });
 

@@ -11,7 +11,6 @@ import {
   libelleColonne,
   mappingNommeQuelquun,
   mappingVide,
-  mappingVideOuNul,
   withColonne,
 } from './import-animateurs';
 
@@ -51,12 +50,6 @@ describe('withColonne', () => {
 });
 
 describe('mapping predicates', () => {
-  it('sees an all-null mapping as empty', () => {
-    expect(mappingVideOuNul(mappingVide())).toBe(true);
-    expect(mappingVideOuNul(null)).toBe(true);
-    expect(mappingVideOuNul(withColonne(mappingVide(), 'email', 0))).toBe(false);
-  });
-
   it('requires a first name, a last name or an e-mail for a row to name somebody', () => {
     expect(mappingNommeQuelquun(null)).toBe(false);
     expect(mappingNommeQuelquun(withColonne(mappingVide(), 'dateNaissance', 0))).toBe(false);

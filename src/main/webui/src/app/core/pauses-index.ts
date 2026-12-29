@@ -195,20 +195,3 @@ export function segmentsCoupure(
 export function libelleCoupure(coupure: CoupureRepasView): string {
   return $localize`:@@pauses.coupure.label:Repas (${coupure.libelle}:fenetre:) ${formatHeure(coupure.debut ?? '')}:debut: – ${formatHeure(coupure.fin ?? '')}:fin:`;
 }
-
-/** How many breaks of the report — or of one day of it — have nobody to relay. */
-export function compterSansRelais(
-  rapport: RapportPauses | null | undefined,
-  date?: string | null,
-): number {
-  let total = 0;
-  for (const journee of rapport?.journees ?? []) {
-    if (date && journee.date !== date) {
-      continue;
-    }
-    for (const sequence of journee.sequences) {
-      total += sequence.pausesDues.filter((pause) => !pause.relaisDisponible).length;
-    }
-  }
-  return total;
-}

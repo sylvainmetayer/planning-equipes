@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ConstraintView, ParametresLegaux } from '../../core/models';
+import { ConstraintView } from '../../core/models';
 import {
   BLOCS_REGLES,
   SEUILS,
   articlesOf,
   hasChanges,
-  mergeSettings,
   blocOfRule,
   groupeLabel,
   niveauEffectif,
@@ -174,21 +173,6 @@ describe('regles', () => {
       expect(hasChanges(legaux, { coupureRepasMidiDebut: '12:00' })).toBe(false);
       expect(hasChanges(legaux, { coupureRepasMidiDebut: '12:30' })).toBe(true);
       expect(hasChanges(legaux, { dureeHebdomadaireMaxMinutes: 48 * 60 })).toBe(false);
-    });
-
-    /** The server replaces the whole record: a save built from the changes alone would reset the rest. */
-    it('sends the stored record with the changes over it', () => {
-      const stored = {
-        dureeHebdomadaireMaxMinutes: 2880,
-        dureePauseMinutes: 30,
-        heureDebutSoiree: '20:00',
-      } as ParametresLegaux;
-
-      expect(mergeSettings(stored, { dureePauseMinutes: 45 })).toEqual({
-        dureeHebdomadaireMaxMinutes: 2880,
-        dureePauseMinutes: 45,
-        heureDebutSoiree: '20:00',
-      });
     });
   });
 });

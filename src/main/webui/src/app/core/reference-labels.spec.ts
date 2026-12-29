@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Animateur, Emplacement, PosteAffectation, Stand } from './models';
+import { Animateur, PosteAffectation, Stand } from './models';
 import {
   animateurName,
   animateurNames,
   creneauName,
   distinctNames,
-  emplacementNames,
   everyAnimateur,
   labelOf,
   labelsOf,
@@ -28,11 +27,6 @@ describe('reference labels', () => {
   it('keeps the id of a row whose name is blank rather than printing nothing', () => {
     const noms = standNames([{ id: 'S1', nom: '  ' } as Stand]);
     expect(labelOf(noms, 'S1')).toBe('S1');
-  });
-
-  it('names an emplacement by its nom', () => {
-    const noms = emplacementNames([{ id: 'L1', nom: 'Kiosque' } as Emplacement]);
-    expect(labelsOf(noms, ['L1', 'L2'])).toEqual(['Kiosque', 'L2']);
   });
 
   it('names an animateur « Prénom Nom », trimmed when one half is missing', () => {

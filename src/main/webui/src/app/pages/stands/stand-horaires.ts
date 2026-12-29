@@ -20,12 +20,12 @@ import {
   decrireFenetre,
   erreurHoraire,
   libelleJour,
+  libelleJourSemaine,
   parseFenetres,
   priorites,
 } from '../../core/horaire-stand';
 import { getStoredLocale, intlLocale } from '../../core/locale';
 import { HoraireDraft } from './stand-draft';
-import { describeDays } from './stand-detail';
 import { compareCodeUnits } from '../../core/string-order';
 
 /**
@@ -172,4 +172,18 @@ function messagePriorite(horaires: readonly HoraireStand[], priorite: Priorite):
       ? daysInSentence(horaire)
       : priorite.dates.slice(0, CITED_DATES).map(libelleJour).join(', ') + ellipsis;
   return $localize`:@@stands.horaires.priorite:Prime sur « ${autre}:regle: » : ${quand}:quand:.`;
+}
+
+/** The day selector, read through whichever field `jours` designates — the others are ignored, exactly like the backend does. */
+function describeDays(horaire: HoraireStand): string {
+  switch (horaire.jours) {
+    case 'JOURS_SEMAINE':
+      return (horaire.joursSemaine ?? []).map(libelleJourSemaine).join(', ');
+    case 'PLAGE':
+      return $localize`:@@detail.stand.plage:du ${horaire.dateDebut ?? '?'}:debut: au ${horaire.dateFin ?? '?'}:fin:`;
+    case 'DATES':
+      return (horaire.dates ?? []).map(libelleJour).join(', ');
+    default:
+      return $localize`:@@stands.horaires.jours.tous:Tous les jours`;
+  }
 }
