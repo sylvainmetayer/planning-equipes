@@ -49,7 +49,7 @@ Un conteneur neuf joue la suite entière avec JDK 25 et PostgreSQL pris dans `ap
 
 Ce que le profil écarte est écrit dans `src/test/container-tests.txt`, un chemin par ligne, que le profil passe à surefire comme `excludesFile`. C'est une exclusion à la sélection et non une étiquette JUnit : un `@Tag` est filtré après la découverte, or charger une classe `@QuarkusTest` construit l'application, dev services compris, avant que le moindre filtre ne soit consulté.
 
-Le fichier ne décide de rien, il rend visible. Une ligne s'ajoute quand un test neuf démarre l'application, elle disparaît quand le test est converti, et `ContainerTestsInventoryTest` refuse tout écart entre le fichier et les annotations en disant quelle ligne écrire. Sa longueur est la dette. En CI, le job `test` joue `-Punit` et deux jobs `test-conteneur` jouent chacun une moitié des classes listées : chaque classe est dans exactement un des trois.
+Le fichier ne décide de rien, il rend visible. Une ligne s'ajoute quand un test neuf démarre l'application, elle disparaît quand le test est converti, et `ContainerTestsInventoryTest` refuse tout écart entre le fichier et les annotations en disant quelle ligne écrire. Sa longueur est la dette. En CI, le job `test` joue `-Punit` et quatre jobs `test-conteneur` jouent chacun un quart des classes listées : chaque classe est dans exactement un des cinq.
 
 ## Les specs du frontend
 
