@@ -95,6 +95,7 @@ concurrency:
 
 jobs:
   scenario:
+    name: scenario (${{ matrix.part }})
     # Même garde de fork que tests.yml, conservée pour la même raison. Et,
     # parce que `pom.xml` est dans la liste des chemins, une PR Renovate n'y
     # passe que si elle porte le label `timefold` ou `quarkus` (renovate.json
@@ -213,10 +214,12 @@ jobs:
           cache: maven
 
       - name: Run the staffing bound equivalence test
+        env:
+          PART: ${{ strategy.job-index }}/${{ strategy.job-total }}
         run: >-
           ./mvnw -B --no-transfer-progress test -Pscenario-tests
           -Dtest='StaffingBoundEquivalenceTest'
-          -Dequivalence.part=${{ strategy.job-index }}/${{ strategy.job-total }}
+          -Dequivalence.part="$PART"
 
       - name: Upload test reports
         if: always()
