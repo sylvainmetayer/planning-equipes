@@ -68,6 +68,10 @@ async function defauts(page: Page, chemin: string): Promise<string[]> {
       !!e &&
       e !== document.body &&
       (/auto|scroll/.test(getComputedStyle(e).overflowX) || defile(e.parentElement));
+    const abrege = (e: Element | null): boolean =>
+      !!e &&
+      e !== document.body &&
+      (getComputedStyle(e).textOverflow === 'ellipsis' || abrege(e.parentElement));
     const lignes: string[] = [];
     const trop = document.documentElement.scrollWidth - largeur;
     if (trop > 0) lignes.push(`la page déborde de ${trop} px`);
@@ -82,7 +86,7 @@ async function defauts(page: Page, chemin: string): Promise<string[]> {
       if (cadre.width < 2 || cadre.height < 2 || cadre.right <= 0 || cadre.left >= largeur) {
         continue;
       }
-      if (!defile(e) && (cadre.right > largeur + 1 || cadre.left < -1)) {
+      if (!defile(e) && !abrege(e) && (cadre.right > largeur + 1 || cadre.left < -1)) {
         lignes.push(`hors de l'écran : ${nom(e)}`);
       } else if (
         style.textOverflow !== 'ellipsis' &&

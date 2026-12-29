@@ -58,4 +58,6 @@
   -webkit-font-feature-settings: 'liga';
   font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
+  /* In a tight row the text wraps; the icon would shrink and lose its edge. */
+  flex-shrink: 0;
 }

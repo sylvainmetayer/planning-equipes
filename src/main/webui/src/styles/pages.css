@@ -445,6 +445,7 @@ app-version-footer {
      simply ignored. */
   margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
   gap: 0.35rem;
