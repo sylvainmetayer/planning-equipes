@@ -379,7 +379,8 @@ jobs:
     # Trois parts de la suite, chacune sur sa pile (`--shard`, par fichier :
     # `fullyParallel` est faux). Playwright coupe au nombre de tests, or les
     # quatre specs qui résolvent pour de vrai prennent un tiers du temps à
-    # elles seules : `shard-weights` pèse les parts (en tests) pour qu'elles
+    # elles seules : `shard-weights` pèse les parts (en tests,
+    # ceux que la spec ignore compris) pour qu'elles
     # durent autant, ~200 s chacune le 29/12/2026. Un poids périmé
     # déséquilibre les parts, il n'écarte aucun test. Chaque spec repart de la base de référence
     # dans son `beforeAll` (`repartirDeLaReference`, qui vide aussi Mailpit),
@@ -394,7 +395,7 @@ jobs:
       # Tout sauf les specs @lourd — la semaine canicule sur festival-hivernal
       # pesait 13 des 20 minutes de la suite ; elle tourne dans e2e-lourd.yml.
       playwright-args: --grep-invert @lourd --shard=${{ matrix.shard }}/3
-      shard-weights: '97:155:54'
+      shard-weights: '97:155:92'
       artifact-suffix: -${{ matrix.shard }}
       # Le dernier passage complet sans @lourd tient en ~10 min, montage de la
       # pile compris ; un runner lent a de la marge, un blocage n'en a pas.
