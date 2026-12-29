@@ -27,9 +27,12 @@ class JetonsMalformesTest {
 
     private static final List<String> PREFIXES = List.of("/api/espace-animateur/", "/api/abonnements/", "/api/mural/");
 
-    /** Said by the HTTP layer before any route runs: a NUL in the address, an address past the line limit. */
+    /**
+     * Said by the HTTP layer before any route runs: a NUL in the address, even encoded twice
+     * (since Quarkus 3.40.2.1), an address past the line limit.
+     */
     private static final List<String> TRANSPORT_REFUSED =
-            List.of("\u0000", "a\u0000b", "x".repeat(5000), "😀".repeat(500));
+            List.of("\u0000", "a\u0000b", "%00", "x".repeat(5000), "😀".repeat(500));
 
     private static final List<String> MALFORMED = List.of(
             "x",
@@ -40,7 +43,6 @@ class JetonsMalformesTest {
             "'--",
             "<script>alert(1)</script>",
             "%",
-            "%00",
             "a/b",
             "a?b=c",
             "null",
