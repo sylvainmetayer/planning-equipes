@@ -501,24 +501,30 @@ public class DemandeEchangeService {
                 demande.getStandId(),
                 demande.getCreneauCibleId(),
                 demande.getStandCibleId());
-        if (demande.getCreneauCibleId() != null) {
-            persistenceService.applyDirectedEchange(
-                    demande.getCreneauId(),
-                    demande.getStandId(),
-                    demande.getDemandeurId(),
-                    demande.getCibleId(),
-                    demande.getCreneauCibleId(),
-                    demande.getStandCibleId());
-        } else {
-            persistenceService.applyEchange(
-                    demande.getCreneauId(),
-                    demande.getStandId(),
-                    demande.getDemandeurId(),
-                    demande.getCibleId(),
-                    simulation.standCibleId());
-        }
+        // The decision first, in the same transaction as the seats: it claims the row, so a withdrawal or a
+        // second acceptance landing meanwhile finds nothing left to decide, and leaves the plan untouched.
+        scope.write("Failed to accept demande " + demandeId, connection -> {
+            recordDecision(connection, demande, StatutDemandeEchange.ACCEPTEE, commentaire);
+            if (demande.getCreneauCibleId() != null) {
+                persistenceService.applyDirectedEchange(
+                        connection,
+                        demande.getCreneauId(),
+                        demande.getStandId(),
+                        demande.getDemandeurId(),
+                        demande.getCibleId(),
+                        demande.getCreneauCibleId(),
+                        demande.getStandCibleId());
+            } else {
+                persistenceService.applyEchange(
+                        connection,
+                        demande.getCreneauId(),
+                        demande.getStandId(),
+                        demande.getDemandeurId(),
+                        demande.getCibleId(),
+                        simulation.standCibleId());
+            }
+        });
         poserVerrouillages(demande);
-        recordDecision(demande, StatutDemandeEchange.ACCEPTEE, commentaire);
         notifications.fire(new Notification.SwapArbitrated(true));
         return demande;
     }
@@ -531,7 +537,9 @@ public class DemandeEchangeService {
     public DemandeEchange refuse(String demandeId, String commentaire) {
         DemandeEchange demande = requiredDemande(demandeId);
         requireRefusable(demande);
-        recordDecision(demande, StatutDemandeEchange.REFUSEE, commentaire);
+        scope.write(
+                "Failed to refuse demande " + demandeId,
+                connection -> recordDecision(connection, demande, StatutDemandeEchange.REFUSEE, commentaire));
         notifications.fire(new Notification.SwapArbitrated(false));
         return demande;
     }
@@ -580,11 +588,12 @@ public class DemandeEchangeService {
         }
     }
 
-    private void recordDecision(DemandeEchange demande, StatutDemandeEchange statut, String commentaire) {
+    private void recordDecision(
+            Connection connection, DemandeEchange demande, StatutDemandeEchange statut, String commentaire)
+            throws SQLException {
         Instant decideLe = Instant.now();
         // Not scope.prepare for the same reason as cancel: SET comes first.
-        try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = BoundStatement.prepare(connection, """
+        try (BoundStatement ps = BoundStatement.prepare(connection, """
                         UPDATE demande_echange
                         SET statut = ?, commentaire_admin = ?, decide_le = ?
                         WHERE edition_id = ? AND id = ? AND statut IN ('PROPOSEE', 'EN_ATTENTE_CIBLE')""")) {
@@ -596,8 +605,6 @@ public class DemandeEchangeService {
             if (ps.executeUpdate() == 0) {
                 throw new BusinessError.Invalid("La demande n'est plus en attente");
             }
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to decide demande " + demande.getId(), e);
         }
         demande.setStatut(statut);
         demande.setCommentaireAdmin(commentaire == null || commentaire.isBlank() ? null : commentaire);

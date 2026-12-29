@@ -2,6 +2,7 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
@@ -26,6 +27,11 @@ import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import jakarta.inject.Inject;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -33,6 +39,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +68,9 @@ class DemandeEchangeFlowTest {
 
     @Inject
     ReferenceDataService referenceData;
+
+    @Inject
+    DataSource dataSource;
 
     @Inject
     MockMailbox mailbox;
@@ -736,6 +748,59 @@ class DemandeEchangeFlowTest {
                 .post("/api/echanges/" + demandeId + "/acceptation")
                 .then()
                 .statusCode(400);
+    }
+
+    /**
+     * The demandeur withdraws while the organiser accepts: the withdrawal holds the row, the acceptance waits
+     * for it, then finds nothing to decide. The seats must not have moved — they were once written first, and
+     * the plan kept a swap the demande said was cancelled.
+     */
+    @Test
+    void uneAnnulationPendantLAcceptationLaisseLePlanIntact() throws Exception {
+        persistTwoSeatPlanning();
+        String demandeId = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("[{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"ECH-S1\",\"cibleId\":\"ECH-B\"}]")
+                .when()
+                .post("/api/espace-animateur/" + tokenOf("ECH-A") + "/demandes")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].id");
+        agreementFromBruno(demandeId);
+
+        CompletableFuture<Integer> acceptation;
+        try (Connection withdrawal = dataSource.getConnection()) {
+            withdrawal.setAutoCommit(false);
+            try (PreparedStatement ps =
+                    withdrawal.prepareStatement("UPDATE demande_echange SET statut = 'ANNULEE' WHERE id = ?")) {
+                ps.setString(1, demandeId);
+                ps.executeUpdate();
+            }
+            acceptation = CompletableFuture.supplyAsync(() -> given().header("X-Edition-Id", "E1")
+                    .contentType(ContentType.JSON)
+                    .body("{}")
+                    .post("/api/echanges/" + demandeId + "/acceptation")
+                    .statusCode());
+            await().atMost(Duration.ofSeconds(20)).until(() -> aStatementWaitsForALock(withdrawal));
+            withdrawal.commit();
+            withdrawal.setAutoCommit(true);
+        }
+
+        assertThat(acceptation.get(20, TimeUnit.SECONDS)).isEqualTo(400);
+        PlanningEvenement plan = persistence.loadPersistedPlanning();
+        assertThat(occupant(plan, "ECH-S1")).isEqualTo("ECH-A");
+        assertThat(occupant(plan, "ECH-S2")).isEqualTo("ECH-B");
+        assertThat(referenceData.listVerrouillages())
+                .extracting(v -> v.getAnimateurId())
+                .doesNotContain("ECH-A", "ECH-B");
+    }
+
+    private static boolean aStatementWaitsForALock(Connection connection) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement("SELECT count(*) FROM pg_locks WHERE NOT granted");
+                ResultSet waiting = ps.executeQuery()) {
+            return waiting.next() && waiting.getInt(1) > 0;
+        }
     }
 
     /**

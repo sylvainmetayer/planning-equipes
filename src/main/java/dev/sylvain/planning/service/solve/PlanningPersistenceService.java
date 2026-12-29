@@ -11,6 +11,7 @@ import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.BoundStatement;
+import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.JdbcEditionScope;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.RefusedWhileFrozen;
@@ -478,10 +479,11 @@ public class PlanningPersistenceService {
      * Applies an accepted demande d'échange (issue #165) to the persisted
      * planning: the demandeur's seat on (créneau, stand) goes to the target,
      * and — échange croisé — the target's own seat on the same créneau goes to
-     * the demandeur. Surgical {@code UPDATE}s in one transaction, so the rest
-     * of the plan (and the seat ids) stay exactly as persisted. An animateur
-     * holds at most one seat per stand × créneau (hard overlap constraint), so
-     * matching on {@code animateur_id} designates a single row.
+     * the demandeur. Surgical {@code UPDATE}s in the caller's transaction, the
+     * one that also records the decision, so the rest of the plan (and the seat
+     * ids) stay exactly as persisted. An animateur holds at most one seat per
+     * stand × créneau (hard overlap constraint), so matching on
+     * {@code animateur_id} designates a single row.
      *
      * <p>Refused while a solve holds the edition, like every seat write: the
      * landing rewrites {@code poste_affectation} wholesale from the plan the
@@ -490,49 +492,50 @@ public class PlanningPersistenceService {
      *
      * @param standCibleId {@code null} for a simple takeover (the target was
      *                     free on the créneau)
+     * @throws BusinessError.Conflict when one of the two no longer holds the
+     *         seat: the plan moved since it was read
      */
     @RefusedWhileSolving
     public void applyEchange(
-            long creneauId, String standDemandeurId, String demandeurId, String cibleId, String standCibleId) {
-        scope.writeAndReturn("Failed to apply the échange to the persisted planning", connection -> {
-            int updated = reaffecterSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
-            if (updated == 0) {
-                throw new SQLException("Aucun siège de " + demandeurId + " sur ce créneau et ce stand");
-            }
-            if (standCibleId != null) {
-                int updatedCible = reaffecterSiege(connection, creneauId, standCibleId, cibleId, demandeurId);
-                if (updatedCible == 0) {
-                    throw new SQLException("Aucun siège de " + cibleId + " sur ce créneau et ce stand");
-                }
-            }
-            return updated;
-        });
+            Connection connection,
+            long creneauId,
+            String standDemandeurId,
+            String demandeurId,
+            String cibleId,
+            String standCibleId)
+            throws SQLException {
+        cederSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
+        if (standCibleId != null) {
+            cederSiege(connection, creneauId, standCibleId, cibleId, demandeurId);
+        }
     }
 
     /**
      * Directed variant of {@link #applyEchange}: the two reassigned seats
      * sit on two different créneaux — the demandeur's goes to the target, the
-     * target's goes to the demandeur. Same one-transaction surgical updates.
+     * target's goes to the demandeur. Same surgical updates, same transaction.
      */
     @RefusedWhileSolving
     public void applyDirectedEchange(
+            Connection connection,
             long creneauId,
             String standDemandeurId,
             String demandeurId,
             String cibleId,
             long creneauCibleId,
-            String standCibleId) {
-        scope.writeAndReturn("Failed to apply the échange dirigé to the persisted planning", connection -> {
-            int updated = reaffecterSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
-            if (updated == 0) {
-                throw new SQLException("Aucun siège de " + demandeurId + " sur ce créneau et ce stand");
-            }
-            int updatedCible = reaffecterSiege(connection, creneauCibleId, standCibleId, cibleId, demandeurId);
-            if (updatedCible == 0) {
-                throw new SQLException("Aucun siège de " + cibleId + " sur ce créneau et ce stand");
-            }
-            return updated;
-        });
+            String standCibleId)
+            throws SQLException {
+        cederSiege(connection, creneauId, standDemandeurId, demandeurId, cibleId);
+        cederSiege(connection, creneauCibleId, standCibleId, cibleId, demandeurId);
+    }
+
+    private void cederSiege(
+            Connection connection, long creneauId, String standId, String occupantActuelId, String nouvelOccupantId)
+            throws SQLException {
+        if (reaffecterSiege(connection, creneauId, standId, occupantActuelId, nouvelOccupantId) == 0) {
+            throw new BusinessError.Conflict(
+                    "Un des deux sièges a changé depuis la lecture du planning : actualisez la vue avant de décider.");
+        }
     }
 
     /**
