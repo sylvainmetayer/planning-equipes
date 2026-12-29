@@ -282,16 +282,22 @@ class StaffingResourceTest {
                 .body("siegesNonPourvus", equalTo(0));
 
         // The trail: launched by the admin, ended by the application, both
-        // naming the check, whose figures the history joins.
-        given().header("X-Edition-Id", "E1")
-                .when()
-                .get("/api/historique")
-                .then()
-                .statusCode(200)
-                .body("find { it.action == 'VERIFICATION_BESOIN_TERMINEE' }.acteur", equalTo("SYSTEME"))
-                .body("find { it.action == 'VERIFICATION_BESOIN_TERMINEE' }.verification.realisable", equalTo(true))
-                .body("find { it.action == 'VERIFICATION_BESOIN_LANCEE' }.entite", equalTo("VERIFICATION_BESOIN"))
-                .body("find { it.action == 'VERIFICATION_BESOIN_LANCEE' }.verification.effectif", equalTo(2));
+        // naming the check, whose figures the history joins. The end line is
+        // written just after the outcome awaitTheEnd() saw.
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> given().header("X-Edition-Id", "E1")
+                        .when()
+                        .get("/api/historique")
+                        .then()
+                        .statusCode(200)
+                        .body("find { it.action == 'VERIFICATION_BESOIN_TERMINEE' }.acteur", equalTo("SYSTEME"))
+                        .body(
+                                "find { it.action == 'VERIFICATION_BESOIN_TERMINEE' }.verification.realisable",
+                                equalTo(true))
+                        .body(
+                                "find { it.action == 'VERIFICATION_BESOIN_LANCEE' }.entite",
+                                equalTo("VERIFICATION_BESOIN"))
+                        .body("find { it.action == 'VERIFICATION_BESOIN_LANCEE' }.verification.effectif", equalTo(2)));
 
         seedScenario();
     }
