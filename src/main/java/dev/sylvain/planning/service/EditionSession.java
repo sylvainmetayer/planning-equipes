@@ -13,9 +13,6 @@ import java.sql.SQLException;
  */
 public final class EditionSession {
 
-    /** The name of the setting, as the policies of V194 write it. */
-    public static final String SETTING = "app.edition_id";
-
     private EditionSession() {}
 
     /**

@@ -5,6 +5,7 @@ import dev.sylvain.planning.domain.Edition;
 import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.RateLimitVerdict;
+import dev.sylvain.planning.service.Sha256;
 import dev.sylvain.planning.service.SlidingWindowCounter;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.Habilitation;
@@ -13,9 +14,6 @@ import dev.sylvain.planning.service.demo.RefusedOnDemoInstance;
 import dev.sylvain.planning.service.edition.EditionService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -26,7 +24,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -166,7 +163,7 @@ public class ApiKeyService {
         if (demoInstance || presented == null || presented.isEmpty()) {
             return Optional.empty();
         }
-        Entry entry = state().byFingerprint.get(fingerprint(presented));
+        Entry entry = state().byFingerprint.get(Sha256.hex(presented));
         if (entry == null) {
             return Optional.empty();
         }
@@ -206,7 +203,7 @@ public class ApiKeyService {
         if (demoInstance || current == null || presented == null || presented.isEmpty()) {
             return Optional.empty();
         }
-        Entry entry = current.byFingerprint.get(fingerprint(presented));
+        Entry entry = current.byFingerprint.get(Sha256.hex(presented));
         return entry != null && !entry.revoked && (entry.validUntil == null || entry.validUntil.isAfter(Instant.now()))
                 ? Optional.of(entry.key)
                 : Optional.empty();
@@ -324,7 +321,7 @@ public class ApiKeyService {
                     ps.setString(name);
                     ps.setString(parsed.name());
                     ps.setString(value.substring(0, PREFIX_LENGTH));
-                    ps.setString(fingerprint(value));
+                    ps.setString(Sha256.hex(value));
                     ps.setTimestamp(Timestamp.from(now));
                     ps.setTimestamp(expireLe == null ? null : Timestamp.from(expireLe));
                     ps.executeUpdate();
@@ -381,7 +378,7 @@ public class ApiKeyService {
                     UPDATE cle_api SET prefixe = ?, empreinte = ?, empreinte_precedente = ?, precedente_expire_le = ?
                     WHERE id = ?""")) {
                 ps.setString(value.substring(0, PREFIX_LENGTH));
-                ps.setString(fingerprint(value));
+                ps.setString(Sha256.hex(value));
                 ps.setString(overlapMinutes > 0 ? current : null);
                 ps.setTimestamp(overlapMinutes > 0 ? Timestamp.from(limit) : null);
                 ps.setString(id);
@@ -578,14 +575,5 @@ public class ApiKeyService {
     private static Instant instant(ResultSet rs, String column) throws SQLException {
         Timestamp value = rs.getTimestamp(column);
         return value == null ? null : value.toInstant();
-    }
-
-    private static String fingerprint(String key) {
-        try {
-            return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

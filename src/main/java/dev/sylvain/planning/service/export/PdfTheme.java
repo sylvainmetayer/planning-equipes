@@ -38,7 +38,6 @@ public class PdfTheme {
     /** Every time a document prints is read in the instance's zone, never the server's: the screen does the same. */
     private final ZoneId zone;
 
-    static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
     static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     static final DateTimeFormatter FRENCH_DAY_DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
     /** The first date of a period, shorn of the month the second one carries. */
@@ -315,13 +314,4 @@ public class PdfTheme {
             return in.readAllBytes();
         }
     }
-
-    /**
-     * One mark on a day's timeline: a shift drawn as a filled bar, or a break
-     * drawn as a dashed outline — the animateur owes themselves the second one,
-     * so it must not read as a third stand.
-     *
-     * @param libelle what is written inside the bar, dropped when the bar is too narrow for it
-     */
-    record Barre(int debutMinutes, int finMinutes, Color couleur, String libelle, boolean pause) {}
 }

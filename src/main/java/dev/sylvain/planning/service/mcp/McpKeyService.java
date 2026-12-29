@@ -3,12 +3,12 @@ package dev.sylvain.planning.service.mcp;
 import dev.sylvain.planning.config.ConfigMcp;
 import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
+import dev.sylvain.planning.service.Sha256;
 import dev.sylvain.planning.service.demo.RefusedOnDemoInstance;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -18,7 +18,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -104,7 +103,7 @@ public class McpKeyService {
             return false;
         }
         State current = state();
-        Row row = current.byFingerprint.get(fingerprint(presented));
+        Row row = current.byFingerprint.get(Sha256.hex(presented));
         if (row != null) {
             return row.expiresAt == null || row.expiresAt.isAfter(Instant.now());
         }
@@ -129,7 +128,7 @@ public class McpKeyService {
         if (demoInstance || current == null || presented == null || presented.isEmpty()) {
             return false;
         }
-        Row row = current.byFingerprint.get(fingerprint(presented));
+        Row row = current.byFingerprint.get(Sha256.hex(presented));
         return row != null
                 && row.origin.equals("GENEREE")
                 && (row.expiresAt == null || row.expiresAt.isAfter(Instant.now()));
@@ -172,7 +171,7 @@ public class McpKeyService {
             connection.setAutoCommit(false);
             try {
                 previousExpiry = retire(connection, limit);
-                insert(connection, "GENEREE", fingerprint(key), now, null);
+                insert(connection, "GENEREE", Sha256.hex(key), now, null);
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
@@ -199,7 +198,7 @@ public class McpKeyService {
         }
         Optional<String> configured = configured();
         if (configured.isPresent() && !anyGenerated(connection)) {
-            insert(connection, "CONFIG", fingerprint(configured.get()), Instant.now(), limit);
+            insert(connection, "CONFIG", Sha256.hex(configured.get()), Instant.now(), limit);
             expiry = Optional.of(limit);
         }
         return expiry;
@@ -271,15 +270,6 @@ public class McpKeyService {
     /** The key of the configuration, when one is set — never on a demo instance, where it opens nothing. */
     public Optional<String> configured() {
         return demoInstance ? Optional.empty() : config.apiKey().filter(key -> !key.isBlank());
-    }
-
-    private static String fingerprint(String key) {
-        try {
-            return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     /** Constant-time, so a mistyped key cannot be brute-forced by timing. */

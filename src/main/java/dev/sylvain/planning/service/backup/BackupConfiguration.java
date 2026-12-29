@@ -30,7 +30,6 @@ public class BackupConfiguration {
 
     public static final int RETENTION_MIN = 1;
     public static final int RETENTION_MAX = 30;
-    public static final int RETENTION_DEFAULT = 10;
 
     private final Optional<String> directory;
     private final int retention;

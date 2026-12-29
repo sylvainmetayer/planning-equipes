@@ -874,8 +874,7 @@ public final class ConstraintCatalog {
     /**
      * Names of every constraint enforced at {@link Niveau#HARD} <b>as the
      * catalogue ships them</b>. An edition may move an organisation rule to or
-     * from this level: {@link #hardRulesOf} is the set a solve under its choices
-     * enforces.
+     * from this level ({@link ConstraintDefinition#niveauEffectif}).
      *
      * <p>A diagnostic only builds per-match violations for these: a soft or
      * medium constraint can have thousands of matches, which would bloat the
@@ -949,18 +948,6 @@ public final class ConstraintCatalog {
     /** The position a medium or soft rule ships at: the middle one, except the rules of {@link #STRONG_BY_DEFAULT}. */
     private static int shippedWeight(String nom) {
         return STRONG_BY_DEFAULT.contains(nom) ? POIDS_FORT : POIDS_NORMAL;
-    }
-
-    /**
-     * The names enforced at the hard level on an edition that chose
-     * {@code obligatoires} (name → {@code true} for obligatoire, {@code false}
-     * for a preference): the catalogue's hard rules, moved by those choices.
-     */
-    public static Set<String> hardRulesOf(Map<String, Boolean> obligatoires) {
-        return definitions().stream()
-                .filter(definition -> definition.niveauEffectif(obligatoires.get(definition.name())) == Niveau.HARD)
-                .map(ConstraintDefinition::name)
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**
