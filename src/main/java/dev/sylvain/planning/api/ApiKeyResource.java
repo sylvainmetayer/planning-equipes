@@ -92,14 +92,7 @@ public class ApiKeyResource {
     }
 
     private Response reauthenticationRefusal(String session) {
-        return recent.reauthenticationRequired(identity, session)
-                .map(mode -> Response.status(Response.Status.CONFLICT)
-                        .entity(new McpResource.ReauthenticationRequired(
-                                "RECONNEXION_REQUISE_" + mode.name(),
-                                mode.name(),
-                                "Reconnectez-vous pour cette action : la dernière connexion est trop ancienne."))
-                        .build())
-                .orElse(null);
+        return CompteTotpResource.reauthenticationRefusal(recent, identity, session);
     }
 
     /**

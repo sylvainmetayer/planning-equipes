@@ -6,6 +6,7 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.RateLimitVerdict;
+import dev.sylvain.planning.service.Sha256;
 import dev.sylvain.planning.service.SlidingWindowCounter;
 import dev.sylvain.planning.service.notification.OutboundEditionPolicy;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
@@ -14,11 +15,8 @@ import dev.sylvain.planning.service.webhook.SecretCipher;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -205,7 +203,7 @@ public class PushService implements PushChannel {
         }
         boolean saved = subscriptions.save(
                 animateurId,
-                fingerprint(endpoint),
+                Sha256.hex(endpoint),
                 cipher.encrypt(endpoint),
                 cipher.encrypt(WebPushCrypto.base64Url(p256dh) + " " + WebPushCrypto.base64Url(auth)),
                 MAX_DEVICES);
@@ -219,7 +217,7 @@ public class PushService implements PushChannel {
     /** Withdraws one device of this person; withdrawing one that is not registered is not an error. */
     public PushStateView unsubscribe(String animateurId, String endpoint) {
         if (endpoint != null && !endpoint.isBlank()) {
-            subscriptions.remove(animateurId, fingerprint(endpoint.trim()));
+            subscriptions.remove(animateurId, Sha256.hex(endpoint.trim()));
         }
         return state(animateurId);
     }
@@ -356,16 +354,6 @@ public class PushService implements PushChannel {
                     .getBytes(StandardCharsets.UTF_8));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("A push message could not be written", e);
-        }
-    }
-
-    /** SHA-256 of the address, in hex: the only readable trace of a device. */
-    static String fingerprint(String endpoint) {
-        try {
-            return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(endpoint.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is unavailable", e);
         }
     }
 }

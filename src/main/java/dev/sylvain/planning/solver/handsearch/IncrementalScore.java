@@ -434,11 +434,6 @@ final class IncrementalScore {
         return total;
     }
 
-    /** The hard points the last {@link #recompute} read. */
-    long recomputedHard() {
-        return hardOut;
-    }
-
     /** Opens a move: every {@link #move} until {@link #finish} belongs to it. */
     void begin() {
         nAff = 0;

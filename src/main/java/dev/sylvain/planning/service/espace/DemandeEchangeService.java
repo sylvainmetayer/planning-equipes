@@ -159,7 +159,7 @@ public class DemandeEchangeService {
             notifications.fire(new Notification.TargetSolicited(
                     sollicitation.getKey(),
                     emailOf(sollicitation.getKey()),
-                    nomComplet(demandeurId),
+                    referenceDataService.findNomAffiche(demandeurId),
                     sollicitation.getValue().size(),
                     sollicitation.getValue().stream()
                             .map(demande -> new Notification.ProposedSwap(
@@ -260,7 +260,8 @@ public class DemandeEchangeService {
     public DemandeEchange acceptByTarget(String cibleId, String demandeId) {
         checkFoireOpen();
         DemandeEchange demande = decidedByTarget(cibleId, demandeId, StatutDemandeEchange.PROPOSEE);
-        notifications.fire(new Notification.DemandesSoumises(nomComplet(demande.getDemandeurId()), List.of(demande)));
+        notifications.fire(new Notification.DemandesSoumises(
+                referenceDataService.findNomAffiche(demande.getDemandeurId()), List.of(demande)));
         return demande;
     }
 
@@ -271,7 +272,7 @@ public class DemandeEchangeService {
         notifications.fire(new Notification.DemandeDeclinee(
                 demande.getDemandeurId(),
                 emailOf(demande.getDemandeurId()),
-                nomComplet(cibleId),
+                referenceDataService.findNomAffiche(cibleId),
                 new Sieges().libelle(demande.getCreneauId(), demande.getStandId()),
                 espaceEchanges(demande.getDemandeurId())));
         return demande;
@@ -646,13 +647,6 @@ public class DemandeEchangeService {
                 .findAnimateur(animateurId)
                 .flatMap(animateur -> links.espaceEchanges(animateur.getAccessToken()))
                 .orElse(null);
-    }
-
-    private String nomComplet(String animateurId) {
-        return referenceDataService
-                .findAnimateur(animateurId)
-                .map(Animateur::nomAffiche)
-                .orElse(animateurId);
     }
 
     /* ----------------------- Publication (issue #245) ---------------------- */

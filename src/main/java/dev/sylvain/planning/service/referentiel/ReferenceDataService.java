@@ -151,6 +151,11 @@ public class ReferenceDataService implements ReferenceData {
         return animateurs.find(id);
     }
 
+    /** The name an animateur is shown by, or the id itself once the person is gone. */
+    public String findNomAffiche(String animateurId) {
+        return findAnimateur(animateurId).map(Animateur::nomAffiche).orElse(animateurId);
+    }
+
     public Animateur createAnimateur(Animateur animateur) {
         return animateurs.create(animateur);
     }

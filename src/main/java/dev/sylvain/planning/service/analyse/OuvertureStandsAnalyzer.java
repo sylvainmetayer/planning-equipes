@@ -40,8 +40,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  */
 public final class OuvertureStandsAnalyzer {
 
-    private static final int MINUTES_PER_DAY = 24 * 60;
-
     private OuvertureStandsAnalyzer() {}
 
     /** How much of a day's amplitude a stand covers. */

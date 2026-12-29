@@ -224,10 +224,6 @@ public class GlobalPlanningPdf {
             int places,
             int placesTenues) {
 
-        boolean incomplete() {
-            return animateurs.size() < sieges;
-        }
-
         LocalDate date() {
             return creneau.getDate();
         }

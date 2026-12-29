@@ -1,14 +1,11 @@
 package dev.sylvain.planning.service.compte;
 
+import dev.sylvain.planning.service.Sha256;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -101,7 +98,7 @@ public class SessionOpenings {
         if (previous == null || renewed == null || renewed.isEmpty()) {
             return;
         }
-        Entry known = entries.get(fingerprint(previous));
+        Entry known = entries.get(Sha256.hex(previous));
         if (known != null) {
             put(renewed, known.session());
         }
@@ -142,7 +139,7 @@ public class SessionOpenings {
     private Optional<Entry> entry(String cookieValue) {
         return cookieValue == null || cookieValue.isEmpty()
                 ? Optional.empty()
-                : Optional.ofNullable(entries.get(fingerprint(cookieValue)));
+                : Optional.ofNullable(entries.get(Sha256.hex(cookieValue)));
     }
 
     private void put(String cookieValue, Session session) {
@@ -159,15 +156,6 @@ public class SessionOpenings {
                     .min(EVICTION)
                     .ifPresent(oldest -> entries.remove(oldest.getKey(), oldest.getValue()));
         }
-        entries.put(fingerprint(cookieValue), new Entry(session, now, recorded.incrementAndGet()));
-    }
-
-    private static String fingerprint(String value) {
-        try {
-            return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        entries.put(Sha256.hex(cookieValue), new Entry(session, now, recorded.incrementAndGet()));
     }
 }

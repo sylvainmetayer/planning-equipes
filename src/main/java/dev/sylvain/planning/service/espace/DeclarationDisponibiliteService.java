@@ -395,8 +395,8 @@ public class DeclarationDisponibiliteService {
         // not treated yet, and telling them five times about one pending item
         // is how a notification stops being read.
         if (!remplacement) {
-            notifications.fire(
-                    new Notification.DeclarationSoumise(nomComplet(animateurId), jours.size(), souhaits.size()));
+            notifications.fire(new Notification.DeclarationSoumise(
+                    referenceDataService.findNomAffiche(animateurId), jours.size(), souhaits.size()));
         }
         return declaration;
     }
@@ -563,13 +563,5 @@ public class DeclarationDisponibiliteService {
             throw new BusinessError.Invalid("Le commentaire est trop long");
         }
         return propre;
-    }
-
-    /** Display name of an animateur, falling back to their id when the fiche is gone. */
-    String nomComplet(String animateurId) {
-        return referenceDataService
-                .findAnimateur(animateurId)
-                .map(Animateur::nomAffiche)
-                .orElse(animateurId);
     }
 }

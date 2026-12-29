@@ -226,7 +226,6 @@ public final class CatalogueActions {
 
     // Reasons shared by several untracked entry points.
     private static final String ANALYSE_FICHIER = "analyse préalable d'un fichier, n'écrit rien";
-    private static final String FICHIER_EXEMPLE = "télécharge un fichier d'exemple";
     private static final String PREVISUALISATION = "prévisualisation, n'écrit rien";
 
     private static final Map<String, ActionJournalisee> ACTIONS = new LinkedHashMap<>();

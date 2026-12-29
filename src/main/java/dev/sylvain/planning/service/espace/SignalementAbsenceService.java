@@ -1,6 +1,5 @@
 package dev.sylvain.planning.service.espace;
 
-import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.SignalementAbsence;
@@ -217,7 +216,10 @@ public class SignalementAbsenceService {
                 nouveau.delayMinutes());
         if (late) {
             notifications.fire(new Notification.RetardAnnonce(
-                    nomComplet(animateurId), nouveau.date(), libellePoste(poste), nouveau.delayMinutes()));
+                    referenceDataService.findNomAffiche(animateurId),
+                    nouveau.date(),
+                    libellePoste(poste),
+                    nouveau.delayMinutes()));
         } else {
             fireReported(animateurId, nouveau, poste);
         }
@@ -268,7 +270,7 @@ public class SignalementAbsenceService {
 
     private void fireReported(String animateurId, NouveauSignalement nouveau, PosteAffectation poste) {
         notifications.fire(new Notification.EmpechementSignale(
-                nomComplet(animateurId),
+                referenceDataService.findNomAffiche(animateurId),
                 nouveau.date(),
                 poste == null ? null : libellePoste(poste),
                 motif(nouveau.motif())));
@@ -474,13 +476,6 @@ public class SignalementAbsenceService {
             case TRANSPORT -> "transport";
             case AUTRE -> "autre raison";
         };
-    }
-
-    private String nomComplet(String animateurId) {
-        return referenceDataService
-                .findAnimateur(animateurId)
-                .map(Animateur::nomAffiche)
-                .orElse(animateurId);
     }
 
     private Map<String, Stand> standsById() {

@@ -1,5 +1,6 @@
 package dev.sylvain.planning.service.journal;
 
+import dev.sylvain.planning.service.compte.Compte;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Set;
@@ -15,7 +16,7 @@ import java.util.Set;
  * @param since       exclusive lower bound, as {@code countSince} reads it
  * @param until       inclusive upper bound
  * @param author      one author — an account id, {@code mcp}, an animateur id, or
- *                    {@link #SYSTEM_AUTHOR} for the nightly jobs —, {@code null} for any
+ *                    {@link Compte#SYSTEME_ID} for the nightly jobs —, {@code null} for any
  * @param entity      what the lines bore upon, an {@link ActionJournalisee.Entite} name, {@code null} for anything
  * @param entityId    which one — the history of one fiche —, {@code null} for any
  */
@@ -27,9 +28,6 @@ public record HistoryFilter(
         String author,
         String entity,
         String entityId) {
-
-    /** The value standing for the application's own work: lines written off any request. */
-    public static final String SYSTEM_AUTHOR = "systeme";
 
     public HistoryFilter(Collection<String> codes, boolean successOnly, Instant since, Instant until) {
         this(codes, successOnly, since, until, null);

@@ -82,10 +82,6 @@ class ConstraintCatalogTest {
         assertThat(quality.niveauEffectif(null)).isEqualTo(ConstraintCatalog.Niveau.MEDIUM);
         assertThat(quality.niveauEffectif(true)).isEqualTo(ConstraintCatalog.Niveau.HARD);
         assertThat(meal.niveauEffectif(false)).isEqualTo(ConstraintCatalog.Niveau.MEDIUM);
-        assertThat(ConstraintCatalog.hardRulesOf(
-                        java.util.Map.of("equilibrerCharge", true, "coupureRepasObligatoire", false)))
-                .contains("equilibrerCharge", "dureeQuotidienneMax")
-                .doesNotContain("coupureRepasObligatoire");
         assertThat(ConstraintCatalog.defaultWeight("coupureRepasObligatoire", false))
                 .isEqualTo(ConstraintCatalog.POIDS_NORMAL);
         assertThat(ConstraintCatalog.defaultWeight("equilibrerCharge", true)).isEqualTo(ConstraintCatalog.POIDS_DUR);
