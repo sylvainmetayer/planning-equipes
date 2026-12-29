@@ -109,13 +109,19 @@ La pile e2e laisse « le passé est figé » ([ADR 0044](repo:docs/decisions/004
 
 ### Les specs lourdes
 
-Une spec `@lourd` ne tourne pas à chaque poussée. La semaine canicule sur `festival-hivernal` (`canicule-festival-hivernal.spec.ts`) importe la fixture réelle, la résout et la publie trois fois avec un PDF par personne : elle pèse plus à elle seule que toutes les autres specs ensemble. Le job `e2e` de `tests.yml` la laisse de côté (`--grep-invert @lourd`) et `e2e-lourd.yml` la joue (`--grep @lourd`) sur la même pile, `e2e-suite.yml` :
+Une spec `@lourd` ne tourne pas à chaque poussée. La semaine canicule sur `festival-hivernal` (`canicule-festival-hivernal.spec.ts`) importe la fixture réelle, la résout et la publie trois fois avec un PDF par personne : elle pèse plus à elle seule que toutes les autres specs ensemble. Le job `e2e` de `tests.yml` la laisse de côté (`--grep-invert`) et `e2e-lourd.yml` la joue (`--grep @lourd`) sur la même pile, `e2e-suite.yml` :
 
 - sur une pull request, seulement sous un label : `e2e-lourd` (à poser sur une PR qui touche le solveur, les consignes, la publication ou l'horloge ; le poser sur une PR ouverte lance le run), ou `timefold`, `quarkus`, `playwright`, que Renovate pose sur les montées qui changent ce que ces specs traversent ;
 - sur `main`, à chaque fusion qui touche le solveur, les consignes, la publication, le `pom.xml` ou ses propres fichiers (sa liste `paths`, à tenir à jour comme celle des scénarios) ;
 - chaque nuit, pour que ce qu'une PR non étiquetée a cassé se voie au plus tard le lendemain.
 
 `passe-fige.spec.ts` est lourde pour une autre raison : elle rejoue `FrozenPastAcceptanceTest` depuis l'écran et exige une pile qui accepte l'horloge simulée. `e2e-lourd.yml` passe `horloge-simulee: true` à `e2e-suite.yml`, qui monte l'application avec `HORLOGE_SIMULEE_AUTORISEE=true` ; le job `e2e` ordinaire non, et `jour-j.spec.ts` y vérifie que figer la date est refusé. En local, jouez donc `passe-fige.spec.ts` seule sur une application lancée avec cette variable : sur cette pile, le refus que vérifie `jour-j.spec.ts` n'a plus lieu et la suite entière échouerait. La spec rend l'horloge réelle en partant, car la table qui la porte survit à la restauration de la référence.
+
+### La répétition générale
+
+`repetition-generale.spec.ts` joue un festival inventé (la « Fête du jeu de Pierrefeuille », 72 animateurs) de l'import à l'édition de l'année suivante : collecte des disponibilités, calcul, publication, échanges, absence le jour J, consigne de pluie, affluence, base perdue puis restaurée. Ses dix actes se suivent sur une seule base, que rien ne remet à zéro entre deux : un acte qui échoue arrête la suite. Quand deux personnes agissent en même temps, les deux appels partent vraiment ensemble, et la spec vérifie ce qui doit rester vrai quel que soit le gagnant.
+
+`repetition.yml` la joue chaque semaine, à la demande, et sur une pull request qui la modifie ; la suite ordinaire la laisse de côté. Elle demande une pile qui accepte l'horloge simulée.
 
 ### Le compte local et l'essai OIDC
 

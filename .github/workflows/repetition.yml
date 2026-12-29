@@ -1,0 +1,37 @@
+# La répétition générale : un festival inventé joué de l'import à l'édition de
+# l'année suivante, sur une seule base que rien ne remet à zéro entre deux actes
+# (`src/main/webui/e2e/repetition-generale.spec.ts`).
+#
+# Une dizaine de minutes, dont deux vrais calculs : chaque semaine sur main, à la
+# demande, et sur une PR qui change la répétition elle-même. Jamais requise.
+name: Répétition générale
+
+on:
+  pull_request:
+    paths:
+      - 'src/main/webui/e2e/repetition-generale.spec.ts'
+      - 'src/main/resources/scenarios/vitrine-fete-du-jeu-de-pierrefeuille.yaml'
+      - '.github/workflows/repetition.yml'
+  schedule:
+    # Le lundi à 4 h UTC, après la nuit des specs @lourd.
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repetition-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repetition:
+    if: >-
+      github.event_name != 'pull_request'
+        || github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/e2e-suite.yml
+    with:
+      playwright-args: --grep @repetition
+      timeout-minutes: 40
+      # Le festival est daté d'août 2027 et se joue jour après jour.
+      horloge-simulee: true

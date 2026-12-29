@@ -392,9 +392,9 @@ jobs:
         shard: [1, 2, 3]
     uses: ./.github/workflows/e2e-suite.yml
     with:
-      # Tout sauf les specs @lourd — la semaine canicule sur festival-hivernal
+      # Ni la répétition générale (repetition.yml), ni les specs @lourd — la semaine canicule sur festival-hivernal
       # pesait 13 des 20 minutes de la suite ; elle tourne dans e2e-lourd.yml.
-      playwright-args: --grep-invert @lourd --shard=${{ matrix.shard }}/3
+      playwright-args: --grep-invert @lourd|@repetition --shard=${{ matrix.shard }}/3
       shard-weights: '97:155:92'
       artifact-suffix: -${{ matrix.shard }}
       # Le dernier passage complet sans @lourd tient en ~10 min, montage de la
