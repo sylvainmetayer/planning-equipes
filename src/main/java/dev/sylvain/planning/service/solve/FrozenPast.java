@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PastHorizon;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.service.BusinessError;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -57,13 +58,7 @@ public final class FrozenPast {
      */
     public static final String PAST_SEAT_REFUSAL = "Ce créneau est déjà commencé : le passé ne se modifie plus.";
 
-    /**
-     * What a solve answers when every seat of the edition is past: there is
-     * nothing left to plan, and an « empty plan at zero hard » would say the
-     * opposite of what happened.
-     */
-    public static final String NOTHING_AHEAD_REFUSAL = "Rien à planifier : tous les créneaux sont déjà commencés — "
-            + "l'édition est terminée, ou la date simulée est après l'événement.";
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private FrozenPast() {}
 
@@ -85,12 +80,13 @@ public final class FrozenPast {
      * Refuses a problem whose every seat is already marked past: a solve with
      * nothing ahead would persist an empty future over a finished edition — or
      * over one whose simulated date landed after the event — and report zero
-     * hard on it. A problem with no seat at all is refused earlier, on the
-     * reference data.
+     * hard on it. The answer names the day the seats are judged against: on a
+     * simulated date, nothing else on the way there does. A problem with no
+     * seat at all is refused earlier, on the reference data.
      *
      * @throws BusinessError.Invalid when nothing is left to plan
      */
-    public static void refuseIfNothingAhead(List<PosteAffectation> postes) {
+    public static void refuseIfNothingAhead(List<PosteAffectation> postes, PastHorizon horizon) {
         if (postes.isEmpty()) {
             return;
         }
@@ -99,7 +95,9 @@ public final class FrozenPast {
                 return;
             }
         }
-        throw new BusinessError.Invalid(NOTHING_AHEAD_REFUSAL);
+        throw new BusinessError.Invalid(
+                "Rien à planifier : au %s, tous les créneaux sont déjà commencés. Datez-les après ce jour, sauf si l'édition est terminée."
+                        .formatted(horizon.today().format(DAY)));
     }
 
     /**

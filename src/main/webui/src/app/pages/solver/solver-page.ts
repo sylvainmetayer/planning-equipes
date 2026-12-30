@@ -97,6 +97,11 @@ function hardPart(score: string): number {
   return match ? Number(match[1]) : 0;
 }
 
+/** What the page says while its own solve runs. Called lazily: `$localize` only sees the loaded translation then. */
+function submittedMessage(): string {
+  return $localize`:@@solver.submitted:Calcul en cours sur le serveur ; le résultat sera analysé automatiquement. Vous pouvez continuer à naviguer.`;
+}
+
 /** Blocking causes spelled out in the confirmation before eliding: a wall of text is not read. */
 const MAX_BLOQUANTES_CITEES = 3;
 
@@ -494,6 +499,13 @@ export class SolverPage implements OnInit {
     effect(() => {
       const analysedAt = this.problemes.constraints()?.analysedAt ?? null;
       untracked(() => this.followStoredAnalysis(analysedAt));
+    });
+    // A solve that ends without a result (refused, failed) leaves nothing to
+    // replace « Calcul en cours… »: the notification says why, not this line.
+    effect(() => {
+      if (!this.jobs.activeJob() && this.output() === submittedMessage()) {
+        this.output.set('');
+      }
     });
     // Explains why the solver buttons are locked when the job comes from
     // somewhere else (another tab, another browser, a private window).
@@ -901,7 +913,7 @@ export class SolverPage implements OnInit {
       this.output.set(
         enFile
           ? $localize`:@@solver.planned:Calcul planifié : il démarrera de lui-même sur cette édition dès que la tâche en cours sera terminée.`
-          : $localize`:@@solver.submitted:Calcul en cours sur le serveur ; le résultat sera analysé automatiquement. Vous pouvez continuer à naviguer.`,
+          : submittedMessage(),
       );
     } catch (error) {
       this.output.set(errorPrefix(error));

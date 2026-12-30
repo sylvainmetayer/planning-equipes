@@ -220,7 +220,7 @@
     }
     @if (store.creneaux().length === 0) {
       <app-empty-state [addDisabled]="gridLocked()" (add)="openCreate()" etape="calendrier">
-        <ng-container i18n="@@creneaux.empty">Les créneaux donnent ses dates à l'édition : générez-les ici depuis les horaires des stands, par « Générer des créneaux ».</ng-container>
+        <ng-container i18n="@@creneaux.empty">Les créneaux donnent ses dates à l'édition. Ajoutez-les un par un, ou, si les horaires des stands sont saisis, par « Générer des créneaux ».</ng-container>
       </app-empty-state>
     } @else if (creneauxAffiches().length === 0) {
       <p class="empty-hint" i18n="@@filter.noMatch">Aucune ligne ne correspond au filtre.</p>

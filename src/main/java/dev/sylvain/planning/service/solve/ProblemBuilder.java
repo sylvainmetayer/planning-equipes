@@ -284,7 +284,7 @@ public final class ProblemBuilder {
         }
         Map<String, List<String>> planPersiste = demande == Reamorcage.AUCUN ? null : affectationsPrecedentes;
         PlanningEvenement planning = buildFromReferenceData(animateurs, stands, creneaux, planPersiste, moment);
-        FrozenPast.refuseIfNothingAhead(planning.getPostes());
+        FrozenPast.refuseIfNothingAhead(planning.getPostes(), moment);
         int postesPasses = countPast(planning.getPostes());
         int postesPassesVides = FrozenPast.countEmptyPast(planning.getPostes());
         if (affectationsPrecedentes.isEmpty()) {
@@ -390,7 +390,7 @@ public final class ProblemBuilder {
         if (moment != null) {
             SeatSplit.restore(postes, animateurs, persistence.loadSplitCells(), moment);
         }
-        FrozenPast.refuseIfNothingAhead(postes);
+        FrozenPast.refuseIfNothingAhead(postes, moment);
         LocalDate dateDebut = creneaux.stream()
                 .map(Creneau::getDate)
                 .filter(Objects::nonNull)

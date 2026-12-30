@@ -126,8 +126,10 @@ export class EditionsPage implements OnInit {
       }
       this.notifications.notify({
         title,
+        // The page stays on the current edition, and the new line may be off screen.
+        message: $localize`:@@editions.created.suite:Pour la remplir, ouvrez-la dans la liste : « Travailler dans cette édition ».`,
         variant: 'success',
-        timeout: 4000,
+        timeout: 10000,
       });
     });
   }

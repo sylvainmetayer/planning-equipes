@@ -162,7 +162,8 @@ function standCase(acc: Accumulateur, jour: JourGrille, continued: ReadonlySet<s
     statut: statusOf(places.length, placesTenues),
     sieges: places.length,
     pourvus: placesTenues,
-    noms: tenus.map(holderName),
+    // Whoever holds the morning and the afternoon is one person: twice the name reads as a duplicate.
+    noms: [...new Map(tenus.map((poste) => [poste.animateur!.id, holderName(poste)])).values()],
     posteId: (daySeats.find((poste) => !poste.animateur) ?? daySeats[0])?.id ?? null,
   };
   return {

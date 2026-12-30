@@ -111,6 +111,6 @@ class ProblemBuilderColdStartLockTest {
     void aColdStartWithEverySeatPastIsRefused() {
         assertThatThrownBy(() -> coldStart(() -> new PastHorizon(JOUR.plusDays(1), LocalTime.NOON)))
                 .isInstanceOf(BusinessError.Invalid.class)
-                .hasMessage(FrozenPast.NOTHING_AHEAD_REFUSAL);
+                .hasMessageContaining("tous les créneaux sont déjà commencés");
     }
 }

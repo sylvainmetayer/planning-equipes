@@ -70,13 +70,13 @@ function jobLabel(type: string): string {
 
 function statusLabel(status: string): string {
   if (status === 'FAILED') {
-    return $localize`:@@job.status.failed:échouée`;
+    return $localize`:@@job.status.failed:échec`;
   }
   if (status === 'CANCELLED') {
-    return $localize`:@@job.status.cancelled:annulée`;
+    return $localize`:@@job.status.cancelled:annulation`;
   }
   if (status === 'INTERROMPU') {
-    return $localize`:@@job.status.interrompu:interrompue par l'arrêt du serveur`;
+    return $localize`:@@job.status.interrompu:arrêt du serveur`;
   }
   return status.toLowerCase();
 }
@@ -602,7 +602,7 @@ export class SolverJobService {
     if (job.status === 'QUEUED') {
       const edition = job.editionNom ?? job.editionId ?? '?';
       this.notifications.notify({
-        title: $localize`:@@job.queued:${jobLabel(type)}:jobLabel: planifiée`,
+        title: $localize`:@@job.queued:${jobLabel(type)}:jobLabel: : planifié`,
         message: $localize`:@@job.queuedMessage:Elle démarrera d'elle-même sur l'édition « ${edition}:edition: » dès que la tâche en cours sera terminée. Vous pouvez fermer cet écran.`,
         timeout: 6000,
       });
@@ -611,7 +611,7 @@ export class SolverJobService {
     }
     this.adopt(job, true);
     this.notifications.notify({
-      title: $localize`:@@job.started:${jobLabel(type)}:jobLabel: démarrée`,
+      title: $localize`:@@job.started:${jobLabel(type)}:jobLabel: : démarré`,
       message: $localize`:@@job.startedMessage:Cela s'exécute sur le serveur — vous pouvez continuer à utiliser l'application, depuis ce navigateur ou un autre.`,
       timeout: 5000,
     });
@@ -981,7 +981,7 @@ export class SolverJobService {
       // Discovered by polling, yet ours: the queue just handed it the solver.
       const edition = entry.editionNom ?? entry.editionId ?? '?';
       this.notifications.notify({
-        title: $localize`:@@job.queuedStartedTitle:${entry.label}:jobLabel: planifiée : c'est parti`,
+        title: $localize`:@@job.queuedStartedTitle:${entry.label}:jobLabel: : c'est parti`,
         message: $localize`:@@job.queuedStartedMessage:La tâche en attente vient de démarrer, sur l'édition « ${edition}:edition: ».`,
         timeout: 6000,
       });
@@ -1002,14 +1002,14 @@ export class SolverJobService {
     const job = await this.api.get<JobView>(`/api/jobs/${entry.id}`).catch(() => null);
     if (!job) {
       this.notifications.notify({
-        title: $localize`:@@job.finishedUnknownTitle:${entry.label}:jobLabel: terminée`,
+        title: $localize`:@@job.finishedUnknownTitle:${entry.label}:jobLabel: : terminé`,
         message: $localize`:@@job.finishedUnknownMessage:Le serveur ne connaît plus cette tâche (redémarrage ou purge de rétention).`,
       });
       return;
     }
     if (job.status !== 'COMPLETED') {
       this.notifications.notify({
-        title: $localize`:@@job.notCompletedTitle:${entry.label}:jobLabel: ${statusLabel(job.status)}:status:`,
+        title: $localize`:@@job.notCompletedTitle:${entry.label}:jobLabel: : ${statusLabel(job.status)}:status:`,
         message: [job.error, auteursLabel(job)].filter(Boolean).join(' '),
         variant: 'error',
         desktop: true,
@@ -1028,7 +1028,7 @@ export class SolverJobService {
     }
     const duration = formatDuration(job.elapsedSeconds);
     this.notifications.notify({
-      title: $localize`:@@job.completedTitle:${entry.label}:jobLabel: terminée en ${duration}:duration:`,
+      title: $localize`:@@job.completedTitle:${entry.label}:jobLabel: : terminé en ${duration}:duration:`,
       message: [describeResult(job.result), auteursLabel(job)].filter(Boolean).join(' '),
       variant: 'success',
       desktop: true,
@@ -1139,7 +1139,8 @@ function describeResult(result: unknown): string {
   if (!diagnostic) {
     return '';
   }
-  const score = diagnostic.score;
   const postesNonPourvus = diagnostic.postesNonPourvus;
-  return $localize`:@@job.result:Score ${score}:score: — ${postesNonPourvus}:count: siège(s) non pourvu(s).`;
+  return postesNonPourvus === 0
+    ? $localize`:@@job.result.complet:Tous les sièges sont pourvus.`
+    : $localize`:@@job.result:${postesNonPourvus}:count: siège(s) non pourvu(s).`;
 }

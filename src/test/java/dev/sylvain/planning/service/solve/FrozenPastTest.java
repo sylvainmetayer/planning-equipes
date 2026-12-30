@@ -26,6 +26,7 @@ import dev.sylvain.planning.service.solve.ProblemBuilder.StatistiquesIncremental
 import dev.sylvain.planning.solver.PlanningConstraintProvider;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -295,12 +296,13 @@ class FrozenPastTest {
         PosteAffectation demain = poste("p1", matinDemain);
         FrozenPast.mark(List.of(hier, demain), MIDI);
 
-        assertThatThrownBy(() -> FrozenPast.refuseIfNothingAhead(List.of(hier)))
+        assertThatThrownBy(() -> FrozenPast.refuseIfNothingAhead(List.of(hier), MIDI))
                 .isInstanceOf(BusinessError.Invalid.class)
-                .hasMessage(FrozenPast.NOTHING_AHEAD_REFUSAL);
-        assertThatCode(() -> FrozenPast.refuseIfNothingAhead(List.of(hier, demain)))
+                .hasMessageContaining("au " + MIDI.today().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        + ", tous les créneaux sont déjà commencés");
+        assertThatCode(() -> FrozenPast.refuseIfNothingAhead(List.of(hier, demain), MIDI))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> FrozenPast.refuseIfNothingAhead(List.of())).doesNotThrowAnyException();
+        assertThatCode(() -> FrozenPast.refuseIfNothingAhead(List.of(), MIDI)).doesNotThrowAnyException();
     }
 
     @Test

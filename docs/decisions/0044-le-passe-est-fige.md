@@ -221,14 +221,14 @@ en cours : l'absence y est enregistrée, le siège reste tel quel.
 Une résolution dont toutes les places sont passées — l'édition est terminée,
 ou la date simulée est après l'événement — produisait un plan vide à zéro
 dur, que l'écran Contraintes lisait comme un succès. Retenu : elle est
-**refusée**, complète comme incrémentale, avec « Rien à planifier : tous les
-créneaux sont déjà commencés — l'édition est terminée, ou la date simulée est
-après l'événement » ; le job porte la phrase en erreur, sans être compté
-comme une panne. Quand des places passées sont restées vides — aucun
-titulaire enregistré, parce que c'est le premier calcul de l'événement ou
-que le titulaire a été supprimé — la résolution a lieu et son résultat porte
-`postesPassesVides`, montré comme un avertissement sur la ligne du compte
-rendu, sur l'écran Solveur et dans la vue MCP du job.
+**refusée**, complète comme incrémentale, avec « Rien à planifier : au <date
+du jour, réelle ou simulée>, tous les créneaux sont déjà commencés » ; le job
+porte la phrase en erreur, sans être compté comme une panne. Quand des places
+passées sont restées vides — aucun titulaire enregistré, parce que c'est le
+premier calcul de l'événement ou que le titulaire a été supprimé — la
+résolution a lieu et son résultat porte `postesPassesVides`, montré comme un
+avertissement sur la ligne du compte rendu, sur l'écran Solveur et dans la vue
+MCP du job.
 
 ### Le commutateur
 
