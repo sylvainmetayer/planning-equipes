@@ -12,6 +12,7 @@ import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.analyse.AlerteService;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
 import dev.sylvain.planning.service.espace.DemandeEchangeService.NouvelleDemande;
+import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import io.quarkus.mailer.MockMailbox;
 import io.quarkus.test.junit.QuarkusTest;
@@ -47,6 +48,9 @@ class AlerteEchangeJobTest {
     DemandeEchangeService demandeEchangeService;
 
     @Inject
+    PlanPublicationService publication;
+
+    @Inject
     AlerteEchangeJob job;
 
     @Inject
@@ -60,10 +64,12 @@ class AlerteEchangeJobTest {
 
     @BeforeEach
     void seed() {
-        mailbox.clear();
         execute("DELETE FROM notification_planifiee");
         persistence.clearDatabase();
         persistPlan();
+        // A demande only names seats of the published plan.
+        publication.publier();
+        mailbox.clear();
     }
 
     @Test
