@@ -249,6 +249,50 @@ class EspacePlanPublieTest {
     }
 
     /**
+     * A demande names seats: answering differently for one of the working plan and one that does not exist
+     * would let an animateur read, seat by seat, who works where before anything is published.
+     */
+    @Test
+    void aSwapRequestTellsNothingOfTheUnpublishedPlan() {
+        publication.publier();
+        // Bruno gains a seat the next day, in the working plan only.
+        persistPlanWithUnpublishedSeatOfBruno();
+
+        String real = requestDirected(CRENEAU_ID_LENDEMAIN, "PUBESP-S1");
+        String absent = requestDirected(CRENEAU_ID_LENDEMAIN, "PUBESP-INCONNU");
+
+        assertThat(real).isEqualTo(absent).contains("planning communiqué");
+    }
+
+    private String requestDirected(long creneauCibleId, String standCibleId) {
+        return given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("[{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"PUBESP-S1\",\"cibleId\":\"PUBESP-B\","
+                        + "\"creneauCibleId\":" + creneauCibleId + ",\"standCibleId\":\"" + standCibleId + "\"}]")
+                .when()
+                .post("/api/espace-animateur/" + tokenOf("PUBESP-A") + "/demandes")
+                .then()
+                .statusCode(400)
+                .extract()
+                .asString();
+    }
+
+    private void persistPlanWithUnpublishedSeatOfBruno() {
+        Animateur alice = new Animateur("PUBESP-A", "Alice", "Martin", LocalDate.of(1990, 1, 1), false);
+        Animateur bruno = new Animateur("PUBESP-B", "Bruno", "Petit", LocalDate.of(1992, 2, 2), false);
+        Stand stand = new Stand("PUBESP-S1", "Stand espace un", Set.of(), 1, 1, false);
+        PosteAffectation publie = new PosteAffectation(
+                "PUBESP-P1", stand, new Creneau(CRENEAU_ID, 1, JOUR, LocalTime.of(10, 0), LocalTime.of(12, 0)));
+        publie.setAnimateur(alice);
+        PosteAffectation cache = new PosteAffectation(
+                "PUBESP-P2",
+                stand,
+                new Creneau(CRENEAU_ID_LENDEMAIN, 2, JOUR.plusDays(1), LocalTime.of(14, 0), LocalTime.of(18, 0)));
+        cache.setAnimateur(bruno);
+        persistence.persist(new PlanningEvenement(JOUR, List.of(alice, bruno), List.of(publie, cache)));
+    }
+
+    /**
      * Issue #532: the espace replays the sentences of the publication that
      * concerned this animateur — the very ones their mail carried, read from
      * the trace and never recomputed.

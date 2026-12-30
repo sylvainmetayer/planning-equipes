@@ -8,13 +8,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sylvain.planning.OidcTests;
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Edition;
+import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.compte.Compte;
 import dev.sylvain.planning.service.compte.CompteService;
 import dev.sylvain.planning.service.compte.RoleHabilitation;
 import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
+import dev.sylvain.planning.service.solve.SolverJobService;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.response.Response;
@@ -22,9 +27,12 @@ import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
@@ -32,6 +40,7 @@ import java.util.zip.ZipInputStream;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -88,8 +97,8 @@ class LecteurCanariTest {
     private static final LocalDate NAISSANCE = LocalDate.of(1987, 3, 29);
 
     /** What a lecteur never reads of an animateur, by what it is (the label of the failure). */
-    private static final java.util.Map<String, String> IDENTITE =
-            java.util.Map.of("téléphone", TELEPHONE, "e-mail", EMAIL, "date de naissance", NAISSANCE.toString());
+    private static final Map<String, String> IDENTITE =
+            Map.of("téléphone", TELEPHONE, "e-mail", EMAIL, "date de naissance", NAISSANCE.toString());
 
     private Tokened tokenedAnimateur() {
         return editionContext.executeIn("E1", () -> {
@@ -152,18 +161,16 @@ class LecteurCanariTest {
         String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
         try {
             editionContext.executeIn("E1", () -> {
-                var stand = new dev.sylvain.planning.domain.Stand("LEC-S1", "Stand lecteur", Set.of(), 1, 1, false);
-                var creneau = new dev.sylvain.planning.domain.Creneau(
-                        9731L, 1, jour, java.time.LocalTime.of(14, 0), java.time.LocalTime.of(18, 0));
+                var stand = new Stand("LEC-S1", "Stand lecteur", Set.of(), 1, 1, false);
+                var creneau = new Creneau(9731L, 1, jour, LocalTime.of(14, 0), LocalTime.of(18, 0));
                 var animateur = referenceData.listAnimateurs().stream()
                         .filter(a -> a.getId().equals(tokened.id()))
                         .findFirst()
                         .orElseThrow();
-                var poste = new dev.sylvain.planning.domain.PosteAffectation("LEC-P1", stand, creneau);
+                var poste = new PosteAffectation("LEC-P1", stand, creneau);
                 poste.setAnimateur(animateur);
-                persistence.persist(
-                        new dev.sylvain.planning.domain.PlanningEvenement(jour, List.of(animateur), List.of(poste)));
-                clock.setMocked(jour, java.time.LocalTime.of(13, 0));
+                persistence.persist(new PlanningEvenement(jour, List.of(animateur), List.of(poste)));
+                clock.setMocked(jour, LocalTime.of(13, 0));
                 closures.close(new dev.sylvain.planning.service.espace.StandClosureService.ClosureRequest(
                         List.of("LEC-S1"), "Orage"));
                 return null;
@@ -187,7 +194,7 @@ class LecteurCanariTest {
         } finally {
             clock.setMocked(null, null);
             editionContext.executeIn("E1", () -> {
-                persistence.persist(new dev.sylvain.planning.domain.PlanningEvenement(jour, List.of(), List.of()));
+                persistence.persist(new PlanningEvenement(jour, List.of(), List.of()));
                 referenceData.deleteStand("LEC-S1");
                 referenceData.deleteCreneaux(List.of(9731L));
                 referenceData.deleteAnimateur(tokened.id());
@@ -280,7 +287,7 @@ class LecteurCanariTest {
             java.util.function.UnaryOperator<io.restassured.specification.RequestSpecification> as, Tokened tokened)
             throws Exception {
         List<String> fuites = new ArrayList<>();
-        java.util.Map<String, List<String>> identites = new java.util.TreeMap<>();
+        Map<String, List<String>> identites = new java.util.TreeMap<>();
         JsonNode paths = new ObjectMapper()
                 .readTree(Files.readString(Path.of("docs/schema/openapi.json")))
                 .get("paths");
@@ -444,6 +451,76 @@ class LecteurCanariTest {
                         .post("/api/planning/export/ics/all")
                         .statusCode())
                 .isNotEqualTo(403);
+    }
+
+    @Inject
+    SolverJobService solverJobs;
+
+    /**
+     * A job and an indicators row are reached by their id, whatever edition the header names: writing in one's
+     * own edition must not open those of the edition one only reads.
+     */
+    @Test
+    void aHeaderNamingAnotherEditionDoesNotOpenTheRowsOfTheOneRead() {
+        String autre = editions.create(new Edition(null, "LECTEUR-" + UUID.randomUUID(), false, null))
+                .getId();
+        try {
+            Awaitility.await()
+                    .atMost(Duration.ofSeconds(60))
+                    .until(() -> solverJobs.findActive().isEmpty());
+            var poste = new PosteAffectation(
+                    "LEC-P2",
+                    new Stand("LEC-S2", "Stand lu", Set.of(), 1, 1, false),
+                    new Creneau(9732L, 1, LocalDate.of(2031, 5, 7), LocalTime.of(9, 0), LocalTime.of(12, 0)));
+            var probleme = new PlanningEvenement(
+                    LocalDate.of(2031, 5, 7),
+                    List.of(new Animateur("LEC-A2", "P", "N", NAISSANCE, false)),
+                    List.of(poste));
+            String jobId = editionContext
+                    .executeIn("E1", () -> solverJobs.submitSolve(probleme, 1L))
+                    .getId();
+            Awaitility.await()
+                    .atMost(Duration.ofSeconds(60))
+                    .until(() -> solverJobs.findActive().isEmpty());
+
+            String email = "mixte-" + UUID.randomUUID() + "@example.org";
+            Compte compte = comptes.create(email, null);
+            comptes.grant(compte.id(), RoleHabilitation.LECTEUR, "E1", null);
+            comptes.grant(compte.id(), RoleHabilitation.ORGANISATEUR, autre, null);
+            String mixte = bearerOf(email);
+            var lignes = given().header("X-Edition-Id", autre)
+                    .header("Authorization", mixte)
+                    .get("/api/mesures-edition/indicateurs")
+                    .jsonPath();
+            // Read, by right: the row of the solve just run in E1.
+            long ligne = lignes.getLong("find { it.editionId == 'E1' }.id");
+
+            for (var refus : Map.of(
+                            "/api/jobs/" + jobId + "/cancel", "POST",
+                            "/api/jobs/" + jobId, "DELETE",
+                            "/api/mesures-edition/indicateurs/" + ligne, "DELETE")
+                    .entrySet()) {
+                assertThat(given().header("X-Edition-Id", autre)
+                                .header("Authorization", mixte)
+                                .request(refus.getValue(), refus.getKey())
+                                .statusCode())
+                        .as(refus.getValue() + " " + refus.getKey())
+                        .isEqualTo(404);
+            }
+
+            // Still there, and the organiser of E1 does remove them.
+            String organisateur = bearer(RoleHabilitation.ORGANISATEUR, "E1");
+            for (String route : List.of("/api/jobs/" + jobId, "/api/mesures-edition/indicateurs/" + ligne)) {
+                assertThat(given().header("X-Edition-Id", "E1")
+                                .header("Authorization", organisateur)
+                                .delete(route)
+                                .statusCode())
+                        .as(route)
+                        .isEqualTo(204);
+            }
+        } finally {
+            editions.delete(autre);
+        }
     }
 
     /** One account, two rights: the lecteur's refusal stops at the edition it reads. */

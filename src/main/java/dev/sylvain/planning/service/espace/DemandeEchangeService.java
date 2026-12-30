@@ -4,6 +4,7 @@ import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.DemandeEchange;
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.StatutDemandeEchange;
 import dev.sylvain.planning.domain.TypeVerrouillage;
@@ -12,7 +13,9 @@ import dev.sylvain.planning.service.BoundStatement;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.JdbcEditionScope;
+import dev.sylvain.planning.service.RateLimitVerdict;
 import dev.sylvain.planning.service.notification.Notification;
+import dev.sylvain.planning.service.publication.PlanPublieService;
 import dev.sylvain.planning.service.publication.PublicationDiffService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
@@ -67,6 +70,10 @@ public class DemandeEchangeService {
 
     private final ReferenceDataService referenceDataService;
 
+    private final PlanPublieService planPublieService;
+
+    private final DeclarationRateLimiter rateLimiter;
+
     /**
      * Notifications are fired as facts, not sent: their best-effort delivery
      * policy lives in {@code NotificationDispatcher}, so a broken SMTP server
@@ -84,6 +91,8 @@ public class DemandeEchangeService {
             PlanningService planningService,
             PlanningPersistenceService persistenceService,
             ReferenceDataService referenceDataService,
+            PlanPublieService planPublieService,
+            DeclarationRateLimiter rateLimiter,
             ApplicationLinks links,
             Event<Notification> notifications) {
         this.dataSource = dataSource;
@@ -92,6 +101,8 @@ public class DemandeEchangeService {
         this.planningService = planningService;
         this.persistenceService = persistenceService;
         this.referenceDataService = referenceDataService;
+        this.planPublieService = planPublieService;
+        this.rateLimiter = rateLimiter;
         this.links = links;
         this.notifications = notifications;
     }
@@ -118,6 +129,12 @@ public class DemandeEchangeService {
     public static final String FOIRE_FERMEE =
             "La foire au planning est fermée : les demandes d'échange ne sont plus ouvertes";
 
+    /** Demandes in one send: each one replays the analysis of the whole plan, twice. */
+    static final int MAX_DEMANDES = 30;
+
+    /** Same bound as the declaration's comment. */
+    static final int MAX_MOTIF = DeclarationDisponibiliteService.MAX_COMMENTAIRE;
+
     /* ------------------------------ Animateur ------------------------------ */
 
     /**
@@ -130,15 +147,26 @@ public class DemandeEchangeService {
      *
      * @throws IllegalArgumentException when a demande does not reference one of
      *                                  the demandeur's own seats or a known colleague
+     * @throws DeclarationDisponibiliteService.TooManyRequests past the espace's ceiling of writes
      */
     public List<DemandeEchange> submit(String demandeurId, List<NouvelleDemande> nouvelles) {
         checkFoireOpen();
         if (nouvelles == null || nouvelles.isEmpty()) {
             return List.of();
         }
+        // Before any other validation: a refused send costs, and tells, as much as an accepted one.
+        RateLimitVerdict verdict = rateLimiter.submitSwaps(demandeurId);
+        if (!verdict.autorise()) {
+            throw new DeclarationDisponibiliteService.TooManyRequests(verdict.secondsBeforeNextTry());
+        }
+        if (nouvelles.size() > MAX_DEMANDES) {
+            throw new BusinessError.Invalid(
+                    "Trop de demandes en un seul envoi : " + MAX_DEMANDES + " au plus, envoyez les autres ensuite.");
+        }
+        PlanningEvenement publie = planPublieService.planPublie();
         PlanningEvenement planning = persistenceService.loadPersistedPlanning();
         List<DemandeEchange> demandes = nouvelles.stream()
-                .map(nouvelle -> buildDemande(demandeurId, nouvelle, planning))
+                .map(nouvelle -> buildDemande(demandeurId, nouvelle, publie, planning))
                 .toList();
         for (DemandeEchange demande : demandes) {
             inserer(demande);
@@ -171,7 +199,8 @@ public class DemandeEchangeService {
         return demandes;
     }
 
-    private DemandeEchange buildDemande(String demandeurId, NouvelleDemande nouvelle, PlanningEvenement planning) {
+    private DemandeEchange buildDemande(
+            String demandeurId, NouvelleDemande nouvelle, PlanningEvenement publie, PlanningEvenement planning) {
         if (nouvelle == null
                 || nouvelle.creneauId() == null
                 || nouvelle.standId() == null
@@ -187,6 +216,15 @@ public class DemandeEchangeService {
         if (nouvelle.creneauCibleId() != null
                 && (nouvelle.standCibleId() == null || nouvelle.standCibleId().isBlank())) {
             throw new BusinessError.Invalid("Stand du créneau souhaité manquant sur une demande dirigée");
+        }
+        if (nouvelle.motif() != null && nouvelle.motif().length() > MAX_MOTIF) {
+            throw new BusinessError.Invalid("Le motif dépasse " + MAX_MOTIF + " caractères");
+        }
+        // Judged on the working plan, but only for seats the espace shows: answering about another one would
+        // tell who works where in a plan nobody has published yet (issue #245).
+        requirePublishedSeat(publie, demandeurId, nouvelle.creneauId(), nouvelle.standId());
+        if (nouvelle.creneauCibleId() != null) {
+            requirePublishedSeat(publie, nouvelle.cibleId(), nouvelle.creneauCibleId(), nouvelle.standCibleId());
         }
         // Throws on an unknown seat/target — the UI only offers the animateur's
         // own seats (and the colleague's real ones for a directed exchange),
@@ -216,6 +254,25 @@ public class DemandeEchangeService {
                 .toList());
         demande.setCreeLe(Instant.now());
         return demande;
+    }
+
+    private static void requirePublishedSeat(
+            PlanningEvenement publie, String animateurId, Long creneauId, String standId) {
+        boolean published =
+                publie.getPostes().stream().anyMatch(poste -> holds(poste, animateurId, creneauId, standId));
+        if (!published) {
+            throw new BusinessError.Invalid(
+                    "Un des créneaux demandés n'est pas dans le planning communiqué : rechargez la page.");
+        }
+    }
+
+    private static boolean holds(PosteAffectation poste, String animateurId, Long creneauId, String standId) {
+        return poste.getAnimateur() != null
+                && animateurId.equals(poste.getAnimateur().getId())
+                && poste.getStand() != null
+                && standId.equals(poste.getStand().getId())
+                && poste.getCreneau() != null
+                && creneauId.equals(poste.getCreneau().getId());
     }
 
     /** The demandeur withdraws one of their own, still-pending demandes. */

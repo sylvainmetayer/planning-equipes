@@ -64,6 +64,13 @@ public class DeclarationRateLimiter {
         return reportCounter.use(animateurId, config.maxEnvois(), config.fenetre());
     }
 
+    /** The demandes d'échange, counted apart: each send replays the plan's analysis and mails the colleagues. */
+    private final SlidingWindowCounter swapCounter = new SlidingWindowCounter();
+
+    public RateLimitVerdict submitSwaps(String animateurId) {
+        return swapCounter.use(animateurId, config.maxEnvois(), config.fenetre());
+    }
+
     /** « Il manque quelqu'un » from a responsable de stand's screen, counted apart per account on the same ceiling. */
     private final SlidingWindowCounter missingCounter = new SlidingWindowCounter();
 

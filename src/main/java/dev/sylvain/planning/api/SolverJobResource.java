@@ -500,7 +500,7 @@ public class SolverJobResource {
     public Response deleteJob(@PathParam("id") String id) {
         boolean mine = solverJobService
                 .find(id)
-                .filter(job -> editionContext.visibleToCaller(job.getEditionId()))
+                .filter(job -> editionContext.writableByCaller(job.getEditionId()))
                 .isPresent();
         return mine && solverJobService.forget(id)
                 ? Response.noContent().build()
@@ -518,7 +518,7 @@ public class SolverJobResource {
     public Response cancelJob(@PathParam("id") String id) {
         boolean mine = solverJobService
                 .find(id)
-                .filter(job -> editionContext.visibleToCaller(job.getEditionId()))
+                .filter(job -> editionContext.writableByCaller(job.getEditionId()))
                 .isPresent();
         return (mine ? solverJobService.cancel(id) : java.util.Optional.<SolverJob>empty())
                 .map(job -> Response.ok(JobView.withoutResult(job, acteurs)).build())

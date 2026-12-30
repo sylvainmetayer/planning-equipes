@@ -255,8 +255,16 @@ public class EspaceAnimateurResource {
     @Path("/{jeton}/demandes")
     @EspaceSessionRequired
     public Response submit(List<NouvelleDemande> nouvelles) {
-        return Response.ok(espaceAnimateurService.toViews(demandeEchangeService.submit(animateurCourant(), nouvelles)))
-                .build();
+        try {
+            return Response.ok(
+                            espaceAnimateurService.toViews(demandeEchangeService.submit(animateurCourant(), nouvelles)))
+                    .build();
+        } catch (DeclarationDisponibiliteService.TooManyRequests e) {
+            return Response.status(429)
+                    .header(HttpHeaders.RETRY_AFTER, e.secondsBeforeNextTry())
+                    .entity(new ValidationError(e.getMessage()))
+                    .build();
+        }
     }
 
     /**

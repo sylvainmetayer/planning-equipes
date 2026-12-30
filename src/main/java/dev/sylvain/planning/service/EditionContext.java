@@ -220,6 +220,14 @@ public class EditionContext {
     }
 
     /**
+     * Whether the caller may change what belongs to {@code editionId}, for a route reaching a row by its id: the
+     * edition the request names is the one {@code LecteurFilter} judged, the row's may be another (ADR 0099 §3).
+     */
+    public boolean writableByCaller(String editionId) {
+        return visibleToCaller(editionId) && callerCanWrite(editionId);
+    }
+
+    /**
      * Whether the caller of the request being served only reads the edition it works in: a lecteur with no
      * organiser right there (ADR 0099). {@code false} off a request — the serialisations that outlive one (a
      * job, a snapshot) are nobody's reading.

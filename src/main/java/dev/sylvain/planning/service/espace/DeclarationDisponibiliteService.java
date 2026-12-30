@@ -137,8 +137,8 @@ public class DeclarationDisponibiliteService {
         private final long secondsBeforeNextTry;
 
         TooManyRequests(long secondsBeforeNextTry) {
-            super("Trop de déclarations envoyées coup sur coup : réessayez dans "
-                    + Math.max(1, (secondsBeforeNextTry + 59) / 60) + " minute(s).");
+            super("Trop d'envois coup sur coup : réessayez dans " + Math.max(1, (secondsBeforeNextTry + 59) / 60)
+                    + " minute(s).");
             this.secondsBeforeNextTry = secondsBeforeNextTry;
         }
 

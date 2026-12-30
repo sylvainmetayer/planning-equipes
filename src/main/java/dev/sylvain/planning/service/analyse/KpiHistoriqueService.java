@@ -198,9 +198,10 @@ public class KpiHistoriqueService {
         return List.copyOf(past);
     }
 
-    /** @return true when a row was actually deleted; false too for a row of an edition the caller cannot see. */
+    /** @return true when a row was actually deleted; false too for a row of an edition the caller cannot write in. */
     public boolean delete(long id) {
-        if (list().stream().noneMatch(entry -> entry.id() == id)) {
+        if (list().stream()
+                .noneMatch(entry -> entry.id() == id && editionContext.writableByCaller(entry.editionId()))) {
             return false;
         }
         try (Connection connection = dataSource.getConnection();
