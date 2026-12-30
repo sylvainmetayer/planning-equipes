@@ -141,6 +141,24 @@ class ScoreReadingTest {
     }
 
     @Test
+    void seatsAllEmptyOnTheSameDayAgreeWithTheirNoun() {
+        PlanningDiagnostic oneDay = diagnostic(
+                "-2hard/0medium/0soft",
+                -2,
+                2,
+                List.of(rule("posteDoitEtrePourvu", "-2hard/0medium/0soft", 2)),
+                List.of(),
+                0,
+                0,
+                List.of(new PivotEcarts.Cellule("posteDoitEtrePourvu", PivotEcarts.Axe.JOUR, "2026-07-11", 2)));
+
+        assertThat(phrase(ScoreReading.read(oneDay), ReadingSubject.COUVERTURE)
+                        .orElseThrow()
+                        .texte())
+                .isEqualTo("2 sièges restent vides, tous le samedi 11/07.");
+    }
+
+    @Test
     void theOrganisationSentenceNamesAtMostThreeRulesByWeightWithSharesOutsideTheFloor() {
         ScoreSentence organisation =
                 phrase(ScoreReading.read(busy()), ReadingSubject.ORGANISATION).orElseThrow();

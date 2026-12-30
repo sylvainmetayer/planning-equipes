@@ -71,6 +71,22 @@ describe('Par stand', () => {
     expect(readStandView('frise')).toBe('grille');
   });
 
+  it('names once whoever holds two seats of the day, and keeps two homonyms apart', () => {
+    const homonyme = personne('c', 'Alice', 'Morel');
+    const postes = [
+      siege('p1', TIR, J1, ALICE),
+      siege('p2', TIR, J1, ALICE),
+      siege('p3', TIR, J1, homonyme),
+    ];
+    const jours = planningDays(postes);
+    const { lignes } = buildTableauStands(postes, jours, joursGrille(jours), {
+      standsRetenus: null,
+      animateur: '',
+      recherche: '',
+    });
+    expect(lignes[0].cases[0].noms).toEqual(['Alice M.', 'Alice M.']);
+  });
+
   it('lays one line per stand, alphabetically, the names in the cells', () => {
     const { lignes } = tableau();
 

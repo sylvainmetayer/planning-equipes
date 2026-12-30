@@ -884,6 +884,24 @@ describe('SolverPage', () => {
       expect(boutons.some((bouton) => bouton.disabled)).toBe(false);
     });
 
+    it('takes « Calcul en cours » back when the solve ends without a result', async () => {
+      persistedCount(0);
+      jobs.submitSolveFromReferenceData.mockImplementationOnce(() => {
+        activeJob.set(tracked());
+        return Promise.resolve({});
+      });
+      const page = createPage();
+      await fixture.whenStable();
+
+      await page['onTimefoldSolve']();
+      await fixture.whenStable();
+      expect(page['output']()).toContain('Calcul en cours sur le serveur');
+
+      activeJob.set(null);
+      await fixture.whenStable();
+      expect(page['output']()).toBe('');
+    });
+
     it('sends the default start with the everyday button, and nothing else', async () => {
       const page = createPage();
 

@@ -85,7 +85,7 @@
             </form>
           } @else {
             <form (submit)="connecter($event)">
-              <mat-form-field appearance="outline">
+              <mat-form-field subscriptSizing="dynamic" appearance="outline">
                 <mat-label i18n="@@login.identifiant">Adresse e-mail</mat-label>
                 <input matInput name="j_username" autocomplete="username"
                        [ngModel]="utilisateur()" (ngModelChange)="utilisateur.set($event)" />

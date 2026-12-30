@@ -597,7 +597,7 @@ describe('CreneauxPage rendering', () => {
     expectOnlyInEmptyState(racine(), ['Ajouter']);
 
     const vide = racine().querySelector('.creneaux-liste-card .empty-state')!;
-    expect(vide.textContent).toContain('depuis les horaires des stands');
+    expect(vide.textContent).toContain('Ajoutez-les un par un');
     expect(vide.textContent).toContain('Ordre de saisie, celui du menu Préparer');
   });
 

@@ -3,7 +3,7 @@
   "titre": "Essayer la démo en ligne | Planning Équipes",
   "description": "Essayez Planning Équipes sans rien installer : une démo en ligne aux données fictives, quatre comptes, remise à zéro toutes les 30 minutes.",
   "h1": "Essayer la démo",
-  "reponse": "Une instance en ligne, remplie de données fictives, où vous pouvez tout essayer : calculer un planning, ouvrir l'espace d'un animateur, suivre une journée.",
+  "reponse": "Une instance en ligne, remplie de données fictives, où vous pouvez tout essayer : calculer un planning, ouvrir l'espace d'un animateur, suivre une journée. Pour entrer : identifiant **admin**, mot de passe **admin**.",
   "bouton": "Ouvrir la démo",
   "comptes": {
     "h2": "Les quatre comptes",
@@ -70,7 +70,7 @@
     "titre": "Try the online demo | Planning Équipes",
     "description": "Try Planning Équipes with nothing to install: an online demo with made-up data, four accounts, reset every 30 minutes. Compute a rota yourself.",
     "h1": "Try the demo",
-    "reponse": "An online instance filled with made-up data, where you can try everything: compute a schedule, open an animateur's space, follow a day.",
+    "reponse": "An online instance filled with made-up data, where you can try everything: compute a schedule, open an animateur's space, follow a day. To sign in: username **admin**, password **admin**.",
     "bouton": "Open the demo",
     "comptes": {
       "h2": "The four accounts",

@@ -295,7 +295,7 @@ public final class ScoreReading {
         if (empty == 1) {
             rest = ", le " + day;
         } else if (onThatDay >= empty) {
-            rest = ", toutes le " + day;
+            rest = ", tous le " + day;
         } else {
             rest = ", dont " + number(onThatDay) + " le " + day;
         }

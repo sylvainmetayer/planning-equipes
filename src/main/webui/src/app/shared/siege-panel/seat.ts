@@ -258,11 +258,11 @@ export function scoreEffect(delta: HardMediumSoftScore): string {
   }
   if (delta.mediumScore !== 0) {
     const value = signed(delta.mediumScore);
-    parts.push($localize`:@@siege.effet.moyen:${value}:value: qualité`);
+    parts.push($localize`:@@siege.effet.moyen:${value}:value: points de qualité`);
   }
   if (delta.softScore !== 0) {
     const value = signed(delta.softScore);
-    parts.push($localize`:@@siege.effet.souple:${value}:value: préférences`);
+    parts.push($localize`:@@siege.effet.souple:${value}:value: points de préférence`);
   }
   return parts.length > 0
     ? parts.join(' · ')
