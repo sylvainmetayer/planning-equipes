@@ -119,16 +119,15 @@ describe('SolverJobService', () => {
   });
 
   /** Plays "a job is running", then "the solver is idle", so a job completes. */
-  async function runJobToCompletion(result: unknown = DEFAULT_JOB_RESULT): Promise<void> {
+  async function runJobToCompletion(
+    result: unknown = DEFAULT_JOB_RESULT,
+    status: JobView['status'] = 'COMPLETED',
+  ): Promise<void> {
     api.activeResponses = [
       { status: 200, body: job() },
       { status: 204, body: null },
     ];
-    api.jobsById['job-1'] = job({
-      status: 'COMPLETED',
-      finishedAt: '2026-07-01T10:00:30Z',
-      result,
-    });
+    api.jobsById['job-1'] = job({ status, finishedAt: '2026-07-01T10:00:30Z', result });
     service.start();
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
@@ -169,6 +168,33 @@ describe('SolverJobService', () => {
       await runJobToCompletion();
 
       expect(incremental).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('what the end of a job says', () => {
+    const latest = () => notifications.notify.mock.calls.at(-1)![0];
+
+    it('counts the empty seats in words, never the raw score', async () => {
+      await runJobToCompletion({ score: '-2hard/0medium/0soft', postesNonPourvus: 2 });
+
+      expect(latest().title).toContain(' : terminé en ');
+      expect(latest().message).toBe('2 siège(s) non pourvu(s).');
+    });
+
+    it('says so when every seat is held', async () => {
+      await runJobToCompletion({ score: '0hard/0medium/0soft', postesNonPourvus: 0 });
+
+      expect(latest().message).toBe('Tous les sièges sont pourvus.');
+    });
+
+    it.each<[JobView['status'], string]>([
+      ['FAILED', 'échec'],
+      ['CANCELLED', 'annulation'],
+      ['INTERROMPU', 'arrêt du serveur'],
+    ])('names a %s job without agreeing with its label', async (status, libelle) => {
+      await runJobToCompletion(null, status);
+
+      expect(latest().title).toMatch(new RegExp(` : ${libelle}$`));
     });
   });
 
