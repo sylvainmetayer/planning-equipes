@@ -13,6 +13,7 @@ import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.EditionContext;
 import dev.sylvain.planning.service.espace.DemandeEchangeService;
 import dev.sylvain.planning.service.espace.DemandeEchangeService.NouvelleDemande;
+import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.solve.SolverJobService;
 import dev.sylvain.planning.service.solve.SolverJobService.JobStatus;
 import io.quarkiverse.mcp.server.ToolCallException;
@@ -66,6 +67,9 @@ class RegroupementPlanningMcpToolsTest {
 
     @Inject
     DemandeEchangeService demandes;
+
+    @Inject
+    PlanPublicationService publication;
 
     @Inject
     EditionContext editionContext;
@@ -218,15 +222,7 @@ class RegroupementPlanningMcpToolsTest {
         try {
             assertThat(echangeTools.modifyFoireEchanges(true, null, null, "E1").ouverte())
                     .isTrue();
-            String id = editionContext
-                    .executeIn(
-                            "E1",
-                            () -> demandes.submit(
-                                    poste.animateurId(),
-                                    List.of(new NouvelleDemande(
-                                            poste.creneauId(), poste.standId(), collegue, null, null, null))))
-                    .getFirst()
-                    .getId();
+            String id = submitSwap(poste, collegue);
 
             DemandeView refusee = echangeTools.decideDemandeEchange(id, "refuser", null, "E1");
             assertThat(refusee.statut()).isEqualTo("REFUSEE");
@@ -316,14 +312,20 @@ class RegroupementPlanningMcpToolsTest {
                 .orElseThrow();
     }
 
+    /** Published first: a demande only names seats of the plan the espace shows. */
     private String submitSwap(AffectationView poste, String collegue) {
         return editionContext
-                .executeIn(
-                        "E1",
-                        () -> demandes.submit(
-                                poste.animateurId(),
-                                List.of(new NouvelleDemande(
-                                        poste.creneauId(), poste.standId(), collegue, null, null, null))))
+                .executeIn("E1", () -> {
+                    try {
+                        publication.publier();
+                    } catch (BusinessError.Conflict _) {
+                        // Nothing new to announce: the plan on display is already the published one.
+                    }
+                    return demandes.submit(
+                            poste.animateurId(),
+                            List.of(new NouvelleDemande(
+                                    poste.creneauId(), poste.standId(), collegue, null, null, null)));
+                })
                 .getFirst()
                 .getId();
     }

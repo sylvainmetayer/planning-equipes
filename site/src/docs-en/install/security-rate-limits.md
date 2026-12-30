@@ -23,7 +23,7 @@ Every route open to the Internet carries a cap set by the application: access co
 
 ## Rate of the space's writes
 
-The space is open on the Internet with a URL as its only credential, and three routes write there: availability declarations (`POST …/disponibilites`), carpool requests (`…/covoiturage`) and the report of an absence (`…/signalements`, open **the whole edition**, collection and fair closed included, each send writing to the organisation). Two bounds that do not replace each other:
+The space is open on the Internet with a URL as its only credential, and four routes write there: availability declarations (`POST …/disponibilites`), carpool requests (`…/covoiturage`), swap requests (`…/demandes`, 30 at most per send) and the report of an absence (`…/signalements`, open **the whole edition**, collection and fair closed included, each send writing to the organisation). Two bounds that do not replace each other:
 
 - the **volume** is bounded by the business: one pending proposal per staff member (partial unique index, `V59`), one pending carpool request, one open report per person and per object (`V111`). Resending a thousand times leaves one row, and the admin never has two contradictory versions to arbitrate;
 - the **rate** is bounded here: without a cap, an open session writes and notifies at network speed.
@@ -33,7 +33,7 @@ The space is open on the Internet with a URL as its only credential, and three r
 | `ESPACE_DECLARATION_MAX_ENVOIS` | `20` | Writes tolerated per staff member and per window |
 | `ESPACE_DECLARATION_FENETRE` | `PT10M` | Window duration |
 
-Each of the three routes has **its own counter** (correcting yourself on one does not use up the others), counted before any validation so a loop of refusals stops too. Beyond: `429` with `Retry-After`. The count is kept **per staff member** and not per IP address: the session already names the staff member, and an IP is what a phone changes between two cells.
+Each of the four routes has **its own counter** (correcting yourself on one does not use up the others), counted before any validation so a loop of refusals stops too. Beyond: `429` with `Retry-After`. The count is kept **per staff member** and not per IP address: the session already names the staff member, and an IP is what a phone changes between two cells.
 
 On content, a day outside the event's dates and an unknown game category are refused, and the declaration **writes nothing to the reference data**: it awaits an explicit admin decision. A token holder therefore cannot change the solver's inputs, only propose. A report writes nothing to the schedule.
 

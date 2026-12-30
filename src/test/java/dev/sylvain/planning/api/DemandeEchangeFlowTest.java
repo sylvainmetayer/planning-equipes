@@ -10,22 +10,26 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
+import dev.sylvain.planning.config.ConfigEspaceDeclaration;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.domain.TypeVerrouillage;
+import dev.sylvain.planning.service.espace.DeclarationRateLimiter;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
 import jakarta.inject.Inject;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -36,6 +40,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +48,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -82,6 +88,54 @@ class DemandeEchangeFlowTest {
     private String sessionAlice;
 
     private String sessionBruno;
+
+    @Inject
+    ConfigEspaceDeclaration limits;
+
+    /** Fresh counters: together, the tests of this class send more than one animateur may in ten minutes. */
+    @BeforeEach
+    void freshCounters() {
+        QuarkusMock.installMockForType(new DeclarationRateLimiter(limits), DeclarationRateLimiter.class);
+    }
+
+    /** Counted before any validation: a refused send analyses nothing, but a loop of them would still probe. */
+    @Test
+    void aLoopOfSwapRequestsMeetsTheCeilingRefusedOnesIncluded() {
+        persistTwoSeatPlanning();
+        String route = "/api/espace-animateur/" + tokenOf("ECH-A") + "/demandes";
+        for (int envoi = 0; envoi < limits.maxEnvois(); envoi++) {
+            sendSwaps(route, "[{}]").then().statusCode(400);
+        }
+
+        sendSwaps(route, "[{}]").then().statusCode(429).header("Retry-After", notNullValue());
+    }
+
+    @Test
+    void anOversizedSendIsRefusedWhole() {
+        persistTwoSeatPlanning();
+        String route = "/api/espace-animateur/" + tokenOf("ECH-A") + "/demandes";
+        int avant = demandeEchangeService.listForRequester("ECH-A").size();
+        String une = "{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"ECH-S1\",\"cibleId\":\"ECH-B\"";
+
+        sendSwaps(route, "[" + String.join(",", Collections.nCopies(31, une + "}")) + "]")
+                .then()
+                .statusCode(400);
+        sendSwaps(route, "[" + une + ",\"motif\":\"" + "x".repeat(2001) + "\"}]")
+                .then()
+                .statusCode(400);
+
+        assertThat(demandeEchangeService.listForRequester("ECH-A")).hasSize(avant);
+        assertThat(mailbox.getMailsSentTo("ech-bruno@example.org"))
+                .noneMatch(mail -> mail.getText() != null && mail.getText().contains("xxx"));
+    }
+
+    private static Response sendSwaps(String route, String body) {
+        return given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body(body)
+                .when()
+                .post(route);
+    }
 
     @AfterEach
     void resetSpecification() {

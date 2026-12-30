@@ -19,7 +19,7 @@ Chaque route ouverte à Internet porte un plafond posé par l'application : code
 
 ## Débit des écritures de l'espace
 
-L'espace est ouvert sur Internet avec une URL pour tout justificatif, et trois routes y écrivent : les déclarations de disponibilités (`POST …/disponibilites`), les demandes de covoiturage (`…/covoiturage`) et le signalement d'un empêchement (`…/signalements`, ouvert **toute l'édition**, collecte et foire fermées comprises, chaque envoi écrivant à l'organisation). Deux bornes qui ne se remplacent pas :
+L'espace est ouvert sur Internet avec une URL pour tout justificatif, et quatre routes y écrivent : les déclarations de disponibilités (`POST …/disponibilites`), les demandes de covoiturage (`…/covoiturage`), les demandes d'échange (`…/demandes`, 30 au plus par envoi) et le signalement d'un empêchement (`…/signalements`, ouvert **toute l'édition**, collecte et foire fermées comprises, chaque envoi écrivant à l'organisation). Deux bornes qui ne se remplacent pas :
 
 - le **volume** est borné par le métier : une seule proposition en attente par animateur (index unique partiel, `V59`), une seule demande de covoiturage en attente, un seul signalement ouvert par personne et par objet (`V111`). Renvoyer mille fois laisse une ligne, et l'admin n'a jamais deux versions contradictoires à arbitrer ;
 - le **rythme** est borné ici : sans plafond, une session ouverte écrit et notifie à la vitesse du réseau.
@@ -29,7 +29,7 @@ L'espace est ouvert sur Internet avec une URL pour tout justificatif, et trois r
 | `ESPACE_DECLARATION_MAX_ENVOIS` | `20` | Écritures tolérées par animateur et par fenêtre |
 | `ESPACE_DECLARATION_FENETRE` | `PT10M` | Durée de la fenêtre |
 
-Chacune des trois routes a **son propre compteur** (se corriger d'un côté n'épuise pas les autres), compté avant toute validation pour qu'une boucle de refus s'arrête aussi. Au-delà : `429` avec `Retry-After`. Le compte est tenu **par animateur** et non par adresse IP : la session nomme déjà l'animateur, et une IP est ce qu'un téléphone change entre deux cellules.
+Chacune des quatre routes a **son propre compteur** (se corriger d'un côté n'épuise pas les autres), compté avant toute validation pour qu'une boucle de refus s'arrête aussi. Au-delà : `429` avec `Retry-After`. Le compte est tenu **par animateur** et non par adresse IP : la session nomme déjà l'animateur, et une IP est ce qu'un téléphone change entre deux cellules.
 
 Côté contenu, un jour hors des dates de l'événement et une typologie inconnue sont refusés, et la déclaration **n'écrit rien dans le référentiel** : elle attend une décision explicite de l'admin. Un porteur de jeton ne peut donc pas modifier les données d'entrée du solveur, seulement proposer. Un signalement n'écrit rien au planning.
 
